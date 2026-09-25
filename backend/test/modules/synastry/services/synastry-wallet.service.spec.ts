@@ -62,6 +62,54 @@ describe('SynastryWalletService', () => {
     em = makeEm();
   });
 
+  describe('store entitlement transition', () => {
+    it('does not lock a Free owner when a non-entitling lineage transfers', async () => {
+      const svc = new SynastryWalletService(em, FREE_READER as any);
+
+      await svc.apply(em, {
+        previousOwnerId: 'old-free-owner',
+        previousEntitling: false,
+        nextOwnerId: 'new-pro-owner',
+        nextEntitling: true,
+      });
+
+      expect(em.find).not.toHaveBeenCalledWith(
+        SynastryProfile,
+        expect.objectContaining({ userId: 'old-free-owner' }),
+        expect.anything(),
+      );
+      expect(em.find).not.toHaveBeenCalledWith(
+        SynastryTurn,
+        expect.objectContaining({ userId: 'old-free-owner' }),
+      );
+      expect(em.find).toHaveBeenCalledWith(
+        SynastryProfile,
+        expect.objectContaining({ userId: 'new-pro-owner' }),
+      );
+    });
+
+    it('locks a prior Pro owner on transfer and unlocks the new Pro owner', async () => {
+      const svc = new SynastryWalletService(em, PAID_READER as any);
+
+      await svc.apply(em, {
+        previousOwnerId: 'old-pro-owner',
+        previousEntitling: true,
+        nextOwnerId: 'new-pro-owner',
+        nextEntitling: true,
+      });
+
+      expect(em.find).toHaveBeenCalledWith(
+        SynastryProfile,
+        expect.objectContaining({ userId: 'old-pro-owner' }),
+        expect.anything(),
+      );
+      expect(em.find).toHaveBeenCalledWith(
+        SynastryProfile,
+        expect.objectContaining({ userId: 'new-pro-owner' }),
+      );
+    });
+  });
+
   describe('spend', () => {
     it('QUOTA-001 when the pool is empty (free tier base = 1)', async () => {
       const wallet = makeWallet({ turnsRemaining: 0 });
@@ -231,6 +279,43 @@ describe('SynastryWalletService', () => {
       expect(wallet.contentLocked).toBe(false);
       expect(locked.status).toBe(SynastryProfileStatus.ACTIVE);
     });
+
+    it('locks answered turns and restores their historical envelope state after Pro returns', async () => {
+      const wallet = makeWallet({ contentLocked: false });
+      const sealed: any = {
+        id: 't-sealed',
+        status: SynastryTurnStatus.ANSWERED_SEALED,
+        contentLocked: false,
+      };
+      const opened: any = {
+        id: 't-opened',
+        status: SynastryTurnStatus.ANSWERED_OPENED,
+        contentLocked: false,
+      };
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
+      );
+      em.find.mockImplementation((e: any) => {
+        if (e === SynastryProfile) return Promise.resolve([]);
+        if (e === SynastryTurn) return Promise.resolve([sealed, opened]);
+        return Promise.resolve([]);
+      });
+
+      const svc = new SynastryWalletService(em, FREE_READER as any);
+      await svc.applyDropLock('u1');
+
+      expect(sealed.contentLocked).toBe(true);
+      expect(opened.contentLocked).toBe(true);
+      expect(sealed.status).toBe(SynastryTurnStatus.ANSWERED_SEALED);
+      expect(opened.status).toBe(SynastryTurnStatus.ANSWERED_OPENED);
+
+      await svc.applyRepurchaseUnlock('u1');
+
+      expect(sealed.contentLocked).toBe(false);
+      expect(opened.contentLocked).toBe(false);
+      expect(sealed.status).toBe(SynastryTurnStatus.ANSWERED_SEALED);
+      expect(opened.status).toBe(SynastryTurnStatus.ANSWERED_OPENED);
+    });
   });
 
   describe('ensureWallet base seeding (B1)', () => {
@@ -294,6 +379,62 @@ describe('SynastryWalletService', () => {
       await expect(svc.ensureWallet('u1')).rejects.toBeInstanceOf(
         UniqueConstraintViolationException,
       );
+    });
+  });
+
+  describe('getSnapshot', () => {
+    it('returns Free controls and does not cap accumulated turns', async () => {
+      const wallet = makeWallet({ turnsRemaining: 9, profilesUsed: 0 });
+      em.findOne.mockResolvedValue(wallet);
+      const svc = new SynastryWalletService(em, FREE_READER as any);
+
+      await expect(svc.getSnapshot('u1')).resolves.toMatchObject({
+        turnsRemaining: 9,
+        turnGrant: SYNASTRY_FREE_TURN_CAP,
+        profilesUsed: 0,
+        profileCap: SYNASTRY_FREE_PROFILE_CAP,
+        tier: 'free',
+        canCreateProfile: true,
+        contentLocked: false,
+        lastTopupAt: undefined,
+      });
+    });
+
+    it('returns Pro controls and allows a balance above the base grant', async () => {
+      const wallet = makeWallet({ turnsRemaining: 12, profilesUsed: 3 });
+      em.findOne.mockResolvedValue(wallet);
+      const svc = new SynastryWalletService(em, PAID_READER as any);
+
+      await expect(svc.getSnapshot('u1')).resolves.toMatchObject({
+        turnsRemaining: 12,
+        turnGrant: SYNASTRY_PAID_TURN_CAP,
+        profilesUsed: 3,
+        profileCap: SYNASTRY_PAID_PROFILE_CAP,
+        tier: 'pro',
+        canCreateProfile: true,
+      });
+    });
+
+    it('normalizes an unsupported entitlement to Free and disables profile creation when locked', async () => {
+      const wallet = makeWallet({
+        turnsRemaining: 5,
+        profilesUsed: 0,
+        contentLocked: true,
+        lastTopupAt: new Date('2026-01-01T00:00:00.000Z'),
+      });
+      em.findOne.mockResolvedValue(wallet);
+      const reader = { getTier: jest.fn().mockResolvedValue('lifetime') };
+      const svc = new SynastryWalletService(em, reader as any);
+
+      await expect(svc.getSnapshot('u1')).resolves.toMatchObject({
+        turnsRemaining: 5,
+        turnGrant: SYNASTRY_FREE_TURN_CAP,
+        profileCap: SYNASTRY_FREE_PROFILE_CAP,
+        tier: 'free',
+        canCreateProfile: false,
+        contentLocked: true,
+        lastTopupAt: wallet.lastTopupAt,
+      });
     });
   });
 });

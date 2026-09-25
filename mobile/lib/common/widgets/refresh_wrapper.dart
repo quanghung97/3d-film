@@ -8,8 +8,8 @@ class RefreshWrapper extends StatefulWidget {
   const RefreshWrapper({
     required this.child,
     required this.onRefresh,
-    required this.onLoadMore,
-    required this.isLoadingMore,
+    this.onLoadMore,
+    this.isLoadingMore = false,
     this.canLoadMore = true,
     super.key,
   });
@@ -18,7 +18,7 @@ class RefreshWrapper extends StatefulWidget {
 
   final Widget child;
   final RefreshCallback onRefresh;
-  final VoidCallback onLoadMore;
+  final VoidCallback? onLoadMore;
   final bool isLoadingMore;
 
   /// Whether a forward scroll may request another page.
@@ -53,10 +53,12 @@ class _RefreshWrapperState extends State<RefreshWrapper> {
 
   void _onRefreshStatusChange(RefreshIndicatorStatus? status) {
     final showIndicator = switch (status) {
-      RefreshIndicatorStatus.drag ||
       RefreshIndicatorStatus.armed ||
       RefreshIndicatorStatus.snap ||
       RefreshIndicatorStatus.refresh => true,
+      // Flutter enters `drag` before it knows whether the gesture is a
+      // pull-to-refresh or a regular forward scroll from the top.
+      RefreshIndicatorStatus.drag ||
       RefreshIndicatorStatus.canceled ||
       RefreshIndicatorStatus.done ||
       null => false,
@@ -139,7 +141,7 @@ class _RefreshWrapperState extends State<RefreshWrapper> {
       // Latch before dispatch: the parent may not rebuild with loading=true
       // until several more notifications have already arrived.
       _canPaginateScroll = false;
-      widget.onLoadMore();
+      widget.onLoadMore?.call();
     }
     return false;
   }

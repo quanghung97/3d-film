@@ -1,4 +1,6 @@
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
 
 part 'create_conversation_request.freezed.dart';
@@ -17,6 +19,15 @@ abstract class CreateConversationRequest with _$CreateConversationRequest {
     /// Language code selected for generation serialized under `language`.
     required String language,
 
+    /// Required astrology system serialized under `mode` (`western` or `vedic`).
+    required AstrologyMode mode,
+
+    /// Saved authenticated-user reading voice serialized under `readingVoice`.
+    required ReadingVoiceEnum readingVoice,
+
+    /// Saved authenticated-user interpretation depth serialized under `readingLength`.
+    required ReadingDepthEnum readingLength,
+
     /// Optional finite current latitude under `currentLatitude`.
     @JsonKey(includeIfNull: false) double? currentLatitude,
 
@@ -30,6 +41,9 @@ abstract class CreateConversationRequest with _$CreateConversationRequest {
         clientMessageId: input.clientMessageId,
         message: input.message,
         language: input.language,
+        mode: input.mode,
+        readingVoice: input.readingVoice,
+        readingLength: input.readingLength,
         currentLatitude: input.currentLatitude,
         currentLongitude: input.currentLongitude,
       );

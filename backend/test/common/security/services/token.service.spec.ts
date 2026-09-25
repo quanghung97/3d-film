@@ -60,17 +60,20 @@ describe('TokenService', () => {
       );
     });
 
-    it('gives each token a distinct jti, so two sign-ins in the same second '
-      + 'cannot collide on auth_sessions.refresh_token_hash (UNIQUE)', () => {
-      service.generateRefreshToken({ sub: 'u1' });
-      service.generateRefreshToken({ sub: 'u1' });
+    it(
+      'gives each token a distinct jti, so two sign-ins in the same second ' +
+        'cannot collide on auth_sessions.refresh_token_hash (UNIQUE)',
+      () => {
+        service.generateRefreshToken({ sub: 'u1' });
+        service.generateRefreshToken({ sub: 'u1' });
 
-      const [[firstPayload], [secondPayload]] = jwtService.sign.mock.calls;
-      // Without jti the payload is just { sub } and JWT stamps iat/exp in
-      // whole seconds, so both calls would sign byte-identical tokens — and
-      // the second session insert would die on the unique hash with a 500.
-      expect(firstPayload.jti).not.toBe(secondPayload.jti);
-    });
+        const [[firstPayload], [secondPayload]] = jwtService.sign.mock.calls;
+        // Without jti the payload is just { sub } and JWT stamps iat/exp in
+        // whole seconds, so both calls would sign byte-identical tokens — and
+        // the second session insert would die on the unique hash with a 500.
+        expect(firstPayload.jti).not.toBe(secondPayload.jti);
+      },
+    );
   });
 
   describe('verifyToken', () => {

@@ -95,13 +95,29 @@ abstract final class AppConstants {
   /// Default IANA timezone used until platform timezone detection is wired.
   static const String onboardingDefaultTimezone = 'Asia/Ho_Chi_Minh';
 
-  static const String privacyPolicyLink = 'https://geniport.com/privacy';
-  static const String termsOfServiceLink = 'https://geniport.com/terms';
+  static const String privacyPolicyLink = 'https://geniport.com/lifelight/privacy/';
+  static const String termsOfServiceLink = 'https://geniport.com/terms/';
 
 
   //* PIN SETUP
   /// Max number of the PIN setup
   static const int pinSetupMaxLength = 6;
+
+  /// Wrong journal-PIN attempts allowed before the 3-hour lockout.
+  ///
+  /// Mirrors the backend's `JOURNAL_PIN_MAX_WRONG_ATTEMPTS`; the server owns
+  /// the counter, so this is only used to turn its `attemptsLeft` back into a
+  /// "how many have failed so far" for analytics.
+  static const int journalPinMaxWrongAttempts = 3;
+
+  /// How often an open journal visit renews its server lease.
+  ///
+  /// The backend expires a lease after 60 idle minutes
+  /// (`JOURNAL_UNLOCK_IDLE_MS`), and reading the list does not renew it once
+  /// the user stops issuing requests — so a visit left open in the foreground
+  /// would be refused mid-read without this. Comfortably shorter than the
+  /// server window so a single dropped renewal cannot expire the lease.
+  static const Duration journalKeepaliveInterval = Duration(minutes: 5);
 
   //* PROFILE 
   // Profile avtar size

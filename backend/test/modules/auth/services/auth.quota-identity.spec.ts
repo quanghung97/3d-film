@@ -121,6 +121,9 @@ describe('AuthService — quota identity wiring (Task 3/3c)', () => {
     users = { getCanonicalSnapshot: jest.fn(() => Promise.resolve({})) };
     quotaIdentity = { linkAccount: jest.fn(() => Promise.resolve('subj-1')) };
     sessions = {
+      replaceForLogin: jest.fn(() =>
+        Promise.resolve({ id: 'session-uuid' }),
+      ),
       issue: jest.fn(() =>
         Promise.resolve({
           id: 'session-uuid',

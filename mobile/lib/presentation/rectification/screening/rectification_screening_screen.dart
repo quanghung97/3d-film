@@ -84,7 +84,7 @@ class RectificationScreeningScreen extends StatelessWidget {
               //* the active case has a resolved range (SRS `V-05`). Routing
               //* is synchronous — the session itself starts on Screen E3.
               Padding(
-                padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
+                padding: EdgeInsets.only(top: AppSpacing.xl),
                 child: AppButton(
                   buttonKey: RectificationKey.screeningContinueButton,
                   label: l10n.rectificationScreeningContinueButton,

@@ -45,11 +45,11 @@ export class VedicGrpcTimeoutError extends Error {
  * Thin wrapper around `JyotishClient` (public-vedic-sdk) — the gRPC side of
  * the core-vedic partner integration (`InterpretationChatService`).
  *
- * Streaming RPCs are consumed server-side only (never passed through to a
- * browser via SSE), so a transport/auth failure is left to **throw** the
- * underlying `JyotishError` out of the `for await…of` loop rather than being
- * converted into a synthetic in-stream error event — callers wrap in
- * try/catch and map to SRV-001/AI-001 themselves.
+ * Streaming RPCs remain consumed server-side; feature controllers may relay
+ * sanitized text deltas through their own SSE contracts. A transport/auth
+ * failure is left to **throw** the underlying `JyotishError` out of the
+ * `for await…of` loop rather than being converted into a synthetic engine
+ * event — callers wrap in try/catch and map to SRV-001/AI-001 themselves.
  * See backend/docs/vedic-sdk-integration.md §4/§6.
  *
  * HIGH-25 (report2.md §5.11): every call made on a synchronous request path

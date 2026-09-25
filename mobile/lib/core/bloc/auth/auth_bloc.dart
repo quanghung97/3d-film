@@ -79,15 +79,23 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   /// `authenticated` does not re-POST it. Cleared on teardown.
   String? _pushRegisteredForUserId;
 
+  /// Blocks stale auth work while an account deletion is tearing down the
+  /// session. The server revokes the bearer token as part of deletion, so a
+  /// concurrent 401 must not start a second teardown.
+  bool _accountDeletionInProgress = false;
+
   Future<void> _onStartupRequested(
     AuthStartupRequested event,
     Emitter<AuthState> emit,
   ) async {
+    if (_accountDeletionInProgress) return;
+
     final previousOwnerId = state.user?.id;
     emit(const AuthState.loading());
 
     UserEntity? user;
     final session = await _localAuthSession.read();
+    if (_accountDeletionInProgress) return;
 
     try {
       if (!(session?.accessToken ?? '').isNullOrEmpty) {
@@ -103,6 +111,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
       user = session?.cachedUser;
     }
+
+    if (_accountDeletionInProgress) return;
 
     if (user case final currentUser?) {
       await _clearConversationCacheIfAccountChanged(
@@ -122,6 +132,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthSessionAdopted event,
     Emitter<AuthState> emit,
   ) async {
+    _accountDeletionInProgress = false;
+
     // Auth responses use the same backend entitlement resolver as payments.
     final user = event.session.user.copyWith(
       plan: event.session.entitlement.plan,
@@ -264,6 +276,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthLoginSucceeded event,
     Emitter<AuthState> emit,
   ) async {
+    _accountDeletionInProgress = false;
+
     await _clearConversationCacheIfAccountChanged(
       state.user?.id,
       event.user.id,
@@ -271,9 +285,19 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     _emitUserState(emit, event.user, isColdStartSession: false);
   }
 
-  void _onUserUpdated(AuthUserUpdated event, Emitter<AuthState> emit) {
+  Future<void> _onUserUpdated(
+    AuthUserUpdated event,
+    Emitter<AuthState> emit,
+  ) async {
     if (state case final AuthAuthenticated current) {
-      emit(current.copyWith(user: event.user));
+      if (event.user != null) {
+        emit(current.copyWith(user: event.user!));
+      }
+    }
+
+    if (event.user == null && state.isAuthenticated) {
+      final user = await _userRepository.fetchMe();
+      emit((state as AuthAuthenticated).copyWith(user: user));
     }
   }
 
@@ -288,6 +312,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthOnboardingSessionSaved event,
     Emitter<AuthState> emit,
   ) async {
+    _accountDeletionInProgress = false;
+
     final user = event.session.user.copyWith(
       plan: event.session.entitlement.plan,
     );
@@ -336,6 +362,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthSessionExpired event,
     Emitter<AuthState> emit,
   ) async {
+    if (_accountDeletionInProgress) return;
+
     var ownerId = state.user?.id;
     if (ownerId == null) {
       try {
@@ -356,6 +384,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthDeleteAccount event,
     Emitter<AuthState> emit,
   ) async {
+    if (_accountDeletionInProgress) return;
+    _accountDeletionInProgress = true;
+
     if (state is AuthAuthenticated) {
       emit(
         (state as AuthAuthenticated).copyWith(
@@ -373,14 +404,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           // A malformed cached profile must not prevent remote account deletion.
         }
       }
+
       await _userRepository.deleteAccount();
 
       await _clearAllDataAndLogout(
         ownerId,
         emit,
         reason: AppErrorCodeConstants.deleteAccountReason,
+        unregisterPushToken: false,
       );
     } on ApiException catch (e) {
+      _accountDeletionInProgress = false;
       if (state is AuthAuthenticated) {
         emit(
           (state as AuthAuthenticated).copyWith(
@@ -390,6 +424,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         );
       }
     } catch (_) {
+      _accountDeletionInProgress = false;
       // Backstop for a non-ApiException failure (socket drop, timeout, TLS
       // error, ...). The cause is not a typed ApiException, so deleteAccountError
       // is deliberately NOT set — the UI falls back to a generic message rather
@@ -414,10 +449,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     String? ownerId,
     Emitter<AuthState> emit, {
     required String reason,
+    bool unregisterPushToken = true,
   }) async {
-    // BEFORE the session is cleared: the unregister call authenticates with the
-    // very tokens the next line drops, so the order here is load-bearing.
-    await _unregisterPushToken();
+    if (unregisterPushToken) {
+      // BEFORE the session is cleared: the unregister call authenticates with
+      // the very tokens the next line drops, so the order is load-bearing.
+      await _unregisterPushToken();
+    }
     _pushRegisteredForUserId = null;
     await _localAuthSession.clear();
     await _clearProviderSession();
@@ -497,7 +535,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   /// Carries the same reason the token interceptor reports for the same dead
   /// session, so the two teardown paths produce one equal state — which the
   /// bloc collapses into a single emission, and therefore a single redirect.
-  AuthState _unauthenticatedFor(ApiException error) => AuthState.unauthenticated(
-    reason: error.code ?? AppErrorCodeConstants.sessionExpiredReason,
-  );
+  AuthState _unauthenticatedFor(ApiException error) =>
+      AuthState.unauthenticated(
+        reason: error.code ?? AppErrorCodeConstants.sessionExpiredReason,
+      );
 }

@@ -6,8 +6,10 @@ import { IdentityModule } from '@/modules/identity/identity.module';
 import { synastryWalletSchema } from './entities/synastry-wallet.entity';
 import { synastryProfileSchema } from './entities/synastry-profile.entity';
 import { synastryTurnSchema } from './entities/synastry-turn.entity';
+import { synastryStreamEventSchema } from './entities/synastry-stream-event.entity';
 import { SynastryWalletModule } from './synastry-wallet.module';
 import { SynastryService } from './services/synastry.service';
+import { SynastryStreamService } from './services/synastry-stream.service';
 import { SynastryController } from './controllers/synastry.controller';
 
 /**
@@ -22,12 +24,13 @@ import { SynastryController } from './controllers/synastry.controller';
       synastryWalletSchema,
       synastryProfileSchema,
       synastryTurnSchema,
+      synastryStreamEventSchema,
     ]),
     SynastryWalletModule,
     IdentityModule,
   ],
   controllers: [SynastryController],
-  providers: [SynastryService],
+  providers: [SynastryService, SynastryStreamService],
   exports: [SynastryService, SynastryWalletModule],
 })
 export class SynastryModule {}

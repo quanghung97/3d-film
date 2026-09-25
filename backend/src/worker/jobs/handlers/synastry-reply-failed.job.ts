@@ -64,10 +64,7 @@ export class SynastryReplyFailedJob implements SqsJobHandler {
         type: NotificationType.SYNASTRY_FAILED,
         titleKey: 'notifications.synastry-failed.title',
         bodyKey: 'notifications.synastry-failed.body',
-        // IDENTIFIER ONLY — no narrative content in the durable SQS payload.
-        // (There is nothing to preview here anyway: a failed turn never got
-        // a `resultText`.) The notification worker resolves any preview from
-        // `synastry_turns.result_text` at send time.
+        // IDENTIFIER ONLY — failed turns have no narrative to preview.
         args: { turnId: payload.turnId },
       });
     } catch (err) {

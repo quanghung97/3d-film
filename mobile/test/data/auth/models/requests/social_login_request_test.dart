@@ -16,6 +16,17 @@ void main() {
     });
   });
 
+  test('serializes the installation identifier with the backend wire key', () {
+    final request = SocialLoginRequest.fromEntity(
+      provider: 'google',
+      idToken: 'provider-id-token',
+      installationId: 'installation-123',
+    );
+
+    expect(request.toJson()['installationId'], 'installation-123');
+    expect(request.toJson().containsKey('installation_id'), isFalse);
+  });
+
   test('serializes the optional IANA timezone when supplied', () {
     final request = SocialLoginRequest.fromEntity(
       provider: 'apple',

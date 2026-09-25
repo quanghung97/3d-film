@@ -19,7 +19,7 @@ _AuthUserResponse _$AuthUserResponseFromJson(Map<String, dynamic> json) =>
         json['name_source'],
       ),
       avatarUrl: json['avatar_url'] as String?,
-      accessMode: json['access_mode'] as String?,
+      accessMode: $enumDecodeNullable(_$AccessModeEnumMap, json['access_mode']),
       gender: $enumDecodeNullable(_$GenderEnumMap, json['gender']),
       sexualOrientation: $enumDecodeNullable(
         _$SexualOrientationEnumMap,
@@ -39,7 +39,7 @@ _AuthUserResponse _$AuthUserResponseFromJson(Map<String, dynamic> json) =>
       birthHour: (json['birth_hour'] as num?)?.toInt(),
       birthMinute: (json['birth_minute'] as num?)?.toInt(),
       interests: (json['interests'] as List<dynamic>?)
-          ?.map((e) => $enumDecode(_$OnboardingInterestEnumMap, e))
+          ?.map((e) => $enumDecode(_$InterpretationDomainEnumMap, e))
           .toList(),
       readingVoice: $enumDecodeNullable(
         _$ReadingVoiceEnumEnumMap,
@@ -50,6 +50,7 @@ _AuthUserResponse _$AuthUserResponseFromJson(Map<String, dynamic> json) =>
         json['reading_length'],
       ),
       isPro: json['is_pro'] as bool? ?? false,
+      journalAiOptin: json['journal_ai_optin'] as bool? ?? false,
       consentAccepted: json['consent_accepted'] as bool? ?? false,
       profileSubmittedAt: json['profile_submitted_at'] == null
           ? null
@@ -62,11 +63,17 @@ _AuthUserResponse _$AuthUserResponseFromJson(Map<String, dynamic> json) =>
         _$OnboardingCheckpointEnumMap,
         json['next_required_checkpoint'],
       ),
+      mode: $enumDecodeNullable(_$AstrologyModeEnumMap, json['mode']),
     );
 
 const _$UserNameSourceEnumMap = {
   UserNameSource.socialDefault: 'social_default',
   UserNameSource.onboarding: 'onboarding',
+};
+
+const _$AccessModeEnumMap = {
+  AccessMode.journal: 'journal',
+  AccessMode.lifeMap: 'life_map',
 };
 
 const _$GenderEnumMap = {
@@ -90,12 +97,13 @@ const _$BirthTimeKnowledgeEnumMap = {
   BirthTimeKnowledge.unknown: 'unknown',
 };
 
-const _$OnboardingInterestEnumMap = {
-  OnboardingInterest.health: 'health',
-  OnboardingInterest.career: 'career',
-  OnboardingInterest.finance: 'finance',
-  OnboardingInterest.love: 'love',
-  OnboardingInterest.spiritual: 'spiritual',
+const _$InterpretationDomainEnumMap = {
+  InterpretationDomain.summary: 'summary',
+  InterpretationDomain.health: 'health',
+  InterpretationDomain.career: 'career',
+  InterpretationDomain.finance: 'finance',
+  InterpretationDomain.love: 'love',
+  InterpretationDomain.spiritual: 'spiritual',
 };
 
 const _$ReadingVoiceEnumEnumMap = {
@@ -122,4 +130,9 @@ const _$OnboardingCheckpointEnumMap = {
   OnboardingCheckpoint.preferences: 'preferences',
   OnboardingCheckpoint.readingLength: 'readingLength',
   OnboardingCheckpoint.consent: 'consent',
+};
+
+const _$AstrologyModeEnumMap = {
+  AstrologyMode.western: 'western',
+  AstrologyMode.vedic: 'vedic',
 };

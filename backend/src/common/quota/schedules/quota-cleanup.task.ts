@@ -12,6 +12,15 @@ import { EntityManager, QueryResult } from '@mikro-orm/postgresql';
 const DAILY_GRACE_DAYS = 2;
 const MONTHLY_GRACE_MONTHS = 2;
 
+// `dev{epoch/300}` buckets (QuotaService's shortened non-production period)
+// are minutes long, so anything older than an hour is certainly dead. They
+// never appear in production, but without this branch they would accumulate
+// forever in a dev database: their bucket is 10 chars wide and so matches
+// neither the daily (8) nor the monthly (6) rule below.
+const DEV_BUCKET_PREFIX = 'dev';
+const DEV_GRACE_SECONDS = 60 * 60;
+const DEV_PERIOD_SECONDS = 5 * 60;
+
 /**
  * Daily sweep that deletes expired `quota_counters` rows.
  *
@@ -48,8 +57,13 @@ export class QuotaCleanupTask {
         (length(split_part(key, ':', 4)) = 8 AND split_part(key, ':', 4) < ?)
         OR
         (length(split_part(key, ':', 4)) = 6 AND split_part(key, ':', 4) < ?)
+        OR
+        (split_part(key, ':', 4) LIKE '${DEV_BUCKET_PREFIX}%'
+          AND substr(split_part(key, ':', 4), ${DEV_BUCKET_PREFIX.length + 1})
+              ~ '^[0-9]+$'
+          AND substr(split_part(key, ':', 4), ${DEV_BUCKET_PREFIX.length + 1})::bigint < ?)
       `,
-      [dailyCutoff, monthlyCutoff],
+      [dailyCutoff, monthlyCutoff, this.devCutoffBucket()],
       'run',
     );
 
@@ -63,6 +77,13 @@ export class QuotaCleanupTask {
     const d = new Date();
     d.setUTCDate(d.getUTCDate() - DAILY_GRACE_DAYS);
     return d.toISOString().slice(0, 10).replace(/-/g, '');
+  }
+
+  /** Oldest dev bucket still worth keeping: one hour back, in bucket units. */
+  private devCutoffBucket(): number {
+    return Math.floor(
+      (Date.now() / 1000 - DEV_GRACE_SECONDS) / DEV_PERIOD_SECONDS,
+    );
   }
 
   private monthlyCutoffYYYYMM(): string {

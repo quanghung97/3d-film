@@ -132,12 +132,18 @@ describe('Life Map — interpretations (e2e, F05)', () => {
           label: 'e2e-lifemap',
         })
       ).token;
-    tokens.main = await make(lifeMapUserId, `e2e-lifemap-main-${STAMP}@example.com`);
+    tokens.main = await make(
+      lifeMapUserId,
+      `e2e-lifemap-main-${STAMP}@example.com`,
+    );
     tokens.journal = await make(
       journalUserId,
       `e2e-lifemap-journal-${STAMP}@example.com`,
     );
-    tokens.free = await make(freeUserId, `e2e-lifemap-free-${STAMP}@example.com`);
+    tokens.free = await make(
+      freeUserId,
+      `e2e-lifemap-free-${STAMP}@example.com`,
+    );
   });
 
   afterAll(async () => {

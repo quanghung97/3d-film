@@ -50,6 +50,7 @@ describe('ResidueCheckerService.verify', () => {
         }),
       }),
     };
+    em.execute = em.getConnection().execute;
     return { em, queried };
   }
 
@@ -163,9 +164,7 @@ describe('ResidueCheckerService.verify', () => {
     // A checker that treats "the query blew up" as "nothing found" would
     // certify an unpurged account. That is the worst possible failure mode.
     const em = {
-      getConnection: () => ({
-        execute: jest.fn(() => Promise.reject(new Error('connection lost'))),
-      }),
+      execute: jest.fn(() => Promise.reject(new Error('connection lost'))),
     };
     const service = await buildService(em);
 

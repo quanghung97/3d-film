@@ -18,6 +18,39 @@ void main() {
     });
   }
 
+  testWidgets('a read-only field reports taps without taking the keyboard', (
+    tester,
+  ) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      _harness(
+        AppInput(
+          type: AppInputType.calendar,
+          readOnly: true,
+          onTap: () => taps++,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final field = tester.widget<TextField>(find.byKey(AppInputKey.field));
+    expect(field.readOnly, isTrue);
+
+    await tester.tap(find.byKey(AppInputKey.field));
+    await tester.pumpAndSettle();
+    expect(taps, 1);
+  });
+
+  testWidgets('stays editable by default', (tester) async {
+    await tester.pumpWidget(_harness(const AppInput()));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<TextField>(find.byKey(AppInputKey.field)).readOnly,
+      isFalse,
+    );
+  });
+
   testWidgets('shows the placeholder when empty', (tester) async {
     await tester.pumpWidget(
       _harness(const AppInput(placeholder: '28 / 09 / 1996')),

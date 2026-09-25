@@ -67,10 +67,7 @@ void main() {
     expect(state.gender, isNull);
     expect(state.sexualOrientation, isNull);
     expect(state.canContinue, isFalse);
-    expect(
-      state.copyWith(gender: Gender.female).canContinue,
-      isFalse,
-    );
+    expect(state.copyWith(gender: Gender.female).canContinue, isFalse);
     expect(
       state
           .copyWith(
@@ -94,7 +91,10 @@ void main() {
     final readingLength = _user(next: OnboardingCheckpoint.readingLength);
     final consent = _user(next: OnboardingCheckpoint.consent);
 
-    expect(profile.computedNextRequiredCheckpoint, OnboardingCheckpoint.profile);
+    expect(
+      profile.computedNextRequiredCheckpoint,
+      OnboardingCheckpoint.profile,
+    );
     expect(
       birthDate.computedNextRequiredCheckpoint,
       OnboardingCheckpoint.birthDate,
@@ -124,7 +124,9 @@ void main() {
       OnboardingCheckpoint.consent,
     );
     expect(
-      consent.copyWith(hasCompletedOnboarding: true).computedNextRequiredCheckpoint,
+      consent
+          .copyWith(hasCompletedOnboarding: true)
+          .computedNextRequiredCheckpoint,
       isNull,
     );
     expect(
@@ -135,18 +137,8 @@ void main() {
 
   test('validates the required data for every onboarding step', () {
     expect(const OnboardingState().canContinue, isFalse);
-    expect(
-      const OnboardingState(
-        currentPage: 1,
-      ).canContinue,
-      isFalse,
-    );
-    expect(
-      const OnboardingState(
-        currentPage: 1,
-      ).canContinue,
-      isFalse,
-    );
+    expect(const OnboardingState(currentPage: 1).canContinue, isFalse);
+    expect(const OnboardingState(currentPage: 1).canContinue, isFalse);
     expect(
       OnboardingState(
         currentPage: 1,
@@ -171,10 +163,7 @@ void main() {
       ).canContinue,
       isTrue,
     );
-    expect(
-      const OnboardingState(currentPage: 4).canContinue,
-      isFalse,
-    );
+    expect(const OnboardingState(currentPage: 4).canContinue, isFalse);
     expect(
       const OnboardingState(
         currentPage: 4,
@@ -185,28 +174,25 @@ void main() {
     expect(
       const OnboardingState(
         currentPage: 5,
-        interests: <OnboardingInterest>[],
+        interests: <InterpretationDomain>[],
       ).canContinue,
       isFalse,
     );
     expect(
       const OnboardingState(
         currentPage: 5,
-        interests: <OnboardingInterest>[OnboardingInterest.career],
+        interests: <InterpretationDomain>[InterpretationDomain.career],
       ).canContinue,
       isTrue,
     );
     expect(
       const OnboardingState(
         currentPage: 6,
-        interests: <OnboardingInterest>[],
+        interests: <InterpretationDomain>[],
       ).canContinue,
       isFalse,
     );
-    expect(
-      const OnboardingState(currentPage: 8).canContinue,
-      isFalse,
-    );
+    expect(const OnboardingState(currentPage: 8).canContinue, isFalse);
     expect(
       const OnboardingState(currentPage: 8, consentAccepted: true).canContinue,
       isTrue,
@@ -241,22 +227,25 @@ void main() {
     await bloc.close();
   });
 
-  test('advances only to the next step after a checkpoint submission', () async {
-    final repository = _ScriptedOnboardingRepository(
-      onSubmit: (_) async => OnboardingSubmitResult.intermediate(
-        _user(next: OnboardingCheckpoint.consent),
-      ),
-    );
-    final bloc = _bloc(repository);
+  test(
+    'advances only to the next step after a checkpoint submission',
+    () async {
+      final repository = _ScriptedOnboardingRepository(
+        onSubmit: (_) async => OnboardingSubmitResult.intermediate(
+          _user(next: OnboardingCheckpoint.consent),
+        ),
+      );
+      final bloc = _bloc(repository);
 
-    await _completeProfileInputs(bloc);
-    bloc.add(const OnboardingEvent.continueRequested());
-    await _settleBloc();
+      await _completeProfileInputs(bloc);
+      bloc.add(const OnboardingEvent.continueRequested());
+      await _settleBloc();
 
-    expect(bloc.state.currentPage, 1);
+      expect(bloc.state.currentPage, 1);
 
-    await bloc.close();
-  });
+      await bloc.close();
+    },
+  );
 
   test('submits only the active birth-date checkpoint', () async {
     final repository = _ScriptedOnboardingRepository(
@@ -296,6 +285,7 @@ void main() {
         latitude: 21.0285,
         longitude: 105.8542,
         city: 'Hanoi',
+        timezone: 'Europe/Paris',
       );
 
       bloc
@@ -307,7 +297,7 @@ void main() {
       final submission = repository.submissions.single;
       expect(submission.checkpoint, OnboardingCheckpoint.birthPlace);
       expect(submission.birthCity, 'Hanoi');
-      expect(submission.timezone, AppConstants.onboardingDefaultTimezone);
+      expect(submission.timezone, 'Europe/Paris');
       expect(submission.birthLatitude, place.latitude);
       expect(submission.birthLongitude, place.longitude);
       expect(submission.birthTime, isNull);
@@ -416,14 +406,14 @@ void main() {
       ..add(const OnboardingEvent.pageChanged(5))
       ..add(
         const OnboardingEvent.interestToggled(
-          interest: OnboardingInterest.health,
+          interest: InterpretationDomain.health,
         ),
       )
       ..add(const OnboardingEvent.continueRequested());
     await _settleBloc();
 
     expect(repository.submissions, isEmpty);
-    expect(bloc.state.interests, [OnboardingInterest.health]);
+    expect(bloc.state.interests, [InterpretationDomain.health]);
     expect(bloc.state.currentPage, 6);
 
     await bloc.close();
@@ -434,7 +424,7 @@ void main() {
       onSubmit: (_) async => OnboardingSubmitResult.intermediate(
         _user(
           next: OnboardingCheckpoint.readingLength,
-          interests: const [OnboardingInterest.finance],
+          interests: const [InterpretationDomain.finance],
           readingVoice: ReadingVoiceEnum.practicalCoach,
         ),
       ),
@@ -445,7 +435,7 @@ void main() {
       ..add(const OnboardingEvent.pageChanged(6))
       ..add(
         const OnboardingEvent.interestToggled(
-          interest: OnboardingInterest.finance,
+          interest: InterpretationDomain.finance,
         ),
       )
       ..add(
@@ -458,7 +448,7 @@ void main() {
 
     final submission = repository.submissions.single;
     expect(submission.checkpoint, OnboardingCheckpoint.preferences);
-    expect(submission.selectedInterest, OnboardingInterest.finance);
+    expect(submission.selectedInterest, InterpretationDomain.finance);
     expect(submission.readingVoice, ReadingVoiceEnum.practicalCoach);
     expect(submission.readingLength, isNull);
     expect(bloc.state.currentPage, 7);
@@ -477,9 +467,7 @@ void main() {
     bloc
       ..add(const OnboardingEvent.pageChanged(7))
       ..add(
-        const OnboardingEvent.readingLengthChanged(
-          ReadingDepthEnum.balanced,
-        ),
+        const OnboardingEvent.readingLengthChanged(ReadingDepthEnum.balanced),
       )
       ..add(const OnboardingEvent.continueRequested());
     await _settleBloc();
@@ -579,7 +567,7 @@ void main() {
       birthTimezone: 'Asia/Ho_Chi_Minh',
       birthLatitude: 21.0285,
       birthLongitude: 105.8542,
-      interests: const [OnboardingInterest.career],
+      interests: const [InterpretationDomain.career],
     );
     response.complete(OnboardingSubmitResult.intermediate(canonical));
     await _settleBloc();
@@ -590,7 +578,7 @@ void main() {
     expect(bloc.state.name, 'Canonical Linh');
     expect(bloc.state.birthCity, 'Hanoi');
     expect(bloc.state.birthPlace, isNull);
-    expect(bloc.state.interests, [OnboardingInterest.career]);
+    expect(bloc.state.interests, [InterpretationDomain.career]);
     expect(store.updatedUsers, [canonical]);
 
     await bloc.close();
@@ -688,7 +676,7 @@ void main() {
           _user(
             next: OnboardingCheckpoint.preferences,
             birthTimeKnowledge: BirthTimeKnowledge.unknown,
-            interests: const [OnboardingInterest.love],
+            interests: const [InterpretationDomain.love],
           ),
         ),
       );
@@ -706,7 +694,7 @@ void main() {
 
       expect(bloc.state.currentPage, 5);
       expect(bloc.state.birthTime, isNull);
-      expect(bloc.state.interests, [OnboardingInterest.love]);
+      expect(bloc.state.interests, [InterpretationDomain.love]);
 
       await bloc.close();
     },
@@ -738,7 +726,7 @@ void main() {
       final corrected = _user(
         next: OnboardingCheckpoint.readingLength,
         name: 'Corrected Linh',
-        interests: const [OnboardingInterest.finance],
+        interests: const [InterpretationDomain.finance],
         readingVoice: ReadingVoiceEnum.practicalCoach,
       );
       final repository = _ScriptedOnboardingRepository(
@@ -751,7 +739,7 @@ void main() {
           OnboardingEvent.initialized(
             user: _user(
               next: OnboardingCheckpoint.readingLength,
-              interests: const [OnboardingInterest.finance],
+              interests: const [InterpretationDomain.finance],
               readingVoice: ReadingVoiceEnum.practicalCoach,
             ),
           ),
@@ -766,7 +754,7 @@ void main() {
         OnboardingCheckpoint.profile,
       );
       expect(bloc.state.currentPage, 1);
-      expect(bloc.state.interests, [OnboardingInterest.finance]);
+      expect(bloc.state.interests, [InterpretationDomain.finance]);
       expect(bloc.state.readingVoice, ReadingVoiceEnum.practicalCoach);
 
       await bloc.close();
@@ -789,7 +777,7 @@ void main() {
 
       // An empty canonical list means "not answered yet", so it must not wipe
       // the preselected interest and leave Continue disabled at step 6.
-      expect(bloc.state.interests, [OnboardingInterest.spiritual]);
+      expect(bloc.state.interests, [InterpretationDomain.spiritual]);
 
       await bloc.close();
     },
@@ -877,7 +865,7 @@ UserEntity _user({
   BirthTimeKnowledge? birthTimeKnowledge,
   int? birthHour,
   int? birthMinute,
-  List<OnboardingInterest>? interests,
+  List<InterpretationDomain>? interests,
   ReadingVoiceEnum? readingVoice,
   ReadingDepthEnum? readingLength,
 }) {
@@ -900,7 +888,8 @@ UserEntity _user({
           ? BirthTimeKnowledge.unknown
           : null);
   final resolvedInterests =
-      interests ?? (preferencesCompleted ? const [OnboardingInterest.spiritual] : null);
+      interests ??
+      (preferencesCompleted ? const [InterpretationDomain.spiritual] : null);
   final resolvedReadingVoice =
       readingVoice ??
       (preferencesCompleted ? ReadingVoiceEnum.digitalSoulmate : null);
@@ -913,30 +902,31 @@ UserEntity _user({
     name: name ?? (profileCompleted ? 'Linh' : null),
     email: email,
     gender: gender ?? (profileCompleted ? Gender.male : null),
-    sexualOrientation: sexualOrientation ??
+    sexualOrientation:
+        sexualOrientation ??
         (profileCompleted ? SexualOrientation.heterosexual : null),
-    profileSubmittedAt: profileCompleted
-        ? DateTime.utc(2026, 9, 11)
-        : null,
-    birthDate: birthDate ??
-        (birthDateCompleted ? DateTime.utc(1990) : null),
+    profileSubmittedAt: profileCompleted ? DateTime.utc(2026, 9, 11) : null,
+    birthDate: birthDate ?? (birthDateCompleted ? DateTime.utc(1990) : null),
     birthCity: birthCity ?? (placeCompleted ? 'Hanoi' : null),
-    birthTimezone: birthTimezone ??
-        (placeCompleted ? 'Asia/Ho_Chi_Minh' : null),
+    birthTimezone:
+        birthTimezone ?? (placeCompleted ? 'Asia/Ho_Chi_Minh' : null),
     birthLatitude: birthLatitude,
     birthLongitude: birthLongitude,
     birthTimeKnowledge: resolvedKnowledge,
-    birthHour: birthHour ??
+    birthHour:
+        birthHour ??
         (preferencesCompleted && resolvedKnowledge == BirthTimeKnowledge.known
             ? 8
             : null),
-    birthMinute: birthMinute ??
+    birthMinute:
+        birthMinute ??
         (preferencesCompleted && resolvedKnowledge == BirthTimeKnowledge.known
             ? 30
             : null),
     interests: resolvedInterests,
     readingVoice: resolvedReadingVoice,
-    readingLength: readingLength ??
+    readingLength:
+        readingLength ??
         (readingLengthCompleted ? ReadingDepthEnum.brief : null),
     nextRequiredCheckpoint: next,
   );

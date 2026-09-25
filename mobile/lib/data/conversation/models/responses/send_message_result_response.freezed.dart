@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'send_message_result_response.dart';
@@ -9,6 +9,7 @@ part of 'send_message_result_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -33,16 +34,21 @@ $SendMessageResultResponseCopyWith<SendMessageResultResponse> get copyWith => _$
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SendMessageResultResponse&&(identical(other.conversationId, conversationId) || other.conversationId == conversationId)&&(identical(other.userMessageId, userMessageId) || other.userMessageId == userMessageId)&&(identical(other.assistantMessageId, assistantMessageId) || other.assistantMessageId == assistantMessageId)&&(identical(other.generationStatus, generationStatus) || other.generationStatus == generationStatus)&&(identical(other.latestEventSequence, latestEventSequence) || other.latestEventSequence == latestEventSequence));
+  final _this = this as SendMessageResultResponse;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SendMessageResultResponse&&(identical(other.conversationId, _this.conversationId) || other.conversationId == _this.conversationId)&&(identical(other.userMessageId, _this.userMessageId) || other.userMessageId == _this.userMessageId)&&(identical(other.assistantMessageId, _this.assistantMessageId) || other.assistantMessageId == _this.assistantMessageId)&&(identical(other.generationStatus, _this.generationStatus) || other.generationStatus == _this.generationStatus)&&(identical(other.latestEventSequence, _this.latestEventSequence) || other.latestEventSequence == _this.latestEventSequence));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,conversationId,userMessageId,assistantMessageId,generationStatus,latestEventSequence);
+int get hashCode {
+  final _this = this as SendMessageResultResponse;
+  return Object.hash(runtimeType,_this.conversationId,_this.userMessageId,_this.assistantMessageId,_this.generationStatus,_this.latestEventSequence);
+}
 
 @override
 String toString() {
-  return 'SendMessageResultResponse(conversationId: $conversationId, userMessageId: $userMessageId, assistantMessageId: $assistantMessageId, generationStatus: $generationStatus, latestEventSequence: $latestEventSequence)';
+  final _this = this as SendMessageResultResponse;
+  return 'SendMessageResultResponse(conversationId: ${_this.conversationId}, userMessageId: ${_this.userMessageId}, assistantMessageId: ${_this.assistantMessageId}, generationStatus: ${_this.generationStatus}, latestEventSequence: ${_this.latestEventSequence})';
 }
 
 
@@ -71,7 +77,7 @@ class _$SendMessageResultResponseCopyWithImpl<$Res>
 /// Create a copy of SendMessageResultResponse
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? conversationId = null,Object? userMessageId = null,Object? assistantMessageId = null,Object? generationStatus = null,Object? latestEventSequence = null,}) {
-  return _then(_self.copyWith(
+  return _then(SendMessageResultResponse(
 conversationId: null == conversationId ? _self.conversationId : conversationId // ignore: cast_nullable_to_non_nullable
 as String,userMessageId: null == userMessageId ? _self.userMessageId : userMessageId // ignore: cast_nullable_to_non_nullable
 as String,assistantMessageId: null == assistantMessageId ? _self.assistantMessageId : assistantMessageId // ignore: cast_nullable_to_non_nullable
@@ -245,16 +251,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SendMessageResultResponse&&(identical(other.conversationId, conversationId) || other.conversationId == conversationId)&&(identical(other.userMessageId, userMessageId) || other.userMessageId == userMessageId)&&(identical(other.assistantMessageId, assistantMessageId) || other.assistantMessageId == assistantMessageId)&&(identical(other.generationStatus, generationStatus) || other.generationStatus == generationStatus)&&(identical(other.latestEventSequence, latestEventSequence) || other.latestEventSequence == latestEventSequence));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SendMessageResultResponse&&(identical(other.conversationId, conversationId) || other.conversationId == conversationId)&&(identical(other.userMessageId, userMessageId) || other.userMessageId == userMessageId)&&(identical(other.assistantMessageId, assistantMessageId) || other.assistantMessageId == assistantMessageId)&&(identical(other.generationStatus, generationStatus) || other.generationStatus == generationStatus)&&(identical(other.latestEventSequence, latestEventSequence) || other.latestEventSequence == latestEventSequence));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,conversationId,userMessageId,assistantMessageId,generationStatus,latestEventSequence);
+int get hashCode {
+    return Object.hash(runtimeType,conversationId,userMessageId,assistantMessageId,generationStatus,latestEventSequence);
+}
 
 @override
 String toString() {
-  return 'SendMessageResultResponse(conversationId: $conversationId, userMessageId: $userMessageId, assistantMessageId: $assistantMessageId, generationStatus: $generationStatus, latestEventSequence: $latestEventSequence)';
+    return 'SendMessageResultResponse(conversationId: $conversationId, userMessageId: $userMessageId, assistantMessageId: $assistantMessageId, generationStatus: $generationStatus, latestEventSequence: $latestEventSequence)';
 }
 
 

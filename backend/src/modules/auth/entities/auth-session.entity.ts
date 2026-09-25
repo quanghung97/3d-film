@@ -14,8 +14,7 @@ import { EntitySchema } from '@mikro-orm/core';
  * one indexed statement.
  *
  * `rotatedFrom` is retained for forensics only — nothing on the request path
- * walks it, so it deliberately carries no index (database reference lists
- * exactly four indexes for this table; `rotatedFrom` is not one of them).
+ * walks it, so it deliberately carries no index.
  *
  * No FK on `userId` — an `on delete cascade` would make the `users` row
  * deletion do implicit work, and the design forbids relying on cascades for
@@ -26,6 +25,7 @@ export class AuthSession {
   id!: string;
   userId!: string;
   familyId!: string;
+  installationId?: string | null;
   refreshTokenHash!: Buffer;
   expiresAt!: Date;
   revokedAt?: Date | null;
@@ -45,6 +45,10 @@ export const authSessionSchema = new EntitySchema<AuthSession>({
   ],
   indexes: [
     { name: 'auth_sessions_user_id_index', properties: ['userId'] },
+    {
+      name: 'auth_sessions_installation_id_index',
+      properties: ['installationId'],
+    },
     // Global (all-device) invalidation: `UPDATE ... WHERE user_id = ? AND
     // revoked_at IS NULL` — the index above serves it.
     { name: 'auth_sessions_family_id_index', properties: ['familyId'] },
@@ -56,6 +60,11 @@ export const authSessionSchema = new EntitySchema<AuthSession>({
     id: { type: 'uuid', primary: true, defaultRaw: 'gen_random_uuid()' },
     userId: { type: 'uuid', fieldName: 'user_id' },
     familyId: { type: 'uuid', fieldName: 'family_id' },
+    installationId: {
+      type: 'text',
+      fieldName: 'installation_id',
+      nullable: true,
+    },
     refreshTokenHash: { type: 'Buffer', fieldName: 'refresh_token_hash' },
     expiresAt: { type: 'Date', fieldName: 'expires_at' },
     revokedAt: { type: 'Date', fieldName: 'revoked_at', nullable: true },

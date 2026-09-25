@@ -30,11 +30,20 @@ describe('BirthPlaceSearchService', () => {
               osm_id: 19446790,
               osm_key: 'place',
               osm_value: 'town',
-              name: 'Tiên Điền',
-              state: 'Hà Tĩnh',
-              country: 'Việt Nam',
+              name: 'Tokyo',
+              country: 'Japan',
             },
-            geometry: { coordinates: [105.7951974, 18.6591211] },
+            geometry: { coordinates: [139.6503, 35.6762] },
+          },
+          {
+            properties: {
+              osm_id: 334247,
+              osm_key: 'place',
+              osm_value: 'city',
+              name: 'Paris',
+              country: 'France',
+            },
+            geometry: { coordinates: [2.3522, 48.8566] },
           },
           {
             properties: {
@@ -49,22 +58,32 @@ describe('BirthPlaceSearchService', () => {
       }),
     });
 
-    const results = await service.search(' Tiên Điền ');
+    const results = await service.search(' Tokyo ');
 
     expect(results).toEqual([
       {
         placeId: 19446790,
-        displayName: 'Tiên Điền, Hà Tĩnh, Việt Nam',
-        latitude: 18.6591211,
-        longitude: 105.7951974,
-        city: 'Tiên Điền',
-        country: 'Việt Nam',
+        displayName: 'Tokyo, Japan',
+        latitude: 35.6762,
+        longitude: 139.6503,
+        timezone: 'Asia/Tokyo',
+        city: 'Tokyo',
+        country: 'Japan',
+      },
+      {
+        placeId: 334247,
+        displayName: 'Paris, France',
+        latitude: 48.8566,
+        longitude: 2.3522,
+        timezone: 'Europe/Paris',
+        city: 'Paris',
+        country: 'France',
       },
     ]);
 
     const [url, init] = (global.fetch as jest.Mock).mock.calls[0];
     expect(new URL(url).toString()).toContain('https://photon.komoot.io/api/?');
-    expect(new URL(url).searchParams.get('q')).toBe('Tiên Điền');
+    expect(new URL(url).searchParams.get('q')).toBe('Tokyo');
     expect(new URL(url).searchParams.get('limit')).toBe('7');
     expect(init.headers).toEqual(
       expect.objectContaining({

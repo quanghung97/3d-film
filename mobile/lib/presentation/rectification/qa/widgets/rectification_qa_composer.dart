@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
@@ -30,11 +28,15 @@ class RectificationQaComposer extends StatelessWidget {
   final bool isSending;
   final ValueChanged<String> onSend;
 
-  bool _canSend(String text) => enabled && !isSending && text.trim().isNotEmpty;
+  bool _canSend(String text) {
+    return enabled && !isSending && text.trim().isNotEmpty;
+  }
 
   void _submit() {
     final text = controller.text;
+
     if (!_canSend(text)) return;
+
     onSend(text);
     controller.clear();
   }
@@ -45,37 +47,30 @@ class RectificationQaComposer extends StatelessWidget {
     final colors = context.appColors;
     final body = context.textTheme.body;
 
-    // `#FEF6DF` has no bound Figma variable on this layer (unlike the
-    // text-field/send-button fills below it) and no matching semantic token
-    // exists in the generated palette — kept as a literal, same exception
-    // already used for tokenless fills in `ConversationComposeInputBar`.
-    const fill = Color(0xFFFEF6DF);
+    final inactiveBorder = _inputBorder(color: Colors.transparent);
 
-    return ClipRRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10.r, sigmaY: 10.r),
+    final focusedBorder = _inputBorder(color: colors.border.strong);
+
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs,
+      ).copyWith(bottom: AppSpacing.xs),
+      child: ClipRect(
         child: Container(
           padding: EdgeInsets.symmetric(
             horizontal: AppSpacing.lg,
             vertical: AppSpacing.md,
           ),
           decoration: BoxDecoration(
-            color: fill,
             border: Border.all(color: colors.border.strong, width: 1.r),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Expanded(
-                child: Container(
+                child: ConstrainedBox(
                   key: RectificationKey.qaComposerFieldWrapper,
                   constraints: BoxConstraints(minHeight: 44.r),
-                  padding: EdgeInsets.fromLTRB(12.r, 0, 16.r, 0),
-                  decoration: BoxDecoration(
-                    color: colors.input.background,
-                    borderRadius: BorderRadius.circular(AppRadius.xxs),
-                    border: Border.all(color: colors.border.strong, width: 1.r),
-                  ),
                   child: TextField(
                     key: RectificationKey.qaComposerField,
                     controller: controller,
@@ -84,26 +79,31 @@ class RectificationQaComposer extends StatelessWidget {
                     maxLines: 4,
                     textInputAction: TextInputAction.send,
                     onSubmitted: (_) => _submit(),
-                    onTapOutside: (_) => FocusScope.of(context).unfocus(),
+                    onTapOutside: (_) {
+                      FocusScope.of(context).unfocus();
+                    },
                     style: body.text4Medium.copyWith(
                       color: colors.text.darkBlue.primary,
                     ),
                     decoration: InputDecoration(
                       isCollapsed: true,
-                      // `isCollapsed` zeroes the decorator's own vertical
-                      // padding and the wrapper has none either, so without
-                      // this the one-line field sat at the top of the 44-high
-                      // box. 12 = (44 - 18pt line - 2px border) / 2.
-                      contentPadding: EdgeInsets.symmetric(vertical: 12.r),
-                      border: InputBorder.none,
-                      // The placeholder is long enough to wrap onto a second
-                      // line at this width, which inflated the collapsed field
-                      // past 44 and pushed the input line off centre.
+                      filled: true,
+                      fillColor: colors.input.background,
+                      contentPadding: EdgeInsets.fromLTRB(
+                        12.r,
+                        12.r,
+                        16.r,
+                        12.r,
+                      ),
                       hintMaxLines: 1,
                       hintText: l10n.rectificationQaComposerPlaceholder,
                       hintStyle: body.text4Medium.copyWith(
                         color: colors.text.placeholder,
                       ),
+                      border: inactiveBorder,
+                      enabledBorder: inactiveBorder,
+                      disabledBorder: inactiveBorder,
+                      focusedBorder: focusedBorder,
                     ),
                   ),
                 ),
@@ -111,15 +111,24 @@ class RectificationQaComposer extends StatelessWidget {
               SizedBox(width: AppSpacing.sm),
               ValueListenableBuilder<TextEditingValue>(
                 valueListenable: controller,
-                builder: (_, value, _) => _SendButton(
-                  enabled: _canSend(value.text),
-                  onPressed: _submit,
-                ),
+                builder: (_, value, _) {
+                  return _SendButton(
+                    enabled: _canSend(value.text),
+                    onPressed: _submit,
+                  );
+                },
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  OutlineInputBorder _inputBorder({required Color color}) {
+    return OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppRadius.xxs),
+      borderSide: BorderSide(color: color, width: 1.r),
     );
   }
 }
@@ -146,12 +155,14 @@ class _SendButton extends StatelessWidget {
             key: RectificationKey.qaComposerSendButton,
             borderRadius: BorderRadius.circular(AppRadius.xxs),
             onTap: enabled ? onPressed : null,
-            child: Assets.icons.iconArrowUpRight.svg(
-              width: 24.r,
-              height: 24.r,
-              colorFilter: ColorFilter.mode(
-                colors.text.darkBlue.primary,
-                BlendMode.srcIn,
+            child: Center(
+              child: Assets.icons.iconSend.svg(
+                width: 24.r,
+                height: 24.r,
+                colorFilter: ColorFilter.mode(
+                  colors.text.darkBlue.primary,
+                  BlendMode.srcIn,
+                ),
               ),
             ),
           ),

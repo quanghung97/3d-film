@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Mobile';
+  String get appTitle => 'Lifelight';
 
   @override
   String get homeTitle => 'Home';
@@ -29,13 +29,670 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTransitOverviewTitle => 'Transit overview';
 
   @override
-  String get homeTransitMoonTitle => 'Moon in Rohini';
+  String homeTransitTitle(String planet, String position) {
+    return '$planet in $position';
+  }
 
   @override
-  String get homeTransitMoonSubtitle => 'Emotional abundance & harmony';
+  String get homeTransitReadingSignChange => 'Entering a new sign';
 
   @override
-  String get homeTransitMoonTiming => 'Active next 14h';
+  String get homeTransitReadingNakshatraChange => 'Entering a new nakshatra';
+
+  @override
+  String get homeTransitReadingPadaChange => 'Moving into a new pada';
+
+  @override
+  String get homeTransitReadingRetrograde => 'Turning retrograde';
+
+  @override
+  String get homeTransitReadingDirect => 'Resuming direct motion';
+
+  @override
+  String get homeTransitReadingUnknown => 'Transit shift';
+
+  @override
+  String homeTransitReadingWesternSignChange(String sign) {
+    return 'Entering $sign';
+  }
+
+  @override
+  String homeTransitReadingWesternWithinSign(String sign) {
+    return 'Moving through $sign';
+  }
+
+  @override
+  String transitDetailEventMovementSign(
+    String planet,
+    String fromSign,
+    String toSign,
+  ) {
+    return '$planet moved from $fromSign to $toSign.';
+  }
+
+  @override
+  String transitDetailEventMovementSignUnknown(String planet, String toSign) {
+    return '$planet entered $toSign.';
+  }
+
+  @override
+  String transitDetailEventMovementRetrograde(String planet, String sign) {
+    return '$planet turned retrograde in $sign.';
+  }
+
+  @override
+  String transitDetailEventMovementDirect(String planet, String sign) {
+    return '$planet resumed direct motion in $sign.';
+  }
+
+  @override
+  String transitDetailEventMovementUnknown(String planet, String sign) {
+    return '$planet is in $sign and moving through a new phase of the transit.';
+  }
+
+  @override
+  String transitDetailEventReadingUnknown(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet is currently in $sign, bringing the themes of $focus into the context of this sign.';
+  }
+
+  @override
+  String transitDetailEventContextTransition(
+    String planet,
+    String fromPosition,
+    String toPosition,
+  ) {
+    return '$planet moved from $fromPosition to $toPosition, showing the transit shifting from one context into another.';
+  }
+
+  @override
+  String transitDetailEventContextNakshatra(
+    String planet,
+    String nakshatra,
+    String focus,
+  ) {
+    return '$planet is now moving through $nakshatra. This position adds another layer to how the themes of $focus are expressed.';
+  }
+
+  @override
+  String transitDetailEventContextNakshatraRuler(
+    String nakshatra,
+    String ruler,
+    String planet,
+  ) {
+    return '$nakshatra is ruled by $ruler, so the influence of $ruler adds another layer to the transit of $planet.';
+  }
+
+  @override
+  String transitDetailEventContextPada(
+    String planet,
+    String division,
+    String nakshatra,
+  ) {
+    return '$planet is in Pada $division of $nakshatra, further refining how this influence is expressed within the nakshatra.';
+  }
+
+  @override
+  String transitDetailEventMovementVedicNakshatra(
+    String planet,
+    String fromNakshatra,
+    String toNakshatra,
+  ) {
+    return '$planet moved from nakshatra $fromNakshatra to $toNakshatra.';
+  }
+
+  @override
+  String transitDetailEventMovementVedicNakshatraUnknown(
+    String planet,
+    String toNakshatra,
+  ) {
+    return '$planet entered nakshatra $toNakshatra.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicNakshatra(
+    String planet,
+    String fromNakshatra,
+    String toNakshatra,
+    String sign,
+    String focus,
+  ) {
+    return '$planet moved from $fromNakshatra to $toNakshatra in $sign. The transit remains within the same sign, while the themes of $focus now take on the tone of $toNakshatra.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicNakshatraUnknown(
+    String planet,
+    String toNakshatra,
+    String sign,
+    String focus,
+  ) {
+    return '$planet is now in $toNakshatra within $sign. The themes of $focus are therefore being expressed through the tone of this nakshatra.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicNakshatraRuler(
+    String toNakshatra,
+    String ruler,
+  ) {
+    return '$toNakshatra is ruled by $ruler, so the influence of $ruler adds another layer to how this transit is expressed.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicNakshatraPada(
+    String planet,
+    String pada,
+    String toNakshatra,
+  ) {
+    return '$planet is now in Pada $pada of $toNakshatra, refining how the influence of this nakshatra is expressed.';
+  }
+
+  @override
+  String transitDetailEventMovementVedicPada(
+    String planet,
+    String fromPada,
+    String toPada,
+    String nakshatra,
+  ) {
+    return '$planet moved from Pada $fromPada to Pada $toPada of $nakshatra.';
+  }
+
+  @override
+  String transitDetailEventMovementVedicPadaUnknown(
+    String planet,
+    String toPada,
+    String nakshatra,
+  ) {
+    return '$planet entered Pada $toPada of $nakshatra.';
+  }
+
+  @override
+  String transitDetailEventMovementVedicPadaNoNumber(
+    String planet,
+    String nakshatra,
+  ) {
+    return '$planet changed Pada within $nakshatra.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicPada(
+    String planet,
+    String fromPada,
+    String toPada,
+    String nakshatra,
+    String sign,
+    String focus,
+  ) {
+    return '$planet moved from Pada $fromPada to Pada $toPada of $nakshatra in $sign. This is a subtler shift within the same nakshatra, changing how the themes of $focus are expressed.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicPadaUnknown(
+    String planet,
+    String nakshatra,
+    String sign,
+    String focus,
+  ) {
+    return '$planet is now in a new Pada of $nakshatra in $sign. This position further refines how the themes of $focus are expressed without changing the nakshatra.';
+  }
+
+  @override
+  String get transitDetailEventGuidance =>
+      'Use this change as a point of reflection on the themes this planet is bringing into focus.';
+
+  @override
+  String transitDetailAspectReadingVedic(
+    String aspecting,
+    String aspectingSign,
+    String house,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting in $aspectingSign casts its $house Drishti toward $aspected in $aspectedSign. This casting places the themes of $aspecting in direct relationship with the themes of $aspected.';
+  }
+
+  @override
+  String homeTransitTimingHours(int count) {
+    return 'Active next ${count}h';
+  }
+
+  @override
+  String get transitDetailClose => 'Close transit detail';
+
+  @override
+  String get transitDetailWesternNorthNode => 'North Node';
+
+  @override
+  String get transitDetailWesternSouthNode => 'South Node';
+
+  @override
+  String get transitDetailFocusSun => 'purpose, vitality, and self-expression';
+
+  @override
+  String get transitDetailFocusMoon =>
+      'emotions, security, and how you respond';
+
+  @override
+  String get transitDetailFocusMercury =>
+      'thinking, communication, and how you process information';
+
+  @override
+  String get transitDetailFocusVenus =>
+      'relationships, harmony, and what you value';
+
+  @override
+  String get transitDetailFocusMars =>
+      'drive, action, and how you use your energy';
+
+  @override
+  String get transitDetailFocusJupiter =>
+      'growth, beliefs, and how you search for meaning';
+
+  @override
+  String get transitDetailFocusSaturn =>
+      'responsibility, limits, and what needs to be built with care';
+
+  @override
+  String get transitDetailFocusRahu =>
+      'ambition, attention, and experiences you feel drawn toward';
+
+  @override
+  String get transitDetailFocusKetu =>
+      'release, detachment, and what has become familiar';
+
+  @override
+  String get transitDetailFocusUranus =>
+      'change, freedom, and the need to do things differently';
+
+  @override
+  String get transitDetailFocusNeptune =>
+      'intuition, ideals, and what is not yet fully clear';
+
+  @override
+  String get transitDetailFocusPluto =>
+      'transformation, power, and deeper change';
+
+  @override
+  String get transitDetailFocusUnknown =>
+      'the themes this planet is bringing into focus';
+
+  @override
+  String transitDetailEventMovementWesternWithinSign(
+    String planet,
+    String sign,
+  ) {
+    return '$planet continues through $sign.';
+  }
+
+  @override
+  String transitDetailEventReadingWesternSignChange(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet has entered $sign, bringing the themes of $focus into a new context.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicSignChange(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet has entered $sign, opening a new context for the themes of $focus.';
+  }
+
+  @override
+  String transitDetailEventReadingWesternRetrograde(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet has turned retrograde in $sign, bringing the themes of $focus back into closer review.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicRetrograde(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet has turned retrograde in $sign, bringing the themes of $focus back into focus for closer review.';
+  }
+
+  @override
+  String transitDetailEventReadingWesternDirect(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet has resumed direct motion in $sign, marking a new phase for the themes of $focus.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicDirect(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet has resumed direct motion in $sign, moving the themes of $focus into a new phase.';
+  }
+
+  @override
+  String transitDetailEventReadingWesternWithinSign(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet is still moving through $sign. The themes of $focus remain in the same sign context, while the transit shifts in emphasis.';
+  }
+
+  @override
+  String get transitDetailEventGuidanceRetrograde =>
+      'Is there something within this theme that is worth revisiting more carefully right now?';
+
+  @override
+  String get transitDetailEventGuidanceDirect =>
+      'Is there something within this theme that now feels ready to move forward?';
+
+  @override
+  String get transitDetailEventGuidanceWesternWithinSign =>
+      'Do you notice any subtle shift within the same overall theme?';
+
+  @override
+  String get transitDetailEventGuidanceVedicNakshatra =>
+      'Notice how the emphasis changes as the planet moves into a new nakshatra.';
+
+  @override
+  String get transitDetailEventGuidanceVedicPada =>
+      'Which smaller detail within this theme deserves a little more attention?';
+
+  @override
+  String transitDetailEventGuidanceUnknown(String focus) {
+    return 'Notice how the themes of $focus may be showing up differently during this phase.';
+  }
+
+  @override
+  String transitDetailAspectReadingWesternJupiterMoon(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting in $aspectingSign is reaching toward $aspected in $aspectedSign. The themes of growth, belief, and meaning carried by $aspecting meet the emotions and inner responses represented by $aspected.';
+  }
+
+  @override
+  String transitDetailAspectReadingVedicJupiterMoon(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting in $aspectingSign casts its ninth Drishti toward $aspected in $aspectedSign. The themes of growth, belief, and meaning carried by $aspecting are directed toward the emotions and inner responses represented by $aspected.';
+  }
+
+  @override
+  String transitDetailAspectSubjects(
+    String castingFocus,
+    String receivingFocus,
+  ) {
+    return 'The themes of $castingFocus are interacting with the themes of $receivingFocus.';
+  }
+
+  @override
+  String get transitDetailAspectGuidanceJupiterMoon =>
+      'Could a wider perspective help you understand what you are feeling more clearly?';
+
+  @override
+  String transitDetailAspectReadingWesternConjunction(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting in $aspectingSign and $aspected in $aspectedSign are bringing their influences together. This connection makes the themes of both planets more prominent at the same time.';
+  }
+
+  @override
+  String transitDetailAspectReadingWesternSextile(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting in $aspectingSign and $aspected in $aspectedSign form a supportive connection. The themes of the two planets tend to cooperate and create room for constructive movement.';
+  }
+
+  @override
+  String transitDetailAspectReadingWesternSquare(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting in $aspectingSign and $aspected in $aspectedSign form a more tense connection. Differences between the themes of the two planets become clearer and may call for a more active response.';
+  }
+
+  @override
+  String transitDetailAspectReadingWesternTrine(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting in $aspectingSign and $aspected in $aspectedSign form a harmonious connection. The themes of the two planets tend to support one another more naturally.';
+  }
+
+  @override
+  String transitDetailAspectReadingWesternOpposition(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting in $aspectingSign and $aspected in $aspectedSign place two influences on opposite sides. This connection highlights the need to see both sides clearly and find balance between their themes.';
+  }
+
+  @override
+  String transitDetailAspectReadingWesternQuincunx(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting in $aspectingSign and $aspected in $aspectedSign form a connection that does not fit together easily. The themes of the two planets may need adjustment to work together more effectively.';
+  }
+
+  @override
+  String transitDetailAspectReadingWesternUnknown(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting in $aspectingSign is connected with $aspected in $aspectedSign. This relationship brings the themes of both planets into focus at the same time.';
+  }
+
+  @override
+  String transitDetailAspectGuidanceVedic(String aspecting, String aspected) {
+    return 'As the influence of $aspecting reaches toward $aspected, which theme feels most emphasized right now?';
+  }
+
+  @override
+  String transitDetailAspectGuidanceWestern(String aspecting, String aspected) {
+    return 'As the themes of $aspecting and $aspected come into focus together, what deserves more of your attention?';
+  }
+
+  @override
+  String get transitDetailReadingLabel => 'What this transit means';
+
+  @override
+  String get transitDetailGuidanceLabel => 'A gentle suggestion';
+
+  @override
+  String homeTransitTimingMinutes(int count) {
+    return 'Active next ${count}m';
+  }
+
+  @override
+  String get homeTransitTimingEnded => 'Just ended';
+
+  @override
+  String homeTransitAspectWesternConjunction(
+    String aspecting,
+    String aspected,
+  ) {
+    return '$aspecting conjunct $aspected';
+  }
+
+  @override
+  String homeTransitAspectWesternSextile(String aspecting, String aspected) {
+    return '$aspecting sextile $aspected';
+  }
+
+  @override
+  String homeTransitAspectWesternSquare(String aspecting, String aspected) {
+    return '$aspecting square $aspected';
+  }
+
+  @override
+  String homeTransitAspectWesternTrine(String aspecting, String aspected) {
+    return '$aspecting trine $aspected';
+  }
+
+  @override
+  String homeTransitAspectWesternOpposition(String aspecting, String aspected) {
+    return '$aspecting opposite $aspected';
+  }
+
+  @override
+  String homeTransitAspectWesternQuincunx(String aspecting, String aspected) {
+    return '$aspecting quincunx $aspected';
+  }
+
+  @override
+  String homeTransitAspectWesternUnknown(String aspecting, String aspected) {
+    return '$aspecting aspects $aspected';
+  }
+
+  @override
+  String homeTransitAspectWesternSubtitle(
+    String aspectingSign,
+    String aspectedSign,
+  ) {
+    return '$aspectingSign ↔ $aspectedSign';
+  }
+
+  @override
+  String homeTransitAspectWesternPeak(String time) {
+    return 'Peak at $time';
+  }
+
+  @override
+  String homeTransitAspectVedicTitle(
+    String aspecting,
+    String ordinal,
+    String aspected,
+  ) {
+    return '$aspecting\'s $ordinal Drishti to $aspected';
+  }
+
+  @override
+  String homeTransitAspectVedicSubtitle(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting in $aspectingSign · $aspected in $aspectedSign';
+  }
+
+  @override
+  String homeTransitAspectVedicExact(String time) {
+    return 'Exact at $time';
+  }
+
+  @override
+  String get astrologyPlanetSun => 'Sun';
+
+  @override
+  String get astrologyPlanetMoon => 'Moon';
+
+  @override
+  String get astrologyPlanetMercury => 'Mercury';
+
+  @override
+  String get astrologyPlanetVenus => 'Venus';
+
+  @override
+  String get astrologyPlanetMars => 'Mars';
+
+  @override
+  String get astrologyPlanetJupiter => 'Jupiter';
+
+  @override
+  String get astrologyPlanetSaturn => 'Saturn';
+
+  @override
+  String get astrologyPlanetRahu => 'Rahu';
+
+  @override
+  String get astrologyPlanetKetu => 'Ketu';
+
+  @override
+  String get astrologyPlanetUranus => 'Uranus';
+
+  @override
+  String get astrologyPlanetNeptune => 'Neptune';
+
+  @override
+  String get astrologyPlanetPluto => 'Pluto';
+
+  @override
+  String get astrologyPlanetUnknown => 'A body';
+
+  @override
+  String get zodiacSignAries => 'Aries';
+
+  @override
+  String get zodiacSignTaurus => 'Taurus';
+
+  @override
+  String get zodiacSignGemini => 'Gemini';
+
+  @override
+  String get zodiacSignCancer => 'Cancer';
+
+  @override
+  String get zodiacSignLeo => 'Leo';
+
+  @override
+  String get zodiacSignVirgo => 'Virgo';
+
+  @override
+  String get zodiacSignLibra => 'Libra';
+
+  @override
+  String get zodiacSignScorpio => 'Scorpio';
+
+  @override
+  String get zodiacSignSagittarius => 'Sagittarius';
+
+  @override
+  String get zodiacSignCapricorn => 'Capricorn';
+
+  @override
+  String get zodiacSignAquarius => 'Aquarius';
+
+  @override
+  String get zodiacSignPisces => 'Pisces';
+
+  @override
+  String get zodiacSignUnknown => 'their sign';
 
   @override
   String get homeRectificationCtaTitle => 'Rectification';
@@ -48,12 +705,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'No rectifications left this month';
 
   @override
-  String homeRectificationQuotaBlockedDescription(String date) {
-    return 'You\'ve used your rectification for this month. You can refine your birth time again from $date.';
+  String homeRectificationQuotaBlockedDescription(String time, String date) {
+    return 'You\'ve used your rectification for this month. You can refine your birth time again at $time $date.';
   }
-
-  @override
-  String get homeRectificationQuotaBlockedDismiss => 'Got it';
 
   @override
   String get notificationScreenTitle => 'Sealed Reply';
@@ -95,7 +749,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get notificationDetailBannerLabel => 'Notice detail';
+  String get notificationDetailBannerLabel => 'Notification details';
 
   @override
   String get notificationDetailClose => 'Close';
@@ -104,6 +758,95 @@ class AppLocalizationsEn extends AppLocalizations {
   String routeNotFound(String route) {
     return 'Not found: $route';
   }
+
+  @override
+  String get lifeMap => 'Life Map';
+
+  @override
+  String get lifeMapTableTitle => 'Chart detail';
+
+  @override
+  String lifeMapHouseNumber(int number) {
+    return 'House $number';
+  }
+
+  @override
+  String get lifeMapHouseName1 => 'Ascendant (Lagna)';
+
+  @override
+  String get lifeMapHouseThemes1 => 'Identity • Appearance • Life Path';
+
+  @override
+  String get lifeMapHouseName2 => 'Wealth House';
+
+  @override
+  String get lifeMapHouseThemes2 => 'Money • Family • Speech';
+
+  @override
+  String get lifeMapHouseName3 => 'Communication House';
+
+  @override
+  String get lifeMapHouseThemes3 => 'Siblings • Skills • Communication';
+
+  @override
+  String get lifeMapHouseName4 => 'Home House';
+
+  @override
+  String get lifeMapHouseThemes4 => 'Home • Mother • Inner Peace';
+
+  @override
+  String get lifeMapHouseName5 => 'Creativity House';
+
+  @override
+  String get lifeMapHouseThemes5 => 'Love • Children • Creativity';
+
+  @override
+  String get lifeMapHouseName6 => 'Service House';
+
+  @override
+  String get lifeMapHouseThemes6 => 'Health • Work • Daily Routine';
+
+  @override
+  String get lifeMapHouseName7 => 'Partnership House';
+
+  @override
+  String get lifeMapHouseThemes7 => 'Marriage • Business • Partnerships';
+
+  @override
+  String get lifeMapHouseName8 => 'Transformation House';
+
+  @override
+  String get lifeMapHouseThemes8 => 'Secrets • Rebirth • Shared Wealth';
+
+  @override
+  String get lifeMapHouseName9 => 'Fortune House';
+
+  @override
+  String get lifeMapHouseThemes9 => 'Dharma • Travel • Spirituality';
+
+  @override
+  String get lifeMapHouseName10 => 'Career House';
+
+  @override
+  String get lifeMapHouseThemes10 => 'Career • Status • Reputation';
+
+  @override
+  String get lifeMapHouseName11 => 'Gains House';
+
+  @override
+  String get lifeMapHouseThemes11 => 'Friends • Goals • Success';
+
+  @override
+  String get lifeMapHouseName12 => 'Liberation House';
+
+  @override
+  String get lifeMapHouseThemes12 => 'Solitude • Spiritual Growth • Letting Go';
+
+  @override
+  String get lifeMapTableClose => 'Close';
+
+  @override
+  String get overview => 'Overview';
 
   @override
   String get bottomNavHome => 'Home';
@@ -180,21 +923,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingSlide1Description =>
-      'Your personal astrologer, available anytime through sacred handwritten letters. Ask about destiny, love, or purpose.';
+      'Your personal astrologer, available through thoughtful, personalized letters. Ask about love, career, purpose, or whatever is on your mind.';
 
   @override
   String get onboardingSlide2Title => 'Discover Your Destiny';
 
   @override
   String get onboardingSlide2Description =>
-      'A personalized astrology app that guides you on a journey of self-discovery and understanding your fate.';
+      'A personalized astrology experience designed to support self-discovery and reflection on the themes shaping your journey.';
 
   @override
-  String get onboardingSlide3Title => 'Sacred Letters';
+  String get onboardingSlide3Title => 'Personalized Letters';
 
   @override
   String get onboardingSlide3Description =>
-      'Receive sacred handwritten letters from your astrologer, answering your questions about love, career, and life purpose.';
+      'Receive personalized readings from The Priest about love, career, and life purpose.';
 
   @override
   String get onboardingAstrologyAlignment => 'Astrology Alignment';
@@ -211,7 +954,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingYourName => 'Your Name *';
 
   @override
-  String get onboardingNamePlaceholder => 'Input name';
+  String get onboardingNamePlaceholder => 'Enter your name';
 
   @override
   String get onboardingGender => 'Gender *';
@@ -226,7 +969,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingGenderOther => 'Other';
 
   @override
-  String get onboardingGenderPreferNotToSay => 'Preferred not to say';
+  String get onboardingGenderPreferNotToSay => 'Prefer not to say';
 
   @override
   String get onboardingSexualOrientation => 'Sexual Orientation *';
@@ -267,11 +1010,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingConsentDescription =>
-      'Lifelight delivers calculations and astrological interpretations rooted in Tropical system.\n\nThese calculations are offered solely for self-reflection and personal inquiry. Astrology provides cosmic perspectives, not medical, legal, or absolute financial advice.';
+      'Lifelight provides astrological calculations and interpretations based on the Tropical system.\n\nThis content is intended for self-reflection and personal exploration only. Astrology is not a substitute for medical, legal, or financial advice.';
 
   @override
   String get onboardingConsentAcknowledgement =>
-      'I agree to the calculations and understand the terms of personal spiritual guidance.';
+      'I understand how these calculations are used and agree to the terms for personalized spiritual guidance.';
 
   @override
   String get onboardingConsentReadOur => 'Read our ';
@@ -333,14 +1076,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBirthTimeKnownDescription =>
-      'Calculates your precise ascendant, lunar mansions (Nakshatras), and unlocks the full interactive Life Map dashboard.';
+      'A precise birth time helps calculate your ascendant, Nakshatras, and unlock the full interactive Life Map.';
 
   @override
   String get onboardingBirthTimeUnknownTitle => 'No, I don\'t know my time';
 
   @override
   String get onboardingBirthTimeUnknownDescription =>
-      'We\'ll approximate sunrise. This initializes your cosmic Journal mode, and we can perform Rectification rituals later to find it.';
+      'We\'ll use sunrise as an estimate so you can continue. You can refine your birth time later through rectification.';
 
   @override
   String get onboardingBirthTimePickerTitle => 'What time were you born?';
@@ -350,7 +1093,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBirthTimePickerDescription =>
-      'Your birth time dictates your ascendant (Lagna) — the window through which you view reality. Accuracy yields precision.';
+      'Your birth time affects your ascendant (Lagna) and other chart calculations. More accurate data leads to more precise readings.';
 
   @override
   String get onboardingBirthTimePickerUnknownTitle =>
@@ -358,14 +1101,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBirthTimePickerUnknownDescription =>
-      'Activates Journal mode. Rectify your time with a Priest later.';
+      'You can continue now and refine your birth time later through rectification.';
 
   @override
   String get onboardingInterestsTitle => 'What draws you most?';
 
   @override
   String get onboardingInterestsDescription =>
-      'Select the domain of life you wish to illuminate. This focus guides your free initial cosmic reading.';
+      'Choose the areas of life you want to focus on. These choices will shape your first free reading.';
 
   @override
   String get onboardingInterestsPrompt =>
@@ -421,7 +1164,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingReadingVoiceClassicJyotishiDescription =>
-      'Traditional Vedic scriptures';
+      'Grounded in traditional Vedic interpretation';
 
   @override
   String get onboardingReadingVoicePoeticStorytellerTitle =>
@@ -445,7 +1188,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingReadingLengthBriefTitle => 'Brief';
 
   @override
-  String get onboardingReadingLengthBriefDescription => 'Quick cosmic snapshot';
+  String get onboardingReadingLengthBriefDescription => 'Quick overview';
 
   @override
   String get onboardingReadingLengthBalancedTitle => 'Balanced';
@@ -593,7 +1336,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billedMonthly => 'Billed monthly';
 
   @override
-  String get billedAnnual => 'Billed Yearly';
+  String get billedAnnual => 'Billed annually';
 
   @override
   String get proAstrologer => 'Pro Astrologer';
@@ -742,6 +1485,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'You can\'t remove your only sign-in method. Add another sign-in method first.';
 
   @override
+  String get apiErrorNoPurchases => 'You have no purchases to restore.';
+
+  @override
   String get apiErrorPaymentUnsupported =>
       'This payment method is not supported.';
 
@@ -830,18 +1576,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'We couldn\'t start this request. Please try again.';
 
   @override
-  String get journalPinSetupTitle => 'Protect Your Journal';
+  String get journalPinSetupTitle => 'Create a new PIN';
 
   @override
   String get journalPinSetupDescription =>
-      'Set a 6-digit PIN to seal your private reflections in the cosmic vault.';
+      'Choose a 6-digit PIN to keep your journal private.';
 
   @override
-  String get journalPinConfirmTitle => 'Confirm Your PIN';
+  String get journalPinConfirmTitle => 'Confirm your PIN';
 
   @override
   String get journalPinConfirmDescription =>
-      'Enter your 6-digit PIN again to make sure you remember it.';
+      'Enter your PIN again to make sure it\'s correct.';
 
   @override
   String get journalPinRequiredHint =>
@@ -856,6 +1602,276 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get journalPinDeleteSemantics => 'Delete digit';
+
+  @override
+  String get journalEnterPinTitle => 'Enter Your PIN';
+
+  @override
+  String get journalEnterPinDescription =>
+      'Enter your PIN to unlock your journal';
+
+  @override
+  String get journalSecureLedgerTitle => 'Journal Security';
+
+  @override
+  String get journalProtectedTitle => 'Your Journal Is Protected';
+
+  @override
+  String get journalProtectedDescription =>
+      'Your PIN has been created. Your private reflections are now protected.';
+
+  @override
+  String get journalProtectedCta => 'View Journal';
+
+  @override
+  String get journalLockedAppBarTitle => 'Access Suspended';
+
+  @override
+  String get journalLockedTitle => 'Journal Locked';
+
+  @override
+  String get journalLockedCountdownLabel =>
+      'Too many incorrect attempts. Please wait:';
+
+  @override
+  String get journalLockedDescription =>
+      'For security, journal access is temporarily locked.';
+
+  @override
+  String get journalLockedBackHome => 'Back to home';
+
+  @override
+  String get journalForgotPin => 'Forgot PIN?';
+
+  @override
+  String get journalResetPinAppBarTitle => 'Reset Journal PIN';
+
+  @override
+  String get journalResetPinTitle => 'Reset Your PIN';
+
+  @override
+  String get journalResetPinDescription =>
+      'Sign in again to create a new PIN. Your current PIN will be replaced.';
+
+  @override
+  String get journalResetPinWarning =>
+      'For your privacy, your old PIN cannot be recovered once it has been replaced.';
+
+  @override
+  String get journalPinWrongError => 'Incorrect PIN. Please try again.';
+
+  @override
+  String get journalReauthAccountMismatchError =>
+      'That sign-in belongs to a different account. Sign in with the account whose journal you want to unlock.';
+
+  @override
+  String journalPinAttemptsLeft(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString attempts left',
+      one: '1 attempt left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get journalAiOptinTitle => 'Let The Priest read your journal';
+
+  @override
+  String get journalAiOptinSubtitle =>
+      'Personalizes readings with what you write.';
+
+  @override
+  String get journalAiOptinConsentTitle => 'Let The Priest read your journal?';
+
+  @override
+  String get journalAiOptinConsentDescription =>
+      'Allow The Priest to read your journal to personalize your readings? You can turn this off at any time.';
+
+  @override
+  String get journalAiOptinConsentAccept => 'Allow';
+
+  @override
+  String get journalAiOptinConsentDecline => 'Not now';
+
+  @override
+  String get journalChangePinTitle => 'Change journal PIN';
+
+  @override
+  String get journalChangePinCurrentStep => 'Enter your current PIN';
+
+  @override
+  String get journalChangePinCurrentDescription =>
+      'Confirm it\'s you before choosing a new PIN.';
+
+  @override
+  String get journalChangePinUpdatedTitle => 'Journal PIN Updated';
+
+  @override
+  String get journalChangePinUpdatedDescription =>
+      'Your journal is now protected with your new PIN.';
+
+  @override
+  String get journalChangePinUpdatedCta => 'Done';
+
+  @override
+  String get journalChangePinMismatchError =>
+      'Those PINs do not match. Enter the new PIN again.';
+
+  @override
+  String get journalChangePinWrongCurrentError =>
+      'Your current PIN is incorrect.';
+
+  @override
+  String get journalChangePinSuccess => 'Your journal PIN has been changed.';
+
+  @override
+  String get journalChangePinForgotCta => 'Forgot your PIN?';
+
+  @override
+  String get journalReauthExpiredError =>
+      'That sign-in took too long to confirm. Sign in again to reset your PIN.';
+
+  @override
+  String get journalListTitle => 'Journal';
+
+  @override
+  String get journalListSubtitle => 'Your private reflections';
+
+  @override
+  String get journalTabChronicleList => 'Chronicle List';
+
+  @override
+  String get journalTabTimeWheel => 'Time Wheel';
+
+  @override
+  String get journalEmptyTitle => 'Your journal is waiting.';
+
+  @override
+  String get journalEmptyDescription =>
+      'Capture your thoughts, emotions, dreams, or reflections. Every entry becomes part of your personal journey.';
+
+  @override
+  String get journalEmptyCta => 'Write your first journal';
+
+  @override
+  String get journalCalendarDayEmpty => 'No entries on this day.';
+
+  @override
+  String get journalLockedPromptMessage =>
+      'Please enter your PIN to access this feature.';
+
+  @override
+  String get journalLockedPromptCta => 'Enter PIN';
+
+  @override
+  String get journalLoadFailedMessage => 'We couldn\'t load your journal.';
+
+  @override
+  String get journalRetryCta => 'Try again';
+
+  @override
+  String get journalCalendarWeekdaySu => 'Su';
+
+  @override
+  String get journalCalendarWeekdayMo => 'Mo';
+
+  @override
+  String get journalCalendarWeekdayTu => 'Tu';
+
+  @override
+  String get journalCalendarWeekdayWe => 'We';
+
+  @override
+  String get journalCalendarWeekdayTh => 'Th';
+
+  @override
+  String get journalCalendarWeekdayFr => 'Fr';
+
+  @override
+  String get journalCalendarWeekdaySa => 'Sa';
+
+  @override
+  String get journalCalendarDayEntriesEmpty => 'No entries for this day.';
+
+  @override
+  String get journalComposeWriteTitle => 'Write Journal';
+
+  @override
+  String get journalComposeEditTitle => 'Edit Journal';
+
+  @override
+  String get journalComposeSave => 'Save';
+
+  @override
+  String get journalComposeTitlePlaceholder => 'Title';
+
+  @override
+  String get journalComposeBodyPlaceholder => 'Write what\'s on your mind...';
+
+  @override
+  String get journalDetailTitle => 'View Journal';
+
+  @override
+  String get journalDetailEditCta => 'Edit journal';
+
+  @override
+  String get journalDeleteConfirmTitle => 'Delete Entry?';
+
+  @override
+  String get journalDeleteConfirmDescription =>
+      'This entry will be permanently deleted from your journal. This can\'t be undone.';
+
+  @override
+  String get journalDeleteConfirmCancelCta => 'Cancel';
+
+  @override
+  String get journalDeleteConfirmCta => 'Delete';
+
+  @override
+  String get journalSaveConfirmTitle => 'Journal saved';
+
+  @override
+  String get journalSaveConfirmDescription =>
+      'Your reflection is ready whenever you\'d like to revisit it.';
+
+  @override
+  String get journalSaveConfirmSaveCta => 'View Journal';
+
+  @override
+  String get journalSaveConfirmDiscardCta => 'Back to list';
+
+  @override
+  String get journalCancelTitle => 'Discard this journal entry?';
+
+  @override
+  String get journalCancelDescription =>
+      'If you discard this entry, your unsaved changes will be lost.';
+
+  @override
+  String get journalCancelKeepWritingCta => 'Keep Writing';
+
+  @override
+  String get journalCancelDiscardCta => 'Discard entry';
+
+  @override
+  String get journalSaveSuccessMessage =>
+      'Your journal has been saved successfully.';
+
+  @override
+  String get journalBodyCannotBeEmpty => 'Journal body cannot be empty.';
+
+  @override
+  String get journalTitleCannotBeEmpty => 'Journal title cannot be empty.';
+
+  @override
+  String get deleteJournalLabel => 'Delete Journal';
 
   @override
   String get askLetterListTitle => 'Your Letters';
@@ -880,14 +1896,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get conversationListEmptyDescription =>
-      'Every meaningful question deserves thoughtful reflection. Send your first question and await the Priest\'s response.';
+      'Send your first question to receive a response from The Priest.';
 
   @override
   String get conversationListStartAsking => 'Start Asking';
 
   @override
   String get conversationComposeDescription =>
-      'Share what you’re wondering about. The Priest will look to your chart for insight and guidance.';
+      'Share what\'s on your mind. The Priest will use your chart to offer context and guidance.';
 
   @override
   String get conversationComposePlaceholder => 'Enter your question...';
@@ -917,7 +1933,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get conversationDetailChartGuidanceLabel =>
-      'Looking to your chart for insight and guidance';
+      'Reviewing your chart for context and guidance';
 
   @override
   String get conversationDetailIncomplete => 'Incomplete response';
@@ -1022,7 +2038,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsRestorePurchasesTitle => 'Restore Purchases';
 
   @override
-  String get settingsLegalsSectionTitle => 'LEGALS';
+  String get settingsLegalsSectionTitle => 'LEGAL';
 
   @override
   String get settingsTermsAndConditionsTitle => 'Terms & Conditions';
@@ -1049,7 +2065,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get somethingWentWrong => 'Something went wrong, please try again.';
 
   @override
-  String get updateSuccess => 'Update successfully';
+  String get updateSuccess => 'Updated successfully.';
 
   @override
   String get logoutConfirmTitle => 'Leave for now?';
@@ -1108,11 +2124,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rectificationIntroParagraph1 =>
-      'An accurate birth time is the ultimate key to unlocking your natal chart and Life map.';
+      'An accurate birth time helps improve the precision of your birth chart and Life Map.';
 
   @override
   String get rectificationIntroParagraph2 =>
-      'Our AI uses the ancient Rectification method, cross-referencing major life events to pinpoint the exact moment you were born.';
+      'Our AI compares important past life events to estimate the birth time that best fits the available information.';
 
   @override
   String get rectificationIntroPromoFirstFree =>
@@ -1178,9 +2194,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rectificationScreeningContinueButton => 'Continue';
 
   @override
-  String rectificationQaStepLabel(int answered, int max) {
-    return 'STEP 2/2: INFORMATION · $answered/$max';
-  }
+  String get rectificationQaStepLabel => 'STEP 2/2: INFORMATION';
 
   @override
   String rectificationQaScreeningSummaryKnownTime(
@@ -1202,7 +2216,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rectificationQaPriestName => 'The Priest';
 
   @override
-  String get rectificationQaPriestSubtitle => 'Analyzing your star chart';
+  String get rectificationQaPriestSubtitle => 'Analyzing your birth chart';
 
   @override
   String get rectificationQaComposerPlaceholder => 'Enter your answer...';
@@ -1250,7 +2264,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rectificationApplyToastSuccess =>
-      '🎉 Life map unlocked! You have 2 days left to change your option for free.';
+      '🎉 Life Map unlocked! You have 2 days to switch to another option for free.';
 
   @override
   String get rectificationSwapCountdownLabel => 'Time remaining to edit';
@@ -1283,7 +2297,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get currentSubscriptionSubtitle =>
-      'Select the archetype that guides your cosmic interpretation';
+      'Manage your plan and see what\'s included';
 
   @override
   String get currentSubscriptionPlanMonthly => 'Pro Monthly';
@@ -1321,7 +2335,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get currentSubscriptionThanks =>
-      'Your celestial guide is fully unlocked. Thank you for supporting your astronomical journey.';
+      'Your Pro access is fully active. Thanks for being part of Lifelight.';
 
   @override
   String get currentSubscriptionIncludedFeatures => 'INCLUDED PRO FEATURES';
@@ -1335,18 +2349,339 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unlimited Jyotishi audio readings';
 
   @override
-  String get vedicProDeepBirthChartInsights =>
-      'Deep cosmic birth chart insights';
+  String get vedicProDeepBirthChartInsights => 'In-depth birth chart readings';
 
   @override
   String get vedicProPriorityAstrologerSupport =>
-      'Priority Astrologer support & guidance';
+      'Priority astrologer support and guidance';
 
   @override
-  String get vedicProAdFreeEnvironment =>
-      'Complete ad-free serenity environment';
+  String get vedicProAdFreeEnvironment => 'Ad-free experience';
 
   @override
   String get vedicProEncryptedJournalBackup =>
       'Encrypted offline journal backup & sync';
+
+  @override
+  String get journalSignInToReset => 'Sign In to Reset';
+
+  @override
+  String get journalResetSuccessTitle => 'Your PIN Has Been Reset';
+
+  @override
+  String get journalResetSuccessDescription =>
+      'Your new PIN is ready. You can now open your journal with it.';
+
+  @override
+  String get journalResetSuccessSettingsDescription =>
+      'Your journal PIN has been updated. Use your new PIN the next time you unlock your journal.';
+
+  @override
+  String get journalBackToSettings => 'Back to Settings';
+
+  @override
+  String get userNotAuthenticated => 'User not authenticated';
+
+  @override
+  String get commonSendFailedRetry => 'Send failed, retry';
+
+  @override
+  String get commonSending => 'Sending';
+
+  @override
+  String freeSwapRemainingDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String freeSwapRemainingHourCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String freeSwapRemainingDaysAndHours(String days, String hours) {
+    return '$days $hours';
+  }
+
+  @override
+  String get recoverCosmicAccessTitle => 'Recover Cosmic Access';
+
+  @override
+  String get recoverCosmicAccessDescription =>
+      'Already purchased Pro on this App Store account or a previous device? Tap below to restore and verify your purchases.';
+
+  @override
+  String get synastryWindowOneYear => 'Next 1 year';
+
+  @override
+  String get synastryWindowThreeYears => '± 3 years';
+
+  @override
+  String get synastryWindowSevenYears => 'Next 7 years';
+
+  @override
+  String get synastryEmptyProfiles =>
+      'Add a partner to discover your compatibility.';
+
+  @override
+  String get synastryAddProfile => 'Add partner';
+
+  @override
+  String get synastryIntentLabel => 'Relationship intention';
+
+  @override
+  String get synastryIntentLove => 'Love';
+
+  @override
+  String get synastryIntentFriendship => 'Friendship';
+
+  @override
+  String get synastryIntentPartnership => 'Partnership';
+
+  @override
+  String get synastrySubmit => 'Explore compatibility';
+
+  @override
+  String synastryRemaining(int count) {
+    return 'Readings remaining: $count';
+  }
+
+  @override
+  String get synastryScreenTitle => 'Chart Compatibility';
+
+  @override
+  String get synastryScreenSubtitle =>
+      'Compare two birth charts using Kundli Milan principles to explore patterns of compatibility between you.';
+
+  @override
+  String get synastryOwnChartLabel => 'Your chart';
+
+  @override
+  String get synastryPartnerChartLabel => 'Their chart';
+
+  @override
+  String get synastryAddChartAction => 'Add';
+
+  @override
+  String get synastryFeatureCompatibilityPoints => 'Compatibility points';
+
+  @override
+  String get synastryFeaturePlanetaryConjunctions => 'Planetary conjunctions';
+
+  @override
+  String get synastryFeatureKarmicBonding =>
+      'Spiritual and karmic bonding indicators';
+
+  @override
+  String get synastryFeatureSealedRemedies =>
+      'Sealed astrological remedies from The Priest';
+
+  @override
+  String get synastryHistoryTitle => 'Partners you\'ve checked';
+
+  @override
+  String synastryProfileCapFree(int count) {
+    return 'You\'ve reached the $count-profile limit on the Free plan. Upgrade to add more.';
+  }
+
+  @override
+  String synastryProfileCapPro(int count) {
+    return 'You\'ve reached the $count-profile limit on the Pro plan.';
+  }
+
+  @override
+  String get synastryReadingPendingLabel => 'Analyzing';
+
+  @override
+  String get synastryBirthDateHint => 'DD / MM / YYYY';
+
+  @override
+  String get synastryBirthTimeHint => 'HH : MM';
+
+  @override
+  String get synastryWindowLabel => 'Reading window';
+
+  @override
+  String get synastrySheetTitle => 'Add a new person';
+
+  @override
+  String get synastrySheetSubtitle =>
+      'Enter birth details accurately for precise Ashtakoota compatibility calculations.';
+
+  @override
+  String get synastryBirthDateLabel => 'Date of birth';
+
+  @override
+  String get synastryBirthTimeLabel => 'Time of birth';
+
+  @override
+  String get synastrySaveProfile => 'Save partner';
+
+  @override
+  String get synastryPendingTitle => 'Analyzing compatibility...';
+
+  @override
+  String get synastryPendingSubtitle =>
+      'The Priest is reading both birth charts. You\'ll be notified when it\'s ready.';
+
+  @override
+  String get welcomeToPro => 'Welcome to Lifelight Pro';
+
+  @override
+  String get synastryLockedLeadIn => 'The rest of this letter is still sealed';
+
+  @override
+  String get synastryLockedMockFiller =>
+      'The alignment of distant planets continues to shift in patterns that ancient charts have long described in general terms. Such movements are often associated with themes of growth, timing, and connection between two people. Readers have traditionally used this kind of passage to reflect on the broader rhythms shaping a relationship.';
+
+  @override
+  String get synastryViewLabel => 'View synastry';
+
+  @override
+  String get synastryLockedUnlockButton => 'Unlock the full letter';
+
+  @override
+  String get synastryLockedProSupportingLine =>
+      'Upgrade to Pro to read the whole compatibility reading';
+
+  @override
+  String get synastryLettersScreenTitle => 'Letters';
+
+  @override
+  String get synastryLettersEmpty =>
+      'No compatibility letters yet. Explore Synastry to start one.';
+
+  @override
+  String get synastryLettersErrorTitle => 'Unable to load your letters.';
+
+  @override
+  String get synastryLettersErrorDescription =>
+      'Check your connection and try again.';
+
+  @override
+  String get synastryLettersRetry => 'Try again';
+
+  @override
+  String synastryLetterSealedPreview(String intent, String name) {
+    return 'Compatibility letter — $intent with $name';
+  }
+
+  @override
+  String get synastryLetterStateSealed => 'Sealed';
+
+  @override
+  String get synastryLetterStateOpened => 'Opened';
+
+  @override
+  String get synastryLetterStateLocked =>
+      'Your plan has expired. Upgrade again to unlock this letter.';
+
+  @override
+  String get synastryResultScreenTitle => 'Synastry Result';
+
+  @override
+  String get synastryResultSealedTitle => 'Tap to open your reading';
+
+  @override
+  String get synastryResultSealedSubtitle =>
+      'Discover what the stars reveal about your connection.';
+
+  @override
+  String get synastryResultOpenErrorTitle => 'Unable to open this letter.';
+
+  @override
+  String get synastryReadingScreenTitle => 'Your Compatibility Letter';
+
+  @override
+  String get synastryReadingTabOverview => 'Overview';
+
+  @override
+  String get synastryReadingTabScore => 'Compatibility Score';
+
+  @override
+  String get synastryReadingHighlightsHeading => 'Reading Highlights';
+
+  @override
+  String get synastryReadingKootaHeading => 'Ashta Koota Details (8 Kootas)';
+
+  @override
+  String get synastryReadingLockedTitle => 'This letter is locked';
+
+  @override
+  String get synastryReadingLockedDescription =>
+      'Upgrade to Pro to read this compatibility letter again.';
+
+  @override
+  String get synastryReadingTightConjunctionsHeading => 'Tight Conjunctions';
+
+  @override
+  String get synastryReadingOverviewLabel => 'Astrological Synastry Overview';
+
+  @override
+  String synastryReadingOverviewHeadline(
+    String signA,
+    String partnerName,
+    String signB,
+  ) {
+    return 'Your Ascendant is in $signA; $partnerName\'s Ascendant is in $signB';
+  }
+
+  @override
+  String synastryReadingOverviewSupportingLine(
+    String partnerName,
+    String relationship,
+  ) {
+    return 'Ascendant lord relationship with $partnerName: $relationship';
+  }
+
+  @override
+  String get synastryLordRelationshipSame => 'Same lord';
+
+  @override
+  String get synastryLordRelationshipFriend => 'Friendly lords';
+
+  @override
+  String get synastryLordRelationshipEnemy => 'Adversarial lords';
+
+  @override
+  String get synastryLordRelationshipNeutral => 'Neutral lords';
+
+  @override
+  String get synastryReadingLagnaSameSign => 'Same Ascendant sign';
+
+  @override
+  String get synastryReadingLunarMansionsHeading => 'Lunar Mansions Path';
+
+  @override
+  String get synastryDashaTagSupportive => 'Favorable';
+
+  @override
+  String get synastryDashaTagNeutral => 'Neutral';
+
+  @override
+  String get synastryDashaTagCaution => 'Caution';
+
+  @override
+  String get synastryConjunctionStrengthExact => 'Exceptionally strong';
+
+  @override
+  String get synastryConjunctionStrengthStrong => 'Strong pull';
+
+  @override
+  String get synastryConjunctionStrengthModerate => 'Steady influence';
+
+  @override
+  String get synastrySubmissionSuccess => 'Profile created successfully';
 }

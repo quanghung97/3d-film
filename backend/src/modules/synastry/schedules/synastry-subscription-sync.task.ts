@@ -98,6 +98,10 @@ export class SynastrySubscriptionSyncTask {
         const planById = new Map(plans.map((p) => [p.id, p]));
 
         for (const sub of subs) {
+          // Permanent account deletion clears the legacy subscription owner;
+          // the canonical lineage is retained, but there is no wallet to sync.
+          if (!sub.userId) continue;
+
           const isYearly = this.isYearlyPlan(planById.get(sub.planId));
 
           if (

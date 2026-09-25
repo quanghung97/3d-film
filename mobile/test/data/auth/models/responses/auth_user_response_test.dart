@@ -1,6 +1,7 @@
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/auth/models/responses/auth_user_response.dart';
+import 'package:lifelight/domain/auth/entities/access_mode.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 
 void main() {
@@ -53,7 +54,7 @@ void main() {
     expect(user.birthLongitude, 105.8542);
     expect(user.birthHour, 16);
     expect(user.birthMinute, 0);
-    expect(user.interests, [OnboardingInterest.career]);
+    expect(user.interests, [InterpretationDomain.career]);
     expect(user.plan == PaymentPlan.pro, isTrue);
     expect(user.consentAccepted, isFalse);
     expect(user.sexualOrientation, isNull);
@@ -75,13 +76,41 @@ void main() {
       'other',
       'preferNotToSay',
     ]);
-    expect(OnboardingInterest.values.map((value) => value.name), [
+    // `onboardingValues`, not `values`: the enum also carries `summary`, which
+    // is a life-map tab rather than one of F02's closed interest choices.
+    expect(InterpretationDomain.onboardingValues.map((value) => value.name), [
       'health',
       'career',
       'finance',
       'love',
       'spiritual',
     ]);
+  });
+
+  test('maps access mode from its stable wire value to the domain enum', () {
+    final response = AuthUserResponse.fromJson({
+      'user_id': 'user-1',
+      'is_new_user': false,
+      'has_completed_onboarding': true,
+      'language': 'en',
+      'access_mode': 'life_map',
+    });
+
+    expect(response.accessMode, AccessMode.lifeMap);
+    expect(response.toEntity().accessMode, AccessMode.lifeMap);
+  });
+
+  test('fails fast when access mode is unsupported', () {
+    expect(
+      () => AuthUserResponse.fromJson({
+        'user_id': 'user-1',
+        'is_new_user': false,
+        'has_completed_onboarding': true,
+        'language': 'en',
+        'access_mode': 'unsupported',
+      }),
+      throwsA(isA<ArgumentError>()),
+    );
   });
 
   test('fails fast when a response contains an unsupported closed enum', () {

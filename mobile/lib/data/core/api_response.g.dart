@@ -74,9 +74,11 @@ _ApiError _$ApiErrorFromJson(Map<String, dynamic> json) => _ApiError(
             MapEntry(k, (e as List<dynamic>).map((e) => e as String).toList()),
       ) ??
       const <String, List<String>>{},
+  meta: json['meta'] as Map<String, dynamic>? ?? const <String, dynamic>{},
 );
 
 Map<String, dynamic> _$ApiErrorToJson(_ApiError instance) => <String, dynamic>{
   'code': instance.code,
   'fields': instance.fields,
+  'meta': instance.meta,
 };

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'proposed_time.dart';
@@ -9,6 +9,7 @@ part of 'proposed_time.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -41,16 +42,21 @@ $ProposedTimeCopyWith<ProposedTime> get copyWith => _$ProposedTimeCopyWithImpl<P
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProposedTime&&(identical(other.id, id) || other.id == id)&&(identical(other.finalTime, finalTime) || other.finalTime == finalTime)&&(identical(other.ascSign, ascSign) || other.ascSign == ascSign)&&(identical(other.confidenceTier, confidenceTier) || other.confidenceTier == confidenceTier)&&(identical(other.confidenceScore, confidenceScore) || other.confidenceScore == confidenceScore)&&(identical(other.rationale, rationale) || other.rationale == rationale)&&(identical(other.narrowedWindow, narrowedWindow) || other.narrowedWindow == narrowedWindow)&&(identical(other.ascendantPada, ascendantPada) || other.ascendantPada == ascendantPada)&&(identical(other.ascendantQuarter, ascendantQuarter) || other.ascendantQuarter == ascendantQuarter)&&(identical(other.ascendantNakshatra, ascendantNakshatra) || other.ascendantNakshatra == ascendantNakshatra)&&(identical(other.ascendantLunarMansion, ascendantLunarMansion) || other.ascendantLunarMansion == ascendantLunarMansion)&&(identical(other.ascendantResolutionPhase, ascendantResolutionPhase) || other.ascendantResolutionPhase == ascendantResolutionPhase));
+  final _this = this as ProposedTime;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProposedTime&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.finalTime, _this.finalTime) || other.finalTime == _this.finalTime)&&(identical(other.ascSign, _this.ascSign) || other.ascSign == _this.ascSign)&&(identical(other.confidenceTier, _this.confidenceTier) || other.confidenceTier == _this.confidenceTier)&&(identical(other.confidenceScore, _this.confidenceScore) || other.confidenceScore == _this.confidenceScore)&&(identical(other.rationale, _this.rationale) || other.rationale == _this.rationale)&&(identical(other.narrowedWindow, _this.narrowedWindow) || other.narrowedWindow == _this.narrowedWindow)&&(identical(other.ascendantPada, _this.ascendantPada) || other.ascendantPada == _this.ascendantPada)&&(identical(other.ascendantQuarter, _this.ascendantQuarter) || other.ascendantQuarter == _this.ascendantQuarter)&&(identical(other.ascendantNakshatra, _this.ascendantNakshatra) || other.ascendantNakshatra == _this.ascendantNakshatra)&&(identical(other.ascendantLunarMansion, _this.ascendantLunarMansion) || other.ascendantLunarMansion == _this.ascendantLunarMansion)&&(identical(other.ascendantResolutionPhase, _this.ascendantResolutionPhase) || other.ascendantResolutionPhase == _this.ascendantResolutionPhase));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,finalTime,ascSign,confidenceTier,confidenceScore,rationale,narrowedWindow,ascendantPada,ascendantQuarter,ascendantNakshatra,ascendantLunarMansion,ascendantResolutionPhase);
+int get hashCode {
+  final _this = this as ProposedTime;
+  return Object.hash(runtimeType,_this.id,_this.finalTime,_this.ascSign,_this.confidenceTier,_this.confidenceScore,_this.rationale,_this.narrowedWindow,_this.ascendantPada,_this.ascendantQuarter,_this.ascendantNakshatra,_this.ascendantLunarMansion,_this.ascendantResolutionPhase);
+}
 
 @override
 String toString() {
-  return 'ProposedTime(id: $id, finalTime: $finalTime, ascSign: $ascSign, confidenceTier: $confidenceTier, confidenceScore: $confidenceScore, rationale: $rationale, narrowedWindow: $narrowedWindow, ascendantPada: $ascendantPada, ascendantQuarter: $ascendantQuarter, ascendantNakshatra: $ascendantNakshatra, ascendantLunarMansion: $ascendantLunarMansion, ascendantResolutionPhase: $ascendantResolutionPhase)';
+  final _this = this as ProposedTime;
+  return 'ProposedTime(id: ${_this.id}, finalTime: ${_this.finalTime}, ascSign: ${_this.ascSign}, confidenceTier: ${_this.confidenceTier}, confidenceScore: ${_this.confidenceScore}, rationale: ${_this.rationale}, narrowedWindow: ${_this.narrowedWindow}, ascendantPada: ${_this.ascendantPada}, ascendantQuarter: ${_this.ascendantQuarter}, ascendantNakshatra: ${_this.ascendantNakshatra}, ascendantLunarMansion: ${_this.ascendantLunarMansion}, ascendantResolutionPhase: ${_this.ascendantResolutionPhase})';
 }
 
 
@@ -79,7 +85,7 @@ class _$ProposedTimeCopyWithImpl<$Res>
 /// Create a copy of ProposedTime
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? finalTime = null,Object? ascSign = null,Object? confidenceTier = null,Object? confidenceScore = null,Object? rationale = null,Object? narrowedWindow = freezed,Object? ascendantPada = freezed,Object? ascendantQuarter = freezed,Object? ascendantNakshatra = freezed,Object? ascendantLunarMansion = freezed,Object? ascendantResolutionPhase = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(ProposedTime(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,finalTime: null == finalTime ? _self.finalTime : finalTime // ignore: cast_nullable_to_non_nullable
 as String,ascSign: null == ascSign ? _self.ascSign : ascSign // ignore: cast_nullable_to_non_nullable
@@ -287,16 +293,18 @@ _$ProposedTimeCopyWith<_ProposedTime> get copyWith => __$ProposedTimeCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProposedTime&&(identical(other.id, id) || other.id == id)&&(identical(other.finalTime, finalTime) || other.finalTime == finalTime)&&(identical(other.ascSign, ascSign) || other.ascSign == ascSign)&&(identical(other.confidenceTier, confidenceTier) || other.confidenceTier == confidenceTier)&&(identical(other.confidenceScore, confidenceScore) || other.confidenceScore == confidenceScore)&&(identical(other.rationale, rationale) || other.rationale == rationale)&&(identical(other.narrowedWindow, narrowedWindow) || other.narrowedWindow == narrowedWindow)&&(identical(other.ascendantPada, ascendantPada) || other.ascendantPada == ascendantPada)&&(identical(other.ascendantQuarter, ascendantQuarter) || other.ascendantQuarter == ascendantQuarter)&&(identical(other.ascendantNakshatra, ascendantNakshatra) || other.ascendantNakshatra == ascendantNakshatra)&&(identical(other.ascendantLunarMansion, ascendantLunarMansion) || other.ascendantLunarMansion == ascendantLunarMansion)&&(identical(other.ascendantResolutionPhase, ascendantResolutionPhase) || other.ascendantResolutionPhase == ascendantResolutionPhase));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProposedTime&&(identical(other.id, id) || other.id == id)&&(identical(other.finalTime, finalTime) || other.finalTime == finalTime)&&(identical(other.ascSign, ascSign) || other.ascSign == ascSign)&&(identical(other.confidenceTier, confidenceTier) || other.confidenceTier == confidenceTier)&&(identical(other.confidenceScore, confidenceScore) || other.confidenceScore == confidenceScore)&&(identical(other.rationale, rationale) || other.rationale == rationale)&&(identical(other.narrowedWindow, narrowedWindow) || other.narrowedWindow == narrowedWindow)&&(identical(other.ascendantPada, ascendantPada) || other.ascendantPada == ascendantPada)&&(identical(other.ascendantQuarter, ascendantQuarter) || other.ascendantQuarter == ascendantQuarter)&&(identical(other.ascendantNakshatra, ascendantNakshatra) || other.ascendantNakshatra == ascendantNakshatra)&&(identical(other.ascendantLunarMansion, ascendantLunarMansion) || other.ascendantLunarMansion == ascendantLunarMansion)&&(identical(other.ascendantResolutionPhase, ascendantResolutionPhase) || other.ascendantResolutionPhase == ascendantResolutionPhase));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,finalTime,ascSign,confidenceTier,confidenceScore,rationale,narrowedWindow,ascendantPada,ascendantQuarter,ascendantNakshatra,ascendantLunarMansion,ascendantResolutionPhase);
+int get hashCode {
+    return Object.hash(runtimeType,id,finalTime,ascSign,confidenceTier,confidenceScore,rationale,narrowedWindow,ascendantPada,ascendantQuarter,ascendantNakshatra,ascendantLunarMansion,ascendantResolutionPhase);
+}
 
 @override
 String toString() {
-  return 'ProposedTime(id: $id, finalTime: $finalTime, ascSign: $ascSign, confidenceTier: $confidenceTier, confidenceScore: $confidenceScore, rationale: $rationale, narrowedWindow: $narrowedWindow, ascendantPada: $ascendantPada, ascendantQuarter: $ascendantQuarter, ascendantNakshatra: $ascendantNakshatra, ascendantLunarMansion: $ascendantLunarMansion, ascendantResolutionPhase: $ascendantResolutionPhase)';
+    return 'ProposedTime(id: $id, finalTime: $finalTime, ascSign: $ascSign, confidenceTier: $confidenceTier, confidenceScore: $confidenceScore, rationale: $rationale, narrowedWindow: $narrowedWindow, ascendantPada: $ascendantPada, ascendantQuarter: $ascendantQuarter, ascendantNakshatra: $ascendantNakshatra, ascendantLunarMansion: $ascendantLunarMansion, ascendantResolutionPhase: $ascendantResolutionPhase)';
 }
 
 

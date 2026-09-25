@@ -13,8 +13,8 @@ export class SynastryProfileDto {
   @ApiProperty()
   birthDate!: string;
 
-  @ApiPropertyOptional()
-  birthTime?: string;
+  @ApiProperty()
+  birthTime!: string;
 
   @ApiProperty()
   birthCity!: string;
@@ -22,11 +22,11 @@ export class SynastryProfileDto {
   @ApiProperty()
   timezone!: string;
 
-  @ApiPropertyOptional()
-  latitude?: number;
+  @ApiProperty()
+  latitude!: number;
 
-  @ApiPropertyOptional()
-  longitude?: number;
+  @ApiProperty()
+  longitude!: number;
 
   @ApiProperty()
   gender!: string;
@@ -48,8 +48,8 @@ export class SynastryProfileDto {
     d.birthTime = p.birthTime;
     d.birthCity = p.birthCity;
     d.timezone = p.timezone;
-    d.latitude = p.latitude;
-    d.longitude = p.longitude;
+    d.latitude = p.latitude!;
+    d.longitude = p.longitude!;
     d.gender = p.gender;
     d.sexualOrientation = p.sexualOrientation;
     d.status = p.status;

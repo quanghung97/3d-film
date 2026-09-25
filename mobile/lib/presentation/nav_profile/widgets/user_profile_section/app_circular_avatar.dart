@@ -9,7 +9,9 @@ import 'package:lifelight/core/theme/app_typography.dart';
 
 class AppCircularAvatar extends StatelessWidget {
   const AppCircularAvatar({
-    required this.avatarUrl, required this.initialName, super.key,
+    required this.avatarUrl,
+    required this.initialName,
+    super.key,
   });
 
   final String? avatarUrl;
@@ -36,8 +38,7 @@ class AppCircularAvatar extends StatelessWidget {
               ? CachedNetworkImage(
                   imageUrl: avatarUrl!,
                   fit: BoxFit.cover,
-                  placeholder: (context, url) =>
-                      const AppCircularProgress(),
+                  placeholder: (context, url) => const AppCircularProgress(),
                   errorWidget: (context, url, error) =>
                       _AvatarPlaceHolder(initial: initialName),
                 )

@@ -18,6 +18,9 @@ abstract class BirthPlaceEntity with _$BirthPlaceEntity {
     /// Longitude used to calculate the birth chart.
     required double longitude,
 
+    /// IANA timezone resolved from this candidate's coordinates when available.
+    String? timezone,
+
     /// Normalized city/town/village name when supplied by the geocoder.
     String? city,
 

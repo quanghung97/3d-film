@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/scaffold/app_scaffold.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
@@ -11,7 +12,7 @@ import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
-import 'package:lifelight/domain/rectification/rectification_constants.dart';
+import 'package:lifelight/domain/rectification/entities/rectification_message.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_qa_bloc/rectification_qa_bloc.dart';
 import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
@@ -57,6 +58,13 @@ class _RectificationQaScreenState extends State<RectificationQaScreen> {
     });
   }
 
+  void _onRetryRequested(RectificationMessage message) {
+    if (message.deliveryStatus != MessageDeliveryStatus.failed) return;
+
+    final bloc = context.read<RectificationQaBloc>();
+    bloc.add(RectificationQaEvent.answerRetryRequested(message.id));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -100,10 +108,7 @@ class _RectificationQaScreenState extends State<RectificationQaScreen> {
             color: context.appColors.text.base.white,
           ),
           trailing: RectificationQaStepIndicator(
-            label: l10n.rectificationQaStepLabel(
-              state.answeredCount,
-              RectificationConstants.maxQuestions,
-            ),
+            label: l10n.rectificationQaStepLabel,
           ),
           // `AppScaffold` does not expose `resizeToAvoidBottomInset` (unlike
           // the bare `Scaffold` `conversation_detail_screen.dart` uses), so
@@ -114,8 +119,9 @@ class _RectificationQaScreenState extends State<RectificationQaScreen> {
           body: Stack(
             children: [
               const Positioned.fill(child: AppDialogBg()),
-              DecorationWrapper(
+              Column(
                 children: [
+                  16.verticalSpace,
                   const RectificationPriestHeader(),
                   SizedBox(height: AppSpacing.lg),
                   //* Conversation Section: The Priest header, message
@@ -125,11 +131,17 @@ class _RectificationQaScreenState extends State<RectificationQaScreen> {
                     child: showsFirstTurnLoading
                         ? const Center(child: AppCircularProgress())
                         : ListView(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: AppSpacing.xl,
+                            ),
                             key: RectificationKey.qaMessageList,
                             controller: _scrollController,
                             children: [
                               for (final message in state.messages) ...[
-                                RectificationQaMessageRow(message: message),
+                                RectificationQaMessageRow(
+                                  message: message,
+                                  onRetry: () => _onRetryRequested(message),
+                                ),
                                 SizedBox(height: AppSpacing.lg),
                               ],
                               if (showsPendingBubble) ...[
@@ -163,7 +175,6 @@ class _RectificationQaScreenState extends State<RectificationQaScreen> {
                   //* still loading or once a result has arrived; locked
                   //* (disabled) once SRS `REQ-RECT-05`'s max is reached.
                   if (composerVisible) ...[
-                    SizedBox(height: AppSpacing.lg),
                     RectificationQaComposer(
                       controller: _composerController,
                       enabled: composerEnabled,
@@ -171,7 +182,8 @@ class _RectificationQaScreenState extends State<RectificationQaScreen> {
                       onSend: (text) =>
                           bloc.add(RectificationQaEvent.answerSubmitted(text)),
                     ),
-                  ],
+                  ] else
+                    24.verticalSpace,
                 ],
               ),
             ],
@@ -220,20 +232,6 @@ class _RectificationQaScreenState extends State<RectificationQaScreen> {
         value: bloc,
         child: RectificationApplySheet(proposedTime: proposedTime),
       ),
-    );
-  }
-}
-
-class DecorationWrapper extends StatelessWidget {
-  const DecorationWrapper({required this.children, super.key});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.all(AppSpacing.xl).copyWith(bottom: AppSpacing.md),
-      child: Column(children: children),
     );
   }
 }

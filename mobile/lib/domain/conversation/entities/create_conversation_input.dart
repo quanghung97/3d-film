@@ -1,3 +1,6 @@
+import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+
 /// Validated input for creating a conversation and its first user message.
 final class CreateConversationInput {
   /// Maximum message length accepted by the Conversation API.
@@ -7,6 +10,9 @@ final class CreateConversationInput {
     required String clientMessageId,
     required String message,
     required String language,
+    AstrologyMode mode = AstrologyMode.western,
+    ReadingVoiceEnum readingVoice = ReadingVoiceEnum.beginnerFriendly,
+    ReadingDepthEnum readingLength = ReadingDepthEnum.brief,
     double? currentLatitude,
     double? currentLongitude,
   }) {
@@ -63,6 +69,9 @@ final class CreateConversationInput {
       clientMessageId: clientMessageId,
       message: message,
       language: language,
+      mode: mode,
+      readingVoice: readingVoice,
+      readingLength: readingLength,
       currentLatitude: currentLatitude,
       currentLongitude: currentLongitude,
     );
@@ -72,6 +81,9 @@ final class CreateConversationInput {
     required this.clientMessageId,
     required this.message,
     required this.language,
+    required this.mode,
+    required this.readingVoice,
+    required this.readingLength,
     required this.currentLatitude,
     required this.currentLongitude,
   });
@@ -88,6 +100,15 @@ final class CreateConversationInput {
 
   /// Required language code sent under the `language` wire key.
   final String language;
+
+  /// Required astrology system sent under the `mode` wire key.
+  final AstrologyMode mode;
+
+  /// Authenticated user's saved reading voice sent under `readingVoice`.
+  final ReadingVoiceEnum readingVoice;
+
+  /// Authenticated user's saved interpretation depth sent under `readingLength`.
+  final ReadingDepthEnum readingLength;
 
   /// Optional finite current latitude in decimal degrees.
   final double? currentLatitude;

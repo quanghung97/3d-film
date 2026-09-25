@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'pending_conversation_message.dart';
@@ -9,6 +9,7 @@ part of 'pending_conversation_message.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $PendingConversationMessageCopyWith<PendingConversationMessage> get copyWith => 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PendingConversationMessage&&(identical(other.clientMessageId, clientMessageId) || other.clientMessageId == clientMessageId)&&(identical(other.content, content) || other.content == content)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+  final _this = this as PendingConversationMessage;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PendingConversationMessage&&(identical(other.clientMessageId, _this.clientMessageId) || other.clientMessageId == _this.clientMessageId)&&(identical(other.content, _this.content) || other.content == _this.content)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,clientMessageId,content,createdAt);
+int get hashCode {
+  final _this = this as PendingConversationMessage;
+  return Object.hash(runtimeType,_this.clientMessageId,_this.content,_this.createdAt);
+}
 
 @override
 String toString() {
-  return 'PendingConversationMessage(clientMessageId: $clientMessageId, content: $content, createdAt: $createdAt)';
+  final _this = this as PendingConversationMessage;
+  return 'PendingConversationMessage(clientMessageId: ${_this.clientMessageId}, content: ${_this.content}, createdAt: ${_this.createdAt})';
 }
 
 
@@ -63,7 +69,7 @@ class _$PendingConversationMessageCopyWithImpl<$Res>
 /// Create a copy of PendingConversationMessage
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? clientMessageId = null,Object? content = null,Object? createdAt = null,}) {
-  return _then(_self.copyWith(
+  return _then(PendingConversationMessage(
 clientMessageId: null == clientMessageId ? _self.clientMessageId : clientMessageId // ignore: cast_nullable_to_non_nullable
 as String,content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
 as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
@@ -225,16 +231,18 @@ _$PendingConversationMessageCopyWith<_PendingConversationMessage> get copyWith =
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PendingConversationMessage&&(identical(other.clientMessageId, clientMessageId) || other.clientMessageId == clientMessageId)&&(identical(other.content, content) || other.content == content)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PendingConversationMessage&&(identical(other.clientMessageId, clientMessageId) || other.clientMessageId == clientMessageId)&&(identical(other.content, content) || other.content == content)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,clientMessageId,content,createdAt);
+int get hashCode {
+    return Object.hash(runtimeType,clientMessageId,content,createdAt);
+}
 
 @override
 String toString() {
-  return 'PendingConversationMessage(clientMessageId: $clientMessageId, content: $content, createdAt: $createdAt)';
+    return 'PendingConversationMessage(clientMessageId: $clientMessageId, content: $content, createdAt: $createdAt)';
 }
 
 

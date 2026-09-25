@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common';
+import { AppException } from '@common/exceptions';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { createHash, randomUUID } from 'crypto';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 
+import { advisoryLockKeys } from '@common/sqs/helpers';
 import { AuthSession, LegacyRefreshConsumption } from '../entities';
 
 /**
@@ -28,7 +30,7 @@ export class SessionService {
     return createHash('sha256').update(token).digest();
   }
 
-  /** Issues the FIRST session of a brand-new family (sign-in / legacy exchange). */
+  /** Issues a new family for onboarding consent / one-time legacy exchange. */
   async issue(
     userId: string,
     refreshToken: string,
@@ -49,28 +51,88 @@ export class SessionService {
     return session;
   }
 
-  /** Rotates `current`: new row copying `familyId`, `rotatedFrom` set, old row revoked. */
+  /** A login replaces all live sessions for this account, including on this installation. */
+  async replaceForLogin(
+    userId: string,
+    refreshToken: string,
+    expiresAt: Date,
+    installationId?: string,
+  ): Promise<AuthSession> {
+    return this.em.transactional(async (tx) => {
+      // Serialize concurrent logins for the same user so both cannot commit
+      // independently with two live sessions. Hold the lock until commit.
+      const [lockA, lockB] = advisoryLockKeys(`auth-login:${userId}`);
+      await tx
+        .getConnection()
+        .execute(
+          'select pg_advisory_xact_lock(?, ?)',
+          [lockA, lockB],
+          'all',
+          tx.getTransactionContext(),
+        );
+      await tx.nativeUpdate(
+        AuthSession,
+        { userId, revokedAt: null },
+        { revokedAt: new Date(), revokedReason: 'new_login' },
+      );
+      const session = tx.create(
+        AuthSession,
+        {
+          userId,
+          familyId: randomUUID(),
+          installationId: installationId ?? null,
+          refreshTokenHash: this.hash(refreshToken),
+          expiresAt,
+        },
+        { partial: true },
+      );
+      tx.persist(session);
+      await tx.flush();
+      return session;
+    });
+  }
+
+  /** Rotate only while the presented session is still live at the serialized write. */
   async rotate(
     current: AuthSession,
     refreshToken: string,
     expiresAt: Date,
   ): Promise<AuthSession> {
-    const next = this.em.create(
-      AuthSession,
-      {
-        userId: current.userId,
-        familyId: current.familyId,
-        refreshTokenHash: this.hash(refreshToken),
-        expiresAt,
-        rotatedFrom: current.id,
-      },
-      { partial: true },
-    );
-    current.revokedAt = new Date();
-    current.revokedReason = 'rotated';
-    this.em.persist([next, current]);
-    await this.em.flush();
-    return next;
+    return this.em.transactional(async (tx) => {
+      // Both replacement and rotation hold this lock until commit. A refresh
+      // read before login cannot revive that session after login revokes it.
+      const [lockA, lockB] = advisoryLockKeys(`auth-login:${current.userId}`);
+      await tx
+        .getConnection()
+        .execute(
+          'select pg_advisory_xact_lock(?, ?)',
+          [lockA, lockB],
+          'all',
+          tx.getTransactionContext(),
+        );
+      const changed = await tx.nativeUpdate(
+        AuthSession,
+        { id: current.id, revokedAt: null, expiresAt: { $gt: new Date() } },
+        { revokedAt: new Date(), revokedReason: 'rotated' },
+      );
+      if (changed !== 1) throw new AppException('AUTH-006', 401);
+
+      const next = tx.create(
+        AuthSession,
+        {
+          userId: current.userId,
+          familyId: current.familyId,
+          installationId: current.installationId ?? null,
+          refreshTokenHash: this.hash(refreshToken),
+          expiresAt,
+          rotatedFrom: current.id,
+        },
+        { partial: true },
+      );
+      tx.persist(next);
+      await tx.flush();
+      return next;
+    });
   }
 
   async findByRefreshToken(refreshToken: string): Promise<AuthSession | null> {

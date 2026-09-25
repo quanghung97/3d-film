@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'paywall_bloc.dart';
@@ -9,6 +9,7 @@ part of 'paywall_bloc.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -20,7 +21,7 @@ mixin _$PaywallEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaywallEvent);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is PaywallEvent);
 }
 
 
@@ -29,7 +30,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'PaywallEvent()';
+    return 'PaywallEvent()';
 }
 
 
@@ -203,7 +204,7 @@ class PaywallProductsRequested implements PaywallEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaywallProductsRequested);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is PaywallProductsRequested);
 }
 
 
@@ -212,7 +213,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'PaywallEvent.productsRequested()';
+    return 'PaywallEvent.productsRequested()';
 }
 
 
@@ -240,16 +241,18 @@ $PaywallPlanSelectedCopyWith<PaywallPlanSelected> get copyWith => _$PaywallPlanS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaywallPlanSelected&&(identical(other.productId, productId) || other.productId == productId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is PaywallPlanSelected&&(identical(other.productId, productId) || other.productId == productId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,productId);
+int get hashCode {
+    return Object.hash(runtimeType,productId);
+}
 
 @override
 String toString() {
-  return 'PaywallEvent.planSelected(productId: $productId)';
+    return 'PaywallEvent.planSelected(productId: $productId)';
 }
 
 
@@ -301,7 +304,7 @@ class PaywallPurchaseRequested implements PaywallEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaywallPurchaseRequested);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is PaywallPurchaseRequested);
 }
 
 
@@ -310,7 +313,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'PaywallEvent.purchaseRequested()';
+    return 'PaywallEvent.purchaseRequested()';
 }
 
 
@@ -338,16 +341,18 @@ $PaywallPurchaseUpdatedCopyWith<PaywallPurchaseUpdated> get copyWith => _$Paywal
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaywallPurchaseUpdated&&(identical(other.purchase, purchase) || other.purchase == purchase));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is PaywallPurchaseUpdated&&(identical(other.purchase, purchase) || other.purchase == purchase));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,purchase);
+int get hashCode {
+    return Object.hash(runtimeType,purchase);
+}
 
 @override
 String toString() {
-  return 'PaywallEvent.purchaseUpdated(purchase: $purchase)';
+    return 'PaywallEvent.purchaseUpdated(purchase: $purchase)';
 }
 
 
@@ -399,7 +404,7 @@ class PaywallRestoreRequested implements PaywallEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaywallRestoreRequested);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is PaywallRestoreRequested);
 }
 
 
@@ -408,7 +413,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'PaywallEvent.restoreRequested()';
+    return 'PaywallEvent.restoreRequested()';
 }
 
 
@@ -431,16 +436,21 @@ $PaywallStateCopyWith<PaywallState> get copyWith => _$PaywallStateCopyWithImpl<P
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaywallState&&(identical(other.purchaseStatus, purchaseStatus) || other.purchaseStatus == purchaseStatus)&&(identical(other.loadProductsStatus, loadProductsStatus) || other.loadProductsStatus == loadProductsStatus)&&const DeepCollectionEquality().equals(other.products, products)&&(identical(other.selectedProductId, selectedProductId) || other.selectedProductId == selectedProductId)&&(identical(other.error, error) || other.error == error)&&(identical(other.paymentState, paymentState) || other.paymentState == paymentState));
+  final _this = this as PaywallState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaywallState&&(identical(other.purchaseStatus, _this.purchaseStatus) || other.purchaseStatus == _this.purchaseStatus)&&(identical(other.loadProductsStatus, _this.loadProductsStatus) || other.loadProductsStatus == _this.loadProductsStatus)&&const DeepCollectionEquality().equals(other.products, _this.products)&&(identical(other.selectedProductId, _this.selectedProductId) || other.selectedProductId == _this.selectedProductId)&&(identical(other.error, _this.error) || other.error == _this.error)&&(identical(other.paymentState, _this.paymentState) || other.paymentState == _this.paymentState));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,purchaseStatus,loadProductsStatus,const DeepCollectionEquality().hash(products),selectedProductId,error,paymentState);
+int get hashCode {
+  final _this = this as PaywallState;
+  return Object.hash(runtimeType,_this.purchaseStatus,_this.loadProductsStatus,const DeepCollectionEquality().hash(_this.products),_this.selectedProductId,_this.error,_this.paymentState);
+}
 
 @override
 String toString() {
-  return 'PaywallState(purchaseStatus: $purchaseStatus, loadProductsStatus: $loadProductsStatus, products: $products, selectedProductId: $selectedProductId, error: $error, paymentState: $paymentState)';
+  final _this = this as PaywallState;
+  return 'PaywallState(purchaseStatus: ${_this.purchaseStatus}, loadProductsStatus: ${_this.loadProductsStatus}, products: ${_this.products}, selectedProductId: ${_this.selectedProductId}, error: ${_this.error}, paymentState: ${_this.paymentState})';
 }
 
 
@@ -469,7 +479,7 @@ class _$PaywallStateCopyWithImpl<$Res>
 /// Create a copy of PaywallState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? purchaseStatus = null,Object? loadProductsStatus = null,Object? products = null,Object? selectedProductId = freezed,Object? error = freezed,Object? paymentState = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(PaywallState(
 purchaseStatus: null == purchaseStatus ? _self.purchaseStatus : purchaseStatus // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,loadProductsStatus: null == loadProductsStatus ? _self.loadProductsStatus : loadProductsStatus // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,products: null == products ? _self.products : products // ignore: cast_nullable_to_non_nullable
@@ -629,7 +639,7 @@ return $default(_that.purchaseStatus,_that.loadProductsStatus,_that.products,_th
 
 
 class _PaywallState implements PaywallState {
-  const _PaywallState({this.purchaseStatus = AppBlocStatus.initial, this.loadProductsStatus = AppBlocStatus.initial, final  List<IapProduct> products = const <IapProduct>[], this.selectedProductId, this.error, this.paymentState}): _products = products;
+  const _PaywallState({this.purchaseStatus = AppBlocStatus.initial, this.loadProductsStatus = AppBlocStatus.initial,  List<IapProduct> products = const <IapProduct>[], this.selectedProductId, this.error, this.paymentState}): _products = products;
   
 
 @override@JsonKey() final  AppBlocStatus purchaseStatus;
@@ -655,16 +665,18 @@ _$PaywallStateCopyWith<_PaywallState> get copyWith => __$PaywallStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaywallState&&(identical(other.purchaseStatus, purchaseStatus) || other.purchaseStatus == purchaseStatus)&&(identical(other.loadProductsStatus, loadProductsStatus) || other.loadProductsStatus == loadProductsStatus)&&const DeepCollectionEquality().equals(other._products, _products)&&(identical(other.selectedProductId, selectedProductId) || other.selectedProductId == selectedProductId)&&(identical(other.error, error) || other.error == error)&&(identical(other.paymentState, paymentState) || other.paymentState == paymentState));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaywallState&&(identical(other.purchaseStatus, purchaseStatus) || other.purchaseStatus == purchaseStatus)&&(identical(other.loadProductsStatus, loadProductsStatus) || other.loadProductsStatus == loadProductsStatus)&&const DeepCollectionEquality().equals(other.products, _products)&&(identical(other.selectedProductId, selectedProductId) || other.selectedProductId == selectedProductId)&&(identical(other.error, error) || other.error == error)&&(identical(other.paymentState, paymentState) || other.paymentState == paymentState));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,purchaseStatus,loadProductsStatus,const DeepCollectionEquality().hash(_products),selectedProductId,error,paymentState);
+int get hashCode {
+    return Object.hash(runtimeType,purchaseStatus,loadProductsStatus,const DeepCollectionEquality().hash(_products),selectedProductId,error,paymentState);
+}
 
 @override
 String toString() {
-  return 'PaywallState(purchaseStatus: $purchaseStatus, loadProductsStatus: $loadProductsStatus, products: $products, selectedProductId: $selectedProductId, error: $error, paymentState: $paymentState)';
+    return 'PaywallState(purchaseStatus: $purchaseStatus, loadProductsStatus: $loadProductsStatus, products: $products, selectedProductId: $selectedProductId, error: $error, paymentState: $paymentState)';
 }
 
 

@@ -8,6 +8,15 @@ final class AppColors extends ThemeExtension<AppColors> {
   /// Gradient used by the Terms of Service and Privacy Policy links.
   static const termsPrivacyGradient = AppGradients.primaryBorder;
 
+  ///* #A39E93 color
+  static const colorA39E93 = Color(0xFFA39E93);
+
+  //* #F9F1DE color
+  static const cardBgColor = Color(0xFFF9F1DE);
+
+  //* #C4C4C4 color
+  static const colorC4C4C4 = Color(0xFFC4C4C4);
+
   const AppColors({
     required this.bg,
     required this.text,
@@ -18,6 +27,7 @@ final class AppColors extends ThemeExtension<AppColors> {
     required this.chip,
     required this.icon,
     required this.input,
+    required this.stroke,
   });
 
   factory AppColors.fromTokens(
@@ -27,6 +37,8 @@ final class AppColors extends ThemeExtension<AppColors> {
     bg: AppBgColors(
       scaffold: const Color(0xFF0B0B0E),
       unactive: tokens.background.bgUnactive,
+      chipSelected: tokens.background.bgChipSelect,
+      gradient: tokens.background.gradient,
     ),
     text: AppTextColors(
       base: AppTextBaseColors(
@@ -78,6 +90,7 @@ final class AppColors extends ThemeExtension<AppColors> {
     icon: AppIconColors(
       secondary: tokens.icon.iconBlue,
       onDark: tokens.button.btPrimary,
+      white: tokens.icon.iconWhite,
     ),
     input: AppInputColors(
       background: tokens.background.bgInput,
@@ -85,6 +98,7 @@ final class AppColors extends ThemeExtension<AppColors> {
       border: const Color(0x33FFFFFF).withValues(alpha: 0.3),
       wrapBackground: const Color(0xFF131312),
     ),
+    stroke: tokens.stroke,
   );
 
   final AppTextColors text;
@@ -96,6 +110,7 @@ final class AppColors extends ThemeExtension<AppColors> {
   final AppChipColors chip;
   final AppIconColors icon;
   final AppInputColors input;
+  final generated.AppStrokeColors stroke;
 
   @override
   AppColors copyWith({
@@ -108,6 +123,7 @@ final class AppColors extends ThemeExtension<AppColors> {
     AppChipColors? chip,
     AppIconColors? icon,
     AppInputColors? input,
+    generated.AppStrokeColors? stroke,
   }) => AppColors(
     bg: bg ?? this.bg,
     text: text ?? this.text,
@@ -118,6 +134,7 @@ final class AppColors extends ThemeExtension<AppColors> {
     chip: chip ?? this.chip,
     icon: icon ?? this.icon,
     input: input ?? this.input,
+    stroke: stroke ?? this.stroke,
   );
 
   @override
@@ -133,6 +150,7 @@ final class AppColors extends ThemeExtension<AppColors> {
       chip: chip.lerp(other.chip, t),
       icon: icon.lerp(other.icon, t),
       input: input.lerp(other.input, t),
+      stroke: generated.AppStrokeColors.lerp(stroke, other.stroke, t),
     );
   }
 }
@@ -143,19 +161,35 @@ extension AppColorsContext on BuildContext {
 
 @immutable
 final class AppBgColors {
-  const AppBgColors({required this.scaffold, required this.unactive});
+  const AppBgColors({
+    required this.scaffold,
+    required this.unactive,
+    required this.chipSelected,
+    required this.gradient,
+  });
 
   final Color scaffold;
   final Color unactive;
+  final Color chipSelected;
+  final LinearGradient gradient;
 
-  AppBgColors copyWith({Color? scaffold, Color? unactive}) => AppBgColors(
+  AppBgColors copyWith({
+    Color? scaffold,
+    Color? unactive,
+    Color? chipSelected,
+    LinearGradient? gradient,
+  }) => AppBgColors(
     scaffold: scaffold ?? this.scaffold,
     unactive: unactive ?? this.unactive,
+    chipSelected: chipSelected ?? this.chipSelected,
+    gradient: gradient ?? this.gradient,
   );
 
   AppBgColors lerp(AppBgColors other, double t) => AppBgColors(
     scaffold: Color.lerp(scaffold, other.scaffold, t)!,
     unactive: Color.lerp(unactive, other.unactive, t)!,
+    chipSelected: Color.lerp(chipSelected, other.chipSelected, t)!,
+    gradient: LinearGradient.lerp(gradient, other.gradient, t)!,
   );
 }
 
@@ -429,7 +463,11 @@ final class AppChipColors {
 
 @immutable
 final class AppIconColors {
-  const AppIconColors({required this.secondary, required this.onDark});
+  const AppIconColors({
+    required this.secondary,
+    required this.onDark,
+    required this.white,
+  });
 
   final Color secondary;
 
@@ -438,14 +476,21 @@ final class AppIconColors {
   /// button surface, this one paints content on top of a dark surface.
   final Color onDark;
 
-  AppIconColors copyWith({Color? secondary, Color? onDark}) => AppIconColors(
-    secondary: secondary ?? this.secondary,
-    onDark: onDark ?? this.onDark,
-  );
+  /// `#E8E3D9` — warm off-white icon/glyph tint (e.g. `AppPinKeyboard` digits
+  /// and delete glyph), bound to the generated `icon.iconWhite` token.
+  final Color white;
+
+  AppIconColors copyWith({Color? secondary, Color? onDark, Color? white}) =>
+      AppIconColors(
+        secondary: secondary ?? this.secondary,
+        onDark: onDark ?? this.onDark,
+        white: white ?? this.white,
+      );
 
   AppIconColors lerp(AppIconColors other, double t) => AppIconColors(
     secondary: Color.lerp(secondary, other.secondary, t)!,
     onDark: Color.lerp(onDark, other.onDark, t)!,
+    white: Color.lerp(white, other.white, t)!,
   );
 }
 

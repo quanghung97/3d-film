@@ -921,7 +921,7 @@ void main() {
         birthTimezone: 'Asia/Ho_Chi_Minh',
         birthLatitude: 21.0285,
         birthLongitude: 105.8048,
-        interests: const [OnboardingInterest.career],
+        interests: const [InterpretationDomain.career],
         nextRequiredCheckpoint: OnboardingCheckpoint.birthTimeKnowledge,
       );
       onboardingRepository.complete(
@@ -1835,7 +1835,7 @@ const _initialCanonicalUser = UserEntity(
   language: 'vi',
   // The backend sends an empty list, not null, before `preferences` is
   // submitted. Mirror that wire shape so the fake cannot drift from it.
-  interests: <OnboardingInterest>[],
+  interests: <InterpretationDomain>[],
 );
 
 const _finalUser = UserEntity(

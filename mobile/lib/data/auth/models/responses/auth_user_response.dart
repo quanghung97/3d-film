@@ -1,5 +1,7 @@
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:lifelight/domain/auth/entities/access_mode.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
@@ -37,8 +39,8 @@ abstract class AuthUserResponse with _$AuthUserResponse {
     /// Profile image URL, when available.
     @JsonKey(name: 'avatar_url') String? avatarUrl,
 
-    /// Entry mode selected during onboarding (`journal` or `life_map`).
-    @JsonKey(name: 'access_mode') String? accessMode,
+    /// Entry mode selected during onboarding (`journal` or `life_map`); null before consent.
+    @JsonKey(name: 'access_mode') AccessMode? accessMode,
 
     // -------------------------------------------------------------------------
     // Onboarding profile
@@ -75,7 +77,7 @@ abstract class AuthUserResponse with _$AuthUserResponse {
     @JsonKey(name: 'birth_minute') int? birthMinute,
 
     /// One-element canonical interest list; unknown enum values fail parsing.
-    List<OnboardingInterest>? interests,
+    List<InterpretationDomain>? interests,
 
     /// Nullable `reading_voice` preference using its closed wire enum.
     @JsonKey(name: 'reading_voice') ReadingVoiceEnum? readingVoice,
@@ -85,6 +87,11 @@ abstract class AuthUserResponse with _$AuthUserResponse {
 
     /// `is_pro` entitlement flag; defaults to false only when absent.
     @JsonKey(name: 'is_pro') @Default(false) bool isPro,
+
+    /// REQ-JOUR-003 — whether The Priest may read journal entries for context.
+    /// Defaults to false only when absent (older backends), which matches the
+    /// column default.
+    @JsonKey(name: 'journal_ai_optin') @Default(false) bool journalAiOptin,
 
     /// `consent_accepted` is true only after both mandatory consents commit.
     @JsonKey(name: 'consent_accepted') @Default(false) bool consentAccepted,
@@ -99,6 +106,9 @@ abstract class AuthUserResponse with _$AuthUserResponse {
     /// Nullable authoritative `next_required_checkpoint`; never inferred locally.
     @JsonKey(name: 'next_required_checkpoint')
     OnboardingCheckpoint? nextRequiredCheckpoint,
+
+    /// Nullable `mode` for the conversation.
+    @JsonKey(name: 'mode') AstrologyMode? mode,
   }) = _AuthUserResponse;
 
   factory AuthUserResponse.fromJson(Map<String, dynamic> json) =>
@@ -133,10 +143,12 @@ extension AuthUserResponseMapping on AuthUserResponse {
       readingVoice: readingVoice,
       readingLength: readingLength,
       plan: isPro ? PaymentPlan.pro : PaymentPlan.free,
+      journalAiOptin: journalAiOptin,
       consentAccepted: consentAccepted,
       profileSubmittedAt: profileSubmittedAt,
       lastSubmittedCheckpoint: lastSubmittedCheckpoint,
       nextRequiredCheckpoint: nextRequiredCheckpoint,
+      mode: mode,
     );
   }
 }

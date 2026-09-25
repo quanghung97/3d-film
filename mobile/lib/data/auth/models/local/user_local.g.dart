@@ -11,7 +11,7 @@ UserLocal _$UserLocalFromJson(Map<String, dynamic> json) => UserLocal(
   isNewUser: json['is_new_user'] as bool? ?? false,
   hasCompletedOnboarding: json['has_completed_onboarding'] as bool? ?? false,
   language: json['language'] as String? ?? 'en',
-  accessMode: json['access_mode'] as String?,
+  accessMode: $enumDecodeNullable(_$AccessModeEnumMap, json['access_mode']),
   email: json['email'] as String?,
   name: json['name'] as String?,
   nameSource: $enumDecodeNullable(_$UserNameSourceEnumMap, json['name_source']),
@@ -35,7 +35,7 @@ UserLocal _$UserLocalFromJson(Map<String, dynamic> json) => UserLocal(
   birthHour: (json['birth_hour'] as num?)?.toInt(),
   birthMinute: (json['birth_minute'] as num?)?.toInt(),
   interests: (json['interests'] as List<dynamic>?)
-      ?.map((e) => $enumDecode(_$OnboardingInterestEnumMap, e))
+      ?.map((e) => $enumDecode(_$InterpretationDomainEnumMap, e))
       .toList(),
   readingVoice: $enumDecodeNullable(
     _$ReadingVoiceEnumEnumMap,
@@ -65,7 +65,7 @@ Map<String, dynamic> _$UserLocalToJson(UserLocal instance) => <String, dynamic>{
   'is_new_user': instance.isNewUser,
   'has_completed_onboarding': instance.hasCompletedOnboarding,
   'language': instance.language,
-  'access_mode': instance.accessMode,
+  'access_mode': _$AccessModeEnumMap[instance.accessMode],
   'email': instance.email,
   'name': instance.name,
   'name_source': _$UserNameSourceEnumMap[instance.nameSource],
@@ -82,7 +82,7 @@ Map<String, dynamic> _$UserLocalToJson(UserLocal instance) => <String, dynamic>{
   'birth_hour': instance.birthHour,
   'birth_minute': instance.birthMinute,
   'interests': instance.interests
-      ?.map((e) => _$OnboardingInterestEnumMap[e]!)
+      ?.map((e) => _$InterpretationDomainEnumMap[e]!)
       .toList(),
   'reading_voice': _$ReadingVoiceEnumEnumMap[instance.readingVoice],
   'reading_length': _$ReadingDepthEnumEnumMap[instance.readingLength],
@@ -93,6 +93,11 @@ Map<String, dynamic> _$UserLocalToJson(UserLocal instance) => <String, dynamic>{
       _$OnboardingCheckpointEnumMap[instance.lastSubmittedCheckpoint],
   'next_required_checkpoint':
       _$OnboardingCheckpointEnumMap[instance.nextRequiredCheckpoint],
+};
+
+const _$AccessModeEnumMap = {
+  AccessMode.journal: 'journal',
+  AccessMode.lifeMap: 'life_map',
 };
 
 const _$UserNameSourceEnumMap = {
@@ -121,12 +126,13 @@ const _$BirthTimeKnowledgeEnumMap = {
   BirthTimeKnowledge.unknown: 'unknown',
 };
 
-const _$OnboardingInterestEnumMap = {
-  OnboardingInterest.health: 'health',
-  OnboardingInterest.career: 'career',
-  OnboardingInterest.finance: 'finance',
-  OnboardingInterest.love: 'love',
-  OnboardingInterest.spiritual: 'spiritual',
+const _$InterpretationDomainEnumMap = {
+  InterpretationDomain.summary: 'summary',
+  InterpretationDomain.health: 'health',
+  InterpretationDomain.career: 'career',
+  InterpretationDomain.finance: 'finance',
+  InterpretationDomain.love: 'love',
+  InterpretationDomain.spiritual: 'spiritual',
 };
 
 const _$ReadingVoiceEnumEnumMap = {

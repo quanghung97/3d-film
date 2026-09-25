@@ -5,6 +5,9 @@ abstract final class CurrentSubscriptionKey {
   static const screen = ValueKey<String>('currentSubscription.screen');
   static const background = ValueKey<String>('currentSubscription.background');
   static const card = ValueKey<String>('currentSubscription.card');
+  static const cardShimmer = ValueKey<String>(
+    'currentSubscription.cardShimmer',
+  );
   static const planName = ValueKey<String>('currentSubscription.planName');
   static const statusBadge = ValueKey<String>(
     'currentSubscription.statusBadge',

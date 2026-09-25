@@ -1,29 +1,38 @@
 import { EntitySchema } from '@mikro-orm/core';
 import { BaseEntity, baseEntitySchema } from '@common/entities';
 import { EncryptedType } from '@common/database/encrypted.type';
-import { SynastryTurnStatus } from '../enums';
+import {
+  SynastryAstrologyMode,
+  SynastryDashaWindowPreset,
+  SynastryRelationshipIntent,
+  SynastryTurnStatus,
+} from '../enums';
 
 /**
  * SYNASTRY_TURN — one synastry request, answered asynchronously by the
  * `synastry-reply` SQS job. Created `pending` by `POST /synastry`; the job sets
  * it `answered_sealed` (result encrypted at rest, PRIN-006) or `failed` (after
- * refunding the wallet). `openTurn` reveals the text for paid tiers
- * (`answered_opened`) or returns a free-tier teaser (stays `answered_sealed`).
+ * refunding the wallet). Any first `openTurn` persists `answered_opened` and
+ * the first envelope-opened timestamp; Free receives a teaser projection.
  *
  * No DB-level FK — `wallet_id`/`profile_id` are uuid columns with indexes only
  * (FK convention). `compatibility_id` is core-vedic's saved pairing id.
  *
- * `result` (structured ashtaKoota + synastry from `/partner/compatibility`) and
- * `dashaTimeline` (best-effort) are stored as plaintext jsonb — they are
- * compatibility scores, not PII, and are safe to return (unlike the encrypted
- * `resultText` narrative).
+ * `relationshipIntent`, `astrologyMode`, and `dashaWindowPreset` snapshot the
+ * user's request. The structured result/timeline remain JSONB; sealed, Free,
+ * and locked projections redact them, while `contentLocked` redacts content
+ * without changing the historical seal/open state, which is restored when
+ * entitlement returns.
  */
 export class SynastryTurn extends BaseEntity {
   userId!: string;
   walletId!: string;
   profileId!: string;
   compatibilityId!: string;
-  compatibilityType!: string;
+  relationshipIntent!: SynastryRelationshipIntent;
+  astrologyMode: SynastryAstrologyMode = SynastryAstrologyMode.WESTERN;
+  dashaWindowPreset: SynastryDashaWindowPreset =
+    SynastryDashaWindowPreset.THREE_YEARS;
   status: SynastryTurnStatus = SynastryTurnStatus.PENDING;
   /** Encrypted at rest (PRIN-006) — never returned as plaintext to a client. */
   resultText?: string;
@@ -32,6 +41,10 @@ export class SynastryTurn extends BaseEntity {
   /** Best-effort dasha timeline between the two charts. */
   dashaTimeline?: unknown;
   answeredAt?: Date;
+  /** Records the first envelope opening for badge and analytics state. */
+  envelopeOpenedAt?: Date;
+  /** Hides all historical reading content after a Pro entitlement loss. */
+  contentLocked: boolean = false;
 }
 
 export const synastryTurnSchema = new EntitySchema<SynastryTurn, BaseEntity>({
@@ -48,9 +61,19 @@ export const synastryTurnSchema = new EntitySchema<SynastryTurn, BaseEntity>({
     walletId: { type: 'uuid', fieldName: 'wallet_id' },
     profileId: { type: 'uuid', fieldName: 'profile_id' },
     compatibilityId: { type: 'text', fieldName: 'compatibility_id' },
-    compatibilityType: {
+    relationshipIntent: {
       type: 'string',
-      fieldName: 'compatibility_type',
+      fieldName: 'relationship_intent',
+    },
+    astrologyMode: {
+      type: 'string',
+      fieldName: 'astrology_mode',
+      default: SynastryAstrologyMode.WESTERN,
+    },
+    dashaWindowPreset: {
+      type: 'string',
+      fieldName: 'dasha_window_preset',
+      default: SynastryDashaWindowPreset.THREE_YEARS,
     },
     status: {
       type: 'string',
@@ -76,6 +99,16 @@ export const synastryTurnSchema = new EntitySchema<SynastryTurn, BaseEntity>({
       type: 'Date',
       nullable: true,
       fieldName: 'answered_at',
+    },
+    envelopeOpenedAt: {
+      type: 'Date',
+      nullable: true,
+      fieldName: 'envelope_opened_at',
+    },
+    contentLocked: {
+      type: 'boolean',
+      default: false,
+      fieldName: 'content_locked',
     },
   },
 });

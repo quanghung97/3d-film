@@ -27,10 +27,8 @@ import {
 } from './interfaces';
 
 /**
- * Permanent account deletion — the synchronous accept path.
- *
- * The purge worker is a separate concern and lives in the worker process; this
- * module owns only what must happen inside the HTTP request.
+ * Permanent account deletion — synchronous erasure plus the legacy worker
+ * entry point. Both reuse the same transactional purge and residue checker.
  *
  * Collaborators are bound by token rather than imported directly: auth, quota
  * and payment all participate in a deletion, and importing their services here

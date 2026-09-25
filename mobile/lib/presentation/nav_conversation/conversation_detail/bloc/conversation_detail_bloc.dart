@@ -5,10 +5,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
@@ -39,8 +41,9 @@ class ConversationDetailBloc
     this._locationManager,
     this._languageManager,
     this._clientMessageIdGenerator,
-    @factoryParam this._ownerUserId,
-  ) : super(const ConversationDetailState()) {
+    @factoryParam this._ownerUserId, [
+    @factoryParam this._authBloc,
+  ]) : super(const ConversationDetailState()) {
     on<ConversationDetailStarted>(_onStarted);
     on<ConversationDetailDraftStarted>(_onDraftStarted);
     on<ConversationDetailReconcileRequested>(_onReconcileRequested);
@@ -72,6 +75,7 @@ class ConversationDetailBloc
   final AppLanguageManager _languageManager;
   final IClientMessageIdGenerator _clientMessageIdGenerator;
   final String _ownerUserId;
+  final AuthBloc? _authBloc;
 
   StreamSubscription<ConversationStreamEvent>? _streamSubscription;
   Timer? _reconnectTimer;
@@ -403,12 +407,16 @@ class ConversationDetailBloc
     if (emit.isDone) return;
 
     try {
+      final user = _authBloc?.state.user;
       final result = conversationId == null
           ? await _repository.createConversation(
               CreateConversationInput(
                 clientMessageId: clientMessageId,
                 message: message,
                 language: _languageManager.languageCode,
+                readingVoice:
+                    user?.readingVoice ?? ReadingVoiceEnum.beginnerFriendly,
+                readingLength: user?.readingLength ?? ReadingDepthEnum.brief,
                 currentLatitude: coordinate?.latitude,
                 currentLongitude: coordinate?.longitude,
               ),

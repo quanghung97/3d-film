@@ -1,0 +1,120 @@
+{
+  "calendarMonth": [
+    {
+      "day": "<day>",
+      "hasJournal": true,
+      "hasEvent": false
+    }
+  ],
+  "changePinRequest": {
+    "currentPin": "654321",
+    "newPin": "112233",
+    "confirmNewPin": "112233"
+  },
+  "createEntryRequest": {
+    "body": "wire body",
+    "title": "Wire title"
+  },
+  "entriesPageMeta": {
+    "page": 1,
+    "limit": 1,
+    "total": 2,
+    "totalPages": 2,
+    "hasNextPage": true,
+    "hasPrevPage": false
+  },
+  "pinStatusUnlocked": {
+    "set": true,
+    "unlocked": true,
+    "lockedUntil": null
+  },
+  "entryWithTitle": {
+    "id": "<normalized>",
+    "calendarDayId": "<normalized>",
+    "body": "wire body",
+    "title": "Wire title",
+    "entryTimestamp": "<timestamp>",
+    "createdAt": "<timestamp>",
+    "updatedAt": "<timestamp>"
+  },
+  "entryWithoutTitle": {
+    "id": "<normalized>",
+    "calendarDayId": "<normalized>",
+    "body": "wire body untitled",
+    "title": null,
+    "entryTimestamp": "<timestamp>",
+    "createdAt": "<timestamp>",
+    "updatedAt": "<timestamp>"
+  },
+  "lockedError": {
+    "success": false,
+    "message": "Too many incorrect PIN attempts — the journal is locked for 3 hours",
+    "data": null,
+    "error": {
+      "code": "AUTH-004",
+      "fields": {},
+      "meta": {
+        "lockedUntil": "<timestamp>"
+      }
+    }
+  },
+  "pinRequiredError": {
+    "success": false,
+    "message": "Invalid data",
+    "data": null,
+    "error": {
+      "code": "VAL-001",
+      "fields": {},
+      "meta": {
+        "reason": "journal_pin_required"
+      }
+    }
+  },
+  "reauthRequiredError": {
+    "success": false,
+    "message": "Onboarding has already been completed for this account",
+    "data": null,
+    "error": {
+      "code": "AUTH-003",
+      "fields": {},
+      "meta": {
+        "reason": "reauth_required"
+      }
+    }
+  },
+  "unlockRequiredError": {
+    "success": false,
+    "message": "Your journal is locked. Enter your PIN to continue",
+    "data": null,
+    "error": {
+      "code": "AUTH-013",
+      "fields": {}
+    }
+  },
+  "wrongCurrentPinError": {
+    "success": false,
+    "message": "Invalid data",
+    "data": null,
+    "error": {
+      "code": "VAL-001",
+      "fields": {},
+      "meta": {
+        "reason": "wrong_current_pin",
+        "attemptsLeft": 2
+      }
+    }
+  },
+  "wrongPinError": {
+    "success": false,
+    "message": "Invalid data",
+    "data": null,
+    "error": {
+      "code": "VAL-001",
+      "fields": {},
+      "meta": {
+        "reason": "wrong_pin",
+        "attemptsLeft": 2
+      }
+    }
+  }
+}

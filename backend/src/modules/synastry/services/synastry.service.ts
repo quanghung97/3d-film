@@ -1,5 +1,5 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { EntityManager } from '@mikro-orm/postgresql';
+import { EntityManager, LockMode } from '@mikro-orm/postgresql';
 
 import { JobDispatcher } from '@common/sqs/services';
 import { PaginatedResponseDto, PaginationMeta } from '@common/dto';
@@ -16,8 +16,12 @@ import type {
 import { SynastryWalletService } from './synastry-wallet.service';
 import { SynastryProfile } from '../entities/synastry-profile.entity';
 import { SynastryTurn } from '../entities/synastry-turn.entity';
-import { SynastryTurnStatus, SynastryCompatibilityType } from '../enums';
-import { SynastryProfileGender } from '../enums';
+import {
+  SynastryAstrologyMode,
+  SynastryDashaWindowPreset,
+  SynastryProfileGender,
+  SynastryTurnStatus,
+} from '../enums';
 import {
   CreateProfileDto,
   CreateTurnDto,
@@ -28,15 +32,17 @@ import {
 /**
  * F11 "Vedic Partner" — owns the SYNASTRY_PROFILE / SYNASTRY_TURN lifecycle.
  *
- *   - `POST /synastry` spends a turn from the wallet pool, resolves the caller's
- *     own chart via `identity.getOrHeal()`, computes a compatibility pairing with
- *     the partner's inline birth data (F11), persists a `pending` turn, and
- *     dispatches the async `synastry-reply` job. Returns 202 immediately.
+ *   - `POST /synastry` returns the partner's existing turn when one already
+ *     matches the request shape; otherwise it spends a turn from the wallet
+ *     pool, resolves the caller's own chart via `identity.getOrHeal()`,
+ *     computes a compatibility pairing with the partner's inline birth data
+ *     (F11), persists a `pending` turn, and dispatches the async
+ *     `synastry-reply` job. Returns 202 immediately.
  *   - `POST /synastry/profiles` saves a partner profile (no edit/delete).
  *   - `GET /synastry` / `GET /synastry/profiles` list owned rows.
- *   - `POST /synastry/:id/open` reveals a sealed answer: paid tiers get the full
- *     text (status → `answered_opened`); free tier gets a truncated teaser and
- *     stays `answered_sealed` — never AUTH-003.
+ *   - `POST /synastry/:id/open` opens a sealed answer: every first opening
+ *     persists `answered_opened` and its first timestamp; paid tiers get the
+ *     full text while Free gets a truncated teaser — never AUTH-003.
  */
 @Injectable()
 export class SynastryService {
@@ -51,8 +57,9 @@ export class SynastryService {
   ) {}
 
   /**
-   * Spend a pooled turn, compute the compatibility pairing, persist a `pending`
-   * turn, dispatch the reply job. If resolving the caller's own chart
+   * Return the partner's matching existing turn, or spend a pooled turn,
+   * compute the compatibility pairing, persist a `pending` turn and dispatch
+   * the reply job. If resolving the caller's own chart
    * (`getOrHeal`) or the core-vedic `createCompatibility` call fails (no turn
    * persisted yet) the spent turn is refunded before rethrowing (HIGH-20 —
    * `getOrHeal` previously ran ungated between spend and the refund-guarded
@@ -68,11 +75,37 @@ export class SynastryService {
       throw new NotFoundException(`Synastry profile not found`);
     }
 
+    const astrologyMode = dto.astrologyMode ?? SynastryAstrologyMode.WESTERN;
+    const dashaWindowPreset =
+      dto.dashaWindowPreset ?? SynastryDashaWindowPreset.THREE_YEARS;
+
+    // Re-sending the same request shape against the same partner returns the
+    // turn that already exists rather than spending another one: the pairing
+    // is the same computation, and the tab reaches a saved partner by
+    // re-sending. A `failed` turn is excluded — it has no answer to return,
+    // so it must be recomputed (its own turn was already refunded).
+    const existing = await this.em.findOne(
+      SynastryTurn,
+      {
+        userId,
+        profileId: profile.id,
+        relationshipIntent: dto.relationshipIntent,
+        astrologyMode,
+        dashaWindowPreset,
+        status: { $ne: SynastryTurnStatus.FAILED },
+      },
+      { orderBy: { createdAt: 'desc' } },
+    );
+    if (existing) {
+      // Projected exactly like a fresh turn: content stays hidden until
+      // `openTurn`, so this returns nothing a `GET /synastry/:id` would not.
+      // Skipping `spend` also skips its AUTH-003 gate, which costs nothing —
+      // a content-locked reader is redacted by the projection either way.
+      return SynastryTurnDto.fromEntity(existing, { hideResultText: true });
+    }
+
     // Spend first (AUTH-003 / QUOTA-001 thrown here before any external call).
     const wallet = await this.wallet.spend(userId);
-
-    const compatibilityType =
-      dto.compatibilityType ?? SynastryCompatibilityType.VEDIC;
 
     // core-vedic only accepts `sexualOrientation` when `gender === 'other'`
     // (vedic-partner-rest-api.md §3 / SDK proto); forwarding it for any other
@@ -99,13 +132,13 @@ export class SynastryService {
           date: profile.birthDate,
           time: profile.birthTime,
           place: profile.birthCity,
-          latitude: profile.latitude!,
-          longitude: profile.longitude!,
+          latitude: profile.latitude,
+          longitude: profile.longitude,
           timezone: profile.timezone,
           gender: profile.gender as PartnerGender,
           ...orientation,
         },
-        mode: compatibilityType,
+        mode: astrologyMode,
       }));
     } catch (e) {
       // Compatibility is the primary payload; chart resolution or the external
@@ -125,10 +158,10 @@ export class SynastryService {
       const bChart = await this.vedic.createChart({
         customerId: ref.customerId,
         date: profile.birthDate,
-        time: profile.birthTime!,
+        time: profile.birthTime,
         place: profile.birthCity,
-        latitude: profile.latitude!,
-        longitude: profile.longitude!,
+        latitude: profile.latitude,
+        longitude: profile.longitude,
         timezone: profile.timezone,
         gender: profile.gender as PartnerGender,
         ...orientation,
@@ -136,8 +169,8 @@ export class SynastryService {
       dashaTimeline = await this.vedic.getDashaTimeline({
         partnerAChartId: ref.chartId,
         partnerBChartId: bChart.id,
-        mode: compatibilityType,
-        windowPreset: '3y',
+        mode: astrologyMode,
+        windowPreset: dashaWindowPreset,
       });
     } catch (e) {
       this.logger.warn(`synastry dasha timeline skipped: ${e}`);
@@ -150,7 +183,9 @@ export class SynastryService {
         walletId: wallet.id,
         profileId: profile.id,
         compatibilityId,
-        compatibilityType,
+        relationshipIntent: dto.relationshipIntent,
+        astrologyMode,
+        dashaWindowPreset,
         status: SynastryTurnStatus.PENDING,
         result,
         dashaTimeline,
@@ -180,7 +215,9 @@ export class SynastryService {
       throw err;
     }
 
-    return SynastryTurnDto.fromEntity(turn);
+    // A newly-created turn is still pending. Its compatibility payload is
+    // protected until the answer is generated and opened.
+    return SynastryTurnDto.fromEntity(turn, { hideResultText: true });
   }
 
   /**
@@ -237,6 +274,7 @@ export class SynastryService {
     userId: string,
     query: PaginationQueryDto,
   ): Promise<PaginatedResponseDto<SynastryTurnDto>> {
+    const paid = await this.wallet.isPremiumTier(userId);
     const [turns, total] = await this.em.findAndCount(
       SynastryTurn,
       { userId },
@@ -249,10 +287,13 @@ export class SynastryService {
     return new PaginatedResponseDto<SynastryTurnDto>(
       turns.map((t) =>
         SynastryTurnDto.fromEntity(t, {
-          // Answer stays hidden in the list until explicitly opened.
+          // Only an opened Pro reading may include content in a list. Every
+          // other state is card/metadata-only and must not leak paid content.
           hideResultText:
-            t.status === SynastryTurnStatus.ANSWERED_SEALED ||
-            t.status === SynastryTurnStatus.ANSWERED_LOCKED,
+            !paid ||
+            t.status !== SynastryTurnStatus.ANSWERED_OPENED ||
+            t.contentLocked,
+          teaser: !paid && t.status === SynastryTurnStatus.ANSWERED_OPENED,
         }),
       ),
       new PaginationMeta(query.page, query.limit, total),
@@ -260,9 +301,27 @@ export class SynastryService {
   }
 
   /**
-   * Reveal a sealed answer. Paid tiers get the full text (status →
-   * `answered_opened`); free tier gets a truncated teaser and stays
-   * `answered_sealed`. A non-sealed turn is returned as-is (no reveal).
+   * Read one owned turn without opening it — the poll target the pending view
+   * uses to learn a queued turn has been answered.
+   *
+   * Deliberately projects with `hideResultText`: a caller polling for a status
+   * transition must never receive reading content, because opening the
+   * envelope (and the entitlement decision that rides on it) is what
+   * `openTurn` exists for. Without this a poller would read a sealed Pro
+   * narrative for free.
+   */
+  async getTurn(userId: string, turnId: string): Promise<SynastryTurnDto> {
+    const turn = await this.em.findOne(SynastryTurn, { id: turnId, userId });
+    if (!turn) {
+      throw new NotFoundException(`Synastry turn not found`);
+    }
+    return SynastryTurnDto.fromEntity(turn, { hideResultText: true });
+  }
+
+  /**
+   * Reveal a sealed answer. Both Free and Pro openings persist the envelope
+   * state; Free receives only a narrative teaser, while Pro receives every
+   * protected reading field. Locked turns never reveal content.
    */
   async openTurn(userId: string, turnId: string): Promise<SynastryTurnDto> {
     const turn = await this.em.findOne(SynastryTurn, { id: turnId, userId });
@@ -270,17 +329,50 @@ export class SynastryService {
       throw new NotFoundException(`Synastry turn not found`);
     }
 
-    if (turn.status === SynastryTurnStatus.ANSWERED_SEALED) {
-      const paid = await this.wallet.isPremiumTier(userId);
-      if (paid) {
-        turn.status = SynastryTurnStatus.ANSWERED_OPENED;
-        await this.em.flush();
-        return SynastryTurnDto.fromEntity(turn);
-      }
-      // Free tier — teaser only, reveal status unchanged.
-      return SynastryTurnDto.fromEntity(turn, { teaser: true });
+    if (
+      turn.contentLocked ||
+      turn.status === SynastryTurnStatus.ANSWERED_LOCKED
+    ) {
+      return SynastryTurnDto.fromEntity(turn, { hideResultText: true });
     }
 
-    return SynastryTurnDto.fromEntity(turn);
+    if (
+      turn.status !== SynastryTurnStatus.ANSWERED_SEALED &&
+      turn.status !== SynastryTurnStatus.ANSWERED_OPENED
+    ) {
+      return SynastryTurnDto.fromEntity(turn, { hideResultText: true });
+    }
+
+    const paid = await this.wallet.isPremiumTier(userId);
+    if (turn.status === SynastryTurnStatus.ANSWERED_SEALED) {
+      return this.em.transactional(async (tx) => {
+        // Re-read the row under a write lock so concurrent first openings
+        // cannot overwrite the original envelope timestamp.
+        const lockedTurn = await tx.findOne(
+          SynastryTurn,
+          { id: turnId, userId },
+          { lockMode: LockMode.PESSIMISTIC_WRITE },
+        );
+        if (!lockedTurn) {
+          throw new NotFoundException(`Synastry turn not found`);
+        }
+        if (
+          lockedTurn.contentLocked ||
+          lockedTurn.status === SynastryTurnStatus.ANSWERED_LOCKED
+        ) {
+          return SynastryTurnDto.fromEntity(lockedTurn, {
+            hideResultText: true,
+          });
+        }
+        if (lockedTurn.status === SynastryTurnStatus.ANSWERED_SEALED) {
+          lockedTurn.status = SynastryTurnStatus.ANSWERED_OPENED;
+          lockedTurn.envelopeOpenedAt ??= new Date();
+          await tx.flush();
+        }
+        return SynastryTurnDto.fromEntity(lockedTurn, { teaser: !paid });
+      });
+    }
+
+    return SynastryTurnDto.fromEntity(turn, { teaser: !paid });
   }
 }

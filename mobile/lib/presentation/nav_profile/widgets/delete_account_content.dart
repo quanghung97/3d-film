@@ -20,7 +20,7 @@ class DeleteAccountContent extends StatelessWidget {
       child: Column(
         mainAxisAlignment: .center,
         children: [
-          80.verticalSpace,
+          100.verticalSpace,
           Text(
             l10n.deleteAccountConfirmTitle,
             style: context.textTheme.body.text1.semibold.copyWith(

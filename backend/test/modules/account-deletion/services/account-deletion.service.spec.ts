@@ -3,6 +3,7 @@ import { jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
 import { EntityManager } from '@mikro-orm/postgresql';
 
+import { PurgeExecutorService } from '@/modules/account-deletion/services/purge-executor.service';
 import { AccountDeletionService } from '@/modules/account-deletion/services/account-deletion.service';
 import {
   AccountDeletionState,
@@ -20,12 +21,13 @@ import { mockPinoLoggers } from '../../../config/logger-stub';
  * The contract this enforces: when `DELETE /users/me` returns 200, the account
  * is ALREADY unusable. Not "scheduled for deletion" — unusable. Everything that
  * makes it inaccessible happens inside one transaction before the response, and
- * only the physical data removal is deferred to the async purge.
+ * physical data removal must finish in that same transaction.
  */
 describe('AccountDeletionService.requestDeletion', () => {
   const USER_ID = 'user-uuid-1';
   const KEY = 'idem-key-0123456789abcdef0123456789abcdef';
 
+  let purge: { purgeInTransaction: jest.Mock };
   let sessions: { revokeAllForUser: jest.Mock };
   let quotaIdentity: { resolveForUser: jest.Mock; scheduleExpiry: jest.Mock };
   let outbox: { enqueue: jest.Mock };
@@ -83,6 +85,7 @@ describe('AccountDeletionService.requestDeletion', () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         AccountDeletionService,
+        { provide: PurgeExecutorService, useValue: purge },
         { provide: EntityManager, useValue: em },
         { provide: 'SESSION_REVOKER', useValue: sessions },
         { provide: 'QUOTA_IDENTITY', useValue: quotaIdentity },
@@ -99,6 +102,7 @@ describe('AccountDeletionService.requestDeletion', () => {
   };
 
   beforeEach(() => {
+    purge = { purgeInTransaction: jest.fn(async () => {}) };
     sessions = { revokeAllForUser: jest.fn(() => Promise.resolve(3)) };
     quotaIdentity = {
       resolveForUser: jest.fn(() => Promise.resolve('quota-subject-1')),
@@ -106,6 +110,40 @@ describe('AccountDeletionService.requestDeletion', () => {
     };
     outbox = { enqueue: jest.fn() };
     lineage = { detachOwner: jest.fn(() => Promise.resolve()) };
+  });
+
+  it('waits for physical erasure inside the transaction before reporting success', async () => {
+    const { em, txEm } = buildEm();
+    const service = await buildService(em);
+    let finish;
+    purge.purgeInTransaction.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    let completed = false;
+    const deletion = service.requestDeletion(USER_ID, KEY).then(() => {
+      completed = true;
+    });
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(purge.purgeInTransaction).toHaveBeenCalledWith(
+      'request-uuid-1',
+      txEm,
+    );
+    expect(completed).toBe(false);
+    finish();
+    await deletion;
+    expect(completed).toBe(true);
+  });
+
+  it('rejects the transaction when physical erasure fails', async () => {
+    const { em } = buildEm();
+    const service = await buildService(em);
+    purge.purgeInTransaction.mockRejectedValue(new Error('purge failed'));
+    await expect(service.requestDeletion(USER_ID, KEY)).rejects.toThrow(
+      'purge failed',
+    );
   });
 
   it('marks the account deletion_pending and also sets deletedAt', async () => {
@@ -252,7 +290,9 @@ describe('AccountDeletionService.requestDeletion', () => {
     const service = await buildService(em);
 
     // Idempotent, not an error — and critically it must not enqueue a second purge.
-    await service.requestDeletion(USER_ID, 'a-different-key');
+    await expect(
+      service.requestDeletion(USER_ID, 'a-different-key'),
+    ).rejects.toThrow('no deletion request');
 
     expect(outbox.enqueue).not.toHaveBeenCalled();
   });

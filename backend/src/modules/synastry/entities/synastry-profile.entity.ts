@@ -18,12 +18,12 @@ export class SynastryProfile extends BaseEntity {
   name!: string;
   /** YYYY-MM-DD. */
   birthDate!: string;
-  /** HH:MM:SS — omitted when the user doesn't know the partner's birth time. */
-  birthTime?: string;
+  /** HH:MM:SS — required for a complete compatibility chart. */
+  birthTime!: string;
   birthCity!: string;
   timezone!: string;
-  latitude?: number;
-  longitude?: number;
+  latitude!: number;
+  longitude!: number;
   gender!: string; // SynastryProfileGender
   /** Only meaningful when gender is `other`. */
   sexualOrientation?: string; // SynastryProfileOrientation
@@ -44,15 +44,11 @@ export const synastryProfileSchema = new EntitySchema<
     userId: { type: 'uuid', fieldName: 'user_id' },
     name: { type: 'string' },
     birthDate: { type: 'string', fieldName: 'birth_date' },
-    birthTime: {
-      type: 'string',
-      nullable: true,
-      fieldName: 'birth_time',
-    },
+    birthTime: { type: 'string', fieldName: 'birth_time' },
     birthCity: { type: 'text', fieldName: 'birth_city' },
     timezone: { type: 'string' },
-    latitude: { type: 'float', nullable: true },
-    longitude: { type: 'float', nullable: true },
+    latitude: { type: 'float' },
+    longitude: { type: 'float' },
     gender: { type: 'string' },
     sexualOrientation: {
       type: 'string',

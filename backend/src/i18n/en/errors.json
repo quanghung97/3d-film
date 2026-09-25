@@ -12,6 +12,7 @@
   "AUTH-011": "This account is being deleted. Please try again later",
   "AUTH-014": "You do not have permission to perform this action",
   "AUTH-012": "This sign-in method is already linked to another account",
+  "AUTH-013": "Your journal is locked. Enter your PIN to continue",
   "INTERNAL": "Internal server error",
   "MODEL_UNAVAILABLE": "The Vedic assistant is temporarily unavailable, please try again later",
   "PAY-001": "The Store purchase proof or product could not be verified",

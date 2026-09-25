@@ -57,7 +57,7 @@ final class OnboardingCheckpointSubmission {
   final String? birthTime;
 
   /// The one MVP interest submitted with the `preferences` checkpoint.
-  final OnboardingInterest? selectedInterest;
+  final InterpretationDomain? selectedInterest;
 
   /// Reading voice submitted with the `preferences` checkpoint.
   final ReadingVoiceEnum? readingVoice;

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'conversation_message_page.dart';
@@ -9,6 +9,7 @@ part of 'conversation_message_page.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -30,16 +31,21 @@ $ConversationMessagePageCopyWith<ConversationMessagePage> get copyWith => _$Conv
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationMessagePage&&const DeepCollectionEquality().equals(other.messages, messages)&&(identical(other.startCursor, startCursor) || other.startCursor == startCursor)&&(identical(other.endCursor, endCursor) || other.endCursor == endCursor)&&(identical(other.hasNextPage, hasNextPage) || other.hasNextPage == hasNextPage)&&(identical(other.hasPreviousPage, hasPreviousPage) || other.hasPreviousPage == hasPreviousPage));
+  final _this = this as ConversationMessagePage;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationMessagePage&&const DeepCollectionEquality().equals(other.messages, _this.messages)&&(identical(other.startCursor, _this.startCursor) || other.startCursor == _this.startCursor)&&(identical(other.endCursor, _this.endCursor) || other.endCursor == _this.endCursor)&&(identical(other.hasNextPage, _this.hasNextPage) || other.hasNextPage == _this.hasNextPage)&&(identical(other.hasPreviousPage, _this.hasPreviousPage) || other.hasPreviousPage == _this.hasPreviousPage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(messages),startCursor,endCursor,hasNextPage,hasPreviousPage);
+int get hashCode {
+  final _this = this as ConversationMessagePage;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.messages),_this.startCursor,_this.endCursor,_this.hasNextPage,_this.hasPreviousPage);
+}
 
 @override
 String toString() {
-  return 'ConversationMessagePage(messages: $messages, startCursor: $startCursor, endCursor: $endCursor, hasNextPage: $hasNextPage, hasPreviousPage: $hasPreviousPage)';
+  final _this = this as ConversationMessagePage;
+  return 'ConversationMessagePage(messages: ${_this.messages}, startCursor: ${_this.startCursor}, endCursor: ${_this.endCursor}, hasNextPage: ${_this.hasNextPage}, hasPreviousPage: ${_this.hasPreviousPage})';
 }
 
 
@@ -68,7 +74,7 @@ class _$ConversationMessagePageCopyWithImpl<$Res>
 /// Create a copy of ConversationMessagePage
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? messages = null,Object? startCursor = freezed,Object? endCursor = freezed,Object? hasNextPage = null,Object? hasPreviousPage = null,}) {
-  return _then(_self.copyWith(
+  return _then(ConversationMessagePage(
 messages: null == messages ? _self.messages : messages // ignore: cast_nullable_to_non_nullable
 as List<ConversationMessage>,startCursor: freezed == startCursor ? _self.startCursor : startCursor // ignore: cast_nullable_to_non_nullable
 as String?,endCursor: freezed == endCursor ? _self.endCursor : endCursor // ignore: cast_nullable_to_non_nullable
@@ -215,7 +221,7 @@ return $default(_that.messages,_that.startCursor,_that.endCursor,_that.hasNextPa
 
 
 class _ConversationMessagePage implements ConversationMessagePage {
-  const _ConversationMessagePage({required final  List<ConversationMessage> messages, required this.startCursor, required this.endCursor, required this.hasNextPage, required this.hasPreviousPage}): _messages = messages;
+  const _ConversationMessagePage({required  List<ConversationMessage> messages, required this.startCursor, required this.endCursor, required this.hasNextPage, required this.hasPreviousPage}): _messages = messages;
   
 
 /// Messages in chronological display order.
@@ -246,16 +252,18 @@ _$ConversationMessagePageCopyWith<_ConversationMessagePage> get copyWith => __$C
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationMessagePage&&const DeepCollectionEquality().equals(other._messages, _messages)&&(identical(other.startCursor, startCursor) || other.startCursor == startCursor)&&(identical(other.endCursor, endCursor) || other.endCursor == endCursor)&&(identical(other.hasNextPage, hasNextPage) || other.hasNextPage == hasNextPage)&&(identical(other.hasPreviousPage, hasPreviousPage) || other.hasPreviousPage == hasPreviousPage));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationMessagePage&&const DeepCollectionEquality().equals(other.messages, _messages)&&(identical(other.startCursor, startCursor) || other.startCursor == startCursor)&&(identical(other.endCursor, endCursor) || other.endCursor == endCursor)&&(identical(other.hasNextPage, hasNextPage) || other.hasNextPage == hasNextPage)&&(identical(other.hasPreviousPage, hasPreviousPage) || other.hasPreviousPage == hasPreviousPage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_messages),startCursor,endCursor,hasNextPage,hasPreviousPage);
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_messages),startCursor,endCursor,hasNextPage,hasPreviousPage);
+}
 
 @override
 String toString() {
-  return 'ConversationMessagePage(messages: $messages, startCursor: $startCursor, endCursor: $endCursor, hasNextPage: $hasNextPage, hasPreviousPage: $hasPreviousPage)';
+    return 'ConversationMessagePage(messages: $messages, startCursor: $startCursor, endCursor: $endCursor, hasNextPage: $hasNextPage, hasPreviousPage: $hasPreviousPage)';
 }
 
 

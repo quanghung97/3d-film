@@ -66,6 +66,30 @@ class $AssetsIconsGen {
   SvgGenImage get iconGoogle =>
       const SvgGenImage('assets/icons/icon_google.svg');
 
+  /// File path: assets/icons/icon_journal_calendar_star.webp
+  AssetGenImage get iconJournalCalendarStar =>
+      const AssetGenImage('assets/icons/icon_journal_calendar_star.webp');
+
+  /// File path: assets/icons/icon_journal_calendar_today.webp
+  AssetGenImage get iconJournalCalendarToday =>
+      const AssetGenImage('assets/icons/icon_journal_calendar_today.webp');
+
+  /// File path: assets/icons/icon_journal_keypad_delete.svg
+  SvgGenImage get iconJournalKeypadDelete =>
+      const SvgGenImage('assets/icons/icon_journal_keypad_delete.svg');
+
+  /// File path: assets/icons/icon_journal_more_horizontal.svg
+  SvgGenImage get iconJournalMoreHorizontal =>
+      const SvgGenImage('assets/icons/icon_journal_more_horizontal.svg');
+
+  /// File path: assets/icons/icon_journal_quill_topbar.webp
+  AssetGenImage get iconJournalQuillTopbar =>
+      const AssetGenImage('assets/icons/icon_journal_quill_topbar.webp');
+
+  /// File path: assets/icons/icon_journal_timestamp_clock.webp
+  AssetGenImage get iconJournalTimestampClock =>
+      const AssetGenImage('assets/icons/icon_journal_timestamp_clock.webp');
+
   /// File path: assets/icons/icon_letter.png
   AssetGenImage get iconLetter =>
       const AssetGenImage('assets/icons/icon_letter.png');
@@ -145,6 +169,9 @@ class $AssetsIconsGen {
   SvgGenImage get iconZodiacAquarius =>
       const SvgGenImage('assets/icons/icon_zodiac_aquarius.svg');
 
+  /// Directory path: assets/icons/zodiac
+  $AssetsIconsZodiacGen get zodiac => const $AssetsIconsZodiacGen();
+
   /// List of all assets
   List<dynamic> get values => [
     hexTechClose,
@@ -160,6 +187,12 @@ class $AssetsIconsGen {
     iconClock,
     iconEditNote,
     iconGoogle,
+    iconJournalCalendarStar,
+    iconJournalCalendarToday,
+    iconJournalKeypadDelete,
+    iconJournalMoreHorizontal,
+    iconJournalQuillTopbar,
+    iconJournalTimestampClock,
     iconLetter,
     iconLineLeft,
     iconLineRight,
@@ -198,6 +231,10 @@ class $AssetsImagesGen {
   AssetGenImage get bookPin =>
       const AssetGenImage('assets/images/book_pin.png');
 
+  /// File path: assets/images/card_bg_active.svg
+  SvgGenImage get cardBgActive =>
+      const SvgGenImage('assets/images/card_bg_active.svg');
+
   /// File path: assets/images/conversation_compose_empty.webp
   AssetGenImage get conversationComposeEmpty =>
       const AssetGenImage('assets/images/conversation_compose_empty.webp');
@@ -206,13 +243,21 @@ class $AssetsImagesGen {
   AssetGenImage get conversationListEmpty =>
       const AssetGenImage('assets/images/conversation_list_empty.webp');
 
+  /// File path: assets/images/dialog_bg_dark.svg
+  SvgGenImage get dialogBgDark =>
+      const SvgGenImage('assets/images/dialog_bg_dark.svg');
+
+  /// File path: assets/images/dialog_bg_default.svg
+  SvgGenImage get dialogBgDefault =>
+      const SvgGenImage('assets/images/dialog_bg_default.svg');
+
+  /// File path: assets/images/dialog_bg_synastry.svg
+  SvgGenImage get dialogBgSynastry =>
+      const SvgGenImage('assets/images/dialog_bg_synastry.svg');
+
   /// File path: assets/images/image_btn_bg.svg
   SvgGenImage get imageBtnBg =>
       const SvgGenImage('assets/images/image_btn_bg.svg');
-
-  /// File path: assets/images/image_card_active.svg
-  SvgGenImage get imageCardActive =>
-      const SvgGenImage('assets/images/image_card_active.svg');
 
   /// File path: assets/images/image_card_deactive.svg
   SvgGenImage get imageCardDeactive =>
@@ -222,13 +267,25 @@ class $AssetsImagesGen {
   AssetGenImage get imageCardSelectLock =>
       const AssetGenImage('assets/images/image_card_select_lock.png');
 
-  /// File path: assets/images/image_dialog_bg_default.svg
-  SvgGenImage get imageDialogBgDefault =>
-      const SvgGenImage('assets/images/image_dialog_bg_default.svg');
-
   /// File path: assets/images/image_dialog_bg_lighter.svg
   SvgGenImage get imageDialogBgLighter =>
       const SvgGenImage('assets/images/image_dialog_bg_lighter.svg');
+
+  /// File path: assets/images/image_journal_button_ornate_bg.webp
+  AssetGenImage get imageJournalButtonOrnateBg =>
+      const AssetGenImage('assets/images/image_journal_button_ornate_bg.webp');
+
+  /// File path: assets/images/image_journal_locked_book.webp
+  AssetGenImage get imageJournalLockedBook =>
+      const AssetGenImage('assets/images/image_journal_locked_book.webp');
+
+  /// File path: assets/images/image_journal_paper_corner.webp
+  AssetGenImage get imageJournalPaperCorner =>
+      const AssetGenImage('assets/images/image_journal_paper_corner.webp');
+
+  /// File path: assets/images/image_journal_paper_sheet.webp
+  AssetGenImage get imageJournalPaperSheet =>
+      const AssetGenImage('assets/images/image_journal_paper_sheet.webp');
 
   /// File path: assets/images/image_lifemap_lotus.png
   AssetGenImage get imageLifemapLotus =>
@@ -299,6 +356,12 @@ class $AssetsImagesGen {
   SvgGenImage get imgGlowSpot2 =>
       const SvgGenImage('assets/images/img_glow_spot_2.svg');
 
+  /// Directory path: assets/images/journal
+  $AssetsImagesJournalGen get journal => const $AssetsImagesJournalGen();
+
+  /// Directory path: assets/images/lifemap
+  $AssetsImagesLifemapGen get lifemap => const $AssetsImagesLifemapGen();
+
   /// File path: assets/images/notification_detail_parchment_background.webp
   AssetGenImage get notificationDetailParchmentBackground =>
       const AssetGenImage(
@@ -327,6 +390,11 @@ class $AssetsImagesGen {
   AssetGenImage get ornamentalDialogBackground =>
       const AssetGenImage('assets/images/ornamental_dialog_background.webp');
 
+  /// File path: assets/images/ornamental_dialog_background_vedic.webp
+  AssetGenImage get ornamentalDialogBackgroundVedic => const AssetGenImage(
+    'assets/images/ornamental_dialog_background_vedic.webp',
+  );
+
   /// File path: assets/images/pin_setup_background.webp
   AssetGenImage get pinSetupBackground =>
       const AssetGenImage('assets/images/pin_setup_background.webp');
@@ -335,19 +403,32 @@ class $AssetsImagesGen {
   $AssetsImagesRectificationGen get rectification =>
       const $AssetsImagesRectificationGen();
 
+  /// File path: assets/images/restore_purchase_decoration.webp
+  AssetGenImage get restorePurchaseDecoration =>
+      const AssetGenImage('assets/images/restore_purchase_decoration.webp');
+
+  /// Directory path: assets/images/synastry
+  $AssetsImagesSynastryGen get synastry => const $AssetsImagesSynastryGen();
+
   /// List of all assets
   List<dynamic> get values => [
     askLetterCompose,
     askLetterSealedEnvelope,
     bookPin,
+    cardBgActive,
     conversationComposeEmpty,
     conversationListEmpty,
+    dialogBgDark,
+    dialogBgDefault,
+    dialogBgSynastry,
     imageBtnBg,
-    imageCardActive,
     imageCardDeactive,
     imageCardSelectLock,
-    imageDialogBgDefault,
     imageDialogBgLighter,
+    imageJournalButtonOrnateBg,
+    imageJournalLockedBook,
+    imageJournalPaperCorner,
+    imageJournalPaperSheet,
     imageLifemapLotus,
     imageLifemapStarburst,
     imageOnboardingBackground,
@@ -371,8 +452,101 @@ class $AssetsImagesGen {
     notificationEnvelopeSealed,
     notificationNoticeBoardBackground,
     ornamentalDialogBackground,
+    ornamentalDialogBackgroundVedic,
     pinSetupBackground,
+    restorePurchaseDecoration,
   ];
+}
+
+class $AssetsIconsZodiacGen {
+  const $AssetsIconsZodiacGen();
+
+  /// File path: assets/icons/zodiac/aquarius.svg
+  SvgGenImage get aquarius =>
+      const SvgGenImage('assets/icons/zodiac/aquarius.svg');
+
+  /// File path: assets/icons/zodiac/aries.svg
+  SvgGenImage get aries => const SvgGenImage('assets/icons/zodiac/aries.svg');
+
+  /// File path: assets/icons/zodiac/cancer.svg
+  SvgGenImage get cancer => const SvgGenImage('assets/icons/zodiac/cancer.svg');
+
+  /// File path: assets/icons/zodiac/capricorn.svg
+  SvgGenImage get capricorn =>
+      const SvgGenImage('assets/icons/zodiac/capricorn.svg');
+
+  /// File path: assets/icons/zodiac/gemini.svg
+  SvgGenImage get gemini => const SvgGenImage('assets/icons/zodiac/gemini.svg');
+
+  /// File path: assets/icons/zodiac/leo.svg
+  SvgGenImage get leo => const SvgGenImage('assets/icons/zodiac/leo.svg');
+
+  /// File path: assets/icons/zodiac/libra.svg
+  SvgGenImage get libra => const SvgGenImage('assets/icons/zodiac/libra.svg');
+
+  /// File path: assets/icons/zodiac/pisces.svg
+  SvgGenImage get pisces => const SvgGenImage('assets/icons/zodiac/pisces.svg');
+
+  /// File path: assets/icons/zodiac/sagittarius.svg
+  SvgGenImage get sagittarius =>
+      const SvgGenImage('assets/icons/zodiac/sagittarius.svg');
+
+  /// File path: assets/icons/zodiac/scorpio.svg
+  SvgGenImage get scorpio =>
+      const SvgGenImage('assets/icons/zodiac/scorpio.svg');
+
+  /// File path: assets/icons/zodiac/taurus.svg
+  SvgGenImage get taurus => const SvgGenImage('assets/icons/zodiac/taurus.svg');
+
+  /// File path: assets/icons/zodiac/virgo.svg
+  SvgGenImage get virgo => const SvgGenImage('assets/icons/zodiac/virgo.svg');
+
+  /// List of all assets
+  List<SvgGenImage> get values => [
+    aquarius,
+    aries,
+    cancer,
+    capricorn,
+    gemini,
+    leo,
+    libra,
+    pisces,
+    sagittarius,
+    scorpio,
+    taurus,
+    virgo,
+  ];
+}
+
+class $AssetsImagesJournalGen {
+  const $AssetsImagesJournalGen();
+
+  /// File path: assets/images/journal/book_star.webp
+  AssetGenImage get bookStar =>
+      const AssetGenImage('assets/images/journal/book_star.webp');
+
+  /// File path: assets/images/journal/sun.webp
+  AssetGenImage get sun =>
+      const AssetGenImage('assets/images/journal/sun.webp');
+
+  /// List of all assets
+  List<AssetGenImage> get values => [bookStar, sun];
+}
+
+class $AssetsImagesLifemapGen {
+  const $AssetsImagesLifemapGen();
+
+  /// File path: assets/images/lifemap/lifemap_carpet_decoration.webp
+  AssetGenImage get lifemapCarpetDecoration => const AssetGenImage(
+    'assets/images/lifemap/lifemap_carpet_decoration.webp',
+  );
+
+  /// File path: assets/images/lifemap/lifemap_sun.webp
+  AssetGenImage get lifemapSun =>
+      const AssetGenImage('assets/images/lifemap/lifemap_sun.webp');
+
+  /// List of all assets
+  List<AssetGenImage> get values => [lifemapCarpetDecoration, lifemapSun];
 }
 
 class $AssetsImagesRectificationGen {
@@ -385,6 +559,101 @@ class $AssetsImagesRectificationGen {
 
   /// List of all assets
   List<AssetGenImage> get values => [rectificationDecorationGate];
+}
+
+class $AssetsImagesSynastryGen {
+  const $AssetsImagesSynastryGen();
+
+  /// File path: assets/images/synastry/icon_synastry_divider_ornament.svg
+  SvgGenImage get iconSynastryDividerOrnament => const SvgGenImage(
+    'assets/images/synastry/icon_synastry_divider_ornament.svg',
+  );
+
+  /// File path: assets/images/synastry/icon_synastry_quill.webp
+  AssetGenImage get iconSynastryQuill =>
+      const AssetGenImage('assets/images/synastry/icon_synastry_quill.webp');
+
+  /// File path: assets/images/synastry/icon_synastry_star.svg
+  SvgGenImage get iconSynastryStar =>
+      const SvgGenImage('assets/images/synastry/icon_synastry_star.svg');
+
+  /// File path: assets/images/synastry/image_synastry_avatar_ring.webp
+  AssetGenImage get imageSynastryAvatarRing => const AssetGenImage(
+    'assets/images/synastry/image_synastry_avatar_ring.webp',
+  );
+
+  /// File path: assets/images/synastry/image_synastry_bird.webp
+  AssetGenImage get imageSynastryBird =>
+      const AssetGenImage('assets/images/synastry/image_synastry_bird.webp');
+
+  /// File path: assets/images/synastry/image_synastry_dasha_caution.webp
+  AssetGenImage get imageSynastryDashaCaution => const AssetGenImage(
+    'assets/images/synastry/image_synastry_dasha_caution.webp',
+  );
+
+  /// File path: assets/images/synastry/image_synastry_dasha_neutral.webp
+  AssetGenImage get imageSynastryDashaNeutral => const AssetGenImage(
+    'assets/images/synastry/image_synastry_dasha_neutral.webp',
+  );
+
+  /// File path: assets/images/synastry/image_synastry_dasha_supportive.webp
+  AssetGenImage get imageSynastryDashaSupportive => const AssetGenImage(
+    'assets/images/synastry/image_synastry_dasha_supportive.webp',
+  );
+
+  /// File path: assets/images/synastry/image_synastry_envelope.webp
+  AssetGenImage get imageSynastryEnvelope => const AssetGenImage(
+    'assets/images/synastry/image_synastry_envelope.webp',
+  );
+
+  /// File path: assets/images/synastry/image_synastry_envelope_flap.webp
+  AssetGenImage get imageSynastryEnvelopeFlap => const AssetGenImage(
+    'assets/images/synastry/image_synastry_envelope_flap.webp',
+  );
+
+  /// File path: assets/images/synastry/image_synastry_hands_reaching_1.webp
+  AssetGenImage get imageSynastryHandsReaching1 => const AssetGenImage(
+    'assets/images/synastry/image_synastry_hands_reaching_1.webp',
+  );
+
+  /// File path: assets/images/synastry/image_synastry_hands_reaching_2.webp
+  AssetGenImage get imageSynastryHandsReaching2 => const AssetGenImage(
+    'assets/images/synastry/image_synastry_hands_reaching_2.webp',
+  );
+
+  /// File path: assets/images/synastry/image_synastry_overview_sparkle.webp
+  AssetGenImage get imageSynastryOverviewSparkle => const AssetGenImage(
+    'assets/images/synastry/image_synastry_overview_sparkle.webp',
+  );
+
+  /// File path: assets/images/synastry/image_synastry_pair_connector.webp
+  AssetGenImage get imageSynastryPairConnector => const AssetGenImage(
+    'assets/images/synastry/image_synastry_pair_connector.webp',
+  );
+
+  /// File path: assets/images/synastry/image_synastry_score_badge.webp
+  AssetGenImage get imageSynastryScoreBadge => const AssetGenImage(
+    'assets/images/synastry/image_synastry_score_badge.webp',
+  );
+
+  /// List of all assets
+  List<dynamic> get values => [
+    iconSynastryDividerOrnament,
+    iconSynastryQuill,
+    iconSynastryStar,
+    imageSynastryAvatarRing,
+    imageSynastryBird,
+    imageSynastryDashaCaution,
+    imageSynastryDashaNeutral,
+    imageSynastryDashaSupportive,
+    imageSynastryEnvelope,
+    imageSynastryEnvelopeFlap,
+    imageSynastryHandsReaching1,
+    imageSynastryHandsReaching2,
+    imageSynastryOverviewSparkle,
+    imageSynastryPairConnector,
+    imageSynastryScoreBadge,
+  ];
 }
 
 abstract final class Assets {

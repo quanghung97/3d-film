@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'onboarding_bloc.dart';
@@ -9,6 +9,7 @@ part of 'onboarding_bloc.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -20,7 +21,7 @@ mixin _$OnboardingEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingEvent);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingEvent);
 }
 
 
@@ -29,7 +30,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'OnboardingEvent()';
+    return 'OnboardingEvent()';
 }
 
 
@@ -161,7 +162,7 @@ return continueRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( UserEntity? user)?  initialized,TResult Function( int index)?  pageChanged,TResult Function( String name)?  nameChanged,TResult Function( Gender? gender)?  genderChanged,TResult Function( SexualOrientation? orientation)?  orientationChanged,TResult Function( DateTime birthDate)?  birthDateChanged,TResult Function( BirthPlaceEntity birthPlace)?  birthPlaceChanged,TResult Function( BirthTimeKnowledge knowledge)?  birthTimeKnowledgeChanged,TResult Function( TimeOfDay birthTime)?  birthTimeChanged,TResult Function( AppTimePickerPeriod period)?  birthTimePeriodChanged,TResult Function( OnboardingInterest? interest,  List<OnboardingInterest>? interests)?  interestToggled,TResult Function( ReadingVoiceEnum voice)?  readingVoiceChanged,TResult Function( ReadingDepthEnum length)?  readingLengthChanged,TResult Function( bool isPro)?  proStatusChanged,TResult Function( bool accepted)?  consentChanged,TResult Function()?  continueRequested,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( UserEntity? user)?  initialized,TResult Function( int index)?  pageChanged,TResult Function( String name)?  nameChanged,TResult Function( Gender? gender)?  genderChanged,TResult Function( SexualOrientation? orientation)?  orientationChanged,TResult Function( DateTime birthDate)?  birthDateChanged,TResult Function( BirthPlaceEntity birthPlace)?  birthPlaceChanged,TResult Function( BirthTimeKnowledge knowledge)?  birthTimeKnowledgeChanged,TResult Function( TimeOfDay birthTime)?  birthTimeChanged,TResult Function( AppTimePickerPeriod period)?  birthTimePeriodChanged,TResult Function( InterpretationDomain? interest,  List<InterpretationDomain>? interests)?  interestToggled,TResult Function( ReadingVoiceEnum voice)?  readingVoiceChanged,TResult Function( ReadingDepthEnum length)?  readingLengthChanged,TResult Function( bool isPro)?  proStatusChanged,TResult Function( bool accepted)?  consentChanged,TResult Function()?  continueRequested,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case OnboardingInitialized() when initialized != null:
 return initialized(_that.user);case OnboardingPageChanged() when pageChanged != null:
@@ -197,7 +198,7 @@ return continueRequested();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( UserEntity? user)  initialized,required TResult Function( int index)  pageChanged,required TResult Function( String name)  nameChanged,required TResult Function( Gender? gender)  genderChanged,required TResult Function( SexualOrientation? orientation)  orientationChanged,required TResult Function( DateTime birthDate)  birthDateChanged,required TResult Function( BirthPlaceEntity birthPlace)  birthPlaceChanged,required TResult Function( BirthTimeKnowledge knowledge)  birthTimeKnowledgeChanged,required TResult Function( TimeOfDay birthTime)  birthTimeChanged,required TResult Function( AppTimePickerPeriod period)  birthTimePeriodChanged,required TResult Function( OnboardingInterest? interest,  List<OnboardingInterest>? interests)  interestToggled,required TResult Function( ReadingVoiceEnum voice)  readingVoiceChanged,required TResult Function( ReadingDepthEnum length)  readingLengthChanged,required TResult Function( bool isPro)  proStatusChanged,required TResult Function( bool accepted)  consentChanged,required TResult Function()  continueRequested,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( UserEntity? user)  initialized,required TResult Function( int index)  pageChanged,required TResult Function( String name)  nameChanged,required TResult Function( Gender? gender)  genderChanged,required TResult Function( SexualOrientation? orientation)  orientationChanged,required TResult Function( DateTime birthDate)  birthDateChanged,required TResult Function( BirthPlaceEntity birthPlace)  birthPlaceChanged,required TResult Function( BirthTimeKnowledge knowledge)  birthTimeKnowledgeChanged,required TResult Function( TimeOfDay birthTime)  birthTimeChanged,required TResult Function( AppTimePickerPeriod period)  birthTimePeriodChanged,required TResult Function( InterpretationDomain? interest,  List<InterpretationDomain>? interests)  interestToggled,required TResult Function( ReadingVoiceEnum voice)  readingVoiceChanged,required TResult Function( ReadingDepthEnum length)  readingLengthChanged,required TResult Function( bool isPro)  proStatusChanged,required TResult Function( bool accepted)  consentChanged,required TResult Function()  continueRequested,}) {final _that = this;
 switch (_that) {
 case OnboardingInitialized():
 return initialized(_that.user);case OnboardingPageChanged():
@@ -229,7 +230,7 @@ return continueRequested();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( UserEntity? user)?  initialized,TResult? Function( int index)?  pageChanged,TResult? Function( String name)?  nameChanged,TResult? Function( Gender? gender)?  genderChanged,TResult? Function( SexualOrientation? orientation)?  orientationChanged,TResult? Function( DateTime birthDate)?  birthDateChanged,TResult? Function( BirthPlaceEntity birthPlace)?  birthPlaceChanged,TResult? Function( BirthTimeKnowledge knowledge)?  birthTimeKnowledgeChanged,TResult? Function( TimeOfDay birthTime)?  birthTimeChanged,TResult? Function( AppTimePickerPeriod period)?  birthTimePeriodChanged,TResult? Function( OnboardingInterest? interest,  List<OnboardingInterest>? interests)?  interestToggled,TResult? Function( ReadingVoiceEnum voice)?  readingVoiceChanged,TResult? Function( ReadingDepthEnum length)?  readingLengthChanged,TResult? Function( bool isPro)?  proStatusChanged,TResult? Function( bool accepted)?  consentChanged,TResult? Function()?  continueRequested,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( UserEntity? user)?  initialized,TResult? Function( int index)?  pageChanged,TResult? Function( String name)?  nameChanged,TResult? Function( Gender? gender)?  genderChanged,TResult? Function( SexualOrientation? orientation)?  orientationChanged,TResult? Function( DateTime birthDate)?  birthDateChanged,TResult? Function( BirthPlaceEntity birthPlace)?  birthPlaceChanged,TResult? Function( BirthTimeKnowledge knowledge)?  birthTimeKnowledgeChanged,TResult? Function( TimeOfDay birthTime)?  birthTimeChanged,TResult? Function( AppTimePickerPeriod period)?  birthTimePeriodChanged,TResult? Function( InterpretationDomain? interest,  List<InterpretationDomain>? interests)?  interestToggled,TResult? Function( ReadingVoiceEnum voice)?  readingVoiceChanged,TResult? Function( ReadingDepthEnum length)?  readingLengthChanged,TResult? Function( bool isPro)?  proStatusChanged,TResult? Function( bool accepted)?  consentChanged,TResult? Function()?  continueRequested,}) {final _that = this;
 switch (_that) {
 case OnboardingInitialized() when initialized != null:
 return initialized(_that.user);case OnboardingPageChanged() when pageChanged != null:
@@ -274,16 +275,18 @@ $OnboardingInitializedCopyWith<OnboardingInitialized> get copyWith => _$Onboardi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingInitialized&&(identical(other.user, user) || other.user == user));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingInitialized&&(identical(other.user, user) || other.user == user));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,user);
+int get hashCode {
+    return Object.hash(runtimeType,user);
+}
 
 @override
 String toString() {
-  return 'OnboardingEvent.initialized(user: $user)';
+    return 'OnboardingEvent.initialized(user: $user)';
 }
 
 
@@ -352,16 +355,18 @@ $OnboardingPageChangedCopyWith<OnboardingPageChanged> get copyWith => _$Onboardi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingPageChanged&&(identical(other.index, index) || other.index == index));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingPageChanged&&(identical(other.index, index) || other.index == index));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,index);
+int get hashCode {
+    return Object.hash(runtimeType,index);
+}
 
 @override
 String toString() {
-  return 'OnboardingEvent.pageChanged(index: $index)';
+    return 'OnboardingEvent.pageChanged(index: $index)';
 }
 
 
@@ -418,16 +423,18 @@ $OnboardingNameChangedCopyWith<OnboardingNameChanged> get copyWith => _$Onboardi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingNameChanged&&(identical(other.name, name) || other.name == name));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingNameChanged&&(identical(other.name, name) || other.name == name));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,name);
+int get hashCode {
+    return Object.hash(runtimeType,name);
+}
 
 @override
 String toString() {
-  return 'OnboardingEvent.nameChanged(name: $name)';
+    return 'OnboardingEvent.nameChanged(name: $name)';
 }
 
 
@@ -484,16 +491,18 @@ $OnboardingGenderChangedCopyWith<OnboardingGenderChanged> get copyWith => _$Onbo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingGenderChanged&&(identical(other.gender, gender) || other.gender == gender));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingGenderChanged&&(identical(other.gender, gender) || other.gender == gender));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,gender);
+int get hashCode {
+    return Object.hash(runtimeType,gender);
+}
 
 @override
 String toString() {
-  return 'OnboardingEvent.genderChanged(gender: $gender)';
+    return 'OnboardingEvent.genderChanged(gender: $gender)';
 }
 
 
@@ -550,16 +559,18 @@ $OnboardingOrientationChangedCopyWith<OnboardingOrientationChanged> get copyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingOrientationChanged&&(identical(other.orientation, orientation) || other.orientation == orientation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingOrientationChanged&&(identical(other.orientation, orientation) || other.orientation == orientation));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,orientation);
+int get hashCode {
+    return Object.hash(runtimeType,orientation);
+}
 
 @override
 String toString() {
-  return 'OnboardingEvent.orientationChanged(orientation: $orientation)';
+    return 'OnboardingEvent.orientationChanged(orientation: $orientation)';
 }
 
 
@@ -616,16 +627,18 @@ $OnboardingBirthDateChangedCopyWith<OnboardingBirthDateChanged> get copyWith => 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingBirthDateChanged&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingBirthDateChanged&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,birthDate);
+int get hashCode {
+    return Object.hash(runtimeType,birthDate);
+}
 
 @override
 String toString() {
-  return 'OnboardingEvent.birthDateChanged(birthDate: $birthDate)';
+    return 'OnboardingEvent.birthDateChanged(birthDate: $birthDate)';
 }
 
 
@@ -682,16 +695,18 @@ $OnboardingBirthPlaceChangedCopyWith<OnboardingBirthPlaceChanged> get copyWith =
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingBirthPlaceChanged&&(identical(other.birthPlace, birthPlace) || other.birthPlace == birthPlace));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingBirthPlaceChanged&&(identical(other.birthPlace, birthPlace) || other.birthPlace == birthPlace));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,birthPlace);
+int get hashCode {
+    return Object.hash(runtimeType,birthPlace);
+}
 
 @override
 String toString() {
-  return 'OnboardingEvent.birthPlaceChanged(birthPlace: $birthPlace)';
+    return 'OnboardingEvent.birthPlaceChanged(birthPlace: $birthPlace)';
 }
 
 
@@ -757,16 +772,18 @@ $OnboardingBirthTimeKnowledgeChangedCopyWith<OnboardingBirthTimeKnowledgeChanged
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingBirthTimeKnowledgeChanged&&(identical(other.knowledge, knowledge) || other.knowledge == knowledge));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingBirthTimeKnowledgeChanged&&(identical(other.knowledge, knowledge) || other.knowledge == knowledge));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,knowledge);
+int get hashCode {
+    return Object.hash(runtimeType,knowledge);
+}
 
 @override
 String toString() {
-  return 'OnboardingEvent.birthTimeKnowledgeChanged(knowledge: $knowledge)';
+    return 'OnboardingEvent.birthTimeKnowledgeChanged(knowledge: $knowledge)';
 }
 
 
@@ -823,16 +840,18 @@ $OnboardingBirthTimeChangedCopyWith<OnboardingBirthTimeChanged> get copyWith => 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingBirthTimeChanged&&(identical(other.birthTime, birthTime) || other.birthTime == birthTime));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingBirthTimeChanged&&(identical(other.birthTime, birthTime) || other.birthTime == birthTime));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,birthTime);
+int get hashCode {
+    return Object.hash(runtimeType,birthTime);
+}
 
 @override
 String toString() {
-  return 'OnboardingEvent.birthTimeChanged(birthTime: $birthTime)';
+    return 'OnboardingEvent.birthTimeChanged(birthTime: $birthTime)';
 }
 
 
@@ -889,16 +908,18 @@ $OnboardingBirthTimePeriodChangedCopyWith<OnboardingBirthTimePeriodChanged> get 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingBirthTimePeriodChanged&&(identical(other.period, period) || other.period == period));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingBirthTimePeriodChanged&&(identical(other.period, period) || other.period == period));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,period);
+int get hashCode {
+    return Object.hash(runtimeType,period);
+}
 
 @override
 String toString() {
-  return 'OnboardingEvent.birthTimePeriodChanged(period: $period)';
+    return 'OnboardingEvent.birthTimePeriodChanged(period: $period)';
 }
 
 
@@ -940,12 +961,12 @@ as AppTimePickerPeriod,
 
 
 class OnboardingInterestToggled implements OnboardingEvent {
-  const OnboardingInterestToggled({this.interest, final  List<OnboardingInterest>? interests}): _interests = interests;
+  const OnboardingInterestToggled({this.interest,  List<InterpretationDomain>? interests}): _interests = interests;
   
 
- final  OnboardingInterest? interest;
- final  List<OnboardingInterest>? _interests;
- List<OnboardingInterest>? get interests {
+ final  InterpretationDomain? interest;
+ final  List<InterpretationDomain>? _interests;
+ List<InterpretationDomain>? get interests {
   final value = _interests;
   if (value == null) return null;
   if (_interests is EqualUnmodifiableListView) return _interests;
@@ -964,16 +985,18 @@ $OnboardingInterestToggledCopyWith<OnboardingInterestToggled> get copyWith => _$
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingInterestToggled&&(identical(other.interest, interest) || other.interest == interest)&&const DeepCollectionEquality().equals(other._interests, _interests));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingInterestToggled&&(identical(other.interest, interest) || other.interest == interest)&&const DeepCollectionEquality().equals(other.interests, _interests));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,interest,const DeepCollectionEquality().hash(_interests));
+int get hashCode {
+    return Object.hash(runtimeType,interest,const DeepCollectionEquality().hash(_interests));
+}
 
 @override
 String toString() {
-  return 'OnboardingEvent.interestToggled(interest: $interest, interests: $interests)';
+    return 'OnboardingEvent.interestToggled(interest: $interest, interests: $interests)';
 }
 
 
@@ -984,7 +1007,7 @@ abstract mixin class $OnboardingInterestToggledCopyWith<$Res> implements $Onboar
   factory $OnboardingInterestToggledCopyWith(OnboardingInterestToggled value, $Res Function(OnboardingInterestToggled) _then) = _$OnboardingInterestToggledCopyWithImpl;
 @useResult
 $Res call({
- OnboardingInterest? interest, List<OnboardingInterest>? interests
+ InterpretationDomain? interest, List<InterpretationDomain>? interests
 });
 
 
@@ -1004,8 +1027,8 @@ class _$OnboardingInterestToggledCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') $Res call({Object? interest = freezed,Object? interests = freezed,}) {
   return _then(OnboardingInterestToggled(
 interest: freezed == interest ? _self.interest : interest // ignore: cast_nullable_to_non_nullable
-as OnboardingInterest?,interests: freezed == interests ? _self._interests : interests // ignore: cast_nullable_to_non_nullable
-as List<OnboardingInterest>?,
+as InterpretationDomain?,interests: freezed == interests ? _self._interests : interests // ignore: cast_nullable_to_non_nullable
+as List<InterpretationDomain>?,
   ));
 }
 
@@ -1031,16 +1054,18 @@ $OnboardingReadingVoiceChangedCopyWith<OnboardingReadingVoiceChanged> get copyWi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingReadingVoiceChanged&&(identical(other.voice, voice) || other.voice == voice));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingReadingVoiceChanged&&(identical(other.voice, voice) || other.voice == voice));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,voice);
+int get hashCode {
+    return Object.hash(runtimeType,voice);
+}
 
 @override
 String toString() {
-  return 'OnboardingEvent.readingVoiceChanged(voice: $voice)';
+    return 'OnboardingEvent.readingVoiceChanged(voice: $voice)';
 }
 
 
@@ -1097,16 +1122,18 @@ $OnboardingReadingLengthChangedCopyWith<OnboardingReadingLengthChanged> get copy
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingReadingLengthChanged&&(identical(other.length, length) || other.length == length));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingReadingLengthChanged&&(identical(other.length, length) || other.length == length));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,length);
+int get hashCode {
+    return Object.hash(runtimeType,length);
+}
 
 @override
 String toString() {
-  return 'OnboardingEvent.readingLengthChanged(length: $length)';
+    return 'OnboardingEvent.readingLengthChanged(length: $length)';
 }
 
 
@@ -1163,16 +1190,18 @@ $OnboardingProStatusChangedCopyWith<OnboardingProStatusChanged> get copyWith => 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingProStatusChanged&&(identical(other.isPro, isPro) || other.isPro == isPro));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingProStatusChanged&&(identical(other.isPro, isPro) || other.isPro == isPro));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,isPro);
+int get hashCode {
+    return Object.hash(runtimeType,isPro);
+}
 
 @override
 String toString() {
-  return 'OnboardingEvent.proStatusChanged(isPro: $isPro)';
+    return 'OnboardingEvent.proStatusChanged(isPro: $isPro)';
 }
 
 
@@ -1229,16 +1258,18 @@ $OnboardingConsentChangedCopyWith<OnboardingConsentChanged> get copyWith => _$On
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingConsentChanged&&(identical(other.accepted, accepted) || other.accepted == accepted));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingConsentChanged&&(identical(other.accepted, accepted) || other.accepted == accepted));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,accepted);
+int get hashCode {
+    return Object.hash(runtimeType,accepted);
+}
 
 @override
 String toString() {
-  return 'OnboardingEvent.consentChanged(accepted: $accepted)';
+    return 'OnboardingEvent.consentChanged(accepted: $accepted)';
 }
 
 
@@ -1290,7 +1321,7 @@ class OnboardingContinueRequested implements OnboardingEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingContinueRequested);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingContinueRequested);
 }
 
 
@@ -1299,7 +1330,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'OnboardingEvent.continueRequested()';
+    return 'OnboardingEvent.continueRequested()';
 }
 
 
@@ -1311,7 +1342,7 @@ String toString() {
 /// @nodoc
 mixin _$OnboardingState {
 
- int get currentPage; String get name; Gender? get gender; SexualOrientation? get sexualOrientation; DateTime? get birthDate; BirthPlaceEntity? get birthPlace; String? get birthCity; String? get birthTimezone; double? get birthLatitude; double? get birthLongitude; BirthTimeKnowledge get birthTimeKnowledge; TimeOfDay? get birthTime; AppTimePickerPeriod get birthTimePeriod; List<OnboardingInterest> get interests; ReadingVoiceEnum get readingVoice; ReadingDepthEnum get readingLength; bool get isPro; bool get consentAccepted; AppBlocStatus get status; OnboardingCheckpoint? get submittingCheckpoint; OnboardingSubmitResult? get submitResult; ApiException? get error;
+ int get currentPage; String get name; Gender? get gender; SexualOrientation? get sexualOrientation; DateTime? get birthDate; BirthPlaceEntity? get birthPlace; String? get birthCity; String? get birthTimezone; double? get birthLatitude; double? get birthLongitude; BirthTimeKnowledge get birthTimeKnowledge; TimeOfDay? get birthTime; AppTimePickerPeriod get birthTimePeriod; List<InterpretationDomain> get interests; ReadingVoiceEnum get readingVoice; ReadingDepthEnum get readingLength; bool get isPro; bool get consentAccepted; AppBlocStatus get status; OnboardingCheckpoint? get submittingCheckpoint; OnboardingSubmitResult? get submitResult; ApiException? get error;
 /// Create a copy of OnboardingState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1322,16 +1353,21 @@ $OnboardingStateCopyWith<OnboardingState> get copyWith => _$OnboardingStateCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingState&&(identical(other.currentPage, currentPage) || other.currentPage == currentPage)&&(identical(other.name, name) || other.name == name)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.sexualOrientation, sexualOrientation) || other.sexualOrientation == sexualOrientation)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&(identical(other.birthPlace, birthPlace) || other.birthPlace == birthPlace)&&(identical(other.birthCity, birthCity) || other.birthCity == birthCity)&&(identical(other.birthTimezone, birthTimezone) || other.birthTimezone == birthTimezone)&&(identical(other.birthLatitude, birthLatitude) || other.birthLatitude == birthLatitude)&&(identical(other.birthLongitude, birthLongitude) || other.birthLongitude == birthLongitude)&&(identical(other.birthTimeKnowledge, birthTimeKnowledge) || other.birthTimeKnowledge == birthTimeKnowledge)&&(identical(other.birthTime, birthTime) || other.birthTime == birthTime)&&(identical(other.birthTimePeriod, birthTimePeriod) || other.birthTimePeriod == birthTimePeriod)&&const DeepCollectionEquality().equals(other.interests, interests)&&(identical(other.readingVoice, readingVoice) || other.readingVoice == readingVoice)&&(identical(other.readingLength, readingLength) || other.readingLength == readingLength)&&(identical(other.isPro, isPro) || other.isPro == isPro)&&(identical(other.consentAccepted, consentAccepted) || other.consentAccepted == consentAccepted)&&(identical(other.status, status) || other.status == status)&&(identical(other.submittingCheckpoint, submittingCheckpoint) || other.submittingCheckpoint == submittingCheckpoint)&&(identical(other.submitResult, submitResult) || other.submitResult == submitResult)&&(identical(other.error, error) || other.error == error));
+  final _this = this as OnboardingState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingState&&(identical(other.currentPage, _this.currentPage) || other.currentPage == _this.currentPage)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.gender, _this.gender) || other.gender == _this.gender)&&(identical(other.sexualOrientation, _this.sexualOrientation) || other.sexualOrientation == _this.sexualOrientation)&&(identical(other.birthDate, _this.birthDate) || other.birthDate == _this.birthDate)&&(identical(other.birthPlace, _this.birthPlace) || other.birthPlace == _this.birthPlace)&&(identical(other.birthCity, _this.birthCity) || other.birthCity == _this.birthCity)&&(identical(other.birthTimezone, _this.birthTimezone) || other.birthTimezone == _this.birthTimezone)&&(identical(other.birthLatitude, _this.birthLatitude) || other.birthLatitude == _this.birthLatitude)&&(identical(other.birthLongitude, _this.birthLongitude) || other.birthLongitude == _this.birthLongitude)&&(identical(other.birthTimeKnowledge, _this.birthTimeKnowledge) || other.birthTimeKnowledge == _this.birthTimeKnowledge)&&(identical(other.birthTime, _this.birthTime) || other.birthTime == _this.birthTime)&&(identical(other.birthTimePeriod, _this.birthTimePeriod) || other.birthTimePeriod == _this.birthTimePeriod)&&const DeepCollectionEquality().equals(other.interests, _this.interests)&&(identical(other.readingVoice, _this.readingVoice) || other.readingVoice == _this.readingVoice)&&(identical(other.readingLength, _this.readingLength) || other.readingLength == _this.readingLength)&&(identical(other.isPro, _this.isPro) || other.isPro == _this.isPro)&&(identical(other.consentAccepted, _this.consentAccepted) || other.consentAccepted == _this.consentAccepted)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.submittingCheckpoint, _this.submittingCheckpoint) || other.submittingCheckpoint == _this.submittingCheckpoint)&&(identical(other.submitResult, _this.submitResult) || other.submitResult == _this.submitResult)&&(identical(other.error, _this.error) || other.error == _this.error));
 }
 
 
 @override
-int get hashCode => Object.hashAll([runtimeType,currentPage,name,gender,sexualOrientation,birthDate,birthPlace,birthCity,birthTimezone,birthLatitude,birthLongitude,birthTimeKnowledge,birthTime,birthTimePeriod,const DeepCollectionEquality().hash(interests),readingVoice,readingLength,isPro,consentAccepted,status,submittingCheckpoint,submitResult,error]);
+int get hashCode {
+  final _this = this as OnboardingState;
+  return Object.hashAll([runtimeType,_this.currentPage,_this.name,_this.gender,_this.sexualOrientation,_this.birthDate,_this.birthPlace,_this.birthCity,_this.birthTimezone,_this.birthLatitude,_this.birthLongitude,_this.birthTimeKnowledge,_this.birthTime,_this.birthTimePeriod,const DeepCollectionEquality().hash(_this.interests),_this.readingVoice,_this.readingLength,_this.isPro,_this.consentAccepted,_this.status,_this.submittingCheckpoint,_this.submitResult,_this.error]);
+}
 
 @override
 String toString() {
-  return 'OnboardingState(currentPage: $currentPage, name: $name, gender: $gender, sexualOrientation: $sexualOrientation, birthDate: $birthDate, birthPlace: $birthPlace, birthCity: $birthCity, birthTimezone: $birthTimezone, birthLatitude: $birthLatitude, birthLongitude: $birthLongitude, birthTimeKnowledge: $birthTimeKnowledge, birthTime: $birthTime, birthTimePeriod: $birthTimePeriod, interests: $interests, readingVoice: $readingVoice, readingLength: $readingLength, isPro: $isPro, consentAccepted: $consentAccepted, status: $status, submittingCheckpoint: $submittingCheckpoint, submitResult: $submitResult, error: $error)';
+  final _this = this as OnboardingState;
+  return 'OnboardingState(currentPage: ${_this.currentPage}, name: ${_this.name}, gender: ${_this.gender}, sexualOrientation: ${_this.sexualOrientation}, birthDate: ${_this.birthDate}, birthPlace: ${_this.birthPlace}, birthCity: ${_this.birthCity}, birthTimezone: ${_this.birthTimezone}, birthLatitude: ${_this.birthLatitude}, birthLongitude: ${_this.birthLongitude}, birthTimeKnowledge: ${_this.birthTimeKnowledge}, birthTime: ${_this.birthTime}, birthTimePeriod: ${_this.birthTimePeriod}, interests: ${_this.interests}, readingVoice: ${_this.readingVoice}, readingLength: ${_this.readingLength}, isPro: ${_this.isPro}, consentAccepted: ${_this.consentAccepted}, status: ${_this.status}, submittingCheckpoint: ${_this.submittingCheckpoint}, submitResult: ${_this.submitResult}, error: ${_this.error})';
 }
 
 
@@ -1342,7 +1378,7 @@ abstract mixin class $OnboardingStateCopyWith<$Res>  {
   factory $OnboardingStateCopyWith(OnboardingState value, $Res Function(OnboardingState) _then) = _$OnboardingStateCopyWithImpl;
 @useResult
 $Res call({
- int currentPage, String name, Gender? gender, SexualOrientation? sexualOrientation, DateTime? birthDate, BirthPlaceEntity? birthPlace, String? birthCity, String? birthTimezone, double? birthLatitude, double? birthLongitude, BirthTimeKnowledge birthTimeKnowledge, TimeOfDay? birthTime, AppTimePickerPeriod birthTimePeriod, List<OnboardingInterest> interests, ReadingVoiceEnum readingVoice, ReadingDepthEnum readingLength, bool isPro, bool consentAccepted, AppBlocStatus status, OnboardingCheckpoint? submittingCheckpoint, OnboardingSubmitResult? submitResult, ApiException? error
+ int currentPage, String name, Gender? gender, SexualOrientation? sexualOrientation, DateTime? birthDate, BirthPlaceEntity? birthPlace, String? birthCity, String? birthTimezone, double? birthLatitude, double? birthLongitude, BirthTimeKnowledge birthTimeKnowledge, TimeOfDay? birthTime, AppTimePickerPeriod birthTimePeriod, List<InterpretationDomain> interests, ReadingVoiceEnum readingVoice, ReadingDepthEnum readingLength, bool isPro, bool consentAccepted, AppBlocStatus status, OnboardingCheckpoint? submittingCheckpoint, OnboardingSubmitResult? submitResult, ApiException? error
 });
 
 
@@ -1360,7 +1396,7 @@ class _$OnboardingStateCopyWithImpl<$Res>
 /// Create a copy of OnboardingState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? currentPage = null,Object? name = null,Object? gender = freezed,Object? sexualOrientation = freezed,Object? birthDate = freezed,Object? birthPlace = freezed,Object? birthCity = freezed,Object? birthTimezone = freezed,Object? birthLatitude = freezed,Object? birthLongitude = freezed,Object? birthTimeKnowledge = null,Object? birthTime = freezed,Object? birthTimePeriod = null,Object? interests = null,Object? readingVoice = null,Object? readingLength = null,Object? isPro = null,Object? consentAccepted = null,Object? status = null,Object? submittingCheckpoint = freezed,Object? submitResult = freezed,Object? error = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(OnboardingState(
 currentPage: null == currentPage ? _self.currentPage : currentPage // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,gender: freezed == gender ? _self.gender : gender // ignore: cast_nullable_to_non_nullable
@@ -1375,7 +1411,7 @@ as double?,birthTimeKnowledge: null == birthTimeKnowledge ? _self.birthTimeKnowl
 as BirthTimeKnowledge,birthTime: freezed == birthTime ? _self.birthTime : birthTime // ignore: cast_nullable_to_non_nullable
 as TimeOfDay?,birthTimePeriod: null == birthTimePeriod ? _self.birthTimePeriod : birthTimePeriod // ignore: cast_nullable_to_non_nullable
 as AppTimePickerPeriod,interests: null == interests ? _self.interests : interests // ignore: cast_nullable_to_non_nullable
-as List<OnboardingInterest>,readingVoice: null == readingVoice ? _self.readingVoice : readingVoice // ignore: cast_nullable_to_non_nullable
+as List<InterpretationDomain>,readingVoice: null == readingVoice ? _self.readingVoice : readingVoice // ignore: cast_nullable_to_non_nullable
 as ReadingVoiceEnum,readingLength: null == readingLength ? _self.readingLength : readingLength // ignore: cast_nullable_to_non_nullable
 as ReadingDepthEnum,isPro: null == isPro ? _self.isPro : isPro // ignore: cast_nullable_to_non_nullable
 as bool,consentAccepted: null == consentAccepted ? _self.consentAccepted : consentAccepted // ignore: cast_nullable_to_non_nullable
@@ -1492,7 +1528,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int currentPage,  String name,  Gender? gender,  SexualOrientation? sexualOrientation,  DateTime? birthDate,  BirthPlaceEntity? birthPlace,  String? birthCity,  String? birthTimezone,  double? birthLatitude,  double? birthLongitude,  BirthTimeKnowledge birthTimeKnowledge,  TimeOfDay? birthTime,  AppTimePickerPeriod birthTimePeriod,  List<OnboardingInterest> interests,  ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingLength,  bool isPro,  bool consentAccepted,  AppBlocStatus status,  OnboardingCheckpoint? submittingCheckpoint,  OnboardingSubmitResult? submitResult,  ApiException? error)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int currentPage,  String name,  Gender? gender,  SexualOrientation? sexualOrientation,  DateTime? birthDate,  BirthPlaceEntity? birthPlace,  String? birthCity,  String? birthTimezone,  double? birthLatitude,  double? birthLongitude,  BirthTimeKnowledge birthTimeKnowledge,  TimeOfDay? birthTime,  AppTimePickerPeriod birthTimePeriod,  List<InterpretationDomain> interests,  ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingLength,  bool isPro,  bool consentAccepted,  AppBlocStatus status,  OnboardingCheckpoint? submittingCheckpoint,  OnboardingSubmitResult? submitResult,  ApiException? error)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OnboardingState() when $default != null:
 return $default(_that.currentPage,_that.name,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthPlace,_that.birthCity,_that.birthTimezone,_that.birthLatitude,_that.birthLongitude,_that.birthTimeKnowledge,_that.birthTime,_that.birthTimePeriod,_that.interests,_that.readingVoice,_that.readingLength,_that.isPro,_that.consentAccepted,_that.status,_that.submittingCheckpoint,_that.submitResult,_that.error);case _:
@@ -1513,7 +1549,7 @@ return $default(_that.currentPage,_that.name,_that.gender,_that.sexualOrientatio
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int currentPage,  String name,  Gender? gender,  SexualOrientation? sexualOrientation,  DateTime? birthDate,  BirthPlaceEntity? birthPlace,  String? birthCity,  String? birthTimezone,  double? birthLatitude,  double? birthLongitude,  BirthTimeKnowledge birthTimeKnowledge,  TimeOfDay? birthTime,  AppTimePickerPeriod birthTimePeriod,  List<OnboardingInterest> interests,  ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingLength,  bool isPro,  bool consentAccepted,  AppBlocStatus status,  OnboardingCheckpoint? submittingCheckpoint,  OnboardingSubmitResult? submitResult,  ApiException? error)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int currentPage,  String name,  Gender? gender,  SexualOrientation? sexualOrientation,  DateTime? birthDate,  BirthPlaceEntity? birthPlace,  String? birthCity,  String? birthTimezone,  double? birthLatitude,  double? birthLongitude,  BirthTimeKnowledge birthTimeKnowledge,  TimeOfDay? birthTime,  AppTimePickerPeriod birthTimePeriod,  List<InterpretationDomain> interests,  ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingLength,  bool isPro,  bool consentAccepted,  AppBlocStatus status,  OnboardingCheckpoint? submittingCheckpoint,  OnboardingSubmitResult? submitResult,  ApiException? error)  $default,) {final _that = this;
 switch (_that) {
 case _OnboardingState():
 return $default(_that.currentPage,_that.name,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthPlace,_that.birthCity,_that.birthTimezone,_that.birthLatitude,_that.birthLongitude,_that.birthTimeKnowledge,_that.birthTime,_that.birthTimePeriod,_that.interests,_that.readingVoice,_that.readingLength,_that.isPro,_that.consentAccepted,_that.status,_that.submittingCheckpoint,_that.submitResult,_that.error);case _:
@@ -1533,7 +1569,7 @@ return $default(_that.currentPage,_that.name,_that.gender,_that.sexualOrientatio
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int currentPage,  String name,  Gender? gender,  SexualOrientation? sexualOrientation,  DateTime? birthDate,  BirthPlaceEntity? birthPlace,  String? birthCity,  String? birthTimezone,  double? birthLatitude,  double? birthLongitude,  BirthTimeKnowledge birthTimeKnowledge,  TimeOfDay? birthTime,  AppTimePickerPeriod birthTimePeriod,  List<OnboardingInterest> interests,  ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingLength,  bool isPro,  bool consentAccepted,  AppBlocStatus status,  OnboardingCheckpoint? submittingCheckpoint,  OnboardingSubmitResult? submitResult,  ApiException? error)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int currentPage,  String name,  Gender? gender,  SexualOrientation? sexualOrientation,  DateTime? birthDate,  BirthPlaceEntity? birthPlace,  String? birthCity,  String? birthTimezone,  double? birthLatitude,  double? birthLongitude,  BirthTimeKnowledge birthTimeKnowledge,  TimeOfDay? birthTime,  AppTimePickerPeriod birthTimePeriod,  List<InterpretationDomain> interests,  ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingLength,  bool isPro,  bool consentAccepted,  AppBlocStatus status,  OnboardingCheckpoint? submittingCheckpoint,  OnboardingSubmitResult? submitResult,  ApiException? error)?  $default,) {final _that = this;
 switch (_that) {
 case _OnboardingState() when $default != null:
 return $default(_that.currentPage,_that.name,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthPlace,_that.birthCity,_that.birthTimezone,_that.birthLatitude,_that.birthLongitude,_that.birthTimeKnowledge,_that.birthTime,_that.birthTimePeriod,_that.interests,_that.readingVoice,_that.readingLength,_that.isPro,_that.consentAccepted,_that.status,_that.submittingCheckpoint,_that.submitResult,_that.error);case _:
@@ -1548,7 +1584,7 @@ return $default(_that.currentPage,_that.name,_that.gender,_that.sexualOrientatio
 
 
 class _OnboardingState implements OnboardingState {
-  const _OnboardingState({this.currentPage = 0, this.name = '', this.gender, this.sexualOrientation, this.birthDate, this.birthPlace, this.birthCity, this.birthTimezone, this.birthLatitude, this.birthLongitude, this.birthTimeKnowledge = BirthTimeKnowledge.known, this.birthTime, this.birthTimePeriod = AppTimePickerPeriod.am, final  List<OnboardingInterest> interests = const <OnboardingInterest>[OnboardingInterest.spiritual], this.readingVoice = ReadingVoiceEnum.digitalSoulmate, this.readingLength = ReadingDepthEnum.brief, this.isPro = false, this.consentAccepted = false, this.status = AppBlocStatus.initial, this.submittingCheckpoint, this.submitResult, this.error}): _interests = interests;
+  const _OnboardingState({this.currentPage = 0, this.name = '', this.gender, this.sexualOrientation, this.birthDate, this.birthPlace, this.birthCity, this.birthTimezone, this.birthLatitude, this.birthLongitude, this.birthTimeKnowledge = BirthTimeKnowledge.known, this.birthTime, this.birthTimePeriod = AppTimePickerPeriod.am,  List<InterpretationDomain> interests = const <InterpretationDomain>[InterpretationDomain.spiritual], this.readingVoice = ReadingVoiceEnum.digitalSoulmate, this.readingLength = ReadingDepthEnum.brief, this.isPro = false, this.consentAccepted = false, this.status = AppBlocStatus.initial, this.submittingCheckpoint, this.submitResult, this.error}): _interests = interests;
   
 
 @override@JsonKey() final  int currentPage;
@@ -1564,8 +1600,8 @@ class _OnboardingState implements OnboardingState {
 @override@JsonKey() final  BirthTimeKnowledge birthTimeKnowledge;
 @override final  TimeOfDay? birthTime;
 @override@JsonKey() final  AppTimePickerPeriod birthTimePeriod;
- final  List<OnboardingInterest> _interests;
-@override@JsonKey() List<OnboardingInterest> get interests {
+ final  List<InterpretationDomain> _interests;
+@override@JsonKey() List<InterpretationDomain> get interests {
   if (_interests is EqualUnmodifiableListView) return _interests;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_interests);
@@ -1590,16 +1626,18 @@ _$OnboardingStateCopyWith<_OnboardingState> get copyWith => __$OnboardingStateCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _OnboardingState&&(identical(other.currentPage, currentPage) || other.currentPage == currentPage)&&(identical(other.name, name) || other.name == name)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.sexualOrientation, sexualOrientation) || other.sexualOrientation == sexualOrientation)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&(identical(other.birthPlace, birthPlace) || other.birthPlace == birthPlace)&&(identical(other.birthCity, birthCity) || other.birthCity == birthCity)&&(identical(other.birthTimezone, birthTimezone) || other.birthTimezone == birthTimezone)&&(identical(other.birthLatitude, birthLatitude) || other.birthLatitude == birthLatitude)&&(identical(other.birthLongitude, birthLongitude) || other.birthLongitude == birthLongitude)&&(identical(other.birthTimeKnowledge, birthTimeKnowledge) || other.birthTimeKnowledge == birthTimeKnowledge)&&(identical(other.birthTime, birthTime) || other.birthTime == birthTime)&&(identical(other.birthTimePeriod, birthTimePeriod) || other.birthTimePeriod == birthTimePeriod)&&const DeepCollectionEquality().equals(other._interests, _interests)&&(identical(other.readingVoice, readingVoice) || other.readingVoice == readingVoice)&&(identical(other.readingLength, readingLength) || other.readingLength == readingLength)&&(identical(other.isPro, isPro) || other.isPro == isPro)&&(identical(other.consentAccepted, consentAccepted) || other.consentAccepted == consentAccepted)&&(identical(other.status, status) || other.status == status)&&(identical(other.submittingCheckpoint, submittingCheckpoint) || other.submittingCheckpoint == submittingCheckpoint)&&(identical(other.submitResult, submitResult) || other.submitResult == submitResult)&&(identical(other.error, error) || other.error == error));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OnboardingState&&(identical(other.currentPage, currentPage) || other.currentPage == currentPage)&&(identical(other.name, name) || other.name == name)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.sexualOrientation, sexualOrientation) || other.sexualOrientation == sexualOrientation)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&(identical(other.birthPlace, birthPlace) || other.birthPlace == birthPlace)&&(identical(other.birthCity, birthCity) || other.birthCity == birthCity)&&(identical(other.birthTimezone, birthTimezone) || other.birthTimezone == birthTimezone)&&(identical(other.birthLatitude, birthLatitude) || other.birthLatitude == birthLatitude)&&(identical(other.birthLongitude, birthLongitude) || other.birthLongitude == birthLongitude)&&(identical(other.birthTimeKnowledge, birthTimeKnowledge) || other.birthTimeKnowledge == birthTimeKnowledge)&&(identical(other.birthTime, birthTime) || other.birthTime == birthTime)&&(identical(other.birthTimePeriod, birthTimePeriod) || other.birthTimePeriod == birthTimePeriod)&&const DeepCollectionEquality().equals(other.interests, _interests)&&(identical(other.readingVoice, readingVoice) || other.readingVoice == readingVoice)&&(identical(other.readingLength, readingLength) || other.readingLength == readingLength)&&(identical(other.isPro, isPro) || other.isPro == isPro)&&(identical(other.consentAccepted, consentAccepted) || other.consentAccepted == consentAccepted)&&(identical(other.status, status) || other.status == status)&&(identical(other.submittingCheckpoint, submittingCheckpoint) || other.submittingCheckpoint == submittingCheckpoint)&&(identical(other.submitResult, submitResult) || other.submitResult == submitResult)&&(identical(other.error, error) || other.error == error));
 }
 
 
 @override
-int get hashCode => Object.hashAll([runtimeType,currentPage,name,gender,sexualOrientation,birthDate,birthPlace,birthCity,birthTimezone,birthLatitude,birthLongitude,birthTimeKnowledge,birthTime,birthTimePeriod,const DeepCollectionEquality().hash(_interests),readingVoice,readingLength,isPro,consentAccepted,status,submittingCheckpoint,submitResult,error]);
+int get hashCode {
+    return Object.hashAll([runtimeType,currentPage,name,gender,sexualOrientation,birthDate,birthPlace,birthCity,birthTimezone,birthLatitude,birthLongitude,birthTimeKnowledge,birthTime,birthTimePeriod,const DeepCollectionEquality().hash(_interests),readingVoice,readingLength,isPro,consentAccepted,status,submittingCheckpoint,submitResult,error]);
+}
 
 @override
 String toString() {
-  return 'OnboardingState(currentPage: $currentPage, name: $name, gender: $gender, sexualOrientation: $sexualOrientation, birthDate: $birthDate, birthPlace: $birthPlace, birthCity: $birthCity, birthTimezone: $birthTimezone, birthLatitude: $birthLatitude, birthLongitude: $birthLongitude, birthTimeKnowledge: $birthTimeKnowledge, birthTime: $birthTime, birthTimePeriod: $birthTimePeriod, interests: $interests, readingVoice: $readingVoice, readingLength: $readingLength, isPro: $isPro, consentAccepted: $consentAccepted, status: $status, submittingCheckpoint: $submittingCheckpoint, submitResult: $submitResult, error: $error)';
+    return 'OnboardingState(currentPage: $currentPage, name: $name, gender: $gender, sexualOrientation: $sexualOrientation, birthDate: $birthDate, birthPlace: $birthPlace, birthCity: $birthCity, birthTimezone: $birthTimezone, birthLatitude: $birthLatitude, birthLongitude: $birthLongitude, birthTimeKnowledge: $birthTimeKnowledge, birthTime: $birthTime, birthTimePeriod: $birthTimePeriod, interests: $interests, readingVoice: $readingVoice, readingLength: $readingLength, isPro: $isPro, consentAccepted: $consentAccepted, status: $status, submittingCheckpoint: $submittingCheckpoint, submitResult: $submitResult, error: $error)';
 }
 
 
@@ -1610,7 +1648,7 @@ abstract mixin class _$OnboardingStateCopyWith<$Res> implements $OnboardingState
   factory _$OnboardingStateCopyWith(_OnboardingState value, $Res Function(_OnboardingState) _then) = __$OnboardingStateCopyWithImpl;
 @override @useResult
 $Res call({
- int currentPage, String name, Gender? gender, SexualOrientation? sexualOrientation, DateTime? birthDate, BirthPlaceEntity? birthPlace, String? birthCity, String? birthTimezone, double? birthLatitude, double? birthLongitude, BirthTimeKnowledge birthTimeKnowledge, TimeOfDay? birthTime, AppTimePickerPeriod birthTimePeriod, List<OnboardingInterest> interests, ReadingVoiceEnum readingVoice, ReadingDepthEnum readingLength, bool isPro, bool consentAccepted, AppBlocStatus status, OnboardingCheckpoint? submittingCheckpoint, OnboardingSubmitResult? submitResult, ApiException? error
+ int currentPage, String name, Gender? gender, SexualOrientation? sexualOrientation, DateTime? birthDate, BirthPlaceEntity? birthPlace, String? birthCity, String? birthTimezone, double? birthLatitude, double? birthLongitude, BirthTimeKnowledge birthTimeKnowledge, TimeOfDay? birthTime, AppTimePickerPeriod birthTimePeriod, List<InterpretationDomain> interests, ReadingVoiceEnum readingVoice, ReadingDepthEnum readingLength, bool isPro, bool consentAccepted, AppBlocStatus status, OnboardingCheckpoint? submittingCheckpoint, OnboardingSubmitResult? submitResult, ApiException? error
 });
 
 
@@ -1643,7 +1681,7 @@ as double?,birthTimeKnowledge: null == birthTimeKnowledge ? _self.birthTimeKnowl
 as BirthTimeKnowledge,birthTime: freezed == birthTime ? _self.birthTime : birthTime // ignore: cast_nullable_to_non_nullable
 as TimeOfDay?,birthTimePeriod: null == birthTimePeriod ? _self.birthTimePeriod : birthTimePeriod // ignore: cast_nullable_to_non_nullable
 as AppTimePickerPeriod,interests: null == interests ? _self._interests : interests // ignore: cast_nullable_to_non_nullable
-as List<OnboardingInterest>,readingVoice: null == readingVoice ? _self.readingVoice : readingVoice // ignore: cast_nullable_to_non_nullable
+as List<InterpretationDomain>,readingVoice: null == readingVoice ? _self.readingVoice : readingVoice // ignore: cast_nullable_to_non_nullable
 as ReadingVoiceEnum,readingLength: null == readingLength ? _self.readingLength : readingLength // ignore: cast_nullable_to_non_nullable
 as ReadingDepthEnum,isPro: null == isPro ? _self.isPro : isPro // ignore: cast_nullable_to_non_nullable
 as bool,consentAccepted: null == consentAccepted ? _self.consentAccepted : consentAccepted // ignore: cast_nullable_to_non_nullable

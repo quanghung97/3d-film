@@ -16,6 +16,15 @@ export class CreateJournalEntryDto {
   @MaxLength(50000)
   body!: string;
 
+  @ApiPropertyOptional({
+    description: 'Optional entry title (encrypted at rest)',
+    maxLength: 120,
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  title?: string;
+
   /**
    * Optional explicit timestamp. The server always overwrites this with `now`
    * (no backdate — REQ-JOUR-03); a past value is rejected with VAL-001.

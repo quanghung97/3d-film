@@ -6,7 +6,6 @@ import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
 
 /// One row of Screen E8's `selectable-deck` (Figma `selectable-time`
 /// component set, `725:6309`), parameterised by the component's own
@@ -26,16 +25,12 @@ class RectificationTimeOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     final colors = context.appColors;
     final body = context.textTheme.body;
 
     final timeColor = selected
         ? colors.text.darkBlue.primary
         : colors.text.yellow.primary;
-    final secondaryColor = selected
-        ? colors.text.muted
-        : colors.text.base.white;
 
     return GestureDetector(
       onTap: onTap,
@@ -48,11 +43,11 @@ class RectificationTimeOption extends StatelessWidget {
           // hard height forces an overflow whenever font metrics need a
           // touch more than that (long text-scale, a wide locale's
           // rationale copy) — grow instead of clipping.
-          constraints: BoxConstraints(minHeight: 72.r),
+          constraints: BoxConstraints(minHeight: 50.r),
           padding: EdgeInsets.all(AppSpacing.lg),
           decoration: BoxDecoration(
             gradient: selected
-                ? AppGradients.warmCardBackground
+                ? AppGradients.cardBackground
                 : AppGradients.ctaCardBackground,
             borderRadius: BorderRadius.circular(AppRadius.xs),
             border: Border.all(
@@ -78,22 +73,21 @@ class RectificationTimeOption extends StatelessWidget {
                       proposedTime.formattedTime,
                       style: body.text3.medium.copyWith(color: timeColor),
                     ),
-                    Text(
-                      proposedTime.rationale,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: body.text4.copyWith(color: secondaryColor),
-                    ),
+                    // Text(
+                    //   proposedTime.rationale,
+                    //   overflow: TextOverflow.ellipsis,
+                    //   style: body.text4.copyWith(color: secondaryColor),
+                    // ),
                   ],
                 ),
               ),
-              SizedBox(width: AppSpacing.sm),
-              Text(
-                l10n.rectificationSwapConfidenceLabel(
-                  proposedTime.confidenceScore,
-                ),
-                style: body.text5.medium.copyWith(color: secondaryColor),
-              ),
+              // SizedBox(width: AppSpacing.sm),
+              // Text(
+              //   l10n.rectificationSwapConfidenceLabel(
+              //     proposedTime.confidenceScore,
+              //   ),
+              //   style: body.text5.medium.copyWith(color: secondaryColor),
+              // ),
             ],
           ),
         ),

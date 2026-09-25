@@ -42,7 +42,7 @@ import {
 /**
  * F03 rectification routes. `POST /rectification/sessions` is one
  * SSE-streamed endpoint reused for every Q&A turn (see the module's design
- * note) — session resolution (persistence + quota) runs first as a normal
+ * note) — session resolution (persistence + validation) runs first as a normal
  * throwable call so pre-stream failures become ordinary HTTP error responses
  * via the global filter; `response.writeHead` (with the extra
  * `X-Rectification-Session-Id` header) only happens after that succeeds.
@@ -74,10 +74,6 @@ export class RectificationController {
       'VAL-001 — invalid turn (missing window, question-count bound, wrong status)',
   })
   @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
-  @ApiResponse({
-    status: 402,
-    description: 'QUOTA-001 — rectification-monthly quota exceeded',
-  })
   async startOrContinueTurn(
     @CurrentUserId() userId: string,
     @Body() dto: RectifyTurnDto,
@@ -128,12 +124,12 @@ export class RectificationController {
   @Get('recommended')
   @ApiOperation({
     summary:
-      'Resolve where a rectification entry point should lead (entitlement, quota, free-swap window)',
+      'Resolve where a rectification entry point should lead (entitlement, unrestricted access, free-swap window)',
   })
   @ApiResponse({
     status: 200,
     description:
-      'RecommendedRectificationDto — reports entitlement/quota/free-swap facts; reserves nothing',
+      'RecommendedRectificationDto — reports entitlement/unrestricted-access/free-swap facts',
   })
   @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
   getRecommended(

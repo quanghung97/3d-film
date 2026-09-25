@@ -33,11 +33,11 @@ class RectificationEntryCubit extends Cubit<RectificationEntryState> {
 
   /// Resolves the destination for one tap.
   ///
-  /// Each tap re-reads: entitlement, allowance and the swap window all
-  /// change server-side between taps, and a cached verdict would route the
-  /// user somewhere the backend no longer agrees with.
+  /// Every tap re-reads the server verdict. That lets a temporary access-policy
+  /// change take effect immediately instead of replaying a prior refusal.
   Future<void> entryRequested() async {
     if (_isResolving) return;
+
     _isResolving = true;
     emit(state.copyWith(status: AppBlocStatus.loading, error: null));
 
@@ -66,10 +66,19 @@ class RectificationEntryCubit extends Cubit<RectificationEntryState> {
     }
   }
 
-  /// Clears the resolved destination once it has been acted on, so the next
-  /// tap emits a fresh `success` the listener can react to rather than
-  /// re-reading a stale one.
+  /// Marks the resolved destination as acted on, so the next tap emits a
+  /// fresh `success` the listener can react to rather than replaying this one.
   void destinationHandled() {
+    emit(const RectificationEntryState());
+  }
+
+  /// Forgets any resolved verdict, so the next tap asks the server again.
+  ///
+  /// Called when the user comes back to Home: whatever they did while away —
+  /// subscribing, or simply the month turning over — happened outside this
+  /// cubit's sight, and only a re-read can see it.
+  void cacheInvalidated() {
+    if (state.recommendation == null) return;
     emit(const RectificationEntryState());
   }
 }

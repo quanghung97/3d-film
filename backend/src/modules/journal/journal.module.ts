@@ -1,9 +1,14 @@
+import { SocialVerifierService } from '@/modules/auth/services/social-verifier.service';
+import { JournalPinReauthService } from './services/journal-pin-reauth.service';
 import { Module } from '@nestjs/common';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 
 import { SecurityModule } from '@common/security/security.module';
 import { userSchema } from '@/modules/users/entities/user.entity';
 
+import { authSessionSchema } from '@/modules/auth/entities/auth-session.entity';
+import { journalLeaseSchema } from './entities/journal-lease.entity';
+import { JournalLeaseService } from './services/journal-lease.service';
 import { calendarDaySchema } from './entities/calendar-day.entity';
 import { journalEntrySchema } from './entities/journal-entry.entity';
 import { JournalController } from './controllers/journal.controller';
@@ -20,12 +25,14 @@ import { JournalService } from './services/journal.service';
     MikroOrmModule.forFeature([
       calendarDaySchema,
       journalEntrySchema,
+      journalLeaseSchema,
+      authSessionSchema,
       userSchema,
     ]),
     SecurityModule,
   ],
   controllers: [JournalController],
-  providers: [JournalService],
+  providers: [JournalService, JournalLeaseService, JournalPinReauthService, SocialVerifierService],
   exports: [JournalService],
 })
 export class JournalModule {}

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'payment_state_snapshot_model.dart';
@@ -9,6 +9,7 @@ part of 'payment_state_snapshot_model.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -29,16 +30,21 @@ $PaymentStateSnapshotModelCopyWith<PaymentStateSnapshotModel> get copyWith => _$
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentStateSnapshotModel&&(identical(other.entitlement, entitlement) || other.entitlement == entitlement)&&(identical(other.subscription, subscription) || other.subscription == subscription)&&(identical(other.conversationQuota, conversationQuota) || other.conversationQuota == conversationQuota));
+  final _this = this as PaymentStateSnapshotModel;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentStateSnapshotModel&&(identical(other.entitlement, _this.entitlement) || other.entitlement == _this.entitlement)&&(identical(other.subscription, _this.subscription) || other.subscription == _this.subscription)&&(identical(other.conversationQuota, _this.conversationQuota) || other.conversationQuota == _this.conversationQuota));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,entitlement,subscription,conversationQuota);
+int get hashCode {
+  final _this = this as PaymentStateSnapshotModel;
+  return Object.hash(runtimeType,_this.entitlement,_this.subscription,_this.conversationQuota);
+}
 
 @override
 String toString() {
-  return 'PaymentStateSnapshotModel(entitlement: $entitlement, subscription: $subscription, conversationQuota: $conversationQuota)';
+  final _this = this as PaymentStateSnapshotModel;
+  return 'PaymentStateSnapshotModel(entitlement: ${_this.entitlement}, subscription: ${_this.subscription}, conversationQuota: ${_this.conversationQuota})';
 }
 
 
@@ -67,7 +73,7 @@ class _$PaymentStateSnapshotModelCopyWithImpl<$Res>
 /// Create a copy of PaymentStateSnapshotModel
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? entitlement = null,Object? subscription = freezed,Object? conversationQuota = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(PaymentStateSnapshotModel(
 entitlement: null == entitlement ? _self.entitlement : entitlement // ignore: cast_nullable_to_non_nullable
 as PaymentEntitlementModel,subscription: freezed == subscription ? _self.subscription : subscription // ignore: cast_nullable_to_non_nullable
 as PaymentSubscriptionSnapshotModel?,conversationQuota: freezed == conversationQuota ? _self.conversationQuota : conversationQuota // ignore: cast_nullable_to_non_nullable
@@ -265,16 +271,18 @@ _$PaymentStateSnapshotModelCopyWith<_PaymentStateSnapshotModel> get copyWith => 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentStateSnapshotModel&&(identical(other.entitlement, entitlement) || other.entitlement == entitlement)&&(identical(other.subscription, subscription) || other.subscription == subscription)&&(identical(other.conversationQuota, conversationQuota) || other.conversationQuota == conversationQuota));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentStateSnapshotModel&&(identical(other.entitlement, entitlement) || other.entitlement == entitlement)&&(identical(other.subscription, subscription) || other.subscription == subscription)&&(identical(other.conversationQuota, conversationQuota) || other.conversationQuota == conversationQuota));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,entitlement,subscription,conversationQuota);
+int get hashCode {
+    return Object.hash(runtimeType,entitlement,subscription,conversationQuota);
+}
 
 @override
 String toString() {
-  return 'PaymentStateSnapshotModel(entitlement: $entitlement, subscription: $subscription, conversationQuota: $conversationQuota)';
+    return 'PaymentStateSnapshotModel(entitlement: $entitlement, subscription: $subscription, conversationQuota: $conversationQuota)';
 }
 
 
@@ -364,16 +372,21 @@ $ConversationQuotaModelCopyWith<ConversationQuotaModel> get copyWith => _$Conver
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationQuotaModel&&(identical(other.remaining, remaining) || other.remaining == remaining)&&(identical(other.limit, limit) || other.limit == limit));
+  final _this = this as ConversationQuotaModel;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationQuotaModel&&(identical(other.remaining, _this.remaining) || other.remaining == _this.remaining)&&(identical(other.limit, _this.limit) || other.limit == _this.limit));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,remaining,limit);
+int get hashCode {
+  final _this = this as ConversationQuotaModel;
+  return Object.hash(runtimeType,_this.remaining,_this.limit);
+}
 
 @override
 String toString() {
-  return 'ConversationQuotaModel(remaining: $remaining, limit: $limit)';
+  final _this = this as ConversationQuotaModel;
+  return 'ConversationQuotaModel(remaining: ${_this.remaining}, limit: ${_this.limit})';
 }
 
 
@@ -402,7 +415,7 @@ class _$ConversationQuotaModelCopyWithImpl<$Res>
 /// Create a copy of ConversationQuotaModel
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? remaining = null,Object? limit = null,}) {
-  return _then(_self.copyWith(
+  return _then(ConversationQuotaModel(
 remaining: null == remaining ? _self.remaining : remaining // ignore: cast_nullable_to_non_nullable
 as int,limit: null == limit ? _self.limit : limit // ignore: cast_nullable_to_non_nullable
 as int,
@@ -564,16 +577,18 @@ _$ConversationQuotaModelCopyWith<_ConversationQuotaModel> get copyWith => __$Con
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationQuotaModel&&(identical(other.remaining, remaining) || other.remaining == remaining)&&(identical(other.limit, limit) || other.limit == limit));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationQuotaModel&&(identical(other.remaining, remaining) || other.remaining == remaining)&&(identical(other.limit, limit) || other.limit == limit));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,remaining,limit);
+int get hashCode {
+    return Object.hash(runtimeType,remaining,limit);
+}
 
 @override
 String toString() {
-  return 'ConversationQuotaModel(remaining: $remaining, limit: $limit)';
+    return 'ConversationQuotaModel(remaining: $remaining, limit: $limit)';
 }
 
 
@@ -628,16 +643,21 @@ $PaymentEntitlementModelCopyWith<PaymentEntitlementModel> get copyWith => _$Paym
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentEntitlementModel&&(identical(other.plan, plan) || other.plan == plan));
+  final _this = this as PaymentEntitlementModel;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentEntitlementModel&&(identical(other.plan, _this.plan) || other.plan == _this.plan));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,plan);
+int get hashCode {
+  final _this = this as PaymentEntitlementModel;
+  return Object.hash(runtimeType,_this.plan);
+}
 
 @override
 String toString() {
-  return 'PaymentEntitlementModel(plan: $plan)';
+  final _this = this as PaymentEntitlementModel;
+  return 'PaymentEntitlementModel(plan: ${_this.plan})';
 }
 
 
@@ -666,7 +686,7 @@ class _$PaymentEntitlementModelCopyWithImpl<$Res>
 /// Create a copy of PaymentEntitlementModel
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? plan = null,}) {
-  return _then(_self.copyWith(
+  return _then(PaymentEntitlementModel(
 plan: null == plan ? _self.plan : plan // ignore: cast_nullable_to_non_nullable
 as PaymentPlan,
   ));
@@ -825,16 +845,18 @@ _$PaymentEntitlementModelCopyWith<_PaymentEntitlementModel> get copyWith => __$P
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentEntitlementModel&&(identical(other.plan, plan) || other.plan == plan));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentEntitlementModel&&(identical(other.plan, plan) || other.plan == plan));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,plan);
+int get hashCode {
+    return Object.hash(runtimeType,plan);
+}
 
 @override
 String toString() {
-  return 'PaymentEntitlementModel(plan: $plan)';
+    return 'PaymentEntitlementModel(plan: $plan)';
 }
 
 
@@ -896,16 +918,21 @@ $PaymentSubscriptionSnapshotModelCopyWith<PaymentSubscriptionSnapshotModel> get 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentSubscriptionSnapshotModel&&(identical(other.provider, provider) || other.provider == provider)&&(identical(other.currentProductId, currentProductId) || other.currentProductId == currentProductId)&&(identical(other.billingPeriod, billingPeriod) || other.billingPeriod == billingPeriod)&&(identical(other.status, status) || other.status == status)&&(identical(other.currentPeriodStart, currentPeriodStart) || other.currentPeriodStart == currentPeriodStart)&&(identical(other.currentPeriodEnd, currentPeriodEnd) || other.currentPeriodEnd == currentPeriodEnd)&&(identical(other.autoRenewing, autoRenewing) || other.autoRenewing == autoRenewing)&&(identical(other.pendingProductId, pendingProductId) || other.pendingProductId == pendingProductId)&&(identical(other.pendingEffectiveAt, pendingEffectiveAt) || other.pendingEffectiveAt == pendingEffectiveAt));
+  final _this = this as PaymentSubscriptionSnapshotModel;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentSubscriptionSnapshotModel&&(identical(other.provider, _this.provider) || other.provider == _this.provider)&&(identical(other.currentProductId, _this.currentProductId) || other.currentProductId == _this.currentProductId)&&(identical(other.billingPeriod, _this.billingPeriod) || other.billingPeriod == _this.billingPeriod)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.currentPeriodStart, _this.currentPeriodStart) || other.currentPeriodStart == _this.currentPeriodStart)&&(identical(other.currentPeriodEnd, _this.currentPeriodEnd) || other.currentPeriodEnd == _this.currentPeriodEnd)&&(identical(other.autoRenewing, _this.autoRenewing) || other.autoRenewing == _this.autoRenewing)&&(identical(other.pendingProductId, _this.pendingProductId) || other.pendingProductId == _this.pendingProductId)&&(identical(other.pendingEffectiveAt, _this.pendingEffectiveAt) || other.pendingEffectiveAt == _this.pendingEffectiveAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,provider,currentProductId,billingPeriod,status,currentPeriodStart,currentPeriodEnd,autoRenewing,pendingProductId,pendingEffectiveAt);
+int get hashCode {
+  final _this = this as PaymentSubscriptionSnapshotModel;
+  return Object.hash(runtimeType,_this.provider,_this.currentProductId,_this.billingPeriod,_this.status,_this.currentPeriodStart,_this.currentPeriodEnd,_this.autoRenewing,_this.pendingProductId,_this.pendingEffectiveAt);
+}
 
 @override
 String toString() {
-  return 'PaymentSubscriptionSnapshotModel(provider: $provider, currentProductId: $currentProductId, billingPeriod: $billingPeriod, status: $status, currentPeriodStart: $currentPeriodStart, currentPeriodEnd: $currentPeriodEnd, autoRenewing: $autoRenewing, pendingProductId: $pendingProductId, pendingEffectiveAt: $pendingEffectiveAt)';
+  final _this = this as PaymentSubscriptionSnapshotModel;
+  return 'PaymentSubscriptionSnapshotModel(provider: ${_this.provider}, currentProductId: ${_this.currentProductId}, billingPeriod: ${_this.billingPeriod}, status: ${_this.status}, currentPeriodStart: ${_this.currentPeriodStart}, currentPeriodEnd: ${_this.currentPeriodEnd}, autoRenewing: ${_this.autoRenewing}, pendingProductId: ${_this.pendingProductId}, pendingEffectiveAt: ${_this.pendingEffectiveAt})';
 }
 
 
@@ -934,7 +961,7 @@ class _$PaymentSubscriptionSnapshotModelCopyWithImpl<$Res>
 /// Create a copy of PaymentSubscriptionSnapshotModel
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? provider = null,Object? currentProductId = null,Object? billingPeriod = null,Object? status = null,Object? currentPeriodStart = null,Object? currentPeriodEnd = null,Object? autoRenewing = null,Object? pendingProductId = freezed,Object? pendingEffectiveAt = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(PaymentSubscriptionSnapshotModel(
 provider: null == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
 as StorePaymentProvider,currentProductId: null == currentProductId ? _self.currentProductId : currentProductId // ignore: cast_nullable_to_non_nullable
 as StoreProductId,billingPeriod: null == billingPeriod ? _self.billingPeriod : billingPeriod // ignore: cast_nullable_to_non_nullable
@@ -1117,16 +1144,18 @@ _$PaymentSubscriptionSnapshotModelCopyWith<_PaymentSubscriptionSnapshotModel> ge
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentSubscriptionSnapshotModel&&(identical(other.provider, provider) || other.provider == provider)&&(identical(other.currentProductId, currentProductId) || other.currentProductId == currentProductId)&&(identical(other.billingPeriod, billingPeriod) || other.billingPeriod == billingPeriod)&&(identical(other.status, status) || other.status == status)&&(identical(other.currentPeriodStart, currentPeriodStart) || other.currentPeriodStart == currentPeriodStart)&&(identical(other.currentPeriodEnd, currentPeriodEnd) || other.currentPeriodEnd == currentPeriodEnd)&&(identical(other.autoRenewing, autoRenewing) || other.autoRenewing == autoRenewing)&&(identical(other.pendingProductId, pendingProductId) || other.pendingProductId == pendingProductId)&&(identical(other.pendingEffectiveAt, pendingEffectiveAt) || other.pendingEffectiveAt == pendingEffectiveAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentSubscriptionSnapshotModel&&(identical(other.provider, provider) || other.provider == provider)&&(identical(other.currentProductId, currentProductId) || other.currentProductId == currentProductId)&&(identical(other.billingPeriod, billingPeriod) || other.billingPeriod == billingPeriod)&&(identical(other.status, status) || other.status == status)&&(identical(other.currentPeriodStart, currentPeriodStart) || other.currentPeriodStart == currentPeriodStart)&&(identical(other.currentPeriodEnd, currentPeriodEnd) || other.currentPeriodEnd == currentPeriodEnd)&&(identical(other.autoRenewing, autoRenewing) || other.autoRenewing == autoRenewing)&&(identical(other.pendingProductId, pendingProductId) || other.pendingProductId == pendingProductId)&&(identical(other.pendingEffectiveAt, pendingEffectiveAt) || other.pendingEffectiveAt == pendingEffectiveAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,provider,currentProductId,billingPeriod,status,currentPeriodStart,currentPeriodEnd,autoRenewing,pendingProductId,pendingEffectiveAt);
+int get hashCode {
+    return Object.hash(runtimeType,provider,currentProductId,billingPeriod,status,currentPeriodStart,currentPeriodEnd,autoRenewing,pendingProductId,pendingEffectiveAt);
+}
 
 @override
 String toString() {
-  return 'PaymentSubscriptionSnapshotModel(provider: $provider, currentProductId: $currentProductId, billingPeriod: $billingPeriod, status: $status, currentPeriodStart: $currentPeriodStart, currentPeriodEnd: $currentPeriodEnd, autoRenewing: $autoRenewing, pendingProductId: $pendingProductId, pendingEffectiveAt: $pendingEffectiveAt)';
+    return 'PaymentSubscriptionSnapshotModel(provider: $provider, currentProductId: $currentProductId, billingPeriod: $billingPeriod, status: $status, currentPeriodStart: $currentPeriodStart, currentPeriodEnd: $currentPeriodEnd, autoRenewing: $autoRenewing, pendingProductId: $pendingProductId, pendingEffectiveAt: $pendingEffectiveAt)';
 }
 
 
@@ -1188,16 +1217,21 @@ $PaymentClaimResponseModelCopyWith<PaymentClaimResponseModel> get copyWith => _$
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentClaimResponseModel&&(identical(other.snapshot, snapshot) || other.snapshot == snapshot));
+  final _this = this as PaymentClaimResponseModel;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentClaimResponseModel&&(identical(other.snapshot, _this.snapshot) || other.snapshot == _this.snapshot));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,snapshot);
+int get hashCode {
+  final _this = this as PaymentClaimResponseModel;
+  return Object.hash(runtimeType,_this.snapshot);
+}
 
 @override
 String toString() {
-  return 'PaymentClaimResponseModel(snapshot: $snapshot)';
+  final _this = this as PaymentClaimResponseModel;
+  return 'PaymentClaimResponseModel(snapshot: ${_this.snapshot})';
 }
 
 
@@ -1226,7 +1260,7 @@ class _$PaymentClaimResponseModelCopyWithImpl<$Res>
 /// Create a copy of PaymentClaimResponseModel
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? snapshot = null,}) {
-  return _then(_self.copyWith(
+  return _then(PaymentClaimResponseModel(
 snapshot: null == snapshot ? _self.snapshot : snapshot // ignore: cast_nullable_to_non_nullable
 as PaymentStateSnapshotModel,
   ));
@@ -1394,16 +1428,18 @@ _$PaymentClaimResponseModelCopyWith<_PaymentClaimResponseModel> get copyWith => 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentClaimResponseModel&&(identical(other.snapshot, snapshot) || other.snapshot == snapshot));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentClaimResponseModel&&(identical(other.snapshot, snapshot) || other.snapshot == snapshot));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,snapshot);
+int get hashCode {
+    return Object.hash(runtimeType,snapshot);
+}
 
 @override
 String toString() {
-  return 'PaymentClaimResponseModel(snapshot: $snapshot)';
+    return 'PaymentClaimResponseModel(snapshot: $snapshot)';
 }
 
 

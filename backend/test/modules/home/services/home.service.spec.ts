@@ -25,6 +25,14 @@ describe('HomeService.getHero', () => {
   let lifeMap: any;
   let transitNews: any;
 
+  it('forwards the latest endpoint mode to the panchanga reader', async () => {
+    await setup(makeUser());
+
+    await service.getTransitNewsLatest('u1', 'vedic');
+
+    expect(transitNews.getLatest).toHaveBeenCalledWith('u1', 'vedic');
+  });
+
   async function setup(user: any, entitlementTier = 'free') {
     em = {
       findOne: jest.fn().mockResolvedValue(user),

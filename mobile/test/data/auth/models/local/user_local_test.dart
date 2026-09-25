@@ -1,6 +1,7 @@
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/auth/models/local/user_local.dart';
+import 'package:lifelight/domain/auth/entities/access_mode.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
@@ -13,7 +14,7 @@ void main() {
       isNewUser: false,
       hasCompletedOnboarding: false,
       language: 'vi',
-      accessMode: 'journal',
+      accessMode: AccessMode.journal,
       email: 'linh@example.com',
       name: 'Linh',
       nameSource: UserNameSource.onboarding,
@@ -28,7 +29,7 @@ void main() {
       birthTimeKnowledge: BirthTimeKnowledge.known,
       birthHour: 16,
       birthMinute: 0,
-      interests: const [OnboardingInterest.career],
+      interests: const [InterpretationDomain.career],
       readingVoice: ReadingVoiceEnum.beginnerFriendly,
       readingLength: ReadingDepthEnum.brief,
       plan: PaymentPlan.pro,
@@ -41,6 +42,7 @@ void main() {
 
     expect(roundTripped, entity);
     expect(local.toJson()['name_source'], 'onboarding');
+    expect(local.toJson()['access_mode'], 'journal');
     expect(local.toJson()['birth_city'], 'Hanoi');
     expect(local.toJson()['next_required_checkpoint'], 'birthPlace');
     expect(local.toJson()['is_pro'], isTrue);

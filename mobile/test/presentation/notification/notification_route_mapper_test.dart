@@ -43,11 +43,71 @@ void main() {
     );
   });
 
-  test('has no destination for types whose screen does not exist yet', () {
+  test('routes a practice reminder to the journal tab', () {
+    // The comment saying no journal route exists went stale at PR4/PR7.
+    // Journal is a TAB inside HomePageView, not a standalone screen, so the
+    // destination is a home route that opens on that tab — the same shape
+    // `Routes.conversationList` already uses for Ask. `Routes.journalPin` is
+    // the gate, not where the user wants to land.
+    expect(
+      NotificationRouteMapper.locationFor(
+        _notification(NotificationType.practiceReminder),
+      ),
+      Routes.journalTab,
+    );
+  });
+
+  test('routes Synastry letters using a validated turn id from the feed', () {
+    expect(
+      NotificationRouteMapper.locationFor(
+        _notification(
+          NotificationType.synastryAnswered,
+          data: const {NotificationRouteMapper.turnIdKey: 'turn-7'},
+        ),
+      ),
+      '/synastry/letters?turnId=turn-7',
+    );
+    expect(
+      NotificationRouteMapper.locationFor(
+        _notification(
+          NotificationType.synastryFailed,
+          data: const {NotificationRouteMapper.turnIdKey: 'turn-8'},
+        ),
+      ),
+      '/synastry/letters?turnId=turn-8',
+    );
+  });
+
+  test('encodes an opaque turn id without letting it alter route query', () {
+    expect(
+      Routes.synastryLettersPath('turn-a&admin=true'),
+      '/synastry/letters?turnId=turn-a%26admin%3Dtrue',
+    );
+  });
+
+  test('does not navigate to Synastry letters without a valid turn id', () {
     for (final type in [
-      NotificationType.practiceReminder,
       NotificationType.synastryAnswered,
       NotificationType.synastryFailed,
+    ]) {
+      for (final value in [null, '', ' ', '../secret', 123]) {
+        expect(
+          NotificationRouteMapper.locationFor(
+            _notification(
+              type,
+              data: value == null
+                  ? null
+                  : {NotificationRouteMapper.turnIdKey: value},
+            ),
+          ),
+          isNull,
+        );
+      }
+    }
+  });
+
+  test('has no destination for types whose screen does not exist yet', () {
+    for (final type in [
       NotificationType.inspirational,
       NotificationType.unknown,
     ]) {
@@ -60,6 +120,15 @@ void main() {
   });
 
   group('locationForPushData', () {
+    test('routes a Synastry push to its letter without its narrative', () {
+      expect(
+        NotificationRouteMapper.locationForPushData(const {
+          NotificationRouteMapper.typeKey: 'synastry-answered',
+          NotificationRouteMapper.turnIdKey: 'turn-7',
+        }),
+        '/synastry/letters?turnId=turn-7',
+      );
+    });
     test('routes a tapped aha push to the aha screen', () {
       expect(
         NotificationRouteMapper.locationForPushData(const {
@@ -100,10 +169,7 @@ void main() {
     });
 
     test('navigates nowhere when the payload carries no type at all', () {
-      expect(
-        NotificationRouteMapper.locationForPushData(const {}),
-        isNull,
-      );
+      expect(NotificationRouteMapper.locationForPushData(const {}), isNull);
     });
   });
 

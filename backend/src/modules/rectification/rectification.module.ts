@@ -18,14 +18,13 @@ import { RectificationService } from './services/rectification.service';
  * F03 rectification module. `IdentityModule` is imported for
  * `CustomerChartResolverService` (apply/swap re-create the chart) — same
  * one-way, zero-cycle relationship `onboarding.module.ts` relies on.
- * `VedicModule`/`QuotaModule` are `@Global()` so no explicit import is needed
- * to inject `VedicGrpcClient`/`QuotaService`.
+ * `VedicModule` is `@Global()`, so no explicit import is needed to inject
+ * `VedicGrpcClient`.
  *
  * `PaymentEntitlementModule` supplies `ENTITLEMENT_READER` for
  * `getRecommended`'s tier read. It is imported explicitly because that token
  * is not global (`SecurityModule` declares it but does not provide it), and
- * it is the narrower of the two providers — `QuotaModule` itself imports it,
- * and it pulls in nothing but `MikroOrmModule.forFeature`, so no cycle.
+ * it is not global, so this module imports it directly.
  */
 @Module({
   imports: [

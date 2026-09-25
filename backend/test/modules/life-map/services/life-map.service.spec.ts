@@ -12,6 +12,7 @@ import { Interpretation } from '@/modules/life-map/entities/interpretation.entit
 import { AhaMoment } from '@/modules/life-map/entities/aha-moment.entity';
 import { InterpretationDomain, TimeScope } from '@/modules/life-map/enums';
 import { DOMAIN_TOPIC_MAP } from '@/modules/life-map/constants';
+import { VedicRestError } from '@/modules/vedic/services/vedic-rest-client.service';
 
 /** Build an async iterable yielding the given DeepDiveEvents. */
 function deepDiveStream(events: any[]): AsyncIterable<any> {
@@ -162,6 +163,41 @@ describe('LifeMapService', () => {
   });
 
   describe('getOrGenerate — cache + generation', () => {
+    it('forwards each generated text delta to the streaming caller', async () => {
+      entitlement.getTier.mockResolvedValue('pro');
+      em.findOne.mockImplementation((entity: any) => {
+        if (entity === User)
+          return Promise.resolve(user({ accessMode: 'life_map' }));
+        if (entity === Interpretation) return Promise.resolve(null);
+        return Promise.resolve(null);
+      });
+      vedic.deepDive.mockReturnValue(
+        deepDiveStream([
+          { kind: 'text_delta', event: { content: 'first' } },
+          { kind: 'text_delta', event: { content: ' second' } },
+        ]),
+      );
+      const deltas: string[] = [];
+
+      await service.getOrGenerate(
+        'u1',
+        {
+          domain: InterpretationDomain.SUMMARY,
+          scope: TimeScope.DAY,
+          date: new Date('2026-09-22'),
+        },
+        (content) => {
+          deltas.push(content);
+        },
+      );
+
+      expect(deltas).toEqual([
+        'Focus this day interpretation for the summary domain on the period beginning 2026-09-22.\n\n',
+        'first',
+        ' second',
+      ]);
+    });
+
     it('cache miss → deepDive called with mapped topic + customerId; result persisted; second call returns cached (no 2nd deepDive)', async () => {
       entitlement.getTier.mockResolvedValue('pro');
       em.findOne.mockImplementation((entity: any) => {
@@ -518,6 +554,28 @@ describe('LifeMapService', () => {
           date: new Date('2026-08-22'),
         }),
       ).rejects.toMatchObject({ code: 'AI-001', status: 503 });
+      expect(em.persist).not.toHaveBeenCalled();
+    });
+
+    it('customer lookup transport failure → AI-001 surfaced, no Interpretation row written', async () => {
+      em.findOne.mockImplementation((entity: any) => {
+        if (entity === User)
+          return Promise.resolve(user({ accessMode: 'life_map' }));
+        if (entity === Interpretation) return Promise.resolve(null);
+        return Promise.resolve(null);
+      });
+      identity.getOrHeal.mockRejectedValue(
+        new VedicRestError('core-vedic unavailable', 503),
+      );
+
+      await expect(
+        service.getOrGenerate('u1', {
+          domain: InterpretationDomain.SUMMARY,
+          scope: TimeScope.DAY,
+          date: new Date('2026-09-22'),
+        }),
+      ).rejects.toMatchObject({ code: 'AI-001', status: 503 });
+      expect(vedic.deepDive).not.toHaveBeenCalled();
       expect(em.persist).not.toHaveBeenCalled();
     });
   });

@@ -89,6 +89,17 @@ abstract final class AppErrorCodeConstants {
   /// Typical HTTP status: 423.
   static const String journalTemporarilyLocked = 'AUTH-004';
 
+  /// The journal needs its PIN re-entered — the sliding unlock window lapsed
+  /// after 15 idle minutes.
+  ///
+  /// Deliberately distinct from [invalidSession]: the session is still valid,
+  /// so this must NOT reach [requiresForceLogout]. Sending the user back to
+  /// the PIN screen is the whole response; signing them out of the app would
+  /// be a gross overreaction to an idle journal tab.
+  ///
+  /// Typical HTTP status: 401.
+  static const String journalUnlockRequired = 'AUTH-013';
+
   /// Social/OAuth provider token or provider identity is invalid.
   ///
   /// Typical HTTP status: 401.
@@ -347,12 +358,17 @@ abstract final class AppErrorCodeConstants {
   /// Deliberately excluded even though they can arrive with a 401:
   /// - [accessRestricted] (`AUTH-003`) reports an onboarding/entitlement
   ///   restriction, not a dead session.
+  /// - [journalUnlockRequired] (`AUTH-013`) only requires the journal PIN.
   /// - [internalServerError] (`SRV-001`) is the backend's fallback code and is
   ///   documented as an unreliable authentication signal.
   ///
-  /// Signing the user out for either would evict a perfectly valid session.
+  /// Signing the user out for these would evict a perfectly valid session.
   static bool requiresForceLogout(String? code) =>
-      code == null || code == invalidSession || code == invalidRefreshToken;
+      code == null ||
+      code == invalidSession ||
+      code == invalidRefreshToken ||
+      code == sessionRevoked ||
+      code == refreshTokenReuse;
 
   /// Returns whether [code] indicates that Premium access is required.
   static bool isPremiumRequired(String? code) => code == premiumRequired;

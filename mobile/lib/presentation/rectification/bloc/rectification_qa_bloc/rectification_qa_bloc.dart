@@ -16,13 +16,7 @@ part 'rectification_qa_event.dart';
 part 'rectification_qa_state.dart';
 part 'rectification_qa_bloc.freezed.dart';
 
-/// Owns Screen E3's Q&A-with-The-Priest conversation end to end: starting
-/// the session from the screening selection (`sessionRequested`) or
-/// hydrating an existing one on a deep link (`started`), sending answer
-/// turns, and tracking the SRS `REQ-RECT-05` question-count bound.
-///
-/// `@injectable` (factory), resolved at the route boundary via
-/// `sl<RectificationQaBloc>()`, mirroring `RectificationScreeningBloc`.
+/// Owns Screen E3's Q&A-with-The-Priest conversation end to end.
 @injectable
 class RectificationQaBloc
     extends Bloc<RectificationQaEvent, RectificationQaState> {
@@ -31,46 +25,31 @@ class RectificationQaBloc
     on<RectificationQaStarted>(_onStarted);
     on<RectificationQaSessionRequested>(_onSessionRequested);
     on<RectificationQaAnswerSubmitted>(_onAnswerSubmitted);
+    on<RectificationQaAnswerRetryRequested>(_onAnswerRetryRequested);
     on<RectificationQaApplyRequested>(_onApplyRequested);
   }
 
-  /// Id of the screening-recap bubble rendered before the session starts.
-  ///
-  /// These three ids are authored locally, never returned by the backend
-  /// (it folds the notes into the first turn instead), so they cannot
-  /// collide with a streamed message id. Named because widget and journey
-  /// tests address the bubbles through
-  /// `RectificationKey.qaMessageBubble(...)`.
   static const localScreeningSummaryId = 'local-screening-summary';
-
-  /// Id of the `section-date` note bubble, when the user filled one in.
   static const localScreeningCaseNoteId = 'local-screening-case-note';
-
-  /// Id of the `section-time-estimate` note bubble, when filled in.
   static const localScreeningPeriodNoteId = 'local-screening-period-note';
 
   final IRectificationRepository _repository;
 
-  /// Synchronous rapid-double-send guard.
-  ///
-  /// A guard read from `state` (e.g. `state.isSending`) races against
-  /// flutter_bloc's default concurrent event dispatch: whether a second,
-  /// near-simultaneous `answerSubmitted` event observes the first one's
-  /// in-flight state before it resolves depends on how many microtask hops
-  /// the first turn's stream needs to drain, which varies with how many
-  /// events the repository yields. A plain synchronous field set as the
-  /// first statement in the handler body has no such race — Dart cannot
-  /// start a second event handler until the first suspends at its own
-  /// `await`, by which point this field is already set.
+  /// Synchronous guard because flutter_bloc processes events concurrently
+  /// by default.
   bool _isSendingAnswer = false;
 
-  /// Synchronous rapid-double-start guard for [_onSessionRequested], same
-  /// reasoning as [_isSendingAnswer].
   bool _isStartingSession = false;
 
-  /// Synchronous rapid-double-confirm guard for [_onApplyRequested], same
-  /// reasoning as [_isSendingAnswer].
   bool _isApplying = false;
+
+  bool get _hasFailedUserMessage {
+    return state.messages.any(
+      (message) =>
+          message.author == RectificationMessageAuthor.user &&
+          message.deliveryStatus == MessageDeliveryStatus.failed,
+    );
+  }
 
   Future<void> _onStarted(
     RectificationQaStarted event,
@@ -86,6 +65,7 @@ class RectificationQaBloc
 
     try {
       final session = await _repository.loadCurrentSession();
+
       if (emit.isDone) return;
 
       if (session == null || session.id != event.sessionId) {
@@ -111,9 +91,11 @@ class RectificationQaBloc
       );
     } on ApiException catch (error) {
       if (emit.isDone) return;
+
       emit(state.copyWith(status: AppBlocStatus.failure, error: error));
     } catch (error, stackTrace) {
       if (emit.isDone) return;
+
       emit(
         state.copyWith(
           status: AppBlocStatus.failure,
@@ -123,23 +105,16 @@ class RectificationQaBloc
     }
   }
 
-  /// Starts the session this screen was navigated to with, after rendering
-  /// the user's screening recap so the conversation opens with their own
-  /// message rather than an empty spinner.
-  ///
-  /// The recap bubbles are deliberately NOT counted in [answeredCount]:
-  /// screening inputs are not Q&A answers, so SRS `REQ-RECT-05`'s counter
-  /// must still read `0/maxQuestions` when the first question arrives.
   Future<void> _onSessionRequested(
     RectificationQaSessionRequested event,
     Emitter<RectificationQaState> emit,
   ) async {
     if (_isStartingSession) return;
+
     _isStartingSession = true;
 
     final args = event.args;
-    // Emitted before the first `await` below, so the user's own bubbles are
-    // on screen for the whole round-trip.
+
     emit(
       state.copyWith(
         messages: [..._localScreeningMessages(args)],
@@ -154,16 +129,11 @@ class RectificationQaBloc
         estimatedWindow: args.estimatedWindow,
       )) {
         if (emit.isDone) return;
+
         switch (turnEvent) {
           case RectificationSessionStartedTurnEvent(:final sessionId):
-            // Yielded from the response header before any message frame, so
-            // the id is always adopted before a send can need it.
-            emit(
-              state.copyWith(
-                sessionId: sessionId,
-                status: AppBlocStatus.success,
-              ),
-            );
+            emit(state.copyWith(sessionId: sessionId));
+
           case RectificationMessageTurnEvent(:final message):
             emit(
               state.copyWith(
@@ -171,6 +141,7 @@ class RectificationQaBloc
                 status: AppBlocStatus.success,
               ),
             );
+
           case RectificationProposedTimesTurnEvent(:final proposedTimes):
             emit(
               state.copyWith(
@@ -182,9 +153,11 @@ class RectificationQaBloc
       }
     } on ApiException catch (error) {
       if (emit.isDone) return;
+
       emit(state.copyWith(status: AppBlocStatus.failure, error: error));
     } catch (error, stackTrace) {
       if (emit.isDone) return;
+
       emit(
         state.copyWith(
           status: AppBlocStatus.failure,
@@ -192,23 +165,26 @@ class RectificationQaBloc
         ),
       );
     } finally {
+      if (!emit.isDone && state.status == AppBlocStatus.loading) {
+        emit(state.copyWith(status: AppBlocStatus.success));
+      }
       _isStartingSession = false;
     }
   }
 
-  /// The screening recap, plus whichever free-text notes the user actually
-  /// filled in, as locally-authored user messages.
   List<RectificationMessage> _localScreeningMessages(
     RectificationQaStartArgs args,
   ) {
     final createdAt = DateTime.now();
-    RectificationMessage message(String id, String content) =>
-        RectificationMessage(
-          id: id,
-          content: content,
-          author: RectificationMessageAuthor.user,
-          createdAt: createdAt,
-        );
+
+    RectificationMessage message(String id, String content) {
+      return RectificationMessage(
+        id: id,
+        content: content,
+        author: RectificationMessageAuthor.user,
+        createdAt: createdAt,
+      );
+    }
 
     return [
       message(localScreeningSummaryId, args.summary),
@@ -223,35 +199,131 @@ class RectificationQaBloc
     RectificationQaAnswerSubmitted event,
     Emitter<RectificationQaState> emit,
   ) async {
-    final message = event.message.trim();
-    if (message.isEmpty) return;
-    // Stops once the composer is locked or a result has already arrived
-    // (nothing left to answer); see [_isSendingAnswer] for the
-    // rapid-double-send guard.
-    if (_isSendingAnswer || state.isComposerLocked || state.hasResult) return;
-    _isSendingAnswer = true;
+    final content = event.message.trim();
+
+    if (content.isEmpty) return;
+
+    if (_isSendingAnswer ||
+        _hasFailedUserMessage ||
+        state.isComposerLocked ||
+        state.hasResult) {
+      return;
+    }
+
+    final createdAt = DateTime.now();
 
     final userMessage = RectificationMessage(
-      id: 'local-user-${state.sessionId}-${state.answeredCount}',
-      content: message,
+      id: 'local-user-${state.sessionId}-${createdAt.microsecondsSinceEpoch}',
+      content: content,
       author: RectificationMessageAuthor.user,
-      createdAt: DateTime.now(),
+      createdAt: createdAt,
+      deliveryStatus: MessageDeliveryStatus.sending,
     );
+
     emit(
       state.copyWith(
         messages: [...state.messages, userMessage],
-        answeredCount: state.answeredCount + 1,
         sendStatus: AppBlocStatus.loading,
         error: null,
       ),
     );
 
+    await _sendUserMessage(
+      messageId: userMessage.id,
+      content: userMessage.content,
+      emit: emit,
+    );
+  }
+
+  Future<void> _onAnswerRetryRequested(
+    RectificationQaAnswerRetryRequested event,
+    Emitter<RectificationQaState> emit,
+  ) async {
+    if (_isSendingAnswer || state.hasResult) return;
+
+    final message = _findMessage(event.messageId);
+
+    if (message == null) return;
+
+    if (message.author != RectificationMessageAuthor.user ||
+        message.deliveryStatus != MessageDeliveryStatus.failed) {
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        messages: _updateMessage(
+          state.messages,
+          message.id,
+          (message) =>
+              message.copyWith(deliveryStatus: MessageDeliveryStatus.sending),
+        ),
+        sendStatus: AppBlocStatus.loading,
+        error: null,
+      ),
+    );
+
+    await _sendUserMessage(
+      messageId: message.id,
+      content: message.content,
+      emit: emit,
+    );
+  }
+
+  Future<void> _sendUserMessage({
+    required String messageId,
+    required String content,
+    required Emitter<RectificationQaState> emit,
+  }) async {
+    if (_isSendingAnswer) return;
+
+    _isSendingAnswer = true;
+
+    var accepted = false;
+
     try {
       await for (final turnEvent in _repository.sendAnswer(
         sessionId: state.sessionId,
-        message: message,
+        message: content,
       )) {
         if (emit.isDone) return;
+
+        if (turnEvent is RectificationSessionStartedTurnEvent) {
+          if (accepted) continue;
+          accepted = true;
+          emit(
+            state.copyWith(
+              messages: _updateMessage(
+                state.messages,
+                messageId,
+                (message) => message.copyWith(
+                  deliveryStatus: MessageDeliveryStatus.sent,
+                ),
+              ),
+              answeredCount: state.answeredCount + 1,
+              error: null,
+            ),
+          );
+          continue;
+        }
+
+        if (!accepted) {
+          accepted = true;
+          emit(
+            state.copyWith(
+              messages: _updateMessage(
+                state.messages,
+                messageId,
+                (message) => message.copyWith(
+                  deliveryStatus: MessageDeliveryStatus.sent,
+                ),
+              ),
+              answeredCount: state.answeredCount + 1,
+              error: null,
+            ),
+          );
+        }
+
         switch (turnEvent) {
           case RectificationMessageTurnEvent(:final message):
             emit(
@@ -260,6 +332,7 @@ class RectificationQaBloc
                 sendStatus: AppBlocStatus.success,
               ),
             );
+
           case RectificationProposedTimesTurnEvent(:final proposedTimes):
             emit(
               state.copyWith(
@@ -267,37 +340,94 @@ class RectificationQaBloc
                 sendStatus: AppBlocStatus.success,
               ),
             );
+
           case RectificationSessionStartedTurnEvent():
-            // Not yielded by `sendAnswer` (only `startSession` does).
+            // The response header was handled above.
             break;
         }
       }
     } on ApiException catch (error) {
       if (emit.isDone) return;
-      emit(state.copyWith(sendStatus: AppBlocStatus.failure, error: error));
+
+      _emitSendFailure(
+        messageId: messageId,
+        accepted: accepted,
+        error: error,
+        emit: emit,
+      );
     } catch (error, stackTrace) {
       if (emit.isDone) return;
-      emit(
-        state.copyWith(
-          sendStatus: AppBlocStatus.failure,
-          error: ApiException.error(error, stackTrace),
-        ),
+
+      _emitSendFailure(
+        messageId: messageId,
+        accepted: accepted,
+        error: ApiException.error(error, stackTrace),
+        emit: emit,
       );
     } finally {
+      if (!emit.isDone && state.sendStatus == AppBlocStatus.loading) {
+        emit(state.copyWith(sendStatus: AppBlocStatus.success));
+      }
       _isSendingAnswer = false;
     }
   }
 
-  /// Replaces the message sharing [message]'s id (a real streaming backend
-  /// re-yields the same id across `text_delta` partials and the final
-  /// frame), else appends. Without this, every partial stacks a new bubble
-  /// for the same turn.
+  void _emitSendFailure({
+    required String messageId,
+    required bool accepted,
+    required ApiException error,
+    required Emitter<RectificationQaState> emit,
+  }) {
+    emit(
+      state.copyWith(
+        messages: accepted
+            ? state.messages
+            : _updateMessage(
+                state.messages,
+                messageId,
+                (message) => message.copyWith(
+                  deliveryStatus: MessageDeliveryStatus.failed,
+                ),
+              ),
+        sendStatus: AppBlocStatus.failure,
+        error: error,
+      ),
+    );
+  }
+
+  RectificationMessage? _findMessage(String messageId) {
+    for (final message in state.messages) {
+      if (message.id == messageId) {
+        return message;
+      }
+    }
+
+    return null;
+  }
+
+  List<RectificationMessage> _updateMessage(
+    List<RectificationMessage> messages,
+    String messageId,
+    RectificationMessage Function(RectificationMessage message) update,
+  ) {
+    return [
+      for (final message in messages)
+        if (message.id == messageId) update(message) else message,
+    ];
+  }
+
+  /// Replaces a backend message sharing [message]'s stable id, otherwise
+  /// appends it.
   List<RectificationMessage> _upsertMessage(
     List<RectificationMessage> messages,
     RectificationMessage message,
   ) {
     final index = messages.indexWhere((existing) => existing.id == message.id);
-    if (index == -1) return [...messages, message];
+
+    if (index == -1) {
+      return [...messages, message];
+    }
+
     return [
       ...messages.sublist(0, index),
       message,
@@ -310,7 +440,9 @@ class RectificationQaBloc
     Emitter<RectificationQaState> emit,
   ) async {
     if (_isApplying) return;
+
     _isApplying = true;
+
     emit(state.copyWith(applyStatus: AppBlocStatus.loading, error: null));
 
     try {
@@ -318,13 +450,17 @@ class RectificationQaBloc
         sessionId: state.sessionId,
         proposedTimeId: event.proposedTimeId,
       );
+
       if (emit.isDone) return;
+
       emit(state.copyWith(applyStatus: AppBlocStatus.success));
     } on ApiException catch (error) {
       if (emit.isDone) return;
+
       emit(state.copyWith(applyStatus: AppBlocStatus.failure, error: error));
     } catch (error, stackTrace) {
       if (emit.isDone) return;
+
       emit(
         state.copyWith(
           applyStatus: AppBlocStatus.failure,

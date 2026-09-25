@@ -243,6 +243,15 @@ export class AuthService {
               shouldFlush = true;
             }
 
+            // …and stamps the proof-of-reauth that JournalService.resetPin()
+            // consumes one-shot. This branch has just re-verified a live IdP
+            // id_token, which is exactly the freshness resetPin() needs before
+            // it will overwrite a PIN without the old one. Written on every
+            // successful social re-auth, not only when a lock was cleared —
+            // forgetting the PIN does not require having been locked out.
+            owner.journalReauthAt = now;
+            shouldFlush = true;
+
             // Stamp lastUsedAt on every legitimate re-auth.
             existingIdentity.lastUsedAt = now;
             shouldFlush = true;
@@ -430,7 +439,16 @@ export class AuthService {
       throw new AppException('AUTH-006', 401);
     }
 
-    return this.buildSession(user, isNewUser);
+    const refresh_token = this.tokenService.generateRefreshToken({
+      sub: user.id,
+    });
+    const session = await this.sessions.replaceForLogin(
+      user.id,
+      refresh_token,
+      this.refreshExpiresAt(new Date()),
+      dto.installationId,
+    );
+    return this.issueEnvelope(user, isNewUser, session, refresh_token);
   }
 
   /**
@@ -762,9 +780,9 @@ export class AuthService {
   }
 
   /**
-   * Issues the FIRST session of a brand-new family (sign-in / legacy
-   * exchange). `sid` carries the new session's id — no version/generation
-   * claim of any kind.
+   * Issues a session after onboarding consent. Social sign-in uses
+   * replaceForLogin() instead. `sid` carries the new session's id — no
+   * version/generation claim of any kind.
    */
   private async buildSession(
     user: User,

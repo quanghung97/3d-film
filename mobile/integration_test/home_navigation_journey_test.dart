@@ -29,12 +29,15 @@ import 'package:lifelight/presentation/rectification/intro/rectification_intro_s
 import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 
+import '../test/presentation/home/home_life_map_domain_content_test.dart'
+    as life_map;
 import '../test/support/test_auth_bloc.dart';
 import '../test/support/conversation_repository_test_stubs.dart';
 import '../test/support/notification_repository_test_stubs.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  life_map.main();
 
   testWidgets('selects each Home tab through the PageView', (tester) async {
     await tester.pumpWidget(_harness());

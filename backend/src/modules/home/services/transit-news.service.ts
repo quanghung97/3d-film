@@ -1,17 +1,33 @@
-import { Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
+import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
+
+import { AppException } from '@common/exceptions';
 import type {
   PanchangaAspect,
   PanchangaEvent,
 } from '@/modules/vedic/interfaces';
 
 import { VedicRestClient } from '@/modules/vedic/services/vedic-rest-client.service';
+import { ConversationMode } from '@/modules/conversation/enums';
 import { User } from '@/modules/users/entities/user.entity';
+
+import {
+  TRANSIT_NEWS_CACHE_MAX_ENTRIES,
+  TRANSIT_NEWS_CACHE_TTL_MS,
+  TRANSIT_NEWS_LATEST_LIMIT,
+  TRANSIT_NEWS_STALE_TTL_MS,
+} from '../constants';
+import { TransitAspectDto } from '../dto';
+import {
+  ASPECT_SOURCE_PARASHARA_DRISHTI,
+  toWesternEquivalentAspectType,
+} from '../enums';
 
 /** Combined shape returned by `getLatest` for the home hero. */
 export interface TransitNewsResponse {
   events: PanchangaEvent[];
-  aspects: PanchangaAspect[];
+  aspects: TransitAspectDto[];
   asOf: string;
   empty: boolean;
 }
@@ -24,6 +40,7 @@ export interface TransitNewsEventFilters {
   from?: string;
   to?: string;
   timezone?: string;
+  mode?: ConversationMode;
   page?: number;
   limit?: number;
 }
@@ -36,6 +53,7 @@ export interface TransitNewsAspectFilters {
   from?: string;
   to?: string;
   timezone?: string;
+  mode?: ConversationMode;
   page?: number;
   limit?: number;
 }
@@ -49,12 +67,25 @@ export interface TransitNewsEventsResponse {
 
 /** Shape returned by `getAspects`. */
 export interface TransitNewsAspectsResponse {
-  aspects: PanchangaAspect[];
+  aspects: TransitAspectDto[];
   asOf: string;
   empty: boolean;
 }
 
 const DEFAULT_LIMIT = 100;
+
+/**
+ * One cached partner payload. `fetchedAt` drives both the freshness check
+ * (`TRANSIT_NEWS_CACHE_TTL_MS`) and stale retention
+ * (`TRANSIT_NEWS_STALE_TTL_MS`); `inFlight` holds the pending promise so
+ * simultaneous first views share a single partner call instead of each
+ * starting their own.
+ */
+interface CacheEntry<T> {
+  value?: T;
+  fetchedAt: number;
+  inFlight?: Promise<T>;
+}
 
 /**
  * F10 transit-news (Wave-2). Reads panchanga Gochara facts DIRECTLY from the
@@ -67,28 +98,66 @@ const DEFAULT_LIMIT = 100;
  * `[today-7d, today+7d]` is built in the user's own timezone (unless `from`/`to`
  * are supplied) so news lines up with their local day. A fully empty result is a
  * valid state (`empty: true`), never a thrown error.
+ *
+ * Partner reads are memoized in-process (see `fetchCached`). There is still no
+ * `transit_news` table — the original "no migration" decision stands — but the
+ * partner surface is slow and erratic (the same `aspects` query has answered in
+ * 1.5s and in 23.7s minutes apart) while every call is bounded by
+ * `VEDIC_REST_TIMEOUT_MS`, so an uncached second view could time out where the
+ * first succeeded. The facts are deterministic for a given window, so caching
+ * them for the day is free correctness-wise and removes the failure mode.
  */
 @Injectable()
 export class TransitNewsService {
+  /**
+   * Per-instance memo of partner payloads, keyed by the full query
+   * (`kind|from|to|timezone|mode|filters`). Per-instance rather than shared: the
+   * payload is small, deterministic, and cheap to re-derive, so a cold replica
+   * costs one slow call rather than requiring new infrastructure.
+   */
+  private readonly cache = new Map<string, CacheEntry<unknown>>();
+
   constructor(
     private readonly em: EntityManager,
     private readonly vedicRest: VedicRestClient,
+    @InjectPinoLogger(TransitNewsService.name)
+    private readonly logger: PinoLogger,
   ) {}
 
   /**
    * Combined read for the home hero: events + aspects in one payload. Journal
    * mode users still see news (no AUTH gate here). Never throws on an empty payload.
+   *
+   * Each kind is limited to `TRANSIT_NEWS_LATEST_LIMIT` at the partner query
+   * itself, not sliced after the fact: the hero renders that many rows and
+   * discards the rest, so fetching a fortnight of them wastes partner quota
+   * and payload on every view. The filterable `getEvents`/`getAspects` reads
+   * are unaffected and keep their own `limit`.
    */
-  async getLatest(userId: string): Promise<TransitNewsResponse> {
+  async getLatest(
+    userId: string,
+    mode?: ConversationMode,
+  ): Promise<TransitNewsResponse> {
     const [events, aspects] = await Promise.all([
-      this.getEvents(userId),
-      this.getAspects(userId),
+      this.getEvents(userId, {
+        limit: TRANSIT_NEWS_LATEST_LIMIT,
+        mode,
+        excludePlanets: ['Moon'],
+      }),
+      this.getAspects(userId, { limit: TRANSIT_NEWS_LATEST_LIMIT, mode }),
     ]);
+    // Keep the public latest feed Moon-free even when a partner fails to
+    // honor the exclusion or supplies Moon on either side of a Drishti pair.
+    const visibleEvents = events.events.filter((event) => event.planet !== 'Moon');
+    const visibleAspects = aspects.aspects.filter(
+      (aspect) =>
+        aspect.aspectingPlanet !== 'Moon' && aspect.aspectedPlanet !== 'Moon',
+    );
     return {
-      events: events.events,
-      aspects: aspects.aspects,
+      events: visibleEvents,
+      aspects: visibleAspects,
       asOf: events.asOf,
-      empty: events.empty && aspects.empty,
+      empty: visibleEvents.length === 0 && visibleAspects.length === 0,
     };
   }
 
@@ -96,25 +165,33 @@ export class TransitNewsService {
    * Event-only read. Forwards the event filter set (`planets` / `excludePlanets`
    * / `eventTypes`) plus optional window overrides to the partner's `events`
    * endpoint. Empty is a valid state. Journal-mode users still see news.
+   *
+   * `mode` rides INSIDE the query object on purpose: `cacheKey()` serializes
+   * every defined entry, so the reader's vocabulary is part of the key and a
+   * western user can never be served the vedic projection of the same window.
    */
   async getEvents(
     userId: string,
     filters: TransitNewsEventFilters = {},
   ): Promise<TransitNewsEventsResponse> {
-    const userTz = await this.resolveTimezone(userId);
+    const { timezone: userTz, mode } = await this.resolveReader(userId);
     const { from, to, timezone } = this.resolveRange(filters, userTz);
     const asOf = new Date().toISOString();
 
-    const events = await this.vedicRest.getPanchangaEvents({
+    const query = {
       from,
       to,
       timezone,
+      mode: filters.mode ?? mode,
       planets: filters.planets,
       excludePlanets: filters.excludePlanets,
       eventTypes: filters.eventTypes,
       page: filters.page,
       limit: filters.limit ?? DEFAULT_LIMIT,
-    });
+    };
+    const events = await this.fetchCached('events', query, () =>
+      this.vedicRest.getPanchangaEvents(query),
+    );
     return { events, asOf, empty: events.length === 0 };
   }
 
@@ -122,33 +199,188 @@ export class TransitNewsService {
    * Aspect-only read. Forwards the aspect filter set (`aspectingPlanets` /
    * `aspectedPlanets` / `aspectTypes`) plus optional window overrides to the
    * partner's `aspects` endpoint. Empty is a valid state. Journal-mode users
-   * still see news.
+   * still see news. `mode` sits inside the query object for the same cache-key
+   * reason as `getEvents`.
    */
   async getAspects(
     userId: string,
     filters: TransitNewsAspectFilters = {},
   ): Promise<TransitNewsAspectsResponse> {
-    const userTz = await this.resolveTimezone(userId);
+    const { timezone: userTz, mode } = await this.resolveReader(userId);
     const { from, to, timezone } = this.resolveRange(filters, userTz);
     const asOf = new Date().toISOString();
 
-    const aspects = await this.vedicRest.getPanchangaAspects({
+    const query = {
       from,
       to,
       timezone,
+      mode: filters.mode ?? mode,
       aspectingPlanets: filters.aspectingPlanets,
       aspectedPlanets: filters.aspectedPlanets,
       aspectTypes: filters.aspectTypes,
       page: filters.page,
       limit: filters.limit ?? DEFAULT_LIMIT,
-    });
-    return { aspects, asOf, empty: aspects.length === 0 };
+    };
+    const aspects = await this.fetchCached('aspects', query, () =>
+      this.vedicRest.getPanchangaAspects(query),
+    );
+    return {
+      aspects: aspects.map((aspect) => this.toAspectDto(aspect)),
+      asOf,
+      empty: aspects.length === 0,
+    };
   }
 
-  /** User's IANA timezone, falling back to UTC when the user is missing. */
-  private async resolveTimezone(userId: string): Promise<string> {
+  /**
+   * Memoizes one partner read for the rest of the local day.
+   *
+   * Order of preference: a FRESH entry, then the in-flight promise of a call
+   * someone else already started, then a live call, then — only if that call
+   * fails — a STALE entry. Panchanga for a past window does not change, so
+   * yesterday's answer is a far better response than a 5xx; the entry is only
+   * abandoned once it ages past `TRANSIT_NEWS_STALE_TTL_MS`.
+   *
+   * A failure is never cached: `inFlight` is cleared on rejection so the next
+   * view retries the partner rather than inheriting the error.
+   */
+  private async fetchCached<T>(
+    kind: string,
+    query: Record<string, unknown>,
+    fetch: () => Promise<T>,
+  ): Promise<T> {
+    const key = this.cacheKey(kind, query);
+    const now = Date.now();
+    const entry = this.cache.get(key) as CacheEntry<T> | undefined;
+
+    if (
+      entry?.value !== undefined &&
+      now - entry.fetchedAt < TRANSIT_NEWS_CACHE_TTL_MS
+    ) {
+      return entry.value;
+    }
+    if (entry?.inFlight) {
+      return entry.inFlight;
+    }
+
+    const inFlight = fetch();
+    this.cache.set(key, { ...entry, inFlight } as CacheEntry<unknown>);
+
+    try {
+      const value = await inFlight;
+      // Delete-then-set so the key moves to the back of the insertion order,
+      // which is what `evictOverflow` treats as "most recently refreshed".
+      this.cache.delete(key);
+      this.cache.set(key, {
+        value,
+        fetchedAt: Date.now(),
+      });
+      this.evictOverflow();
+      return value;
+    } catch (error) {
+      // Drop only the pending call, keeping any stale value as cover.
+      this.cache.set(key, {
+        value: entry?.value,
+        fetchedAt: entry?.fetchedAt ?? 0,
+      });
+
+      if (
+        entry?.value !== undefined &&
+        Date.now() - entry.fetchedAt < TRANSIT_NEWS_STALE_TTL_MS
+      ) {
+        this.logger.warn(
+          { err: error, kind, ageMs: Date.now() - entry.fetchedAt },
+          'panchanga partner read failed; serving stale transit-news',
+        );
+        return entry.value;
+      }
+      if (entry?.value !== undefined) {
+        this.cache.delete(key);
+      }
+      throw this.toUpstreamUnavailable(error, kind);
+    }
+  }
+
+  /**
+   * Translates a partner failure into the catalog's `AI-001` (503).
+   *
+   * `VedicRestClient` throws a plain `VedicRestError`, which is not an
+   * `HttpException` — so `AllExceptionsFilter` scrubbed it to `SRV-001`/500 and
+   * the client was told "the server broke" when the truth was "the vedic engine
+   * did not answer in time". `AI-001` is the existing catalog entry for exactly
+   * that (see `docs/srs/08-error-catalog.md`), already has en/vi copy, and
+   * mobile's `AppErrorCodeConstants.isServerFailure` already handles it.
+   *
+   * An `AppException` thrown further down (there are none today) is passed
+   * through untouched rather than relabelled.
+   */
+  private toUpstreamUnavailable(error: unknown, kind: string): unknown {
+    if (error instanceof AppException) {
+      return error;
+    }
+    this.logger.error(
+      { err: error, kind },
+      'panchanga partner read failed with no cached cover',
+    );
+    return new AppException('AI-001', HttpStatus.SERVICE_UNAVAILABLE);
+  }
+
+  /**
+   * Stable key over the full partner query. `JSON.stringify` of sorted entries
+   * keeps two equal filter sets on one key regardless of property order, and
+   * `from`/`to` carry the local date, so a day rollover is a new key.
+   */
+  private cacheKey(kind: string, query: Record<string, unknown>): string {
+    const normalized = Object.entries(query)
+      .filter(([, value]) => value !== undefined)
+      .sort(([a], [b]) => a.localeCompare(b));
+    return `${kind}|${JSON.stringify(normalized)}`;
+  }
+
+  /**
+   * Bounds memory: the hero read collapses to one key per (timezone, day), but
+   * the filterable browse reads are caller-driven, so evict oldest-first once
+   * the map exceeds `TRANSIT_NEWS_CACHE_MAX_ENTRIES`. `Map` preserves insertion
+   * order, and every completed fetch re-`set`s its key, so the front of the map
+   * is the least recently refreshed.
+   */
+  private evictOverflow(): void {
+    while (this.cache.size > TRANSIT_NEWS_CACHE_MAX_ENTRIES) {
+      const oldest = this.cache.keys().next();
+      if (oldest.done) return;
+      this.cache.delete(oldest.value);
+    }
+  }
+
+  /**
+   * Adds the display-level Western equivalent to a partner Drishti aspect.
+   *
+   * The derivation lives here rather than in `VedicRestClient`, which is a
+   * deliberate passthrough of the partner payload. It is display metadata
+   * only — see `WesternEquivalentAspectType`.
+   */
+  private toAspectDto(aspect: PanchangaAspect): TransitAspectDto {
+    return {
+      ...aspect,
+      westernEquivalentAspectType: toWesternEquivalentAspectType(
+        aspect.aspectHouse,
+      ),
+      aspectSource: ASPECT_SOURCE_PARASHARA_DRISHTI,
+    };
+  }
+
+  /**
+   * The reader's own tz + vocabulary mode, from ONE user load — `timezone` and
+   * `mode` are read off the same row rather than costing a second query.
+   * Missing user → UTC + western, matching the mobile default.
+   */
+  private async resolveReader(
+    userId: string,
+  ): Promise<{ timezone: string; mode: ConversationMode }> {
     const user = await this.em.findOne(User, { id: userId });
-    return user?.timezone ?? 'UTC';
+    return {
+      timezone: user?.timezone ?? 'UTC',
+      mode: user?.conversationMode ?? ConversationMode.WESTERN,
+    };
   }
 
   /**

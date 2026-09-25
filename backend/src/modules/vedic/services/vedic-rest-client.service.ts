@@ -134,6 +134,7 @@ export class VedicRestClient {
         from: q.from,
         to: q.to,
         timezone: q.timezone,
+        mode: q.mode,
         planets: q.planets?.join(','),
         excludePlanets: q.excludePlanets?.join(','),
         eventTypes: q.eventTypes?.join(','),
@@ -158,6 +159,7 @@ export class VedicRestClient {
         from: q.from,
         to: q.to,
         timezone: q.timezone,
+        mode: q.mode,
         aspectingPlanets: q.aspectingPlanets?.join(','),
         aspectedPlanets: q.aspectedPlanets?.join(','),
         aspectTypes: q.aspectTypes?.join(','),
@@ -229,7 +231,10 @@ export class VedicRestClient {
           504,
         );
       }
-      throw e;
+      throw new VedicRestError(
+        `core-vedic REST call failed: ${e instanceof Error ? e.message : String(e)}`,
+        503,
+      );
     }
   }
 

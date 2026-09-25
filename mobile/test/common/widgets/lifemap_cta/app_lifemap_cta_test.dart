@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,7 +18,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final mode in AppAstrologyMode.values) {
+  for (final mode in AstrologyMode.values) {
     testWidgets('renders $mode without exception', (tester) async {
       await tester.pumpWidget(
         _harness(AppLifemapCta(title: 'Life map', mode: mode)),
@@ -36,7 +37,7 @@ void main() {
         // Vedic is the default, but naming it keeps the contrast with the
         // western case below explicit.
         // ignore: avoid_redundant_argument_values
-        const AppLifemapCta(title: 'Life map', mode: AppAstrologyMode.vedic),
+        const AppLifemapCta(title: 'Life map', mode: AstrologyMode.vedic),
       ),
     );
     await tester.pumpAndSettle();
@@ -46,7 +47,7 @@ void main() {
 
     await tester.pumpWidget(
       _harness(
-        const AppLifemapCta(title: 'Life map', mode: AppAstrologyMode.western),
+        const AppLifemapCta(title: 'Life map', mode: AstrologyMode.western),
       ),
     );
     await tester.pumpAndSettle();
@@ -90,6 +91,26 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(taps, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('dims itself when no onTap is given, so the refusal is visible', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness(const AppLifemapCta(title: 'Life map')));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester
+          .widget<Opacity>(
+            find.ancestor(
+              of: find.byKey(AppLifemapCtaKey.card),
+              matching: find.byType(Opacity),
+            ),
+          )
+          .opacity,
+      lessThan(1),
+    );
     expect(tester.takeException(), isNull);
   });
 }

@@ -24,7 +24,9 @@ import { advisoryLockKeys } from '@common/sqs/helpers';
 import { NotificationType } from '@common/enums';
 import { User } from '@/modules/users/entities/user.entity';
 import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
+import type { CustomerChartRef } from '@/modules/identity/interfaces';
 import { VedicGrpcClient } from '@/modules/vedic/services/vedic-grpc-client.service';
+import { VedicRestError } from '@/modules/vedic/services/vedic-rest-client.service';
 import { NotificationService } from '@/modules/notifications/services/notification.service';
 import { UserOnboarding } from '@/modules/onboarding/entities/user-onboarding.entity';
 
@@ -47,6 +49,10 @@ export interface GetInterpretationArgs {
   /** LLM response language; defaults to the user profile language when omitted. */
   language?: string;
 }
+
+type InterpretationTextDeltaHandler = (
+  content: string,
+) => void | Promise<void>;
 
 /**
  * F05 life-map interpretations + AHA_MOMENT (Wave-2).
@@ -78,6 +84,7 @@ export class LifeMapService {
   async getOrGenerate(
     userId: string,
     args: GetInterpretationArgs,
+    onTextDelta?: InterpretationTextDeltaHandler,
   ): Promise<Interpretation> {
     const user = await this.em.findOne(User, { id: userId });
     if (!user) {
@@ -174,7 +181,7 @@ export class LifeMapService {
       personaId,
       language,
       scopeContext: this.buildScopeContext(args.domain, args.scope, scopeDate),
-    });
+    }, onTextDelta);
 
     const now = new Date();
     const interpretation = this.em.create(
@@ -449,11 +456,22 @@ export class LifeMapService {
     /** LLM response language; defaults to the user profile language. */
     language?: string;
     scopeContext?: string;
-  }): Promise<string> {
+  }, onTextDelta?: InterpretationTextDeltaHandler): Promise<string> {
     const { userId, user, topic, mode, personaId, language, scopeContext } =
       params;
 
-    const ref = await this.identity.getOrHeal(userId);
+    let ref: CustomerChartRef;
+    try {
+      ref = await this.identity.getOrHeal(userId);
+    } catch (error) {
+      // Customer/chart resolution uses the core-vedic REST surface. Treat its
+      // transport failures like the gRPC generation failures below, while
+      // preserving local/domain errors such as a missing chart (404).
+      if (error instanceof VedicRestError) {
+        throw new AppException('AI-001', 503);
+      }
+      throw error;
+    }
     // The engine's `DeepDiveRequest.mode` is the astrology-system axis
     // ('vedic' | 'western') — it has NO prose-style concept, so the user's
     // `preferredInterpretationStyle`/`length` stay lifelight-side caching
@@ -479,11 +497,14 @@ export class LifeMapService {
     };
 
     let fullText = '';
+    const scopePrefix = scopeContext ? `${scopeContext}\n\n` : '';
+    if (scopePrefix && onTextDelta) await onTextDelta(scopePrefix);
     try {
       const stream: AsyncIterable<DeepDiveEvent> = this.vedic.deepDive(request);
       for await (const ev of stream) {
         if (ev.kind === 'text_delta') {
           fullText += ev.event.content;
+          if (onTextDelta) await onTextDelta(ev.event.content);
         }
       }
     } catch {
@@ -495,7 +516,7 @@ export class LifeMapService {
     // If a scope context was supplied (interpretation path), fold it in as a
     // leading instruction. AHA moments omit it (no date framing).
     if (scopeContext) {
-      fullText = `${scopeContext}\n\n${fullText}`;
+      fullText = `${scopePrefix}${fullText}`;
     }
     return fullText;
   }

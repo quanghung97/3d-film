@@ -12,6 +12,13 @@ export class JournalEntry extends BaseEntity {
   calendarDayId!: string;
   /** Encrypted at rest via EncryptedType; never stored/returned as plaintext. */
   body!: string;
+  /**
+   * Optional entry title, encrypted at rest like `body`. Nullable because every
+   * entry created before the column existed has none — the client falls back to
+   * the first line of `body` for those. `null` is also how an update clears a
+   * previously-set title.
+   */
+  title?: string | null;
   /** Server-set timestamp of the entry (no backdate — REQ-JOUR-03). */
   entryTimestamp!: Date;
 }
@@ -37,6 +44,7 @@ export const journalEntrySchema = new EntitySchema<JournalEntry, BaseEntity>({
     userId: { type: 'uuid', fieldName: 'user_id' },
     calendarDayId: { type: 'uuid', fieldName: 'calendar_day_id' },
     body: { type: EncryptedType, fieldName: 'body' },
+    title: { type: EncryptedType, fieldName: 'title', nullable: true },
     entryTimestamp: { type: 'Date', fieldName: 'entry_timestamp' },
   },
 });

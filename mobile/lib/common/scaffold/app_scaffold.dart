@@ -100,6 +100,8 @@ class AppScaffold extends StatelessWidget {
     this.trailing,
     this.paddingAll,
     this.paddingAppBar,
+    this.onBack,
+    this.hasAppBar = true,
     this.showGlowSpot = false,
     super.key,
   });
@@ -119,6 +121,9 @@ class AppScaffold extends StatelessWidget {
   final Widget? trailing;
 
   final bool showGlowSpot;
+  final bool hasAppBar;
+
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -141,25 +146,28 @@ class AppScaffold extends StatelessWidget {
                 child: Assets.images.imgGlowSpot2.svg(),
               ),
             ),
+
           SafeArea(
             child: Padding(
               padding: paddingAll ?? EdgeInsets.symmetric(horizontal: 20.w),
               child: Column(
                 children: [
                   // Appbar
-                  Padding(
-                    padding: paddingAppBar ?? EdgeInsets.zero,
-                    child: AppBarWrapper(
-                      title: title,
-                      description: subtitle,
-                      trailing: trailing,
-                      titleStyle:
-                          titleTextStyle ??
-                          context.textTheme.body.text1.medium.copyWith(
-                            color: context.appColors.text.base.white,
-                          ),
+                  if (hasAppBar)
+                    Padding(
+                      padding: paddingAppBar ?? EdgeInsets.zero,
+                      child: AppBarWrapper(
+                        title: title,
+                        description: subtitle,
+                        trailing: trailing,
+                        onBack: onBack,
+                        titleStyle:
+                            titleTextStyle ??
+                            context.textTheme.body.text1.medium.copyWith(
+                              color: context.appColors.text.base.white,
+                            ),
+                      ),
                     ),
-                  ),
                   // Main page content
                   Expanded(child: body),
                 ],

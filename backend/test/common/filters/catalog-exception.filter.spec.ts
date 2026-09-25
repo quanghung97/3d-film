@@ -69,4 +69,36 @@ describe('AllExceptionsFilter', () => {
 
     expect(json).toHaveBeenCalled();
   });
+
+  it("surfaces an AppException's args in error.meta", () => {
+    // Args were previously used only to interpolate the translated message and
+    // then dropped, so a machine-readable value like the journal lockout
+    // deadline could never reach the client — it could not render a countdown
+    // from a localized sentence without parsing prose.
+    const i18n = { translate: jest.fn().mockReturnValue('Journal locked') };
+    filter = new AllExceptionsFilter(pinoLoggerStub(), i18n as never);
+    const lockedUntil = '2026-09-21T12:00:00.000Z';
+
+    filter.catch(new AppException('AUTH-004', 423, { lockedUntil }), host);
+
+    expect(json).toHaveBeenCalledWith({
+      success: false,
+      message: 'Journal locked',
+      data: null,
+      error: { code: 'AUTH-004', fields: {}, meta: { lockedUntil } },
+    });
+  });
+
+  it('omits meta entirely when an AppException carries no args', () => {
+    // Existing error bodies must stay byte-identical: `fields` keeps its
+    // Record<string, string[]> contract and no new key appears.
+    const i18n = { translate: jest.fn().mockReturnValue('error message') };
+    filter = new AllExceptionsFilter(pinoLoggerStub(), i18n as never);
+
+    filter.catch(new AppException('PAY-001', 400), host);
+
+    const body = json.mock.calls[0][0];
+    expect(body.error).toEqual({ code: 'PAY-001', fields: {} });
+    expect('meta' in body.error).toBe(false);
+  });
 });

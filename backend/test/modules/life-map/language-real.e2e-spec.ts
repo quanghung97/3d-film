@@ -135,11 +135,13 @@ describe('Language feature — REAL core-vedic smoke', () => {
     );
     await em.flush();
 
-    (token = (await seedAuthSession(app, em, {
-      userId: userId,
-      email: `real-lang-${STAMP}@example.com`,
-      label: 'e2e-lang',
-    })).token);
+    token = (
+      await seedAuthSession(app, em, {
+        userId: userId,
+        email: `real-lang-${STAMP}@example.com`,
+        label: 'e2e-lang',
+      })
+    ).token;
   }, 120_000);
 
   afterAll(async () => {

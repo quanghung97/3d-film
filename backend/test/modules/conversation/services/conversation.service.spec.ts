@@ -85,6 +85,9 @@ describe('ConversationService realtime conversations', () => {
     const result = await service.createConversation(USER.id, {
       clientMessageId: '11111111-1111-4111-8111-111111111112',
       message: 'What should I focus on next?',
+      mode: ConversationMode.VEDIC,
+      readingVoice: 'warm_friend',
+      readingLength: 'deep',
       language: 'en',
       currentLatitude: 10.8231,
       currentLongitude: 106.6297,
@@ -107,8 +110,8 @@ describe('ConversationService realtime conversations', () => {
       Conversation,
       expect.objectContaining({
         userId: USER.id,
-        mode: ConversationMode.WESTERN,
-        personaId: ConversationPersonaId.DIGITAL_SOULMATE,
+        mode: ConversationMode.VEDIC,
+        personaId: ConversationPersonaId.WARM_FRIEND,
       }),
       expect.any(Object),
     );
@@ -172,6 +175,7 @@ describe('ConversationService realtime conversations', () => {
     const result = await service.createConversation(USER.id, {
       clientMessageId: conversation.initialClientMessageId,
       message: 'same logical request',
+      mode: ConversationMode.WESTERN,
       language: 'en',
       currentLatitude: 0,
       currentLongitude: 0,
@@ -269,6 +273,7 @@ describe('ConversationService realtime conversations', () => {
       service.createConversation(USER.id, {
         clientMessageId: '11111111-1111-4111-8111-111111111113',
         message: 'Queue me even if SQS is unavailable',
+        mode: ConversationMode.WESTERN,
         language: 'en',
         currentLatitude: 0,
         currentLongitude: 0,
@@ -598,6 +603,7 @@ describe('ConversationService realtime conversations', () => {
     await service.createConversation(USER.id, {
       clientMessageId: '11111111-1111-4111-8111-111111111114',
       message: 'No location should not block chat',
+      mode: ConversationMode.WESTERN,
       language: 'en',
     });
 

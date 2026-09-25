@@ -54,7 +54,7 @@ class _SettingReadingVoiceView extends StatelessWidget {
         AppToast.show(message: state.error.displayErrorWithNull);
       } else if (state.status.isSuccess) {
         if (state.user case final updatedUser?) {
-          context.read<AuthBloc>().add(AuthEvent.userUpdated(updatedUser));
+          context.read<AuthBloc>().add(AuthEvent.userUpdated(user: updatedUser));
         }
         AppToast.show(message: l10n.updateSuccess);
       }

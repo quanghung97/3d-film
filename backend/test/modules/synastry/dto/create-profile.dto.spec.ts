@@ -1,0 +1,65 @@
+// @ts-nocheck
+import { validate } from 'class-validator';
+
+import { CreateProfileDto } from '@/modules/synastry/dto/create-profile.dto';
+
+async function errorsFor(dto: object): Promise<string[]> {
+  const errors = await validate(dto);
+  return errors.flatMap((error: any) => Object.keys(error.constraints ?? {}));
+}
+
+function validProfile(): CreateProfileDto {
+  return Object.assign(new CreateProfileDto(), {
+    name: 'Anjali',
+    birthDate: '1992-04-18',
+    birthTime: '07:30:00',
+    birthCity: 'Hanoi',
+    timezone: 'Asia/Ho_Chi_Minh',
+    latitude: 21.0285,
+    longitude: 105.8542,
+    gender: 'female',
+  });
+}
+
+describe('CreateProfileDto', () => {
+  it('accepts a complete partner birth profile using the onboarding place shape', async () => {
+    expect(await errorsFor(validProfile())).toEqual([]);
+  });
+
+  it('requires a partner birth time for a complete Synastry chart', async () => {
+    const dto = validProfile();
+    delete dto.birthTime;
+
+    expect(await errorsFor(dto)).not.toHaveLength(0);
+  });
+
+  it.each([
+    ['birthDate', '1992-02-30'],
+    ['birthTime', '25:00:00'],
+    ['timezone', 'Not/A_Timezone'],
+    ['latitude', 91],
+    ['longitude', 181],
+    ['gender', 'unknown'],
+  ])('rejects an invalid %s', async (field, value) => {
+    const dto = validProfile();
+    dto[field] = value;
+
+    expect(await errorsFor(dto)).not.toEqual([]);
+  });
+
+  it.each([
+    'name',
+    'birthDate',
+    'birthTime',
+    'birthCity',
+    'timezone',
+    'latitude',
+    'longitude',
+    'gender',
+  ])('requires %s', async (field) => {
+    const dto = validProfile();
+    delete dto[field];
+
+    expect(await errorsFor(dto)).not.toEqual([]);
+  });
+});

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lifelight/core/theme/generated/app_theme.g.dart' as generated;
-import 'package:lifelight/core/theme/app_astrology_mode.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/generated/app_colors.g.dart' as tokens;
 import 'package:lifelight/core/theme/app_theme_assets.dart';
@@ -11,14 +11,14 @@ import 'package:lifelight/core/theme/app_typography.dart';
 ///
 /// [western] (backed by the generated `light` theme) is the current dark/navy
 /// look and the app default; [vedic] (backed by the generated `dark` theme)
-/// is the red-toned look. See [AppAstrologyMode].
+/// is the red-toned look. See [AstrologyMode].
 abstract final class AppTheme {
   static ThemeData get western =>
-      _compose(generated.AppTheme.light, AppAstrologyMode.western);
+      _compose(generated.AppTheme.light, AstrologyMode.western);
   static ThemeData get vedic =>
-      _compose(generated.AppTheme.dark, AppAstrologyMode.vedic);
+      _compose(generated.AppTheme.dark, AstrologyMode.vedic);
 
-  static ThemeData _compose(ThemeData base, AppAstrologyMode mode) {
+  static ThemeData _compose(ThemeData base, AstrologyMode mode) {
     final colors = base.extension<tokens.AppColors>()!;
     // The export has no page-surface or general content-text roles. Material
     // supplies brightness-aware defaults; explicit component tokens stay exact.

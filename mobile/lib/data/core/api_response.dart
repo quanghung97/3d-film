@@ -61,7 +61,18 @@ abstract class ApiPaginationMeta with _$ApiPaginationMeta {
 abstract class ApiError with _$ApiError {
   const factory ApiError({
     required String code,
+
+    /// Per-field validation messages, keyed by request field name.
     @Default(<String, List<String>>{}) Map<String, List<String>> fields,
+
+    /// Machine-readable values the error code implies, e.g. AUTH-004 carries
+    /// `lockedUntil` so the locked journal screen can count down without
+    /// parsing the localized message. Empty when the backend sent no args.
+    ///
+    /// Kept separate from [fields], which is typed as lists of strings — the
+    /// backend deliberately does not put scalars there (see
+    /// `backend/src/common/filters/index.ts`).
+    @Default(<String, dynamic>{}) Map<String, dynamic> meta,
   }) = _ApiError;
 
   factory ApiError.fromJson(Map<String, dynamic> json) =>

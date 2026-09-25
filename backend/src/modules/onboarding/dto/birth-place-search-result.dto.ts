@@ -14,6 +14,9 @@ export class BirthPlaceSearchResultDto {
   @ApiProperty({ example: 105.7512 })
   longitude!: number;
 
+  @ApiProperty({ example: 'Asia/Ho_Chi_Minh' })
+  timezone!: string;
+
   @ApiPropertyOptional({ example: 'Tiên Điền' })
   city?: string;
 

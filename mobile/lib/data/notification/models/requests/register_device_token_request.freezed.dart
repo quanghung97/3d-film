@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'register_device_token_request.dart';
@@ -9,8 +9,10 @@ part of 'register_device_token_request.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
+
 /// @nodoc
 mixin _$RegisterDeviceTokenRequest {
 
@@ -32,16 +34,21 @@ $RegisterDeviceTokenRequestCopyWith<RegisterDeviceTokenRequest> get copyWith => 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RegisterDeviceTokenRequest&&(identical(other.token, token) || other.token == token)&&(identical(other.platform, platform) || other.platform == platform));
+  final _this = this as RegisterDeviceTokenRequest;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RegisterDeviceTokenRequest&&(identical(other.token, _this.token) || other.token == _this.token)&&(identical(other.platform, _this.platform) || other.platform == _this.platform));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,token,platform);
+int get hashCode {
+  final _this = this as RegisterDeviceTokenRequest;
+  return Object.hash(runtimeType,_this.token,_this.platform);
+}
 
 @override
 String toString() {
-  return 'RegisterDeviceTokenRequest(token: $token, platform: $platform)';
+  final _this = this as RegisterDeviceTokenRequest;
+  return 'RegisterDeviceTokenRequest(token: ${_this.token}, platform: ${_this.platform})';
 }
 
 
@@ -70,7 +77,7 @@ class _$RegisterDeviceTokenRequestCopyWithImpl<$Res>
 /// Create a copy of RegisterDeviceTokenRequest
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? token = null,Object? platform = null,}) {
-  return _then(_self.copyWith(
+  return _then(RegisterDeviceTokenRequest(
 token: null == token ? _self.token : token // ignore: cast_nullable_to_non_nullable
 as String,platform: null == platform ? _self.platform : platform // ignore: cast_nullable_to_non_nullable
 as DevicePlatform,
@@ -211,11 +218,11 @@ return $default(_that.token,_that.platform);case _:
 }
 
 /// @nodoc
-@JsonSerializable(createFactory: false)
+@JsonSerializable()
 
 class _RegisterDeviceTokenRequest implements RegisterDeviceTokenRequest {
   const _RegisterDeviceTokenRequest({required this.token, required this.platform});
-  
+  factory _RegisterDeviceTokenRequest.fromJson(Map<String, dynamic> json) => _$RegisterDeviceTokenRequestFromJson(json);
 
 /// The FCM registration token, sent under the `token` wire key. The server
 /// treats it as the unique identity of the device, reassigning an existing
@@ -238,16 +245,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RegisterDeviceTokenRequest&&(identical(other.token, token) || other.token == token)&&(identical(other.platform, platform) || other.platform == platform));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RegisterDeviceTokenRequest&&(identical(other.token, token) || other.token == token)&&(identical(other.platform, platform) || other.platform == platform));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,token,platform);
+int get hashCode {
+    return Object.hash(runtimeType,token,platform);
+}
 
 @override
 String toString() {
-  return 'RegisterDeviceTokenRequest(token: $token, platform: $platform)';
+    return 'RegisterDeviceTokenRequest(token: $token, platform: $platform)';
 }
 
 

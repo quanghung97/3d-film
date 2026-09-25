@@ -8,6 +8,7 @@ import 'package:lifelight/core/constants/app_status_code_constants.dart';
 import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 
 /// Coarse category used to pick a UI-safe message and to drive UI branching
 /// (retry button, login prompt, field errors, ...). The UI must switch on
@@ -42,6 +43,7 @@ class ApiException implements Exception {
     this.errorCode = 0,
     this.code,
     this.fields = const {},
+    this.meta = const {},
     this.requestId,
     this.retryAfter,
     this.kind = ApiExceptionKind.unknown,
@@ -64,6 +66,10 @@ class ApiException implements Exception {
 
   /// 422 field-level validation errors.
   final Map<String, List<String>> fields;
+
+  /// Machine-readable values the backend attached to this error code. Read it
+  /// through a typed getter such as [lockedUntil] rather than by key.
+  final Map<String, dynamic> meta;
 
   /// `X-Request-Id` echoed back for crash reports, when present.
   final String? requestId;
@@ -99,6 +105,7 @@ class ApiException implements Exception {
       errorCode: status ?? 0,
       code: parsed.code,
       fields: parsed.fields,
+      meta: parsed.meta,
       requestId: response?.headers.value('x-request-id'),
       retryAfter: _retryAfter(response),
       kind: _kindForDio(exception, status, parsed.code),
@@ -115,11 +122,13 @@ class ApiException implements Exception {
     String? errorMessage,
     String? code,
     Map<String, List<String>>? fields,
+    Map<String, dynamic>? meta,
   }) => ApiException._(
     message: errorMessage ?? '',
     errorCode: errorCode ?? 0,
     code: code,
     fields: fields ?? const {},
+    meta: meta ?? const {},
     kind: ApiExceptionKind.client,
   );
 
@@ -133,6 +142,7 @@ class ApiException implements Exception {
       message: _usableString(response.message) ?? '',
       code: code,
       fields: error?.fields ?? const {},
+      meta: error?.meta ?? const {},
       kind: _kindForCode(code: code) ?? ApiExceptionKind.unknown,
     );
   }
@@ -173,6 +183,11 @@ class ApiException implements Exception {
       return l10n.apiErrorPaymentGatewayUnavailable;
     }
 
+    final localizedJournalMessage = _localizedJournalMessageForMeta(l10n);
+    if (localizedJournalMessage != null) {
+      return localizedJournalMessage;
+    }
+
     final localizedCodeMessage = _localizedMessageForCode(l10n, code);
     if (localizedCodeMessage != null) {
       return localizedCodeMessage;
@@ -181,6 +196,10 @@ class ApiException implements Exception {
     final normalizedMessage = _normalizeMessage(message);
     if (normalizedMessage != null) {
       return normalizedMessage;
+    }
+
+    if (code == PaywallErrorCode.noPurchases) {
+      return l10n.apiErrorNoPurchases;
     }
 
     return switch (kind) {
@@ -213,6 +232,26 @@ class ApiException implements Exception {
   bool get isConflict => kind == ApiExceptionKind.conflict;
   bool get isLocked => kind == ApiExceptionKind.locked;
 
+  /// When the journal PIN lockout (`AUTH-004`) ends, so the locked screen can
+  /// count down to it. `null` when the backend sent no deadline, or sent one
+  /// that will not parse — a malformed value degrades to "no countdown"
+  /// rather than throwing inside code that is already handling a failure.
+  DateTime? get lockedUntil {
+    final raw = meta['lockedUntil'];
+    return raw is String ? DateTime.tryParse(raw) : null;
+  }
+
+  /// How many PIN attempts remain before the journal locks (R-01), from a
+  /// `VAL-001` wrong-PIN refusal.
+  ///
+  /// `null` means "no countdown to show", NOT zero — the locking response is
+  /// `AUTH-004` and carries [lockedUntil] instead, so a caller that treated
+  /// null as 0 would claim the user is out of tries on every other error too.
+  int? get attemptsLeft {
+    final raw = meta['attemptsLeft'];
+    return raw is int ? raw : null;
+  }
+
   /// True only for `AI-001`/`aiUnavailable` — the retryable subset of
   /// [ApiExceptionKind.server], which also holds the non-retryable
   /// `SRV-001`. Callers that must distinguish the two (e.g. the
@@ -227,6 +266,7 @@ class ApiException implements Exception {
     int? errorCode,
     String? code,
     Map<String, List<String>>? fields,
+    Map<String, dynamic>? meta,
     String? requestId,
     Duration? retryAfter,
     ApiExceptionKind? kind,
@@ -238,6 +278,7 @@ class ApiException implements Exception {
     errorCode: errorCode ?? this.errorCode,
     code: code ?? this.code,
     fields: fields ?? this.fields,
+    meta: meta ?? this.meta,
     requestId: requestId ?? this.requestId,
     retryAfter: retryAfter ?? this.retryAfter,
     kind: kind ?? this.kind,
@@ -252,10 +293,15 @@ class ApiException implements Exception {
     return seconds == null ? null : Duration(seconds: seconds);
   }
 
-  static ({String? message, String? code, Map<String, List<String>> fields})
+  static ({
+    String? message,
+    String? code,
+    Map<String, List<String>> fields,
+    Map<String, dynamic> meta,
+  })
   _parseErrorBody(Object? body) {
     if (body is! Map<String, dynamic>) {
-      return (message: null, code: null, fields: const {});
+      return (message: null, code: null, fields: const {}, meta: const {});
     }
 
     // Both supported envelopes use the same precedence: a top-level message
@@ -269,6 +315,7 @@ class ApiException implements Exception {
       message: _usableString(body['message']) ?? _usableString(rawError),
       code: _usableString(body['code']) ?? _usableString(apiError?.code),
       fields: apiError?.fields ?? const {},
+      meta: apiError?.meta ?? const {},
     );
   }
 
@@ -394,6 +441,16 @@ class ApiException implements Exception {
     };
   }
 
+  String? _localizedJournalMessageForMeta(AppLocalizations l10n) {
+    if (code != AppErrorCodeConstants.validationFailed) return null;
+
+    return switch (meta['reason']) {
+      'wrong_pin' => l10n.journalPinWrongError,
+      'pin_mismatch' => l10n.journalPinMismatchError,
+      _ => null,
+    };
+  }
+
   static ApiExceptionKind _kindForDio(
     DioException exception,
     int? status,
@@ -484,8 +541,7 @@ class ApiException implements Exception {
       // teardown and the bounce to sign-in. Mapping these to `forbidden` would
       // leave a revoked session sitting on screen looking authenticated.
       AppErrorCodeConstants.sessionRevoked ||
-      AppErrorCodeConstants.refreshTokenReuse =>
-        ApiExceptionKind.unauthorized,
+      AppErrorCodeConstants.refreshTokenReuse => ApiExceptionKind.unauthorized,
 
       // Conflicts, deliberately not unauthorized: the caller's own credential
       // is fine, the server state disagrees. Clearing their session would be
@@ -493,7 +549,11 @@ class ApiException implements Exception {
       AppErrorCodeConstants.accountDeletionInProgress ||
       AppErrorCodeConstants.quotaIdentityConflict => ApiExceptionKind.conflict,
 
-      AppErrorCodeConstants.journalTemporarilyLocked => ApiExceptionKind.locked,
+      // Both mean "the journal needs the PIN", never "this session is dead".
+      // AUTH-013 arrives as a 401, so without this mapping it would fall
+      // through to `unauthorized` and tear the session down over an idle tab.
+      AppErrorCodeConstants.journalTemporarilyLocked ||
+      AppErrorCodeConstants.journalUnlockRequired => ApiExceptionKind.locked,
 
       AppErrorCodeConstants.invalidSocialCredential =>
         ApiExceptionKind.unauthorized,

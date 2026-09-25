@@ -32,7 +32,11 @@ describe('SessionService', () => {
   };
 
   beforeEach(() => {
+    const connection = { execute: jest.fn().mockResolvedValue(undefined) };
     em = {
+      transactional: jest.fn(async (callback) => callback(em)),
+      getConnection: jest.fn(() => connection),
+      getTransactionContext: jest.fn(),
       create: jest.fn((_entity: unknown, data: Record<string, unknown>) => ({
         ...data,
       })),
@@ -81,6 +85,64 @@ describe('SessionService', () => {
     });
   });
 
+  describe('replaceForLogin()', () => {
+    it('serializes on the user and atomically revokes all other live sessions before issuing the new installation session', async () => {
+      const service = await buildService();
+      const expiresAt = new Date('2026-11-01T00:00:00Z');
+      const session = await service.replaceForLogin(
+        'user-1',
+        'new-token',
+        expiresAt,
+        'install-1',
+      );
+
+      expect(em.transactional).toHaveBeenCalledTimes(1);
+      expect(em.getConnection().execute).toHaveBeenCalledWith(
+        'select pg_advisory_xact_lock(?, ?)',
+        expect.any(Array),
+        'all',
+        em.getTransactionContext(),
+      );
+      expect(em.nativeUpdate).toHaveBeenCalledWith(
+        AuthSession,
+        { userId: 'user-1', revokedAt: null },
+        expect.objectContaining({ revokedReason: 'new_login' }),
+      );
+      expect(em.create).toHaveBeenCalledWith(
+        AuthSession,
+        expect.objectContaining({
+          userId: 'user-1',
+          installationId: 'install-1',
+        }),
+        expect.anything(),
+      );
+      expect(em.nativeUpdate.mock.invocationCallOrder[0]).toBeLessThan(
+        em.create.mock.invocationCallOrder[0],
+      );
+      expect(session.installationId).toBe('install-1');
+    });
+
+    it('accepts older clients with no installation id and still replaces the account session', async () => {
+      const service = await buildService();
+      await service.replaceForLogin('user-1', 'new-token', new Date());
+      expect(em.create).toHaveBeenCalledWith(
+        AuthSession,
+        expect.objectContaining({ installationId: null }),
+        expect.anything(),
+      );
+    });
+
+    it('never issues a session if revoking the prior sessions fails', async () => {
+      em.nativeUpdate.mockRejectedValue(new Error('db update failed'));
+      const service = await buildService();
+
+      await expect(
+        service.replaceForLogin('user-1', 'new-token', new Date(), 'install-1'),
+      ).rejects.toThrow('db update failed');
+      expect(em.create).not.toHaveBeenCalled();
+    });
+  });
+
   describe('rotate()', () => {
     it('creates a new row copying family_id, sets rotated_from, and revokes the old row', async () => {
       const service = await buildService();
@@ -90,6 +152,7 @@ describe('SessionService', () => {
         familyId: 'family-1',
         revokedAt: null,
         revokedReason: null,
+        installationId: 'install-1',
       };
       const expiresAt = new Date('2026-11-01T00:00:00Z');
 
@@ -101,15 +164,67 @@ describe('SessionService', () => {
           userId: 'user-1',
           familyId: 'family-1',
           rotatedFrom: 'session-old',
+          installationId: 'install-1',
           refreshTokenHash: sha256('new-raw-token'),
           expiresAt,
         }),
         expect.anything(),
       );
-      expect(current.revokedAt).toBeInstanceOf(Date);
-      expect(current.revokedReason).toBe('rotated');
+      expect(em.transactional).toHaveBeenCalledTimes(1);
+      expect(em.nativeUpdate).toHaveBeenCalledWith(
+        AuthSession,
+        {
+          id: 'session-old',
+          revokedAt: null,
+          expiresAt: { $gt: expect.any(Date) },
+        },
+        expect.objectContaining({ revokedReason: 'rotated' }),
+      );
+      expect(em.getConnection().execute).toHaveBeenCalledWith(
+        'select pg_advisory_xact_lock(?, ?)',
+        expect.any(Array),
+        'all',
+        em.getTransactionContext(),
+      );
+      expect(em.nativeUpdate.mock.invocationCallOrder[0]).toBeLessThan(
+        em.create.mock.invocationCallOrder[0],
+      );
       expect(next.familyId).toBe('family-1');
       expect(em.flush).toHaveBeenCalledTimes(1);
+    });
+
+    it('uses the same per-user lock as login replacement', async () => {
+      const service = await buildService();
+      await service.replaceForLogin('user-1', 'login', new Date(Date.now() + 60_000));
+      const loginKeys = em.getConnection().execute.mock.calls[0][1];
+      em.getConnection().execute.mockClear();
+
+      await service.rotate(
+        { id: 'session-old', userId: 'user-1', familyId: 'family-1' },
+        'refresh',
+        new Date(Date.now() + 60_000),
+      );
+      expect(em.getConnection().execute).toHaveBeenCalledWith(
+        'select pg_advisory_xact_lock(?, ?)',
+        loginKeys,
+        'all',
+        em.getTransactionContext(),
+      );
+    });
+
+    it('does not create a new live session when login revoked the old one after it was read', async () => {
+      em.nativeUpdate.mockResolvedValueOnce(0);
+      const service = await buildService();
+
+      await expect(
+        service.rotate(
+          { id: 'session-old', userId: 'user-1', familyId: 'family-1' },
+          'refresh',
+          new Date(Date.now() + 60_000),
+        ),
+      ).rejects.toMatchObject({ code: 'AUTH-006' });
+      expect(em.create).not.toHaveBeenCalled();
+      expect(em.flush).not.toHaveBeenCalled();
     });
   });
 

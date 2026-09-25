@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.0+6
+version: 1.0.0+7
 
 environment:
   sdk: ^3.12.2
@@ -45,7 +45,7 @@ dependencies:
   # 2. NETWORKING & API
   # ==========================================
   dio: ^5.11.0
-  retrofit: ^4.9.2
+  retrofit: ^4.10.0
 
   # ==========================================
   # 3. MODEL / CODE GENERATION ANNOTATIONS
@@ -155,19 +155,15 @@ dev_dependencies:
   # ==========================================
   # 3. CODE GENERATION (build_runner family)
   # ==========================================
-  # Pinned below latest (2.15.3, which needs analyzer >=13.3) — kept in the
-  # analyzer <13 range that injectable_generator 3.0.2 requires (see note
-  # above). Revisit alongside the injectable_generator/freezed pin.
-  build_runner: ^2.15.0
-  freezed: ^3.2.5
+  build_runner: ^2.16.1
+  freezed: ^4.0.2
   json_serializable: ^6.14.0
-  retrofit_generator: ^10.2.8
-  # Pinned below latest (3.1.1) — that version requires analyzer ^13, which
-  # conflicts with freezed 3.2.5's analyzer <11 constraint. Revisit once
-  # freezed ships an analyzer-13-compatible release.
-  injectable_generator: 3.0.2
+  retrofit_generator: ^10.2.11
+  injectable_generator: ^3.1.3
   flutter_gen_runner: ^5.15.0
-  isar_community_generator: 3.3.2
+  # `isar_community_generator` 3.3.2 requires analyzer <11 and cannot run on
+  # Flutter 3.47/Dart 3.13. The checked-in schema remains valid until Isar
+  # Community publishes a compatible generator.
 
 
 # For information on the generic Dart part of this file, see the
@@ -187,8 +183,12 @@ flutter:
   assets:
     - .env
     - assets/icons/
+    - assets/icons/zodiac/
     - assets/images/
     - assets/images/rectification/
+    - assets/images/journal/
+    - assets/images/lifemap/
+    - assets/images/synastry/
 
   # Lora is the design system's primary (serif) face; Manjari is used only for
   # the character counter under multi-line inputs. Both are SIL OFL 1.1 — the

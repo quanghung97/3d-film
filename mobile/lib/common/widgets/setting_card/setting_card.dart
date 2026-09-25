@@ -20,7 +20,7 @@ class SettingsCard extends StatelessWidget {
         if (hasGroup) ...[
           Text(
             group!,
-            style: context.textTheme.body.text5.semibold.copyWith(
+            style: context.textTheme.body.text5.bold.copyWith(
               color: context.appColors.text.base.whiteSecondary,
             ),
           ),
@@ -41,7 +41,7 @@ class SettingsCard extends StatelessWidget {
             // inner padding = 11
             padding: EdgeInsets.all(11.r),
             decoration: BoxDecoration(
-              gradient: AppGradients.ctaCardBackground,
+              gradient: context.appColors.bg.gradient,
               borderRadius: BorderRadius.circular(1.r),
             ),
             child: Column(mainAxisSize: MainAxisSize.min, children: children),

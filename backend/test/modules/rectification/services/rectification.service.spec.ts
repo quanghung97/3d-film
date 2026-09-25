@@ -60,6 +60,7 @@ describe('RectificationService', () => {
   let checkAndReserve: jest.Mock;
   let rollback: jest.Mock;
   let remaining: jest.Mock;
+  let resetsAt: jest.Mock;
   let getTier: jest.Mock;
   let transactional: jest.Mock;
 
@@ -77,6 +78,7 @@ describe('RectificationService', () => {
     // Only getRecommended reads these two; a pro-with-headroom default keeps
     // every other test in the suite untouched by their presence.
     remaining = jest.fn().mockResolvedValue({ remaining: 1, limit: 1 });
+    resetsAt = jest.fn(() => new Date('2026-10-01T00:00:00.000Z'));
     getTier = jest.fn().mockResolvedValue('pro');
     // HIGH-07: startTurn()'s first-session check + insert now run inside
     // em.transactional with a pg_advisory_xact_lock. The tx object reuses the
@@ -119,7 +121,7 @@ describe('RectificationService', () => {
         },
         {
           provide: QuotaService,
-          useValue: { checkAndReserve, rollback, remaining },
+          useValue: { checkAndReserve, rollback, remaining, resetsAt },
         },
         {
           provide: LifeMapService,
@@ -162,34 +164,20 @@ describe('RectificationService', () => {
       expect(persist).toHaveBeenCalled();
     });
 
-    it('reserves rectification-monthly quota for a 2nd+ session (repeat-session-quota-check)', async () => {
+    it('allows a 2nd+ session without reserving rectification quota while access is temporarily open', async () => {
       mockFindOne();
       count.mockResolvedValue(1);
       rectifyBirthTime.mockReturnValue((async function* () {})());
+      checkAndReserve.mockRejectedValue(new AppException('QUOTA-001', 402));
 
       const result = await service.startOrContinueTurn('u1', {
         knownTime: '21:30',
       });
 
-      expect(checkAndReserve).toHaveBeenCalledWith(
-        { userId: 'u1' },
-        'rectification-monthly',
-        expect.any(Date),
-        'Asia/Ho_Chi_Minh',
-      );
+      expect(checkAndReserve).not.toHaveBeenCalled();
       expect(result.session.isFirst).toBe(false);
-      expect(result.session.reRectQuotaUsed).toBe(1);
-    });
-
-    it('propagates a quota rejection without persisting a session row (repeat-session-quota-check)', async () => {
-      mockFindOne();
-      count.mockResolvedValue(1);
-      checkAndReserve.mockRejectedValue(new AppException('QUOTA-001', 402));
-
-      await expect(
-        service.startOrContinueTurn('u1', { knownTime: '21:30' }),
-      ).rejects.toBeInstanceOf(AppException);
-      expect(persist).not.toHaveBeenCalled();
+      expect(result.session.reRectQuotaUsed).toBe(0);
+      expect(persist).toHaveBeenCalled();
     });
 
     it('rejects when neither knownTime nor estimatedWindow is provided', async () => {
@@ -1128,7 +1116,7 @@ describe('RectificationService', () => {
       expect(result.proposedTimes).toEqual([]);
     });
 
-    it('reports a free tier as having no allowance and no reset date — waiting never grants a slot, only subscribing does', async () => {
+    it('reports unlimited re-rectification access without reading quota while access is temporarily open', async () => {
       mockRecommended();
       count.mockResolvedValue(1);
       getTier.mockResolvedValue('free');
@@ -1137,39 +1125,11 @@ describe('RectificationService', () => {
       const result = await service.getRecommended('u1');
 
       expect(result.tier).toBe('free');
-      expect(result.quotaRemaining).toBe(0);
-      expect(result.quotaLimit).toBe(0);
+      expect(result.quotaRemaining).toBe(Number.MAX_SAFE_INTEGER);
+      expect(result.quotaLimit).toBe(Number.MAX_SAFE_INTEGER);
       expect(result.proResetIn).toBeNull();
-    });
-
-    it('gives an exhausted paid tier the date its allowance refills', async () => {
-      mockRecommended();
-      count.mockResolvedValue(1);
-      getTier.mockResolvedValue('pro');
-      remaining.mockResolvedValue({ remaining: 0, limit: 1 });
-
-      const result = await service.getRecommended('u1');
-
-      expect(result.tier).toBe('pro');
-      expect(result.quotaRemaining).toBe(0);
-      expect(result.quotaLimit).toBe(1);
-      // The 1st of the month after "now" in the user's timezone.
-      expect(result.proResetIn).toMatch(/^\d{4}-\d{2}-01$/);
-    });
-
-    it('reads quota against the user timezone and never reserves a slot', async () => {
-      mockRecommended();
-      count.mockResolvedValue(1);
-
-      await service.getRecommended('u1');
-
-      expect(remaining).toHaveBeenCalledWith(
-        { userId: 'u1' },
-        'rectification-monthly',
-        expect.any(Date),
-        'Asia/Ho_Chi_Minh',
-      );
-      expect(checkAndReserve).not.toHaveBeenCalled();
+      expect(remaining).not.toHaveBeenCalled();
+      expect(resetsAt).not.toHaveBeenCalled();
     });
 
     it('falls back to the free tier when the entitlement reader is unbound', async () => {
@@ -1195,7 +1155,7 @@ describe('RectificationService', () => {
           },
           {
             provide: QuotaService,
-            useValue: { checkAndReserve, rollback, remaining },
+            useValue: { checkAndReserve, rollback, remaining, resetsAt },
           },
           {
             provide: LifeMapService,

@@ -1,20 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/lifemap_cta/app_astrology_mode.dart'
-    as legacy;
-import 'package:lifelight/core/theme/app_astrology_mode.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/core/theme/app_theme_assets.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 
 void main() {
-  test('the lifemap_cta re-export resolves to the canonical enum', () {
-    expect(legacy.AppAstrologyMode.western, AppAstrologyMode.western);
-    expect(legacy.AppAstrologyMode.vedic, AppAstrologyMode.vedic);
-  });
-
   test('western mode resolves to the shared onboarding starfield', () {
-    final assets = AppThemeAssets.forMode(AppAstrologyMode.western);
+    final assets = AppThemeAssets.forMode(AstrologyMode.western);
 
     expect(
       assets.backgroundImage.path,
@@ -22,26 +15,27 @@ void main() {
     );
   });
 
-  test('vedic mode resolves to the red vedic background', () {
-    final assets = AppThemeAssets.forMode(AppAstrologyMode.vedic);
+  test('vedic mode shares the onboarding starfield background', () {
+    final assets = AppThemeAssets.forMode(AstrologyMode.vedic);
 
+    // Both Figma columns now bind the same full-bleed background; the modes
+    // diverge on the rectification illustration below, not on this. The
+    // separate `image_vedic_background` asset is consequently unreferenced.
     expect(
       assets.backgroundImage.path,
-      Assets.images.imageVedicBackground.path,
+      Assets.images.imageOnboardingBackground.path,
     );
   });
 
-  test('the two modes resolve to different backgrounds', () {
+  test('the two modes share one background', () {
     expect(
-      AppThemeAssets.forMode(AppAstrologyMode.western).backgroundImage.path,
-      isNot(
-        AppThemeAssets.forMode(AppAstrologyMode.vedic).backgroundImage.path,
-      ),
+      AppThemeAssets.forMode(AstrologyMode.western).backgroundImage.path,
+      AppThemeAssets.forMode(AstrologyMode.vedic).backgroundImage.path,
     );
   });
 
   test('western mode resolves to the western rectification illustration', () {
-    final assets = AppThemeAssets.forMode(AppAstrologyMode.western);
+    final assets = AppThemeAssets.forMode(AstrologyMode.western);
 
     expect(
       assets.rectificationIntroIllustration.path,
@@ -50,7 +44,7 @@ void main() {
   });
 
   test('vedic mode resolves to the vedic rectification illustration', () {
-    final assets = AppThemeAssets.forMode(AppAstrologyMode.vedic);
+    final assets = AppThemeAssets.forMode(AstrologyMode.vedic);
 
     expect(
       assets.rectificationIntroIllustration.path,
@@ -61,11 +55,11 @@ void main() {
   test('the two modes resolve to different rectification illustrations', () {
     expect(
       AppThemeAssets.forMode(
-        AppAstrologyMode.western,
+        AstrologyMode.western,
       ).rectificationIntroIllustration.path,
       isNot(
         AppThemeAssets.forMode(
-          AppAstrologyMode.vedic,
+          AstrologyMode.vedic,
         ).rectificationIntroIllustration.path,
       ),
     );

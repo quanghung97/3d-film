@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'rectification_entry_cubit.dart';
@@ -9,14 +9,15 @@ part of 'rectification_entry_cubit.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$RectificationEntryState {
 
 /// The one round-trip this cubit owns: resolving where a tap leads.
- AppBlocStatus get status;/// The resolved facts, once [status] is success. Cleared by
-/// `destinationHandled` after the caller has navigated.
+ AppBlocStatus get status;/// The resolved facts, once [status] is success. `destinationHandled` and
+/// `cacheInvalidated` both clear them before the next tap.
  RectificationRecommendation? get recommendation; ApiException? get error;
 /// Create a copy of RectificationEntryState
 /// with the given fields replaced by the non-null parameter values.
@@ -28,16 +29,21 @@ $RectificationEntryStateCopyWith<RectificationEntryState> get copyWith => _$Rect
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationEntryState&&(identical(other.status, status) || other.status == status)&&(identical(other.recommendation, recommendation) || other.recommendation == recommendation)&&(identical(other.error, error) || other.error == error));
+  final _this = this as RectificationEntryState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationEntryState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.recommendation, _this.recommendation) || other.recommendation == _this.recommendation)&&(identical(other.error, _this.error) || other.error == _this.error));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,recommendation,error);
+int get hashCode {
+  final _this = this as RectificationEntryState;
+  return Object.hash(runtimeType,_this.status,_this.recommendation,_this.error);
+}
 
 @override
 String toString() {
-  return 'RectificationEntryState(status: $status, recommendation: $recommendation, error: $error)';
+  final _this = this as RectificationEntryState;
+  return 'RectificationEntryState(status: ${_this.status}, recommendation: ${_this.recommendation}, error: ${_this.error})';
 }
 
 
@@ -66,7 +72,7 @@ class _$RectificationEntryStateCopyWithImpl<$Res>
 /// Create a copy of RectificationEntryState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? recommendation = freezed,Object? error = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(RectificationEntryState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,recommendation: freezed == recommendation ? _self.recommendation : recommendation // ignore: cast_nullable_to_non_nullable
 as RectificationRecommendation?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
@@ -228,8 +234,8 @@ class _RectificationEntryState implements RectificationEntryState {
 
 /// The one round-trip this cubit owns: resolving where a tap leads.
 @override@JsonKey() final  AppBlocStatus status;
-/// The resolved facts, once [status] is success. Cleared by
-/// `destinationHandled` after the caller has navigated.
+/// The resolved facts, once [status] is success. `destinationHandled` and
+/// `cacheInvalidated` both clear them before the next tap.
 @override final  RectificationRecommendation? recommendation;
 @override final  ApiException? error;
 
@@ -243,16 +249,18 @@ _$RectificationEntryStateCopyWith<_RectificationEntryState> get copyWith => __$R
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RectificationEntryState&&(identical(other.status, status) || other.status == status)&&(identical(other.recommendation, recommendation) || other.recommendation == recommendation)&&(identical(other.error, error) || other.error == error));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RectificationEntryState&&(identical(other.status, status) || other.status == status)&&(identical(other.recommendation, recommendation) || other.recommendation == recommendation)&&(identical(other.error, error) || other.error == error));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,recommendation,error);
+int get hashCode {
+    return Object.hash(runtimeType,status,recommendation,error);
+}
 
 @override
 String toString() {
-  return 'RectificationEntryState(status: $status, recommendation: $recommendation, error: $error)';
+    return 'RectificationEntryState(status: $status, recommendation: $recommendation, error: $error)';
 }
 
 

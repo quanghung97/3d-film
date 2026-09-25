@@ -4,8 +4,7 @@ import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_session.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_status.dart';
+import 'package:lifelight/domain/rectification/entities/rectification_recommendation.dart';
 import 'package:lifelight/domain/rectification/i_rectification_repository.dart';
 
 part 'rectification_swap_event.dart';
@@ -22,7 +21,7 @@ part 'rectification_swap_bloc.freezed.dart';
 class RectificationSwapBloc
     extends Bloc<RectificationSwapEvent, RectificationSwapState> {
   RectificationSwapBloc(this._repository)
-    : super(const RectificationSwapState(sessionId: '')) {
+    : super(const RectificationSwapState()) {
     on<RectificationSwapStarted>(_onStarted);
     on<RectificationSwapOptionSelected>(_onOptionSelected);
     on<RectificationSwapApplyRequested>(_onApplyRequested);
@@ -39,28 +38,20 @@ class RectificationSwapBloc
     RectificationSwapStarted event,
     Emitter<RectificationSwapState> emit,
   ) async {
-    emit(
-      state.copyWith(
-        sessionId: event.sessionId,
-        status: AppBlocStatus.loading,
-        error: null,
-      ),
-    );
+    emit(state.copyWith(status: AppBlocStatus.loading, error: null));
 
     try {
-      final session = await _repository.loadCurrentSession();
+      final recommendation = await _repository.loadRecommendation();
       if (emit.isDone) return;
 
-      if (session == null ||
-          session.id != event.sessionId ||
-          session.status != RectificationStatus.applied) {
+      if (recommendation.appliedSessionId == null ||
+          recommendation.proposedTimes.isEmpty ||
+          !recommendation.isWithinFreeSwapWindow) {
         emit(
           state.copyWith(
             status: AppBlocStatus.failure,
             error: ApiException.customError(
-              errorMessage:
-                  'Applied rectification session ${event.sessionId} not '
-                  'found',
+              errorMessage: 'No applicable rectification recommendation found',
             ),
           ),
         );
@@ -70,8 +61,8 @@ class RectificationSwapBloc
       emit(
         state.copyWith(
           status: AppBlocStatus.success,
-          session: session,
-          selectedTimeId: session.selectedTimeId,
+          recommendation: recommendation,
+          selectedTimeId: recommendation.topProposedTime?.id,
         ),
       );
     } on ApiException catch (error) {
@@ -100,19 +91,18 @@ class RectificationSwapBloc
     Emitter<RectificationSwapState> emit,
   ) async {
     final proposedTimeId = state.selectedTimeId;
-    if (_isApplying || proposedTimeId == null) return;
+    final sessionId = state.recommendation?.appliedSessionId;
+    if (_isApplying || proposedTimeId == null || sessionId == null) return;
     _isApplying = true;
     emit(state.copyWith(applyStatus: AppBlocStatus.loading, error: null));
 
     try {
-      final session = await _repository.swap(
-        sessionId: state.sessionId,
+      await _repository.swap(
+        sessionId: sessionId,
         proposedTimeId: proposedTimeId,
       );
       if (emit.isDone) return;
-      emit(
-        state.copyWith(applyStatus: AppBlocStatus.success, session: session),
-      );
+      emit(state.copyWith(applyStatus: AppBlocStatus.success));
     } on ApiException catch (error) {
       if (emit.isDone) return;
       emit(state.copyWith(applyStatus: AppBlocStatus.failure, error: error));

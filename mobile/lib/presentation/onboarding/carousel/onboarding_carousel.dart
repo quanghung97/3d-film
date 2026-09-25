@@ -144,7 +144,7 @@ final class _OnboardingCarouselPage extends StatelessWidget {
                     key: OnboardingKey.carouselSkipButton,
                     onPressed: onSkip,
                     style: TextButton.styleFrom(
-                      foregroundColor: const Color(0xFFA39E93),
+                      foregroundColor: AppColors.colorA39E93,
                       minimumSize: Size.zero,
                       padding: EdgeInsets.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -152,7 +152,7 @@ final class _OnboardingCarouselPage extends StatelessWidget {
                     child: Text(
                       skipLabel,
                       style: AppTypography.of(context).body.compact.copyWith(
-                        color: const Color(0xFFA39E93),
+                        color: AppColors.colorA39E93,
                         fontWeight: FontWeight.w500,
                         fontSize: 14.sp,
                         height: 17.92 / 14,

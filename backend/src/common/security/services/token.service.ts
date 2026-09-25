@@ -32,10 +32,13 @@ export class TokenService {
    * Reachable in production by a double-tapped login or a client retry.
    */
   generateRefreshToken(payload: { sub: string }): string {
-    return this.jwtService.sign({ ...payload, jti: randomUUID() }, {
-      secret: this.config.jwt.refreshSecret,
-      expiresIn: ms(this.config.jwt.refreshTokenTtl as ms.StringValue) / 1000,
-    });
+    return this.jwtService.sign(
+      { ...payload, jti: randomUUID() },
+      {
+        secret: this.config.jwt.refreshSecret,
+        expiresIn: ms(this.config.jwt.refreshTokenTtl as ms.StringValue) / 1000,
+      },
+    );
   }
 
   /**

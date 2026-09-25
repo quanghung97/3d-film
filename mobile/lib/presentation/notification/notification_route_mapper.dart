@@ -52,13 +52,21 @@ class NotificationRouteMapper {
         return Routes.ahaMoment;
       case NotificationType.proUpsell:
         return Routes.paywall;
-      // No journal (S-05-01) or synastry (S-10-01/02) route exists yet; an
-      // inspirational tip has no destination by design; and the weekly tip /
-      // career digest have no dedicated screen, so the sheet is the whole
-      // interaction for them.
+      // A practice reminder is a nudge to write, so it opens Home on the
+      // Journal tab. The gate (`Routes.journalPin`) handles the PIN from
+      // there if the session needs unlocking — it is not the destination.
       case NotificationType.practiceReminder:
+        return Routes.journalTab;
       case NotificationType.synastryAnswered:
       case NotificationType.synastryFailed:
+        final turnId = data?[turnIdKey];
+        if (turnId is! String ||
+            !RegExp(r'^[A-Za-z0-9_-]+$').hasMatch(turnId)) {
+          return null;
+        }
+        return Routes.synastryLettersPath(turnId);
+      // Inspiration, the weekly tip and career digest have no detail screen;
+      // the notification sheet is the whole interaction for these types.
       case NotificationType.inspirational:
       case NotificationType.vedicTip:
       case NotificationType.careerUpdate:

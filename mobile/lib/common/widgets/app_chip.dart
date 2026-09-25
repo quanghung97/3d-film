@@ -11,12 +11,18 @@ class AppChip extends StatelessWidget {
     required this.label,
     required this.selected,
     this.onTap,
+    this.unselectedLabelColor,
     super.key,
   });
 
   final String label;
   final bool selected;
   final VoidCallback? onTap;
+
+  /// Label colour while unselected. Defaults to the dark-blue this chip uses
+  /// on light sheets; a caller placing chips on a dark surface passes the
+  /// colour that reads there.
+  final Color? unselectedLabelColor;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +33,7 @@ class AppChip extends StatelessWidget {
         : colors.chip.defaultBackground.withValues(alpha: 0.1);
     final textColor = selected
         ? colors.chip.selectedText
-        : colors.text.onPrimary;
+        : unselectedLabelColor ?? colors.text.onPrimary;
 
     return Material(
       color: Colors.transparent,
@@ -45,6 +51,7 @@ class AppChip extends StatelessWidget {
             border: selected ? Border.all(color: colors.border.strong) : null,
           ),
           child: Center(
+            widthFactor: 1,
             child: Text(
               label,
               key: AppChipKey.label,

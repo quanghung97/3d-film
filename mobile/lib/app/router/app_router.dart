@@ -14,6 +14,9 @@ import 'package:lifelight/domain/conversation/entities/conversation_accepted_see
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_detail_screen.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
+import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
+import 'package:lifelight/presentation/nav_profile/journal_change_pin/bloc/journal_change_pin_bloc.dart';
+import 'package:lifelight/presentation/nav_profile/journal_change_pin/journal_change_pin_screen.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/settings/setting_reading_depth_screen.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/settings/setting_reading_voice_screen.dart';
 import 'package:lifelight/presentation/notification/bloc/notification_list_bloc.dart';
@@ -24,7 +27,20 @@ import 'package:lifelight/presentation/login/login_screen.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
 import 'package:lifelight/presentation/onboarding/onboarding_screen.dart';
-import 'package:lifelight/presentation/pin_setup/pin_setup_screen.dart';
+import 'package:lifelight/presentation/synastry/bloc/synastry_letters_bloc.dart';
+import 'package:lifelight/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
+import 'package:lifelight/presentation/synastry/cubit/synastry_reading_tab_cubit.dart';
+import 'package:lifelight/presentation/synastry/synastry_letters_screen.dart';
+import 'package:lifelight/presentation/synastry/synastry_reading_screen.dart';
+import 'package:lifelight/presentation/synastry/synastry_sealed_envelope_screen.dart';
+import 'package:lifelight/domain/journal/entities/journal_entry.dart';
+import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
+import 'package:lifelight/presentation/nav_journal/journal_compose/bloc/journal_compose_bloc.dart';
+import 'package:lifelight/presentation/nav_journal/journal_compose/journal_compose_screen.dart';
+import 'package:lifelight/presentation/nav_journal/journal_detail/journal_detail_screen.dart';
+import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
+import 'package:lifelight/presentation/nav_journal/journal_pin/journal_pin_reauth_screen.dart';
+import 'package:lifelight/presentation/nav_journal/journal_pin/journal_pin_screen.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_qa_bloc/rectification_qa_bloc.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_screening_bloc/rectification_screening_bloc.dart';
 import 'package:lifelight/presentation/rectification/intro/rectification_intro_screen.dart';
@@ -37,6 +53,7 @@ import 'package:lifelight/presentation/splash/splash_screen.dart';
 import 'package:lifelight/presentation/current_subscription/current_subscription_screen.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 import 'package:lifelight/presentation/paywall/paywall_screen.dart';
+import 'package:lifelight/presentation/paywall/restore_purchase_confirm_screen.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
@@ -60,18 +77,25 @@ const Set<String> _unauthenticatedPaths = {
   Routes.login,
   Routes.componentAudit,
   Routes.paywall,
-  Routes.pinSetup,
+  Routes.journalPin,
 };
 
 const Set<String> _authenticatedReachable = {
   Routes.home,
   Routes.conversationList,
   Routes.notifications,
+  Routes.synastryLetters,
+  Routes.synastryReading,
   Routes.conversationDetail,
   Routes.paywall,
+  Routes.restorePurchaseConfirm,
   Routes.ahaMoment,
   Routes.componentAudit,
-  Routes.pinSetup,
+  Routes.journalPin,
+  Routes.journalPinReauth,
+  Routes.journalChangePin,
+  Routes.journalCompose,
+  Routes.journalDetail,
   Routes.settingReadingVoice,
   Routes.settingReadingDepth,
   Routes.rectification,
@@ -85,6 +109,7 @@ const Set<String> _authenticatedReachable = {
 const Set<String> _onboardingRequiredPaths = {
   Routes.onboarding,
   Routes.paywall,
+  Routes.restorePurchaseConfirm,
 };
 
 /// Builds the central [GoRouter], driven by [authBloc] for the redirect.
@@ -142,6 +167,11 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
             BlocProvider<NotificationBadgeCubit>(
               create: (_) => sl<NotificationBadgeCubit>()..load(),
             ),
+            BlocProvider<JournalGateBloc>(create: (_) => sl<JournalGateBloc>()),
+            BlocProvider<JournalListBloc>(create: (_) => sl<JournalListBloc>()),
+            BlocProvider<InterpretationDeepDiveBloc>(
+              create: (_) => sl<InterpretationDeepDiveBloc>(),
+            ),
           ],
           child: child,
         ),
@@ -156,6 +186,14 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
             name: Routes.conversationList,
             builder: (context, state) => _homeRoute(
               initialIndex: AppBottomNavDestination.ask.index,
+              user: authBloc.state.user,
+            ),
+          ),
+          GoRoute(
+            path: Routes.journalTab,
+            name: Routes.journalTab,
+            builder: (context, state) => _homeRoute(
+              initialIndex: AppBottomNavDestination.journal.index,
               user: authBloc.state.user,
             ),
           ),
@@ -185,10 +223,40 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
               return BlocProvider<ConversationDetailBloc>(
                 create: (_) => sl<ConversationDetailBloc>(
                   param1: authBloc.state.user?.id ?? '',
+                  param2: authBloc,
                 )..add(startEvent),
                 child: const ConversationDetailScreen(),
               );
             },
+          ),
+          GoRoute(
+            path: Routes.journalCompose,
+            name: Routes.journalCompose,
+            builder: (context, state) {
+              final entry = state.extra is JournalEntry
+                  ? state.extra! as JournalEntry
+                  : null;
+              return BlocProvider<JournalComposeBloc>(
+                create: (_) => sl<JournalComposeBloc>(),
+                child: JournalComposeScreen(entry: entry),
+              );
+            },
+          ),
+          GoRoute(
+            path: Routes.journalDetail,
+            name: Routes.journalDetail,
+            // Every other route here guards `extra` with an `is` check rather
+            // than a bare cast: a deep link or a state restore reaches the
+            // builder with no `extra` at all, and a cast would crash the app.
+            // The detail screen cannot render without its entry (Q-5 — it
+            // never re-fetches), so send those arrivals back to the journal
+            // gate.
+            redirect: (context, state) =>
+                state.extra is JournalEntry ? null : Routes.journalPin,
+            builder: (context, state) => BlocProvider<JournalComposeBloc>(
+              create: (_) => sl<JournalComposeBloc>(),
+              child: JournalDetailScreen(entry: state.extra! as JournalEntry),
+            ),
           ),
         ],
       ),
@@ -201,6 +269,96 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
                 ..add(const NotificationListEvent.started()),
           child: const NotificationScreen(),
         ),
+      ),
+      // S-10-02: the letters inbox. `turnId` focuses a notified turn, once
+      // found, even when it is beyond the first page.
+      GoRoute(
+        path: Routes.synastryLetters,
+        name: Routes.synastryLetters,
+        builder: (context, state) => BlocProvider<SynastryLettersBloc>(
+          create: (_) => sl<SynastryLettersBloc>()
+            ..add(
+              SynastryLettersEvent.started(
+                turnId: state.uri.queryParameters['turnId'],
+              ),
+            ),
+          child: const SynastryLettersScreen(),
+        ),
+      ),
+      // F-06 → F-07 share one `SynastryReadingFlowBloc`, provided here above
+      // both routes rather than in either builder. F-06 opens the envelope and
+      // starts the narrative stream, then `pushReplacement`s into F-07 — which
+      // would close a route-owned bloc and cancel the subscription mid-reading.
+      // Same reasoning as the home shell's `ConversationListBloc` above.
+      ShellRoute(
+        builder: (context, state, child) =>
+            BlocProvider<SynastryReadingFlowBloc>(
+              create: (_) => sl<SynastryReadingFlowBloc>(),
+              child: child,
+            ),
+        routes: <RouteBase>[
+          // F-06: the sealed envelope for one answered turn, opened from a
+          // letters inbox row. `extra` carries the metadata the inbox already
+          // resolved (see the `synastryLetters` route above); a direct/deep-link
+          // arrival with no `extra` still opens with just the id.
+          GoRoute(
+            path: Routes.synastryResult,
+            name: Routes.synastryResult,
+            builder: (context, state) {
+              final turnId = state.pathParameters['turnId'];
+              if (turnId == null || turnId.trim().isEmpty) {
+                return _PlaceholderScreen(
+                  AppLocalizations.of(
+                    context,
+                  )!.routeNotFound(state.uri.toString()),
+                );
+              }
+              final args = state.extra is SynastrySealedEnvelopeArgs
+                  ? state.extra! as SynastrySealedEnvelopeArgs
+                  : null;
+              return SynastrySealedEnvelopeScreen(
+                turnId: turnId,
+                relationshipIntent: args?.relationshipIntent,
+                partnerName: args?.partnerName,
+                // Replace rather than push: the envelope has been opened, so
+                // going "back" to an unopened seal would be a lie, and the
+                // shared bloc survives the replacement.
+                onOpened: (turn) => context.pushReplacement(
+                  Routes.synastryReading,
+                  extra: SynastryReadingArgs(
+                    turn: turn,
+                    partnerName: args?.partnerName,
+                  ),
+                ),
+              );
+            },
+          ),
+          // F-07: the opened reading, replacing F-06 above. The opened
+          // `SynastryTurn` arrives only through `extra` (never re-fetched, see
+          // `SynastryReadingScreen`'s doc comment); an arrival without it — a
+          // bare deep link — cannot render and goes back to the letters inbox.
+          // Its narrative comes from the shell's bloc while the stream runs.
+          GoRoute(
+            path: Routes.synastryReading,
+            name: Routes.synastryReading,
+            redirect: (context, state) => state.extra is SynastryReadingArgs
+                ? null
+                : Routes.synastryLetters,
+            builder: (context, state) {
+              final readingArgs = state.extra! as SynastryReadingArgs;
+              // Tab selection belongs to this screen alone, so unlike the
+              // shell's stream bloc it is created per route and disposed with
+              // it — reopening the reading starts on the overview tab.
+              return BlocProvider<SynastryReadingTabCubit>(
+                create: (_) => SynastryReadingTabCubit(),
+                child: SynastryReadingScreen(
+                  turn: readingArgs.turn,
+                  partnerName: readingArgs.partnerName,
+                ),
+              );
+            },
+          ),
+        ],
       ),
       GoRoute(
         path: Routes.paywall,
@@ -221,6 +379,14 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
                 : PaywallScreen(trigger: trigger),
           );
         },
+      ),
+      GoRoute(
+        path: Routes.restorePurchaseConfirm,
+        name: Routes.restorePurchaseConfirm,
+        builder: (context, state) => BlocProvider(
+          create: (_) => sl<PaywallBloc>(),
+          child: const RestorePurchaseConfirmScreen(),
+        ),
       ),
       GoRoute(
         path: Routes.ahaMoment,
@@ -247,9 +413,42 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
         },
       ),
       GoRoute(
-        path: Routes.pinSetup,
-        name: Routes.pinSetup,
-        builder: (context, state) => const PinSetupScreen(),
+        path: Routes.journalPin,
+        name: Routes.journalPin,
+        builder: (context, state) => BlocProvider<JournalGateBloc>(
+          // `extra: true` opens straight on re-auth, for callers that already
+          // know the session is locked — Settings' change-PIN countdown sends
+          // the user here precisely to escape that lockout, and probing again
+          // would just re-derive `AUTH-004` and show them the same screen.
+          create: (_) => sl<JournalGateBloc>()
+            ..add(
+              state.extra == true
+                  ? const JournalGateEvent.forgotPinRequested()
+                  : state.extra == 'tab'
+                  ? const JournalGateEvent.started(requirePin: true)
+                  : const JournalGateEvent.started(),
+            ),
+          child: JournalPinScreen(fromSettings: state.extra == true),
+        ),
+      ),
+      GoRoute(
+        path: Routes.journalPinReauth,
+        redirect: (context, state) =>
+            state.extra is JournalGateBloc ? null : Routes.journalPin,
+        builder: (context, state) => BlocProvider.value(
+          value: state.extra! as JournalGateBloc,
+          child: const JournalPinReauthScreen(),
+        ),
+      ),
+      GoRoute(
+        path: Routes.journalChangePin,
+        name: Routes.journalChangePin,
+        builder: (context, state) => BlocProvider<JournalChangePinBloc>(
+          create: (_) =>
+              sl<JournalChangePinBloc>()
+                ..add(const JournalChangePinEvent.started()),
+          child: const JournalChangePinScreen(),
+        ),
       ),
       GoRoute(
         path: Routes.componentAudit,
@@ -319,16 +518,10 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
         path: Routes.rectificationSwap,
         name: Routes.rectificationSwap,
         builder: (context, state) {
-          final sessionId = state.pathParameters['sessionId'];
-          if (sessionId == null || sessionId.trim().isEmpty) {
-            return _PlaceholderScreen(
-              AppLocalizations.of(context)!.routeNotFound(state.uri.toString()),
-            );
-          }
           return BlocProvider<RectificationSwapBloc>(
             create: (_) =>
                 sl<RectificationSwapBloc>()
-                  ..add(RectificationSwapEvent.started(sessionId)),
+                  ..add(const RectificationSwapEvent.started()),
             child: const RectificationSwapScreen(),
           );
         },
@@ -369,8 +562,8 @@ String? _resolveRedirect(AuthBloc authBloc, String location) {
 bool _isAuthenticatedReachable(String location) =>
     _authenticatedReachable.contains(location) ||
     Routes.isConversationDetailPath(location) ||
-    Routes.isRectificationQaPath(location) ||
-    Routes.isRectificationSwapPath(location);
+    Routes.isSynastryResultPath(location) ||
+    Routes.isRectificationQaPath(location);
 
 /// Temporary route target shown until a real screen task fills its builder.
 class _PlaceholderScreen extends StatelessWidget {

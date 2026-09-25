@@ -20,6 +20,9 @@ abstract class BirthPlaceResponse with _$BirthPlaceResponse {
     /// Longitude in decimal degrees used for chart calculation.
     required double longitude,
 
+    /// IANA timezone derived from coordinates; omitted by older backends.
+    String? timezone,
+
     /// Normalized city/town/village name when available.
     String? city,
 
@@ -38,6 +41,7 @@ extension BirthPlaceResponseMapping on BirthPlaceResponse {
     displayName: displayName,
     latitude: latitude,
     longitude: longitude,
+    timezone: timezone,
     city: city,
     country: country,
   );

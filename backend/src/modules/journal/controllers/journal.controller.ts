@@ -10,6 +10,8 @@ import {
   UseGuards,
   HttpCode,
   HttpStatus,
+  Headers,
+  Req,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -19,14 +21,22 @@ import {
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import { CurrentUserId } from '@common/decorators';
-import { PaginationQueryDto } from '@common/dto';
 
+import type { Request } from 'express';
+import { JournalPinReauthService } from '../services/journal-pin-reauth.service';
 import { JournalService } from '../services/journal.service';
 import {
+  CalendarMonthQueryDto,
+  ChangePinDto,
   CreateJournalEntryDto,
   JournalEntryIdParamDto,
+  JournalLeaseDto,
+  ListJournalEntriesQueryDto,
   ResetPinDto,
+  ReauthPinDto,
+  SetAiOptinDto,
   SetPinDto,
+  JournalPinStatusDto,
   UnlockDto,
   UpdateJournalEntryDto,
 } from '../dto';
@@ -42,7 +52,19 @@ import {
 @Controller('journal')
 @UseGuards(JwtAuthGuard)
 export class JournalController {
-  constructor(private readonly journalService: JournalService) {}
+  constructor(
+    private readonly journalService: JournalService,
+    private readonly pinReauth: JournalPinReauthService,
+  ) {}
+
+  @Post('pin/reauth')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Verify identity and issue a one-use PIN reset token',
+  })
+  reauthenticate(@CurrentUserId() userId: string, @Body() dto: ReauthPinDto) {
+    return this.pinReauth.reauthenticate(userId, dto);
+  }
 
   @Post('pin')
   @HttpCode(HttpStatus.OK)
@@ -56,8 +78,17 @@ export class JournalController {
   setPin(
     @CurrentUserId() userId: string,
     @Body() dto: SetPinDto,
-  ): Promise<{ set: true }> {
-    return this.journalService.setPin(userId, dto);
+    @Req() req: Request,
+  ): Promise<{ set: true; leaseId: string }> {
+    return this.journalService.setPin(userId, dto, this.sid(req));
+  }
+
+  @Get('pin/status')
+  @ApiOperation({ summary: 'Read the current journal PIN gate status' })
+  @ApiResponse({ status: 200, type: JournalPinStatusDto })
+  @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
+  getPinStatus(@CurrentUserId() userId: string, @Req() req: Request): Promise<JournalPinStatusDto> {
+    return this.journalService.getPinStatus(userId, this.sid(req));
   }
 
   @Post('unlock')
@@ -75,8 +106,49 @@ export class JournalController {
   unlock(
     @CurrentUserId() userId: string,
     @Body() dto: UnlockDto,
-  ): Promise<{ unlocked: true }> {
-    return this.journalService.unlock(userId, dto);
+    @Req() req: Request,
+  ): Promise<{ unlocked: true; leaseId: string }> {
+    return this.journalService.unlock(userId, dto, this.sid(req));
+  }
+
+  @Post('lock')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Re-lock only the current journal lease' })
+  lock(@CurrentUserId() userId: string, @Req() req: Request, @Body() dto: JournalLeaseDto) {
+    return this.journalService.lock(userId, this.sid(req), dto.leaseId);
+  }
+
+  @Post('keepalive')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Extend the current journal lease by 60 idle minutes' })
+  keepalive(@CurrentUserId() userId: string, @Req() req: Request, @Body() dto: JournalLeaseDto) {
+    return this.journalService.keepalive(userId, this.sid(req), dto.leaseId);
+  }
+
+  @Patch('pin')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Change the journal PIN, proving knowledge of the current one',
+  })
+  @ApiResponse({ status: 200, description: 'PIN changed; session stays open' })
+  @ApiResponse({
+    status: 400,
+    description:
+      'VAL-001 — no PIN set yet, or the new PIN and confirmation differ',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'VAL-001 — wrong current PIN (counts toward the lockout)',
+  })
+  @ApiResponse({
+    status: 423,
+    description: 'AUTH-004 — journal locked after 3 wrong attempts',
+  })
+  changePin(
+    @CurrentUserId() userId: string,
+    @Body() dto: ChangePinDto,
+  ): Promise<{ changed: true }> {
+    return this.journalService.changePin(userId, dto);
   }
 
   @Post('pin/reset')
@@ -93,8 +165,9 @@ export class JournalController {
   resetPin(
     @CurrentUserId() userId: string,
     @Body() dto: ResetPinDto,
-  ): Promise<{ reset: true }> {
-    return this.journalService.resetPin(userId, dto);
+    @Req() req: Request,
+  ): Promise<{ reset: true; leaseId: string }> {
+    return this.journalService.resetPin(userId, dto, this.sid(req));
   }
 
   @Get('entries')
@@ -104,9 +177,25 @@ export class JournalController {
   @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
   getEntries(
     @CurrentUserId() userId: string,
-    @Query() query: PaginationQueryDto,
+    @Query() query: ListJournalEntriesQueryDto,
+    @Req() req: Request,
+    @Headers('x-journal-lease-id') leaseId: string,
   ) {
-    return this.journalService.getEntries(userId, query);
+    return this.journalService.getEntries(userId, query, this.sid(req), leaseId);
+  }
+
+  @Get('calendar')
+  @ApiOperation({ summary: "A month's journal day markers (owner-only)" })
+  @ApiResponse({ status: 200, description: 'Days of the month with an entry' })
+  @ApiResponse({ status: 400, description: 'VAL-001 — journal PIN required' })
+  @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT / locked' })
+  getCalendarMonth(
+    @CurrentUserId() userId: string,
+    @Query() query: CalendarMonthQueryDto,
+    @Req() req: Request,
+    @Headers('x-journal-lease-id') leaseId: string,
+  ) {
+    return this.journalService.getCalendarMonth(userId, query, this.sid(req), leaseId);
   }
 
   @Post('entries')
@@ -120,8 +209,10 @@ export class JournalController {
   createEntry(
     @CurrentUserId() userId: string,
     @Body() dto: CreateJournalEntryDto,
+    @Req() req: Request,
+    @Headers('x-journal-lease-id') leaseId: string,
   ) {
-    return this.journalService.createEntry(userId, dto);
+    return this.journalService.createEntry(userId, dto, this.sid(req), leaseId);
   }
 
   @Patch('entries/:id')
@@ -133,8 +224,10 @@ export class JournalController {
     @CurrentUserId() userId: string,
     @Param() { id }: JournalEntryIdParamDto,
     @Body() dto: UpdateJournalEntryDto,
+    @Req() req: Request,
+    @Headers('x-journal-lease-id') leaseId: string,
   ) {
-    return this.journalService.updateEntry(userId, id, dto);
+    return this.journalService.updateEntry(userId, id, dto, this.sid(req), leaseId);
   }
 
   @Delete('entries/:id')
@@ -145,18 +238,32 @@ export class JournalController {
   deleteEntry(
     @CurrentUserId() userId: string,
     @Param() { id }: JournalEntryIdParamDto,
+    @Req() req: Request,
+    @Headers('x-journal-lease-id') leaseId: string,
   ): Promise<{ deleted: true }> {
-    return this.journalService.deleteEntry(userId, id);
+    return this.journalService.deleteEntry(userId, id, this.sid(req), leaseId);
   }
 
   @Patch('ai-optin')
-  @ApiOperation({ summary: 'Toggle AI journal read opt-in (no vedic call)' })
-  @ApiResponse({ status: 200, description: 'New journal_ai_optin value' })
-  @ApiResponse({ status: 400, description: 'VAL-001 — journal PIN required' })
-  @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
-  toggleAiOptin(
+  @ApiOperation({
+    summary: 'Set the AI journal-read opt-in to an explicit value (idempotent)',
+  })
+  @ApiResponse({ status: 200, description: 'The stored journal_ai_optin' })
+  @ApiResponse({
+    status: 400,
+    description: 'VAL-001 — journal PIN required, or `enabled` missing',
+  })
+  @ApiResponse({ status: 401, description: 'AUTH-013 — journal re-locked' })
+  setAiOptin(
     @CurrentUserId() userId: string,
+    @Body() dto: SetAiOptinDto,
+    @Req() req: Request,
+    @Headers('x-journal-lease-id') leaseId: string,
   ): Promise<{ journalAiOptin: boolean }> {
-    return this.journalService.toggleAiOptin(userId);
+    return this.journalService.setAiOptin(userId, dto, this.sid(req), leaseId);
+  }
+
+  private sid(req: Request): string | undefined {
+    return (req as Request & { user?: { sid?: string } }).user?.sid;
   }
 }

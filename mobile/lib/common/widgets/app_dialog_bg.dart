@@ -2,27 +2,145 @@ import 'package:flutter/material.dart';
 import 'package:lifelight/common/widgets/keys/app_card_bg_key.dart';
 import 'package:lifelight/common/widgets/keys/app_dialog_bg_key.dart';
 import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 
 /// The decorative notched dialog frame from Figma's `DialogBg` component set.
 ///
 /// The component has normal and lighter variants. It is not interactive and
 /// carries no content of its own, so the boolean-op geometry ships as an
-/// exported SVG rather than being rebuilt with [BoxDecoration]. It stretches
-/// to fill whatever bounded space its parent gives it.
+/// exported SVG rather than being rebuilt with [BoxDecoration]. Its middle
+/// section stretches to fill the available height while the notched corners
+/// remain at their design size.
 class AppDialogBg extends StatelessWidget {
-  const AppDialogBg({this.isLighter = false, super.key});
+  const AppDialogBg({
+    this.isSynastry = false,
+    this.isLighter = false,
+    super.key,
+  });
 
   /// Whether to render the lighter variant instead of the normal variant.
   final bool isLighter;
+  final bool isSynastry;
 
   @override
   Widget build(BuildContext context) {
-    final asset = isLighter
+    final asset = isSynastry
+        ? Assets.images.dialogBgSynastry
+        : isLighter
         ? Assets.images.imageDialogBgLighter
-        : Assets.images.imageDialogBgDefault;
+        : Assets.images.dialogBgDefault;
     return SizedBox.expand(
-      child: asset.svg(key: AppDialogBgKey.frame, fit: BoxFit.fill),
+      key: AppDialogBgKey.surface,
+      child: _ResizableSvgFrame(
+        asset: asset,
+        sourceHeight: isLighter ? 307 : 392,
+      ),
+    );
+  }
+}
+
+class _ResizableSvgFrame extends StatelessWidget {
+  const _ResizableSvgFrame({required this.asset, required this.sourceHeight});
+
+  static const _sliceHeight = 16.0;
+
+  final SvgGenImage asset;
+  final double sourceHeight;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final height = constraints.maxHeight;
+
+        if (!height.isFinite || height <= _sliceHeight * 2) {
+          return asset.svg(key: AppDialogBgKey.frame, fit: BoxFit.fill);
+        }
+
+        // Stretch only the source's straight-sided interior. Scaling the whole
+        // frame to the target height would pull its notches into this slice.
+        final middleScale =
+            (height - _sliceHeight * 2) / (sourceHeight - _sliceHeight * 2);
+        final middleSvgHeight = sourceHeight * middleScale;
+
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            Positioned(
+              top: _sliceHeight,
+              left: 0,
+              right: 0,
+              bottom: _sliceHeight,
+              child: ClipRect(
+                key: AppDialogBgKey.middleSlice,
+                child: OverflowBox(
+                  alignment: Alignment.topCenter,
+                  minWidth: width,
+                  maxWidth: width,
+                  minHeight: middleSvgHeight,
+                  maxHeight: middleSvgHeight,
+                  child: Transform.translate(
+                    offset: Offset(0, -_sliceHeight * middleScale),
+                    child: asset.svg(
+                      key: AppDialogBgKey.frame,
+                      width: width,
+                      height: middleSvgHeight,
+                      fit: BoxFit.fill,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: _sliceHeight,
+              child: ClipRect(
+                key: AppDialogBgKey.topSlice,
+                child: OverflowBox(
+                  alignment: Alignment.topCenter,
+                  minWidth: width,
+                  maxWidth: width,
+                  minHeight: sourceHeight,
+                  maxHeight: sourceHeight,
+                  child: asset.svg(
+                    width: width,
+                    height: sourceHeight,
+                    fit: BoxFit.fill,
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: _sliceHeight,
+              child: ClipRect(
+                key: AppDialogBgKey.bottomSlice,
+                child: OverflowBox(
+                  alignment: Alignment.topCenter,
+                  minWidth: width,
+                  maxWidth: width,
+                  minHeight: sourceHeight,
+                  maxHeight: sourceHeight,
+                  child: Transform.translate(
+                    offset: Offset(0, -(sourceHeight - _sliceHeight)),
+                    child: asset.svg(
+                      width: width,
+                      height: sourceHeight,
+                      fit: BoxFit.fill,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -53,11 +171,17 @@ class AppCardBg extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final asset = isActive
-        ? Assets.images.imageCardActive
+        ? Assets.images.cardBgActive
         : Assets.images.imageCardDeactive;
 
     final frame = SizedBox.expand(
-      child: asset.svg(key: frameKey ?? AppCardBgKey.frame, fit: BoxFit.fill),
+      child: asset.svg(
+        key: frameKey ?? AppCardBgKey.frame,
+        fit: BoxFit.fill,
+        colorFilter: isActive
+            ? null
+            : const ColorFilter.mode(AppColors.colorC4C4C4, BlendMode.srcIn),
+      ),
     );
 
     if (!shimmer) {

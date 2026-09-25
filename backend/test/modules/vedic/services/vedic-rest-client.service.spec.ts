@@ -268,6 +268,50 @@ describe('VedicRestClient', () => {
     );
   });
 
+  it('getPanchangaEvents() forwards mode=western to the partner query string', async () => {
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      json: async () => ({ data: [] }),
+    });
+
+    await service.getPanchangaEvents({
+      from: '2026-08-01T00:00:00Z',
+      to: '2026-08-15T00:00:00Z',
+      mode: 'western',
+    });
+
+    expect(global.fetch).toHaveBeenCalledWith(
+      'http://localhost:3000/api/v1/partner/panchanga/events?from=2026-08-01T00%3A00%3A00Z&to=2026-08-15T00%3A00%3A00Z&mode=western&page=1&limit=100',
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          Authorization: 'Bearer sk_test_key',
+        }),
+      }),
+    );
+  });
+
+  it('getPanchangaAspects() forwards mode=vedic to the partner query string', async () => {
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      json: async () => ({ data: [] }),
+    });
+
+    await service.getPanchangaAspects({
+      from: '2026-08-01T00:00:00Z',
+      to: '2026-08-15T00:00:00Z',
+      mode: 'vedic',
+    });
+
+    expect(global.fetch).toHaveBeenCalledWith(
+      'http://localhost:3000/api/v1/partner/panchanga/aspects?from=2026-08-01T00%3A00%3A00Z&to=2026-08-15T00%3A00%3A00Z&mode=vedic&page=1&limit=100',
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          Authorization: 'Bearer sk_test_key',
+        }),
+      }),
+    );
+  });
+
   it('getPanchangaEvents() throws a VedicRestError on non-2xx', async () => {
     (global.fetch as jest.Mock).mockResolvedValue({
       ok: false,
@@ -360,12 +404,19 @@ describe('VedicRestClient', () => {
     expect(caught?.message).toContain('timed out');
   });
 
-  it('rethrows a non-timeout fetch error unchanged', async () => {
+  it('normalizes a non-timeout fetch error into a VedicRestError(503)', async () => {
     const networkError = new Error('network down');
     (global.fetch as jest.Mock).mockRejectedValue(networkError);
 
-    await expect(
-      service.findOrCreateCustomer({ name: 'Bob', gender: 'male' }),
-    ).rejects.toBe(networkError);
+    let caught: VedicRestError | undefined;
+    try {
+      await service.findOrCreateCustomer({ name: 'Bob', gender: 'male' });
+    } catch (err) {
+      caught = err as VedicRestError;
+    }
+
+    expect(caught).toBeInstanceOf(VedicRestError);
+    expect(caught?.status).toBe(503);
+    expect(caught?.message).toContain('network down');
   });
 });

@@ -21,6 +21,12 @@ Before planning or editing:
   Do not load unrelated skills for general context, completeness, or precaution.
   Edit skills only in canonical `.agents/skills/`.
 
+  **Figma routing:** When any request mentions Figma—including "implement this
+  Figma screen", "convert this design to Flutter", "match this UI to Figma", or
+  "pixel-perfect this screen"—load `figma-mcp` before implementation. This skill
+  provides the framework for Figma-to-Flutter conversion, asset export, token
+  mapping, and visual verification. Do not attempt Figma implementation without it.
+
 - For delegated/subagent work, the prompt and final report must list this
   `AGENTS.md` file plus the mobile skills actually inspected/used, or explicitly
   state that no mobile skill applies.

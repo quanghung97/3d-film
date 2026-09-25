@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'conversation_cache_entry.dart';
@@ -9,6 +9,7 @@ part of 'conversation_cache_entry.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -33,16 +34,21 @@ $ConversationCacheEntryCopyWith<ConversationCacheEntry> get copyWith => _$Conver
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationCacheEntry&&(identical(other.conversationId, conversationId) || other.conversationId == conversationId)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.detail, detail) || other.detail == detail)&&const DeepCollectionEquality().equals(other.messages, messages)&&(identical(other.olderCursor, olderCursor) || other.olderCursor == olderCursor)&&(identical(other.hasOlderMessages, hasOlderMessages) || other.hasOlderMessages == hasOlderMessages)&&(identical(other.acceptedSeed, acceptedSeed) || other.acceptedSeed == acceptedSeed));
+  final _this = this as ConversationCacheEntry;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationCacheEntry&&(identical(other.conversationId, _this.conversationId) || other.conversationId == _this.conversationId)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.summary, _this.summary) || other.summary == _this.summary)&&(identical(other.detail, _this.detail) || other.detail == _this.detail)&&const DeepCollectionEquality().equals(other.messages, _this.messages)&&(identical(other.olderCursor, _this.olderCursor) || other.olderCursor == _this.olderCursor)&&(identical(other.hasOlderMessages, _this.hasOlderMessages) || other.hasOlderMessages == _this.hasOlderMessages)&&(identical(other.acceptedSeed, _this.acceptedSeed) || other.acceptedSeed == _this.acceptedSeed));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,conversationId,updatedAt,summary,detail,const DeepCollectionEquality().hash(messages),olderCursor,hasOlderMessages,acceptedSeed);
+int get hashCode {
+  final _this = this as ConversationCacheEntry;
+  return Object.hash(runtimeType,_this.conversationId,_this.updatedAt,_this.summary,_this.detail,const DeepCollectionEquality().hash(_this.messages),_this.olderCursor,_this.hasOlderMessages,_this.acceptedSeed);
+}
 
 @override
 String toString() {
-  return 'ConversationCacheEntry(conversationId: $conversationId, updatedAt: $updatedAt, summary: $summary, detail: $detail, messages: $messages, olderCursor: $olderCursor, hasOlderMessages: $hasOlderMessages, acceptedSeed: $acceptedSeed)';
+  final _this = this as ConversationCacheEntry;
+  return 'ConversationCacheEntry(conversationId: ${_this.conversationId}, updatedAt: ${_this.updatedAt}, summary: ${_this.summary}, detail: ${_this.detail}, messages: ${_this.messages}, olderCursor: ${_this.olderCursor}, hasOlderMessages: ${_this.hasOlderMessages}, acceptedSeed: ${_this.acceptedSeed})';
 }
 
 
@@ -71,7 +77,7 @@ class _$ConversationCacheEntryCopyWithImpl<$Res>
 /// Create a copy of ConversationCacheEntry
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? conversationId = null,Object? updatedAt = null,Object? summary = freezed,Object? detail = freezed,Object? messages = null,Object? olderCursor = freezed,Object? hasOlderMessages = null,Object? acceptedSeed = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(ConversationCacheEntry(
 conversationId: null == conversationId ? _self.conversationId : conversationId // ignore: cast_nullable_to_non_nullable
 as String,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,summary: freezed == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
@@ -257,7 +263,7 @@ return $default(_that.conversationId,_that.updatedAt,_that.summary,_that.detail,
 
 
 class _ConversationCacheEntry implements ConversationCacheEntry {
-  const _ConversationCacheEntry({required this.conversationId, required this.updatedAt, this.summary, this.detail, final  List<ConversationMessage> messages = const <ConversationMessage>[], this.olderCursor, this.hasOlderMessages = false, this.acceptedSeed}): _messages = messages;
+  const _ConversationCacheEntry({required this.conversationId, required this.updatedAt, this.summary, this.detail,  List<ConversationMessage> messages = const <ConversationMessage>[], this.olderCursor, this.hasOlderMessages = false, this.acceptedSeed}): _messages = messages;
   
 
 /// Backend conversation identifier.
@@ -294,16 +300,18 @@ _$ConversationCacheEntryCopyWith<_ConversationCacheEntry> get copyWith => __$Con
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationCacheEntry&&(identical(other.conversationId, conversationId) || other.conversationId == conversationId)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.detail, detail) || other.detail == detail)&&const DeepCollectionEquality().equals(other._messages, _messages)&&(identical(other.olderCursor, olderCursor) || other.olderCursor == olderCursor)&&(identical(other.hasOlderMessages, hasOlderMessages) || other.hasOlderMessages == hasOlderMessages)&&(identical(other.acceptedSeed, acceptedSeed) || other.acceptedSeed == acceptedSeed));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationCacheEntry&&(identical(other.conversationId, conversationId) || other.conversationId == conversationId)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.detail, detail) || other.detail == detail)&&const DeepCollectionEquality().equals(other.messages, _messages)&&(identical(other.olderCursor, olderCursor) || other.olderCursor == olderCursor)&&(identical(other.hasOlderMessages, hasOlderMessages) || other.hasOlderMessages == hasOlderMessages)&&(identical(other.acceptedSeed, acceptedSeed) || other.acceptedSeed == acceptedSeed));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,conversationId,updatedAt,summary,detail,const DeepCollectionEquality().hash(_messages),olderCursor,hasOlderMessages,acceptedSeed);
+int get hashCode {
+    return Object.hash(runtimeType,conversationId,updatedAt,summary,detail,const DeepCollectionEquality().hash(_messages),olderCursor,hasOlderMessages,acceptedSeed);
+}
 
 @override
 String toString() {
-  return 'ConversationCacheEntry(conversationId: $conversationId, updatedAt: $updatedAt, summary: $summary, detail: $detail, messages: $messages, olderCursor: $olderCursor, hasOlderMessages: $hasOlderMessages, acceptedSeed: $acceptedSeed)';
+    return 'ConversationCacheEntry(conversationId: $conversationId, updatedAt: $updatedAt, summary: $summary, detail: $detail, messages: $messages, olderCursor: $olderCursor, hasOlderMessages: $hasOlderMessages, acceptedSeed: $acceptedSeed)';
 }
 
 

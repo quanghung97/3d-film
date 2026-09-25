@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// Application title shown by the platform
   ///
   /// In en, this message translates to:
-  /// **'Mobile'**
+  /// **'Lifelight'**
   String get appTitle;
 
   /// Home screen title
@@ -134,23 +134,883 @@ abstract class AppLocalizations {
   /// **'Transit overview'**
   String get homeTransitOverviewTitle;
 
-  /// Headline of the sample transit card on Home
+  /// Headline of a Home transit card: which planet is where. The position is a nakshatra or a sign depending on what the event was
   ///
   /// In en, this message translates to:
-  /// **'Moon in Rohini'**
-  String get homeTransitMoonTitle;
+  /// **'{planet} in {position}'**
+  String homeTransitTitle(String planet, String position);
 
-  /// Interpretation line of the sample transit card on Home
+  /// Reading line of a Home transit card for a sign change. The panchanga feed carries positions and timings only, so each event type gets a fixed phrase rather than generated prose
   ///
   /// In en, this message translates to:
-  /// **'Emotional abundance & harmony'**
-  String get homeTransitMoonSubtitle;
+  /// **'Entering a new sign'**
+  String get homeTransitReadingSignChange;
 
-  /// Remaining window shown at the end of a Home transit card
+  /// Reading line of a Home transit card for a nakshatra change
   ///
   /// In en, this message translates to:
-  /// **'Active next 14h'**
-  String get homeTransitMoonTiming;
+  /// **'Entering a new nakshatra'**
+  String get homeTransitReadingNakshatraChange;
+
+  /// Reading line of a Home transit card for a pada change
+  ///
+  /// In en, this message translates to:
+  /// **'Moving into a new pada'**
+  String get homeTransitReadingPadaChange;
+
+  /// Reading line of a Home transit card for a planet turning retrograde
+  ///
+  /// In en, this message translates to:
+  /// **'Turning retrograde'**
+  String get homeTransitReadingRetrograde;
+
+  /// Reading line of a Home transit card for a planet resuming direct motion
+  ///
+  /// In en, this message translates to:
+  /// **'Resuming direct motion'**
+  String get homeTransitReadingDirect;
+
+  /// Reading line of a Home transit card for an event type this build does not recognise. The engine owns that value set, so a new kind must still render
+  ///
+  /// In en, this message translates to:
+  /// **'Transit shift'**
+  String get homeTransitReadingUnknown;
+
+  /// Western-mode reading line for a sign change. Western astrology has no nakshatra or pada, so the sub-sign events are reported as movement through the sign instead
+  ///
+  /// In en, this message translates to:
+  /// **'Entering {sign}'**
+  String homeTransitReadingWesternSignChange(String sign);
+
+  /// Western-mode reading line for a nakshatra or pada change, which western astrology does not name — the row reports continued movement through the sign
+  ///
+  /// In en, this message translates to:
+  /// **'Moving through {sign}'**
+  String homeTransitReadingWesternWithinSign(String sign);
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} moved from {fromSign} to {toSign}.'**
+  String transitDetailEventMovementSign(
+    String planet,
+    String fromSign,
+    String toSign,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} entered {toSign}.'**
+  String transitDetailEventMovementSignUnknown(String planet, String toSign);
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} turned retrograde in {sign}.'**
+  String transitDetailEventMovementRetrograde(String planet, String sign);
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} resumed direct motion in {sign}.'**
+  String transitDetailEventMovementDirect(String planet, String sign);
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} is in {sign} and moving through a new phase of the transit.'**
+  String transitDetailEventMovementUnknown(String planet, String sign);
+
+  /// Fallback interpretation for an event whose concrete type is unavailable; never expose technical unknown-state wording to users.
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} is currently in {sign}, bringing the themes of {focus} into the context of this sign.'**
+  String transitDetailEventReadingUnknown(
+    String planet,
+    String sign,
+    String focus,
+  );
+
+  /// Optional transition context appended when fromPosition and toPosition are available.
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} moved from {fromPosition} to {toPosition}, showing the transit shifting from one context into another.'**
+  String transitDetailEventContextTransition(
+    String planet,
+    String fromPosition,
+    String toPosition,
+  );
+
+  /// Optional nakshatra context appended when nakshatra data is available.
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} is now moving through {nakshatra}. This position adds another layer to how the themes of {focus} are expressed.'**
+  String transitDetailEventContextNakshatra(
+    String planet,
+    String nakshatra,
+    String focus,
+  );
+
+  /// Optional nakshatra-ruler context appended when ruler data is available.
+  ///
+  /// In en, this message translates to:
+  /// **'{nakshatra} is ruled by {ruler}, so the influence of {ruler} adds another layer to the transit of {planet}.'**
+  String transitDetailEventContextNakshatraRuler(
+    String nakshatra,
+    String ruler,
+    String planet,
+  );
+
+  /// Optional Pada/division context appended when division data is available.
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} is in Pada {division} of {nakshatra}, further refining how this influence is expressed within the nakshatra.'**
+  String transitDetailEventContextPada(
+    String planet,
+    String division,
+    String nakshatra,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} moved from nakshatra {fromNakshatra} to {toNakshatra}.'**
+  String transitDetailEventMovementVedicNakshatra(
+    String planet,
+    String fromNakshatra,
+    String toNakshatra,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} entered nakshatra {toNakshatra}.'**
+  String transitDetailEventMovementVedicNakshatraUnknown(
+    String planet,
+    String toNakshatra,
+  );
+
+  /// Vedic nakshatra-change interpretation composed from structured transit data.
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} moved from {fromNakshatra} to {toNakshatra} in {sign}. The transit remains within the same sign, while the themes of {focus} now take on the tone of {toNakshatra}.'**
+  String transitDetailEventReadingVedicNakshatra(
+    String planet,
+    String fromNakshatra,
+    String toNakshatra,
+    String sign,
+    String focus,
+  );
+
+  /// Vedic nakshatra interpretation when the previous nakshatra is unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} is now in {toNakshatra} within {sign}. The themes of {focus} are therefore being expressed through the tone of this nakshatra.'**
+  String transitDetailEventReadingVedicNakshatraUnknown(
+    String planet,
+    String toNakshatra,
+    String sign,
+    String focus,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{toNakshatra} is ruled by {ruler}, so the influence of {ruler} adds another layer to how this transit is expressed.'**
+  String transitDetailEventReadingVedicNakshatraRuler(
+    String toNakshatra,
+    String ruler,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} is now in Pada {pada} of {toNakshatra}, refining how the influence of this nakshatra is expressed.'**
+  String transitDetailEventReadingVedicNakshatraPada(
+    String planet,
+    String pada,
+    String toNakshatra,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} moved from Pada {fromPada} to Pada {toPada} of {nakshatra}.'**
+  String transitDetailEventMovementVedicPada(
+    String planet,
+    String fromPada,
+    String toPada,
+    String nakshatra,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} entered Pada {toPada} of {nakshatra}.'**
+  String transitDetailEventMovementVedicPadaUnknown(
+    String planet,
+    String toPada,
+    String nakshatra,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} changed Pada within {nakshatra}.'**
+  String transitDetailEventMovementVedicPadaNoNumber(
+    String planet,
+    String nakshatra,
+  );
+
+  /// Vedic Pada-change interpretation composed from structured transit data.
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} moved from Pada {fromPada} to Pada {toPada} of {nakshatra} in {sign}. This is a subtler shift within the same nakshatra, changing how the themes of {focus} are expressed.'**
+  String transitDetailEventReadingVedicPada(
+    String planet,
+    String fromPada,
+    String toPada,
+    String nakshatra,
+    String sign,
+    String focus,
+  );
+
+  /// Vedic Pada interpretation when the previous Pada is unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} is now in a new Pada of {nakshatra} in {sign}. This position further refines how the themes of {focus} are expressed without changing the nakshatra.'**
+  String transitDetailEventReadingVedicPadaUnknown(
+    String planet,
+    String nakshatra,
+    String sign,
+    String focus,
+  );
+
+  /// No description provided for @transitDetailEventGuidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this change as a point of reflection on the themes this planet is bringing into focus.'**
+  String get transitDetailEventGuidance;
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting} in {aspectingSign} casts its {house} Drishti toward {aspected} in {aspectedSign}. This casting places the themes of {aspecting} in direct relationship with the themes of {aspected}.'**
+  String transitDetailAspectReadingVedic(
+    String aspecting,
+    String aspectingSign,
+    String house,
+    String aspected,
+    String aspectedSign,
+  );
+
+  /// Remaining window at the end of a Home transit card, in hours
+  ///
+  /// In en, this message translates to:
+  /// **'Active next {count}h'**
+  String homeTransitTimingHours(int count);
+
+  /// Accessibility label of the transit detail sheet close button
+  ///
+  /// In en, this message translates to:
+  /// **'Close transit detail'**
+  String get transitDetailClose;
+
+  /// No description provided for @transitDetailWesternNorthNode.
+  ///
+  /// In en, this message translates to:
+  /// **'North Node'**
+  String get transitDetailWesternNorthNode;
+
+  /// No description provided for @transitDetailWesternSouthNode.
+  ///
+  /// In en, this message translates to:
+  /// **'South Node'**
+  String get transitDetailWesternSouthNode;
+
+  /// No description provided for @transitDetailFocusSun.
+  ///
+  /// In en, this message translates to:
+  /// **'purpose, vitality, and self-expression'**
+  String get transitDetailFocusSun;
+
+  /// No description provided for @transitDetailFocusMoon.
+  ///
+  /// In en, this message translates to:
+  /// **'emotions, security, and how you respond'**
+  String get transitDetailFocusMoon;
+
+  /// No description provided for @transitDetailFocusMercury.
+  ///
+  /// In en, this message translates to:
+  /// **'thinking, communication, and how you process information'**
+  String get transitDetailFocusMercury;
+
+  /// No description provided for @transitDetailFocusVenus.
+  ///
+  /// In en, this message translates to:
+  /// **'relationships, harmony, and what you value'**
+  String get transitDetailFocusVenus;
+
+  /// No description provided for @transitDetailFocusMars.
+  ///
+  /// In en, this message translates to:
+  /// **'drive, action, and how you use your energy'**
+  String get transitDetailFocusMars;
+
+  /// No description provided for @transitDetailFocusJupiter.
+  ///
+  /// In en, this message translates to:
+  /// **'growth, beliefs, and how you search for meaning'**
+  String get transitDetailFocusJupiter;
+
+  /// No description provided for @transitDetailFocusSaturn.
+  ///
+  /// In en, this message translates to:
+  /// **'responsibility, limits, and what needs to be built with care'**
+  String get transitDetailFocusSaturn;
+
+  /// No description provided for @transitDetailFocusRahu.
+  ///
+  /// In en, this message translates to:
+  /// **'ambition, attention, and experiences you feel drawn toward'**
+  String get transitDetailFocusRahu;
+
+  /// No description provided for @transitDetailFocusKetu.
+  ///
+  /// In en, this message translates to:
+  /// **'release, detachment, and what has become familiar'**
+  String get transitDetailFocusKetu;
+
+  /// No description provided for @transitDetailFocusUranus.
+  ///
+  /// In en, this message translates to:
+  /// **'change, freedom, and the need to do things differently'**
+  String get transitDetailFocusUranus;
+
+  /// No description provided for @transitDetailFocusNeptune.
+  ///
+  /// In en, this message translates to:
+  /// **'intuition, ideals, and what is not yet fully clear'**
+  String get transitDetailFocusNeptune;
+
+  /// No description provided for @transitDetailFocusPluto.
+  ///
+  /// In en, this message translates to:
+  /// **'transformation, power, and deeper change'**
+  String get transitDetailFocusPluto;
+
+  /// No description provided for @transitDetailFocusUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'the themes this planet is bringing into focus'**
+  String get transitDetailFocusUnknown;
+
+  /// Western summary for a partner subdivision event; do not name Vedic nakshatras or padas
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} continues through {sign}.'**
+  String transitDetailEventMovementWesternWithinSign(
+    String planet,
+    String sign,
+  );
+
+  /// Reflective Western sign-change reading; focus is the planet's subject, not a prediction
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} has entered {sign}, bringing the themes of {focus} into a new context.'**
+  String transitDetailEventReadingWesternSignChange(
+    String planet,
+    String sign,
+    String focus,
+  );
+
+  /// Vedic sign-change reading without claiming a natal-house effect
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} has entered {sign}, opening a new context for the themes of {focus}.'**
+  String transitDetailEventReadingVedicSignChange(
+    String planet,
+    String sign,
+    String focus,
+  );
+
+  /// Western retrograde reading; apparent motion only
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} has turned retrograde in {sign}, bringing the themes of {focus} back into closer review.'**
+  String transitDetailEventReadingWesternRetrograde(
+    String planet,
+    String sign,
+    String focus,
+  );
+
+  /// Vedic retrograde reading without predicting a personal outcome
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} has turned retrograde in {sign}, bringing the themes of {focus} back into focus for closer review.'**
+  String transitDetailEventReadingVedicRetrograde(
+    String planet,
+    String sign,
+    String focus,
+  );
+
+  /// Western direct-motion reading without assuming a previous difficulty
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} has resumed direct motion in {sign}, marking a new phase for the themes of {focus}.'**
+  String transitDetailEventReadingWesternDirect(
+    String planet,
+    String sign,
+    String focus,
+  );
+
+  /// Vedic direct-motion reading
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} has resumed direct motion in {sign}, moving the themes of {focus} into a new phase.'**
+  String transitDetailEventReadingVedicDirect(
+    String planet,
+    String sign,
+    String focus,
+  );
+
+  /// Western rendering of a partner subdivision event: sign is real, but no Western subdivision was calculated
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} is still moving through {sign}. The themes of {focus} remain in the same sign context, while the transit shifts in emphasis.'**
+  String transitDetailEventReadingWesternWithinSign(
+    String planet,
+    String sign,
+    String focus,
+  );
+
+  /// No description provided for @transitDetailEventGuidanceRetrograde.
+  ///
+  /// In en, this message translates to:
+  /// **'Is there something within this theme that is worth revisiting more carefully right now?'**
+  String get transitDetailEventGuidanceRetrograde;
+
+  /// No description provided for @transitDetailEventGuidanceDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'Is there something within this theme that now feels ready to move forward?'**
+  String get transitDetailEventGuidanceDirect;
+
+  /// No description provided for @transitDetailEventGuidanceWesternWithinSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you notice any subtle shift within the same overall theme?'**
+  String get transitDetailEventGuidanceWesternWithinSign;
+
+  /// No description provided for @transitDetailEventGuidanceVedicNakshatra.
+  ///
+  /// In en, this message translates to:
+  /// **'Notice how the emphasis changes as the planet moves into a new nakshatra.'**
+  String get transitDetailEventGuidanceVedicNakshatra;
+
+  /// No description provided for @transitDetailEventGuidanceVedicPada.
+  ///
+  /// In en, this message translates to:
+  /// **'Which smaller detail within this theme deserves a little more attention?'**
+  String get transitDetailEventGuidanceVedicPada;
+
+  /// Reflective fallback based on the planet focus, without mentioning an unrecognized event type.
+  ///
+  /// In en, this message translates to:
+  /// **'Notice how the themes of {focus} may be showing up differently during this phase.'**
+  String transitDetailEventGuidanceUnknown(String focus);
+
+  /// Relationship reading for Jupiter casting on Moon; avoid generic aspect guidance
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting} in {aspectingSign} is reaching toward {aspected} in {aspectedSign}. The themes of growth, belief, and meaning carried by {aspecting} meet the emotions and inner responses represented by {aspected}.'**
+  String transitDetailAspectReadingWesternJupiterMoon(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  );
+
+  /// Directional Jupiter-to-Moon reading
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting} in {aspectingSign} casts its ninth Drishti toward {aspected} in {aspectedSign}. The themes of growth, belief, and meaning carried by {aspecting} are directed toward the emotions and inner responses represented by {aspected}.'**
+  String transitDetailAspectReadingVedicJupiterMoon(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  );
+
+  /// Planet-pair topics, applied after the observed relationship rather than claiming a personal outcome
+  ///
+  /// In en, this message translates to:
+  /// **'The themes of {castingFocus} are interacting with the themes of {receivingFocus}.'**
+  String transitDetailAspectSubjects(
+    String castingFocus,
+    String receivingFocus,
+  );
+
+  /// No description provided for @transitDetailAspectGuidanceJupiterMoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Could a wider perspective help you understand what you are feeling more clearly?'**
+  String get transitDetailAspectGuidanceJupiterMoon;
+
+  /// Display-level Drishti equivalent, not a measured longitude aspect
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting} in {aspectingSign} and {aspected} in {aspectedSign} are bringing their influences together. This connection makes the themes of both planets more prominent at the same time.'**
+  String transitDetailAspectReadingWesternConjunction(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  );
+
+  /// Display-level Drishti equivalent, not a measured longitude aspect
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting} in {aspectingSign} and {aspected} in {aspectedSign} form a supportive connection. The themes of the two planets tend to cooperate and create room for constructive movement.'**
+  String transitDetailAspectReadingWesternSextile(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  );
+
+  /// Display-level Drishti equivalent, not a measured longitude aspect
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting} in {aspectingSign} and {aspected} in {aspectedSign} form a more tense connection. Differences between the themes of the two planets become clearer and may call for a more active response.'**
+  String transitDetailAspectReadingWesternSquare(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  );
+
+  /// Display-level Drishti equivalent, not a measured longitude aspect
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting} in {aspectingSign} and {aspected} in {aspectedSign} form a harmonious connection. The themes of the two planets tend to support one another more naturally.'**
+  String transitDetailAspectReadingWesternTrine(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  );
+
+  /// Display-level Drishti equivalent, not a measured longitude aspect
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting} in {aspectingSign} and {aspected} in {aspectedSign} place two influences on opposite sides. This connection highlights the need to see both sides clearly and find balance between their themes.'**
+  String transitDetailAspectReadingWesternOpposition(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  );
+
+  /// Display-level Drishti equivalent, not a measured longitude aspect
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting} in {aspectingSign} and {aspected} in {aspectedSign} form a connection that does not fit together easily. The themes of the two planets may need adjustment to work together more effectively.'**
+  String transitDetailAspectReadingWesternQuincunx(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  );
+
+  /// Display-level Drishti equivalent, not a measured longitude aspect
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting} in {aspectingSign} is connected with {aspected} in {aspectedSign}. This relationship brings the themes of both planets into focus at the same time.'**
+  String transitDetailAspectReadingWesternUnknown(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  );
+
+  /// Reflect on the directional casting-to-receiving pair
+  ///
+  /// In en, this message translates to:
+  /// **'As the influence of {aspecting} reaches toward {aspected}, which theme feels most emphasized right now?'**
+  String transitDetailAspectGuidanceVedic(String aspecting, String aspected);
+
+  /// Reflect on this particular planet pair rather than generic adjustment
+  ///
+  /// In en, this message translates to:
+  /// **'As the themes of {aspecting} and {aspected} come into focus together, what deserves more of your attention?'**
+  String transitDetailAspectGuidanceWestern(String aspecting, String aspected);
+
+  /// No description provided for @transitDetailReadingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What this transit means'**
+  String get transitDetailReadingLabel;
+
+  /// No description provided for @transitDetailGuidanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'A gentle suggestion'**
+  String get transitDetailGuidanceLabel;
+
+  /// Remaining window at the end of a Home transit card when under an hour is left
+  ///
+  /// In en, this message translates to:
+  /// **'Active next {count}m'**
+  String homeTransitTimingMinutes(int count);
+
+  /// Trailing label of a Home transit card whose window has already closed. Reachable because the feed spans a fortnight around today
+  ///
+  /// In en, this message translates to:
+  /// **'Just ended'**
+  String get homeTransitTimingEnded;
+
+  /// Western-mode headline of a Home aspect card. The Western wording is derived from the Drishti house by the backend, not calculated from longitudes
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting} conjunct {aspected}'**
+  String homeTransitAspectWesternConjunction(String aspecting, String aspected);
+
+  /// Western-mode headline of a Home aspect card for a 60-degree equivalent
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting} sextile {aspected}'**
+  String homeTransitAspectWesternSextile(String aspecting, String aspected);
+
+  /// Western-mode headline of a Home aspect card for a 90-degree equivalent
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting} square {aspected}'**
+  String homeTransitAspectWesternSquare(String aspecting, String aspected);
+
+  /// Western-mode headline of a Home aspect card for a 120-degree equivalent
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting} trine {aspected}'**
+  String homeTransitAspectWesternTrine(String aspecting, String aspected);
+
+  /// Western-mode headline of a Home aspect card for a 180-degree equivalent
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting} opposite {aspected}'**
+  String homeTransitAspectWesternOpposition(String aspecting, String aspected);
+
+  /// Western-mode headline of a Home aspect card for an 8th-house Drishti, which has no Western major aspect — the 150-degree quincunx family is the nearest one
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting} quincunx {aspected}'**
+  String homeTransitAspectWesternQuincunx(String aspecting, String aspected);
+
+  /// Western-mode headline of a Home aspect card whose Drishti house the backend could not map to a Western equivalent. Stays renderable rather than blanking the row
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting} aspects {aspected}'**
+  String homeTransitAspectWesternUnknown(String aspecting, String aspected);
+
+  /// Western-mode second line of a Home aspect card: the two signs involved
+  ///
+  /// In en, this message translates to:
+  /// **'{aspectingSign} ↔ {aspectedSign}'**
+  String homeTransitAspectWesternSubtitle(
+    String aspectingSign,
+    String aspectedSign,
+  );
+
+  /// Western-mode trailing label of a Home aspect card. Deliberately NOT the word 'exact': the timestamp is the exact DRISHTI moment from the partner engine, not the exact moment of a degree-based Western aspect
+  ///
+  /// In en, this message translates to:
+  /// **'Peak at {time}'**
+  String homeTransitAspectWesternPeak(String time);
+
+  /// Vedic-mode headline of a Home aspect card. The ordinal is pre-formatted by the caller because gen_l10n has no selectordinal support and '{house}th' would render '3th'
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting}\'s {ordinal} Drishti to {aspected}'**
+  String homeTransitAspectVedicTitle(
+    String aspecting,
+    String ordinal,
+    String aspected,
+  );
+
+  /// Vedic-mode second line of a Home aspect card: where each planet sits. Stated per planet rather than as an axis, because Drishti is directional
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting} in {aspectingSign} · {aspected} in {aspectedSign}'**
+  String homeTransitAspectVedicSubtitle(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  );
+
+  /// Vedic-mode trailing label of a Home aspect card. 'Exact' is accurate here because the partner engine defines this timestamp as the exact Drishti moment
+  ///
+  /// In en, this message translates to:
+  /// **'Exact at {time}'**
+  String homeTransitAspectVedicExact(String time);
+
+  /// Name of the Sun in astrology copy
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get astrologyPlanetSun;
+
+  /// Name of the Moon in astrology copy
+  ///
+  /// In en, this message translates to:
+  /// **'Moon'**
+  String get astrologyPlanetMoon;
+
+  /// Name of Mercury in astrology copy
+  ///
+  /// In en, this message translates to:
+  /// **'Mercury'**
+  String get astrologyPlanetMercury;
+
+  /// Name of Venus in astrology copy
+  ///
+  /// In en, this message translates to:
+  /// **'Venus'**
+  String get astrologyPlanetVenus;
+
+  /// Name of Mars in astrology copy
+  ///
+  /// In en, this message translates to:
+  /// **'Mars'**
+  String get astrologyPlanetMars;
+
+  /// Name of Jupiter in astrology copy
+  ///
+  /// In en, this message translates to:
+  /// **'Jupiter'**
+  String get astrologyPlanetJupiter;
+
+  /// Name of Saturn in astrology copy
+  ///
+  /// In en, this message translates to:
+  /// **'Saturn'**
+  String get astrologyPlanetSaturn;
+
+  /// Name of the north lunar node in astrology copy. A Vedic engine reports it routinely
+  ///
+  /// In en, this message translates to:
+  /// **'Rahu'**
+  String get astrologyPlanetRahu;
+
+  /// Name of the south lunar node in astrology copy
+  ///
+  /// In en, this message translates to:
+  /// **'Ketu'**
+  String get astrologyPlanetKetu;
+
+  /// Name of Uranus in astrology copy
+  ///
+  /// In en, this message translates to:
+  /// **'Uranus'**
+  String get astrologyPlanetUranus;
+
+  /// Name of Neptune in astrology copy
+  ///
+  /// In en, this message translates to:
+  /// **'Neptune'**
+  String get astrologyPlanetNeptune;
+
+  /// Name of Pluto in astrology copy
+  ///
+  /// In en, this message translates to:
+  /// **'Pluto'**
+  String get astrologyPlanetPluto;
+
+  /// Stand-in for a celestial body this build has no name for. The partner engine owns that value set, so a new body must still render
+  ///
+  /// In en, this message translates to:
+  /// **'A body'**
+  String get astrologyPlanetUnknown;
+
+  /// Name of the zodiac sign Aries
+  ///
+  /// In en, this message translates to:
+  /// **'Aries'**
+  String get zodiacSignAries;
+
+  /// Name of the zodiac sign Taurus
+  ///
+  /// In en, this message translates to:
+  /// **'Taurus'**
+  String get zodiacSignTaurus;
+
+  /// Name of the zodiac sign Gemini
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini'**
+  String get zodiacSignGemini;
+
+  /// Name of the zodiac sign Cancer
+  ///
+  /// In en, this message translates to:
+  /// **'Cancer'**
+  String get zodiacSignCancer;
+
+  /// Name of the zodiac sign Leo
+  ///
+  /// In en, this message translates to:
+  /// **'Leo'**
+  String get zodiacSignLeo;
+
+  /// Name of the zodiac sign Virgo
+  ///
+  /// In en, this message translates to:
+  /// **'Virgo'**
+  String get zodiacSignVirgo;
+
+  /// Name of the zodiac sign Libra
+  ///
+  /// In en, this message translates to:
+  /// **'Libra'**
+  String get zodiacSignLibra;
+
+  /// Name of the zodiac sign Scorpio
+  ///
+  /// In en, this message translates to:
+  /// **'Scorpio'**
+  String get zodiacSignScorpio;
+
+  /// Name of the zodiac sign Sagittarius
+  ///
+  /// In en, this message translates to:
+  /// **'Sagittarius'**
+  String get zodiacSignSagittarius;
+
+  /// Name of the zodiac sign Capricorn
+  ///
+  /// In en, this message translates to:
+  /// **'Capricorn'**
+  String get zodiacSignCapricorn;
+
+  /// Name of the zodiac sign Aquarius
+  ///
+  /// In en, this message translates to:
+  /// **'Aquarius'**
+  String get zodiacSignAquarius;
+
+  /// Name of the zodiac sign Pisces
+  ///
+  /// In en, this message translates to:
+  /// **'Pisces'**
+  String get zodiacSignPisces;
+
+  /// Stand-in for a sign name this build does not recognise. Phrased to read naturally inside 'Moon in {sign}'
+  ///
+  /// In en, this message translates to:
+  /// **'their sign'**
+  String get zodiacSignUnknown;
 
   /// Title of the Home card that opens the birth-time rectification flow
   ///
@@ -164,23 +1024,17 @@ abstract class AppLocalizations {
   /// **'Update your birth time'**
   String get homeRectificationCtaSubtitle;
 
-  /// Heading of the dialog shown when a subscriber taps the Home rectification CTA with their monthly allowance already spent
+  /// Heading of the toast shown when a subscriber taps the Home rectification CTA with their monthly allowance already spent
   ///
   /// In en, this message translates to:
   /// **'No rectifications left this month'**
   String get homeRectificationQuotaBlockedTitle;
 
-  /// Body of the quota-blocked dialog. Deliberately not an upgrade prompt: this is only reached by a caller who already subscribes, so there is nothing to sell them — only a date to wait for
+  /// Body of the quota-blocked toast. Deliberately not an upgrade prompt: this is only reached by a caller who already subscribes, so there is nothing to sell them — only a moment to wait for
   ///
   /// In en, this message translates to:
-  /// **'You\'ve used your rectification for this month. You can refine your birth time again from {date}.'**
-  String homeRectificationQuotaBlockedDescription(String date);
-
-  /// Dismiss action on the quota-blocked dialog
-  ///
-  /// In en, this message translates to:
-  /// **'Got it'**
-  String get homeRectificationQuotaBlockedDismiss;
+  /// **'You\'ve used your rectification for this month. You can refine your birth time again at {time} {date}.'**
+  String homeRectificationQuotaBlockedDescription(String time, String date);
 
   /// Notification-center screen title and bell accessibility label
   ///
@@ -239,7 +1093,7 @@ abstract class AppLocalizations {
   /// Title on the ribbon banner at the top of the notification detail sheet
   ///
   /// In en, this message translates to:
-  /// **'Notice detail'**
+  /// **'Notification details'**
   String get notificationDetailBannerLabel;
 
   /// Accessibility label for the close button on the notification detail sheet
@@ -253,6 +1107,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not found: {route}'**
   String routeNotFound(String route);
+
+  /// Title of the Life Map
+  ///
+  /// In en, this message translates to:
+  /// **'Life Map'**
+  String get lifeMap;
+
+  /// Curved ribbon title on the Home Life Map house glossary
+  ///
+  /// In en, this message translates to:
+  /// **'Chart detail'**
+  String get lifeMapTableTitle;
+
+  /// Ordinal label for each of the twelve houses in the chart glossary
+  ///
+  /// In en, this message translates to:
+  /// **'House {number}'**
+  String lifeMapHouseNumber(int number);
+
+  /// No description provided for @lifeMapHouseName1.
+  ///
+  /// In en, this message translates to:
+  /// **'Ascendant (Lagna)'**
+  String get lifeMapHouseName1;
+
+  /// No description provided for @lifeMapHouseThemes1.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity • Appearance • Life Path'**
+  String get lifeMapHouseThemes1;
+
+  /// No description provided for @lifeMapHouseName2.
+  ///
+  /// In en, this message translates to:
+  /// **'Wealth House'**
+  String get lifeMapHouseName2;
+
+  /// No description provided for @lifeMapHouseThemes2.
+  ///
+  /// In en, this message translates to:
+  /// **'Money • Family • Speech'**
+  String get lifeMapHouseThemes2;
+
+  /// No description provided for @lifeMapHouseName3.
+  ///
+  /// In en, this message translates to:
+  /// **'Communication House'**
+  String get lifeMapHouseName3;
+
+  /// No description provided for @lifeMapHouseThemes3.
+  ///
+  /// In en, this message translates to:
+  /// **'Siblings • Skills • Communication'**
+  String get lifeMapHouseThemes3;
+
+  /// No description provided for @lifeMapHouseName4.
+  ///
+  /// In en, this message translates to:
+  /// **'Home House'**
+  String get lifeMapHouseName4;
+
+  /// No description provided for @lifeMapHouseThemes4.
+  ///
+  /// In en, this message translates to:
+  /// **'Home • Mother • Inner Peace'**
+  String get lifeMapHouseThemes4;
+
+  /// No description provided for @lifeMapHouseName5.
+  ///
+  /// In en, this message translates to:
+  /// **'Creativity House'**
+  String get lifeMapHouseName5;
+
+  /// No description provided for @lifeMapHouseThemes5.
+  ///
+  /// In en, this message translates to:
+  /// **'Love • Children • Creativity'**
+  String get lifeMapHouseThemes5;
+
+  /// No description provided for @lifeMapHouseName6.
+  ///
+  /// In en, this message translates to:
+  /// **'Service House'**
+  String get lifeMapHouseName6;
+
+  /// No description provided for @lifeMapHouseThemes6.
+  ///
+  /// In en, this message translates to:
+  /// **'Health • Work • Daily Routine'**
+  String get lifeMapHouseThemes6;
+
+  /// No description provided for @lifeMapHouseName7.
+  ///
+  /// In en, this message translates to:
+  /// **'Partnership House'**
+  String get lifeMapHouseName7;
+
+  /// No description provided for @lifeMapHouseThemes7.
+  ///
+  /// In en, this message translates to:
+  /// **'Marriage • Business • Partnerships'**
+  String get lifeMapHouseThemes7;
+
+  /// No description provided for @lifeMapHouseName8.
+  ///
+  /// In en, this message translates to:
+  /// **'Transformation House'**
+  String get lifeMapHouseName8;
+
+  /// No description provided for @lifeMapHouseThemes8.
+  ///
+  /// In en, this message translates to:
+  /// **'Secrets • Rebirth • Shared Wealth'**
+  String get lifeMapHouseThemes8;
+
+  /// No description provided for @lifeMapHouseName9.
+  ///
+  /// In en, this message translates to:
+  /// **'Fortune House'**
+  String get lifeMapHouseName9;
+
+  /// No description provided for @lifeMapHouseThemes9.
+  ///
+  /// In en, this message translates to:
+  /// **'Dharma • Travel • Spirituality'**
+  String get lifeMapHouseThemes9;
+
+  /// No description provided for @lifeMapHouseName10.
+  ///
+  /// In en, this message translates to:
+  /// **'Career House'**
+  String get lifeMapHouseName10;
+
+  /// No description provided for @lifeMapHouseThemes10.
+  ///
+  /// In en, this message translates to:
+  /// **'Career • Status • Reputation'**
+  String get lifeMapHouseThemes10;
+
+  /// No description provided for @lifeMapHouseName11.
+  ///
+  /// In en, this message translates to:
+  /// **'Gains House'**
+  String get lifeMapHouseName11;
+
+  /// No description provided for @lifeMapHouseThemes11.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends • Goals • Success'**
+  String get lifeMapHouseThemes11;
+
+  /// No description provided for @lifeMapHouseName12.
+  ///
+  /// In en, this message translates to:
+  /// **'Liberation House'**
+  String get lifeMapHouseName12;
+
+  /// No description provided for @lifeMapHouseThemes12.
+  ///
+  /// In en, this message translates to:
+  /// **'Solitude • Spiritual Growth • Letting Go'**
+  String get lifeMapHouseThemes12;
+
+  /// Accessibility label of the chart-house bottom sheet close control
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get lifeMapTableClose;
+
+  /// Overview tab of the Life Map
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get overview;
 
   /// Bottom navigation Home label
   ///
@@ -395,7 +1423,7 @@ abstract class AppLocalizations {
   /// Onboarding carousel slide 1 description
   ///
   /// In en, this message translates to:
-  /// **'Your personal astrologer, available anytime through sacred handwritten letters. Ask about destiny, love, or purpose.'**
+  /// **'Your personal astrologer, available through thoughtful, personalized letters. Ask about love, career, purpose, or whatever is on your mind.'**
   String get onboardingSlide1Description;
 
   /// Onboarding carousel slide 2 title
@@ -407,19 +1435,19 @@ abstract class AppLocalizations {
   /// Onboarding carousel slide 2 description
   ///
   /// In en, this message translates to:
-  /// **'A personalized astrology app that guides you on a journey of self-discovery and understanding your fate.'**
+  /// **'A personalized astrology experience designed to support self-discovery and reflection on the themes shaping your journey.'**
   String get onboardingSlide2Description;
 
   /// Onboarding carousel slide 3 title
   ///
   /// In en, this message translates to:
-  /// **'Sacred Letters'**
+  /// **'Personalized Letters'**
   String get onboardingSlide3Title;
 
   /// Onboarding carousel slide 3 description
   ///
   /// In en, this message translates to:
-  /// **'Receive sacred handwritten letters from your astrologer, answering your questions about love, career, and life purpose.'**
+  /// **'Receive personalized readings from The Priest about love, career, and life purpose.'**
   String get onboardingSlide3Description;
 
   /// No description provided for @onboardingAstrologyAlignment.
@@ -449,7 +1477,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingNamePlaceholder.
   ///
   /// In en, this message translates to:
-  /// **'Input name'**
+  /// **'Enter your name'**
   String get onboardingNamePlaceholder;
 
   /// No description provided for @onboardingGender.
@@ -479,7 +1507,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingGenderPreferNotToSay.
   ///
   /// In en, this message translates to:
-  /// **'Preferred not to say'**
+  /// **'Prefer not to say'**
   String get onboardingGenderPreferNotToSay;
 
   /// No description provided for @onboardingSexualOrientation.
@@ -557,13 +1585,13 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingConsentDescription.
   ///
   /// In en, this message translates to:
-  /// **'Lifelight delivers calculations and astrological interpretations rooted in Tropical system.\n\nThese calculations are offered solely for self-reflection and personal inquiry. Astrology provides cosmic perspectives, not medical, legal, or absolute financial advice.'**
+  /// **'Lifelight provides astrological calculations and interpretations based on the Tropical system.\n\nThis content is intended for self-reflection and personal exploration only. Astrology is not a substitute for medical, legal, or financial advice.'**
   String get onboardingConsentDescription;
 
   /// No description provided for @onboardingConsentAcknowledgement.
   ///
   /// In en, this message translates to:
-  /// **'I agree to the calculations and understand the terms of personal spiritual guidance.'**
+  /// **'I understand how these calculations are used and agree to the terms for personalized spiritual guidance.'**
   String get onboardingConsentAcknowledgement;
 
   /// No description provided for @onboardingConsentReadOur.
@@ -683,7 +1711,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBirthTimeKnownDescription.
   ///
   /// In en, this message translates to:
-  /// **'Calculates your precise ascendant, lunar mansions (Nakshatras), and unlocks the full interactive Life Map dashboard.'**
+  /// **'A precise birth time helps calculate your ascendant, Nakshatras, and unlock the full interactive Life Map.'**
   String get onboardingBirthTimeKnownDescription;
 
   /// No description provided for @onboardingBirthTimeUnknownTitle.
@@ -695,7 +1723,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBirthTimeUnknownDescription.
   ///
   /// In en, this message translates to:
-  /// **'We\'ll approximate sunrise. This initializes your cosmic Journal mode, and we can perform Rectification rituals later to find it.'**
+  /// **'We\'ll use sunrise as an estimate so you can continue. You can refine your birth time later through rectification.'**
   String get onboardingBirthTimeUnknownDescription;
 
   /// No description provided for @onboardingBirthTimePickerTitle.
@@ -713,7 +1741,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBirthTimePickerDescription.
   ///
   /// In en, this message translates to:
-  /// **'Your birth time dictates your ascendant (Lagna) — the window through which you view reality. Accuracy yields precision.'**
+  /// **'Your birth time affects your ascendant (Lagna) and other chart calculations. More accurate data leads to more precise readings.'**
   String get onboardingBirthTimePickerDescription;
 
   /// No description provided for @onboardingBirthTimePickerUnknownTitle.
@@ -725,7 +1753,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBirthTimePickerUnknownDescription.
   ///
   /// In en, this message translates to:
-  /// **'Activates Journal mode. Rectify your time with a Priest later.'**
+  /// **'You can continue now and refine your birth time later through rectification.'**
   String get onboardingBirthTimePickerUnknownDescription;
 
   /// No description provided for @onboardingInterestsTitle.
@@ -737,7 +1765,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingInterestsDescription.
   ///
   /// In en, this message translates to:
-  /// **'Select the domain of life you wish to illuminate. This focus guides your free initial cosmic reading.'**
+  /// **'Choose the areas of life you want to focus on. These choices will shape your first free reading.'**
   String get onboardingInterestsDescription;
 
   /// No description provided for @onboardingInterestsPrompt.
@@ -839,7 +1867,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingReadingVoiceClassicJyotishiDescription.
   ///
   /// In en, this message translates to:
-  /// **'Traditional Vedic scriptures'**
+  /// **'Grounded in traditional Vedic interpretation'**
   String get onboardingReadingVoiceClassicJyotishiDescription;
 
   /// No description provided for @onboardingReadingVoicePoeticStorytellerTitle.
@@ -881,7 +1909,7 @@ abstract class AppLocalizations {
   /// Free reading-length option description
   ///
   /// In en, this message translates to:
-  /// **'Quick cosmic snapshot'**
+  /// **'Quick overview'**
   String get onboardingReadingLengthBriefDescription;
 
   /// Paid reading-length option title
@@ -1163,7 +2191,7 @@ abstract class AppLocalizations {
   /// No description provided for @billedAnnual.
   ///
   /// In en, this message translates to:
-  /// **'Billed Yearly'**
+  /// **'Billed annually'**
   String get billedAnnual;
 
   /// No description provided for @proAstrologer.
@@ -1418,6 +2446,12 @@ abstract class AppLocalizations {
   /// **'You can\'t remove your only sign-in method. Add another sign-in method first.'**
   String get apiErrorAuthLastSignInMethod;
 
+  /// ApiException message for PaywallErrorCode.noPurchases
+  ///
+  /// In en, this message translates to:
+  /// **'You have no purchases to restore.'**
+  String get apiErrorNoPurchases;
+
   /// No description provided for @apiErrorPaymentUnsupported.
   ///
   /// In en, this message translates to:
@@ -1559,25 +2593,25 @@ abstract class AppLocalizations {
   /// No description provided for @journalPinSetupTitle.
   ///
   /// In en, this message translates to:
-  /// **'Protect Your Journal'**
+  /// **'Create a new PIN'**
   String get journalPinSetupTitle;
 
   /// No description provided for @journalPinSetupDescription.
   ///
   /// In en, this message translates to:
-  /// **'Set a 6-digit PIN to seal your private reflections in the cosmic vault.'**
+  /// **'Choose a 6-digit PIN to keep your journal private.'**
   String get journalPinSetupDescription;
 
   /// No description provided for @journalPinConfirmTitle.
   ///
   /// In en, this message translates to:
-  /// **'Confirm Your PIN'**
+  /// **'Confirm your PIN'**
   String get journalPinConfirmTitle;
 
   /// No description provided for @journalPinConfirmDescription.
   ///
   /// In en, this message translates to:
-  /// **'Enter your 6-digit PIN again to make sure you remember it.'**
+  /// **'Enter your PIN again to make sure it\'s correct.'**
   String get journalPinConfirmDescription;
 
   /// No description provided for @journalPinRequiredHint.
@@ -1603,6 +2637,480 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete digit'**
   String get journalPinDeleteSemantics;
+
+  /// G-04 unlock screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Your PIN'**
+  String get journalEnterPinTitle;
+
+  /// G-04 unlock screen description
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your PIN to unlock your journal'**
+  String get journalEnterPinDescription;
+
+  /// G-04 app bar title
+  ///
+  /// In en, this message translates to:
+  /// **'Journal Security'**
+  String get journalSecureLedgerTitle;
+
+  /// G-03 success modal title
+  ///
+  /// In en, this message translates to:
+  /// **'Your Journal Is Protected'**
+  String get journalProtectedTitle;
+
+  /// G-03 success modal description
+  ///
+  /// In en, this message translates to:
+  /// **'Your PIN has been created. Your private reflections are now protected.'**
+  String get journalProtectedDescription;
+
+  /// G-03 success modal CTA
+  ///
+  /// In en, this message translates to:
+  /// **'View Journal'**
+  String get journalProtectedCta;
+
+  /// G-05 app bar title
+  ///
+  /// In en, this message translates to:
+  /// **'Access Suspended'**
+  String get journalLockedAppBarTitle;
+
+  /// G-05 headline
+  ///
+  /// In en, this message translates to:
+  /// **'Journal Locked'**
+  String get journalLockedTitle;
+
+  /// G-05 countdown label
+  ///
+  /// In en, this message translates to:
+  /// **'Too many incorrect attempts. Please wait:'**
+  String get journalLockedCountdownLabel;
+
+  /// G-05 supporting copy
+  ///
+  /// In en, this message translates to:
+  /// **'For security, journal access is temporarily locked.'**
+  String get journalLockedDescription;
+
+  /// G-05 primary action
+  ///
+  /// In en, this message translates to:
+  /// **'Back to home'**
+  String get journalLockedBackHome;
+
+  /// Link shown on G-04/G-05 to start forgot-PIN re-auth
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot PIN?'**
+  String get journalForgotPin;
+
+  /// G-06 app bar title
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Journal PIN'**
+  String get journalResetPinAppBarTitle;
+
+  /// G-06 headline
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Your PIN'**
+  String get journalResetPinTitle;
+
+  /// G-06 supporting copy
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to create a new PIN. Your current PIN will be replaced.'**
+  String get journalResetPinDescription;
+
+  /// G-06 warning copy
+  ///
+  /// In en, this message translates to:
+  /// **'For your privacy, your old PIN cannot be recovered once it has been replaced.'**
+  String get journalResetPinWarning;
+
+  /// Shown on G-04 after a wrong-PIN unlock attempt
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect PIN. Please try again.'**
+  String get journalPinWrongError;
+
+  /// Shown on G-06 when the re-authenticated identity differs from the signed-in account
+  ///
+  /// In en, this message translates to:
+  /// **'That sign-in belongs to a different account. Sign in with the account whose journal you want to unlock.'**
+  String get journalReauthAccountMismatchError;
+
+  /// R-01 countdown under the PIN dots after a wrong attempt
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 attempt left} other{{count} attempts left}}'**
+  String journalPinAttemptsLeft(num count);
+
+  /// S-07-01 AI opt-in row title
+  ///
+  /// In en, this message translates to:
+  /// **'Let The Priest read your journal'**
+  String get journalAiOptinTitle;
+
+  /// S-07-01 AI opt-in row subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Personalizes readings with what you write.'**
+  String get journalAiOptinSubtitle;
+
+  /// N-LEGAL-02 consent dialog title (REQ-JOUR-003)
+  ///
+  /// In en, this message translates to:
+  /// **'Let The Priest read your journal?'**
+  String get journalAiOptinConsentTitle;
+
+  /// N-LEGAL-02 consent dialog body, per srs/10-notifications.md
+  ///
+  /// In en, this message translates to:
+  /// **'Allow The Priest to read your journal to personalize your readings? You can turn this off at any time.'**
+  String get journalAiOptinConsentDescription;
+
+  /// N-LEGAL-02 consent dialog confirm action
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get journalAiOptinConsentAccept;
+
+  /// N-LEGAL-02 consent dialog dismiss action
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get journalAiOptinConsentDecline;
+
+  /// S-07-01 change-PIN sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Change journal PIN'**
+  String get journalChangePinTitle;
+
+  /// Change-PIN step 1 of 3 title (Figma 601:9585)
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current PIN'**
+  String get journalChangePinCurrentStep;
+
+  /// Change-PIN step 1 of 3 description. Figma 601:9553 draws no description under this title; the slot is filled so the three steps do not shift vertically as the user advances
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm it\'s you before choosing a new PIN.'**
+  String get journalChangePinCurrentDescription;
+
+  /// Change-PIN success dialog title (Figma 601:9765)
+  ///
+  /// In en, this message translates to:
+  /// **'Journal PIN Updated'**
+  String get journalChangePinUpdatedTitle;
+
+  /// Change-PIN success dialog description (Figma 601:9766)
+  ///
+  /// In en, this message translates to:
+  /// **'Your journal is now protected with your new PIN.'**
+  String get journalChangePinUpdatedDescription;
+
+  /// Change-PIN success dialog CTA (Figma I743:10607;704:7250)
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get journalChangePinUpdatedCta;
+
+  /// Change-PIN sheet: the confirmation did not match the new PIN
+  ///
+  /// In en, this message translates to:
+  /// **'Those PINs do not match. Enter the new PIN again.'**
+  String get journalChangePinMismatchError;
+
+  /// Change-PIN sheet: VAL-001 wrong_current_pin
+  ///
+  /// In en, this message translates to:
+  /// **'Your current PIN is incorrect.'**
+  String get journalChangePinWrongCurrentError;
+
+  /// Change-PIN sheet: confirmation after a successful change
+  ///
+  /// In en, this message translates to:
+  /// **'Your journal PIN has been changed.'**
+  String get journalChangePinSuccess;
+
+  /// Change-PIN sheet: link to the forgot-PIN re-auth flow
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot your PIN?'**
+  String get journalChangePinForgotCta;
+
+  /// Shown on G-06 when resetPin is refused with AUTH-003 reauth_required — the re-auth proof is missing or older than the backend's 5-minute window
+  ///
+  /// In en, this message translates to:
+  /// **'That sign-in took too long to confirm. Sign in again to reset your PIN.'**
+  String get journalReauthExpiredError;
+
+  /// G-10 top-bar title
+  ///
+  /// In en, this message translates to:
+  /// **'Journal'**
+  String get journalListTitle;
+
+  /// G-10 top-bar subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Your private reflections'**
+  String get journalListSubtitle;
+
+  /// G-10/G-13 segmented tab label for the entry list view
+  ///
+  /// In en, this message translates to:
+  /// **'Chronicle List'**
+  String get journalTabChronicleList;
+
+  /// G-10/G-13 segmented tab label for the calendar view
+  ///
+  /// In en, this message translates to:
+  /// **'Time Wheel'**
+  String get journalTabTimeWheel;
+
+  /// G-11/G-12 empty-state title
+  ///
+  /// In en, this message translates to:
+  /// **'Your journal is waiting.'**
+  String get journalEmptyTitle;
+
+  /// G-11/G-12 empty-state supporting copy
+  ///
+  /// In en, this message translates to:
+  /// **'Capture your thoughts, emotions, dreams, or reflections. Every entry becomes part of your personal journey.'**
+  String get journalEmptyDescription;
+
+  /// G-11/G-12 empty-state primary action
+  ///
+  /// In en, this message translates to:
+  /// **'Write your first journal'**
+  String get journalEmptyCta;
+
+  /// G-13 shown under the date label when the selected calendar day has no entries
+  ///
+  /// In en, this message translates to:
+  /// **'No entries on this day.'**
+  String get journalCalendarDayEmpty;
+
+  /// Shown on the Journal tab after the PIN popup is dismissed without unlocking
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your PIN to access this feature.'**
+  String get journalLockedPromptMessage;
+
+  /// Shown on the Journal tab after the PIN popup is dismissed without unlocking
+  ///
+  /// In en, this message translates to:
+  /// **'Enter PIN'**
+  String get journalLockedPromptCta;
+
+  /// G-11/G-13 shown when the list or calendar fails to load for an ordinary (non-re-lock) reason
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load your journal.'**
+  String get journalLoadFailedMessage;
+
+  /// G-11/G-13 retry action on the load-failed block
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get journalRetryCta;
+
+  /// Calendar weekday header abbreviation, Sunday
+  ///
+  /// In en, this message translates to:
+  /// **'Su'**
+  String get journalCalendarWeekdaySu;
+
+  /// Calendar weekday header abbreviation, Monday
+  ///
+  /// In en, this message translates to:
+  /// **'Mo'**
+  String get journalCalendarWeekdayMo;
+
+  /// Calendar weekday header abbreviation, Tuesday
+  ///
+  /// In en, this message translates to:
+  /// **'Tu'**
+  String get journalCalendarWeekdayTu;
+
+  /// Calendar weekday header abbreviation, Wednesday
+  ///
+  /// In en, this message translates to:
+  /// **'We'**
+  String get journalCalendarWeekdayWe;
+
+  /// Calendar weekday header abbreviation, Thursday
+  ///
+  /// In en, this message translates to:
+  /// **'Th'**
+  String get journalCalendarWeekdayTh;
+
+  /// Calendar weekday header abbreviation, Friday
+  ///
+  /// In en, this message translates to:
+  /// **'Fr'**
+  String get journalCalendarWeekdayFr;
+
+  /// Calendar weekday header abbreviation, Saturday
+  ///
+  /// In en, this message translates to:
+  /// **'Sa'**
+  String get journalCalendarWeekdaySa;
+
+  /// G-13 shown under the calendar when the selected day has no entries
+  ///
+  /// In en, this message translates to:
+  /// **'No entries for this day.'**
+  String get journalCalendarDayEntriesEmpty;
+
+  /// G-14/G-15 write app-bar title
+  ///
+  /// In en, this message translates to:
+  /// **'Write Journal'**
+  String get journalComposeWriteTitle;
+
+  /// G-16 edit app-bar title
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Journal'**
+  String get journalComposeEditTitle;
+
+  /// G-14..G-16 top-bar save action
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get journalComposeSave;
+
+  /// G-14..G-16 title field placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get journalComposeTitlePlaceholder;
+
+  /// G-14..G-16 body field placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'Write what\'s on your mind...'**
+  String get journalComposeBodyPlaceholder;
+
+  /// G-17 detail app-bar title
+  ///
+  /// In en, this message translates to:
+  /// **'View Journal'**
+  String get journalDetailTitle;
+
+  /// G-17 bottom action opening the edit flow
+  ///
+  /// In en, this message translates to:
+  /// **'Edit journal'**
+  String get journalDetailEditCta;
+
+  /// G-20 delete-confirm modal title
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Entry?'**
+  String get journalDeleteConfirmTitle;
+
+  /// G-20 delete-confirm modal description
+  ///
+  /// In en, this message translates to:
+  /// **'This entry will be permanently deleted from your journal. This can\'t be undone.'**
+  String get journalDeleteConfirmDescription;
+
+  /// G-20 delete-confirm modal CTA that dismisses the modal
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get journalDeleteConfirmCancelCta;
+
+  /// G-20 delete-confirm modal CTA that deletes the entry
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get journalDeleteConfirmCta;
+
+  /// G-21 save-confirm modal title
+  ///
+  /// In en, this message translates to:
+  /// **'Journal saved'**
+  String get journalSaveConfirmTitle;
+
+  /// G-21 save-confirm modal description
+  ///
+  /// In en, this message translates to:
+  /// **'Your reflection is ready whenever you\'d like to revisit it.'**
+  String get journalSaveConfirmDescription;
+
+  /// G-21 save-confirm modal primary CTA opening the saved entry
+  ///
+  /// In en, this message translates to:
+  /// **'View Journal'**
+  String get journalSaveConfirmSaveCta;
+
+  /// G-21 save-confirm modal secondary CTA returning to the list
+  ///
+  /// In en, this message translates to:
+  /// **'Back to list'**
+  String get journalSaveConfirmDiscardCta;
+
+  /// G-22 cancel modal title
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this journal entry?'**
+  String get journalCancelTitle;
+
+  /// G-22 cancel modal description
+  ///
+  /// In en, this message translates to:
+  /// **'If you discard this entry, your unsaved changes will be lost.'**
+  String get journalCancelDescription;
+
+  /// G-22 cancel modal secondary CTA that dismisses the modal
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Writing'**
+  String get journalCancelKeepWritingCta;
+
+  /// G-22 cancel modal primary CTA that discards the draft
+  ///
+  /// In en, this message translates to:
+  /// **'Discard entry'**
+  String get journalCancelDiscardCta;
+
+  /// Message shown when the journal is saved successfully
+  ///
+  /// In en, this message translates to:
+  /// **'Your journal has been saved successfully.'**
+  String get journalSaveSuccessMessage;
+
+  /// Message shown when the journal body is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Journal body cannot be empty.'**
+  String get journalBodyCannotBeEmpty;
+
+  /// Message shown when the journal title is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Journal title cannot be empty.'**
+  String get journalTitleCannotBeEmpty;
+
+  /// No description provided for @deleteJournalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Journal'**
+  String get deleteJournalLabel;
 
   /// Ask letter inbox title
   ///
@@ -1649,7 +3157,7 @@ abstract class AppLocalizations {
   /// Supporting copy shown when the conversation list has no entries
   ///
   /// In en, this message translates to:
-  /// **'Every meaningful question deserves thoughtful reflection. Send your first question and await the Priest\'s response.'**
+  /// **'Send your first question to receive a response from The Priest.'**
   String get conversationListEmptyDescription;
 
   /// Primary action that opens the conversation composer
@@ -1661,7 +3169,7 @@ abstract class AppLocalizations {
   /// Supporting copy shown in the empty conversation composer
   ///
   /// In en, this message translates to:
-  /// **'Share what you’re wondering about. The Priest will look to your chart for insight and guidance.'**
+  /// **'Share what\'s on your mind. The Priest will use your chart to offer context and guidance.'**
   String get conversationComposeDescription;
 
   /// Placeholder for the conversation composer question field
@@ -1715,7 +3223,7 @@ abstract class AppLocalizations {
   /// Status label shown beside the animated dots before an assistant answer has produced any text
   ///
   /// In en, this message translates to:
-  /// **'Looking to your chart for insight and guidance'**
+  /// **'Reviewing your chart for context and guidance'**
   String get conversationDetailChartGuidanceLabel;
 
   /// Footer shown below an assistant response that ended before completion
@@ -1896,7 +3404,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLegalsSectionTitle.
   ///
   /// In en, this message translates to:
-  /// **'LEGALS'**
+  /// **'LEGAL'**
   String get settingsLegalsSectionTitle;
 
   /// No description provided for @settingsTermsAndConditionsTitle.
@@ -1950,7 +3458,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateSuccess.
   ///
   /// In en, this message translates to:
-  /// **'Update successfully'**
+  /// **'Updated successfully.'**
   String get updateSuccess;
 
   /// No description provided for @logoutConfirmTitle.
@@ -2058,13 +3566,13 @@ abstract class AppLocalizations {
   /// E1 intro screen, first paragraph
   ///
   /// In en, this message translates to:
-  /// **'An accurate birth time is the ultimate key to unlocking your natal chart and Life map.'**
+  /// **'An accurate birth time helps improve the precision of your birth chart and Life Map.'**
   String get rectificationIntroParagraph1;
 
   /// E1 intro screen, second paragraph
   ///
   /// In en, this message translates to:
-  /// **'Our AI uses the ancient Rectification method, cross-referencing major life events to pinpoint the exact moment you were born.'**
+  /// **'Our AI compares important past life events to estimate the birth time that best fits the available information.'**
   String get rectificationIntroParagraph2;
 
   /// E1 intro screen promo box (REQ-RECT-01, first-session-free)
@@ -2181,11 +3689,11 @@ abstract class AppLocalizations {
   /// **'Continue'**
   String get rectificationScreeningContinueButton;
 
-  /// Q&A screen eyebrow; the "answered/max" counter is an SRS-driven addition with no Figma source (G-02/G-03, REQ-RECT-05)
+  /// No description provided for @rectificationQaStepLabel.
   ///
   /// In en, this message translates to:
-  /// **'STEP 2/2: INFORMATION · {answered}/{max}'**
-  String rectificationQaStepLabel(int answered, int max);
+  /// **'STEP 2/2: INFORMATION'**
+  String get rectificationQaStepLabel;
 
   /// First user bubble on the Q&A screen, recapping a case-1 screening selection with the picked local HH:MM. No Figma source — the summary exists so the user sees their own message before the engine's first turn arrives
   ///
@@ -2214,7 +3722,7 @@ abstract class AppLocalizations {
   /// Q&A assistant persona subtitle
   ///
   /// In en, this message translates to:
-  /// **'Analyzing your star chart'**
+  /// **'Analyzing your birth chart'**
   String get rectificationQaPriestSubtitle;
 
   /// Q&A composer text-field placeholder
@@ -2298,7 +3806,7 @@ abstract class AppLocalizations {
   /// N-RECT-02 in-app toast shown after a successful apply (REQ-RECT-02)
   ///
   /// In en, this message translates to:
-  /// **'🎉 Life map unlocked! You have 2 days left to change your option for free.'**
+  /// **'🎉 Life Map unlocked! You have 2 days to switch to another option for free.'**
   String get rectificationApplyToastSuccess;
 
   /// E8 swap list promo-box label (Figma copy: "Thời gian chỉnh sửa còn lại")
@@ -2352,7 +3860,7 @@ abstract class AppLocalizations {
   /// Current Subscription screen app-bar description (Figma 601:9973)
   ///
   /// In en, this message translates to:
-  /// **'Select the archetype that guides your cosmic interpretation'**
+  /// **'Manage your plan and see what\'s included'**
   String get currentSubscriptionSubtitle;
 
   /// Plan name on the subscription card for the monthly product
@@ -2418,7 +3926,7 @@ abstract class AppLocalizations {
   /// Closing note inside the subscription card (Figma 601:10140)
   ///
   /// In en, this message translates to:
-  /// **'Your celestial guide is fully unlocked. Thank you for supporting your astronomical journey.'**
+  /// **'Your Pro access is fully active. Thanks for being part of Lifelight.'**
   String get currentSubscriptionThanks;
 
   /// Section heading above the Pro feature list (Figma 601:10144)
@@ -2442,19 +3950,19 @@ abstract class AppLocalizations {
   /// Vedic-mode Pro feature line (Figma 669:8702)
   ///
   /// In en, this message translates to:
-  /// **'Deep cosmic birth chart insights'**
+  /// **'In-depth birth chart readings'**
   String get vedicProDeepBirthChartInsights;
 
   /// Vedic-mode Pro feature line (Figma 669:8705)
   ///
   /// In en, this message translates to:
-  /// **'Priority Astrologer support & guidance'**
+  /// **'Priority astrologer support and guidance'**
   String get vedicProPriorityAstrologerSupport;
 
   /// Vedic-mode Pro feature line (Figma 669:8708)
   ///
   /// In en, this message translates to:
-  /// **'Complete ad-free serenity environment'**
+  /// **'Ad-free experience'**
   String get vedicProAdFreeEnvironment;
 
   /// Vedic-mode Pro feature line (Figma 669:8711)
@@ -2462,6 +3970,553 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Encrypted offline journal backup & sync'**
   String get vedicProEncryptedJournalBackup;
+
+  /// No description provided for @journalSignInToReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In to Reset'**
+  String get journalSignInToReset;
+
+  /// No description provided for @journalResetSuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your PIN Has Been Reset'**
+  String get journalResetSuccessTitle;
+
+  /// No description provided for @journalResetSuccessDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your new PIN is ready. You can now open your journal with it.'**
+  String get journalResetSuccessDescription;
+
+  /// No description provided for @journalResetSuccessSettingsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your journal PIN has been updated. Use your new PIN the next time you unlock your journal.'**
+  String get journalResetSuccessSettingsDescription;
+
+  /// No description provided for @journalBackToSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Settings'**
+  String get journalBackToSettings;
+
+  /// No description provided for @userNotAuthenticated.
+  ///
+  /// In en, this message translates to:
+  /// **'User not authenticated'**
+  String get userNotAuthenticated;
+
+  /// No description provided for @commonSendFailedRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Send failed, retry'**
+  String get commonSendFailedRetry;
+
+  /// No description provided for @commonSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending'**
+  String get commonSending;
+
+  /// No description provided for @freeSwapRemainingDayCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 day} other {{count} days}}'**
+  String freeSwapRemainingDayCount(int count);
+
+  /// No description provided for @freeSwapRemainingHourCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 hour} other {{count} hours}}'**
+  String freeSwapRemainingHourCount(int count);
+
+  /// No description provided for @freeSwapRemainingDaysAndHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} {hours}'**
+  String freeSwapRemainingDaysAndHours(String days, String hours);
+
+  /// No description provided for @recoverCosmicAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recover Cosmic Access'**
+  String get recoverCosmicAccessTitle;
+
+  /// No description provided for @recoverCosmicAccessDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Already purchased Pro on this App Store account or a previous device? Tap below to restore and verify your purchases.'**
+  String get recoverCosmicAccessDescription;
+
+  /// No description provided for @synastryWindowOneYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Next 1 year'**
+  String get synastryWindowOneYear;
+
+  /// No description provided for @synastryWindowThreeYears.
+  ///
+  /// In en, this message translates to:
+  /// **'± 3 years'**
+  String get synastryWindowThreeYears;
+
+  /// No description provided for @synastryWindowSevenYears.
+  ///
+  /// In en, this message translates to:
+  /// **'Next 7 years'**
+  String get synastryWindowSevenYears;
+
+  /// No description provided for @synastryEmptyProfiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a partner to discover your compatibility.'**
+  String get synastryEmptyProfiles;
+
+  /// No description provided for @synastryAddProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Add partner'**
+  String get synastryAddProfile;
+
+  /// No description provided for @synastryIntentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Relationship intention'**
+  String get synastryIntentLabel;
+
+  /// No description provided for @synastryIntentLove.
+  ///
+  /// In en, this message translates to:
+  /// **'Love'**
+  String get synastryIntentLove;
+
+  /// No description provided for @synastryIntentFriendship.
+  ///
+  /// In en, this message translates to:
+  /// **'Friendship'**
+  String get synastryIntentFriendship;
+
+  /// No description provided for @synastryIntentPartnership.
+  ///
+  /// In en, this message translates to:
+  /// **'Partnership'**
+  String get synastryIntentPartnership;
+
+  /// No description provided for @synastrySubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore compatibility'**
+  String get synastrySubmit;
+
+  /// No description provided for @synastryRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Readings remaining: {count}'**
+  String synastryRemaining(int count);
+
+  /// No description provided for @synastryScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chart Compatibility'**
+  String get synastryScreenTitle;
+
+  /// No description provided for @synastryScreenSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare two birth charts using Kundli Milan principles to explore patterns of compatibility between you.'**
+  String get synastryScreenSubtitle;
+
+  /// No description provided for @synastryOwnChartLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chart'**
+  String get synastryOwnChartLabel;
+
+  /// No description provided for @synastryPartnerChartLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Their chart'**
+  String get synastryPartnerChartLabel;
+
+  /// No description provided for @synastryAddChartAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get synastryAddChartAction;
+
+  /// No description provided for @synastryFeatureCompatibilityPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Compatibility points'**
+  String get synastryFeatureCompatibilityPoints;
+
+  /// No description provided for @synastryFeaturePlanetaryConjunctions.
+  ///
+  /// In en, this message translates to:
+  /// **'Planetary conjunctions'**
+  String get synastryFeaturePlanetaryConjunctions;
+
+  /// No description provided for @synastryFeatureKarmicBonding.
+  ///
+  /// In en, this message translates to:
+  /// **'Spiritual and karmic bonding indicators'**
+  String get synastryFeatureKarmicBonding;
+
+  /// No description provided for @synastryFeatureSealedRemedies.
+  ///
+  /// In en, this message translates to:
+  /// **'Sealed astrological remedies from The Priest'**
+  String get synastryFeatureSealedRemedies;
+
+  /// No description provided for @synastryHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Partners you\'ve checked'**
+  String get synastryHistoryTitle;
+
+  /// Free-tier saved-partner cap; tapping this opens the paywall
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve reached the {count}-profile limit on the Free plan. Upgrade to add more.'**
+  String synastryProfileCapFree(int count);
+
+  /// Pro-tier saved-partner cap; informational only, must not imply a purchasable slot
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve reached the {count}-profile limit on the Pro plan.'**
+  String synastryProfileCapPro(int count);
+
+  /// No description provided for @synastryReadingPendingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyzing'**
+  String get synastryReadingPendingLabel;
+
+  /// No description provided for @synastryBirthDateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'DD / MM / YYYY'**
+  String get synastryBirthDateHint;
+
+  /// No description provided for @synastryBirthTimeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'HH : MM'**
+  String get synastryBirthTimeHint;
+
+  /// No description provided for @synastryWindowLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading window'**
+  String get synastryWindowLabel;
+
+  /// No description provided for @synastrySheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a new person'**
+  String get synastrySheetTitle;
+
+  /// No description provided for @synastrySheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter birth details accurately for precise Ashtakoota compatibility calculations.'**
+  String get synastrySheetSubtitle;
+
+  /// No description provided for @synastryBirthDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth'**
+  String get synastryBirthDateLabel;
+
+  /// No description provided for @synastryBirthTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time of birth'**
+  String get synastryBirthTimeLabel;
+
+  /// No description provided for @synastrySaveProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Save partner'**
+  String get synastrySaveProfile;
+
+  /// No description provided for @synastryPendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyzing compatibility...'**
+  String get synastryPendingTitle;
+
+  /// No description provided for @synastryPendingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The Priest is reading both birth charts. You\'ll be notified when it\'s ready.'**
+  String get synastryPendingSubtitle;
+
+  /// Message shown to the user when they successfully purchase a Pro plan.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Lifelight Pro'**
+  String get welcomeToPro;
+
+  /// No description provided for @synastryLockedLeadIn.
+  ///
+  /// In en, this message translates to:
+  /// **'The rest of this letter is still sealed'**
+  String get synastryLockedLeadIn;
+
+  /// Deliberately generic, non-informational filler text rendered blurred to illegibility beneath the real Free-tier teaser. It is never real reading content and must not be treated as translatable narrative or as data — its only purpose is to suggest more text exists below the blur.
+  ///
+  /// In en, this message translates to:
+  /// **'The alignment of distant planets continues to shift in patterns that ancient charts have long described in general terms. Such movements are often associated with themes of growth, timing, and connection between two people. Readers have traditionally used this kind of passage to reflect on the broader rhythms shaping a relationship.'**
+  String get synastryLockedMockFiller;
+
+  /// No description provided for @synastryViewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'View synastry'**
+  String get synastryViewLabel;
+
+  /// No description provided for @synastryLockedUnlockButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock the full letter'**
+  String get synastryLockedUnlockButton;
+
+  /// No description provided for @synastryLockedProSupportingLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to Pro to read the whole compatibility reading'**
+  String get synastryLockedProSupportingLine;
+
+  /// No description provided for @synastryLettersScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Letters'**
+  String get synastryLettersScreenTitle;
+
+  /// No description provided for @synastryLettersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No compatibility letters yet. Explore Synastry to start one.'**
+  String get synastryLettersEmpty;
+
+  /// No description provided for @synastryLettersErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load your letters.'**
+  String get synastryLettersErrorTitle;
+
+  /// No description provided for @synastryLettersErrorDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get synastryLettersErrorDescription;
+
+  /// No description provided for @synastryLettersRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get synastryLettersRetry;
+
+  /// Sealed S-10-02 row headline; never accompanied by resultText
+  ///
+  /// In en, this message translates to:
+  /// **'Compatibility letter — {intent} with {name}'**
+  String synastryLetterSealedPreview(String intent, String name);
+
+  /// No description provided for @synastryLetterStateSealed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sealed'**
+  String get synastryLetterStateSealed;
+
+  /// No description provided for @synastryLetterStateOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened'**
+  String get synastryLetterStateOpened;
+
+  /// No description provided for @synastryLetterStateLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan has expired. Upgrade again to unlock this letter.'**
+  String get synastryLetterStateLocked;
+
+  /// No description provided for @synastryResultScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Synastry Result'**
+  String get synastryResultScreenTitle;
+
+  /// No description provided for @synastryResultSealedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to open your reading'**
+  String get synastryResultSealedTitle;
+
+  /// No description provided for @synastryResultSealedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover what the stars reveal about your connection.'**
+  String get synastryResultSealedSubtitle;
+
+  /// No description provided for @synastryResultOpenErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to open this letter.'**
+  String get synastryResultOpenErrorTitle;
+
+  /// No description provided for @synastryReadingScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Compatibility Letter'**
+  String get synastryReadingScreenTitle;
+
+  /// No description provided for @synastryReadingTabOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get synastryReadingTabOverview;
+
+  /// No description provided for @synastryReadingTabScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Compatibility Score'**
+  String get synastryReadingTabScore;
+
+  /// No description provided for @synastryReadingHighlightsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading Highlights'**
+  String get synastryReadingHighlightsHeading;
+
+  /// No description provided for @synastryReadingKootaHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Ashta Koota Details (8 Kootas)'**
+  String get synastryReadingKootaHeading;
+
+  /// No description provided for @synastryReadingLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This letter is locked'**
+  String get synastryReadingLockedTitle;
+
+  /// No description provided for @synastryReadingLockedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to Pro to read this compatibility letter again.'**
+  String get synastryReadingLockedDescription;
+
+  /// No description provided for @synastryReadingTightConjunctionsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Tight Conjunctions'**
+  String get synastryReadingTightConjunctionsHeading;
+
+  /// No description provided for @synastryReadingOverviewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Astrological Synastry Overview'**
+  String get synastryReadingOverviewLabel;
+
+  /// F-07a synastry overview headline, bound to SynastryLagnaComparison.signA/signB and the resolved partner name
+  ///
+  /// In en, this message translates to:
+  /// **'Your Ascendant is in {signA}; {partnerName}\'s Ascendant is in {signB}'**
+  String synastryReadingOverviewHeadline(
+    String signA,
+    String partnerName,
+    String signB,
+  );
+
+  /// F-07a synastry overview supporting line; relationship is the localized SynastryLordRelationship (or same-sign) label
+  ///
+  /// In en, this message translates to:
+  /// **'Ascendant lord relationship with {partnerName}: {relationship}'**
+  String synastryReadingOverviewSupportingLine(
+    String partnerName,
+    String relationship,
+  );
+
+  /// No description provided for @synastryLordRelationshipSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Same lord'**
+  String get synastryLordRelationshipSame;
+
+  /// No description provided for @synastryLordRelationshipFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Friendly lords'**
+  String get synastryLordRelationshipFriend;
+
+  /// No description provided for @synastryLordRelationshipEnemy.
+  ///
+  /// In en, this message translates to:
+  /// **'Adversarial lords'**
+  String get synastryLordRelationshipEnemy;
+
+  /// No description provided for @synastryLordRelationshipNeutral.
+  ///
+  /// In en, this message translates to:
+  /// **'Neutral lords'**
+  String get synastryLordRelationshipNeutral;
+
+  /// No description provided for @synastryReadingLagnaSameSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Same Ascendant sign'**
+  String get synastryReadingLagnaSameSign;
+
+  /// F-07b title for the dasha timeline card (Figma 461:9509)
+  ///
+  /// In en, this message translates to:
+  /// **'Lunar Mansions Path'**
+  String get synastryReadingLunarMansionsHeading;
+
+  /// F-07b legend label for SynastryDashaTag.supportive periods
+  ///
+  /// In en, this message translates to:
+  /// **'Favorable'**
+  String get synastryDashaTagSupportive;
+
+  /// F-07b legend label for SynastryDashaTag.neutral periods
+  ///
+  /// In en, this message translates to:
+  /// **'Neutral'**
+  String get synastryDashaTagNeutral;
+
+  /// F-07b legend label for SynastryDashaTag.caution periods
+  ///
+  /// In en, this message translates to:
+  /// **'Caution'**
+  String get synastryDashaTagCaution;
+
+  /// F-07a strength phrase for a tight conjunction under 1 degree of orb
+  ///
+  /// In en, this message translates to:
+  /// **'Exceptionally strong'**
+  String get synastryConjunctionStrengthExact;
+
+  /// F-07a strength phrase for a tight conjunction between 1 and 3 degrees of orb
+  ///
+  /// In en, this message translates to:
+  /// **'Strong pull'**
+  String get synastryConjunctionStrengthStrong;
+
+  /// F-07a strength phrase for a tight conjunction of 3 degrees of orb or wider
+  ///
+  /// In en, this message translates to:
+  /// **'Steady influence'**
+  String get synastryConjunctionStrengthModerate;
+
+  /// No description provided for @synastrySubmissionSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile created successfully'**
+  String get synastrySubmissionSuccess;
 }
 
 class _AppLocalizationsDelegate

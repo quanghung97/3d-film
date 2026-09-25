@@ -12,7 +12,7 @@ import 'package:lifelight/data/core/api_response.dart';
 /// When an authenticated request returns 401:
 /// 1. Bail out unless the business code means the session itself is dead —
 ///    see [AppErrorCodeConstants.requiresForceLogout].
-/// 2. Try to refresh the session once.
+/// 2. For revocation/reuse, force logout immediately; otherwise refresh once.
 /// 3. Persist the new tokens.
 /// 4. Retry the failed request once.
 /// 5. Only once refresh and retry have both failed, clear the tokens, cancel
@@ -132,6 +132,35 @@ class TokenInterceptor extends Interceptor {
     // the session intact — refreshing or signing out would be wrong.
     final errorCode = _businessCodeOf(err.response?.data);
     if (!AppErrorCodeConstants.requiresForceLogout(errorCode)) {
+      handler.next(err);
+      return;
+    }
+
+    // A refresh rotates the server session, so a request still in flight with
+    // its old access token can receive AUTH-009 after a new token was stored.
+    // Retry that request once with the current token instead of evicting the
+    // freshly refreshed session. AUTH-010 (refresh reuse) is always terminal.
+    if (errorCode == AppErrorCodeConstants.sessionRevoked) {
+      final currentToken = await getAccessToken();
+      final sentToken = request.headers['Authorization'];
+      if (request.extra[_retryKey] != true &&
+          currentToken.isNotEmpty &&
+          sentToken is String &&
+          sentToken.startsWith('Bearer ') &&
+          sentToken != 'Bearer $currentToken') {
+        try {
+          handler.resolve(
+            await _retryRequest(request, accessToken: currentToken),
+          );
+        } on DioException catch (retryError) {
+          handler.next(retryError);
+        }
+        return;
+      }
+    }
+    if (errorCode == AppErrorCodeConstants.sessionRevoked ||
+        errorCode == AppErrorCodeConstants.refreshTokenReuse) {
+      await _forceLogout(errorCode);
       handler.next(err);
       return;
     }

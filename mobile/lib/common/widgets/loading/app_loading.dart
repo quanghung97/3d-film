@@ -14,7 +14,7 @@ class AppLoading extends StatelessWidget {
   final double size;
   final Color? glowColor;
 
-  const AppLoading({super.key, this.size = 70, this.glowColor});
+  const AppLoading({super.key, this.size = 24, this.glowColor});
 
   /// Shows the app-wide, non-dismissible loading dialog.
   static void show() => AppLoadingDialog.show();
@@ -26,7 +26,9 @@ class AppLoading extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const Expanded(child: Center(child: AppCircularProgress())),
+        Expanded(
+          child: Center(child: AppCircularProgress(size: size)),
+        ),
         if (kDebugMode)
           TextButton(
             key: AppLoadingKey.hideButton,

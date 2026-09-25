@@ -3,16 +3,21 @@ import { EntityManager, LockMode } from '@mikro-orm/postgresql';
 import { UniqueConstraintViolationException } from '@mikro-orm/core';
 
 import { AppException } from '@common/exceptions';
+import type { SynastryEntitlementTransition } from '@common/security/synastry-entitlement-transition';
 import {
   ENTITLEMENT_READER,
   type EntitlementReader,
-  type EntitlementTier,
 } from '@common/security/entitlement-reader';
 
 import { SynastryWallet } from '../entities/synastry-wallet.entity';
 import { SynastryProfile } from '../entities/synastry-profile.entity';
 import { SynastryTurn } from '../entities/synastry-turn.entity';
-import { SynastryTurnStatus, SynastryProfileStatus } from '../enums';
+import {
+  SynastryTurnStatus,
+  SynastryProfileStatus,
+  SynastryTier,
+} from '../enums';
+import { SynastryWalletDto } from '../dto';
 import {
   SYNASTRY_FREE_PROFILE_CAP,
   SYNASTRY_FREE_TURN_CAP,
@@ -44,7 +49,7 @@ import {
  * transaction, so this is safe to call from inside `SynastryReplyJob` too.
  */
 @Injectable()
-export class SynastryWalletService {
+export class SynastryWalletService implements SynastryEntitlementTransition {
   constructor(
     private readonly em: EntityManager,
     @Optional()
@@ -87,19 +92,39 @@ export class SynastryWalletService {
     return wallet;
   }
 
-  private async tier(userId: string): Promise<EntitlementTier> {
-    if (!this.entitlement) return 'free';
-    return this.entitlement.getTier(userId);
+  private async tier(userId: string): Promise<SynastryTier> {
+    if (!this.entitlement) return SynastryTier.FREE;
+    const tier = (await this.entitlement.getTier(userId)) as string;
+    return tier === SynastryTier.PRO ? SynastryTier.PRO : SynastryTier.FREE;
   }
 
   private async turnCap(userId: string): Promise<number> {
     const t = await this.tier(userId);
-    return t === 'free' ? SYNASTRY_FREE_TURN_CAP : SYNASTRY_PAID_TURN_CAP;
+    return t === SynastryTier.FREE
+      ? SYNASTRY_FREE_TURN_CAP
+      : SYNASTRY_PAID_TURN_CAP;
   }
 
   private async profileCap(userId: string): Promise<number> {
     const t = await this.tier(userId);
-    return t === 'free' ? SYNASTRY_FREE_PROFILE_CAP : SYNASTRY_PAID_PROFILE_CAP;
+    return t === SynastryTier.FREE
+      ? SYNASTRY_FREE_PROFILE_CAP
+      : SYNASTRY_PAID_PROFILE_CAP;
+  }
+
+  /** Returns the mobile-facing wallet controls and current accumulated balance. */
+  async getSnapshot(userId: string): Promise<SynastryWalletDto> {
+    const wallet = await this.ensureWallet(userId);
+    const tier = await this.tier(userId);
+    const turnGrant =
+      tier === SynastryTier.FREE
+        ? SYNASTRY_FREE_TURN_CAP
+        : SYNASTRY_PAID_TURN_CAP;
+    const profileCap =
+      tier === SynastryTier.FREE
+        ? SYNASTRY_FREE_PROFILE_CAP
+        : SYNASTRY_PAID_PROFILE_CAP;
+    return SynastryWalletDto.fromEntity(wallet, tier, turnGrant, profileCap);
   }
 
   /**
@@ -112,6 +137,7 @@ export class SynastryWalletService {
   private async lockedWallet(
     tx: EntityManager,
     userId: string,
+    initialTurnsRemaining?: number,
   ): Promise<SynastryWallet> {
     const existing = await tx.findOne(
       SynastryWallet,
@@ -123,7 +149,7 @@ export class SynastryWalletService {
       SynastryWallet,
       {
         userId,
-        turnsRemaining: await this.turnCap(userId),
+        turnsRemaining: initialTurnsRemaining ?? (await this.turnCap(userId)),
         profilesUsed: 0,
       },
       { partial: true },
@@ -221,33 +247,98 @@ export class SynastryWalletService {
    * 1-profile allowance).
    */
   async applyDropLock(userId: string): Promise<void> {
-    const wallet = await this.ensureWallet(userId);
-    wallet.contentLocked = true;
-
     const cap = await this.profileCap(userId);
-    const profiles = await this.em.find(
-      SynastryProfile,
-      { userId },
-      { orderBy: { createdAt: 'DESC' } },
-    );
-    for (const p of profiles.slice(cap)) {
-      p.status = SynastryProfileStatus.LOCKED;
-    }
-    await this.em.flush();
+    await this.em.transactional(async (tx) => {
+      await this.applyDropLockInTransaction(tx, userId, cap);
+    });
   }
 
   /** Subscription repurchased after a gap — unlock everything. */
   async applyRepurchaseUnlock(userId: string): Promise<void> {
-    const wallet = await this.ensureWallet(userId);
-    wallet.contentLocked = false;
-
-    const profiles = await this.em.find(SynastryProfile, {
-      userId,
-      status: SynastryProfileStatus.LOCKED,
+    await this.em.transactional(async (tx) => {
+      await this.applyRepurchaseUnlockInTransaction(tx, userId);
     });
-    for (const p of profiles) {
-      p.status = SynastryProfileStatus.ACTIVE;
+  }
+
+  /**
+   * Applies a Store projection's entitlement transition in its transaction.
+   * The port deliberately receives the transaction manager so payment's
+   * canonical projection and Synastry state commit (or roll back) together.
+   */
+  async apply(
+    tx: EntityManager,
+    transition: {
+      previousOwnerId?: string | null;
+      previousEntitling: boolean;
+      nextOwnerId?: string | null;
+      nextEntitling: boolean;
+    },
+  ): Promise<void> {
+    const previousOwnerId = transition.previousOwnerId || undefined;
+    const nextOwnerId = transition.nextOwnerId || undefined;
+
+    if (
+      previousOwnerId &&
+      transition.previousEntitling &&
+      (!transition.nextEntitling || previousOwnerId !== nextOwnerId)
+    ) {
+      await this.applyDropLockInTransaction(
+        tx,
+        previousOwnerId,
+        SYNASTRY_FREE_PROFILE_CAP,
+      );
     }
-    await this.em.flush();
+    if (
+      nextOwnerId &&
+      transition.nextEntitling &&
+      (!transition.previousEntitling || previousOwnerId !== nextOwnerId)
+    ) {
+      await this.applyRepurchaseUnlockInTransaction(tx, nextOwnerId);
+    }
+  }
+
+  private async applyDropLockInTransaction(
+    tx: EntityManager,
+    userId: string,
+    cap: number,
+  ): Promise<void> {
+    const wallet = await this.lockedWallet(tx, userId, SYNASTRY_FREE_TURN_CAP);
+    wallet.contentLocked = true;
+    const [profiles, turns] = await Promise.all([
+      tx.find(SynastryProfile, { userId }, { orderBy: { createdAt: 'DESC' } }),
+      tx.find(SynastryTurn, {
+        userId,
+        status: {
+          $in: [
+            SynastryTurnStatus.ANSWERED_SEALED,
+            SynastryTurnStatus.ANSWERED_OPENED,
+          ],
+        },
+      }),
+    ]);
+    for (const profile of profiles.slice(cap)) {
+      profile.status = SynastryProfileStatus.LOCKED;
+    }
+    for (const turn of turns) turn.contentLocked = true;
+    await tx.flush();
+  }
+
+  private async applyRepurchaseUnlockInTransaction(
+    tx: EntityManager,
+    userId: string,
+  ): Promise<void> {
+    const wallet = await this.lockedWallet(tx, userId, SYNASTRY_PAID_TURN_CAP);
+    wallet.contentLocked = false;
+    const [profiles, turns] = await Promise.all([
+      tx.find(SynastryProfile, {
+        userId,
+        status: SynastryProfileStatus.LOCKED,
+      }),
+      tx.find(SynastryTurn, { userId, contentLocked: true }),
+    ]);
+    for (const profile of profiles)
+      profile.status = SynastryProfileStatus.ACTIVE;
+    for (const turn of turns) turn.contentLocked = false;
+    await tx.flush();
   }
 }

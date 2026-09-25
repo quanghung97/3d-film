@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'birth_place_response.dart';
@@ -9,6 +9,7 @@ part of 'birth_place_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -19,7 +20,8 @@ mixin _$BirthPlaceResponse {
  int get placeId;/// Human-readable place and region label returned as `displayName`.
  String get displayName;/// Latitude in decimal degrees used for chart calculation.
  double get latitude;/// Longitude in decimal degrees used for chart calculation.
- double get longitude;/// Normalized city/town/village name when available.
+ double get longitude;/// IANA timezone derived from coordinates; omitted by older backends.
+ String? get timezone;/// Normalized city/town/village name when available.
  String? get city;/// Country name when available.
  String? get country;
 /// Create a copy of BirthPlaceResponse
@@ -34,16 +36,21 @@ $BirthPlaceResponseCopyWith<BirthPlaceResponse> get copyWith => _$BirthPlaceResp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is BirthPlaceResponse&&(identical(other.placeId, placeId) || other.placeId == placeId)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.city, city) || other.city == city)&&(identical(other.country, country) || other.country == country));
+  final _this = this as BirthPlaceResponse;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is BirthPlaceResponse&&(identical(other.placeId, _this.placeId) || other.placeId == _this.placeId)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.latitude, _this.latitude) || other.latitude == _this.latitude)&&(identical(other.longitude, _this.longitude) || other.longitude == _this.longitude)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.city, _this.city) || other.city == _this.city)&&(identical(other.country, _this.country) || other.country == _this.country));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,placeId,displayName,latitude,longitude,city,country);
+int get hashCode {
+  final _this = this as BirthPlaceResponse;
+  return Object.hash(runtimeType,_this.placeId,_this.displayName,_this.latitude,_this.longitude,_this.timezone,_this.city,_this.country);
+}
 
 @override
 String toString() {
-  return 'BirthPlaceResponse(placeId: $placeId, displayName: $displayName, latitude: $latitude, longitude: $longitude, city: $city, country: $country)';
+  final _this = this as BirthPlaceResponse;
+  return 'BirthPlaceResponse(placeId: ${_this.placeId}, displayName: ${_this.displayName}, latitude: ${_this.latitude}, longitude: ${_this.longitude}, timezone: ${_this.timezone}, city: ${_this.city}, country: ${_this.country})';
 }
 
 
@@ -54,7 +61,7 @@ abstract mixin class $BirthPlaceResponseCopyWith<$Res>  {
   factory $BirthPlaceResponseCopyWith(BirthPlaceResponse value, $Res Function(BirthPlaceResponse) _then) = _$BirthPlaceResponseCopyWithImpl;
 @useResult
 $Res call({
- int placeId, String displayName, double latitude, double longitude, String? city, String? country
+ int placeId, String displayName, double latitude, double longitude, String? timezone, String? city, String? country
 });
 
 
@@ -71,13 +78,14 @@ class _$BirthPlaceResponseCopyWithImpl<$Res>
 
 /// Create a copy of BirthPlaceResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? placeId = null,Object? displayName = null,Object? latitude = null,Object? longitude = null,Object? city = freezed,Object? country = freezed,}) {
-  return _then(_self.copyWith(
+@pragma('vm:prefer-inline') @override $Res call({Object? placeId = null,Object? displayName = null,Object? latitude = null,Object? longitude = null,Object? timezone = freezed,Object? city = freezed,Object? country = freezed,}) {
+  return _then(BirthPlaceResponse(
 placeId: null == placeId ? _self.placeId : placeId // ignore: cast_nullable_to_non_nullable
 as int,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String,latitude: null == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
 as double,longitude: null == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
-as double,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
+as double,timezone: freezed == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
+as String?,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
 as String?,country: freezed == country ? _self.country : country // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
@@ -164,10 +172,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int placeId,  String displayName,  double latitude,  double longitude,  String? city,  String? country)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int placeId,  String displayName,  double latitude,  double longitude,  String? timezone,  String? city,  String? country)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _BirthPlaceResponse() when $default != null:
-return $default(_that.placeId,_that.displayName,_that.latitude,_that.longitude,_that.city,_that.country);case _:
+return $default(_that.placeId,_that.displayName,_that.latitude,_that.longitude,_that.timezone,_that.city,_that.country);case _:
   return orElse();
 
 }
@@ -185,10 +193,10 @@ return $default(_that.placeId,_that.displayName,_that.latitude,_that.longitude,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int placeId,  String displayName,  double latitude,  double longitude,  String? city,  String? country)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int placeId,  String displayName,  double latitude,  double longitude,  String? timezone,  String? city,  String? country)  $default,) {final _that = this;
 switch (_that) {
 case _BirthPlaceResponse():
-return $default(_that.placeId,_that.displayName,_that.latitude,_that.longitude,_that.city,_that.country);case _:
+return $default(_that.placeId,_that.displayName,_that.latitude,_that.longitude,_that.timezone,_that.city,_that.country);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +213,10 @@ return $default(_that.placeId,_that.displayName,_that.latitude,_that.longitude,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int placeId,  String displayName,  double latitude,  double longitude,  String? city,  String? country)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int placeId,  String displayName,  double latitude,  double longitude,  String? timezone,  String? city,  String? country)?  $default,) {final _that = this;
 switch (_that) {
 case _BirthPlaceResponse() when $default != null:
-return $default(_that.placeId,_that.displayName,_that.latitude,_that.longitude,_that.city,_that.country);case _:
+return $default(_that.placeId,_that.displayName,_that.latitude,_that.longitude,_that.timezone,_that.city,_that.country);case _:
   return null;
 
 }
@@ -220,7 +228,7 @@ return $default(_that.placeId,_that.displayName,_that.latitude,_that.longitude,_
 @JsonSerializable()
 
 class _BirthPlaceResponse implements BirthPlaceResponse {
-  const _BirthPlaceResponse({required this.placeId, required this.displayName, required this.latitude, required this.longitude, this.city, this.country});
+  const _BirthPlaceResponse({required this.placeId, required this.displayName, required this.latitude, required this.longitude, this.timezone, this.city, this.country});
   factory _BirthPlaceResponse.fromJson(Map<String, dynamic> json) => _$BirthPlaceResponseFromJson(json);
 
 /// Stable OpenStreetMap identifier returned as `placeId`.
@@ -231,6 +239,8 @@ class _BirthPlaceResponse implements BirthPlaceResponse {
 @override final  double latitude;
 /// Longitude in decimal degrees used for chart calculation.
 @override final  double longitude;
+/// IANA timezone derived from coordinates; omitted by older backends.
+@override final  String? timezone;
 /// Normalized city/town/village name when available.
 @override final  String? city;
 /// Country name when available.
@@ -249,16 +259,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _BirthPlaceResponse&&(identical(other.placeId, placeId) || other.placeId == placeId)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.city, city) || other.city == city)&&(identical(other.country, country) || other.country == country));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BirthPlaceResponse&&(identical(other.placeId, placeId) || other.placeId == placeId)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.city, city) || other.city == city)&&(identical(other.country, country) || other.country == country));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,placeId,displayName,latitude,longitude,city,country);
+int get hashCode {
+    return Object.hash(runtimeType,placeId,displayName,latitude,longitude,timezone,city,country);
+}
 
 @override
 String toString() {
-  return 'BirthPlaceResponse(placeId: $placeId, displayName: $displayName, latitude: $latitude, longitude: $longitude, city: $city, country: $country)';
+    return 'BirthPlaceResponse(placeId: $placeId, displayName: $displayName, latitude: $latitude, longitude: $longitude, timezone: $timezone, city: $city, country: $country)';
 }
 
 
@@ -269,7 +281,7 @@ abstract mixin class _$BirthPlaceResponseCopyWith<$Res> implements $BirthPlaceRe
   factory _$BirthPlaceResponseCopyWith(_BirthPlaceResponse value, $Res Function(_BirthPlaceResponse) _then) = __$BirthPlaceResponseCopyWithImpl;
 @override @useResult
 $Res call({
- int placeId, String displayName, double latitude, double longitude, String? city, String? country
+ int placeId, String displayName, double latitude, double longitude, String? timezone, String? city, String? country
 });
 
 
@@ -286,13 +298,14 @@ class __$BirthPlaceResponseCopyWithImpl<$Res>
 
 /// Create a copy of BirthPlaceResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? placeId = null,Object? displayName = null,Object? latitude = null,Object? longitude = null,Object? city = freezed,Object? country = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? placeId = null,Object? displayName = null,Object? latitude = null,Object? longitude = null,Object? timezone = freezed,Object? city = freezed,Object? country = freezed,}) {
   return _then(_BirthPlaceResponse(
 placeId: null == placeId ? _self.placeId : placeId // ignore: cast_nullable_to_non_nullable
 as int,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String,latitude: null == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
 as double,longitude: null == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
-as double,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
+as double,timezone: freezed == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
+as String?,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
 as String?,country: freezed == country ? _self.country : country // ignore: cast_nullable_to_non_nullable
 as String?,
   ));

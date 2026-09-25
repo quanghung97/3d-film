@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/core/theme/app_astrology_mode.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 
-/// Per-[AppAstrologyMode] asset selection (background art, full-bleed
+/// Per-[AstrologyMode] asset selection (background art, full-bleed
 /// artwork). Registered as a [ThemeExtension] alongside `AppColors` so
 /// screens resolve mode-specific assets via [AppThemeAssetsContext] instead
-/// of threading [AppAstrologyMode] through every widget.
+/// of threading [AstrologyMode] through every widget.
 @immutable
 final class AppThemeAssets extends ThemeExtension<AppThemeAssets> {
   const AppThemeAssets({
@@ -20,16 +20,16 @@ final class AppThemeAssets extends ThemeExtension<AppThemeAssets> {
   /// bind an identical variable set and differ only in this full-bleed
   /// artwork — so the mode switch resolves assets and, where the two columns
   /// genuinely name different things, [mode] itself.
-  factory AppThemeAssets.forMode(AppAstrologyMode mode) => switch (mode) {
-    AppAstrologyMode.western => AppThemeAssets(
+  factory AppThemeAssets.forMode(AstrologyMode mode) => switch (mode) {
+    AstrologyMode.western => AppThemeAssets(
       mode: mode,
       backgroundImage: Assets.images.imageOnboardingBackground,
       rectificationIntroIllustration:
           Assets.images.imageRectificationIntroWestern,
     ),
-    AppAstrologyMode.vedic => AppThemeAssets(
+    AstrologyMode.vedic => AppThemeAssets(
       mode: mode,
-      backgroundImage: Assets.images.imageVedicBackground,
+      backgroundImage: Assets.images.imageOnboardingBackground,
       rectificationIntroIllustration:
           Assets.images.imageRectificationIntroVedic,
     ),
@@ -37,7 +37,7 @@ final class AppThemeAssets extends ThemeExtension<AppThemeAssets> {
 
   /// The active mode, for the rare screen whose *copy* (not just artwork)
   /// differs between the two Figma columns.
-  final AppAstrologyMode mode;
+  final AstrologyMode mode;
 
   /// Full-bleed background used by `AppScaffold` and `HomeScaffold`.
   final AssetGenImage backgroundImage;
@@ -48,7 +48,7 @@ final class AppThemeAssets extends ThemeExtension<AppThemeAssets> {
 
   @override
   AppThemeAssets copyWith({
-    AppAstrologyMode? mode,
+    AstrologyMode? mode,
     AssetGenImage? backgroundImage,
     AssetGenImage? rectificationIntroIllustration,
   }) => AppThemeAssets(

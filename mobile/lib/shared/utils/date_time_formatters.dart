@@ -27,4 +27,11 @@ extension DurationFormatX on Duration {
     final hoursStr = (hours > 0 || days > 0) ? '${hours.toTwoDigits}:' : '';
     return '$daysStr$hoursStr${minutes.toTwoDigits}:${seconds.toTwoDigits}';
   }
+
+  String get toHHMMSS {
+    final hours = inHours;
+    final minutes = inMinutes % 60;
+    final seconds = inSeconds % 60;
+    return '${hours.toTwoDigits}:${minutes.toTwoDigits}:${seconds.toTwoDigits}';
+  }
 }

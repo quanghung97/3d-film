@@ -17,6 +17,7 @@ void main() {
             'displayName': 'Tiên Điền, Hà Tĩnh, Việt Nam',
             'latitude': 18.6591211,
             'longitude': 105.7951974,
+            'timezone': 'Asia/Ho_Chi_Minh',
             'city': 'Tiên Điền',
             'country': 'Việt Nam',
           },
@@ -34,6 +35,7 @@ void main() {
     expect(adapter.request?.path, '/onboarding/birth-places/search');
     expect(adapter.request?.queryParameters, {'q': 'Tiên Điền'});
     expect(response.data?.single.city, 'Tiên Điền');
+    expect(response.data?.single.timezone, 'Asia/Ho_Chi_Minh');
   });
 }
 

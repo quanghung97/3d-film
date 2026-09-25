@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'auth_user_response.dart';
@@ -9,6 +9,7 @@ part of 'auth_user_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -23,11 +24,8 @@ mixin _$AuthUserResponse {
  String? get email;/// User-facing display name, when available.
  String? get name;/// `name_source` records whether social login or onboarding supplied [name].
 @JsonKey(name: 'name_source') UserNameSource? get nameSource;/// Profile image URL, when available.
-@JsonKey(name: 'avatar_url') String? get avatarUrl;/// Entry mode selected during onboarding (`journal` or `life_map`).
-@JsonKey(name: 'access_mode') String? get accessMode;// -------------------------------------------------------------------------
-// Onboarding profile
-// -------------------------------------------------------------------------
-/// Optional `gender` using the documented F02 profile values.
+@JsonKey(name: 'avatar_url') String? get avatarUrl;/// Entry mode selected during onboarding (`journal` or `life_map`); null before consent.
+@JsonKey(name: 'access_mode') AccessMode? get accessMode;/// Optional `gender` using the documented F02 profile values.
  Gender? get gender;/// Optional `sexual_orientation` using the documented F02 profile values.
 @JsonKey(name: 'sexual_orientation') SexualOrientation? get sexualOrientation;/// Nullable ISO `birth_date` calendar value from the canonical snapshot.
 @JsonKey(name: 'birth_date') DateTime? get birthDate;/// Nullable partial birthplace city from the `birth_city` wire key.
@@ -38,14 +36,18 @@ mixin _$AuthUserResponse {
 @JsonKey(name: 'birth_time_knowledge') BirthTimeKnowledge? get birthTimeKnowledge;/// Nullable 24-hour birth-hour component from `birth_hour`.
 @JsonKey(name: 'birth_hour') int? get birthHour;/// Nullable birth-minute component from `birth_minute`.
 @JsonKey(name: 'birth_minute') int? get birthMinute;/// One-element canonical interest list; unknown enum values fail parsing.
- List<OnboardingInterest>? get interests;/// Nullable `reading_voice` preference using its closed wire enum.
+ List<InterpretationDomain>? get interests;/// Nullable `reading_voice` preference using its closed wire enum.
 @JsonKey(name: 'reading_voice') ReadingVoiceEnum? get readingVoice;/// Nullable `reading_length` preference using its closed wire enum.
 @JsonKey(name: 'reading_length') ReadingDepthEnum? get readingLength;/// `is_pro` entitlement flag; defaults to false only when absent.
-@JsonKey(name: 'is_pro') bool get isPro;/// `consent_accepted` is true only after both mandatory consents commit.
+@JsonKey(name: 'is_pro') bool get isPro;/// REQ-JOUR-003 — whether The Priest may read journal entries for context.
+/// Defaults to false only when absent (older backends), which matches the
+/// column default.
+@JsonKey(name: 'journal_ai_optin') bool get journalAiOptin;/// `consent_accepted` is true only after both mandatory consents commit.
 @JsonKey(name: 'consent_accepted') bool get consentAccepted;/// Nullable ISO `profile_submitted_at` marker proving Profile submission.
 @JsonKey(name: 'profile_submitted_at') DateTime? get profileSubmittedAt;/// Nullable audit-only `last_submitted_checkpoint` enum from the server.
 @JsonKey(name: 'last_submitted_checkpoint') OnboardingCheckpoint? get lastSubmittedCheckpoint;/// Nullable authoritative `next_required_checkpoint`; never inferred locally.
-@JsonKey(name: 'next_required_checkpoint') OnboardingCheckpoint? get nextRequiredCheckpoint;
+@JsonKey(name: 'next_required_checkpoint') OnboardingCheckpoint? get nextRequiredCheckpoint;/// Nullable `mode` for the conversation.
+@JsonKey(name: 'mode') AstrologyMode? get mode;
 /// Create a copy of AuthUserResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -56,16 +58,21 @@ $AuthUserResponseCopyWith<AuthUserResponse> get copyWith => _$AuthUserResponseCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthUserResponse&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.isNewUser, isNewUser) || other.isNewUser == isNewUser)&&(identical(other.hasCompletedOnboarding, hasCompletedOnboarding) || other.hasCompletedOnboarding == hasCompletedOnboarding)&&(identical(other.language, language) || other.language == language)&&(identical(other.email, email) || other.email == email)&&(identical(other.name, name) || other.name == name)&&(identical(other.nameSource, nameSource) || other.nameSource == nameSource)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.accessMode, accessMode) || other.accessMode == accessMode)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.sexualOrientation, sexualOrientation) || other.sexualOrientation == sexualOrientation)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&(identical(other.birthCity, birthCity) || other.birthCity == birthCity)&&(identical(other.birthTimezone, birthTimezone) || other.birthTimezone == birthTimezone)&&(identical(other.birthLatitude, birthLatitude) || other.birthLatitude == birthLatitude)&&(identical(other.birthLongitude, birthLongitude) || other.birthLongitude == birthLongitude)&&(identical(other.birthTimeKnowledge, birthTimeKnowledge) || other.birthTimeKnowledge == birthTimeKnowledge)&&(identical(other.birthHour, birthHour) || other.birthHour == birthHour)&&(identical(other.birthMinute, birthMinute) || other.birthMinute == birthMinute)&&const DeepCollectionEquality().equals(other.interests, interests)&&(identical(other.readingVoice, readingVoice) || other.readingVoice == readingVoice)&&(identical(other.readingLength, readingLength) || other.readingLength == readingLength)&&(identical(other.isPro, isPro) || other.isPro == isPro)&&(identical(other.consentAccepted, consentAccepted) || other.consentAccepted == consentAccepted)&&(identical(other.profileSubmittedAt, profileSubmittedAt) || other.profileSubmittedAt == profileSubmittedAt)&&(identical(other.lastSubmittedCheckpoint, lastSubmittedCheckpoint) || other.lastSubmittedCheckpoint == lastSubmittedCheckpoint)&&(identical(other.nextRequiredCheckpoint, nextRequiredCheckpoint) || other.nextRequiredCheckpoint == nextRequiredCheckpoint));
+  final _this = this as AuthUserResponse;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthUserResponse&&(identical(other.userId, _this.userId) || other.userId == _this.userId)&&(identical(other.isNewUser, _this.isNewUser) || other.isNewUser == _this.isNewUser)&&(identical(other.hasCompletedOnboarding, _this.hasCompletedOnboarding) || other.hasCompletedOnboarding == _this.hasCompletedOnboarding)&&(identical(other.language, _this.language) || other.language == _this.language)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.nameSource, _this.nameSource) || other.nameSource == _this.nameSource)&&(identical(other.avatarUrl, _this.avatarUrl) || other.avatarUrl == _this.avatarUrl)&&(identical(other.accessMode, _this.accessMode) || other.accessMode == _this.accessMode)&&(identical(other.gender, _this.gender) || other.gender == _this.gender)&&(identical(other.sexualOrientation, _this.sexualOrientation) || other.sexualOrientation == _this.sexualOrientation)&&(identical(other.birthDate, _this.birthDate) || other.birthDate == _this.birthDate)&&(identical(other.birthCity, _this.birthCity) || other.birthCity == _this.birthCity)&&(identical(other.birthTimezone, _this.birthTimezone) || other.birthTimezone == _this.birthTimezone)&&(identical(other.birthLatitude, _this.birthLatitude) || other.birthLatitude == _this.birthLatitude)&&(identical(other.birthLongitude, _this.birthLongitude) || other.birthLongitude == _this.birthLongitude)&&(identical(other.birthTimeKnowledge, _this.birthTimeKnowledge) || other.birthTimeKnowledge == _this.birthTimeKnowledge)&&(identical(other.birthHour, _this.birthHour) || other.birthHour == _this.birthHour)&&(identical(other.birthMinute, _this.birthMinute) || other.birthMinute == _this.birthMinute)&&const DeepCollectionEquality().equals(other.interests, _this.interests)&&(identical(other.readingVoice, _this.readingVoice) || other.readingVoice == _this.readingVoice)&&(identical(other.readingLength, _this.readingLength) || other.readingLength == _this.readingLength)&&(identical(other.isPro, _this.isPro) || other.isPro == _this.isPro)&&(identical(other.journalAiOptin, _this.journalAiOptin) || other.journalAiOptin == _this.journalAiOptin)&&(identical(other.consentAccepted, _this.consentAccepted) || other.consentAccepted == _this.consentAccepted)&&(identical(other.profileSubmittedAt, _this.profileSubmittedAt) || other.profileSubmittedAt == _this.profileSubmittedAt)&&(identical(other.lastSubmittedCheckpoint, _this.lastSubmittedCheckpoint) || other.lastSubmittedCheckpoint == _this.lastSubmittedCheckpoint)&&(identical(other.nextRequiredCheckpoint, _this.nextRequiredCheckpoint) || other.nextRequiredCheckpoint == _this.nextRequiredCheckpoint)&&(identical(other.mode, _this.mode) || other.mode == _this.mode));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,userId,isNewUser,hasCompletedOnboarding,language,email,name,nameSource,avatarUrl,accessMode,gender,sexualOrientation,birthDate,birthCity,birthTimezone,birthLatitude,birthLongitude,birthTimeKnowledge,birthHour,birthMinute,const DeepCollectionEquality().hash(interests),readingVoice,readingLength,isPro,consentAccepted,profileSubmittedAt,lastSubmittedCheckpoint,nextRequiredCheckpoint]);
+int get hashCode {
+  final _this = this as AuthUserResponse;
+  return Object.hashAll([runtimeType,_this.userId,_this.isNewUser,_this.hasCompletedOnboarding,_this.language,_this.email,_this.name,_this.nameSource,_this.avatarUrl,_this.accessMode,_this.gender,_this.sexualOrientation,_this.birthDate,_this.birthCity,_this.birthTimezone,_this.birthLatitude,_this.birthLongitude,_this.birthTimeKnowledge,_this.birthHour,_this.birthMinute,const DeepCollectionEquality().hash(_this.interests),_this.readingVoice,_this.readingLength,_this.isPro,_this.journalAiOptin,_this.consentAccepted,_this.profileSubmittedAt,_this.lastSubmittedCheckpoint,_this.nextRequiredCheckpoint,_this.mode]);
+}
 
 @override
 String toString() {
-  return 'AuthUserResponse(userId: $userId, isNewUser: $isNewUser, hasCompletedOnboarding: $hasCompletedOnboarding, language: $language, email: $email, name: $name, nameSource: $nameSource, avatarUrl: $avatarUrl, accessMode: $accessMode, gender: $gender, sexualOrientation: $sexualOrientation, birthDate: $birthDate, birthCity: $birthCity, birthTimezone: $birthTimezone, birthLatitude: $birthLatitude, birthLongitude: $birthLongitude, birthTimeKnowledge: $birthTimeKnowledge, birthHour: $birthHour, birthMinute: $birthMinute, interests: $interests, readingVoice: $readingVoice, readingLength: $readingLength, isPro: $isPro, consentAccepted: $consentAccepted, profileSubmittedAt: $profileSubmittedAt, lastSubmittedCheckpoint: $lastSubmittedCheckpoint, nextRequiredCheckpoint: $nextRequiredCheckpoint)';
+  final _this = this as AuthUserResponse;
+  return 'AuthUserResponse(userId: ${_this.userId}, isNewUser: ${_this.isNewUser}, hasCompletedOnboarding: ${_this.hasCompletedOnboarding}, language: ${_this.language}, email: ${_this.email}, name: ${_this.name}, nameSource: ${_this.nameSource}, avatarUrl: ${_this.avatarUrl}, accessMode: ${_this.accessMode}, gender: ${_this.gender}, sexualOrientation: ${_this.sexualOrientation}, birthDate: ${_this.birthDate}, birthCity: ${_this.birthCity}, birthTimezone: ${_this.birthTimezone}, birthLatitude: ${_this.birthLatitude}, birthLongitude: ${_this.birthLongitude}, birthTimeKnowledge: ${_this.birthTimeKnowledge}, birthHour: ${_this.birthHour}, birthMinute: ${_this.birthMinute}, interests: ${_this.interests}, readingVoice: ${_this.readingVoice}, readingLength: ${_this.readingLength}, isPro: ${_this.isPro}, journalAiOptin: ${_this.journalAiOptin}, consentAccepted: ${_this.consentAccepted}, profileSubmittedAt: ${_this.profileSubmittedAt}, lastSubmittedCheckpoint: ${_this.lastSubmittedCheckpoint}, nextRequiredCheckpoint: ${_this.nextRequiredCheckpoint}, mode: ${_this.mode})';
 }
 
 
@@ -76,7 +83,7 @@ abstract mixin class $AuthUserResponseCopyWith<$Res>  {
   factory $AuthUserResponseCopyWith(AuthUserResponse value, $Res Function(AuthUserResponse) _then) = _$AuthUserResponseCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'user_id') String userId,@JsonKey(name: 'is_new_user') bool isNewUser,@JsonKey(name: 'has_completed_onboarding') bool hasCompletedOnboarding, String language, String? email, String? name,@JsonKey(name: 'name_source') UserNameSource? nameSource,@JsonKey(name: 'avatar_url') String? avatarUrl,@JsonKey(name: 'access_mode') String? accessMode, Gender? gender,@JsonKey(name: 'sexual_orientation') SexualOrientation? sexualOrientation,@JsonKey(name: 'birth_date') DateTime? birthDate,@JsonKey(name: 'birth_city') String? birthCity,@JsonKey(name: 'birth_timezone') String? birthTimezone,@JsonKey(name: 'birth_latitude') double? birthLatitude,@JsonKey(name: 'birth_longitude') double? birthLongitude,@JsonKey(name: 'birth_time_knowledge') BirthTimeKnowledge? birthTimeKnowledge,@JsonKey(name: 'birth_hour') int? birthHour,@JsonKey(name: 'birth_minute') int? birthMinute, List<OnboardingInterest>? interests,@JsonKey(name: 'reading_voice') ReadingVoiceEnum? readingVoice,@JsonKey(name: 'reading_length') ReadingDepthEnum? readingLength,@JsonKey(name: 'is_pro') bool isPro,@JsonKey(name: 'consent_accepted') bool consentAccepted,@JsonKey(name: 'profile_submitted_at') DateTime? profileSubmittedAt,@JsonKey(name: 'last_submitted_checkpoint') OnboardingCheckpoint? lastSubmittedCheckpoint,@JsonKey(name: 'next_required_checkpoint') OnboardingCheckpoint? nextRequiredCheckpoint
+@JsonKey(name: 'user_id') String userId,@JsonKey(name: 'is_new_user') bool isNewUser,@JsonKey(name: 'has_completed_onboarding') bool hasCompletedOnboarding, String language, String? email, String? name,@JsonKey(name: 'name_source') UserNameSource? nameSource,@JsonKey(name: 'avatar_url') String? avatarUrl,@JsonKey(name: 'access_mode') AccessMode? accessMode, Gender? gender,@JsonKey(name: 'sexual_orientation') SexualOrientation? sexualOrientation,@JsonKey(name: 'birth_date') DateTime? birthDate,@JsonKey(name: 'birth_city') String? birthCity,@JsonKey(name: 'birth_timezone') String? birthTimezone,@JsonKey(name: 'birth_latitude') double? birthLatitude,@JsonKey(name: 'birth_longitude') double? birthLongitude,@JsonKey(name: 'birth_time_knowledge') BirthTimeKnowledge? birthTimeKnowledge,@JsonKey(name: 'birth_hour') int? birthHour,@JsonKey(name: 'birth_minute') int? birthMinute, List<InterpretationDomain>? interests,@JsonKey(name: 'reading_voice') ReadingVoiceEnum? readingVoice,@JsonKey(name: 'reading_length') ReadingDepthEnum? readingLength,@JsonKey(name: 'is_pro') bool isPro,@JsonKey(name: 'journal_ai_optin') bool journalAiOptin,@JsonKey(name: 'consent_accepted') bool consentAccepted,@JsonKey(name: 'profile_submitted_at') DateTime? profileSubmittedAt,@JsonKey(name: 'last_submitted_checkpoint') OnboardingCheckpoint? lastSubmittedCheckpoint,@JsonKey(name: 'next_required_checkpoint') OnboardingCheckpoint? nextRequiredCheckpoint,@JsonKey(name: 'mode') AstrologyMode? mode
 });
 
 
@@ -93,8 +100,8 @@ class _$AuthUserResponseCopyWithImpl<$Res>
 
 /// Create a copy of AuthUserResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? userId = null,Object? isNewUser = null,Object? hasCompletedOnboarding = null,Object? language = null,Object? email = freezed,Object? name = freezed,Object? nameSource = freezed,Object? avatarUrl = freezed,Object? accessMode = freezed,Object? gender = freezed,Object? sexualOrientation = freezed,Object? birthDate = freezed,Object? birthCity = freezed,Object? birthTimezone = freezed,Object? birthLatitude = freezed,Object? birthLongitude = freezed,Object? birthTimeKnowledge = freezed,Object? birthHour = freezed,Object? birthMinute = freezed,Object? interests = freezed,Object? readingVoice = freezed,Object? readingLength = freezed,Object? isPro = null,Object? consentAccepted = null,Object? profileSubmittedAt = freezed,Object? lastSubmittedCheckpoint = freezed,Object? nextRequiredCheckpoint = freezed,}) {
-  return _then(_self.copyWith(
+@pragma('vm:prefer-inline') @override $Res call({Object? userId = null,Object? isNewUser = null,Object? hasCompletedOnboarding = null,Object? language = null,Object? email = freezed,Object? name = freezed,Object? nameSource = freezed,Object? avatarUrl = freezed,Object? accessMode = freezed,Object? gender = freezed,Object? sexualOrientation = freezed,Object? birthDate = freezed,Object? birthCity = freezed,Object? birthTimezone = freezed,Object? birthLatitude = freezed,Object? birthLongitude = freezed,Object? birthTimeKnowledge = freezed,Object? birthHour = freezed,Object? birthMinute = freezed,Object? interests = freezed,Object? readingVoice = freezed,Object? readingLength = freezed,Object? isPro = null,Object? journalAiOptin = null,Object? consentAccepted = null,Object? profileSubmittedAt = freezed,Object? lastSubmittedCheckpoint = freezed,Object? nextRequiredCheckpoint = freezed,Object? mode = freezed,}) {
+  return _then(AuthUserResponse(
 userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,isNewUser: null == isNewUser ? _self.isNewUser : isNewUser // ignore: cast_nullable_to_non_nullable
 as bool,hasCompletedOnboarding: null == hasCompletedOnboarding ? _self.hasCompletedOnboarding : hasCompletedOnboarding // ignore: cast_nullable_to_non_nullable
@@ -104,7 +111,7 @@ as String?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to
 as String?,nameSource: freezed == nameSource ? _self.nameSource : nameSource // ignore: cast_nullable_to_non_nullable
 as UserNameSource?,avatarUrl: freezed == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
 as String?,accessMode: freezed == accessMode ? _self.accessMode : accessMode // ignore: cast_nullable_to_non_nullable
-as String?,gender: freezed == gender ? _self.gender : gender // ignore: cast_nullable_to_non_nullable
+as AccessMode?,gender: freezed == gender ? _self.gender : gender // ignore: cast_nullable_to_non_nullable
 as Gender?,sexualOrientation: freezed == sexualOrientation ? _self.sexualOrientation : sexualOrientation // ignore: cast_nullable_to_non_nullable
 as SexualOrientation?,birthDate: freezed == birthDate ? _self.birthDate : birthDate // ignore: cast_nullable_to_non_nullable
 as DateTime?,birthCity: freezed == birthCity ? _self.birthCity : birthCity // ignore: cast_nullable_to_non_nullable
@@ -115,14 +122,16 @@ as double?,birthTimeKnowledge: freezed == birthTimeKnowledge ? _self.birthTimeKn
 as BirthTimeKnowledge?,birthHour: freezed == birthHour ? _self.birthHour : birthHour // ignore: cast_nullable_to_non_nullable
 as int?,birthMinute: freezed == birthMinute ? _self.birthMinute : birthMinute // ignore: cast_nullable_to_non_nullable
 as int?,interests: freezed == interests ? _self.interests : interests // ignore: cast_nullable_to_non_nullable
-as List<OnboardingInterest>?,readingVoice: freezed == readingVoice ? _self.readingVoice : readingVoice // ignore: cast_nullable_to_non_nullable
+as List<InterpretationDomain>?,readingVoice: freezed == readingVoice ? _self.readingVoice : readingVoice // ignore: cast_nullable_to_non_nullable
 as ReadingVoiceEnum?,readingLength: freezed == readingLength ? _self.readingLength : readingLength // ignore: cast_nullable_to_non_nullable
 as ReadingDepthEnum?,isPro: null == isPro ? _self.isPro : isPro // ignore: cast_nullable_to_non_nullable
+as bool,journalAiOptin: null == journalAiOptin ? _self.journalAiOptin : journalAiOptin // ignore: cast_nullable_to_non_nullable
 as bool,consentAccepted: null == consentAccepted ? _self.consentAccepted : consentAccepted // ignore: cast_nullable_to_non_nullable
 as bool,profileSubmittedAt: freezed == profileSubmittedAt ? _self.profileSubmittedAt : profileSubmittedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,lastSubmittedCheckpoint: freezed == lastSubmittedCheckpoint ? _self.lastSubmittedCheckpoint : lastSubmittedCheckpoint // ignore: cast_nullable_to_non_nullable
 as OnboardingCheckpoint?,nextRequiredCheckpoint: freezed == nextRequiredCheckpoint ? _self.nextRequiredCheckpoint : nextRequiredCheckpoint // ignore: cast_nullable_to_non_nullable
-as OnboardingCheckpoint?,
+as OnboardingCheckpoint?,mode: freezed == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
+as AstrologyMode?,
   ));
 }
 
@@ -207,10 +216,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'user_id')  String userId, @JsonKey(name: 'is_new_user')  bool isNewUser, @JsonKey(name: 'has_completed_onboarding')  bool hasCompletedOnboarding,  String language,  String? email,  String? name, @JsonKey(name: 'name_source')  UserNameSource? nameSource, @JsonKey(name: 'avatar_url')  String? avatarUrl, @JsonKey(name: 'access_mode')  String? accessMode,  Gender? gender, @JsonKey(name: 'sexual_orientation')  SexualOrientation? sexualOrientation, @JsonKey(name: 'birth_date')  DateTime? birthDate, @JsonKey(name: 'birth_city')  String? birthCity, @JsonKey(name: 'birth_timezone')  String? birthTimezone, @JsonKey(name: 'birth_latitude')  double? birthLatitude, @JsonKey(name: 'birth_longitude')  double? birthLongitude, @JsonKey(name: 'birth_time_knowledge')  BirthTimeKnowledge? birthTimeKnowledge, @JsonKey(name: 'birth_hour')  int? birthHour, @JsonKey(name: 'birth_minute')  int? birthMinute,  List<OnboardingInterest>? interests, @JsonKey(name: 'reading_voice')  ReadingVoiceEnum? readingVoice, @JsonKey(name: 'reading_length')  ReadingDepthEnum? readingLength, @JsonKey(name: 'is_pro')  bool isPro, @JsonKey(name: 'consent_accepted')  bool consentAccepted, @JsonKey(name: 'profile_submitted_at')  DateTime? profileSubmittedAt, @JsonKey(name: 'last_submitted_checkpoint')  OnboardingCheckpoint? lastSubmittedCheckpoint, @JsonKey(name: 'next_required_checkpoint')  OnboardingCheckpoint? nextRequiredCheckpoint)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'user_id')  String userId, @JsonKey(name: 'is_new_user')  bool isNewUser, @JsonKey(name: 'has_completed_onboarding')  bool hasCompletedOnboarding,  String language,  String? email,  String? name, @JsonKey(name: 'name_source')  UserNameSource? nameSource, @JsonKey(name: 'avatar_url')  String? avatarUrl, @JsonKey(name: 'access_mode')  AccessMode? accessMode,  Gender? gender, @JsonKey(name: 'sexual_orientation')  SexualOrientation? sexualOrientation, @JsonKey(name: 'birth_date')  DateTime? birthDate, @JsonKey(name: 'birth_city')  String? birthCity, @JsonKey(name: 'birth_timezone')  String? birthTimezone, @JsonKey(name: 'birth_latitude')  double? birthLatitude, @JsonKey(name: 'birth_longitude')  double? birthLongitude, @JsonKey(name: 'birth_time_knowledge')  BirthTimeKnowledge? birthTimeKnowledge, @JsonKey(name: 'birth_hour')  int? birthHour, @JsonKey(name: 'birth_minute')  int? birthMinute,  List<InterpretationDomain>? interests, @JsonKey(name: 'reading_voice')  ReadingVoiceEnum? readingVoice, @JsonKey(name: 'reading_length')  ReadingDepthEnum? readingLength, @JsonKey(name: 'is_pro')  bool isPro, @JsonKey(name: 'journal_ai_optin')  bool journalAiOptin, @JsonKey(name: 'consent_accepted')  bool consentAccepted, @JsonKey(name: 'profile_submitted_at')  DateTime? profileSubmittedAt, @JsonKey(name: 'last_submitted_checkpoint')  OnboardingCheckpoint? lastSubmittedCheckpoint, @JsonKey(name: 'next_required_checkpoint')  OnboardingCheckpoint? nextRequiredCheckpoint, @JsonKey(name: 'mode')  AstrologyMode? mode)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AuthUserResponse() when $default != null:
-return $default(_that.userId,_that.isNewUser,_that.hasCompletedOnboarding,_that.language,_that.email,_that.name,_that.nameSource,_that.avatarUrl,_that.accessMode,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthCity,_that.birthTimezone,_that.birthLatitude,_that.birthLongitude,_that.birthTimeKnowledge,_that.birthHour,_that.birthMinute,_that.interests,_that.readingVoice,_that.readingLength,_that.isPro,_that.consentAccepted,_that.profileSubmittedAt,_that.lastSubmittedCheckpoint,_that.nextRequiredCheckpoint);case _:
+return $default(_that.userId,_that.isNewUser,_that.hasCompletedOnboarding,_that.language,_that.email,_that.name,_that.nameSource,_that.avatarUrl,_that.accessMode,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthCity,_that.birthTimezone,_that.birthLatitude,_that.birthLongitude,_that.birthTimeKnowledge,_that.birthHour,_that.birthMinute,_that.interests,_that.readingVoice,_that.readingLength,_that.isPro,_that.journalAiOptin,_that.consentAccepted,_that.profileSubmittedAt,_that.lastSubmittedCheckpoint,_that.nextRequiredCheckpoint,_that.mode);case _:
   return orElse();
 
 }
@@ -228,10 +237,10 @@ return $default(_that.userId,_that.isNewUser,_that.hasCompletedOnboarding,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'user_id')  String userId, @JsonKey(name: 'is_new_user')  bool isNewUser, @JsonKey(name: 'has_completed_onboarding')  bool hasCompletedOnboarding,  String language,  String? email,  String? name, @JsonKey(name: 'name_source')  UserNameSource? nameSource, @JsonKey(name: 'avatar_url')  String? avatarUrl, @JsonKey(name: 'access_mode')  String? accessMode,  Gender? gender, @JsonKey(name: 'sexual_orientation')  SexualOrientation? sexualOrientation, @JsonKey(name: 'birth_date')  DateTime? birthDate, @JsonKey(name: 'birth_city')  String? birthCity, @JsonKey(name: 'birth_timezone')  String? birthTimezone, @JsonKey(name: 'birth_latitude')  double? birthLatitude, @JsonKey(name: 'birth_longitude')  double? birthLongitude, @JsonKey(name: 'birth_time_knowledge')  BirthTimeKnowledge? birthTimeKnowledge, @JsonKey(name: 'birth_hour')  int? birthHour, @JsonKey(name: 'birth_minute')  int? birthMinute,  List<OnboardingInterest>? interests, @JsonKey(name: 'reading_voice')  ReadingVoiceEnum? readingVoice, @JsonKey(name: 'reading_length')  ReadingDepthEnum? readingLength, @JsonKey(name: 'is_pro')  bool isPro, @JsonKey(name: 'consent_accepted')  bool consentAccepted, @JsonKey(name: 'profile_submitted_at')  DateTime? profileSubmittedAt, @JsonKey(name: 'last_submitted_checkpoint')  OnboardingCheckpoint? lastSubmittedCheckpoint, @JsonKey(name: 'next_required_checkpoint')  OnboardingCheckpoint? nextRequiredCheckpoint)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'user_id')  String userId, @JsonKey(name: 'is_new_user')  bool isNewUser, @JsonKey(name: 'has_completed_onboarding')  bool hasCompletedOnboarding,  String language,  String? email,  String? name, @JsonKey(name: 'name_source')  UserNameSource? nameSource, @JsonKey(name: 'avatar_url')  String? avatarUrl, @JsonKey(name: 'access_mode')  AccessMode? accessMode,  Gender? gender, @JsonKey(name: 'sexual_orientation')  SexualOrientation? sexualOrientation, @JsonKey(name: 'birth_date')  DateTime? birthDate, @JsonKey(name: 'birth_city')  String? birthCity, @JsonKey(name: 'birth_timezone')  String? birthTimezone, @JsonKey(name: 'birth_latitude')  double? birthLatitude, @JsonKey(name: 'birth_longitude')  double? birthLongitude, @JsonKey(name: 'birth_time_knowledge')  BirthTimeKnowledge? birthTimeKnowledge, @JsonKey(name: 'birth_hour')  int? birthHour, @JsonKey(name: 'birth_minute')  int? birthMinute,  List<InterpretationDomain>? interests, @JsonKey(name: 'reading_voice')  ReadingVoiceEnum? readingVoice, @JsonKey(name: 'reading_length')  ReadingDepthEnum? readingLength, @JsonKey(name: 'is_pro')  bool isPro, @JsonKey(name: 'journal_ai_optin')  bool journalAiOptin, @JsonKey(name: 'consent_accepted')  bool consentAccepted, @JsonKey(name: 'profile_submitted_at')  DateTime? profileSubmittedAt, @JsonKey(name: 'last_submitted_checkpoint')  OnboardingCheckpoint? lastSubmittedCheckpoint, @JsonKey(name: 'next_required_checkpoint')  OnboardingCheckpoint? nextRequiredCheckpoint, @JsonKey(name: 'mode')  AstrologyMode? mode)  $default,) {final _that = this;
 switch (_that) {
 case _AuthUserResponse():
-return $default(_that.userId,_that.isNewUser,_that.hasCompletedOnboarding,_that.language,_that.email,_that.name,_that.nameSource,_that.avatarUrl,_that.accessMode,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthCity,_that.birthTimezone,_that.birthLatitude,_that.birthLongitude,_that.birthTimeKnowledge,_that.birthHour,_that.birthMinute,_that.interests,_that.readingVoice,_that.readingLength,_that.isPro,_that.consentAccepted,_that.profileSubmittedAt,_that.lastSubmittedCheckpoint,_that.nextRequiredCheckpoint);case _:
+return $default(_that.userId,_that.isNewUser,_that.hasCompletedOnboarding,_that.language,_that.email,_that.name,_that.nameSource,_that.avatarUrl,_that.accessMode,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthCity,_that.birthTimezone,_that.birthLatitude,_that.birthLongitude,_that.birthTimeKnowledge,_that.birthHour,_that.birthMinute,_that.interests,_that.readingVoice,_that.readingLength,_that.isPro,_that.journalAiOptin,_that.consentAccepted,_that.profileSubmittedAt,_that.lastSubmittedCheckpoint,_that.nextRequiredCheckpoint,_that.mode);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -248,10 +257,10 @@ return $default(_that.userId,_that.isNewUser,_that.hasCompletedOnboarding,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'user_id')  String userId, @JsonKey(name: 'is_new_user')  bool isNewUser, @JsonKey(name: 'has_completed_onboarding')  bool hasCompletedOnboarding,  String language,  String? email,  String? name, @JsonKey(name: 'name_source')  UserNameSource? nameSource, @JsonKey(name: 'avatar_url')  String? avatarUrl, @JsonKey(name: 'access_mode')  String? accessMode,  Gender? gender, @JsonKey(name: 'sexual_orientation')  SexualOrientation? sexualOrientation, @JsonKey(name: 'birth_date')  DateTime? birthDate, @JsonKey(name: 'birth_city')  String? birthCity, @JsonKey(name: 'birth_timezone')  String? birthTimezone, @JsonKey(name: 'birth_latitude')  double? birthLatitude, @JsonKey(name: 'birth_longitude')  double? birthLongitude, @JsonKey(name: 'birth_time_knowledge')  BirthTimeKnowledge? birthTimeKnowledge, @JsonKey(name: 'birth_hour')  int? birthHour, @JsonKey(name: 'birth_minute')  int? birthMinute,  List<OnboardingInterest>? interests, @JsonKey(name: 'reading_voice')  ReadingVoiceEnum? readingVoice, @JsonKey(name: 'reading_length')  ReadingDepthEnum? readingLength, @JsonKey(name: 'is_pro')  bool isPro, @JsonKey(name: 'consent_accepted')  bool consentAccepted, @JsonKey(name: 'profile_submitted_at')  DateTime? profileSubmittedAt, @JsonKey(name: 'last_submitted_checkpoint')  OnboardingCheckpoint? lastSubmittedCheckpoint, @JsonKey(name: 'next_required_checkpoint')  OnboardingCheckpoint? nextRequiredCheckpoint)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'user_id')  String userId, @JsonKey(name: 'is_new_user')  bool isNewUser, @JsonKey(name: 'has_completed_onboarding')  bool hasCompletedOnboarding,  String language,  String? email,  String? name, @JsonKey(name: 'name_source')  UserNameSource? nameSource, @JsonKey(name: 'avatar_url')  String? avatarUrl, @JsonKey(name: 'access_mode')  AccessMode? accessMode,  Gender? gender, @JsonKey(name: 'sexual_orientation')  SexualOrientation? sexualOrientation, @JsonKey(name: 'birth_date')  DateTime? birthDate, @JsonKey(name: 'birth_city')  String? birthCity, @JsonKey(name: 'birth_timezone')  String? birthTimezone, @JsonKey(name: 'birth_latitude')  double? birthLatitude, @JsonKey(name: 'birth_longitude')  double? birthLongitude, @JsonKey(name: 'birth_time_knowledge')  BirthTimeKnowledge? birthTimeKnowledge, @JsonKey(name: 'birth_hour')  int? birthHour, @JsonKey(name: 'birth_minute')  int? birthMinute,  List<InterpretationDomain>? interests, @JsonKey(name: 'reading_voice')  ReadingVoiceEnum? readingVoice, @JsonKey(name: 'reading_length')  ReadingDepthEnum? readingLength, @JsonKey(name: 'is_pro')  bool isPro, @JsonKey(name: 'journal_ai_optin')  bool journalAiOptin, @JsonKey(name: 'consent_accepted')  bool consentAccepted, @JsonKey(name: 'profile_submitted_at')  DateTime? profileSubmittedAt, @JsonKey(name: 'last_submitted_checkpoint')  OnboardingCheckpoint? lastSubmittedCheckpoint, @JsonKey(name: 'next_required_checkpoint')  OnboardingCheckpoint? nextRequiredCheckpoint, @JsonKey(name: 'mode')  AstrologyMode? mode)?  $default,) {final _that = this;
 switch (_that) {
 case _AuthUserResponse() when $default != null:
-return $default(_that.userId,_that.isNewUser,_that.hasCompletedOnboarding,_that.language,_that.email,_that.name,_that.nameSource,_that.avatarUrl,_that.accessMode,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthCity,_that.birthTimezone,_that.birthLatitude,_that.birthLongitude,_that.birthTimeKnowledge,_that.birthHour,_that.birthMinute,_that.interests,_that.readingVoice,_that.readingLength,_that.isPro,_that.consentAccepted,_that.profileSubmittedAt,_that.lastSubmittedCheckpoint,_that.nextRequiredCheckpoint);case _:
+return $default(_that.userId,_that.isNewUser,_that.hasCompletedOnboarding,_that.language,_that.email,_that.name,_that.nameSource,_that.avatarUrl,_that.accessMode,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthCity,_that.birthTimezone,_that.birthLatitude,_that.birthLongitude,_that.birthTimeKnowledge,_that.birthHour,_that.birthMinute,_that.interests,_that.readingVoice,_that.readingLength,_that.isPro,_that.journalAiOptin,_that.consentAccepted,_that.profileSubmittedAt,_that.lastSubmittedCheckpoint,_that.nextRequiredCheckpoint,_that.mode);case _:
   return null;
 
 }
@@ -263,7 +272,7 @@ return $default(_that.userId,_that.isNewUser,_that.hasCompletedOnboarding,_that.
 @JsonSerializable(createToJson: false)
 
 class _AuthUserResponse implements AuthUserResponse {
-  const _AuthUserResponse({@JsonKey(name: 'user_id') required this.userId, @JsonKey(name: 'is_new_user') required this.isNewUser, @JsonKey(name: 'has_completed_onboarding') required this.hasCompletedOnboarding, required this.language, this.email, this.name, @JsonKey(name: 'name_source') this.nameSource, @JsonKey(name: 'avatar_url') this.avatarUrl, @JsonKey(name: 'access_mode') this.accessMode, this.gender, @JsonKey(name: 'sexual_orientation') this.sexualOrientation, @JsonKey(name: 'birth_date') this.birthDate, @JsonKey(name: 'birth_city') this.birthCity, @JsonKey(name: 'birth_timezone') this.birthTimezone, @JsonKey(name: 'birth_latitude') this.birthLatitude, @JsonKey(name: 'birth_longitude') this.birthLongitude, @JsonKey(name: 'birth_time_knowledge') this.birthTimeKnowledge, @JsonKey(name: 'birth_hour') this.birthHour, @JsonKey(name: 'birth_minute') this.birthMinute, final  List<OnboardingInterest>? interests, @JsonKey(name: 'reading_voice') this.readingVoice, @JsonKey(name: 'reading_length') this.readingLength, @JsonKey(name: 'is_pro') this.isPro = false, @JsonKey(name: 'consent_accepted') this.consentAccepted = false, @JsonKey(name: 'profile_submitted_at') this.profileSubmittedAt, @JsonKey(name: 'last_submitted_checkpoint') this.lastSubmittedCheckpoint, @JsonKey(name: 'next_required_checkpoint') this.nextRequiredCheckpoint}): _interests = interests;
+  const _AuthUserResponse({@JsonKey(name: 'user_id') required this.userId, @JsonKey(name: 'is_new_user') required this.isNewUser, @JsonKey(name: 'has_completed_onboarding') required this.hasCompletedOnboarding, required this.language, this.email, this.name, @JsonKey(name: 'name_source') this.nameSource, @JsonKey(name: 'avatar_url') this.avatarUrl, @JsonKey(name: 'access_mode') this.accessMode, this.gender, @JsonKey(name: 'sexual_orientation') this.sexualOrientation, @JsonKey(name: 'birth_date') this.birthDate, @JsonKey(name: 'birth_city') this.birthCity, @JsonKey(name: 'birth_timezone') this.birthTimezone, @JsonKey(name: 'birth_latitude') this.birthLatitude, @JsonKey(name: 'birth_longitude') this.birthLongitude, @JsonKey(name: 'birth_time_knowledge') this.birthTimeKnowledge, @JsonKey(name: 'birth_hour') this.birthHour, @JsonKey(name: 'birth_minute') this.birthMinute,  List<InterpretationDomain>? interests, @JsonKey(name: 'reading_voice') this.readingVoice, @JsonKey(name: 'reading_length') this.readingLength, @JsonKey(name: 'is_pro') this.isPro = false, @JsonKey(name: 'journal_ai_optin') this.journalAiOptin = false, @JsonKey(name: 'consent_accepted') this.consentAccepted = false, @JsonKey(name: 'profile_submitted_at') this.profileSubmittedAt, @JsonKey(name: 'last_submitted_checkpoint') this.lastSubmittedCheckpoint, @JsonKey(name: 'next_required_checkpoint') this.nextRequiredCheckpoint, @JsonKey(name: 'mode') this.mode}): _interests = interests;
   factory _AuthUserResponse.fromJson(Map<String, dynamic> json) => _$AuthUserResponseFromJson(json);
 
 /// Stable user identifier assigned by the backend.
@@ -282,11 +291,8 @@ class _AuthUserResponse implements AuthUserResponse {
 @override@JsonKey(name: 'name_source') final  UserNameSource? nameSource;
 /// Profile image URL, when available.
 @override@JsonKey(name: 'avatar_url') final  String? avatarUrl;
-/// Entry mode selected during onboarding (`journal` or `life_map`).
-@override@JsonKey(name: 'access_mode') final  String? accessMode;
-// -------------------------------------------------------------------------
-// Onboarding profile
-// -------------------------------------------------------------------------
+/// Entry mode selected during onboarding (`journal` or `life_map`); null before consent.
+@override@JsonKey(name: 'access_mode') final  AccessMode? accessMode;
 /// Optional `gender` using the documented F02 profile values.
 @override final  Gender? gender;
 /// Optional `sexual_orientation` using the documented F02 profile values.
@@ -308,9 +314,9 @@ class _AuthUserResponse implements AuthUserResponse {
 /// Nullable birth-minute component from `birth_minute`.
 @override@JsonKey(name: 'birth_minute') final  int? birthMinute;
 /// One-element canonical interest list; unknown enum values fail parsing.
- final  List<OnboardingInterest>? _interests;
+ final  List<InterpretationDomain>? _interests;
 /// One-element canonical interest list; unknown enum values fail parsing.
-@override List<OnboardingInterest>? get interests {
+@override List<InterpretationDomain>? get interests {
   final value = _interests;
   if (value == null) return null;
   if (_interests is EqualUnmodifiableListView) return _interests;
@@ -324,6 +330,10 @@ class _AuthUserResponse implements AuthUserResponse {
 @override@JsonKey(name: 'reading_length') final  ReadingDepthEnum? readingLength;
 /// `is_pro` entitlement flag; defaults to false only when absent.
 @override@JsonKey(name: 'is_pro') final  bool isPro;
+/// REQ-JOUR-003 — whether The Priest may read journal entries for context.
+/// Defaults to false only when absent (older backends), which matches the
+/// column default.
+@override@JsonKey(name: 'journal_ai_optin') final  bool journalAiOptin;
 /// `consent_accepted` is true only after both mandatory consents commit.
 @override@JsonKey(name: 'consent_accepted') final  bool consentAccepted;
 /// Nullable ISO `profile_submitted_at` marker proving Profile submission.
@@ -332,6 +342,8 @@ class _AuthUserResponse implements AuthUserResponse {
 @override@JsonKey(name: 'last_submitted_checkpoint') final  OnboardingCheckpoint? lastSubmittedCheckpoint;
 /// Nullable authoritative `next_required_checkpoint`; never inferred locally.
 @override@JsonKey(name: 'next_required_checkpoint') final  OnboardingCheckpoint? nextRequiredCheckpoint;
+/// Nullable `mode` for the conversation.
+@override@JsonKey(name: 'mode') final  AstrologyMode? mode;
 
 /// Create a copy of AuthUserResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -343,16 +355,18 @@ _$AuthUserResponseCopyWith<_AuthUserResponse> get copyWith => __$AuthUserRespons
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthUserResponse&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.isNewUser, isNewUser) || other.isNewUser == isNewUser)&&(identical(other.hasCompletedOnboarding, hasCompletedOnboarding) || other.hasCompletedOnboarding == hasCompletedOnboarding)&&(identical(other.language, language) || other.language == language)&&(identical(other.email, email) || other.email == email)&&(identical(other.name, name) || other.name == name)&&(identical(other.nameSource, nameSource) || other.nameSource == nameSource)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.accessMode, accessMode) || other.accessMode == accessMode)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.sexualOrientation, sexualOrientation) || other.sexualOrientation == sexualOrientation)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&(identical(other.birthCity, birthCity) || other.birthCity == birthCity)&&(identical(other.birthTimezone, birthTimezone) || other.birthTimezone == birthTimezone)&&(identical(other.birthLatitude, birthLatitude) || other.birthLatitude == birthLatitude)&&(identical(other.birthLongitude, birthLongitude) || other.birthLongitude == birthLongitude)&&(identical(other.birthTimeKnowledge, birthTimeKnowledge) || other.birthTimeKnowledge == birthTimeKnowledge)&&(identical(other.birthHour, birthHour) || other.birthHour == birthHour)&&(identical(other.birthMinute, birthMinute) || other.birthMinute == birthMinute)&&const DeepCollectionEquality().equals(other._interests, _interests)&&(identical(other.readingVoice, readingVoice) || other.readingVoice == readingVoice)&&(identical(other.readingLength, readingLength) || other.readingLength == readingLength)&&(identical(other.isPro, isPro) || other.isPro == isPro)&&(identical(other.consentAccepted, consentAccepted) || other.consentAccepted == consentAccepted)&&(identical(other.profileSubmittedAt, profileSubmittedAt) || other.profileSubmittedAt == profileSubmittedAt)&&(identical(other.lastSubmittedCheckpoint, lastSubmittedCheckpoint) || other.lastSubmittedCheckpoint == lastSubmittedCheckpoint)&&(identical(other.nextRequiredCheckpoint, nextRequiredCheckpoint) || other.nextRequiredCheckpoint == nextRequiredCheckpoint));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthUserResponse&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.isNewUser, isNewUser) || other.isNewUser == isNewUser)&&(identical(other.hasCompletedOnboarding, hasCompletedOnboarding) || other.hasCompletedOnboarding == hasCompletedOnboarding)&&(identical(other.language, language) || other.language == language)&&(identical(other.email, email) || other.email == email)&&(identical(other.name, name) || other.name == name)&&(identical(other.nameSource, nameSource) || other.nameSource == nameSource)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.accessMode, accessMode) || other.accessMode == accessMode)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.sexualOrientation, sexualOrientation) || other.sexualOrientation == sexualOrientation)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&(identical(other.birthCity, birthCity) || other.birthCity == birthCity)&&(identical(other.birthTimezone, birthTimezone) || other.birthTimezone == birthTimezone)&&(identical(other.birthLatitude, birthLatitude) || other.birthLatitude == birthLatitude)&&(identical(other.birthLongitude, birthLongitude) || other.birthLongitude == birthLongitude)&&(identical(other.birthTimeKnowledge, birthTimeKnowledge) || other.birthTimeKnowledge == birthTimeKnowledge)&&(identical(other.birthHour, birthHour) || other.birthHour == birthHour)&&(identical(other.birthMinute, birthMinute) || other.birthMinute == birthMinute)&&const DeepCollectionEquality().equals(other.interests, _interests)&&(identical(other.readingVoice, readingVoice) || other.readingVoice == readingVoice)&&(identical(other.readingLength, readingLength) || other.readingLength == readingLength)&&(identical(other.isPro, isPro) || other.isPro == isPro)&&(identical(other.journalAiOptin, journalAiOptin) || other.journalAiOptin == journalAiOptin)&&(identical(other.consentAccepted, consentAccepted) || other.consentAccepted == consentAccepted)&&(identical(other.profileSubmittedAt, profileSubmittedAt) || other.profileSubmittedAt == profileSubmittedAt)&&(identical(other.lastSubmittedCheckpoint, lastSubmittedCheckpoint) || other.lastSubmittedCheckpoint == lastSubmittedCheckpoint)&&(identical(other.nextRequiredCheckpoint, nextRequiredCheckpoint) || other.nextRequiredCheckpoint == nextRequiredCheckpoint)&&(identical(other.mode, mode) || other.mode == mode));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,userId,isNewUser,hasCompletedOnboarding,language,email,name,nameSource,avatarUrl,accessMode,gender,sexualOrientation,birthDate,birthCity,birthTimezone,birthLatitude,birthLongitude,birthTimeKnowledge,birthHour,birthMinute,const DeepCollectionEquality().hash(_interests),readingVoice,readingLength,isPro,consentAccepted,profileSubmittedAt,lastSubmittedCheckpoint,nextRequiredCheckpoint]);
+int get hashCode {
+    return Object.hashAll([runtimeType,userId,isNewUser,hasCompletedOnboarding,language,email,name,nameSource,avatarUrl,accessMode,gender,sexualOrientation,birthDate,birthCity,birthTimezone,birthLatitude,birthLongitude,birthTimeKnowledge,birthHour,birthMinute,const DeepCollectionEquality().hash(_interests),readingVoice,readingLength,isPro,journalAiOptin,consentAccepted,profileSubmittedAt,lastSubmittedCheckpoint,nextRequiredCheckpoint,mode]);
+}
 
 @override
 String toString() {
-  return 'AuthUserResponse(userId: $userId, isNewUser: $isNewUser, hasCompletedOnboarding: $hasCompletedOnboarding, language: $language, email: $email, name: $name, nameSource: $nameSource, avatarUrl: $avatarUrl, accessMode: $accessMode, gender: $gender, sexualOrientation: $sexualOrientation, birthDate: $birthDate, birthCity: $birthCity, birthTimezone: $birthTimezone, birthLatitude: $birthLatitude, birthLongitude: $birthLongitude, birthTimeKnowledge: $birthTimeKnowledge, birthHour: $birthHour, birthMinute: $birthMinute, interests: $interests, readingVoice: $readingVoice, readingLength: $readingLength, isPro: $isPro, consentAccepted: $consentAccepted, profileSubmittedAt: $profileSubmittedAt, lastSubmittedCheckpoint: $lastSubmittedCheckpoint, nextRequiredCheckpoint: $nextRequiredCheckpoint)';
+    return 'AuthUserResponse(userId: $userId, isNewUser: $isNewUser, hasCompletedOnboarding: $hasCompletedOnboarding, language: $language, email: $email, name: $name, nameSource: $nameSource, avatarUrl: $avatarUrl, accessMode: $accessMode, gender: $gender, sexualOrientation: $sexualOrientation, birthDate: $birthDate, birthCity: $birthCity, birthTimezone: $birthTimezone, birthLatitude: $birthLatitude, birthLongitude: $birthLongitude, birthTimeKnowledge: $birthTimeKnowledge, birthHour: $birthHour, birthMinute: $birthMinute, interests: $interests, readingVoice: $readingVoice, readingLength: $readingLength, isPro: $isPro, journalAiOptin: $journalAiOptin, consentAccepted: $consentAccepted, profileSubmittedAt: $profileSubmittedAt, lastSubmittedCheckpoint: $lastSubmittedCheckpoint, nextRequiredCheckpoint: $nextRequiredCheckpoint, mode: $mode)';
 }
 
 
@@ -363,7 +377,7 @@ abstract mixin class _$AuthUserResponseCopyWith<$Res> implements $AuthUserRespon
   factory _$AuthUserResponseCopyWith(_AuthUserResponse value, $Res Function(_AuthUserResponse) _then) = __$AuthUserResponseCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'user_id') String userId,@JsonKey(name: 'is_new_user') bool isNewUser,@JsonKey(name: 'has_completed_onboarding') bool hasCompletedOnboarding, String language, String? email, String? name,@JsonKey(name: 'name_source') UserNameSource? nameSource,@JsonKey(name: 'avatar_url') String? avatarUrl,@JsonKey(name: 'access_mode') String? accessMode, Gender? gender,@JsonKey(name: 'sexual_orientation') SexualOrientation? sexualOrientation,@JsonKey(name: 'birth_date') DateTime? birthDate,@JsonKey(name: 'birth_city') String? birthCity,@JsonKey(name: 'birth_timezone') String? birthTimezone,@JsonKey(name: 'birth_latitude') double? birthLatitude,@JsonKey(name: 'birth_longitude') double? birthLongitude,@JsonKey(name: 'birth_time_knowledge') BirthTimeKnowledge? birthTimeKnowledge,@JsonKey(name: 'birth_hour') int? birthHour,@JsonKey(name: 'birth_minute') int? birthMinute, List<OnboardingInterest>? interests,@JsonKey(name: 'reading_voice') ReadingVoiceEnum? readingVoice,@JsonKey(name: 'reading_length') ReadingDepthEnum? readingLength,@JsonKey(name: 'is_pro') bool isPro,@JsonKey(name: 'consent_accepted') bool consentAccepted,@JsonKey(name: 'profile_submitted_at') DateTime? profileSubmittedAt,@JsonKey(name: 'last_submitted_checkpoint') OnboardingCheckpoint? lastSubmittedCheckpoint,@JsonKey(name: 'next_required_checkpoint') OnboardingCheckpoint? nextRequiredCheckpoint
+@JsonKey(name: 'user_id') String userId,@JsonKey(name: 'is_new_user') bool isNewUser,@JsonKey(name: 'has_completed_onboarding') bool hasCompletedOnboarding, String language, String? email, String? name,@JsonKey(name: 'name_source') UserNameSource? nameSource,@JsonKey(name: 'avatar_url') String? avatarUrl,@JsonKey(name: 'access_mode') AccessMode? accessMode, Gender? gender,@JsonKey(name: 'sexual_orientation') SexualOrientation? sexualOrientation,@JsonKey(name: 'birth_date') DateTime? birthDate,@JsonKey(name: 'birth_city') String? birthCity,@JsonKey(name: 'birth_timezone') String? birthTimezone,@JsonKey(name: 'birth_latitude') double? birthLatitude,@JsonKey(name: 'birth_longitude') double? birthLongitude,@JsonKey(name: 'birth_time_knowledge') BirthTimeKnowledge? birthTimeKnowledge,@JsonKey(name: 'birth_hour') int? birthHour,@JsonKey(name: 'birth_minute') int? birthMinute, List<InterpretationDomain>? interests,@JsonKey(name: 'reading_voice') ReadingVoiceEnum? readingVoice,@JsonKey(name: 'reading_length') ReadingDepthEnum? readingLength,@JsonKey(name: 'is_pro') bool isPro,@JsonKey(name: 'journal_ai_optin') bool journalAiOptin,@JsonKey(name: 'consent_accepted') bool consentAccepted,@JsonKey(name: 'profile_submitted_at') DateTime? profileSubmittedAt,@JsonKey(name: 'last_submitted_checkpoint') OnboardingCheckpoint? lastSubmittedCheckpoint,@JsonKey(name: 'next_required_checkpoint') OnboardingCheckpoint? nextRequiredCheckpoint,@JsonKey(name: 'mode') AstrologyMode? mode
 });
 
 
@@ -380,7 +394,7 @@ class __$AuthUserResponseCopyWithImpl<$Res>
 
 /// Create a copy of AuthUserResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? userId = null,Object? isNewUser = null,Object? hasCompletedOnboarding = null,Object? language = null,Object? email = freezed,Object? name = freezed,Object? nameSource = freezed,Object? avatarUrl = freezed,Object? accessMode = freezed,Object? gender = freezed,Object? sexualOrientation = freezed,Object? birthDate = freezed,Object? birthCity = freezed,Object? birthTimezone = freezed,Object? birthLatitude = freezed,Object? birthLongitude = freezed,Object? birthTimeKnowledge = freezed,Object? birthHour = freezed,Object? birthMinute = freezed,Object? interests = freezed,Object? readingVoice = freezed,Object? readingLength = freezed,Object? isPro = null,Object? consentAccepted = null,Object? profileSubmittedAt = freezed,Object? lastSubmittedCheckpoint = freezed,Object? nextRequiredCheckpoint = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? userId = null,Object? isNewUser = null,Object? hasCompletedOnboarding = null,Object? language = null,Object? email = freezed,Object? name = freezed,Object? nameSource = freezed,Object? avatarUrl = freezed,Object? accessMode = freezed,Object? gender = freezed,Object? sexualOrientation = freezed,Object? birthDate = freezed,Object? birthCity = freezed,Object? birthTimezone = freezed,Object? birthLatitude = freezed,Object? birthLongitude = freezed,Object? birthTimeKnowledge = freezed,Object? birthHour = freezed,Object? birthMinute = freezed,Object? interests = freezed,Object? readingVoice = freezed,Object? readingLength = freezed,Object? isPro = null,Object? journalAiOptin = null,Object? consentAccepted = null,Object? profileSubmittedAt = freezed,Object? lastSubmittedCheckpoint = freezed,Object? nextRequiredCheckpoint = freezed,Object? mode = freezed,}) {
   return _then(_AuthUserResponse(
 userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,isNewUser: null == isNewUser ? _self.isNewUser : isNewUser // ignore: cast_nullable_to_non_nullable
@@ -391,7 +405,7 @@ as String?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to
 as String?,nameSource: freezed == nameSource ? _self.nameSource : nameSource // ignore: cast_nullable_to_non_nullable
 as UserNameSource?,avatarUrl: freezed == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
 as String?,accessMode: freezed == accessMode ? _self.accessMode : accessMode // ignore: cast_nullable_to_non_nullable
-as String?,gender: freezed == gender ? _self.gender : gender // ignore: cast_nullable_to_non_nullable
+as AccessMode?,gender: freezed == gender ? _self.gender : gender // ignore: cast_nullable_to_non_nullable
 as Gender?,sexualOrientation: freezed == sexualOrientation ? _self.sexualOrientation : sexualOrientation // ignore: cast_nullable_to_non_nullable
 as SexualOrientation?,birthDate: freezed == birthDate ? _self.birthDate : birthDate // ignore: cast_nullable_to_non_nullable
 as DateTime?,birthCity: freezed == birthCity ? _self.birthCity : birthCity // ignore: cast_nullable_to_non_nullable
@@ -402,14 +416,16 @@ as double?,birthTimeKnowledge: freezed == birthTimeKnowledge ? _self.birthTimeKn
 as BirthTimeKnowledge?,birthHour: freezed == birthHour ? _self.birthHour : birthHour // ignore: cast_nullable_to_non_nullable
 as int?,birthMinute: freezed == birthMinute ? _self.birthMinute : birthMinute // ignore: cast_nullable_to_non_nullable
 as int?,interests: freezed == interests ? _self._interests : interests // ignore: cast_nullable_to_non_nullable
-as List<OnboardingInterest>?,readingVoice: freezed == readingVoice ? _self.readingVoice : readingVoice // ignore: cast_nullable_to_non_nullable
+as List<InterpretationDomain>?,readingVoice: freezed == readingVoice ? _self.readingVoice : readingVoice // ignore: cast_nullable_to_non_nullable
 as ReadingVoiceEnum?,readingLength: freezed == readingLength ? _self.readingLength : readingLength // ignore: cast_nullable_to_non_nullable
 as ReadingDepthEnum?,isPro: null == isPro ? _self.isPro : isPro // ignore: cast_nullable_to_non_nullable
+as bool,journalAiOptin: null == journalAiOptin ? _self.journalAiOptin : journalAiOptin // ignore: cast_nullable_to_non_nullable
 as bool,consentAccepted: null == consentAccepted ? _self.consentAccepted : consentAccepted // ignore: cast_nullable_to_non_nullable
 as bool,profileSubmittedAt: freezed == profileSubmittedAt ? _self.profileSubmittedAt : profileSubmittedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,lastSubmittedCheckpoint: freezed == lastSubmittedCheckpoint ? _self.lastSubmittedCheckpoint : lastSubmittedCheckpoint // ignore: cast_nullable_to_non_nullable
 as OnboardingCheckpoint?,nextRequiredCheckpoint: freezed == nextRequiredCheckpoint ? _self.nextRequiredCheckpoint : nextRequiredCheckpoint // ignore: cast_nullable_to_non_nullable
-as OnboardingCheckpoint?,
+as OnboardingCheckpoint?,mode: freezed == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
+as AstrologyMode?,
   ));
 }
 

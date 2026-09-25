@@ -67,11 +67,66 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final size = tester.getSize(find.byKey(AppDialogBgKey.frame));
+    final size = tester.getSize(find.byKey(AppDialogBgKey.surface));
     expect(size.width, 300);
     expect(size.height, 90);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('keeps the corner slices fixed in a tall frame', (tester) async {
+    await tester.pumpWidget(
+      _harness(const SizedBox(width: 360, height: 500, child: AppDialogBg())),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getSize(find.byKey(AppDialogBgKey.topSlice)),
+      const Size(360, 16),
+    );
+    expect(
+      tester.getSize(find.byKey(AppDialogBgKey.middleSlice)),
+      const Size(360, 468),
+    );
+    expect(
+      tester.getSize(find.byKey(AppDialogBgKey.bottomSlice)),
+      const Size(360, 16),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final isLighter in [false, true]) {
+    testWidgets('excludes stretched corners from the middle ($isLighter)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _harness(
+          SingleChildScrollView(
+            child: SizedBox(
+              width: 360,
+              height: 6000,
+              child: AppDialogBg(isLighter: isLighter),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final frame = find.byKey(AppDialogBgKey.frame);
+      final middle = find.byKey(AppDialogBgKey.middleSlice);
+      final sourceHeight = isLighter ? 307.0 : 392.0;
+      final scale = tester.getSize(frame).height / sourceHeight;
+      // The source's first/last 16 pixels contain the decorative corners.
+      expect(
+        tester.getTopLeft(frame).dy + 16 * scale,
+        closeTo(tester.getTopLeft(middle).dy, 0.001),
+      );
+      expect(
+        tester.getBottomRight(frame).dy - 16 * scale,
+        closeTo(tester.getBottomRight(middle).dy, 0.001),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   for (final isActive in [false, true]) {
     testWidgets(

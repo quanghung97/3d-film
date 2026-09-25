@@ -285,6 +285,98 @@ void main() {
     expect(style.height, 17.92 / 14);
     expect(style.letterSpacing, 0);
   });
+
+  // Flow G journal variants (docs/design/flow-g-journal-figma-audit.md §3.1).
+  testWidgets('provides intrinsic body text 2 regular', (tester) async {
+    late TextStyle style;
+
+    await tester.pumpWidget(
+      _harness(
+        Builder(
+          builder: (context) {
+            style = context.textTheme.body.text2Intrinsic;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(style.fontFamily, AppTokenFontFamilies.serif);
+    expect(style.fontSize, 20.sp);
+    expect(style.fontWeight, FontWeight.w400);
+    expect(style.height, 25.6 / 20);
+    expect(style.letterSpacing, 0);
+  });
+
+  testWidgets('provides intrinsic body text 5 regular at 128%', (tester) async {
+    late TextStyle style;
+    late TextStyle existing;
+
+    await tester.pumpWidget(
+      _harness(
+        Builder(
+          builder: (context) {
+            style = context.textTheme.body.text5Intrinsic128;
+            existing = context.textTheme.body.text5Intrinsic;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(style.fontFamily, AppTokenFontFamilies.serif);
+    expect(style.fontSize, 12.sp);
+    expect(style.fontWeight, FontWeight.w400);
+    expect(style.height, 15.36 / 12);
+    expect(style.letterSpacing, 0);
+
+    // The pre-existing 125% variant has eight consumers outside the journal;
+    // the new 128% one must be additive, not a redefinition of it.
+    expect(existing.height, 15 / 12);
+    expect(style.height, isNot(existing.height));
+  });
+
+  testWidgets('provides Manjari body text 4 at 140%', (tester) async {
+    late TextStyle style;
+
+    await tester.pumpWidget(
+      _harness(
+        Builder(
+          builder: (context) {
+            style = context.textTheme.body.text4Normal140.fontNormal;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(style.fontFamily, AppTokenFontFamilies.normal);
+    expect(style.fontSize, 14.sp);
+    expect(style.fontWeight, FontWeight.w400);
+    expect(style.height, 19.6 / 14);
+    expect(style.letterSpacing, 0);
+  });
+
+  testWidgets('provides Manjari body text 5 at 140%', (tester) async {
+    late TextStyle style;
+
+    await tester.pumpWidget(
+      _harness(
+        Builder(
+          builder: (context) {
+            style = context.textTheme.body.text5Normal140.fontNormal;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(style.fontFamily, AppTokenFontFamilies.normal);
+    expect(style.fontSize, 12.sp);
+    expect(style.fontWeight, FontWeight.w400);
+    expect(style.height, 16.8 / 12);
+    expect(style.letterSpacing, 0);
+  });
 }
 
 Widget _harness(Widget child) => ScreenUtilPlusInit(

@@ -24,6 +24,10 @@ import 'package:lifelight/domain/conversation/entities/create_conversation_input
 import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
+import 'package:lifelight/domain/interpretation/entities/interpretation.dart';
+import 'package:lifelight/domain/interpretation/entities/interpretation_stream_event.dart';
+import 'package:lifelight/domain/interpretation/i_interpretation_repository.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
@@ -37,7 +41,9 @@ import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
+import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
+import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 import 'package:lifelight/presentation/paywall/keys/paywall_key.dart';
@@ -45,10 +51,74 @@ import 'package:lifelight/core/theme/app_theme.dart';
 
 import '../../support/conversation_location_test_doubles.dart';
 import '../../support/fake_rectification_repository.dart';
+import '../../support/fake_transit_repository.dart';
 import '../../support/conversation_repository_test_stubs.dart';
 import '../../support/notification_repository_test_stubs.dart';
 
 void main() {
+  testWidgets('Synastry letters route is reachable only when authenticated', (
+    tester,
+  ) async {
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    final context = await _buildContext(tester);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+
+    authBloc.setState(const AuthState.authenticated(_user));
+    expect(await _redirectFor(router, context, Routes.synastryLetters), isNull);
+
+    authBloc.setState(const AuthState.unauthenticated());
+    expect(
+      await _redirectFor(router, context, Routes.synastryLetters),
+      Routes.login,
+    );
+  });
+
+  testWidgets('the sealed envelope route stays reachable when authenticated', (
+    tester,
+  ) async {
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    final context = await _buildContext(tester);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+
+    authBloc.setState(const AuthState.authenticated(_user));
+    expect(
+      await _redirectFor(router, context, Routes.synastryResultPath('t1')),
+      isNull,
+      reason: 'opening a letter must not bounce the reader back home',
+    );
+  });
+
+  testWidgets('a Synastry turn link reaches its registered letters route', (
+    tester,
+  ) async {
+    _registerNotificationBadgeCubit();
+    _registerConversationListBloc();
+    addTearDown(sl.reset);
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(_routerHarness(router, authBloc));
+    authBloc.setState(const AuthState.authenticated(_user));
+    await tester.pumpAndSettle();
+    router.go(Routes.synastryLettersPath('turn-7'));
+    await tester.pumpAndSettle();
+
+    expect(
+      router.routeInformationProvider.value.uri.path,
+      Routes.synastryLetters,
+    );
+    expect(
+      router.routeInformationProvider.value.uri.queryParameters['turnId'],
+      'turn-7',
+    );
+  });
+
   setUp(() {
     final view =
         TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
@@ -132,29 +202,30 @@ void main() {
     },
   );
 
-  testWidgets('a Pro user navigating to the paywall gets Current Subscription', (
-    tester,
-  ) async {
-    await sl.reset();
-    sl.registerFactory<PaywallBloc>(_TestPaywallBloc.new);
-    _registerNotificationBadgeCubit();
-    addTearDown(sl.reset);
+  testWidgets(
+    'a Pro user navigating to the paywall gets Current Subscription',
+    (tester) async {
+      await sl.reset();
+      sl.registerFactory<PaywallBloc>(_TestPaywallBloc.new);
+      _registerNotificationBadgeCubit();
+      addTearDown(sl.reset);
 
-    final authBloc = _TestAuthBloc();
-    final router = buildAppRouter(authBloc);
-    addTearDown(authBloc.close);
-    addTearDown(router.dispose);
+      final authBloc = _TestAuthBloc();
+      final router = buildAppRouter(authBloc);
+      addTearDown(authBloc.close);
+      addTearDown(router.dispose);
 
-    await tester.pumpWidget(_routerHarness(router, authBloc));
-    authBloc.setState(const AuthState.authenticated(_proUser));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(_routerHarness(router, authBloc));
+      authBloc.setState(const AuthState.authenticated(_proUser));
+      await tester.pumpAndSettle();
 
-    router.push(Routes.paywall);
-    await tester.pumpAndSettle();
+      router.push(Routes.paywall);
+      await tester.pumpAndSettle();
 
-    expect(find.byKey(CurrentSubscriptionKey.screen), findsOneWidget);
-    expect(find.byKey(PaywallKey.startTrialButton), findsNothing);
-  });
+      expect(find.byKey(CurrentSubscriptionKey.screen), findsOneWidget);
+      expect(find.byKey(PaywallKey.startTrialButton), findsNothing);
+    },
+  );
 
   testWidgets('a free user navigating to the paywall still gets the paywall', (
     tester,
@@ -278,6 +349,61 @@ void main() {
     );
   });
 
+  testWidgets('journal detail without its entry redirects to the gate', (
+    tester,
+  ) async {
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    final context = await _buildContext(tester);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+
+    authBloc.setState(const AuthState.authenticated(_user));
+
+    // The detail screen renders the entry handed to it via `extra` and never
+    // re-fetches (Q-5). A deep link or a state restore arrives with no
+    // `extra` at all, and the builder's cast would throw — so the route
+    // carries its own redirect. `_redirectFor` only runs the router's
+    // TOP-level redirect, so read this route's own redirect directly.
+    final shell = router.configuration.routes.whereType<ShellRoute>().single;
+    final detail = shell.routes.whereType<GoRoute>().firstWhere(
+      (route) => route.path == Routes.journalDetail,
+    );
+    final compose = shell.routes.whereType<GoRoute>().firstWhere(
+      (route) => route.path == Routes.journalCompose,
+    );
+
+    expect(
+      await detail.redirect!(context, _stateFor(router, Routes.journalDetail)),
+      Routes.journalPin,
+    );
+    // Compose takes an OPTIONAL entry — arriving with no `extra` means "new
+    // entry", a legitimate arrival that must not redirect.
+    expect(compose.redirect, isNull);
+  });
+
+  test('keeps the journal list, detail, and compose in one shell flow', () {
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+
+    final shell = router.configuration.routes.whereType<ShellRoute>().single;
+    final childPaths = shell.routes
+        .whereType<GoRoute>()
+        .map((route) => route.path)
+        .toSet();
+
+    expect(
+      childPaths,
+      containsAll(<String>[
+        Routes.home,
+        Routes.journalDetail,
+        Routes.journalCompose,
+      ]),
+    );
+  });
+
   testWidgets('exposes the conversation list BLoC to the detail route', (
     tester,
   ) async {
@@ -349,7 +475,7 @@ const _conversationDraftPath = '/conversations/new';
 const _legacyAskLetterListPath = '/ask-letters';
 const _legacyAskPriestPath = '/ask-the-priest';
 const _rectificationQaPath = '/rectification/qa/session-1';
-const _rectificationSwapPath = '/rectification/swap/session-1';
+const _rectificationSwapPath = Routes.rectificationSwap;
 
 Widget _routerHarness(GoRouter router, AuthBloc authBloc) =>
     BlocProvider<AuthBloc>.value(
@@ -381,6 +507,17 @@ Future<BuildContext> _buildContext(WidgetTester tester) async {
   return buildContext;
 }
 
+/// A [GoRouterState] for [location] carrying no `extra`, as a deep link or a
+/// state restore produces.
+GoRouterState _stateFor(GoRouter router, String location) => GoRouterState(
+  router.configuration,
+  uri: Uri.parse(location),
+  matchedLocation: location,
+  fullPath: location,
+  pathParameters: const <String, String>{},
+  pageKey: ValueKey<String>(location),
+);
+
 Future<String?> _redirectFor(
   GoRouter router,
   BuildContext context,
@@ -409,6 +546,29 @@ void _registerNotificationBadgeCubit() {
   sl.registerFactory<RectificationEntryCubit>(
     () => RectificationEntryCubit(FakeRectificationRepository()),
   );
+  // Same for the transit overview above it, which reads its feed as soon as
+  // the Home tab mounts.
+  sl.registerFactory<HomeTransitBloc>(
+    () => HomeTransitBloc(FakeTransitRepository()),
+  );
+  sl.registerFactory<InterpretationDeepDiveBloc>(
+    () => InterpretationDeepDiveBloc(_RouterInterpretationRepository()),
+  );
+}
+
+final class _RouterInterpretationRepository
+    implements IInterpretationRepository {
+  @override
+  Future<Interpretation> getDeepDive({
+    required InterpretationDomain domain,
+    required UserEntity user,
+  }) => Future.error(StateError('No interpretation requested in router tests'));
+
+  @override
+  Stream<InterpretationStreamEvent> streamDeepDive({
+    required InterpretationDomain domain,
+    required UserEntity user,
+  }) => const Stream.empty();
 }
 
 void _registerConversationListBloc() {
@@ -609,7 +769,9 @@ final class _UnusedUserRepository implements IUserRepository {
   Future<void> deleteAccount() => throw UnimplementedError();
 }
 
-final class _UnreadNotificationRepository with NoopDeviceTokenRegistration implements INotificationRepository {
+final class _UnreadNotificationRepository
+    with NoopDeviceTokenRegistration
+    implements INotificationRepository {
   @override
   Future<int> getUnreadCount() async => 0;
 

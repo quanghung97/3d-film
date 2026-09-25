@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/l10n/app_localizations_en.dart';
@@ -149,6 +150,38 @@ void main() {
     );
   });
 
+  test('uses the specific localized message for journal PIN reasons', () {
+    final wrongPin = ApiException.fromResponse(
+      const ApiResponse<dynamic>(
+        success: false,
+        message: '',
+        error: ApiError(
+          code: AppErrorCodeConstants.validationFailed,
+          meta: {'reason': 'wrong_pin'},
+        ),
+      ),
+    );
+    final mismatch = ApiException.fromResponse(
+      const ApiResponse<dynamic>(
+        success: false,
+        message: '',
+        error: ApiError(
+          code: AppErrorCodeConstants.validationFailed,
+          meta: {'reason': 'pin_mismatch'},
+        ),
+      ),
+    );
+
+    expect(
+      wrongPin.displayError(AppLocalizationsEn()),
+      'Incorrect PIN. Please try again.',
+    );
+    expect(
+      mismatch.displayError(AppLocalizationsEn()),
+      'PINs don’t match. Please try again.',
+    );
+  });
+
   test('uses the backend message when the code has no app mapping', () {
     final exception = ApiException.error(
       _dioException(
@@ -279,6 +312,222 @@ void main() {
     expect(aiUnavailable.isServerError, isTrue);
     expect(internalError.isAiUnavailable, isFalse);
     expect(internalError.isServerError, isTrue);
+  });
+
+  test('exposes lockedUntil from a journal AUTH-004 body', () {
+    // The locked journal screen counts down to this instant. The backend sends
+    // it in `error.meta` precisely so the client does not have to parse a
+    // localized sentence for a timestamp.
+    final exception = ApiException.error(
+      _dioException(
+        statusCode: 423,
+        data: <String, dynamic>{
+          'success': false,
+          'message': 'Too many incorrect PIN attempts',
+          'data': null,
+          'error': <String, dynamic>{
+            'code': 'AUTH-004',
+            'fields': <String, dynamic>{},
+            'meta': <String, dynamic>{
+              'lockedUntil': '2026-09-21T12:00:00.000Z',
+            },
+          },
+        },
+      ),
+    );
+
+    expect(exception.code, 'AUTH-004');
+    expect(exception.isLocked, isTrue);
+    expect(
+      exception.lockedUntil,
+      DateTime.utc(2026, 9, 21, 12),
+    );
+  });
+
+  test('exposes attemptsLeft from a wrong-PIN VAL-001 body', () {
+    // R-01: the gate shows "N attempts left" so the 3-hour lockout is not the
+    // first warning the user gets.
+    final exception = ApiException.error(
+      _dioException(
+        statusCode: 401,
+        data: <String, dynamic>{
+          'success': false,
+          'message': 'Invalid data',
+          'data': null,
+          'error': <String, dynamic>{
+            'code': 'VAL-001',
+            'fields': <String, dynamic>{},
+            'meta': <String, dynamic>{
+              'reason': 'wrong_pin',
+              'attemptsLeft': 2,
+            },
+          },
+        },
+      ),
+    );
+
+    expect(exception.attemptsLeft, 2);
+  });
+
+  test('attemptsLeft survives copyWith', () {
+    // Regression: copyWith once dropped `meta`, which silently emptied every
+    // typed getter reading through it. A cleared countdown looks like "no
+    // warning available" rather than a bug.
+    final exception = ApiException.error(
+      _dioException(
+        statusCode: 401,
+        data: <String, dynamic>{
+          'success': false,
+          'message': 'Invalid data',
+          'data': null,
+          'error': <String, dynamic>{
+            'code': 'VAL-001',
+            'fields': <String, dynamic>{},
+            'meta': <String, dynamic>{
+              'reason': 'wrong_pin',
+              'attemptsLeft': 1,
+            },
+          },
+        },
+      ),
+    );
+
+    expect(exception.copyWith(message: 'rewritten').attemptsLeft, 1);
+  });
+
+  test('attemptsLeft is null when the backend omitted it', () {
+    // The locking throw (AUTH-004) carries `lockedUntil` instead, so a null
+    // here must read as "no countdown to show", never as zero attempts.
+    final exception = ApiException.error(
+      _dioException(
+        statusCode: 423,
+        data: <String, dynamic>{
+          'success': false,
+          'message': 'Locked',
+          'data': null,
+          'error': <String, dynamic>{
+            'code': 'AUTH-004',
+            'fields': <String, dynamic>{},
+            'meta': <String, dynamic>{
+              'lockedUntil': '2026-09-21T12:00:00.000Z',
+            },
+          },
+        },
+      ),
+    );
+
+    expect(exception.attemptsLeft, isNull);
+  });
+
+  test('lockedUntil is null when the error carries no meta', () {
+    final exception = ApiException.error(
+      _dioException(
+        statusCode: 400,
+        data: <String, dynamic>{
+          'success': false,
+          'message': 'Bad request',
+          'data': null,
+          'error': <String, dynamic>{
+            'code': 'VAL-001',
+            'fields': <String, dynamic>{},
+          },
+        },
+      ),
+    );
+
+    expect(exception.lockedUntil, isNull);
+  });
+
+  test('AUTH-013 never forces a logout and reads as locked, not unauthorized', () {
+    // An idle journal re-lock arrives as a 401, but the session behind it is
+    // healthy. Treating it like AUTH-001 would sign the user out of the whole
+    // app because their journal tab sat untouched for 15 minutes.
+    expect(
+      AppErrorCodeConstants.requiresForceLogout(
+        AppErrorCodeConstants.journalUnlockRequired,
+      ),
+      isFalse,
+    );
+    expect(
+      AppErrorCodeConstants.requiresForceLogout(
+        AppErrorCodeConstants.invalidSession,
+      ),
+      isTrue,
+      reason: 'AUTH-001 must keep forcing a logout',
+    );
+
+    final exception = ApiException.error(
+      _dioException(
+        statusCode: 401,
+        data: <String, dynamic>{
+          'success': false,
+          'message': 'Your journal is locked. Enter your PIN to continue',
+          'data': null,
+          'error': <String, dynamic>{
+            'code': 'AUTH-013',
+            'fields': <String, dynamic>{},
+          },
+        },
+      ),
+    );
+
+    expect(exception.code, AppErrorCodeConstants.journalUnlockRequired);
+    expect(exception.isLocked, isTrue);
+    expect(
+      exception.isUnauthorized,
+      isFalse,
+      reason: 'isUnauthorized drives session teardown and the bounce to sign-in',
+    );
+  });
+
+  test('copyWith preserves meta when it is not being replaced', () {
+    // copyWith is used to re-message an error before showing it; dropping meta
+    // there would silently lose the countdown deadline.
+    final original = ApiException.error(
+      _dioException(
+        statusCode: 423,
+        data: <String, dynamic>{
+          'success': false,
+          'message': 'locked',
+          'data': null,
+          'error': <String, dynamic>{
+            'code': 'AUTH-004',
+            'fields': <String, dynamic>{},
+            'meta': <String, dynamic>{
+              'lockedUntil': '2026-09-21T12:00:00.000Z',
+            },
+          },
+        },
+      ),
+    );
+
+    final copy = original.copyWith(message: 'Rephrased');
+
+    expect(copy.message, 'Rephrased');
+    expect(copy.lockedUntil, DateTime.utc(2026, 9, 21, 12));
+  });
+
+  test('lockedUntil is null rather than throwing on an unparseable value', () {
+    // A malformed timestamp must degrade to "no countdown", not crash the
+    // error path that is already handling a failure.
+    final exception = ApiException.error(
+      _dioException(
+        statusCode: 423,
+        data: <String, dynamic>{
+          'success': false,
+          'message': 'locked',
+          'data': null,
+          'error': <String, dynamic>{
+            'code': 'AUTH-004',
+            'fields': <String, dynamic>{},
+            'meta': <String, dynamic>{'lockedUntil': 'not-a-timestamp'},
+          },
+        },
+      ),
+    );
+
+    expect(exception.lockedUntil, isNull);
+    expect(exception.isLocked, isTrue);
   });
 }
 

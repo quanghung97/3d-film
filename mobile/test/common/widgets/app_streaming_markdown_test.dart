@@ -88,6 +88,38 @@ void main() {
       await tester.pump(const Duration(milliseconds: 20));
     });
 
+    testWidgets(
+      'animated dots trail the last revealed word in a wide paragraph',
+      (tester) async {
+        await tester.pumpWidget(
+          _harness(
+            const SizedBox(
+              width: 320,
+              child: AppStreamingMarkdown(
+                text: 'hello',
+                isStreaming: true,
+                tickInterval: Duration(milliseconds: 20),
+                charsPerTick: 100,
+              ),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 20));
+
+        final body = find.byKey(AppStreamingMarkdownKey.body);
+        final dots = find.byKey(AppStreamingMarkdownKey.caret);
+        expect(markdownBody(tester).data, 'hello');
+        expect(dots, findsOneWidget);
+        expect(
+          tester.getTopLeft(dots).dx,
+          lessThan(tester.getTopRight(body).dx - 40),
+        );
+        await tester.pump(const Duration(milliseconds: 250));
+        expect(dots, findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
     testWidgets('shows the caret only while streaming', (tester) async {
       await tester.pumpWidget(
         _harness(

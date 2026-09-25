@@ -4,6 +4,9 @@ import { jest } from '@jest/globals';
 import { SynastryReplyJob } from '@/worker/jobs/handlers/synastry-reply.job';
 import { NotificationType } from '@common/enums/notification-type.enum';
 import { SynastryTurn } from '@/modules/synastry/entities/synastry-turn.entity';
+import { SynastryStreamEvent } from '@/modules/synastry/entities/synastry-stream-event.entity';
+import { SYNASTRY_STREAM_CHUNK_MIN_CHARS } from '@/modules/synastry/constants';
+import { SynastryWallet } from '@/modules/synastry/entities/synastry-wallet.entity';
 import { SynastryTurnStatus } from '@/modules/synastry/enums';
 import { User } from '@/modules/users/entities/user.entity';
 
@@ -15,11 +18,12 @@ function narrativeStream(events: object[]) {
   };
 }
 
-function makeEm(turn: any, user: any) {
-  return {
+function makeEm(turn: any, user: any, synastryWallet: any = null) {
+  const em = {
     findOne: jest.fn().mockImplementation((entity: any) => {
       if (entity === SynastryTurn) return Promise.resolve(turn);
       if (entity === User) return Promise.resolve(user);
+      if (entity === SynastryWallet) return Promise.resolve(synastryWallet);
       return Promise.resolve(null);
     }),
     find: jest.fn().mockResolvedValue([]),
@@ -28,6 +32,8 @@ function makeEm(turn: any, user: any) {
     flush: jest.fn().mockResolvedValue(undefined),
     remove: jest.fn(),
   };
+  em.fork = jest.fn().mockReturnValue(em);
+  return em;
 }
 
 describe('SynastryReplyJob', () => {
@@ -38,7 +44,9 @@ describe('SynastryReplyJob', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    wallet = { refund: jest.fn().mockResolvedValue(undefined) };
+    wallet = {
+      refund: jest.fn().mockResolvedValue(undefined),
+    };
     notifications = { sendToUser: jest.fn().mockResolvedValue(undefined) };
     outbox = { enqueue: jest.fn() };
     logger = { warn: jest.fn(), error: jest.fn() };
@@ -59,12 +67,14 @@ describe('SynastryReplyJob', () => {
     const turn: any = {
       id: 't1',
       userId: 'u1',
+      walletId: 'w1',
       status: SynastryTurnStatus.PENDING,
       compatibilityId: 'comp-1',
-      compatibilityType: 'vedic',
+      astrologyMode: 'vedic',
+      dashaWindowPreset: '7y',
     };
     const user: any = { id: 'u1', language: 'en' };
-    const em = makeEm(turn, user);
+    const em = makeEm(turn, user, { id: 'w1', contentLocked: false });
     const vedic = {
       compatibilityNarrative: jest.fn().mockReturnValue(
         narrativeStream([
@@ -81,16 +91,19 @@ describe('SynastryReplyJob', () => {
         compatibilityId: 'comp-1',
         mode: 'vedic',
         language: 'en',
+        windowPreset: '7y',
       }),
+    );
+    expect(vedic.compatibilityNarrative.mock.calls[0][0]).not.toHaveProperty(
+      'relationshipIntent',
     );
     expect(turn.resultText).toBe('Hello world');
     expect(turn.status).toBe(SynastryTurnStatus.ANSWERED_SEALED);
     expect(turn.answeredAt).toBeDefined();
     expect(wallet.refund).not.toHaveBeenCalled();
     expect(outbox.enqueue).not.toHaveBeenCalled();
-    // The narrative CONTENT must never ride in the durable SQS payload — only
-    // the turnId (an identifier) goes; the notification worker resolves the
-    // preview from the encrypted source at send time.
+    // The sealed narrative never rides in the SQS payload or the push body;
+    // only the turn identifier is passed for in-app navigation.
     expect(notifications.sendToUser).toHaveBeenCalledWith(
       expect.objectContaining({
         userId: 'u1',
@@ -98,6 +111,68 @@ describe('SynastryReplyJob', () => {
         args: { turnId: 't1' },
       }),
     );
+    expect(
+      JSON.stringify(notifications.sendToUser.mock.calls[0][0]),
+    ).not.toContain('Hello world');
+  });
+
+  it('success after a Pro entitlement drop persists the answer as locked', async () => {
+    const turn: any = {
+      id: 't1',
+      userId: 'u1',
+      walletId: 'w1',
+      status: SynastryTurnStatus.PENDING,
+      compatibilityId: 'comp-1',
+      astrologyMode: 'vedic',
+    };
+    const user: any = { id: 'u1', language: 'en' };
+    const vedic = {
+      compatibilityNarrative: jest
+        .fn()
+        .mockReturnValue(
+          narrativeStream([
+            { kind: 'text_delta', event: { content: 'Hello' } },
+          ]),
+        ),
+    };
+    const synastryWallet = { id: 'w1', contentLocked: true };
+    const em = makeEm(turn, user, synastryWallet);
+
+    await build(em, vedic).handle({ turnId: 't1' });
+
+    expect(turn.resultText).toBe('Hello');
+    expect(turn.contentLocked).toBe(true);
+    expect(turn.status).toBe(SynastryTurnStatus.ANSWERED_SEALED);
+  });
+
+  it('success for a Free wallet without a drop keeps the sealed turn unlocked', async () => {
+    const turn: any = {
+      id: 't1',
+      userId: 'u1',
+      walletId: 'w1',
+      status: SynastryTurnStatus.PENDING,
+      compatibilityId: 'comp-1',
+      astrologyMode: 'vedic',
+    };
+    const em = makeEm(
+      turn,
+      { id: 'u1', language: 'en' },
+      { id: 'w1', contentLocked: false },
+    );
+    const vedic = {
+      compatibilityNarrative: jest
+        .fn()
+        .mockReturnValue(
+          narrativeStream([
+            { kind: 'text_delta', event: { content: 'Hello' } },
+          ]),
+        ),
+    };
+
+    await build(em, vedic).handle({ turnId: 't1' });
+
+    expect(turn.status).toBe(SynastryTurnStatus.ANSWERED_SEALED);
+    expect(turn.contentLocked).toBe(false);
   });
 
   it('failure: narrative error refunds the pool, records outbox, returns (no throw)', async () => {
@@ -106,7 +181,7 @@ describe('SynastryReplyJob', () => {
       userId: 'u1',
       status: SynastryTurnStatus.PENDING,
       compatibilityId: 'comp-1',
-      compatibilityType: 'vedic',
+      astrologyMode: 'vedic',
     };
     const user: any = { id: 'u1', language: 'en' };
     const em = makeEm(turn, user);
@@ -161,5 +236,114 @@ describe('SynastryReplyJob', () => {
     ).resolves.toBeUndefined();
     expect(vedic.compatibilityNarrative).not.toHaveBeenCalled();
     expect(logger.warn).toHaveBeenCalled();
+  });
+
+  describe('replayable stream frames', () => {
+    const streamFrames = (em: any) =>
+      em.create.mock.calls
+        .filter(([entity]: any[]) => entity === SynastryStreamEvent)
+        .map(([, data]: any[]) => data);
+
+    it('persists coalesced text_delta frames and a terminal done frame', async () => {
+      const turn: any = {
+        id: 't1',
+        userId: 'u1',
+        walletId: 'w1',
+        status: SynastryTurnStatus.PENDING,
+        compatibilityId: 'comp-1',
+        astrologyMode: 'vedic',
+      };
+      const em = makeEm(turn, { id: 'u1', language: 'en' }, { id: 'w1' });
+      // Two chunks well past the coalescing floor, so each flushes on its own
+      // and the sequence numbering is observable.
+      const first = 'A'.repeat(SYNASTRY_STREAM_CHUNK_MIN_CHARS + 5);
+      const second = 'B'.repeat(SYNASTRY_STREAM_CHUNK_MIN_CHARS + 5);
+      const vedic = {
+        compatibilityNarrative: jest.fn().mockReturnValue(
+          narrativeStream([
+            { kind: 'text_delta', event: { content: first } },
+            { kind: 'text_delta', event: { content: second } },
+          ]),
+        ),
+      };
+
+      await build(em, vedic).handle({ turnId: 't1' });
+
+      const frames = streamFrames(em);
+      expect(frames.map((f: any) => f.kind)).toEqual([
+        'text_delta',
+        'text_delta',
+        'done',
+      ]);
+      expect(frames.map((f: any) => f.sequence)).toEqual([1, 2, 3]);
+      expect(frames.every((f: any) => f.turnId === 't1')).toBe(true);
+      // The frames reconstruct exactly the sealed narrative.
+      expect(
+        frames
+          .filter((f: any) => f.kind === 'text_delta')
+          .map((f: any) => f.content)
+          .join(''),
+      ).toBe(turn.resultText);
+      // The terminal frame carries no reading content.
+      expect(frames[2].content).toBeUndefined();
+    });
+
+    it('coalesces token-sized chunks into one frame', async () => {
+      const turn: any = {
+        id: 't1',
+        userId: 'u1',
+        walletId: 'w1',
+        status: SynastryTurnStatus.PENDING,
+        compatibilityId: 'comp-1',
+        astrologyMode: 'vedic',
+      };
+      const em = makeEm(turn, { id: 'u1', language: 'en' }, { id: 'w1' });
+      const vedic = {
+        compatibilityNarrative: jest.fn().mockReturnValue(
+          narrativeStream(
+            Array.from({ length: 6 }, () => ({
+              kind: 'text_delta',
+              event: { content: 'tok ' },
+            })),
+          ),
+        ),
+      };
+
+      await build(em, vedic).handle({ turnId: 't1' });
+
+      const deltas = streamFrames(em).filter(
+        (f: any) => f.kind === 'text_delta',
+      );
+      expect(deltas).toHaveLength(1);
+      expect(deltas[0].content).toBe('tok '.repeat(6));
+      expect(turn.resultText).toBe('tok '.repeat(6));
+    });
+
+    it('records an error frame when the narrative fails mid-stream', async () => {
+      const turn: any = {
+        id: 't1',
+        userId: 'u1',
+        walletId: 'w1',
+        status: SynastryTurnStatus.PENDING,
+        compatibilityId: 'comp-1',
+        astrologyMode: 'vedic',
+      };
+      const em = makeEm(turn, { id: 'u1', language: 'en' }, { id: 'w1' });
+      const vedic = {
+        compatibilityNarrative: jest.fn().mockReturnValue(
+          narrativeStream([
+            { kind: 'text_delta', event: { content: 'x'.repeat(200) } },
+            { kind: 'error', event: { message: 'upstream exploded' } },
+          ]),
+        ),
+      };
+
+      await build(em, vedic).handle({ turnId: 't1' });
+
+      const frames = streamFrames(em);
+      expect(frames.at(-1).kind).toBe('error');
+      expect(frames.at(-1).content).toBeUndefined();
+      expect(wallet.refund).toHaveBeenCalled();
+    });
   });
 });

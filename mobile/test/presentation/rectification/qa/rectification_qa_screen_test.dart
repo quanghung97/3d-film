@@ -375,7 +375,7 @@ void main() {
 
   testWidgets(
     'Confirm applies the proposal, shows the success toast, and routes to '
-    'Home (REQ-RECT-02)',
+    'the recommended options screen (REQ-RECT-02)',
     (tester) async {
       final repository = FakeRectificationRepository();
       final sessionId = await startFakeSession(repository);
@@ -393,7 +393,7 @@ void main() {
 
       expect(bloc.state.applyStatus, AppBlocStatus.success);
       expect(find.byKey(RectificationKey.applySheet), findsNothing);
-      expect(find.text('home'), findsOneWidget);
+      expect(find.byKey(RectificationKey.swapScreen), findsOneWidget);
       expect(find.byType(AppToast), findsOneWidget);
       expect(
         tester.widget<Text>(find.byKey(AppToastKey.message)).data,
@@ -469,13 +469,11 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
   });
 
-  testWidgets('arriving from screening shows the dotted pending bubble while '
-      'the opening turn streams, and drops it once text arrives', (
-    tester,
-  ) async {
+  testWidgets('the pending bubble remains after the session header until '
+      'the first assistant text arrives', (tester) async {
     final gate = Completer<void>();
     final bloc = RectificationQaBloc(
-      _GatedStartRepository(FakeRectificationRepository(), gate.future),
+      _GatedFirstTextRepository(FakeRectificationRepository(), gate.future),
     );
 
     await tester.pumpWidget(_harness(bloc: bloc));
@@ -489,12 +487,14 @@ void main() {
     );
     await tester.pump();
 
+    expect(bloc.state.sessionId, isNotEmpty);
+    expect(bloc.state.messages.last.author, RectificationMessageAuthor.user);
+    expect(bloc.state.status, AppBlocStatus.loading);
+    expect(find.byKey(RectificationKey.qaMessageList), findsOneWidget);
     expect(
       find.byKey(RectificationKey.qaPendingBubble),
       findsOneWidget,
-      reason:
-          'the SSE round-trip must read as the Priest composing a reply, '
-          'not as a frozen screen',
+      reason: 'the session header must not clear the placeholder before text',
     );
     // The label shares a `Text.rich` with the animated dots' `WidgetSpan`,
     // so it is not a plain `Text` and `find.text` cannot see it.
@@ -518,13 +518,13 @@ void main() {
     bloc.close();
   });
 
-  testWidgets('the pending bubble also covers an answer turn, and never '
-      'renders alongside the first-turn spinner', (tester) async {
+  testWidgets('the pending bubble stays after the answer response header '
+      'until the assistant text arrives', (tester) async {
     final repository = FakeRectificationRepository();
     final sessionId = await startFakeSession(repository);
     final gate = Completer<void>();
     final bloc = RectificationQaBloc(
-      _GatedAnswerRepository(repository, gate.future),
+      _GatedFirstTextRepository(repository, gate.future),
     );
     await tester.pumpWidget(_harness(bloc: bloc));
     bloc.add(RectificationQaEvent.started(sessionId));
@@ -540,6 +540,8 @@ void main() {
     await tester.tap(find.byKey(RectificationKey.qaComposerSendButton));
     await tester.pump();
 
+    expect(bloc.state.messages.last.author, RectificationMessageAuthor.user);
+    expect(bloc.state.isSending, isTrue);
     expect(find.byKey(RectificationKey.qaPendingBubble), findsOneWidget);
 
     gate.complete();
@@ -554,10 +556,7 @@ void main() {
       'toast and locks the composer', (tester) async {
     final bloc = RectificationQaBloc(
       _RejectingStartRepository(
-        ApiException.customError(
-          errorCode: 402,
-          code: 'QUOTA-001',
-        ),
+        ApiException.customError(errorCode: 402, code: 'QUOTA-001'),
       ),
     );
 
@@ -790,6 +789,11 @@ Widget _routerHarness({required RectificationQaBloc bloc}) =>
               path: Routes.home,
               builder: (context, state) => const Text('home'),
             ),
+            GoRoute(
+              path: Routes.rectificationSwap,
+              builder: (context, state) =>
+                  const SizedBox(key: RectificationKey.swapScreen),
+            ),
           ],
         ),
       ),
@@ -812,7 +816,6 @@ final class _GatedRepository implements IRectificationRepository {
     await _gate;
     return _delegate.loadCurrentSession();
   }
-
 
   @override
   Stream<RectificationTurnEvent> startSession({
@@ -876,8 +879,7 @@ final class _AlwaysRepliesRepository implements IRectificationRepository {
   Stream<RectificationTurnEvent> sendAnswer({
     required String sessionId,
     required String message,
-  }
-) async* {
+  }) async* {
     yield RectificationMessageTurnEvent(
       RectificationMessage(
         id: 'reply-${_replySequence++}',
@@ -939,8 +941,7 @@ final class _TwoRunMessageRepository implements IRectificationRepository {
   Stream<RectificationTurnEvent> sendAnswer({
     required String sessionId,
     required String message,
-  }
-) => throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Stream<RectificationTurnEvent> startSession({
@@ -983,11 +984,6 @@ final class _FailingApplyRectificationRepository
   @override
   Future<RectificationSession?> loadCurrentSession() =>
       _delegate.loadCurrentSession();
-
-
-
-
-
 
   @override
   Stream<RectificationTurnEvent> sendAnswer({
@@ -1068,39 +1064,49 @@ final class _CountingApplyRectificationRepository
 
 /// Holds `startSession` open so the test can observe the state between the
 /// local recap bubble and the engine's first frame.
-/// Holds an answer turn open until [_gate] completes, so a widget test can
-/// observe the pending assistant bubble mid-stream.
-final class _GatedAnswerRepository implements IRectificationRepository {
-  @override
-  Future<RectificationRecommendation> loadRecommendation() =>
-      _delegate.loadRecommendation();
-
-  _GatedAnswerRepository(this._delegate, this._gate);
+/// Lets the response header through, then holds back the first assistant
+/// message to expose the gap between SSE connection and visible text.
+final class _GatedFirstTextRepository implements IRectificationRepository {
+  _GatedFirstTextRepository(this._delegate, this._gate);
 
   final IRectificationRepository _delegate;
   final Future<void> _gate;
 
   @override
-  Stream<RectificationTurnEvent> sendAnswer({
-    required String sessionId,
-    required String message,
-  }) async* {
-    await _gate;
-    yield* _delegate.sendAnswer(sessionId: sessionId, message: message);
-  }
+  Future<RectificationRecommendation> loadRecommendation() =>
+      _delegate.loadRecommendation();
+
+  @override
+  Future<RectificationSession?> loadCurrentSession() =>
+      _delegate.loadCurrentSession();
 
   @override
   Stream<RectificationTurnEvent> startSession({
     String? knownTime,
     TimeWindow? estimatedWindow,
-  }) => _delegate.startSession(
-    knownTime: knownTime,
-    estimatedWindow: estimatedWindow,
+  }) => _holdFirstMessage(
+    _delegate.startSession(
+      knownTime: knownTime,
+      estimatedWindow: estimatedWindow,
+    ),
   );
 
   @override
-  Future<RectificationSession?> loadCurrentSession() =>
-      _delegate.loadCurrentSession();
+  Stream<RectificationTurnEvent> sendAnswer({
+    required String sessionId,
+    required String message,
+  }) => _holdFirstMessage(
+    _delegate.sendAnswer(sessionId: sessionId, message: message),
+  );
+
+  Stream<RectificationTurnEvent> _holdFirstMessage(
+    Stream<RectificationTurnEvent> events,
+  ) async* {
+    await for (final event in events) {
+      if (event is RectificationMessageTurnEvent) await _gate;
+      yield event;
+    }
+  }
 
   @override
   Future<RectificationSession> apply({
@@ -1142,8 +1148,7 @@ final class _RejectingStartRepository implements IRectificationRepository {
   Stream<RectificationTurnEvent> sendAnswer({
     required String sessionId,
     required String message,
-  }
-) => throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<RectificationSession> apply({

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'address_search_bloc.dart';
@@ -9,6 +9,7 @@ part of 'address_search_bloc.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -20,7 +21,7 @@ mixin _$AddressSearchEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AddressSearchEvent);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AddressSearchEvent);
 }
 
 
@@ -29,7 +30,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'AddressSearchEvent()';
+    return 'AddressSearchEvent()';
 }
 
 
@@ -190,16 +191,18 @@ $AddressSearchQueryChangedCopyWith<AddressSearchQueryChanged> get copyWith => _$
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AddressSearchQueryChanged&&(identical(other.query, query) || other.query == query));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AddressSearchQueryChanged&&(identical(other.query, query) || other.query == query));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,query);
+int get hashCode {
+    return Object.hash(runtimeType,query);
+}
 
 @override
 String toString() {
-  return 'AddressSearchEvent.queryChanged(query: $query)';
+    return 'AddressSearchEvent.queryChanged(query: $query)';
 }
 
 
@@ -251,7 +254,7 @@ class AddressSearchCleared implements AddressSearchEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AddressSearchCleared);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AddressSearchCleared);
 }
 
 
@@ -260,7 +263,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'AddressSearchEvent.cleared()';
+    return 'AddressSearchEvent.cleared()';
 }
 
 
@@ -283,16 +286,21 @@ $AddressSearchStateCopyWith<AddressSearchState> get copyWith => _$AddressSearchS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AddressSearchState&&(identical(other.query, query) || other.query == query)&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.results, results)&&(identical(other.failure, failure) || other.failure == failure));
+  final _this = this as AddressSearchState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AddressSearchState&&(identical(other.query, _this.query) || other.query == _this.query)&&(identical(other.status, _this.status) || other.status == _this.status)&&const DeepCollectionEquality().equals(other.results, _this.results)&&(identical(other.failure, _this.failure) || other.failure == _this.failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,query,status,const DeepCollectionEquality().hash(results),failure);
+int get hashCode {
+  final _this = this as AddressSearchState;
+  return Object.hash(runtimeType,_this.query,_this.status,const DeepCollectionEquality().hash(_this.results),_this.failure);
+}
 
 @override
 String toString() {
-  return 'AddressSearchState(query: $query, status: $status, results: $results, failure: $failure)';
+  final _this = this as AddressSearchState;
+  return 'AddressSearchState(query: ${_this.query}, status: ${_this.status}, results: ${_this.results}, failure: ${_this.failure})';
 }
 
 
@@ -321,7 +329,7 @@ class _$AddressSearchStateCopyWithImpl<$Res>
 /// Create a copy of AddressSearchState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? query = null,Object? status = null,Object? results = null,Object? failure = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(AddressSearchState(
 query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AddressSearchStatus,results: null == results ? _self.results : results // ignore: cast_nullable_to_non_nullable
@@ -467,7 +475,7 @@ return $default(_that.query,_that.status,_that.results,_that.failure);case _:
 
 
 class _AddressSearchState implements AddressSearchState {
-  const _AddressSearchState({this.query = '', this.status = AddressSearchStatus.idle, final  List<BirthPlaceEntity> results = const <BirthPlaceEntity>[], this.failure}): _results = results;
+  const _AddressSearchState({this.query = '', this.status = AddressSearchStatus.idle,  List<BirthPlaceEntity> results = const <BirthPlaceEntity>[], this.failure}): _results = results;
   
 
 @override@JsonKey() final  String query;
@@ -491,16 +499,18 @@ _$AddressSearchStateCopyWith<_AddressSearchState> get copyWith => __$AddressSear
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AddressSearchState&&(identical(other.query, query) || other.query == query)&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other._results, _results)&&(identical(other.failure, failure) || other.failure == failure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AddressSearchState&&(identical(other.query, query) || other.query == query)&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.results, _results)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,query,status,const DeepCollectionEquality().hash(_results),failure);
+int get hashCode {
+    return Object.hash(runtimeType,query,status,const DeepCollectionEquality().hash(_results),failure);
+}
 
 @override
 String toString() {
-  return 'AddressSearchState(query: $query, status: $status, results: $results, failure: $failure)';
+    return 'AddressSearchState(query: $query, status: $status, results: $results, failure: $failure)';
 }
 
 

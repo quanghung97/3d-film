@@ -59,7 +59,9 @@ class ConversationAssistantMessageRow extends StatelessWidget {
                         color: colors.text.base.white,
                       ),
                     ),
+
                     SizedBox(height: 4.h),
+
                     Container(
                       key: ConversationDetailKey.messageBubble(message.id),
                       padding: EdgeInsets.symmetric(
@@ -74,10 +76,11 @@ class ConversationAssistantMessageRow extends StatelessWidget {
                           bottomLeft: Radius.circular(AppRadius.lg),
                           bottomRight: Radius.circular(AppRadius.lg),
                         ),
-                        border: Border(
-                          left: BorderSide(
-                            color: colors.border.strong,
-                            width: 3.w,
+                        border: Border.fromBorderSide(
+                          BorderSide(
+                            color: colors.text.yellow.primary.withValues(
+                              alpha: 0.16,
+                            ),
                           ),
                         ),
                       ),
@@ -85,8 +88,6 @@ class ConversationAssistantMessageRow extends StatelessWidget {
                         key: ConversationDetailKey.messageContent(message.id),
                         text: message.content,
                         isStreaming: message.status.isActive,
-                        // Only an answer still being generated types itself
-                        // out; history already on screen is shown whole.
                         revealText: message.status.isActive,
                         waitingLabel: l10n.conversationDetailChartGuidanceLabel,
                         styleSheet: _markdownStyle(context),
@@ -127,61 +128,79 @@ class ConversationAssistantMessageRow extends StatelessWidget {
   /// hierarchy, so a long answer scans as conversation rather than an article.
   MarkdownStyleSheet _markdownStyle(BuildContext context) {
     const lineHeight = 1.5;
+
     final typography = AppTypography.of(context);
     final colors = context.appColors;
-    final textColor = colors.text.base.white;
+
+    // 3 visual levels:
+    // Heading / emphasis > body > supporting text.
+    final headingColor = colors.text.base.white.withValues(alpha: 0.95);
+    final bodyColor = colors.text.base.white.withValues(alpha: 0.84);
+
     final body = typography.body.text4Intrinsic.copyWith(
-      color: textColor,
+      color: bodyColor,
       height: lineHeight,
     );
-    // Headings share the body colour and only step up in weight and size.
-    final heading = body.semibold;
-    // More air above a heading than below it ties it to the text it opens.
+
+    final heading = body.semibold.copyWith(color: headingColor);
+
     EdgeInsets headingPadding(double top) =>
         EdgeInsets.only(top: top, bottom: AppSpacing.xs);
 
     return MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(
       p: body,
+
       h1: heading.copyWith(fontSize: body.fontSize! * 1.25),
       h2: heading.copyWith(fontSize: body.fontSize! * 1.15),
       h3: heading.copyWith(fontSize: body.fontSize! * 1.07),
       h4: heading,
       h5: heading,
       h6: heading,
+
       h1Padding: headingPadding(AppSpacing.md),
       h2Padding: headingPadding(AppSpacing.md),
       h3Padding: headingPadding(AppSpacing.sm),
       h4Padding: headingPadding(AppSpacing.sm),
       h5Padding: headingPadding(AppSpacing.sm),
       h6Padding: headingPadding(AppSpacing.sm),
-      // Semibold keeps several bold spans in one paragraph readable; bold
-      // would pull the eye away from the sentence around them.
-      strong: body.semibold,
-      em: body.copyWith(fontStyle: FontStyle.italic),
-      listBullet: body,
+
+      strong: body.bold.copyWith(color: headingColor),
+
+      em: body.copyWith(
+        fontStyle: FontStyle.italic,
+        color: bodyColor.withValues(alpha: 0.9),
+      ),
+
+      listBullet: body.copyWith(color: headingColor),
       listIndent: AppSpacing.lg,
       listBulletPadding: EdgeInsets.only(right: AppSpacing.sm),
+
       blockquote: body.copyWith(
-        color: colors.text.base.whiteSecondary,
+        color: colors.text.base.white.withValues(alpha: 0.72),
         fontStyle: FontStyle.italic,
       ),
-      blockquotePadding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.xs,
+      blockquotePadding: EdgeInsets.only(
+        left: AppSpacing.md, // 12.r
+        top: AppSpacing.xs, // 4.r
+        bottom: AppSpacing.xs,
       ),
-      // The Priest card already carries a gold left rule; a second framed
-      // block inside it would compete with that identity.
       blockquoteDecoration: BoxDecoration(
         border: Border(
           left: BorderSide(color: colors.border.secondary, width: 2.w),
         ),
       ),
-      // No distinct cell background, so table text stays the body colour.
-      tableHead: body.semibold,
+
+      tableHead: body.semibold.copyWith(color: headingColor),
       tableBody: body,
-      a: body.copyWith(color: textColor, decoration: TextDecoration.underline),
+
+      a: body.copyWith(
+        color: headingColor,
+        decoration: TextDecoration.underline,
+        decorationColor: headingColor.withValues(alpha: 0.6),
+      ),
+
       pPadding: EdgeInsets.zero,
-      blockSpacing: AppSpacing.sm,
+      blockSpacing: 10.r,
     );
   }
 }

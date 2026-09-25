@@ -92,6 +92,15 @@ void main() {
           ),
         ),
         GoRoute(
+          path: Routes.synastryLetters,
+          builder: (context, state) => Scaffold(
+            body: Text(
+              state.uri.queryParameters['turnId'] ?? '',
+              key: _synastryTurnKey,
+            ),
+          ),
+        ),
+        GoRoute(
           path: Routes.conversationList,
           builder: (context, state) =>
               const Scaffold(key: _askListKey, body: SizedBox.shrink()),
@@ -151,13 +160,25 @@ void main() {
           .data,
       'turn-42',
     );
+
+    router.go(Routes.notifications);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(NotificationKey.turnItem('n-4')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(NotificationKey.detailCloseButton));
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<Text>(find.byKey(_synastryTurnKey)).data, 'syn-42');
   });
 }
 
 const _askListKey = ValueKey<String>('journey.askList');
 const _conversationKey = ValueKey<String>('journey.conversation');
+const _synastryTurnKey = ValueKey<String>('journey.synastryTurn');
 
-final class _NotificationRepository with NoopDeviceTokenRegistration implements INotificationRepository {
+final class _NotificationRepository
+    with NoopDeviceTokenRegistration
+    implements INotificationRepository {
   final markedRead = <String>[];
 
   @override
@@ -196,6 +217,15 @@ final class _NotificationRepository with NoopDeviceTokenRegistration implements 
         body: 'Your advisor has answered your question.',
         data: const {NotificationRouteMapper.turnIdKey: 'turn-42'},
         createdAt: DateTime.now().toUtc().subtract(const Duration(days: 1)),
+        readAt: DateTime.now().toUtc(),
+      ),
+      NotificationEntity(
+        id: 'n-4',
+        type: NotificationType.synastryAnswered,
+        title: 'Your Synastry Reading',
+        body: 'Your reading is ready. Open the letter to see it.',
+        data: const {NotificationRouteMapper.turnIdKey: 'syn-42'},
+        createdAt: DateTime.now().toUtc().subtract(const Duration(days: 2)),
         readAt: DateTime.now().toUtc(),
       ),
     ],

@@ -23,5 +23,4 @@ Map<String, dynamic> loadRectificationWireGolden() {
 
 /// Encodes a golden frame object as one SSE `data: {...}\n\n` line, exactly
 /// as `RectificationController.writeEvent` serializes it.
-String sseFrame(Map<String, dynamic> frame) =>
-    'data: ${jsonEncode(frame)}\n\n';
+String sseFrame(Map<String, dynamic> frame) => 'data: ${jsonEncode(frame)}\n\n';

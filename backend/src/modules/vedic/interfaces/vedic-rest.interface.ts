@@ -135,12 +135,14 @@ export interface GetDashaTimelineDto {
  * IANA tz. `timezone`/`page`/`limit` are filled in by the client wrapper; callers
  * only need `from`/`to` plus any optional filters. A 14-day window (the cap used
  * by our callers) can never exceed the server's 180-day `VAL-005` limit, so the
- * wrapper never special-cases it.
+ * wrapper never special-cases it. `mode` selects the reader vocabulary the
+ * partner projects; absent means `vedic`.
  */
 export interface PanchangaEventsQuery {
   from: string;
   to: string;
   timezone?: string;
+  mode?: 'vedic' | 'western';
   planets?: string[];
   excludePlanets?: string[];
   eventTypes?: string[];
@@ -153,6 +155,7 @@ export interface PanchangaAspectsQuery {
   from: string;
   to: string;
   timezone?: string;
+  mode?: 'vedic' | 'western';
   aspectingPlanets?: string[];
   aspectedPlanets?: string[];
   aspectTypes?: string[];
@@ -164,6 +167,12 @@ export interface PanchangaAspectsQuery {
  * One transiting planet's Gochara event, as returned in the
  * `GET /partner/panchanga/events` response `data[]` (verified against the live
  * dev server — the envelope is `{ data, meta }`, not `{ transits }`).
+ *
+ * Mode-split: the partner populates the requested mode's fields and leaves the
+ * other mode's fields **absent**, so `nakshatra`/`nakshatraLord`/`pada` are
+ * optional (vedic mode only) and the `lunarMansion`/`mansionLord`/
+ * `mansionQuarter` trio is western mode only. `sign` and `longitude` are
+ * mode-invariant.
  */
 export interface PanchangaEvent {
   id: string;
@@ -176,9 +185,12 @@ export interface PanchangaEvent {
   to: string;
   longitude: number;
   sign: string;
-  nakshatra: string;
-  nakshatraLord: string;
-  pada: number;
+  nakshatra?: string;
+  nakshatraLord?: string;
+  pada?: number;
+  lunarMansion?: string;
+  mansionLord?: string;
+  mansionQuarter?: number;
 }
 
 /**

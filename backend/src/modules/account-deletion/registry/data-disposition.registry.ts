@@ -196,6 +196,13 @@ export const DATA_DISPOSITION_REGISTRY: readonly DataDispositionEntry[] = [
 
   // ── Step 4: journal ──
   {
+    table: 'journal_leases',
+    disposition: DataDisposition.DELETE,
+    locatedBy: { kind: LocatedByKind.DIRECT_COLUMN, detail: 'user_id' },
+    phase: PurgePhase.JOURNAL,
+    phaseOrder: 0,
+  },
+  {
     table: 'journal_entries',
     disposition: DataDisposition.DELETE,
     locatedBy: { kind: LocatedByKind.DIRECT_COLUMN, detail: 'user_id' },
@@ -219,25 +226,39 @@ export const DATA_DISPOSITION_REGISTRY: readonly DataDispositionEntry[] = [
 
   // ── Step 5: synastry — user_id direct; profiles hold third-party PII ──
   {
-    table: 'synastry_turns',
+    table: 'synastry_stream_events',
     disposition: DataDisposition.DELETE,
-    locatedBy: { kind: LocatedByKind.DIRECT_COLUMN, detail: 'user_id' },
+    locatedBy: {
+      kind: LocatedByKind.JOIN_PATH,
+      detail: 'turn_id -> synastry_turns.user_id',
+    },
     phase: PurgePhase.SYNASTRY,
     phaseOrder: 1,
+    notes:
+      'The replayable narrative frames behind the SSE reader. Together they ' +
+      'reconstruct the whole reading, so they are deleted like the turn itself ' +
+      'and must go BEFORE `synastry_turns`, whose `user_id` locates them.',
   },
   {
-    table: 'synastry_profiles',
+    table: 'synastry_turns',
     disposition: DataDisposition.DELETE,
     locatedBy: { kind: LocatedByKind.DIRECT_COLUMN, detail: 'user_id' },
     phase: PurgePhase.SYNASTRY,
     phaseOrder: 2,
   },
   {
-    table: 'synastry_wallets',
+    table: 'synastry_profiles',
     disposition: DataDisposition.DELETE,
     locatedBy: { kind: LocatedByKind.DIRECT_COLUMN, detail: 'user_id' },
     phase: PurgePhase.SYNASTRY,
     phaseOrder: 3,
+  },
+  {
+    table: 'synastry_wallets',
+    disposition: DataDisposition.DELETE,
+    locatedBy: { kind: LocatedByKind.DIRECT_COLUMN, detail: 'user_id' },
+    phase: PurgePhase.SYNASTRY,
+    phaseOrder: 4,
     notes:
       'A purchased balance being forfeited writes minimum evidence to the retained ' +
       "`wallet_forfeiture_events` table (payment domain, entity out of this task's " +

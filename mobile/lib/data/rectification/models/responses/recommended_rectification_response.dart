@@ -33,9 +33,10 @@ abstract class RecommendedRectificationResponse
     /// disagree with what the swap endpoint would allow.
     required bool isWithinFreeSwapWindow,
 
-    /// First day the monthly allowance refills as a `YYYY-MM-DD` date under
-    /// `proResetIn`, or absent when the plan's limit is `0`. Mapped to
-    /// device-local midnight of that day.
+    /// The instant the monthly allowance refills, as an ISO-8601 UTC
+    /// timestamp under `proResetIn`, or absent when the plan's limit is `0`.
+    /// Mapped to the device-local instant, since it is reported to the user
+    /// as a wall-clock moment.
     String? proResetIn,
 
     /// Most recently applied session id under `appliedSessionId`, absent
@@ -43,15 +44,13 @@ abstract class RecommendedRectificationResponse
     String? appliedSessionId,
 
     /// End of the free-swap window as a `YYYY-MM-DD` date under
-    /// `freeSwapUntil`. Not mapped to the entity: the backend already
-    /// reduced it to [isWithinFreeSwapWindow], which is the only question
-    /// the client asks of it.
+    /// `freeSwapUntil`. Mapped to the entity's device-local end-of-day
+    /// instant for the swap screen countdown.
     String? freeSwapUntil,
 
     /// Proposals for `appliedSessionId` under `proposedTimes`; empty when
     /// no session has been applied.
-    @Default(<ProposedTimeResponse>[])
-    List<ProposedTimeResponse> proposedTimes,
+    @Default(<ProposedTimeResponse>[]) List<ProposedTimeResponse> proposedTimes,
   }) = _RecommendedRectificationResponse;
 
   factory RecommendedRectificationResponse.fromJson(
@@ -67,8 +66,11 @@ extension RecommendedRectificationResponseMapping
     quotaLimit: quotaLimit,
     hasAnySession: hasAnySession,
     isWithinFreeSwapWindow: isWithinFreeSwapWindow,
-    proResetIn: proResetIn?.toStartOfLocalDayFromYMD(),
+    proResetIn: proResetIn == null
+        ? null
+        : DateTime.parse(proResetIn!).toLocal(),
     appliedSessionId: appliedSessionId,
+    freeSwapUntil: freeSwapUntil?.toEndOfLocalDayFromYMD(),
     proposedTimes: proposedTimes
         .map((proposedTime) => proposedTime.toEntity())
         .toList(growable: false),

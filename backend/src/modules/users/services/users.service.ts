@@ -62,6 +62,7 @@ export class UsersService {
           'onboardingCompleted',
           'preferredInterpretationStyle',
           'preferredInterpretationLength',
+          'journalAiOptin',
         ],
       },
     );
@@ -130,6 +131,7 @@ export class UsersService {
         birthData,
       ),
       is_pro: isPro,
+      journal_ai_optin: user.journalAiOptin,
     };
   }
 

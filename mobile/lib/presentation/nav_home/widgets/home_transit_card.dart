@@ -4,7 +4,6 @@ import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 
 /// One transit row on Home (Figma `847:8514` → `Frame 20`/`21`/`22`).
 ///
@@ -13,15 +12,29 @@ import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 /// rebuilt with [BoxDecoration].
 class HomeTransitCard extends StatelessWidget {
   const HomeTransitCard({
-    required this.transitId,
+    required this.cardKey,
+    required this.titleKey,
+    required this.subtitleKey,
+    required this.timingKey,
     required this.title,
     required this.subtitle,
     required this.timing,
+    this.onTap,
     super.key,
   });
 
-  /// Stable identifier distinguishing this card from its siblings.
-  final String transitId;
+  /// Key for the card itself. Supplied by the owning feature rather than
+  /// derived here, so the same card serves both event and aspect rows.
+  final ValueKey<String> cardKey;
+
+  /// Key for the headline text.
+  final ValueKey<String> titleKey;
+
+  /// Key for the interpretation/positions line.
+  final ValueKey<String> subtitleKey;
+
+  /// Key for the trailing time.
+  final ValueKey<String> timingKey;
 
   /// The transit headline, e.g. "Moon in Rohini".
   final String title;
@@ -29,68 +42,74 @@ class HomeTransitCard extends StatelessWidget {
   /// The interpretation line under the headline.
   final String subtitle;
 
-  /// The trailing window, e.g. "Active next 14h".
+  /// The event occurrence time, localized for the device.
   final String timing;
+
+  /// Opens the detail for this event/aspect when provided.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final body = context.textTheme.body;
 
-    return Stack(
-      key: HomeKey.transitCard(transitId),
-      children: [
-        const Positioned.fill(child: AppCardBg(isActive: true)),
-        Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: 20.h,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      title,
-                      key: HomeKey.transitCardTitle(transitId),
-                      style: body.text3.semibold.copyWith(
-                        color: colors.text.onPrimary,
+    return InkWell(
+      key: cardKey,
+      onTap: onTap,
+      child: Stack(
+        children: [
+          const Positioned.fill(child: AppCardBg(isActive: true)),
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: 20.h,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        title,
+                        key: titleKey,
+                        style: body.text3.semibold.copyWith(
+                          color: colors.text.onPrimary,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    SizedBox(height: 2.h),
-                    Text(
-                      subtitle,
-                      key: HomeKey.transitCardSubtitle(transitId),
-                      style: body.text4.copyWith(color: colors.text.muted),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
+                      SizedBox(height: 2.h),
+                      Text(
+                        subtitle,
+                        key: subtitleKey,
+                        style: body.text4.copyWith(color: colors.text.muted),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              SizedBox(width: AppSpacing.md),
-              // Figma sizes this column to its own copy ("Active next 14h"
-              // wraps onto two lines inside 66px) rather than sharing the row.
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: 70.w),
-                child: Text(
-                  timing,
-                  key: HomeKey.transitCardTiming(transitId),
-                  style: body.text5.copyWith(color: colors.text.muted),
-                  textAlign: TextAlign.right,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                SizedBox(width: AppSpacing.md),
+                // Figma sizes this column to its own copy rather than sharing
+                // the row.
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: 70.w),
+                  child: Text(
+                    timing,
+                    key: timingKey,
+                    style: body.text5.copyWith(color: colors.text.muted),
+                    textAlign: TextAlign.right,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

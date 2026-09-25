@@ -41,11 +41,72 @@ abstract final class Routes {
 
   static const String notifications = '/notifications';
 
+  /// Synastry letters, optionally focused on one notified turn.
+  static const String synastryLetters = '/synastry/letters';
+
+  static String synastryLettersPath(String turnId) => Uri(
+    path: synastryLetters,
+    queryParameters: {'turnId': turnId},
+  ).toString();
+
+  /// F-06: the sealed envelope for one answered turn, opened from a letters
+  /// inbox row.
+  static const String synastryResult = '/synastry/letters/:turnId';
+
+  static String synastryResultPath(String turnId) =>
+      '/synastry/letters/${Uri.encodeComponent(turnId)}';
+
+  /// Whether [location] is a resolved [synastryResult] path. The `:turnId`
+  /// template never matches an actual location, so the redirect guard needs
+  /// this the same way [isConversationDetailPath] serves conversations.
+  static bool isSynastryResultPath(String location) {
+    const prefix = '$synastryLetters/';
+    if (!location.startsWith(prefix)) return false;
+    final id = location.substring(prefix.length);
+    return id.isNotEmpty && !id.contains('/');
+  }
+
+  /// F-07: the opened reading, pushed once F-06's envelope opens it. Takes
+  /// the opened `SynastryTurn` (wrapped in `SynastryReadingArgs`) as a
+  /// required `extra` — this screen never re-fetches, the same shape
+  /// [journalDetail] uses for its entry.
+  static const String synastryReading = '/synastry/reading';
+
   static const String paywall = '/paywall';
+
+  static const String restorePurchaseConfirm = '/restore-purchase-confirm';
 
   static const String ahaMoment = '/aha-moment';
 
-  static const String pinSetup = '/pin-setup';
+  /// Home opened on the Journal tab.
+  ///
+  /// Journal is a tab inside `HomePageView`, not a standalone screen, so a
+  /// deep link has to land on the shell with that tab selected — the same
+  /// shape [conversationList] uses for Ask. Distinct from [journalPin], which
+  /// is the PIN gate rather than a destination.
+  static const String journalTab = '/journal';
+
+  /// Flow G journal PIN gate (G-01..G-06): full-screen route, no bottom-nav
+  /// in Figma (Q-8).
+  static const String journalPinReauth = '/journal-pin/reauth';
+  static const String journalPin = '/journal-pin';
+
+  /// Change journal PIN (UC-JOUR-W-03), pushed from the Profile settings row.
+  ///
+  /// A full-screen route rather than a sheet: Figma `601:9553`/`601:9480`/
+  /// `860:9221` draw the three steps as the same chrome-free PIN screen the
+  /// gate uses. Distinct from [journalPin] — that one gates access, this one
+  /// rewrites the secret.
+  static const String journalChangePin = '/journal-change-pin';
+
+  /// Flow G write/edit (G-14..G-16): full-screen route pushed from the list
+  /// (new entry) or the detail screen (edit). Takes an optional
+  /// `JournalEntry` `extra` — present for edit, absent for a new entry.
+  static const String journalCompose = '/journal-compose';
+
+  /// Flow G detail (G-17): full-screen route pushed from the list. Takes the
+  /// tapped `JournalEntry` as a required `extra` (Q-5 — no re-fetch).
+  static const String journalDetail = '/journal-detail';
 
   /// Developer-only design-system gallery, reached from the welcome screen.
   /// Not part of any user journey.
@@ -87,24 +148,9 @@ abstract final class Routes {
     return id.isNotEmpty && !id.contains('/');
   }
 
-  /// Screen E8 of the rectification flow (đổi phương án / swap list),
-  /// reached once a session is [RectificationStatus.applied]. Same
-  /// path-param shape as [rectificationQa]: the screen loads the applied
-  /// session itself rather than receiving it via `extra`, so a cold
-  /// deep-link (e.g. a future Home/Life-map CTA) works without special
-  /// wiring.
-  static const String rectificationSwap = '/rectification/swap/:sessionId';
-
-  /// Builds a concrete Screen E8 location for an applied session id.
-  static String rectificationSwapPath(String sessionId) =>
-      '/rectification/swap/${Uri.encodeComponent(sessionId)}';
-
-  /// Whether [location] is a concrete Screen E8 swap session location — see
-  /// [isRectificationQaPath].
-  static bool isRectificationSwapPath(String location) {
-    const prefix = '/rectification/swap/';
-    if (!location.startsWith(prefix)) return false;
-    final id = location.substring(prefix.length);
-    return id.isNotEmpty && !id.contains('/');
-  }
+  /// Screen E8 of the rectification flow (đổi phương án / swap list).
+  /// The screen hydrates the applied session through
+  /// `GET /rectification/recommended`, so no session id is passed in the
+  /// route.
+  static const String rectificationSwap = '/rectification/swap';
 }

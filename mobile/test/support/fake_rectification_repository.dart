@@ -241,8 +241,14 @@ class FakeRectificationRepository implements IRectificationRepository {
     return id;
   }
 
+  /// How many times `loadRecommendation` has been called, so a test can
+  /// assert that a cached verdict spared the round-trip.
+  @visibleForTesting
+  int recommendationCallCount = 0;
+
   @override
   Future<RectificationRecommendation> loadRecommendation() async {
+    recommendationCallCount++;
     final applied = _sessions.values
         .where((session) => session.status == RectificationStatus.applied)
         .lastOrNull;
@@ -259,8 +265,12 @@ class FakeRectificationRepository implements IRectificationRepository {
       quotaLimit: limit,
       hasAnySession: _sessions.isNotEmpty,
       isWithinFreeSwapWindow: isWithinWindow,
-      proResetIn: limit == 0 ? null : DateTime(2026, 10),
+      // A moment, not a midnight: the backend reports the instant the counter
+      // clears, which outside production is minutes away rather than the 1st
+      // of next month.
+      proResetIn: limit == 0 ? null : DateTime(2026, 10, 1, 9, 30),
       appliedSessionId: applied?.id,
+      freeSwapUntil: applied?.freeSwapUntil,
       proposedTimes: applied?.toEntity().proposedTimes ?? const [],
     );
   }

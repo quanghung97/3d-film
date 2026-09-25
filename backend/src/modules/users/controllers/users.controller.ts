@@ -56,8 +56,8 @@ export class UsersController {
       'Irreversible. When this returns the account is already unusable: every ' +
       'session is revoked, the account cannot be restored by signing in again, ' +
       'and application data (journal, conversations, birth data, synastry) is ' +
-      'permanently erased by an asynchronous purge that verifies completeness ' +
-      'before removing the account record.\n\n' +
+      'permanently erased in the same transaction before success is returned. ' +
+      'A failed purge rolls back deletion; signing in after success creates a new account.\n\n' +
       'Deleting does NOT cancel an active App Store / Google Play subscription ' +
       '— the store owns that billing relationship and the user must cancel it ' +
       'there. Quota consumption survives within its current window, so ' +

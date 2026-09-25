@@ -13,26 +13,26 @@ export 'app_button_size.dart';
 export 'app_button_variant.dart';
 
 /// A reusable label button rendering one of the [AppButtonVariant] looks.
+///
 /// Non-text-only variants receive horizontal padding from [AppButtonSize].
 ///
-/// The button is disabled when [enabled] is `false` or [onPressed] is `null`;
-/// a disabled button keeps its normal colors but is wrapped at half opacity
-/// and ignores taps (matches Figma's `State=Disable` nodes, which reuse the
-/// `Active` fills/text with a node-level `opacity: 0.5`).
-class AppButton extends StatefulWidget {
+/// The button is disabled when [enabled] is `false` or [onPressed] is `null`.
+/// Disabled state preserves the active visual treatment at 50% opacity.
+class AppButton extends StatelessWidget {
   const AppButton({
-    required this.label,
     required this.onPressed,
+    this.label,
     this.variant = AppButtonVariant.primary,
     this.size = AppButtonSize.m,
     this.leading,
     this.trailing,
     this.enabled = true,
+    this.textColor,
     this.buttonKey,
     super.key,
   });
 
-  final String label;
+  final String? label;
   final VoidCallback? onPressed;
   final AppButtonVariant variant;
   final AppButtonSize size;
@@ -40,75 +40,106 @@ class AppButton extends StatefulWidget {
   final Widget? trailing;
   final bool enabled;
 
-  /// Optional key for the inner actionable control when a feature needs to
-  /// target the rendered button rather than the reusable widget shell.
+  /// Overrides the default text color defined by [variant].
+  final Color? textColor;
+
+  /// Optional key for the inner actionable control.
   final Key? buttonKey;
 
   @override
-  State<AppButton> createState() => _AppButtonState();
-}
-
-class _AppButtonState extends State<AppButton> {
-  bool _pressed = false;
-
-  @override
   Widget build(BuildContext context) {
-    final isEnabled = widget.enabled && widget.onPressed != null;
     final colors = context.appColors;
-    final radius = widget.variant == AppButtonVariant.tertiary
+    final isEnabled = enabled && onPressed != null;
+
+    final radius = variant == AppButtonVariant.tertiary
         ? AppRadius.xs
         : AppRadius.xxs;
+
     final borderRadius = BorderRadius.circular(radius);
 
-    final textColor = switch (widget.variant) {
+    final defaultTextColor = switch (variant) {
       AppButtonVariant.primary => colors.text.onPrimary,
+
       AppButtonVariant.outline ||
       AppButtonVariant.secondary => colors.text.onOverlay,
+
       AppButtonVariant.tertiary => colors.text.muted,
+
       AppButtonVariant.link => colors.text.accent,
     };
 
-    final fill = switch (widget.variant) {
-      AppButtonVariant.primary =>
-        _pressed ? colors.action.pressed : colors.action.primary,
+    final resolvedTextColor = textColor ?? defaultTextColor;
+
+    final fill = switch (variant) {
+      AppButtonVariant.primary => colors.action.primary,
+
       AppButtonVariant.tertiary => colors.action.secondaryTint.withValues(
         alpha: 0.1,
       ),
+
       AppButtonVariant.outline ||
       AppButtonVariant.secondary ||
       AppButtonVariant.link => Colors.transparent,
     };
 
+    final overlayColor = WidgetStateProperty.resolveWith<Color?>((states) {
+      if (states.contains(WidgetState.pressed)) {
+        return switch (variant) {
+          AppButtonVariant.primary => colors.action.pressed,
+
+          // Outline must stay transparent. Only show the standard
+          // interaction overlay rather than replacing its background.
+          AppButtonVariant.outline => colors.action.secondaryTint.withValues(
+            alpha: 0.08,
+          ),
+
+          AppButtonVariant.secondary => Colors.white.withValues(alpha: 0.06),
+
+          AppButtonVariant.tertiary => colors.action.secondaryTint.withValues(
+            alpha: 0.08,
+          ),
+
+          AppButtonVariant.link => colors.action.secondaryTint.withValues(
+            alpha: 0.05,
+          ),
+        };
+      }
+
+      return Colors.transparent;
+    });
+
     final textStyle =
-        (widget.variant == AppButtonVariant.primary
+        (variant == AppButtonVariant.primary
                 ? AppTypography.of(context).body.compact.medium
                 : AppTypography.of(context).body.compact.regular)
-            .copyWith(color: textColor, fontSize: widget.size.fontSize.sp);
-    final horizontalPadding = widget.variant == AppButtonVariant.link
+            .copyWith(color: resolvedTextColor, fontSize: size.fontSize.sp);
+
+    final horizontalPadding = variant == AppButtonVariant.link
         ? 0.0
-        : widget.size.horizontalPadding.r;
+        : size.horizontalPadding.r;
 
     final content = Row(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        if (widget.leading != null) ...[
-          widget.leading!,
-          SizedBox(width: AppSpacing.sm),
+        if (leading != null) ...[
+          leading!,
+          if (label != null) SizedBox(width: AppSpacing.sm),
         ],
-        Flexible(
-          child: Text(
-            widget.label,
-            key: AppButtonKey.label,
-            style: textStyle,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+        if (label != null)
+          Flexible(
+            child: Text(
+              label ?? '',
+              key: AppButtonKey.label,
+              style: textStyle,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
-        ),
-        if (widget.trailing != null) ...[
-          SizedBox(width: AppSpacing.sm),
-          widget.trailing!,
+        if (trailing != null) ...[
+          if (label != null || leading != null) SizedBox(width: AppSpacing.sm),
+          trailing!,
         ],
       ],
     );
@@ -117,10 +148,10 @@ class _AppButtonState extends State<AppButton> {
       color: Colors.transparent,
       borderRadius: borderRadius,
       child: InkWell(
-        key: widget.buttonKey ?? AppButtonKey.button,
-        onTap: isEnabled ? widget.onPressed : null,
-        onHighlightChanged: (value) => setState(() => _pressed = value),
+        key: buttonKey ?? AppButtonKey.button,
+        onTap: isEnabled ? onPressed : null,
         borderRadius: borderRadius,
+        overlayColor: overlayColor,
         child: Ink(
           decoration: BoxDecoration(color: fill, borderRadius: borderRadius),
           child: Padding(
@@ -132,16 +163,18 @@ class _AppButtonState extends State<AppButton> {
       ),
     );
 
-    surface = switch (widget.variant) {
+    surface = switch (variant) {
       AppButtonVariant.primary => AppButtonGradientBorder(
         borderRadius: borderRadius,
+        showShadow: true,
         child: surface,
       ),
+
       AppButtonVariant.outline => AppButtonGradientBorder(
         borderRadius: borderRadius,
-        solidColor: _pressed ? colors.border.secondary : null,
         child: surface,
       ),
+
       AppButtonVariant.secondary => DecoratedBox(
         decoration: BoxDecoration(
           border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
@@ -149,12 +182,13 @@ class _AppButtonState extends State<AppButton> {
         ),
         child: surface,
       ),
+
       AppButtonVariant.tertiary || AppButtonVariant.link => surface,
     };
 
     return Opacity(
       opacity: isEnabled ? 1 : 0.5,
-      child: SizedBox(height: widget.size.height.r, child: surface),
+      child: SizedBox(height: size.height.r, child: surface),
     );
   }
 }

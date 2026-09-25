@@ -1,6 +1,8 @@
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
+import 'package:lifelight/domain/auth/entities/access_mode.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 
@@ -23,7 +25,7 @@ abstract class UserEntity with _$UserEntity {
     required String language,
 
     /// Post-onboarding entry mode (`journal` or `life_map`); null beforehand.
-    String? accessMode,
+    AccessMode? accessMode,
 
     /// Optional contact email when the current domain source provides one.
     String? email,
@@ -63,7 +65,7 @@ abstract class UserEntity with _$UserEntity {
     /// Birth minute: 0...59.
     int? birthMinute,
 
-    List<OnboardingInterest>? interests,
+    List<InterpretationDomain>? interests,
 
     ReadingVoiceEnum? readingVoice,
 
@@ -71,6 +73,11 @@ abstract class UserEntity with _$UserEntity {
 
     /// Server-resolved entitlement tier.
     @Default(PaymentPlan.free) PaymentPlan plan,
+
+    /// REQ-JOUR-003 — whether The Priest may read journal entries for
+    /// context. The Profile toggle renders from this, so it survives a
+    /// reinstall instead of defaulting to off for a user who opted in.
+    @Default(false) bool journalAiOptin,
 
     /// Whether required onboarding consent has been accepted.
     @Default(false) bool consentAccepted,
@@ -87,7 +94,18 @@ abstract class UserEntity with _$UserEntity {
     /// Server-provided resume hint retained for transport compatibility.
     /// Mobile navigation uses [computedNextRequiredCheckpoint] instead.
     OnboardingCheckpoint? nextRequiredCheckpoint,
+
+    AstrologyMode? mode,
   }) = _UserEntity;
+
+  factory UserEntity.empty() => const UserEntity(
+    readingVoice: ReadingVoiceEnum.beginnerFriendly,
+    readingLength: ReadingDepthEnum.brief,
+    id: '',
+    isNewUser: false,
+    hasCompletedOnboarding: true,
+    language: '',
+  );
 }
 
 extension UserEntityDefaults on UserEntity {

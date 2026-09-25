@@ -18,8 +18,8 @@ void main() {
     setUp(() => repository = FakeRectificationRepository());
 
     /// Runs the fake repository's fixed four-answer script to a terminal
-    /// result, then applies the top candidate so the returned session id
-    /// is Applied — the only state [RectificationSwapBloc] accepts.
+    /// result, then applies the top candidate so the recommendation endpoint
+    /// has an Applied session to return.
     Future<String> startAppliedSession() async {
       String? sessionId;
       await for (final event in repository.startSession(
@@ -42,47 +42,53 @@ void main() {
       return session.id;
     }
 
-    test('started loads the applied session with its candidates and current '
+    test('started loads the recommendation with its candidates and current '
         'selection', () async {
-      final sessionId = await startAppliedSession();
+      await startAppliedSession();
       final bloc = RectificationSwapBloc(repository);
       addTearDown(bloc.close);
 
-      bloc.add(RectificationSwapEvent.started(sessionId));
+      bloc.add(const RectificationSwapEvent.started());
       await pumpEventQueue();
 
       expect(bloc.state.status, AppBlocStatus.success);
       expect(bloc.state.proposedTimes, hasLength(3));
       expect(bloc.state.selectedTimeId, 'proposal-1');
+      expect(
+        repository.recommendationCallCount,
+        1,
+        reason:
+            'the swap screen must hydrate from GET /rectification/recommended',
+      );
     });
 
-    test('started surfaces a failure for an unknown session id', () async {
-      final bloc = RectificationSwapBloc(repository);
-      addTearDown(bloc.close);
+    test(
+      'started surfaces a failure when no applied recommendation exists',
+      () async {
+        final bloc = RectificationSwapBloc(repository);
+        addTearDown(bloc.close);
 
-      bloc.add(const RectificationSwapEvent.started('missing-session'));
-      await pumpEventQueue();
+        bloc.add(const RectificationSwapEvent.started());
+        await pumpEventQueue();
 
-      expect(bloc.state.status, AppBlocStatus.failure);
-      expect(bloc.state.error, isNotNull);
-    });
+        expect(bloc.state.status, AppBlocStatus.failure);
+        expect(bloc.state.error, isNotNull);
+      },
+    );
 
     test('started surfaces a failure for a session that is not yet Applied', (
       // A Collecting session (never applied) must not be treated as a valid
       // swap-screen target.
     ) async {
-      String? sessionId;
-      await for (final event in repository.startSession(
-        estimatedWindow: const TimeWindow(start: '10:00', end: '14:00'),
-      )) {
-        if (event is RectificationSessionStartedTurnEvent) {
-          sessionId = event.sessionId;
-        }
-      }
+      await repository
+          .startSession(
+            estimatedWindow: const TimeWindow(start: '10:00', end: '14:00'),
+          )
+          .toList();
       final bloc = RectificationSwapBloc(repository);
       addTearDown(bloc.close);
 
-      bloc.add(RectificationSwapEvent.started(sessionId!));
+      bloc.add(const RectificationSwapEvent.started());
       await pumpEventQueue();
 
       expect(bloc.state.status, AppBlocStatus.failure);
@@ -90,10 +96,10 @@ void main() {
 
     test('optionSelected changes the local selection without calling the '
         'repository', () async {
-      final sessionId = await startAppliedSession();
+      await startAppliedSession();
       final bloc = RectificationSwapBloc(repository);
       addTearDown(bloc.close);
-      bloc.add(RectificationSwapEvent.started(sessionId));
+      bloc.add(const RectificationSwapEvent.started());
       await pumpEventQueue();
 
       bloc.add(const RectificationSwapEvent.optionSelected('proposal-2'));
@@ -109,10 +115,10 @@ void main() {
 
     test('applyRequested commits the locally selected proposal inside the '
         'free-swap window (REQ-RECT-003)', () async {
-      final sessionId = await startAppliedSession();
+      await startAppliedSession();
       final bloc = RectificationSwapBloc(repository);
       addTearDown(bloc.close);
-      bloc.add(RectificationSwapEvent.started(sessionId));
+      bloc.add(const RectificationSwapEvent.started());
       await pumpEventQueue();
 
       bloc
@@ -121,31 +127,24 @@ void main() {
       await pumpEventQueue();
 
       expect(bloc.state.applyStatus, AppBlocStatus.success);
-      expect(bloc.state.session!.selectedTimeId, 'proposal-2');
+      expect(bloc.state.selectedTimeId, 'proposal-2');
     });
 
-    test('applyRequested surfaces the typed quota failure outside the '
-        'free-swap window', () async {
-      final sessionId = await startAppliedSession();
+    test('started surfaces a failure outside the free-swap window', () async {
+      await startAppliedSession();
       repository.clock = () => DateTime(2100);
       final bloc = RectificationSwapBloc(repository);
       addTearDown(bloc.close);
-      bloc.add(RectificationSwapEvent.started(sessionId));
+      bloc.add(const RectificationSwapEvent.started());
       await pumpEventQueue();
 
-      bloc
-        ..add(const RectificationSwapEvent.optionSelected('proposal-2'))
-        ..add(const RectificationSwapEvent.applyRequested());
-      await pumpEventQueue();
-
-      expect(bloc.state.applyStatus, AppBlocStatus.failure);
+      expect(bloc.state.status, AppBlocStatus.failure);
       expect(bloc.state.error, isNotNull);
-      expect(bloc.state.error!.isRateLimited, isTrue);
     });
 
     test('a second rapid applyRequested does not apply twice while the '
         'first is still in flight', () async {
-      final sessionId = await startAppliedSession();
+      await startAppliedSession();
       final gate = Completer<void>();
       final gatedRepository = _GatedSwapRectificationRepository(
         repository,
@@ -153,7 +152,7 @@ void main() {
       );
       final bloc = RectificationSwapBloc(gatedRepository);
       addTearDown(bloc.close);
-      bloc.add(RectificationSwapEvent.started(sessionId));
+      bloc.add(const RectificationSwapEvent.started());
       await pumpEventQueue();
 
       bloc

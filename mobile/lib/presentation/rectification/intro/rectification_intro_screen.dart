@@ -24,7 +24,7 @@ class RectificationIntroScreen extends StatelessWidget {
       key: RectificationKey.introScreen,
       title: l10n.rectificationScreenTitle,
       paddingAll: EdgeInsets.zero,
-      paddingAppBar: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      paddingAppBar: EdgeInsets.symmetric(horizontal: AppSpacing.xl),
       showGlowSpot: true,
       body: Stack(
         children: [
@@ -48,8 +48,7 @@ class RectificationIntroScreen extends StatelessWidget {
                   child: AppButton(
                     buttonKey: RectificationKey.introStartButton,
                     label: l10n.rectificationIntroStartButton,
-                    onPressed: () =>
-                        context.push(Routes.rectificationScreening),
+                    onPressed: () => context.go(Routes.rectificationScreening),
                   ),
                 ),
               ],

@@ -17,8 +17,8 @@ export type AccountPurgeCommand = { deletionRequestId: string };
  * to erase, and a terminal failure would copy it into `worker_failed_jobs`.
  *
  * No `unique: true`. The executor is idempotent by construction — a redelivery
- * against an already-purged request short-circuits, and each phase is its own
- * short transaction so an interrupted purge resumes rather than restarts.
+ * against an already-purged request short-circuits. Erasure runs in one
+ * transaction; a failure rolls back and is retried by the worker.
  *
  * A missing or malformed payload is TERMINAL, not retryable: redriving it can
  * only fill the DLQ with a row about an account we are trying to erase.

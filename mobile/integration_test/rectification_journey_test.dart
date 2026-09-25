@@ -65,10 +65,8 @@ void main() {
     sl.registerFactory<RectificationSwapBloc>(
       () => RectificationSwapBloc(repository),
     );
-    // The applied session's success path routes to Home
-    // (`RectificationApplySheet._handleApplyStatus`), so `_homeRoute` needs
-    // these too — registered with empty fakes since the journey never
-    // interacts with Home itself, only passes through it.
+    // The applied session's success path routes to the recommendation/swap
+    // screen, so its bloc is resolved by the full router below.
     sl.registerFactoryParam<ConversationListBloc, String, void>(
       (ownerUserId, _) => ConversationListBloc(
         _EmptyConversationRepository(),
@@ -152,12 +150,6 @@ void main() {
         findsOneWidget,
         reason: 'E3 opens with the user\'s recap, not an empty spinner',
       );
-      // `RectificationScreeningScreen` reaches this screen via
-      // `context.push`, which does not update `routeInformationProvider`
-      // the way `.go` does on this platform/go_router version, so the
-      // started session id is read from the shared fake repository's most
-      // recent session instead of the router's reported location.
-      final sessionId = (await repository.loadCurrentSession())!.id;
       expect(
         tester.widget<Text>(find.byKey(RectificationKey.qaStepLabel)).data,
         contains('0/${RectificationConstants.maxQuestions}'),
@@ -205,15 +197,15 @@ void main() {
 
       expect(find.byKey(RectificationKey.applySheet), findsNothing);
       expect(find.byType(AppToast), findsOneWidget);
-      expect(router.routeInformationProvider.value.uri.path, Routes.home);
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        Routes.rectificationSwap,
+      );
+      expect(find.byKey(RectificationKey.swapScreen), findsOneWidget);
       // Let the toast's auto-dismiss timer fire before navigating on.
       await tester.pump(const Duration(seconds: 3));
 
-      // --- E8 swap list: re-enter by route with the applied session ------
-      router.go(Routes.rectificationSwapPath(sessionId));
-      await _settle(tester);
-
-      expect(find.byKey(RectificationKey.swapScreen), findsOneWidget);
+      // --- E8 swap list: already opened after apply ----------------------
       expect(
         find.byKey(RectificationKey.swapTimeOption('proposal-2')),
         findsOneWidget,
@@ -387,7 +379,9 @@ final class _EmptyConversationListCache implements IConversationCache {
   }) async {}
 }
 
-final class _EmptyNotificationRepository with NoopDeviceTokenRegistration implements INotificationRepository {
+final class _EmptyNotificationRepository
+    with NoopDeviceTokenRegistration
+    implements INotificationRepository {
   @override
   Future<int> getUnreadCount() async => 0;
 

@@ -31,15 +31,21 @@ void main() {
   testWidgets('keys each card by its own transit id', (tester) async {
     await tester.pumpWidget(
       _harness(
-        children: const [
+        children: [
           HomeTransitCard(
-            transitId: 'moon',
+            cardKey: HomeKey.transitCard('moon'),
+            titleKey: HomeKey.transitCardTitle('moon'),
+            subtitleKey: HomeKey.transitCardSubtitle('moon'),
+            timingKey: HomeKey.transitCardTiming('moon'),
             title: 'Moon in Rohini',
             subtitle: 'Emotional abundance & harmony',
             timing: 'Active next 14h',
           ),
           HomeTransitCard(
-            transitId: 'venus',
+            cardKey: HomeKey.transitCard('venus'),
+            titleKey: HomeKey.transitCardTitle('venus'),
+            subtitleKey: HomeKey.transitCardSubtitle('venus'),
+            timingKey: HomeKey.transitCardTiming('venus'),
             title: 'Venus in Ashlesha',
             subtitle: 'Tender negotiation',
             timing: 'Active next 6h',
@@ -61,9 +67,12 @@ void main() {
   testWidgets('keeps a long interpretation inside the card', (tester) async {
     await tester.pumpWidget(
       _harness(
-        children: const [
+        children: [
           HomeTransitCard(
-            transitId: 'moon',
+            cardKey: HomeKey.transitCard('moon'),
+            titleKey: HomeKey.transitCardTitle('moon'),
+            subtitleKey: HomeKey.transitCardSubtitle('moon'),
+            timingKey: HomeKey.transitCardTiming('moon'),
             title: 'Moon in Rohini',
             subtitle:
                 'Emotional abundance and harmony across every waking hour of '
@@ -90,9 +99,12 @@ Widget _harness({List<Widget>? children}) => ScreenUtilPlusInit(
           mainAxisSize: MainAxisSize.min,
           children:
               children ??
-              const [
+              [
                 HomeTransitCard(
-                  transitId: 'moon',
+                  cardKey: HomeKey.transitCard('moon'),
+                  titleKey: HomeKey.transitCardTitle('moon'),
+                  subtitleKey: HomeKey.transitCardSubtitle('moon'),
+                  timingKey: HomeKey.transitCardTiming('moon'),
                   title: 'Moon in Rohini',
                   subtitle: 'Emotional abundance & harmony',
                   timing: 'Active next 14h',

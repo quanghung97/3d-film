@@ -49,9 +49,15 @@ class CurrentSubscriptionScreen extends StatelessWidget {
       body: BlocBuilder<PaywallBloc, PaywallState>(
         buildWhen: (previous, current) =>
             previous.paymentState != current.paymentState ||
-            previous.products != current.products,
+            previous.products != current.products ||
+            previous.loadProductsStatus != current.loadProductsStatus ||
+            previous.error != current.error,
         builder: (context, state) {
           final subscription = state.paymentState?.subscription;
+          final showSubscriptionCardSkeleton =
+              subscription == null &&
+              state.products.isEmpty &&
+              state.error == null;
 
           return SingleChildScrollView(
             child: Column(
@@ -67,6 +73,10 @@ class CurrentSubscriptionScreen extends StatelessWidget {
                     subscription: subscription,
                     priceDisplay: _priceFor(state, subscription),
                     renewalDate: _renewalDate(context, subscription),
+                  )
+                else if (showSubscriptionCardSkeleton)
+                  const SubscriptionSummaryCardSkeleton(
+                    key: CurrentSubscriptionKey.card,
                   ),
                 24.verticalSpace,
                 Assets.images.imageSubscriptionOrnament.image(

@@ -1,0 +1,225 @@
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
+import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_turn_page.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
+import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
+import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
+import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
+import 'package:lifelight/presentation/synastry/synastry_screen.dart';
+
+import 'support/synastry_auth_bloc.dart';
+
+void main() {
+  testWidgets('empty Synastry tab offers one partner profile form', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repository = _SynastryRepository();
+    final bloc = SynastryWorkflowBloc(repository);
+    final search = AddressSearchBloc(_BirthPlaces());
+    addTearDown(bloc.close);
+    addTearDown(search.close);
+
+    await tester.pumpWidget(_harness(bloc, search));
+    bloc.add(const SynastryWorkflowEvent.started());
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(SynastryKey.emptyProfiles), findsOneWidget);
+    await tester.tap(find.byKey(SynastryKey.addProfile));
+    await tester.pumpAndSettle();
+    expect(find.byKey(SynastryKey.profileSheet), findsOneWidget);
+    expect(find.byKey(SynastryKey.profileRange), findsOneWidget);
+    expect(find.byKey(SynastryKey.submit), findsNothing);
+  });
+
+  testWidgets('the tab offers no relationship goal of its own', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repository = _SynastryRepository()..profiles.add(_profile);
+    final bloc = SynastryWorkflowBloc(repository);
+    final search = AddressSearchBloc(_BirthPlaces());
+    addTearDown(bloc.close);
+    addTearDown(search.close);
+    await tester.pumpWidget(_harness(bloc, search));
+    bloc.add(const SynastryWorkflowEvent.started());
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(SynastryKey.intent('love')), findsNothing);
+    expect(find.byKey(SynastryKey.submit), findsNothing);
+  });
+
+  testWidgets('tapping a saved partner sends their reading and opens pending', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repository = _SynastryRepository()..profiles.add(_profile);
+    final bloc = SynastryWorkflowBloc(repository);
+    final search = AddressSearchBloc(_BirthPlaces());
+    addTearDown(bloc.close);
+    addTearDown(search.close);
+    await tester.pumpWidget(_harness(bloc, search));
+    bloc.add(const SynastryWorkflowEvent.started());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(SynastryKey.profile('p1')));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.byKey(SynastryKey.pendingScreen), findsOneWidget);
+    expect(repository.submitCount, 1);
+    // No goal is chosen on the tab any more, so the request carries the
+    // default until the goal is stored on the partner itself.
+    expect(repository.lastIntent, SynastryRelationshipIntent.love);
+
+    bloc.add(const SynastryWorkflowEvent.submissionHandled());
+    await tester.pump();
+  });
+
+  testWidgets('a locked saved profile cannot be opened', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repository = _SynastryRepository()
+      ..profiles.add(_profile.copyWithStatus(SynastryProfileStatus.locked));
+    final bloc = SynastryWorkflowBloc(repository);
+    final search = AddressSearchBloc(_BirthPlaces());
+    addTearDown(bloc.close);
+    addTearDown(search.close);
+    await tester.pumpWidget(_harness(bloc, search));
+    bloc.add(const SynastryWorkflowEvent.started());
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<InkWell>(find.byKey(SynastryKey.profile('p1'))).onTap,
+      isNull,
+    );
+    expect(repository.submitCount, 0);
+  });
+}
+
+Widget _harness(SynastryWorkflowBloc bloc, AddressSearchBloc search) =>
+    ScreenUtilPlusInit(
+      designSize: const Size(390, 844),
+      builder: (_, _) => MaterialApp(
+        theme: AppTheme.western,
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider<AuthBloc>(create: (_) => SynastryAuthBloc()),
+            BlocProvider<SynastryWorkflowBloc>.value(value: bloc),
+            BlocProvider<AddressSearchBloc>.value(value: search),
+          ],
+          child: const Scaffold(body: SynastryScreen()),
+        ),
+      ),
+    );
+
+final _profile = SynastryProfile(
+  id: 'p1',
+  name: 'Anjali',
+  birthDate: '1992-04-18',
+  birthTime: '07:30:00',
+  birthCity: 'Hanoi',
+  timezone: 'Asia/Ho_Chi_Minh',
+  latitude: 21.0285,
+  longitude: 105.8542,
+  gender: SynastryProfileGender.female,
+  status: SynastryProfileStatus.active,
+  createdAt: DateTime.utc(2026, 9, 23),
+);
+
+extension on SynastryProfile {
+  SynastryProfile copyWithStatus(SynastryProfileStatus status) =>
+      SynastryProfile(
+        id: id,
+        name: name,
+        birthDate: birthDate,
+        birthTime: birthTime,
+        birthCity: birthCity,
+        timezone: timezone,
+        latitude: latitude,
+        longitude: longitude,
+        gender: gender,
+        status: status,
+        createdAt: createdAt,
+      );
+}
+
+class _SynastryRepository implements ISynastryRepository {
+  final profiles = <SynastryProfile>[];
+  int submitCount = 0;
+  SynastryRelationshipIntent? lastIntent;
+
+  @override
+  Future<List<SynastryProfile>> getProfiles() async => profiles;
+  @override
+  Future<SynastryWallet> getWallet() async => const SynastryWallet(
+    turnsRemaining: 1,
+    turnGrant: 1,
+    profilesUsed: 0,
+    profileCap: 1,
+    tier: SynastryTier.free,
+    canCreateProfile: true,
+    contentLocked: false,
+  );
+  @override
+  Future<SynastryTurn> submitTurn({
+    required String profileId,
+    required SynastryRelationshipIntent relationshipIntent,
+    AstrologyMode astrologyMode = AstrologyMode.western,
+    SynastryWindowPreset windowPreset = SynastryWindowPreset.threeYears,
+  }) async {
+    submitCount++;
+    lastIntent = relationshipIntent;
+    return SynastryTurn(
+      id: 't1',
+      profileId: profileId,
+      relationshipIntent: relationshipIntent,
+      astrologyMode: astrologyMode,
+      dashaWindowPreset: windowPreset,
+      status: SynastryTurnStatus.pending,
+      createdAt: DateTime.utc(2026, 9, 23),
+    );
+  }
+
+  @override
+  Future<SynastryProfile> createProfile(CreateSynastryProfile input) =>
+      throw UnimplementedError();
+  @override
+  Future<SynastryTurnPage> getTurns({int page = 1, int limit = 20}) =>
+      throw UnimplementedError();
+  @override
+  Stream<SynastryStreamEvent> streamTurn(String turnId, {int after = 0}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<SynastryTurn> getTurn(String turnId) => throw UnimplementedError();
+
+  @override
+  Future<SynastryTurn> openTurn(String turnId) => throw UnimplementedError();
+}
+
+final class _BirthPlaces implements IBirthPlaceRepository {
+  @override
+  Future<List<BirthPlaceEntity>> searchCities(String query) async => [];
+}

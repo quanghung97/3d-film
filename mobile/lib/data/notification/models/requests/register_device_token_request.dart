@@ -5,7 +5,7 @@ part 'register_device_token_request.freezed.dart';
 part 'register_device_token_request.g.dart';
 
 /// Request body for `POST /notifications/device-tokens`.
-@Freezed(toJson: true, fromJson: false)
+@freezed
 abstract class RegisterDeviceTokenRequest with _$RegisterDeviceTokenRequest {
   const factory RegisterDeviceTokenRequest({
     /// The FCM registration token, sent under the `token` wire key. The server
@@ -17,4 +17,7 @@ abstract class RegisterDeviceTokenRequest with _$RegisterDeviceTokenRequest {
     /// as the lowercase value (`ios` / `android`).
     required DevicePlatform platform,
   }) = _RegisterDeviceTokenRequest;
+
+  factory RegisterDeviceTokenRequest.fromJson(Map<String, dynamic> json) =>
+      _$RegisterDeviceTokenRequestFromJson(json);
 }

@@ -122,6 +122,9 @@ function buildHarness({
     }),
   };
   const entitlement = { invalidate: jest.fn().mockResolvedValue(undefined) };
+  const synastryTransition = {
+    apply: jest.fn().mockResolvedValue(undefined),
+  };
 
   return {
     em,
@@ -131,6 +134,7 @@ function buildHarness({
     planService,
     paymentState,
     entitlement,
+    synastryTransition,
   };
 }
 
@@ -167,6 +171,283 @@ function rollBackPersistedOnFailure(harness) {
 }
 
 describe('StoreClaimService', () => {
+  it('passes the Free→Pro claim transition to the port inside the projection transaction', async () => {
+    const module = await loadStoreClaimService();
+    if (!module) return;
+    const projection = {
+      id: 'subscription-1',
+      userId: 'owner-1',
+      isEntitling: false,
+      storeSnapshotHash: 'old-hash',
+    };
+    const lineage = {
+      id: 'lineage-1',
+      provider: 'apple',
+      providerLineageKey: 'original-transaction-1',
+      currentOwnerUserId: 'owner-1',
+    };
+    const harness = buildHarness({
+      lineage,
+      projection,
+      snapshot: verifiedSnapshot({ storeSnapshotHash: 'new-hash' }),
+    });
+    const service = new module.StoreClaimService(
+      harness.em,
+      harness.registry,
+      harness.planService,
+      harness.paymentState,
+      harness.entitlement,
+      undefined,
+      harness.synastryTransition,
+    );
+
+    await service.claim('owner-1', claimDto());
+
+    expect(harness.synastryTransition.apply).toHaveBeenCalledWith(
+      harness.tx,
+      expect.objectContaining({
+        previousOwnerId: 'owner-1',
+        previousEntitling: false,
+        nextOwnerId: 'owner-1',
+        nextEntitling: true,
+      }),
+    );
+  });
+
+  it('passes Pro→Free claim deactivation to the port', async () => {
+    const module = await loadStoreClaimService();
+    if (!module) return;
+    const harness = buildHarness({
+      lineage: {
+        id: 'lineage-1',
+        provider: 'apple',
+        providerLineageKey: 'original-transaction-1',
+        currentOwnerUserId: 'owner-1',
+      },
+      projection: {
+        id: 'subscription-1',
+        userId: 'owner-1',
+        isEntitling: true,
+        storeSnapshotHash: 'old-hash',
+      },
+      snapshot: verifiedSnapshot({
+        isEntitling: false,
+        status: 'expired',
+        storeSnapshotHash: 'free-hash',
+      }),
+    });
+    const service = new module.StoreClaimService(
+      harness.em,
+      harness.registry,
+      harness.planService,
+      harness.paymentState,
+      harness.entitlement,
+      undefined,
+      harness.synastryTransition,
+    );
+
+    await service.claim('owner-1', claimDto());
+
+    expect(harness.synastryTransition.apply).toHaveBeenCalledWith(
+      harness.tx,
+      expect.objectContaining({
+        previousOwnerId: 'owner-1',
+        previousEntitling: true,
+        nextOwnerId: 'owner-1',
+        nextEntitling: false,
+      }),
+    );
+  });
+
+  it('passes both owners when a Free owner transfers an active claim', async () => {
+    const module = await loadStoreClaimService();
+    if (!module) return;
+    const harness = buildHarness({
+      lineage: {
+        id: 'lineage-1',
+        provider: 'apple',
+        providerLineageKey: 'original-transaction-1',
+        currentOwnerUserId: 'old-owner',
+      },
+      projection: {
+        id: 'subscription-1',
+        userId: 'old-owner',
+        isEntitling: false,
+        storeSnapshotHash: 'old-hash',
+      },
+      snapshot: verifiedSnapshot({ storeSnapshotHash: 'transfer-hash' }),
+    });
+    const service = new module.StoreClaimService(
+      harness.em,
+      harness.registry,
+      harness.planService,
+      harness.paymentState,
+      harness.entitlement,
+      undefined,
+      harness.synastryTransition,
+    );
+
+    await service.claim('new-owner', claimDto());
+
+    expect(harness.synastryTransition.apply).toHaveBeenCalledWith(
+      harness.tx,
+      expect.objectContaining({
+        previousOwnerId: 'old-owner',
+        previousEntitling: false,
+        nextOwnerId: 'new-owner',
+        nextEntitling: true,
+      }),
+    );
+  });
+
+  it('invokes the transition port for an applied webhook snapshot', async () => {
+    const module = await loadStoreClaimService();
+    if (!module) return;
+    const harness = buildHarness({
+      lineage: {
+        id: 'lineage-1',
+        provider: 'apple',
+        providerLineageKey: 'original-transaction-1',
+        currentOwnerUserId: 'owner-1',
+      },
+      projection: {
+        id: 'subscription-1',
+        userId: 'owner-1',
+        isEntitling: false,
+        storeSnapshotHash: 'old-hash',
+      },
+      snapshot: verifiedSnapshot({ storeSnapshotHash: 'webhook-hash' }),
+    });
+    const service = new module.StoreClaimService(
+      harness.em,
+      harness.registry,
+      harness.planService,
+      harness.paymentState,
+      harness.entitlement,
+      undefined,
+      harness.synastryTransition,
+    );
+
+    await service.processStoreWebhook(
+      'apple',
+      storeWebhookEvent(),
+      harness.registry.resolveStore().refetchStoreSubscription,
+    );
+
+    expect(harness.synastryTransition.apply).toHaveBeenCalledWith(
+      harness.tx,
+      expect.objectContaining({
+        previousOwnerId: 'owner-1',
+        previousEntitling: false,
+        nextOwnerId: 'owner-1',
+        nextEntitling: true,
+      }),
+    );
+  });
+
+  it('rolls back payment persistence when the transition port fails', async () => {
+    const module = await loadStoreClaimService();
+    if (!module) return;
+    const harness = buildHarness({ snapshot: verifiedSnapshot() });
+    harness.synastryTransition.apply.mockRejectedValueOnce(
+      new Error('synastry transition failed'),
+    );
+    rollBackPersistedOnFailure(harness);
+    const service = new module.StoreClaimService(
+      harness.em,
+      harness.registry,
+      harness.planService,
+      harness.paymentState,
+      harness.entitlement,
+      undefined,
+      harness.synastryTransition,
+    );
+
+    await expect(service.claim('new-owner', claimDto())).rejects.toThrow(
+      'synastry transition failed',
+    );
+    expect(harness.persisted).toHaveLength(0);
+    expect(harness.synastryTransition.apply).toHaveBeenCalledWith(
+      harness.tx,
+      expect.any(Object),
+    );
+  });
+
+  it('does not invoke the transition or persist payment rows for a claim no-op', async () => {
+    const module = await loadStoreClaimService();
+    if (!module) return;
+    const snapshot = verifiedSnapshot();
+    const harness = buildHarness({
+      lineage: {
+        id: 'lineage-1',
+        provider: 'apple',
+        providerLineageKey: 'original-transaction-1',
+        currentOwnerUserId: 'owner-1',
+      },
+      projection: {
+        id: 'subscription-1',
+        userId: 'owner-1',
+        isEntitling: true,
+        storeSnapshotHash: snapshot.storeSnapshotHash,
+        storeSnapshotAt: snapshot.storeSnapshotAt,
+      },
+      snapshot,
+    });
+    const service = new module.StoreClaimService(
+      harness.em,
+      harness.registry,
+      harness.planService,
+      harness.paymentState,
+      harness.entitlement,
+      undefined,
+      harness.synastryTransition,
+    );
+
+    await service.claim('owner-1', claimDto());
+
+    expect(harness.synastryTransition.apply).not.toHaveBeenCalled();
+    expect(harness.persisted).toHaveLength(0);
+  });
+
+  it('does not invoke the transition or persist payment rows for a stale claim', async () => {
+    const module = await loadStoreClaimService();
+    if (!module) return;
+    const harness = buildHarness({
+      lineage: {
+        id: 'lineage-1',
+        provider: 'apple',
+        providerLineageKey: 'original-transaction-1',
+        currentOwnerUserId: 'owner-1',
+      },
+      projection: {
+        id: 'subscription-1',
+        userId: 'owner-1',
+        isEntitling: true,
+        storeSnapshotHash: 'stored-hash',
+        storeSnapshotAt: new Date('2026-09-20T00:00:00.000Z'),
+      },
+      snapshot: verifiedSnapshot({
+        storeSnapshotHash: 'stale-hash',
+        storeSnapshotAt: new Date('2026-09-19T00:00:00.000Z'),
+      }),
+    });
+    const service = new module.StoreClaimService(
+      harness.em,
+      harness.registry,
+      harness.planService,
+      harness.paymentState,
+      harness.entitlement,
+      undefined,
+      harness.synastryTransition,
+    );
+
+    await expect(service.claim('owner-1', claimDto())).rejects.toMatchObject({
+      code: 'PAY-001',
+    });
+    expect(harness.synastryTransition.apply).not.toHaveBeenCalled();
+    expect(harness.persisted).toHaveLength(0);
+  });
+
   it('creates an unowned lineage, projection, and atomic initial-claim/audit events from a fresh entitling Store snapshot', async () => {
     const module = await loadStoreClaimService();
     expect(module).not.toBeNull();

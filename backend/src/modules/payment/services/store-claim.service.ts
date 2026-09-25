@@ -5,6 +5,10 @@ import { createHmac, randomUUID } from 'crypto';
 
 import type { AppConfig } from '@/config/app.config';
 import { AppException } from '@common/exceptions';
+import {
+  SYNASTRY_ENTITLEMENT_TRANSITION,
+  type SynastryEntitlementTransition,
+} from '@common/security/synastry-entitlement-transition';
 
 import { PaymentGatewayRegistry } from '../adapters/payment-gateway.registry';
 import { isStoreProductId } from '../constants';
@@ -36,6 +40,9 @@ export class StoreClaimService {
     private readonly paymentState: PaymentStateService,
     private readonly entitlement: EntitlementService,
     @Optional() @Inject('APP_CONFIG') private readonly config?: AppConfig,
+    @Optional()
+    @Inject(SYNASTRY_ENTITLEMENT_TRANSITION)
+    private readonly synastryTransition?: SynastryEntitlementTransition,
   ) {}
 
   async claim(
@@ -234,6 +241,7 @@ export class StoreClaimService {
             projection &&
             this.advanceAppleSnapshotMarker(projection, claimSnapshot);
           const priorOwnerId = this.ownerId(lineage.currentOwnerUserId);
+          const priorEntitling = projection?.isEntitling === true;
           const isSameOwner = priorOwnerId === userId;
           const shouldTransfer =
             priorOwnerId &&
@@ -299,6 +307,14 @@ export class StoreClaimService {
               revokedAt: claimSnapshot.revokedAt,
               revocationReason: claimSnapshot.revocationReason,
             });
+            if (this.synastryTransition) {
+              await this.synastryTransition.apply(tx, {
+                previousOwnerId: priorOwnerId,
+                previousEntitling: priorEntitling,
+                nextOwnerId: latestOwnerId ?? priorOwnerId ?? userId,
+                nextEntitling: claimSnapshot.isEntitling === true,
+              });
+            }
             persisted.push(resolvedProjection);
             persisted.push(
               tx.create(SubscriptionTransactionEvent, {
@@ -349,7 +365,7 @@ export class StoreClaimService {
     );
 
     return {
-      ...this.toSubscriptionDto(subscription),
+      ...this.toSubscriptionDto(subscription, userId),
       snapshot: await this.paymentState.getSnapshot(userId),
     };
   }
@@ -429,7 +445,7 @@ export class StoreClaimService {
           );
         }
 
-        let outcome = this.applyVerifiedStoreSnapshot(
+        let outcome = await this.applyVerifiedStoreSnapshot(
           tx,
           lineage,
           projection,
@@ -445,7 +461,7 @@ export class StoreClaimService {
           }
           this.assertWebhookSnapshot(provider, snapshot);
           await this.assertWebhookSnapshotMatchesLineage(tx, lineage, snapshot);
-          outcome = this.applyVerifiedStoreSnapshot(
+          outcome = await this.applyVerifiedStoreSnapshot(
             tx,
             lineage,
             projection,
@@ -643,12 +659,12 @@ export class StoreClaimService {
     tx.persist(persisted);
   }
 
-  private applyVerifiedStoreSnapshot(
+  private async applyVerifiedStoreSnapshot(
     tx: EntityManager,
     lineage: SubscriptionLineage,
     projection: Subscription,
     snapshot: VerifiedStoreSubscription,
-  ): 'applied' | 'stale' | 'noop' | 'conflict' {
+  ): Promise<'applied' | 'stale' | 'noop' | 'conflict'> {
     const comparison = this.compareVerifiedStoreSnapshot(projection, snapshot);
     if (comparison !== 'applied') {
       if (
@@ -661,6 +677,8 @@ export class StoreClaimService {
     }
 
     const eventType = this.eventType(projection, snapshot);
+    const previousOwnerId = this.ownerId(lineage.currentOwnerUserId);
+    const previousEntitling = projection.isEntitling === true;
     Object.assign(projection, {
       userId: this.ownerId(lineage.currentOwnerUserId) ?? projection.userId,
       provider: snapshot.provider,
@@ -682,6 +700,14 @@ export class StoreClaimService {
       revokedAt: snapshot.revokedAt,
       revocationReason: snapshot.revocationReason,
     });
+    if (this.synastryTransition) {
+      await this.synastryTransition.apply(tx, {
+        previousOwnerId,
+        previousEntitling,
+        nextOwnerId: this.ownerId(lineage.currentOwnerUserId) ?? projection.userId,
+        nextEntitling: snapshot.isEntitling === true,
+      });
+    }
     tx.persist([
       projection,
       tx.create(SubscriptionTransactionEvent, {
@@ -967,10 +993,10 @@ export class StoreClaimService {
       .digest('hex');
   }
 
-  private toSubscriptionDto(subscription: Subscription) {
+  private toSubscriptionDto(subscription: Subscription, ownerId: string) {
     return {
       id: subscription.id,
-      userId: subscription.userId,
+      userId: subscription.userId ?? ownerId,
       planId: subscription.planId,
       provider: subscription.provider,
       providerSubscriptionId: subscription.providerSubscriptionId,

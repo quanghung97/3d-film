@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'app_language_bloc.dart';
@@ -9,6 +9,7 @@ part of 'app_language_bloc.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -20,7 +21,7 @@ mixin _$AppLanguageEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppLanguageEvent);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AppLanguageEvent);
 }
 
 
@@ -29,7 +30,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'AppLanguageEvent()';
+    return 'AppLanguageEvent()';
 }
 
 
@@ -185,7 +186,7 @@ class AppLanguageInitialRequested implements AppLanguageEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppLanguageInitialRequested);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AppLanguageInitialRequested);
 }
 
 
@@ -194,7 +195,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'AppLanguageEvent.initialRequested()';
+    return 'AppLanguageEvent.initialRequested()';
 }
 
 
@@ -222,16 +223,18 @@ $AppLanguageChangedCopyWith<AppLanguageChanged> get copyWith => _$AppLanguageCha
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppLanguageChanged&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AppLanguageChanged&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,languageCode);
+int get hashCode {
+    return Object.hash(runtimeType,languageCode);
+}
 
 @override
 String toString() {
-  return 'AppLanguageEvent.languageChanged(languageCode: $languageCode)';
+    return 'AppLanguageEvent.languageChanged(languageCode: $languageCode)';
 }
 
 
@@ -278,7 +281,7 @@ mixin _$AppLanguageState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppLanguageState);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AppLanguageState);
 }
 
 
@@ -287,7 +290,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'AppLanguageState()';
+    return 'AppLanguageState()';
 }
 
 
@@ -443,7 +446,7 @@ class AppLanguageInitial implements AppLanguageState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppLanguageInitial);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AppLanguageInitial);
 }
 
 
@@ -452,7 +455,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'AppLanguageState.initial()';
+    return 'AppLanguageState.initial()';
 }
 
 
@@ -480,16 +483,18 @@ $AppLanguageReadyCopyWith<AppLanguageReady> get copyWith => _$AppLanguageReadyCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppLanguageReady&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AppLanguageReady&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,languageCode);
+int get hashCode {
+    return Object.hash(runtimeType,languageCode);
+}
 
 @override
 String toString() {
-  return 'AppLanguageState.ready(languageCode: $languageCode)';
+    return 'AppLanguageState.ready(languageCode: $languageCode)';
 }
 
 

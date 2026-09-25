@@ -29,13 +29,671 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeTransitOverviewTitle => 'Tổng quan vận trình';
 
   @override
-  String get homeTransitMoonTitle => 'Mặt Trăng ở Rohini';
+  String homeTransitTitle(String planet, String position) {
+    return '$planet ở $position';
+  }
 
   @override
-  String get homeTransitMoonSubtitle => 'Cảm xúc dồi dào & hài hoà';
+  String get homeTransitReadingSignChange => 'Bước vào cung mới';
 
   @override
-  String get homeTransitMoonTiming => 'Còn hiệu lực 14 giờ';
+  String get homeTransitReadingNakshatraChange => 'Bước vào nakshatra mới';
+
+  @override
+  String get homeTransitReadingPadaChange => 'Chuyển sang pada mới';
+
+  @override
+  String get homeTransitReadingRetrograde => 'Bắt đầu nghịch hành';
+
+  @override
+  String get homeTransitReadingDirect => 'Trở lại thuận hành';
+
+  @override
+  String get homeTransitReadingUnknown => 'Đang có chuyển dịch';
+
+  @override
+  String homeTransitReadingWesternSignChange(String sign) {
+    return 'Bước vào $sign';
+  }
+
+  @override
+  String homeTransitReadingWesternWithinSign(String sign) {
+    return 'Đang đi qua $sign';
+  }
+
+  @override
+  String transitDetailEventMovementSign(
+    String planet,
+    String fromSign,
+    String toSign,
+  ) {
+    return '$planet vừa chuyển từ $fromSign sang $toSign.';
+  }
+
+  @override
+  String transitDetailEventMovementSignUnknown(String planet, String toSign) {
+    return '$planet vừa bước vào $toSign.';
+  }
+
+  @override
+  String transitDetailEventMovementRetrograde(String planet, String sign) {
+    return '$planet vừa bắt đầu nghịch hành trong $sign.';
+  }
+
+  @override
+  String transitDetailEventMovementDirect(String planet, String sign) {
+    return '$planet vừa trở lại thuận hành trong $sign.';
+  }
+
+  @override
+  String transitDetailEventMovementUnknown(String planet, String sign) {
+    return '$planet đang ở $sign và bước vào một nhịp chuyển mới trong quá cảnh.';
+  }
+
+  @override
+  String transitDetailEventReadingUnknown(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet hiện ở $sign, đưa các chủ đề về $focus vào bối cảnh của cung này.';
+  }
+
+  @override
+  String transitDetailEventContextTransition(
+    String planet,
+    String fromPosition,
+    String toPosition,
+  ) {
+    return '$planet vừa chuyển từ $fromPosition sang $toPosition, cho thấy trọng tâm của quá cảnh đang dịch chuyển từ bối cảnh cũ sang bối cảnh mới.';
+  }
+
+  @override
+  String transitDetailEventContextNakshatra(
+    String planet,
+    String nakshatra,
+    String focus,
+  ) {
+    return '$planet hiện đi qua $nakshatra. Vị trí này bổ sung thêm một lớp sắc thái cho cách các chủ đề về $focus được biểu hiện.';
+  }
+
+  @override
+  String transitDetailEventContextNakshatraRuler(
+    String nakshatra,
+    String ruler,
+    String planet,
+  ) {
+    return '$nakshatra do $ruler chủ quản, vì vậy ảnh hưởng của $ruler bổ sung thêm sắc thái cho quá cảnh của $planet.';
+  }
+
+  @override
+  String transitDetailEventContextPada(
+    String planet,
+    String division,
+    String nakshatra,
+  ) {
+    return '$planet đang ở Pada $division của $nakshatra, tinh chỉnh thêm cách ảnh hưởng này được biểu hiện bên trong nakshatra.';
+  }
+
+  @override
+  String transitDetailEventMovementVedicNakshatra(
+    String planet,
+    String fromNakshatra,
+    String toNakshatra,
+  ) {
+    return '$planet vừa chuyển từ nakshatra $fromNakshatra sang $toNakshatra.';
+  }
+
+  @override
+  String transitDetailEventMovementVedicNakshatraUnknown(
+    String planet,
+    String toNakshatra,
+  ) {
+    return '$planet vừa bước vào nakshatra $toNakshatra.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicNakshatra(
+    String planet,
+    String fromNakshatra,
+    String toNakshatra,
+    String sign,
+    String focus,
+  ) {
+    return '$planet đã chuyển từ $fromNakshatra sang $toNakshatra trong $sign. Điểm nhấn của quá cảnh vẫn nằm trong cùng một cung, nhưng các chủ đề về $focus giờ được thể hiện qua sắc thái của $toNakshatra.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicNakshatraUnknown(
+    String planet,
+    String toNakshatra,
+    String sign,
+    String focus,
+  ) {
+    return '$planet hiện ở $toNakshatra trong $sign. Các chủ đề về $focus vì thế đang được thể hiện qua sắc thái của nakshatra này.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicNakshatraRuler(
+    String toNakshatra,
+    String ruler,
+  ) {
+    return '$toNakshatra do $ruler chủ quản, vì vậy ảnh hưởng của $ruler bổ sung thêm sắc thái cho cách quá cảnh này được biểu hiện.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicNakshatraPada(
+    String planet,
+    String pada,
+    String toNakshatra,
+  ) {
+    return '$planet hiện ở Pada $pada của $toNakshatra, tinh chỉnh thêm cách ảnh hưởng của nakshatra này được biểu hiện.';
+  }
+
+  @override
+  String transitDetailEventMovementVedicPada(
+    String planet,
+    String fromPada,
+    String toPada,
+    String nakshatra,
+  ) {
+    return '$planet vừa chuyển từ Pada $fromPada sang Pada $toPada của $nakshatra.';
+  }
+
+  @override
+  String transitDetailEventMovementVedicPadaUnknown(
+    String planet,
+    String toPada,
+    String nakshatra,
+  ) {
+    return '$planet vừa bước vào Pada $toPada của $nakshatra.';
+  }
+
+  @override
+  String transitDetailEventMovementVedicPadaNoNumber(
+    String planet,
+    String nakshatra,
+  ) {
+    return '$planet vừa chuyển Pada trong $nakshatra.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicPada(
+    String planet,
+    String fromPada,
+    String toPada,
+    String nakshatra,
+    String sign,
+    String focus,
+  ) {
+    return '$planet đã chuyển từ Pada $fromPada sang Pada $toPada của $nakshatra trong $sign. Đây là một thay đổi tinh tế bên trong cùng một nakshatra, làm dịch chuyển cách các chủ đề về $focus được biểu hiện.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicPadaUnknown(
+    String planet,
+    String nakshatra,
+    String sign,
+    String focus,
+  ) {
+    return '$planet hiện ở một Pada mới của $nakshatra trong $sign. Vị trí này tinh chỉnh thêm cách các chủ đề về $focus được biểu hiện mà không làm thay đổi nakshatra.';
+  }
+
+  @override
+  String get transitDetailEventGuidance =>
+      'Hãy xem thay đổi này như một mốc để quan sát các chủ đề mà hành tinh đang làm nổi bật.';
+
+  @override
+  String transitDetailAspectReadingVedic(
+    String aspecting,
+    String aspectingSign,
+    String house,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting ở $aspectingSign chiếu Drishti thứ $house tới $aspected ở $aspectedSign. Mối chiếu này đặt các chủ đề của $aspecting trong mối liên hệ trực tiếp với các chủ đề của $aspected.';
+  }
+
+  @override
+  String homeTransitTimingHours(int count) {
+    return 'Còn hiệu lực $count giờ';
+  }
+
+  @override
+  String get transitDetailClose => 'Đóng chi tiết vận trình';
+
+  @override
+  String get transitDetailWesternNorthNode => 'Nút Bắc';
+
+  @override
+  String get transitDetailWesternSouthNode => 'Nút Nam';
+
+  @override
+  String get transitDetailFocusSun =>
+      'mục tiêu, sức sống và cách bạn thể hiện bản thân';
+
+  @override
+  String get transitDetailFocusMoon =>
+      'cảm xúc, nhu cầu an toàn và cách bạn phản ứng';
+
+  @override
+  String get transitDetailFocusMercury =>
+      'suy nghĩ, giao tiếp và cách bạn xử lý thông tin';
+
+  @override
+  String get transitDetailFocusVenus =>
+      'mối quan hệ, sự hài hòa và những điều bạn coi trọng';
+
+  @override
+  String get transitDetailFocusMars =>
+      'động lực, hành động và cách bạn sử dụng năng lượng';
+
+  @override
+  String get transitDetailFocusJupiter =>
+      'sự mở rộng, niềm tin và cách bạn tìm kiếm ý nghĩa';
+
+  @override
+  String get transitDetailFocusSaturn =>
+      'trách nhiệm, giới hạn và những điều cần được xây dựng bền vững';
+
+  @override
+  String get transitDetailFocusRahu =>
+      'khát vọng, sự chú ý và những trải nghiệm bạn muốn tiến tới';
+
+  @override
+  String get transitDetailFocusKetu =>
+      'sự buông bỏ, khoảng cách và những điều đã trở nên quen thuộc';
+
+  @override
+  String get transitDetailFocusUranus =>
+      'thay đổi, tự do và nhu cầu làm khác đi';
+
+  @override
+  String get transitDetailFocusNeptune =>
+      'trực giác, lý tưởng và những điều chưa thật sự rõ ràng';
+
+  @override
+  String get transitDetailFocusPluto =>
+      'chuyển hóa, quyền lực và những thay đổi sâu bên trong';
+
+  @override
+  String get transitDetailFocusUnknown =>
+      'những chủ đề đang được hành tinh này làm nổi bật';
+
+  @override
+  String transitDetailEventMovementWesternWithinSign(
+    String planet,
+    String sign,
+  ) {
+    return '$planet vẫn đang đi qua $sign.';
+  }
+
+  @override
+  String transitDetailEventReadingWesternSignChange(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet đã đi vào $sign, đưa các chủ đề về $focus sang một bối cảnh mới.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicSignChange(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet đã đi vào $sign, mở ra một bối cảnh mới cho các chủ đề về $focus.';
+  }
+
+  @override
+  String transitDetailEventReadingWesternRetrograde(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet bắt đầu nghịch hành trong $sign, đưa các chủ đề về $focus trở lại để được nhìn kỹ hơn.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicRetrograde(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet bắt đầu nghịch hành trong $sign, làm nổi bật lại các chủ đề về $focus để được xem xét kỹ hơn.';
+  }
+
+  @override
+  String transitDetailEventReadingWesternDirect(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet trở lại thuận hành trong $sign, đánh dấu một nhịp chuyển mới cho các chủ đề về $focus.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicDirect(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet trở lại thuận hành trong $sign, đưa các chủ đề về $focus sang một nhịp chuyển mới.';
+  }
+
+  @override
+  String transitDetailEventReadingWesternWithinSign(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet vẫn đang đi qua $sign. Các chủ đề về $focus vẫn nằm trong cùng bối cảnh cung, nhưng điểm nhấn của quá cảnh đã dịch chuyển nhẹ.';
+  }
+
+  @override
+  String get transitDetailEventGuidanceRetrograde =>
+      'Có điều gì thuộc chủ đề này đáng để bạn nhìn lại kỹ hơn lúc này không?';
+
+  @override
+  String get transitDetailEventGuidanceDirect =>
+      'Có điều gì thuộc chủ đề này đã sẵn sàng để bạn tiếp tục?';
+
+  @override
+  String get transitDetailEventGuidanceWesternWithinSign =>
+      'Bạn có nhận ra thay đổi tinh tế nào trong cùng một chủ đề không?';
+
+  @override
+  String get transitDetailEventGuidanceVedicNakshatra =>
+      'Hãy để ý sự thay đổi về điểm nhấn khi hành tinh bước sang nakshatra mới.';
+
+  @override
+  String get transitDetailEventGuidanceVedicPada =>
+      'Chi tiết nhỏ nào trong chủ đề này đang đáng để bạn chú ý hơn?';
+
+  @override
+  String transitDetailEventGuidanceUnknown(String focus) {
+    return 'Hãy để ý xem các chủ đề về $focus đang biểu hiện khác đi như thế nào trong giai đoạn này.';
+  }
+
+  @override
+  String transitDetailAspectReadingWesternJupiterMoon(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting ở $aspectingSign đang hướng ảnh hưởng tới $aspected ở $aspectedSign. Chủ đề mở rộng góc nhìn, niềm tin và ý nghĩa của $aspecting đang gặp cảm xúc và phản ứng nội tâm của $aspected.';
+  }
+
+  @override
+  String transitDetailAspectReadingVedicJupiterMoon(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting ở $aspectingSign chiếu Drishti thứ 9 tới $aspected ở $aspectedSign. Chủ đề mở rộng góc nhìn, niềm tin và ý nghĩa của $aspecting đang hướng tới cảm xúc và phản ứng nội tâm của $aspected.';
+  }
+
+  @override
+  String transitDetailAspectSubjects(
+    String castingFocus,
+    String receivingFocus,
+  ) {
+    return 'Các chủ đề về $castingFocus đang tương tác với các chủ đề về $receivingFocus.';
+  }
+
+  @override
+  String get transitDetailAspectGuidanceJupiterMoon =>
+      'Một góc nhìn rộng hơn có giúp bạn hiểu rõ cảm xúc hiện tại hơn không?';
+
+  @override
+  String transitDetailAspectReadingWesternConjunction(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting ở $aspectingSign và $aspected ở $aspectedSign đang hội tụ ảnh hưởng. Mối liên hệ này khiến các chủ đề của hai hành tinh cùng trở nên nổi bật.';
+  }
+
+  @override
+  String transitDetailAspectReadingWesternSextile(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting ở $aspectingSign và $aspected ở $aspectedSign đang tạo một mối liên hệ có tính hỗ trợ. Các chủ đề của hai hành tinh có xu hướng phối hợp và mở ra khoảng thuận lợi để cùng phát huy.';
+  }
+
+  @override
+  String transitDetailAspectReadingWesternSquare(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting ở $aspectingSign và $aspected ở $aspectedSign đang tạo một mối liên hệ căng hơn. Sự khác biệt giữa các chủ đề của hai hành tinh trở nên rõ hơn và có thể đòi hỏi cách phản ứng chủ động.';
+  }
+
+  @override
+  String transitDetailAspectReadingWesternTrine(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting ở $aspectingSign và $aspected ở $aspectedSign đang tạo một mối liên hệ hài hòa. Các chủ đề của hai hành tinh có xu hướng hỗ trợ nhau một cách tự nhiên hơn.';
+  }
+
+  @override
+  String transitDetailAspectReadingWesternOpposition(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting ở $aspectingSign và $aspected ở $aspectedSign đang đặt hai nguồn ảnh hưởng ở hai phía đối diện. Mối liên hệ này làm nổi bật nhu cầu nhìn rõ cả hai phía và tìm điểm cân bằng giữa các chủ đề của chúng.';
+  }
+
+  @override
+  String transitDetailAspectReadingWesternQuincunx(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting ở $aspectingSign và $aspected ở $aspectedSign đang tạo một mối liên hệ khó ăn khớp trực tiếp. Các chủ đề của hai hành tinh có thể cần được điều chỉnh để cùng tồn tại hiệu quả hơn.';
+  }
+
+  @override
+  String transitDetailAspectReadingWesternUnknown(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting ở $aspectingSign đang có một mối liên hệ với $aspected ở $aspectedSign. Mối liên hệ này làm nổi bật cách các chủ đề của hai hành tinh cùng xuất hiện trong thời điểm hiện tại.';
+  }
+
+  @override
+  String transitDetailAspectGuidanceVedic(String aspecting, String aspected) {
+    return 'Khi ảnh hưởng của $aspecting hướng tới $aspected, bạn nhận thấy chủ đề nào đang được nhấn mạnh rõ nhất?';
+  }
+
+  @override
+  String transitDetailAspectGuidanceWestern(String aspecting, String aspected) {
+    return 'Khi các chủ đề của $aspecting và $aspected cùng được làm nổi bật, điều gì đang đáng để bạn chú ý hơn?';
+  }
+
+  @override
+  String get transitDetailReadingLabel => 'Luận giải vận trình';
+
+  @override
+  String get transitDetailGuidanceLabel => 'Gợi ý chiêm nghiệm';
+
+  @override
+  String homeTransitTimingMinutes(int count) {
+    return 'Còn hiệu lực $count phút';
+  }
+
+  @override
+  String get homeTransitTimingEnded => 'Vừa kết thúc';
+
+  @override
+  String homeTransitAspectWesternConjunction(
+    String aspecting,
+    String aspected,
+  ) {
+    return '$aspecting trùng tụ $aspected';
+  }
+
+  @override
+  String homeTransitAspectWesternSextile(String aspecting, String aspected) {
+    return '$aspecting lục hợp $aspected';
+  }
+
+  @override
+  String homeTransitAspectWesternSquare(String aspecting, String aspected) {
+    return '$aspecting vuông góc $aspected';
+  }
+
+  @override
+  String homeTransitAspectWesternTrine(String aspecting, String aspected) {
+    return '$aspecting tam hợp $aspected';
+  }
+
+  @override
+  String homeTransitAspectWesternOpposition(String aspecting, String aspected) {
+    return '$aspecting đối đỉnh $aspected';
+  }
+
+  @override
+  String homeTransitAspectWesternQuincunx(String aspecting, String aspected) {
+    return '$aspecting bán xung $aspected';
+  }
+
+  @override
+  String homeTransitAspectWesternUnknown(String aspecting, String aspected) {
+    return '$aspecting chiếu $aspected';
+  }
+
+  @override
+  String homeTransitAspectWesternSubtitle(
+    String aspectingSign,
+    String aspectedSign,
+  ) {
+    return '$aspectingSign ↔ $aspectedSign';
+  }
+
+  @override
+  String homeTransitAspectWesternPeak(String time) {
+    return 'Mạnh nhất lúc $time';
+  }
+
+  @override
+  String homeTransitAspectVedicTitle(
+    String aspecting,
+    String ordinal,
+    String aspected,
+  ) {
+    return '$aspecting chiếu Drishti thứ $ordinal tới $aspected';
+  }
+
+  @override
+  String homeTransitAspectVedicSubtitle(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting ở $aspectingSign · $aspected ở $aspectedSign';
+  }
+
+  @override
+  String homeTransitAspectVedicExact(String time) {
+    return 'Chính xác lúc $time';
+  }
+
+  @override
+  String get astrologyPlanetSun => 'Mặt Trời';
+
+  @override
+  String get astrologyPlanetMoon => 'Mặt Trăng';
+
+  @override
+  String get astrologyPlanetMercury => 'Sao Thủy';
+
+  @override
+  String get astrologyPlanetVenus => 'Sao Kim';
+
+  @override
+  String get astrologyPlanetMars => 'Sao Hỏa';
+
+  @override
+  String get astrologyPlanetJupiter => 'Sao Mộc';
+
+  @override
+  String get astrologyPlanetSaturn => 'Sao Thổ';
+
+  @override
+  String get astrologyPlanetRahu => 'Rahu';
+
+  @override
+  String get astrologyPlanetKetu => 'Ketu';
+
+  @override
+  String get astrologyPlanetUranus => 'Sao Thiên Vương';
+
+  @override
+  String get astrologyPlanetNeptune => 'Sao Hải Vương';
+
+  @override
+  String get astrologyPlanetPluto => 'Sao Diêm Vương';
+
+  @override
+  String get astrologyPlanetUnknown => 'Một thiên thể';
+
+  @override
+  String get zodiacSignAries => 'Bạch Dương';
+
+  @override
+  String get zodiacSignTaurus => 'Kim Ngưu';
+
+  @override
+  String get zodiacSignGemini => 'Song Tử';
+
+  @override
+  String get zodiacSignCancer => 'Cự Giải';
+
+  @override
+  String get zodiacSignLeo => 'Sư Tử';
+
+  @override
+  String get zodiacSignVirgo => 'Xử Nữ';
+
+  @override
+  String get zodiacSignLibra => 'Thiên Bình';
+
+  @override
+  String get zodiacSignScorpio => 'Bọ Cạp';
+
+  @override
+  String get zodiacSignSagittarius => 'Nhân Mã';
+
+  @override
+  String get zodiacSignCapricorn => 'Ma Kết';
+
+  @override
+  String get zodiacSignAquarius => 'Bảo Bình';
+
+  @override
+  String get zodiacSignPisces => 'Song Ngư';
+
+  @override
+  String get zodiacSignUnknown => 'cung của mình';
 
   @override
   String get homeRectificationCtaTitle => 'Dò lại giờ sinh';
@@ -48,12 +706,9 @@ class AppLocalizationsVi extends AppLocalizations {
       'Đã hết lượt dò giờ sinh tháng này';
 
   @override
-  String homeRectificationQuotaBlockedDescription(String date) {
-    return 'Bạn đã dùng hết lượt dò lại giờ sinh trong tháng này. Bạn có thể dò lại từ ngày $date.';
+  String homeRectificationQuotaBlockedDescription(String time, String date) {
+    return 'Bạn đã dùng hết lượt dò lại giờ sinh trong tháng này. Bạn có thể dò lại vào lúc $time ngày $date.';
   }
-
-  @override
-  String get homeRectificationQuotaBlockedDismiss => 'Đã hiểu';
 
   @override
   String get notificationScreenTitle => 'Phản hồi niêm phong';
@@ -104,6 +759,96 @@ class AppLocalizationsVi extends AppLocalizations {
   String routeNotFound(String route) {
     return 'Không tìm thấy: $route';
   }
+
+  @override
+  String get lifeMap => 'Bản đồ cuộc đời';
+
+  @override
+  String get lifeMapTableTitle => 'Chi tiết lá số';
+
+  @override
+  String lifeMapHouseNumber(int number) {
+    return 'Nhà $number';
+  }
+
+  @override
+  String get lifeMapHouseName1 => 'Cung Mọc (Lagna)';
+
+  @override
+  String get lifeMapHouseThemes1 => 'Bản sắc • Ngoại hình • Đường đời';
+
+  @override
+  String get lifeMapHouseName2 => 'Nhà Tài Lộc';
+
+  @override
+  String get lifeMapHouseThemes2 => 'Tiền bạc • Gia đình • Lời nói';
+
+  @override
+  String get lifeMapHouseName3 => 'Nhà Giao Tiếp';
+
+  @override
+  String get lifeMapHouseThemes3 => 'Anh chị em • Kỹ năng • Giao tiếp';
+
+  @override
+  String get lifeMapHouseName4 => 'Nhà Gia Đình';
+
+  @override
+  String get lifeMapHouseThemes4 => 'Mái ấm • Mẹ • Bình yên nội tâm';
+
+  @override
+  String get lifeMapHouseName5 => 'Nhà Sáng Tạo';
+
+  @override
+  String get lifeMapHouseThemes5 => 'Tình yêu • Con cái • Sáng tạo';
+
+  @override
+  String get lifeMapHouseName6 => 'Nhà Phục Vụ';
+
+  @override
+  String get lifeMapHouseThemes6 => 'Sức khỏe • Công việc • Nếp sống';
+
+  @override
+  String get lifeMapHouseName7 => 'Nhà Quan Hệ';
+
+  @override
+  String get lifeMapHouseThemes7 => 'Hôn nhân • Kinh doanh • Hợp tác';
+
+  @override
+  String get lifeMapHouseName8 => 'Nhà Chuyển Hóa';
+
+  @override
+  String get lifeMapHouseThemes8 => 'Bí mật • Tái sinh • Tài sản chung';
+
+  @override
+  String get lifeMapHouseName9 => 'Nhà May Mắn';
+
+  @override
+  String get lifeMapHouseThemes9 => 'Đạo lý • Du lịch • Tâm linh';
+
+  @override
+  String get lifeMapHouseName10 => 'Nhà Sự Nghiệp';
+
+  @override
+  String get lifeMapHouseThemes10 => 'Sự nghiệp • Vị thế • Danh tiếng';
+
+  @override
+  String get lifeMapHouseName11 => 'Nhà Thành Tựu';
+
+  @override
+  String get lifeMapHouseThemes11 => 'Bạn bè • Mục tiêu • Thành công';
+
+  @override
+  String get lifeMapHouseName12 => 'Nhà Giải Thoát';
+
+  @override
+  String get lifeMapHouseThemes12 =>
+      'Một mình • Trưởng thành tâm linh • Buông bỏ';
+
+  @override
+  String get lifeMapTableClose => 'Đóng';
+
+  @override
+  String get overview => 'Tổng quan';
 
   @override
   String get bottomNavHome => 'Trang chủ';
@@ -180,21 +925,21 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingSlide1Description =>
-      'Nhà chiêm tinh riêng của bạn, luôn sẵn sàng qua những lá thư viết tay thiêng liêng. Hỏi về định mệnh, tình yêu hoặc mục đích sống.';
+      'Nhà chiêm tinh đồng hành cùng bạn qua những lá thư luận giải cá nhân. Hỏi về tình yêu, sự nghiệp, mục đích sống hoặc điều bạn đang băn khoăn.';
 
   @override
   String get onboardingSlide2Title => 'Khám phá định mệnh';
 
   @override
   String get onboardingSlide2Description =>
-      'Ứng dụng chiêm tinh cá nhân dẫn lối bạn trên hành trình khám phá bản thân và thấu hiểu số phận.';
+      'Trải nghiệm chiêm tinh cá nhân giúp bạn khám phá bản thân và nhìn rõ hơn những chủ đề đang định hình hành trình của mình.';
 
   @override
-  String get onboardingSlide3Title => 'Những lá thư thiêng liêng';
+  String get onboardingSlide3Title => 'Những lá thư luận giải';
 
   @override
   String get onboardingSlide3Description =>
-      'Nhận những lá thư viết tay thiêng liêng từ nhà chiêm tinh, giải đáp câu hỏi về tình yêu, sự nghiệp và mục đích sống.';
+      'Nhận những lá thư luận giải được cá nhân hóa từ The Priest về tình yêu, sự nghiệp và mục đích sống.';
 
   @override
   String get onboardingAstrologyAlignment => 'Kết nối chiêm tinh';
@@ -267,11 +1012,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingConsentDescription =>
-      'Lifelight cung cấp các phép tính và luận giải chiêm tinh dựa trên hệ Tropical.\n\nNhững phép tính này chỉ nhằm mục đích tự suy ngẫm và khám phá bản thân. Chiêm tinh mang đến góc nhìn vũ trụ, không thay thế cho tư vấn y tế, pháp lý hoặc lời khuyên tài chính tuyệt đối.';
+      'Lifelight cung cấp các phép tính và luận giải chiêm tinh dựa trên hệ Tropical.\n\nNội dung chỉ nhằm mục đích tự suy ngẫm và khám phá bản thân. Chiêm tinh không thay thế cho tư vấn y tế, pháp lý hoặc tài chính.';
 
   @override
   String get onboardingConsentAcknowledgement =>
-      'Tôi đồng ý với các phép tính và hiểu các điều khoản của hoạt động hướng dẫn tâm linh cá nhân.';
+      'Tôi hiểu cách các phép tính được sử dụng và đồng ý với các điều khoản của hoạt động hướng dẫn tâm linh cá nhân.';
 
   @override
   String get onboardingConsentReadOur => 'Đọc ';
@@ -335,7 +1080,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingBirthTimeKnownDescription =>
-      'Tính chính xác cung Mọc, các Nakshatra và mở khóa toàn bộ bảng điều khiển Life Map tương tác.';
+      'Giờ sinh chính xác giúp tính cung Mọc, các Nakshatra và mở khóa đầy đủ Life Map tương tác.';
 
   @override
   String get onboardingBirthTimeUnknownTitle =>
@@ -343,7 +1088,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingBirthTimeUnknownDescription =>
-      'Chúng tôi sẽ ước tính theo lúc bình minh. Chế độ Nhật ký vũ trụ sẽ được khởi tạo và bạn có thể hiệu chỉnh sau.';
+      'Chúng tôi sẽ tạm ước tính theo thời điểm bình minh để bạn có thể tiếp tục. Bạn có thể dò lại giờ sinh chính xác hơn sau.';
 
   @override
   String get onboardingBirthTimePickerTitle => 'Bạn sinh lúc mấy giờ?';
@@ -353,21 +1098,21 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingBirthTimePickerDescription =>
-      'Giờ sinh quyết định cung Mọc (Lagna) — khung cửa qua đó bạn nhìn nhận thực tại. Dữ liệu càng chính xác, luận giải càng chuẩn.';
+      'Giờ sinh ảnh hưởng trực tiếp đến cung Mọc (Lagna) và các phép tính trên lá số. Dữ liệu càng chính xác, luận giải càng sát hơn.';
 
   @override
   String get onboardingBirthTimePickerUnknownTitle => 'Tôi không biết giờ sinh';
 
   @override
   String get onboardingBirthTimePickerUnknownDescription =>
-      'Kích hoạt chế độ Nhật ký. Sau này bạn có thể nhờ chuyên gia hiệu chỉnh giờ sinh.';
+      'Bạn vẫn có thể tiếp tục và dò lại giờ sinh chính xác hơn sau.';
 
   @override
   String get onboardingInterestsTitle => 'Điều gì thu hút bạn nhất?';
 
   @override
   String get onboardingInterestsDescription =>
-      'Chọn lĩnh vực trong cuộc sống mà bạn muốn soi sáng. Trọng tâm này sẽ dẫn lối cho bài đọc vũ trụ miễn phí đầu tiên của bạn.';
+      'Chọn những lĩnh vực bạn muốn tập trung. Các lựa chọn này sẽ định hướng bài luận giải miễn phí đầu tiên của bạn.';
 
   @override
   String get onboardingInterestsPrompt =>
@@ -424,7 +1169,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingReadingVoiceClassicJyotishiDescription =>
-      'Theo kinh điển Vệ Đà truyền thống';
+      'Dựa trên cách luận giải Vệ Đà truyền thống';
 
   @override
   String get onboardingReadingVoicePoeticStorytellerTitle =>
@@ -450,8 +1195,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get onboardingReadingLengthBriefTitle => 'Ngắn gọn';
 
   @override
-  String get onboardingReadingLengthBriefDescription =>
-      'Bức tranh vũ trụ nhanh';
+  String get onboardingReadingLengthBriefDescription => 'Tổng quan nhanh';
 
   @override
   String get onboardingReadingLengthBalancedTitle => 'Cân bằng';
@@ -751,6 +1495,9 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bạn không thể xóa phương thức đăng nhập duy nhất. Hãy thêm một phương thức đăng nhập khác trước.';
 
   @override
+  String get apiErrorNoPurchases => 'Bạn chưa có giao dịch nào.';
+
+  @override
   String get apiErrorPaymentUnsupported =>
       'Phương thức thanh toán này hiện chưa được hỗ trợ.';
 
@@ -839,18 +1586,18 @@ class AppLocalizationsVi extends AppLocalizations {
       'Không thể bắt đầu yêu cầu này. Vui lòng thử lại.';
 
   @override
-  String get journalPinSetupTitle => 'Bảo vệ Nhật ký của bạn';
+  String get journalPinSetupTitle => 'Tạo mã PIN mới';
 
   @override
   String get journalPinSetupDescription =>
-      'Đặt mã PIN gồm 6 chữ số để niêm phong những chiêm nghiệm riêng tư trong kho lưu trữ vũ trụ.';
+      'Chọn mã PIN gồm 6 chữ số để giữ riêng tư cho nhật ký của bạn.';
 
   @override
-  String get journalPinConfirmTitle => 'Xác nhận mã PIN';
+  String get journalPinConfirmTitle => 'Xác nhận mã PIN của bạn';
 
   @override
   String get journalPinConfirmDescription =>
-      'Nhập lại mã PIN gồm 6 chữ số để xác nhận.';
+      'Nhập lại mã PIN để đảm bảo mã chính xác.';
 
   @override
   String get journalPinRequiredHint =>
@@ -865,6 +1612,275 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get journalPinDeleteSemantics => 'Xóa chữ số';
+
+  @override
+  String get journalEnterPinTitle => 'Nhập mã PIN của bạn';
+
+  @override
+  String get journalEnterPinDescription =>
+      'Nhập mã PIN để mở khóa nhật ký của bạn';
+
+  @override
+  String get journalSecureLedgerTitle => 'Bảo mật nhật ký';
+
+  @override
+  String get journalProtectedTitle => 'Nhật ký của bạn đã được bảo vệ';
+
+  @override
+  String get journalProtectedDescription =>
+      'Mã PIN của bạn đã được tạo. Những chiêm nghiệm riêng tư của bạn giờ đã được bảo vệ.';
+
+  @override
+  String get journalProtectedCta => 'Xem Nhật ký';
+
+  @override
+  String get journalLockedAppBarTitle => 'Tạm khóa truy cập';
+
+  @override
+  String get journalLockedTitle => 'Nhật ký đã bị khóa';
+
+  @override
+  String get journalLockedCountdownLabel => 'Sai quá nhiều lần. Vui lòng chờ:';
+
+  @override
+  String get journalLockedDescription =>
+      'Vì lý do bảo mật, quyền truy cập nhật ký đang tạm thời bị khóa.';
+
+  @override
+  String get journalLockedBackHome => 'Về trang chủ';
+
+  @override
+  String get journalForgotPin => 'Quên mã PIN?';
+
+  @override
+  String get journalResetPinAppBarTitle => 'Đặt lại mã PIN nhật ký';
+
+  @override
+  String get journalResetPinTitle => 'Đặt lại mã PIN của bạn';
+
+  @override
+  String get journalResetPinDescription =>
+      'Hãy đăng nhập lại để tạo mã PIN mới. Mã PIN hiện tại sẽ được thay thế.';
+
+  @override
+  String get journalResetPinWarning =>
+      'Để bảo vệ quyền riêng tư, mã PIN cũ sẽ không thể khôi phục sau khi được thay thế.';
+
+  @override
+  String get journalPinWrongError => 'Mã PIN không đúng. Vui lòng thử lại.';
+
+  @override
+  String get journalReauthAccountMismatchError =>
+      'Lượt đăng nhập này thuộc về một tài khoản khác. Hãy đăng nhập bằng tài khoản có nhật ký bạn muốn mở khóa.';
+
+  @override
+  String journalPinAttemptsLeft(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Còn $countString lần thử',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get journalAiOptinTitle => 'Cho The Priest đọc nhật ký';
+
+  @override
+  String get journalAiOptinSubtitle =>
+      'Cá nhân hóa luận giải dựa trên điều bạn viết.';
+
+  @override
+  String get journalAiOptinConsentTitle => 'Cho The Priest đọc nhật ký?';
+
+  @override
+  String get journalAiOptinConsentDescription =>
+      'Cho phép The Priest đọc nhật ký để cá nhân hóa luận giải? Bạn có thể tắt bất cứ lúc nào.';
+
+  @override
+  String get journalAiOptinConsentAccept => 'Cho phép';
+
+  @override
+  String get journalAiOptinConsentDecline => 'Để sau';
+
+  @override
+  String get journalChangePinTitle => 'Đổi mã PIN nhật ký';
+
+  @override
+  String get journalChangePinCurrentStep => 'Nhập mã PIN hiện tại';
+
+  @override
+  String get journalChangePinCurrentDescription =>
+      'Xác nhận đúng là bạn trước khi chọn mã PIN mới.';
+
+  @override
+  String get journalChangePinUpdatedTitle => 'Đã cập nhật mã PIN nhật ký';
+
+  @override
+  String get journalChangePinUpdatedDescription =>
+      'Nhật ký của bạn giờ được bảo vệ bằng mã PIN mới.';
+
+  @override
+  String get journalChangePinUpdatedCta => 'Xong';
+
+  @override
+  String get journalChangePinMismatchError =>
+      'Hai mã PIN không khớp. Hãy nhập lại mã PIN mới.';
+
+  @override
+  String get journalChangePinWrongCurrentError => 'Mã PIN hiện tại không khớp';
+
+  @override
+  String get journalChangePinSuccess => 'Đã đổi mã PIN nhật ký của bạn.';
+
+  @override
+  String get journalChangePinForgotCta => 'Quên mã PIN?';
+
+  @override
+  String get journalReauthExpiredError =>
+      'Lượt đăng nhập này đã quá hạn xác nhận. Hãy đăng nhập lại để đặt lại mã PIN.';
+
+  @override
+  String get journalListTitle => 'Nhật ký';
+
+  @override
+  String get journalListSubtitle => 'Những chiêm nghiệm riêng tư của bạn';
+
+  @override
+  String get journalTabChronicleList => 'Danh Sách Biên Niên';
+
+  @override
+  String get journalTabTimeWheel => 'Bánh Xe Thời Gian';
+
+  @override
+  String get journalEmptyTitle => 'Nhật ký của bạn đang chờ.';
+
+  @override
+  String get journalEmptyDescription =>
+      'Ghi lại suy nghĩ, cảm xúc, giấc mơ hay chiêm nghiệm của bạn. Mỗi mục ghi chép sẽ trở thành một phần hành trình cá nhân của bạn.';
+
+  @override
+  String get journalEmptyCta => 'Viết nhật ký đầu tiên';
+
+  @override
+  String get journalCalendarDayEmpty => 'Không có nhật ký nào trong ngày này.';
+
+  @override
+  String get journalLockedPromptMessage =>
+      'Vui lòng nhập mã PIN để truy cập tính năng.';
+
+  @override
+  String get journalLockedPromptCta => 'Nhập mã PIN';
+
+  @override
+  String get journalLoadFailedMessage => 'Không tải được nhật ký của bạn.';
+
+  @override
+  String get journalRetryCta => 'Thử lại';
+
+  @override
+  String get journalCalendarWeekdaySu => 'CN';
+
+  @override
+  String get journalCalendarWeekdayMo => 'T2';
+
+  @override
+  String get journalCalendarWeekdayTu => 'T3';
+
+  @override
+  String get journalCalendarWeekdayWe => 'T4';
+
+  @override
+  String get journalCalendarWeekdayTh => 'T5';
+
+  @override
+  String get journalCalendarWeekdayFr => 'T6';
+
+  @override
+  String get journalCalendarWeekdaySa => 'T7';
+
+  @override
+  String get journalCalendarDayEntriesEmpty => 'Không có mục nào cho ngày này.';
+
+  @override
+  String get journalComposeWriteTitle => 'Viết Nhật Ký';
+
+  @override
+  String get journalComposeEditTitle => 'Sửa Nhật Ký';
+
+  @override
+  String get journalComposeSave => 'Lưu';
+
+  @override
+  String get journalComposeTitlePlaceholder => 'Tiêu đề';
+
+  @override
+  String get journalComposeBodyPlaceholder => 'Viết những gì bạn đang nghĩ...';
+
+  @override
+  String get journalDetailTitle => 'Xem Nhật Ký';
+
+  @override
+  String get journalDetailEditCta => 'Sửa nhật ký';
+
+  @override
+  String get journalDeleteConfirmTitle => 'Xoá mục nhật ký?';
+
+  @override
+  String get journalDeleteConfirmDescription =>
+      'Mục này sẽ bị xóa vĩnh viễn khỏi nhật ký của bạn. Không thể hoàn tác.';
+
+  @override
+  String get journalDeleteConfirmCancelCta => 'Huỷ';
+
+  @override
+  String get journalDeleteConfirmCta => 'Xoá';
+
+  @override
+  String get journalSaveConfirmTitle => 'Đã lưu nhật ký';
+
+  @override
+  String get journalSaveConfirmDescription =>
+      'Dòng suy ngẫm của bạn luôn sẵn sàng mỗi khi bạn muốn đọc lại.';
+
+  @override
+  String get journalSaveConfirmSaveCta => 'Xem nhật ký';
+
+  @override
+  String get journalSaveConfirmDiscardCta => 'Về danh sách';
+
+  @override
+  String get journalCancelTitle => 'Bỏ mục nhật ký này?';
+
+  @override
+  String get journalCancelDescription =>
+      'Nếu bỏ mục này, những thay đổi chưa lưu sẽ bị mất.';
+
+  @override
+  String get journalCancelKeepWritingCta => 'Tiếp tục viết';
+
+  @override
+  String get journalCancelDiscardCta => 'Bỏ mục này';
+
+  @override
+  String get journalSaveSuccessMessage =>
+      'Nhật ký của bạn đã được lưu thành công.';
+
+  @override
+  String get journalBodyCannotBeEmpty =>
+      'Nội dung nhật ký không được để trống.';
+
+  @override
+  String get journalTitleCannotBeEmpty =>
+      'Tiêu đề nhật ký không được để trống.';
+
+  @override
+  String get deleteJournalLabel => 'Xoá nhật ký';
 
   @override
   String get askLetterListTitle => 'Những lá thư của bạn';
@@ -889,14 +1905,14 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get conversationListEmptyDescription =>
-      'Mỗi câu hỏi ý nghĩa đều xứng đáng được suy ngẫm cẩn thận. Hãy gửi câu hỏi đầu tiên và chờ phản hồi từ The Priest.';
+      'Hãy gửi câu hỏi đầu tiên của bạn để nhận phản hồi từ The Priest.';
 
   @override
   String get conversationListStartAsking => 'Bắt đầu hỏi';
 
   @override
   String get conversationComposeDescription =>
-      'Hãy chia sẻ điều bạn đang băn khoăn. The Priest sẽ xem biểu đồ của bạn để mang đến góc nhìn và định hướng.';
+      'Hãy chia sẻ điều bạn đang băn khoăn. The Priest sẽ dựa trên lá số của bạn để đưa ra góc nhìn và gợi ý phù hợp.';
 
   @override
   String get conversationComposePlaceholder => 'Nhập câu hỏi...';
@@ -926,7 +1942,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get conversationDetailChartGuidanceLabel =>
-      'Đang xem biểu đồ của bạn để mang đến góc nhìn và định hướng';
+      'Đang xem lá số của bạn để đưa ra góc nhìn và gợi ý';
 
   @override
   String get conversationDetailIncomplete => 'Phản hồi chưa hoàn tất';
@@ -1117,11 +2133,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get rectificationIntroParagraph1 =>
-      'Giờ sinh chính xác là chìa khóa tối thượng để giải mã lá số tử vi và bản đồ cuộc đời (Life map).';
+      'Giờ sinh chính xác giúp tăng độ chính xác của lá số và Bản đồ cuộc đời (Life Map).';
 
   @override
   String get rectificationIntroParagraph2 =>
-      'AI của chúng tôi sử dụng phương pháp Rectification cổ xưa bằng cách đối chiếu các mốc sự kiện lớn trong quá khứ để tìm ra chính xác thời khắc bạn chào đời.';
+      'AI sẽ đối chiếu các mốc sự kiện quan trọng trong quá khứ để ước tính thời điểm sinh phù hợp nhất.';
 
   @override
   String get rectificationIntroPromoFirstFree =>
@@ -1187,9 +2203,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get rectificationScreeningContinueButton => 'Tiếp tục';
 
   @override
-  String rectificationQaStepLabel(int answered, int max) {
-    return 'BƯỚC 2/2: THÔNG TIN · $answered/$max';
-  }
+  String get rectificationQaStepLabel => 'BƯỚC 2/2: THÔNG TIN';
 
   @override
   String rectificationQaScreeningSummaryKnownTime(
@@ -1211,8 +2225,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get rectificationQaPriestName => 'The Priest';
 
   @override
-  String get rectificationQaPriestSubtitle =>
-      'Đang phân tích bản đồ sao của bạn';
+  String get rectificationQaPriestSubtitle => 'Đang phân tích lá số của bạn';
 
   @override
   String get rectificationQaComposerPlaceholder => 'Nhập câu trả lời...';
@@ -1247,7 +2260,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get rectificationApplySheetWarning =>
-      'Bạn có thể đổi phương án đã chọn trong vòng 2 ngày. Sau 2 ngày, lá số sẽ được cố định và cần rectify lại từ đầu để tinh chỉnh mới.';
+      'Bạn có thể đổi phương án đã chọn trong vòng 2 ngày. Sau thời hạn này, lá số sẽ được cố định và bạn cần dò lại giờ sinh từ đầu nếu muốn tinh chỉnh thêm.';
 
   @override
   String get rectificationApplySheetWarningHighlight => '2 ngày';
@@ -1260,7 +2273,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get rectificationApplyToastSuccess =>
-      '🎉 Life map đã mở khóa! Bạn còn 2 ngày để đổi phương án miễn phí.';
+      '🎉 Life Map đã mở khóa! Bạn còn 2 ngày để đổi phương án miễn phí.';
 
   @override
   String get rectificationSwapCountdownLabel => 'Thời gian chỉnh sửa còn lại';
@@ -1286,14 +2299,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get rectificationSwapRectifyAgainPrompt => 'Hoặc muốn bắt đầu lại?';
 
   @override
-  String get rectificationSwapRectifyAgainLink => 'Rectify lại';
+  String get rectificationSwapRectifyAgainLink => 'Dò lại từ đầu';
 
   @override
   String get currentSubscriptionTitle => 'Gói của bạn';
 
   @override
   String get currentSubscriptionSubtitle =>
-      'Chọn nguyên mẫu dẫn dắt cách luận giải vũ trụ của bạn';
+      'Quản lý gói của bạn và xem các quyền lợi đang được mở khóa';
 
   @override
   String get currentSubscriptionPlanMonthly => 'Pro hàng tháng';
@@ -1331,7 +2344,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get currentSubscriptionThanks =>
-      'Người dẫn đường vũ trụ của bạn đã mở khoá hoàn toàn. Cảm ơn bạn đã đồng hành cùng hành trình chiêm tinh.';
+      'Quyền truy cập Pro của bạn đã được kích hoạt đầy đủ. Cảm ơn bạn đã đồng hành cùng Lifelight.';
 
   @override
   String get currentSubscriptionIncludedFeatures => 'TÍNH NĂNG PRO ĐÃ MỞ';
@@ -1350,7 +2363,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get vedicProPriorityAstrologerSupport =>
-      'Ưu tiên hỗ trợ và dẫn dắt từ Astrologer';
+      'Ưu tiên hỗ trợ và hướng dẫn từ nhà chiêm tinh';
 
   @override
   String get vedicProAdFreeEnvironment =>
@@ -1359,4 +2372,315 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get vedicProEncryptedJournalBackup =>
       'Sao lưu và đồng bộ nhật ký offline có mã hoá';
+
+  @override
+  String get journalSignInToReset => 'Đăng nhập để đặt lại';
+
+  @override
+  String get journalResetSuccessTitle => 'Đã đặt lại mã PIN';
+
+  @override
+  String get journalResetSuccessDescription =>
+      'Mã PIN mới đã sẵn sàng. Bạn có thể dùng mã này để mở nhật ký.';
+
+  @override
+  String get journalResetSuccessSettingsDescription =>
+      'Mã PIN nhật ký đã được cập nhật. Hãy dùng mã PIN mới trong lần mở khóa nhật ký tiếp theo.';
+
+  @override
+  String get journalBackToSettings => 'Quay lại Cài đặt';
+
+  @override
+  String get userNotAuthenticated => 'Người dùng chưa xác thực';
+
+  @override
+  String get commonSendFailedRetry => 'Gửi thất bại, thử lại';
+
+  @override
+  String get commonSending => 'Đang gửi';
+
+  @override
+  String freeSwapRemainingDayCount(int count) {
+    return '$count ngày';
+  }
+
+  @override
+  String freeSwapRemainingHourCount(int count) {
+    return '$count tiếng';
+  }
+
+  @override
+  String freeSwapRemainingDaysAndHours(String days, String hours) {
+    return '$days $hours';
+  }
+
+  @override
+  String get recoverCosmicAccessTitle => 'Khôi phục quyền truy cập vũ trụ';
+
+  @override
+  String get recoverCosmicAccessDescription =>
+      'Bạn đã mua gói Pro trên thiết bị hoặc lần cài đặt trước? Nhấn nút bên dưới để xác minh lại giao dịch bằng tài khoản App Store của bạn.';
+
+  @override
+  String get synastryWindowOneYear => '1 năm tới';
+
+  @override
+  String get synastryWindowThreeYears => '± 3 năm';
+
+  @override
+  String get synastryWindowSevenYears => '7 năm tới';
+
+  @override
+  String get synastryEmptyProfiles =>
+      'Thêm người để khám phá sự tương hợp của hai bạn.';
+
+  @override
+  String get synastryAddProfile => 'Thêm người';
+
+  @override
+  String get synastryIntentLabel => 'Mục tiêu tương hợp';
+
+  @override
+  String get synastryIntentLove => 'Tình yêu';
+
+  @override
+  String get synastryIntentFriendship => 'Bạn bè';
+
+  @override
+  String get synastryIntentPartnership => 'Đối tác';
+
+  @override
+  String get synastrySubmit => 'Khám phá tương hợp';
+
+  @override
+  String synastryRemaining(int count) {
+    return 'Số lượt còn lại: $count';
+  }
+
+  @override
+  String get synastryScreenTitle => 'Tương hợp bản đồ sao';
+
+  @override
+  String get synastryScreenSubtitle =>
+      'So sánh hai lá số theo nguyên tắc Kundli Milan để khám phá các mẫu tương hợp giữa hai người.';
+
+  @override
+  String get synastryOwnChartLabel => 'Bản đồ sao của bạn';
+
+  @override
+  String get synastryPartnerChartLabel => 'Bản đồ sao của họ';
+
+  @override
+  String get synastryAddChartAction => 'Thêm';
+
+  @override
+  String get synastryFeatureCompatibilityPoints => 'Điểm tương hợp';
+
+  @override
+  String get synastryFeaturePlanetaryConjunctions => 'Sự hội hợp hành tinh';
+
+  @override
+  String get synastryFeatureKarmicBonding =>
+      'Các chỉ số gắn kết tâm linh và nghiệp duyên';
+
+  @override
+  String get synastryFeatureSealedRemedies =>
+      'Các gợi ý chiêm tinh được niêm phong từ The Priest';
+
+  @override
+  String get synastryHistoryTitle => 'Người đã xem tương hợp';
+
+  @override
+  String synastryProfileCapFree(int count) {
+    return 'Bạn đã đạt giới hạn $count người của gói Free. Nâng cấp để thêm người mới.';
+  }
+
+  @override
+  String synastryProfileCapPro(int count) {
+    return 'Bạn đã đạt giới hạn $count người của gói Pro.';
+  }
+
+  @override
+  String get synastryReadingPendingLabel => 'Đang phân tích';
+
+  @override
+  String get synastryBirthDateHint => 'DD / MM / YYYY';
+
+  @override
+  String get synastryBirthTimeHint => 'HH : MM';
+
+  @override
+  String get synastryWindowLabel => 'Khoảng thời gian xem';
+
+  @override
+  String get synastrySheetTitle => 'Thêm người mới';
+
+  @override
+  String get synastrySheetSubtitle =>
+      'Nhập chính xác thông tin sinh để tính toán tương hợp Ashtakoota chuẩn xác.';
+
+  @override
+  String get synastryBirthDateLabel => 'Ngày sinh';
+
+  @override
+  String get synastryBirthTimeLabel => 'Giờ sinh';
+
+  @override
+  String get synastrySaveProfile => 'Lưu người này';
+
+  @override
+  String get synastryPendingTitle => 'Đang phân tích tương hợp...';
+
+  @override
+  String get synastryPendingSubtitle =>
+      'The Priest đang đọc hai bản đồ sao. Bạn sẽ nhận thông báo khi hoàn tất.';
+
+  @override
+  String get welcomeToPro => 'Chào mừng bạn đến với Lifelight Pro';
+
+  @override
+  String get synastryLockedLeadIn =>
+      'Phần còn lại của lá thư vẫn đang niêm phong';
+
+  @override
+  String get synastryLockedMockFiller =>
+      'Sự chuyển động của các hành tinh xa xôi tiếp tục thay đổi theo những khuôn mẫu mà các bản đồ sao cổ xưa đã miêu tả một cách chung chung. Những chuyển động này thường được liên kết với các chủ đề về sự phát triển, thời điểm và sự kết nối giữa hai người. Người xem thường dùng đoạn văn này để suy ngẫm về những nhịp điệu rộng lớn hơn đang định hình một mối quan hệ.';
+
+  @override
+  String get synastryViewLabel => 'Xem tương hợp';
+
+  @override
+  String get synastryLockedUnlockButton => 'Mở toàn bộ lá thư';
+
+  @override
+  String get synastryLockedProSupportingLine =>
+      'Nâng cấp Pro để đọc trọn luận giải tương hợp';
+
+  @override
+  String get synastryLettersScreenTitle => 'Thư tương hợp';
+
+  @override
+  String get synastryLettersEmpty => 'Chưa có thư tương hợp. Hãy xem Synastry.';
+
+  @override
+  String get synastryLettersErrorTitle => 'Không thể tải thư của bạn.';
+
+  @override
+  String get synastryLettersErrorDescription => 'Kiểm tra kết nối và thử lại.';
+
+  @override
+  String get synastryLettersRetry => 'Thử lại';
+
+  @override
+  String synastryLetterSealedPreview(String intent, String name) {
+    return 'Thư tương hợp — $intent với $name';
+  }
+
+  @override
+  String get synastryLetterStateSealed => 'Niêm phong';
+
+  @override
+  String get synastryLetterStateOpened => 'Đã mở';
+
+  @override
+  String get synastryLetterStateLocked =>
+      'Gói của bạn đã hết hạn. Nâng cấp lại để mở khóa thư này.';
+
+  @override
+  String get synastryResultScreenTitle => 'Kết quả Synastry';
+
+  @override
+  String get synastryResultSealedTitle => 'Chạm để mở luận giải của bạn';
+
+  @override
+  String get synastryResultSealedSubtitle =>
+      'Khám phá điều các vì sao tiết lộ về sự kết nối giữa hai bạn.';
+
+  @override
+  String get synastryResultOpenErrorTitle => 'Không thể mở thư này.';
+
+  @override
+  String get synastryReadingScreenTitle => 'Lá thư tương hợp của bạn';
+
+  @override
+  String get synastryReadingTabOverview => 'Tổng quan';
+
+  @override
+  String get synastryReadingTabScore => 'Điểm tương hợp';
+
+  @override
+  String get synastryReadingHighlightsHeading => 'Điểm nhấn phân tích';
+
+  @override
+  String get synastryReadingKootaHeading => 'Chi tiết Ashta Koota (8 Kootas)';
+
+  @override
+  String get synastryReadingLockedTitle => 'Lá thư này đã bị khóa';
+
+  @override
+  String get synastryReadingLockedDescription =>
+      'Nâng cấp Pro để đọc lại thư luận giải tương hợp này.';
+
+  @override
+  String get synastryReadingTightConjunctionsHeading =>
+      'Hội tinh sát (tight conjunctions)';
+
+  @override
+  String get synastryReadingOverviewLabel => 'Astrological Synastry Overview';
+
+  @override
+  String synastryReadingOverviewHeadline(
+    String signA,
+    String partnerName,
+    String signB,
+  ) {
+    return 'Cung Mọc của bạn ở $signA; Cung Mọc của $partnerName ở $signB';
+  }
+
+  @override
+  String synastryReadingOverviewSupportingLine(
+    String partnerName,
+    String relationship,
+  ) {
+    return 'Quan hệ chủ tinh Cung Mọc với $partnerName: $relationship';
+  }
+
+  @override
+  String get synastryLordRelationshipSame => 'Cùng chủ tinh';
+
+  @override
+  String get synastryLordRelationshipFriend => 'Chủ tinh thân thiện';
+
+  @override
+  String get synastryLordRelationshipEnemy => 'Chủ tinh đối nghịch';
+
+  @override
+  String get synastryLordRelationshipNeutral => 'Chủ tinh trung tính';
+
+  @override
+  String get synastryReadingLagnaSameSign => 'Cùng cung Mọc';
+
+  @override
+  String get synastryReadingLunarMansionsHeading => 'Lunar Mansions Path';
+
+  @override
+  String get synastryDashaTagSupportive => 'Thuận lợi';
+
+  @override
+  String get synastryDashaTagNeutral => 'Trung tính';
+
+  @override
+  String get synastryDashaTagCaution => 'Lưu ý';
+
+  @override
+  String get synastryConjunctionStrengthExact => 'Hấp lực cực mạnh';
+
+  @override
+  String get synastryConjunctionStrengthStrong => 'Ngưỡng mộ sâu sắc';
+
+  @override
+  String get synastryConjunctionStrengthModerate => 'Trợ lực hành động';
+
+  @override
+  String get synastrySubmissionSuccess => 'Tạo hồ sơ thành công';
 }

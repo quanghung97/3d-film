@@ -16,10 +16,19 @@ export 'app_bottom_nav_destination.dart';
 /// Selection is expressed purely by opacity (1.0 selected, 0.3 otherwise);
 /// Figma uses one tint for both states with no pill or color change.
 class AppBottomNav extends StatelessWidget {
-  const AppBottomNav({required this.selectedIndex, this.onTap, super.key});
+  const AppBottomNav({
+    required this.selectedIndex,
+    this.onTap,
+    this.busyIndex,
+    super.key,
+  });
 
   final int selectedIndex;
   final ValueChanged<int>? onTap;
+
+  /// Tab whose destination is still resolving whether it can be opened — its
+  /// icon becomes a spinner. Null while nothing is pending.
+  final int? busyIndex;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +45,7 @@ class AppBottomNav extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
-                padding: EdgeInsets.fromLTRB(8.r, 12.h, 8.r, 12.h),
+                padding: EdgeInsets.fromLTRB(8.r, 12.h, 8.r, 40.h),
                 child: Row(
                   children: [
                     // Figma lays the five tabs edge to edge across the bar, so
@@ -47,6 +56,7 @@ class AppBottomNav extends StatelessWidget {
                         child: AppBottomNavTab(
                           destination: destinations[index],
                           selected: index == selectedIndex,
+                          busy: index == busyIndex,
                           onTap: onTap == null ? null : () => onTap!(index),
                         ),
                       ),

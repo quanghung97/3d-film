@@ -109,7 +109,7 @@ export class SubscriptionService {
       // Stripe propagates userId via subscription metadata; create the local
       // subscription so subsequent renewal/cancel webhooks can find it.
       if (event.userId && event.productRef) {
-        return this.toDto(await this.createFromWebhook(event, em));
+        return this.toDto(await this.createFromWebhook(event, em), event.userId);
       }
       // Apple/Google initial purchases flow through /verify, not here.
       throw new AppException('PAY-009', 503);
@@ -345,6 +345,7 @@ export class SubscriptionService {
               provider: normalized.provider,
               providerSubscriptionId: normalized.providerSubscriptionId,
             })),
+          userId,
         );
       });
     } catch (err) {
@@ -454,7 +455,7 @@ export class SubscriptionService {
     }
 
     await em.flush();
-    return this.toDto(sub);
+    return this.toDto(sub, event.userId);
   }
 
   private addPeriod(start: Date, periodMs: number): Date {
@@ -484,13 +485,19 @@ export class SubscriptionService {
         orderBy: { id: 'DESC' },
       },
     );
-    return subs.map((s) => this.toDto(s));
+    return subs
+      .filter((s) => Boolean(s.userId))
+      .map((s) => this.toDto(s));
   }
 
-  private toDto(sub: Subscription): SubscriptionDto {
+  private toDto(sub: Subscription, ownerId?: string): SubscriptionDto {
+    const userId = sub.userId ?? ownerId;
+    if (!userId) {
+      throw new AppException('PAY-001', 409);
+    }
     return {
       id: sub.id,
-      userId: sub.userId,
+      userId,
       planId: sub.planId,
       provider: sub.provider,
       providerSubscriptionId: sub.providerSubscriptionId,
