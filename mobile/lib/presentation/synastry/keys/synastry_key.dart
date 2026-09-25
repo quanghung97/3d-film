@@ -153,6 +153,11 @@ abstract final class SynastryKey {
     'synastry.readingOverviewSupportingLine',
   );
 
+  /// The overview card's decorative corner sparkle (Figma `431:8210`).
+  static const readingOverviewSparkle = ValueKey<String>(
+    'synastry.readingOverviewSparkle',
+  );
+
   /// The ornament rule between the highlights and the analysis cards
   /// (Figma `493:12322`).
   static const readingDividerOrnament = ValueKey<String>(

@@ -38,6 +38,7 @@ final class AppColors extends ThemeExtension<AppColors> {
       scaffold: const Color(0xFF0B0B0E),
       unactive: tokens.background.bgUnactive,
       chipSelected: tokens.background.bgChipSelect,
+      gradient: tokens.background.gradient,
     ),
     text: AppTextColors(
       base: AppTextBaseColors(
@@ -164,26 +165,31 @@ final class AppBgColors {
     required this.scaffold,
     required this.unactive,
     required this.chipSelected,
+    required this.gradient,
   });
 
   final Color scaffold;
   final Color unactive;
   final Color chipSelected;
+  final LinearGradient gradient;
 
   AppBgColors copyWith({
     Color? scaffold,
     Color? unactive,
     Color? chipSelected,
+    LinearGradient? gradient,
   }) => AppBgColors(
     scaffold: scaffold ?? this.scaffold,
     unactive: unactive ?? this.unactive,
     chipSelected: chipSelected ?? this.chipSelected,
+    gradient: gradient ?? this.gradient,
   );
 
   AppBgColors lerp(AppBgColors other, double t) => AppBgColors(
     scaffold: Color.lerp(scaffold, other.scaffold, t)!,
     unactive: Color.lerp(unactive, other.unactive, t)!,
     chipSelected: Color.lerp(chipSelected, other.chipSelected, t)!,
+    gradient: LinearGradient.lerp(gradient, other.gradient, t)!,
   );
 }
 

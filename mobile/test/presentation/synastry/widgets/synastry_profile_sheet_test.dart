@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
@@ -85,7 +86,63 @@ void main() {
     expect(saved?.timezone, 'Europe/Paris');
     expect(saved?.latitude, 48.8566);
     expect(saved?.longitude, 2.3522);
+    // No mode was selected on the workflow bloc, so the sheet falls back to
+    // its default (western), same as the rest of the flow.
+    expect(saved?.astrologyMode, AstrologyMode.western);
   });
+
+  testWidgets(
+    'supplies the workflow tab\'s selected astrology mode when saving',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      CreateSynastryProfile? saved;
+      final search = AddressSearchBloc(_BirthPlaces());
+      addTearDown(search.close);
+      await tester.pumpWidget(
+        _harness(search, (value, _, _) {
+          saved = value;
+        }),
+      );
+
+      tester
+          .element(find.byKey(SynastryKey.profileSheet))
+          .read<SynastryWorkflowBloc>()
+          .add(const SynastryWorkflowEvent.modeSelected(AstrologyMode.vedic));
+      await tester.pump();
+
+      await tester.enterText(find.byKey(SynastryKey.profileName), 'Anjali');
+      await tester.enterText(find.byKey(SynastryKey.profileBirthCity), 'Paris');
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump();
+      await tester.tap(find.byKey(SynastryKey.addressResult(7)));
+      await tester.pump();
+      tester.testTextInput.hide();
+      await tester.pump();
+      await tester.ensureVisible(
+        find.byKey(SynastryKey.intent(SynastryProfileGender.female.name)),
+      );
+      await tester.tap(
+        find.byKey(SynastryKey.intent(SynastryProfileGender.female.name)),
+      );
+      tester
+          .element(find.byKey(SynastryKey.profileSheet))
+          .read<CreateSynastryProfileBloc>()
+        ..add(CreateSynastryProfileEvent.birthDateChanged(DateTime(1994, 3, 2)))
+        ..add(
+          const CreateSynastryProfileEvent.birthTimeChanged(
+            TimeOfDay(hour: 7, minute: 30),
+          ),
+        );
+      await tester.pump();
+
+      await tester.ensureVisible(find.byKey(SynastryKey.saveProfile));
+      await tester.tap(find.byKey(SynastryKey.saveProfile));
+
+      expect(saved?.astrologyMode, AstrologyMode.vedic);
+    },
+  );
 
   testWidgets('labels every field with its own compact copy', (tester) async {
     tester.view.physicalSize = const Size(390, 844);

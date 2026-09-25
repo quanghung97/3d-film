@@ -52,7 +52,7 @@ class SettingsTile extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Container(
-        constraints: BoxConstraints(minHeight: 67.h),
+        constraints: BoxConstraints(minHeight: 48.h),
         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 16.h),
         decoration: BoxDecoration(
           border: showDivider

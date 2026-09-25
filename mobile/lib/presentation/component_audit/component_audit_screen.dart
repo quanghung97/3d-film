@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/common/widgets/app_btn_bg.dart';
@@ -9,7 +10,9 @@ import 'package:lifelight/common/widgets/app_checkbox.dart';
 import 'package:lifelight/common/widgets/app_chip.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/common/widgets/app_ornate_modal.dart';
+import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
 import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
+import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_parchment_sheet.dart';
 import 'package:lifelight/common/widgets/input/app_input.dart';
 import 'package:lifelight/common/widgets/lifemap_cta/app_lifemap_cta.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_display.dart';
@@ -28,16 +31,22 @@ import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/component_audit/cubit/component_audit_cubit.dart';
 import 'package:lifelight/presentation/component_audit/keys/component_audit_key.dart';
 import 'package:lifelight/presentation/nav_journal/journal_pin/widgets/journal_pin_success_content.dart';
 import 'package:lifelight/presentation/nav_profile/journal_change_pin/widgets/journal_change_pin_updated_content.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/delete_account_content.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/logout_confirm_content.dart';
+import 'package:lifelight/presentation/synastry/reading/widgets/synastry_reading_narrative.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_avatar.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_dasha_timeline_card.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_reading_divider_ornament.dart';
+import 'package:lifelight/presentation/synastry/widgets/synastry_reading_header.dart';
+import 'package:lifelight/presentation/synastry/widgets/synastry_reading_koota_card.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_reading_koota_panel.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_reading_koota_row.dart';
+import 'package:lifelight/presentation/synastry/widgets/synastry_reading_overview_card.dart';
+import 'package:lifelight/presentation/synastry/widgets/synastry_reading_tight_conjunctions_card.dart';
 
 /// A developer-facing catalogue of every shared design-system widget.
 ///
@@ -48,20 +57,25 @@ import 'package:lifelight/presentation/synastry/widgets/synastry_reading_koota_r
 ///
 /// Add a component here in the same change that adds the component itself —
 /// an entry missing from this list is a component nobody can eyeball.
-class ComponentAuditScreen extends StatefulWidget {
+class ComponentAuditScreen extends StatelessWidget {
   const ComponentAuditScreen({super.key});
 
   @override
-  State<ComponentAuditScreen> createState() => _ComponentAuditScreenState();
+  Widget build(BuildContext context) =>
+      BlocProvider<ComponentAuditBackdropCubit>(
+        create: (_) => ComponentAuditBackdropCubit(),
+        child: const _ComponentAuditView(),
+      );
 }
 
-class _ComponentAuditScreenState extends State<ComponentAuditScreen> {
-  bool _onDarkBackdrop = false;
+class _ComponentAuditView extends StatelessWidget {
+  const _ComponentAuditView();
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final entries = _auditEntries;
+    final onDarkBackdrop = context.watch<ComponentAuditBackdropCubit>().state;
 
     return Scaffold(
       backgroundColor: colors.surface.background,
@@ -70,11 +84,11 @@ class _ComponentAuditScreenState extends State<ComponentAuditScreen> {
         actions: [
           IconButton(
             key: ComponentAuditKey.backdropToggle,
-            tooltip: _onDarkBackdrop
+            tooltip: onDarkBackdrop
                 ? 'Switch to light backdrop'
                 : 'Switch to dark backdrop',
-            icon: Icon(_onDarkBackdrop ? Icons.light_mode : Icons.dark_mode),
-            onPressed: () => setState(() => _onDarkBackdrop = !_onDarkBackdrop),
+            icon: Icon(onDarkBackdrop ? Icons.light_mode : Icons.dark_mode),
+            onPressed: context.read<ComponentAuditBackdropCubit>().toggle,
           ),
         ],
       ),
@@ -101,7 +115,7 @@ class _ComponentAuditScreenState extends State<ComponentAuditScreen> {
               MaterialPageRoute<void>(
                 builder: (_) => _ComponentAuditDetailPage(
                   entry: entry,
-                  onDarkBackdrop: _onDarkBackdrop,
+                  onDarkBackdrop: onDarkBackdrop,
                 ),
               ),
             ),
@@ -477,6 +491,65 @@ final List<_AuditEntry> _auditEntries = [
         label: 'Dark flag',
         note: 'Currently renders the same asset as Normal',
         build: (context) => const SizedBox(height: 110, child: AppDialogBg()),
+      ),
+    ],
+  ),
+  _AuditEntry(
+    id: 'appParchmentSheet',
+    name: 'AppParchmentSheet',
+    summary:
+        'Content-agnostic torn-parchment bottom-sheet shell (Figma '
+        '1154:11479): close button pinned above scrollable content',
+    states: [
+      _AuditState(
+        label: 'Short content',
+        build: (context) => SizedBox(
+          height: 320,
+          child: AppParchmentSheet(
+            onClose: () {},
+            child: const Text('A short line of content.'),
+          ),
+        ),
+      ),
+      _AuditState(
+        label: 'Long / scrolling content',
+        note:
+            'Content taller than the shell scrolls beneath the pinned '
+            'close button instead of overflowing',
+        build: (context) => SizedBox(
+          height: 320,
+          child: AppParchmentSheet(
+            onClose: () {},
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < 12; i++)
+                  Padding(
+                    padding: EdgeInsets.only(bottom: AppSpacing.sm),
+                    child: Text('Paragraph $i of long scrolling content.'),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      _AuditState(
+        label: 'Near-empty content',
+        note: 'Proves the shell holds its shape with nothing to fill it',
+        build: (context) => SizedBox(
+          height: 320,
+          child: AppParchmentSheet(
+            onClose: () {},
+            child: const SizedBox.shrink(),
+          ),
+        ),
+      ),
+      _AuditState(
+        label: 'Real sheet, tap to open',
+        note:
+            'The in-place states above are cropped by this gallery cell\'s '
+            'width; this opens the actual modal bottom sheet presentation',
+        build: (context) => const _ParchmentSheetOverlayDemo(),
       ),
     ],
   ),
@@ -940,6 +1013,324 @@ final List<_AuditEntry> _auditEntries = [
       ),
     ],
   ),
+  _AuditEntry(
+    id: 'synastryReadingTightConjunctionsCard',
+    name: 'SynastryReadingTightConjunctionsCard',
+    summary:
+        'Tight-conjunction rows with a strength phrase banded off orbDegrees',
+    states: [
+      _AuditState(
+        label: 'All three orb bands',
+        note:
+            'Renders on its own AppDialogBg parchment — the light backdrop '
+            '(default) is the meaningful one. Strength phrase is derived '
+            'from orbDegrees, not stored data: < 1.0° exact, 1.0–3.0° '
+            'strong, >= 3.0° moderate — shown here side by side',
+        build: (context) => const SynastryReadingTightConjunctionsCard(
+          conjunctions: [
+            SynastryTightConjunction(
+              planetA: 'Sun',
+              planetB: 'Moon',
+              sign: 'Leo',
+              orbDegrees: 0.4,
+            ),
+            SynastryTightConjunction(
+              planetA: 'Venus',
+              planetB: 'Mars',
+              sign: 'Libra',
+              orbDegrees: 2.1,
+            ),
+            SynastryTightConjunction(
+              planetA: 'Jupiter',
+              planetB: 'Saturn',
+              sign: 'Aquarius',
+              orbDegrees: 4.8,
+            ),
+          ],
+        ),
+      ),
+      _AuditState(
+        label: 'Single row',
+        build: (context) => const SynastryReadingTightConjunctionsCard(
+          conjunctions: [
+            SynastryTightConjunction(
+              planetA: 'Mercury',
+              planetB: 'Rahu',
+              sign: 'Gemini',
+              orbDegrees: 1.6,
+            ),
+          ],
+        ),
+      ),
+      _AuditState(
+        label: 'Long planet name / long sign',
+        note:
+            'The left column is Flexible specifically to survive a row '
+            'this long without overflowing',
+        build: (context) => const SynastryReadingTightConjunctionsCard(
+          conjunctions: [
+            SynastryTightConjunction(
+              planetA: 'North Node (Rahu)',
+              planetB: 'South Node (Ketu)',
+              sign: 'Purva Bhadrapada Nakshatra',
+              orbDegrees: 3.2,
+            ),
+          ],
+        ),
+      ),
+    ],
+  ),
+  _AuditEntry(
+    id: 'synastryReadingOverviewCard',
+    name: 'SynastryReadingOverviewCard',
+    summary:
+        'Lagna comparison headline/supporting line, now hosting the SSE '
+        'narrative inside the parchment. The streaming states below '
+        'animate, so a static screenshot of this gallery will not tell '
+        'the whole story',
+    states: [
+      _AuditState(
+        label: 'Settled narrative',
+        note:
+            'Renders on its own AppDialogBg parchment — the light backdrop '
+            '(default) is the meaningful one',
+        build: (context) => const SynastryReadingOverviewCard(
+          lagnaComparison: _differingLagnaComparison,
+          partnerName: 'Hoang',
+          resultText: _overviewNarrativeSample,
+        ),
+      ),
+      _AuditState(
+        label: 'Waiting for the first chunk',
+        note:
+            'isStreaming with no text yet — the only state where the '
+            'animated dots render alone. AppStreamingMarkdown\'s dots '
+            'default to white (indicatorColor), which is the same colour '
+            'this light parchment card paints its own body text in, so '
+            'check this state on the light backdrop (default)',
+        build: (context) => const SynastryReadingOverviewCard(
+          lagnaComparison: _differingLagnaComparison,
+          partnerName: 'Hoang',
+          isStreaming: true,
+        ),
+      ),
+      _AuditState(
+        label: 'Streaming: short line',
+        note: 'A partial first sentence, cut before any markdown syntax',
+        build: (context) => SynastryReadingOverviewCard(
+          lagnaComparison: _differingLagnaComparison,
+          partnerName: 'Hoang',
+          streamedText: _overviewStreamingSample.substring(0, 65),
+          isStreaming: true,
+        ),
+      ),
+      _AuditState(
+        label: 'Streaming: long content',
+        note:
+            'Enough text to grow the card well past Figma\'s fixed 345pt '
+            'sample, to check the parchment stretches with it instead of '
+            'clipping/overlapping the corner sparkle',
+        build: (context) => const SynastryReadingOverviewCard(
+          lagnaComparison: _differingLagnaComparison,
+          partnerName: 'Hoang',
+          streamedText: _overviewStreamingSample,
+          isStreaming: true,
+        ),
+      ),
+      _AuditState(
+        label: 'Streaming: mid-markdown syntax',
+        note:
+            'Cuts inside the heading\'s "##" syntax — a streamed markdown '
+            'surface receives partial syntax on nearly every frame, so '
+            'this checks it renders sanely instead of flickering into '
+            'raw asterisks/hashes',
+        build: (context) => SynastryReadingOverviewCard(
+          lagnaComparison: _differingLagnaComparison,
+          partnerName: 'Hoang',
+          streamedText: _overviewStreamingSample.substring(0, 15),
+          isStreaming: true,
+        ),
+      ),
+      _AuditState(
+        label: 'Streaming: settled',
+        note: 'isStreaming: false with the full text — the post-stream state',
+        build: (context) => const SynastryReadingOverviewCard(
+          lagnaComparison: _differingLagnaComparison,
+          partnerName: 'Hoang',
+          resultText: _overviewStreamingSample,
+        ),
+      ),
+      _AuditState(
+        label: 'No narrative yet',
+        note:
+            'Both resultText and streamedText null — proves the card still '
+            'renders its Lagna headline/supporting line on their own',
+        build: (context) => const SynastryReadingOverviewCard(
+          lagnaComparison: _differingLagnaComparison,
+          partnerName: 'Hoang',
+        ),
+      ),
+      _AuditState(
+        label: 'Same-sign Lagna',
+        note:
+            'sameSign switches the supporting line to a different '
+            'localized relationship string',
+        build: (context) => const SynastryReadingOverviewCard(
+          lagnaComparison: _sameSignLagnaComparison,
+          partnerName: 'Hoang',
+        ),
+      ),
+    ],
+  ),
+  _AuditEntry(
+    id: 'synastryReadingHeader',
+    name: 'SynastryReadingHeader',
+    summary: 'Ashta Koota score badge over the pair identity row',
+    states: [
+      _AuditState(
+        label: 'Resolved partner name',
+        note:
+            'Renders directly on the dark tab ground, unlike the parchment '
+            'cards above — switch to the dark backdrop to check it '
+            'accurately',
+        build: (context) => SynastryReadingHeader(
+          result: _synastryHeaderResultSample(total: 15, maxTotal: 34),
+          partnerName: 'Hoang',
+        ),
+      ),
+      _AuditState(
+        label: 'Null partner name',
+        note:
+            'Falls back to the generic label. Renders directly on the dark '
+            'tab ground — switch to the dark backdrop to check it '
+            'accurately',
+        build: (context) => SynastryReadingHeader(
+          result: _synastryHeaderResultSample(total: 15, maxTotal: 34),
+        ),
+      ),
+      _AuditState(
+        label: 'Long partner name',
+        note:
+            'The identity row must not overflow. Renders directly on the '
+            'dark tab ground — switch to the dark backdrop to check it '
+            'accurately',
+        build: (context) => SynastryReadingHeader(
+          result: _synastryHeaderResultSample(total: 15, maxTotal: 34),
+          partnerName:
+              'A very long partner name meant to stress the identity row '
+              'width available under the score badge',
+        ),
+      ),
+      _AuditState(
+        label: 'Low score vs near-max score',
+        note:
+            'Two ratios side by side so the badge\'s gold-achieved/plain-'
+            'white-remainder runs are visible at more than one value. '
+            'Renders directly on the dark tab ground — switch to the dark '
+            'backdrop to check it accurately',
+        build: (context) => Column(
+          children: [
+            SynastryReadingHeader(
+              result: _synastryHeaderResultSample(total: 3, maxTotal: 36),
+              partnerName: 'Hoang',
+            ),
+            SizedBox(height: AppSpacing.xl),
+            SynastryReadingHeader(
+              result: _synastryHeaderResultSample(total: 33, maxTotal: 36),
+              partnerName: 'Hoang',
+            ),
+          ],
+        ),
+      ),
+    ],
+  ),
+  _AuditEntry(
+    id: 'synastryReadingKootaCard',
+    name: 'SynastryReadingKootaCard',
+    summary:
+        'One Ashta Koota factor card for the Overview tab, distinct from '
+        'the compact SynastryReadingKootaRow already catalogued above',
+    states: [
+      _AuditState(
+        label: 'Normal factor',
+        note:
+            'Sits on its own AppBtnBg frame — the light backdrop (default) '
+            'is the meaningful one',
+        build: (context) => const SynastryReadingKootaCard(
+          score: SynastryKootaScore(
+            factor: 'Graha Maitri',
+            score: 3,
+            maxScore: 5,
+            detail: 'Friendly planetary lords',
+          ),
+        ),
+      ),
+      _AuditState(
+        label: 'Fractional score',
+        note: 'score/maxScore are num — must render "0.5/2", not "0.5/2.0"',
+        build: (context) => const SynastryReadingKootaCard(
+          score: SynastryKootaScore(
+            factor: 'Vashya',
+            score: 0.5,
+            maxScore: 2,
+            detail: 'Partial mutual control',
+          ),
+        ),
+      ),
+      _AuditState(
+        label: 'Long detail line',
+        build: (context) => const SynastryReadingKootaCard(
+          score: SynastryKootaScore(
+            factor: 'Nadi',
+            score: 6,
+            maxScore: 8,
+            detail:
+                'Mostly compatible Nadi placement, with one supporting '
+                'planetary influence that softens the small remaining gap '
+                'between the two birth charts',
+          ),
+        ),
+      ),
+    ],
+  ),
+  _AuditEntry(
+    id: 'synastryReadingNarrative',
+    name: 'SynastryReadingNarrative',
+    summary:
+        'The generated Synastry narrative, styled per surface: dark teaser '
+        'or the light parchment overview card',
+    states: [
+      _AuditState(
+        label: 'Dark surface (paywalled teaser)',
+        note:
+            'The teaser sits on the tab\'s dark ground — switch to the '
+            'dark backdrop to check it accurately',
+        build: (context) => const SynastryReadingNarrative(
+          resultText: _overviewNarrativeSample,
+        ),
+      ),
+      _AuditState(
+        label: 'Light surface (inside the overview card)',
+        note:
+            'Hosted inside SynastryReadingOverviewCard\'s parchment — the '
+            'light backdrop (default) is the meaningful one',
+        build: (context) => const SynastryReadingNarrative(
+          resultText: _overviewNarrativeSample,
+          surface: SynastryNarrativeSurface.light,
+        ),
+      ),
+      _AuditState(
+        label: 'Dropped stream',
+        note:
+            'isStreaming: false with resultText set degrades to the full '
+            'settled text rather than a truncated one',
+        build: (context) => SynastryReadingNarrative(
+          resultText: _overviewNarrativeSample,
+          streamedText: _overviewNarrativeSample.substring(0, 40),
+        ),
+      ),
+    ],
+  ),
 ];
 
 /// A realistic three-point "Lunar Mansions Path" sample spanning all three
@@ -1016,6 +1407,125 @@ SynastryDashaPoint _dashaPointSample({
   ),
 );
 
+/// A realistic multi-sentence narrative for the `synastryReadingOverviewCard`
+/// and `synastryReadingNarrative` audit entries — not "lorem", since these
+/// widgets stream/reveal real prose.
+const _overviewNarrativeSample =
+    'Your Leo Ascendant and Hoang\'s Scorpio Ascendant sit in a friendly '
+    'planetary relationship, which tends to soften first impressions and '
+    'build trust quickly. Both signs share a fixed-sign steadiness, so '
+    'once this bond settles it is unlikely to waver on small things. '
+    'Expect the most friction around independence versus togetherness — '
+    'Leo wants to be seen, Scorpio wants to go deep, and the pairing works '
+    'best when you let each other do both.';
+
+/// A realistic multi-sentence narrative containing markdown syntax (a `##`
+/// heading and a `**bold**` run), for the `synastryReadingOverviewCard`
+/// entry's streaming-lifecycle states — a streamed markdown surface
+/// receives partial `##`/`**` syntax on nearly every frame, which
+/// [_overviewNarrativeSample]'s plain prose never exercises.
+const _overviewStreamingSample =
+    '## Where You Meet\n\n'
+    'Your Leo Ascendant and Hoang\'s Scorpio Ascendant sit in a **friendly '
+    'planetary relationship**, which tends to soften first impressions and '
+    'build trust quickly. Both signs share a fixed-sign steadiness, so once '
+    'this bond settles it is unlikely to waver on small things. Expect the '
+    'most friction around independence versus togetherness — Leo wants to '
+    'be seen, Scorpio wants to go deep, and the pairing works best when you '
+    'let each other do both.';
+
+/// Differing Lagna signs (friendly lords), for the `synastryReadingOverviewCard`
+/// audit entry's non-same-sign states.
+const _differingLagnaComparison = SynastryLagnaComparison(
+  signA: 'Leo',
+  signB: 'Scorpio',
+  sameSign: false,
+  lordRelationship: SynastryLordRelationship.friend,
+);
+
+/// Same Lagna sign, for the `synastryReadingOverviewCard` audit entry's
+/// same-sign state, which takes a different localized relationship string.
+const _sameSignLagnaComparison = SynastryLagnaComparison(
+  signA: 'Leo',
+  signB: 'Leo',
+  sameSign: true,
+  lordRelationship: SynastryLordRelationship.same,
+);
+
+/// A `SynastryCompatibilityResult` fixture for the `synastryReadingHeader`
+/// audit entry, with only the achieved/max score varied per state.
+SynastryCompatibilityResult _synastryHeaderResultSample({
+  required int total,
+  required int maxTotal,
+}) => SynastryCompatibilityResult(
+  mode: AstrologyMode.vedic,
+  partnerA: const SynastryPartnerInfo(
+    birthInfo: SynastryBirthInfo(
+      date: '1992-04-18',
+      time: '07:30:00',
+      place: 'Hanoi',
+      latitude: 21.0285,
+      longitude: 105.8542,
+      timezone: 'Asia/Ho_Chi_Minh',
+    ),
+    ascSign: 'Leo',
+  ),
+  partnerB: const SynastryPartnerInfo(
+    birthInfo: SynastryBirthInfo(
+      date: '1990-01-02',
+      time: '08:00:00',
+      place: 'Hanoi',
+      latitude: 21.0285,
+      longitude: 105.8542,
+      timezone: 'Asia/Ho_Chi_Minh',
+    ),
+    ascSign: 'Scorpio',
+  ),
+  ashtaKoota: SynastryAshtaKoota(
+    scores: const [
+      SynastryKootaScore(
+        factor: 'Varna',
+        score: 1,
+        maxScore: 1,
+        detail: 'Same varna',
+      ),
+    ],
+    total: total,
+    maxTotal: maxTotal,
+  ),
+  synastry: const SynastryFacts(
+    lagnaComparison: _differingLagnaComparison,
+    houseOverlay: [],
+    crossAspects: [],
+    tightConjunctions: [],
+  ),
+);
+
+/// Opens [AppParchmentSheet] the way a real caller would: hosted inside the
+/// existing [AppBottomSheet.show] presentation helper, not the shell trying
+/// to present itself.
+class _ParchmentSheetOverlayDemo extends StatelessWidget {
+  const _ParchmentSheetOverlayDemo();
+
+  @override
+  Widget build(BuildContext context) => AppButton(
+    label: 'Open parchment sheet',
+    onPressed: () => AppBottomSheet.show<void>(
+      context: context,
+      builder: (sheetContext) => FractionallySizedBox(
+        heightFactor: 0.6,
+        child: AppParchmentSheet(
+          onClose: () => Navigator.of(sheetContext).pop(),
+          child: const Text(
+            'This demonstrates the shell inside the real modal bottom '
+            'sheet presentation, at full sheet width.',
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 class _OrnamentalDialogDemo extends StatelessWidget {
   const _OrnamentalDialogDemo({required this.content});
 
@@ -1091,51 +1601,51 @@ String _inputPlaceholder(AppInputType type) => switch (type) {
 };
 
 /// Option rows need local state so the selection can actually be moved.
-class _CardSelectOptionDemo extends StatefulWidget {
+class _CardSelectOptionDemo extends StatelessWidget {
   const _CardSelectOptionDemo();
 
   @override
-  State<_CardSelectOptionDemo> createState() => _CardSelectOptionDemoState();
-}
-
-class _CardSelectOptionDemoState extends State<_CardSelectOptionDemo> {
-  int _selected = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    const labels = ['Know exactly', 'Only know approximate time'];
-    return Column(
-      children: [
-        for (var index = 0; index < labels.length; index++) ...[
-          if (index > 0) SizedBox(height: AppSpacing.sm),
-          AppCardSelectOption(
-            label: labels[index],
-            selected: index == _selected,
-            showTrailingIcon: true,
-            onTap: () => setState(() => _selected = index),
-          ),
-        ],
-      ],
-    );
-  }
+  Widget build(BuildContext context) =>
+      BlocProvider<ComponentAuditSelectionCubit>(
+        create: (_) => ComponentAuditSelectionCubit(),
+        child: BlocBuilder<ComponentAuditSelectionCubit, int>(
+          builder: (context, selected) {
+            const labels = ['Know exactly', 'Only know approximate time'];
+            return Column(
+              children: [
+                for (var index = 0; index < labels.length; index++) ...[
+                  if (index > 0) SizedBox(height: AppSpacing.sm),
+                  AppCardSelectOption(
+                    label: labels[index],
+                    selected: index == selected,
+                    showTrailingIcon: true,
+                    onTap: () => context
+                        .read<ComponentAuditSelectionCubit>()
+                        .select(index),
+                  ),
+                ],
+              ],
+            );
+          },
+        ),
+      );
 }
 
 /// The nav bar is stateless, so the gallery owns the selected index.
-class _BottomNavDemo extends StatefulWidget {
+class _BottomNavDemo extends StatelessWidget {
   const _BottomNavDemo();
 
   @override
-  State<_BottomNavDemo> createState() => _BottomNavDemoState();
-}
-
-class _BottomNavDemoState extends State<_BottomNavDemo> {
-  int _selected = 0;
-
-  @override
-  Widget build(BuildContext context) => AppBottomNav(
-    selectedIndex: _selected,
-    onTap: (index) => setState(() => _selected = index),
-  );
+  Widget build(BuildContext context) =>
+      BlocProvider<ComponentAuditSelectionCubit>(
+        create: (_) => ComponentAuditSelectionCubit(),
+        child: BlocBuilder<ComponentAuditSelectionCubit, int>(
+          builder: (context, selected) => AppBottomNav(
+            selectedIndex: selected,
+            onTap: context.read<ComponentAuditSelectionCubit>().select,
+          ),
+        ),
+      );
 }
 
 /// One labelled disc in the SynastryAvatar gallery.
@@ -1157,31 +1667,37 @@ class _ZodiacAvatarSample extends StatelessWidget {
 }
 
 /// Checkbox needs local state to be tappable in the gallery.
-class _CheckboxDemo extends StatefulWidget {
+class _CheckboxDemo extends StatelessWidget {
   const _CheckboxDemo();
 
   @override
-  State<_CheckboxDemo> createState() => _CheckboxDemoState();
-}
-
-class _CheckboxDemoState extends State<_CheckboxDemo> {
-  bool _first = false;
-  bool _second = true;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      AppCheckbox(
-        value: _first,
-        onChanged: (value) => setState(() => _first = value),
-      ),
-      SizedBox(width: AppSpacing.lg),
-      AppCheckbox(
-        value: _second,
-        onChanged: (value) => setState(() => _second = value),
-      ),
-      SizedBox(width: AppSpacing.lg),
-      Text('Tap to toggle', style: AppTypography.of(context).label.small),
-    ],
+  Widget build(
+    BuildContext context,
+  ) => BlocProvider<ComponentAuditCheckboxCubit>(
+    create: (_) => ComponentAuditCheckboxCubit(),
+    child:
+        BlocBuilder<ComponentAuditCheckboxCubit, ({bool first, bool second})>(
+          builder: (context, values) {
+            final cubit = context.read<ComponentAuditCheckboxCubit>();
+            return Row(
+              children: [
+                AppCheckbox(
+                  value: values.first,
+                  onChanged: (value) => cubit.setFirst(value: value),
+                ),
+                SizedBox(width: AppSpacing.lg),
+                AppCheckbox(
+                  value: values.second,
+                  onChanged: (value) => cubit.setSecond(value: value),
+                ),
+                SizedBox(width: AppSpacing.lg),
+                Text(
+                  'Tap to toggle',
+                  style: AppTypography.of(context).label.small,
+                ),
+              ],
+            );
+          },
+        ),
   );
 }

@@ -21,6 +21,10 @@ abstract final class AppTokenDarkColors {
 final class AppTokenDarkBackgroundColors {
   const AppTokenDarkBackgroundColors();
 
+  /// Figma token: Background.gradient
+  Color get gradientEnd => const Color(0xFF363636);
+  Color get gradientStart => const Color(0xFF161616);
+
   /// Figma token: Background.bg-button-pressed
   Color get bgButtonPressed => const Color(0xFFE0C799);
 

@@ -27,7 +27,7 @@ extension CreateSynastryProfileStateX on CreateSynastryProfileState {
       birthTime != null &&
       birthPlace?.timezone?.isNotEmpty == true;
 
-  CreateSynastryProfile? toInput() {
+  CreateSynastryProfile? toInput({AstrologyMode mode = AstrologyMode.western}) {
     final place = birthPlace;
     final date = birthDate;
     final time = birthTime;
@@ -48,6 +48,7 @@ extension CreateSynastryProfileStateX on CreateSynastryProfileState {
       sexualOrientation: selectedGender == SynastryProfileGender.other
           ? orientation
           : null,
+      astrologyMode: mode,
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_letters_bloc.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
@@ -14,7 +15,7 @@ import 'package:lifelight/presentation/synastry/widgets/synastry_letters_error_s
 class SynastryLettersBody extends StatelessWidget {
   const SynastryLettersBody({required this.onOpenLetter, super.key});
 
-  final ValueChanged<String> onOpenLetter;
+  final ValueChanged<SynastryTurn> onOpenLetter;
 
   @override
   Widget build(BuildContext context) {

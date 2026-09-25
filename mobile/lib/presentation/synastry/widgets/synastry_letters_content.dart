@@ -26,15 +26,14 @@ class SynastryLettersContent extends StatefulWidget {
   final List<SynastryTurn> turns;
   final String? Function(String profileId) partnerNameFor;
   final String? focusedTurnId;
-  final ValueChanged<String> onOpenLetter;
+  final ValueChanged<SynastryTurn> onOpenLetter;
   final RefreshCallback onRefresh;
   final VoidCallback onLoadMore;
   final bool isLoadingMore;
   final bool canLoadMore;
 
   @override
-  State<SynastryLettersContent> createState() =>
-      _SynastryLettersContentState();
+  State<SynastryLettersContent> createState() => _SynastryLettersContentState();
 }
 
 class _SynastryLettersContentState extends State<SynastryLettersContent> {

@@ -160,6 +160,60 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'fills the available row width (Figma 461:9369, 358 wide) instead of '
+    'shrinking to its text, matching the sibling cards',
+    (tester) async {
+      // A short factor/detail so the card's intrinsic content width is far
+      // narrower than the row it sits in — `SynastryReadingFull` mounts this
+      // card inside a plain `Column` (default `CrossAxisAlignment.center`),
+      // which gives loose width constraints the same way `Center` does here,
+      // unlike the other tests above that pump inside a tight-width SizedBox.
+      const shortScore = SynastryKootaScore(
+        factor: 'Tara',
+        score: 3,
+        maxScore: 3,
+        detail: 'ok',
+      );
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ScreenUtilPlusInit(
+          designSize: const Size(390, 844),
+          builder: (_, _) => MaterialApp(
+            theme: AppTheme.western,
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const Scaffold(
+              body: SizedBox(
+                width: 358,
+                child: Center(
+                  child: SynastryReadingKootaCard(score: shortScore),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final size = tester.getSize(
+        find.byKey(SynastryKey.readingKootaCard('Tara')),
+      );
+
+      expect(
+        size.width,
+        358,
+        reason:
+            'the card must fill the row width like SynastryReadingTight'
+            'ConjunctionsCard/SynastryReadingKootaPanel, not shrink to its '
+            'text',
+      );
+    },
+  );
 }
 
 const _score = SynastryKootaScore(

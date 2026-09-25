@@ -27,13 +27,15 @@ class SynastryLetterRow extends StatelessWidget {
   /// The saved partner's name, or null when it could not be resolved.
   final String? partnerName;
   final bool isFocused;
-  final ValueChanged<String> onTap;
+  final ValueChanged<SynastryTurn> onTap;
 
-  String _intentLabel(AppLocalizations l10n) => switch (turn.relationshipIntent) {
-    SynastryRelationshipIntent.love => l10n.synastryIntentLove,
-    SynastryRelationshipIntent.friendship => l10n.synastryIntentFriendship,
-    SynastryRelationshipIntent.partnership => l10n.synastryIntentPartnership,
-  };
+  String _intentLabel(AppLocalizations l10n) =>
+      switch (turn.relationshipIntent) {
+        SynastryRelationshipIntent.love => l10n.synastryIntentLove,
+        SynastryRelationshipIntent.friendship => l10n.synastryIntentFriendship,
+        SynastryRelationshipIntent.partnership =>
+          l10n.synastryIntentPartnership,
+      };
 
   String _headline(AppLocalizations l10n, String name) {
     final intent = _intentLabel(l10n);
@@ -61,7 +63,7 @@ class SynastryLetterRow extends StatelessWidget {
     final name = partnerName ?? l10n.synastryPartnerChartLabel;
 
     return GestureDetector(
-      onTap: () => onTap(turn.id),
+      onTap: () => onTap(turn),
       child: Container(
         key: SynastryKey.letter(turn.id),
         clipBehavior: Clip.antiAlias,

@@ -8,10 +8,10 @@ import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
+import 'package:lifelight/presentation/synastry/cubit/synastry_reading_tab_cubit.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/reading/widgets/synastry_reading_full.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_reading_locked_state.dart';
-import 'package:lifelight/presentation/synastry/reading/widgets/synastry_reading_teaser.dart';
 
 /// F-07 (`431:8136` overview / `461:9427` Koota detail): the opened Synastry
 /// reading, replacing F-06's envelope once it opens (see [SynastryReadingArgs]
@@ -48,7 +48,17 @@ class SynastryReadingScreen extends StatefulWidget {
 }
 
 class _SynastryReadingScreenState extends State<SynastryReadingScreen> {
-  int _tabIndex = 0;
+  String get _turnId => widget.turn.id;
+
+  @override
+  void initState() {
+    context.read<SynastryReadingFlowBloc>().add(
+      SynastryReadingFlowEvent.openRequested(_turnId),
+    );
+
+    super.initState();
+    // Any initialization logic for the reading screen can go here.
+  }
 
   Future<void> _handleUpgrade(BuildContext context) async {
     final result = await context.push<PaywallResult>(Routes.paywall);
@@ -65,7 +75,6 @@ class _SynastryReadingScreenState extends State<SynastryReadingScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final turn = widget.turn;
 
     return AppScaffold(
       key: SynastryKey.readingScreen,
@@ -79,27 +88,28 @@ class _SynastryReadingScreenState extends State<SynastryReadingScreen> {
           AppSpacing.lg,
           AppSpacing.xl,
         ),
-        child: switch (turn.contentAccess) {
-          SynastryContentAccess.full =>
+        child: switch (widget.turn.contentAccess) {
+          SynastryContentAccess.full || SynastryContentAccess.teaser =>
             BlocBuilder<SynastryReadingFlowBloc, SynastryReadingFlowState>(
               // Only the narrative depends on the stream; the rest of the
               // reading is settled data carried in on `turn`.
               buildWhen: (previous, current) =>
                   previous.streamedText != current.streamedText ||
                   previous.streamStatus != current.streamStatus,
-              builder: (context, flow) => SynastryReadingFull(
-                turn: turn,
-                partnerName: widget.partnerName,
-                tabIndex: _tabIndex,
-                onTabChanged: (index) => setState(() => _tabIndex = index),
-                streamedText: flow.streamedText,
-                isStreaming: flow.isStreaming,
-              ),
+              builder: (context, flow) =>
+                  BlocBuilder<SynastryReadingTabCubit, SynastryReadingTab>(
+                    builder: (context, tab) => SynastryReadingFull(
+                      turn: flow.turn ?? widget.turn,
+                      partnerName: widget.partnerName,
+                      tabIndex: tab.index,
+                      onTabChanged: context
+                          .read<SynastryReadingTabCubit>()
+                          .selectIndex,
+                      streamedText: flow.streamedText,
+                      isStreaming: flow.isStreaming,
+                    ),
+                  ),
             ),
-          SynastryContentAccess.teaser => SynastryReadingTeaser(
-            turn: turn,
-            onUpgrade: () => _handleUpgrade(context),
-          ),
           SynastryContentAccess.locked ||
           SynastryContentAccess.sealed ||
           null => SynastryReadingLockedState(

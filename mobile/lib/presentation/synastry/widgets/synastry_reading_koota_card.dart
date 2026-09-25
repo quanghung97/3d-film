@@ -31,6 +31,12 @@ class SynastryReadingKootaCard extends StatelessWidget {
     return Container(
       key: SynastryKey.readingKootaCard(score.factor),
       clipBehavior: Clip.antiAlias,
+      // Figma fixes this card's width (358, the full content-column width)
+      // because its sample is fixed; a real card's own text is narrower.
+      // The explicit width is what makes AppBtnBg stretch across the row
+      // rather than shrink to the text column, matching
+      // SynastryReadingTightConjunctionsCard/SynastryReadingKootaPanel.
+      width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.xs),
       ),

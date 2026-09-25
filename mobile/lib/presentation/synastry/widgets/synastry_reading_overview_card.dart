@@ -15,6 +15,12 @@ import 'package:lifelight/presentation/synastry/reading/widgets/synastry_reading
 /// [SynastryLagnaComparison] and the resolved partner name — never Figma's
 /// sample names/signs — plus the streamed/settled narrative, which Figma
 /// hosts inside this parchment card rather than as a separate dark block.
+/// The decorative corner sparkle's size (Figma `431:8210`, 52x104). Its
+/// height doubles as the bottom inset the card's content reserves so the two
+/// never overlap.
+const double _sparkleWidth = 52;
+const double _sparkleHeight = 104;
+
 class SynastryReadingOverviewCard extends StatelessWidget {
   const SynastryReadingOverviewCard({
     required this.lagnaComparison,
@@ -66,15 +72,24 @@ class SynastryReadingOverviewCard extends StatelessWidget {
             bottom: 0,
             right: 0,
             child: IgnorePointer(
-              child: Assets.images.synastry.imageSynastryOverviewSparkle
-                  .image(width: 52.w, height: 104.h),
+              child: Assets.images.synastry.imageSynastryOverviewSparkle.image(
+                key: SynastryKey.readingOverviewSparkle,
+                width: _sparkleWidth.w,
+                height: _sparkleHeight.h,
+              ),
             ),
           ),
           Padding(
+            // Figma's sparkle hangs off the bottom of a card whose height is
+            // fixed to its sample data. This card grows with the narrative,
+            // and the sparkle is pinned to whatever the bottom becomes, so
+            // the content reserves its height instead of letting it drift up
+            // behind the streamed text. `home_life_map_domain_content.dart`
+            // reserves `bottom: 104.h` for the same reason.
             padding: EdgeInsets.only(
               top: 33.r,
               right: AppSpacing.lg,
-              bottom: 33.r,
+              bottom: _sparkleHeight.h,
               left: AppSpacing.lg,
             ),
             child: Column(
@@ -84,8 +99,9 @@ class SynastryReadingOverviewCard extends StatelessWidget {
                   l10n.synastryReadingOverviewLabel,
                   key: SynastryKey.readingOverviewLabel,
                   textAlign: TextAlign.center,
-                  style: typography.body.text3Intrinsic.copyWith(
+                  style: typography.body.text3Intrinsic.semibold.copyWith(
                     color: colors.text.darkBlue.primary,
+                    fontSize: 18.sp,
                   ),
                 ),
                 SizedBox(height: AppSpacing.lg),

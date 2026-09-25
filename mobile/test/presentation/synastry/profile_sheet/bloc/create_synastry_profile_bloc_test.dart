@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
@@ -77,6 +78,13 @@ void main() {
     expect(input.birthTime, '12:00:00');
     expect(input.birthCity, 'Paris');
     expect(input.timezone, 'Europe/Paris');
+    // The form has no mode of its own; the caller supplies the app's current
+    // astrology mode, and omitting it keeps the server's western default.
+    expect(input.astrologyMode, AstrologyMode.western);
+    expect(
+      state.toInput(mode: AstrologyMode.vedic)!.astrologyMode,
+      AstrologyMode.vedic,
+    );
     expect(input.gender, SynastryProfileGender.female);
     expect(input.sexualOrientation, isNull);
     expect(state.window, SynastryWindowPreset.sevenYears);

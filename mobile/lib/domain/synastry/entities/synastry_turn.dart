@@ -35,6 +35,13 @@ enum SynastryTurnStatus {
   failed,
 }
 
+extension SynastryTurnStatusX on SynastryTurnStatus {
+  bool get isAnswered =>
+      this == SynastryTurnStatus.answeredSealed ||
+      this == SynastryTurnStatus.answeredOpened ||
+      this == SynastryTurnStatus.answeredLocked;
+}
+
 /// What the current user is allowed to render for one reading.
 enum SynastryContentAccess {
   @JsonValue('sealed')

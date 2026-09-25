@@ -32,6 +32,14 @@ final class AppColors extends ThemeExtension<AppColors> {
       bgInputDisable: AppTokenLightColors.background.bgInputDisable,
       bgUnactive: AppTokenLightColors.background.bgUnactive,
       bgchatBubble: AppTokenLightColors.background.bgchatBubble,
+      gradient: LinearGradient(
+        begin: .topCenter,
+        end: .bottomCenter,
+        colors: [
+          AppTokenLightColors.background.gradientStart,
+          AppTokenLightColors.background.gradientEnd,
+        ],
+      ),
     ),
     button: AppButtonColors(btPrimary: AppTokenLightColors.button.btPrimary),
     card: AppCardColors(cardDarkblue: AppTokenLightColors.card.cardDarkblue),
@@ -70,6 +78,14 @@ final class AppColors extends ThemeExtension<AppColors> {
       bgInputDisable: AppTokenDarkColors.background.bgInputDisable,
       bgUnactive: AppTokenDarkColors.background.bgUnactive,
       bgchatBubble: AppTokenDarkColors.background.bgchatBubble,
+      gradient: LinearGradient(
+        begin: .topCenter,
+        end: .bottomCenter,
+        colors: [
+          AppTokenDarkColors.background.gradientStart,
+          AppTokenDarkColors.background.gradientEnd,
+        ],
+      ),
     ),
     button: AppButtonColors(btPrimary: AppTokenDarkColors.button.btPrimary),
     card: AppCardColors(cardDarkblue: AppTokenDarkColors.card.cardDarkblue),
@@ -151,6 +167,7 @@ final class AppBackgroundColors {
     required this.bgCard2,
     required this.bgChipDefault,
     required this.bgChipSelect,
+    required this.gradient,
     required this.bgInput,
     required this.bgInputDisable,
     required this.bgUnactive,
@@ -162,6 +179,7 @@ final class AppBackgroundColors {
   final Color bgCard2;
   final Color bgChipDefault;
   final Color bgChipSelect;
+  final LinearGradient gradient;
   final Color bgInput;
   final Color bgInputDisable;
   final Color bgUnactive;
@@ -177,6 +195,7 @@ final class AppBackgroundColors {
     bgCard2: Color.lerp(a.bgCard2, b.bgCard2, t)!,
     bgChipDefault: Color.lerp(a.bgChipDefault, b.bgChipDefault, t)!,
     bgChipSelect: Color.lerp(a.bgChipSelect, b.bgChipSelect, t)!,
+    gradient: LinearGradient.lerp(a.gradient, b.gradient, t)!,
     bgInput: Color.lerp(a.bgInput, b.bgInput, t)!,
     bgInputDisable: Color.lerp(a.bgInputDisable, b.bgInputDisable, t)!,
     bgUnactive: Color.lerp(a.bgUnactive, b.bgUnactive, t)!,

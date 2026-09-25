@@ -27,9 +27,9 @@ import 'package:lifelight/presentation/login/login_screen.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
 import 'package:lifelight/presentation/onboarding/onboarding_screen.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_letters_bloc.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
+import 'package:lifelight/presentation/synastry/cubit/synastry_reading_tab_cubit.dart';
 import 'package:lifelight/presentation/synastry/synastry_letters_screen.dart';
 import 'package:lifelight/presentation/synastry/synastry_reading_screen.dart';
 import 'package:lifelight/presentation/synastry/synastry_sealed_envelope_screen.dart';
@@ -282,28 +282,7 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
                 turnId: state.uri.queryParameters['turnId'],
               ),
             ),
-          // A `Builder` gives `onOpenLetter` a context under the provider
-          // above, so it can read the bloc's already-loaded turns/profiles
-          // for the F-06 route's metadata without a second fetch.
-          child: Builder(
-            builder: (context) => SynastryLettersScreen(
-              onOpenLetter: (turnId) {
-                final lettersState = context.read<SynastryLettersBloc>().state;
-                final turn = _findLetterTurn(lettersState, turnId);
-                context.push(
-                  Routes.synastryResultPath(turnId),
-                  extra: turn == null
-                      ? null
-                      : SynastrySealedEnvelopeArgs(
-                          relationshipIntent: turn.relationshipIntent,
-                          partnerName: lettersState.partnerNameFor(
-                            turn.profileId,
-                          ),
-                        ),
-                );
-              },
-            ),
-          ),
+          child: const SynastryLettersScreen(),
         ),
       ),
       // F-06 → F-07 share one `SynastryReadingFlowBloc`, provided here above
@@ -367,9 +346,15 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
                 : Routes.synastryLetters,
             builder: (context, state) {
               final readingArgs = state.extra! as SynastryReadingArgs;
-              return SynastryReadingScreen(
-                turn: readingArgs.turn,
-                partnerName: readingArgs.partnerName,
+              // Tab selection belongs to this screen alone, so unlike the
+              // shell's stream bloc it is created per route and disposed with
+              // it — reopening the reading starts on the overview tab.
+              return BlocProvider<SynastryReadingTabCubit>(
+                create: (_) => SynastryReadingTabCubit(),
+                child: SynastryReadingScreen(
+                  turn: readingArgs.turn,
+                  partnerName: readingArgs.partnerName,
+                ),
               );
             },
           ),
@@ -553,17 +538,6 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
 /// route.
 Widget _homeRoute({int initialIndex = 0, UserEntity? user}) =>
     HomePageView(initialIndex: initialIndex, user: user);
-
-/// Finds [turnId] in the letters inbox's already-loaded state, so the F-06
-/// route can carry its metadata without a second fetch. Null when the inbox
-/// has not loaded it (should not happen: the tapped row only exists for a
-/// turn already in [SynastryLettersState.turns]).
-SynastryTurn? _findLetterTurn(SynastryLettersState state, String turnId) {
-  for (final turn in state.turns) {
-    if (turn.id == turnId) return turn;
-  }
-  return null;
-}
 
 /// Pure redirect decision, extracted so it is unit-testable without a widget.
 String? _resolveRedirect(AuthBloc authBloc, String location) {

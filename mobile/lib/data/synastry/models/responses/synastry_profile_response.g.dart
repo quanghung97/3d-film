@@ -24,6 +24,10 @@ _SynastryProfileResponse _$SynastryProfileResponseFromJson(
     _$SynastryProfileOrientationEnumMap,
     json['sexualOrientation'],
   ),
+  astrologyMode: $enumDecodeNullable(
+    _$AstrologyModeEnumMap,
+    json['astrologyMode'],
+  ),
 );
 
 Map<String, dynamic> _$SynastryProfileResponseToJson(
@@ -42,6 +46,7 @@ Map<String, dynamic> _$SynastryProfileResponseToJson(
   'createdAt': instance.createdAt.toIso8601String(),
   'sexualOrientation':
       _$SynastryProfileOrientationEnumMap[instance.sexualOrientation],
+  'astrologyMode': _$AstrologyModeEnumMap[instance.astrologyMode],
 };
 
 const _$SynastryProfileGenderEnumMap = {
@@ -63,4 +68,9 @@ const _$SynastryProfileOrientationEnumMap = {
   SynastryProfileOrientation.pansexual: 'pansexual',
   SynastryProfileOrientation.asexual: 'asexual',
   SynastryProfileOrientation.other: 'other',
+};
+
+const _$AstrologyModeEnumMap = {
+  AstrologyMode.western: 'western',
+  AstrologyMode.vedic: 'vedic',
 };

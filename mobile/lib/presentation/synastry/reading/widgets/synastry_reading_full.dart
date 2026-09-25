@@ -8,6 +8,7 @@ import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_dasha_timeline_card.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_reading_divider_ornament.dart';
+import 'package:lifelight/presentation/synastry/reading/widgets/synastry_reading_narrative.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_reading_header.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_reading_koota_card.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_reading_koota_panel.dart';
@@ -106,7 +107,18 @@ class SynastryReadingFull extends StatelessWidget {
                 isStreaming: isStreaming,
               ),
             ],
-          ],
+          ] else
+            // `SynastryTurnResponse.toEntity` maps `result: full ?
+            // result?.toEntity() : null`, so a `full` turn can arrive with a
+            // narrative but no structured result. Every section above is keyed
+            // off `result`; the narrative is not, and it is the content the
+            // reader actually paid for, so it still renders on the tab's own
+            // dark ground rather than vanishing with the rest.
+            SynastryReadingNarrative(
+              resultText: turn.resultText,
+              streamedText: streamedText,
+              isStreaming: isStreaming,
+            ),
         ],
       ),
     );

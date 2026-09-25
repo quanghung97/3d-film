@@ -72,20 +72,27 @@ void main() {
     await bloc.close();
   });
 
-  test('a Free teaser opens without opening a stream', () async {
+  test('a teaser opens a narrative stream', () async {
     final repository = _SynastryRepository()
-      ..contentAccess = SynastryContentAccess.teaser;
+      ..contentAccess = SynastryContentAccess.teaser
+      ..frames = [
+        const SynastryTextDeltaStreamEvent(
+          sequence: 1,
+          turnId: 't1',
+          content: 'streamed teaser',
+        ),
+        const SynastryDoneStreamEvent(sequence: 2, turnId: 't1'),
+      ];
     final bloc = SynastryReadingFlowBloc(repository);
 
     bloc.add(const SynastryReadingFlowEvent.openRequested('t1'));
-    final opened = await bloc.stream.firstWhere(
-      (state) => state.status.isSuccess,
+    final completed = await bloc.stream.firstWhere(
+      (state) => state.streamStatus == SynastryStreamStatus.completed,
     );
-    await Future<void>.delayed(Duration.zero);
 
-    expect(opened.turn?.contentAccess, SynastryContentAccess.teaser);
-    expect(repository.streamCalls, 0);
-    expect(opened.streamStatus, SynastryStreamStatus.idle);
+    expect(completed.turn?.contentAccess, SynastryContentAccess.teaser);
+    expect(repository.streamCalls, 1);
+    expect(completed.streamedText, 'streamed teaser');
     await bloc.close();
   });
 

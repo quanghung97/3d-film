@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 
 /// Accepted partner gender values (not interchangeable with onboarding's set).
 enum SynastryProfileGender {
@@ -50,6 +51,7 @@ final class SynastryProfile {
     required this.status,
     required this.createdAt,
     this.sexualOrientation,
+    this.astrologyMode = AstrologyMode.western,
   });
 
   final String id;
@@ -64,6 +66,11 @@ final class SynastryProfile {
   final SynastryProfileOrientation? sexualOrientation;
   final SynastryProfileStatus status;
   final DateTime createdAt;
+
+  /// Engine system the partner was created under. Response mapping resolves
+  /// an absent wire value to `western`, the server's own default, so this is
+  /// never left ambiguous for consumers.
+  final AstrologyMode astrologyMode;
 }
 
 /// Data collected by the one-step creation form.
@@ -78,6 +85,7 @@ final class CreateSynastryProfile {
     required this.longitude,
     required this.gender,
     this.sexualOrientation,
+    this.astrologyMode = AstrologyMode.western,
   });
 
   final String name;
@@ -89,4 +97,8 @@ final class CreateSynastryProfile {
   final double longitude;
   final SynastryProfileGender gender;
   final SynastryProfileOrientation? sexualOrientation;
+
+  /// Engine system the reading uses; matches the server's own default when
+  /// the caller does not have a more specific choice to send.
+  final AstrologyMode astrologyMode;
 }

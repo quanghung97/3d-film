@@ -24,6 +24,7 @@ const _expectedEntries = <String>[
   'appBtnBg',
   'appCardBg',
   'appDialogBg',
+  'appParchmentSheet',
   'appSegmentedProgress',
   'appMessageBubble',
   'appStreamingMarkdown',
@@ -32,6 +33,11 @@ const _expectedEntries = <String>[
   'synastryReadingKootaPanel',
   'synastryReadingDividerOrnament',
   'synastryDashaTimelineCard',
+  'synastryReadingTightConjunctionsCard',
+  'synastryReadingOverviewCard',
+  'synastryReadingHeader',
+  'synastryReadingKootaCard',
+  'synastryReadingNarrative',
 ];
 
 void main() {
@@ -53,9 +59,16 @@ void main() {
     await tester.pumpAndSettle();
 
     for (final id in _expectedEntries) {
+      // `continuous: true` keeps one gesture down across every drag step in
+      // this call, instead of releasing (and re-gripping) between steps.
+      // With the gallery now 20+ entries deep, a released drag lets bouncing
+      // scroll physics fling past a short row before the next check runs,
+      // so `dragUntilVisible` overshoots straight to the list end and never
+      // finds it.
       await tester.scrollUntilVisible(
         find.byKey(ComponentAuditKey.entry(id)),
         200,
+        continuous: true,
         scrollable: find.descendant(
           of: find.byKey(ComponentAuditKey.list),
           matching: find.byType(Scrollable),
@@ -135,6 +148,58 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(AppStreamingMarkdownKey.waitingLabel), findsOneWidget);
+      expect(find.byKey(AppStreamingMarkdownKey.caret), findsWidgets);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'overview card audit exercises the streaming narrative lifecycle, not '
+    'a single half-baked snapshot',
+    (tester) async {
+      await tester.pumpWidget(_harness());
+      final entry = find.byKey(
+        ComponentAuditKey.entry('synastryReadingOverviewCard'),
+      );
+      await tester.scrollUntilVisible(
+        entry,
+        200,
+        scrollable: find.descendant(
+          of: find.byKey(ComponentAuditKey.list),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tester.ensureVisible(entry);
+      await tester.pumpAndSettle();
+      await tester.tap(entry);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final detailScrollable = find.descendant(
+        of: find.byKey(ComponentAuditKey.detailBody),
+        matching: find.byType(Scrollable),
+      );
+      for (final label in const [
+        'Waiting for the first chunk',
+        'Streaming: short line',
+        'Streaming: long content',
+        'Streaming: mid-markdown syntax',
+        'Streaming: settled',
+      ]) {
+        final stateGroup = find.byKey(ComponentAuditKey.stateGroup(label));
+        await tester.scrollUntilVisible(
+          stateGroup,
+          200,
+          scrollable: detailScrollable,
+        );
+        expect(
+          stateGroup,
+          findsOneWidget,
+          reason: '$label should be one of the streaming lifecycle states',
+        );
+      }
+      // The waiting state is the only one with no revealed text yet, so it
+      // is the only place the waiting dots/caret render alone.
       expect(find.byKey(AppStreamingMarkdownKey.caret), findsWidgets);
       expect(tester.takeException(), isNull);
     },

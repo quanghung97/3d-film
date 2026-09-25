@@ -43,13 +43,29 @@ void main() {
           longitude: 105.8542,
           gender: SynastryProfileGender.female,
           sexualOrientation: SynastryProfileOrientation.other,
+          astrologyMode: AstrologyMode.vedic,
         ),
       );
       expect(
         api.createdProfile?.toJson(),
         isNot(contains('sexualOrientation')),
       );
+      expect(api.createdProfile?.astrologyMode, AstrologyMode.vedic);
       expect(profile.id, 'p1');
+    },
+  );
+
+  test(
+    'lists every profile without an astrology mode query parameter',
+    () async {
+      // The list endpoint always returns every partner, regardless of mode —
+      // guards against silently reintroducing the removed filter.
+      final api = _SynastryApi();
+      final repository = SynastryRepositoryImpl(api, _streamSource);
+
+      await repository.getProfiles();
+
+      expect(api.getProfilesCallCount, 1);
     },
   );
 
@@ -109,6 +125,7 @@ class _SynastryApi implements SynastryApi {
   String? fetchedId;
   int? requestedPage;
   int? requestedLimit;
+  int getProfilesCallCount = 0;
 
   final profile = SynastryProfileResponse(
     id: 'p1',
@@ -140,8 +157,14 @@ class _SynastryApi implements SynastryApi {
   );
 
   @override
-  Future<ApiResponse<List<SynastryProfileResponse>>> getProfiles() async =>
-      ApiResponse(success: true, message: 'ok', data: [profile]);
+  Future<ApiResponse<List<SynastryProfileResponse>>> getProfiles() async {
+    // `SynastryApi.getProfiles` takes no parameters — matching this fake's
+    // signature to the interface is itself the guard against a query
+    // parameter silently coming back; this call count backs that with a
+    // behavioral assertion.
+    getProfilesCallCount++;
+    return ApiResponse(success: true, message: 'ok', data: [profile]);
+  }
 
   @override
   Future<ApiResponse<SynastryProfileResponse>> createProfile(

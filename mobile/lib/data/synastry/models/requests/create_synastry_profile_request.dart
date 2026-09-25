@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
 
 part 'create_synastry_profile_request.freezed.dart';
@@ -33,6 +34,9 @@ abstract class CreateSynastryProfileRequest
     /// Core-vedic accepted partner gender (`male`, `female`, `other`).
     required SynastryProfileGender gender,
 
+    /// Explicit engine system; the server defaults to western if omitted.
+    required AstrologyMode astrologyMode,
+
     /// Only included when [gender] is `other`.
     @JsonKey(includeIfNull: false)
     SynastryProfileOrientation? sexualOrientation,
@@ -55,5 +59,6 @@ extension CreateSynastryProfileRequestMapping on CreateSynastryProfile {
     sexualOrientation: gender == SynastryProfileGender.other
         ? sexualOrientation
         : null,
+    astrologyMode: astrologyMode,
   );
 }

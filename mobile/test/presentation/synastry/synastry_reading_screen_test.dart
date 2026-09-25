@@ -16,6 +16,7 @@ import 'package:lifelight/common/widgets/markdown/app_streaming_markdown.dart';
 import 'package:lifelight/common/widgets/keys/app_btn_bg_key.dart';
 import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
+import 'package:lifelight/presentation/synastry/cubit/synastry_reading_tab_cubit.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/synastry_reading_screen.dart';
 
@@ -389,6 +390,34 @@ void main() {
     expect(find.byKey(_fakePaywallKey), findsOneWidget);
   });
 
+  testWidgets(
+    'a full turn whose structured result is missing still shows the '
+    'narrative',
+    (tester) async {
+      // `SynastryTurnResponse.toEntity` maps `result: full ? result?.toEntity()
+      // : null`, so a `full` turn can legitimately arrive with `resultText`
+      // but no structured `result`. Everything else on this screen is keyed
+      // off `result`, so the narrative must not be lost with it — that is the
+      // one piece of content this reader paid for.
+      await _mount(
+        tester,
+        _turn(
+          access: SynastryContentAccess.full,
+          resultText: 'The narrative survived a missing result.',
+          withResult: false,
+        ),
+      );
+
+      expect(find.byKey(AppStreamingMarkdownKey.body), findsOneWidget);
+      expect(
+        find.byKey(SynastryKey.readingScore),
+        findsNothing,
+        reason: 'the score has no data source without a structured result',
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('a very long narrative scrolls rather than overflowing', (
     tester,
   ) async {
@@ -421,6 +450,7 @@ SynastryTurn _turn({
   String? resultText,
   List<SynastryTightConjunction> tightConjunctions = const [],
   SynastryDashaTimeline? dashaTimeline,
+  bool withResult = true,
 }) {
   final defaultResultText = switch (access) {
     SynastryContentAccess.full => 'The full narrative between you both.',
@@ -438,7 +468,7 @@ SynastryTurn _turn({
     createdAt: DateTime.utc(2026, 9, 20),
     contentAccess: access,
     resultText: resultText ?? defaultResultText,
-    result: access == SynastryContentAccess.full
+    result: access == SynastryContentAccess.full && withResult
         ? _result(tightConjunctions: tightConjunctions)
         : null,
     dashaTimeline: dashaTimeline,
@@ -529,8 +559,16 @@ Future<void> _mount(
   final bloc = SynastryReadingFlowBloc(_Repository());
   addTearDown(bloc.close);
 
-  final screen = BlocProvider<SynastryReadingFlowBloc>.value(
-    value: bloc,
+  // The app supplies the flow bloc from the reading ShellRoute and the tab
+  // cubit from the route itself; the harness mirrors both so tab switching is
+  // exercised the way it actually runs.
+  final screen = MultiBlocProvider(
+    providers: [
+      BlocProvider<SynastryReadingFlowBloc>.value(value: bloc),
+      BlocProvider<SynastryReadingTabCubit>(
+        create: (_) => SynastryReadingTabCubit(),
+      ),
+    ],
     child: SynastryReadingScreen(turn: turn, partnerName: partnerName),
   );
 

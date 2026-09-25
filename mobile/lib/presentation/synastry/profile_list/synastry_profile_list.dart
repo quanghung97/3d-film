@@ -53,8 +53,9 @@ class SynastryProfileList extends StatelessWidget {
                 ? l10n.synastryProfileCapPro(wallet.profileCap)
                 : l10n.synastryProfileCapFree(wallet.profileCap),
             key: SynastryKey.profileCapBanner,
-            style: typography.body.text5Intrinsic128.copyWith(
-              color: colors.text.yellow.primary,
+            textAlign: .center,
+            style: typography.body.text5Intrinsic128.medium.copyWith(
+              color: colors.text.base.white,
             ),
           ),
       ],

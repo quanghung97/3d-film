@@ -14,11 +14,12 @@ import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
+import 'package:lifelight/presentation/synastry/profile_list/synastry_profile_list.dart';
 import 'package:lifelight/presentation/synastry/profile_sheet/synastry_profile_sheet.dart';
 import 'package:lifelight/presentation/synastry/chart_pair/synastry_chart_pair.dart';
 import 'package:lifelight/presentation/synastry/overview/widgets/synastry_overview_header.dart';
-import 'package:lifelight/presentation/synastry/overview/widgets/synastry_overview_profile_section.dart';
 import 'package:lifelight/presentation/synastry/synastry_pending_screen.dart';
+import 'package:lifelight/presentation/synastry/synastry_reading_screen.dart';
 import 'package:lifelight/presentation/synastry/synastry_sealed_envelope_screen.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_feature_panel.dart';
 
@@ -110,6 +111,18 @@ class SynastryScreen extends StatelessWidget {
           );
           return;
         }
+        if (turn.status.isAnswered) {
+          bloc.add(const SynastryWorkflowEvent.submissionHandled());
+          listenerContext.push(
+            Routes.synastryReading,
+            extra: SynastryReadingArgs(
+              turn: turn,
+              partnerName: _selectedProfile(state)?.name,
+            ),
+          );
+          return;
+        }
+
         Navigator.of(listenerContext).push<void>(
           MaterialPageRoute<void>(
             builder: (_) => BlocProvider.value(
@@ -174,7 +187,7 @@ class SynastryScreen extends StatelessWidget {
                     // Tapping a saved partner sends their reading straight
                     // away, the same step saving a new partner performs, so
                     // the tab needs no goal or CTA of its own.
-                    SynastryOverviewProfileSection(
+                    SynastryProfileList(
                       state: state,
                       onSelect: (id) => context
                           .read<SynastryWorkflowBloc>()

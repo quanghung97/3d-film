@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
 
 part 'synastry_profile_response.freezed.dart';
@@ -42,6 +43,11 @@ abstract class SynastryProfileResponse with _$SynastryProfileResponse {
 
     /// Orientation, if supplied for gender `other`.
     SynastryProfileOrientation? sexualOrientation,
+
+    /// Engine system the partner was created under. Absent on a response
+    /// from a backend that predates this field; the server itself treats
+    /// that omission as `western`.
+    AstrologyMode? astrologyMode,
   }) = _SynastryProfileResponse;
 
   factory SynastryProfileResponse.fromJson(Map<String, dynamic> json) =>
@@ -62,5 +68,8 @@ extension SynastryProfileResponseMapping on SynastryProfileResponse {
     sexualOrientation: sexualOrientation,
     status: status,
     createdAt: createdAt,
+    // The server itself defaults an omitted mode to western; resolve that
+    // here so the entity never carries an ambiguous null.
+    astrologyMode: astrologyMode ?? AstrologyMode.western,
   );
 }

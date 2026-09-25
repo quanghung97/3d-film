@@ -92,9 +92,7 @@ void main() {
     }
   });
 
-  testWidgets('renders the narrative inside the overview card', (
-    tester,
-  ) async {
+  testWidgets('renders the narrative inside the overview card', (tester) async {
     await _pump(
       tester,
       _differingSigns,
@@ -173,25 +171,22 @@ void main() {
     expect(markdown.text, 'Partial live delta');
   });
 
-  testWidgets(
-    'a dropped stream falls back to the settled resultText, not the '
-    'stale partial stream',
-    (tester) async {
-      await _pumpStreaming(
-        tester,
-        _differingSigns,
-        partnerName: 'Hoang',
-        resultText: 'The settled full narrative.',
-        streamedText: 'Partial text left over from before the drop',
-      );
+  testWidgets('a dropped stream falls back to the settled resultText, not the '
+      'stale partial stream', (tester) async {
+    await _pumpStreaming(
+      tester,
+      _differingSigns,
+      partnerName: 'Hoang',
+      resultText: 'The settled full narrative.',
+      streamedText: 'Partial text left over from before the drop',
+    );
 
-      final markdown = tester.widget<AppStreamingMarkdown>(
-        find.byKey(SynastryKey.readingNarrative),
-      );
+    final markdown = tester.widget<AppStreamingMarkdown>(
+      find.byKey(SynastryKey.readingNarrative),
+    );
 
-      expect(markdown.text, 'The settled full narrative.');
-    },
-  );
+    expect(markdown.text, 'The settled full narrative.');
+  });
 
   testWidgets('a long partner name does not overflow the card', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -207,6 +202,73 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the streaming indicator is legible on the light parchment', (
+    tester,
+  ) async {
+    // `AppStreamingMarkdown` defaults `indicatorColor` to
+    // `text.base.white`, which is right for the teaser's dark ground and
+    // invisible on this card's parchment. `home_life_map_domain_content.dart`
+    // — the same SSE-into-parchment pattern — passes `text.onPrimary` for
+    // exactly this reason.
+    await _pumpStreaming(
+      tester,
+      _differingSigns,
+      partnerName: 'Hoang',
+      streamedText: 'The reading is still arriving',
+      isStreaming: true,
+    );
+
+    final markdown = tester.widget<AppStreamingMarkdown>(
+      find.byKey(SynastryKey.readingNarrative),
+    );
+
+    expect(
+      markdown.indicatorColor,
+      isNotNull,
+      reason: 'the default white indicator is invisible on parchment',
+    );
+    expect(
+      markdown.indicatorColor!.computeLuminance(),
+      lessThan(0.5),
+      reason: 'the dots must be dark on this light surface',
+    );
+  });
+
+  testWidgets('the corner sparkle never overlaps the narrative text', (
+    tester,
+  ) async {
+    // Figma sizes this card to its fixed sample (358x345) and lets the
+    // sparkle hang off the bottom edge. A real narrative makes the card
+    // taller, and the sparkle is pinned to whatever the bottom becomes — so
+    // without reserved space it drifts up behind the streamed text. The home
+    // LifeMap card, the same SSE-into-parchment pattern, reserves
+    // `bottom: 104.h` for exactly this reason.
+    // The real screen hosts this card inside a scroll view, where it is free
+    // to grow with its narrative. A bare `Scaffold` body would instead clamp
+    // it to the viewport and overflow, which would test the harness rather
+    // than the card.
+    await _pumpUnbounded(
+      tester,
+      _differingSigns,
+      partnerName: 'Hoang',
+      resultText: List.generate(
+        12,
+        (i) => 'Sentence $i of a long settled compatibility narrative.',
+      ).join(' '),
+    );
+
+    final sparkle = tester.getRect(
+      find.byKey(SynastryKey.readingOverviewSparkle),
+    );
+    final narrative = tester.getRect(find.byKey(SynastryKey.readingNarrative));
+
+    expect(
+      sparkle.top,
+      greaterThanOrEqualTo(narrative.bottom),
+      reason: 'the sparkle must sit below the narrative, not behind its tail',
+    );
   });
 }
 
@@ -283,6 +345,40 @@ Future<void> _pumpStreaming(
             resultText: resultText,
             streamedText: streamedText,
             isStreaming: isStreaming,
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+}
+
+/// Mounts the card the way the reading screen does — inside a scroll view, so
+/// it can take its natural height instead of being clamped to the viewport.
+Future<void> _pumpUnbounded(
+  WidgetTester tester,
+  SynastryLagnaComparison lagnaComparison, {
+  required String partnerName,
+  String? resultText,
+}) async {
+  tester.view.physicalSize = const Size(1170, 2532);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ScreenUtilPlusInit(
+      designSize: const Size(390, 844),
+      builder: (_, _) => MaterialApp(
+        theme: AppTheme.western,
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: SynastryReadingOverviewCard(
+              lagnaComparison: lagnaComparison,
+              partnerName: partnerName,
+              resultText: resultText,
+            ),
           ),
         ),
       ),

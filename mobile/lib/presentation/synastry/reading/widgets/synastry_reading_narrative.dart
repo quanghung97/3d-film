@@ -56,7 +56,23 @@ class SynastryReadingNarrative extends StatelessWidget {
       revealText: isStreaming,
       isStreaming: isStreaming,
       styleSheet: _styleSheet(context),
+      // The style sheet only colours the markdown body; the animated
+      // "waiting" dots take their own colour, which defaults to white. That
+      // is right on the teaser's dark ground and invisible on the parchment,
+      // so each surface names its own — as
+      // `home_life_map_domain_content.dart` does for the same pattern.
+      indicatorColor: _indicatorColor(context),
     );
+  }
+
+  /// The animated streaming dots' colour for this surface.
+  Color _indicatorColor(BuildContext context) {
+    final colors = context.appColors;
+
+    return switch (surface) {
+      SynastryNarrativeSurface.dark => colors.text.base.white,
+      SynastryNarrativeSurface.light => colors.text.onPrimary,
+    };
   }
 
   MarkdownStyleSheet _styleSheet(BuildContext context) => switch (surface) {

@@ -248,7 +248,19 @@ class SynastryProfileSheet extends StatelessWidget {
                                         enabled: state.canSave,
                                         onPressed: state.canSave
                                             ? () {
-                                                final input = state.toInput();
+                                                // The form has no mode of its
+                                                // own; supply the tab's
+                                                // current astrology mode, the
+                                                // same one used to send the
+                                                // reading right after.
+                                                final input = state.toInput(
+                                                  mode: context
+                                                      .read<
+                                                        SynastryWorkflowBloc
+                                                      >()
+                                                      .state
+                                                      .astrologyMode,
+                                                );
                                                 if (input != null) {
                                                   onSave(
                                                     input,

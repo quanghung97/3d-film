@@ -13,11 +13,17 @@ part of 'synastry_workflow_bloc.dart';
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
-mixin _$SynastryWorkflowEvent {
+mixin _$SynastryWorkflowEvent implements DiagnosticableTreeMixin {
 
 
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SynastryWorkflowEvent'))
+    ;
+}
 
 @override
 bool operator ==(Object other) {
@@ -29,7 +35,7 @@ bool operator ==(Object other) {
 int get hashCode => runtimeType.hashCode;
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SynastryWorkflowEvent()';
 }
 
@@ -235,7 +241,7 @@ return pendingTurnPolled();case _:
 /// @nodoc
 
 
-class SynastryWorkflowStarted implements SynastryWorkflowEvent {
+class SynastryWorkflowStarted with DiagnosticableTreeMixin implements SynastryWorkflowEvent {
   const SynastryWorkflowStarted();
   
 
@@ -243,6 +249,12 @@ class SynastryWorkflowStarted implements SynastryWorkflowEvent {
 
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SynastryWorkflowEvent.started'))
+    ;
+}
 
 @override
 bool operator ==(Object other) {
@@ -254,7 +266,7 @@ bool operator ==(Object other) {
 int get hashCode => runtimeType.hashCode;
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SynastryWorkflowEvent.started()';
 }
 
@@ -267,7 +279,7 @@ String toString() {
 /// @nodoc
 
 
-class SynastryWorkflowRefreshed implements SynastryWorkflowEvent {
+class SynastryWorkflowRefreshed with DiagnosticableTreeMixin implements SynastryWorkflowEvent {
   const SynastryWorkflowRefreshed();
   
 
@@ -275,6 +287,12 @@ class SynastryWorkflowRefreshed implements SynastryWorkflowEvent {
 
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SynastryWorkflowEvent.refreshed'))
+    ;
+}
 
 @override
 bool operator ==(Object other) {
@@ -286,7 +304,7 @@ bool operator ==(Object other) {
 int get hashCode => runtimeType.hashCode;
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SynastryWorkflowEvent.refreshed()';
 }
 
@@ -299,7 +317,7 @@ String toString() {
 /// @nodoc
 
 
-class SynastryWorkflowProfileSelected implements SynastryWorkflowEvent {
+class SynastryWorkflowProfileSelected with DiagnosticableTreeMixin implements SynastryWorkflowEvent {
   const SynastryWorkflowProfileSelected(this.profileId);
   
 
@@ -312,6 +330,12 @@ class SynastryWorkflowProfileSelected implements SynastryWorkflowEvent {
 $SynastryWorkflowProfileSelectedCopyWith<SynastryWorkflowProfileSelected> get copyWith => _$SynastryWorkflowProfileSelectedCopyWithImpl<SynastryWorkflowProfileSelected>(this, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SynastryWorkflowEvent.profileSelected'))
+    ..add(DiagnosticsProperty('profileId', profileId));
+}
 
 @override
 bool operator ==(Object other) {
@@ -325,7 +349,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SynastryWorkflowEvent.profileSelected(profileId: $profileId)';
 }
 
@@ -367,7 +391,7 @@ as String,
 /// @nodoc
 
 
-class SynastryWorkflowProfileOpened implements SynastryWorkflowEvent {
+class SynastryWorkflowProfileOpened with DiagnosticableTreeMixin implements SynastryWorkflowEvent {
   const SynastryWorkflowProfileOpened(this.profileId);
   
 
@@ -380,6 +404,12 @@ class SynastryWorkflowProfileOpened implements SynastryWorkflowEvent {
 $SynastryWorkflowProfileOpenedCopyWith<SynastryWorkflowProfileOpened> get copyWith => _$SynastryWorkflowProfileOpenedCopyWithImpl<SynastryWorkflowProfileOpened>(this, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SynastryWorkflowEvent.profileOpened'))
+    ..add(DiagnosticsProperty('profileId', profileId));
+}
 
 @override
 bool operator ==(Object other) {
@@ -393,7 +423,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SynastryWorkflowEvent.profileOpened(profileId: $profileId)';
 }
 
@@ -435,7 +465,7 @@ as String,
 /// @nodoc
 
 
-class SynastryWorkflowIntentSelected implements SynastryWorkflowEvent {
+class SynastryWorkflowIntentSelected with DiagnosticableTreeMixin implements SynastryWorkflowEvent {
   const SynastryWorkflowIntentSelected(this.intent);
   
 
@@ -448,6 +478,12 @@ class SynastryWorkflowIntentSelected implements SynastryWorkflowEvent {
 $SynastryWorkflowIntentSelectedCopyWith<SynastryWorkflowIntentSelected> get copyWith => _$SynastryWorkflowIntentSelectedCopyWithImpl<SynastryWorkflowIntentSelected>(this, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SynastryWorkflowEvent.intentSelected'))
+    ..add(DiagnosticsProperty('intent', intent));
+}
 
 @override
 bool operator ==(Object other) {
@@ -461,7 +497,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SynastryWorkflowEvent.intentSelected(intent: $intent)';
 }
 
@@ -503,7 +539,7 @@ as SynastryRelationshipIntent,
 /// @nodoc
 
 
-class SynastryWorkflowWindowSelected implements SynastryWorkflowEvent {
+class SynastryWorkflowWindowSelected with DiagnosticableTreeMixin implements SynastryWorkflowEvent {
   const SynastryWorkflowWindowSelected(this.windowPreset);
   
 
@@ -516,6 +552,12 @@ class SynastryWorkflowWindowSelected implements SynastryWorkflowEvent {
 $SynastryWorkflowWindowSelectedCopyWith<SynastryWorkflowWindowSelected> get copyWith => _$SynastryWorkflowWindowSelectedCopyWithImpl<SynastryWorkflowWindowSelected>(this, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SynastryWorkflowEvent.windowSelected'))
+    ..add(DiagnosticsProperty('windowPreset', windowPreset));
+}
 
 @override
 bool operator ==(Object other) {
@@ -529,7 +571,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SynastryWorkflowEvent.windowSelected(windowPreset: $windowPreset)';
 }
 
@@ -571,7 +613,7 @@ as SynastryWindowPreset,
 /// @nodoc
 
 
-class SynastryWorkflowPartnerSaved implements SynastryWorkflowEvent {
+class SynastryWorkflowPartnerSaved with DiagnosticableTreeMixin implements SynastryWorkflowEvent {
   const SynastryWorkflowPartnerSaved({required this.input, required this.intent, required this.windowPreset});
   
 
@@ -586,6 +628,12 @@ class SynastryWorkflowPartnerSaved implements SynastryWorkflowEvent {
 $SynastryWorkflowPartnerSavedCopyWith<SynastryWorkflowPartnerSaved> get copyWith => _$SynastryWorkflowPartnerSavedCopyWithImpl<SynastryWorkflowPartnerSaved>(this, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SynastryWorkflowEvent.partnerSaved'))
+    ..add(DiagnosticsProperty('input', input))..add(DiagnosticsProperty('intent', intent))..add(DiagnosticsProperty('windowPreset', windowPreset));
+}
 
 @override
 bool operator ==(Object other) {
@@ -599,7 +647,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SynastryWorkflowEvent.partnerSaved(input: $input, intent: $intent, windowPreset: $windowPreset)';
 }
 
@@ -643,7 +691,7 @@ as SynastryWindowPreset,
 /// @nodoc
 
 
-class SynastryWorkflowModeSelected implements SynastryWorkflowEvent {
+class SynastryWorkflowModeSelected with DiagnosticableTreeMixin implements SynastryWorkflowEvent {
   const SynastryWorkflowModeSelected(this.astrologyMode);
   
 
@@ -656,6 +704,12 @@ class SynastryWorkflowModeSelected implements SynastryWorkflowEvent {
 $SynastryWorkflowModeSelectedCopyWith<SynastryWorkflowModeSelected> get copyWith => _$SynastryWorkflowModeSelectedCopyWithImpl<SynastryWorkflowModeSelected>(this, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SynastryWorkflowEvent.modeSelected'))
+    ..add(DiagnosticsProperty('astrologyMode', astrologyMode));
+}
 
 @override
 bool operator ==(Object other) {
@@ -669,7 +723,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SynastryWorkflowEvent.modeSelected(astrologyMode: $astrologyMode)';
 }
 
@@ -711,7 +765,7 @@ as AstrologyMode,
 /// @nodoc
 
 
-class SynastryWorkflowSubmissionRequested implements SynastryWorkflowEvent {
+class SynastryWorkflowSubmissionRequested with DiagnosticableTreeMixin implements SynastryWorkflowEvent {
   const SynastryWorkflowSubmissionRequested();
   
 
@@ -719,6 +773,12 @@ class SynastryWorkflowSubmissionRequested implements SynastryWorkflowEvent {
 
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SynastryWorkflowEvent.submissionRequested'))
+    ;
+}
 
 @override
 bool operator ==(Object other) {
@@ -730,7 +790,7 @@ bool operator ==(Object other) {
 int get hashCode => runtimeType.hashCode;
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SynastryWorkflowEvent.submissionRequested()';
 }
 
@@ -743,7 +803,7 @@ String toString() {
 /// @nodoc
 
 
-class SynastryWorkflowProfileCreated implements SynastryWorkflowEvent {
+class SynastryWorkflowProfileCreated with DiagnosticableTreeMixin implements SynastryWorkflowEvent {
   const SynastryWorkflowProfileCreated(this.input);
   
 
@@ -756,6 +816,12 @@ class SynastryWorkflowProfileCreated implements SynastryWorkflowEvent {
 $SynastryWorkflowProfileCreatedCopyWith<SynastryWorkflowProfileCreated> get copyWith => _$SynastryWorkflowProfileCreatedCopyWithImpl<SynastryWorkflowProfileCreated>(this, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SynastryWorkflowEvent.profileCreated'))
+    ..add(DiagnosticsProperty('input', input));
+}
 
 @override
 bool operator ==(Object other) {
@@ -769,7 +835,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SynastryWorkflowEvent.profileCreated(input: $input)';
 }
 
@@ -811,7 +877,7 @@ as CreateSynastryProfile,
 /// @nodoc
 
 
-class SynastryWorkflowSubmissionHandled implements SynastryWorkflowEvent {
+class SynastryWorkflowSubmissionHandled with DiagnosticableTreeMixin implements SynastryWorkflowEvent {
   const SynastryWorkflowSubmissionHandled();
   
 
@@ -819,6 +885,12 @@ class SynastryWorkflowSubmissionHandled implements SynastryWorkflowEvent {
 
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SynastryWorkflowEvent.submissionHandled'))
+    ;
+}
 
 @override
 bool operator ==(Object other) {
@@ -830,7 +902,7 @@ bool operator ==(Object other) {
 int get hashCode => runtimeType.hashCode;
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SynastryWorkflowEvent.submissionHandled()';
 }
 
@@ -843,7 +915,7 @@ String toString() {
 /// @nodoc
 
 
-class SynastryWorkflowPendingTurnPolled implements SynastryWorkflowEvent {
+class SynastryWorkflowPendingTurnPolled with DiagnosticableTreeMixin implements SynastryWorkflowEvent {
   const SynastryWorkflowPendingTurnPolled();
   
 
@@ -851,6 +923,12 @@ class SynastryWorkflowPendingTurnPolled implements SynastryWorkflowEvent {
 
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SynastryWorkflowEvent.pendingTurnPolled'))
+    ;
+}
 
 @override
 bool operator ==(Object other) {
@@ -862,7 +940,7 @@ bool operator ==(Object other) {
 int get hashCode => runtimeType.hashCode;
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SynastryWorkflowEvent.pendingTurnPolled()';
 }
 
@@ -873,7 +951,7 @@ String toString() {
 
 
 /// @nodoc
-mixin _$SynastryWorkflowState {
+mixin _$SynastryWorkflowState implements DiagnosticableTreeMixin {
 
 /// Loading the tab's partners, wallet and paired readings.
  AppBlocStatus get status;/// Sending one reading request; independent of [status] and
@@ -890,6 +968,13 @@ mixin _$SynastryWorkflowState {
 $SynastryWorkflowStateCopyWith<SynastryWorkflowState> get copyWith => _$SynastryWorkflowStateCopyWithImpl<SynastryWorkflowState>(this as SynastryWorkflowState, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  final _this = this as SynastryWorkflowState;
+  properties
+    ..add(DiagnosticsProperty('type', 'SynastryWorkflowState'))
+    ..add(DiagnosticsProperty('status', _this.status))..add(DiagnosticsProperty('submitStatus', _this.submitStatus))..add(DiagnosticsProperty('createProfileStatus', _this.createProfileStatus))..add(DiagnosticsProperty('profiles', _this.profiles))..add(DiagnosticsProperty('wallet', _this.wallet))..add(DiagnosticsProperty('selectedProfileId', _this.selectedProfileId))..add(DiagnosticsProperty('relationshipIntent', _this.relationshipIntent))..add(DiagnosticsProperty('astrologyMode', _this.astrologyMode))..add(DiagnosticsProperty('windowPreset', _this.windowPreset))..add(DiagnosticsProperty('latestTurns', _this.latestTurns))..add(DiagnosticsProperty('profileCreatedId', _this.profileCreatedId))..add(DiagnosticsProperty('pendingTurn', _this.pendingTurn))..add(DiagnosticsProperty('error', _this.error));
+}
 
 @override
 bool operator ==(Object other) {
@@ -905,7 +990,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
   final _this = this as SynastryWorkflowState;
   return 'SynastryWorkflowState(status: ${_this.status}, submitStatus: ${_this.submitStatus}, createProfileStatus: ${_this.createProfileStatus}, profiles: ${_this.profiles}, wallet: ${_this.wallet}, selectedProfileId: ${_this.selectedProfileId}, relationshipIntent: ${_this.relationshipIntent}, astrologyMode: ${_this.astrologyMode}, windowPreset: ${_this.windowPreset}, latestTurns: ${_this.latestTurns}, profileCreatedId: ${_this.profileCreatedId}, pendingTurn: ${_this.pendingTurn}, error: ${_this.error})';
 }
@@ -1090,7 +1175,7 @@ return $default(_that.status,_that.submitStatus,_that.createProfileStatus,_that.
 /// @nodoc
 
 
-class _SynastryWorkflowState implements SynastryWorkflowState {
+class _SynastryWorkflowState with DiagnosticableTreeMixin implements SynastryWorkflowState {
   const _SynastryWorkflowState({this.status = AppBlocStatus.initial, this.submitStatus = AppBlocStatus.initial, this.createProfileStatus = AppBlocStatus.initial,  List<SynastryProfile> profiles = const <SynastryProfile>[], this.wallet, this.selectedProfileId, this.relationshipIntent, this.astrologyMode = AstrologyMode.western, this.windowPreset = SynastryWindowPreset.threeYears,  Map<String, SynastryTurn> latestTurns = const <String, SynastryTurn>{}, this.profileCreatedId, this.pendingTurn, this.error}): _profiles = profiles,_latestTurns = latestTurns;
   
 
@@ -1135,6 +1220,12 @@ class _SynastryWorkflowState implements SynastryWorkflowState {
 _$SynastryWorkflowStateCopyWith<_SynastryWorkflowState> get copyWith => __$SynastryWorkflowStateCopyWithImpl<_SynastryWorkflowState>(this, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SynastryWorkflowState'))
+    ..add(DiagnosticsProperty('status', status))..add(DiagnosticsProperty('submitStatus', submitStatus))..add(DiagnosticsProperty('createProfileStatus', createProfileStatus))..add(DiagnosticsProperty('profiles', profiles))..add(DiagnosticsProperty('wallet', wallet))..add(DiagnosticsProperty('selectedProfileId', selectedProfileId))..add(DiagnosticsProperty('relationshipIntent', relationshipIntent))..add(DiagnosticsProperty('astrologyMode', astrologyMode))..add(DiagnosticsProperty('windowPreset', windowPreset))..add(DiagnosticsProperty('latestTurns', latestTurns))..add(DiagnosticsProperty('profileCreatedId', profileCreatedId))..add(DiagnosticsProperty('pendingTurn', pendingTurn))..add(DiagnosticsProperty('error', error));
+}
 
 @override
 bool operator ==(Object other) {
@@ -1148,7 +1239,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SynastryWorkflowState(status: $status, submitStatus: $submitStatus, createProfileStatus: $createProfileStatus, profiles: $profiles, wallet: $wallet, selectedProfileId: $selectedProfileId, relationshipIntent: $relationshipIntent, astrologyMode: $astrologyMode, windowPreset: $windowPreset, latestTurns: $latestTurns, profileCreatedId: $profileCreatedId, pendingTurn: $pendingTurn, error: $error)';
 }
 

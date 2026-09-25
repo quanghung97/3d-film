@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/presentation/synastry/mapper/synastry_letters_group_mapper.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_letter_row.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
@@ -21,7 +22,7 @@ class SynastryLettersDateGroupSection extends StatelessWidget {
   final SynastryLetterDateGroup group;
   final String? Function(String profileId) partnerNameFor;
   final String? focusedTurnId;
-  final ValueChanged<String> onOpenLetter;
+  final ValueChanged<SynastryTurn> onOpenLetter;
 
   /// Structural (non-test) keys used to scroll a focused row into view.
   final Map<String, GlobalKey> rowKeys;

@@ -23,19 +23,31 @@ import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 /// A real timeline does not look like Figma's fixed 2025-2031 sample, so
 /// every position below is derived from [timeline] instead of the sample's
 /// node coordinates. In particular:
-/// - A point whose `representativeDate` fails to parse, or that falls
-///   strictly outside `[from, to]`, is skipped rather than clamped to an
-///   edge: clamping would stack unrelated points on top of each other and
-///   misrepresent when they actually occur.
-/// - `from == to` collapses the axis to a single instant, so every point is
-///   drawn at the canvas midpoint instead of dividing by a zero-length span.
-/// - The "now" indicator is chrome, not plotted data, so it is clamped into
-///   `[from, to]` rather than disappearing when today falls outside the
-///   window.
-/// - A marker's centre, not its top-left corner, maps onto `[from, to]`: the
-///   plotted range is inset by half a marker on each side so a point exactly
-///   on `from` or `to` still draws fully inside the canvas instead of
-///   overflowing its edge.
+/// - Every period is plotted on its own **year tick**, not at a continuous
+///   date fraction: Figma `461:9427` places all twelve sample markers on
+///   tick centres, and a fraction would leave a marker floating between the
+///   labels it belongs to. Markers and the "now" indicator share one slot
+///   formula, so both stay in lockstep with the axis row.
+/// - A point whose `representativeDate` fails to parse, or whose year has no
+///   visible tick (outside `[from, to]`, or thinned out of a long axis), is
+///   skipped rather than clamped to an edge: clamping would stack unrelated
+///   points on top of each other and misrepresent when they occur.
+/// - The "now" indicator marks the active **year tick** below it (Figma
+///   `461:9427`: the indicator sits exactly on the active tick's centre), so
+///   it is anchored to [SynastryDashaTimeline.anchorDate] — the same field
+///   that styles that tick active — rather than to the device clock's
+///   continuous `DateTime.now()`. Those are two different coordinate systems
+///   (a date fraction across the chart's own width versus a tick index
+///   across the axis row's width) that would otherwise drift apart; [years]
+///   and the active tick index are computed once here and passed to both
+///   [_DashaChart] and [_DashaAxisTicks] so they cannot disagree. The
+///   indicator is chrome, not plotted data: it has no position at all
+///   (rather than a clamped one) when there is no active tick, i.e. when
+///   `anchorDate` fails to parse or its year is not one of the visible
+///   ticks.
+/// - A marker is centred on its tick. The first and last ticks sit half a
+///   slot in from the canvas edges, which leaves room for a 24pt marker to
+///   be centred on them without crossing the edge.
 /// - `from`/`to` are plain API strings and can be malformed; when either
 ///   fails to parse, the card still renders its shell (lanes and legend) but
 ///   without markers, the "now" indicator, or year ticks, since none of
@@ -43,7 +55,8 @@ import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 /// - `anchorDate` failing to parse only drops the active-year styling; it
 ///   does not blank the whole axis the way an unparseable `from`/`to` does.
 /// - The year axis caps at [_DashaAxisTicks.maxTicks] labels, thinning
-///   evenly across a long window so the `spaceBetween` row never overflows.
+///   evenly across a long window so the row of equal-width tick slots never
+///   overflows.
 class SynastryDashaTimelineCard extends StatelessWidget {
   const SynastryDashaTimelineCard({required this.timeline, super.key});
 
@@ -54,6 +67,19 @@ class SynastryDashaTimelineCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final typography = context.textTheme;
     final colors = context.appColors;
+
+    final from = DateTime.tryParse(timeline.from);
+    final to = DateTime.tryParse(timeline.to);
+    final anchor = DateTime.tryParse(timeline.anchorDate);
+    // Computed once and shared by the chart (for the "now" indicator) and
+    // the axis row (for the tick labels), so they read off the same years
+    // and the same active index instead of deriving their own positions —
+    // see the class doc.
+    final years = (from == null || to == null)
+        ? const <int>[]
+        : _DashaAxisTicks.visibleYears(from.year, to.year);
+    final anchorYearIndex = anchor == null ? -1 : years.indexOf(anchor.year);
+    final activeYearIndex = anchorYearIndex < 0 ? null : anchorYearIndex;
 
     return SizedBox(
       key: SynastryKey.readingDashaTimelineCard,
@@ -81,9 +107,13 @@ class SynastryDashaTimelineCard extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: AppSpacing.lg),
-                _DashaChart(timeline: timeline),
+                _DashaChart(
+                  timeline: timeline,
+                  activeYearIndex: activeYearIndex,
+                  years: years,
+                ),
                 SizedBox(height: AppSpacing.lg),
-                _DashaAxisTicks(timeline: timeline),
+                _DashaAxisTicks(years: years, activeYearIndex: activeYearIndex),
                 SizedBox(height: AppSpacing.lg),
                 _DashaLegend(l10n: l10n),
               ],
@@ -96,9 +126,26 @@ class SynastryDashaTimelineCard extends StatelessWidget {
 }
 
 class _DashaChart extends StatelessWidget {
-  const _DashaChart({required this.timeline});
+  const _DashaChart({
+    required this.timeline,
+    required this.activeYearIndex,
+    required this.years,
+  });
 
   final SynastryDashaTimeline timeline;
+
+  /// Index of [SynastryDashaTimeline.anchorDate]'s year within the axis
+  /// row's visible ticks, or null when there is no active tick (an
+  /// unparseable `anchorDate`, or its year thinned out of the ticks) — see
+  /// the class doc. Shared with [_DashaAxisTicks] so the "now" indicator
+  /// below always marks the same tick the axis styles as active.
+  final int? activeYearIndex;
+
+  /// The exact years the axis row is showing (after thinning). Markers and
+  /// the "now" indicator both position by slot within this list, so a period
+  /// sits on its own year's tick instead of at a continuous date fraction
+  /// that drifts away from the label beneath it.
+  final List<int> years;
 
   static const _canvasHeight = 150.0;
   static const _markerSize = 24.0;
@@ -129,27 +176,27 @@ class _DashaChart extends StatelessWidget {
     // against it, so the chart falls back to bare lanes: no markers, no "now"
     // indicator.
     final hasValidWindow = from != null && to != null;
-    final totalMs = hasValidWindow ? to.difference(from).inMilliseconds : 0;
 
-    double fractionOf(DateTime date) =>
-        totalMs <= 0 ? 0.5 : date.difference(from!).inMilliseconds / totalMs;
-
-    final nowFraction = hasValidWindow
-        ? fractionOf(DateTime.now()).clamp(0.0, 1.0)
-        : null;
-
-    final markers = <(SynastryDashaPoint, double)>[];
+    // Each period is plotted on its own year's tick, the same slot geometry
+    // the axis row and the "now" indicator use. Positioning by a continuous
+    // date fraction instead would leave a marker floating between the labels
+    // it belongs to — Figma `461:9427` places all twelve sample markers on
+    // tick centres.
+    final markers = <(SynastryDashaPoint, int)>[];
     if (hasValidWindow) {
       for (final point in timeline.points) {
         final date = DateTime.tryParse(point.representativeDate);
         if (date == null) {
           continue;
         }
-        final fraction = fractionOf(date);
-        if (totalMs > 0 && (fraction < 0 || fraction > 1)) {
+        // A year absent from `years` is either outside the window or was
+        // thinned out of the axis; either way it has no tick to sit on, so
+        // it is skipped rather than drawn at an unrelated position.
+        final slot = years.indexOf(date.year);
+        if (slot < 0) {
           continue;
         }
-        markers.add((point, fraction));
+        markers.add((point, slot));
       }
     }
 
@@ -161,12 +208,18 @@ class _DashaChart extends StatelessWidget {
         builder: (context, constraints) {
           final width = constraints.maxWidth;
           final markerSize = _markerSize.r;
-          // A marker's centre, not its top-left corner, maps onto the
-          // window: inset the usable plot range by half a marker on each
-          // side so a point exactly at `from` or `to` (fraction 0 or 1)
-          // still draws fully inside the canvas instead of overflowing it.
-          double centerXFor(double fraction) =>
-              (markerSize / 2) + fraction * (width - markerSize);
+          // Each year tick divides the axis row's full width (this canvas's
+          // own width — see the class doc) into `years.length` equal slots
+          // and centres itself in its slot. `_DashaAxisTicks` lays out ticks
+          // the same way, so markers and the "now" indicator both stay in
+          // lockstep with the labels instead of computing their own,
+          // possibly-drifting positions.
+          double centerXOfSlot(int slot) => (slot + 0.5) / years.length * width;
+
+          final activeYearIndex = this.activeYearIndex;
+          final indicatorX = activeYearIndex == null
+              ? null
+              : centerXOfSlot(activeYearIndex);
 
           return Stack(
             clipBehavior: Clip.none,
@@ -174,25 +227,21 @@ class _DashaChart extends StatelessWidget {
               Positioned.fill(
                 child: CustomPaint(
                   painter: _DashaChartPainter(
-                    laneYs: const [30.0, 74.0, 118.0]
-                        .map((y) => y.r)
-                        .toList(),
+                    laneYs: const [30.0, 74.0, 118.0].map((y) => y.r).toList(),
                     laneColor: colors.border.secondary,
                     lineWidth: 1.r,
                     dashWidth: 4.r,
                     dashGap: 4.r,
                     indicatorGradient: AppGradients.primaryBorder,
-                    indicatorX: nowFraction == null
-                        ? null
-                        : centerXFor(nowFraction),
+                    indicatorX: indicatorX,
                     indicatorTop: _indicatorTop.r,
                     indicatorHeight: _indicatorHeight.r,
                   ),
                 ),
               ),
-              for (final (point, fraction) in markers)
+              for (final (point, slot) in markers)
                 Positioned(
-                  left: centerXFor(fraction) - (markerSize / 2),
+                  left: centerXOfSlot(slot) - (markerSize / 2),
                   top: _laneY(point.tag).r - (markerSize / 2),
                   child: _assetFor(point.tag).image(
                     key: SynastryKey.readingDashaMarker(
@@ -230,8 +279,10 @@ class _DashaChartPainter extends CustomPainter {
   final double dashGap;
   final Gradient indicatorGradient;
 
-  /// Null when [timeline.from]/`to` failed to parse: there is then no
-  /// well-defined "now" position, so the indicator is not drawn at all.
+  /// Null when there is no active year tick to mark — `from`/`to` failed to
+  /// parse (so there are no ticks at all), or `anchorDate` failed to parse
+  /// or its year thinned out of the visible ticks — since there is then no
+  /// well-defined tick to align the indicator to.
   final double? indicatorX;
   final double indicatorTop;
   final double indicatorHeight;
@@ -284,15 +335,20 @@ class _DashaChartPainter extends CustomPainter {
 }
 
 class _DashaAxisTicks extends StatelessWidget {
-  const _DashaAxisTicks({required this.timeline});
+  const _DashaAxisTicks({required this.years, required this.activeYearIndex});
 
-  final SynastryDashaTimeline timeline;
+  /// The years to label, already thinned to [maxTicks] by [visibleYears].
+  final List<int> years;
+
+  /// Index within [years] of the active tick, or null for none — see
+  /// [_DashaChart.activeYearIndex].
+  final int? activeYearIndex;
 
   /// Figma's sample fits 7 year ticks; a longer real window thins evenly
-  /// instead of overflowing the `spaceBetween` row.
+  /// instead of overflowing the row.
   static const maxTicks = 7;
 
-  static List<int> _visibleYears(int fromYear, int toYear) {
+  static List<int> visibleYears(int fromYear, int toYear) {
     final total = toYear - fromYear + 1;
     if (total <= maxTicks) {
       return [for (var y = fromYear; y <= toYear; y++) y];
@@ -307,34 +363,26 @@ class _DashaAxisTicks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final from = DateTime.tryParse(timeline.from);
-    final to = DateTime.tryParse(timeline.to);
-    if (from == null || to == null) {
+    if (years.isEmpty) {
       // No well-defined window to plot years across; the card falls back to
       // its bare chart shell without an axis rather than guessing a range.
       return const SizedBox.shrink();
     }
-    final anchor = DateTime.tryParse(timeline.anchorDate);
-    final years = _visibleYears(from.year, to.year);
 
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 8.r),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          for (final year in years)
-            // Flexible, rather than a bare tick, so a wide year count (after
-            // thinning) shares the row's width instead of overflowing it.
-            Flexible(
-              child: _AxisTick(
-                year: year,
-                // An unparseable anchorDate just loses the active-year
-                // styling; it does not blank the whole axis.
-                isActive: anchor != null && year == anchor.year,
-              ),
+    return Row(
+      children: [
+        for (final (index, year) in years.indexed)
+          // Expanded, rather than a bare/Flexible tick, so every tick gets
+          // an equal-width slot spanning the row: this is what the "now"
+          // indicator's shared centre-of-slot formula in _DashaChart
+          // assumes, and what keeps a wide year count (after thinning)
+          // sharing the row's width instead of overflowing it.
+          Expanded(
+            child: Center(
+              child: _AxisTick(year: year, isActive: index == activeYearIndex),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }
