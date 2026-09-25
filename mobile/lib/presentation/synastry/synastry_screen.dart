@@ -5,11 +5,9 @@ import 'package:lifelight/common/widgets/loading/app_loading.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/wrapper/bloc_loading_dialog.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
@@ -42,23 +40,29 @@ class SynastryScreen extends StatelessWidget {
         // Creation is asynchronous, so the sheet closes on the confirmed
         // result rather than on the tap: a rejected save keeps the entered
         // birth data on screen next to its error.
+        // Saving also sends the reading, so the sheet closes as soon as the
+        // partner exists and the tab's own listener takes over from there. A
+        // rejected save keeps the entered birth data on screen next to its
+        // error.
         child: BlocListener<SynastryWorkflowBloc, SynastryWorkflowState>(
           listenWhen: (previous, current) =>
               previous.createProfileStatus != current.createProfileStatus,
           listener: (listenerContext, state) => BlocLoadingDialog.handle(
             context: context,
             status: state.createProfileStatus,
-            onSuccess: () {
-              AppToast.show(message: l10n.synastrySubmissionSuccess);
-              Navigator.pop(listenerContext);
-            },
+            onSuccess: () => Navigator.pop(listenerContext),
             onFailure: () {
               AppToast.error(message: state.error.displayErrorWithNull);
             },
           ),
           child: SynastryProfileSheet(
-            onSave: (input, window) => bloc
-              ..add(SynastryWorkflowEvent.windowSelected(window, input: input)),
+            onSave: (input, intent, window) => bloc.add(
+              SynastryWorkflowEvent.partnerSaved(
+                input: input,
+                intent: intent,
+                windowPreset: window,
+              ),
+            ),
           ),
         ),
       ),
@@ -78,8 +82,6 @@ class SynastryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-
     return BlocListener<SynastryWorkflowBloc, SynastryWorkflowState>(
       listenWhen: (previous, current) =>
           previous.submitStatus != current.submitStatus &&
@@ -103,13 +105,13 @@ class SynastryScreen extends StatelessWidget {
         listenWhen: (previous, current) =>
             previous.submitStatus != current.submitStatus,
         listener: (context, state) {
-          if (state.isSubmitting && state.pendingTurn != null) {
+          if (state.isSubmitting) {
             AppLoading.show();
           } else {
             AppLoading.dismiss(context);
-            if (state.submitStatus.isSuccess) {
-              AppToast.show(message: l10n.synastrySubmissionSuccess);
-            } else if (state.error != null) {
+            // An accepted reading needs no toast: the pending view opening is
+            // the confirmation, and it says more than a line of text could.
+            if (state.submitStatus.isFailure && state.error != null) {
               AppToast.error(message: state.error.displayErrorWithNull);
             }
           }

@@ -56,7 +56,7 @@ extension CreateSynastryProfileEventPatterns on CreateSynastryProfileEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( CreateSynastryProfileMockProfile value)?  mockProfile,TResult Function( CreateSynastryProfileNameChanged value)?  nameChanged,TResult Function( CreateSynastryProfileGenderChanged value)?  genderChanged,TResult Function( CreateSynastryProfileOrientationChanged value)?  orientationChanged,TResult Function( CreateSynastryProfileBirthDateChanged value)?  birthDateChanged,TResult Function( CreateSynastryProfileBirthTimeChanged value)?  birthTimeChanged,TResult Function( CreateSynastryProfileCityChanged value)?  cityChanged,TResult Function( CreateSynastryProfilePlaceChanged value)?  placeSelected,TResult Function( CreateSynastryProfileWindowChanged value)?  windowChanged,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( CreateSynastryProfileMockProfile value)?  mockProfile,TResult Function( CreateSynastryProfileNameChanged value)?  nameChanged,TResult Function( CreateSynastryProfileGenderChanged value)?  genderChanged,TResult Function( CreateSynastryProfileOrientationChanged value)?  orientationChanged,TResult Function( CreateSynastryProfileBirthDateChanged value)?  birthDateChanged,TResult Function( CreateSynastryProfileBirthTimeChanged value)?  birthTimeChanged,TResult Function( CreateSynastryProfileCityChanged value)?  cityChanged,TResult Function( CreateSynastryProfilePlaceChanged value)?  placeSelected,TResult Function( CreateSynastryProfileIntentChanged value)?  intentChanged,TResult Function( CreateSynastryProfileWindowChanged value)?  windowChanged,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case CreateSynastryProfileMockProfile() when mockProfile != null:
@@ -67,7 +67,8 @@ return orientationChanged(_that);case CreateSynastryProfileBirthDateChanged() wh
 return birthDateChanged(_that);case CreateSynastryProfileBirthTimeChanged() when birthTimeChanged != null:
 return birthTimeChanged(_that);case CreateSynastryProfileCityChanged() when cityChanged != null:
 return cityChanged(_that);case CreateSynastryProfilePlaceChanged() when placeSelected != null:
-return placeSelected(_that);case CreateSynastryProfileWindowChanged() when windowChanged != null:
+return placeSelected(_that);case CreateSynastryProfileIntentChanged() when intentChanged != null:
+return intentChanged(_that);case CreateSynastryProfileWindowChanged() when windowChanged != null:
 return windowChanged(_that);case _:
   return orElse();
 
@@ -86,7 +87,7 @@ return windowChanged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( CreateSynastryProfileMockProfile value)  mockProfile,required TResult Function( CreateSynastryProfileNameChanged value)  nameChanged,required TResult Function( CreateSynastryProfileGenderChanged value)  genderChanged,required TResult Function( CreateSynastryProfileOrientationChanged value)  orientationChanged,required TResult Function( CreateSynastryProfileBirthDateChanged value)  birthDateChanged,required TResult Function( CreateSynastryProfileBirthTimeChanged value)  birthTimeChanged,required TResult Function( CreateSynastryProfileCityChanged value)  cityChanged,required TResult Function( CreateSynastryProfilePlaceChanged value)  placeSelected,required TResult Function( CreateSynastryProfileWindowChanged value)  windowChanged,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( CreateSynastryProfileMockProfile value)  mockProfile,required TResult Function( CreateSynastryProfileNameChanged value)  nameChanged,required TResult Function( CreateSynastryProfileGenderChanged value)  genderChanged,required TResult Function( CreateSynastryProfileOrientationChanged value)  orientationChanged,required TResult Function( CreateSynastryProfileBirthDateChanged value)  birthDateChanged,required TResult Function( CreateSynastryProfileBirthTimeChanged value)  birthTimeChanged,required TResult Function( CreateSynastryProfileCityChanged value)  cityChanged,required TResult Function( CreateSynastryProfilePlaceChanged value)  placeSelected,required TResult Function( CreateSynastryProfileIntentChanged value)  intentChanged,required TResult Function( CreateSynastryProfileWindowChanged value)  windowChanged,}){
 final _that = this;
 switch (_that) {
 case CreateSynastryProfileMockProfile():
@@ -97,7 +98,8 @@ return orientationChanged(_that);case CreateSynastryProfileBirthDateChanged():
 return birthDateChanged(_that);case CreateSynastryProfileBirthTimeChanged():
 return birthTimeChanged(_that);case CreateSynastryProfileCityChanged():
 return cityChanged(_that);case CreateSynastryProfilePlaceChanged():
-return placeSelected(_that);case CreateSynastryProfileWindowChanged():
+return placeSelected(_that);case CreateSynastryProfileIntentChanged():
+return intentChanged(_that);case CreateSynastryProfileWindowChanged():
 return windowChanged(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -112,7 +114,7 @@ return windowChanged(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( CreateSynastryProfileMockProfile value)?  mockProfile,TResult? Function( CreateSynastryProfileNameChanged value)?  nameChanged,TResult? Function( CreateSynastryProfileGenderChanged value)?  genderChanged,TResult? Function( CreateSynastryProfileOrientationChanged value)?  orientationChanged,TResult? Function( CreateSynastryProfileBirthDateChanged value)?  birthDateChanged,TResult? Function( CreateSynastryProfileBirthTimeChanged value)?  birthTimeChanged,TResult? Function( CreateSynastryProfileCityChanged value)?  cityChanged,TResult? Function( CreateSynastryProfilePlaceChanged value)?  placeSelected,TResult? Function( CreateSynastryProfileWindowChanged value)?  windowChanged,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( CreateSynastryProfileMockProfile value)?  mockProfile,TResult? Function( CreateSynastryProfileNameChanged value)?  nameChanged,TResult? Function( CreateSynastryProfileGenderChanged value)?  genderChanged,TResult? Function( CreateSynastryProfileOrientationChanged value)?  orientationChanged,TResult? Function( CreateSynastryProfileBirthDateChanged value)?  birthDateChanged,TResult? Function( CreateSynastryProfileBirthTimeChanged value)?  birthTimeChanged,TResult? Function( CreateSynastryProfileCityChanged value)?  cityChanged,TResult? Function( CreateSynastryProfilePlaceChanged value)?  placeSelected,TResult? Function( CreateSynastryProfileIntentChanged value)?  intentChanged,TResult? Function( CreateSynastryProfileWindowChanged value)?  windowChanged,}){
 final _that = this;
 switch (_that) {
 case CreateSynastryProfileMockProfile() when mockProfile != null:
@@ -123,7 +125,8 @@ return orientationChanged(_that);case CreateSynastryProfileBirthDateChanged() wh
 return birthDateChanged(_that);case CreateSynastryProfileBirthTimeChanged() when birthTimeChanged != null:
 return birthTimeChanged(_that);case CreateSynastryProfileCityChanged() when cityChanged != null:
 return cityChanged(_that);case CreateSynastryProfilePlaceChanged() when placeSelected != null:
-return placeSelected(_that);case CreateSynastryProfileWindowChanged() when windowChanged != null:
+return placeSelected(_that);case CreateSynastryProfileIntentChanged() when intentChanged != null:
+return intentChanged(_that);case CreateSynastryProfileWindowChanged() when windowChanged != null:
 return windowChanged(_that);case _:
   return null;
 
@@ -141,7 +144,7 @@ return windowChanged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  mockProfile,TResult Function( String value)?  nameChanged,TResult Function( SynastryProfileGender value)?  genderChanged,TResult Function( SynastryProfileOrientation value)?  orientationChanged,TResult Function( DateTime value)?  birthDateChanged,TResult Function( TimeOfDay value)?  birthTimeChanged,TResult Function( String value)?  cityChanged,TResult Function( BirthPlaceEntity place)?  placeSelected,TResult Function( SynastryWindowPreset value)?  windowChanged,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  mockProfile,TResult Function( String value)?  nameChanged,TResult Function( SynastryProfileGender value)?  genderChanged,TResult Function( SynastryProfileOrientation value)?  orientationChanged,TResult Function( DateTime value)?  birthDateChanged,TResult Function( TimeOfDay value)?  birthTimeChanged,TResult Function( String value)?  cityChanged,TResult Function( BirthPlaceEntity place)?  placeSelected,TResult Function( SynastryRelationshipIntent value)?  intentChanged,TResult Function( SynastryWindowPreset value)?  windowChanged,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case CreateSynastryProfileMockProfile() when mockProfile != null:
 return mockProfile();case CreateSynastryProfileNameChanged() when nameChanged != null:
@@ -151,7 +154,8 @@ return orientationChanged(_that.value);case CreateSynastryProfileBirthDateChange
 return birthDateChanged(_that.value);case CreateSynastryProfileBirthTimeChanged() when birthTimeChanged != null:
 return birthTimeChanged(_that.value);case CreateSynastryProfileCityChanged() when cityChanged != null:
 return cityChanged(_that.value);case CreateSynastryProfilePlaceChanged() when placeSelected != null:
-return placeSelected(_that.place);case CreateSynastryProfileWindowChanged() when windowChanged != null:
+return placeSelected(_that.place);case CreateSynastryProfileIntentChanged() when intentChanged != null:
+return intentChanged(_that.value);case CreateSynastryProfileWindowChanged() when windowChanged != null:
 return windowChanged(_that.value);case _:
   return orElse();
 
@@ -170,7 +174,7 @@ return windowChanged(_that.value);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  mockProfile,required TResult Function( String value)  nameChanged,required TResult Function( SynastryProfileGender value)  genderChanged,required TResult Function( SynastryProfileOrientation value)  orientationChanged,required TResult Function( DateTime value)  birthDateChanged,required TResult Function( TimeOfDay value)  birthTimeChanged,required TResult Function( String value)  cityChanged,required TResult Function( BirthPlaceEntity place)  placeSelected,required TResult Function( SynastryWindowPreset value)  windowChanged,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  mockProfile,required TResult Function( String value)  nameChanged,required TResult Function( SynastryProfileGender value)  genderChanged,required TResult Function( SynastryProfileOrientation value)  orientationChanged,required TResult Function( DateTime value)  birthDateChanged,required TResult Function( TimeOfDay value)  birthTimeChanged,required TResult Function( String value)  cityChanged,required TResult Function( BirthPlaceEntity place)  placeSelected,required TResult Function( SynastryRelationshipIntent value)  intentChanged,required TResult Function( SynastryWindowPreset value)  windowChanged,}) {final _that = this;
 switch (_that) {
 case CreateSynastryProfileMockProfile():
 return mockProfile();case CreateSynastryProfileNameChanged():
@@ -180,7 +184,8 @@ return orientationChanged(_that.value);case CreateSynastryProfileBirthDateChange
 return birthDateChanged(_that.value);case CreateSynastryProfileBirthTimeChanged():
 return birthTimeChanged(_that.value);case CreateSynastryProfileCityChanged():
 return cityChanged(_that.value);case CreateSynastryProfilePlaceChanged():
-return placeSelected(_that.place);case CreateSynastryProfileWindowChanged():
+return placeSelected(_that.place);case CreateSynastryProfileIntentChanged():
+return intentChanged(_that.value);case CreateSynastryProfileWindowChanged():
 return windowChanged(_that.value);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -195,7 +200,7 @@ return windowChanged(_that.value);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  mockProfile,TResult? Function( String value)?  nameChanged,TResult? Function( SynastryProfileGender value)?  genderChanged,TResult? Function( SynastryProfileOrientation value)?  orientationChanged,TResult? Function( DateTime value)?  birthDateChanged,TResult? Function( TimeOfDay value)?  birthTimeChanged,TResult? Function( String value)?  cityChanged,TResult? Function( BirthPlaceEntity place)?  placeSelected,TResult? Function( SynastryWindowPreset value)?  windowChanged,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  mockProfile,TResult? Function( String value)?  nameChanged,TResult? Function( SynastryProfileGender value)?  genderChanged,TResult? Function( SynastryProfileOrientation value)?  orientationChanged,TResult? Function( DateTime value)?  birthDateChanged,TResult? Function( TimeOfDay value)?  birthTimeChanged,TResult? Function( String value)?  cityChanged,TResult? Function( BirthPlaceEntity place)?  placeSelected,TResult? Function( SynastryRelationshipIntent value)?  intentChanged,TResult? Function( SynastryWindowPreset value)?  windowChanged,}) {final _that = this;
 switch (_that) {
 case CreateSynastryProfileMockProfile() when mockProfile != null:
 return mockProfile();case CreateSynastryProfileNameChanged() when nameChanged != null:
@@ -205,7 +210,8 @@ return orientationChanged(_that.value);case CreateSynastryProfileBirthDateChange
 return birthDateChanged(_that.value);case CreateSynastryProfileBirthTimeChanged() when birthTimeChanged != null:
 return birthTimeChanged(_that.value);case CreateSynastryProfileCityChanged() when cityChanged != null:
 return cityChanged(_that.value);case CreateSynastryProfilePlaceChanged() when placeSelected != null:
-return placeSelected(_that.place);case CreateSynastryProfileWindowChanged() when windowChanged != null:
+return placeSelected(_that.place);case CreateSynastryProfileIntentChanged() when intentChanged != null:
+return intentChanged(_that.value);case CreateSynastryProfileWindowChanged() when windowChanged != null:
 return windowChanged(_that.value);case _:
   return null;
 
@@ -734,6 +740,74 @@ $BirthPlaceEntityCopyWith<$Res> get place {
 /// @nodoc
 
 
+class CreateSynastryProfileIntentChanged implements CreateSynastryProfileEvent {
+  const CreateSynastryProfileIntentChanged(this.value);
+  
+
+ final  SynastryRelationshipIntent value;
+
+/// Create a copy of CreateSynastryProfileEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$CreateSynastryProfileIntentChangedCopyWith<CreateSynastryProfileIntentChanged> get copyWith => _$CreateSynastryProfileIntentChangedCopyWithImpl<CreateSynastryProfileIntentChanged>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is CreateSynastryProfileIntentChanged&&(identical(other.value, value) || other.value == value));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,value);
+}
+
+@override
+String toString() {
+    return 'CreateSynastryProfileEvent.intentChanged(value: $value)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $CreateSynastryProfileIntentChangedCopyWith<$Res> implements $CreateSynastryProfileEventCopyWith<$Res> {
+  factory $CreateSynastryProfileIntentChangedCopyWith(CreateSynastryProfileIntentChanged value, $Res Function(CreateSynastryProfileIntentChanged) _then) = _$CreateSynastryProfileIntentChangedCopyWithImpl;
+@useResult
+$Res call({
+ SynastryRelationshipIntent value
+});
+
+
+
+
+}
+/// @nodoc
+class _$CreateSynastryProfileIntentChangedCopyWithImpl<$Res>
+    implements $CreateSynastryProfileIntentChangedCopyWith<$Res> {
+  _$CreateSynastryProfileIntentChangedCopyWithImpl(this._self, this._then);
+
+  final CreateSynastryProfileIntentChanged _self;
+  final $Res Function(CreateSynastryProfileIntentChanged) _then;
+
+/// Create a copy of CreateSynastryProfileEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? value = null,}) {
+  return _then(CreateSynastryProfileIntentChanged(
+null == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
+as SynastryRelationshipIntent,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
 class CreateSynastryProfileWindowChanged implements CreateSynastryProfileEvent {
   const CreateSynastryProfileWindowChanged(this.value);
   
@@ -802,7 +876,10 @@ as SynastryWindowPreset,
 /// @nodoc
 mixin _$CreateSynastryProfileState {
 
- String get name; String get birthCityQuery; SynastryProfileGender? get gender; SynastryProfileOrientation? get orientation; BirthPlaceEntity? get birthPlace; DateTime? get birthDate; TimeOfDay? get birthTime; SynastryWindowPreset get window;
+ String get name; String get birthCityQuery; SynastryProfileGender? get gender; SynastryProfileOrientation? get orientation; BirthPlaceEntity? get birthPlace; DateTime? get birthDate; TimeOfDay? get birthTime;/// The reading's goal. Saving the partner also sends their reading, and
+/// `POST /synastry` requires this, so it is part of the form rather than
+/// a separate step on the tab.
+ SynastryRelationshipIntent? get intent; SynastryWindowPreset get window;
 /// Create a copy of CreateSynastryProfileState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -814,20 +891,20 @@ $CreateSynastryProfileStateCopyWith<CreateSynastryProfileState> get copyWith => 
 @override
 bool operator ==(Object other) {
   final _this = this as CreateSynastryProfileState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CreateSynastryProfileState&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.birthCityQuery, _this.birthCityQuery) || other.birthCityQuery == _this.birthCityQuery)&&(identical(other.gender, _this.gender) || other.gender == _this.gender)&&(identical(other.orientation, _this.orientation) || other.orientation == _this.orientation)&&(identical(other.birthPlace, _this.birthPlace) || other.birthPlace == _this.birthPlace)&&(identical(other.birthDate, _this.birthDate) || other.birthDate == _this.birthDate)&&(identical(other.birthTime, _this.birthTime) || other.birthTime == _this.birthTime)&&(identical(other.window, _this.window) || other.window == _this.window));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CreateSynastryProfileState&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.birthCityQuery, _this.birthCityQuery) || other.birthCityQuery == _this.birthCityQuery)&&(identical(other.gender, _this.gender) || other.gender == _this.gender)&&(identical(other.orientation, _this.orientation) || other.orientation == _this.orientation)&&(identical(other.birthPlace, _this.birthPlace) || other.birthPlace == _this.birthPlace)&&(identical(other.birthDate, _this.birthDate) || other.birthDate == _this.birthDate)&&(identical(other.birthTime, _this.birthTime) || other.birthTime == _this.birthTime)&&(identical(other.intent, _this.intent) || other.intent == _this.intent)&&(identical(other.window, _this.window) || other.window == _this.window));
 }
 
 
 @override
 int get hashCode {
   final _this = this as CreateSynastryProfileState;
-  return Object.hash(runtimeType,_this.name,_this.birthCityQuery,_this.gender,_this.orientation,_this.birthPlace,_this.birthDate,_this.birthTime,_this.window);
+  return Object.hash(runtimeType,_this.name,_this.birthCityQuery,_this.gender,_this.orientation,_this.birthPlace,_this.birthDate,_this.birthTime,_this.intent,_this.window);
 }
 
 @override
 String toString() {
   final _this = this as CreateSynastryProfileState;
-  return 'CreateSynastryProfileState(name: ${_this.name}, birthCityQuery: ${_this.birthCityQuery}, gender: ${_this.gender}, orientation: ${_this.orientation}, birthPlace: ${_this.birthPlace}, birthDate: ${_this.birthDate}, birthTime: ${_this.birthTime}, window: ${_this.window})';
+  return 'CreateSynastryProfileState(name: ${_this.name}, birthCityQuery: ${_this.birthCityQuery}, gender: ${_this.gender}, orientation: ${_this.orientation}, birthPlace: ${_this.birthPlace}, birthDate: ${_this.birthDate}, birthTime: ${_this.birthTime}, intent: ${_this.intent}, window: ${_this.window})';
 }
 
 
@@ -838,7 +915,7 @@ abstract mixin class $CreateSynastryProfileStateCopyWith<$Res>  {
   factory $CreateSynastryProfileStateCopyWith(CreateSynastryProfileState value, $Res Function(CreateSynastryProfileState) _then) = _$CreateSynastryProfileStateCopyWithImpl;
 @useResult
 $Res call({
- String name, String birthCityQuery, SynastryProfileGender? gender, SynastryProfileOrientation? orientation, BirthPlaceEntity? birthPlace, DateTime? birthDate, TimeOfDay? birthTime, SynastryWindowPreset window
+ String name, String birthCityQuery, SynastryProfileGender? gender, SynastryProfileOrientation? orientation, BirthPlaceEntity? birthPlace, DateTime? birthDate, TimeOfDay? birthTime, SynastryRelationshipIntent? intent, SynastryWindowPreset window
 });
 
 
@@ -855,7 +932,7 @@ class _$CreateSynastryProfileStateCopyWithImpl<$Res>
 
 /// Create a copy of CreateSynastryProfileState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? birthCityQuery = null,Object? gender = freezed,Object? orientation = freezed,Object? birthPlace = freezed,Object? birthDate = freezed,Object? birthTime = freezed,Object? window = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? birthCityQuery = null,Object? gender = freezed,Object? orientation = freezed,Object? birthPlace = freezed,Object? birthDate = freezed,Object? birthTime = freezed,Object? intent = freezed,Object? window = null,}) {
   return _then(CreateSynastryProfileState(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,birthCityQuery: null == birthCityQuery ? _self.birthCityQuery : birthCityQuery // ignore: cast_nullable_to_non_nullable
@@ -864,7 +941,8 @@ as SynastryProfileGender?,orientation: freezed == orientation ? _self.orientatio
 as SynastryProfileOrientation?,birthPlace: freezed == birthPlace ? _self.birthPlace : birthPlace // ignore: cast_nullable_to_non_nullable
 as BirthPlaceEntity?,birthDate: freezed == birthDate ? _self.birthDate : birthDate // ignore: cast_nullable_to_non_nullable
 as DateTime?,birthTime: freezed == birthTime ? _self.birthTime : birthTime // ignore: cast_nullable_to_non_nullable
-as TimeOfDay?,window: null == window ? _self.window : window // ignore: cast_nullable_to_non_nullable
+as TimeOfDay?,intent: freezed == intent ? _self.intent : intent // ignore: cast_nullable_to_non_nullable
+as SynastryRelationshipIntent?,window: null == window ? _self.window : window // ignore: cast_nullable_to_non_nullable
 as SynastryWindowPreset,
   ));
 }
@@ -962,10 +1040,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  String birthCityQuery,  SynastryProfileGender? gender,  SynastryProfileOrientation? orientation,  BirthPlaceEntity? birthPlace,  DateTime? birthDate,  TimeOfDay? birthTime,  SynastryWindowPreset window)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  String birthCityQuery,  SynastryProfileGender? gender,  SynastryProfileOrientation? orientation,  BirthPlaceEntity? birthPlace,  DateTime? birthDate,  TimeOfDay? birthTime,  SynastryRelationshipIntent? intent,  SynastryWindowPreset window)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CreateSynastryProfileState() when $default != null:
-return $default(_that.name,_that.birthCityQuery,_that.gender,_that.orientation,_that.birthPlace,_that.birthDate,_that.birthTime,_that.window);case _:
+return $default(_that.name,_that.birthCityQuery,_that.gender,_that.orientation,_that.birthPlace,_that.birthDate,_that.birthTime,_that.intent,_that.window);case _:
   return orElse();
 
 }
@@ -983,10 +1061,10 @@ return $default(_that.name,_that.birthCityQuery,_that.gender,_that.orientation,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  String birthCityQuery,  SynastryProfileGender? gender,  SynastryProfileOrientation? orientation,  BirthPlaceEntity? birthPlace,  DateTime? birthDate,  TimeOfDay? birthTime,  SynastryWindowPreset window)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  String birthCityQuery,  SynastryProfileGender? gender,  SynastryProfileOrientation? orientation,  BirthPlaceEntity? birthPlace,  DateTime? birthDate,  TimeOfDay? birthTime,  SynastryRelationshipIntent? intent,  SynastryWindowPreset window)  $default,) {final _that = this;
 switch (_that) {
 case _CreateSynastryProfileState():
-return $default(_that.name,_that.birthCityQuery,_that.gender,_that.orientation,_that.birthPlace,_that.birthDate,_that.birthTime,_that.window);case _:
+return $default(_that.name,_that.birthCityQuery,_that.gender,_that.orientation,_that.birthPlace,_that.birthDate,_that.birthTime,_that.intent,_that.window);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1003,10 +1081,10 @@ return $default(_that.name,_that.birthCityQuery,_that.gender,_that.orientation,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  String birthCityQuery,  SynastryProfileGender? gender,  SynastryProfileOrientation? orientation,  BirthPlaceEntity? birthPlace,  DateTime? birthDate,  TimeOfDay? birthTime,  SynastryWindowPreset window)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  String birthCityQuery,  SynastryProfileGender? gender,  SynastryProfileOrientation? orientation,  BirthPlaceEntity? birthPlace,  DateTime? birthDate,  TimeOfDay? birthTime,  SynastryRelationshipIntent? intent,  SynastryWindowPreset window)?  $default,) {final _that = this;
 switch (_that) {
 case _CreateSynastryProfileState() when $default != null:
-return $default(_that.name,_that.birthCityQuery,_that.gender,_that.orientation,_that.birthPlace,_that.birthDate,_that.birthTime,_that.window);case _:
+return $default(_that.name,_that.birthCityQuery,_that.gender,_that.orientation,_that.birthPlace,_that.birthDate,_that.birthTime,_that.intent,_that.window);case _:
   return null;
 
 }
@@ -1018,7 +1096,7 @@ return $default(_that.name,_that.birthCityQuery,_that.gender,_that.orientation,_
 
 
 class _CreateSynastryProfileState implements CreateSynastryProfileState {
-  const _CreateSynastryProfileState({this.name = '', this.birthCityQuery = '', this.gender, this.orientation, this.birthPlace, this.birthDate, this.birthTime, this.window = SynastryWindowPreset.threeYears});
+  const _CreateSynastryProfileState({this.name = '', this.birthCityQuery = '', this.gender, this.orientation, this.birthPlace, this.birthDate, this.birthTime, this.intent, this.window = SynastryWindowPreset.threeYears});
   
 
 @override@JsonKey() final  String name;
@@ -1028,6 +1106,10 @@ class _CreateSynastryProfileState implements CreateSynastryProfileState {
 @override final  BirthPlaceEntity? birthPlace;
 @override final  DateTime? birthDate;
 @override final  TimeOfDay? birthTime;
+/// The reading's goal. Saving the partner also sends their reading, and
+/// `POST /synastry` requires this, so it is part of the form rather than
+/// a separate step on the tab.
+@override final  SynastryRelationshipIntent? intent;
 @override@JsonKey() final  SynastryWindowPreset window;
 
 /// Create a copy of CreateSynastryProfileState
@@ -1040,18 +1122,18 @@ _$CreateSynastryProfileStateCopyWith<_CreateSynastryProfileState> get copyWith =
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CreateSynastryProfileState&&(identical(other.name, name) || other.name == name)&&(identical(other.birthCityQuery, birthCityQuery) || other.birthCityQuery == birthCityQuery)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.orientation, orientation) || other.orientation == orientation)&&(identical(other.birthPlace, birthPlace) || other.birthPlace == birthPlace)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&(identical(other.birthTime, birthTime) || other.birthTime == birthTime)&&(identical(other.window, window) || other.window == window));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CreateSynastryProfileState&&(identical(other.name, name) || other.name == name)&&(identical(other.birthCityQuery, birthCityQuery) || other.birthCityQuery == birthCityQuery)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.orientation, orientation) || other.orientation == orientation)&&(identical(other.birthPlace, birthPlace) || other.birthPlace == birthPlace)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&(identical(other.birthTime, birthTime) || other.birthTime == birthTime)&&(identical(other.intent, intent) || other.intent == intent)&&(identical(other.window, window) || other.window == window));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,name,birthCityQuery,gender,orientation,birthPlace,birthDate,birthTime,window);
+    return Object.hash(runtimeType,name,birthCityQuery,gender,orientation,birthPlace,birthDate,birthTime,intent,window);
 }
 
 @override
 String toString() {
-    return 'CreateSynastryProfileState(name: $name, birthCityQuery: $birthCityQuery, gender: $gender, orientation: $orientation, birthPlace: $birthPlace, birthDate: $birthDate, birthTime: $birthTime, window: $window)';
+    return 'CreateSynastryProfileState(name: $name, birthCityQuery: $birthCityQuery, gender: $gender, orientation: $orientation, birthPlace: $birthPlace, birthDate: $birthDate, birthTime: $birthTime, intent: $intent, window: $window)';
 }
 
 
@@ -1062,7 +1144,7 @@ abstract mixin class _$CreateSynastryProfileStateCopyWith<$Res> implements $Crea
   factory _$CreateSynastryProfileStateCopyWith(_CreateSynastryProfileState value, $Res Function(_CreateSynastryProfileState) _then) = __$CreateSynastryProfileStateCopyWithImpl;
 @override @useResult
 $Res call({
- String name, String birthCityQuery, SynastryProfileGender? gender, SynastryProfileOrientation? orientation, BirthPlaceEntity? birthPlace, DateTime? birthDate, TimeOfDay? birthTime, SynastryWindowPreset window
+ String name, String birthCityQuery, SynastryProfileGender? gender, SynastryProfileOrientation? orientation, BirthPlaceEntity? birthPlace, DateTime? birthDate, TimeOfDay? birthTime, SynastryRelationshipIntent? intent, SynastryWindowPreset window
 });
 
 
@@ -1079,7 +1161,7 @@ class __$CreateSynastryProfileStateCopyWithImpl<$Res>
 
 /// Create a copy of CreateSynastryProfileState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? birthCityQuery = null,Object? gender = freezed,Object? orientation = freezed,Object? birthPlace = freezed,Object? birthDate = freezed,Object? birthTime = freezed,Object? window = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? birthCityQuery = null,Object? gender = freezed,Object? orientation = freezed,Object? birthPlace = freezed,Object? birthDate = freezed,Object? birthTime = freezed,Object? intent = freezed,Object? window = null,}) {
   return _then(_CreateSynastryProfileState(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,birthCityQuery: null == birthCityQuery ? _self.birthCityQuery : birthCityQuery // ignore: cast_nullable_to_non_nullable
@@ -1088,7 +1170,8 @@ as SynastryProfileGender?,orientation: freezed == orientation ? _self.orientatio
 as SynastryProfileOrientation?,birthPlace: freezed == birthPlace ? _self.birthPlace : birthPlace // ignore: cast_nullable_to_non_nullable
 as BirthPlaceEntity?,birthDate: freezed == birthDate ? _self.birthDate : birthDate // ignore: cast_nullable_to_non_nullable
 as DateTime?,birthTime: freezed == birthTime ? _self.birthTime : birthTime // ignore: cast_nullable_to_non_nullable
-as TimeOfDay?,window: null == window ? _self.window : window // ignore: cast_nullable_to_non_nullable
+as TimeOfDay?,intent: freezed == intent ? _self.intent : intent // ignore: cast_nullable_to_non_nullable
+as SynastryRelationshipIntent?,window: null == window ? _self.window : window // ignore: cast_nullable_to_non_nullable
 as SynastryWindowPreset,
   ));
 }

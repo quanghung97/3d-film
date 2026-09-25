@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
@@ -12,6 +13,63 @@ import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 
 void main() {
+  test(
+    'saving a partner creates it and sends its reading in one step',
+    () async {
+      final repository = _SynastryRepository();
+      final bloc = SynastryWorkflowBloc(repository);
+      bloc.add(const SynastryWorkflowEvent.started());
+      await bloc.stream.firstWhere((state) => state.status.isSuccess);
+
+      bloc.add(
+        const SynastryWorkflowEvent.partnerSaved(
+          input: _input,
+          intent: SynastryRelationshipIntent.friendship,
+          windowPreset: SynastryWindowPreset.sevenYears,
+        ),
+      );
+
+      final pending = await bloc.stream.firstWhere(
+        (state) => state.pendingTurn != null,
+      );
+
+      expect(repository.createProfileCalls, 1);
+      expect(repository.submitCalls, 1);
+      // The reading is sent for the partner that was just created, with the
+      // goal and window chosen in the same sheet.
+      expect(repository.lastSubmittedProfileId, 'created-1');
+      expect(repository.lastIntent, SynastryRelationshipIntent.friendship);
+      expect(repository.lastWindow, SynastryWindowPreset.sevenYears);
+      expect(pending.pendingTurn?.status, SynastryTurnStatus.pending);
+      expect(pending.createProfileStatus.isSuccess, isTrue);
+
+      bloc.add(const SynastryWorkflowEvent.submissionHandled());
+      await bloc.close();
+    },
+  );
+
+  test('a failed creation never spends a turn', () async {
+    final repository = _SynastryRepository()..createProfileThrows = true;
+    final bloc = SynastryWorkflowBloc(repository);
+    bloc.add(const SynastryWorkflowEvent.started());
+    await bloc.stream.firstWhere((state) => state.status.isSuccess);
+
+    bloc.add(
+      const SynastryWorkflowEvent.partnerSaved(
+        input: _input,
+        intent: SynastryRelationshipIntent.love,
+        windowPreset: SynastryWindowPreset.threeYears,
+      ),
+    );
+    final failed = await bloc.stream.firstWhere(
+      (state) => state.createProfileStatus.isFailure,
+    );
+
+    expect(repository.submitCalls, 0);
+    expect(failed.pendingTurn, isNull);
+    await bloc.close();
+  });
+
   test(
     'polls the accepted turn and clears it once the reading is answered',
     () async {
@@ -155,6 +213,9 @@ void main() {
 
 final class _SynastryRepository implements ISynastryRepository {
   int submitCalls = 0;
+  int createProfileCalls = 0;
+  bool createProfileThrows = false;
+  String? lastSubmittedProfileId;
   int getTurnCalls = 0;
   List<SynastryTurn>? getTurnResults;
   Future<SynastryTurn>? submitFuture;
@@ -216,6 +277,7 @@ final class _SynastryRepository implements ISynastryRepository {
     SynastryWindowPreset windowPreset = SynastryWindowPreset.threeYears,
   }) async {
     submitCalls++;
+    lastSubmittedProfileId = profileId;
     lastIntent = relationshipIntent;
     lastMode = astrologyMode;
     lastWindow = windowPreset;
@@ -223,8 +285,26 @@ final class _SynastryRepository implements ISynastryRepository {
   }
 
   @override
-  Future<SynastryProfile> createProfile(CreateSynastryProfile input) =>
-      throw UnimplementedError();
+  Future<SynastryProfile> createProfile(CreateSynastryProfile input) async {
+    createProfileCalls++;
+    if (createProfileThrows) {
+      throw ApiException.customError(errorMessage: 'cap reached');
+    }
+    return SynastryProfile(
+      id: 'created-1',
+      name: input.name,
+      birthDate: input.birthDate,
+      birthTime: input.birthTime,
+      birthCity: input.birthCity,
+      timezone: input.timezone,
+      latitude: input.latitude,
+      longitude: input.longitude,
+      gender: input.gender,
+      status: SynastryProfileStatus.active,
+      createdAt: DateTime.utc(2026, 9, 25),
+    );
+  }
+
   @override
   Future<SynastryTurnPage> getTurns({int page = 1, int limit = 20}) =>
       throw UnimplementedError();
@@ -243,3 +323,14 @@ final class _SynastryRepository implements ISynastryRepository {
   @override
   Future<SynastryTurn> openTurn(String turnId) => throw UnimplementedError();
 }
+
+const _input = CreateSynastryProfile(
+  name: 'Anjali',
+  birthDate: '1992-04-18',
+  birthTime: '07:30:00',
+  birthCity: 'Hanoi',
+  timezone: 'Asia/Ho_Chi_Minh',
+  latitude: 21.0285,
+  longitude: 105.8542,
+  gender: SynastryProfileGender.female,
+);

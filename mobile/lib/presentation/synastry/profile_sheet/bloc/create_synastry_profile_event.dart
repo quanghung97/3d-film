@@ -29,6 +29,10 @@ sealed class CreateSynastryProfileEvent with _$CreateSynastryProfileEvent {
     BirthPlaceEntity place,
   ) = CreateSynastryProfilePlaceChanged;
 
+  const factory CreateSynastryProfileEvent.intentChanged(
+    SynastryRelationshipIntent value,
+  ) = CreateSynastryProfileIntentChanged;
+
   const factory CreateSynastryProfileEvent.windowChanged(
     SynastryWindowPreset value,
   ) = CreateSynastryProfileWindowChanged;

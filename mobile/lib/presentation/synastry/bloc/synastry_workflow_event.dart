@@ -10,10 +10,16 @@ sealed class SynastryWorkflowEvent with _$SynastryWorkflowEvent {
     SynastryRelationshipIntent intent,
   ) = SynastryWorkflowIntentSelected;
   const factory SynastryWorkflowEvent.windowSelected(
-    SynastryWindowPreset windowPreset, {
-    //* Optional input for creating a new synastry profile
-    CreateSynastryProfile? input,
-  }) = SynastryWorkflowWindowSelected;
+    SynastryWindowPreset windowPreset,
+  ) = SynastryWorkflowWindowSelected;
+
+  /// The create-partner sheet was saved: create the partner, then spend a turn
+  /// on their reading. One event because it is one user action.
+  const factory SynastryWorkflowEvent.partnerSaved({
+    required CreateSynastryProfile input,
+    required SynastryRelationshipIntent intent,
+    required SynastryWindowPreset windowPreset,
+  }) = SynastryWorkflowPartnerSaved;
   const factory SynastryWorkflowEvent.modeSelected(
     AstrologyMode astrologyMode,
   ) = SynastryWorkflowModeSelected;

@@ -11,6 +11,7 @@ import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
+import 'package:lifelight/presentation/synastry/profile_sheet/bloc/create_synastry_profile_bloc.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 import 'package:lifelight/presentation/synastry/profile_sheet/synastry_profile_sheet.dart';
 
@@ -22,9 +23,15 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     CreateSynastryProfile? saved;
+    SynastryRelationshipIntent? savedIntent;
     final search = AddressSearchBloc(_BirthPlaces());
     addTearDown(search.close);
-    await tester.pumpWidget(_harness(search, (value, _) => saved = value));
+    await tester.pumpWidget(
+      _harness(search, (value, intent, _) {
+        saved = value;
+        savedIntent = intent;
+      }),
+    );
 
     expect(
       tester.widget<InkWell>(find.byKey(SynastryKey.saveProfile)).onTap,
@@ -49,13 +56,42 @@ void main() {
     await tester.tap(
       find.byKey(SynastryKey.intent(SynastryProfileGender.female.name)),
     );
-    await tester.tap(find.byKey(SynastryKey.profileBirthDate));
+    // The date/time pickers open sheets that read the global `l10n` helper,
+    // which resolves through the app router this harness does not mount, so
+    // the values are set on the form's own BLoC instead of through them.
+    tester
+        .element(find.byKey(SynastryKey.profileSheet))
+        .read<CreateSynastryProfileBloc>()
+      ..add(CreateSynastryProfileEvent.birthDateChanged(DateTime(1994, 3, 2)))
+      ..add(
+        const CreateSynastryProfileEvent.birthTimeChanged(
+          TimeOfDay(hour: 7, minute: 30),
+        ),
+      );
     await tester.pump();
-    await tester.tap(find.byKey(SynastryKey.profileBirthTime));
+
+    // Saving also sends the reading, so its goal is part of the form.
+    await tester.ensureVisible(
+      find.byKey(
+        SynastryKey.profileIntent(SynastryRelationshipIntent.love.name),
+      ),
+    );
+    expect(
+      tester.widget<InkWell>(find.byKey(SynastryKey.saveProfile)).onTap,
+      isNull,
+      reason: 'the goal is still missing',
+    );
+    await tester.tap(
+      find.byKey(
+        SynastryKey.profileIntent(SynastryRelationshipIntent.love.name),
+      ),
+    );
     await tester.pump();
+
     await tester.ensureVisible(find.byKey(SynastryKey.saveProfile));
     await tester.tap(find.byKey(SynastryKey.saveProfile));
 
+    expect(savedIntent, SynastryRelationshipIntent.love);
     expect(saved?.timezone, 'Europe/Paris');
     expect(saved?.latitude, 48.8566);
     expect(saved?.longitude, 2.3522);
@@ -67,7 +103,7 @@ void main() {
     addTearDown(tester.view.reset);
     final search = AddressSearchBloc(_BirthPlaces());
     addTearDown(search.close);
-    await tester.pumpWidget(_harness(search, (_, _) {}));
+    await tester.pumpWidget(_harness(search, (_, _, _) {}));
 
     final l10n = AppLocalizations.of(
       tester.element(find.byKey(SynastryKey.profileSheet)),
@@ -88,7 +124,10 @@ void main() {
     // "Synastry" is the tab's name; it labels neither the sheet nor its
     // reading-window dropdown.
     expect(find.text(l10n.bottomNavSynastry), findsNothing);
-    expect(find.text(l10n.synastrySaveProfile), findsOneWidget);
+    // Saving also sends the reading, so the CTA says what it does next
+    // rather than "save".
+    expect(find.text(l10n.synastryViewLabel), findsOneWidget);
+    expect(find.text(l10n.synastryIntentLabel), findsOneWidget);
   });
 
   testWidgets('the date and time rows are input fields, as in F-02a', (
@@ -99,7 +138,7 @@ void main() {
     addTearDown(tester.view.reset);
     final search = AddressSearchBloc(_BirthPlaces());
     addTearDown(search.close);
-    await tester.pumpWidget(_harness(search, (_, _) {}));
+    await tester.pumpWidget(_harness(search, (_, _, _) {}));
 
     for (final key in [
       SynastryKey.profileBirthDate,
@@ -121,7 +160,7 @@ void main() {
     addTearDown(tester.view.reset);
     final search = AddressSearchBloc(_BirthPlaces());
     addTearDown(search.close);
-    await tester.pumpWidget(_harness(search, (_, _) {}));
+    await tester.pumpWidget(_harness(search, (_, _, _) {}));
 
     final l10n = AppLocalizations.of(
       tester.element(find.byKey(SynastryKey.profileSheet)),
@@ -146,7 +185,9 @@ void main() {
     SynastryWindowPreset? selected;
     final search = AddressSearchBloc(_BirthPlaces());
     addTearDown(search.close);
-    await tester.pumpWidget(_harness(search, (_, preset) => selected = preset));
+    await tester.pumpWidget(
+      _harness(search, (_, _, preset) => selected = preset),
+    );
     expect(find.byKey(SynastryKey.profileRange), findsOneWidget);
     await tester.tap(find.byKey(SynastryKey.profileRange));
     await tester.pumpAndSettle();
@@ -165,8 +206,23 @@ void main() {
     await tester.tap(
       find.byKey(SynastryKey.intent(SynastryProfileGender.female.name)),
     );
-    await tester.tap(find.byKey(SynastryKey.profileBirthDate));
-    await tester.tap(find.byKey(SynastryKey.profileBirthTime));
+    // Birth date/time and the goal are set on the form's own BLoC: their
+    // pickers read the global `l10n` helper, which resolves through the app
+    // router this harness does not mount.
+    tester
+        .element(find.byKey(SynastryKey.profileSheet))
+        .read<CreateSynastryProfileBloc>()
+      ..add(CreateSynastryProfileEvent.birthDateChanged(DateTime(1994, 3, 2)))
+      ..add(
+        const CreateSynastryProfileEvent.birthTimeChanged(
+          TimeOfDay(hour: 7, minute: 30),
+        ),
+      )
+      ..add(
+        const CreateSynastryProfileEvent.intentChanged(
+          SynastryRelationshipIntent.love,
+        ),
+      );
     await tester.pump();
     await tester.ensureVisible(find.byKey(SynastryKey.saveProfile));
     await tester.tap(find.byKey(SynastryKey.saveProfile));
@@ -176,7 +232,12 @@ void main() {
 
 Widget _harness(
   AddressSearchBloc search,
-  void Function(CreateSynastryProfile, SynastryWindowPreset) onSave,
+  void Function(
+    CreateSynastryProfile,
+    SynastryRelationshipIntent,
+    SynastryWindowPreset,
+  )
+  onSave,
 ) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (_, _) => MaterialApp(
@@ -193,7 +254,11 @@ Widget _harness(
           create: (_) => SynastryWorkflowBloc(_InertSynastryRepository()),
         ),
       ],
-      child: Scaffold(body: SynastryProfileSheet(onSave: onSave)),
+      child: Scaffold(
+        // These tests drive every field themselves, so the debug autofill
+        // would make the form valid before they touch it.
+        body: SynastryProfileSheet(onSave: onSave, autofillInDebug: false),
+      ),
     ),
   ),
 );

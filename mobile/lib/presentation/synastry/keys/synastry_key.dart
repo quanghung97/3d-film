@@ -16,6 +16,11 @@ abstract final class SynastryKey {
   static const profileBirthTime = ValueKey<String>('synastry.profileBirthTime');
   static const profileBirthCity = ValueKey<String>('synastry.profileBirthCity');
   static const profileRange = ValueKey<String>('synastry.profileRange');
+
+  /// One relationship-goal chip in the create-partner sheet. Distinct from
+  /// [intent], which keys the tab's own chips, so both can be mounted.
+  static ValueKey<String> profileIntent(String intent) =>
+      ValueKey<String>('synastry.profileIntent.$intent');
   static const saveProfile = ValueKey<String>('synastry.saveProfile');
   static const addressResults = ValueKey<String>('synastry.addressResults');
   static const lettersButton = ValueKey<String>('synastry.lettersButton');
@@ -90,9 +95,7 @@ abstract final class SynastryKey {
 
   // F-07 opened reading.
   static const readingScroll = ValueKey<String>('synastry.readingScroll');
-  static const readingNarrative = ValueKey<String>(
-    'synastry.readingNarrative',
-  );
+  static const readingNarrative = ValueKey<String>('synastry.readingNarrative');
   static const readingScreen = ValueKey<String>('synastry.readingScreen');
   static const readingScore = ValueKey<String>('synastry.readingScore');
   static const readingOwnName = ValueKey<String>('synastry.readingOwnName');

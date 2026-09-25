@@ -22,6 +22,7 @@ class CreateSynastryProfileBloc
     on<CreateSynastryProfileBirthTimeChanged>(_onBirthTimeChanged);
     on<CreateSynastryProfileCityChanged>(_onCityChanged);
     on<CreateSynastryProfilePlaceChanged>(_onPlaceChanged);
+    on<CreateSynastryProfileIntentChanged>(_onIntentChanged);
     on<CreateSynastryProfileWindowChanged>(_onWindowChanged);
   }
 
@@ -45,6 +46,7 @@ class CreateSynastryProfileBloc
       ),
       birthDate: DateTime(1994, 3, 2),
       birthTime: const TimeOfDay(hour: 12, minute: 0),
+      intent: SynastryRelationshipIntent.love,
       window: SynastryWindowPreset.threeYears,
     ),
   );
@@ -95,6 +97,11 @@ class CreateSynastryProfileBloc
       birthPlace: event.place,
     ),
   );
+
+  void _onIntentChanged(
+    CreateSynastryProfileIntentChanged event,
+    Emitter<CreateSynastryProfileState> emit,
+  ) => emit(state.copyWith(intent: event.value));
 
   void _onWindowChanged(
     CreateSynastryProfileWindowChanged event,

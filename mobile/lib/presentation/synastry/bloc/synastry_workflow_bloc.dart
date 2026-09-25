@@ -29,6 +29,7 @@ class SynastryWorkflowBloc
     on<SynastryWorkflowModeSelected>(_onModeSelected);
     on<SynastryWorkflowSubmissionRequested>(_onSubmit);
     on<SynastryWorkflowProfileCreated>(_onProfileCreated);
+    on<SynastryWorkflowPartnerSaved>(_onPartnerSaved);
     on<SynastryWorkflowSubmissionHandled>(_onSubmissionHandled);
     on<SynastryWorkflowPendingTurnPolled>(_onPendingTurnPolled);
   }
@@ -157,12 +158,30 @@ class SynastryWorkflowBloc
   void _onWindowSelected(
     SynastryWorkflowWindowSelected event,
     Emitter<SynastryWorkflowState> emit,
-  ) {
-    emit(state.copyWith(windowPreset: event.windowPreset));
+  ) => emit(state.copyWith(windowPreset: event.windowPreset));
 
-    if (event.input != null) {
-      add(SynastryWorkflowEvent.profileCreated(event.input!));
-    }
+  /// Creates the partner and immediately sends their reading.
+  ///
+  /// Both steps run in one handler so they are awaited in order: the reading
+  /// needs the id the creation returns, and two separate events could overlap
+  /// under the default transformer. A failed creation returns before any turn
+  /// is spent.
+  Future<void> _onPartnerSaved(
+    SynastryWorkflowPartnerSaved event,
+    Emitter<SynastryWorkflowState> emit,
+  ) async {
+    if (state.isCreatingProfile || state.isSubmitting) return;
+
+    final profile = await _createProfile(event.input, emit);
+    if (profile == null || emit.isDone || isClosed) return;
+
+    await _submitTurn(
+      emit,
+      profileId: profile.id,
+      intent: event.intent,
+      mode: state.astrologyMode,
+      window: event.windowPreset,
+    );
   }
 
   void _onModeSelected(
@@ -175,10 +194,26 @@ class SynastryWorkflowBloc
     Emitter<SynastryWorkflowState> emit,
   ) async {
     if (state.isSubmitting || !state.canSubmit) return;
-    final profileId = state.selectedProfileId!;
-    final intent = state.relationshipIntent!;
-    final mode = state.astrologyMode;
-    final window = state.windowPreset;
+    await _submitTurn(
+      emit,
+      profileId: state.selectedProfileId!,
+      intent: state.relationshipIntent!,
+      mode: state.astrologyMode,
+      window: state.windowPreset,
+    );
+  }
+
+  /// Spends a pooled turn and starts polling the accepted reading.
+  ///
+  /// Shared by the tab's CTA and the create-partner sheet, so both report the
+  /// same submit status and reach the pending view the same way.
+  Future<void> _submitTurn(
+    Emitter<SynastryWorkflowState> emit, {
+    required String profileId,
+    required SynastryRelationshipIntent intent,
+    required AstrologyMode mode,
+    required SynastryWindowPreset window,
+  }) async {
     emit(state.copyWith(submitStatus: AppBlocStatus.loading, error: null));
     try {
       final pending = await _repository.submitTurn(
@@ -192,6 +227,8 @@ class SynastryWorkflowBloc
         state.copyWith(
           submitStatus: AppBlocStatus.success,
           pendingTurn: pending,
+          relationshipIntent: intent,
+          windowPreset: window,
         ),
       );
       _startPendingPoll();
@@ -214,6 +251,15 @@ class SynastryWorkflowBloc
     Emitter<SynastryWorkflowState> emit,
   ) async {
     if (state.isCreatingProfile) return;
+    await _createProfile(event.input, emit);
+  }
+
+  /// Saves one partner, selecting it on success. Returns null when the save
+  /// failed, so a caller that also wanted to send a reading can stop.
+  Future<SynastryProfile?> _createProfile(
+    CreateSynastryProfile input,
+    Emitter<SynastryWorkflowState> emit,
+  ) async {
     emit(
       state.copyWith(
         createProfileStatus: AppBlocStatus.loading,
@@ -222,8 +268,8 @@ class SynastryWorkflowBloc
       ),
     );
     try {
-      final profile = await _repository.createProfile(event.input);
-      if (emit.isDone) return;
+      final profile = await _repository.createProfile(input);
+      if (emit.isDone) return null;
       emit(
         state.copyWith(
           createProfileStatus: AppBlocStatus.success,
@@ -234,22 +280,25 @@ class SynastryWorkflowBloc
           error: null,
         ),
       );
+      return emit.isDone ? null : profile;
     } on ApiException catch (error) {
-      if (emit.isDone) return;
+      if (emit.isDone) return null;
       emit(
         state.copyWith(
           createProfileStatus: AppBlocStatus.failure,
           error: error,
         ),
       );
+      return null;
     } catch (error, stackTrace) {
-      if (emit.isDone) return;
+      if (emit.isDone) return null;
       emit(
         state.copyWith(
           createProfileStatus: AppBlocStatus.failure,
           error: ApiException.error(error, stackTrace),
         ),
       );
+      return null;
     }
   }
 

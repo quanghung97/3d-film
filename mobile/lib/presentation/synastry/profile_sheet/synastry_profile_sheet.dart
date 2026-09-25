@@ -19,6 +19,7 @@ import 'package:lifelight/presentation/synastry/profile_sheet/widgets/synastry_p
 import 'package:lifelight/presentation/synastry/profile_sheet/widgets/synastry_profile_birth_place_section.dart';
 import 'package:lifelight/presentation/synastry/profile_sheet/widgets/synastry_profile_birth_time_section.dart';
 import 'package:lifelight/presentation/synastry/profile_sheet/widgets/synastry_profile_gender_section.dart';
+import 'package:lifelight/presentation/synastry/profile_sheet/widgets/synastry_profile_intent_section.dart';
 import 'package:lifelight/presentation/synastry/profile_sheet/widgets/synastry_profile_name_section.dart';
 import 'package:lifelight/presentation/synastry/profile_sheet/widgets/synastry_profile_sheet_header.dart';
 import 'package:lifelight/presentation/synastry/profile_sheet/widgets/synastry_profile_window_section.dart';
@@ -27,9 +28,26 @@ import 'package:lifelight/presentation/synastry/profile_sheet/widgets/synastry_p
 const _figmaFieldGap = 20.0;
 
 class SynastryProfileSheet extends StatelessWidget {
-  const SynastryProfileSheet({required this.onSave, super.key});
+  const SynastryProfileSheet({
+    required this.onSave,
+    this.autofillInDebug = true,
+    super.key,
+  });
 
-  final void Function(CreateSynastryProfile, SynastryWindowPreset) onSave;
+  /// Whether a debug build pre-fills the form with a sample partner.
+  ///
+  /// Convenient when exercising the flow by hand, but it makes every field
+  /// valid on open, so tests that drive the form themselves pass false.
+  final bool autofillInDebug;
+
+  /// Receives the partner to create plus the reading settings chosen
+  /// alongside it, since saving also sends the reading.
+  final void Function(
+    CreateSynastryProfile input,
+    SynastryRelationshipIntent intent,
+    SynastryWindowPreset window,
+  )
+  onSave;
 
   void _onBirthDateTapped(BuildContext context, DateTime? initial) {
     final bloc = context.read<CreateSynastryProfileBloc>();
@@ -93,7 +111,7 @@ class SynastryProfileSheet extends StatelessWidget {
     return BlocProvider(
       create: (_) {
         final bloc = CreateSynastryProfileBloc();
-        if (kDebugMode) {
+        if (kDebugMode && autofillInDebug) {
           return bloc..add(const CreateSynastryProfileEvent.mockProfile());
         }
 
@@ -182,6 +200,14 @@ class SynastryProfileSheet extends StatelessWidget {
                               ),
                             ),
                             SizedBox(height: _figmaFieldGap.h),
+                            //* Profile Sheet Intent Section
+                            SynastryProfileIntentSection(
+                              value: state.intent,
+                              onChanged: (value) => form.add(
+                                CreateSynastryProfileEvent.intentChanged(value),
+                              ),
+                            ),
+                            SizedBox(height: _figmaFieldGap.h),
                             //* Profile Sheet Window Section
                             SynastryProfileWindowSection(
                               value: state.window,
@@ -213,8 +239,14 @@ class SynastryProfileSheet extends StatelessWidget {
                                     onPressed: state.canSave
                                         ? () {
                                             final input = state.toInput();
-                                            if (input != null) {
-                                              onSave(input, state.window);
+                                            final intent = state.intent;
+                                            if (input != null &&
+                                                intent != null) {
+                                              onSave(
+                                                input,
+                                                intent,
+                                                state.window,
+                                              );
                                             }
                                           }
                                         : null,
