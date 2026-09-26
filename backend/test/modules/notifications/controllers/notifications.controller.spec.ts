@@ -6,6 +6,7 @@ import { NotImplementedException } from '@nestjs/common';
 import { NotificationsController } from '@/modules/notifications/controllers/notifications.controller';
 import { DeviceTokenService } from '@/modules/notifications/services/device-token.service';
 import { NotificationService } from '@/modules/notifications/services/notification.service';
+import { NotificationPreferenceService } from '@/modules/notifications/services/notification-preference.service';
 
 describe('NotificationsController', () => {
   let controller: NotificationsController;
@@ -15,6 +16,10 @@ describe('NotificationsController', () => {
     listFeed: jest.fn(),
     markRead: jest.fn(),
   };
+  const notificationPreferenceService = {
+    get: jest.fn(),
+    update: jest.fn(),
+  };
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -23,6 +28,10 @@ describe('NotificationsController', () => {
       providers: [
         { provide: DeviceTokenService, useValue: deviceTokenService },
         { provide: NotificationService, useValue: notificationService },
+        {
+          provide: NotificationPreferenceService,
+          useValue: notificationPreferenceService,
+        },
       ],
     }).compile();
     controller = moduleRef.get(NotificationsController);
@@ -79,6 +88,32 @@ describe('NotificationsController', () => {
         'user-1',
         { page: 1, limit: 20 },
         undefined,
+      );
+    });
+  });
+
+  describe('GET /notifications/preferences', () => {
+    it('returns the account-level push preference', async () => {
+      const expected = { push_notifications_enabled: false };
+      notificationPreferenceService.get.mockResolvedValue(expected);
+
+      await expect(controller.getPreferences('user-1')).resolves.toBe(expected);
+      expect(notificationPreferenceService.get).toHaveBeenCalledWith('user-1');
+    });
+  });
+
+  describe('PATCH /notifications/preferences', () => {
+    it('updates the account-level push preference', async () => {
+      const dto = { push_notifications_enabled: false };
+      const expected = { push_notifications_enabled: false };
+      notificationPreferenceService.update.mockResolvedValue(expected);
+
+      await expect(controller.updatePreferences('user-1', dto)).resolves.toBe(
+        expected,
+      );
+      expect(notificationPreferenceService.update).toHaveBeenCalledWith(
+        'user-1',
+        dto,
       );
     });
   });

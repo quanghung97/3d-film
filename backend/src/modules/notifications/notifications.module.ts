@@ -13,6 +13,7 @@ import { notificationSchema } from './entities/notification.entity';
 import { reminderSendSchema } from './entities/reminder-send.entity';
 import { DeviceTokenService } from './services/device-token.service';
 import { NotificationService } from './services/notification.service';
+import { NotificationPreferenceService } from './services/notification-preference.service';
 import { NotificationsController } from './controllers/notifications.controller';
 
 @Module({
@@ -34,8 +35,16 @@ import { NotificationsController } from './controllers/notifications.controller'
     I18nModule,
     // OutboxModule,
   ],
-  providers: [DeviceTokenService, NotificationService],
+  providers: [
+    DeviceTokenService,
+    NotificationService,
+    NotificationPreferenceService,
+  ],
   controllers: [NotificationsController],
-  exports: [DeviceTokenService, NotificationService],
+  exports: [
+    DeviceTokenService,
+    NotificationService,
+    NotificationPreferenceService,
+  ],
 })
 export class NotificationsModule {}

@@ -3,13 +3,17 @@ import 'dart:async';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/domain/notification/entities/device_platform.dart';
+import 'package:lifelight/domain/notification/entities/notification_permission_state.dart';
+import 'package:lifelight/domain/notification/i_notification_permission_manager.dart';
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
+import 'package:lifelight/presentation/notification/notification_navigation_service.dart';
 import 'package:lifelight/presentation/notification/notification_route_mapper.dart';
 
 /// Receives FCM push notifications, owns this device's token registration, and
@@ -26,11 +30,21 @@ import 'package:lifelight/presentation/notification/notification_route_mapper.da
 /// once a session exists and [unregisterCurrentToken] before one is torn down.
 /// Only auth knows when a bearer token is available to authenticate the call.
 @lazySingleton
-class PushNotificationService {
-  PushNotificationService(this._messaging, this._notificationRepository);
+class PushNotificationService implements INotificationPermissionManager {
+  PushNotificationService(
+    this._messaging,
+    this._notificationRepository, {
+    // Keep the public named parameter stable for generated DI while retaining
+    // a private field for this implementation detail.
+    NotificationNavigationService? navigationService,
+  }) {
+    _navigationService = navigationService;
+  }
 
   final FirebaseMessaging _messaging;
   final INotificationRepository _notificationRepository;
+  late final NotificationNavigationService? _navigationService;
+  final Set<String> _activeMessageKeys = <String>{};
 
   StreamSubscription<String>? _tokenRefreshSub;
   StreamSubscription<RemoteMessage>? _onMessageSub;
@@ -108,6 +122,7 @@ class PushNotificationService {
     await _onMessageSub?.cancel();
     await _onMessageOpenedSub?.cancel();
     await _foregroundPushController.close();
+    _activeMessageKeys.clear();
   }
 
   /// Registers this device's current token against the signed-in user.
@@ -134,6 +149,34 @@ class PushNotificationService {
       // The session is going away regardless. A row left behind is pruned
       // server-side once FCM reports the token dead on a later send.
       appTalker.error('Failed to unregister FCM device token', e, st);
+    }
+  }
+
+  @override
+  Future<NotificationPermissionState> getNotificationPermission() async {
+    try {
+      final settings = await _messaging.getNotificationSettings();
+      return _mapPermissionStatus(settings.authorizationStatus);
+    } on Exception catch (e, st) {
+      appTalker.error('Failed to read FCM permission', e, st);
+      return NotificationPermissionState.unableToDetermine;
+    }
+  }
+
+  @override
+  Future<NotificationPermissionState> requestNotificationPermission() async {
+    final settings = await _requestPermission();
+    return settings == null
+        ? NotificationPermissionState.unableToDetermine
+        : _mapPermissionStatus(settings.authorizationStatus);
+  }
+
+  @override
+  Future<void> openNotificationSettings() async {
+    try {
+      await Geolocator.openAppSettings();
+    } on Exception catch (e, st) {
+      appTalker.error('Failed to open notification settings', e, st);
     }
   }
 
@@ -186,6 +229,18 @@ class PushNotificationService {
     }
   }
 
+  NotificationPermissionState _mapPermissionStatus(
+    AuthorizationStatus status,
+  ) => switch (status) {
+    AuthorizationStatus.authorized => NotificationPermissionState.authorized,
+    AuthorizationStatus.provisional => NotificationPermissionState.provisional,
+    AuthorizationStatus.notDetermined =>
+      NotificationPermissionState.notDetermined,
+    AuthorizationStatus.denied => NotificationPermissionState.denied,
+    AuthorizationStatus.deniedPermanently =>
+      NotificationPermissionState.deniedPermanently,
+  };
+
   /// Navigates to the destination a tapped push names in its `data` payload.
   ///
   /// Deferred to after the current frame because a terminated-app launch
@@ -209,21 +264,63 @@ class PushNotificationService {
     }
     if (location == null) return;
 
+    final messageKey = _messageKey(message);
+    if (!_activeMessageKeys.add(messageKey)) return;
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final context = rootNavigatorKey.currentContext;
       if (context == null) {
+        _activeMessageKeys.remove(messageKey);
         appTalker.error(
           'Dropped a push deep link to $location: no navigator mounted',
         );
         return;
       }
+      final navigationService = _navigationService;
+      if (navigationService != null) {
+        if (kDebugMode) {
+          appTalker.debug(
+            '[Push] resolving stateful destination from $location',
+          );
+        }
+        unawaited(
+          navigationService
+              .followPushData(context, message.data)
+              .whenComplete(() => _activeMessageKeys.remove(messageKey)),
+        );
+        return;
+      }
+
       if (kDebugMode) appTalker.debug('[Push] navigating to $location');
-      GoRouter.of(context).push(location);
+      final router = GoRouter.of(context);
+      if (router.state.uri.toString() == location) {
+        _activeMessageKeys.remove(messageKey);
+        return;
+      }
+      unawaited(
+        router
+            .push(location)
+            .whenComplete(() => _activeMessageKeys.remove(messageKey)),
+      );
     });
     // A post-frame callback only runs once a frame is actually produced, and
     // a tap arriving on an idle app schedules none — without this the
     // navigation would wait for the next unrelated repaint.
     WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  String _messageKey(RemoteMessage message) {
+    final messageId = message.messageId;
+    if (messageId != null && messageId.isNotEmpty) return 'message:$messageId';
+
+    final notificationId = message.data['notificationId'];
+    if (notificationId is String && notificationId.isNotEmpty) {
+      return 'notification:$notificationId';
+    }
+
+    final type = message.data[NotificationRouteMapper.typeKey];
+    final turnId = message.data[NotificationRouteMapper.turnIdKey];
+    return 'payload:$type:$turnId';
   }
 
   /// Handles a push received while the app is foregrounded: the existing

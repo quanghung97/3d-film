@@ -15,14 +15,12 @@ import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_recommendation.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_swap_bloc/rectification_swap_bloc.dart';
 import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
 import 'package:lifelight/presentation/rectification/swap/widgets/rectification_swap_countdown.dart';
 import 'package:lifelight/presentation/rectification/swap/widgets/rectification_time_option.dart';
-import 'package:lifelight/shared/utils/app_utils.dart';
 
 /// Screen E8 of the rectification flow (Figma `319:1741`, đổi phương án):
 /// lists every proposal for the applied session, lets the user pick a new
@@ -112,9 +110,6 @@ class _SwapBody extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colors = context.appColors;
     final body = context.textTheme.body;
-    final remainingTime =
-        state.recommendation?.freeSwapRemaining(DateTime.now()) ??
-        Duration.zero;
 
     return Column(
       children: [
@@ -129,10 +124,8 @@ class _SwapBody extends StatelessWidget {
                   //* Countdown Section: the free-swap-window promo box
                   //* (Figma `321:1833`), G-05 day-only (Option B).
                   RectificationSwapCountdown(
-                    remainingTime: AppUtils.formatFreeSwapRemaining(
-                      remainingTime,
-                      l10n,
-                    ),
+                    endTime:
+                        state.recommendation?.freeSwapUntil ?? DateTime.now(),
                   ),
                   SizedBox(height: AppSpacing.xl),
                   //* Explanation Section (Figma `321:1808`).

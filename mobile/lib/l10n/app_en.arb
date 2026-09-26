@@ -2240,6 +2240,16 @@
   "@settingsAstrologySystemTitle": {
     "description": "Title for the astrology system selection section in settings"
   },
+  "settingsNotificationsTitle": "Notifications",
+  "@settingsNotificationsTitle": {
+    "description": "Title for the notification permission setting in profile preferences"
+  },
+  "settingsNotificationsStatusChecking": "Checking…",
+  "settingsNotificationsStatusEnabled": "Enabled",
+  "settingsNotificationsStatusProvisional": "Provisional",
+  "settingsNotificationsStatusNotDetermined": "Not set",
+  "settingsNotificationsStatusDisabled": "Disabled",
+  "settingsNotificationsStatusUnavailable": "Unavailable",
   "westernDescription": "Western astrology focused on personality, emotions, relationships, and planetary dynamics within the birth chart",
   "vedicDescription": "Vedic astrology (Jyotish) focused on Nakshatras, Dashas, life cycles, and the timing of significant themes",
   "settingsReadingVoiceTitle": "Reading Voice",
@@ -2287,6 +2297,9 @@
   "locationPermissionSettingsDescription": "Location is off for Lifelight. Turn it on in Settings so your readings reflect where you are.",
   "locationPermissionSettingsOpenAction": "Open Settings",
   "locationPermissionSettingsDismiss": "Not now",
+  "notificationPermissionSettingsTitle": "Turn on notifications",
+  "notificationPermissionSettingsDescription": "Notifications are off for Lifelight. Turn them on in Settings to stay up to date.",
+  "notificationPermissionSettingsOpenAction": "Open Settings",
   "rectificationScreenTitle": "Birth Time Rectification",
   "@rectificationScreenTitle": {
     "description": "Top-bar title on every Flow E screen (Figma copy)"

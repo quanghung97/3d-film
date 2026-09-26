@@ -2050,6 +2050,27 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsAstrologySystemTitle => 'Hệ thống chiêm tinh';
 
   @override
+  String get settingsNotificationsTitle => 'Thông báo';
+
+  @override
+  String get settingsNotificationsStatusChecking => 'Đang kiểm tra…';
+
+  @override
+  String get settingsNotificationsStatusEnabled => 'Đã bật';
+
+  @override
+  String get settingsNotificationsStatusProvisional => 'Tạm thời';
+
+  @override
+  String get settingsNotificationsStatusNotDetermined => 'Chưa thiết lập';
+
+  @override
+  String get settingsNotificationsStatusDisabled => 'Đã tắt';
+
+  @override
+  String get settingsNotificationsStatusUnavailable => 'Không khả dụng';
+
+  @override
   String get westernDescription =>
       'Chiêm tinh phương Tây, tập trung vào bản sắc cá nhân, cảm xúc, các mối quan hệ và cách các hành tinh tương tác trong lá số';
 
@@ -2180,6 +2201,16 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get locationPermissionSettingsDismiss => 'Để sau';
+
+  @override
+  String get notificationPermissionSettingsTitle => 'Bật thông báo';
+
+  @override
+  String get notificationPermissionSettingsDescription =>
+      'Thông báo của Lifelight đang tắt. Hãy bật trong Cài đặt để không bỏ lỡ cập nhật.';
+
+  @override
+  String get notificationPermissionSettingsOpenAction => 'Mở Cài đặt';
 
   @override
   String get rectificationScreenTitle => 'Dò lại giờ sinh';

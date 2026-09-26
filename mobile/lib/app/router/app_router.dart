@@ -21,6 +21,7 @@ import 'package:lifelight/presentation/nav_profile/widgets/settings/setting_read
 import 'package:lifelight/presentation/nav_profile/widgets/settings/setting_reading_voice_screen.dart';
 import 'package:lifelight/presentation/notification/bloc/notification_list_bloc.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
+import 'package:lifelight/presentation/notification/notification_navigation_service.dart';
 import 'package:lifelight/presentation/notification/notification_screen.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
 import 'package:lifelight/presentation/login/login_screen.dart';
@@ -267,7 +268,9 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
           create: (_) =>
               sl<NotificationListBloc>()
                 ..add(const NotificationListEvent.started()),
-          child: const NotificationScreen(),
+          child: NotificationScreen(
+            navigationService: sl<NotificationNavigationService>(),
+          ),
         ),
       ),
       // S-10-02: the letters inbox. `turnId` focuses a notified turn, once

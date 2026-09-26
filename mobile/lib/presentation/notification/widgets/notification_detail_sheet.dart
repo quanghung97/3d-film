@@ -46,38 +46,47 @@ class NotificationDetailSheet extends StatelessWidget {
           ),
           SafeArea(
             top: false,
-            child: SingleChildScrollView(
-              key: NotificationKey.detailScrollable,
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(29.w, 57.h, 29.w, 32.h),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  //* Ribbon Banner Section: engraved ribbon carrying the sheet title.
-                  Center(
+            child: Column(
+              children: [
+                //* Ribbon Banner Section: engraved ribbon carrying the sheet title.
+                Padding(
+                  padding: EdgeInsets.fromLTRB(29.w, 57.h, 29.w, 0),
+                  child: Center(
                     child: _RibbonBanner(
                       label: l10n.notificationDetailBannerLabel,
                     ),
                   ),
-                  SizedBox(height: 20.h),
-                  Text(
-                    notification.title,
-                    key: NotificationKey.detailTitle,
-                    style: body.text3Intrinsic.semibold.copyWith(
-                      color: textColors.darkBlue.primary,
+                ),
+                SizedBox(height: 20.h),
+                Expanded(
+                  child: SingleChildScrollView(
+                    key: NotificationKey.detailScrollable,
+                    physics: const ClampingScrollPhysics(),
+                    padding: EdgeInsets.fromLTRB(29.w, 0, 29.w, 32.h),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          notification.title,
+                          key: NotificationKey.detailTitle,
+                          style: body.text3Intrinsic.semibold.copyWith(
+                            color: textColors.darkBlue.primary,
+                          ),
+                        ),
+                        SizedBox(height: 12.h),
+                        //* Notice Body Section: the notification's full localized text.
+                        Text(
+                          notification.body,
+                          key: NotificationKey.detailBody,
+                          style: body.text4Intrinsic.copyWith(
+                            color: textColors.darkBlue.primary,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  SizedBox(height: 12.h),
-                  //* Notice Body Section: the notification's full localized text.
-                  Text(
-                    notification.body,
-                    key: NotificationKey.detailBody,
-                    style: body.text4Intrinsic.copyWith(
-                      color: textColors.darkBlue.primary,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
           //* Close Section: HexTech badge dismissing the sheet.

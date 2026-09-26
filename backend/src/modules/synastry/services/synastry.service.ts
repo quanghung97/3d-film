@@ -258,7 +258,7 @@ export class SynastryService {
   /**
    * List the caller's saved partner profiles (newest first). Intentionally a
    * bare array rather than a paginated response: the pool is capped by
-   * `SYNASTRY_FREE_PROFILE_CAP` / `SYNASTRY_PAID_PROFILE_CAP` (1 / 4), so the
+   * `SYNASTRY_FREE_PROFILE_CAP` / `SYNASTRY_PAID_PROFILE_CAP` (5 / 10), so the
    * collection is always tiny and pagination would be noise.
    */
   async getProfiles(userId: string): Promise<SynastryProfileDto[]> {

@@ -320,21 +320,48 @@ describe('Synastry (e2e, F11)', () => {
     await app.close();
   });
 
-  it('POST /api/v1/synastry/profiles creates one, lists it, and caps at the free limit (402)', async () => {
-    // One profile already exists for the free user (seeded in beforeAll).
+  it('POST /api/v1/synastry/profiles creates profiles and caps at the free limit (5)', async () => {
+    // Use a fresh Free user so the cap test does not affect other cases.
+    const userId = await createUser(orm.em.fork(), 'profile-cap');
+    const token = (
+      await seedAuthSession(app, orm.em.fork(), {
+        userId,
+        email: `e2e-syn-profile-cap-${STAMP}@example.com`,
+        label: 'e2e-syn-profile-cap',
+      })
+    ).token;
+    const firstProfileId = await createProfileFor(userId, token);
+
     const list = await request(app.getHttpServer())
       .get('/api/v1/synastry/profiles')
-      .set('Authorization', `Bearer ${tokens.free}`)
+      .set('Authorization', `Bearer ${token}`)
       .expect(200);
     expect(list.body.data).toHaveLength(1);
-    expect(list.body.data[0].id).toBe(profileIds.free);
+    expect(list.body.data[0].id).toBe(firstProfileId);
 
-    // Second profile exceeds the free cap → 402 QUOTA-001.
+    // Profiles two through five are allowed; the sixth exceeds the free cap.
+    for (let i = 2; i <= 5; i += 1) {
+      await request(app.getHttpServer())
+        .post('/api/v1/synastry/profiles')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          name: `Partner ${i}`,
+          birthDate: '1990-01-01',
+          birthTime: '08:00:00',
+          birthCity: 'Hanoi',
+          timezone: 'Asia/Ho_Chi_Minh',
+          latitude: 21.0285,
+          longitude: 105.8542,
+          gender: SynastryProfileGender.OTHER,
+        })
+        .expect(201);
+    }
+
     const over = await request(app.getHttpServer())
       .post('/api/v1/synastry/profiles')
-      .set('Authorization', `Bearer ${tokens.free}`)
+      .set('Authorization', `Bearer ${token}`)
       .send({
-        name: 'Partner Two',
+        name: 'Partner Six',
         birthDate: '1990-01-01',
         birthTime: '08:00:00',
         birthCity: 'Hanoi',
@@ -594,9 +621,9 @@ describe('Synastry (e2e, F11)', () => {
     expect(free.body.data).toMatchObject({
       tier: 'free',
       turnGrant: 1,
-      profileCap: 1,
+      profileCap: 5,
       contentLocked: false,
-      canCreateProfile: false,
+      canCreateProfile: true,
     });
 
     const pro = await request(app.getHttpServer())
@@ -606,7 +633,7 @@ describe('Synastry (e2e, F11)', () => {
     expect(pro.body.data).toMatchObject({
       tier: 'pro',
       turnGrant: 4,
-      profileCap: 4,
+      profileCap: 10,
       contentLocked: false,
       canCreateProfile: true,
     });
@@ -618,7 +645,7 @@ describe('Synastry (e2e, F11)', () => {
     expect(locked.body.data).toMatchObject({
       tier: 'free',
       turnGrant: 1,
-      profileCap: 1,
+      profileCap: 5,
       contentLocked: true,
       canCreateProfile: false,
     });
@@ -710,8 +737,8 @@ describe('Synastry (e2e, F11)', () => {
       .expect(401);
   });
 
-  it('drop-locks older profiles and answered content, then restores them on repurchase', async () => {
-    // Use a fresh Pro user so this case has its own four-turn/four-profile
+  it('keeps profiles within the Free cap and locks answered content, then restores them on repurchase', async () => {
+    // Use a fresh Pro user so this case has its own four-turn/ten-profile
     // allowance and does not consume the shared Pro fixture wallet.
     const userId = await createUser(orm.em.fork(), 'drop-lock');
     premiumUserIds.add(userId);
@@ -722,14 +749,12 @@ describe('Synastry (e2e, F11)', () => {
         label: 'e2e-syn-drop-lock',
       })
     ).token;
-    const createdProfiles = [
-      await createProfileFor(userId, token),
-      await createProfileFor(userId, token),
-      await createProfileFor(userId, token),
-      await createProfileFor(userId, token),
-    ];
+    const createdProfiles: string[] = [];
+    for (let i = 0; i < 6; i += 1) {
+      createdProfiles.push(await createProfileFor(userId, token));
+    }
 
-    // Make newest-first ordering deterministic for applyDropLock's free cap.
+    // Make oldest-first ordering deterministic for applyDropLock's free cap.
     const profileEm = orm.em.fork();
     const profiles = await profileEm.find(SynastryProfile, { userId });
     for (const profile of profiles) {
@@ -760,14 +785,14 @@ describe('Synastry (e2e, F11)', () => {
     const profileById = new Map(
       listedProfiles.body.data.map((profile: any) => [profile.id, profile]),
     );
-    expect(profileById.get(createdProfiles[3]).status).toBe(
-      SynastryProfileStatus.ACTIVE,
-    );
-    for (const profileId of createdProfiles.slice(0, 3)) {
+    for (const profileId of createdProfiles.slice(0, 5)) {
       expect(profileById.get(profileId).status).toBe(
-        SynastryProfileStatus.LOCKED,
+        SynastryProfileStatus.ACTIVE,
       );
     }
+    expect(profileById.get(createdProfiles[5]).status).toBe(
+      SynastryProfileStatus.LOCKED,
+    );
 
     const lockedList = await request(app.getHttpServer())
       .get('/api/v1/synastry')

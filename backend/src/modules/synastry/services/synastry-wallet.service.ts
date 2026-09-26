@@ -211,7 +211,7 @@ export class SynastryWalletService implements SynastryEntitlementTransition {
    * profile against the pool (HIGH-17 — replaces the former separate
    * `assertProfileCap` + `bumpProfilesUsed`, whose check and increment could
    * interleave across two concurrent requests and both pass the cap check).
-   * Free = 1, Pro = 4. Throws QUOTA-001 (402) when exceeded.
+   * Free = 5, Pro = 10. Throws QUOTA-001 (402) when exceeded.
    */
   async reserveProfileSlot(userId: string): Promise<void> {
     const cap = await this.profileCap(userId);
@@ -243,7 +243,7 @@ export class SynastryWalletService implements SynastryEntitlementTransition {
    * Subscription dropped — lock content (AUTH-003 at the wallet) and lock only
    * the profiles beyond the (now-dropped) tier's cap (HIGH-19 — this once
    * locked every profile regardless of cap, over-punishing a free-tier user
-   * who never exceeded their own 1-profile allowance).
+   * who never exceeded their own 5-profile allowance).
    *
    * The survivors are the **oldest** `cap` profiles: REQ-SYNA-007 specifies
    * "khóa profile tạo mới nhất trước" (lock the most recently created first),

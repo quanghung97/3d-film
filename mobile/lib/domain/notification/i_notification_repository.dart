@@ -18,6 +18,12 @@ abstract interface class INotificationRepository {
   /// Marks one notification as read.
   Future<void> markRead(String notificationId);
 
+  /// Returns the account-level preference that controls backend FCM delivery.
+  Future<bool> getPushNotificationsEnabled();
+
+  /// Updates the account-level preference without deleting device tokens.
+  Future<bool> setPushNotificationsEnabled(bool enabled);
+
   /// Registers this device's push token so the backend can deliver to it.
   ///
   /// Safe to call repeatedly with the same token: the server reassigns the

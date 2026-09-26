@@ -46,6 +46,27 @@ void main() {
       expect(find.byKey(SynastryKey.profileSheet), findsOneWidget);
     });
 
+    testWidgets('keeps the focused profile field above the keyboard', (
+      tester,
+    ) async {
+      await _mount(tester, _Repository());
+
+      await tester.tap(find.byKey(SynastryKey.addProfile));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(SynastryKey.profileBirthCity));
+
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pump(const Duration(milliseconds: 150));
+
+      final field = tester.getRect(find.byKey(SynastryKey.profileBirthCity));
+      expect(
+        field.bottom,
+        lessThanOrEqualTo(tester.view.physicalSize.height - 300),
+        reason: 'the focused field must remain above the keyboard',
+      );
+    });
+
     testWidgets('leaves the Figma top-bar gap above the title', (tester) async {
       await _mount(tester, _Repository());
 

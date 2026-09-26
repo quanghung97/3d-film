@@ -9,9 +9,9 @@
 export const SYNASTRY_FREE_TURN_CAP = 1;
 export const SYNASTRY_PAID_TURN_CAP = 4;
 
-/** Base profile allowance (number of saved partner profiles): free 1, paid 4. */
-export const SYNASTRY_FREE_PROFILE_CAP = 1;
-export const SYNASTRY_PAID_PROFILE_CAP = 4;
+/** Base profile allowance (number of saved partner profiles): free 5, paid 10. */
+export const SYNASTRY_FREE_PROFILE_CAP = 5;
+export const SYNASTRY_PAID_PROFILE_CAP = 10;
 
 /** Turns granted by the yearly subscription anniversary top-up (no cap applied). */
 export const SYNASTRY_YEARLY_TOPUP = 4;

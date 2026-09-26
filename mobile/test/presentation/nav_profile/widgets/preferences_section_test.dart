@@ -1,0 +1,208 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/app/router/app_router.dart';
+import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/notification/entities/notification_permission_state.dart';
+import 'package:lifelight/domain/notification/entities/device_platform.dart';
+import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
+import 'package:lifelight/domain/notification/i_notification_permission_manager.dart';
+import 'package:lifelight/domain/notification/i_notification_repository.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/nav_profile/keys/nav_profile_key.dart';
+import 'package:lifelight/presentation/nav_profile/widgets/preferences_section.dart';
+import 'package:lifelight/presentation/notification/cubit/notification_status_cubit.dart';
+
+import '../../../support/test_auth_bloc.dart';
+
+void main() {
+  setUp(() {
+    final view =
+        TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+    view.devicePixelRatio = 1;
+    view.physicalSize = const Size(390, 844);
+    addTearDown(() {
+      view.resetPhysicalSize();
+      view.resetDevicePixelRatio();
+    });
+  });
+
+  testWidgets('shows the current notification status in a switch tile', (
+    tester,
+  ) async {
+    final manager = _FakeNotificationPermissionManager(
+      NotificationPermissionState.authorized,
+    );
+    final cubit = NotificationStatusCubit(
+      manager,
+      _FakeNotificationRepository(enabled: true),
+    )..load();
+    addTearDown(cubit.close);
+
+    await tester.pumpWidget(_harness(cubit));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(NavProfileKey.notificationOption), findsOneWidget);
+    expect(find.byKey(NavProfileKey.notificationSwitch), findsOneWidget);
+    expect(
+      tester.widget<Switch>(find.byKey(NavProfileKey.notificationSwitch)).value,
+      isTrue,
+    );
+    expect(
+      tester.widget<Text>(find.byKey(NavProfileKey.notificationStatus)).data,
+      'Enabled',
+    );
+  });
+
+  testWidgets('shows the ornamental settings dialog after permission denial', (
+    tester,
+  ) async {
+    final manager = _FakeNotificationPermissionManager(
+      NotificationPermissionState.denied,
+    );
+    final cubit = NotificationStatusCubit(
+      manager,
+      _FakeNotificationRepository(enabled: true),
+    )..load();
+    addTearDown(cubit.close);
+
+    await tester.pumpWidget(_harness(cubit));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(NavProfileKey.notificationSwitch));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(NavProfileKey.notificationSettingsDialog),
+      findsOneWidget,
+    );
+    expect(find.byKey(NavProfileKey.notificationSettingsOpen), findsOneWidget);
+
+    await tester.tap(find.byKey(NavProfileKey.notificationSettingsOpen));
+    await tester.pumpAndSettle();
+
+    expect(manager.openSettingsCalls, 1);
+    expect(find.byKey(NavProfileKey.notificationSettingsDialog), findsNothing);
+  });
+
+  testWidgets(
+    'turning notifications off updates app state without opening settings',
+    (tester) async {
+      final manager = _FakeNotificationPermissionManager(
+        NotificationPermissionState.authorized,
+      );
+      final repository = _FakeNotificationRepository(enabled: true);
+      final cubit = NotificationStatusCubit(manager, repository)..load();
+      addTearDown(cubit.close);
+
+      await tester.pumpWidget(_harness(cubit));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(NavProfileKey.notificationSwitch));
+      await tester.pumpAndSettle();
+
+      expect(repository.setCalls, [false]);
+      expect(manager.openSettingsCalls, 0);
+      expect(
+        tester
+            .widget<Switch>(find.byKey(NavProfileKey.notificationSwitch))
+            .value,
+        isFalse,
+      );
+    },
+  );
+}
+
+final class _FakeNotificationRepository implements INotificationRepository {
+  _FakeNotificationRepository({required this.enabled});
+
+  bool enabled;
+  final List<bool> setCalls = <bool>[];
+
+  @override
+  Future<bool> getPushNotificationsEnabled() async => enabled;
+
+  @override
+  Future<bool> setPushNotificationsEnabled(bool value) async {
+    setCalls.add(value);
+    enabled = value;
+    return value;
+  }
+
+  @override
+  Future<int> getUnreadCount() async => 0;
+
+  @override
+  Future<NotificationPageEntity> getFeed({
+    int page = 1,
+    int limit = 20,
+  }) async =>
+      const NotificationPageEntity(notifications: [], hasNextPage: false);
+
+  @override
+  Future<void> markRead(String notificationId) async {}
+
+  @override
+  Future<void> registerDeviceToken({
+    required String token,
+    required DevicePlatform platform,
+  }) async {}
+
+  @override
+  Future<void> unregisterDeviceToken(String token) async {}
+}
+
+Widget _harness(NotificationStatusCubit cubit) => ScreenUtilPlusInit(
+  designSize: const Size(390, 844),
+  builder: (context, _) => MaterialApp(
+    navigatorKey: rootNavigatorKey,
+    theme: AppTheme.western,
+    locale: const Locale('en'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: MultiBlocProvider(
+      providers: [
+        BlocProvider<AuthBloc>(create: (_) => TestAuthBloc()),
+        BlocProvider<AppLanguageBloc>(
+          create: (_) =>
+              testAppLanguageBloc()
+                ..add(const AppLanguageEvent.initialRequested()),
+        ),
+        BlocProvider<NotificationStatusCubit>.value(value: cubit),
+      ],
+      child: const Scaffold(
+        body: SingleChildScrollView(
+          child: PreferencesSection(
+            onReadingVoicePressed: _noop,
+            onReadingDepthPressed: _noop,
+            onJournalPinPressed: _noop,
+            onLanguagePressed: _noop,
+            onAstrologySystemPressed: _noop,
+          ),
+        ),
+      ),
+    ),
+  ),
+);
+
+void _noop() {}
+
+final class _FakeNotificationPermissionManager
+    implements INotificationPermissionManager {
+  _FakeNotificationPermissionManager(this.status);
+
+  NotificationPermissionState status;
+  int openSettingsCalls = 0;
+
+  @override
+  Future<NotificationPermissionState> getNotificationPermission() async =>
+      status;
+
+  @override
+  Future<NotificationPermissionState> requestNotificationPermission() async =>
+      status;
+
+  @override
+  Future<void> openNotificationSettings() async => openSettingsCalls++;
+}

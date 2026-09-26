@@ -177,7 +177,7 @@ describe('SynastryWalletService', () => {
   });
 
   describe('reserveProfileSlot (HIGH-17 — atomic cap check + increment)', () => {
-    it('QUOTA-001 when the saved-profile cap is reached (free = 1)', async () => {
+    it('QUOTA-001 when the saved-profile cap is reached (free = 5)', async () => {
       const wallet = makeWallet({ profilesUsed: SYNASTRY_FREE_PROFILE_CAP });
       em.findOne.mockImplementation((e: any) =>
         e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
@@ -190,7 +190,7 @@ describe('SynastryWalletService', () => {
       expect(wallet.profilesUsed).toBe(SYNASTRY_FREE_PROFILE_CAP);
     });
 
-    it('reserves a slot when under the paid cap (4)', async () => {
+    it('reserves a slot when under the paid cap (10)', async () => {
       const wallet = makeWallet({
         profilesUsed: SYNASTRY_PAID_PROFILE_CAP - 1,
       });
@@ -229,6 +229,11 @@ describe('SynastryWalletService', () => {
         status: SynastryProfileStatus.ACTIVE,
         createdAt: new Date('2024-06-01'),
       };
+      const middle = Array.from({ length: 4 }, (_, index) => ({
+        id: `p${index + 3}`,
+        status: SynastryProfileStatus.ACTIVE,
+        createdAt: new Date(`2024-02-0${index + 1}`),
+      }));
       em.findOne.mockImplementation((e: any) =>
         e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
       );
@@ -237,9 +242,11 @@ describe('SynastryWalletService', () => {
       em.find.mockImplementation((e: any, _where: any, opts: any) => {
         if (e !== SynastryProfile) return Promise.resolve([]);
         const ascending = opts?.orderBy?.createdAt === 'ASC';
-        return Promise.resolve(ascending ? [older, newer] : [newer, older]);
+        return Promise.resolve(
+          ascending ? [older, ...middle, newer] : [newer, ...middle, older],
+        );
       });
-      // Free tier caps at 1 saved profile. REQ-SYNA-007: "khóa profile tạo
+      // Free tier caps at 5 saved profiles. REQ-SYNA-007: "khóa profile tạo
       // mới nhất trước" — the newest is locked first, so the partner the user
       // has had longest is the one they keep.
       const svc = new SynastryWalletService(em, FREE_READER as any);

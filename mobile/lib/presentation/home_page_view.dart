@@ -27,6 +27,7 @@ import 'package:lifelight/presentation/nav_journal/journal_shell_screen.dart';
 import 'package:lifelight/presentation/nav_journal/journal_pin/journal_pin_screen.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
+import 'package:lifelight/presentation/notification/cubit/notification_status_cubit.dart';
 import 'package:lifelight/presentation/nav_profile/profile_screen.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
@@ -50,6 +51,10 @@ class HomePageView extends StatelessWidget {
           create: (_) => HomePageControllerCubit(initialPage: initialIndex),
         ),
         BlocProvider<JournalTabCubit>(create: (_) => JournalTabCubit()),
+        BlocProvider<NotificationStatusCubit>(
+          lazy: false,
+          create: (_) => sl<NotificationStatusCubit>()..load(),
+        ),
       ],
       child: _HomeScreenView(user: user),
     );
@@ -264,6 +269,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
       // A push may have arrived while backgrounded; the header's badge only
       // ever loaded once, at Home's own composition.
       context.read<NotificationBadgeCubit>().load();
+      context.read<NotificationStatusCubit>().refresh();
       if (context.read<HomePageControllerCubit>().state.page ==
           AppBottomNavDestination.journal.index) {
         if (!_pinOpen) unawaited(_resumeJournal());

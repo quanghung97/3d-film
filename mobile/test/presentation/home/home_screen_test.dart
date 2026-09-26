@@ -46,6 +46,8 @@ import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
+import 'package:lifelight/domain/notification/entities/notification_permission_state.dart';
+import 'package:lifelight/domain/notification/i_notification_permission_manager.dart';
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
@@ -59,6 +61,7 @@ import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
+import 'package:lifelight/presentation/notification/cubit/notification_status_cubit.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
 
 import '../../support/test_auth_bloc.dart';
@@ -77,10 +80,12 @@ void main() {
   /// The transit overview reads its feed through a bloc Home pulls from the
   /// container, the same way the rectification CTA does.
   late FakeTransitRepository transitRepository;
+  late _FakeNotificationPermissionManager notificationPermissionManager;
 
   setUp(() {
     rectificationRepository = FakeRectificationRepository();
     transitRepository = FakeTransitRepository();
+    notificationPermissionManager = _FakeNotificationPermissionManager();
     sl.registerFactory<RectificationEntryCubit>(
       () => RectificationEntryCubit(rectificationRepository),
     );
@@ -92,12 +97,20 @@ void main() {
     sl.registerFactory<JournalListBloc>(
       () => JournalListBloc(_UnlockedJournalRepository()),
     );
-    sl.registerLazySingleton<IJournalRepository>(_UnlockedJournalRepository.new);
+    sl.registerLazySingleton<IJournalRepository>(
+      _UnlockedJournalRepository.new,
+    );
     // The profile tab's PreferencesSection resolves this from the container
     // directly (not from an ancestor provider), so selecting that tab needs it
     // registered even though this suite asserts nothing about its contents.
     sl.registerFactory<UserProfileBloc>(
       () => UserProfileBloc(_UnusedUserRepository()),
+    );
+    sl.registerFactory<NotificationStatusCubit>(
+      () => NotificationStatusCubit(
+        notificationPermissionManager,
+        _EmptyNotificationRepository(0),
+      ),
     );
     // `PageView` builds every tab body eagerly, so selecting any tab mounts the
     // synastry tab's providers too — both resolve from the container, not from
@@ -418,6 +431,26 @@ void main() {
     );
   });
 
+  testWidgets('refreshes notification status when the app resumes', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    await tester.pumpWidget(_harness(const HomePageView()));
+    await tester.pumpAndSettle();
+    expect(
+      notificationPermissionManager.readCalls,
+      1,
+      reason: 'the profile permission status loads at Home composition',
+    );
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+
+    expect(notificationPermissionManager.readCalls, 2);
+  });
+
   for (final destination in AppBottomNavDestination.values.skip(1)) {
     testWidgets('selects the ${destination.name} tab', (tester) async {
       _setViewport(tester);
@@ -442,40 +475,45 @@ void main() {
     });
   }
 
-  testWidgets('journal tap selects immediately but never loads content before PIN', (
-    tester,
-  ) async {
-    _setViewport(tester);
-    final repository = _UnlockedJournalRepository();
-    sl.unregister<IJournalRepository>();
-    sl.registerSingleton<IJournalRepository>(repository);
-    await tester.pumpWidget(_harness(const HomePageView(), journalRepository: repository));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'journal tap selects immediately but never loads content before PIN',
+    (tester) async {
+      _setViewport(tester);
+      final repository = _UnlockedJournalRepository();
+      sl.unregister<IJournalRepository>();
+      sl.registerSingleton<IJournalRepository>(repository);
+      await tester.pumpWidget(
+        _harness(const HomePageView(), journalRepository: repository),
+      );
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.journal.name)));
-    await tester.pump();
+      await tester.tap(
+        find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.journal.name)),
+      );
+      await tester.pump();
 
-    expect(
-      tester.widget<PageView>(find.byKey(HomeKey.content)).controller!.page,
-      closeTo(AppBottomNavDestination.journal.index, 0.01),
-    );
-    expect(find.byKey(NavJournalKey.shellLoading), findsOneWidget);
-    expect(find.byKey(NavJournalKey.listScreen), findsNothing);
-    expect(repository.getEntriesCalls, 0);
-    await tester.pump();
-    expect(repository.getPinStatusCalls, 1);
-    final pinScreen = find.byKey(NavJournalKey.pinScreen);
-    expect(pinScreen, findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 100));
-    final pinTopLeft = tester.getTopLeft(pinScreen);
-    expect(pinTopLeft.dx, greaterThan(0));
-    expect(pinTopLeft.dy, 0);
-    expect(find.byKey(NavJournalKey.pinKeypad), findsOneWidget);
-    expect(find.byKey(NavJournalKey.listScreen), findsNothing);
-    await tester.pumpAndSettle();
-    expect(tester.getTopLeft(pinScreen), Offset.zero);
-    expect(tester.getSize(pinScreen), const Size(390, 844));
-  });
+      expect(
+        tester.widget<PageView>(find.byKey(HomeKey.content)).controller!.page,
+        closeTo(AppBottomNavDestination.journal.index, 0.01),
+      );
+      expect(find.byKey(NavJournalKey.shellLoading), findsOneWidget);
+      expect(find.byKey(NavJournalKey.listScreen), findsNothing);
+      expect(repository.getEntriesCalls, 0);
+      await tester.pump();
+      expect(repository.getPinStatusCalls, 1);
+      final pinScreen = find.byKey(NavJournalKey.pinScreen);
+      expect(pinScreen, findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 100));
+      final pinTopLeft = tester.getTopLeft(pinScreen);
+      expect(pinTopLeft.dx, greaterThan(0));
+      expect(pinTopLeft.dy, 0);
+      expect(find.byKey(NavJournalKey.pinKeypad), findsOneWidget);
+      expect(find.byKey(NavJournalKey.listScreen), findsNothing);
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(pinScreen), Offset.zero);
+      expect(tester.getSize(pinScreen), const Size(390, 844));
+    },
+  );
 
   group('journal visit keepalive', () {
     testWidgets('an authorized foreground visit renews the lease on a timer', (
@@ -637,6 +675,12 @@ void lifeMapTableJourneyTests() {
     );
     sl.registerFactory<UserProfileBloc>(
       () => UserProfileBloc(_UnusedUserRepository()),
+    );
+    sl.registerFactory<NotificationStatusCubit>(
+      () => NotificationStatusCubit(
+        _FakeNotificationPermissionManager(),
+        _EmptyNotificationRepository(0),
+      ),
     );
     addTearDown(sl.reset);
     _setViewport(tester);
@@ -1011,14 +1055,14 @@ final class _UnlockedJournalRepository implements IJournalRepository {
   }) async {
     getEntriesCalls++;
     return const JournalEntryPage(
-    entries: [],
-    page: 1,
-    limit: 20,
-    total: 0,
-    totalPages: 0,
-    hasNextPage: false,
-    hasPrevPage: false,
-  );
+      entries: [],
+      page: 1,
+      limit: 20,
+      total: 0,
+      totalPages: 0,
+      hasNextPage: false,
+      hasPrevPage: false,
+    );
   }
 
   @override
@@ -1114,6 +1158,24 @@ final class _UnusedSocialAuthService implements ISocialAuthService {
 
   @override
   Future<void> signOut() => throw UnimplementedError();
+}
+
+final class _FakeNotificationPermissionManager
+    implements INotificationPermissionManager {
+  int readCalls = 0;
+
+  @override
+  Future<NotificationPermissionState> getNotificationPermission() async {
+    readCalls++;
+    return NotificationPermissionState.authorized;
+  }
+
+  @override
+  Future<NotificationPermissionState> requestNotificationPermission() async =>
+      NotificationPermissionState.authorized;
+
+  @override
+  Future<void> openNotificationSettings() async {}
 }
 
 /// Satisfies [UserProfileBloc]'s constructor. `fetchMe` resolves rather than

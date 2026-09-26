@@ -47,6 +47,8 @@ export class User extends BaseEntity {
   accessMode?: string; // 'journal' | 'life_map' — set by onboarding consent
   onboardingCompleted: boolean = false;
   journalAiOptin: boolean = false;
+  /** Whether this account has opted in to receive remote push notifications. */
+  pushNotificationsEnabled: boolean = true;
   journalPinHash?: string;
   // F04 journal PIN lock (Task 5). Additive nullable timestamptz. Set when 3
   // consecutive wrong unlock attempts trigger a 3h lock (REQ-JOUR-001
@@ -170,6 +172,11 @@ export const userSchema = new EntitySchema<User, BaseEntity>({
       type: 'boolean',
       fieldName: 'journal_ai_optin',
       default: false,
+    },
+    pushNotificationsEnabled: {
+      type: 'boolean',
+      fieldName: 'push_notifications_enabled',
+      default: true,
     },
     journalPinHash: {
       type: 'text',

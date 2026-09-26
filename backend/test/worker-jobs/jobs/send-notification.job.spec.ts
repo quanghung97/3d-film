@@ -3,6 +3,7 @@ import { jest } from '@jest/globals';
 
 import { SendNotificationJob } from '@/worker/jobs/handlers/send-notification.job';
 import { DeviceTokenService } from '@/modules/notifications/services/device-token.service';
+import { NotificationPreferenceService } from '@/modules/notifications/services/notification-preference.service';
 import { FirebaseService } from '@common/firebase/firebase.service';
 import { I18nService } from 'nestjs-i18n';
 
@@ -14,6 +15,7 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
 
   let findByUser: jest.Mock;
   let removeDeadTokens: jest.Mock;
+  let canReceivePush: jest.Mock;
 
   let translate: jest.Mock;
 
@@ -34,6 +36,7 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
     messagingFn = jest.fn().mockReturnValue({ sendEach });
     findByUser = jest.fn();
     removeDeadTokens = jest.fn();
+    canReceivePush = jest.fn().mockResolvedValue(true);
     translate = jest.fn().mockReturnValue('Localized');
     logger = { warn: jest.fn() };
 
@@ -41,6 +44,7 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
     job = new SendNotificationJob(
       { messaging: messagingFn } as any as FirebaseService,
       { findByUser, removeDeadTokens } as any as DeviceTokenService,
+      { canReceivePush } as any as NotificationPreferenceService,
       { translate } as any as I18nService,
       logger,
     );
@@ -151,6 +155,16 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
 
     expect(sendEach).not.toHaveBeenCalled();
     expect(removeDeadTokens).not.toHaveBeenCalled();
+  });
+
+  it('does not send FCM when the account has disabled push notifications', async () => {
+    canReceivePush.mockResolvedValue(false);
+
+    await job.handle(command);
+
+    expect(canReceivePush).toHaveBeenCalledWith('user-1');
+    expect(findByUser).not.toHaveBeenCalled();
+    expect(sendEach).not.toHaveBeenCalled();
   });
 
   it('delivers a sealed synastry notification without querying or previewing the reading', async () => {

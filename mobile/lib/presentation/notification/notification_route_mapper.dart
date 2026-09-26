@@ -30,8 +30,24 @@ class NotificationRouteMapper {
   /// type this build does not know resolves to `null` and navigates nowhere —
   /// an older client must not crash on a newer server's notification.
   static String? locationForPushData(Map<String, dynamic> data) {
-    final type = NotificationType.fromWireValue(data[typeKey] as String?);
+    final rawType = data[typeKey];
+    final type = NotificationType.fromWireValue(
+      rawType is String ? rawType : null,
+    );
     return _locationFor(type, data);
+  }
+
+  /// Returns a validated turn identifier from Synastry notification data.
+  ///
+  /// The identifier is the only Synastry-specific value a push is allowed to
+  /// carry. The current turn status must still be read from the API before a
+  /// destination screen can be chosen.
+  static String? synastryTurnIdFor(Map<String, dynamic>? data) {
+    final turnId = data?[turnIdKey];
+    if (turnId is! String || !RegExp(r'^[A-Za-z0-9_-]+$').hasMatch(turnId)) {
+      return null;
+    }
+    return turnId;
   }
 
   static String? _locationFor(
@@ -59,11 +75,8 @@ class NotificationRouteMapper {
         return Routes.journalTab;
       case NotificationType.synastryAnswered:
       case NotificationType.synastryFailed:
-        final turnId = data?[turnIdKey];
-        if (turnId is! String ||
-            !RegExp(r'^[A-Za-z0-9_-]+$').hasMatch(turnId)) {
-          return null;
-        }
+        final turnId = synastryTurnIdFor(data);
+        if (turnId == null) return null;
         return Routes.synastryLettersPath(turnId);
       // Inspiration, the weekly tip and career digest have no detail screen;
       // the notification sheet is the whole interaction for these types.

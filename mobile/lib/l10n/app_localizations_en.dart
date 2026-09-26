@@ -2042,6 +2042,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAstrologySystemTitle => 'Astrology System';
 
   @override
+  String get settingsNotificationsTitle => 'Notifications';
+
+  @override
+  String get settingsNotificationsStatusChecking => 'Checking…';
+
+  @override
+  String get settingsNotificationsStatusEnabled => 'Enabled';
+
+  @override
+  String get settingsNotificationsStatusProvisional => 'Provisional';
+
+  @override
+  String get settingsNotificationsStatusNotDetermined => 'Not set';
+
+  @override
+  String get settingsNotificationsStatusDisabled => 'Disabled';
+
+  @override
+  String get settingsNotificationsStatusUnavailable => 'Unavailable';
+
+  @override
   String get westernDescription =>
       'Western astrology focused on personality, emotions, relationships, and planetary dynamics within the birth chart';
 
@@ -2171,6 +2192,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locationPermissionSettingsDismiss => 'Not now';
+
+  @override
+  String get notificationPermissionSettingsTitle => 'Turn on notifications';
+
+  @override
+  String get notificationPermissionSettingsDescription =>
+      'Notifications are off for Lifelight. Turn them on in Settings to stay up to date.';
+
+  @override
+  String get notificationPermissionSettingsOpenAction => 'Open Settings';
 
   @override
   String get rectificationScreenTitle => 'Birth Time Rectification';

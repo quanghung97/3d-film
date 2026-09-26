@@ -116,177 +116,253 @@ class SynastryProfileSheet extends StatelessWidget {
 
         return bloc;
       },
-      child: BlocListener<SynastryWorkflowBloc, SynastryWorkflowState>(
-        listenWhen: (p, c) => p.createProfileStatus != c.createProfileStatus,
-        listener: (context, state) {
-          // TODO: implement listener
-        },
-        child: BlocBuilder<CreateSynastryProfileBloc, CreateSynastryProfileState>(
-          buildWhen: (previous, current) => previous != current,
-          builder: (context, state) {
-            final l10n = AppLocalizations.of(context)!;
-            final search = context.read<AddressSearchBloc>();
-            final form = context.read<CreateSynastryProfileBloc>();
+      child: _KeyboardAwareSheet(
+        builder: (context) => BlocListener<SynastryWorkflowBloc, SynastryWorkflowState>(
+          listenWhen: (p, c) => p.createProfileStatus != c.createProfileStatus,
+          listener: (context, state) {
+            // TODO: implement listener
+          },
+          child: BlocBuilder<CreateSynastryProfileBloc, CreateSynastryProfileState>(
+            buildWhen: (previous, current) => previous != current,
+            builder: (context, state) {
+              final l10n = AppLocalizations.of(context)!;
+              final search = context.read<AddressSearchBloc>();
+              final form = context.read<CreateSynastryProfileBloc>();
+              final screenSize = MediaQuery.sizeOf(context);
+              final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+              final availableHeight = screenSize.height - keyboardInset;
+              final maxSheetHeight = availableHeight < screenSize.height * 0.9
+                  ? availableHeight
+                  : screenSize.height * 0.9;
+              final minSheetHeight = availableHeight < screenSize.height * 0.5
+                  ? availableHeight
+                  : screenSize.height * 0.5;
 
-            return Container(
-              key: SynastryKey.profileSheet,
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.of(context).size.height * 0.9,
-                minHeight: MediaQuery.of(context).size.height * 0.5,
-              ),
-
-              child: Stack(
-                children: [
-                  const Positioned.fill(
-                    child: IgnorePointer(child: AppDialogBg(isSynastry: true)),
+              // ModalBottomSheetRoute anchors its child to the full route
+              // height, so move the resized sheet above the keyboard inset.
+              return Transform.translate(
+                offset: Offset(0, -keyboardInset),
+                child: Container(
+                  key: SynastryKey.profileSheet,
+                  constraints: BoxConstraints(
+                    maxHeight: maxSheetHeight,
+                    minHeight: minSheetHeight,
                   ),
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(24.w, 25.h, 24.w, 24.h),
-                    child: Column(
-                      children: [
-                        //* Profile Sheet Header
-                        const SynastryProfileSheetHeader(),
-                        SizedBox(height: _figmaFieldGap.h),
-                        Expanded(
-                          child: SingleChildScrollView(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                SynastryProfileNameSection(
-                                  value: state.name,
-                                  onChanged: (value) => form.add(
-                                    CreateSynastryProfileEvent.nameChanged(
-                                      value,
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(height: _figmaFieldGap.h),
-
-                                //* Profile Sheet Gender Section
-                                SynastryProfileGenderSection(
-                                  gender: state.gender,
-                                  orientation: state.orientation,
-                                  onGenderSelected: (value) => form.add(
-                                    CreateSynastryProfileEvent.genderChanged(
-                                      value,
-                                    ),
-                                  ),
-                                  onOrientationSelected: (value) => form.add(
-                                    CreateSynastryProfileEvent.orientationChanged(
-                                      value,
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(height: _figmaFieldGap.h),
-
-                                //* Profile Sheet Birth Date Section
-                                SynastryProfileBirthDateSection(
-                                  value: state.birthDate,
-                                  onTap: () => _onBirthDateTapped(
-                                    context,
-                                    state.birthDate,
-                                  ),
-                                ),
-                                SizedBox(height: _figmaFieldGap.h),
-                                //* Profile Sheet Birth Date Section
-                                SynastryProfileBirthTimeSection(
-                                  value: state.birthTime,
-                                  onTap: () => _onBirthTimeTapped(
-                                    context,
-                                    state.birthTime,
-                                  ),
-                                ),
-                                SizedBox(height: _figmaFieldGap.h),
-                                //* Profile Sheet Birth Place Section
-                                SynastryProfileBirthPlaceSection(
-                                  search: search,
-                                  query: state.birthCityQuery,
-                                  onQueryChanged: (value) => form.add(
-                                    CreateSynastryProfileEvent.cityChanged(
-                                      value,
-                                    ),
-                                  ),
-                                  onPlaceSelected: (place) => form.add(
-                                    CreateSynastryProfileEvent.placeSelected(
-                                      place,
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(height: _figmaFieldGap.h),
-                                //* Profile Sheet Window Section
-                                SynastryProfileWindowSection(
-                                  value: state.window,
-                                  onChanged: (value) => form.add(
-                                    CreateSynastryProfileEvent.windowChanged(
-                                      value,
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(height: _figmaFieldGap.h),
-                                Row(
+                  child: Stack(
+                    children: [
+                      const Positioned.fill(
+                        child: IgnorePointer(
+                          child: AppDialogBg(isSynastry: true),
+                        ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(24.w, 25.h, 24.w, 24.h),
+                        child: Column(
+                          children: [
+                            //* Profile Sheet Header
+                            const SynastryProfileSheetHeader(),
+                            SizedBox(height: _figmaFieldGap.h),
+                            Expanded(
+                              child: SingleChildScrollView(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Expanded(
-                                      child: AppButton(
-                                        label: l10n
-                                            .rectificationApplySheetBackButton,
-                                        variant: .secondary,
-                                        textColor: context
-                                            .appColors
-                                            .text
-                                            .darkBlue
-                                            .primary,
-                                        onPressed: () {
-                                          Navigator.of(context).pop();
-                                        },
+                                    SynastryProfileNameSection(
+                                      value: state.name,
+                                      onChanged: (value) => form.add(
+                                        CreateSynastryProfileEvent.nameChanged(
+                                          value,
+                                        ),
                                       ),
                                     ),
-                                    8.horizontalSpace,
-                                    Expanded(
-                                      child: AppButton(
-                                        label: l10n.synastryViewLabel,
-                                        buttonKey: SynastryKey.saveProfile,
-                                        enabled: state.canSave,
-                                        onPressed: state.canSave
-                                            ? () {
-                                                // The form has no mode of its
-                                                // own; supply the tab's
-                                                // current astrology mode, the
-                                                // same one used to send the
-                                                // reading right after.
-                                                final input = state.toInput(
-                                                  mode: context
-                                                      .read<
-                                                        SynastryWorkflowBloc
-                                                      >()
-                                                      .state
-                                                      .astrologyMode,
-                                                );
-                                                if (input != null) {
-                                                  onSave(
-                                                    input,
-                                                    state.intent,
-                                                    state.window,
-                                                  );
-                                                }
-                                              }
-                                            : null,
+                                    SizedBox(height: _figmaFieldGap.h),
+
+                                    //* Profile Sheet Gender Section
+                                    SynastryProfileGenderSection(
+                                      gender: state.gender,
+                                      orientation: state.orientation,
+                                      onGenderSelected: (value) => form.add(
+                                        CreateSynastryProfileEvent.genderChanged(
+                                          value,
+                                        ),
                                       ),
+                                      onOrientationSelected: (value) => form.add(
+                                        CreateSynastryProfileEvent.orientationChanged(
+                                          value,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(height: _figmaFieldGap.h),
+
+                                    //* Profile Sheet Birth Date Section
+                                    SynastryProfileBirthDateSection(
+                                      value: state.birthDate,
+                                      onTap: () => _onBirthDateTapped(
+                                        context,
+                                        state.birthDate,
+                                      ),
+                                    ),
+                                    SizedBox(height: _figmaFieldGap.h),
+                                    //* Profile Sheet Birth Date Section
+                                    SynastryProfileBirthTimeSection(
+                                      value: state.birthTime,
+                                      onTap: () => _onBirthTimeTapped(
+                                        context,
+                                        state.birthTime,
+                                      ),
+                                    ),
+                                    SizedBox(height: _figmaFieldGap.h),
+                                    //* Profile Sheet Birth Place Section
+                                    SynastryProfileBirthPlaceSection(
+                                      search: search,
+                                      query: state.birthCityQuery,
+                                      onQueryChanged: (value) => form.add(
+                                        CreateSynastryProfileEvent.cityChanged(
+                                          value,
+                                        ),
+                                      ),
+                                      onPlaceSelected: (place) => form.add(
+                                        CreateSynastryProfileEvent.placeSelected(
+                                          place,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(height: _figmaFieldGap.h),
+                                    //* Profile Sheet Window Section
+                                    SynastryProfileWindowSection(
+                                      value: state.window,
+                                      onChanged: (value) => form.add(
+                                        CreateSynastryProfileEvent.windowChanged(
+                                          value,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(height: _figmaFieldGap.h),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: AppButton(
+                                            label: l10n
+                                                .rectificationApplySheetBackButton,
+                                            variant: .secondary,
+                                            textColor: context
+                                                .appColors
+                                                .text
+                                                .darkBlue
+                                                .primary,
+                                            onPressed: () {
+                                              Navigator.of(context).pop();
+                                            },
+                                          ),
+                                        ),
+                                        8.horizontalSpace,
+                                        Expanded(
+                                          child: AppButton(
+                                            label: l10n.synastryViewLabel,
+                                            buttonKey: SynastryKey.saveProfile,
+                                            enabled: state.canSave,
+                                            onPressed: state.canSave
+                                                ? () {
+                                                    // The form has no mode of its
+                                                    // own; supply the tab's
+                                                    // current astrology mode, the
+                                                    // same one used to send the
+                                                    // reading right after.
+                                                    final input = state.toInput(
+                                                      mode: context
+                                                          .read<
+                                                            SynastryWorkflowBloc
+                                                          >()
+                                                          .state
+                                                          .astrologyMode,
+                                                    );
+                                                    if (input != null) {
+                                                      onSave(
+                                                        input,
+                                                        state.intent,
+                                                        state.window,
+                                                      );
+                                                    }
+                                                  }
+                                                : null,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),
-                              ],
+                              ),
                             ),
-                          ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            );
-          },
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
   }
+}
+
+class _KeyboardAwareSheet extends StatefulWidget {
+  const _KeyboardAwareSheet({required this.builder});
+
+  final WidgetBuilder builder;
+
+  @override
+  State<_KeyboardAwareSheet> createState() => _KeyboardAwareSheetState();
+}
+
+class _KeyboardAwareSheetState extends State<_KeyboardAwareSheet> {
+  double _lastKeyboardInset = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+    if (keyboardInset > _lastKeyboardInset) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final focusedContext = FocusManager.instance.primaryFocus?.context;
+        if (focusedContext == null) return;
+        final focusedRender = focusedContext.findRenderObject() as RenderBox?;
+        final scrollable = Scrollable.maybeOf(focusedContext);
+        final scrollableRender =
+            scrollable?.context.findRenderObject() as RenderBox?;
+        if (scrollable == null ||
+            focusedRender == null ||
+            scrollableRender == null) {
+          return;
+        }
+
+        final viewportBottom = scrollableRender
+            .localToGlobal(Offset(0, scrollableRender.size.height))
+            .dy;
+        final keyboardTop = MediaQuery.sizeOf(context).height - keyboardInset;
+        final visibleBottom = viewportBottom < keyboardTop
+            ? viewportBottom
+            : keyboardTop;
+        final focusedBottom = focusedRender
+            .localToGlobal(Offset(0, focusedRender.size.height))
+            .dy;
+        final overlap = focusedBottom + 20 - visibleBottom;
+        if (overlap <= 0) return;
+
+        final position = scrollable.position;
+        final target = (position.pixels + overlap).clamp(
+          position.minScrollExtent,
+          position.maxScrollExtent,
+        );
+        position.jumpTo(target);
+      });
+    }
+    _lastKeyboardInset = keyboardInset;
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context);
 }

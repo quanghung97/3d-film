@@ -83,6 +83,8 @@ import '../../domain/conversation/i_conversation_repository.dart' as _i130;
 import '../../domain/interpretation/i_interpretation_repository.dart' as _i261;
 import '../../domain/journal/i_journal_repository.dart' as _i794;
 import '../../domain/location/i_location_manager.dart' as _i443;
+import '../../domain/notification/i_notification_permission_manager.dart'
+    as _i163;
 import '../../domain/notification/i_notification_repository.dart' as _i886;
 import '../../domain/onboarding/i_birth_place_repository.dart' as _i669;
 import '../../domain/onboarding/i_onboarding_repository.dart' as _i746;
@@ -115,6 +117,10 @@ import '../../presentation/notification/bloc/notification_list_bloc.dart'
     as _i454;
 import '../../presentation/notification/cubit/notification_badge_cubit.dart'
     as _i201;
+import '../../presentation/notification/cubit/notification_status_cubit.dart'
+    as _i265;
+import '../../presentation/notification/notification_navigation_service.dart'
+    as _i162;
 import '../../presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart'
     as _i742;
 import '../../presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart'
@@ -135,6 +141,7 @@ import '../../presentation/synastry/bloc/synastry_reading_flow_bloc.dart'
 import '../../presentation/synastry/bloc/synastry_workflow_bloc.dart' as _i817;
 import 'conversation_cache_module.dart' as _i659;
 import 'network_module.dart' as _i567;
+import 'notification_permission_module.dart' as _i736;
 import 'vendor_module.dart' as _i320;
 
 extension GetItInjectableX on _i174.GetIt {
@@ -149,6 +156,7 @@ extension GetItInjectableX on _i174.GetIt {
     final vendorModule = _$VendorModule();
     final socialAuthModule = _$SocialAuthModule();
     final iapModule = _$IapModule();
+    final notificationPermissionModule = _$NotificationPermissionModule();
     gh.factory<_i108.RectificationScreeningBloc>(
       () => _i108.RectificationScreeningBloc(),
     );
@@ -291,6 +299,13 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i242.IInterpretationPreferencesRepository>(
       () => _i156.InterpretationPreferencesRepository(gh<_i802.UserApi>()),
     );
+    gh.lazySingleton<_i393.PushNotificationService>(
+      () => _i393.PushNotificationService(
+        gh<_i892.FirebaseMessaging>(),
+        gh<_i886.INotificationRepository>(),
+        navigationService: gh<_i162.NotificationNavigationService>(),
+      ),
+    );
     gh.lazySingleton<_i8.ITransitRepository>(
       () => _i263.TransitRepositoryImpl(gh<_i404.TransitApi>()),
     );
@@ -323,8 +338,16 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i242.IInterpretationPreferencesRepository>(),
       ),
     );
+    gh.lazySingleton<_i162.NotificationNavigationService>(
+      () => _i162.NotificationNavigationService(gh<_i63.ISynastryRepository>()),
+    );
     gh.factory<_i751.HomeTransitBloc>(
       () => _i751.HomeTransitBloc(gh<_i8.ITransitRepository>()),
+    );
+    gh.lazySingleton<_i163.INotificationPermissionManager>(
+      () => notificationPermissionModule.notificationPermissionManager(
+        gh<_i393.PushNotificationService>(),
+      ),
     );
     gh.lazySingleton<_i130.IConversationRepository>(
       () => _i111.ConversationRepositoryImpl(
@@ -400,14 +423,14 @@ extension GetItInjectableX on _i174.GetIt {
         pushNotificationService: gh<_i393.PushNotificationService>(),
       ),
     );
-    gh.lazySingleton<_i393.PushNotificationService>(
-      () => _i393.PushNotificationService(
-        gh<_i892.FirebaseMessaging>(),
-        gh<_i886.INotificationRepository>(),
-      ),
-    );
     gh.factory<_i201.NotificationBadgeCubit>(
       () => _i201.NotificationBadgeCubit(gh<_i886.INotificationRepository>()),
+    );
+    gh.factory<_i265.NotificationStatusCubit>(
+      () => _i265.NotificationStatusCubit(
+        gh<_i163.INotificationPermissionManager>(),
+        gh<_i886.INotificationRepository>(),
+      ),
     );
     gh.factoryParam<_i252.ConversationListBloc, String, dynamic>(
       (_ownerUserId, _) => _i252.ConversationListBloc(
@@ -463,3 +486,6 @@ class _$VendorModule extends _i320.VendorModule {}
 class _$SocialAuthModule extends _i90.SocialAuthModule {}
 
 class _$IapModule extends _i40.IapModule {}
+
+class _$NotificationPermissionModule
+    extends _i736.NotificationPermissionModule {}

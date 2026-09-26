@@ -10,8 +10,10 @@ import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/domain/notification/entities/notification_entity.dart';
 import 'package:lifelight/presentation/notification/bloc/notification_list_bloc.dart';
 import 'package:lifelight/presentation/notification/keys/notification_key.dart';
+import 'package:lifelight/presentation/notification/notification_navigation_service.dart';
 import 'package:lifelight/presentation/notification/notification_route_mapper.dart';
 import 'package:lifelight/presentation/notification/widgets/notification_detail_sheet.dart';
 import 'package:lifelight/presentation/notification/widgets/notification_turn_list.dart';
@@ -20,7 +22,9 @@ import 'package:lifelight/presentation/notification/widgets/notification_turn_li
 ///
 /// Figma `529:13090`.
 class NotificationScreen extends StatelessWidget {
-  const NotificationScreen({super.key});
+  const NotificationScreen({this.navigationService, super.key});
+
+  final NotificationNavigationService? navigationService;
 
   @override
   Widget build(BuildContext context) {
@@ -70,9 +74,9 @@ class NotificationScreen extends StatelessWidget {
                     child: NotificationTurnList(
                       onOpenNotification: (id) => _open(context, id),
                       onRefresh: () => _refresh(context),
-                      onLoadMore: () => context.read<NotificationListBloc>().add(
-                        const NotificationListEvent.loadMoreRequested(),
-                      ),
+                      onLoadMore: () => context
+                          .read<NotificationListBloc>()
+                          .add(const NotificationListEvent.loadMoreRequested()),
                     ),
                   ),
                 ],
@@ -93,9 +97,8 @@ class NotificationScreen extends StatelessWidget {
     await completed;
   }
 
-  /// Opens one notice: marks it read, shows its detail sheet, and then follows
-  /// the notification's deep link — but only when the user closed the sheet
-  /// deliberately.
+  /// Opens one notice and marks it read. Synastry notifications go directly to
+  /// their state-aware destination; other notices show the detail sheet first.
   ///
   /// Dismissing by tapping the barrier or dragging down means "I'm done
   /// reading", not "take me there", so those paths resolve the sheet with no
@@ -109,17 +112,46 @@ class NotificationScreen extends StatelessWidget {
 
     bloc.add(NotificationListEvent.readRequested(notificationId));
 
+    if (_isSynastryNotification(notification)) {
+      await _followNotification(context, notification);
+      return;
+    }
+
+    var isClosing = false;
     final closedDeliberately = await AppBottomSheet.show<bool>(
       context: context,
       builder: (sheetContext) => NotificationDetailSheet(
         notification: notification,
-        onClose: () => Navigator.of(sheetContext).pop(true),
+        onClose: () {
+          if (isClosing) return;
+          final navigator = Navigator.of(sheetContext);
+          if (!navigator.canPop()) return;
+          isClosing = true;
+          navigator.pop(true);
+        },
       ),
     );
 
     if (closedDeliberately != true) return;
     if (!context.mounted) return;
-    NotificationRouteMapper.follow(context, notification);
+    await _followNotification(context, notification);
+  }
+
+  bool _isSynastryNotification(NotificationEntity notification) =>
+      notification.type == NotificationType.synastryAnswered ||
+      notification.type == NotificationType.synastryFailed;
+
+  Future<void> _followNotification(
+    BuildContext context,
+    NotificationEntity notification,
+  ) async {
+    if (!context.mounted) return;
+    final service = navigationService;
+    if (service == null) {
+      NotificationRouteMapper.follow(context, notification);
+    } else {
+      await service.followNotification(context, notification);
+    }
   }
 }
 

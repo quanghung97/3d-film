@@ -6,6 +6,7 @@ import { SqsJob } from '@common/sqs/decorators';
 import { SqsJobHandler } from '@common/sqs/interfaces';
 import { FirebaseService } from '@common/firebase/firebase.service';
 import { DeviceTokenService } from '@/modules/notifications/services/device-token.service';
+import { NotificationPreferenceService } from '@/modules/notifications/services/notification-preference.service';
 
 const DEAD_TOKEN_CODES = new Set([
   'messaging/registration-token-not-registered',
@@ -62,10 +63,10 @@ export type SendNotificationCommand = {
  *
  * Command-bus style (Laravel/lumina): the producer dispatches a {@link
  * SendNotificationCommand} carrying everything needed to send — `userId`, `lang`,
- * and the i18n keys/args — so this handler does NOT read the notification or user
- * rows. The only DB access is the device-token "address book" (`findByUser` +
- * dead-token pruning). The producer already marked the notification SENT when it
- * dispatched, so this job is FCM-delivery ONLY and never touches status.
+ * and the i18n keys/args — so this handler does NOT read the notification row.
+ * It reads the account-level push preference and the device-token "address
+ * book" before sending. The producer already marked the notification SENT when
+ * it dispatched, so this job is FCM-delivery ONLY and never touches status.
  *
  * Idempotency rests on `@SqsJob({ unique, uniqueBy })` (advisory lock prevents two
  * workers pushing the same notification concurrently) + SQS at-least-once. FCM
@@ -92,20 +93,31 @@ export class SendNotificationJob implements SqsJobHandler {
   constructor(
     private readonly firebase: FirebaseService,
     private readonly deviceTokenService: DeviceTokenService,
+    private readonly notificationPreferenceService: NotificationPreferenceService,
     private readonly i18n: I18nService,
     @InjectPinoLogger(SendNotificationJob.name)
     private readonly logger: PinoLogger,
   ) {}
 
   async handle(payload: SendNotificationCommand): Promise<void> {
-    const { firebase, deviceTokenService, i18n } = this;
+    const {
+      firebase,
+      deviceTokenService,
+      notificationPreferenceService,
+      i18n,
+    } = this;
     const { userId, lang, titleKey, bodyKey, data, args } = payload;
 
     // 1. Localize title/body from the i18n keys carried in the command (in-memory).
     const title = i18n.translate<string, string>(titleKey, { lang, args });
     const body = i18n.translate<string, string>(bodyKey, { lang, args });
 
-    // 2. Load device tokens — the only DB access (the delivery "address book").
+    // 2. Check the account-level preference before loading device tokens. The
+    // preference is read here, not only when queuing, so queued jobs respect a
+    // later opt-out.
+    if (!(await notificationPreferenceService.canReceivePush(userId))) return;
+
+    // 3. Load device tokens — the delivery "address book".
     const deviceTokens = await deviceTokenService.findByUser(userId);
     const tokens = deviceTokens.map((t) => t.token);
 
@@ -114,7 +126,7 @@ export class SendNotificationJob implements SqsJobHandler {
       return;
     }
 
-    // 3. Send multicast and prune dead tokens (index-aligned: responses[i] ↔ tokens[i]).
+    // 4. Send multicast and prune dead tokens (index-aligned: responses[i] ↔ tokens[i]).
     //    `data` rides along so a tap can be routed client-side; omitted entirely
     //    when empty rather than sent as `{}`.
     const hasData = data !== undefined && Object.keys(data).length > 0;

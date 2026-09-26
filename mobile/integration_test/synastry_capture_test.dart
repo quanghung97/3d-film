@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:lifelight/common/scaffold/home_scaffold.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/core/theme/app_theme_assets.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
@@ -22,6 +23,8 @@ import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/addre
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/synastry_screen.dart';
+
+import '../test/presentation/synastry/support/synastry_auth_bloc.dart';
 
 /// Captures the Synastry tab states on a real device so they can be compared
 /// against the cached Flow F frames. Every value is a fixed fixture: no
@@ -46,13 +49,43 @@ void main() {
     await tester.pumpAndSettle();
     await binding.takeScreenshot('synastry_f02a_sheet');
   });
+
+  testWidgets('keeps the focused profile field above the keyboard inset', (
+    tester,
+  ) async {
+    await _pump(tester, _Repository());
+    await tester.tap(find.byKey(SynastryKey.addProfile));
+    await tester.pumpAndSettle();
+
+    final field = find.byKey(SynastryKey.profileBirthCity);
+    await tester.tap(field);
+
+    final view = tester.view;
+    const keyboardHeight = 300.0;
+    view.viewInsets = FakeViewPadding(
+      bottom: keyboardHeight * view.devicePixelRatio,
+    );
+    addTearDown(view.resetViewInsets);
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pump(const Duration(milliseconds: 150));
+
+    final keyboardInset = view.viewInsets.bottom / view.devicePixelRatio;
+    final screenHeight = view.physicalSize.height / view.devicePixelRatio;
+    expect(
+      tester.getRect(field).bottom,
+      lessThanOrEqualTo(screenHeight - keyboardInset + 1),
+      reason: 'the focused field must remain above the keyboard inset',
+    );
+  });
 }
 
 Future<void> _pump(WidgetTester tester, _Repository repository) async {
   final bloc = SynastryWorkflowBloc(repository);
   final search = AddressSearchBloc(_BirthPlaces());
+  final auth = SynastryAuthBloc();
   addTearDown(bloc.close);
   addTearDown(search.close);
+  addTearDown(auth.close);
   await tester.pumpWidget(
     ScreenUtilPlusInit(
       designSize: const Size(390, 844),
@@ -64,6 +97,7 @@ Future<void> _pump(WidgetTester tester, _Repository repository) async {
         supportedLocales: AppLocalizations.supportedLocales,
         home: MultiBlocProvider(
           providers: [
+            BlocProvider<AuthBloc>.value(value: auth),
             BlocProvider.value(value: bloc),
             BlocProvider.value(value: search),
           ],

@@ -16,6 +16,7 @@ class SettingsTile extends StatelessWidget {
     this.switchValue,
     this.onSwitchChanged,
     this.switchKey,
+    this.subtitleKey,
     super.key,
   });
 
@@ -40,6 +41,9 @@ class SettingsTile extends StatelessWidget {
 
   /// Key for the switch itself, supplied by the owning feature for tests.
   final Key? switchKey;
+
+  /// Key for the subtitle, supplied by the owning feature for tests.
+  final Key? subtitleKey;
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +75,7 @@ class SettingsTile extends StatelessWidget {
                 title: title,
                 subtitle: subtitle,
                 titleColor: titleColor,
+                subtitleKey: subtitleKey,
               ),
             ),
 
@@ -106,11 +111,13 @@ class _SettingsTileContent extends StatelessWidget {
     required this.title,
     required this.titleColor,
     this.subtitle,
+    this.subtitleKey,
   });
 
   final String title;
   final String? subtitle;
   final Color titleColor;
+  final Key? subtitleKey;
 
   @override
   Widget build(BuildContext context) {
@@ -133,6 +140,7 @@ class _SettingsTileContent extends StatelessWidget {
           4.verticalSpace,
           Text(
             subtitle!,
+            key: subtitleKey,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: context.textTheme.body.text5.regular.copyWith(

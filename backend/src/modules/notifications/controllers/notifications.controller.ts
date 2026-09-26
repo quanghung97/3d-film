@@ -28,11 +28,14 @@ import {
 import { PaginationQueryDto, PaginatedResponseDto } from '@common/dto';
 import { DeviceTokenService } from '../services/device-token.service';
 import { NotificationService } from '../services/notification.service';
+import { NotificationPreferenceService } from '../services/notification-preference.service';
 import {
   NotificationDto,
   NotificationBadgeDto,
+  NotificationPreferencesDto,
   RegisterDeviceTokenDto,
   UnregisterDeviceTokenDto,
+  UpdateNotificationPreferencesDto,
 } from '../dto';
 
 @ApiTags('Notifications')
@@ -43,7 +46,34 @@ export class NotificationsController {
   constructor(
     private readonly deviceTokenService: DeviceTokenService,
     private readonly notificationService: NotificationService,
+    private readonly notificationPreferenceService: NotificationPreferenceService,
   ) {}
+
+  @Get('preferences')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Get account-level push notification preferences' })
+  @ApiResponse({ status: 200, description: 'Push notification preferences' })
+  @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
+  getPreferences(
+    @CurrentUserId() userId: string,
+  ): Promise<NotificationPreferencesDto> {
+    return this.notificationPreferenceService.get(userId);
+  }
+
+  @Patch('preferences')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Update account-level push notification preferences',
+  })
+  @ApiResponse({ status: 200, description: 'Push notification preferences' })
+  @ApiResponse({ status: 400, description: 'Invalid request body' })
+  @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
+  updatePreferences(
+    @CurrentUserId() userId: string,
+    @Body() dto: UpdateNotificationPreferencesDto,
+  ): Promise<NotificationPreferencesDto> {
+    return this.notificationPreferenceService.update(userId, dto);
+  }
 
   @Post('device-tokens')
   @HttpCode(HttpStatus.CREATED)

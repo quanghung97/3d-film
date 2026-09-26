@@ -3413,6 +3413,48 @@ abstract class AppLocalizations {
   /// **'Astrology System'**
   String get settingsAstrologySystemTitle;
 
+  /// Title for the notification permission setting in profile preferences
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get settingsNotificationsTitle;
+
+  /// No description provided for @settingsNotificationsStatusChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get settingsNotificationsStatusChecking;
+
+  /// No description provided for @settingsNotificationsStatusEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled'**
+  String get settingsNotificationsStatusEnabled;
+
+  /// No description provided for @settingsNotificationsStatusProvisional.
+  ///
+  /// In en, this message translates to:
+  /// **'Provisional'**
+  String get settingsNotificationsStatusProvisional;
+
+  /// No description provided for @settingsNotificationsStatusNotDetermined.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get settingsNotificationsStatusNotDetermined;
+
+  /// No description provided for @settingsNotificationsStatusDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get settingsNotificationsStatusDisabled;
+
+  /// No description provided for @settingsNotificationsStatusUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get settingsNotificationsStatusUnavailable;
+
   /// No description provided for @westernDescription.
   ///
   /// In en, this message translates to:
@@ -3658,6 +3700,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not now'**
   String get locationPermissionSettingsDismiss;
+
+  /// No description provided for @notificationPermissionSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications'**
+  String get notificationPermissionSettingsTitle;
+
+  /// No description provided for @notificationPermissionSettingsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for Lifelight. Turn them on in Settings to stay up to date.'**
+  String get notificationPermissionSettingsDescription;
+
+  /// No description provided for @notificationPermissionSettingsOpenAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get notificationPermissionSettingsOpenAction;
 
   /// Top-bar title on every Flow E screen (Figma copy)
   ///

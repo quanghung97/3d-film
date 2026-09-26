@@ -1737,6 +1737,16 @@
   "@settingsAstrologySystemTitle": {
     "description": "Tiêu đề cho phần chọn hệ thống chiêm tinh trong cài đặt"
   },
+  "settingsNotificationsTitle": "Thông báo",
+  "@settingsNotificationsTitle": {
+    "description": "Tiêu đề cho cài đặt quyền thông báo trong phần tùy chọn hồ sơ"
+  },
+  "settingsNotificationsStatusChecking": "Đang kiểm tra…",
+  "settingsNotificationsStatusEnabled": "Đã bật",
+  "settingsNotificationsStatusProvisional": "Tạm thời",
+  "settingsNotificationsStatusNotDetermined": "Chưa thiết lập",
+  "settingsNotificationsStatusDisabled": "Đã tắt",
+  "settingsNotificationsStatusUnavailable": "Không khả dụng",
   "westernDescription": "Chiêm tinh phương Tây, tập trung vào bản sắc cá nhân, cảm xúc, các mối quan hệ và cách các hành tinh tương tác trong lá số",
   "vedicDescription": "Chiêm tinh Vệ Đà (Jyotish), tập trung vào Nakshatra, Dasha, các chu kỳ cuộc đời và thời điểm những chủ đề quan trọng có xu hướng nổi bật",
   "settingsReadingVoiceTitle": "Giọng đọc",
@@ -1778,6 +1788,9 @@
   "locationPermissionSettingsDescription": "Lifelight chưa được cấp quyền vị trí. Hãy bật trong Cài đặt để nội dung phản ánh đúng nơi bạn đang ở.",
   "locationPermissionSettingsOpenAction": "Mở Cài đặt",
   "locationPermissionSettingsDismiss": "Để sau",
+  "notificationPermissionSettingsTitle": "Bật thông báo",
+  "notificationPermissionSettingsDescription": "Thông báo của Lifelight đang tắt. Hãy bật trong Cài đặt để không bỏ lỡ cập nhật.",
+  "notificationPermissionSettingsOpenAction": "Mở Cài đặt",
   "rectificationScreenTitle": "Dò lại giờ sinh",
   "rectificationIntroParagraph1": "Giờ sinh chính xác giúp tăng độ chính xác của lá số và Bản đồ cuộc đời (Life Map).",
   "rectificationIntroParagraph2": "AI sẽ đối chiếu các mốc sự kiện quan trọng trong quá khứ để ước tính thời điểm sinh phù hợp nhất.",

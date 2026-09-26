@@ -81,11 +81,22 @@ void main() {
 
     final scrollable = find.byKey(NotificationKey.detailScrollable);
     expect(scrollable, findsOneWidget);
+    expect(
+      tester.widget<SingleChildScrollView>(scrollable).physics,
+      isA<ClampingScrollPhysics>(),
+    );
+    final bannerTop = tester
+        .getTopLeft(find.byKey(NotificationKey.detailBanner))
+        .dy;
 
     final before = tester.getTopLeft(find.byKey(NotificationKey.detailBody)).dy;
     await tester.drag(scrollable, const Offset(0, -220));
     await tester.pumpAndSettle();
 
+    expect(
+      tester.getTopLeft(find.byKey(NotificationKey.detailBanner)).dy,
+      moreOrLessEquals(bannerTop, epsilon: 1),
+    );
     expect(
       tester.getTopLeft(find.byKey(NotificationKey.detailBody)).dy,
       lessThan(before),

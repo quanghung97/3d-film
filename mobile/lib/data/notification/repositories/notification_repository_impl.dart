@@ -3,6 +3,7 @@ import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/data/core/api_response_extensions.dart';
 import 'package:lifelight/data/notification/apis/notification_api.dart';
 import 'package:lifelight/data/notification/models/requests/register_device_token_request.dart';
+import 'package:lifelight/data/notification/models/requests/update_notification_preferences_request.dart';
 import 'package:lifelight/data/notification/models/requests/unregister_device_token_request.dart';
 import 'package:lifelight/data/notification/models/responses/notification_response.dart';
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
@@ -47,6 +48,28 @@ class NotificationRepositoryImpl implements INotificationRepository {
   Future<void> markRead(String notificationId) async {
     try {
       await _api.markRead(notificationId);
+    } catch (error, stackTrace) {
+      throw ApiException.error(error, stackTrace);
+    }
+  }
+
+  @override
+  Future<bool> getPushNotificationsEnabled() async {
+    try {
+      return (await _api.getPreferences())
+          .requireData()
+          .pushNotificationsEnabled;
+    } catch (error, stackTrace) {
+      throw ApiException.error(error, stackTrace);
+    }
+  }
+
+  @override
+  Future<bool> setPushNotificationsEnabled(bool enabled) async {
+    try {
+      return (await _api.updatePreferences(
+        UpdateNotificationPreferencesRequest(pushNotificationsEnabled: enabled),
+      )).requireData().pushNotificationsEnabled;
     } catch (error, stackTrace) {
       throw ApiException.error(error, stackTrace);
     }

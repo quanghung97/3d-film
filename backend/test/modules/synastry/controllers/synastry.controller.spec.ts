@@ -39,7 +39,7 @@ describe('SynastryController', () => {
         turnsRemaining: 0,
         turnGrant: 1,
         profilesUsed: 0,
-        profileCap: 1,
+        profileCap: 5,
         tier: 'free',
         canCreateProfile: true,
         contentLocked: false,

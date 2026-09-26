@@ -32,20 +32,14 @@ void main() {
 
   test('a failed registration never escapes to the caller', () async {
     // Push is best effort: a backend fault must not break sign-in.
-    final service = _service(
-      token: 'tok-1',
-      repository: _FailingRepository(),
-    );
+    final service = _service(token: 'tok-1', repository: _FailingRepository());
 
     await expectLater(service.registerCurrentToken(), completes);
   });
 
   test('a failed unregistration never escapes to the caller', () async {
     // The session is going away regardless; the server prunes the dead row.
-    final service = _service(
-      token: 'tok-1',
-      repository: _FailingRepository(),
-    );
+    final service = _service(token: 'tok-1', repository: _FailingRepository());
 
     await expectLater(service.unregisterCurrentToken(), completes);
   });
@@ -76,6 +70,26 @@ void main() {
       ).routeFromMessage(
         const RemoteMessage(data: {'type': 'aha-moment-ready'}),
       );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(_ahaKey), findsOneWidget);
+    });
+
+    testWidgets('does not stack duplicate deliveries while the route is open', (
+      tester,
+    ) async {
+      final router = _router();
+      addTearDown(router.dispose);
+      await tester.pumpWidget(_app(router));
+      await tester.pumpAndSettle();
+
+      final service = _service(
+        token: 'tok-1',
+        repository: _RecordingRepository(),
+      );
+      const message = RemoteMessage(data: {'type': 'aha-moment-ready'});
+      service.routeFromMessage(message);
+      service.routeFromMessage(message);
       await tester.pumpAndSettle();
 
       expect(find.byKey(_ahaKey), findsOneWidget);
@@ -117,26 +131,29 @@ void main() {
   });
 
   group('foregroundPushData', () {
-    test('publishes the data payload of a message received in foreground', () async {
-      final service = _service(
-        token: 'tok-1',
-        repository: _RecordingRepository(),
-      );
-      final received = <Map<String, dynamic>>[];
-      final sub = service.foregroundPushData.listen(received.add);
+    test(
+      'publishes the data payload of a message received in foreground',
+      () async {
+        final service = _service(
+          token: 'tok-1',
+          repository: _RecordingRepository(),
+        );
+        final received = <Map<String, dynamic>>[];
+        final sub = service.foregroundPushData.listen(received.add);
 
-      service.handleForegroundMessage(
-        const RemoteMessage(
-          data: {'type': 'synastry-answered', 'turnId': 't1'},
-        ),
-      );
-      await Future<void>.delayed(Duration.zero);
+        service.handleForegroundMessage(
+          const RemoteMessage(
+            data: {'type': 'synastry-answered', 'turnId': 't1'},
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
 
-      expect(received, [
-        {'type': 'synastry-answered', 'turnId': 't1'},
-      ]);
-      await sub.cancel();
-    });
+        expect(received, [
+          {'type': 'synastry-answered', 'turnId': 't1'},
+        ]);
+        await sub.cancel();
+      },
+    );
 
     test('supports more than one subscriber at once', () async {
       final service = _service(
@@ -198,10 +215,8 @@ final class _TestablePushNotificationService extends PushNotificationService {
 PushNotificationService _service({
   required String? token,
   required INotificationRepository repository,
-}) => _TestablePushNotificationService(
-  _FakeMessaging(token: token),
-  repository,
-);
+}) =>
+    _TestablePushNotificationService(_FakeMessaging(token: token), repository);
 
 final class _FakeMessaging implements FirebaseMessaging {
   _FakeMessaging({required this.token});
@@ -239,6 +254,12 @@ final class _RecordingRepository implements INotificationRepository {
   final unregistered = <String>[];
 
   @override
+  Future<bool> getPushNotificationsEnabled() async => true;
+
+  @override
+  Future<bool> setPushNotificationsEnabled(bool enabled) async => enabled;
+
+  @override
   Future<void> registerDeviceToken({
     required String token,
     required DevicePlatform platform,
@@ -258,10 +279,8 @@ final class _RecordingRepository implements INotificationRepository {
   Future<NotificationPageEntity> getFeed({
     int page = 1,
     int limit = INotificationRepository.defaultPageSize,
-  }) async => const NotificationPageEntity(
-    notifications: [],
-    hasNextPage: false,
-  );
+  }) async =>
+      const NotificationPageEntity(notifications: [], hasNextPage: false);
 
   @override
   Future<void> markRead(String notificationId) async {}

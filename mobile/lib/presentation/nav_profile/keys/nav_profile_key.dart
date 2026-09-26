@@ -3,6 +3,49 @@ import 'package:flutter/foundation.dart';
 /// Widget test keys for the `nav_profile` feature. One key utility per
 /// feature — see `.agents/rules/testing.md`.
 abstract final class NavProfileKey {
+  // -- astrology system preference ------------------------------------------
+  static const astrologySystemSheet = ValueKey<String>(
+    'profile.astrologySystemSheet',
+  );
+  static const astrologyWesternOption = ValueKey<String>(
+    'profile.astrologyWesternOption',
+  );
+  static const astrologyWesternSurface = ValueKey<String>(
+    'profile.astrologyWesternSurface',
+  );
+  static const astrologyVedicOption = ValueKey<String>(
+    'profile.astrologyVedicOption',
+  );
+  static const astrologyVedicSurface = ValueKey<String>(
+    'profile.astrologyVedicSurface',
+  );
+  static const astrologyVedicOverlay = ValueKey<String>(
+    'profile.astrologyVedicOverlay',
+  );
+  static const astrologyVedicLock = ValueKey<String>(
+    'profile.astrologyVedicLock',
+  );
+  static const astrologyVedicTitle = ValueKey<String>(
+    'profile.astrologyVedicTitle',
+  );
+
+  // -- notification permission ---------------------------------------------
+  static const notificationOption = ValueKey<String>(
+    'profile.notificationOption',
+  );
+  static const notificationSwitch = ValueKey<String>(
+    'profile.notificationSwitch',
+  );
+  static const notificationStatus = ValueKey<String>(
+    'profile.notificationStatus',
+  );
+  static const notificationSettingsDialog = ValueKey<String>(
+    'profile.notificationSettingsDialog',
+  );
+  static const notificationSettingsOpen = ValueKey<String>(
+    'profile.notificationSettingsOpen',
+  );
+
   // -- change journal PIN (UC-JOUR-W-03) ------------------------------------
   static const changePinScreen = ValueKey<String>('profile.changePinScreen');
   static const changePinBackButton = ValueKey<String>(
