@@ -154,6 +154,14 @@
   "@homeGreetingFallback": {
     "description": "Lời chào Trang chủ khi chưa có tên hồ sơ"
   },
+  "homeTransitEmpty": "Hiện chưa có vận trình nào. Hãy thử tải lại sau.",
+  "@homeTransitEmpty": {
+    "description": "Home transit message when the feed contains no event or aspect rows"
+  },
+  "homeTransitLoadFailed": "Không thể tải tổng quan vận trình. Vui lòng thử lại.",
+  "@homeTransitLoadFailed": {
+    "description": "Home transit message when the feed request fails; a retry button follows"
+  },
   "homeTransitOverviewTitle": "Tổng quan vận trình",
   "@homeTransitOverviewTitle": {
     "description": "Tiêu đề ruy-băng phía trên danh sách vận trình ở Trang chủ"

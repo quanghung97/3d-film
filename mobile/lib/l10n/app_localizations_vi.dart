@@ -26,6 +26,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeGreetingFallback => 'Xin chào!';
 
   @override
+  String get homeTransitEmpty =>
+      'Hiện chưa có vận trình nào. Hãy thử tải lại sau.';
+
+  @override
+  String get homeTransitLoadFailed =>
+      'Không thể tải tổng quan vận trình. Vui lòng thử lại.';
+
+  @override
   String get homeTransitOverviewTitle => 'Tổng quan vận trình';
 
   @override

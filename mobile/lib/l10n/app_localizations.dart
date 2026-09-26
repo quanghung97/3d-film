@@ -128,6 +128,18 @@ abstract class AppLocalizations {
   /// **'Hello!'**
   String get homeGreetingFallback;
 
+  /// Home transit message when the feed contains no event or aspect rows
+  ///
+  /// In en, this message translates to:
+  /// **'No transits to show right now. Try loading again later.'**
+  String get homeTransitEmpty;
+
+  /// Home transit message when the feed request fails; a retry button follows
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load the transit overview. Please try again.'**
+  String get homeTransitLoadFailed;
+
   /// Ribbon heading above the Home transit list
   ///
   /// In en, this message translates to:

@@ -26,6 +26,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeGreetingFallback => 'Hello!';
 
   @override
+  String get homeTransitEmpty =>
+      'No transits to show right now. Try loading again later.';
+
+  @override
+  String get homeTransitLoadFailed =>
+      'We couldn\'t load the transit overview. Please try again.';
+
+  @override
   String get homeTransitOverviewTitle => 'Transit overview';
 
   @override

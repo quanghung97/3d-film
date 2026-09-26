@@ -94,6 +94,46 @@ void main() {
     expect(repository.getTurnCalls, 1);
   });
 
+  testWidgets('same turn from a push and in-app entry opens one destination', (
+    tester,
+  ) async {
+    final repository = _Repository(
+      currentTurn: _turn(SynastryTurnStatus.answeredSealed),
+    );
+    final router = _router();
+    addTearDown(router.dispose);
+    await tester.pumpWidget(_app(router));
+    await tester.pumpAndSettle();
+
+    final service = NotificationNavigationService(repository);
+    final context = tester.element(find.byKey(_homeKey));
+    unawaited(
+      service.followPushData(context, const {
+        'type': 'synastry-answered',
+        'turnId': 't1',
+        'notificationId': 'n-push',
+      }),
+    );
+    unawaited(
+      service.followNotification(
+        context,
+        NotificationEntity(
+          id: 'n-feed',
+          type: NotificationType.synastryAnswered,
+          title: 'Synastry ready',
+          body: 'Open your reading',
+          createdAt: DateTime.utc(2026, 9, 25),
+          data: const {'turnId': 't1'},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(_sealedKey), findsOneWidget);
+    expect(repository.getTurnCalls, 1);
+    expect(router.routerDelegate.currentConfiguration.matches.length, 2);
+  }, timeout: const Timeout(Duration(seconds: 10)));
+
   testWidgets('an in-app synastry notification uses the same status routing', (
     tester,
   ) async {

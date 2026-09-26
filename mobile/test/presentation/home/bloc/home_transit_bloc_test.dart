@@ -162,8 +162,7 @@ void main() {
       await bloc.close();
     });
 
-    test('reports a failure without events, so Home hides the section rather '
-        'than showing a half-built list', () async {
+    test('reports a failure without events for Home to show retry', () async {
       final repository = FakeTransitRepository()
         ..failure = ApiException.customError(errorMessage: 'boom');
       final bloc = HomeTransitBloc(repository);

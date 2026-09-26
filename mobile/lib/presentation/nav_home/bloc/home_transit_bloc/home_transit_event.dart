@@ -6,7 +6,7 @@ sealed class HomeTransitEvent with _$HomeTransitEvent {
   const factory HomeTransitEvent.started(AstrologyMode mode) =
       HomeTransitStarted;
 
-  /// Reloads the transit feed after a pull-to-refresh gesture.
+  /// Reloads the transit feed after pull-to-refresh or an empty/failure retry.
   const factory HomeTransitEvent.refreshed(AstrologyMode mode) =
       HomeTransitRefreshed;
 }

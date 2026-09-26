@@ -6,6 +6,7 @@ import { SqsJob } from '@common/sqs/decorators';
 import { SqsJobHandler } from '@common/sqs/interfaces';
 import { FirebaseService } from '@common/firebase/firebase.service';
 import { DeviceTokenService } from '@/modules/notifications/services/device-token.service';
+import { NotificationType } from '@common/enums/notification-type.enum';
 import { NotificationPreferenceService } from '@/modules/notifications/services/notification-preference.service';
 
 const DEAD_TOKEN_CODES = new Set([
@@ -112,10 +113,17 @@ export class SendNotificationJob implements SqsJobHandler {
     const title = i18n.translate<string, string>(titleKey, { lang, args });
     const body = i18n.translate<string, string>(bodyKey, { lang, args });
 
-    // 2. Check the account-level preference before loading device tokens. The
-    // preference is read here, not only when queuing, so queued jobs respect a
-    // later opt-out.
-    if (!(await notificationPreferenceService.canReceivePush(userId))) return;
+    // Synastry resolution is a turn-completion signal for the pending screen,
+    // not an optional engagement alert. Other pushes still respect opt-out.
+    const turnResolution =
+      data?.type === NotificationType.SYNASTRY_ANSWERED ||
+      data?.type === NotificationType.SYNASTRY_FAILED;
+    if (
+      !turnResolution &&
+      !(await notificationPreferenceService.canReceivePush(userId))
+    ) {
+      return;
+    }
 
     // 3. Load device tokens — the delivery "address book".
     const deviceTokens = await deviceTokenService.findByUser(userId);

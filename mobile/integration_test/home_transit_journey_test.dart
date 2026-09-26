@@ -199,8 +199,10 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('hides the section on a genuinely empty feed', (tester) async {
-    await register(
+  testWidgets('an empty feed can be retried into rendered rows', (
+    tester,
+  ) async {
+    final api = await register(
       FakeTransitApi(
         payload: FakeTransitApi.latestPayload(events: [], aspects: []),
       ),
@@ -209,22 +211,45 @@ void main() {
     await tester.pumpWidget(_harness());
     await tester.pumpAndSettle();
 
-    expect(find.byKey(HomeKey.transitOverviewBanner), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
+    expect(find.byKey(HomeKey.transitOverviewBanner), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitStatusMessage)).data,
+      'No transits to show right now. Try loading again later.',
+    );
+    api.payload = FakeTransitApi.latestPayload();
+    await tester.tap(find.byKey(HomeKey.transitRetryButton));
+    await tester.pumpAndSettle();
 
-  testWidgets('hides the section when the read fails, without surfacing an '
-      'error where a reading belongs', (tester) async {
-    await register(
+    expect(api.callCount, 2);
+    expect(find.byKey(HomeKey.transitStatusMessage), findsNothing);
+    expect(find.byKey(HomeKey.transitCard('evt-moon')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 30)));
+
+  testWidgets('failed network read can be retried through real mapping', (
+    tester,
+  ) async {
+    final api = await register(
       FakeTransitApi(error: ApiException.customError(errorMessage: 'boom')),
     );
 
     await tester.pumpWidget(_harness());
     await tester.pumpAndSettle();
 
-    expect(find.byKey(HomeKey.transitOverviewBanner), findsNothing);
+    expect(find.byKey(HomeKey.transitOverviewBanner), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitStatusMessage)).data,
+      "We couldn't load the transit overview. Please try again.",
+    );
+    api.error = null;
+    await tester.tap(find.byKey(HomeKey.transitRetryButton));
+    await tester.pumpAndSettle();
+
+    expect(api.callCount, 2);
+    expect(find.byKey(HomeKey.transitStatusMessage), findsNothing);
+    expect(find.byKey(HomeKey.transitCard('evt-moon')), findsOneWidget);
     expect(tester.takeException(), isNull);
-  });
+  }, timeout: const Timeout(Duration(seconds: 30)));
 
   testWidgets('reads the feed once per mount, not once per rebuild', (
     tester,
@@ -256,7 +281,7 @@ Widget _harness({ThemeData? theme, Locale? locale}) => ScreenUtilPlusInit(
           create: (_) =>
               sl<HomeTransitBloc>()
                 ..add(const HomeTransitEvent.started(AstrologyMode.western)),
-          child: const HomeTransitOverview(),
+          child: const HomeTransitOverview(mode: AstrologyMode.western),
         ),
       ),
     ),

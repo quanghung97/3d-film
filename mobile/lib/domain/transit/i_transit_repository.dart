@@ -15,6 +15,6 @@ abstract interface class ITransitRepository {
   /// splitting this into two reads would fetch the same fortnight twice.
   ///
   /// An empty feed is a valid answer, not a failure: it legitimately has
-  /// nothing to report, and Home hides the section rather than erroring.
+  /// nothing to report, and Home offers a retry without treating it as an error.
   Future<TransitFeed> loadLatest(AstrologyMode mode);
 }

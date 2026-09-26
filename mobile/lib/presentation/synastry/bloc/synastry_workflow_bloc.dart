@@ -84,6 +84,7 @@ class SynastryWorkflowBloc
   var _loadVersion = 0;
   Timer? _pendingPollTimer;
   var _pendingPollCount = 0;
+  bool _pendingReadInFlight = false;
 
   /// Foreground pushes, listened to for the bloc's whole lifetime rather than
   /// only around a pending turn: [_onForegroundPush] is a cheap no-op with no
@@ -385,6 +386,8 @@ class SynastryWorkflowBloc
       _stopPendingPoll();
       return;
     }
+    if (_pendingReadInFlight) return;
+    _pendingReadInFlight = true;
     try {
       final turn = await _repository.getTurn(pending.id);
       if (emit.isDone || isClosed) return;
@@ -395,6 +398,8 @@ class SynastryWorkflowBloc
       emit(state.copyWith(pendingTurn: turn));
     } on Object {
       // Keep polling; the next tick retries.
+    } finally {
+      _pendingReadInFlight = false;
     }
   }
 

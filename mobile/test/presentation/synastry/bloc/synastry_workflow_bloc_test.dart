@@ -112,31 +112,27 @@ void main() {
     timeout: const Timeout(Duration(seconds: 75)),
   );
 
-  test(
-    'stops polling once the bloc is closed',
-    () async {
-      final repository = _SynastryRepository();
-      final bloc = SynastryWorkflowBloc(repository);
-      bloc.add(const SynastryWorkflowEvent.started());
-      await bloc.stream.firstWhere((state) => state.status.isSuccess);
+  test('stops polling once the bloc is closed', () async {
+    final repository = _SynastryRepository();
+    final bloc = SynastryWorkflowBloc(repository);
+    bloc.add(const SynastryWorkflowEvent.started());
+    await bloc.stream.firstWhere((state) => state.status.isSuccess);
 
-      bloc
-        ..add(const SynastryWorkflowEvent.profileSelected('p1'))
-        ..add(
-          const SynastryWorkflowEvent.intentSelected(
-            SynastryRelationshipIntent.love,
-          ),
-        )
-        ..add(const SynastryWorkflowEvent.submissionRequested());
-      await bloc.stream.firstWhere((state) => state.pendingTurn != null);
-      await bloc.close();
+    bloc
+      ..add(const SynastryWorkflowEvent.profileSelected('p1'))
+      ..add(
+        const SynastryWorkflowEvent.intentSelected(
+          SynastryRelationshipIntent.love,
+        ),
+      )
+      ..add(const SynastryWorkflowEvent.submissionRequested());
+    await bloc.stream.firstWhere((state) => state.pendingTurn != null);
+    await bloc.close();
 
-      final callsAtClose = repository.getTurnCalls;
-      await Future<void>.delayed(const Duration(seconds: 4));
-      expect(repository.getTurnCalls, callsAtClose);
-    },
-    timeout: const Timeout(Duration(seconds: 20)),
-  );
+    final callsAtClose = repository.getTurnCalls;
+    await Future<void>.delayed(const Duration(seconds: 4));
+    expect(repository.getTurnCalls, callsAtClose);
+  }, timeout: const Timeout(Duration(seconds: 20)));
 
   test(
     'loads profiles and wallet together, defaulting to western and 3y',
@@ -235,10 +231,67 @@ void main() {
         // as a direct reaction to the push, not to the periodic 3s timer.
         await Future<void>.delayed(Duration.zero);
 
-        expect(bloc.state.pendingTurn?.status, SynastryTurnStatus.answeredSealed);
+        expect(
+          bloc.state.pendingTurn?.status,
+          SynastryTurnStatus.answeredSealed,
+        );
         expect(repository.getTurnCalls, 1);
         await bloc.close();
       },
+    );
+
+    test(
+      'a foreground push and poll resolving together emit one completion',
+      () async {
+        final repository = _SynastryRepository();
+        final gate = Completer<SynastryTurn>();
+        repository.getTurnFuture = gate.future;
+        final push = _FakePushNotificationService();
+        final bloc = SynastryWorkflowBloc(
+          repository,
+          pushNotificationService: push,
+        );
+        bloc.add(const SynastryWorkflowEvent.started());
+        await bloc.stream.firstWhere((state) => state.status.isSuccess);
+        bloc
+          ..add(const SynastryWorkflowEvent.profileSelected('p1'))
+          ..add(
+            const SynastryWorkflowEvent.intentSelected(
+              SynastryRelationshipIntent.love,
+            ),
+          )
+          ..add(const SynastryWorkflowEvent.submissionRequested());
+        await bloc.stream.firstWhere((state) => state.pendingTurn != null);
+
+        final completions = <SynastryWorkflowState>[];
+        final subscription = bloc.stream.listen((state) {
+          if (state.pendingTurn?.status == SynastryTurnStatus.answeredSealed) {
+            completions.add(state);
+          }
+        });
+        bloc.add(const SynastryWorkflowEvent.pendingTurnPolled());
+        push.emit({'type': 'synastry-answered', 'turnId': 't1'});
+        await Future<void>.delayed(Duration.zero);
+        expect(repository.getTurnCalls, 1);
+        gate.complete(
+          SynastryTurn(
+            id: 't1',
+            profileId: 'p1',
+            relationshipIntent: SynastryRelationshipIntent.love,
+            astrologyMode: AstrologyMode.western,
+            dashaWindowPreset: SynastryWindowPreset.threeYears,
+            status: SynastryTurnStatus.answeredSealed,
+            createdAt: DateTime.utc(2026, 9, 23),
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+
+        expect(completions, hasLength(1));
+        bloc.add(const SynastryWorkflowEvent.submissionHandled());
+        await subscription.cancel();
+        await bloc.close();
+      },
+      timeout: const Timeout(Duration(seconds: 10)),
     );
 
     test('a push for a different turn is ignored', () async {
@@ -332,6 +385,7 @@ final class _SynastryRepository implements ISynastryRepository {
   String? lastSubmittedProfileId;
   int getTurnCalls = 0;
   List<SynastryTurn>? getTurnResults;
+  Future<SynastryTurn>? getTurnFuture;
   Future<SynastryTurn>? submitFuture;
   Future<List<SynastryProfile>>? firstProfiles;
   SynastryRelationshipIntent? lastIntent;
@@ -429,6 +483,7 @@ final class _SynastryRepository implements ISynastryRepository {
   @override
   Future<SynastryTurn> getTurn(String turnId) async {
     getTurnCalls++;
+    if (getTurnFuture != null) return getTurnFuture!;
     final queued = getTurnResults;
     if (queued != null && queued.isNotEmpty) return queued.removeAt(0);
     return turn;

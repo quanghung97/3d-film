@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
+import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
+import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_theme_assets.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_display.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/transit/entities/transit_aspect.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
 import 'package:lifelight/domain/transit/entities/western_equivalent_aspect_type.dart';
@@ -28,29 +32,56 @@ import 'package:lifelight/shared/extensions/num_extensions.dart';
 /// row's reading line is a fixed phrase chosen by event type and its trailing
 /// time is formatted against the device locale.
 class HomeTransitOverview extends StatelessWidget {
-  const HomeTransitOverview({super.key});
+  const HomeTransitOverview({required this.mode, super.key});
+
+  final AstrologyMode mode;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     // Nakshatras and padas are vedic concepts; a western reader has no name
     // for them, so the same feed is described in different terms per mode.
-    final mode = context.appThemeAssets.mode;
+    final displayMode = context.appThemeAssets.mode;
 
     return BlocBuilder<HomeTransitBloc, HomeTransitState>(
       builder: (context, state) {
-        // An empty or failed feed takes the section with it: a heading over
-        // nothing reads as a bug, and Home has other content to show
-        // (REQ-NEWS-001 `empty-state`).
-        if (state.isHidden) return const SizedBox.shrink();
-
         return Column(
           children: [
             HomeTransitRibbon(title: l10n.homeTransitOverviewTitle),
             SizedBox(height: AppSpacing.md),
             if (state.isBusy)
               const AppCardShimmers()
-            else
+            else if (state.status == AppBlocStatus.failure ||
+                (state.events.isEmpty && state.aspects.isEmpty))
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xl,
+                  vertical: AppSpacing.xxl,
+                ),
+                child: Column(
+                  children: [
+                    Text(
+                      state.status == AppBlocStatus.failure
+                          ? l10n.homeTransitLoadFailed
+                          : l10n.homeTransitEmpty,
+                      key: HomeKey.transitStatusMessage,
+                      textAlign: TextAlign.center,
+                      style: context.textTheme.body.text4Intrinsic.copyWith(
+                        color: context.appColors.text.base.whiteSecondary,
+                      ),
+                    ),
+                    SizedBox(height: AppSpacing.md),
+                    AppButton(
+                      buttonKey: HomeKey.transitRetryButton,
+                      label: l10n.tryAgain,
+                      onPressed: () => context.read<HomeTransitBloc>().add(
+                        HomeTransitEvent.refreshed(mode),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else ...[
               for (final event in state.events) ...[
                 HomeTransitCard(
                   cardKey: HomeKey.transitCard(event.id),
@@ -58,20 +89,20 @@ class HomeTransitOverview extends StatelessWidget {
                   subtitleKey: HomeKey.transitCardSubtitle(event.id),
                   timingKey: HomeKey.transitCardTiming(event.id),
                   title: l10n.homeTransitTitle(
-                    event.planet.displayName(l10n, mode: mode),
-                    event.positionIn(l10n, mode),
+                    event.planet.displayName(l10n, mode: displayMode),
+                    event.positionIn(l10n, displayMode),
                   ),
-                  subtitle: event.reading(l10n, mode),
+                  subtitle: event.reading(l10n, displayMode),
                   timing: event.timing(locale: Localizations.localeOf(context)),
                   onTap: () => AppBottomSheet.show<void>(
                     context: context,
                     builder: (sheetContext) => TransitDetailBottomSheet(
                       event: event,
                       title: l10n.homeTransitTitle(
-                        event.planet.displayName(l10n, mode: mode),
-                        event.positionIn(l10n, mode),
+                        event.planet.displayName(l10n, mode: displayMode),
+                        event.positionIn(l10n, displayMode),
                       ),
-                      summary: event.detailSummary(l10n, mode),
+                      summary: event.detailSummary(l10n, displayMode),
                       timing: event.timing(
                         locale: Localizations.localeOf(context),
                       ),
@@ -81,11 +112,10 @@ class HomeTransitOverview extends StatelessWidget {
                 ),
                 SizedBox(height: AppSpacing.md),
               ],
-            // Aspects follow the events rather than interleaving by time:
-            // they answer a different question ("which planets are talking to
-            // each other") and a merged timeline would read as one list of
-            // unrelated facts.
-            if (!state.isBusy)
+              // Aspects follow the events rather than interleaving by time:
+              // they answer a different question ("which planets are talking to
+              // each other") and a merged timeline would read as one list of
+              // unrelated facts.
               for (final aspect in state.aspects) ...[
                 HomeTransitCard(
                   cardKey: HomeKey.transitAspectCard(aspect.identityKey),
@@ -98,13 +128,13 @@ class HomeTransitOverview extends StatelessWidget {
                   ),
                   title: aspect.title(
                     l10n,
-                    mode,
+                    displayMode,
                     locale: Localizations.localeOf(context),
                   ),
-                  subtitle: aspect.positions(l10n, mode),
+                  subtitle: aspect.positions(l10n, displayMode),
                   timing: aspect.timing(
                     l10n,
-                    mode,
+                    displayMode,
                     locale: Localizations.localeOf(context),
                   ),
                   onTap: () => AppBottomSheet.show<void>(
@@ -113,13 +143,13 @@ class HomeTransitOverview extends StatelessWidget {
                       aspect: aspect,
                       title: aspect.title(
                         l10n,
-                        mode,
+                        displayMode,
                         locale: Localizations.localeOf(context),
                       ),
-                      summary: aspect.positions(l10n, mode),
+                      summary: aspect.positions(l10n, displayMode),
                       timing: aspect.timing(
                         l10n,
-                        mode,
+                        displayMode,
                         locale: Localizations.localeOf(context),
                       ),
                       onClose: () => Navigator.of(sheetContext).pop(),
@@ -128,6 +158,7 @@ class HomeTransitOverview extends StatelessWidget {
                 ),
                 SizedBox(height: AppSpacing.md),
               ],
+            ],
           ],
         );
       },

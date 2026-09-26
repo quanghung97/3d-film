@@ -33,7 +33,9 @@ class NotificationNavigationService {
     context,
     type: notification.type,
     data: notification.data,
-    key: 'notification:${notification.id}',
+    key:
+        _turnKey(notification.type, notification.data) ??
+        'notification:${notification.id}',
     fallbackLocation: NotificationRouteMapper.locationFor(notification),
   );
 
@@ -47,7 +49,7 @@ class NotificationNavigationService {
       context,
       type: type,
       data: data,
-      key: _pushKey(data, type),
+      key: _turnKey(type, data) ?? _pushKey(data, type),
       fallbackLocation: NotificationRouteMapper.locationForPushData(data),
     );
   }
@@ -170,6 +172,15 @@ class NotificationNavigationService {
     return currentExtra is SynastryReadingArgs &&
         extra is SynastryReadingArgs &&
         currentExtra.turn.id == extra.turn.id;
+  }
+
+  String? _turnKey(NotificationType type, Map<String, dynamic>? data) {
+    if (type != NotificationType.synastryAnswered &&
+        type != NotificationType.synastryFailed) {
+      return null;
+    }
+    final turnId = NotificationRouteMapper.synastryTurnIdFor(data);
+    return turnId == null ? null : 'synastry:$turnId';
   }
 
   String _pushKey(Map<String, dynamic> data, NotificationType type) {

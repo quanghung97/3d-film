@@ -25,6 +25,14 @@
   "@homeGreetingFallback": {
     "description": "Home greeting used before a profile name is available"
   },
+  "homeTransitEmpty": "No transits to show right now. Try loading again later.",
+  "@homeTransitEmpty": {
+    "description": "Home transit message when the feed contains no event or aspect rows"
+  },
+  "homeTransitLoadFailed": "We couldn't load the transit overview. Please try again.",
+  "@homeTransitLoadFailed": {
+    "description": "Home transit message when the feed request fails; a retry button follows"
+  },
   "homeTransitOverviewTitle": "Transit overview",
   "@homeTransitOverviewTitle": {
     "description": "Ribbon heading above the Home transit list"

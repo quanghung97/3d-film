@@ -540,37 +540,121 @@ void main() {
     );
   });
 
-  testWidgets('hides the whole section on an empty feed, so Home does not '
-      'carry a heading with nothing under it', (tester) async {
+  testWidgets('shows shimmer on the first frame before the request starts', (
+    tester,
+  ) async {
     _setViewport(tester);
+    final gate = Completer<void>();
+    final repository = FakeTransitRepository()..pendingLoad = gate.future;
 
-    await tester.pumpWidget(
-      _harness(FakeTransitRepository(events: const [], aspects: const [])),
-    );
+    await tester.pumpWidget(_harness(repository));
+    expect(find.byKey(HomeKey.transitOverviewBanner), findsOneWidget);
+    expect(find.byKey(HomeKey.transitCardPlaceholder(0)), findsOneWidget);
+
+    gate.complete();
+    await tester.pump();
+  }, timeout: const Timeout(Duration(seconds: 10)));
+
+  testWidgets('empty feed shows a localized message and retry loads rows', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final repository = FakeTransitRepository(events: [], aspects: []);
+
+    await tester.pumpWidget(_harness(repository, locale: const Locale('vi')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(HomeKey.transitOverviewBanner), findsNothing);
+    expect(find.byKey(HomeKey.transitOverviewBanner), findsOneWidget);
     expect(find.byKey(HomeKey.transitCardPlaceholder(0)), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitStatusMessage)).data,
+      'Hiện chưa có vận trình nào. Hãy thử tải lại sau.',
+    );
+    expect(find.byKey(HomeKey.transitRetryButton), findsOneWidget);
 
-  testWidgets('hides the section when the feed fails, rather than showing an '
-      'error where a reading belongs', (tester) async {
+    repository.events = FakeTransitRepository.defaultEvents;
+    final gate = Completer<void>();
+    repository.pendingLoad = gate.future;
+    await tester.tap(find.byKey(HomeKey.transitRetryButton));
+    await tester.pump();
+    expect(find.byKey(HomeKey.transitCardPlaceholder(0)), findsOneWidget);
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(repository.loadCallCount, 2);
+    expect(find.byKey(HomeKey.transitStatusMessage), findsNothing);
+    expect(find.byKey(HomeKey.transitRetryButton), findsNothing);
+    expect(find.byKey(HomeKey.transitCard('evt-moon')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 10)));
+
+  testWidgets('retry uses the current Vedic mode and fits a narrow Vietnamese '
+      'screen at large text scale', (tester) async {
+    _setViewport(tester);
+    tester.view.physicalSize = const Size(320, 600);
+    final repository = FakeTransitRepository(events: [], aspects: []);
+
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(
+          size: Size(320, 600),
+          textScaler: TextScaler.linear(1.6),
+        ),
+        child: _harness(
+          repository,
+          theme: AppTheme.vedic,
+          locale: const Locale('vi'),
+          requestMode: AstrologyMode.vedic,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(HomeKey.transitStatusMessage), findsOneWidget);
+
+    await tester.tap(find.byKey(HomeKey.transitRetryButton));
+    await tester.pumpAndSettle();
+
+    expect(repository.lastRequestedMode, AstrologyMode.vedic);
+    expect(repository.loadCallCount, 2);
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 10)));
+
+  testWidgets('failure shows a message and retry replaces it with cards', (
+    tester,
+  ) async {
     _setViewport(tester);
     final repository = FakeTransitRepository()
       ..failure = ApiException.customError(errorMessage: 'boom');
 
     await tester.pumpWidget(_harness(repository));
-    // The placeholder shimmer repeats indefinitely until the async failure
-    // lands; pumpAndSettle can time out before that transition is observed.
     for (var attempt = 0; attempt < 20; attempt++) {
       await tester.pump(const Duration(milliseconds: 50));
-      if (find.byKey(HomeKey.transitOverviewBanner).evaluate().isEmpty) break;
+      if (find.byKey(HomeKey.transitRetryButton).evaluate().isNotEmpty) break;
     }
 
-    expect(find.byKey(HomeKey.transitOverviewBanner), findsNothing);
+    expect(find.byKey(HomeKey.transitOverviewBanner), findsOneWidget);
+    expect(find.byKey(HomeKey.transitCardPlaceholder(0)), findsNothing);
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitStatusMessage)).data,
+      "We couldn't load the transit overview. Please try again.",
+    );
+    expect(find.byKey(HomeKey.transitRetryButton), findsOneWidget);
+
+    repository.failure = null;
+    final gate = Completer<void>();
+    repository.pendingLoad = gate.future;
+    await tester.tap(find.byKey(HomeKey.transitRetryButton));
+    await tester.pump();
+    expect(find.byKey(HomeKey.transitCardPlaceholder(0)), findsOneWidget);
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(repository.loadCallCount, 2);
+    expect(find.byKey(HomeKey.transitStatusMessage), findsNothing);
+    expect(find.byKey(HomeKey.transitRetryButton), findsNothing);
+    expect(find.byKey(HomeKey.transitCard('evt-moon')), findsOneWidget);
     expect(tester.takeException(), isNull);
-  });
+  }, timeout: const Timeout(Duration(seconds: 10)));
 
   group('aspect rows', () {
     // The pair plus its exact moment, matching TransitAspect.identityKey —
@@ -848,6 +932,7 @@ Widget _harness(
   FakeTransitRepository repository, {
   ThemeData? theme,
   Locale? locale,
+  AstrologyMode requestMode = AstrologyMode.western,
 }) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
@@ -860,8 +945,10 @@ Widget _harness(
       body: BlocProvider<HomeTransitBloc>(
         create: (_) =>
             HomeTransitBloc(repository)
-              ..add(const HomeTransitEvent.started(AstrologyMode.western)),
-        child: const SingleChildScrollView(child: HomeTransitOverview()),
+              ..add(HomeTransitEvent.started(requestMode)),
+        child: SingleChildScrollView(
+          child: HomeTransitOverview(mode: requestMode),
+        ),
       ),
     ),
   ),

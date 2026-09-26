@@ -167,6 +167,30 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
     expect(sendEach).not.toHaveBeenCalled();
   });
 
+  it.each(['synastry-answered', 'synastry-failed'])(
+    'delivers %s even when the account has disabled ordinary push',
+    async (type) => {
+      canReceivePush.mockResolvedValue(false);
+      findByUser.mockResolvedValue([{ token: 'tok-1' }]);
+      sendEach.mockResolvedValue({ responses: [{ success: true }] });
+
+      await job.handle({
+        ...command,
+        data: { type, notificationId: 'notif-1', turnId: 'turn-1' },
+      });
+
+      expect(sendEach).toHaveBeenCalledTimes(1);
+      expect(sendEach).toHaveBeenCalledWith([
+        {
+          token: 'tok-1',
+          notification: { title: 'Localized', body: 'Localized' },
+          data: { type, notificationId: 'notif-1', turnId: 'turn-1' },
+        },
+      ]);
+    },
+    10_000,
+  );
+
   it('delivers a sealed synastry notification without querying or previewing the reading', async () => {
     findByUser.mockResolvedValue([{ token: 'tok-1' }]);
     sendEach.mockResolvedValue({

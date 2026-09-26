@@ -19,6 +19,10 @@ import 'package:lifelight/domain/astrology/entities/astrology_display.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
+import 'package:lifelight/domain/notification/entities/notification_entity.dart';
+import 'package:lifelight/domain/transit/entities/transit_event.dart';
+import 'package:lifelight/domain/transit/entities/transit_feed.dart';
+import 'package:lifelight/domain/transit/i_transit_repository.dart';
 import 'package:lifelight/domain/synastry/entities/enums/koota_factor_enum.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/common/widgets/message_bubble/app_message_bubble.dart';
@@ -28,11 +32,16 @@ import 'package:lifelight/common/widgets/progress/app_segmented_progress.dart';
 import 'package:lifelight/common/widgets/app_search_icon.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
+import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
+import 'package:lifelight/presentation/nav_home/widgets/home_transit_overview.dart';
+import 'package:lifelight/presentation/notification/widgets/notification_card.dart';
+import 'package:lifelight/presentation/notification/widgets/notification_detail_sheet.dart';
 import 'package:lifelight/presentation/component_audit/cubit/component_audit_cubit.dart';
 import 'package:lifelight/presentation/component_audit/keys/component_audit_key.dart';
 import 'package:lifelight/presentation/nav_journal/journal_pin/widgets/journal_pin_success_content.dart';
@@ -225,6 +234,30 @@ class _AuditState {
   final String label;
   final String? note;
   final WidgetBuilder build;
+}
+
+class _AuditTransitRepository implements ITransitRepository {
+  const _AuditTransitRepository(this.feed);
+
+  final TransitFeed feed;
+
+  @override
+  Future<TransitFeed> loadLatest(AstrologyMode mode) async => feed;
+}
+
+class _NotificationCardAuditPreview extends StatelessWidget {
+  const _NotificationCardAuditPreview({required this.notification});
+
+  final NotificationEntity notification;
+
+  @override
+  Widget build(BuildContext context) => NotificationCard(
+    notification: notification,
+    onTap: () => AppBottomSheet.show<void>(
+      context: context,
+      builder: (_) => NotificationDetailSheet(notification: notification),
+    ),
+  );
 }
 
 /// The catalogue itself. Every shared widget under `lib/common/widgets/`
@@ -797,6 +830,85 @@ final List<_AuditEntry> _auditEntries = [
         note: 'Shows the real overlay toast, which auto-dismisses after 3s',
         build: (context) => const _ToastOverlayDemo(),
       ),
+    ],
+  ),
+  _AuditEntry(
+    id: 'homeTransitOverview',
+    name: 'HomeTransitOverview',
+    summary: 'Shimmer, loaded, empty and failed feed',
+    states: [
+      _AuditState(
+        label: 'Loading',
+        build: (context) => BlocProvider<HomeTransitBloc>(
+          create: (_) =>
+              HomeTransitBloc(const _AuditTransitRepository(TransitFeed())),
+          child: const HomeTransitOverview(mode: AstrologyMode.western),
+        ),
+      ),
+      _AuditState(
+        label: 'Loaded',
+        build: (context) {
+          final event = TransitEvent(
+            id: 'audit-moon',
+            planet: AstrologyPlanet.moon,
+            type: TransitEventType.signChange,
+            sign: ZodiacSign.taurus,
+            nakshatra: 'Rohini',
+            occursAt: DateTime(2026, 9, 25, 9),
+          );
+          return BlocProvider<HomeTransitBloc>(
+            create: (_) => HomeTransitBloc(
+              _AuditTransitRepository(TransitFeed(events: [event])),
+              initialState: HomeTransitState(
+                status: AppBlocStatus.success,
+                events: [event],
+              ),
+            ),
+            child: const HomeTransitOverview(mode: AstrologyMode.western),
+          );
+        },
+      ),
+      _AuditState(
+        label: 'Empty',
+        build: (context) => BlocProvider<HomeTransitBloc>(
+          create: (_) => HomeTransitBloc(
+            const _AuditTransitRepository(TransitFeed()),
+            initialState: const HomeTransitState(status: AppBlocStatus.success),
+          ),
+          child: const HomeTransitOverview(mode: AstrologyMode.western),
+        ),
+      ),
+      _AuditState(
+        label: 'Failure',
+        build: (context) => BlocProvider<HomeTransitBloc>(
+          create: (_) => HomeTransitBloc(
+            const _AuditTransitRepository(TransitFeed()),
+            initialState: const HomeTransitState(status: AppBlocStatus.failure),
+          ),
+          child: const HomeTransitOverview(mode: AstrologyMode.western),
+        ),
+      ),
+    ],
+  ),
+  _AuditEntry(
+    id: 'notificationCard',
+    name: 'NotificationCard',
+    summary: 'Unread and opened notices, including Synastry completion',
+    states: [
+      for (final unread in [true, false])
+        _AuditState(
+          label: unread ? 'Unread' : 'Opened',
+          build: (context) => _NotificationCardAuditPreview(
+            notification: NotificationEntity(
+              id: unread ? 'audit-Unread' : 'audit-Opened',
+              type: NotificationType.synastryAnswered,
+              title: 'Synastry reading ready',
+              body: 'Your sealed reading is ready to open.',
+              createdAt: DateTime(2026, 9, 25),
+              readAt: unread ? null : DateTime(2026, 9, 25),
+            ),
+          ),
+        ),
     ],
   ),
   _AuditEntry(

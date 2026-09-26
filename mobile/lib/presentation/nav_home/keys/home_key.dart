@@ -52,6 +52,14 @@ abstract final class HomeKey {
     'home.transitOverviewBanner',
   );
 
+  /// Feedback shown when the transit feed is empty or fails.
+  static const transitStatusMessage = ValueKey<String>(
+    'home.transitStatusMessage',
+  );
+
+  /// Reloads the transit feed from its empty or failed state.
+  static const transitRetryButton = ValueKey<String>('home.transitRetryButton');
+
   /// One transit card, addressed by its stable transit id.
   static ValueKey<String> transitCard(String id) =>
       ValueKey<String>('home.transitCard.$id');

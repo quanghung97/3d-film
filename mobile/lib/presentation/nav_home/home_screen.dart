@@ -115,7 +115,9 @@ class HomeScreen extends StatelessWidget {
                         SizedBox(height: AppSpacing.xl),
                         //* Transit Overview Section: ribbon heading and
                         //* today's transit rows.
-                        const HomeTransitOverview(),
+                        HomeTransitOverview(
+                          mode: user.mode ?? AstrologyMode.western,
+                        ),
 
                         //* into Flow E.
                         32.verticalSpace,

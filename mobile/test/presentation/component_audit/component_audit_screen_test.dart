@@ -5,6 +5,8 @@ import 'package:lifelight/common/widgets/keys/app_streaming_markdown_key.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
+import 'package:lifelight/presentation/notification/keys/notification_key.dart';
 import 'package:lifelight/presentation/component_audit/component_audit_screen.dart';
 import 'package:lifelight/presentation/component_audit/keys/component_audit_key.dart';
 
@@ -29,6 +31,8 @@ const _expectedEntries = <String>[
   'appMessageBubble',
   'appStreamingMarkdown',
   'appToast',
+  'homeTransitOverview',
+  'notificationCard',
   'synastryReadingKootaRow',
   'synastryReadingKootaPanel',
   'synastryReadingDividerOrnament',
@@ -204,6 +208,165 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('Home transit audit previews shimmer, rows, empty and failure', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    final entry = find.byKey(ComponentAuditKey.entry('homeTransitOverview'));
+    await tester.scrollUntilVisible(
+      entry,
+      200,
+      scrollable: find.descendant(
+        of: find.byKey(ComponentAuditKey.list),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.ensureVisible(entry);
+    await tester.tap(entry);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    for (final label in const ['Loading', 'Loaded', 'Empty', 'Failure']) {
+      final group = find.byKey(ComponentAuditKey.stateGroup(label));
+      await tester.scrollUntilVisible(
+        group,
+        200,
+        scrollable: find.descendant(
+          of: find.byKey(ComponentAuditKey.detailBody),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tester.ensureVisible(group);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(group, findsOneWidget);
+      expect(find.byKey(ComponentAuditKey.statePreview(label)), findsOneWidget);
+      if (label == 'Loading') {
+        expect(
+          find.descendant(
+            of: find.byKey(ComponentAuditKey.statePreview(label)),
+            matching: find.byKey(HomeKey.transitCardPlaceholder(0)),
+          ),
+          findsOneWidget,
+        );
+      }
+      if (label == 'Loaded') {
+        expect(
+          find.descendant(
+            of: find.byKey(ComponentAuditKey.statePreview(label)),
+            matching: find.byKey(HomeKey.transitCard('audit-moon')),
+          ),
+          findsOneWidget,
+        );
+      }
+      if (label == 'Empty' || label == 'Failure') {
+        final message = tester.widget<Text>(
+          find.descendant(
+            of: find.byKey(ComponentAuditKey.statePreview(label)),
+            matching: find.byKey(HomeKey.transitStatusMessage),
+          ),
+        );
+        expect(
+          message.data,
+          label == 'Empty'
+              ? 'No transits to show right now. Try loading again later.'
+              : "We couldn't load the transit overview. Please try again.",
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(ComponentAuditKey.statePreview(label)),
+            matching: find.byKey(HomeKey.transitRetryButton),
+          ),
+          findsOneWidget,
+        );
+      }
+      expect(tester.takeException(), isNull);
+    }
+  }, timeout: const Timeout(Duration(seconds: 15)));
+
+  testWidgets('notification audit shows unread and opened notice cards', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    final entry = find.byKey(ComponentAuditKey.entry('notificationCard'));
+    await tester.scrollUntilVisible(
+      entry,
+      200,
+      scrollable: find.descendant(
+        of: find.byKey(ComponentAuditKey.list),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.ensureVisible(entry);
+    await tester.pumpAndSettle();
+    await tester.tap(entry);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final scrollable = find.descendant(
+      of: find.byKey(ComponentAuditKey.detailBody),
+      matching: find.byType(Scrollable),
+    );
+    for (final label in const ['Unread', 'Opened']) {
+      final group = find.byKey(ComponentAuditKey.stateGroup(label));
+      await tester.scrollUntilVisible(group, 200, scrollable: scrollable);
+      expect(
+        find.byKey(NotificationKey.turnItem('audit-$label')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(NotificationKey.turnUnreadDot('audit-$label')),
+        label == 'Unread' ? findsOneWidget : findsNothing,
+      );
+    }
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 15)));
+
+  testWidgets('notification audit can open a real notice detail', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    final entry = find.byKey(ComponentAuditKey.entry('notificationCard'));
+    await tester.scrollUntilVisible(
+      entry,
+      200,
+      scrollable: find.descendant(
+        of: find.byKey(ComponentAuditKey.list),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.ensureVisible(entry);
+    await tester.pumpAndSettle();
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+    expect(find.byKey(ComponentAuditKey.detailBody), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.byKey(ComponentAuditKey.stateGroup('Unread')),
+      200,
+      scrollable: find.descendant(
+        of: find.byKey(ComponentAuditKey.detailBody),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.ensureVisible(
+      find.byKey(NotificationKey.turnItem('audit-Unread')),
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(NotificationKey.turnItem('audit-Unread')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(NotificationKey.detailSheet), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(NotificationKey.detailTitle)).data,
+      'Synastry reading ready',
+    );
+    await tester.ensureVisible(find.byKey(NotificationKey.detailCloseButton));
+    await tester.pump();
+    await tester.tap(find.byKey(NotificationKey.detailCloseButton));
+    await tester.pumpAndSettle();
+    expect(find.byKey(NotificationKey.detailSheet), findsNothing);
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 15)));
 
   testWidgets('backdrop toggle switches the detail page ground', (
     tester,
