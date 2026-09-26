@@ -70,14 +70,14 @@ class SynastryWorkflowBloc
   /// notifications, or a delayed push. Confirmed working end-to-end against
   /// a real device push (2026-09-25), so the backstop can stay wide: the push
   /// carries the common case, this just guards against it never arriving.
-  static const _pendingPollInterval = Duration(seconds: 30);
+  static const _pendingPollInterval = Duration(seconds: 5);
 
   /// Upper bound on polling, after which the view stops asking rather than
   /// waking the device forever behind a job that may have stalled.
   ///
   /// Paired with [_pendingPollInterval] to keep the same ~5 minute backstop
   /// window as before the interval widened.
-  static const _maxPendingPolls = 10;
+  static const _maxPendingPolls = 30;
 
   final ISynastryRepository _repository;
   final PushNotificationService? _pushNotificationService;
