@@ -6,6 +6,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
+import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation_stream_event.dart';
@@ -16,94 +17,90 @@ part 'interpretation_deep_dive_bloc.freezed.dart';
 part 'interpretation_deep_dive_event.dart';
 part 'interpretation_deep_dive_state.dart';
 
-/// Owns independent Home life-map reads and the currently selected domain.
 @injectable
 class InterpretationDeepDiveBloc
     extends Bloc<InterpretationDeepDiveEvent, InterpretationDeepDiveState> {
-  InterpretationDeepDiveBloc(this._repository)
+  InterpretationDeepDiveBloc(this._repository, @factoryParam this.domain)
     : super(const InterpretationDeepDiveState()) {
     on<InterpretationDeepDiveStarted>(_onStarted);
     on<InterpretationDeepDiveRefreshed>(_onRefreshed);
-    on<InterpretationDeepDiveDomainChanged>(_onDomainChanged);
     on<InterpretationDeepDiveStreamEventReceived>(_onStreamEventReceived);
     on<InterpretationDeepDiveStreamFailed>(_onStreamFailed);
   }
 
   final IInterpretationRepository _repository;
-  final _requestVersions = <InterpretationDomain, int>{};
-  final _statuses = <InterpretationDomain, AppBlocStatus>{};
-  final _streamSubscriptions =
-      <InterpretationDomain, StreamSubscription<InterpretationStreamEvent>>{};
+  final InterpretationDomain domain;
+
+  // ignore: cancel_subscriptions
+  StreamSubscription<InterpretationStreamEvent>? _streamSubscription;
+
+  int _requestVersion = 0;
 
   Future<void> _onStarted(
     InterpretationDeepDiveStarted event,
     Emitter<InterpretationDeepDiveState> emit,
   ) async {
-    if (state.isBusy && state.domain == event.domain) return;
-    if (state.hasData && state.domain == event.domain) return;
-    await _load(emit, domain: event.domain, user: event.user);
+    if (!event.isRetry && (state.isBusy || state.hasData )) {
+      return;
+    }
+
+    await _load(emit, user: event.user);
   }
 
   Future<void> _onRefreshed(
     InterpretationDeepDiveRefreshed event,
     Emitter<InterpretationDeepDiveState> emit,
-  ) => _load(emit, domain: event.domain, isRefresh: true, user: event.user);
-
-  Future<void> _onDomainChanged(
-    InterpretationDeepDiveDomainChanged event,
-    Emitter<InterpretationDeepDiveState> emit,
-  ) => _load(emit, domain: event.domain, user: event.user);
+  ) {
+    return _load(emit, user: event.user, isRefresh: true);
+  }
 
   Future<void> _load(
     Emitter<InterpretationDeepDiveState> emit, {
-    required InterpretationDomain domain,
     required UserEntity user,
     bool isRefresh = false,
   }) async {
-    if (!isRefresh &&
-        _statuses.containsKey(domain) &&
-        _statuses[domain] != AppBlocStatus.failure) {
-      emit(state.copyWith(domain: domain, status: _statuses[domain]!));
+    final requestVersion = ++_requestVersion;
+
+    await _cancelStream();
+
+    if (emit.isDone || isClosed || requestVersion != _requestVersion) {
       return;
     }
-    final requestVersion = (_requestVersions[domain] ?? 0) + 1;
-    _requestVersions[domain] = requestVersion;
-    _statuses[domain] = AppBlocStatus.loading;
 
-    final streamingContent = {...state.streamingContent}..remove(domain);
     emit(
       state.copyWith(
-        status: AppBlocStatus.loading,
-        domain: domain,
-        streamingContent: streamingContent,
+        status: isRefresh ? AppBlocStatus.refreshing : AppBlocStatus.loading,
+        interpretation: null,
+        streamingContent: '',
       ),
     );
-    await _cancelStream(domain);
-    if (emit.isDone || isClosed || requestVersion != _requestVersions[domain]) {
-      return;
-    }
 
     final stream = _repository.streamDeepDive(domain: domain, user: user);
-    _streamSubscriptions[domain] = stream.listen(
-      (event) {
-        if (requestVersion == _requestVersions[domain] && !isClosed) {
-          add(
-            InterpretationDeepDiveEvent.streamEventReceived(
-              domain: domain,
-              event: event,
-            ),
-          );
+
+    _streamSubscription = stream.listen(
+      (streamEvent) {
+        if (isClosed || requestVersion != _requestVersion) {
+          return;
         }
+
+        add(
+          InterpretationDeepDiveEvent.streamEventReceived(
+            requestVersion: requestVersion,
+            event: streamEvent,
+          ),
+        );
       },
       onError: (Object error, StackTrace stackTrace) {
-        if (requestVersion == _requestVersions[domain] && !isClosed) {
-          add(
-            InterpretationDeepDiveEvent.streamFailed(
-              domain: domain,
-              error: error,
-            ),
-          );
+        if (isClosed || requestVersion != _requestVersion) {
+          return;
         }
+
+        add(
+          InterpretationDeepDiveEvent.streamFailed(
+            requestVersion: requestVersion,
+            error: error,
+          ),
+        );
       },
       cancelOnError: false,
     );
@@ -113,52 +110,47 @@ class InterpretationDeepDiveBloc
     InterpretationDeepDiveStreamEventReceived event,
     Emitter<InterpretationDeepDiveState> emit,
   ) async {
+    // Ignore stale events from the previous domain/request.
+    if (event.requestVersion != _requestVersion) {
+      return;
+    }
+
     switch (event.event) {
       case InterpretationTextDeltaStreamEvent(:final content):
-        final current = state.streamingContent[event.domain] ?? '';
-        if (kDebugMode && current.isEmpty) {
+        if (kDebugMode && state.streamingContent.isEmpty) {
           appTalker.debug('[Interpretation SSE] first text_delta');
         }
+
         emit(
           state.copyWith(
-            status: state.domain == event.domain
-                ? AppBlocStatus.loading
-                : state.status,
-            streamingContent: {
-              ...state.streamingContent,
-              event.domain: current + content,
-            },
+            status: AppBlocStatus.loading,
+            streamingContent: state.streamingContent + content,
           ),
         );
+
       case InterpretationDoneStreamEvent(:final interpretation):
-        _statuses[event.domain] = AppBlocStatus.success;
-        if (kDebugMode) appTalker.debug('[Interpretation SSE] done');
-        final streamingContent = {...state.streamingContent}
-          ..remove(event.domain);
+        if (kDebugMode) {
+          appTalker.debug('[Interpretation SSE] done');
+        }
+
         emit(
           state.copyWith(
-            status: state.domain == event.domain
-                ? AppBlocStatus.success
-                : state.status,
-            mapInterpretation: {
-              ...?state.mapInterpretation,
-              event.domain: interpretation,
-            },
-            streamingContent: streamingContent,
+            status: AppBlocStatus.success,
+            interpretation: interpretation,
+            streamingContent: '',
           ),
         );
-        await _cancelStream(event.domain);
+
+        await _cancelStream();
+
       case InterpretationErrorStreamEvent(:final code):
-        _statuses[event.domain] = AppBlocStatus.failure;
-        if (kDebugMode) appTalker.debug('[Interpretation SSE] error: $code');
-        emit(
-          state.copyWith(
-            status: state.domain == event.domain
-                ? AppBlocStatus.failure
-                : state.status,
-          ),
-        );
-        await _cancelStream(event.domain);
+        if (kDebugMode) {
+          appTalker.debug('[Interpretation SSE] error: $code');
+        }
+
+        emit(state.copyWith(status: AppBlocStatus.failure));
+
+        await _cancelStream();
     }
   }
 
@@ -166,35 +158,40 @@ class InterpretationDeepDiveBloc
     InterpretationDeepDiveStreamFailed event,
     Emitter<InterpretationDeepDiveState> emit,
   ) async {
-    if (emit.isDone) return;
+    if (emit.isDone || event.requestVersion != _requestVersion) {
+      return;
+    }
+
     if (kDebugMode) {
       appTalker.debug(
-        '[Interpretation SSE] stream failed: ${event.error.runtimeType}',
+        '[Interpretation SSE] stream failed: '
+        '${event.error.runtimeType}',
       );
     }
-    _statuses[event.domain] = AppBlocStatus.failure;
+
     emit(
       state.copyWith(
-        status: state.domain == event.domain
-            ? AppBlocStatus.failure
-            : state.status,
+        status: AppBlocStatus.failure,
+        errorCode: ApiException.error(event.error),
       ),
     );
-    await _cancelStream(event.domain);
+
+    await _cancelStream();
   }
 
-  Future<void> _cancelStream(InterpretationDomain domain) async {
-    final subscription = _streamSubscriptions.remove(domain);
+  Future<void> _cancelStream() async {
+    final subscription = _streamSubscription;
+    _streamSubscription = null;
+
     await subscription?.cancel();
   }
 
   @override
   Future<void> close() async {
-    _requestVersions.clear();
-    await Future.wait([
-      for (final domain in _streamSubscriptions.keys.toList())
-        _cancelStream(domain),
-    ]);
+    _requestVersion++;
+
+    await _cancelStream();
+
     return super.close();
   }
 }

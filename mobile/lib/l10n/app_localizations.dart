@@ -2512,11 +2512,11 @@ abstract class AppLocalizations {
   /// **'Your session has expired. Please sign in again.'**
   String get apiErrorAuthSessionExpired;
 
-  /// Forced-logout toast shown when the session was invalidated because the account no longer exists (AUTH-001)
+  /// No description provided for @apiErrorAuthSessionUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'This account is no longer available. Please sign in again.'**
-  String get apiErrorAuthAccountUnavailable;
+  /// **'Your session is no longer available. Please sign in again.'**
+  String get apiErrorAuthSessionUnavailable;
 
   /// No description provided for @apiErrorAuthProviderAlreadyLinked.
   ///
@@ -4715,6 +4715,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Compatibility Factor'**
   String get synastryKootaUnknown;
+
+  /// No description provided for @contentReadingLoadFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load your reading'**
+  String get contentReadingLoadFailedTitle;
+
+  /// No description provided for @contentReadingLoadFailedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get contentReadingLoadFailedDescription;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
 }
 
 class _AppLocalizationsDelegate

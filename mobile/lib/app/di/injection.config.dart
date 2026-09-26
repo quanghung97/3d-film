@@ -86,6 +86,7 @@ import '../../domain/location/i_location_manager.dart' as _i443;
 import '../../domain/notification/i_notification_permission_manager.dart'
     as _i163;
 import '../../domain/notification/i_notification_repository.dart' as _i886;
+import '../../domain/onboarding/entities/onboarding_options.dart' as _i734;
 import '../../domain/onboarding/i_birth_place_repository.dart' as _i669;
 import '../../domain/onboarding/i_onboarding_repository.dart' as _i746;
 import '../../domain/payment/i_payment_repository.dart' as _i46;
@@ -372,11 +373,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i571.SecureStore>(),
       ),
     );
-    gh.factory<_i1046.InterpretationDeepDiveBloc>(
-      () => _i1046.InterpretationDeepDiveBloc(
-        gh<_i261.IInterpretationRepository>(),
-      ),
-    );
     gh.factory<_i507.LoginBloc>(
       () => _i507.LoginBloc(
         gh<_i791.ISocialAuthService>(),
@@ -425,6 +421,16 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i201.NotificationBadgeCubit>(
       () => _i201.NotificationBadgeCubit(gh<_i886.INotificationRepository>()),
+    );
+    gh.factoryParam<
+      _i1046.InterpretationDeepDiveBloc,
+      _i734.InterpretationDomain,
+      dynamic
+    >(
+      (domain, _) => _i1046.InterpretationDeepDiveBloc(
+        gh<_i261.IInterpretationRepository>(),
+        domain,
+      ),
     );
     gh.factory<_i265.NotificationStatusCubit>(
       () => _i265.NotificationStatusCubit(

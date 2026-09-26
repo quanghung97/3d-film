@@ -1515,8 +1515,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your session has expired. Please sign in again.';
 
   @override
-  String get apiErrorAuthAccountUnavailable =>
-      'This account is no longer available. Please sign in again.';
+  String get apiErrorAuthSessionUnavailable =>
+      'Your session is no longer available. Please sign in again.';
 
   @override
   String get apiErrorAuthProviderAlreadyLinked =>
@@ -2785,4 +2785,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get synastryKootaUnknown => 'Compatibility Factor';
+
+  @override
+  String get contentReadingLoadFailedTitle => 'Unable to load your reading';
+
+  @override
+  String get contentReadingLoadFailedDescription =>
+      'Something went wrong. Please try again.';
+
+  @override
+  String get tryAgain => 'Try again';
 }

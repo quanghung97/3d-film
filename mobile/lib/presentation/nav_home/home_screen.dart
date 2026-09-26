@@ -26,7 +26,17 @@ import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({
+    required this.deepDiveBlocs,
+    required this.currentDomainNotifider,
+    super.key,
+  });
+
+  final Map<InterpretationDomain, InterpretationDeepDiveBloc> deepDiveBlocs;
+  final ValueNotifier<InterpretationDomain> currentDomainNotifider;
+
+  InterpretationDeepDiveBloc _blocByDomain(InterpretationDomain domain) =>
+      deepDiveBlocs[domain]!;
 
   /// Opens the notification center and reloads the unread badge once the
   /// user returns — reading it there may have changed what is still unread,
@@ -50,16 +60,31 @@ class HomeScreen extends StatelessWidget {
 
   void _onLifeMapTabChanged(
     BuildContext context,
-    InterpretationDomain interest,
-  ) {
+    InterpretationDomain interest, {
+    bool isRetry = false,
+  }) {
     final user = context.read<AuthBloc>().state.user;
     if (user == null) {
       AppToast.error(message: l10n.userNotAuthenticated);
       return;
     }
+    final bloc = _blocByDomain(interest);
 
-    context.read<InterpretationDeepDiveBloc>().add(
-      InterpretationDeepDiveEvent.domainChanged(domain: interest, user: user),
+    bloc.add(InterpretationDeepDiveEvent.started(user: user, isRetry: isRetry));
+
+    currentDomainNotifider.value = interest;
+  }
+
+  Widget _buildContent() {
+    return ValueListenableBuilder(
+      valueListenable: currentDomainNotifider,
+      builder: (context, value, child) {
+        final bloc = _blocByDomain(value);
+        return HomeLifeMapDomainContent(
+          interpretationDeepDiveBloc: bloc,
+          onRetry: () => _onLifeMapTabChanged(context, value, isRetry: true),
+        );
+      },
     );
   }
 
@@ -116,12 +141,18 @@ class HomeScreen extends StatelessWidget {
                           ),
                           32.verticalSpace,
 
-                          HomeLifeMapTabs(
-                            onTabChanged: (interest) =>
-                                _onLifeMapTabChanged(context, interest),
+                          ValueListenableBuilder(
+                            valueListenable: currentDomainNotifider,
+                            builder: (context, value, child) {
+                              return HomeLifeMapTabs(
+                                onTabChanged: (interest) =>
+                                    _onLifeMapTabChanged(context, interest),
+                                currentDomain: value,
+                              );
+                            },
                           ),
                           16.verticalSpace,
-                          const HomeLifeMapDomainContent(),
+                          _buildContent(),
                         ],
                         60.verticalSpace,
                       ],

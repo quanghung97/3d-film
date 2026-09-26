@@ -206,7 +206,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(transportError, isNull);
     expect(bloc.state.isBusy, isTrue);
-    expect(bloc.state.currentContent, 'Streaming first chunk');
+    expect(bloc.state.streamingContent, 'Streaming first chunk');
     for (
       var frame = 0;
       frame < 10 && find.byKey(AppStreamingMarkdownKey.body).evaluate().isEmpty;

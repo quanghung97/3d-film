@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/keys/app_streaming_markdown_key.dart';
+import 'package:lifelight/common/widgets/markdown/streaming_error.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 
@@ -35,6 +36,8 @@ class AppStreamingMarkdown extends StatelessWidget {
     this.onCompleted,
     this.selectable = false,
     this.onTapLink,
+    this.isError = false,
+    this.onRetryWhenError,
   }) : assert(
          text == null || stream == null,
          'Supply either text or stream, not both',
@@ -95,11 +98,20 @@ class AppStreamingMarkdown extends StatelessWidget {
   /// Whether the revealed answer is selectable.
   final bool selectable;
 
+  /// Whether the markdown body is in an error state.
+  final bool isError;
+
   /// Called when the reader taps a link.
   final MarkdownTapLinkCallback? onTapLink;
 
+  final VoidCallback? onRetryWhenError;
+
   @override
   Widget build(BuildContext context) {
+    if (isError) {
+      return StreamingErrorWidget(onRetry: onRetryWhenError ?? () {});
+    }
+
     return StreamingMarkdownBody(
       text: text,
       contentKey: AppStreamingMarkdownKey.body,

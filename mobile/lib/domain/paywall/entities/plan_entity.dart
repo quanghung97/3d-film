@@ -16,21 +16,12 @@ abstract class PlanEntity with _$PlanEntity {
 }
 
 extension StoreProductIdX on StoreProductId {
-  List<String> get features => switch (this) {
-    StoreProductId.monthly => [
-      l10n.proAskPriestDaily,
-      l10n.proExplorePersonalProfiles,
-      l10n.proDiscoverSynastry,
-      l10n.proFreeBirthChartRectification,
-    ],
-    StoreProductId.annual => [
-      l10n.lifetimeAskPriestDaily,
-      l10n.lifetimeExploreProfiles,
-      l10n.lifetimePayOnceForever,
-      l10n.lifetimeDiscoverSynastry,
-      l10n.lifetimeFreeBirthChartRectification,
-    ],
-  };
+  List<String> get features => [
+    l10n.proAskPriestDaily,
+    l10n.proExplorePersonalProfiles,
+    l10n.proDiscoverSynastry,
+    l10n.proFreeBirthChartRectification,
+  ];
 
   String get billingCycle => switch (this) {
     StoreProductId.monthly => l10n.billedMonthly,

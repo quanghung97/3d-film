@@ -136,9 +136,9 @@ void main() {
         );
         await Future<void>.delayed(Duration.zero);
         expect(bloc.state.domain, InterpretationDomain.career);
-        expect(bloc.state.currentContent, isEmpty);
+        expect(bloc.state.streamingContent, isEmpty);
         await select(InterpretationDomain.summary);
-        expect(bloc.state.currentContent, 'Partial reading');
+        expect(bloc.state.streamingContent, 'Partial reading');
         expect(bloc.state.isBusy, isTrue);
         await select(InterpretationDomain.career);
         controllers[InterpretationDomain.summary]!.add(
@@ -152,7 +152,7 @@ void main() {
         expect(bloc.state.isBusy, isTrue);
         expect(controllers[InterpretationDomain.career]!.hasListener, isTrue);
         await select(InterpretationDomain.summary);
-        expect(bloc.state.currentContent, 'Summary reading');
+        expect(bloc.state.streamingContent, 'Summary reading');
         expect(bloc.state.status, AppBlocStatus.success);
         expect(calls, [
           InterpretationDomain.summary,
@@ -303,7 +303,7 @@ void main() {
         ),
       );
       await bloc.stream.firstWhere(
-        (state) => state.currentContent == 'First chunk',
+        (state) => state.streamingContent == 'First chunk',
       );
       expect(bloc.state.status, AppBlocStatus.loading);
 
@@ -316,7 +316,7 @@ void main() {
       await _waitForSettledState(bloc);
 
       expect(bloc.state.status, AppBlocStatus.success);
-      expect(bloc.state.currentContent, 'Summary reading');
+      expect(bloc.state.streamingContent, 'Summary reading');
     });
   });
 }

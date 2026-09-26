@@ -1222,7 +1222,7 @@
   "apiErrorAuthJournalLocked": "Nhật ký đang tạm khóa do nhập sai quá nhiều lần. Vui lòng thử lại sau.",
   "apiErrorAuthInvalidSocialCredential": "Không thể xác minh thông tin đăng nhập mạng xã hội. Vui lòng đăng nhập lại.",
   "apiErrorAuthSessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
-  "apiErrorAuthAccountUnavailable": "Tài khoản không còn khả dụng. Vui lòng đăng nhập lại.",
+  "apiErrorAuthSessionUnavailable": "Phiên đăng nhập không còn khả dụng. Vui lòng đăng nhập lại.",
   "apiErrorAuthProviderAlreadyLinked": "Tài khoản mạng xã hội này đã được liên kết với một tài khoản khác.",
   "apiErrorAuthLastSignInMethod": "Bạn không thể xóa phương thức đăng nhập duy nhất. Hãy thêm một phương thức đăng nhập khác trước.",
   "apiErrorPaymentUnsupported": "Phương thức thanh toán này hiện chưa được hỗ trợ.",
@@ -2048,5 +2048,8 @@
   "synastryKootaUnknown": "Yếu tố tương hợp",
   "@synastryKootaUnknown": {
     "description": "Tên dự phòng khi không nhận diện được yếu tố Ashta Koota"
-  }
+  },
+  "contentReadingLoadFailedTitle": "Không thể tải nội dung luận giải",
+  "contentReadingLoadFailedDescription": "Đã xảy ra lỗi. Vui lòng thử lại.",
+  "tryAgain": "Thử lại"
 }

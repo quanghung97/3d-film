@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/common/widgets/markdown/app_streaming_markdown.dart';
+import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -12,56 +13,71 @@ import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/in
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 
 class HomeLifeMapDomainContent extends StatelessWidget {
-  const HomeLifeMapDomainContent({super.key});
+  const HomeLifeMapDomainContent({
+    required this.interpretationDeepDiveBloc,
+    required this.onRetry,
+    super.key,
+  });
+
+  final InterpretationDeepDiveBloc interpretationDeepDiveBloc;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<InterpretationDeepDiveBloc, InterpretationDeepDiveState>(
-      buildWhen: (previous, current) => previous != current,
-      builder: (context, state) {
-        return SizedBox(
-          key: HomeKey.lifeMapDomainContent,
-          width: double.infinity,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              const Positioned.fill(child: AppDialogBg()),
-              Positioned(
-                left: 0,
-                bottom: 2.h,
-                right: 0,
-                child: Assets.images.lifemap.lifemapCarpetDecoration.image(),
-              ),
-              Positioned(
-                left: 0,
-                bottom: 24.h,
-                child: Assets.images.lifemap.lifemapSun.image(height: 71.h),
-              ),
-              Positioned(
-                right: 0,
-                bottom: 32.h,
-                child: Assets.images.imageLifemapStarburst.image(height: 104.h),
-              ),
-              Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 16.w,
-                ).copyWith(bottom: 104.h, top: 16.h),
-                width: double.infinity,
-                child: AppStreamingMarkdown(
-                  text: state.currentContent,
-                  isStreaming: state.isBusy,
-                  revealText: state.isBusy,
-                  waitingLabel: AppLocalizations.of(
-                    context,
-                  )!.conversationDetailChartGuidanceLabel,
-                  indicatorColor: context.appColors.text.onPrimary,
-                  styleSheet: _markdownStyle(context),
-                ),
-              ),
-            ],
+    return SizedBox(
+      key: HomeKey.lifeMapDomainContent,
+      width: double.infinity,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          const Positioned.fill(child: AppDialogBg()),
+          Positioned(
+            left: 0,
+            bottom: 2.h,
+            right: 0,
+            child: Assets.images.lifemap.lifemapCarpetDecoration.image(),
           ),
-        );
-      },
+          Positioned(
+            left: 0,
+            bottom: 24.h,
+            child: Assets.images.lifemap.lifemapSun.image(height: 71.h),
+          ),
+          Positioned(
+            right: 0,
+            bottom: 32.h,
+            child: Assets.images.imageLifemapStarburst.image(height: 104.h),
+          ),
+
+          Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: 16.w,
+            ).copyWith(top: 16.h, bottom: 104.h),
+            width: double.infinity,
+            child:
+                BlocBuilder<
+                  InterpretationDeepDiveBloc,
+                  InterpretationDeepDiveState
+                >(
+                  bloc: interpretationDeepDiveBloc,
+                  buildWhen: (previous, current) => previous != current,
+                  builder: (context, state) {
+                    return AppStreamingMarkdown(
+                      text: state.content,
+                      isStreaming: state.isBusy,
+                      revealText: state.isBusy,
+                      isError: state.status.isFailure,
+                      onRetryWhenError: onRetry,
+                      waitingLabel: AppLocalizations.of(
+                        context,
+                      )!.conversationDetailChartGuidanceLabel,
+                      indicatorColor: context.appColors.text.onPrimary,
+                      styleSheet: _markdownStyle(context),
+                    );
+                  },
+                ),
+          ),
+        ],
+      ),
     );
   }
 

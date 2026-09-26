@@ -411,7 +411,7 @@ extension AppErrorCodeConstantsHelpers on String {
         return l10n.logoutSuccess;
 
       case AppErrorCodeConstants.invalidSession:
-        return l10n.apiErrorAuthAccountUnavailable;
+        return l10n.apiErrorAuthSessionUnavailable;
       case AppErrorCodeConstants.invalidRefreshToken:
       case AppErrorCodeConstants.sessionExpiredReason:
         return l10n.apiErrorAuthSessionExpired;

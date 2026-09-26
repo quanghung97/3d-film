@@ -6,10 +6,8 @@ import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/common/scaffold/home_scaffold.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
-import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
@@ -83,27 +81,34 @@ class _HomeScreenViewState extends State<_HomeScreenView>
   IJournalRepository get _journal => sl<IJournalRepository>();
   JournalTabCubit get _journalTab => context.read<JournalTabCubit>();
 
+  late final Map<InterpretationDomain, InterpretationDeepDiveBloc>
+  _deepDiveBlocs;
+
+  late ValueNotifier<InterpretationDomain> _currentDomainNotifier;
+
+  void _initialBlocsData() {
+    final user = context.read<AuthBloc>().state.user!;
+
+    _deepDiveBlocs = {
+      for (final domain in InterpretationDomain.values)
+        domain: sl<InterpretationDeepDiveBloc>(param1: domain),
+    };
+
+    _deepDiveBlocs[InterpretationDomain.summary]!.add(
+      InterpretationDeepDiveEvent.started(user: user),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
+    _initialBlocsData();
     WidgetsBinding.instance.addObserver(this);
+    _currentDomainNotifier = ValueNotifier(InterpretationDomain.summary);
     _pageController = PageController(
       initialPage: context.read<HomePageControllerCubit>().state.page,
     );
 
-    final user = context.read<AuthBloc>().state.user;
-
-    if (user == null) {
-      AppToast.error(message: l10n.userNotAuthenticated);
-      return;
-    }
-
-    context.read<InterpretationDeepDiveBloc>().add(
-      InterpretationDeepDiveEvent.started(
-        domain: InterpretationDomain.summary,
-        user: user,
-      ),
-    );
     if (context.read<HomePageControllerCubit>().state.page ==
         AppBottomNavDestination.journal.index) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -117,6 +122,13 @@ class _HomeScreenViewState extends State<_HomeScreenView>
     WidgetsBinding.instance.removeObserver(this);
     _journalKeepalive?.cancel();
     _pageController.dispose();
+
+    _currentDomainNotifier.dispose();
+
+    for (final bloc in _deepDiveBlocs.values) {
+      bloc.close();
+    }
+
     super.dispose();
   }
 
@@ -300,13 +312,18 @@ class _HomeScreenViewState extends State<_HomeScreenView>
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<HomeTransitBloc>(
-      create: (context) => sl<HomeTransitBloc>()
-        ..add(
-          HomeTransitEvent.started(
-            context.read<AuthBloc>().state.user?.mode ?? AstrologyMode.western,
-          ),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<HomeTransitBloc>(
+          create: (context) => sl<HomeTransitBloc>()
+            ..add(
+              HomeTransitEvent.started(
+                context.read<AuthBloc>().state.user?.mode ??
+                    AstrologyMode.western,
+              ),
+            ),
         ),
+      ],
       child: BlocConsumer<HomePageControllerCubit, HomePageControllerState>(
         listenWhen: (previous, current) => previous.page != current.page,
         listener: (context, state) {
@@ -320,7 +337,10 @@ class _HomeScreenViewState extends State<_HomeScreenView>
           final tabBodies = [
             KeyedSubtree(
               key: HomeKey.tabBody(AppBottomNavDestination.home.name),
-              child: const HomeScreen(),
+              child: HomeScreen(
+                deepDiveBlocs: _deepDiveBlocs,
+                currentDomainNotifider: _currentDomainNotifier,
+              ),
             ),
             KeyedSubtree(
               key: HomeKey.tabBody(AppBottomNavDestination.ask.name),

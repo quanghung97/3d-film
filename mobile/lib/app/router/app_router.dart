@@ -14,7 +14,6 @@ import 'package:lifelight/domain/conversation/entities/conversation_accepted_see
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_detail_screen.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
-import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:lifelight/presentation/nav_profile/journal_change_pin/bloc/journal_change_pin_bloc.dart';
 import 'package:lifelight/presentation/nav_profile/journal_change_pin/journal_change_pin_screen.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/settings/setting_reading_depth_screen.dart';
@@ -170,9 +169,6 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
             ),
             BlocProvider<JournalGateBloc>(create: (_) => sl<JournalGateBloc>()),
             BlocProvider<JournalListBloc>(create: (_) => sl<JournalListBloc>()),
-            BlocProvider<InterpretationDeepDiveBloc>(
-              create: (_) => sl<InterpretationDeepDiveBloc>(),
-            ),
           ],
           child: child,
         ),

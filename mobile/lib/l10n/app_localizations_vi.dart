@@ -1525,8 +1525,8 @@ class AppLocalizationsVi extends AppLocalizations {
       'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
 
   @override
-  String get apiErrorAuthAccountUnavailable =>
-      'Tài khoản không còn khả dụng. Vui lòng đăng nhập lại.';
+  String get apiErrorAuthSessionUnavailable =>
+      'Phiên đăng nhập không còn khả dụng. Vui lòng đăng nhập lại.';
 
   @override
   String get apiErrorAuthProviderAlreadyLinked =>
@@ -2783,4 +2783,15 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get synastryKootaUnknown => 'Yếu tố tương hợp';
+
+  @override
+  String get contentReadingLoadFailedTitle =>
+      'Không thể tải nội dung luận giải';
+
+  @override
+  String get contentReadingLoadFailedDescription =>
+      'Đã xảy ra lỗi. Vui lòng thử lại.';
+
+  @override
+  String get tryAgain => 'Thử lại';
 }
