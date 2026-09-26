@@ -13,17 +13,12 @@ import 'package:lifelight/presentation/notification/keys/notification_key.dart';
 /// Figma `537:13418`. The sheet is 770 of the design's 844 tall, i.e. the
 /// requested 0.9 height factor.
 class NotificationDetailSheet extends StatelessWidget {
-  const NotificationDetailSheet({
-    required this.notification,
-    required this.onClose,
-    super.key,
-  });
+  const NotificationDetailSheet({required this.notification, super.key});
 
   /// Fraction of the available height the sheet occupies.
   static const heightFactor = 0.9;
 
   final NotificationEntity notification;
-  final VoidCallback onClose;
 
   @override
   Widget build(BuildContext context) {
@@ -46,47 +41,53 @@ class NotificationDetailSheet extends StatelessWidget {
           ),
           SafeArea(
             top: false,
-            child: Column(
-              children: [
-                //* Ribbon Banner Section: engraved ribbon carrying the sheet title.
-                Padding(
-                  padding: EdgeInsets.fromLTRB(29.w, 57.h, 29.w, 0),
-                  child: Center(
-                    child: _RibbonBanner(
-                      label: l10n.notificationDetailBannerLabel,
+            child: SizedBox.expand(
+              child: Column(
+                crossAxisAlignment: .start,
+                children: [
+                  //* Ribbon Banner Section: engraved ribbon carrying the sheet title.
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(29.w, 57.h, 29.w, 0),
+                    child: Center(
+                      child: _RibbonBanner(
+                        label: l10n.notificationDetailBannerLabel,
+                      ),
                     ),
                   ),
-                ),
-                SizedBox(height: 20.h),
-                Expanded(
-                  child: SingleChildScrollView(
-                    key: NotificationKey.detailScrollable,
-                    physics: const ClampingScrollPhysics(),
-                    padding: EdgeInsets.fromLTRB(29.w, 0, 29.w, 32.h),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          notification.title,
-                          key: NotificationKey.detailTitle,
-                          style: body.text3Intrinsic.semibold.copyWith(
-                            color: textColors.darkBlue.primary,
+                  SizedBox(height: 20.h),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      key: NotificationKey.detailScrollable,
+                      physics: const ClampingScrollPhysics(),
+                      padding: EdgeInsets.fromLTRB(29.w, 0, 29.w, 32.h),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Center(
+                            child: Text(
+                              notification.title,
+                              key: NotificationKey.detailTitle,
+                              style: body.text3Intrinsic.semibold.copyWith(
+                                color: textColors.darkBlue.primary,
+                              ),
+                              textAlign: .center,
+                            ),
                           ),
-                        ),
-                        SizedBox(height: 12.h),
-                        //* Notice Body Section: the notification's full localized text.
-                        Text(
-                          notification.body,
-                          key: NotificationKey.detailBody,
-                          style: body.text4Intrinsic.copyWith(
-                            color: textColors.darkBlue.primary,
+                          SizedBox(height: 24.h),
+                          //* Notice Body Section: the notification's full localized text.
+                          Text(
+                            notification.body,
+                            key: NotificationKey.detailBody,
+                            style: body.text4Intrinsic.copyWith(
+                              color: textColors.darkBlue.primary,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           //* Close Section: HexTech badge dismissing the sheet.
@@ -98,7 +99,7 @@ class NotificationDetailSheet extends StatelessWidget {
               label: l10n.notificationDetailClose,
               child: GestureDetector(
                 key: NotificationKey.detailCloseButton,
-                onTap: onClose,
+                onTap: () => Navigator.of(context).pop(),
                 behavior: HitTestBehavior.opaque,
                 child: Padding(
                   padding: EdgeInsets.all(6.r),

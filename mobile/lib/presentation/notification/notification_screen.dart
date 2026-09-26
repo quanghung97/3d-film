@@ -117,24 +117,11 @@ class NotificationScreen extends StatelessWidget {
       return;
     }
 
-    var isClosing = false;
-    final closedDeliberately = await AppBottomSheet.show<bool>(
+    await AppBottomSheet.show<bool>(
       context: context,
-      builder: (sheetContext) => NotificationDetailSheet(
-        notification: notification,
-        onClose: () {
-          if (isClosing) return;
-          final navigator = Navigator.of(sheetContext);
-          if (!navigator.canPop()) return;
-          isClosing = true;
-          navigator.pop(true);
-        },
-      ),
+      builder: (sheetContext) =>
+          NotificationDetailSheet(notification: notification),
     );
-
-    if (closedDeliberately != true) return;
-    if (!context.mounted) return;
-    await _followNotification(context, notification);
   }
 
   bool _isSynastryNotification(NotificationEntity notification) =>

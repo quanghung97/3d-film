@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/common/widgets/button/switch/app_switch.dart';
 import 'package:lifelight/common/widgets/card_select/widgets/app_card_select_pro_badge.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -86,7 +87,7 @@ class SettingsTile extends StatelessWidget {
 
             if (switchValue != null) ...[
               8.horizontalSpace,
-              Switch.adaptive(
+              AppSwitch(
                 key: switchKey,
                 value: switchValue!,
                 onChanged: onSwitchChanged,

@@ -148,12 +148,7 @@ Widget _harness(
     locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: Scaffold(
-      body: NotificationDetailSheet(
-        notification: notification,
-        onClose: onClose ?? () {},
-      ),
-    ),
+    home: Scaffold(body: NotificationDetailSheet(notification: notification)),
   ),
 );
 

@@ -65,6 +65,7 @@ class SynastryLetterRow extends StatelessWidget {
     return GestureDetector(
       onTap: () => onTap(turn),
       child: Container(
+        width: double.infinity,
         key: SynastryKey.letter(turn.id),
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(

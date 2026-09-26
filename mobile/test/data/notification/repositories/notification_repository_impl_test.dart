@@ -5,7 +5,9 @@ import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/data/notification/apis/notification_api.dart';
 import 'package:lifelight/data/notification/models/requests/register_device_token_request.dart';
 import 'package:lifelight/data/notification/models/requests/unregister_device_token_request.dart';
+import 'package:lifelight/data/notification/models/requests/update_notification_preferences_request.dart';
 import 'package:lifelight/data/notification/models/responses/notification_badge_response.dart';
+import 'package:lifelight/data/notification/models/responses/notification_preferences_response.dart';
 import 'package:lifelight/data/notification/models/responses/notification_response.dart';
 import 'package:lifelight/data/notification/repositories/notification_repository_impl.dart';
 import 'package:lifelight/domain/notification/entities/device_platform.dart';
@@ -32,14 +34,17 @@ void main() {
     expect(page.hasNextPage, isTrue);
   });
 
-  test('marks a notification as read through the existing API contract', () async {
-    final api = _NotificationApi();
-    final repository = NotificationRepositoryImpl(api);
+  test(
+    'marks a notification as read through the existing API contract',
+    () async {
+      final api = _NotificationApi();
+      final repository = NotificationRepositoryImpl(api);
 
-    await repository.markRead('notif-1');
+      await repository.markRead('notif-1');
 
-    expect(api.markedReadId, 'notif-1');
-  });
+      expect(api.markedReadId, 'notif-1');
+    },
+  );
 
   test('registers a device token with its platform', () async {
     final api = _NotificationApi();
@@ -139,6 +144,18 @@ final class _NotificationApi implements NotificationApi {
   @override
   Future<void> markRead(String id) async {
     markedReadId = id;
+  }
+
+  @override
+  Future<ApiResponse<NotificationPreferencesResponse>> getPreferences() {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<ApiResponse<NotificationPreferencesResponse>> updatePreferences(
+    UpdateNotificationPreferencesRequest request,
+  ) {
+    throw UnimplementedError();
   }
 }
 

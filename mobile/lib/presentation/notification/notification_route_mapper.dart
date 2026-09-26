@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/domain/notification/entities/notification_entity.dart';
 
 /// Resolves a notification's deep-link destination.
@@ -54,44 +55,53 @@ class NotificationRouteMapper {
     NotificationType type,
     Map<String, dynamic>? data,
   ) {
-    switch (type) {
-      case NotificationType.askAnswered:
-        final turnId = data?[turnIdKey];
-        if (turnId is! String || turnId.isEmpty) return null;
-        return Routes.conversationDetail.replaceFirst(
-          ':conversationId',
-          turnId,
-        );
-      case NotificationType.askFailed:
-        return Routes.conversationList;
-      case NotificationType.ahaMomentReady:
-        return Routes.ahaMoment;
-      case NotificationType.proUpsell:
-        return Routes.paywall;
-      // A practice reminder is a nudge to write, so it opens Home on the
-      // Journal tab. The gate (`Routes.journalPin`) handles the PIN from
-      // there if the session needs unlocking — it is not the destination.
-      case NotificationType.practiceReminder:
-        return Routes.journalTab;
-      case NotificationType.synastryAnswered:
-      case NotificationType.synastryFailed:
-        final turnId = synastryTurnIdFor(data);
-        if (turnId == null) return null;
-        return Routes.synastryLettersPath(turnId);
-      // Inspiration, the weekly tip and career digest have no detail screen;
-      // the notification sheet is the whole interaction for these types.
-      case NotificationType.inspirational:
-      case NotificationType.vedicTip:
-      case NotificationType.careerUpdate:
-      case NotificationType.unknown:
-        return null;
+    try {
+      switch (type) {
+        case NotificationType.askAnswered:
+          final turnId = data?[turnIdKey];
+          if (turnId is! String || turnId.isEmpty) return null;
+          return Routes.conversationDetail.replaceFirst(
+            ':conversationId',
+            turnId,
+          );
+        case NotificationType.askFailed:
+          return Routes.conversationList;
+        case NotificationType.ahaMomentReady:
+          return Routes.ahaMoment;
+        case NotificationType.proUpsell:
+          return Routes.paywall;
+        // A practice reminder is a nudge to write, so it opens Home on the
+        // Journal tab. The gate (`Routes.journalPin`) handles the PIN from
+        // there if the session needs unlocking — it is not the destination.
+        case NotificationType.practiceReminder:
+          return Routes.journalTab;
+        case NotificationType.synastryAnswered:
+        case NotificationType.synastryFailed:
+          final turnId = synastryTurnIdFor(data);
+          if (turnId == null) return null;
+          return Routes.synastryLettersPath(turnId);
+        // Inspiration, the weekly tip and career digest have no detail screen;
+        // the notification sheet is the whole interaction for these types.
+        case NotificationType.inspirational:
+        case NotificationType.vedicTip:
+        case NotificationType.careerUpdate:
+        case NotificationType.unknown:
+          return null;
+      }
+    } catch (e) {
+      appTalker.error('Failed to determine location for notification', e);
+      return null;
     }
   }
 
   /// Navigates to [notification]'s destination when it has one.
   static void follow(BuildContext context, NotificationEntity notification) {
-    final location = locationFor(notification);
-    if (location == null) return;
-    context.push(location);
+    try {
+      final location = locationFor(notification);
+      if (location == null) return;
+      context.push(location);
+    } catch (e) {
+      appTalker.error('Failed to follow notification', e);
+    }
   }
 }
