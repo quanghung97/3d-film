@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:intl/intl.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
@@ -22,6 +23,27 @@ class ConversationSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final answer = conversation.latestMessagePreview.trim();
     final colors = context.appColors;
+
+    // Figma `1315:13777` / component `1305:11559`: sealed unread letter.
+    if (conversation.hasUnreadReply) {
+      return Semantics(
+        button: true,
+        container: true,
+        label: conversation.title,
+        child: GestureDetector(
+          key: ConversationListKey.unreadConversation(conversation.id),
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: AspectRatio(
+            aspectRatio: 358 / 131,
+            child: Assets.images.askLetterSealedEnvelope.image(
+              fit: BoxFit.fill,
+              excludeFromSemantics: true,
+            ),
+          ),
+        ),
+      );
+    }
 
     return Semantics(
       container: true,
@@ -59,16 +81,14 @@ class ConversationSummaryCard extends StatelessWidget {
                           ),
                           if (answer.isNotEmpty) ...[
                             SizedBox(height: 4.h),
-                            Text(
-                              "\"${answer.replaceAll('**', '')}\"",
+                            MarkdownPreview(
+                              data: answer,
                               key: ConversationListKey.conversationPreview(
                                 conversation.id,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                               style: context.textTheme.body.text4.copyWith(
                                 color: colors.text.onPrimary.withValues(
-                                  alpha: 0.8,
+                                  alpha: 0.7,
                                 ),
                               ),
                             ),

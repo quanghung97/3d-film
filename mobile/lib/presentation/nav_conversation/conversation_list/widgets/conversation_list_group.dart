@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/mapper/conversation_group_mapper.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/widgets/conversation_summary_card.dart';
 import 'package:intl/intl.dart';
@@ -43,10 +42,6 @@ class ConversationDateGroupSection extends StatelessWidget {
   }
 
   Widget _conversationCard(ConversationSummary conversation) {
-    if (conversation.hasUnreadReply) {
-      return Assets.images.askLetterSealedEnvelope.image();
-    }
-
     return ConversationSummaryCard(
       conversation: conversation,
       onTap: () => onOpenTurn(conversation.id),

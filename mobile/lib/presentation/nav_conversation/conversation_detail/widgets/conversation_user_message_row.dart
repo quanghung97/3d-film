@@ -20,6 +20,8 @@ class ConversationUserMessageRow extends StatelessWidget {
     required this.id,
     required this.content,
     required this.createdAt,
+    required this.deliveryStatus,
+    this.onRetry,
     super.key,
   });
 
@@ -33,6 +35,7 @@ class ConversationUserMessageRow extends StatelessWidget {
       id: message.id,
       content: message.content,
       createdAt: message.createdAt,
+      deliveryStatus: ConversationDeliveryStatus.sent,
     );
   }
 
@@ -40,14 +43,19 @@ class ConversationUserMessageRow extends StatelessWidget {
   factory ConversationUserMessageRow.pending({
     required String clientMessageId,
     required String content,
-    required DateTime? createdAt,
+    required bool hasFailed,
+    VoidCallback? onRetry,
     Key? key,
   }) {
     return ConversationUserMessageRow._(
       key: key,
-      id: 'pending-$clientMessageId',
+      id: clientMessageId,
       content: content,
-      createdAt: createdAt,
+      createdAt: null,
+      deliveryStatus: hasFailed
+          ? ConversationDeliveryStatus.failed
+          : ConversationDeliveryStatus.sending,
+      onRetry: onRetry,
     );
   }
 
@@ -65,7 +73,11 @@ class ConversationUserMessageRow extends StatelessWidget {
   /// Null while the optimistic send has not yet been acknowledged.
   final DateTime? createdAt;
 
-  bool get isPending => createdAt == null;
+  /// Local delivery state for this rendered user row.
+  final ConversationDeliveryStatus deliveryStatus;
+
+  /// Retries a failed optimistic message.
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -122,7 +134,32 @@ class ConversationUserMessageRow extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (!isPending && time != null) ...[
+                    if (deliveryStatus ==
+                        ConversationDeliveryStatus.sending) ...[
+                      SizedBox(height: 4.h),
+                      Text(
+                        l10n.commonSending,
+                        key: ConversationDetailKey.pendingDeliveryStatus(id),
+                        style: typography.body.text5Intrinsic.copyWith(
+                          color: colors.text.base.whiteSecondary,
+                        ),
+                      ),
+                    ] else if (deliveryStatus ==
+                        ConversationDeliveryStatus.failed) ...[
+                      SizedBox(height: 4.h),
+                      InkWell(
+                        onTap: onRetry,
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(vertical: 2.h),
+                          child: Text(
+                            l10n.commonSendFailedRetry,
+                            key: ConversationDetailKey.pendingRetry(id),
+                            style: typography.body.text5Intrinsic.medium
+                                .copyWith(color: colors.status.error),
+                          ),
+                        ),
+                      ),
+                    ] else if (time != null) ...[
                       SizedBox(height: 4.h),
                       Text(
                         time,
@@ -156,4 +193,16 @@ class ConversationUserMessageRow extends StatelessWidget {
       content,
     );
   }
+}
+
+/// Presentation lifecycle for a user-authored Conversation message.
+enum ConversationDeliveryStatus {
+  /// The backend has accepted and timestamped the message.
+  sent,
+
+  /// The optimistic POST is still in flight.
+  sending,
+
+  /// The POST failed and the message can be retried.
+  failed,
 }

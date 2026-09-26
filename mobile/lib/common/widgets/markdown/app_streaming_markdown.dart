@@ -8,6 +8,7 @@ import 'package:lifelight/core/theme/app_typography.dart';
 
 export 'package:flutter_markdown_plus/flutter_markdown_plus.dart'
     show MarkdownStyleSheet;
+export 'streaming_error.dart' show StreamingErrorSurface;
 
 /// Renders a streamed AI answer as markdown, revealed like a typewriter.
 ///
@@ -38,6 +39,7 @@ class AppStreamingMarkdown extends StatelessWidget {
     this.onTapLink,
     this.isError = false,
     this.onRetryWhenError,
+    this.errorSurface = StreamingErrorSurface.light,
   }) : assert(
          text == null || stream == null,
          'Supply either text or stream, not both',
@@ -106,10 +108,16 @@ class AppStreamingMarkdown extends StatelessWidget {
 
   final VoidCallback? onRetryWhenError;
 
+  /// Surface palette used by the error state.
+  final StreamingErrorSurface errorSurface;
+
   @override
   Widget build(BuildContext context) {
     if (isError) {
-      return StreamingErrorWidget(onRetry: onRetryWhenError ?? () {});
+      return StreamingErrorWidget(
+        onRetry: onRetryWhenError,
+        surface: errorSurface,
+      );
     }
 
     return StreamingMarkdownBody(

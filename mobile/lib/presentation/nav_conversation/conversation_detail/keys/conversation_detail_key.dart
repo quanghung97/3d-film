@@ -66,6 +66,20 @@ abstract final class ConversationDetailKey {
   static ValueKey<String> messageTimestamp(String messageId) =>
       ValueKey<String>('conversationDetail.messageTimestamp.$messageId');
 
+  /// Delivery label for an optimistic user message.
+  static ValueKey<String> pendingDeliveryStatus(String clientMessageId) =>
+      ValueKey<String>(
+        'conversationDetail.pendingDeliveryStatus.$clientMessageId',
+      );
+
+  /// Retry action for an optimistic user message that failed to send.
+  static ValueKey<String> pendingRetry(String clientMessageId) =>
+      ValueKey<String>('conversationDetail.pendingRetry.$clientMessageId');
+
+  /// Dark failure surface for an assistant answer with no partial content.
+  static ValueKey<String> assistantFailure(String messageId) =>
+      ValueKey<String>('conversationDetail.assistantFailure.$messageId');
+
   /// Stable retry-action identity for an unanswered user message.
   static ValueKey<String> generationRetry(String userMessageId) =>
       ValueKey<String>('conversationDetail.generationRetry.$userMessageId');

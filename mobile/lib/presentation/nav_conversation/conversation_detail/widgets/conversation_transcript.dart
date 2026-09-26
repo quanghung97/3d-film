@@ -14,6 +14,7 @@ class ConversationTranscript extends StatefulWidget {
     required this.onOlderMessagesRequested,
     required this.onRetry,
     required this.onRetryGeneration,
+    required this.onRetryPendingUserMessage,
     required this.scrollController,
     super.key,
   });
@@ -26,6 +27,9 @@ class ConversationTranscript extends StatefulWidget {
 
   /// Re-runs the failed generation for an unanswered user message.
   final ValueChanged<String> onRetryGeneration;
+
+  /// Retries the optimistic POST after its delivery fails.
+  final VoidCallback onRetryPendingUserMessage;
 
   final ScrollController scrollController;
 
@@ -77,6 +81,7 @@ class _ConversationTranscriptState extends State<ConversationTranscript> {
         onOlderMessagesRequested: widget.onOlderMessagesRequested,
         onRetry: widget.onRetry,
         onRetryGeneration: widget.onRetryGeneration,
+        onRetryPendingUserMessage: widget.onRetryPendingUserMessage,
         showJumpToLatest: _showJumpToLatest,
         onJumpToLatest: _jumpToLatest,
       ),

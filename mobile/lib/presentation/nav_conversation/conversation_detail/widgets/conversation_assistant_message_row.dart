@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/common/widgets/markdown/app_streaming_markdown.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
@@ -15,10 +16,21 @@ import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 /// Renders one assistant markdown bubble aligned to the leading edge.
 class ConversationAssistantMessageRow extends StatelessWidget {
   /// Creates an assistant message row.
-  const ConversationAssistantMessageRow({required this.message, super.key});
+  const ConversationAssistantMessageRow({
+    required this.message,
+    this.retryUserMessageId,
+    this.onRetry,
+    super.key,
+  });
 
   /// Server-backed assistant message to display.
   final ConversationMessage message;
+
+  /// User message whose failed answer can be regenerated.
+  final String? retryUserMessageId;
+
+  /// Re-runs generation for [retryUserMessageId].
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +38,9 @@ class ConversationAssistantMessageRow extends StatelessWidget {
     final colors = context.appColors;
     final typography = AppTypography.of(context);
     final locale = Localizations.localeOf(context);
+    final hasEmptyFailure =
+        message.status == ConversationMessageStatus.failed &&
+        message.content.trim().isEmpty;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -62,12 +77,10 @@ class ConversationAssistantMessageRow extends StatelessWidget {
 
                     SizedBox(height: 4.h),
 
-                    Container(
-                      key: ConversationDetailKey.messageBubble(message.id),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 16.w,
-                        vertical: 12.h,
-                      ),
+                    DecoratedBox(
+                      key: hasEmptyFailure
+                          ? ConversationDetailKey.assistantFailure(message.id)
+                          : null,
                       decoration: BoxDecoration(
                         color: colors.surface.assistantBubble,
                         borderRadius: BorderRadius.only(
@@ -84,16 +97,28 @@ class ConversationAssistantMessageRow extends StatelessWidget {
                           ),
                         ),
                       ),
-                      child: AppStreamingMarkdown(
-                        key: ConversationDetailKey.messageContent(message.id),
-                        text: message.content,
-                        isStreaming: message.status.isActive,
-                        revealText: message.status.isActive,
-                        waitingLabel: l10n.conversationDetailChartGuidanceLabel,
-                        styleSheet: _markdownStyle(context),
+                      child: Padding(
+                        key: ConversationDetailKey.messageBubble(message.id),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16.w,
+                          vertical: 12.h,
+                        ),
+                        child: AppStreamingMarkdown(
+                          key: ConversationDetailKey.messageContent(message.id),
+                          text: message.content,
+                          isStreaming: message.status.isActive,
+                          revealText: message.status.isActive,
+                          waitingLabel:
+                              l10n.conversationDetailChartGuidanceLabel,
+                          styleSheet: _markdownStyle(context),
+                          isError: hasEmptyFailure,
+                          errorSurface: StreamingErrorSurface.conversationDark,
+                          onRetryWhenError: onRetry,
+                        ),
                       ),
                     ),
-                    if (!message.isComplete &&
+                    if (!hasEmptyFailure &&
+                        !message.isComplete &&
                         message.status == ConversationMessageStatus.failed) ...[
                       SizedBox(height: 4.h),
                       Text(
@@ -104,6 +129,19 @@ class ConversationAssistantMessageRow extends StatelessWidget {
                             .fontNormal,
                       ),
                     ],
+                    if (!hasEmptyFailure &&
+                        message.status == ConversationMessageStatus.failed &&
+                        retryUserMessageId != null &&
+                        onRetry != null)
+                      AppButton(
+                        label: l10n.conversationDetailRetryGeneration,
+                        onPressed: onRetry,
+                        size: AppButtonSize.s,
+                        variant: AppButtonVariant.link,
+                        buttonKey: ConversationDetailKey.generationRetry(
+                          retryUserMessageId!,
+                        ),
+                      ),
                     SizedBox(height: 4.h),
                     Text(
                       time,

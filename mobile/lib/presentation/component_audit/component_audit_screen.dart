@@ -19,6 +19,7 @@ import 'package:lifelight/domain/astrology/entities/astrology_display.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
 import 'package:lifelight/domain/notification/entities/notification_entity.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
 import 'package:lifelight/domain/transit/entities/transit_feed.dart';
@@ -38,6 +39,8 @@ import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_assistant_message_row.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_user_message_row.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/nav_home/widgets/home_transit_overview.dart';
 import 'package:lifelight/presentation/notification/widgets/notification_card.dart';
@@ -806,6 +809,88 @@ final List<_AuditEntry> _auditEntries = [
     ],
   ),
   _AuditEntry(
+    id: 'conversationMessageStates',
+    name: 'Conversation message states',
+    summary:
+        'User delivery plus assistant waiting, streaming, completed, and failed states',
+    states: [
+      _AuditState(
+        label: 'User: sending',
+        build: (context) => ConversationUserMessageRow.pending(
+          clientMessageId: 'audit-user-sending',
+          content: 'Can you explain what I should focus on today?',
+          hasFailed: false,
+        ),
+      ),
+      _AuditState(
+        label: 'User: send failed',
+        build: (context) => ConversationUserMessageRow.pending(
+          clientMessageId: 'audit-user-failed',
+          content: 'Can you explain what I should focus on today?',
+          hasFailed: true,
+          onRetry: () {},
+        ),
+      ),
+      _AuditState(
+        label: 'Assistant: waiting',
+        build: (context) => ConversationAssistantMessageRow(
+          message: _conversationAuditMessage(
+            id: 'audit-assistant-waiting',
+            content: '',
+            status: ConversationMessageStatus.queued,
+          ),
+        ),
+      ),
+      _AuditState(
+        label: 'Assistant: streaming markdown',
+        build: (context) => ConversationAssistantMessageRow(
+          message: _conversationAuditMessage(
+            id: 'audit-assistant-streaming',
+            content:
+                'Your **Moon placement** suggests a steady, practical next step.',
+            status: ConversationMessageStatus.generating,
+          ),
+        ),
+      ),
+      _AuditState(
+        label: 'Assistant: completed markdown',
+        build: (context) => ConversationAssistantMessageRow(
+          message: _conversationAuditMessage(
+            id: 'audit-assistant-completed',
+            content:
+                '## Guidance\n\n- Keep the next step small.\n- Review it tonight.',
+          ),
+        ),
+      ),
+      _AuditState(
+        label: 'Assistant: failed before content',
+        build: (context) => ConversationAssistantMessageRow(
+          message: _conversationAuditMessage(
+            id: 'audit-assistant-empty-failure',
+            content: '',
+            status: ConversationMessageStatus.failed,
+            replyToMessageId: 'audit-user-empty-failure',
+          ),
+          retryUserMessageId: 'audit-user-empty-failure',
+          onRetry: () {},
+        ),
+      ),
+      _AuditState(
+        label: 'Assistant: failed with partial markdown',
+        build: (context) => ConversationAssistantMessageRow(
+          message: _conversationAuditMessage(
+            id: 'audit-assistant-partial-failure',
+            content: 'The strongest signal is **consistency**, followed by',
+            status: ConversationMessageStatus.failed,
+            replyToMessageId: 'audit-user-partial-failure',
+          ),
+          retryUserMessageId: 'audit-user-partial-failure',
+          onRetry: () {},
+        ),
+      ),
+    ],
+  ),
+  _AuditEntry(
     id: 'appToast',
     name: 'AppToast',
     summary: '4 types, with and without a title; drag up to dismiss',
@@ -1447,6 +1532,22 @@ final List<_AuditEntry> _auditEntries = [
     ],
   ),
 ];
+
+ConversationMessage _conversationAuditMessage({
+  required String id,
+  required String content,
+  ConversationMessageStatus status = ConversationMessageStatus.completed,
+  String? replyToMessageId,
+}) => ConversationMessage(
+  id: id,
+  role: ConversationMessageRole.assistant,
+  content: content,
+  status: status,
+  isComplete: status == ConversationMessageStatus.completed,
+  createdAt: DateTime.utc(2026, 9, 26, 10, 30),
+  latestEventSequence: 1,
+  replyToMessageId: replyToMessageId,
+);
 
 /// A realistic three-point "Lunar Mansions Path" sample spanning all three
 /// [SynastryDashaTag] lanes, for the `synastryDashaTimelineCard` audit entry.

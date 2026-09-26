@@ -61,6 +61,10 @@ abstract final class ConversationListKey {
   static ValueKey<String> openedItem(String conversationId) =>
       ValueKey<String>('conversationList.opened.$conversationId');
 
+  /// The sealed-letter action for a Conversation with an unread reply.
+  static ValueKey<String> unreadConversation(String conversationId) =>
+      ValueKey<String>('conversationList.unread.$conversationId');
+
   /// The latest-message preview inside a summary row.
   static ValueKey<String> conversationPreview(String conversationId) =>
       ValueKey<String>('conversationList.conversationPreview.$conversationId');

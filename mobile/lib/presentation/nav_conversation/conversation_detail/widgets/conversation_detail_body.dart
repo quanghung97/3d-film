@@ -9,6 +9,7 @@ import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_compose/widgets/conversation_compose_empty_state.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
@@ -26,6 +27,7 @@ class ConversationDetailBody extends StatelessWidget {
     required this.onOlderMessagesRequested,
     required this.onRetry,
     required this.onRetryGeneration,
+    required this.onRetryPendingUserMessage,
     required this.showJumpToLatest,
     required this.onJumpToLatest,
     super.key,
@@ -45,6 +47,9 @@ class ConversationDetailBody extends StatelessWidget {
 
   /// Re-runs the failed generation for an unanswered user message.
   final ValueChanged<String> onRetryGeneration;
+
+  /// Retries the optimistic POST after its delivery fails.
+  final VoidCallback onRetryPendingUserMessage;
 
   /// Visibility of the jump-to-latest action, watched by that button alone.
   final ValueListenable<bool> showJumpToLatest;
@@ -77,6 +82,7 @@ class ConversationDetailBody extends StatelessWidget {
                   onOlderMessagesRequested: onOlderMessagesRequested,
                   onRetry: onRetry,
                   onRetryGeneration: onRetryGeneration,
+                  onRetryPendingUserMessage: onRetryPendingUserMessage,
                   showJumpToLatest: showJumpToLatest,
                   onJumpToLatest: onJumpToLatest,
                 ),
@@ -97,6 +103,7 @@ class _ConversationDetailContent extends StatelessWidget {
     required this.onOlderMessagesRequested,
     required this.onRetry,
     required this.onRetryGeneration,
+    required this.onRetryPendingUserMessage,
     required this.showJumpToLatest,
     required this.onJumpToLatest,
   });
@@ -106,6 +113,7 @@ class _ConversationDetailContent extends StatelessWidget {
   final VoidCallback onOlderMessagesRequested;
   final VoidCallback onRetry;
   final ValueChanged<String> onRetryGeneration;
+  final VoidCallback onRetryPendingUserMessage;
   final ValueListenable<bool> showJumpToLatest;
   final VoidCallback onJumpToLatest;
 
@@ -136,6 +144,17 @@ class _ConversationDetailContent extends StatelessWidget {
 
     final messages = state.conversation?.messages.messages ?? const [];
     final retryableUserMessageId = state.retryableUserMessage?.id;
+    final failedAssistantUserMessageId = messages.reversed
+        .where(
+          (message) =>
+              message.role == ConversationMessageRole.assistant &&
+              message.status == ConversationMessageStatus.failed,
+        )
+        .map((message) => message.replyToMessageId)
+        .nonNulls
+        .firstOrNull;
+    final generationRetryUserMessageId =
+        retryableUserMessageId ?? failedAssistantUserMessageId;
 
     return Column(
       children: [
@@ -147,15 +166,20 @@ class _ConversationDetailContent extends StatelessWidget {
                 messages: messages,
                 acceptedSeed: state.acceptedSeed,
                 retryableUserMessageId: retryableUserMessageId,
-                onRetryGeneration: retryableUserMessageId == null
+                onRetryGeneration: generationRetryUserMessageId == null
                     ? null
-                    : () => onRetryGeneration(retryableUserMessageId),
+                    : () => onRetryGeneration(generationRetryUserMessageId),
                 scrollController: scrollController,
                 hasOlderMessages: state.hasOlderMessages,
                 isLoadingOlder: state.isLoadingOlder,
                 olderPageError: state.olderPageError != null,
                 onOlderMessagesRequested: onOlderMessagesRequested,
                 pendingUserMessage: state.pendingUserMessage,
+                pendingUserMessageFailed:
+                    state.pendingUserMessage != null &&
+                    !state.isSubmitting &&
+                    state.nonBlockingError != null,
+                onRetryPendingUserMessage: onRetryPendingUserMessage,
               ),
               Positioned(
                 right: 16.w,

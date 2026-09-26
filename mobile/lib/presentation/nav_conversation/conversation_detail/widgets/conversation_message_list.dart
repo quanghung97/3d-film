@@ -21,6 +21,8 @@ class ConversationMessageList extends StatefulWidget {
     required this.hasOlderMessages,
     required this.olderPageError,
     this.pendingUserMessage,
+    this.pendingUserMessageFailed = false,
+    this.onRetryPendingUserMessage,
     this.acceptedSeed,
     this.retryableUserMessageId,
     this.onRetryGeneration,
@@ -57,6 +59,12 @@ class ConversationMessageList extends StatefulWidget {
   /// Optimistic user message shown immediately after Submit,
   /// before the server has accepted the conversation.
   final PendingConversationMessage? pendingUserMessage;
+
+  /// Whether the optimistic POST failed and can be retried.
+  final bool pendingUserMessageFailed;
+
+  /// Retries the optimistic message using the same client id.
+  final VoidCallback? onRetryPendingUserMessage;
 
   @override
   State<ConversationMessageList> createState() =>
@@ -127,7 +135,8 @@ class _ConversationMessageListState extends State<ConversationMessageList> {
           key: ValueKey('pending-user-$pendingClientMessageId'),
           clientMessageId: pendingClientMessageId,
           content: pendingUserMessage.content,
-          createdAt: pendingUserMessage.createdAt,
+          hasFailed: widget.pendingUserMessageFailed,
+          onRetry: widget.onRetryPendingUserMessage,
         ),
 
       if (showSeed)
@@ -171,6 +180,16 @@ class _ConversationMessageListState extends State<ConversationMessageList> {
                     ConversationAssistantMessageRow(
                       key: ConversationDetailKey.messageRow(message.id),
                       message: message,
+                      retryUserMessageId:
+                          message.status == ConversationMessageStatus.failed
+                          ? message.replyToMessageId
+                          : null,
+                      onRetry:
+                          message.status == ConversationMessageStatus.failed &&
+                              message.replyToMessageId != null &&
+                              widget.onRetryGeneration != null
+                          ? widget.onRetryGeneration
+                          : null,
                     ),
                 };
               }

@@ -161,6 +161,44 @@ void main() {
     );
   });
 
+  testWidgets('renders an empty failed assistant with the dark error style', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final repository = _Repository(
+      _detail(
+        messages: [
+          _message(
+            'assistant-1',
+            status: ConversationMessageStatus.failed,
+            isComplete: false,
+            content: '',
+            replyToMessageId: 'user-1',
+          ),
+        ],
+      ),
+    );
+    final bloc = _bloc(repository);
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(_harness(bloc));
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle(tester);
+
+    expect(
+      find.byKey(ConversationDetailKey.assistantFailure('assistant-1')),
+      findsOneWidget,
+    );
+    expect(find.byKey(AppStreamingMarkdownKey.error), findsOneWidget);
+
+    final retry = find.byKey(AppStreamingMarkdownKey.errorRetry);
+    expect(retry, findsOneWidget);
+    await tester.tap(retry);
+    await _settle(tester);
+
+    expect(repository.retriedUserMessageIds, ['user-1']);
+  });
+
   testWidgets('refreshes the list once when a generation reaches a terminal '
       'state', (tester) async {
     _setViewport(tester);
@@ -263,6 +301,62 @@ void main() {
     expect(find.byKey(ConversationDetailKey.sendFailureToast), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
   });
+
+  testWidgets(
+    'shows sending then failed status on an optimistic user message',
+    (tester) async {
+      _setViewport(tester);
+      final completer = Completer<SendMessageResult>();
+      final repository = _Repository(
+        _detail(messages: [_message('assistant-1', content: 'An answer')]),
+      )..pendingSend = completer;
+      final bloc = _bloc(repository);
+      addTearDown(bloc.close);
+
+      await tester.pumpWidget(_harness(bloc));
+      bloc.add(const ConversationDetailEvent.started('conversation-1'));
+      await _settle(tester);
+
+      await tester.enterText(
+        find.byKey(ConversationComposeKey.questionField),
+        'Can you explain that further?',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(ConversationComposeKey.sendAction));
+      await tester.pump();
+
+      final sending = find.byKey(
+        ConversationDetailKey.pendingDeliveryStatus(
+          '550e8400-e29b-41d4-a716-446655440000',
+        ),
+      );
+      expect(sending, findsOneWidget);
+      expect(tester.widget<Text>(sending).data, 'Sending');
+
+      completer.completeError(
+        ApiException.customError(errorMessage: 'offline'),
+      );
+      await _settle(tester);
+
+      final failed = find.byKey(
+        ConversationDetailKey.pendingRetry(
+          '550e8400-e29b-41d4-a716-446655440000',
+        ),
+      );
+      expect(failed, findsOneWidget);
+      expect(tester.widget<Text>(failed).data, 'Send failed, retry');
+
+      await tester.tap(failed);
+      await tester.pump();
+
+      expect(repository.sentInputs, hasLength(2));
+      expect(
+        repository.sentInputs.map((input) => input.clientMessageId),
+        everyElement('550e8400-e29b-41d4-a716-446655440000'),
+      );
+      await tester.pump(const Duration(seconds: 3));
+    },
+  );
 
   testWidgets('renders the compose empty state for a draft conversation', (
     tester,
@@ -645,6 +739,7 @@ ConversationMessage _message(
   int createdAt = 1,
   bool? isComplete,
   int latestSequence = 0,
+  String? replyToMessageId,
 }) => ConversationMessage(
   id: id,
   role: role,
@@ -653,6 +748,7 @@ ConversationMessage _message(
   isComplete: isComplete ?? status == ConversationMessageStatus.completed,
   createdAt: DateTime.utc(2026, 9, 16, 0, createdAt),
   latestEventSequence: latestSequence,
+  replyToMessageId: replyToMessageId,
 );
 
 final class _Repository implements IConversationRepository {
@@ -663,6 +759,8 @@ final class _Repository implements IConversationRepository {
 
   /// Thrown by [sendMessage] to exercise follow-up failure surfaces.
   ApiException? sendError;
+
+  Completer<SendMessageResult>? pendingSend;
 
   @override
   Future<ConversationPage> getConversations({String? after, int limit = 20}) =>
@@ -677,6 +775,9 @@ final class _Repository implements IConversationRepository {
 
   /// Inputs recorded by the draft's create request.
   final createdInputs = <CreateConversationInput>[];
+
+  /// Inputs recorded by a follow-up send request.
+  final sentInputs = <SendMessageInput>[];
 
   /// Thrown by [createConversation] to exercise draft failure surfaces.
   ApiException? createError;
@@ -700,7 +801,12 @@ final class _Repository implements IConversationRepository {
   Future<SendMessageResult> sendMessage(
     String conversationId,
     SendMessageInput input,
-  ) async => throw sendError ?? UnimplementedError();
+  ) async {
+    sentInputs.add(input);
+    final pendingSend = this.pendingSend;
+    if (pendingSend != null) return pendingSend.future;
+    throw sendError ?? UnimplementedError();
+  }
 
   @override
   Stream<ConversationStreamEvent> streamMessage(

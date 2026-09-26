@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/common/widgets/keys/app_streaming_markdown_key.dart';
 import 'package:lifelight/common/widgets/markdown/app_streaming_markdown.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 
 void main() {
   MarkdownBody markdownBody(WidgetTester tester) =>
@@ -202,6 +203,27 @@ void main() {
       expect(sheet.p?.color, const Color(0xFF00FF00));
     });
 
+    testWidgets('renders the light error surface and invokes retry', (
+      tester,
+    ) async {
+      var retries = 0;
+      await tester.pumpWidget(
+        _harness(
+          AppStreamingMarkdown(
+            isError: true,
+            onRetryWhenError: () => retries++,
+          ),
+        ),
+      );
+
+      expect(find.byKey(AppStreamingMarkdownKey.error), findsOneWidget);
+      final retry = find.byKey(AppStreamingMarkdownKey.errorRetry);
+      expect(retry, findsOneWidget);
+
+      await tester.tap(retry);
+      expect(retries, 1);
+    });
+
     testWidgets('disposes cleanly mid-stream', (tester) async {
       await tester.pumpWidget(
         _harness(
@@ -226,6 +248,8 @@ Widget _harness(Widget child) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
     theme: AppTheme.western,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(body: child),
   ),
 );

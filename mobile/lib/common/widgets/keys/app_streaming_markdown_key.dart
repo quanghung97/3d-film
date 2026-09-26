@@ -13,4 +13,12 @@ abstract final class AppStreamingMarkdownKey {
   static const waitingLabel = ValueKey<String>(
     'common.appStreamingMarkdown.waitingLabel',
   );
+
+  /// Failure surface shown instead of the markdown body.
+  static const error = ValueKey<String>('common.appStreamingMarkdown.error');
+
+  /// Retry action inside the failure surface.
+  static const errorRetry = ValueKey<String>(
+    'common.appStreamingMarkdown.errorRetry',
+  );
 }

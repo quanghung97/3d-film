@@ -216,6 +216,9 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
                         userMessageId,
                       ),
                     ),
+                onRetryPendingUserMessage: () => context
+                    .read<ConversationDetailBloc>()
+                    .add(const ConversationDetailEvent.retryRequested()),
               ),
               Positioned(
                 bottom: MediaQuery.of(context).viewInsets.bottom,

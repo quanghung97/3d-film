@@ -3,6 +3,7 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/common/widgets/keys/app_streaming_markdown_key.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
@@ -69,7 +70,7 @@ void main() {
       final body = style.p!;
       for (final heading in <TextStyle>[style.h1!, style.h2!, style.h3!]) {
         expect(heading.fontWeight!.value, greaterThan(body.fontWeight!.value));
-        expect(heading.color, body.color);
+        expect(heading.color!.a, greaterThan(body.color!.a));
       }
       expect(style.h1!.fontSize, greaterThan(style.h2!.fontSize!));
       expect(style.h2!.fontSize, greaterThan(style.h3!.fontSize!));
@@ -102,7 +103,7 @@ void main() {
 
       final style = sheet(tester);
       final strong = style.strong!;
-      expect(strong.fontWeight, FontWeight.w600);
+      expect(strong.fontWeight, FontWeight.bold);
       expect(
         strong.fontSize,
         anyOf(isNull, style.p!.fontSize),
@@ -216,6 +217,79 @@ void main() {
       );
       expect(find.byKey(AppStreamingMarkdownKey.waitingLabel), findsNothing);
     });
+
+    testWidgets('styles an empty failed answer for the dark conversation', (
+      tester,
+    ) async {
+      var retries = 0;
+      final message = _message(
+        content: '',
+        status: ConversationMessageStatus.failed,
+        isComplete: false,
+      );
+
+      await tester.pumpWidget(
+        _harness(
+          message,
+          retryUserMessageId: 'user-1',
+          onRetry: () => retries++,
+        ),
+      );
+      await tester.pump();
+
+      final failure = find.byKey(
+        ConversationDetailKey.assistantFailure(message.id),
+      );
+      expect(failure, findsOneWidget);
+      expect(find.byKey(AppStreamingMarkdownKey.error), findsOneWidget);
+      final retry = find.byKey(AppStreamingMarkdownKey.errorRetry);
+      expect(retry, findsOneWidget);
+
+      await tester.tap(retry);
+      expect(retries, 1);
+
+      final decoration = tester.widget<DecoratedBox>(failure).decoration;
+      final colors = AppTheme.western.extension<AppColors>()!;
+      expect(
+        (decoration as BoxDecoration).color,
+        colors.surface.assistantBubble,
+      );
+    });
+
+    testWidgets('keeps partial failed markdown and its incomplete footer', (
+      tester,
+    ) async {
+      var retries = 0;
+      final message = _message(
+        content: 'A **partial** answer',
+        status: ConversationMessageStatus.failed,
+        isComplete: false,
+      );
+
+      await tester.pumpWidget(
+        _harness(
+          message,
+          retryUserMessageId: 'user-1',
+          onRetry: () => retries++,
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byKey(AppStreamingMarkdownKey.body), findsOneWidget);
+      expect(
+        find.byKey(ConversationDetailKey.incompleteFooter(message.id)),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(ConversationDetailKey.assistantFailure(message.id)),
+        findsNothing,
+      );
+      final retry = find.byKey(ConversationDetailKey.generationRetry('user-1'));
+      expect(retry, findsOneWidget);
+
+      await tester.tap(retry);
+      expect(retries, 1);
+    });
   });
 }
 
@@ -233,12 +307,22 @@ ConversationMessage _message({
   latestEventSequence: 1,
 );
 
-Widget _harness(ConversationMessage message) => ScreenUtilPlusInit(
+Widget _harness(
+  ConversationMessage message, {
+  String? retryUserMessageId,
+  VoidCallback? onRetry,
+}) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
     theme: AppTheme.western,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: Scaffold(body: ConversationAssistantMessageRow(message: message)),
+    home: Scaffold(
+      body: ConversationAssistantMessageRow(
+        message: message,
+        retryUserMessageId: retryUserMessageId,
+        onRetry: onRetry,
+      ),
+    ),
   ),
 );

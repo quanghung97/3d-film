@@ -9,6 +9,43 @@ import 'package:lifelight/presentation/nav_conversation/conversation_list/widget
 
 void main() {
   group('ConversationSummaryCard preview', () {
+    testWidgets('renders the sealed letter as the unread action', (
+      tester,
+    ) async {
+      var taps = 0;
+
+      await tester.pumpWidget(
+        _harness(
+          ConversationSummaryCard(
+            conversation: _conversation(
+              preview: 'A new answer is waiting.',
+              hasUnreadReply: true,
+            ),
+            onTap: () => taps++,
+          ),
+        ),
+      );
+
+      final unread = find.byKey(ConversationListKey.unreadConversation('c1'));
+      expect(unread, findsOneWidget);
+      expect(find.byKey(ConversationListKey.openedItem('c1')), findsNothing);
+
+      await tester.tap(unread);
+      expect(taps, 1);
+    });
+
+    testWidgets('keeps the opened card for a read conversation', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_harness(_card('A read answer.')));
+
+      expect(find.byKey(ConversationListKey.openedItem('c1')), findsOneWidget);
+      expect(
+        find.byKey(ConversationListKey.unreadConversation('c1')),
+        findsNothing,
+      );
+    });
+
     testWidgets('renders the preview as markdown rather than raw syntax', (
       tester,
     ) async {
@@ -101,16 +138,21 @@ List<TextStyle?> _flatten(TextSpan span) => [
 ];
 
 Widget _card(String preview) => ConversationSummaryCard(
-  conversation: ConversationSummary(
-    id: 'c1',
-    title: 'Tonight',
-    latestMessagePreview: preview,
-    latestGenerationStatus: ConversationGenerationStatus.completed,
-    hasUnreadReply: false,
-    lastMessageAt: DateTime.utc(2026, 9, 17),
-    createdAt: DateTime.utc(2026, 9, 17),
-  ),
+  conversation: _conversation(preview: preview),
   onTap: () {},
+);
+
+ConversationSummary _conversation({
+  required String preview,
+  bool hasUnreadReply = false,
+}) => ConversationSummary(
+  id: 'c1',
+  title: 'Tonight',
+  latestMessagePreview: preview,
+  latestGenerationStatus: ConversationGenerationStatus.completed,
+  hasUnreadReply: hasUnreadReply,
+  lastMessageAt: DateTime.utc(2026, 9, 17),
+  createdAt: DateTime.utc(2026, 9, 17),
 );
 
 Widget _harness(Widget child) => ScreenUtilPlusInit(

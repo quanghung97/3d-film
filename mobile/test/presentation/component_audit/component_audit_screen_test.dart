@@ -30,6 +30,7 @@ const _expectedEntries = <String>[
   'appSegmentedProgress',
   'appMessageBubble',
   'appStreamingMarkdown',
+  'conversationMessageStates',
   'appToast',
   'homeTransitOverview',
   'notificationCard',
@@ -153,6 +154,52 @@ void main() {
       );
       expect(find.byKey(AppStreamingMarkdownKey.waitingLabel), findsOneWidget);
       expect(find.byKey(AppStreamingMarkdownKey.caret), findsWidgets);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'conversation message audit covers delivery and assistant failure states',
+    (tester) async {
+      await tester.pumpWidget(_harness());
+      final entry = find.byKey(
+        ComponentAuditKey.entry('conversationMessageStates'),
+      );
+      await tester.scrollUntilVisible(
+        entry,
+        200,
+        scrollable: find.descendant(
+          of: find.byKey(ComponentAuditKey.list),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tester.ensureVisible(entry);
+      await tester.tap(entry);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      for (final label in const [
+        'User: sending',
+        'User: send failed',
+        'Assistant: waiting',
+        'Assistant: streaming markdown',
+        'Assistant: completed markdown',
+        'Assistant: failed before content',
+        'Assistant: failed with partial markdown',
+      ]) {
+        final stateGroup = find.byKey(ComponentAuditKey.stateGroup(label));
+        final scrollable = find.descendant(
+          of: find.byKey(ComponentAuditKey.detailBody),
+          matching: find.byType(Scrollable),
+        );
+        expect(scrollable, findsOneWidget);
+        await tester.scrollUntilVisible(
+          stateGroup,
+          200,
+          scrollable: scrollable,
+        );
+        expect(stateGroup, findsOneWidget);
+      }
       expect(tester.takeException(), isNull);
     },
   );
