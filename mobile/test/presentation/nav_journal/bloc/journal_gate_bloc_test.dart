@@ -7,9 +7,6 @@ import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
-import 'package:lifelight/domain/auth/entities/entitlement_entity.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
@@ -609,7 +606,7 @@ void main() {
         // `pin/reauth` refuses credentials not already linked to this account.
         final authBloc = await _authenticatedAuthBloc(userId: 'current-user');
         final authRepository = _FakeAuthRepository(
-          session: _sessionFor('other-user'),
+          user: _userFor('other-user'),
         );
         final localAuthSession = LocalAuthSessionStore(_InMemorySecureStore());
         final bloc = _bloc(
@@ -696,9 +693,7 @@ void main() {
         );
         final bloc = _bloc(
           authBloc: authBloc,
-          authRepository: _FakeAuthRepository(
-            session: _sessionFor('same-user'),
-          ),
+          authRepository: _FakeAuthRepository(user: _userFor('same-user')),
           localAuthSession: LocalAuthSessionStore(_InMemorySecureStore()),
           journalRepository: journalRepository,
         )..add(const JournalGateEvent.started());
@@ -749,7 +744,7 @@ void main() {
       );
       final bloc = _bloc(
         authBloc: authBloc,
-        authRepository: _FakeAuthRepository(session: _sessionFor('same-user')),
+        authRepository: _FakeAuthRepository(user: _userFor('same-user')),
         localAuthSession: LocalAuthSessionStore(_InMemorySecureStore()),
         journalRepository: journalRepository,
       )..add(const JournalGateEvent.started());
@@ -806,7 +801,7 @@ AuthBloc _unauthenticatedAuthBloc() => AuthBloc(
 
 Future<AuthBloc> _authenticatedAuthBloc({String userId = 'user-1'}) async {
   final bloc = _unauthenticatedAuthBloc();
-  bloc.add(AuthEvent.sessionAdopted(_sessionFor(userId)));
+  bloc.add(AuthEvent.loginSucceeded(_userFor(userId)));
   await bloc.stream.firstWhere((s) => s.user?.id == userId);
   return bloc;
 }
@@ -816,7 +811,7 @@ final class _UnusedAuthRepository implements IAuthRepository {
   Future<void> logout() => throw UnimplementedError();
 
   @override
-  Future<AuthSessionEntity> loginWithSocial({
+  Future<UserEntity> loginWithSocial({
     required String provider,
     required String idToken,
     required String language,
@@ -854,24 +849,11 @@ final class _UnusedPaymentRepository implements IPaymentRepository {
   }) => throw UnimplementedError();
 }
 
-AuthSessionEntity _sessionFor(String userId) => AuthSessionEntity(
-  accessToken: 'access-$userId',
-  refreshToken: 'refresh-$userId',
-  user: UserEntity(
-    id: userId,
-    isNewUser: false,
-    hasCompletedOnboarding: true,
-    language: 'en',
-  ),
+UserEntity _userFor(String userId) => UserEntity(
+  id: userId,
   isNewUser: false,
   hasCompletedOnboarding: true,
   language: 'en',
-  entitlement: const EntitlementEntity(
-    plan: PaymentPlan.free,
-    preferredInterpretationStyle: ReadingVoiceEnum.digitalSoulmate,
-    preferredInterpretationLength: ReadingDepthEnum.brief,
-    ahaConsumed: false,
-  ),
 );
 
 final class _FakeJournalRepository implements IJournalRepository {
@@ -1030,16 +1012,16 @@ final class _FakeSocialAuthService implements ISocialAuthService {
 }
 
 final class _FakeAuthRepository implements IAuthRepository {
-  _FakeAuthRepository({this.session});
+  _FakeAuthRepository({this.user});
 
-  final AuthSessionEntity? session;
+  final UserEntity? user;
   int loginCalls = 0;
 
   @override
   Future<void> logout() => throw UnimplementedError();
 
   @override
-  Future<AuthSessionEntity> loginWithSocial({
+  Future<UserEntity> loginWithSocial({
     required String provider,
     required String idToken,
     required String language,
@@ -1048,7 +1030,7 @@ final class _FakeAuthRepository implements IAuthRepository {
     String? fullName,
   }) async {
     loginCalls++;
-    return session ?? _sessionFor('reauth-user');
+    return user ?? _userFor('reauth-user');
   }
 }
 

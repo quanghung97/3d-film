@@ -13,15 +13,16 @@ import 'package:lifelight/core/iap/i_iap_service.dart';
 import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_language.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_message_page.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_persona.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
 import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
 import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
@@ -651,9 +652,9 @@ final class _EmptyConversationRepository
     id: conversationId,
     title: 'Morning guidance',
     settings: const ConversationSettings(
-      mode: 'western',
-      personaId: 'digital-soulmate',
-      language: 'en',
+      mode: AstrologyMode.western,
+      personaId: ConversationPersona.digitalSoulmate,
+      language: ConversationLanguage.en,
     ),
     messages: const ConversationMessagePage(
       messages: [],
@@ -783,7 +784,7 @@ final class _UnusedAuthRepository implements IAuthRepository {
   Future<void> logout() => throw UnimplementedError();
 
   @override
-  Future<AuthSessionEntity> loginWithSocial({
+  Future<UserEntity> loginWithSocial({
     required String provider,
     required String idToken,
     required String language,

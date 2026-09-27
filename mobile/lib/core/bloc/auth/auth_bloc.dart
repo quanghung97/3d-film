@@ -9,7 +9,6 @@ import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/notifications/push_notification_service.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
@@ -53,7 +52,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
        _pushNotificationService = pushNotificationService,
        super(const AuthState.initial()) {
     on<AuthStartupRequested>(_onStartupRequested);
-    on<AuthSessionAdopted>(_onSessionAdopted);
     on<AuthEntitlementRefreshRequested>(_onEntitlementRefreshRequested);
     on<AuthEntitlementSnapshotReceived>(_onEntitlementSnapshotReceived);
     on<AuthEntitlementSnapshotApplied>(_onEntitlementSnapshotApplied);
@@ -126,26 +124,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
     await _clearConversationCache(previousOwnerId);
     emit(const AuthState.unauthenticated());
-  }
-
-  Future<void> _onSessionAdopted(
-    AuthSessionAdopted event,
-    Emitter<AuthState> emit,
-  ) async {
-    _accountDeletionInProgress = false;
-
-    // Auth responses use the same backend entitlement resolver as payments.
-    final user = event.session.user.copyWith(
-      plan: event.session.entitlement.plan,
-    );
-    await _clearConversationCacheIfAccountChanged(state.user?.id, user.id);
-    ++_entitlementRequestId;
-    try {
-      await _localAuthSession.updateCachedUser(user);
-    } catch (_) {
-      // The server-resolved session remains authoritative in memory.
-    }
-    _emitUserState(emit, user, isColdStartSession: false);
   }
 
   Future<void> _onEntitlementRefreshRequested(
@@ -278,6 +256,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     _accountDeletionInProgress = false;
 
+    ++_entitlementRequestId;
     await _clearConversationCacheIfAccountChanged(
       state.user?.id,
       event.user.id,
@@ -314,9 +293,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     _accountDeletionInProgress = false;
 
-    final user = event.session.user.copyWith(
-      plan: event.session.entitlement.plan,
-    );
+    final user = event.user;
     await _clearConversationCacheIfAccountChanged(state.user?.id, user.id);
     _emitUserState(emit, user, isColdStartSession: false);
   }

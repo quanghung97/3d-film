@@ -38,6 +38,11 @@ class SocialSignInResult {
   /// capture an Apple user's name. Google and Facebook put the name in the
   /// token the backend already verifies, so they leave this null.
   final String? fullName;
+
+  @override
+  String toString() =>
+      'SocialSignInResult(idToken: <redacted>, '
+      'authorizationCode: <redacted>, fullName: $fullName)';
 }
 
 /// Thrown when the user dismisses the provider's sign-in sheet.

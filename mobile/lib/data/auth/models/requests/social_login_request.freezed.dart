@@ -56,11 +56,6 @@ int get hashCode {
   return Object.hash(runtimeType,_this.provider,_this.idToken,_this.language,_this.timezone,_this.installationId,_this.authorizationCode,_this.fullName);
 }
 
-@override
-String toString() {
-  final _this = this as SocialLoginRequest;
-  return 'SocialLoginRequest(provider: ${_this.provider}, idToken: ${_this.idToken}, language: ${_this.language}, timezone: ${_this.timezone}, installationId: ${_this.installationId}, authorizationCode: ${_this.authorizationCode}, fullName: ${_this.fullName})';
-}
 
 
 }
@@ -236,8 +231,8 @@ return $default(_that.provider,_that.idToken,_that.language,_that.timezone,_that
 /// @nodoc
 @JsonSerializable()
 
-class _SocialLoginRequest implements SocialLoginRequest {
-  const _SocialLoginRequest({required this.provider, @JsonKey(name: 'id_token') required this.idToken, required this.language, this.timezone, @JsonKey(includeIfNull: false) this.installationId, @JsonKey(name: 'authorization_code', includeIfNull: false) this.authorizationCode, @JsonKey(name: 'full_name', includeIfNull: false) this.fullName});
+class _SocialLoginRequest extends SocialLoginRequest {
+  const _SocialLoginRequest({required this.provider, @JsonKey(name: 'id_token') required this.idToken, required this.language, this.timezone, @JsonKey(includeIfNull: false) this.installationId, @JsonKey(name: 'authorization_code', includeIfNull: false) this.authorizationCode, @JsonKey(name: 'full_name', includeIfNull: false) this.fullName}): super._();
   factory _SocialLoginRequest.fromJson(Map<String, dynamic> json) => _$SocialLoginRequestFromJson(json);
 
 /// OAuth provider used for this sign-in (for example, `google` or `apple`).
@@ -286,10 +281,6 @@ int get hashCode {
     return Object.hash(runtimeType,provider,idToken,language,timezone,installationId,authorizationCode,fullName);
 }
 
-@override
-String toString() {
-    return 'SocialLoginRequest(provider: $provider, idToken: $idToken, language: $language, timezone: $timezone, installationId: $installationId, authorizationCode: $authorizationCode, fullName: $fullName)';
-}
 
 
 }

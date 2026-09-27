@@ -1,13 +1,9 @@
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/network/token_interceptor.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
-import 'package:lifelight/domain/auth/entities/entitlement_entity.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 
 void main() {
@@ -17,7 +13,7 @@ void main() {
       final secureStore = _MemorySecureStore();
       final store = LocalAuthSessionStore(secureStore);
 
-      await store.save(_session(userName: 'Linh'));
+      await _save(store, userName: 'Linh');
       final cached = await store.read();
 
       expect(
@@ -40,7 +36,7 @@ void main() {
       ..values[TokenInterceptor.refreshTokenKey] = 'existing-refresh';
     final store = LocalAuthSessionStore(secureStore);
 
-    await store.updateCachedUser(_session(userName: 'Updated').user);
+    await store.updateCachedUser(_user(userName: 'Updated'));
 
     expect(
       secureStore.values[TokenInterceptor.accessTokenKey],
@@ -59,10 +55,19 @@ void main() {
     final secureStore = _MemorySecureStore();
     final store = LocalAuthSessionStore(secureStore);
 
-    await store.save(_session(userName: 'Linh'));
+    await _save(store, userName: 'Linh');
     secureStore.values.remove(TokenInterceptor.refreshTokenKey);
 
     expect(await store.read(), isNull);
+  });
+
+  test('removes a partial session when a secure write fails', () async {
+    final secureStore = _MemorySecureStore()..failOnWrite = 3;
+    final store = LocalAuthSessionStore(secureStore);
+
+    await expectLater(_save(store, userName: 'Linh'), throwsStateError);
+
+    expect(secureStore.values, isEmpty);
   });
 
   test('hasSession reflects whether both token values are present', () async {
@@ -98,32 +103,28 @@ void main() {
   });
 }
 
-AuthSessionEntity _session({required String userName}) {
-  return AuthSessionEntity(
-    accessToken: 'access-token',
-    refreshToken: 'refresh-token',
-    user: UserEntity(
-      id: 'user-1',
-      isNewUser: false,
-      hasCompletedOnboarding: false,
-      language: 'vi',
-      name: userName,
-    ),
+Future<void> _save(LocalAuthSessionStore store, {required String userName}) =>
+    store.save(
+      accessToken: 'access-token',
+      refreshToken: 'refresh-token',
+      user: _user(userName: userName),
+    );
+
+UserEntity _user({required String userName}) {
+  return UserEntity(
+    id: 'user-1',
     isNewUser: false,
     hasCompletedOnboarding: false,
     language: 'vi',
-    entitlement: const EntitlementEntity(
-      plan: PaymentPlan.free,
-      preferredInterpretationStyle: ReadingVoiceEnum.beginnerFriendly,
-      preferredInterpretationLength: ReadingDepthEnum.brief,
-      ahaConsumed: false,
-    ),
+    name: userName,
   );
 }
 
 final class _MemorySecureStore implements SecureStore {
   final Map<String, String> values = {};
   final List<String> deleted = [];
+  int? failOnWrite;
+  int writes = 0;
 
   @override
   Future<void> delete(String key) async {
@@ -136,6 +137,8 @@ final class _MemorySecureStore implements SecureStore {
 
   @override
   Future<void> write(String key, String value) async {
+    writes++;
+    if (writes == failOnWrite) throw StateError('Secure storage unavailable');
     values[key] = value;
   }
 }

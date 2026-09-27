@@ -2,7 +2,6 @@ import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
@@ -75,7 +74,7 @@ final class _UnusedAuthRepository implements IAuthRepository {
   Future<void> logout() => throw UnimplementedError();
 
   @override
-  Future<AuthSessionEntity> loginWithSocial({
+  Future<UserEntity> loginWithSocial({
     required String provider,
     required String idToken,
     required String language,

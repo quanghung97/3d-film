@@ -56,9 +56,9 @@ class _LoginScreenState extends State<LoginScreen> {
     }
     AppLoading.dismiss(context);
     if (!context.mounted) return;
-    if (state.status == AppBlocStatus.success && state.session != null) {
+    if (state.status == AppBlocStatus.success && state.user != null) {
       final authBloc = context.read<AuthBloc>();
-      authBloc.add(AuthEvent.sessionAdopted(state.session!));
+      authBloc.add(AuthEvent.loginSucceeded(state.user!));
       final returnLocation = widget.returnLocation;
       if (returnLocation != null) {
         // The paywall is an allowed pre-auth location. Move there before the

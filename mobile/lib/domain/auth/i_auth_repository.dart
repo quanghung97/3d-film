@@ -1,4 +1,4 @@
-import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
 
 /// Social login + token lifecycle. Methods throw `ApiException` on failure;
 /// they never return null to signal an error.
@@ -14,7 +14,7 @@ abstract interface class IAuthRepository {
   /// only as a fallback for a provider that withholds the name from its
   /// verified token (Apple supplies it on the first authorization only). The
   /// backend prefers the provider-attested name whenever it has one.
-  Future<AuthSessionEntity> loginWithSocial({
+  Future<UserEntity> loginWithSocial({
     required String provider,
     required String idToken,
     required String language,
@@ -22,7 +22,6 @@ abstract interface class IAuthRepository {
     String? authorizationCode,
     String? fullName,
   });
-
 
   /// Ask the backend to acknowledge logout for the current session.
   ///

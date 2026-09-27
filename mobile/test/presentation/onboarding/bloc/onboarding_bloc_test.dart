@@ -1,4 +1,3 @@
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -7,10 +6,6 @@ import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
-import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
-import 'package:lifelight/domain/auth/entities/entitlement_entity.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
@@ -481,12 +476,11 @@ void main() {
   });
 
   test('saves the final session only for consent', () async {
-    final store = _TrackingLocalAuthSessionStore();
-    final session = _session();
+    final user = _completedUser();
     final repository = _ScriptedOnboardingRepository(
-      onSubmit: (_) async => OnboardingSubmitResult.finalSession(session),
+      onSubmit: (_) async => OnboardingSubmitResult.finalSession(user),
     );
-    final bloc = _bloc(repository, store: store);
+    final bloc = _bloc(repository);
 
     bloc
       ..add(const OnboardingEvent.pageChanged(8))
@@ -498,57 +492,55 @@ void main() {
     expect(submission.checkpoint, OnboardingCheckpoint.consent);
     expect(submission.tosAccepted, isTrue);
     expect(submission.financeDisclaimerShown, isTrue);
-    expect(store.savedSessions, [session]);
-    expect(
-      bloc.state.submitResult,
-      OnboardingSubmitResult.finalSession(session),
-    );
+    expect(bloc.state.submitResult, OnboardingSubmitResult.finalSession(user));
+    expect(bloc.state.toString(), isNot(contains('access-token-secret')));
+    expect(bloc.state.toString(), isNot(contains('refresh-token-secret')));
 
     await bloc.close();
   });
 
-  test('does not replay consent when final-session cache save fails', () async {
-    final session = _session();
-    final repository = _ScriptedOnboardingRepository(
-      onSubmit: (_) async => OnboardingSubmitResult.finalSession(session),
-    );
-    final store = _TrackingLocalAuthSessionStore(failSaves: true);
-    final bloc = _bloc(repository, store: store);
+  test(
+    'does not replay consent after the repository persists the session',
+    () async {
+      final user = _completedUser();
+      final repository = _ScriptedOnboardingRepository(
+        onSubmit: (_) async => OnboardingSubmitResult.finalSession(user),
+      );
+      final bloc = _bloc(repository);
 
-    bloc
-      ..add(const OnboardingEvent.pageChanged(8))
-      ..add(const OnboardingEvent.consentChanged(true))
-      ..add(const OnboardingEvent.continueRequested());
-    await _settleBloc();
+      bloc
+        ..add(const OnboardingEvent.pageChanged(8))
+        ..add(const OnboardingEvent.consentChanged(true))
+        ..add(const OnboardingEvent.continueRequested());
+      await _settleBloc();
 
-    expect(repository.submissions, hasLength(1));
-    expect(store.savedSessions, [session]);
-    expect(
-      bloc.state.submitResult,
-      OnboardingSubmitResult.finalSession(session),
-    );
-    expect(bloc.state.canContinue, isFalse);
+      expect(repository.submissions, hasLength(1));
+      expect(
+        bloc.state.submitResult,
+        OnboardingSubmitResult.finalSession(user),
+      );
+      expect(bloc.state.canContinue, isFalse);
 
-    // The remote mutation already succeeded, so the session is authoritative:
-    // a local cache write failure must not strand the user on the consent
-    // page with onboarding complete on the server.
-    expect(bloc.state.status, AppBlocStatus.success);
+      // The remote mutation already succeeded, so the session is authoritative:
+      // a local cache write failure must not strand the user on the consent
+      // page with onboarding complete on the server.
+      expect(bloc.state.status, AppBlocStatus.success);
 
-    bloc.add(const OnboardingEvent.continueRequested());
-    await _settleBloc();
+      bloc.add(const OnboardingEvent.continueRequested());
+      await _settleBloc();
 
-    expect(repository.submissions, hasLength(1));
+      expect(repository.submissions, hasLength(1));
 
-    await bloc.close();
-  });
+      await bloc.close();
+    },
+  );
 
   test('blocks a duplicate Continue while the request is pending', () async {
     final response = Completer<OnboardingSubmitResult>();
     final repository = _ScriptedOnboardingRepository(
       onSubmit: (_) => response.future,
     );
-    final store = _TrackingLocalAuthSessionStore();
-    final bloc = _bloc(repository, store: store);
+    final bloc = _bloc(repository);
 
     await _completeProfileInputs(bloc);
     bloc
@@ -579,8 +571,6 @@ void main() {
     expect(bloc.state.birthCity, 'Hanoi');
     expect(bloc.state.birthPlace, isNull);
     expect(bloc.state.interests, [InterpretationDomain.career]);
-    expect(store.updatedUsers, [canonical]);
-
     await bloc.close();
   });
 
@@ -636,33 +626,6 @@ void main() {
       expect(bloc.state.currentPage, 6);
       expect(bloc.state.status, AppBlocStatus.initial);
       expect(bloc.state.error, isNull);
-
-      await bloc.close();
-    },
-  );
-
-  test(
-    'keeps a returned canonical snapshot in memory when cache update fails',
-    () async {
-      final canonical = _user(
-        next: OnboardingCheckpoint.birthDate,
-        name: 'Linh',
-      );
-      final repository = _ScriptedOnboardingRepository(
-        onSubmit: (_) async => OnboardingSubmitResult.intermediate(canonical),
-      );
-      final store = _TrackingLocalAuthSessionStore(failUpdates: true);
-      final bloc = _bloc(repository, store: store);
-
-      await _completeProfileInputs(bloc);
-      bloc.add(const OnboardingEvent.continueRequested());
-      await _settleBloc();
-
-      expect(repository.submissions, hasLength(1));
-      expect(store.updatedUsers, isEmpty);
-      expect(bloc.state.name, 'Linh');
-      expect(bloc.state.currentPage, 1);
-      expect(bloc.state.status, AppBlocStatus.success);
 
       await bloc.close();
     },
@@ -832,10 +795,8 @@ void main() {
   );
 }
 
-OnboardingBloc _bloc(
-  IOnboardingRepository repository, {
-  _TrackingLocalAuthSessionStore? store,
-}) => OnboardingBloc(repository, store ?? _TrackingLocalAuthSessionStore());
+OnboardingBloc _bloc(IOnboardingRepository repository) =>
+    OnboardingBloc(repository);
 
 Future<void> _settleBloc() async {
   await Future<void>.delayed(Duration.zero);
@@ -932,25 +893,9 @@ UserEntity _user({
   );
 }
 
-AuthSessionEntity _session() {
-  final user = _user(
-    name: 'Linh',
-  ).copyWith(hasCompletedOnboarding: true, nextRequiredCheckpoint: null);
-  return AuthSessionEntity(
-    accessToken: 'access',
-    refreshToken: 'refresh',
-    user: user,
-    isNewUser: false,
-    hasCompletedOnboarding: true,
-    language: 'vi',
-    entitlement: const EntitlementEntity(
-      plan: PaymentPlan.free,
-      preferredInterpretationStyle: ReadingVoiceEnum.digitalSoulmate,
-      preferredInterpretationLength: ReadingDepthEnum.brief,
-      ahaConsumed: false,
-    ),
-  );
-}
+UserEntity _completedUser() => _user(
+  name: 'Linh',
+).copyWith(hasCompletedOnboarding: true, nextRequiredCheckpoint: null);
 
 final class _ScriptedOnboardingRepository implements IOnboardingRepository {
   _ScriptedOnboardingRepository({this.onSubmit});
@@ -969,39 +914,4 @@ final class _ScriptedOnboardingRepository implements IOnboardingRepository {
     return onSubmit?.call(submission) ??
         Future<OnboardingSubmitResult>.error(StateError('Unexpected request'));
   }
-}
-
-final class _TrackingLocalAuthSessionStore extends LocalAuthSessionStore {
-  _TrackingLocalAuthSessionStore({
-    this.failUpdates = false,
-    this.failSaves = false,
-  }) : super(_NoopSecureStore());
-
-  final bool failUpdates;
-  final bool failSaves;
-  final updatedUsers = <UserEntity>[];
-  final savedSessions = <AuthSessionEntity>[];
-
-  @override
-  Future<void> updateCachedUser(UserEntity user) async {
-    if (failUpdates) throw StateError('Secure storage unavailable');
-    updatedUsers.add(user);
-  }
-
-  @override
-  Future<void> save(AuthSessionEntity session) async {
-    savedSessions.add(session);
-    if (failSaves) throw StateError('Secure storage unavailable');
-  }
-}
-
-final class _NoopSecureStore implements SecureStore {
-  @override
-  Future<void> delete(String key) async {}
-
-  @override
-  Future<String?> read(String key) async => null;
-
-  @override
-  Future<void> write(String key, String value) async {}
 }

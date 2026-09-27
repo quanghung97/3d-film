@@ -12,7 +12,6 @@ import 'package:lifelight/core/iap/i_iap_service.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
@@ -180,7 +179,9 @@ void _registerNotificationBadgeCubit() {
   );
 }
 
-final class _UnreadNotificationRepository with NoopDeviceTokenRegistration implements INotificationRepository {
+final class _UnreadNotificationRepository
+    with NoopDeviceTokenRegistration
+    implements INotificationRepository {
   @override
   Future<int> getUnreadCount() async => 0;
 
@@ -304,7 +305,7 @@ final class _UnusedAuthRepository implements IAuthRepository {
   Future<void> logout() => throw UnimplementedError();
 
   @override
-  Future<AuthSessionEntity> loginWithSocial({
+  Future<UserEntity> loginWithSocial({
     required String provider,
     required String idToken,
     required String language,

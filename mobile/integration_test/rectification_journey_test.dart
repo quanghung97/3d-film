@@ -12,7 +12,6 @@ import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
@@ -282,7 +281,7 @@ final class _NoopSecureStore implements SecureStore {
 
 final class _UnusedAuthRepository implements IAuthRepository {
   @override
-  Future<AuthSessionEntity> loginWithSocial({
+  Future<UserEntity> loginWithSocial({
     required String provider,
     required String idToken,
     required String language,

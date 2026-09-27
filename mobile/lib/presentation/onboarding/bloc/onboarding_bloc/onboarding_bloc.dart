@@ -1,4 +1,3 @@
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -7,7 +6,6 @@ import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
@@ -16,6 +14,7 @@ import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint_submi
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_submit_result.dart';
 import 'package:lifelight/domain/onboarding/i_onboarding_repository.dart';
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_checkpoint_page.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 
@@ -29,8 +28,7 @@ part 'onboarding_bloc.freezed.dart';
 /// resolved via `sl<OnboardingBloc>()` at the route boundary.
 @injectable
 class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
-  OnboardingBloc(this._onboardingRepository, this._localAuthSession)
-    : super(const OnboardingState()) {
+  OnboardingBloc(this._onboardingRepository) : super(const OnboardingState()) {
     on<OnboardingInitialized>(_onInitialized);
     on<OnboardingPageChanged>(_onPageChanged);
     on<OnboardingNameChanged>(_onNameChanged);
@@ -50,7 +48,6 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
   }
 
   final IOnboardingRepository _onboardingRepository;
-  final LocalAuthSessionStore _localAuthSession;
 
   void _onInitialized(
     OnboardingInitialized event,
@@ -300,12 +297,6 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
             );
           }
 
-          try {
-            await _localAuthSession.updateCachedUser(user);
-          } catch (_) {
-            // The remote checkpoint has succeeded. Keep its canonical snapshot
-            // in memory so the user can continue without replaying the write.
-          }
           if (emit.isDone) return;
 
           emit(
@@ -320,27 +311,14 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
             ),
           );
         },
-        finalSession: (session) async {
-          final sanitizedSession = session.copyWith(
-            user: session.user.copyWith(plan: PaymentPlan.free),
-          );
-          try {
-            await _localAuthSession.save(sanitizedSession);
-          } catch (_) {
-            // Onboarding is already complete on the server and the session is
-            // authoritative. Persisting it locally is best-effort: failing here
-            // must not strand the user on consent with no way forward, so carry
-            // the result in memory and let Auth advance.
-          }
+        finalSession: (user) async {
           if (emit.isDone) return;
 
           emit(
             _stateFromUser(
-              sanitizedSession.user,
+              user,
               status: AppBlocStatus.success,
-              submitResult: OnboardingSubmitResult.finalSession(
-                sanitizedSession,
-              ),
+              submitResult: OnboardingSubmitResult.finalSession(user),
             ),
           );
         },

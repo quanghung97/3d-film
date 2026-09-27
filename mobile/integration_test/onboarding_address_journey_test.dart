@@ -11,8 +11,6 @@ import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
-import 'package:lifelight/domain/auth/entities/entitlement_entity.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
@@ -65,7 +63,7 @@ void main() {
               ),
             ),
       });
-      final onboardingBloc = OnboardingBloc(onboardingRepository, sessionStore);
+      final onboardingBloc = OnboardingBloc(onboardingRepository);
       addTearDown(() async {
         await onboardingBloc.close();
         await authBloc.close();
@@ -223,10 +221,10 @@ void main() {
           ),
         ),
         OnboardingCheckpoint.consent: OnboardingSubmitResult.finalSession(
-          _completedSession(),
+          _completedUser(),
         ),
       });
-      final onboardingBloc = OnboardingBloc(onboardingRepository, sessionStore);
+      final onboardingBloc = OnboardingBloc(onboardingRepository);
       const birthPlaceRepository = _FakeBirthPlaceRepository([hanoi]);
       await sl.reset();
       sl.registerFactory<OnboardingBloc>(() => onboardingBloc);
@@ -307,7 +305,10 @@ void main() {
         preferencesSubmission.checkpoint,
         OnboardingCheckpoint.preferences,
       );
-      expect(preferencesSubmission.selectedInterest, InterpretationDomain.health);
+      expect(
+        preferencesSubmission.selectedInterest,
+        InterpretationDomain.health,
+      );
       expect(
         preferencesSubmission.readingVoice,
         ReadingVoiceEnum.practicalCoach,
@@ -339,7 +340,6 @@ void main() {
           OnboardingCheckpoint.consent,
         ],
       );
-      expect(sessionStore.savedSessions, hasLength(1));
       expect(authBloc.state.isAuthenticated, isTrue);
       // The one-time Aha moment is pushed over the authenticated destination
       // after the redirect settles (F02: phát aha moment một lần). An
@@ -438,29 +438,14 @@ UserEntity _incompleteUser({
   );
 }
 
-AuthSessionEntity _completedSession() {
-  const completedUser = UserEntity(
+UserEntity _completedUser() {
+  return const UserEntity(
     id: 'user-1',
     isNewUser: false,
     hasCompletedOnboarding: true,
     language: 'en',
     name: 'Linh',
     consentAccepted: true,
-  );
-
-  return const AuthSessionEntity(
-    accessToken: 'access',
-    refreshToken: 'refresh',
-    user: completedUser,
-    isNewUser: false,
-    hasCompletedOnboarding: true,
-    language: 'en',
-    entitlement: EntitlementEntity(
-      plan: PaymentPlan.free,
-      preferredInterpretationStyle: ReadingVoiceEnum.practicalCoach,
-      preferredInterpretationLength: ReadingDepthEnum.brief,
-      ahaConsumed: false,
-    ),
   );
 }
 
@@ -519,13 +504,6 @@ final class _JourneyAuthBloc extends AuthBloc {
 
 final class _TrackingLocalAuthSessionStore extends LocalAuthSessionStore {
   _TrackingLocalAuthSessionStore() : super(_NoopSecureStore());
-
-  final savedSessions = <AuthSessionEntity>[];
-
-  @override
-  Future<void> save(AuthSessionEntity session) async {
-    savedSessions.add(session);
-  }
 }
 
 final class _NoopSecureStore implements SecureStore {
@@ -541,7 +519,7 @@ final class _NoopSecureStore implements SecureStore {
 
 final class _UnusedAuthRepository implements IAuthRepository {
   @override
-  Future<AuthSessionEntity> loginWithSocial({
+  Future<UserEntity> loginWithSocial({
     required String provider,
     required String idToken,
     required String language,

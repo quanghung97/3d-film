@@ -2,6 +2,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/auth/models/requests/social_login_request.dart';
 
 void main() {
+  test('redacts provider credentials from diagnostics', () {
+    const request = SocialLoginRequest(
+      provider: 'google',
+      idToken: 'provider-id-token-secret',
+      language: 'en',
+      authorizationCode: 'authorization-code-secret',
+    );
+
+    expect(request.toString(), isNot(contains('provider-id-token-secret')));
+    expect(request.toString(), isNot(contains('authorization-code-secret')));
+  });
+
   test('serializes the social auth request payload', () {
     final request = SocialLoginRequest.fromEntity(
       provider: 'google',

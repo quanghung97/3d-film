@@ -4,7 +4,6 @@ import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/network/token_interceptor.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/data/auth/models/local/user_local.dart';
-import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 
 /// Snapshot of the device's local auth session, read on cold start without
@@ -19,6 +18,11 @@ class LocalAuthSession {
   final String accessToken;
   final String refreshToken;
   final UserEntity cachedUser;
+
+  @override
+  String toString() =>
+      'LocalAuthSession(accessToken: <redacted>, '
+      'refreshToken: <redacted>, cachedUser: $cachedUser)';
 }
 
 /// Single source of truth for the device's local auth session: the token pair
@@ -58,19 +62,22 @@ class LocalAuthSessionStore {
   }
 
   /// Persists the session's token pair and user.
-  Future<void> save(AuthSessionEntity session) async {
-    await _secureStore.write(
-      TokenInterceptor.accessTokenKey,
-      session.accessToken,
-    );
-    await _secureStore.write(
-      TokenInterceptor.refreshTokenKey,
-      session.refreshToken,
-    );
-    await _secureStore.write(
-      _userKey,
-      jsonEncode(UserLocal.fromEntity(session.user).toJson()),
-    );
+  Future<void> save({
+    required String accessToken,
+    required String refreshToken,
+    required UserEntity user,
+  }) async {
+    try {
+      await _secureStore.write(TokenInterceptor.accessTokenKey, accessToken);
+      await _secureStore.write(TokenInterceptor.refreshTokenKey, refreshToken);
+      await _secureStore.write(
+        _userKey,
+        jsonEncode(UserLocal.fromEntity(user).toJson()),
+      );
+    } catch (_) {
+      await clear();
+      rethrow;
+    }
   }
 
   /// Updates only the cached user (session refresh), keeping the stored

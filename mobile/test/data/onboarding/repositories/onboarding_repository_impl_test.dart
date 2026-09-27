@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/data/auth/auth_session_coordinator.dart';
+import 'package:lifelight/core/storage/secure_store.dart';
+import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/data/auth/models/responses/auth_session_response.dart';
 import 'package:lifelight/data/auth/models/responses/auth_user_response.dart';
 import 'package:lifelight/data/core/api_response.dart';
@@ -17,7 +20,7 @@ void main() {
     'maps an intermediate checkpoint envelope to a canonical user',
     () async {
       final api = _RecordingOnboardingApi();
-      final repository = OnboardingRepositoryImpl(api);
+      final repository = _repository(api);
 
       final result = await repository.submit(
         _submission(OnboardingCheckpoint.profile),
@@ -36,9 +39,28 @@ void main() {
     },
   );
 
+  test('keeps intermediate success when its cache update fails', () async {
+    final api = _RecordingOnboardingApi();
+    final store = _MemorySecureStore()
+      ..writeError = StateError('secure storage');
+    final repository = OnboardingRepositoryImpl(
+      api,
+      AuthSessionCoordinator(LocalAuthSessionStore(store)),
+    );
+
+    final result = await repository.submit(
+      _submission(OnboardingCheckpoint.profile),
+    );
+
+    expect(
+      result.when(intermediate: (user) => user.id, finalSession: (_) => null),
+      'user-1',
+    );
+  });
+
   test('maps consent to the raw final auth session response', () async {
     final api = _RecordingOnboardingApi();
-    final repository = OnboardingRepositoryImpl(api);
+    final repository = _repository(api);
 
     final result = await repository.submit(
       _submission(OnboardingCheckpoint.consent),
@@ -50,23 +72,38 @@ void main() {
       'finance_disclaimer_shown': true,
     });
     expect(
-      result.when(
-        intermediate: (_) => null,
-        finalSession: (session) => session.accessToken,
-      ),
-      'final-access-token',
+      result.when(intermediate: (_) => null, finalSession: (user) => user.id),
+      'user-1',
     );
   });
 
   test('keeps API failures as ApiException', () async {
     final api = _RecordingOnboardingApi()..error = StateError('offline');
-    final repository = OnboardingRepositoryImpl(api);
+    final repository = _repository(api);
 
     await expectLater(
       repository.submit(_submission(OnboardingCheckpoint.birthDate)),
       throwsA(isA<ApiException>()),
     );
   });
+
+  test(
+    'does not return final consent success when persistence fails',
+    () async {
+      final api = _RecordingOnboardingApi();
+      final store = _MemorySecureStore()
+        ..writeError = StateError('secure storage');
+      final repository = OnboardingRepositoryImpl(
+        api,
+        AuthSessionCoordinator(LocalAuthSessionStore(store)),
+      );
+
+      await expectLater(
+        repository.submit(_submission(OnboardingCheckpoint.consent)),
+        throwsA(isA<ApiException>()),
+      );
+    },
+  );
 
   test(
     'translates an unsuccessful intermediate envelope to ApiException',
@@ -77,7 +114,7 @@ void main() {
           message: 'The checkpoint is invalid',
           error: ApiError(code: 'VAL-001'),
         );
-      final repository = OnboardingRepositoryImpl(api);
+      final repository = _repository(api);
 
       await expectLater(
         repository.submit(_submission(OnboardingCheckpoint.birthDate)),
@@ -102,7 +139,7 @@ void main() {
           success: true,
           message: 'Onboarding checkpoint saved',
         );
-      final repository = OnboardingRepositoryImpl(api);
+      final repository = _repository(api);
 
       await expectLater(
         repository.submit(_submission(OnboardingCheckpoint.birthDate)),
@@ -117,6 +154,12 @@ void main() {
     },
   );
 }
+
+OnboardingRepositoryImpl _repository(OnboardingApi api) =>
+    OnboardingRepositoryImpl(
+      api,
+      AuthSessionCoordinator(LocalAuthSessionStore(_MemorySecureStore())),
+    );
 
 OnboardingCheckpointSubmission _submission(OnboardingCheckpoint checkpoint) {
   return OnboardingCheckpointSubmission(
@@ -201,3 +244,21 @@ Map<String, dynamic> _entitlementJson() => {
   'preferred_interpretation_length': 'brief',
   'aha_consumed': false,
 };
+
+final class _MemorySecureStore implements SecureStore {
+  final values = <String, String>{};
+  Object? writeError;
+
+  @override
+  Future<void> delete(String key) async => values.remove(key);
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> write(String key, String value) async {
+    final error = writeError;
+    if (error != null) throw error;
+    values[key] = value;
+  }
+}

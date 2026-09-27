@@ -15,8 +15,6 @@ import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
-import 'package:lifelight/domain/auth/entities/entitlement_entity.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
@@ -894,14 +892,10 @@ void main() {
   );
 
   testWidgets(
-    'fans one canonical intermediate result to cache, onboarding state, and AuthBloc',
+    'fans one canonical intermediate result to onboarding state and AuthBloc',
     (tester) async {
-      final sessionStore = _TrackingScreenSessionStore();
       final onboardingRepository = _DeferredOnboardingRepository();
-      final onboardingBloc = _newOnboardingBloc(
-        onboardingRepository,
-        sessionStore: sessionStore,
-      );
+      final onboardingBloc = _newOnboardingBloc(onboardingRepository);
       final authBloc = _TestAuthBloc();
       addTearDown(authBloc.close);
       addTearDown(onboardingBloc.close);
@@ -929,8 +923,6 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(sessionStore.updatedUsers, hasLength(1));
-      expect(sessionStore.updatedUsers.single, same(canonical));
       expect(onboardingBloc.state.name, canonical.name);
       expect(onboardingBloc.state.birthCity, canonical.birthCity);
       expect(onboardingBloc.state.interests, canonical.interests);
@@ -1728,10 +1720,8 @@ final class _FailingOnboardingRepository implements IOnboardingRepository {
   }
 }
 
-OnboardingBloc _newOnboardingBloc(
-  IOnboardingRepository repository, {
-  LocalAuthSessionStore? sessionStore,
-}) => OnboardingBloc(repository, sessionStore ?? _ScreenSessionStore());
+OnboardingBloc _newOnboardingBloc(IOnboardingRepository repository) =>
+    OnboardingBloc(repository);
 
 OnboardingSubmitResult _resultFor(
   OnboardingCheckpointSubmission submission, {
@@ -1845,22 +1835,7 @@ const _finalUser = UserEntity(
   language: 'vi',
 );
 
-const _finalSessionResult = OnboardingSubmitResult.finalSession(
-  AuthSessionEntity(
-    accessToken: 'access',
-    refreshToken: 'refresh',
-    user: _finalUser,
-    isNewUser: false,
-    hasCompletedOnboarding: true,
-    language: 'vi',
-    entitlement: EntitlementEntity(
-      plan: PaymentPlan.free,
-      preferredInterpretationStyle: ReadingVoiceEnum.digitalSoulmate,
-      preferredInterpretationLength: ReadingDepthEnum.brief,
-      ahaConsumed: false,
-    ),
-  ),
-);
+const _finalSessionResult = OnboardingSubmitResult.finalSession(_finalUser);
 
 final class _TestAuthBloc extends AuthBloc {
   _TestAuthBloc({AuthState? initialState})
@@ -1906,21 +1881,6 @@ final class _AuthEventObserver extends BlocObserver {
   }
 }
 
-final class _ScreenSessionStore extends LocalAuthSessionStore {
-  _ScreenSessionStore() : super(_NoopSecureStore());
-}
-
-final class _TrackingScreenSessionStore extends LocalAuthSessionStore {
-  _TrackingScreenSessionStore() : super(_NoopSecureStore());
-
-  final updatedUsers = <UserEntity>[];
-
-  @override
-  Future<void> updateCachedUser(UserEntity user) async {
-    updatedUsers.add(user);
-  }
-}
-
 final class _NoopSecureStore implements SecureStore {
   @override
   Future<void> delete(String key) async {}
@@ -1934,7 +1894,7 @@ final class _NoopSecureStore implements SecureStore {
 
 final class _UnusedAuthRepository implements IAuthRepository {
   @override
-  Future<AuthSessionEntity> loginWithSocial({
+  Future<UserEntity> loginWithSocial({
     required String provider,
     required String idToken,
     required String language,
@@ -1956,7 +1916,7 @@ final class _LogoutTrackingAuthRepository implements IAuthRepository {
   }
 
   @override
-  Future<AuthSessionEntity> loginWithSocial({
+  Future<UserEntity> loginWithSocial({
     required String provider,
     required String idToken,
     required String language,

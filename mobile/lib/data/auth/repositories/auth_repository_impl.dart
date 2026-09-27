@@ -5,22 +5,27 @@ import 'package:lifelight/core/storage/installation_id.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/data/core/api_response_extensions.dart';
 import 'package:lifelight/data/auth/apis/auth_api.dart';
+import 'package:lifelight/data/auth/auth_session_coordinator.dart';
 import 'package:lifelight/data/auth/models/requests/social_login_request.dart';
-import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 
 @LazySingleton(as: IAuthRepository)
 class AuthRepositoryImpl implements IAuthRepository {
-  AuthRepositoryImpl(this._api, [InstallationId? installationId])
-    : _installationId =
-          installationId ??
-          InstallationId(FlutterSecureStore(const FlutterSecureStorage()));
+  AuthRepositoryImpl(
+    this._api,
+    this._sessionCoordinator, [
+    InstallationId? installationId,
+  ]) : _installationId =
+           installationId ??
+           InstallationId(FlutterSecureStore(const FlutterSecureStorage()));
 
   final AuthApi _api;
+  final AuthSessionCoordinator _sessionCoordinator;
   final InstallationId _installationId;
 
   @override
-  Future<AuthSessionEntity> loginWithSocial({
+  Future<UserEntity> loginWithSocial({
     required String provider,
     required String idToken,
     required String language,
@@ -40,7 +45,8 @@ class AuthRepositoryImpl implements IAuthRepository {
           fullName: fullName,
         ),
       );
-      return response.requireData().toEntity();
+      final session = await _sessionCoordinator.persist(response.requireData());
+      return session.user;
     } catch (e, st) {
       throw ApiException.error(e, st);
     }

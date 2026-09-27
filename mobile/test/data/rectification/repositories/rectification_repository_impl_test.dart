@@ -15,9 +15,6 @@ import 'package:lifelight/data/rectification/models/responses/rectification_muta
 import 'package:lifelight/data/rectification/models/responses/recommended_rectification_response.dart';
 import 'package:lifelight/data/rectification/models/responses/rectification_session_response.dart';
 import 'package:lifelight/data/rectification/repositories/rectification_repository_impl.dart';
-import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
-import 'package:lifelight/domain/auth/entities/entitlement_entity.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_status.dart';
@@ -181,7 +178,7 @@ void main() {
       final dio = Dio(BaseOptions(baseUrl: 'https://api.example.test'))
         ..httpClientAdapter = adapter;
       final sessionStore = LocalAuthSessionStore(_MemorySecureStore());
-      await sessionStore.save(_authSession(latitude: 10.5, longitude: 106.6));
+      await _saveSession(sessionStore, latitude: 10.5, longitude: 106.6);
       final repository = RectificationRepositoryImpl(
         _FakeApi(),
         RectificationStreamDataSource(dio),
@@ -207,7 +204,7 @@ void main() {
         final dio = Dio(BaseOptions(baseUrl: 'https://api.example.test'))
           ..httpClientAdapter = adapter;
         final sessionStore = LocalAuthSessionStore(_MemorySecureStore());
-        await sessionStore.save(_authSession(latitude: 10.5));
+        await _saveSession(sessionStore, latitude: 10.5);
         final repository = RectificationRepositoryImpl(
           _FakeApi(),
           RectificationStreamDataSource(dio),
@@ -228,7 +225,7 @@ void main() {
       final dio = Dio(BaseOptions(baseUrl: 'https://api.example.test'))
         ..httpClientAdapter = adapter;
       final sessionStore = LocalAuthSessionStore(_MemorySecureStore());
-      await sessionStore.save(_authSession(latitude: 10.5, longitude: 106.6));
+      await _saveSession(sessionStore, latitude: 10.5, longitude: 106.6);
       final repository = RectificationRepositoryImpl(
         _FakeApi(),
         RectificationStreamDataSource(dio),
@@ -261,29 +258,22 @@ Map<String, dynamic> _sessionJson({
   'events': <Object?>[],
 };
 
-AuthSessionEntity _authSession({double? latitude, double? longitude}) {
-  return AuthSessionEntity(
-    accessToken: 'access-token',
-    refreshToken: 'refresh-token',
-    user: UserEntity(
-      id: 'user-1',
-      isNewUser: false,
-      hasCompletedOnboarding: false,
-      language: 'vi',
-      birthLatitude: latitude,
-      birthLongitude: longitude,
-    ),
+Future<void> _saveSession(
+  LocalAuthSessionStore store, {
+  double? latitude,
+  double? longitude,
+}) => store.save(
+  accessToken: 'access-token',
+  refreshToken: 'refresh-token',
+  user: UserEntity(
+    id: 'user-1',
     isNewUser: false,
     hasCompletedOnboarding: false,
     language: 'vi',
-    entitlement: const EntitlementEntity(
-      plan: PaymentPlan.free,
-      preferredInterpretationStyle: ReadingVoiceEnum.beginnerFriendly,
-      preferredInterpretationLength: ReadingDepthEnum.brief,
-      ahaConsumed: false,
-    ),
-  );
-}
+    birthLatitude: latitude,
+    birthLongitude: longitude,
+  ),
+);
 
 final class _MemorySecureStore implements SecureStore {
   final Map<String, String> values = {};

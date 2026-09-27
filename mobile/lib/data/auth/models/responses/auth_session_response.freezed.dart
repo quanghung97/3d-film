@@ -44,11 +44,6 @@ int get hashCode {
   return Object.hash(runtimeType,_this.accessToken,_this.refreshToken,_this.tokenType,_this.expiresIn,_this.user,_this.entitlement);
 }
 
-@override
-String toString() {
-  final _this = this as AuthSessionResponse;
-  return 'AuthSessionResponse(accessToken: ${_this.accessToken}, refreshToken: ${_this.refreshToken}, tokenType: ${_this.tokenType}, expiresIn: ${_this.expiresIn}, user: ${_this.user}, entitlement: ${_this.entitlement})';
-}
 
 
 }
@@ -277,10 +272,6 @@ int get hashCode {
     return Object.hash(runtimeType,accessToken,refreshToken,tokenType,expiresIn,user,entitlement);
 }
 
-@override
-String toString() {
-    return 'AuthSessionResponse(accessToken: $accessToken, refreshToken: $refreshToken, tokenType: $tokenType, expiresIn: $expiresIn, user: $user, entitlement: $entitlement)';
-}
 
 
 }

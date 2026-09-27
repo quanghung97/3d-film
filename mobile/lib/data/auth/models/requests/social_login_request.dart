@@ -4,8 +4,10 @@ part 'social_login_request.freezed.dart';
 part 'social_login_request.g.dart';
 
 /// Request body for `POST /auth/social`.
-@freezed
+@Freezed(toStringOverride: false)
 abstract class SocialLoginRequest with _$SocialLoginRequest {
+  const SocialLoginRequest._();
+
   const factory SocialLoginRequest({
     /// OAuth provider used for this sign-in (for example, `google` or `apple`).
     required String provider,
@@ -41,6 +43,13 @@ abstract class SocialLoginRequest with _$SocialLoginRequest {
 
   factory SocialLoginRequest.fromJson(Map<String, dynamic> json) =>
       _$SocialLoginRequestFromJson(json);
+
+  @override
+  String toString() =>
+      'SocialLoginRequest(provider: $provider, idToken: <redacted>, '
+      'language: $language, timezone: $timezone, '
+      'installationId: $installationId, authorizationCode: <redacted>, '
+      'fullName: $fullName)';
 
   /// Builds the wire request from a verified native-provider result.
   ///

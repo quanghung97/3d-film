@@ -7,7 +7,7 @@ part 'auth_session_response.freezed.dart';
 part 'auth_session_response.g.dart';
 
 /// Response envelope returned by auth token endpoints and final consent.
-@Freezed(fromJson: true, toJson: false)
+@Freezed(fromJson: true, toJson: false, toStringOverride: false)
 abstract class AuthSessionResponse with _$AuthSessionResponse {
   const AuthSessionResponse._();
 
@@ -34,18 +34,17 @@ abstract class AuthSessionResponse with _$AuthSessionResponse {
   factory AuthSessionResponse.fromJson(Map<String, dynamic> json) =>
       _$AuthSessionResponseFromJson(json);
 
+  @override
+  String toString() =>
+      'AuthSessionResponse(accessToken: <redacted>, '
+      'refreshToken: <redacted>, tokenType: $tokenType, '
+      'expiresIn: $expiresIn, user: $user, entitlement: $entitlement)';
+
   /// Maps the wire response into the domain session used by mobile.
   ///
-  /// The domain keeps token values and business snapshots; [tokenType] and
-  /// [expiresIn] remain transport-only until the mobile session needs them.
+  /// Credentials and transport metadata remain data-layer-only.
   AuthSessionEntity toEntity() => AuthSessionEntity(
-    accessToken: accessToken,
-    refreshToken: refreshToken,
     user: user.toEntity(),
-    isNewUser: user.isNewUser,
-    hasCompletedOnboarding: user.hasCompletedOnboarding,
-    language: user.language,
-    accessMode: user.accessMode,
     entitlement: entitlement.toEntity(),
   );
 }

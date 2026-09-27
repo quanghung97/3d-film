@@ -6,10 +6,6 @@ sealed class AuthEvent with _$AuthEvent {
   /// Fired once on app start to resolve the cold-start landing screen.
   const factory AuthEvent.startupRequested() = AuthStartupRequested;
 
-  /// Adopts a verified auth session after login before refreshing payment state.
-  const factory AuthEvent.sessionAdopted(AuthSessionEntity session) =
-      AuthSessionAdopted;
-
   /// Adopts a user after login or session restoration, then refreshes payment state.
   const factory AuthEvent.loginSucceeded(UserEntity user) = AuthLoginSucceeded;
 
@@ -39,7 +35,7 @@ sealed class AuthEvent with _$AuthEvent {
       AuthOnboardingSnapshotUpdated;
 
   /// Transitions to authenticated only after the final session was persisted.
-  const factory AuthEvent.onboardingSessionSaved(AuthSessionEntity session) =
+  const factory AuthEvent.onboardingSessionSaved(UserEntity user) =
       AuthOnboardingSessionSaved;
 
   /// Fired on sign-out.

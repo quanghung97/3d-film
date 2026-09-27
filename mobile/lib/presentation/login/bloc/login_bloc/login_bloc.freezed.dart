@@ -279,7 +279,7 @@ as String?,
 /// @nodoc
 mixin _$LoginState {
 
- AppBlocStatus get status; ApiException? get error; AuthSessionEntity? get session;
+ AppBlocStatus get status; ApiException? get error; UserEntity? get user;
 /// Create a copy of LoginState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -291,20 +291,20 @@ $LoginStateCopyWith<LoginState> get copyWith => _$LoginStateCopyWithImpl<LoginSt
 @override
 bool operator ==(Object other) {
   final _this = this as LoginState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoginState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.error, _this.error) || other.error == _this.error)&&(identical(other.session, _this.session) || other.session == _this.session));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoginState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.error, _this.error) || other.error == _this.error)&&(identical(other.user, _this.user) || other.user == _this.user));
 }
 
 
 @override
 int get hashCode {
   final _this = this as LoginState;
-  return Object.hash(runtimeType,_this.status,_this.error,_this.session);
+  return Object.hash(runtimeType,_this.status,_this.error,_this.user);
 }
 
 @override
 String toString() {
   final _this = this as LoginState;
-  return 'LoginState(status: ${_this.status}, error: ${_this.error}, session: ${_this.session})';
+  return 'LoginState(status: ${_this.status}, error: ${_this.error}, user: ${_this.user})';
 }
 
 
@@ -315,11 +315,11 @@ abstract mixin class $LoginStateCopyWith<$Res>  {
   factory $LoginStateCopyWith(LoginState value, $Res Function(LoginState) _then) = _$LoginStateCopyWithImpl;
 @useResult
 $Res call({
- AppBlocStatus status, ApiException? error, AuthSessionEntity? session
+ AppBlocStatus status, ApiException? error, UserEntity? user
 });
 
 
-$AuthSessionEntityCopyWith<$Res>? get session;
+$UserEntityCopyWith<$Res>? get user;
 
 }
 /// @nodoc
@@ -332,25 +332,25 @@ class _$LoginStateCopyWithImpl<$Res>
 
 /// Create a copy of LoginState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? error = freezed,Object? session = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? error = freezed,Object? user = freezed,}) {
   return _then(LoginState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,session: freezed == session ? _self.session : session // ignore: cast_nullable_to_non_nullable
-as AuthSessionEntity?,
+as ApiException?,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as UserEntity?,
   ));
 }
 /// Create a copy of LoginState
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$AuthSessionEntityCopyWith<$Res>? get session {
-    if (_self.session == null) {
+$UserEntityCopyWith<$Res>? get user {
+    if (_self.user == null) {
     return null;
   }
 
-  return $AuthSessionEntityCopyWith<$Res>(_self.session!, (value) {
-    return _then(_self.copyWith(session: value));
+  return $UserEntityCopyWith<$Res>(_self.user!, (value) {
+    return _then(_self.copyWith(user: value));
   });
 }
 }
@@ -434,10 +434,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  ApiException? error,  AuthSessionEntity? session)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  ApiException? error,  UserEntity? user)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LoginState() when $default != null:
-return $default(_that.status,_that.error,_that.session);case _:
+return $default(_that.status,_that.error,_that.user);case _:
   return orElse();
 
 }
@@ -455,10 +455,10 @@ return $default(_that.status,_that.error,_that.session);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  ApiException? error,  AuthSessionEntity? session)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  ApiException? error,  UserEntity? user)  $default,) {final _that = this;
 switch (_that) {
 case _LoginState():
-return $default(_that.status,_that.error,_that.session);case _:
+return $default(_that.status,_that.error,_that.user);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -475,10 +475,10 @@ return $default(_that.status,_that.error,_that.session);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  ApiException? error,  AuthSessionEntity? session)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  ApiException? error,  UserEntity? user)?  $default,) {final _that = this;
 switch (_that) {
 case _LoginState() when $default != null:
-return $default(_that.status,_that.error,_that.session);case _:
+return $default(_that.status,_that.error,_that.user);case _:
   return null;
 
 }
@@ -490,12 +490,12 @@ return $default(_that.status,_that.error,_that.session);case _:
 
 
 class _LoginState implements LoginState {
-  const _LoginState({this.status = AppBlocStatus.initial, this.error, this.session});
+  const _LoginState({this.status = AppBlocStatus.initial, this.error, this.user});
   
 
 @override@JsonKey() final  AppBlocStatus status;
 @override final  ApiException? error;
-@override final  AuthSessionEntity? session;
+@override final  UserEntity? user;
 
 /// Create a copy of LoginState
 /// with the given fields replaced by the non-null parameter values.
@@ -507,18 +507,18 @@ _$LoginStateCopyWith<_LoginState> get copyWith => __$LoginStateCopyWithImpl<_Log
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoginState&&(identical(other.status, status) || other.status == status)&&(identical(other.error, error) || other.error == error)&&(identical(other.session, session) || other.session == session));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoginState&&(identical(other.status, status) || other.status == status)&&(identical(other.error, error) || other.error == error)&&(identical(other.user, user) || other.user == user));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,status,error,session);
+    return Object.hash(runtimeType,status,error,user);
 }
 
 @override
 String toString() {
-    return 'LoginState(status: $status, error: $error, session: $session)';
+    return 'LoginState(status: $status, error: $error, user: $user)';
 }
 
 
@@ -529,11 +529,11 @@ abstract mixin class _$LoginStateCopyWith<$Res> implements $LoginStateCopyWith<$
   factory _$LoginStateCopyWith(_LoginState value, $Res Function(_LoginState) _then) = __$LoginStateCopyWithImpl;
 @override @useResult
 $Res call({
- AppBlocStatus status, ApiException? error, AuthSessionEntity? session
+ AppBlocStatus status, ApiException? error, UserEntity? user
 });
 
 
-@override $AuthSessionEntityCopyWith<$Res>? get session;
+@override $UserEntityCopyWith<$Res>? get user;
 
 }
 /// @nodoc
@@ -546,12 +546,12 @@ class __$LoginStateCopyWithImpl<$Res>
 
 /// Create a copy of LoginState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? error = freezed,Object? session = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? error = freezed,Object? user = freezed,}) {
   return _then(_LoginState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,session: freezed == session ? _self.session : session // ignore: cast_nullable_to_non_nullable
-as AuthSessionEntity?,
+as ApiException?,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as UserEntity?,
   ));
 }
 
@@ -559,13 +559,13 @@ as AuthSessionEntity?,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$AuthSessionEntityCopyWith<$Res>? get session {
-    if (_self.session == null) {
+$UserEntityCopyWith<$Res>? get user {
+    if (_self.user == null) {
     return null;
   }
 
-  return $AuthSessionEntityCopyWith<$Res>(_self.session!, (value) {
-    return _then(_self.copyWith(session: value));
+  return $UserEntityCopyWith<$Res>(_self.user!, (value) {
+    return _then(_self.copyWith(user: value));
   });
 }
 }
