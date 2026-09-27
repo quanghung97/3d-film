@@ -4,6 +4,7 @@ import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/core/notifications/push_message.dart';
 import 'package:lifelight/core/notifications/push_notification_service.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
@@ -502,14 +503,15 @@ final class _SynastryRepository implements ISynastryRepository {
 /// constructor needs FCM/repository collaborators the test does not care
 /// about.
 final class _FakePushNotificationService implements PushNotificationService {
-  final _controller = StreamController<Map<String, dynamic>>.broadcast();
+  final _controller = StreamController<PushMessage>.broadcast();
 
   @override
-  Stream<Map<String, dynamic>> get foregroundPushData => _controller.stream;
+  Stream<PushMessage> get foregroundMessages => _controller.stream;
 
   bool get hasListener => _controller.hasListener;
 
-  void emit(Map<String, dynamic> data) => _controller.add(data);
+  void emit(Map<String, dynamic> data) =>
+      _controller.add(PushMessage(data: data));
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>

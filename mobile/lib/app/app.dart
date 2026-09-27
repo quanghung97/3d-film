@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/di/injection.dart';
+import 'package:lifelight/app/notifications/push_notification_coordinator.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
@@ -12,11 +13,13 @@ import 'package:lifelight/core/bloc/app_language/app_language_bloc_wrapper.dart'
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/i18n/app_language_manager.dart';
+import 'package:lifelight/core/notifications/push_notification_service.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/app_language/keys/app_language_key.dart';
+import 'package:lifelight/presentation/notification/notification_navigation_service.dart';
 import 'package:lifelight/presentation/component_audit/keys/component_audit_key.dart';
 
 /// Root widget of the app.
@@ -32,12 +35,23 @@ class LifelightApp extends StatefulWidget {
     this.appLanguageBloc,
     this.appLanguageManager,
     this.routerConfig,
+    this.pushNotificationService,
+    this.notificationNavigationService,
   });
 
   final AuthBloc? authBloc;
   final AppLanguageBloc? appLanguageBloc;
   final AppLanguageManager? appLanguageManager;
   final GoRouter? routerConfig;
+
+  /// The FCM transport whose foreground/tap events this app turns into a toast
+  /// and a route. Absent in tests that do not exercise push; the app then
+  /// simply wires no push coordinator.
+  final PushNotificationService? pushNotificationService;
+
+  /// Resolves the notification destinations that depend on server state.
+  /// Only used alongside [pushNotificationService].
+  final NotificationNavigationService? notificationNavigationService;
 
   @override
   State<LifelightApp> createState() => _LifelightAppState();
@@ -55,6 +69,31 @@ class _LifelightAppState extends State<LifelightApp> {
       widget.appLanguageManager ?? sl<AppLanguageManager>();
   late final GoRouter _router =
       widget.routerConfig ?? buildAppRouter(_authBloc);
+
+  /// Owns what a push does to the UI — the transport only publishes events.
+  ///
+  /// Built here because the navigator it routes through is this app's router:
+  /// the coordinator reads it back through a callback instead of the transport
+  /// holding a static `BuildContext`.
+  PushNotificationCoordinator? _pushCoordinator;
+
+  @override
+  void initState() {
+    super.initState();
+    final pushService = widget.pushNotificationService;
+    if (pushService == null) return;
+    _pushCoordinator = PushNotificationCoordinator(
+      service: pushService,
+      resolveContext: () => _router.routerDelegate.navigatorKey.currentContext,
+      navigationService: widget.notificationNavigationService,
+    )..start();
+  }
+
+  @override
+  void dispose() {
+    _pushCoordinator?.dispose();
+    super.dispose();
+  }
 
   void _unAuthenticatedReasonListener(BuildContext context, AuthState state) {
     if (state is AuthUnauthenticated) {

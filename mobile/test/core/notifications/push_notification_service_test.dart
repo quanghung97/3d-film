@@ -1,12 +1,9 @@
 import 'dart:async';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/app_router.dart';
-import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
+import 'package:lifelight/core/notifications/push_message.dart';
 import 'package:lifelight/core/notifications/push_notification_service.dart';
 import 'package:lifelight/domain/notification/entities/device_platform.dart';
 import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
@@ -56,117 +53,114 @@ void main() {
     expect(repository.unregistered, isEmpty);
   });
 
-  group('routing a tapped push', () {
-    testWidgets('navigates to the destination named in the data payload', (
-      tester,
-    ) async {
-      final router = _router();
-      addTearDown(router.dispose);
-      await tester.pumpWidget(_app(router));
-      await tester.pumpAndSettle();
-
-      _service(
+  group('init', () {
+    test('subscribes to FCM exactly once across repeated calls', () async {
+      // A second set of listeners would deliver every push twice, so a
+      // duplicate bootstrap must be a no-op.
+      final messaging = _FakeMessaging(token: 'tok-1');
+      final service = _service(
         token: 'tok-1',
         repository: _RecordingRepository(),
-      ).routeFromMessage(
-        const RemoteMessage(data: {'type': 'aha-moment-ready'}),
+        messaging: messaging,
       );
-      await tester.pumpAndSettle();
+      addTearDown(service.dispose);
 
-      expect(find.byKey(_ahaKey), findsOneWidget);
+      await service.init();
+      await service.init();
+
+      expect(messaging.tokenRefreshListeners, 1);
+      expect(messaging.permissionRequests, 1);
+      expect(messaging.initialMessageReads, 1);
     });
 
-    testWidgets('does not stack duplicate deliveries while the route is open', (
-      tester,
-    ) async {
-      final router = _router();
-      addTearDown(router.dispose);
-      await tester.pumpWidget(_app(router));
-      await tester.pumpAndSettle();
+    test('routes one launch tap per bootstrap, not one per call', () async {
+      final messaging = _FakeMessaging(
+        token: 'tok-1',
+        initialMessage: const RemoteMessage(
+          messageId: 'launch-1',
+          data: {'type': 'aha-moment-ready'},
+        ),
+      );
+      final service = _service(
+        token: 'tok-1',
+        repository: _RecordingRepository(),
+        messaging: messaging,
+      );
+      addTearDown(service.dispose);
+      final opened = <PushMessage>[];
+      final sub = service.openedMessages.listen(opened.add);
+      addTearDown(sub.cancel);
 
+      await service.init();
+      await service.init();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(opened.map((push) => push.messageId), ['launch-1']);
+    });
+  });
+
+  group('dispose', () {
+    test('cancels the FCM subscriptions and closes both streams', () async {
+      final messaging = _FakeMessaging(token: 'tok-1');
+      final service = _service(
+        token: 'tok-1',
+        repository: _RecordingRepository(),
+        messaging: messaging,
+      );
+      await service.init();
+
+      await service.dispose();
+
+      expect(messaging.tokenRefreshCancellations, 1);
+      await expectLater(service.foregroundMessages, emitsDone);
+      await expectLater(service.openedMessages, emitsDone);
+    });
+  });
+
+  group('foregroundMessages', () {
+    test('publishes the payload and copy of a foregrounded push', () async {
       final service = _service(
         token: 'tok-1',
         repository: _RecordingRepository(),
       );
-      const message = RemoteMessage(data: {'type': 'aha-moment-ready'});
-      service.routeFromMessage(message);
-      service.routeFromMessage(message);
-      await tester.pumpAndSettle();
+      addTearDown(service.dispose);
+      final received = <PushMessage>[];
+      final sub = service.foregroundMessages.listen(received.add);
+      addTearDown(sub.cancel);
 
-      expect(find.byKey(_ahaKey), findsOneWidget);
-    });
-
-    testWidgets('stays put for a push whose type has no destination', (
-      tester,
-    ) async {
-      final router = _router();
-      addTearDown(router.dispose);
-      await tester.pumpWidget(_app(router));
-      await tester.pumpAndSettle();
-
-      _service(
-        token: 'tok-1',
-        repository: _RecordingRepository(),
-      ).routeFromMessage(const RemoteMessage(data: {'type': 'vedic-tip'}));
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(_homeKey), findsOneWidget);
-      expect(find.byKey(_ahaKey), findsNothing);
-    });
-
-    testWidgets('drops the link instead of crashing when no navigator exists', (
-      tester,
-    ) async {
-      // A terminated-app launch resolves getInitialMessage before the
-      // navigator mounts; that must not take the app down.
-      _service(
-        token: 'tok-1',
-        repository: _RecordingRepository(),
-      ).routeFromMessage(
-        const RemoteMessage(data: {'type': 'aha-moment-ready'}),
-      );
-
-      await tester.pump();
-      expect(tester.takeException(), isNull);
-    });
-  });
-
-  group('foregroundPushData', () {
-    test(
-      'publishes the data payload of a message received in foreground',
-      () async {
-        final service = _service(
-          token: 'tok-1',
-          repository: _RecordingRepository(),
-        );
-        final received = <Map<String, dynamic>>[];
-        final sub = service.foregroundPushData.listen(received.add);
-
-        service.handleForegroundMessage(
-          const RemoteMessage(
-            data: {'type': 'synastry-answered', 'turnId': 't1'},
+      service.handleForegroundMessage(
+        const RemoteMessage(
+          messageId: 'message-1',
+          data: {'type': 'synastry-answered', 'turnId': 't1'},
+          notification: RemoteNotification(
+            title: 'A new answer',
+            body: 'Open it',
           ),
-        );
-        await Future<void>.delayed(Duration.zero);
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
 
-        expect(received, [
-          {'type': 'synastry-answered', 'turnId': 't1'},
-        ]);
-        await sub.cancel();
-      },
-    );
+      expect(received, hasLength(1));
+      final push = received.single;
+      expect(push.data, {'type': 'synastry-answered', 'turnId': 't1'});
+      expect(push.messageId, 'message-1');
+      expect(push.title, 'A new answer');
+      expect(push.body, 'Open it');
+    });
 
     test('supports more than one subscriber at once', () async {
       final service = _service(
         token: 'tok-1',
         repository: _RecordingRepository(),
       );
-      final first = <Map<String, dynamic>>[];
-      final second = <Map<String, dynamic>>[];
+      addTearDown(service.dispose);
+      final first = <PushMessage>[];
+      final second = <PushMessage>[];
       final subs = [
-        service.foregroundPushData.listen(first.add),
-        service.foregroundPushData.listen(second.add),
+        service.foregroundMessages.listen(first.add),
+        service.foregroundMessages.listen(second.add),
       ];
+      addTearDown(() => Future.wait(subs.map((sub) => sub.cancel())));
 
       service.handleForegroundMessage(
         const RemoteMessage(data: {'type': 'ask-answered'}),
@@ -175,9 +169,51 @@ void main() {
 
       expect(first, hasLength(1));
       expect(second, hasLength(1));
-      for (final sub in subs) {
-        await sub.cancel();
-      }
+    });
+
+    test('never publishes a foregrounded push as a tap', () async {
+      // A push arriving while the app is open must not navigate on its own.
+      final service = _service(
+        token: 'tok-1',
+        repository: _RecordingRepository(),
+      );
+      addTearDown(service.dispose);
+      final opened = <PushMessage>[];
+      final sub = service.openedMessages.listen(opened.add);
+      addTearDown(sub.cancel);
+
+      service.handleForegroundMessage(
+        const RemoteMessage(data: {'type': 'aha-moment-ready'}),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      expect(opened, isEmpty);
+    });
+  });
+
+  group('openedMessages', () {
+    test('buffers a tap that arrives before the app is listening', () async {
+      // A cold-start tap resolves during init(), before the app composes its
+      // coordinator; dropping it would lose the deep link entirely.
+      final service = _service(
+        token: 'tok-1',
+        repository: _RecordingRepository(),
+      );
+      addTearDown(service.dispose);
+
+      service.handleOpenedMessage(
+        const RemoteMessage(
+          messageId: 'launch-1',
+          data: {'type': 'aha-moment-ready'},
+        ),
+      );
+
+      final opened = <PushMessage>[];
+      final sub = service.openedMessages.listen(opened.add);
+      addTearDown(sub.cancel);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(opened.map((push) => push.messageId), ['launch-1']);
     });
   });
 
@@ -189,6 +225,7 @@ void main() {
         token: 'tok-1',
         repository: _RecordingRepository(),
       );
+      addTearDown(service.dispose);
 
       service.handleForegroundMessage(
         const RemoteMessage(
@@ -210,6 +247,7 @@ void main() {
         repository: _RecordingRepository(),
         debugDiagnosticsEnabled: false,
       );
+      addTearDown(service.dispose);
 
       service.handleForegroundMessage(
         const RemoteMessage(
@@ -223,28 +261,6 @@ void main() {
     });
   });
 }
-
-const _homeKey = ValueKey<String>('test.home');
-const _ahaKey = ValueKey<String>('test.aha');
-
-GoRouter _router() => GoRouter(
-  navigatorKey: rootNavigatorKey,
-  initialLocation: Routes.home,
-  routes: [
-    GoRoute(
-      path: Routes.home,
-      builder: (context, state) =>
-          const Scaffold(key: _homeKey, body: SizedBox.shrink()),
-    ),
-    GoRoute(
-      path: Routes.ahaMoment,
-      builder: (context, state) =>
-          const Scaffold(key: _ahaKey, body: SizedBox.shrink()),
-    ),
-  ],
-);
-
-Widget _app(GoRouter router) => MaterialApp.router(routerConfig: router);
 
 /// The real service with a pinned platform: under `flutter test` the host is
 /// macOS, where DevicePlatform.current() is null and registration no-ops.
@@ -268,16 +284,23 @@ PushNotificationService _service({
   required String? token,
   required INotificationRepository repository,
   bool debugDiagnosticsEnabled = true,
+  _FakeMessaging? messaging,
 }) => _TestablePushNotificationService(
-  _FakeMessaging(token: token),
+  messaging ?? _FakeMessaging(token: token),
   repository,
   debugDiagnostics: debugDiagnosticsEnabled,
 );
 
 final class _FakeMessaging implements FirebaseMessaging {
-  _FakeMessaging({required this.token});
+  _FakeMessaging({required this.token, this.initialMessage});
 
   final String? token;
+  final RemoteMessage? initialMessage;
+
+  int tokenRefreshListeners = 0;
+  int tokenRefreshCancellations = 0;
+  int permissionRequests = 0;
+  int initialMessageReads = 0;
 
   @override
   Future<String?> getToken({
@@ -286,7 +309,23 @@ final class _FakeMessaging implements FirebaseMessaging {
   }) async => token;
 
   @override
-  Stream<String> get onTokenRefresh => const Stream<String>.empty();
+  Stream<String> get onTokenRefresh {
+    late final StreamController<String> controller;
+    controller = StreamController<String>(
+      onListen: () => tokenRefreshListeners++,
+      onCancel: () {
+        tokenRefreshCancellations++;
+        return controller.close();
+      },
+    );
+    return controller.stream;
+  }
+
+  @override
+  Future<RemoteMessage?> getInitialMessage() async {
+    initialMessageReads++;
+    return initialMessage;
+  }
 
   @override
   Future<NotificationSettings> requestPermission({
@@ -298,7 +337,23 @@ final class _FakeMessaging implements FirebaseMessaging {
     bool provisional = false,
     bool sound = true,
     bool providesAppNotificationSettings = false,
-  }) async => throw UnimplementedError();
+  }) async {
+    permissionRequests++;
+    return const NotificationSettings(
+      alert: AppleNotificationSetting.enabled,
+      announcement: AppleNotificationSetting.disabled,
+      authorizationStatus: AuthorizationStatus.authorized,
+      badge: AppleNotificationSetting.enabled,
+      carPlay: AppleNotificationSetting.disabled,
+      lockScreen: AppleNotificationSetting.enabled,
+      notificationCenter: AppleNotificationSetting.enabled,
+      showPreviews: AppleShowPreviewSetting.always,
+      timeSensitive: AppleNotificationSetting.disabled,
+      criticalAlert: AppleNotificationSetting.disabled,
+      sound: AppleNotificationSetting.enabled,
+      providesAppNotificationSettings: AppleNotificationSetting.disabled,
+    );
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>

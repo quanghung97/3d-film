@@ -153,12 +153,13 @@ extension GetItInjectableX on _i174.GetIt {
     _i526.EnvironmentFilter? environmentFilter,
   }) async {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
-    final conversationCacheModule = _$ConversationCacheModule();
     final networkModule = _$NetworkModule();
+    final conversationCacheModule = _$ConversationCacheModule();
     final vendorModule = _$VendorModule();
     final socialAuthModule = _$SocialAuthModule();
     final iapModule = _$IapModule();
     final notificationPermissionModule = _$NotificationPermissionModule();
+    gh.factory<bool>(() => networkModule.debugDiagnosticsEnabled);
     gh.factory<_i108.RectificationScreeningBloc>(
       () => _i108.RectificationScreeningBloc(),
     );
@@ -310,13 +311,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i242.IInterpretationPreferencesRepository>(
       () => _i156.InterpretationPreferencesRepository(gh<_i802.UserApi>()),
     );
-    gh.lazySingleton<_i393.PushNotificationService>(
-      () => _i393.PushNotificationService(
-        gh<_i892.FirebaseMessaging>(),
-        gh<_i886.INotificationRepository>(),
-        navigationService: gh<_i162.NotificationNavigationService>(),
-      ),
-    );
     gh.lazySingleton<_i8.ITransitRepository>(
       () => _i263.TransitRepositoryImpl(gh<_i404.TransitApi>()),
     );
@@ -351,11 +345,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i751.HomeTransitBloc>(
       () => _i751.HomeTransitBloc(gh<_i8.ITransitRepository>()),
-    );
-    gh.lazySingleton<_i163.INotificationPermissionManager>(
-      () => notificationPermissionModule.notificationPermissionManager(
-        gh<_i393.PushNotificationService>(),
-      ),
     );
     gh.lazySingleton<_i130.IConversationRepository>(
       () => _i111.ConversationRepositoryImpl(
@@ -417,6 +406,13 @@ extension GetItInjectableX on _i174.GetIt {
         pushNotificationService: gh<_i393.PushNotificationService>(),
       ),
     );
+    gh.lazySingleton<_i393.PushNotificationService>(
+      () => _i393.PushNotificationService(
+        gh<_i892.FirebaseMessaging>(),
+        gh<_i886.INotificationRepository>(),
+      ),
+      dispose: (i) => i.dispose(),
+    );
     gh.factory<_i201.NotificationBadgeCubit>(
       () => _i201.NotificationBadgeCubit(gh<_i886.INotificationRepository>()),
     );
@@ -428,12 +424,6 @@ extension GetItInjectableX on _i174.GetIt {
       (domain, _) => _i1046.InterpretationDeepDiveBloc(
         gh<_i261.IInterpretationRepository>(),
         domain,
-      ),
-    );
-    gh.factory<_i265.NotificationStatusCubit>(
-      () => _i265.NotificationStatusCubit(
-        gh<_i163.INotificationPermissionManager>(),
-        gh<_i886.INotificationRepository>(),
       ),
     );
     gh.factoryParam<_i252.ConversationListBloc, String, dynamic>(
@@ -475,6 +465,11 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i367.IAuthRepository>(),
       ),
     );
+    gh.lazySingleton<_i163.INotificationPermissionManager>(
+      () => notificationPermissionModule.notificationPermissionManager(
+        gh<_i393.PushNotificationService>(),
+      ),
+    );
     gh.factory<_i237.JournalGateBloc>(
       () => _i237.JournalGateBloc(
         gh<_i794.IJournalRepository>(),
@@ -483,13 +478,19 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i644.IAnalyticsService>(),
       ),
     );
+    gh.factory<_i265.NotificationStatusCubit>(
+      () => _i265.NotificationStatusCubit(
+        gh<_i163.INotificationPermissionManager>(),
+        gh<_i886.INotificationRepository>(),
+      ),
+    );
     return this;
   }
 }
 
-class _$ConversationCacheModule extends _i659.ConversationCacheModule {}
-
 class _$NetworkModule extends _i567.NetworkModule {}
+
+class _$ConversationCacheModule extends _i659.ConversationCacheModule {}
 
 class _$VendorModule extends _i320.VendorModule {}
 

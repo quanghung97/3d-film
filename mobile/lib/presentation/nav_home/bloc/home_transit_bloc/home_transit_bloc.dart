@@ -22,7 +22,9 @@ part 'home_transit_state.dart';
 class HomeTransitBloc extends Bloc<HomeTransitEvent, HomeTransitState> {
   HomeTransitBloc(
     this._repository, {
-    HomeTransitState initialState = const HomeTransitState(),
+    // A test seam, not a dependency: DI must pass the default rather than try
+    // to resolve an unregistered HomeTransitState.
+    @ignoreParam HomeTransitState initialState = const HomeTransitState(),
   }) : super(initialState) {
     on<HomeTransitStarted>(_onStarted);
     on<HomeTransitRefreshed>(_onRefreshed);

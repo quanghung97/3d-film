@@ -10,6 +10,7 @@ import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/core/logging/app_bloc_observer.dart';
 import 'package:lifelight/core/notifications/push_notification_service.dart';
 import 'package:lifelight/firebase_options.dart';
+import 'package:lifelight/presentation/notification/notification_navigation_service.dart';
 
 /// Handles a data push that arrives while the app is backgrounded.
 ///
@@ -30,6 +31,13 @@ Future<void> main() async {
   await configureDependencies();
   // Push notifications are best-effort: the service swallows its own errors,
   // so this never blocks startup.
-  unawaited(sl<PushNotificationService>().init());
-  runApp(const LifelightApp());
+  final pushService = sl<PushNotificationService>();
+  unawaited(pushService.init());
+  runApp(
+    LifelightApp(
+      // The transport publishes events; the app decides the toast and route.
+      pushNotificationService: pushService,
+      notificationNavigationService: sl<NotificationNavigationService>(),
+    ),
+  );
 }

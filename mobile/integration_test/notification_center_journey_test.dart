@@ -1,11 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:lifelight/app/notifications/push_notification_coordinator.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/common/widgets/keys/app_toast_key.dart';
+import 'package:lifelight/core/notifications/push_message.dart';
+import 'package:lifelight/core/notifications/push_notification_service.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/notification/entities/notification_entity.dart';
 import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
@@ -170,6 +176,104 @@ void main() {
 
     expect(tester.widget<Text>(find.byKey(_synastryTurnKey)).data, 'syn-42');
   });
+
+  testWidgets('a tapped push deep links, a foreground push only toasts', (
+    tester,
+  ) async {
+    // The transport publishes events; this app composition owns what they do.
+    final push = _PushTransport();
+    final router = GoRouter(
+      navigatorKey: rootNavigatorKey,
+      initialLocation: Routes.notifications,
+      routes: [
+        GoRoute(
+          path: Routes.notifications,
+          builder: (context, state) => BlocProvider<NotificationListBloc>(
+            create: (_) =>
+                NotificationListBloc(_NotificationRepository())
+                  ..add(const NotificationListEvent.started()),
+            child: const NotificationScreen(),
+          ),
+        ),
+        GoRoute(
+          path: Routes.conversationList,
+          builder: (context, state) =>
+              const Scaffold(key: _askListKey, body: SizedBox.shrink()),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    final coordinator = PushNotificationCoordinator(
+      service: push,
+      resolveContext: () => rootNavigatorKey.currentContext,
+    )..start();
+    addTearDown(coordinator.dispose);
+
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (context, _) => MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.vedic,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // A push arriving while the user is looking at the app only surfaces copy.
+    push.emitForeground(
+      const PushMessage(
+        data: {'type': 'ask-failed'},
+        title: 'We could not reach your advisor',
+        body: 'Please try again',
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+
+    expect(
+      tester.widget<Text>(find.byKey(AppToastKey.message)).data,
+      'We could not reach your advisor — Please try again',
+    );
+    expect(find.byKey(_askListKey), findsNothing);
+    await binding.takeScreenshot('notification_push_foreground_toast');
+
+    // Let the toast expire so it does not outlive this journey.
+    await tester.pump(const Duration(seconds: 4));
+
+    // The same payload, this time tapped, is what navigates.
+    push.emitOpened(const PushMessage(data: {'type': 'ask-failed'}));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(_askListKey), findsOneWidget);
+    await binding.takeScreenshot('notification_push_tap_deep_link');
+  });
+}
+
+/// A [PushNotificationService] stand-in that publishes the same typed events
+/// the real FCM transport does, without needing a Firebase-delivered push.
+final class _PushTransport implements PushNotificationService {
+  final _foreground = StreamController<PushMessage>.broadcast();
+  final _opened = StreamController<PushMessage>.broadcast();
+
+  @override
+  Stream<PushMessage> get foregroundMessages => _foreground.stream;
+
+  @override
+  Stream<PushMessage> get openedMessages => _opened.stream;
+
+  void emitForeground(PushMessage message) => _foreground.add(message);
+  void emitOpened(PushMessage message) => _opened.add(message);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError(invocation.memberName.toString());
 }
 
 const _askListKey = ValueKey<String>('journey.askList');

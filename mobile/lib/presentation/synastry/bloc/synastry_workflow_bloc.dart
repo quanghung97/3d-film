@@ -7,6 +7,7 @@ import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/core/notifications/push_message.dart';
 import 'package:lifelight/core/notifications/push_notification_service.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
@@ -44,7 +45,7 @@ class SynastryWorkflowBloc
     on<SynastryWorkflowPendingTurnPolled>(_onPendingTurnPolled);
     // Optional: absent in most tests, which then rely on the poll alone.
     // Production always has one — see the DI-generated factory.
-    _pushSubscription = _pushNotificationService?.foregroundPushData.listen(
+    _pushSubscription = _pushNotificationService?.foregroundMessages.listen(
       _onForegroundPush,
     );
   }
@@ -90,7 +91,7 @@ class SynastryWorkflowBloc
   /// only around a pending turn: [_onForegroundPush] is a cheap no-op with no
   /// pending turn to match, so there is no separate start/stop to keep in
   /// sync with [_startPendingPoll]/[_stopPendingPoll].
-  StreamSubscription<Map<String, dynamic>>? _pushSubscription;
+  StreamSubscription<PushMessage>? _pushSubscription;
 
   Future<void> _onLoad(
     SynastryWorkflowEvent event,
@@ -410,7 +411,8 @@ class SynastryWorkflowBloc
   /// this only decides whether to ask now; [_onPendingTurnPolled] stays the
   /// single place that reads the turn and updates state, whether it runs on
   /// this fast path or on the next timer tick.
-  void _onForegroundPush(Map<String, dynamic> data) {
+  void _onForegroundPush(PushMessage message) {
+    final data = message.data;
     final pendingId = state.pendingTurn?.id;
     if (kDebugMode) {
       appTalker.debug(
