@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,7 +8,6 @@ import 'package:lifelight/data/auth/models/requests/social_login_request.dart';
 import 'package:lifelight/data/auth/models/responses/auth_session_response.dart';
 import 'package:lifelight/data/auth/repositories/auth_repository_impl.dart';
 import 'package:lifelight/data/auth/auth_session_coordinator.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/core/storage/installation_id.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
@@ -80,7 +80,7 @@ void main() {
           idToken: 'provider-id-token',
           language: 'en',
         ),
-        throwsA(isA<ApiException>()),
+        throwsA(isA<AppFailure>()),
       );
     },
   );

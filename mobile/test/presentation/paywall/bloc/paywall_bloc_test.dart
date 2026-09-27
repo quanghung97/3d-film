@@ -4,7 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/iap/i_iap_service.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
@@ -97,7 +98,7 @@ void main() {
     () async {
       final iap = _FakeIapService();
       final payment = _ConfigurablePaymentRepository(
-        error: ApiException.customError(code: 'PAY-001'),
+        error: const AppFailure(AppFailureReason.storeClaimInvalid),
       );
       final bloc = PaywallBloc(iap, payment, const NoopAnalyticsService());
       addTearDown(bloc.close);
@@ -120,7 +121,10 @@ void main() {
       );
       iap.emitPurchase(purchase);
 
-      expect((await failure).error?.code, 'PAY-001');
+      expect(
+        (await failure).error,
+        const AppFailure(AppFailureReason.storeClaimInvalid),
+      );
       expect(iap.completedPurchases, [purchase]);
     },
   );
@@ -155,7 +159,10 @@ void main() {
       );
       iap.emitPurchase(purchase);
 
-      expect((await failure).error?.code, PaywallErrorCode.notEntitled);
+      expect(
+        (await failure).error,
+        const AppFailure(AppFailureReason.notEntitled),
+      );
       expect(iap.completedPurchases, [purchase]);
     },
   );
@@ -335,7 +342,7 @@ final class _ConfigurablePaymentRepository implements IPaymentRepository {
   _ConfigurablePaymentRepository({this.snapshot, this.error});
 
   final PaymentStateSnapshotEntity? snapshot;
-  final ApiException? error;
+  final AppFailure? error;
   StoreProductId? verifiedProduct;
   StoreProductId? restoredProduct;
 

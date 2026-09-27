@@ -13,7 +13,8 @@ import 'package:lifelight/core/analytics/analytics_value.dart';
 import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/auth/entities/access_mode.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
@@ -278,7 +279,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
       emit(
         state.copyWith(
           status: AppBlocStatus.failure,
-          error: ApiException.customError(),
+          error: const AppFailure(AppFailureReason.validationFailed),
           submittingCheckpoint: null,
           submitResult: null,
         ),
@@ -303,9 +304,10 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
         intermediate: (user) async {
           if (!user.hasCompletedOnboarding &&
               user.computedNextRequiredCheckpoint == null) {
-            throw ApiException.customError(
-              errorMessage: 'The onboarding response is missing its next step.',
-            );
+            // The backend accepted the step but named no next one, so the
+            // flow has nowhere to go. A malformed payload is not the user's
+            // doing, so it reports as a server failure.
+            throw const AppFailure(AppFailureReason.internalServerError);
           }
 
           _reportStepComplete(submission, user);
@@ -339,22 +341,25 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
           );
         },
       );
-    } on ApiException catch (error) {
+    } on AppFailure catch (failure) {
       if (emit.isDone) return;
       emit(
         state.copyWith(
           status: AppBlocStatus.failure,
-          error: error,
+          error: failure,
           submittingCheckpoint: null,
           submitResult: null,
         ),
       );
-    } catch (error, stackTrace) {
+    } catch (_) {
+      // Backstop for a fault raised outside the repository boundary (a local
+      // mapping error in the `when` branches above). It has no business
+      // reason, so it reports as unknown rather than inventing one.
       if (emit.isDone) return;
       emit(
         state.copyWith(
           status: AppBlocStatus.failure,
-          error: ApiException.error(error, stackTrace),
+          error: const AppFailure(AppFailureReason.unknown),
           submittingCheckpoint: null,
           submitResult: null,
         ),

@@ -13,22 +13,22 @@ sealed class AuthState with _$AuthState {
   const factory AuthState.authenticated(
     UserEntity user, {
     PaymentStateSnapshotEntity? paymentState,
-    ApiException? entitlementRefreshError,
+    AppFailure? entitlementRefreshError,
 
     /// True while a payment-state refresh is in flight for this session.
     @Default(false) bool isRefreshingEntitlement,
     @Default(AppBlocStatus.initial) AppBlocStatus logoutStatus,
-    @Default(null) ApiException? logoutError,
+    @Default(null) AppFailure? logoutError,
 
     @Default(AppBlocStatus.initial) AppBlocStatus deleteAccountStatus,
-    @Default(null) ApiException? deleteAccountError,
+    @Default(null) AppFailure? deleteAccountError,
   }) = AuthAuthenticated;
 
   /// Authentication succeeded but the user must complete onboarding first.
   const factory AuthState.onboardingRequired(
     UserEntity user, {
     PaymentStateSnapshotEntity? paymentState,
-    ApiException? entitlementRefreshError,
+    AppFailure? entitlementRefreshError,
 
     /// True while a payment-state refresh is in flight for this session.
     @Default(false) bool isRefreshingEntitlement,
@@ -56,7 +56,7 @@ extension AuthStateX on AuthState {
       ? (this as AuthAuthenticated).logoutStatus
       : AppBlocStatus.initial;
 
-  ApiException? get logoutError => this is AuthAuthenticated
+  AppFailure? get logoutError => this is AuthAuthenticated
       ? (this as AuthAuthenticated).logoutError
       : null;
 
@@ -64,7 +64,7 @@ extension AuthStateX on AuthState {
       ? (this as AuthAuthenticated).deleteAccountStatus
       : AppBlocStatus.initial;
 
-  ApiException? get deleteAccountError => this is AuthAuthenticated
+  AppFailure? get deleteAccountError => this is AuthAuthenticated
       ? (this as AuthAuthenticated).deleteAccountError
       : null;
 
@@ -86,7 +86,7 @@ extension AuthStateX on AuthState {
     _ => false,
   };
 
-  ApiException? get entitlementRefreshError => this is AuthAuthenticated
+  AppFailure? get entitlementRefreshError => this is AuthAuthenticated
       ? (this as AuthAuthenticated).entitlementRefreshError
       : this is AuthOnboardingRequired
       ? (this as AuthOnboardingRequired).entitlementRefreshError
@@ -97,12 +97,12 @@ extension AuthAuthenticatedX on AuthAuthenticated {
   AuthAuthenticated copyWith({
     UserEntity? user,
     PaymentStateSnapshotEntity? paymentState,
-    ApiException? entitlementRefreshError,
+    AppFailure? entitlementRefreshError,
     bool? isRefreshingEntitlement,
     AppBlocStatus? logoutStatus,
-    ApiException? logoutError,
+    AppFailure? logoutError,
     AppBlocStatus? deleteAccountStatus,
-    ApiException? deleteAccountError,
+    AppFailure? deleteAccountError,
   }) {
     return AuthAuthenticated(
       user ?? this.user,

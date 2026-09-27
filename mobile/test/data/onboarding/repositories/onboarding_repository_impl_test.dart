@@ -9,6 +9,8 @@ import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/data/onboarding/apis/onboarding_api.dart';
 import 'package:lifelight/data/onboarding/models/requests/onboarding_checkpoint_request.dart';
 import 'package:lifelight/data/onboarding/repositories/onboarding_repository_impl.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
@@ -77,13 +79,13 @@ void main() {
     );
   });
 
-  test('keeps API failures as ApiException', () async {
+  test('contains API failures as a typed AppFailure', () async {
     final api = _RecordingOnboardingApi()..error = StateError('offline');
     final repository = _repository(api);
 
     await expectLater(
       repository.submit(_submission(OnboardingCheckpoint.birthDate)),
-      throwsA(isA<ApiException>()),
+      throwsA(allOf(isA<AppFailure>(), isNot(isA<ApiException>()))),
     );
   });
 
@@ -100,13 +102,13 @@ void main() {
 
       await expectLater(
         repository.submit(_submission(OnboardingCheckpoint.consent)),
-        throwsA(isA<ApiException>()),
+        throwsA(isA<AppFailure>()),
       );
     },
   );
 
   test(
-    'translates an unsuccessful intermediate envelope to ApiException',
+    'translates an unsuccessful intermediate envelope to a typed failure',
     () async {
       final api = _RecordingOnboardingApi()
         ..intermediateResponse = const ApiResponse(
@@ -119,13 +121,13 @@ void main() {
       await expectLater(
         repository.submit(_submission(OnboardingCheckpoint.birthDate)),
         throwsA(
-          isA<ApiException>()
-              .having((error) => error.code, 'code', 'VAL-001')
-              .having(
-                (error) => error.message,
-                'message',
-                'The checkpoint is invalid',
-              ),
+          // The backend's own sentence does not survive the boundary; the
+          // reason does, and presentation localizes from that.
+          isA<AppFailure>().having(
+            (failure) => failure.reason,
+            'reason',
+            AppFailureReason.validationFailed,
+          ),
         ),
       );
     },
@@ -144,10 +146,10 @@ void main() {
       await expectLater(
         repository.submit(_submission(OnboardingCheckpoint.birthDate)),
         throwsA(
-          isA<ApiException>().having(
-            (error) => error.message,
-            'message',
-            'The server response is missing its data payload.',
+          isA<AppFailure>().having(
+            (failure) => failure.reason,
+            'reason',
+            AppFailureReason.unknown,
           ),
         ),
       );

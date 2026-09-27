@@ -6,13 +6,13 @@ import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
@@ -31,9 +31,9 @@ void main() {
     });
   });
 
-  testWidgets('does not show a toast for client login errors', (tester) async {
+  testWidgets('does not show a toast for a cancelled sign-in', (tester) async {
     final loginBloc = _loginBlocWithError(
-      ApiException.customError(errorMessage: 'Sign-in canceled'),
+      const AppFailure(AppFailureReason.cancelled),
     );
     addTearDown(loginBloc.close);
 
@@ -50,15 +50,9 @@ void main() {
     expect(find.byType(AppToast), findsNothing);
   });
 
-  testWidgets('shows a toast for non-client login errors', (tester) async {
+  testWidgets('shows a toast for a real login failure', (tester) async {
     final loginBloc = _loginBlocWithError(
-      ApiException.fromResponse(
-        const ApiResponse<dynamic>(
-          success: false,
-          message: 'Server error',
-          error: ApiError(code: 'INTERNAL_SERVER_ERROR'),
-        ),
-      ),
+      const AppFailure(AppFailureReason.internalServerError),
     );
     addTearDown(loginBloc.close);
 
@@ -129,7 +123,7 @@ void main() {
             TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
         view.physicalSize = const Size(320, 700);
         final loginBloc = _loginBlocWithError(
-          ApiException.customError(errorMessage: 'unused'),
+          const AppFailure(AppFailureReason.unknown),
         );
         addTearDown(loginBloc.close);
 
@@ -177,7 +171,7 @@ Widget _harness(
   ),
 );
 
-LoginBloc _loginBlocWithError(ApiException error) =>
+LoginBloc _loginBlocWithError(AppFailure error) =>
     _loginBlocWithRawError(error);
 
 LoginBloc _loginBlocWithRawError(Object error) => LoginBloc(

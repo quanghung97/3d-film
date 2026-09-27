@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/common/failures/app_failure_display.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/common/widgets/loading/app_loading.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
@@ -13,7 +14,6 @@ import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_submit_result.dart';
@@ -217,7 +217,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
       if (state.status.isFailure) {
         AppToast.show(
-          message: state.error?.displayError(l10n) ?? l10n.somethingWentWrong,
+          message: state.error.displayMessageOrGeneric(
+            AppLocalizations.of(context)!,
+          ),
         );
       }
     }
@@ -489,7 +491,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 Padding(
                                   padding: EdgeInsets.only(bottom: 12.h),
                                   child: Text(
-                                    state.error?.displayError(l10n) ??
+                                    state.error?.displayMessage(l10n) ??
                                         l10n.onboardingCompleteFailed,
                                     key: OnboardingKey.continueError,
                                     textAlign: TextAlign.center,

@@ -1,5 +1,5 @@
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/data/core/failures/repository_failure_guard.dart';
 import 'package:lifelight/data/core/api_response_extensions.dart';
 import 'package:lifelight/data/payment/apis/payment_api.dart';
 import 'package:lifelight/data/payment/models/requests/store_claim_request.dart';
@@ -19,49 +19,37 @@ class PaymentRepositoryImpl implements IPaymentRepository {
     required StorePaymentProvider provider,
     required StoreProductId productRef,
     required String receiptData,
-  }) async {
-    try {
-      final response = await _api.verify(
-        StoreClaimRequest(
-          provider: provider,
-          productRef: productRef,
-          receiptData: receiptData,
-        ),
-      );
-      return paymentStateSnapshotToEntity(response.requireData().snapshot);
-    } catch (error, stackTrace) {
-      throw ApiException.error(error, stackTrace);
-    }
-  }
+  }) async => guardFailure(() async {
+    final response = await _api.verify(
+      StoreClaimRequest(
+        provider: provider,
+        productRef: productRef,
+        receiptData: receiptData,
+      ),
+    );
+    return paymentStateSnapshotToEntity(response.requireData().snapshot);
+  });
 
   @override
   Future<PaymentStateSnapshotEntity> restore({
     required StorePaymentProvider provider,
     required StoreProductId productRef,
     required String receiptData,
-  }) async {
-    try {
-      final response = await _api.restore(
-        StoreClaimRequest(
-          provider: provider,
-          productRef: productRef,
-          receiptData: receiptData,
-        ),
-      );
-      return paymentStateSnapshotToEntity(response.requireData().snapshot);
-    } catch (error, stackTrace) {
-      throw ApiException.error(error, stackTrace);
-    }
-  }
+  }) async => guardFailure(() async {
+    final response = await _api.restore(
+      StoreClaimRequest(
+        provider: provider,
+        productRef: productRef,
+        receiptData: receiptData,
+      ),
+    );
+    return paymentStateSnapshotToEntity(response.requireData().snapshot);
+  });
 
   @override
-  Future<PaymentStateSnapshotEntity> getEntitlement() async {
-    try {
-      return paymentStateSnapshotToEntity(
-        (await _api.getEntitlement()).requireData(),
-      );
-    } catch (error, stackTrace) {
-      throw ApiException.error(error, stackTrace);
-    }
-  }
+  Future<PaymentStateSnapshotEntity> getEntitlement() async => guardFailure(() async {
+    return paymentStateSnapshotToEntity(
+      (await _api.getEntitlement()).requireData(),
+    );
+  });
 }

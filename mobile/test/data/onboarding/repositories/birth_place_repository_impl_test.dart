@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/data/onboarding/apis/birth_place_api.dart';
 import 'package:lifelight/data/onboarding/models/birth_place_response.dart';
@@ -20,14 +21,14 @@ void main() {
     expect(results.single.country, 'Việt Nam');
   });
 
-  test('wraps transport failures in ApiException', () async {
+  test('wraps transport failures in a typed AppFailure', () async {
     final repository = BirthPlaceRepositoryImpl(
       _RecordingBirthPlaceApi()..error = StateError('offline'),
     );
 
     await expectLater(
       repository.searchCities('Hà Nội'),
-      throwsA(isA<ApiException>()),
+      throwsA(allOf(isA<AppFailure>(), isNot(isA<ApiException>()))),
     );
   });
 }

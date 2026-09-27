@@ -6,9 +6,10 @@ import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/constants/app_error_code_constants.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/notifications/push_notification_service.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
@@ -101,8 +102,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       } else {
         user = session?.cachedUser;
       }
-    } on ApiException catch (e) {
-      if (e.isUnauthorized) {
+    } on AppFailure catch (e) {
+      if (e.requiresSignOut) {
         await _clearConversationCache(previousOwnerId);
         emit(_unauthenticatedFor(e));
         return;
@@ -145,11 +146,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           snapshot: snapshot,
         ),
       );
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       if (requestId != _entitlementRequestId || state.user?.id != userId) {
         return;
       }
-      if (error.isUnauthorized) {
+      if (error.requiresSignOut) {
         await _localAuthSession.clear();
         await _clearConversationCache(userId);
         emit(_unauthenticatedFor(error));
@@ -206,7 +207,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
     UserEntity user, {
     PaymentStateSnapshotEntity? paymentState,
-    ApiException? entitlementRefreshError,
+    AppFailure? entitlementRefreshError,
     bool? isColdStartSession,
     bool isRefreshingEntitlement = false,
   }) {
@@ -322,7 +323,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       if (await _localAuthSession.hasSession()) {
         await _authRepository.logout();
       }
-    } on ApiException {
+    } on AppFailure {
       // A network/server failure must not keep the user signed in locally.
     } finally {
       await _clearAllDataAndLogout(ownerId, emit, reason: event.reason);
@@ -390,7 +391,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         reason: AppErrorCodeConstants.deleteAccountReason,
         unregisterPushToken: false,
       );
-    } on ApiException catch (e) {
+    } on AppFailure catch (e) {
       _accountDeletionInProgress = false;
       if (state is AuthAuthenticated) {
         emit(
@@ -402,8 +403,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
     } catch (_) {
       _accountDeletionInProgress = false;
-      // Backstop for a non-ApiException failure (socket drop, timeout, TLS
-      // error, ...). The cause is not a typed ApiException, so deleteAccountError
+      // Backstop for a failure that never reached the repository boundary. The
+      // cause is not a typed AppFailure, so deleteAccountError
       // is deliberately NOT set — the UI falls back to a generic message rather
       // than a fabricated or stale one. It cannot go stale: the `loading` emit
       // at the top of this handler already resets it each attempt (Freezed's
@@ -512,8 +513,21 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   /// Carries the same reason the token interceptor reports for the same dead
   /// session, so the two teardown paths produce one equal state — which the
   /// bloc collapses into a single emission, and therefore a single redirect.
-  AuthState _unauthenticatedFor(ApiException error) =>
-      AuthState.unauthenticated(
-        reason: error.code ?? AppErrorCodeConstants.sessionExpiredReason,
-      );
+  AuthState _unauthenticatedFor(AppFailure failure) =>
+      AuthState.unauthenticated(reason: _reasonFor(failure));
+
+  /// The sign-out reason sentinel for [failure].
+  ///
+  /// The interceptor reports this channel as the backend's own code, so the two
+  /// teardown paths must agree on the same string for the same dead session —
+  /// otherwise the bloc emits two unequal states and the user gets two
+  /// redirects. A failure with no session-specific reason falls back to the
+  /// generic expired sentinel, exactly as a null code did.
+  static String _reasonFor(AppFailure failure) => switch (failure.reason) {
+    AppFailureReason.invalidSession => AppErrorCodeConstants.invalidSession,
+    AppFailureReason.expiredSession =>
+      AppErrorCodeConstants.invalidRefreshToken,
+    AppFailureReason.revokedSession => AppErrorCodeConstants.sessionRevoked,
+    _ => AppErrorCodeConstants.sessionExpiredReason,
+  };
 }

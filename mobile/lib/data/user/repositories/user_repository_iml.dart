@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/data/core/failures/repository_failure_guard.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/data/core/api_response_extensions.dart';
 import 'package:lifelight/data/auth/models/responses/auth_user_response.dart';
@@ -26,25 +26,19 @@ class UserRepositoryImpl implements IUserRepository {
   static const _deletionKeyStorageKey = 'app.deleteAccount.idempotencyKey';
 
   @override
-  Future<UserEntity> fetchMe() async {
-    try {
-      return (await _api.fetchMe()).requireData().toEntity();
-    } catch (e, st) {
-      throw ApiException.error(e, st);
-    }
-  }
+  Future<UserEntity> fetchMe() async => guardFailure(() async {
+    return (await _api.fetchMe()).requireData().toEntity();
+  });
 
   @override
   Future<void> deleteAccount() async {
     final key = await _resolveIdempotencyKey();
-    try {
+    await guardFailure(() async {
       await _api.deleteAccount(key);
       // Only on success: a failed attempt must keep the key so the retry
       // resolves the SAME deletion rather than opening a new one.
       await _secureStore.delete(_deletionKeyStorageKey);
-    } catch (e, st) {
-      throw ApiException.error(e, st);
-    }
+    });
   }
 
   /// Reuse a stored key when a previous attempt is still unresolved, otherwise

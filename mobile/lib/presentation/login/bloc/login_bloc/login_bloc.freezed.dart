@@ -279,7 +279,7 @@ as String?,
 /// @nodoc
 mixin _$LoginState {
 
- AppBlocStatus get status; ApiException? get error; UserEntity? get user;
+ AppBlocStatus get status; AppFailure? get error; UserEntity? get user;
 /// Create a copy of LoginState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -315,7 +315,7 @@ abstract mixin class $LoginStateCopyWith<$Res>  {
   factory $LoginStateCopyWith(LoginState value, $Res Function(LoginState) _then) = _$LoginStateCopyWithImpl;
 @useResult
 $Res call({
- AppBlocStatus status, ApiException? error, UserEntity? user
+ AppBlocStatus status, AppFailure? error, UserEntity? user
 });
 
 
@@ -336,7 +336,7 @@ class _$LoginStateCopyWithImpl<$Res>
   return _then(LoginState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as AppFailure?,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as UserEntity?,
   ));
 }
@@ -434,7 +434,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  ApiException? error,  UserEntity? user)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  AppFailure? error,  UserEntity? user)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LoginState() when $default != null:
 return $default(_that.status,_that.error,_that.user);case _:
@@ -455,7 +455,7 @@ return $default(_that.status,_that.error,_that.user);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  ApiException? error,  UserEntity? user)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  AppFailure? error,  UserEntity? user)  $default,) {final _that = this;
 switch (_that) {
 case _LoginState():
 return $default(_that.status,_that.error,_that.user);case _:
@@ -475,7 +475,7 @@ return $default(_that.status,_that.error,_that.user);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  ApiException? error,  UserEntity? user)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  AppFailure? error,  UserEntity? user)?  $default,) {final _that = this;
 switch (_that) {
 case _LoginState() when $default != null:
 return $default(_that.status,_that.error,_that.user);case _:
@@ -494,7 +494,7 @@ class _LoginState implements LoginState {
   
 
 @override@JsonKey() final  AppBlocStatus status;
-@override final  ApiException? error;
+@override final  AppFailure? error;
 @override final  UserEntity? user;
 
 /// Create a copy of LoginState
@@ -529,7 +529,7 @@ abstract mixin class _$LoginStateCopyWith<$Res> implements $LoginStateCopyWith<$
   factory _$LoginStateCopyWith(_LoginState value, $Res Function(_LoginState) _then) = __$LoginStateCopyWithImpl;
 @override @useResult
 $Res call({
- AppBlocStatus status, ApiException? error, UserEntity? user
+ AppBlocStatus status, AppFailure? error, UserEntity? user
 });
 
 
@@ -550,7 +550,7 @@ class __$LoginStateCopyWithImpl<$Res>
   return _then(_LoginState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as AppFailure?,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as UserEntity?,
   ));
 }

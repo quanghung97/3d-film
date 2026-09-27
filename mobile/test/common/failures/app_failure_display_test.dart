@@ -50,7 +50,9 @@ void main() {
     test('a restore with nothing to restore says so', () {
       const failure = AppFailure(AppFailureReason.noPurchasesToRestore);
 
-      expect(failure.displayMessage(en), en.apiErrorNoPurchases);
+      // The paywall's own copy, so moving this mapping out of the screen's
+      // error-code switch does not silently reword the toast the user sees.
+      expect(failure.displayMessage(en), en.paywallNoPurchases);
     });
 
     test('a retryable store verification outage blames the gateway', () {

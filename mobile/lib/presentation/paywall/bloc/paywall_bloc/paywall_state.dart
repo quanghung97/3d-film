@@ -9,7 +9,7 @@ abstract class PaywallState with _$PaywallState {
     @Default(AppBlocStatus.initial) AppBlocStatus loadProductsStatus,
     @Default(<IapProduct>[]) List<IapProduct> products,
     StoreProductId? selectedProductId,
-    ApiException? error,
+    AppFailure? error,
     PaymentStateSnapshotEntity? paymentState,
   }) = _PaywallState;
 }

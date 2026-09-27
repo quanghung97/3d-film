@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/scaffold/app_scaffold.dart';
+import 'package:lifelight/common/failures/app_failure_display.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/wrapper/common_bloc_listener.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
@@ -30,7 +30,7 @@ class RestorePurchaseConfirmScreen extends StatelessWidget {
           Navigator.pop(context, true);
         },
         onFailure: () {
-          AppToast.error(message: state.error.displayErrorWithNull);
+          AppToast.error(message: state.error.displayMessageOrGeneric(l10n));
         },
       ),
       child: AppScaffold(

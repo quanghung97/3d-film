@@ -11,7 +11,8 @@ import 'package:lifelight/core/analytics/analytics_value.dart';
 import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
@@ -55,16 +56,16 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       // The user dismissed the provider sheet: nothing failed, so return to
       // idle without an error for the screen to announce.
       emit(state.copyWith(status: AppBlocStatus.initial, error: null));
-    } on ApiException catch (e) {
-      emit(state.copyWith(status: AppBlocStatus.failure, error: e));
-    } catch (e) {
+    } on AppFailure catch (failure) {
+      emit(state.copyWith(status: AppBlocStatus.failure, error: failure));
+    } catch (_) {
       // A native SDK fault (missing id token, misconfigured client) reaches
-      // here. It is a genuine failure and must stay visible — classifying it
-      // as a client error would hide it behind the cancellation path.
+      // here. It is a genuine failure and must stay visible, so it gets the
+      // announced `unknown` reason rather than the silent `cancelled` one.
       emit(
         state.copyWith(
           status: AppBlocStatus.failure,
-          error: ApiException.error(e).copyWith(kind: ApiExceptionKind.unknown),
+          error: const AppFailure(AppFailureReason.unknown),
         ),
       );
     }

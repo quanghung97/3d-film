@@ -5,7 +5,8 @@ import 'package:lifelight/core/analytics/analytics_event.dart';
 import 'package:lifelight/core/analytics/analytics_user_property.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/iap/i_iap_service.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
@@ -188,7 +189,7 @@ void main() {
         final bloc = PaywallBloc(
           iap,
           _ConfigurablePaymentRepository(
-            error: ApiException.customError(code: 'PAY-001'),
+            error: const AppFailure(AppFailureReason.storeClaimInvalid),
           ),
           analytics,
         );
@@ -207,9 +208,13 @@ void main() {
         iap.emitPurchase(_purchased);
         await failure;
 
+        // The reported vocabulary is now the app's own failure reason rather
+        // than the raw backend code: the bloc no longer receives a wire code,
+        // and the reason is the more stable label — it survives a backend
+        // renumbering and still names the same condition.
         expect(analytics.parametersOf(AnalyticsEvent.iapVerifyFail), {
           'product_id': StoreProductId.monthly.wireValue,
-          'error_code': 'PAY-001',
+          'error_code': AppFailureReason.storeClaimInvalid.name,
         });
         expect(analytics.purchases, isEmpty);
       },
@@ -248,7 +253,7 @@ void main() {
 
         expect(analytics.parametersOf(AnalyticsEvent.iapVerifyFail), {
           'product_id': StoreProductId.monthly.wireValue,
-          'error_code': PaywallErrorCode.purchaseFailed,
+          'error_code': AppFailureReason.purchaseFailed.name,
         });
       },
     );
@@ -380,7 +385,7 @@ final class _ConfigurablePaymentRepository implements IPaymentRepository {
   _ConfigurablePaymentRepository({this.snapshot, this.error});
 
   final PaymentStateSnapshotEntity? snapshot;
-  final ApiException? error;
+  final AppFailure? error;
 
   @override
   Future<PaymentStateSnapshotEntity> verify({
@@ -404,7 +409,9 @@ final class _ConfigurablePaymentRepository implements IPaymentRepository {
 
   @override
   Future<PaymentStateSnapshotEntity> getEntitlement() async {
-    if (snapshot == null) throw ApiException.customError();
+    if (snapshot == null) {
+      throw const AppFailure(AppFailureReason.unknown);
+    }
     return snapshot!;
   }
 }

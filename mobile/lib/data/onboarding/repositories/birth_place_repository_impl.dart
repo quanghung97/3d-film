@@ -1,5 +1,5 @@
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/data/core/failures/repository_failure_guard.dart';
 import 'package:lifelight/data/core/api_response_extensions.dart';
 import 'package:lifelight/data/onboarding/apis/birth_place_api.dart';
 import 'package:lifelight/data/onboarding/models/birth_place_response.dart';
@@ -14,12 +14,8 @@ class BirthPlaceRepositoryImpl implements IBirthPlaceRepository {
   final BirthPlaceApi _api;
 
   @override
-  Future<List<BirthPlaceEntity>> searchCities(String query) async {
-    try {
-      final response = (await _api.search(query: query.trim())).requireData();
-      return response.map((place) => place.toEntity()).toList();
-    } catch (e, st) {
-      throw ApiException.error(e, st);
-    }
-  }
+  Future<List<BirthPlaceEntity>> searchCities(String query) async => guardFailure(() async {
+    final response = (await _api.search(query: query.trim())).requireData();
+    return response.map((place) => place.toEntity()).toList();
+  });
 }

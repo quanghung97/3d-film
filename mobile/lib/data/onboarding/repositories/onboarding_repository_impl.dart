@@ -1,5 +1,5 @@
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/data/core/failures/repository_failure_guard.dart';
 import 'package:lifelight/data/core/api_response_extensions.dart';
 import 'package:lifelight/data/auth/auth_session_coordinator.dart';
 import 'package:lifelight/data/auth/models/responses/auth_user_response.dart';
@@ -20,27 +20,23 @@ class OnboardingRepositoryImpl implements IOnboardingRepository {
   @override
   Future<OnboardingSubmitResult> submit(
     OnboardingCheckpointSubmission submission,
-  ) async {
-    try {
-      final request = OnboardingCheckpointRequest.fromSubmission(submission);
+  ) async => guardFailure(() async {
+    final request = OnboardingCheckpointRequest.fromSubmission(submission);
 
-      if (submission.checkpoint == OnboardingCheckpoint.consent) {
-        final response = (await _api.submitConsent(request)).requireData();
-        final session = await _sessionCoordinator.persist(response);
-        return OnboardingSubmitResult.finalSession(session.user);
-      }
-
-      final user = (await _api.submitIntermediate(request)).requireData();
-      final entity = user.toEntity();
-      try {
-        await _sessionCoordinator.updateCachedUser(entity);
-      } catch (_) {
-        // The remote checkpoint committed. Keep its canonical snapshot in
-        // memory so the user can continue without replaying the mutation.
-      }
-      return OnboardingSubmitResult.intermediate(entity);
-    } catch (error, stackTrace) {
-      throw ApiException.error(error, stackTrace);
+    if (submission.checkpoint == OnboardingCheckpoint.consent) {
+      final response = (await _api.submitConsent(request)).requireData();
+      final session = await _sessionCoordinator.persist(response);
+      return OnboardingSubmitResult.finalSession(session.user);
     }
-  }
+
+    final user = (await _api.submitIntermediate(request)).requireData();
+    final entity = user.toEntity();
+    try {
+      await _sessionCoordinator.updateCachedUser(entity);
+    } catch (_) {
+      // The remote checkpoint committed. Keep its canonical snapshot in
+      // memory so the user can continue without replaying the mutation.
+    }
+    return OnboardingSubmitResult.intermediate(entity);
+  });
 }

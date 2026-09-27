@@ -8,7 +8,6 @@ import 'package:lifelight/core/constants/app_status_code_constants.dart';
 import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 
 /// Coarse category used to pick a UI-safe message and to drive UI branching
 /// (retry button, login prompt, field errors, ...). The UI must switch on
@@ -196,10 +195,6 @@ class ApiException implements Exception {
     final normalizedMessage = _normalizeMessage(message);
     if (normalizedMessage != null) {
       return normalizedMessage;
-    }
-
-    if (code == PaywallErrorCode.noPurchases) {
-      return l10n.apiErrorNoPurchases;
     }
 
     return switch (kind) {

@@ -79,7 +79,7 @@ as UserEntity,
 @override
 @pragma('vm:prefer-inline')
 $UserEntityCopyWith<$Res> get user {
-
+  
   return $UserEntityCopyWith<$Res>(_self.user, (value) {
     return _then(_self.copyWith(user: value));
   });

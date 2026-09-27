@@ -27,7 +27,7 @@ abstract class OnboardingState with _$OnboardingState {
     @Default(AppBlocStatus.initial) AppBlocStatus status,
     OnboardingCheckpoint? submittingCheckpoint,
     OnboardingSubmitResult? submitResult,
-    ApiException? error,
+    AppFailure? error,
   }) = _OnboardingState;
 }
 

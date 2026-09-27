@@ -1,5 +1,5 @@
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/data/core/failures/repository_failure_guard.dart';
 import 'package:lifelight/data/auth/models/responses/auth_user_response.dart';
 import 'package:lifelight/data/user/apis/user_api.dart';
 import 'package:lifelight/data/user/models/update_interpretation_preferences_request.dart';
@@ -17,38 +17,26 @@ class InterpretationPreferencesRepository
   final UserApi _userApi;
 
   @override
-  Future<UserEntity> updateAstrologyMode(AstrologyMode mode) async {
-    try {
-      final response = await _userApi.updateInterpretationPreferences(
-        UpdateInterpretationPreferencesRequest(mode: mode),
-      );
-      return response.data!.toEntity();
-    } catch (e) {
-      throw ApiException.error(e);
-    }
-  }
+  Future<UserEntity> updateAstrologyMode(AstrologyMode mode) async => guardFailure(() async {
+    final response = await _userApi.updateInterpretationPreferences(
+      UpdateInterpretationPreferencesRequest(mode: mode),
+    );
+    return response.data!.toEntity();
+  });
 
   @override
-  Future<UserEntity> updateReadingVoice(ReadingVoiceEnum readingVoice) async {
-    try {
-      final response = await _userApi.updateInterpretationPreferences(
-        UpdateInterpretationPreferencesRequest(readingVoice: readingVoice),
-      );
-      return response.data!.toEntity();
-    } catch (e) {
-      throw ApiException.error(e);
-    }
-  }
+  Future<UserEntity> updateReadingVoice(ReadingVoiceEnum readingVoice) async => guardFailure(() async {
+    final response = await _userApi.updateInterpretationPreferences(
+      UpdateInterpretationPreferencesRequest(readingVoice: readingVoice),
+    );
+    return response.data!.toEntity();
+  });
 
   @override
-  Future<UserEntity> updateReadingDepth(ReadingDepthEnum readingDepth) async {
-    try {
-      final response = await _userApi.updateInterpretationPreferences(
-        UpdateInterpretationPreferencesRequest(readingDepth: readingDepth),
-      );
-      return response.data!.toEntity();
-    } catch (e) {
-      throw ApiException.error(e);
-    }
-  }
+  Future<UserEntity> updateReadingDepth(ReadingDepthEnum readingDepth) async => guardFailure(() async {
+    final response = await _userApi.updateInterpretationPreferences(
+      UpdateInterpretationPreferencesRequest(readingDepth: readingDepth),
+    );
+    return response.data!.toEntity();
+  });
 }

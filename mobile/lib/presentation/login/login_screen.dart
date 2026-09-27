@@ -3,21 +3,21 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/scaffold/app_scaffold.dart';
+import 'package:lifelight/common/failures/app_failure_display.dart';
 import 'package:lifelight/common/widgets/loading/app_loading.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/gen/assets.gen.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
 import 'package:lifelight/presentation/login/keys/login_keys.dart';
 import 'package:lifelight/presentation/login/widgets/social_login_button.dart';
@@ -66,9 +66,10 @@ class _LoginScreenState extends State<LoginScreen> {
         context.go(returnLocation);
       }
     } else if (state.status == AppBlocStatus.failure &&
-        state.error?.kind != ApiExceptionKind.client) {
+        state.error?.isCancelled != true) {
+      final l10n = AppLocalizations.of(context)!;
       AppToast.show(
-        message: state.error?.displayError(l10n) ?? l10n.loginFailedGeneric,
+        message: state.error?.displayMessage(l10n) ?? l10n.loginFailedGeneric,
         type: AppToastType.error,
       );
     }
@@ -86,6 +87,7 @@ class _LoginScreenState extends State<LoginScreen> {
         listenWhen: (previous, current) => previous.status != current.status,
         listener: _loginListener,
         builder: (context, state) {
+          final l10n = AppLocalizations.of(context)!;
           final isLoading = state.status == AppBlocStatus.loading;
           return SingleChildScrollView(
             child: ConstrainedBox(

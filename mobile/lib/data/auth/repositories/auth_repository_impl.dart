@@ -1,6 +1,6 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/data/core/failures/repository_failure_guard.dart';
 import 'package:lifelight/core/storage/installation_id.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/data/core/api_response_extensions.dart';
@@ -33,32 +33,24 @@ class AuthRepositoryImpl implements IAuthRepository {
     String? timezone,
     String? authorizationCode,
     String? fullName,
-  }) async {
-    try {
-      final response = await _api.login(
-        SocialLoginRequest.fromEntity(
-          provider: provider,
-          idToken: idToken,
-          language: language,
-          timezone: timezone,
-          installationId: await _installationId.get(),
-          authorizationCode: authorizationCode,
-          fullName: fullName,
-        ),
-      );
-      final session = await _sessionCoordinator.persist(response.requireData());
-      return session.user;
-    } catch (e, st) {
-      throw ApiException.error(e, st);
-    }
-  }
+  }) async => guardFailure(() async {
+    final response = await _api.login(
+      SocialLoginRequest.fromEntity(
+        provider: provider,
+        idToken: idToken,
+        language: language,
+        timezone: timezone,
+        installationId: await _installationId.get(),
+        authorizationCode: authorizationCode,
+        fullName: fullName,
+      ),
+    );
+    final session = await _sessionCoordinator.persist(response.requireData());
+    return session.user;
+  });
 
   @override
-  Future<void> logout() async {
-    try {
-      await _api.logout();
-    } catch (e, st) {
-      throw ApiException.error(e, st);
-    }
-  }
+  Future<void> logout() async => guardFailure(() async {
+    await _api.logout();
+  });
 }

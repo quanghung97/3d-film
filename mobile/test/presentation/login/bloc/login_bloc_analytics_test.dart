@@ -3,7 +3,8 @@ import 'package:lifelight/core/analytics/analytics_event.dart';
 import 'package:lifelight/core/analytics/analytics_user_property.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
@@ -144,5 +145,5 @@ final class _FailingAuthRepository implements IAuthRepository {
     String? timezone,
     String? authorizationCode,
     String? fullName,
-  }) async => throw ApiException.customError();
+  }) async => throw const AppFailure(AppFailureReason.unknown);
 }

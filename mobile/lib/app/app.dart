@@ -8,10 +8,10 @@ import 'package:lifelight/app/notifications/push_notification_coordinator.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
+import 'package:lifelight/common/failures/sign_out_reason_display.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc_wrapper.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/core/notifications/push_notification_service.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
@@ -96,15 +96,24 @@ class _LifelightAppState extends State<LifelightApp> {
   }
 
   void _unAuthenticatedReasonListener(BuildContext context, AuthState state) {
-    if (state is AuthUnauthenticated) {
-      final reason = state.reason;
-      final msg = reason?.displayMessage ?? '';
-      if (msg.isNotEmpty) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          AppToast.show(message: msg, type: reason!.displayToastType);
-        });
-      }
-    }
+    if (state is! AuthUnauthenticated) return;
+    final reason = state.reason;
+    if (reason == null) return;
+
+    // This listener sits ABOVE `MaterialApp.router`, so `context` has no
+    // localizations of its own. The copy is therefore resolved in the
+    // post-frame callback from the router's context — the same context the
+    // toast overlay itself renders into, so the message and the surface that
+    // shows it always agree on the locale.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final routerContext = rootNavigatorKey.currentContext;
+      if (routerContext == null) return;
+      final l10n = AppLocalizations.of(routerContext);
+      if (l10n == null) return;
+      final message = reason.signOutMessage(l10n);
+      if (message.isEmpty) return;
+      AppToast.show(message: message, type: reason.signOutToastType);
+    });
   }
 
   @override

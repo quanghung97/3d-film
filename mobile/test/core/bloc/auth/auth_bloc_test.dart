@@ -7,6 +7,9 @@ import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
+import 'package:lifelight/data/core/failures/api_exception_failure_mapping.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
 import 'package:lifelight/core/network/api_exception.dart';
@@ -330,7 +333,7 @@ void main() {
             ),
             type: DioExceptionType.badResponse,
           ),
-        ),
+        ).toAppFailure(),
       ),
     );
     const user = UserEntity(
@@ -620,7 +623,7 @@ void main() {
     () async {
       final bloc = _bloc(
         paymentRepository: _PaymentRepository(
-          error: ApiException.customError(errorMessage: 'offline'),
+          error: const AppFailure(AppFailureReason.network),
         ),
       );
       const user = UserEntity(
@@ -648,7 +651,7 @@ void main() {
 
       final state = bloc.state as AuthAuthenticated;
       expect(state.user.plan == PaymentPlan.pro, isTrue);
-      expect(state.entitlementRefreshError, isA<ApiException>());
+      expect(state.entitlementRefreshError, isA<AppFailure>());
       await bloc.close();
     },
   );
@@ -777,7 +780,7 @@ void main() {
         'the delete call fails without a local token session', () async {
       final secureStore = _MutableSecureStore({});
       final userRepository = _DeleteAccountUserRepository(
-        error: ApiException.customError(errorMessage: 'unauthorized'),
+        error: const AppFailure(AppFailureReason.accessDenied),
       );
       final bloc = AuthBloc(
         _UnusedAuthRepository(),
@@ -796,7 +799,7 @@ void main() {
     });
 
     test('resolves the loading status instead of leaving it stuck when a '
-        'non-ApiException is thrown', () async {
+        'non-AppFailure is thrown', () async {
       final userRepository = _ThrowingUserRepository(
         Exception('socket closed'),
       );
@@ -834,7 +837,7 @@ void main() {
       // auth_state.dart uses `??` semantics that could NOT clear it — if the
       // generated one were ever shadowed by that extension, this goes red.
       final userRepository = _SwitchableUserRepository(
-        ApiException.customError(errorMessage: 'account is locked'),
+        const AppFailure(AppFailureReason.accessDenied),
       );
       final bloc = _bloc(userRepository: userRepository);
       const user = UserEntity(
@@ -847,7 +850,7 @@ void main() {
       bloc.add(const AuthEvent.loginSucceeded(user));
       await Future<void>.delayed(Duration.zero);
 
-      // First attempt fails with a typed ApiException.
+      // First attempt fails with a typed AppFailure.
       bloc.add(const AuthEvent.deleteAccount());
       await Future<void>.delayed(Duration.zero);
       await Future<void>.delayed(Duration.zero);
@@ -915,7 +918,7 @@ void main() {
     test('clears the flag when the refresh fails', () async {
       final bloc = _bloc(
         paymentRepository: _PaymentRepository(
-          error: ApiException.error(Exception('offline')),
+          error: const AppFailure(AppFailureReason.network),
         ),
       );
       const user = UserEntity(
@@ -1099,8 +1102,10 @@ void main() {
   });
 }
 
-/// A 401 envelope carrying [code], as the backend actually returns it.
-ApiException _unauthorized(String code) => ApiException.error(
+/// The typed failure the data layer produces for a 401 envelope carrying
+/// [code], as the backend actually returns it. Built through the real mapper
+/// so the bloc is exercised against the same value production emits.
+AppFailure _unauthorized(String code) => ApiException.error(
   DioException(
     requestOptions: RequestOptions(path: '/user/me'),
     response: Response<Map<String, dynamic>>(
@@ -1113,12 +1118,12 @@ ApiException _unauthorized(String code) => ApiException.error(
     ),
     type: DioExceptionType.badResponse,
   ),
-);
+).toAppFailure();
 
 final class _ExpiredSessionUserRepository implements IUserRepository {
   _ExpiredSessionUserRepository(this.error);
 
-  final ApiException error;
+  final AppFailure error;
 
   @override
   Future<UserEntity> fetchMe() async => throw error;
@@ -1248,7 +1253,7 @@ final class _UnusedUserRepository implements IUserRepository {
 final class _DeleteAccountUserRepository implements IUserRepository {
   _DeleteAccountUserRepository({this.error, this.onDelete});
 
-  final ApiException? error;
+  final AppFailure? error;
   final void Function()? onDelete;
   int deleteCalls = 0;
 
@@ -1334,7 +1339,7 @@ final class _PaymentRepository implements IPaymentRepository {
   _PaymentRepository({this.snapshot, this.error});
 
   final PaymentStateSnapshotEntity? snapshot;
-  final ApiException? error;
+  final AppFailure? error;
   int calls = 0;
 
   @override
@@ -1449,9 +1454,8 @@ final class _LogoutAuthRepository implements IAuthRepository {
 
 final class _FailingLogoutAuthRepository implements IAuthRepository {
   @override
-  Future<void> logout() => Future<void>.error(
-    ApiException.customError(errorMessage: 'logout failed'),
-  );
+  Future<void> logout() =>
+      Future<void>.error(const AppFailure(AppFailureReason.network));
 
   @override
   Future<UserEntity> loginWithSocial({

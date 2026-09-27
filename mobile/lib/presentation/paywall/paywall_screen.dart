@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lifelight/common/failures/app_failure_display.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/common/widgets/loading/app_loading.dart';
 import 'package:lifelight/common/widgets/plan_card.dart';
@@ -71,13 +72,10 @@ class _PaywallScreenState extends State<PaywallScreen> {
         context.pop(PaywallResult.verified(trigger, snapshot));
       }
     } else if (state.purchaseStatus == AppBlocStatus.failure) {
-      final message = switch (state.error?.code) {
-        PaywallErrorCode.purchaseFailed => l10n.paywallPurchaseFailed,
-        PaywallErrorCode.noPurchases => l10n.paywallNoPurchases,
-        _ => state.error?.displayError(l10n) ?? l10n.paywallPurchaseFailed,
-      };
       AppToast.show(
-        message: message,
+        // Every reason's copy now lives in one mapper, so the two cases this
+        // switch used to special-case are no longer the screen's business.
+        message: state.error?.displayMessage(l10n) ?? l10n.paywallPurchaseFailed,
         type: AppToastType.error,
         messageKey: PaywallKey.failureToast,
       );

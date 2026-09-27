@@ -499,7 +499,7 @@ String toString() {
 /// @nodoc
 mixin _$PaywallState {
 
- AppBlocStatus get purchaseStatus; AppBlocStatus get loadProductsStatus; List<IapProduct> get products; StoreProductId? get selectedProductId; ApiException? get error; PaymentStateSnapshotEntity? get paymentState;
+ AppBlocStatus get purchaseStatus; AppBlocStatus get loadProductsStatus; List<IapProduct> get products; StoreProductId? get selectedProductId; AppFailure? get error; PaymentStateSnapshotEntity? get paymentState;
 /// Create a copy of PaywallState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -535,7 +535,7 @@ abstract mixin class $PaywallStateCopyWith<$Res>  {
   factory $PaywallStateCopyWith(PaywallState value, $Res Function(PaywallState) _then) = _$PaywallStateCopyWithImpl;
 @useResult
 $Res call({
- AppBlocStatus purchaseStatus, AppBlocStatus loadProductsStatus, List<IapProduct> products, StoreProductId? selectedProductId, ApiException? error, PaymentStateSnapshotEntity? paymentState
+ AppBlocStatus purchaseStatus, AppBlocStatus loadProductsStatus, List<IapProduct> products, StoreProductId? selectedProductId, AppFailure? error, PaymentStateSnapshotEntity? paymentState
 });
 
 
@@ -559,7 +559,7 @@ as AppBlocStatus,loadProductsStatus: null == loadProductsStatus ? _self.loadProd
 as AppBlocStatus,products: null == products ? _self.products : products // ignore: cast_nullable_to_non_nullable
 as List<IapProduct>,selectedProductId: freezed == selectedProductId ? _self.selectedProductId : selectedProductId // ignore: cast_nullable_to_non_nullable
 as StoreProductId?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,paymentState: freezed == paymentState ? _self.paymentState : paymentState // ignore: cast_nullable_to_non_nullable
+as AppFailure?,paymentState: freezed == paymentState ? _self.paymentState : paymentState // ignore: cast_nullable_to_non_nullable
 as PaymentStateSnapshotEntity?,
   ));
 }
@@ -657,7 +657,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus purchaseStatus,  AppBlocStatus loadProductsStatus,  List<IapProduct> products,  StoreProductId? selectedProductId,  ApiException? error,  PaymentStateSnapshotEntity? paymentState)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus purchaseStatus,  AppBlocStatus loadProductsStatus,  List<IapProduct> products,  StoreProductId? selectedProductId,  AppFailure? error,  PaymentStateSnapshotEntity? paymentState)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PaywallState() when $default != null:
 return $default(_that.purchaseStatus,_that.loadProductsStatus,_that.products,_that.selectedProductId,_that.error,_that.paymentState);case _:
@@ -678,7 +678,7 @@ return $default(_that.purchaseStatus,_that.loadProductsStatus,_that.products,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus purchaseStatus,  AppBlocStatus loadProductsStatus,  List<IapProduct> products,  StoreProductId? selectedProductId,  ApiException? error,  PaymentStateSnapshotEntity? paymentState)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus purchaseStatus,  AppBlocStatus loadProductsStatus,  List<IapProduct> products,  StoreProductId? selectedProductId,  AppFailure? error,  PaymentStateSnapshotEntity? paymentState)  $default,) {final _that = this;
 switch (_that) {
 case _PaywallState():
 return $default(_that.purchaseStatus,_that.loadProductsStatus,_that.products,_that.selectedProductId,_that.error,_that.paymentState);case _:
@@ -698,7 +698,7 @@ return $default(_that.purchaseStatus,_that.loadProductsStatus,_that.products,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus purchaseStatus,  AppBlocStatus loadProductsStatus,  List<IapProduct> products,  StoreProductId? selectedProductId,  ApiException? error,  PaymentStateSnapshotEntity? paymentState)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus purchaseStatus,  AppBlocStatus loadProductsStatus,  List<IapProduct> products,  StoreProductId? selectedProductId,  AppFailure? error,  PaymentStateSnapshotEntity? paymentState)?  $default,) {final _that = this;
 switch (_that) {
 case _PaywallState() when $default != null:
 return $default(_that.purchaseStatus,_that.loadProductsStatus,_that.products,_that.selectedProductId,_that.error,_that.paymentState);case _:
@@ -726,7 +726,7 @@ class _PaywallState implements PaywallState {
 }
 
 @override final  StoreProductId? selectedProductId;
-@override final  ApiException? error;
+@override final  AppFailure? error;
 @override final  PaymentStateSnapshotEntity? paymentState;
 
 /// Create a copy of PaywallState
@@ -761,7 +761,7 @@ abstract mixin class _$PaywallStateCopyWith<$Res> implements $PaywallStateCopyWi
   factory _$PaywallStateCopyWith(_PaywallState value, $Res Function(_PaywallState) _then) = __$PaywallStateCopyWithImpl;
 @override @useResult
 $Res call({
- AppBlocStatus purchaseStatus, AppBlocStatus loadProductsStatus, List<IapProduct> products, StoreProductId? selectedProductId, ApiException? error, PaymentStateSnapshotEntity? paymentState
+ AppBlocStatus purchaseStatus, AppBlocStatus loadProductsStatus, List<IapProduct> products, StoreProductId? selectedProductId, AppFailure? error, PaymentStateSnapshotEntity? paymentState
 });
 
 
@@ -785,7 +785,7 @@ as AppBlocStatus,loadProductsStatus: null == loadProductsStatus ? _self.loadProd
 as AppBlocStatus,products: null == products ? _self._products : products // ignore: cast_nullable_to_non_nullable
 as List<IapProduct>,selectedProductId: freezed == selectedProductId ? _self.selectedProductId : selectedProductId // ignore: cast_nullable_to_non_nullable
 as StoreProductId?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,paymentState: freezed == paymentState ? _self.paymentState : paymentState // ignore: cast_nullable_to_non_nullable
+as AppFailure?,paymentState: freezed == paymentState ? _self.paymentState : paymentState // ignore: cast_nullable_to_non_nullable
 as PaymentStateSnapshotEntity?,
   ));
 }

@@ -12,7 +12,8 @@ import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/iap/i_iap_service.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
@@ -20,13 +21,6 @@ import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
 part 'paywall_event.dart';
 part 'paywall_state.dart';
 part 'paywall_bloc.freezed.dart';
-
-abstract final class PaywallErrorCode {
-  static const purchaseFailed = 'purchase_failed';
-  static const noPurchases = 'no_purchases';
-  static const catalogUnavailable = 'catalog_unavailable';
-  static const notEntitled = 'not_entitled';
-}
 
 /// Drives the Paywall screen: loads Store products, verifies terminal purchase
 /// updates through the backend, and completes native transactions only after a
@@ -82,9 +76,7 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
       final productIds = products.map((product) => product.productId).toSet();
       if (productIds.length != StoreProductId.values.length ||
           !productIds.containsAll(StoreProductId.values)) {
-        throw ApiException.customError(
-          code: PaywallErrorCode.catalogUnavailable,
-        );
+        throw const AppFailure(AppFailureReason.catalogUnavailable);
       }
       PaymentStateSnapshotEntity? paymentState;
       try {
@@ -102,11 +94,11 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
           paymentState: paymentState ?? state.paymentState,
         ),
       );
-    } catch (e) {
+    } catch (error) {
       emit(
         state.copyWith(
           loadProductsStatus: AppBlocStatus.failure,
-          error: ApiException.error(e),
+          error: _storeFailure(error, AppFailureReason.catalogUnavailable),
         ),
       );
     }
@@ -172,14 +164,14 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
         return;
       }
       await _iap.buy(product);
-    } catch (e) {
+    } catch (error) {
       // The native call itself failed synchronously — no purchase update will
       // ever arrive for it, so nothing will consume this entry.
       _awaitingProductIds.remove(productId);
       emit(
         state.copyWith(
           purchaseStatus: AppBlocStatus.failure,
-          error: ApiException.error(e),
+          error: _storeFailure(error, AppFailureReason.purchaseFailed),
         ),
       );
     }
@@ -218,14 +210,12 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
           await _finishTransaction(event.purchase);
           _reportVerifyFailure(
             productId: productId,
-            errorCode: PaywallErrorCode.purchaseFailed,
+            reason: AppFailureReason.purchaseFailed,
           );
           emit(
             state.copyWith(
               purchaseStatus: AppBlocStatus.failure,
-              error: ApiException.customError(
-                code: PaywallErrorCode.purchaseFailed,
-              ),
+              error: const AppFailure(AppFailureReason.purchaseFailed),
             ),
           );
           return;
@@ -253,14 +243,12 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
           if (!snapshot.isPro) {
             _reportVerifyFailure(
               productId: productId,
-              errorCode: PaywallErrorCode.notEntitled,
+              reason: AppFailureReason.notEntitled,
             );
             emit(
               state.copyWith(
                 purchaseStatus: AppBlocStatus.failure,
-                error: ApiException.customError(
-                  code: PaywallErrorCode.notEntitled,
-                ),
+                error: const AppFailure(AppFailureReason.notEntitled),
                 paymentState: snapshot,
               ),
             );
@@ -280,12 +268,16 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
               paymentState: snapshot,
             ),
           );
-        } catch (error, stackTrace) {
+        } catch (error) {
           await _finishTransaction(event.purchase);
-          final failure = ApiException.error(error, stackTrace);
+          // The repository already classified and logged this; anything else
+          // reaching here had no business reason to report.
+          final failure = error is AppFailure
+              ? error
+              : const AppFailure(AppFailureReason.purchaseFailed);
           _reportVerifyFailure(
             productId: productId,
-            errorCode: failure.code ?? PaywallErrorCode.purchaseFailed,
+            reason: failure.reason,
           );
           emit(
             state.copyWith(
@@ -300,9 +292,7 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
         emit(
           state.copyWith(
             purchaseStatus: AppBlocStatus.failure,
-            error: ApiException.customError(
-              code: PaywallErrorCode.purchaseFailed,
-            ),
+            error: const AppFailure(AppFailureReason.purchaseFailed),
           ),
         );
       case IapPurchaseStatus.canceled:
@@ -351,7 +341,7 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
         emit(
           state.copyWith(
             purchaseStatus: AppBlocStatus.failure,
-            error: ApiException.customError(code: PaywallErrorCode.noPurchases),
+            error: const AppFailure(AppFailureReason.noPurchasesToRestore),
           ),
         );
       } else {
@@ -374,11 +364,11 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
           add(PaywallEvent.purchaseUpdated(purchase));
         }
       }
-    } catch (e) {
+    } catch (error) {
       emit(
         state.copyWith(
           purchaseStatus: AppBlocStatus.failure,
-          error: ApiException.error(e),
+          error: _storeFailure(error, AppFailureReason.purchaseFailed),
         ),
       );
     } finally {
@@ -388,12 +378,19 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
 
   /// Sheet 1 #41 `iap_verify_fail`.
   ///
+  /// The typed failure for something the Store (not the backend) refused.
+  ///
+  /// A repository call inside the same `try` has already been classified, so
+  /// that verdict is kept; only a native IAP fault falls back to [fallback].
+  static AppFailure _storeFailure(Object error, AppFailureReason fallback) =>
+      error is AppFailure ? error : AppFailure(fallback);
+
   /// [productId] is null when the Store reported a product this build does not
   /// recognise; the failure still matters, so it is reported as `unknown`
   /// rather than dropped.
   void _reportVerifyFailure({
     required StoreProductId? productId,
-    required String errorCode,
+    required AppFailureReason reason,
   }) {
     unawaited(
       _analytics.logEvent(
@@ -402,7 +399,7 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
           AnalyticsParam.productId: AnalyticsValue.text(
             productId?.wireValue ?? 'unknown',
           ),
-          AnalyticsParam.errorCode: AnalyticsValue.text(errorCode),
+          AnalyticsParam.errorCode: AnalyticsValue.text(reason.name),
         },
       ),
     );

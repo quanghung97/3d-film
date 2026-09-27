@@ -4,6 +4,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/common/failures/app_failure_display.dart';
 import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
 import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
 import 'package:lifelight/common/widgets/loading/app_loading.dart';
@@ -14,12 +15,11 @@ import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'dart:async';
 
+import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/app_current_version.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/bottom_sheet/astrology_system_sheet.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/bottom_sheet/language_bottom_sheet.dart';
@@ -48,8 +48,11 @@ class ProfileScreen extends StatelessWidget {
       AppLoading.show();
     } else {
       AppLoading.dismiss(context);
+      final l10n = AppLocalizations.of(context)!;
       if (state.deleteAccountStatus.isFailure) {
-        AppToast.show(message: state.deleteAccountError.displayErrorWithNull);
+        AppToast.show(
+          message: state.deleteAccountError.displayMessageOrGeneric(l10n),
+        );
       } else if (state.deleteAccountStatus.isSuccess) {
         AppToast.show(message: l10n.deleteAccountSuccess);
       }

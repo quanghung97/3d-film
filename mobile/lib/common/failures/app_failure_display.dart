@@ -86,7 +86,9 @@ extension AppFailureDisplay on AppFailure {
     AppFailureReason.entitlementTicketFailed =>
       l10n.apiErrorPaymentEntitlementFailed,
     AppFailureReason.purchaseFailed => l10n.paywallPurchaseFailed,
-    AppFailureReason.noPurchasesToRestore => l10n.apiErrorNoPurchases,
+    // `paywallNoPurchases`, not `apiErrorNoPurchases`: the restore flow is the
+    // only surface that raises this, and this is the wording it already showed.
+    AppFailureReason.noPurchasesToRestore => l10n.paywallNoPurchases,
 
     // ------------------------------------------------------------------------
     // Quota
