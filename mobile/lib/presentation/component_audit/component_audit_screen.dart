@@ -15,7 +15,7 @@ import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.
 import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_parchment_sheet.dart';
 import 'package:lifelight/common/widgets/input/app_input.dart';
 import 'package:lifelight/common/widgets/lifemap_cta/app_lifemap_cta.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_display.dart';
+import 'package:lifelight/common/display/astrology_display.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';

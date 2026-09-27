@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
 import 'package:lifelight/common/widgets/app_pin_indicator/app_pin_indicator.dart';
 import 'package:lifelight/common/widgets/app_pin_keyboard/app_pin_keyboard.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
@@ -42,6 +42,7 @@ class JournalPinEntryView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final bloc = context.read<JournalGateBloc>();
     final numberKeys = {
       for (var digit = 0; digit <= 9; digit++)

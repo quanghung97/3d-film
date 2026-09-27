@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/common/display/koota_factor_display.dart';
 import 'package:lifelight/common/wrapper/auth_user_wrapper.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/synastry/entities/enums/koota_factor_enum.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';

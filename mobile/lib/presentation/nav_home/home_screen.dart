@@ -9,7 +9,6 @@ import 'package:lifelight/common/widgets/lifemap_cta/app_lifemap_cta.dart';
 import 'package:lifelight/common/widgets/refresh_wrapper.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/domain/auth/entities/access_mode.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
@@ -65,7 +64,9 @@ class HomeScreen extends StatelessWidget {
   }) {
     final user = context.read<AuthBloc>().state.user;
     if (user == null) {
-      AppToast.error(message: l10n.userNotAuthenticated);
+      AppToast.error(
+        message: AppLocalizations.of(context)!.userNotAuthenticated,
+      );
       return;
     }
     final bloc = _blocByDomain(interest);

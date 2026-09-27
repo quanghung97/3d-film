@@ -8,7 +8,7 @@ import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_theme_assets.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_display.dart';
+import 'package:lifelight/common/display/astrology_display.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/transit/entities/transit_aspect.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';

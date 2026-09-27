@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/common/widgets/date_picker/app_date_picker.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 
 class AppDatePickerSheet extends StatefulWidget {
@@ -32,6 +32,7 @@ class _AppDatePickerSheetState extends State<AppDatePickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 24.w),

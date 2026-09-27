@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/common/display/plan_display.dart';
 import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
 import 'package:lifelight/core/design_system/tokens/generated/app_token_font_families.g.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/paywall/entities/plan_entity.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 
 class PlanCard extends StatelessWidget {
@@ -30,6 +30,7 @@ class PlanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return InkWell(
       onTap: onTap,
       child: Stack(
@@ -72,7 +73,7 @@ class PlanCard extends StatelessWidget {
                 ),
                 8.verticalSpace,
                 Text(
-                  planType.billingCycle,
+                  planType.billingCycle(l10n),
                   style: context.textTheme.body.compact.copyWith(
                     color: context.appColors.text.base.white.withValues(
                       alpha: 0.8,

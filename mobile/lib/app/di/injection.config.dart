@@ -314,6 +314,17 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i8.ITransitRepository>(
       () => _i263.TransitRepositoryImpl(gh<_i404.TransitApi>()),
     );
+    gh.factoryParam<
+      _i1046.InterpretationDeepDiveBloc,
+      _i734.InterpretationDomain,
+      dynamic
+    >(
+      (domain, _) => _i1046.InterpretationDeepDiveBloc(
+        gh<_i261.IInterpretationRepository>(),
+        domain,
+        gh<_i644.IAnalyticsService>(),
+      ),
+    );
     gh.lazySingleton<_i794.IJournalRepository>(
       () => _i100.JournalRepositoryImpl(
         gh<_i478.JournalApi>(),
@@ -401,17 +412,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i742.AddressSearchBloc>(
       () => _i742.AddressSearchBloc(gh<_i669.IBirthPlaceRepository>()),
-    );
-    gh.factoryParam<
-      _i1046.InterpretationDeepDiveBloc,
-      _i734.InterpretationDomain,
-      dynamic
-    >(
-      (domain, _) => _i1046.InterpretationDeepDiveBloc(
-        gh<_i261.IInterpretationRepository>(),
-        domain,
-        gh<_i644.IAnalyticsService>(),
-      ),
     );
     gh.factory<_i95.JournalComposeBloc>(
       () => _i95.JournalComposeBloc(

@@ -4,7 +4,7 @@ import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_display.dart';
+import 'package:lifelight/common/display/astrology_display.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/gen/assets.gen.dart';

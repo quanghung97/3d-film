@@ -1,10 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/app_segmented_tabs.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/onboarding/interests/onboarding_interests_options.dart';
@@ -21,6 +21,7 @@ class HomeLifeMapTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return BlocBuilder<AuthBloc, AuthState>(
       buildWhen: (previous, current) => previous != current,
       builder: (context, state) {

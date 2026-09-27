@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lifelight/common/display/plan_display.dart';
 import 'package:lifelight/common/failures/app_failure_display.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/common/widgets/loading/app_loading.dart';
@@ -16,7 +17,6 @@ import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/paywall/entities/plan_entity.dart';
 import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
@@ -142,7 +142,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                       //* Row chip can scoll horizontally
                       PaywallFeatureChips(
                         scrollKey: PaywallKey.featureChipsScroll,
-                        features: selectedPlanType.features,
+                        features: selectedPlanType.features(l10n),
                       ),
                       24.verticalSpace,
                       _buildPlanCardRow(

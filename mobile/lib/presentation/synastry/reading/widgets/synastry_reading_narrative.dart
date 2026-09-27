@@ -3,11 +3,11 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/common/widgets/markdown/app_streaming_markdown.dart';
 import 'package:lifelight/common/wrapper/auth_user_wrapper.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -51,6 +51,7 @@ class SynastryReadingNarrative extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final text = isStreaming ? (streamedText ?? '') : (resultText ?? '');
 
     final styleSheet = _lightStyleSheet(context);

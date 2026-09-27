@@ -8,7 +8,7 @@ import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_theme_assets.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/paywall/entities/subscription_display.dart';
+import 'package:lifelight/common/display/subscription_display.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/current_subscription/keys/current_subscription_key.dart';

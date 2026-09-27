@@ -1,5 +1,4 @@
 import 'package:json_annotation/json_annotation.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
 
 /// Astrology calculation system shared by readings, transits and Synastry.
 ///
@@ -23,16 +22,5 @@ enum AstrologyMode {
       if (mode.wireValue == value) return mode;
     }
     throw FormatException('Unknown astrology mode: $value');
-  }
-}
-
-extension AstrologyModeExtension on AstrologyMode {
-  String get description {
-    switch (this) {
-      case AstrologyMode.western:
-        return l10n.westernDescription;
-      case AstrologyMode.vedic:
-        return l10n.vedicDescription;
-    }
   }
 }

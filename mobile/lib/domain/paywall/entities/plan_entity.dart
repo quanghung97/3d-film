@@ -1,6 +1,4 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 
 part 'plan_entity.freezed.dart';
 
@@ -13,18 +11,4 @@ abstract class PlanEntity with _$PlanEntity {
     required String priceDisplay,
     String? trialDescription,
   }) = _PlanEntity;
-}
-
-extension StoreProductIdX on StoreProductId {
-  List<String> get features => [
-    l10n.proAskPriestDaily,
-    l10n.proExplorePersonalProfiles,
-    l10n.proDiscoverSynastry,
-    l10n.proFreeBirthChartRectification,
-  ];
-
-  String get billingCycle => switch (this) {
-    StoreProductId.monthly => l10n.billedMonthly,
-    StoreProductId.annual => l10n.billedAnnual,
-  };
 }

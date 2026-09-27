@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lifelight/common/display/astrology_mode_display.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/failures/app_failure_display.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
@@ -167,6 +168,7 @@ class _AstrologyModeItem extends StatelessWidget {
   }
 
   Widget _buildContent(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Row(
       children: [
         Expanded(
@@ -184,7 +186,7 @@ class _AstrologyModeItem extends StatelessWidget {
               ),
               12.verticalSpace,
               Text(
-                mode.description,
+                mode.description(l10n),
                 style: context.textTheme.body.text4.copyWith(
                   color: context.appColors.text.base.white,
                 ),

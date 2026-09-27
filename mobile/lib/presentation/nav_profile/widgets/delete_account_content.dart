@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
@@ -13,6 +13,7 @@ class DeleteAccountContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final defaultColor = context.appColors.text.base.white;
 
     return Container(
@@ -35,11 +36,11 @@ class DeleteAccountContent extends StatelessWidget {
             textAlign: .center,
           ),
           12.verticalSpace,
-          _CheckListItem.journalData(),
+          _CheckListItem.journalData(l10n),
           8.verticalSpace,
-          _CheckListItem.askHistory(),
+          _CheckListItem.askHistory(l10n),
           8.verticalSpace,
-          _CheckListItem.subscriptions(),
+          _CheckListItem.subscriptions(l10n),
           24.verticalSpace,
           AppButton(
             label: l10n.deleteAccountPermanently,
@@ -64,17 +65,16 @@ class _CheckListItem extends StatelessWidget {
 
   final String text;
 
-  factory _CheckListItem.journalData() {
-    return _CheckListItem(text: l10n.deleteAccountJournalData);
-  }
+  // The copy is passed in by the caller, which has a BuildContext, rather
+  // than read from a context-free global.
+  factory _CheckListItem.journalData(AppLocalizations l10n) =>
+      _CheckListItem(text: l10n.deleteAccountJournalData);
 
-  factory _CheckListItem.askHistory() {
-    return _CheckListItem(text: l10n.deleteAccountAskHistory);
-  }
+  factory _CheckListItem.askHistory(AppLocalizations l10n) =>
+      _CheckListItem(text: l10n.deleteAccountAskHistory);
 
-  factory _CheckListItem.subscriptions() {
-    return _CheckListItem(text: l10n.deleteAccountSubscriptionData);
-  }
+  factory _CheckListItem.subscriptions(AppLocalizations l10n) =>
+      _CheckListItem(text: l10n.deleteAccountSubscriptionData);
 
   @override
   Widget build(BuildContext context) {

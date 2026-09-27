@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:lifelight/domain/astrology/entities/astrology_display.dart';
+import 'package:lifelight/common/display/astrology_display.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
