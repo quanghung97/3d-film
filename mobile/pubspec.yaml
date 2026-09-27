@@ -121,6 +121,8 @@ dependencies:
   geolocator: ^14.0.2
   cached_network_image: ^4.0.0
   package_info_plus: ^10.2.1
+  # Audited AES-GCM implementation for field-encrypted Conversation cache text.
+  cryptography: 2.9.0
 
 flutter_gen:
   output: lib/gen/

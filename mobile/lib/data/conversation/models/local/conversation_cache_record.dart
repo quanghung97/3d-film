@@ -11,7 +11,7 @@ class ConversationCacheMessageRecord {
   /// Wire role name; names are persisted instead of enum ordinals.
   String role = '';
 
-  /// Plain user text or markdown assistant content.
+  /// Versioned authenticated-encryption envelope for message content.
   String content = '';
 
   /// Wire lifecycle status name.
@@ -51,7 +51,7 @@ class ConversationAcceptedSeedRecord {
   /// Client id used for idempotency reconciliation.
   String clientMessageId = '';
 
-  /// Submitted user content.
+  /// Versioned authenticated-encryption envelope for submitted user content.
   String userMessage = '';
 
   /// Wire generation status name.
@@ -74,10 +74,10 @@ class ConversationCacheRecord {
   /// Stable backend conversation identifier.
   String conversationId = '';
 
-  /// Cached title, nullable for an accepted seed before detail is fetched.
+  /// Encrypted cached title, nullable before detail is fetched.
   String? summaryTitle;
 
-  /// Cached latest message preview.
+  /// Encrypted cached latest message preview.
   String? summaryPreview;
 
   /// Wire generation status for the cached summary.

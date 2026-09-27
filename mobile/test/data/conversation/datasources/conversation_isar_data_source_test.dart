@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isar_community/isar.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
+import 'package:lifelight/core/storage/conversation_cache_cipher.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/data/conversation/datasources/conversation_isar_data_source.dart';
 import 'package:lifelight/data/conversation/datasources/conversation_list_local_data_source.dart';
@@ -50,6 +51,7 @@ void main() {
   late Directory directory;
   late Isar isar;
   late ConversationIsarDataSource cache;
+  late _MemorySecureStore secureStore;
 
   setUp(() async {
     directory = await Directory.systemTemp.createTemp('conversation-cache-');
@@ -59,8 +61,10 @@ void main() {
       name: 'test-cache',
       inspector: false,
     );
+    secureStore = _MemorySecureStore();
     cache = ConversationIsarDataSource(
       isar,
+      cipher: ConversationCacheCipher(secureStore),
       clock: () => DateTime.utc(2026, 9, 16),
     );
   });
@@ -90,6 +94,156 @@ void main() {
     );
   });
 
+  test('persists no plaintext marker in the Isar artifact', () async {
+    const marker = 'CACHE_PLAINTEXT_MARKER_8fca0b0b';
+    final summary = ConversationSummary(
+      id: 'conversation-marker',
+      title: marker,
+      latestMessagePreview: marker,
+      latestGenerationStatus: ConversationGenerationStatus.completed,
+      hasUnreadReply: false,
+      lastMessageAt: DateTime.utc(2026, 9, 16),
+      createdAt: DateTime.utc(2026, 9, 15),
+    );
+    await cache.upsert(
+      ownerUserId: 'owner-a',
+      entry: ConversationCacheEntry(
+        conversationId: 'conversation-marker',
+        summary: summary,
+        updatedAt: DateTime.utc(2026, 9, 16),
+      ),
+    );
+    final path = directory.path;
+    await isar.close();
+
+    var markerFound = false;
+    for (final entity in Directory(path).listSync()) {
+      if (entity is File) {
+        final content = utf8.decode(
+          await entity.readAsBytes(),
+          allowMalformed: true,
+        );
+        markerFound = markerFound || content.contains(marker);
+      }
+    }
+
+    expect(markerFound, isFalse);
+    isar = await Isar.open(
+      [ConversationCacheRecordSchema],
+      directory: path,
+      name: 'test-cache',
+      inspector: false,
+    );
+  });
+
+  test('purges a legacy plaintext record instead of exposing it', () async {
+    final record = ConversationCacheRecord()
+      ..ownerUserId = 'owner-a'
+      ..conversationId = 'conversation-legacy'
+      ..hasSummary = true
+      ..summaryTitle = 'LEGACY_PLAINTEXT_TITLE'
+      ..summaryPreview = 'LEGACY_PLAINTEXT_PREVIEW'
+      ..summaryGenerationStatus = 'completed'
+      ..summaryHasUnreadReply = false
+      ..lastMessageAt = DateTime.utc(2026, 9, 16)
+      ..createdAt = DateTime.utc(2026, 9, 15)
+      ..updatedAt = DateTime.utc(2026, 9, 16);
+    await isar.writeTxn(() async {
+      await isar.conversationCacheRecords.put(record);
+    });
+
+    expect(await cache.readRecent(ownerUserId: 'owner-a'), isEmpty);
+    expect(await isar.conversationCacheRecords.where().findAll(), isEmpty);
+  });
+
+  test(
+    'purges mixed plaintext and encrypted state atomically on read',
+    () async {
+      await cache.upsert(
+        ownerUserId: 'owner-a',
+        entry: _entry('conversation-mixed', minute: 1),
+      );
+      final record =
+          (await isar.conversationCacheRecords.where().findAll()).single;
+      await isar.writeTxn(() async {
+        record.summaryPreview = 'MIXED_PLAINTEXT_PREVIEW';
+        await isar.conversationCacheRecords.put(record);
+      });
+
+      expect(
+        await cache.readConversation(
+          ownerUserId: 'owner-a',
+          conversationId: record.conversationId,
+        ),
+        isNull,
+      );
+      expect(await isar.conversationCacheRecords.where().findAll(), isEmpty);
+    },
+  );
+
+  test('purges ciphertext after its owner key is missing', () async {
+    await cache.upsert(
+      ownerUserId: 'owner-a',
+      entry: _entry('conversation-keyless', minute: 1),
+    );
+    await ConversationCacheCipher(
+      secureStore,
+    ).deleteKey(ownerUserId: 'owner-a');
+
+    expect(await cache.readRecent(ownerUserId: 'owner-a'), isEmpty);
+    expect(await isar.conversationCacheRecords.where().findAll(), isEmpty);
+  });
+
+  test('purges a cache record with a tampered envelope', () async {
+    await cache.upsert(
+      ownerUserId: 'owner-a',
+      entry: _entry('conversation-tampered', minute: 1),
+    );
+    final record =
+        (await isar.conversationCacheRecords.where().findAll()).single;
+    await isar.writeTxn(() async {
+      final envelope = record.summaryTitle!;
+      record.summaryTitle = '${envelope.substring(0, envelope.length - 2)}AA';
+      await isar.conversationCacheRecords.put(record);
+    });
+
+    expect(await cache.readRecent(ownerUserId: 'owner-a'), isEmpty);
+    expect(await isar.conversationCacheRecords.where().findAll(), isEmpty);
+  });
+
+  test('leaves no partial row when secure key persistence fails', () async {
+    final failingCache = ConversationIsarDataSource(
+      isar,
+      cipher: ConversationCacheCipher(_FailingWriteSecureStore()),
+    );
+
+    await failingCache.upsert(
+      ownerUserId: 'owner-a',
+      entry: _entry('conversation-failed', minute: 1),
+    );
+
+    expect(await isar.conversationCacheRecords.where().findAll(), isEmpty);
+  });
+
+  test('same-owner cache survives a data-source restart', () async {
+    await cache.upsert(
+      ownerUserId: 'owner-a',
+      entry: _entry('conversation-restart', minute: 1),
+    );
+    cache = ConversationIsarDataSource(
+      isar,
+      cipher: ConversationCacheCipher(secureStore),
+      clock: () => DateTime.utc(2026, 9, 16),
+    );
+
+    final restored = await cache.readConversation(
+      ownerUserId: 'owner-a',
+      conversationId: 'conversation-restart',
+    );
+
+    expect(restored?.summary?.title, 'Title conversation-restart');
+  });
+
   test(
     'clears one owner without exposing or deleting another owner cache',
     () async {
@@ -105,6 +259,10 @@ void main() {
       await cache.clearOwner(ownerUserId: 'owner-a');
 
       expect(await cache.readRecent(ownerUserId: 'owner-a'), isEmpty);
+      expect(
+        secureStore.values.keys,
+        isNot(contains('app.conversation_cache_key.v1.owner-a')),
+      );
       expect(
         (await cache.readRecent(ownerUserId: 'owner-b')).single.conversationId,
         'conversation-b',
@@ -361,6 +519,7 @@ void main() {
       final reader = ConversationListLocalDataSource(store);
       final importingCache = ConversationIsarDataSource(
         isar,
+        cipher: ConversationCacheCipher(store),
         legacyReader: reader,
       );
 
@@ -372,7 +531,7 @@ void main() {
         )).single.summary!.id,
         'conversation-legacy',
       );
-      expect(store.values, isEmpty);
+      expect(store.values.keys, [startsWith('app.conversation_cache_key.v1.')]);
       expect(store.deleted, contains('app.conversation_list_cache'));
     },
   );
@@ -383,6 +542,7 @@ void main() {
     });
     final importingCache = ConversationIsarDataSource(
       isar,
+      cipher: ConversationCacheCipher(store),
       legacyReader: ConversationListLocalDataSource(store),
     );
 
@@ -532,4 +692,16 @@ final class _MemorySecureStore implements SecureStore {
 
   @override
   Future<void> write(String key, String value) async => values[key] = value;
+}
+
+final class _FailingWriteSecureStore implements SecureStore {
+  @override
+  Future<void> delete(String key) async {}
+
+  @override
+  Future<String?> read(String key) async => null;
+
+  @override
+  Future<void> write(String key, String value) async =>
+      throw StateError('secure storage unavailable');
 }
