@@ -24,13 +24,15 @@ mixin _$SynastryProfileResponse {
  String get birthCity;/// IANA timezone at the city of birth.
  String get timezone;/// Latitude of the birth city, decimal degrees.
  double get latitude;/// Longitude of the birth city, decimal degrees.
- double get longitude;/// Gender accepted by the partner calculation engine.
- SynastryProfileGender get gender;/// Lock status after Pro loss, or active/draft otherwise.
+ double get longitude;/// Gender accepted by the partner engine; unknown values fail fast.
+ SynastryProfileGender get gender;/// Lock status after Pro loss, or active/draft otherwise; unknown status
+/// values fail closed.
  SynastryProfileStatus get status;/// Backend creation timestamp in ISO-8601.
- DateTime get createdAt;/// Orientation, if supplied for gender `other`.
+ DateTime get createdAt;/// Orientation, if supplied for gender `other`; unknown non-null values
+/// fail fast.
  SynastryProfileOrientation? get sexualOrientation;/// Engine system the partner was created under. Absent on a response
 /// from a backend that predates this field; the server itself treats
-/// that omission as `western`.
+/// that omission as `western`. Unknown non-null values fail fast.
  AstrologyMode? get astrologyMode;
 /// Create a copy of SynastryProfileResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -261,17 +263,19 @@ class _SynastryProfileResponse implements SynastryProfileResponse {
 @override final  double latitude;
 /// Longitude of the birth city, decimal degrees.
 @override final  double longitude;
-/// Gender accepted by the partner calculation engine.
+/// Gender accepted by the partner engine; unknown values fail fast.
 @override final  SynastryProfileGender gender;
-/// Lock status after Pro loss, or active/draft otherwise.
+/// Lock status after Pro loss, or active/draft otherwise; unknown status
+/// values fail closed.
 @override final  SynastryProfileStatus status;
 /// Backend creation timestamp in ISO-8601.
 @override final  DateTime createdAt;
-/// Orientation, if supplied for gender `other`.
+/// Orientation, if supplied for gender `other`; unknown non-null values
+/// fail fast.
 @override final  SynastryProfileOrientation? sexualOrientation;
 /// Engine system the partner was created under. Absent on a response
 /// from a backend that predates this field; the server itself treats
-/// that omission as `western`.
+/// that omission as `western`. Unknown non-null values fail fast.
 @override final  AstrologyMode? astrologyMode;
 
 /// Create a copy of SynastryProfileResponse

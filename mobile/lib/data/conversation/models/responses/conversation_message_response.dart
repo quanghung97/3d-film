@@ -12,13 +12,15 @@ abstract class ConversationMessageResponse with _$ConversationMessageResponse {
     /// Stable backend message identifier.
     required String id,
 
-    /// Message role from the Conversation wire contract.
+    /// Message role from the closed Conversation contract; unknown values
+    /// fail fast rather than changing authorship.
     required ConversationMessageRole role,
 
     /// Plain user text or markdown assistant content.
     required String content,
 
-    /// Assistant lifecycle status from the backend.
+    /// Assistant lifecycle status; unknown values fail fast rather than
+    /// inventing a terminal or retryable state.
     required ConversationMessageStatus status,
 
     /// Authoritative completion flag; never infer this from [content].

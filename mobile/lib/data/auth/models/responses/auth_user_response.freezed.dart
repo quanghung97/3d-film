@@ -22,9 +22,11 @@ mixin _$AuthUserResponse {
 @JsonKey(name: 'has_completed_onboarding') bool get hasCompletedOnboarding;/// Preferred language stored for the user.
  String get language;/// Identity email under the `email` key; null does not imply Profile completion.
  String? get email;/// User-facing display name, when available.
- String? get name;/// `name_source` records whether social login or onboarding supplied [name].
+ String? get name;/// `name_source` records whether social login or onboarding supplied
+/// [name]. Null/absence is safe; an unknown non-null value fails fast.
 @JsonKey(name: 'name_source') UserNameSource? get nameSource;/// Profile image URL, when available.
-@JsonKey(name: 'avatar_url') String? get avatarUrl;/// Entry mode selected during onboarding (`journal` or `life_map`); null before consent.
+@JsonKey(name: 'avatar_url') String? get avatarUrl;/// Entry mode selected during onboarding (`journal` or `life_map`); null
+/// before consent. Unknown non-null access modes fail fast.
 @JsonKey(name: 'access_mode') AccessMode? get accessMode;/// Optional `gender` using the documented F02 profile values.
  Gender? get gender;/// Optional `sexual_orientation` using the documented F02 profile values.
 @JsonKey(name: 'sexual_orientation') SexualOrientation? get sexualOrientation;/// Nullable ISO `birth_date` calendar value from the canonical snapshot.
@@ -36,17 +38,19 @@ mixin _$AuthUserResponse {
 @JsonKey(name: 'birth_time_knowledge') BirthTimeKnowledge? get birthTimeKnowledge;/// Nullable 24-hour birth-hour component from `birth_hour`.
 @JsonKey(name: 'birth_hour') int? get birthHour;/// Nullable birth-minute component from `birth_minute`.
 @JsonKey(name: 'birth_minute') int? get birthMinute;/// One-element canonical interest list; unknown enum values fail parsing.
- List<InterpretationDomain>? get interests;/// Nullable `reading_voice` preference using its closed wire enum.
-@JsonKey(name: 'reading_voice') ReadingVoiceEnum? get readingVoice;/// Nullable `reading_length` preference using its closed wire enum.
+ List<InterpretationDomain>? get interests;/// Nullable `reading_voice` preference; unknown non-null values fail fast.
+@JsonKey(name: 'reading_voice') ReadingVoiceEnum? get readingVoice;/// Nullable `reading_length` preference; unknown non-null values fail fast.
 @JsonKey(name: 'reading_length') ReadingDepthEnum? get readingLength;/// `is_pro` entitlement flag; defaults to false only when absent.
 @JsonKey(name: 'is_pro') bool get isPro;/// REQ-JOUR-003 — whether The Priest may read journal entries for context.
 /// Defaults to false only when absent (older backends), which matches the
 /// column default.
 @JsonKey(name: 'journal_ai_optin') bool get journalAiOptin;/// `consent_accepted` is true only after both mandatory consents commit.
 @JsonKey(name: 'consent_accepted') bool get consentAccepted;/// Nullable ISO `profile_submitted_at` marker proving Profile submission.
-@JsonKey(name: 'profile_submitted_at') DateTime? get profileSubmittedAt;/// Nullable audit-only `last_submitted_checkpoint` enum from the server.
-@JsonKey(name: 'last_submitted_checkpoint') OnboardingCheckpoint? get lastSubmittedCheckpoint;/// Nullable authoritative `next_required_checkpoint`; never inferred locally.
-@JsonKey(name: 'next_required_checkpoint') OnboardingCheckpoint? get nextRequiredCheckpoint;/// Nullable `mode` for the conversation.
+@JsonKey(name: 'profile_submitted_at') DateTime? get profileSubmittedAt;/// Nullable audit-only `last_submitted_checkpoint`; unknown non-null
+/// checkpoint values fail fast instead of fabricating progress.
+@JsonKey(name: 'last_submitted_checkpoint') OnboardingCheckpoint? get lastSubmittedCheckpoint;/// Nullable authoritative `next_required_checkpoint`; unknown non-null
+/// values fail fast and are never inferred locally.
+@JsonKey(name: 'next_required_checkpoint') OnboardingCheckpoint? get nextRequiredCheckpoint;/// Nullable conversation `mode`; unknown non-null values fail fast.
 @JsonKey(name: 'mode') AstrologyMode? get mode;
 /// Create a copy of AuthUserResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -287,11 +291,13 @@ class _AuthUserResponse implements AuthUserResponse {
 @override final  String? email;
 /// User-facing display name, when available.
 @override final  String? name;
-/// `name_source` records whether social login or onboarding supplied [name].
+/// `name_source` records whether social login or onboarding supplied
+/// [name]. Null/absence is safe; an unknown non-null value fails fast.
 @override@JsonKey(name: 'name_source') final  UserNameSource? nameSource;
 /// Profile image URL, when available.
 @override@JsonKey(name: 'avatar_url') final  String? avatarUrl;
-/// Entry mode selected during onboarding (`journal` or `life_map`); null before consent.
+/// Entry mode selected during onboarding (`journal` or `life_map`); null
+/// before consent. Unknown non-null access modes fail fast.
 @override@JsonKey(name: 'access_mode') final  AccessMode? accessMode;
 /// Optional `gender` using the documented F02 profile values.
 @override final  Gender? gender;
@@ -324,9 +330,9 @@ class _AuthUserResponse implements AuthUserResponse {
   return EqualUnmodifiableListView(value);
 }
 
-/// Nullable `reading_voice` preference using its closed wire enum.
+/// Nullable `reading_voice` preference; unknown non-null values fail fast.
 @override@JsonKey(name: 'reading_voice') final  ReadingVoiceEnum? readingVoice;
-/// Nullable `reading_length` preference using its closed wire enum.
+/// Nullable `reading_length` preference; unknown non-null values fail fast.
 @override@JsonKey(name: 'reading_length') final  ReadingDepthEnum? readingLength;
 /// `is_pro` entitlement flag; defaults to false only when absent.
 @override@JsonKey(name: 'is_pro') final  bool isPro;
@@ -338,11 +344,13 @@ class _AuthUserResponse implements AuthUserResponse {
 @override@JsonKey(name: 'consent_accepted') final  bool consentAccepted;
 /// Nullable ISO `profile_submitted_at` marker proving Profile submission.
 @override@JsonKey(name: 'profile_submitted_at') final  DateTime? profileSubmittedAt;
-/// Nullable audit-only `last_submitted_checkpoint` enum from the server.
+/// Nullable audit-only `last_submitted_checkpoint`; unknown non-null
+/// checkpoint values fail fast instead of fabricating progress.
 @override@JsonKey(name: 'last_submitted_checkpoint') final  OnboardingCheckpoint? lastSubmittedCheckpoint;
-/// Nullable authoritative `next_required_checkpoint`; never inferred locally.
+/// Nullable authoritative `next_required_checkpoint`; unknown non-null
+/// values fail fast and are never inferred locally.
 @override@JsonKey(name: 'next_required_checkpoint') final  OnboardingCheckpoint? nextRequiredCheckpoint;
-/// Nullable `mode` for the conversation.
+/// Nullable conversation `mode`; unknown non-null values fail fast.
 @override@JsonKey(name: 'mode') final  AstrologyMode? mode;
 
 /// Create a copy of AuthUserResponse

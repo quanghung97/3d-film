@@ -16,9 +16,10 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$EntitlementResponse {
 
-/// Server entitlement: `free` or `pro`; unknown values do not grant Pro.
-@JsonKey(unknownEnumValue: PaymentPlan.free) PaymentPlan get plan;/// User's preferred interpretation style.
-@JsonKey(name: 'preferred_interpretation_style') ReadingVoiceEnum get preferredInterpretationStyle;/// User's preferred interpretation length.
+/// Server entitlement: `free` or `pro`; additive unknown values map to
+/// non-entitling `free` and can never grant Pro.
+@JsonKey(unknownEnumValue: PaymentPlan.free) PaymentPlan get plan;/// User's preferred interpretation style; unknown values fail fast.
+@JsonKey(name: 'preferred_interpretation_style') ReadingVoiceEnum get preferredInterpretationStyle;/// User's preferred interpretation length; unknown values fail fast.
 @JsonKey(name: 'preferred_interpretation_length') ReadingDepthEnum get preferredInterpretationLength;/// Whether the one-time Aha moment has already been consumed.
 @JsonKey(name: 'aha_consumed') bool get ahaConsumed;
 /// Create a copy of EntitlementResponse
@@ -223,11 +224,12 @@ class _EntitlementResponse implements EntitlementResponse {
   const _EntitlementResponse({@JsonKey(unknownEnumValue: PaymentPlan.free) required this.plan, @JsonKey(name: 'preferred_interpretation_style') required this.preferredInterpretationStyle, @JsonKey(name: 'preferred_interpretation_length') required this.preferredInterpretationLength, @JsonKey(name: 'aha_consumed') required this.ahaConsumed});
   factory _EntitlementResponse.fromJson(Map<String, dynamic> json) => _$EntitlementResponseFromJson(json);
 
-/// Server entitlement: `free` or `pro`; unknown values do not grant Pro.
+/// Server entitlement: `free` or `pro`; additive unknown values map to
+/// non-entitling `free` and can never grant Pro.
 @override@JsonKey(unknownEnumValue: PaymentPlan.free) final  PaymentPlan plan;
-/// User's preferred interpretation style.
+/// User's preferred interpretation style; unknown values fail fast.
 @override@JsonKey(name: 'preferred_interpretation_style') final  ReadingVoiceEnum preferredInterpretationStyle;
-/// User's preferred interpretation length.
+/// User's preferred interpretation length; unknown values fail fast.
 @override@JsonKey(name: 'preferred_interpretation_length') final  ReadingDepthEnum preferredInterpretationLength;
 /// Whether the one-time Aha moment has already been consumed.
 @override@JsonKey(name: 'aha_consumed') final  bool ahaConsumed;

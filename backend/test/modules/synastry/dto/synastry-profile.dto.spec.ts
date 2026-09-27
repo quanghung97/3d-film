@@ -1,7 +1,21 @@
 // @ts-nocheck
 import { SynastryProfileDto } from '@/modules/synastry/dto/synastry-profile.dto';
+import { DECORATORS } from '@nestjs/swagger';
 
 describe('SynastryProfileDto', () => {
+  it('documents fail-fast profile status compatibility', () => {
+    expect(
+      Reflect.getMetadata(
+        DECORATORS.API_MODEL_PROPERTIES,
+        SynastryProfileDto.prototype,
+        'status',
+      ),
+    ).toEqual(
+      expect.objectContaining({
+        description: expect.stringContaining('reject'),
+      }),
+    );
+  });
   it('exposes the astrologyMode a profile was captured under', () => {
     const dto = SynastryProfileDto.fromEntity({
       id: 'p1',

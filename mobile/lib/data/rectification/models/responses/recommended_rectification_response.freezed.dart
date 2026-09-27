@@ -17,8 +17,8 @@ T _$identity<T>(T value) => value;
 mixin _$RecommendedRectificationResponse {
 
 /// Entitlement plan under `tier`, `'free'` or `'pro'` — the only two the
-/// backend emits.
- PaymentPlan get tier;/// Re-rectification slots left this period, under `quotaRemaining`.
+/// backend emits. An additive value maps to non-entitling `free`.
+@JsonKey(unknownEnumValue: PaymentPlan.free) PaymentPlan get tier;/// Re-rectification slots left this period, under `quotaRemaining`.
 /// Always `0` on a plan whose limit is `0`.
  int get quotaRemaining;/// The plan's monthly limit under `quotaLimit`: `0` free, `1` pro.
  int get quotaLimit;/// Whether any session exists for the caller, under `hasAnySession`.
@@ -75,7 +75,7 @@ abstract mixin class $RecommendedRectificationResponseCopyWith<$Res>  {
   factory $RecommendedRectificationResponseCopyWith(RecommendedRectificationResponse value, $Res Function(RecommendedRectificationResponse) _then) = _$RecommendedRectificationResponseCopyWithImpl;
 @useResult
 $Res call({
- PaymentPlan tier, int quotaRemaining, int quotaLimit, bool hasAnySession, bool isWithinFreeSwapWindow, String? proResetIn, String? appliedSessionId, String? freeSwapUntil, List<ProposedTimeResponse> proposedTimes
+@JsonKey(unknownEnumValue: PaymentPlan.free) PaymentPlan tier, int quotaRemaining, int quotaLimit, bool hasAnySession, bool isWithinFreeSwapWindow, String? proResetIn, String? appliedSessionId, String? freeSwapUntil, List<ProposedTimeResponse> proposedTimes
 });
 
 
@@ -188,7 +188,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PaymentPlan tier,  int quotaRemaining,  int quotaLimit,  bool hasAnySession,  bool isWithinFreeSwapWindow,  String? proResetIn,  String? appliedSessionId,  String? freeSwapUntil,  List<ProposedTimeResponse> proposedTimes)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: PaymentPlan.free)  PaymentPlan tier,  int quotaRemaining,  int quotaLimit,  bool hasAnySession,  bool isWithinFreeSwapWindow,  String? proResetIn,  String? appliedSessionId,  String? freeSwapUntil,  List<ProposedTimeResponse> proposedTimes)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RecommendedRectificationResponse() when $default != null:
 return $default(_that.tier,_that.quotaRemaining,_that.quotaLimit,_that.hasAnySession,_that.isWithinFreeSwapWindow,_that.proResetIn,_that.appliedSessionId,_that.freeSwapUntil,_that.proposedTimes);case _:
@@ -209,7 +209,7 @@ return $default(_that.tier,_that.quotaRemaining,_that.quotaLimit,_that.hasAnySes
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PaymentPlan tier,  int quotaRemaining,  int quotaLimit,  bool hasAnySession,  bool isWithinFreeSwapWindow,  String? proResetIn,  String? appliedSessionId,  String? freeSwapUntil,  List<ProposedTimeResponse> proposedTimes)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: PaymentPlan.free)  PaymentPlan tier,  int quotaRemaining,  int quotaLimit,  bool hasAnySession,  bool isWithinFreeSwapWindow,  String? proResetIn,  String? appliedSessionId,  String? freeSwapUntil,  List<ProposedTimeResponse> proposedTimes)  $default,) {final _that = this;
 switch (_that) {
 case _RecommendedRectificationResponse():
 return $default(_that.tier,_that.quotaRemaining,_that.quotaLimit,_that.hasAnySession,_that.isWithinFreeSwapWindow,_that.proResetIn,_that.appliedSessionId,_that.freeSwapUntil,_that.proposedTimes);case _:
@@ -229,7 +229,7 @@ return $default(_that.tier,_that.quotaRemaining,_that.quotaLimit,_that.hasAnySes
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PaymentPlan tier,  int quotaRemaining,  int quotaLimit,  bool hasAnySession,  bool isWithinFreeSwapWindow,  String? proResetIn,  String? appliedSessionId,  String? freeSwapUntil,  List<ProposedTimeResponse> proposedTimes)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(unknownEnumValue: PaymentPlan.free)  PaymentPlan tier,  int quotaRemaining,  int quotaLimit,  bool hasAnySession,  bool isWithinFreeSwapWindow,  String? proResetIn,  String? appliedSessionId,  String? freeSwapUntil,  List<ProposedTimeResponse> proposedTimes)?  $default,) {final _that = this;
 switch (_that) {
 case _RecommendedRectificationResponse() when $default != null:
 return $default(_that.tier,_that.quotaRemaining,_that.quotaLimit,_that.hasAnySession,_that.isWithinFreeSwapWindow,_that.proResetIn,_that.appliedSessionId,_that.freeSwapUntil,_that.proposedTimes);case _:
@@ -244,12 +244,12 @@ return $default(_that.tier,_that.quotaRemaining,_that.quotaLimit,_that.hasAnySes
 @JsonSerializable()
 
 class _RecommendedRectificationResponse implements RecommendedRectificationResponse {
-  const _RecommendedRectificationResponse({required this.tier, required this.quotaRemaining, required this.quotaLimit, required this.hasAnySession, required this.isWithinFreeSwapWindow, this.proResetIn, this.appliedSessionId, this.freeSwapUntil,  List<ProposedTimeResponse> proposedTimes = const <ProposedTimeResponse>[]}): _proposedTimes = proposedTimes;
+  const _RecommendedRectificationResponse({@JsonKey(unknownEnumValue: PaymentPlan.free) required this.tier, required this.quotaRemaining, required this.quotaLimit, required this.hasAnySession, required this.isWithinFreeSwapWindow, this.proResetIn, this.appliedSessionId, this.freeSwapUntil,  List<ProposedTimeResponse> proposedTimes = const <ProposedTimeResponse>[]}): _proposedTimes = proposedTimes;
   factory _RecommendedRectificationResponse.fromJson(Map<String, dynamic> json) => _$RecommendedRectificationResponseFromJson(json);
 
 /// Entitlement plan under `tier`, `'free'` or `'pro'` — the only two the
-/// backend emits.
-@override final  PaymentPlan tier;
+/// backend emits. An additive value maps to non-entitling `free`.
+@override@JsonKey(unknownEnumValue: PaymentPlan.free) final  PaymentPlan tier;
 /// Re-rectification slots left this period, under `quotaRemaining`.
 /// Always `0` on a plan whose limit is `0`.
 @override final  int quotaRemaining;
@@ -321,7 +321,7 @@ abstract mixin class _$RecommendedRectificationResponseCopyWith<$Res> implements
   factory _$RecommendedRectificationResponseCopyWith(_RecommendedRectificationResponse value, $Res Function(_RecommendedRectificationResponse) _then) = __$RecommendedRectificationResponseCopyWithImpl;
 @override @useResult
 $Res call({
- PaymentPlan tier, int quotaRemaining, int quotaLimit, bool hasAnySession, bool isWithinFreeSwapWindow, String? proResetIn, String? appliedSessionId, String? freeSwapUntil, List<ProposedTimeResponse> proposedTimes
+@JsonKey(unknownEnumValue: PaymentPlan.free) PaymentPlan tier, int quotaRemaining, int quotaLimit, bool hasAnySession, bool isWithinFreeSwapWindow, String? proResetIn, String? appliedSessionId, String? freeSwapUntil, List<ProposedTimeResponse> proposedTimes
 });
 
 

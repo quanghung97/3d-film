@@ -16,9 +16,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ConversationSettingsResponse {
 
-/// Server-owned conversation mode.
- AstrologyMode get mode;/// Server-owned assistant persona identifier.
- ConversationPersona get personaId;/// Language selected for the first turn.
+/// Server-owned conversation mode; unknown values fail fast.
+ AstrologyMode get mode;/// Server-owned assistant persona identifier; unknown values fail fast.
+ ConversationPersona get personaId;/// Language selected for the first turn; unsupported values fail fast.
  ConversationLanguage get language;/// Optional first-turn latitude.
  double? get currentLatitude;/// Optional first-turn longitude.
  double? get currentLongitude;
@@ -227,11 +227,11 @@ class _ConversationSettingsResponse implements ConversationSettingsResponse {
   const _ConversationSettingsResponse({required this.mode, required this.personaId, required this.language, this.currentLatitude, this.currentLongitude});
   factory _ConversationSettingsResponse.fromJson(Map<String, dynamic> json) => _$ConversationSettingsResponseFromJson(json);
 
-/// Server-owned conversation mode.
+/// Server-owned conversation mode; unknown values fail fast.
 @override final  AstrologyMode mode;
-/// Server-owned assistant persona identifier.
+/// Server-owned assistant persona identifier; unknown values fail fast.
 @override final  ConversationPersona personaId;
-/// Language selected for the first turn.
+/// Language selected for the first turn; unsupported values fail fast.
 @override final  ConversationLanguage language;
 /// Optional first-turn latitude.
 @override final  double? currentLatitude;

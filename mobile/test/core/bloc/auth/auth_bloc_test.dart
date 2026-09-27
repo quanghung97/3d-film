@@ -679,6 +679,31 @@ void main() {
     );
 
     test(
+      'successful account deletion clears the owner conversation cache',
+      () async {
+        final cache = _TrackingConversationCache();
+        final bloc = _bloc(
+          userRepository: _DeleteAccountUserRepository(),
+          conversationCache: cache,
+        );
+        const user = UserEntity(
+          id: 'owner-to-delete',
+          isNewUser: false,
+          hasCompletedOnboarding: true,
+          language: 'en',
+        );
+
+        bloc.add(const AuthEvent.loginSucceeded(user));
+        await bloc.stream.firstWhere((state) => state is AuthAuthenticated);
+        bloc.add(const AuthEvent.deleteAccount());
+        await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
+
+        expect(cache.clearedOwners, ['owner-to-delete']);
+        await bloc.close();
+      },
+    );
+
+    test(
       'ignores a late session-expired event after a successful deletion',
       () async {
         final deletion = _PendingDeleteAccountUserRepository();

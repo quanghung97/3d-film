@@ -34,7 +34,10 @@ export class SynastryProfileDto {
   @ApiPropertyOptional()
   sexualOrientation?: string;
 
-  @ApiProperty({ enum: SynastryProfileStatus })
+  @ApiProperty({
+    enum: SynastryProfileStatus,
+    description: 'Persisted profile lifecycle; clients reject unknown values.',
+  })
   status!: SynastryProfileStatus;
 
   @ApiProperty({ enum: SynastryAstrologyMode })

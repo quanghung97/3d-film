@@ -10,8 +10,8 @@ void main() {
     final repository = TransitRepositoryImpl(api);
 
     await repository.loadLatest(AstrologyMode.vedic);
-    expect(api.lastRequestedMode, AstrologyMode.vedic);
+    expect(api.lastRequestedMode, 'vedic');
     await repository.loadLatest(AstrologyMode.western);
-    expect(api.lastRequestedMode, AstrologyMode.western);
+    expect(api.lastRequestedMode, 'western');
   });
 }

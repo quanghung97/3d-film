@@ -32,21 +32,23 @@ abstract class SynastryProfileResponse with _$SynastryProfileResponse {
     /// Longitude of the birth city, decimal degrees.
     required double longitude,
 
-    /// Gender accepted by the partner calculation engine.
+    /// Gender accepted by the partner engine; unknown values fail fast.
     required SynastryProfileGender gender,
 
-    /// Lock status after Pro loss, or active/draft otherwise.
+    /// Lock status after Pro loss, or active/draft otherwise; unknown status
+    /// values fail closed.
     required SynastryProfileStatus status,
 
     /// Backend creation timestamp in ISO-8601.
     required DateTime createdAt,
 
-    /// Orientation, if supplied for gender `other`.
+    /// Orientation, if supplied for gender `other`; unknown non-null values
+    /// fail fast.
     SynastryProfileOrientation? sexualOrientation,
 
     /// Engine system the partner was created under. Absent on a response
     /// from a backend that predates this field; the server itself treats
-    /// that omission as `western`.
+    /// that omission as `western`. Unknown non-null values fail fast.
     AstrologyMode? astrologyMode,
   }) = _SynastryProfileResponse;
 

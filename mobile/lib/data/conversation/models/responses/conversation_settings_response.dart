@@ -13,13 +13,13 @@ abstract class ConversationSettingsResponse
     with _$ConversationSettingsResponse {
   /// Creates a strict settings response model.
   const factory ConversationSettingsResponse({
-    /// Server-owned conversation mode.
+    /// Server-owned conversation mode; unknown values fail fast.
     required AstrologyMode mode,
 
-    /// Server-owned assistant persona identifier.
+    /// Server-owned assistant persona identifier; unknown values fail fast.
     required ConversationPersona personaId,
 
-    /// Language selected for the first turn.
+    /// Language selected for the first turn; unsupported values fail fast.
     required ConversationLanguage language,
 
     /// Optional first-turn latitude.

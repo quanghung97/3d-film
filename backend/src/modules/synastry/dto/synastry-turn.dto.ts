@@ -57,15 +57,21 @@ export class SynastryTurnDto {
   @ApiProperty({ enum: SynastryDashaWindowPreset })
   dashaWindowPreset!: SynastryDashaWindowPreset;
 
-  @ApiProperty({ enum: SynastryTurnStatus })
+  @ApiProperty({
+    enum: SynastryTurnStatus,
+    description: 'Persisted lifecycle; clients reject unknown values.',
+  })
   status!: SynastryTurnStatus;
 
-  @ApiPropertyOptional({ enum: SynastryContentAccess })
+  @ApiPropertyOptional({
+    enum: SynastryContentAccess,
+    description:
+      'Authorization projection. Missing is safe before an answer; clients fail closed for an unknown non-null value.',
+  })
   contentAccess?: SynastryContentAccess;
 
   @ApiPropertyOptional({
-    description:
-      'Null until answered; hidden when sealed/locked.',
+    description: 'Null until answered; hidden when sealed/locked.',
   })
   resultText?: string;
 

@@ -176,7 +176,12 @@ void main() {
         },
         'ashtaKoota': {
           'scores': [
-            {'factor': 'Varna', 'score': 1, 'maxScore': 1, 'detail': 'Same'},
+            {
+              'vedicFactor': 'Varna',
+              'score': 1,
+              'maxScore': 1,
+              'detail': 'Same',
+            },
           ],
           'total': 28,
           'maxTotal': 36,
@@ -278,4 +283,50 @@ void main() {
       expect(wallet.turnsRemaining, 7);
     },
   );
+
+  test('fails closed for unknown turn access and lifecycle enums', () {
+    final base = <String, dynamic>{
+      'id': 't1',
+      'profileId': 'p1',
+      'relationshipIntent': 'friendship',
+      'astrologyMode': 'western',
+      'dashaWindowPreset': '3y',
+      'status': 'answered_opened',
+      'contentAccess': 'full',
+      'createdAt': '2026-09-23T00:00:00Z',
+    };
+
+    for (final field in const [
+      'relationshipIntent',
+      'astrologyMode',
+      'dashaWindowPreset',
+      'status',
+      'contentAccess',
+    ]) {
+      expect(
+        () => SynastryTurnResponse.fromJson({...base, field: 'future-value'}),
+        throwsA(isA<ArgumentError>()),
+        reason: '$field cannot unlock or invent a Synastry state',
+      );
+    }
+  });
+
+  test('uses safe unknown fallbacks only for partner display values', () {
+    final response = SynastryTightConjunctionResponse.fromJson({
+      'planetA': 'Future Planet',
+      'planetB': 'Ketu',
+      'sign': 'Future Sign',
+      'orbDegrees': 1.3,
+    });
+    final score = SynastryKootaScoreResponse.fromJson({
+      'vedicFactor': 'Future Factor',
+      'score': 0,
+      'maxScore': 1,
+      'detail': 'Partner-owned additive factor',
+    });
+
+    expect(response.planetA, AstrologyPlanet.unknown);
+    expect(response.sign, ZodiacSign.unknown);
+    expect(score.vedicFactor.name, 'unknown');
+  });
 }

@@ -43,6 +43,50 @@ void main() {
     expect(snapshot.subscription, isNull);
   });
 
+  test('fails closed for every unknown entitlement/subscription enum', () {
+    Map<String, dynamic> json() => {
+      'entitlement': {'plan': 'free'},
+      'subscription': {
+        'provider': 'google',
+        'currentProductId': 'com.geniport.lifelight.annual',
+        'billingPeriod': 'yearly',
+        'status': 'active',
+        'currentPeriodStart': '2026-09-12T00:00:00.000Z',
+        'currentPeriodEnd': '2027-09-12T00:00:00.000Z',
+        'autoRenewing': false,
+      },
+    };
+
+    for (final path in const [
+      ('subscription', 'provider'),
+      ('subscription', 'currentProductId'),
+      ('subscription', 'billingPeriod'),
+      ('subscription', 'status'),
+    ]) {
+      final body = json();
+      (body[path.$1] as Map<String, dynamic>)[path.$2] = 'future-value';
+      expect(
+        () => PaymentStateSnapshotModel.fromJson(body),
+        throwsA(isA<ArgumentError>()),
+        reason: '${path.$1}.${path.$2} cannot grant or invent payment state',
+      );
+    }
+  });
+
+  test('maps additive unknown entitlement plans to non-entitling Free', () {
+    final snapshot = PaymentStateSnapshotModel.fromJson({
+      'entitlement': {'plan': 'future-paid-tier'},
+      'subscription': null,
+      'conversationQuota': {'remaining': 0, 'limit': 0},
+    });
+
+    expect(snapshot.entitlement.plan, PaymentPlan.free);
+    expect(
+      paymentStateSnapshotToEntity(snapshot).entitlement.plan,
+      PaymentPlan.free,
+    );
+  });
+
   group('conversationQuota', () {
     test('carries the exhausted quota through to the entity', () {
       final snapshot = PaymentStateSnapshotModel.fromJson({

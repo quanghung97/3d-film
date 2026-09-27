@@ -18,7 +18,8 @@ abstract class SendMessageResultResponse with _$SendMessageResultResponse {
     /// Assistant message identifier assigned under `assistantMessageId`.
     required String assistantMessageId,
 
-    /// Generation lifecycle (`queued`, `generating`, `completed`, or `failed`).
+    /// Generation lifecycle (`queued`, `generating`, `completed`, or `failed`);
+    /// unknown state-machine values fail fast.
     required ConversationGenerationStatus generationStatus,
 
     /// Latest persisted event sequence under `latestEventSequence`.

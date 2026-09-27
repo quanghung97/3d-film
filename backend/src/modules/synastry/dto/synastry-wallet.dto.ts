@@ -16,7 +16,11 @@ export class SynastryWalletDto {
   @ApiProperty()
   profileCap!: number;
 
-  @ApiProperty({ enum: SynastryTier })
+  @ApiProperty({
+    enum: SynastryTier,
+    description:
+      'Authorization-bearing wallet tier; clients reject unknown values instead of granting an allowance.',
+  })
   tier!: SynastryTier;
 
   @ApiProperty()

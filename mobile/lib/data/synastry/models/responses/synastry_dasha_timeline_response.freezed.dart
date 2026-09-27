@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SynastryDashaEventResponse {
 
-/// Classification of the transit event.
+/// Classification of the transit event; unknown values fail fast.
  SynastryDashaEventKind get kind;/// Planet involved in the transit.
  String get planet;/// Event timestamp expressed in UTC.
  String get occursAtUtc;/// Engine-authored event description.
@@ -225,7 +225,7 @@ class _SynastryDashaEventResponse implements SynastryDashaEventResponse {
   const _SynastryDashaEventResponse({required this.kind, required this.planet, required this.occursAtUtc, required this.detail});
   factory _SynastryDashaEventResponse.fromJson(Map<String, dynamic> json) => _$SynastryDashaEventResponseFromJson(json);
 
-/// Classification of the transit event.
+/// Classification of the transit event; unknown values fail fast.
 @override final  SynastryDashaEventKind kind;
 /// Planet involved in the transit.
 @override final  String planet;
@@ -599,7 +599,7 @@ mixin _$SynastryDashaPointResponse {
  String get pratyantarLordA;/// Partner B's major dasha ruler.
  String get mahaLordB;/// Partner B's subperiod ruler.
  String get antarLordB;/// Partner B's nested subperiod ruler.
- String get pratyantarLordB;/// Supportive, neutral or caution classification.
+ String get pratyantarLordB;/// Supportive, neutral or caution classification; unknown values fail.
  SynastryDashaTag get tag;/// Engine-calculated point score.
  num get score;/// Signals associated with this point.
  SynastryDashaSignalsResponse get signals;/// Optional contributing event list.
@@ -844,7 +844,7 @@ class _SynastryDashaPointResponse implements SynastryDashaPointResponse {
 @override final  String antarLordB;
 /// Partner B's nested subperiod ruler.
 @override final  String pratyantarLordB;
-/// Supportive, neutral or caution classification.
+/// Supportive, neutral or caution classification; unknown values fail.
 @override final  SynastryDashaTag tag;
 /// Engine-calculated point score.
 @override final  num score;
@@ -949,8 +949,8 @@ $SynastryDashaSignalsResponseCopyWith<$Res> get signals {
 /// @nodoc
 mixin _$SynastryDashaTimelineResponse {
 
-/// Requested `1y`, `3y`, or `7y` selection.
- SynastryWindowPreset get windowPreset;/// Yearly or monthly aggregation from the engine.
+/// Requested `1y`, `3y`, or `7y` selection; unknown values fail fast.
+ SynastryWindowPreset get windowPreset;/// Yearly or monthly aggregation from the engine; unknown values fail.
  SynastryDashaGranularity get granularity;/// Calendar anchor selected by the engine.
  String get anchorDate;/// Real timeline start date, never inferred from the preset.
  String get from;/// Real timeline end date, never inferred from the preset.
@@ -1164,9 +1164,9 @@ class _SynastryDashaTimelineResponse implements SynastryDashaTimelineResponse {
   const _SynastryDashaTimelineResponse({required this.windowPreset, required this.granularity, required this.anchorDate, required this.from, required this.to, required  List<SynastryDashaPointResponse> points, this.mergedCount}): _points = points;
   factory _SynastryDashaTimelineResponse.fromJson(Map<String, dynamic> json) => _$SynastryDashaTimelineResponseFromJson(json);
 
-/// Requested `1y`, `3y`, or `7y` selection.
+/// Requested `1y`, `3y`, or `7y` selection; unknown values fail fast.
 @override final  SynastryWindowPreset windowPreset;
-/// Yearly or monthly aggregation from the engine.
+/// Yearly or monthly aggregation from the engine; unknown values fail.
 @override final  SynastryDashaGranularity granularity;
 /// Calendar anchor selected by the engine.
 @override final  String anchorDate;

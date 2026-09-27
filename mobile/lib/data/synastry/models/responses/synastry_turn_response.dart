@@ -16,22 +16,24 @@ abstract class SynastryTurnResponse with _$SynastryTurnResponse {
     /// Id of the partner profile paired with the caller's chart.
     required String profileId,
 
-    /// Love, friendship or partnership, independent of [astrologyMode].
+    /// Love, friendship or partnership; unknown values fail fast.
     required SynastryRelationshipIntent relationshipIntent,
 
-    /// Western/Vedic calculation chosen for this turn.
+    /// Western/Vedic calculation chosen for this turn; unknown values fail.
     required AstrologyMode astrologyMode,
 
-    /// Chosen 1y/3y/7y timeline window.
+    /// Chosen 1y/3y/7y timeline window; unknown values fail fast.
     required SynastryWindowPreset dashaWindowPreset,
 
-    /// Pending, sealed, opened, locked or failed persisted lifecycle.
+    /// Pending, sealed, opened, locked or failed persisted lifecycle; unknown
+    /// state-machine values fail fast.
     required SynastryTurnStatus status,
 
     /// Server creation timestamp in ISO-8601.
     required DateTime createdAt,
 
-    /// Current access projection: absent until an answer is available.
+    /// Current access projection: absent until answered. Unknown non-null
+    /// access values fail closed rather than revealing protected content.
     SynastryContentAccess? contentAccess,
 
     /// Narrative: absent until opened.

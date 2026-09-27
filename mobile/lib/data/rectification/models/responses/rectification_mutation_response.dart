@@ -17,7 +17,7 @@ abstract class RectificationMutationResponse
     /// Mutated session id under `sessionId`.
     required String sessionId,
 
-    /// Post-mutation status under `status`.
+    /// Post-mutation state under `status`; unknown state-machine values fail.
     required RectificationStatus status,
   }) = _RectificationMutationResponse;
 

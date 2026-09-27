@@ -20,7 +20,8 @@ export class RectificationEventDto {
  */
 export class RectificationSessionDto {
   id!: string;
-  status!: string; // RectificationStatus value
+  /** Persisted RectificationStatus value; clients reject unknown states. */
+  status!: string;
   isFirst!: boolean;
   reRectQuotaUsed!: number;
   timeRangeLimit!: TimeWindow;

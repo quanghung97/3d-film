@@ -17,9 +17,6 @@ enum AstrologyMode {
   /// Exact value used by backend contracts and local caches.
   final String wireValue;
 
-  /// Serializes a Retrofit query parameter with the canonical wire value.
-  String toJson() => wireValue;
-
   /// Parses a persisted wire value or rejects the corrupt cache record.
   static AstrologyMode fromWireValue(String value) {
     for (final mode in values) {

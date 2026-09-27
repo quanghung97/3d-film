@@ -19,6 +19,21 @@ void main() {
       expect(response.confidenceTier, RectificationConfidenceTier.veryHigh);
     });
 
+    test('fails fast for unknown confidence tier and resolution phase', () {
+      expect(
+        () => ProposedTimeResponse.fromJson(
+          baseJson()..['confidenceTier'] = 'Certain',
+        ),
+        throwsA(isA<Error>()),
+      );
+      expect(
+        () => ProposedTimeResponse.fromJson(
+          baseJson()..['ascendantResolutionPhase'] = 'degree',
+        ),
+        throwsA(isA<Error>()),
+      );
+    });
+
     test('falls back to the tier-derived default score when confidenceScore '
         'is absent (pre-A1 backend)', () {
       final entity = ProposedTimeResponse.fromJson(baseJson()).toEntity();

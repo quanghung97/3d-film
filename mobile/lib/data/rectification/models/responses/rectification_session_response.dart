@@ -21,7 +21,7 @@ abstract class RectificationSessionResponse
     /// Stable backend session identifier under `id`.
     required String id,
 
-    /// Current state-machine value under `status`.
+    /// Current state-machine value under `status`; unknown values fail fast.
     required RectificationStatus status,
 
     /// Whether this is the user's first-ever session, under `isFirst`.
@@ -34,8 +34,7 @@ abstract class RectificationSessionResponse
     required int questionCount,
 
     /// Proposed candidates under `proposedTimes`.
-    @Default(<ProposedTimeResponse>[])
-    List<ProposedTimeResponse> proposedTimes,
+    @Default(<ProposedTimeResponse>[]) List<ProposedTimeResponse> proposedTimes,
 
     /// Full Q&A transcript under `events` — mapped into the domain's
     /// `messages` in [RectificationSessionResponseMapping.toEntity].
@@ -72,9 +71,7 @@ extension RectificationSessionResponseMapping on RectificationSessionResponse {
     proposedTimes: proposedTimes
         .map((proposedTime) => proposedTime.toEntity())
         .toList(growable: false),
-    messages: events
-        .map((event) => event.toEntity())
-        .toList(growable: false),
+    messages: events.map((event) => event.toEntity()).toList(growable: false),
     searchWindow: searchWindow?.toEntity(),
     selectedTimeId: selectedTimeId,
     firstAppliedAt: firstAppliedAt,

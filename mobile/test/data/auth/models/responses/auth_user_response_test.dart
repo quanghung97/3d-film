@@ -128,4 +128,57 @@ void main() {
       throwsA(isA<ArgumentError>()),
     );
   });
+
+  test('fails fast for every unknown optional auth/onboarding enum', () {
+    Map<String, dynamic> base() => {
+      'user_id': 'user-1',
+      'is_new_user': false,
+      'has_completed_onboarding': false,
+      'language': 'vi',
+    };
+
+    for (final field in const [
+      'name_source',
+      'access_mode',
+      'gender',
+      'sexual_orientation',
+      'birth_time_knowledge',
+      'interests',
+      'reading_voice',
+      'reading_length',
+      'last_submitted_checkpoint',
+      'next_required_checkpoint',
+      'mode',
+    ]) {
+      final json = base();
+      json[field] = field == 'interests' ? ['future-value'] : 'future-value';
+      expect(
+        () => AuthUserResponse.fromJson(json),
+        throwsA(isA<ArgumentError>()),
+        reason: '$field must not silently acquire a different meaning',
+      );
+    }
+  });
+
+  test('keeps absent and explicit-null optional enums null', () {
+    final absent = AuthUserResponse.fromJson({
+      'user_id': 'user-1',
+      'is_new_user': false,
+      'has_completed_onboarding': false,
+      'language': 'vi',
+    });
+    final explicitNull = AuthUserResponse.fromJson({
+      'user_id': 'user-1',
+      'is_new_user': false,
+      'has_completed_onboarding': false,
+      'language': 'vi',
+      'access_mode': null,
+      'next_required_checkpoint': null,
+    });
+
+    expect(absent.accessMode, isNull);
+    expect(absent.nextRequiredCheckpoint, isNull);
+    expect(explicitNull.accessMode, isNull);
+    expect(explicitNull.nextRequiredCheckpoint, isNull);
+  });
 }

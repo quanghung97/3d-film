@@ -20,7 +20,8 @@ mixin _$ProposedTimeResponse {
 /// `proposedTimeId`, merged in by the caller before decoding).
  String get id;/// "HH:MM:00" local final pick under `finalTime`.
  String get finalTime;/// Winning ascendant sign name under `ascSign`.
- String get ascSign;/// Coarse confidence bucket under `confidenceTier`, e.g. `"Very High"`.
+ String get ascSign;/// Coarse confidence bucket under `confidenceTier`, e.g. `"Very High"`;
+/// unknown values fail fast because they drive the displayed score fallback.
  RectificationConfidenceTier get confidenceTier;/// Short narrative explanation under `rationale`.
  String get rationale;/// Numeric confidence, 0-100, under `confidenceScore`. Nullable so
 /// mobile works identically before and after the backend's A1 change
@@ -34,7 +35,8 @@ mixin _$ProposedTimeResponse {
  String? get ascendantNakshatra;/// Western-mode only resolved lunar-mansion name under
 /// `ascendantLunarMansion`.
  String? get ascendantLunarMansion;/// Deepest ascendant-resolution tier reached under
-/// `ascendantResolutionPhase`.
+/// `ascendantResolutionPhase`; null/absence is safe for older responses,
+/// while an unknown non-null phase fails fast.
  RectificationAscendantResolutionPhase? get ascendantResolutionPhase;
 /// Create a copy of ProposedTimeResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -267,7 +269,8 @@ class _ProposedTimeResponse implements ProposedTimeResponse {
 @override final  String finalTime;
 /// Winning ascendant sign name under `ascSign`.
 @override final  String ascSign;
-/// Coarse confidence bucket under `confidenceTier`, e.g. `"Very High"`.
+/// Coarse confidence bucket under `confidenceTier`, e.g. `"Very High"`;
+/// unknown values fail fast because they drive the displayed score fallback.
 @override final  RectificationConfidenceTier confidenceTier;
 /// Short narrative explanation under `rationale`.
 @override final  String rationale;
@@ -289,7 +292,8 @@ class _ProposedTimeResponse implements ProposedTimeResponse {
 /// `ascendantLunarMansion`.
 @override final  String? ascendantLunarMansion;
 /// Deepest ascendant-resolution tier reached under
-/// `ascendantResolutionPhase`.
+/// `ascendantResolutionPhase`; null/absence is safe for older responses,
+/// while an unknown non-null phase fails fast.
 @override final  RectificationAscendantResolutionPhase? ascendantResolutionPhase;
 
 /// Create a copy of ProposedTimeResponse

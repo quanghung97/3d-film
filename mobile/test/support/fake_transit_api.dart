@@ -1,4 +1,3 @@
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/data/transit/apis/transit_api.dart';
 import 'package:lifelight/data/transit/models/responses/transit_news_response.dart';
@@ -21,10 +20,10 @@ class FakeTransitApi implements TransitApi {
   Object? error;
 
   int callCount = 0;
-  AstrologyMode? lastRequestedMode;
+  String? lastRequestedMode;
 
   @override
-  Future<ApiResponse<TransitNewsResponse>> getLatest(AstrologyMode mode) async {
+  Future<ApiResponse<TransitNewsResponse>> getLatest(String mode) async {
     callCount++;
     lastRequestedMode = mode;
     final error = this.error;

@@ -9,6 +9,7 @@ import { PaymentController } from '@/modules/payment/controllers/payment.control
 import { VerifyPurchaseDto } from '@/modules/payment/dto/verify-purchase.dto';
 import { StoreClaimDto } from '@/modules/payment/dto/store-claim.dto';
 import {
+  PaymentEntitlementDto,
   PaymentSubscriptionSnapshotDto,
   PaymentStateSnapshotDto,
   StoreClaimResultDto,
@@ -81,6 +82,19 @@ describe('PaymentController', () => {
           type: String,
           format: 'date-time',
           nullable: true,
+        }),
+      );
+
+      expect(
+        Reflect.getMetadata(
+          DECORATORS.API_MODEL_PROPERTIES,
+          PaymentEntitlementDto.prototype,
+          'plan',
+        ),
+      ).toEqual(
+        expect.objectContaining({
+          enum: ['free', 'pro'],
+          description: expect.stringContaining('fails closed'),
         }),
       );
 

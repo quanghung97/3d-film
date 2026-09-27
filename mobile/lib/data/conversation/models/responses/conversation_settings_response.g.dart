@@ -19,7 +19,7 @@ _ConversationSettingsResponse _$ConversationSettingsResponseFromJson(
 Map<String, dynamic> _$ConversationSettingsResponseToJson(
   _ConversationSettingsResponse instance,
 ) => <String, dynamic>{
-  'mode': instance.mode,
+  'mode': _$AstrologyModeEnumMap[instance.mode]!,
   'personaId': _$ConversationPersonaEnumMap[instance.personaId]!,
   'language': _$ConversationLanguageEnumMap[instance.language]!,
   'currentLatitude': instance.currentLatitude,

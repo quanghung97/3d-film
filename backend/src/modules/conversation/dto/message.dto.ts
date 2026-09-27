@@ -1,7 +1,11 @@
 import type { Message } from '../entities/message.entity';
 import { MessageRole, MessageStatus } from '../enums';
 
-/** Public message shape; completion is derived and never inferred from text. */
+/**
+ * Public message shape; completion is derived and never inferred from text.
+ * Role and status are persisted closed sets; consumers reject unknown values
+ * rather than changing authorship or lifecycle semantics.
+ */
 export class MessageDto {
   id!: string;
   role!: MessageRole;

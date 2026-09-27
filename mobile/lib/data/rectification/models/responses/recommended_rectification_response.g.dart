@@ -9,7 +9,11 @@ part of 'recommended_rectification_response.dart';
 _RecommendedRectificationResponse _$RecommendedRectificationResponseFromJson(
   Map<String, dynamic> json,
 ) => _RecommendedRectificationResponse(
-  tier: $enumDecode(_$PaymentPlanEnumMap, json['tier']),
+  tier: $enumDecode(
+    _$PaymentPlanEnumMap,
+    json['tier'],
+    unknownValue: PaymentPlan.free,
+  ),
   quotaRemaining: (json['quotaRemaining'] as num).toInt(),
   quotaLimit: (json['quotaLimit'] as num).toInt(),
   hasAnySession: json['hasAnySession'] as bool,

@@ -33,13 +33,15 @@ abstract class AuthUserResponse with _$AuthUserResponse {
     /// User-facing display name, when available.
     String? name,
 
-    /// `name_source` records whether social login or onboarding supplied [name].
+    /// `name_source` records whether social login or onboarding supplied
+    /// [name]. Null/absence is safe; an unknown non-null value fails fast.
     @JsonKey(name: 'name_source') UserNameSource? nameSource,
 
     /// Profile image URL, when available.
     @JsonKey(name: 'avatar_url') String? avatarUrl,
 
-    /// Entry mode selected during onboarding (`journal` or `life_map`); null before consent.
+    /// Entry mode selected during onboarding (`journal` or `life_map`); null
+    /// before consent. Unknown non-null access modes fail fast.
     @JsonKey(name: 'access_mode') AccessMode? accessMode,
 
     // -------------------------------------------------------------------------
@@ -79,10 +81,10 @@ abstract class AuthUserResponse with _$AuthUserResponse {
     /// One-element canonical interest list; unknown enum values fail parsing.
     List<InterpretationDomain>? interests,
 
-    /// Nullable `reading_voice` preference using its closed wire enum.
+    /// Nullable `reading_voice` preference; unknown non-null values fail fast.
     @JsonKey(name: 'reading_voice') ReadingVoiceEnum? readingVoice,
 
-    /// Nullable `reading_length` preference using its closed wire enum.
+    /// Nullable `reading_length` preference; unknown non-null values fail fast.
     @JsonKey(name: 'reading_length') ReadingDepthEnum? readingLength,
 
     /// `is_pro` entitlement flag; defaults to false only when absent.
@@ -99,15 +101,17 @@ abstract class AuthUserResponse with _$AuthUserResponse {
     /// Nullable ISO `profile_submitted_at` marker proving Profile submission.
     @JsonKey(name: 'profile_submitted_at') DateTime? profileSubmittedAt,
 
-    /// Nullable audit-only `last_submitted_checkpoint` enum from the server.
+    /// Nullable audit-only `last_submitted_checkpoint`; unknown non-null
+    /// checkpoint values fail fast instead of fabricating progress.
     @JsonKey(name: 'last_submitted_checkpoint')
     OnboardingCheckpoint? lastSubmittedCheckpoint,
 
-    /// Nullable authoritative `next_required_checkpoint`; never inferred locally.
+    /// Nullable authoritative `next_required_checkpoint`; unknown non-null
+    /// values fail fast and are never inferred locally.
     @JsonKey(name: 'next_required_checkpoint')
     OnboardingCheckpoint? nextRequiredCheckpoint,
 
-    /// Nullable `mode` for the conversation.
+    /// Nullable conversation `mode`; unknown non-null values fail fast.
     @JsonKey(name: 'mode') AstrologyMode? mode,
   }) = _AuthUserResponse;
 

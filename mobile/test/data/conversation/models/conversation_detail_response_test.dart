@@ -119,6 +119,15 @@ void main() {
       throwsA(isA<Error>()),
     );
   });
+
+  test('fails fast when a message status is unknown', () {
+    final json = _messageJson()..['status'] = 'paused';
+
+    expect(
+      () => ConversationMessageResponse.fromJson(json),
+      throwsA(isA<Error>()),
+    );
+  });
 }
 
 Map<String, dynamic> _detailJson() => {

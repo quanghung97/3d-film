@@ -19,7 +19,8 @@ mixin _$SendMessageResultResponse {
 /// Conversation identifier assigned under `conversationId`.
  String get conversationId;/// User message identifier assigned under `userMessageId`.
  String get userMessageId;/// Assistant message identifier assigned under `assistantMessageId`.
- String get assistantMessageId;/// Generation lifecycle (`queued`, `generating`, `completed`, or `failed`).
+ String get assistantMessageId;/// Generation lifecycle (`queued`, `generating`, `completed`, or `failed`);
+/// unknown state-machine values fail fast.
  ConversationGenerationStatus get generationStatus;/// Latest persisted event sequence under `latestEventSequence`.
  int get latestEventSequence;
 /// Create a copy of SendMessageResultResponse
@@ -233,7 +234,8 @@ class _SendMessageResultResponse implements SendMessageResultResponse {
 @override final  String userMessageId;
 /// Assistant message identifier assigned under `assistantMessageId`.
 @override final  String assistantMessageId;
-/// Generation lifecycle (`queued`, `generating`, `completed`, or `failed`).
+/// Generation lifecycle (`queued`, `generating`, `completed`, or `failed`);
+/// unknown state-machine values fail fast.
 @override final  ConversationGenerationStatus generationStatus;
 /// Latest persisted event sequence under `latestEventSequence`.
 @override final  int latestEventSequence;

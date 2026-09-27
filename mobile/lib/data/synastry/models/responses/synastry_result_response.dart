@@ -11,7 +11,8 @@ part 'synastry_result_response.g.dart';
 @freezed
 abstract class SynastryKootaScoreResponse with _$SynastryKootaScoreResponse {
   const factory SynastryKootaScoreResponse({
-    /// Name of one of the eight compatibility factors.
+    /// Name of one of the eight compatibility factors. Partner-added values
+    /// map to `unknown`, which has a localized display fallback.
     @JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor')
     required KootaFactorEnum vedicFactor,
 
@@ -69,16 +70,17 @@ extension SynastryAshtaKootaResponseMapping on SynastryAshtaKootaResponse {
 abstract class SynastryLagnaComparisonResponse
     with _$SynastryLagnaComparisonResponse {
   const factory SynastryLagnaComparisonResponse({
-    /// Partner A rising sign.
+    /// Partner A rising sign; partner-added values map to a safe display-only
+    /// `unknown` value.
     @JsonKey(unknownEnumValue: ZodiacSign.unknown) required ZodiacSign signA,
 
-    /// Partner B rising sign.
+    /// Partner B rising sign; partner-added values map to `unknown`.
     @JsonKey(unknownEnumValue: ZodiacSign.unknown) required ZodiacSign signB,
 
     /// Whether both rising signs match.
     required bool sameSign,
 
-    /// Relationship between the two sign lords.
+    /// Relationship between the two sign lords; unknown values fail fast.
     required SynastryLordRelationship lordRelationship,
   }) = _SynastryLagnaComparisonResponse;
 
@@ -101,11 +103,12 @@ extension SynastryLagnaComparisonResponseMapping
 abstract class SynastryHouseOverlayResponse
     with _$SynastryHouseOverlayResponse {
   const factory SynastryHouseOverlayResponse({
-    /// Planet whose house position is described.
+    /// Planet whose house position is described. Partner-added planets map to
+    /// the display-only `unknown` fallback.
     @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)
     required AstrologyPlanet planet,
 
-    /// `A` or `B`, owner of [planet].
+    /// `A` or `B`, owner of [planet]; unknown labels fail fast.
     required SynastryPartnerLabel ownerLabel,
 
     /// House in the other partner's chart, 1–12.
@@ -128,17 +131,17 @@ extension SynastryHouseOverlayResponseMapping on SynastryHouseOverlayResponse {
 @freezed
 abstract class SynastryCrossAspectResponse with _$SynastryCrossAspectResponse {
   const factory SynastryCrossAspectResponse({
-    /// Aspect source planet.
+    /// Aspect source planet; partner-added values map to `unknown`.
     @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)
     required AstrologyPlanet fromPlanet,
 
-    /// `A` or `B` owning [fromPlanet].
+    /// `A` or `B` owning [fromPlanet]; unknown labels fail fast.
     required SynastryPartnerLabel fromOwner,
 
     /// Target house in the other chart.
     required int toHouseInOtherChart,
 
-    /// `A` or `B` owning the target house.
+    /// `A` or `B` owning the target house; unknown labels fail fast.
     required SynastryPartnerLabel toOwner,
 
     /// Number of houses spanned by this aspect.
@@ -168,15 +171,15 @@ extension SynastryCrossAspectResponseMapping on SynastryCrossAspectResponse {
 abstract class SynastryTightConjunctionResponse
     with _$SynastryTightConjunctionResponse {
   const factory SynastryTightConjunctionResponse({
-    /// Planet from partner A.
+    /// Planet from partner A; partner-added values map to `unknown`.
     @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)
     required AstrologyPlanet planetA,
 
-    /// Planet from partner B.
+    /// Planet from partner B; partner-added values map to `unknown`.
     @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)
     required AstrologyPlanet planetB,
 
-    /// Sign containing the conjunction.
+    /// Sign containing the conjunction; partner-added values map to `unknown`.
     @JsonKey(unknownEnumValue: ZodiacSign.unknown) required ZodiacSign sign,
 
     /// Separation between planets in degrees.

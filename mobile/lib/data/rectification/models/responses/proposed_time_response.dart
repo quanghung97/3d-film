@@ -30,7 +30,8 @@ abstract class ProposedTimeResponse with _$ProposedTimeResponse {
     /// Winning ascendant sign name under `ascSign`.
     required String ascSign,
 
-    /// Coarse confidence bucket under `confidenceTier`, e.g. `"Very High"`.
+    /// Coarse confidence bucket under `confidenceTier`, e.g. `"Very High"`;
+    /// unknown values fail fast because they drive the displayed score fallback.
     required RectificationConfidenceTier confidenceTier,
 
     /// Short narrative explanation under `rationale`.
@@ -60,7 +61,8 @@ abstract class ProposedTimeResponse with _$ProposedTimeResponse {
     String? ascendantLunarMansion,
 
     /// Deepest ascendant-resolution tier reached under
-    /// `ascendantResolutionPhase`.
+    /// `ascendantResolutionPhase`; null/absence is safe for older responses,
+    /// while an unknown non-null phase fails fast.
     RectificationAscendantResolutionPhase? ascendantResolutionPhase,
   }) = _ProposedTimeResponse;
 

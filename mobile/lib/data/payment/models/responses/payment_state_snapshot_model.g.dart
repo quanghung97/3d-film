@@ -34,7 +34,11 @@ _ConversationQuotaModel _$ConversationQuotaModelFromJson(
 _PaymentEntitlementModel _$PaymentEntitlementModelFromJson(
   Map<String, dynamic> json,
 ) => _PaymentEntitlementModel(
-  plan: $enumDecode(_$PaymentPlanEnumMap, json['plan']),
+  plan: $enumDecode(
+    _$PaymentPlanEnumMap,
+    json['plan'],
+    unknownValue: PaymentPlan.free,
+  ),
 );
 
 const _$PaymentPlanEnumMap = {PaymentPlan.free: 'free', PaymentPlan.pro: 'pro'};

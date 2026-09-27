@@ -1,7 +1,32 @@
 // @ts-nocheck
 import { SynastryTurnDto } from '@/modules/synastry/dto/synastry-turn.dto';
+import { DECORATORS } from '@nestjs/swagger';
 
 describe('SynastryTurnDto', () => {
+  it('documents fail-closed lifecycle and access enum policies', () => {
+    expect(
+      Reflect.getMetadata(
+        DECORATORS.API_MODEL_PROPERTIES,
+        SynastryTurnDto.prototype,
+        'status',
+      ),
+    ).toEqual(
+      expect.objectContaining({
+        description: expect.stringContaining('reject'),
+      }),
+    );
+    expect(
+      Reflect.getMetadata(
+        DECORATORS.API_MODEL_PROPERTIES,
+        SynastryTurnDto.prototype,
+        'contentAccess',
+      ),
+    ).toEqual(
+      expect.objectContaining({
+        description: expect.stringContaining('fail closed'),
+      }),
+    );
+  });
   it('redacts every protected reading field when a turn is sealed', () => {
     const dto = SynastryTurnDto.fromEntity(
       {

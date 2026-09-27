@@ -21,9 +21,9 @@ class _TransitApi implements TransitApi {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<ApiResponse<TransitNewsResponse>> getLatest(AstrologyMode mode) async {
+  Future<ApiResponse<TransitNewsResponse>> getLatest(String mode) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{r'mode': mode.toJson()};
+    final queryParameters = <String, dynamic>{r'mode': mode};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<ApiResponse<TransitNewsResponse>>(

@@ -23,7 +23,11 @@ export class RecommendedRectificationDto {
    * The caller's entitlement tier. Only `free` and `pro` exist; the product
    * has no Lifetime tier despite permission-matrix row 8 naming one.
    */
-  @ApiProperty({ enum: ['free', 'pro'] })
+  @ApiProperty({
+    enum: ['free', 'pro'],
+    description:
+      'Authorization-bearing tier. Mobile maps additive unknown values to non-entitling free.',
+  })
   tier!: EntitlementTier;
 
   /**

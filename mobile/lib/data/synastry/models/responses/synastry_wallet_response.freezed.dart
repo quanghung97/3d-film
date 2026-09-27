@@ -20,7 +20,8 @@ mixin _$SynastryWalletResponse {
  int get turnsRemaining;/// Base allowance for this tier (Free 1, Pro 4).
  int get turnGrant;/// Number of saved partner profiles already used.
  int get profilesUsed;/// Tier-derived partner profile cap (Free 1, Pro 4).
- int get profileCap;/// Only `free` and `pro` are valid Synastry tiers.
+ int get profileCap;/// Only `free` and `pro` are valid Synastry tiers; unknown values fail
+/// closed instead of granting an allowance.
  SynastryTier get tier;/// Whether the backend will accept another partner profile.
  bool get canCreateProfile;/// Whether previous reading content is locked after entitlement loss.
  bool get contentLocked;/// Date of the last annual top-up, if any.
@@ -241,7 +242,8 @@ class _SynastryWalletResponse implements SynastryWalletResponse {
 @override final  int profilesUsed;
 /// Tier-derived partner profile cap (Free 1, Pro 4).
 @override final  int profileCap;
-/// Only `free` and `pro` are valid Synastry tiers.
+/// Only `free` and `pro` are valid Synastry tiers; unknown values fail
+/// closed instead of granting an allowance.
 @override final  SynastryTier tier;
 /// Whether the backend will accept another partner profile.
 @override final  bool canCreateProfile;

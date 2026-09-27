@@ -29,8 +29,7 @@ PaymentStateSnapshotEntity paymentStateSnapshotToEntity(
   entitlement: snapshot.entitlement.toEntity(),
   subscription: snapshot.subscription?.toEntity(),
   conversationQuota:
-      snapshot.conversationQuota?.toEntity() ??
-      ConversationQuotaEntity.unknown,
+      snapshot.conversationQuota?.toEntity() ?? ConversationQuotaEntity.unknown,
 );
 
 /// Raw conversation quota returned inside a payment state snapshot.
@@ -59,8 +58,9 @@ abstract class PaymentEntitlementModel with _$PaymentEntitlementModel {
   const PaymentEntitlementModel._();
 
   const factory PaymentEntitlementModel({
-    /// `plan` is the exact closed backend entitlement value: `free` or `pro`.
-    required PaymentPlan plan,
+    /// `plan` is `free` or `pro`. An additive value fails closed to `free`,
+    /// so an older app can never grant paid access for an unknown tier.
+    @JsonKey(unknownEnumValue: PaymentPlan.free) required PaymentPlan plan,
   }) = _PaymentEntitlementModel;
 
   factory PaymentEntitlementModel.fromJson(Map<String, dynamic> json) =>
@@ -76,16 +76,17 @@ abstract class PaymentSubscriptionSnapshotModel
   const PaymentSubscriptionSnapshotModel._();
 
   const factory PaymentSubscriptionSnapshotModel({
-    /// `provider` is the Store that verified the current subscription snapshot.
+    /// `provider` is the verifying Store; unknown values fail fast.
     required StorePaymentProvider provider,
 
-    /// `currentProductId` is one approved Store identifier, not a display label.
+    /// `currentProductId` is one approved Store identifier; unknown values
+    /// fail fast rather than inventing a paid product.
     required StoreProductId currentProductId,
 
-    /// `billingPeriod` is the backend's explicit monthly or yearly mapping.
+    /// `billingPeriod` is monthly or yearly; unknown values fail fast.
     required StoreBillingPeriod billingPeriod,
 
-    /// `status` is a closed backend lifecycle value for display context only.
+    /// `status` is a closed persisted lifecycle; unknown values fail fast.
     required StoreSubscriptionStatus status,
 
     /// `currentPeriodStart` is a UTC ISO-8601 timestamp retained as opaque wire text.
@@ -97,7 +98,8 @@ abstract class PaymentSubscriptionSnapshotModel
     /// `autoRenewing` is the Store-confirmed renewal preference.
     required bool autoRenewing,
 
-    /// `pendingProductId` is null unless the Store has confirmed a next product.
+    /// `pendingProductId` is null unless the Store confirmed a next product;
+    /// an unknown non-null identifier fails fast.
     StoreProductId? pendingProductId,
 
     /// `pendingEffectiveAt` is null unless the Store has confirmed a pending product.

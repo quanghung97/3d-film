@@ -16,7 +16,7 @@ class TransitRepositoryImpl implements ITransitRepository {
   @override
   Future<TransitFeed> loadLatest(AstrologyMode mode) async {
     try {
-      final response = (await _api.getLatest(mode)).requireData();
+      final response = (await _api.getLatest(mode.wireValue)).requireData();
       return TransitFeed(
         events: response.toEntities(),
         aspects: response.toAspects(),

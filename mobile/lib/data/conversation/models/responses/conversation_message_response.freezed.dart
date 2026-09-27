@@ -17,9 +17,11 @@ T _$identity<T>(T value) => value;
 mixin _$ConversationMessageResponse {
 
 /// Stable backend message identifier.
- String get id;/// Message role from the Conversation wire contract.
+ String get id;/// Message role from the closed Conversation contract; unknown values
+/// fail fast rather than changing authorship.
  ConversationMessageRole get role;/// Plain user text or markdown assistant content.
- String get content;/// Assistant lifecycle status from the backend.
+ String get content;/// Assistant lifecycle status; unknown values fail fast rather than
+/// inventing a terminal or retryable state.
  ConversationMessageStatus get status;/// Authoritative completion flag; never infer this from [content].
  bool get isComplete;/// Server-created message timestamp.
  DateTime get createdAt;/// Last durable stream sequence represented by this message.
@@ -239,11 +241,13 @@ class _ConversationMessageResponse implements ConversationMessageResponse {
 
 /// Stable backend message identifier.
 @override final  String id;
-/// Message role from the Conversation wire contract.
+/// Message role from the closed Conversation contract; unknown values
+/// fail fast rather than changing authorship.
 @override final  ConversationMessageRole role;
 /// Plain user text or markdown assistant content.
 @override final  String content;
-/// Assistant lifecycle status from the backend.
+/// Assistant lifecycle status; unknown values fail fast rather than
+/// inventing a terminal or retryable state.
 @override final  ConversationMessageStatus status;
 /// Authoritative completion flag; never infer this from [content].
 @override final  bool isComplete;

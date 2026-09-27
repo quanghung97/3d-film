@@ -60,6 +60,15 @@ void main() {
       );
     });
 
+    test('fails fast when the persisted session status is unknown', () {
+      final json = baseJson()..['status'] = 'paused';
+
+      expect(
+        () => RectificationSessionResponse.fromJson(json),
+        throwsA(isA<Error>()),
+      );
+    });
+
     test('maps a YYYY-MM-DD freeSwapUntil to the last instant of that day, '
         'device-local', () {
       final json = baseJson();

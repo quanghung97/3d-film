@@ -18,7 +18,7 @@ void main() {
           ..httpClientAdapter = adapter,
       );
 
-      await api.getLatest(entry.key);
+      await api.getLatest(entry.key.wireValue);
 
       expect(adapter.request?.queryParameters, {'mode': entry.value});
     }

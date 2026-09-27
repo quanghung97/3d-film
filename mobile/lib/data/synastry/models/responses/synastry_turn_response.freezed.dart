@@ -18,12 +18,14 @@ mixin _$SynastryTurnResponse {
 
 /// Stable identifier of this generated reading.
  String get id;/// Id of the partner profile paired with the caller's chart.
- String get profileId;/// Love, friendship or partnership, independent of [astrologyMode].
- SynastryRelationshipIntent get relationshipIntent;/// Western/Vedic calculation chosen for this turn.
- AstrologyMode get astrologyMode;/// Chosen 1y/3y/7y timeline window.
- SynastryWindowPreset get dashaWindowPreset;/// Pending, sealed, opened, locked or failed persisted lifecycle.
+ String get profileId;/// Love, friendship or partnership; unknown values fail fast.
+ SynastryRelationshipIntent get relationshipIntent;/// Western/Vedic calculation chosen for this turn; unknown values fail.
+ AstrologyMode get astrologyMode;/// Chosen 1y/3y/7y timeline window; unknown values fail fast.
+ SynastryWindowPreset get dashaWindowPreset;/// Pending, sealed, opened, locked or failed persisted lifecycle; unknown
+/// state-machine values fail fast.
  SynastryTurnStatus get status;/// Server creation timestamp in ISO-8601.
- DateTime get createdAt;/// Current access projection: absent until an answer is available.
+ DateTime get createdAt;/// Current access projection: absent until answered. Unknown non-null
+/// access values fail closed rather than revealing protected content.
  SynastryContentAccess? get contentAccess;/// Narrative: absent until opened.
  String? get resultText;/// Full score and chart facts: omitted until the letter is opened.
  SynastryResultResponse? get result;/// Timeline: omitted until the letter is opened.
@@ -271,17 +273,19 @@ class _SynastryTurnResponse implements SynastryTurnResponse {
 @override final  String id;
 /// Id of the partner profile paired with the caller's chart.
 @override final  String profileId;
-/// Love, friendship or partnership, independent of [astrologyMode].
+/// Love, friendship or partnership; unknown values fail fast.
 @override final  SynastryRelationshipIntent relationshipIntent;
-/// Western/Vedic calculation chosen for this turn.
+/// Western/Vedic calculation chosen for this turn; unknown values fail.
 @override final  AstrologyMode astrologyMode;
-/// Chosen 1y/3y/7y timeline window.
+/// Chosen 1y/3y/7y timeline window; unknown values fail fast.
 @override final  SynastryWindowPreset dashaWindowPreset;
-/// Pending, sealed, opened, locked or failed persisted lifecycle.
+/// Pending, sealed, opened, locked or failed persisted lifecycle; unknown
+/// state-machine values fail fast.
 @override final  SynastryTurnStatus status;
 /// Server creation timestamp in ISO-8601.
 @override final  DateTime createdAt;
-/// Current access projection: absent until an answer is available.
+/// Current access projection: absent until answered. Unknown non-null
+/// access values fail closed rather than revealing protected content.
 @override final  SynastryContentAccess? contentAccess;
 /// Narrative: absent until opened.
 @override final  String? resultText;

@@ -14,8 +14,8 @@ abstract class RecommendedRectificationResponse
     with _$RecommendedRectificationResponse {
   const factory RecommendedRectificationResponse({
     /// Entitlement plan under `tier`, `'free'` or `'pro'` — the only two the
-    /// backend emits.
-    required PaymentPlan tier,
+    /// backend emits. An additive value maps to non-entitling `free`.
+    @JsonKey(unknownEnumValue: PaymentPlan.free) required PaymentPlan tier,
 
     /// Re-rectification slots left this period, under `quotaRemaining`.
     /// Always `0` on a plan whose limit is `0`.

@@ -9,7 +9,7 @@ String _stringValue(Object? value) => value.toString();
 @freezed
 abstract class SynastryDashaEventResponse with _$SynastryDashaEventResponse {
   const factory SynastryDashaEventResponse({
-    /// Classification of the transit event.
+    /// Classification of the transit event; unknown values fail fast.
     required SynastryDashaEventKind kind,
 
     /// Planet involved in the transit.
@@ -80,7 +80,7 @@ abstract class SynastryDashaPointResponse with _$SynastryDashaPointResponse {
     /// Partner B's nested subperiod ruler.
     required String pratyantarLordB,
 
-    /// Supportive, neutral or caution classification.
+    /// Supportive, neutral or caution classification; unknown values fail.
     required SynastryDashaTag tag,
 
     /// Engine-calculated point score.
@@ -101,10 +101,10 @@ abstract class SynastryDashaPointResponse with _$SynastryDashaPointResponse {
 abstract class SynastryDashaTimelineResponse
     with _$SynastryDashaTimelineResponse {
   const factory SynastryDashaTimelineResponse({
-    /// Requested `1y`, `3y`, or `7y` selection.
+    /// Requested `1y`, `3y`, or `7y` selection; unknown values fail fast.
     required SynastryWindowPreset windowPreset,
 
-    /// Yearly or monthly aggregation from the engine.
+    /// Yearly or monthly aggregation from the engine; unknown values fail.
     required SynastryDashaGranularity granularity,
 
     /// Calendar anchor selected by the engine.

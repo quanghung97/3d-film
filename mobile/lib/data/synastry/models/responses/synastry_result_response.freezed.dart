@@ -16,7 +16,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SynastryKootaScoreResponse {
 
-/// Name of one of the eight compatibility factors.
+/// Name of one of the eight compatibility factors. Partner-added values
+/// map to `unknown`, which has a localized display fallback.
 @JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor') KootaFactorEnum get vedicFactor;/// Earned points for this factor.
  num get score;/// Maximum available points for this factor.
  num get maxScore;/// Engine-authored explanation of this factor.
@@ -225,7 +226,8 @@ class _SynastryKootaScoreResponse implements SynastryKootaScoreResponse {
   const _SynastryKootaScoreResponse({@JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor') required this.vedicFactor, required this.score, required this.maxScore, required this.detail});
   factory _SynastryKootaScoreResponse.fromJson(Map<String, dynamic> json) => _$SynastryKootaScoreResponseFromJson(json);
 
-/// Name of one of the eight compatibility factors.
+/// Name of one of the eight compatibility factors. Partner-added values
+/// map to `unknown`, which has a localized display fallback.
 @override@JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor') final  KootaFactorEnum vedicFactor;
 /// Earned points for this factor.
 @override final  num score;
@@ -592,10 +594,11 @@ as int,
 /// @nodoc
 mixin _$SynastryLagnaComparisonResponse {
 
-/// Partner A rising sign.
-@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign get signA;/// Partner B rising sign.
+/// Partner A rising sign; partner-added values map to a safe display-only
+/// `unknown` value.
+@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign get signA;/// Partner B rising sign; partner-added values map to `unknown`.
 @JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign get signB;/// Whether both rising signs match.
- bool get sameSign;/// Relationship between the two sign lords.
+ bool get sameSign;/// Relationship between the two sign lords; unknown values fail fast.
  SynastryLordRelationship get lordRelationship;
 /// Create a copy of SynastryLagnaComparisonResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -801,13 +804,14 @@ class _SynastryLagnaComparisonResponse implements SynastryLagnaComparisonRespons
   const _SynastryLagnaComparisonResponse({@JsonKey(unknownEnumValue: ZodiacSign.unknown) required this.signA, @JsonKey(unknownEnumValue: ZodiacSign.unknown) required this.signB, required this.sameSign, required this.lordRelationship});
   factory _SynastryLagnaComparisonResponse.fromJson(Map<String, dynamic> json) => _$SynastryLagnaComparisonResponseFromJson(json);
 
-/// Partner A rising sign.
+/// Partner A rising sign; partner-added values map to a safe display-only
+/// `unknown` value.
 @override@JsonKey(unknownEnumValue: ZodiacSign.unknown) final  ZodiacSign signA;
-/// Partner B rising sign.
+/// Partner B rising sign; partner-added values map to `unknown`.
 @override@JsonKey(unknownEnumValue: ZodiacSign.unknown) final  ZodiacSign signB;
 /// Whether both rising signs match.
 @override final  bool sameSign;
-/// Relationship between the two sign lords.
+/// Relationship between the two sign lords; unknown values fail fast.
 @override final  SynastryLordRelationship lordRelationship;
 
 /// Create a copy of SynastryLagnaComparisonResponse
@@ -879,8 +883,9 @@ as SynastryLordRelationship,
 /// @nodoc
 mixin _$SynastryHouseOverlayResponse {
 
-/// Planet whose house position is described.
-@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet get planet;/// `A` or `B`, owner of [planet].
+/// Planet whose house position is described. Partner-added planets map to
+/// the display-only `unknown` fallback.
+@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet get planet;/// `A` or `B`, owner of [planet]; unknown labels fail fast.
  SynastryPartnerLabel get ownerLabel;/// House in the other partner's chart, 1–12.
  int get houseInPartnerChart;
 /// Create a copy of SynastryHouseOverlayResponse
@@ -1086,9 +1091,10 @@ class _SynastryHouseOverlayResponse implements SynastryHouseOverlayResponse {
   const _SynastryHouseOverlayResponse({@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) required this.planet, required this.ownerLabel, required this.houseInPartnerChart});
   factory _SynastryHouseOverlayResponse.fromJson(Map<String, dynamic> json) => _$SynastryHouseOverlayResponseFromJson(json);
 
-/// Planet whose house position is described.
+/// Planet whose house position is described. Partner-added planets map to
+/// the display-only `unknown` fallback.
 @override@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) final  AstrologyPlanet planet;
-/// `A` or `B`, owner of [planet].
+/// `A` or `B`, owner of [planet]; unknown labels fail fast.
 @override final  SynastryPartnerLabel ownerLabel;
 /// House in the other partner's chart, 1–12.
 @override final  int houseInPartnerChart;
@@ -1161,10 +1167,10 @@ as int,
 /// @nodoc
 mixin _$SynastryCrossAspectResponse {
 
-/// Aspect source planet.
-@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet get fromPlanet;/// `A` or `B` owning [fromPlanet].
+/// Aspect source planet; partner-added values map to `unknown`.
+@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet get fromPlanet;/// `A` or `B` owning [fromPlanet]; unknown labels fail fast.
  SynastryPartnerLabel get fromOwner;/// Target house in the other chart.
- int get toHouseInOtherChart;/// `A` or `B` owning the target house.
+ int get toHouseInOtherChart;/// `A` or `B` owning the target house; unknown labels fail fast.
  SynastryPartnerLabel get toOwner;/// Number of houses spanned by this aspect.
  int get houseCount;/// Engine-provided strength label.
  String get strength;
@@ -1374,13 +1380,13 @@ class _SynastryCrossAspectResponse implements SynastryCrossAspectResponse {
   const _SynastryCrossAspectResponse({@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) required this.fromPlanet, required this.fromOwner, required this.toHouseInOtherChart, required this.toOwner, required this.houseCount, required this.strength});
   factory _SynastryCrossAspectResponse.fromJson(Map<String, dynamic> json) => _$SynastryCrossAspectResponseFromJson(json);
 
-/// Aspect source planet.
+/// Aspect source planet; partner-added values map to `unknown`.
 @override@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) final  AstrologyPlanet fromPlanet;
-/// `A` or `B` owning [fromPlanet].
+/// `A` or `B` owning [fromPlanet]; unknown labels fail fast.
 @override final  SynastryPartnerLabel fromOwner;
 /// Target house in the other chart.
 @override final  int toHouseInOtherChart;
-/// `A` or `B` owning the target house.
+/// `A` or `B` owning the target house; unknown labels fail fast.
 @override final  SynastryPartnerLabel toOwner;
 /// Number of houses spanned by this aspect.
 @override final  int houseCount;
@@ -1458,9 +1464,9 @@ as String,
 /// @nodoc
 mixin _$SynastryTightConjunctionResponse {
 
-/// Planet from partner A.
-@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet get planetA;/// Planet from partner B.
-@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet get planetB;/// Sign containing the conjunction.
+/// Planet from partner A; partner-added values map to `unknown`.
+@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet get planetA;/// Planet from partner B; partner-added values map to `unknown`.
+@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet get planetB;/// Sign containing the conjunction; partner-added values map to `unknown`.
 @JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign get sign;/// Separation between planets in degrees.
  double get orbDegrees;
 /// Create a copy of SynastryTightConjunctionResponse
@@ -1667,11 +1673,11 @@ class _SynastryTightConjunctionResponse implements SynastryTightConjunctionRespo
   const _SynastryTightConjunctionResponse({@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) required this.planetA, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown) required this.planetB, @JsonKey(unknownEnumValue: ZodiacSign.unknown) required this.sign, required this.orbDegrees});
   factory _SynastryTightConjunctionResponse.fromJson(Map<String, dynamic> json) => _$SynastryTightConjunctionResponseFromJson(json);
 
-/// Planet from partner A.
+/// Planet from partner A; partner-added values map to `unknown`.
 @override@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) final  AstrologyPlanet planetA;
-/// Planet from partner B.
+/// Planet from partner B; partner-added values map to `unknown`.
 @override@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) final  AstrologyPlanet planetB;
-/// Sign containing the conjunction.
+/// Sign containing the conjunction; partner-added values map to `unknown`.
 @override@JsonKey(unknownEnumValue: ZodiacSign.unknown) final  ZodiacSign sign;
 /// Separation between planets in degrees.
 @override final  double orbDegrees;

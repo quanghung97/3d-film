@@ -7,7 +7,6 @@ void main() {
   for (final entry in {
     'free': PaymentPlan.free,
     'pro': PaymentPlan.pro,
-    'unknown': PaymentPlan.free,
   }.entries) {
     test('maps ${entry.key} to the canonical entitlement enum', () {
       final response = EntitlementResponse.fromJson({
@@ -20,6 +19,18 @@ void main() {
       expect(response.toEntity().plan, entry.value);
     });
   }
+
+  test('maps additive unknown plan values to non-entitling Free', () {
+    final response = EntitlementResponse.fromJson({
+      'plan': 'future-paid-tier',
+      'preferred_interpretation_style': 'digital_soulmate',
+      'preferred_interpretation_length': 'brief',
+      'aha_consumed': false,
+    });
+
+    expect(response.plan, PaymentPlan.free);
+    expect(response.toEntity().plan, PaymentPlan.free);
+  });
 
   test('decodes every interpretation style wire value into its enum', () {
     const wireValues = <ReadingVoiceEnum, String>{
