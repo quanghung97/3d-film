@@ -6,9 +6,11 @@ part 'update_interpretation_preferences_request.g.dart';
 
 @JsonSerializable(includeIfNull: false)
 class UpdateInterpretationPreferencesRequest {
+  /// Optional reading tone sent under `reading_voice`; omitted when unchanged.
   @JsonKey(name: 'reading_voice')
   final ReadingVoiceEnum? readingVoice;
 
+  /// Optional response detail level under `reading_depth`; omitted when unchanged.
   @JsonKey(name: 'reading_depth')
   final ReadingDepthEnum? readingDepth;
 

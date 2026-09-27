@@ -42,6 +42,10 @@ abstract class SocialLoginRequest with _$SocialLoginRequest {
   factory SocialLoginRequest.fromJson(Map<String, dynamic> json) =>
       _$SocialLoginRequestFromJson(json);
 
+  /// Builds the wire request from a verified native-provider result.
+  ///
+  /// [language] defaults to `en` only for callers without a resolved locale;
+  /// normal sign-in flows pass the current app language explicitly.
   factory SocialLoginRequest.fromEntity({
     required String provider,
     required String idToken,

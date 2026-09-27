@@ -184,32 +184,63 @@ class _OnboardingCheckpointRequestWire {
     this.financeDisclaimerShown,
   });
 
+  /// Required `checkpoint` command using the backend's camel-case value.
   final OnboardingCheckpoint checkpoint;
+
+  /// `name` is required for `profile` and omitted by other checkpoints.
   final String? name;
+
+  /// `gender` is required for `profile` and omitted by other checkpoints.
   final Gender? gender;
+
+  /// `sexual_orientation` is required for `profile` and otherwise omitted.
   @JsonKey(name: 'sexual_orientation')
   final SexualOrientation? sexualOrientation;
+
+  /// ISO calendar date under `birth_date` for the `birthDate` checkpoint.
   @JsonKey(name: 'birth_date')
   final String? birthDate;
+
+  /// Non-empty city under `birth_city` for the `birthPlace` checkpoint.
   @JsonKey(name: 'birth_city')
   final String? birthCity;
+
+  /// IANA time-zone identifier for `birthPlace`; otherwise omitted.
   final String? timezone;
+
+  /// Decimal-degree latitude under `birth_latitude`, paired with longitude.
   @JsonKey(name: 'birth_latitude')
   final double? birthLatitude;
+
+  /// Decimal-degree longitude under `birth_longitude`, paired with latitude.
   @JsonKey(name: 'birth_longitude')
   final double? birthLongitude;
+
+  /// `known` or `unknown` under `birth_time_knowledge` for its checkpoint.
   @JsonKey(name: 'birth_time_knowledge')
   final BirthTimeKnowledge? birthTimeKnowledge;
+
+  /// Canonical `HH:mm:ss` wall-clock value under `birth_time`.
   @JsonKey(name: 'birth_time')
   final String? birthTime;
+
+  /// One allowed MVP interest under `selected_interest` for `preferences`.
   @JsonKey(name: 'selected_interest')
   final InterpretationDomain? selectedInterest;
+
+  /// Closed preference value under `reading_voice` for `preferences`.
   @JsonKey(name: 'reading_voice')
   final ReadingVoiceEnum? readingVoice;
+
+  /// Closed length preference under `reading_length` for `readingLength`.
   @JsonKey(name: 'reading_length')
   final ReadingDepthEnum? readingLength;
+
+  /// Must be true under `tos_accepted` on the final `consent` checkpoint.
   @JsonKey(name: 'tos_accepted')
   final bool? tosAccepted;
+
+  /// Must be true under `finance_disclaimer_shown` on final `consent`.
   @JsonKey(name: 'finance_disclaimer_shown')
   final bool? financeDisclaimerShown;
 
