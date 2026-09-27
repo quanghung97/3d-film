@@ -44,6 +44,12 @@ class OnboardingReadingVoiceStep extends StatelessWidget {
               final voice = reading_voice.ReadingVoiceEnum.values[index];
               return OnboardingReadingVoiceCard(
                 key: OnboardingKey.readingVoiceOption(voice.name),
+                titleKey: OnboardingKey.readingVoiceTitle(voice.name),
+                descriptionKey: OnboardingKey.readingVoiceDescription(
+                  voice.name,
+                ),
+                selectionIndicatorKey:
+                    OnboardingKey.readingVoiceSelectionIndicator(voice.name),
                 title: voice.title(l10n),
                 description: voice.description(l10n),
                 selected: voice == selected,

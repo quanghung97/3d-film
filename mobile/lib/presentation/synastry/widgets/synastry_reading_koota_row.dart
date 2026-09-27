@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/wrapper/auth_user_wrapper.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
@@ -84,11 +85,7 @@ class SynastryReadingKootaRow extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: isFullScore ? null : colors.stroke.strokeColor3,
-                    gradient: isFullScore
-                        ? const LinearGradient(
-                            colors: [Color(0xFFA5734A), Color(0xFFE0B177)],
-                          )
-                        : null,
+                    gradient: isFullScore ? AppGradients.primaryBorder : null,
                     borderRadius: BorderRadius.circular(AppRadius.xxs),
                   ),
                 ),

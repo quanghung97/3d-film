@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/core/design_system/tokens/generated/app_token_font_families.g.dart';
+import 'package:lifelight/gen/fonts.gen.dart';
 
 import 'app_colors.dart';
 
@@ -91,6 +92,14 @@ final class AppTitleTypography {
   const AppTitleTypography(this._text);
   final TextTheme _text;
   TextStyle get display => _text.displayLarge!;
+
+  /// Regular-weight display heading used on welcome and introductory screens.
+  TextStyle get displayRegular => _text.displayLarge!.copyWith(
+    height: 40.96 / 32,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+
   TextStyle get large => _text.headlineLarge!;
   TextStyle get medium => _text.headlineMedium!;
   TextStyle get small => _text.titleMedium!;
@@ -157,6 +166,14 @@ final class AppBodyTypography {
 
   TextStyle get text4Intrinsic => _text.bodyMedium!.copyWith(
     height: 17.92 / 14,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+
+  /// 14px onboarding introduction copy in the display serif face.
+  TextStyle get text4OnboardingIntro => _text.bodyMedium!.copyWith(
+    fontFamily: FontFamily.cormorantGaramond,
+    height: 16.954 / 14,
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
   );

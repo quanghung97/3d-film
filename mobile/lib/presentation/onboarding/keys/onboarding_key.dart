@@ -42,12 +42,30 @@ abstract final class OnboardingKey {
   static ValueKey<String> readingVoiceOption(String value) =>
       ValueKey<String>('onboarding.readingVoiceOption.$value');
 
+  static ValueKey<String> readingVoiceTitle(String value) =>
+      ValueKey<String>('onboarding.readingVoiceTitle.$value');
+
+  static ValueKey<String> readingVoiceDescription(String value) =>
+      ValueKey<String>('onboarding.readingVoiceDescription.$value');
+
+  static ValueKey<String> readingVoiceSelectionIndicator(String value) =>
+      ValueKey<String>('onboarding.readingVoiceSelectionIndicator.$value');
+
   static const readingLengthList = ValueKey<String>(
     'onboarding.readingLengthList',
   );
 
   static ValueKey<String> readingLengthOption(String value) =>
       ValueKey<String>('onboarding.readingLengthOption.$value');
+
+  static ValueKey<String> readingLengthTitle(String value) =>
+      ValueKey<String>('onboarding.readingLengthTitle.$value');
+
+  static ValueKey<String> readingLengthDescription(String value) =>
+      ValueKey<String>('onboarding.readingLengthDescription.$value');
+
+  static ValueKey<String> readingLengthSelectionIndicator(String value) =>
+      ValueKey<String>('onboarding.readingLengthSelectionIndicator.$value');
 
   static ValueKey<String> readingLengthLock(String value) =>
       ValueKey<String>('onboarding.readingLengthLock.$value');

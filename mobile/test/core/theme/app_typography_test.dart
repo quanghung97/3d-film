@@ -265,6 +265,29 @@ void main() {
     expect(style.letterSpacing, 0);
   });
 
+  testWidgets('provides the regular display title used by welcome screens', (
+    tester,
+  ) async {
+    late TextStyle style;
+
+    await tester.pumpWidget(
+      _harness(
+        Builder(
+          builder: (context) {
+            style = context.textTheme.title.displayRegular;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(style.fontFamily, AppTokenFontFamilies.serif);
+    expect(style.fontSize, 32.sp);
+    expect(style.fontWeight, FontWeight.w400);
+    expect(style.height, 40.96 / 32);
+    expect(style.letterSpacing, 0);
+  });
+
   testWidgets('provides intrinsic body text 4 regular', (tester) async {
     late TextStyle style;
 
@@ -283,6 +306,27 @@ void main() {
     expect(style.fontSize, 14.sp);
     expect(style.fontWeight, FontWeight.w400);
     expect(style.height, 17.92 / 14);
+    expect(style.letterSpacing, 0);
+  });
+
+  testWidgets('provides onboarding introduction body text', (tester) async {
+    late TextStyle style;
+
+    await tester.pumpWidget(
+      _harness(
+        Builder(
+          builder: (context) {
+            style = context.textTheme.body.text4OnboardingIntro;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(style.fontFamily, 'Cormorant Garamond');
+    expect(style.fontSize, 14.sp);
+    expect(style.fontWeight, FontWeight.w400);
+    expect(style.height, 16.954 / 14);
     expect(style.letterSpacing, 0);
   });
 

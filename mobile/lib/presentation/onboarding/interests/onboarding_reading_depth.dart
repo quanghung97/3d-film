@@ -47,6 +47,12 @@ class OnboardingReadingDepth extends StatelessWidget {
               return OnboardingReadingDepthCard(
                 cardKey: OnboardingKey.readingLengthOption(length.name),
                 lockKey: OnboardingKey.readingLengthLock(length.name),
+                titleKey: OnboardingKey.readingLengthTitle(length.name),
+                descriptionKey: OnboardingKey.readingLengthDescription(
+                  length.name,
+                ),
+                selectionIndicatorKey:
+                    OnboardingKey.readingLengthSelectionIndicator(length.name),
                 title: length.title(l10n),
                 description: length.description(l10n),
                 selected: length == selected,

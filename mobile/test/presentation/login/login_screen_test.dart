@@ -8,6 +8,8 @@ import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
@@ -15,6 +17,7 @@ import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
 import 'package:lifelight/presentation/login/login_screen.dart';
+import 'package:lifelight/presentation/login/keys/login_keys.dart';
 
 void main() {
   setUp(() {
@@ -117,15 +120,59 @@ void main() {
     expect(find.byType(AppToast), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
   });
+
+  for (final locale in const [Locale('en'), Locale('vi')]) {
+    testWidgets(
+      'welcome title uses semantic typography without overflow in ${locale.languageCode}',
+      (tester) async {
+        final view =
+            TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+        view.physicalSize = const Size(320, 700);
+        final loginBloc = _loginBlocWithError(
+          ApiException.customError(errorMessage: 'unused'),
+        );
+        addTearDown(loginBloc.close);
+
+        await tester.pumpWidget(
+          _harness(
+            loginBloc,
+            locale: locale,
+            textScaler: const TextScaler.linear(2),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final titleFinder = find.byKey(LoginKey.welcomeTitle);
+        final title = tester.widget<Text>(titleFinder);
+        final context = tester.element(titleFinder);
+        expect(
+          title.style,
+          AppTypography.of(context).title.displayRegular.copyWith(
+            color: context.appColors.text.onOverlay,
+          ),
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
 }
 
-Widget _harness(LoginBloc loginBloc) => ScreenUtilPlusInit(
+Widget _harness(
+  LoginBloc loginBloc, {
+  Locale locale = const Locale('en'),
+  TextScaler textScaler = TextScaler.noScaling,
+}) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
     navigatorKey: rootNavigatorKey,
     theme: AppTheme.western,
+    locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+      child: child!,
+    ),
     home: BlocProvider.value(value: loginBloc, child: const LoginScreen()),
   ),
 );

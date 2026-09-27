@@ -3,6 +3,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/common/widgets/card_select/widgets/app_card_select_pro_badge.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
@@ -18,11 +19,17 @@ class OnboardingReadingDepthCard extends StatelessWidget {
     required this.pro,
     required this.locked,
     required this.onTap,
+    this.titleKey,
+    this.descriptionKey,
+    this.selectionIndicatorKey,
     super.key,
   });
 
   final Key cardKey;
   final Key lockKey;
+  final Key? titleKey;
+  final Key? descriptionKey;
+  final Key? selectionIndicatorKey;
   final String title;
   final String description;
   final bool selected;
@@ -78,11 +85,12 @@ class OnboardingReadingDepthCard extends StatelessWidget {
                                   Flexible(
                                     child: Text(
                                       title,
-                                      style: typography.body.emphasis.copyWith(
-                                        color: titleColor,
-                                        fontSize: 16.sp,
-                                        height: 20.48 / 16,
-                                      ),
+                                      key: titleKey,
+                                      style: typography
+                                          .body
+                                          .text3Intrinsic
+                                          .semibold
+                                          .copyWith(color: titleColor),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -96,12 +104,11 @@ class OnboardingReadingDepthCard extends StatelessWidget {
                               SizedBox(height: 2.h),
                               Text(
                                 description,
-                                style: typography.body.compact.copyWith(
+                                key: descriptionKey,
+                                style: typography.body.text4Intrinsic.copyWith(
                                   color: selected
                                       ? colors.text.muted
                                       : colors.text.onOverlaySecondary,
-                                  fontSize: 14.sp,
-                                  height: 17.92 / 14,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -121,13 +128,12 @@ class OnboardingReadingDepthCard extends StatelessWidget {
                           ),
                         ] else if (selected)
                           Container(
+                            key: selectionIndicatorKey,
                             width: 8.r,
                             height: 8.r,
                             decoration: const BoxDecoration(
                               shape: BoxShape.circle,
-                              gradient: LinearGradient(
-                                colors: [Color(0xFFA5734A), Color(0xFFE0B177)],
-                              ),
+                              gradient: AppGradients.primaryBorder,
                             ),
                           ),
                       ],

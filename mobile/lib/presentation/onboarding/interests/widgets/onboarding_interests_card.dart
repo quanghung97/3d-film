@@ -3,7 +3,6 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/gen/fonts.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/onboarding/interests/onboarding_interests_options.dart';
 import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
@@ -46,11 +45,8 @@ class OnboardingInterestsCard extends StatelessWidget {
                   Text(
                     l10n.onboardingInterestsDescription,
                     key: OnboardingKey.interestsDescription,
-                    style: typography.body.compact.copyWith(
-                      fontFamily: FontFamily.cormorantGaramond,
+                    style: typography.body.text4OnboardingIntro.copyWith(
                       color: colors.text.secondary,
-                      fontSize: 14.sp,
-                      height: 16.954 / 14,
                     ),
                   ),
                   SizedBox(height: 16.36.h),
@@ -65,10 +61,8 @@ class OnboardingInterestsCard extends StatelessWidget {
                   Text(
                     l10n.onboardingInterestsPrompt,
                     key: OnboardingKey.interestsPrompt,
-                    style: typography.body.emphasis.copyWith(
+                    style: typography.body.text3Intrinsic.semibold.copyWith(
                       color: colors.text.onPrimary,
-                      fontSize: 16.sp,
-                      height: 20.48 / 16,
                     ),
                   ),
                   SizedBox(height: 12.h),

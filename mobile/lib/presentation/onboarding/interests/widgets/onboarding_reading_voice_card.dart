@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 
 /// A single selectable interpretation voice styled by the Figma card variants.
@@ -11,6 +12,9 @@ class OnboardingReadingVoiceCard extends StatelessWidget {
     required this.description,
     required this.selected,
     required this.onTap,
+    this.titleKey,
+    this.descriptionKey,
+    this.selectionIndicatorKey,
     super.key,
   });
 
@@ -18,6 +22,9 @@ class OnboardingReadingVoiceCard extends StatelessWidget {
   final String description;
   final bool selected;
   final VoidCallback onTap;
+  final Key? titleKey;
+  final Key? descriptionKey;
+  final Key? selectionIndicatorKey;
 
   @override
   Widget build(BuildContext context) {
@@ -58,25 +65,24 @@ class OnboardingReadingVoiceCard extends StatelessWidget {
                           children: [
                             Text(
                               title,
-                              style: typography.body.emphasis.copyWith(
-                                color: selected
-                                    ? colors.text.onPrimary
-                                    : colors.text.onOverlaySecondary,
-                                fontSize: 16.sp,
-                                height: 20.48 / 16,
-                              ),
+                              key: titleKey,
+                              style: typography.body.text3Intrinsic.semibold
+                                  .copyWith(
+                                    color: selected
+                                        ? colors.text.onPrimary
+                                        : colors.text.onOverlaySecondary,
+                                  ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                             SizedBox(height: 2.h),
                             Text(
                               description,
-                              style: typography.body.compact.copyWith(
+                              key: descriptionKey,
+                              style: typography.body.text4Intrinsic.copyWith(
                                 color: selected
                                     ? colors.text.muted
                                     : colors.text.onOverlaySecondary,
-                                fontSize: 14.sp,
-                                height: 17.92 / 14,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -86,13 +92,12 @@ class OnboardingReadingVoiceCard extends StatelessWidget {
                       ),
                       if (selected)
                         Container(
+                          key: selectionIndicatorKey,
                           width: 8.r,
                           height: 8.r,
                           decoration: const BoxDecoration(
                             shape: BoxShape.circle,
-                            gradient: LinearGradient(
-                              colors: [Color(0xFFA5734A), Color(0xFFE0B177)],
-                            ),
+                            gradient: AppGradients.primaryBorder,
                           ),
                         ),
                     ],

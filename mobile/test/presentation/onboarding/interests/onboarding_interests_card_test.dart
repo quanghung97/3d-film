@@ -3,6 +3,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/onboarding/interests/onboarding_interests_options.dart';
 import 'package:lifelight/presentation/onboarding/interests/widgets/onboarding_interests_card.dart';
@@ -52,21 +53,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      tester
-          .widget<Text>(find.byKey(OnboardingKey.interestsDescription))
-          .style
-          ?.color,
-      descriptionColor,
+      tester.widget<Text>(find.byKey(OnboardingKey.interestsDescription)).style,
+      AppTypography.of(
+        tester.element(find.byKey(OnboardingKey.interestsDescription)),
+      ).body.text4OnboardingIntro.copyWith(color: descriptionColor),
     );
     final divider = find.byKey(OnboardingKey.interestsDivider);
     expect(divider, findsOneWidget);
     expect(tester.widget<Divider>(divider).color, dividerColor);
     expect(
-      tester
-          .widget<Text>(find.byKey(OnboardingKey.interestsPrompt))
-          .style
-          ?.color,
-      promptColor,
+      tester.widget<Text>(find.byKey(OnboardingKey.interestsPrompt)).style,
+      AppTypography.of(
+        tester.element(find.byKey(OnboardingKey.interestsPrompt)),
+      ).body.text3Intrinsic.semibold.copyWith(color: promptColor),
     );
     expect(tester.takeException(), isNull);
   });

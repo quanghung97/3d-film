@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/core/design_system/tokens/generated/app_token_font_families.g.dart';
 import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lifelight/app/router/routes.dart';
@@ -15,10 +14,12 @@ import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
+import 'package:lifelight/presentation/login/keys/login_keys.dart';
 import 'package:lifelight/presentation/login/widgets/social_login_button.dart';
 
 /// Social login screen reached at [Routes.login].
@@ -86,50 +87,58 @@ class _LoginScreenState extends State<LoginScreen> {
         listener: _loginListener,
         builder: (context, state) {
           final isLoading = state.status == AppBlocStatus.loading;
-          return Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Assets.images.imageWelcomeHero.image(
-                height: 404.h,
-                fit: BoxFit.contain,
+          return SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight:
+                    MediaQuery.sizeOf(context).height -
+                    MediaQuery.paddingOf(context).vertical -
+                    (AppSpacing.xl * 2),
               ),
-              24.verticalSpace,
-              Text(
-                l10n.welcomeGivingJourneyTitle,
-                textAlign: TextAlign.center,
-                style: AppTypography.of(context).title.display.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w400,
-                  fontFamily: AppTokenFontFamilies.serif,
-                ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Assets.images.imageWelcomeHero.image(
+                    height: 404.h,
+                    fit: BoxFit.contain,
+                  ),
+                  24.verticalSpace,
+                  Text(
+                    l10n.welcomeGivingJourneyTitle,
+                    key: LoginKey.welcomeTitle,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.of(context).title.displayRegular
+                        .copyWith(color: context.appColors.text.onOverlay),
+                  ),
+                  24.verticalSpace,
+                  if (defaultTargetPlatform == TargetPlatform.iOS) ...[
+                    SocialLoginButton(
+                      label: l10n.loginContinueWithApple,
+                      icon: Assets.icons.iconApple,
+                      onPressed: isLoading
+                          ? null
+                          : () => _dispatch(context, SocialAuthProvider.apple),
+                    ),
+                    16.verticalSpace,
+                  ],
+                  SocialLoginButton(
+                    label: l10n.loginContinueWithGoogle,
+                    icon: Assets.icons.iconGoogle,
+                    onPressed: isLoading
+                        ? null
+                        : () => _dispatch(context, SocialAuthProvider.google),
+                  ),
+                  16.verticalSpace,
+                  SocialLoginButton(
+                    label: l10n.loginContinueWithFacebook,
+                    icon: Assets.icons.iconAppFacebook,
+                    onPressed: isLoading
+                        ? null
+                        : () => _dispatch(context, SocialAuthProvider.facebook),
+                  ),
+                ],
               ),
-              24.verticalSpace,
-              if (defaultTargetPlatform == TargetPlatform.iOS) ...[
-                SocialLoginButton(
-                  label: l10n.loginContinueWithApple,
-                  icon: Assets.icons.iconApple,
-                  onPressed: isLoading
-                      ? null
-                      : () => _dispatch(context, SocialAuthProvider.apple),
-                ),
-                16.verticalSpace,
-              ],
-              SocialLoginButton(
-                label: l10n.loginContinueWithGoogle,
-                icon: Assets.icons.iconGoogle,
-                onPressed: isLoading
-                    ? null
-                    : () => _dispatch(context, SocialAuthProvider.google),
-              ),
-              16.verticalSpace,
-              SocialLoginButton(
-                label: l10n.loginContinueWithFacebook,
-                icon: Assets.icons.iconAppFacebook,
-                onPressed: isLoading
-                    ? null
-                    : () => _dispatch(context, SocialAuthProvider.facebook),
-              ),
-            ],
+            ),
           );
         },
       ),
