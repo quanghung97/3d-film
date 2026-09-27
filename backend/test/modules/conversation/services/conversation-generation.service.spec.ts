@@ -139,6 +139,16 @@ describe('ConversationGenerationService', () => {
       StreamEventKind.TEXT_DELTA,
       StreamEventKind.DONE,
     ]);
+    expect(
+      harness.createdEvents
+        .filter((event) => event.kind === StreamEventKind.TEXT_DELTA)
+        .map((event) => event.content),
+    ).toEqual(['Hello', ' world']);
+    expect(
+      harness.createdEvents
+        .filter((event) => event.kind === StreamEventKind.TEXT_DELTA)
+        .every((event) => event.payload?.content === undefined),
+    ).toBe(true);
     expect(JSON.stringify(harness.createdEvents)).not.toContain(
       'private reasoning',
     );

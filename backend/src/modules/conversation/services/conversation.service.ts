@@ -2,6 +2,7 @@ import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { EntityManager, LockMode } from '@mikro-orm/postgresql';
 import { randomUUID } from 'node:crypto';
 
+import { EncryptedType } from '@common/database/encrypted.type';
 import { CursorMeta, PaginatedResponseDto } from '@common/dto';
 import { AppException } from '@common/exceptions';
 import { paginateByCursor } from '@common/helpers';
@@ -54,6 +55,7 @@ type LatestMessageRow = {
 @Injectable()
 export class ConversationService {
   private readonly logger = new Logger(ConversationService.name);
+  private readonly encrypted = new EncryptedType();
 
   private previewFor(content: string): string {
     const compact = content.trim().replace(/\s+/g, ' ');
@@ -699,6 +701,22 @@ export class ConversationService {
       conversationIds,
     );
 
-    return new Map(rows.map((row) => [row.conversationId, row]));
+    return new Map(
+      rows.map((row) => [
+        row.conversationId,
+        {
+          ...row,
+          userContent: this.decryptRawText(row.userContent),
+          assistantContent:
+            row.assistantContent == null
+              ? null
+              : this.decryptRawText(row.assistantContent),
+        },
+      ]),
+    );
+  }
+
+  private decryptRawText(value: string): string {
+    return this.encrypted.convertToJSValue(value) ?? '';
   }
 }

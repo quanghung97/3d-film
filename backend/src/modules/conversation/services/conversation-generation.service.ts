@@ -777,7 +777,16 @@ export class ConversationGenerationService {
         assistantMessageId: assistant.id,
         sequence,
         kind,
-        payload,
+        content:
+          kind === EVENT_TEXT_DELTA && typeof payload.content === 'string'
+            ? payload.content
+            : undefined,
+        payload:
+          kind === EVENT_TEXT_DELTA
+            ? Object.fromEntries(
+                Object.entries(payload).filter(([key]) => key !== 'content'),
+              )
+            : payload,
       },
       { partial: true },
     );

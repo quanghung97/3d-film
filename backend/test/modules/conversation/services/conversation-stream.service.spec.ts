@@ -41,7 +41,8 @@ describe('ConversationStreamService', () => {
           assistantMessageId: 'assistant-1',
           sequence: 2,
           kind: StreamEventKind.TEXT_DELTA,
-          payload: { content: 'world' },
+          content: 'world',
+          payload: {},
         },
         {
           assistantMessageId: 'assistant-1',

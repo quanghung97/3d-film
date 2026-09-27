@@ -1,5 +1,6 @@
 import { EntitySchema } from '@mikro-orm/core';
 import { BaseEntity, baseEntitySchema } from '@common/entities';
+import { EncryptedType } from '@common/database/encrypted.type';
 import {
   ConversationMode,
   ConversationPersonaId,
@@ -67,7 +68,11 @@ export const conversationSchema = new EntitySchema<Conversation, BaseEntity>({
       fieldName: 'current_longitude',
       nullable: true,
     },
-    title: { type: 'text', fieldName: 'title' },
+    title: {
+      type: EncryptedType,
+      columnType: 'text',
+      fieldName: 'title',
+    },
     lastMessageAt: {
       type: 'Date',
       fieldName: 'last_message_at',

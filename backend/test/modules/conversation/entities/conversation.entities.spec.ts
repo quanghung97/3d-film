@@ -21,6 +21,7 @@ import {
   ConversationPersonaId,
 } from '@/modules/conversation/enums';
 import { User, userSchema } from '@/modules/users/entities/user.entity';
+import { EncryptedType } from '@/common/database/encrypted.type';
 
 describe('Conversation realtime entities', () => {
   it('uses replacement table names and BaseEntity-backed UUID metadata', () => {
@@ -108,6 +109,18 @@ describe('Conversation realtime entities', () => {
     );
     expect(activeGeneration?.where).toContain("'assistant'");
     expect(activeGeneration?.where).toContain("'generating'");
+  });
+
+  it('encrypts all persisted user and generated Conversation text', () => {
+    expect(conversationSchema.meta.properties.title.type).toBe(EncryptedType);
+    expect(messageSchema.meta.properties.content.type).toBe(EncryptedType);
+    expect(messageSchema.meta.properties.content.default).toBeUndefined();
+    expect(messageReportSchema.meta.properties.reason.type).toBe(EncryptedType);
+    expect(streamEventSchema.meta.properties.content).toMatchObject({
+      type: EncryptedType,
+      nullable: true,
+      fieldName: 'content',
+    });
   });
 
   it('uses typed event kinds and report ownership key', () => {

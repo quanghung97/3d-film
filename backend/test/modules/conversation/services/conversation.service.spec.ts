@@ -16,6 +16,9 @@ import {
   StreamEventKind,
 } from '@/modules/conversation/enums';
 import { User } from '@/modules/users/entities/user.entity';
+import { EncryptedType } from '@/common/database/encrypted.type';
+
+const ENCRYPTION_KEY = '0'.repeat(64);
 
 function makeEm(overrides: Record<string, jest.Mock> = {}) {
   const tx = {
@@ -58,6 +61,7 @@ const USER = {
 } as User;
 
 describe('ConversationService realtime conversations', () => {
+  const originalEncryptionKey = process.env.ENCRYPTION_KEY;
   let em: any;
   let quota: any;
   let jobs: any;
@@ -65,6 +69,7 @@ describe('ConversationService realtime conversations', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    process.env.ENCRYPTION_KEY = ENCRYPTION_KEY;
     em = makeEm();
     em.fork.mockReturnValue(em);
     quota = {
@@ -75,6 +80,14 @@ describe('ConversationService realtime conversations', () => {
     };
     jobs = { dispatch: jest.fn().mockResolvedValue(undefined) };
     service = new ConversationService(em, quota, jobs);
+  });
+
+  afterAll(() => {
+    if (originalEncryptionKey === undefined) {
+      delete process.env.ENCRYPTION_KEY;
+    } else {
+      process.env.ENCRYPTION_KEY = originalEncryptionKey;
+    }
   });
 
   it('creates a conversation, reserves one quota slot in the transaction, and queues a durable assistant message', async () => {
@@ -282,6 +295,7 @@ describe('ConversationService realtime conversations', () => {
   });
 
   it('maps one latest message per cursor-paginated conversation without an N+1 query', async () => {
+    const encrypted = new EncryptedType();
     const conversation = {
       id: 'conversation-1',
       title: 'First question',
@@ -300,8 +314,8 @@ describe('ConversationService realtime conversations', () => {
     em.getConnection().execute.mockResolvedValue([
       {
         conversationId: conversation.id,
-        userContent: 'First question',
-        assistantContent: 'Complete reply',
+        userContent: encrypted.convertToDatabaseValue('First question'),
+        assistantContent: encrypted.convertToDatabaseValue('Complete reply'),
         assistantStatus: MessageStatus.COMPLETED,
         assistantCompletedAt: new Date('2026-09-15T00:00:00.000Z'),
       },
@@ -320,7 +334,40 @@ describe('ConversationService realtime conversations', () => {
     expect(em.getConnection().execute).toHaveBeenCalledTimes(1);
   });
 
+  it('decrypts raw SQL latest-message projections before building previews', async () => {
+    const encrypted = new EncryptedType();
+    const conversation = {
+      id: 'conversation-1',
+      title: 'First question',
+      lastReadAt: null,
+      lastMessageAt: new Date('2026-09-15T00:00:00.000Z'),
+      createdAt: new Date('2026-09-14T00:00:00.000Z'),
+    };
+    em.findByCursor.mockResolvedValue({
+      items: [conversation],
+      totalCount: undefined,
+      startCursor: 'start',
+      endCursor: 'end',
+      hasNextPage: false,
+      hasPrevPage: false,
+    });
+    em.getConnection().execute.mockResolvedValue([
+      {
+        conversationId: conversation.id,
+        userContent: encrypted.convertToDatabaseValue('First question'),
+        assistantContent: encrypted.convertToDatabaseValue('Secret reply'),
+        assistantStatus: MessageStatus.COMPLETED,
+        assistantCompletedAt: new Date('2026-09-15T00:00:00.000Z'),
+      },
+    ]);
+
+    const result = await service.listConversations(USER.id, { limit: 20 });
+
+    expect(result.data[0].latestMessagePreview).toBe('Secret reply');
+  });
+
   it('previews the question while its reply is still being generated', async () => {
+    const encrypted = new EncryptedType();
     const conversation = {
       id: 'conversation-1',
       title: 'First question',
@@ -341,8 +388,10 @@ describe('ConversationService realtime conversations', () => {
     em.getConnection().execute.mockResolvedValue([
       {
         conversationId: conversation.id,
-        userContent: 'What should I focus on today?',
-        assistantContent: '',
+        userContent: encrypted.convertToDatabaseValue(
+          'What should I focus on today?',
+        ),
+        assistantContent: encrypted.convertToDatabaseValue(''),
         assistantStatus: MessageStatus.GENERATING,
         assistantCompletedAt: null,
       },

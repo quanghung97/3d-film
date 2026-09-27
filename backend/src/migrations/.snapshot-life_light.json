@@ -3520,7 +3520,7 @@
           "length": null,
           "precision": null,
           "scale": null,
-          "default": "''",
+          "default": null,
           "comment": null,
           "collation": null,
           "enumItems": [],
@@ -6225,6 +6225,23 @@
           "collation": null,
           "enumItems": [],
           "mappedType": "uuid"
+        },
+        "content": {
+          "name": "content",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
         },
         "created_at": {
           "name": "created_at",
