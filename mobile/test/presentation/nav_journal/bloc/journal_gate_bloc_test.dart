@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/analytics/analytics_events.dart';
+import 'package:lifelight/core/analytics/analytics_event.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/constants/app_error_code_constants.dart';
@@ -397,7 +397,7 @@ void main() {
       }
       await bloc.stream.firstWhere((s) => s is JournalGateSuccess);
 
-      expect(analytics.names, contains(AnalyticsEvents.journalPinSet));
+      expect(analytics.logged(AnalyticsEvent.journalPinSet), isTrue);
     });
 
     test('a successful unlock reports success:true', () async {
@@ -416,8 +416,8 @@ void main() {
       }
       await bloc.stream.firstWhere((s) => s is JournalGateUnlocked);
 
-      expect(analytics.parametersOf(AnalyticsEvents.journalUnlock), {
-        AnalyticsEvents.paramSuccess: 'true',
+      expect(analytics.parametersOf(AnalyticsEvent.journalUnlock), {
+        'success': 'true',
       });
     });
 
@@ -451,9 +451,9 @@ void main() {
         (s) => s is JournalGateNeedUnlock && s.error != null,
       );
 
-      expect(analytics.parametersOf(AnalyticsEvents.journalUnlock), {
-        AnalyticsEvents.paramSuccess: 'false',
-        AnalyticsEvents.paramFailCount: 1,
+      expect(analytics.parametersOf(AnalyticsEvent.journalUnlock), {
+        'success': 'false',
+        'fail_count': 1,
       });
     });
 
@@ -478,11 +478,11 @@ void main() {
         }
         await bloc.stream.firstWhere((s) => s is JournalGateLocked);
 
-        expect(analytics.names, contains(AnalyticsEvents.journalLocked3h));
+        expect(analytics.logged(AnalyticsEvent.journalLocked3h), isTrue);
         // The locking response carries no attemptsLeft, so fail_count is
         // omitted rather than guessed at.
-        expect(analytics.parametersOf(AnalyticsEvents.journalUnlock), {
-          AnalyticsEvents.paramSuccess: 'false',
+        expect(analytics.parametersOf(AnalyticsEvent.journalUnlock), {
+          'success': 'false',
         });
       },
     );

@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/analytics/analytics_events.dart';
+import 'package:lifelight/core/analytics/analytics_event.dart';
+import 'package:lifelight/core/analytics/analytics_param.dart';
+import 'package:lifelight/core/analytics/analytics_value.dart';
 import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
@@ -104,9 +106,9 @@ class JournalComposeBloc
       unawaited(
         _analytics.logEvent(
           isCreate
-              ? AnalyticsEvents.journalEntryCreate
-              : AnalyticsEvents.journalEntryUpdate,
-          parameters: {AnalyticsEvents.paramEntryId: saved.id},
+              ? AnalyticsEvent.journalEntryCreate
+              : AnalyticsEvent.journalEntryUpdate,
+          parameters: {AnalyticsParam.entryId: AnalyticsValue.text(saved.id)},
         ),
       );
       emit(
@@ -147,8 +149,8 @@ class JournalComposeBloc
       if (emit.isDone) return;
       unawaited(
         _analytics.logEvent(
-          AnalyticsEvents.journalEntryDelete,
-          parameters: {AnalyticsEvents.paramEntryId: id},
+          AnalyticsEvent.journalEntryDelete,
+          parameters: {AnalyticsParam.entryId: AnalyticsValue.text(id)},
         ),
       );
       emit(state.copyWith(deleteStatus: AppBlocStatus.success));

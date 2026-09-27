@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lifelight/core/analytics/analytics_events.dart';
+import 'package:lifelight/core/analytics/analytics_event.dart';
+import 'package:lifelight/core/analytics/analytics_param.dart';
+import 'package:lifelight/core/analytics/analytics_value.dart';
 import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
@@ -172,7 +174,7 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
         // Activation KPI (`10-event-tracking.md`). A reset replaces an
         // existing PIN, so it is not an activation and deliberately does not
         // fire here.
-        unawaited(_analytics.logEvent(AnalyticsEvents.journalPinSet));
+        unawaited(_analytics.logEvent(AnalyticsEvent.journalPinSet));
       }
       emit(JournalGateSuccess(isReset: isReset));
     } on ApiException catch (e) {
@@ -212,9 +214,9 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
       if (emit.isDone) return;
       unawaited(
         _analytics.logEvent(
-          AnalyticsEvents.journalUnlock,
+          AnalyticsEvent.journalUnlock,
           parameters: {
-            AnalyticsEvents.paramSuccess: AnalyticsEvents.flag(value: true),
+            AnalyticsParam.success: const AnalyticsValue.flag(value: true),
           },
         ),
       );
@@ -223,21 +225,22 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
       if (emit.isDone) return;
       unawaited(
         _analytics.logEvent(
-          AnalyticsEvents.journalUnlock,
+          AnalyticsEvent.journalUnlock,
           parameters: {
-            AnalyticsEvents.paramSuccess: AnalyticsEvents.flag(value: false),
+            AnalyticsParam.success: const AnalyticsValue.flag(value: false),
             // Derived from the backend's countdown rather than tallied here:
             // the counter is server-side and survives a restart, so a local
             // tally would reset and under-report. Absent (e.g. on the locking
             // response) means "unknown", not zero.
             if (e.attemptsLeft case final left?)
-              AnalyticsEvents.paramFailCount:
-                  AppConstants.journalPinMaxWrongAttempts - left,
+              AnalyticsParam.failCount: AnalyticsValue.count(
+                AppConstants.journalPinMaxWrongAttempts - left,
+              ),
           },
         ),
       );
       if (e.isLocked) {
-        unawaited(_analytics.logEvent(AnalyticsEvents.journalLocked3h));
+        unawaited(_analytics.logEvent(AnalyticsEvent.journalLocked3h));
         _startLockCountdown(e.lockedUntil ?? DateTime.now().toUtc(), emit);
         return;
       }

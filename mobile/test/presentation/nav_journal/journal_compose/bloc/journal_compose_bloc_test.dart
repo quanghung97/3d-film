@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/analytics/analytics_events.dart';
+import 'package:lifelight/core/analytics/analytics_event.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/data/core/api_response.dart';
@@ -119,13 +119,10 @@ void main() {
       bloc.add(const JournalComposeEvent.saveRequested());
       await bloc.stream.firstWhere((s) => s.saveStatus.isSuccess);
 
-      expect(analytics.parametersOf(AnalyticsEvents.journalEntryCreate), {
-        AnalyticsEvents.paramEntryId: 'new-1',
+      expect(analytics.parametersOf(AnalyticsEvent.journalEntryCreate), {
+        'entry_id': 'new-1',
       });
-      expect(
-        analytics.names,
-        isNot(contains(AnalyticsEvents.journalEntryUpdate)),
-      );
+      expect(analytics.logged(AnalyticsEvent.journalEntryUpdate), isFalse);
       // Privacy: the entry's text must never reach analytics.
       _expectNoContent(analytics, 'Today was good.');
       _expectNoContent(analytics, 'My day');
@@ -147,13 +144,10 @@ void main() {
       bloc.add(const JournalComposeEvent.saveRequested());
       await bloc.stream.firstWhere((s) => s.saveStatus.isSuccess);
 
-      expect(analytics.parametersOf(AnalyticsEvents.journalEntryUpdate), {
-        AnalyticsEvents.paramEntryId: 'existing-1',
+      expect(analytics.parametersOf(AnalyticsEvent.journalEntryUpdate), {
+        'entry_id': 'existing-1',
       });
-      expect(
-        analytics.names,
-        isNot(contains(AnalyticsEvents.journalEntryCreate)),
-      );
+      expect(analytics.logged(AnalyticsEvent.journalEntryCreate), isFalse);
     });
 
     test('a delete fires journal_entry_delete with the uuid', () async {
@@ -166,8 +160,8 @@ void main() {
       bloc.add(const JournalComposeEvent.deleteRequested());
       await bloc.stream.firstWhere((s) => s.deleteStatus.isSuccess);
 
-      expect(analytics.parametersOf(AnalyticsEvents.journalEntryDelete), {
-        AnalyticsEvents.paramEntryId: 'doomed-1',
+      expect(analytics.parametersOf(AnalyticsEvent.journalEntryDelete), {
+        'entry_id': 'doomed-1',
       });
     });
 

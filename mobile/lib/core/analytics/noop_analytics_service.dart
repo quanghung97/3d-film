@@ -1,3 +1,7 @@
+import 'package:lifelight/core/analytics/analytics_event.dart';
+import 'package:lifelight/core/analytics/analytics_param.dart';
+import 'package:lifelight/core/analytics/analytics_user_property.dart';
+import 'package:lifelight/core/analytics/analytics_value.dart';
 import 'package:lifelight/core/analytics/i_analytics_service.dart';
 
 /// Records nothing.
@@ -10,5 +14,22 @@ class NoopAnalyticsService implements IAnalyticsService {
   const NoopAnalyticsService();
 
   @override
-  Future<void> logEvent(String name, {Map<String, Object>? parameters}) async {}
+  Future<void> logEvent(
+    AnalyticsEvent event, {
+    Map<AnalyticsParam, AnalyticsValue>? parameters,
+  }) async {}
+
+  @override
+  Future<void> logPurchase({
+    required String productId,
+    required String plan,
+    required double value,
+    required String currency,
+  }) async {}
+
+  @override
+  Future<void> setUserProperty(
+    AnalyticsUserProperty property,
+    AnalyticsValue? value,
+  ) async {}
 }
