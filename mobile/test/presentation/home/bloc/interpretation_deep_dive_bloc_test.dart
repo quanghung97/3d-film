@@ -25,62 +25,64 @@ void main() {
             streams.add(controller);
             return controller.stream;
           };
-        final bloc = InterpretationDeepDiveBloc(repository);
+        final summaryBloc = InterpretationDeepDiveBloc(
+          repository,
+          InterpretationDomain.summary,
+        );
+        final healthBloc = InterpretationDeepDiveBloc(
+          repository,
+          InterpretationDomain.health,
+        );
         addTearDown(() async {
-          await bloc.close();
+          await summaryBloc.close();
+          await healthBloc.close();
           for (final controller in streams) {
             await controller.close();
           }
         });
-        Future<void> dispatch(InterpretationDeepDiveEvent event) async {
+        Future<void> dispatch(
+          InterpretationDeepDiveBloc bloc,
+          InterpretationDeepDiveEvent event,
+        ) async {
           bloc.add(event);
           await Future<void>.delayed(Duration.zero);
         }
 
         final user = UserEntity.empty();
         await dispatch(
-          InterpretationDeepDiveEvent.started(
-            domain: InterpretationDomain.summary,
-            user: user,
-          ),
+          summaryBloc,
+          InterpretationDeepDiveEvent.started(user: user),
         );
         await dispatch(
-          InterpretationDeepDiveEvent.domainChanged(
-            domain: InterpretationDomain.health,
-            user: user,
-          ),
+          healthBloc,
+          InterpretationDeepDiveEvent.started(user: user),
         );
         streams[0].addError(const InterpretationStreamException('transport'));
         await Future<void>.delayed(Duration.zero);
-        expect(bloc.state.domain, InterpretationDomain.health);
-        expect(bloc.state.isBusy, isTrue);
+        expect(summaryBloc.state.status, AppBlocStatus.failure);
+        expect(healthBloc.state.isBusy, isTrue);
         expect(streams[1].hasListener, isTrue);
         await dispatch(
-          InterpretationDeepDiveEvent.domainChanged(
-            domain: InterpretationDomain.summary,
-            user: user,
-          ),
+          summaryBloc,
+          InterpretationDeepDiveEvent.started(user: user, isRetry: true),
         );
-        expect(bloc.state.status, AppBlocStatus.loading);
+        expect(summaryBloc.state.status, AppBlocStatus.loading);
         expect(streams, hasLength(3));
         await dispatch(
-          InterpretationDeepDiveEvent.refreshed(
-            domain: InterpretationDomain.summary,
-            user: user,
-          ),
+          summaryBloc,
+          InterpretationDeepDiveEvent.refreshed(user: user),
         );
         expect(streams, hasLength(4));
         await dispatch(
-          InterpretationDeepDiveEvent.refreshed(
-            domain: InterpretationDomain.summary,
-            user: user,
-          ),
+          summaryBloc,
+          InterpretationDeepDiveEvent.refreshed(user: user),
         );
         expect(streams[2].hasListener, isFalse);
         expect(streams[1].hasListener, isTrue);
         expect(streams[3].hasListener, isFalse);
         expect(streams[4].hasListener, isTrue);
-        await bloc.close();
+        await summaryBloc.close();
+        await healthBloc.close();
         expect(streams.every((controller) => !controller.hasListener), isTrue);
       },
     );
@@ -101,24 +103,29 @@ void main() {
                     StreamController<InterpretationStreamEvent>())
                 .stream;
           };
-        final bloc = InterpretationDeepDiveBloc(repository);
+        final summaryBloc = InterpretationDeepDiveBloc(
+          repository,
+          InterpretationDomain.summary,
+        );
+        final careerBloc = InterpretationDeepDiveBloc(
+          repository,
+          InterpretationDomain.career,
+        );
         addTearDown(() async {
-          await bloc.close();
+          await summaryBloc.close();
+          await careerBloc.close();
           for (final controller in controllers.values) {
             await controller.close();
           }
         });
-        Future<void> select(InterpretationDomain domain) async {
+        Future<void> load(InterpretationDeepDiveBloc bloc) async {
           bloc.add(
-            InterpretationDeepDiveEvent.domainChanged(
-              domain: domain,
-              user: UserEntity.empty(),
-            ),
+            InterpretationDeepDiveEvent.started(user: UserEntity.empty()),
           );
           await Future<void>.delayed(Duration.zero);
         }
 
-        await select(InterpretationDomain.summary);
+        await load(summaryBloc);
         controllers[InterpretationDomain.summary]!.add(
           const InterpretationTextDeltaStreamEvent(
             sequence: 1,
@@ -126,7 +133,7 @@ void main() {
           ),
         );
         await Future<void>.delayed(Duration.zero);
-        await select(InterpretationDomain.career);
+        await load(careerBloc);
         expect(controllers[InterpretationDomain.summary]!.hasListener, isTrue);
         controllers[InterpretationDomain.summary]!.add(
           const InterpretationTextDeltaStreamEvent(
@@ -135,12 +142,9 @@ void main() {
           ),
         );
         await Future<void>.delayed(Duration.zero);
-        expect(bloc.state.domain, InterpretationDomain.career);
-        expect(bloc.state.streamingContent, isEmpty);
-        await select(InterpretationDomain.summary);
-        expect(bloc.state.streamingContent, 'Partial reading');
-        expect(bloc.state.isBusy, isTrue);
-        await select(InterpretationDomain.career);
+        expect(careerBloc.state.streamingContent, isEmpty);
+        expect(summaryBloc.state.streamingContent, 'Partial reading');
+        expect(summaryBloc.state.isBusy, isTrue);
         controllers[InterpretationDomain.summary]!.add(
           InterpretationDoneStreamEvent(
             sequence: 3,
@@ -148,12 +152,10 @@ void main() {
           ),
         );
         await Future<void>.delayed(Duration.zero);
-        expect(bloc.state.domain, InterpretationDomain.career);
-        expect(bloc.state.isBusy, isTrue);
+        expect(careerBloc.state.isBusy, isTrue);
         expect(controllers[InterpretationDomain.career]!.hasListener, isTrue);
-        await select(InterpretationDomain.summary);
-        expect(bloc.state.streamingContent, 'Summary reading');
-        expect(bloc.state.status, AppBlocStatus.success);
+        expect(summaryBloc.state.content, 'Summary reading');
+        expect(summaryBloc.state.status, AppBlocStatus.success);
         expect(calls, [
           InterpretationDomain.summary,
           InterpretationDomain.career,
@@ -173,43 +175,49 @@ void main() {
           ..streamFactory = (domain) => domain == InterpretationDomain.summary
               ? first.stream
               : latest.stream;
-        final bloc = InterpretationDeepDiveBloc(repository);
-        bloc.add(
-          InterpretationDeepDiveEvent.started(
-            domain: InterpretationDomain.summary,
-            user: UserEntity.empty(),
-          ),
+        final summaryBloc = InterpretationDeepDiveBloc(
+          repository,
+          InterpretationDomain.summary,
+        );
+        final healthBloc = InterpretationDeepDiveBloc(
+          repository,
+          InterpretationDomain.health,
+        );
+        final careerBloc = InterpretationDeepDiveBloc(
+          repository,
+          InterpretationDomain.career,
+        );
+        summaryBloc.add(
+          InterpretationDeepDiveEvent.started(user: UserEntity.empty()),
         );
         await Future<void>.delayed(Duration.zero);
-        bloc.add(
-          InterpretationDeepDiveEvent.domainChanged(
-            domain: InterpretationDomain.health,
-            user: UserEntity.empty(),
-          ),
+        healthBloc.add(
+          InterpretationDeepDiveEvent.started(user: UserEntity.empty()),
         );
         await Future<void>.delayed(Duration.zero);
-        bloc.add(
-          InterpretationDeepDiveEvent.domainChanged(
-            domain: InterpretationDomain.career,
-            user: UserEntity.empty(),
-          ),
+        careerBloc.add(
+          InterpretationDeepDiveEvent.started(user: UserEntity.empty()),
         );
         await Future<void>.delayed(Duration.zero);
         cancelGate.complete();
         await Future<void>.delayed(Duration.zero);
-        expect(bloc.state.domain, InterpretationDomain.career);
-        await bloc.close();
+        expect(careerBloc.state.isBusy, isTrue);
+        await summaryBloc.close();
+        await healthBloc.close();
+        await careerBloc.close();
         await first.close();
         await latest.close();
       },
     );
     test('loads a selected domain and exposes the generated content', () async {
-      final bloc = InterpretationDeepDiveBloc(_FakeInterpretationRepository());
+      final bloc = InterpretationDeepDiveBloc(
+        _FakeInterpretationRepository(),
+        InterpretationDomain.career,
+      );
 
       final settled = _waitForSettledState(bloc);
       bloc.add(
         const InterpretationDeepDiveEvent.started(
-          domain: InterpretationDomain.career,
           user: UserEntity(
             readingVoice: ReadingVoiceEnum.beginnerFriendly,
             readingLength: ReadingDepthEnum.brief,
@@ -223,7 +231,7 @@ void main() {
       await settled;
 
       expect(bloc.state.status, AppBlocStatus.success);
-      expect(bloc.state.domain, InterpretationDomain.career);
+      expect(bloc.state.interpretation?.domain, InterpretationDomain.career);
       await bloc.close();
     });
 
@@ -233,15 +241,11 @@ void main() {
         final bloc = InterpretationDeepDiveBloc(
           _FakeInterpretationRepository()
             ..failure = ApiException.customError(errorMessage: 'boom'),
+          InterpretationDomain.health,
         );
 
         final settled = _waitForSettledState(bloc);
-        bloc.add(
-          InterpretationDeepDiveEvent.started(
-            domain: InterpretationDomain.health,
-            user: UserEntity.empty(),
-          ),
-        );
+        bloc.add(InterpretationDeepDiveEvent.started(user: UserEntity.empty()));
         await settled;
 
         expect(bloc.state.status, AppBlocStatus.failure);
@@ -249,50 +253,60 @@ void main() {
       },
     );
 
-    test('ignores an older response after the user switches domains', () async {
-      final firstGate = Completer<void>();
+    test('ignores an older response after a retry starts', () async {
+      final streams = <StreamController<InterpretationStreamEvent>>[];
       final repository = _FakeInterpretationRepository()
-        ..pendingByDomain[InterpretationDomain.health] = firstGate.future;
-      final bloc = InterpretationDeepDiveBloc(repository);
-
-      bloc.add(
-        InterpretationDeepDiveEvent.started(
-          domain: InterpretationDomain.health,
-          user: UserEntity.empty(),
-        ),
+        ..streamFactory = (_) {
+          final controller = StreamController<InterpretationStreamEvent>();
+          streams.add(controller);
+          return controller.stream;
+        };
+      final bloc = InterpretationDeepDiveBloc(
+        repository,
+        InterpretationDomain.health,
       );
+      addTearDown(() async {
+        await bloc.close();
+        for (final stream in streams) {
+          await stream.close();
+        }
+      });
+
+      bloc.add(InterpretationDeepDiveEvent.started(user: UserEntity.empty()));
       await Future<void>.delayed(Duration.zero);
       bloc.add(
         InterpretationDeepDiveEvent.started(
-          domain: InterpretationDomain.career,
           user: UserEntity.empty(),
+          isRetry: true,
         ),
       );
-      await _waitForSettledState(bloc);
-
-      firstGate.complete();
+      await Future<void>.delayed(Duration.zero);
+      streams.first.add(
+        InterpretationDoneStreamEvent(
+          sequence: 1,
+          interpretation: _interpretation(InterpretationDomain.career),
+        ),
+      );
       await Future<void>.delayed(Duration.zero);
 
-      expect(bloc.state.domain, InterpretationDomain.career);
-      await bloc.close();
+      expect(bloc.state.isBusy, isTrue);
+      expect(bloc.state.interpretation, isNull);
     });
 
     test('renders text deltas before the stream completes', () async {
       final streamController = StreamController<InterpretationStreamEvent>();
       final repository = _FakeInterpretationRepository()
         ..streamController = streamController;
-      final bloc = InterpretationDeepDiveBloc(repository);
+      final bloc = InterpretationDeepDiveBloc(
+        repository,
+        InterpretationDomain.summary,
+      );
       addTearDown(() async {
         await streamController.close();
         await bloc.close();
       });
 
-      bloc.add(
-        InterpretationDeepDiveEvent.started(
-          domain: InterpretationDomain.summary,
-          user: UserEntity.empty(),
-        ),
-      );
+      bloc.add(InterpretationDeepDiveEvent.started(user: UserEntity.empty()));
       await Future<void>.delayed(Duration.zero);
       expect(bloc.state.isBusy, isTrue);
 
@@ -316,7 +330,7 @@ void main() {
       await _waitForSettledState(bloc);
 
       expect(bloc.state.status, AppBlocStatus.success);
-      expect(bloc.state.streamingContent, 'Summary reading');
+      expect(bloc.state.content, 'Summary reading');
     });
   });
 }

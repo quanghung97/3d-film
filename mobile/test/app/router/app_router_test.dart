@@ -7,6 +7,8 @@ import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/domain/notification/entities/notification_permission_state.dart';
+import 'package:lifelight/domain/notification/i_notification_permission_manager.dart';
 import 'package:lifelight/core/iap/i_iap_service.dart';
 import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
@@ -14,6 +16,7 @@ import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
@@ -24,6 +27,12 @@ import 'package:lifelight/domain/conversation/entities/create_conversation_input
 import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_turn_page.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
+import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation_stream_event.dart';
 import 'package:lifelight/domain/interpretation/i_interpretation_repository.dart';
@@ -43,8 +52,10 @@ import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/c
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
+import 'package:lifelight/presentation/notification/cubit/notification_status_cubit.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
+import 'package:lifelight/presentation/synastry/bloc/synastry_letters_bloc.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 import 'package:lifelight/presentation/paywall/keys/paywall_key.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
@@ -365,7 +376,7 @@ void main() {
     // `extra` at all, and the builder's cast would throw — so the route
     // carries its own redirect. `_redirectFor` only runs the router's
     // TOP-level redirect, so read this route's own redirect directly.
-    final shell = router.configuration.routes.whereType<ShellRoute>().single;
+    final shell = _shellContaining(router, Routes.journalDetail);
     final detail = shell.routes.whereType<GoRoute>().firstWhere(
       (route) => route.path == Routes.journalDetail,
     );
@@ -388,7 +399,7 @@ void main() {
     addTearDown(authBloc.close);
     addTearDown(router.dispose);
 
-    final shell = router.configuration.routes.whereType<ShellRoute>().single;
+    final shell = _shellContaining(router, Routes.journalDetail);
     final childPaths = shell.routes
         .whereType<GoRoute>()
         .map((route) => route.path)
@@ -469,6 +480,12 @@ void main() {
   );
 }
 
+ShellRoute _shellContaining(GoRouter router, String path) =>
+    router.configuration.routes.whereType<ShellRoute>().singleWhere(
+      (shell) =>
+          shell.routes.whereType<GoRoute>().any((route) => route.path == path),
+    );
+
 const _legacyAskReadReplyLocation = '/ask-read-reply/turn-1';
 const _conversationListPath = '/conversations';
 const _conversationDraftPath = '/conversations/new';
@@ -540,6 +557,12 @@ void _registerNotificationBadgeCubit() {
   sl.registerFactory<NotificationBadgeCubit>(
     () => NotificationBadgeCubit(_UnreadNotificationRepository()),
   );
+  sl.registerFactory<NotificationStatusCubit>(
+    () => NotificationStatusCubit(
+      _GrantedNotificationPermissionManager(),
+      _UnreadNotificationRepository(),
+    ),
+  );
   // Home's rectification CTA resolves its own cubit, so every route test
   // that lands on Home needs one bound — the card is built as soon as the
   // Home tab mounts, before any tap.
@@ -551,8 +574,16 @@ void _registerNotificationBadgeCubit() {
   sl.registerFactory<HomeTransitBloc>(
     () => HomeTransitBloc(FakeTransitRepository()),
   );
-  sl.registerFactory<InterpretationDeepDiveBloc>(
-    () => InterpretationDeepDiveBloc(_RouterInterpretationRepository()),
+  sl.registerFactoryParam<
+    InterpretationDeepDiveBloc,
+    InterpretationDomain,
+    void
+  >(
+    (domain, _) =>
+        InterpretationDeepDiveBloc(_RouterInterpretationRepository(), domain),
+  );
+  sl.registerFactory<SynastryLettersBloc>(
+    () => SynastryLettersBloc(_EmptySynastryRepository()),
   );
 }
 
@@ -783,6 +814,54 @@ final class _UnreadNotificationRepository
 
   @override
   Future<void> markRead(String notificationId) => throw UnimplementedError();
+}
+
+final class _GrantedNotificationPermissionManager
+    implements INotificationPermissionManager {
+  @override
+  Future<NotificationPermissionState> getNotificationPermission() async =>
+      NotificationPermissionState.authorized;
+
+  @override
+  Future<void> openNotificationSettings() async {}
+
+  @override
+  Future<NotificationPermissionState> requestNotificationPermission() async =>
+      NotificationPermissionState.authorized;
+}
+
+final class _EmptySynastryRepository implements ISynastryRepository {
+  @override
+  Future<List<SynastryProfile>> getProfiles() async => const [];
+
+  @override
+  Future<SynastryTurnPage> getTurns({int page = 1, int limit = 20}) async =>
+      const SynastryTurnPage(turns: [], hasNextPage: false);
+
+  @override
+  Future<SynastryProfile> createProfile(CreateSynastryProfile input) =>
+      throw UnimplementedError();
+
+  @override
+  Future<SynastryTurn> getTurn(String turnId) => throw UnimplementedError();
+
+  @override
+  Future<SynastryWallet> getWallet() => throw UnimplementedError();
+
+  @override
+  Future<SynastryTurn> openTurn(String turnId) => throw UnimplementedError();
+
+  @override
+  Stream<SynastryStreamEvent> streamTurn(String turnId, {int after = 0}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<SynastryTurn> submitTurn({
+    required String profileId,
+    required SynastryRelationshipIntent relationshipIntent,
+    AstrologyMode astrologyMode = AstrologyMode.western,
+    SynastryWindowPreset windowPreset = SynastryWindowPreset.threeYears,
+  }) => throw UnimplementedError();
 }
 
 final class _UnusedPaymentRepository implements IPaymentRepository {

@@ -72,6 +72,7 @@ class PreferencesSection extends StatelessWidget {
                 // ),
 
                 SettingsTile(
+                  key: NavProfileKey.languagePreferenceTile,
                   title: l10n.settingsLanguageTitle,
                   subtitle: AppLanguageManager.mapLanguageCodeToName(
                     selectedLanguage,

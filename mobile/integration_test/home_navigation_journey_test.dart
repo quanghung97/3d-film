@@ -13,6 +13,7 @@ import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
+import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
@@ -42,12 +43,12 @@ import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
+import 'package:lifelight/presentation/nav_home/home_screen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/home_page_view.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
-import 'package:lifelight/presentation/nav_home/home_screen.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
@@ -129,6 +130,34 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('opens the language selector from Profile settings', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.profile.name)),
+    );
+    await tester.pumpAndSettle();
+
+    final languagePreference = find.byKey(NavProfileKey.languagePreferenceTile);
+    await tester.ensureVisible(languagePreference);
+    await tester.tap(languagePreference);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(NavProfileKey.languageSheet), findsOneWidget);
+    expect(
+      find.byKey(
+        NavProfileKey.languageSelectionIndicator(
+          AppLanguageManager.defaultLanguageCode,
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('reaches the rectification flow from the Home CTA', (
     tester,
   ) async {
@@ -142,7 +171,7 @@ void main() {
             create: (_) =>
                 sl<HomeTransitBloc>()
                   ..add(const HomeTransitEvent.started(AstrologyMode.western)),
-            child: const Scaffold(body: HomeScreen()),
+            child: Scaffold(body: _testHomeScreen()),
           ),
         ),
         GoRoute(
@@ -227,12 +256,7 @@ Widget _harness() {
                 ),
                 child: BlocProvider<JournalListBloc>(
                   create: (_) => JournalListBloc(_EmptyJournalRepository()),
-                  child: BlocProvider<InterpretationDeepDiveBloc>(
-                    create: (_) => InterpretationDeepDiveBloc(
-                      _EmptyInterpretationRepository(),
-                    ),
-                    child: const HomePageView(),
-                  ),
+                  child: const HomePageView(),
                 ),
               ),
             ),
@@ -261,6 +285,16 @@ void _ensureHomeRegistrations() {
       () => HomeTransitBloc(FakeTransitRepository()),
     );
   }
+  if (!sl.isRegistered<InterpretationDeepDiveBloc>()) {
+    sl.registerFactoryParam<
+      InterpretationDeepDiveBloc,
+      InterpretationDomain,
+      void
+    >(
+      (domain, _) =>
+          InterpretationDeepDiveBloc(_EmptyInterpretationRepository(), domain),
+    );
+  }
   if (!sl.isRegistered<RectificationEntryCubit>()) {
     sl.registerFactory<RectificationEntryCubit>(
       () => RectificationEntryCubit(FakeRectificationRepository()),
@@ -284,6 +318,19 @@ void _ensureHomeRegistrations() {
   if (!sl.isRegistered<IJournalRepository>()) {
     sl.registerLazySingleton<IJournalRepository>(_EmptyJournalRepository.new);
   }
+}
+
+Widget _testHomeScreen() {
+  final repository = _EmptyInterpretationRepository();
+  final blocs = {
+    for (final domain in InterpretationDomain.values)
+      domain: InterpretationDeepDiveBloc(repository, domain),
+  };
+
+  return HomeScreen(
+    deepDiveBlocs: blocs,
+    currentDomainNotifider: ValueNotifier(InterpretationDomain.summary),
+  );
 }
 
 final class _EmptyConversationRepository

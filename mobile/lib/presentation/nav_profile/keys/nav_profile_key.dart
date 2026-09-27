@@ -3,6 +3,21 @@ import 'package:flutter/foundation.dart';
 /// Widget test keys for the `nav_profile` feature. One key utility per
 /// feature — see `.agents/rules/testing.md`.
 abstract final class NavProfileKey {
+  // -- language preference -------------------------------------------------
+  static const languagePreferenceTile = ValueKey<String>(
+    'profile.languagePreferenceTile',
+  );
+  static const languageSheet = ValueKey<String>('profile.languageSheet');
+
+  static ValueKey<String> languageOption(String code) =>
+      ValueKey<String>('profile.languageOption.$code');
+
+  static ValueKey<String> languageSurface(String code) =>
+      ValueKey<String>('profile.languageSurface.$code');
+
+  static ValueKey<String> languageSelectionIndicator(String code) =>
+      ValueKey<String>('profile.languageSelectionIndicator.$code');
+
   // -- astrology system preference ------------------------------------------
   static const astrologySystemSheet = ValueKey<String>(
     'profile.astrologySystemSheet',

@@ -756,56 +756,68 @@ Widget _harness(
   IInterpretationRepository? interpretationRepository,
   IJournalRepository? journalRepository,
   INotificationRepository? notificationRepository,
-}) => ScreenUtilPlusInit(
-  designSize: const Size(390, 844),
-  builder: (context, _) => MaterialApp(
-    // The profile tab reads strings through the global `l10n` getter, which
-    // resolves off the root navigator's context.
-    navigatorKey: rootNavigatorKey,
-    theme: AppTheme.western,
-    locale: const Locale('en'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: BlocProvider<ConversationListBloc>(
-      create: (_) => ConversationListBloc(
-        _EmptyConversationRepository(),
-        _EmptyConversationListCache(),
-        'test-user',
-      )..add(const ConversationListEvent.started()),
-      child: BlocProvider<AuthBloc>(
-        create: (_) => user == null ? TestAuthBloc() : TestAuthBloc(user: user),
-        // The profile tab listens to the language bloc, so every tab that the
-        // page view can reach needs it in scope.
-        child: BlocProvider<AppLanguageBloc>(
-          create: (_) => testAppLanguageBloc(),
-          child: BlocProvider<NotificationBadgeCubit>(
-            create: (_) => NotificationBadgeCubit(
-              notificationRepository ??
-                  _EmptyNotificationRepository(unreadCount),
-            )..load(),
-            // The journal tab's in-tab shell reads both of these from the same
-            // ancestor position `HomePageView`'s ShellRoute provides them in
-            // production (see `app_router.dart`); an always-unlocked probe
-            // keeps this suite decoupled from Flow G's own gate tests.
-            child: MultiBlocProvider(
-              providers: [
-                BlocProvider<JournalGateBloc>(
-                  create: (_) => JournalGateBloc(
-                    journalRepository ?? _UnlockedJournalRepository(),
-                    _UnusedSocialAuthService(),
-                    TestAuthBloc(),
-                    FakeAnalyticsService(),
+}) {
+  if (sl.isRegistered<InterpretationDeepDiveBloc>()) {
+    sl.unregister<InterpretationDeepDiveBloc>();
+  }
+  sl.registerFactoryParam<
+    InterpretationDeepDiveBloc,
+    InterpretationDomain,
+    void
+  >(
+    (domain, _) => InterpretationDeepDiveBloc(
+      interpretationRepository ?? _NoReadingInterpretationRepository(),
+      domain,
+    ),
+  );
+
+  return ScreenUtilPlusInit(
+    designSize: const Size(390, 844),
+    builder: (context, _) => MaterialApp(
+      // The profile tab reads strings through the global `l10n` getter, which
+      // resolves off the root navigator's context.
+      navigatorKey: rootNavigatorKey,
+      theme: AppTheme.western,
+      locale: const Locale('en'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: BlocProvider<ConversationListBloc>(
+        create: (_) => ConversationListBloc(
+          _EmptyConversationRepository(),
+          _EmptyConversationListCache(),
+          'test-user',
+        )..add(const ConversationListEvent.started()),
+        child: BlocProvider<AuthBloc>(
+          create: (_) =>
+              user == null ? TestAuthBloc() : TestAuthBloc(user: user),
+          // The profile tab listens to the language bloc, so every tab that the
+          // page view can reach needs it in scope.
+          child: BlocProvider<AppLanguageBloc>(
+            create: (_) => testAppLanguageBloc(),
+            child: BlocProvider<NotificationBadgeCubit>(
+              create: (_) => NotificationBadgeCubit(
+                notificationRepository ??
+                    _EmptyNotificationRepository(unreadCount),
+              )..load(),
+              // The journal tab's in-tab shell reads both of these from the same
+              // ancestor position `HomePageView`'s ShellRoute provides them in
+              // production (see `app_router.dart`); an always-unlocked probe
+              // keeps this suite decoupled from Flow G's own gate tests.
+              child: MultiBlocProvider(
+                providers: [
+                  BlocProvider<JournalGateBloc>(
+                    create: (_) => JournalGateBloc(
+                      journalRepository ?? _UnlockedJournalRepository(),
+                      _UnusedSocialAuthService(),
+                      TestAuthBloc(),
+                      FakeAnalyticsService(),
+                    ),
                   ),
-                ),
-                BlocProvider<JournalListBloc>(
-                  create: (_) => JournalListBloc(_UnlockedJournalRepository()),
-                ),
-              ],
-              child: BlocProvider<InterpretationDeepDiveBloc>(
-                create: (_) => InterpretationDeepDiveBloc(
-                  interpretationRepository ??
-                      _NoReadingInterpretationRepository(),
-                ),
+                  BlocProvider<JournalListBloc>(
+                    create: (_) =>
+                        JournalListBloc(_UnlockedJournalRepository()),
+                  ),
+                ],
                 child: child,
               ),
             ),
@@ -813,8 +825,8 @@ Widget _harness(
         ),
       ),
     ),
-  ),
-);
+  );
+}
 
 /// Stand-ins for the CTA's four destinations, so each can be asserted
 /// without composing that flow's blocs.
@@ -831,7 +843,8 @@ GoRouter _rectificationRouter() => GoRouter(
   routes: [
     GoRoute(
       path: '/home',
-      builder: (context, state) => const Scaffold(body: HomeScreen()),
+      builder: (context, state) =>
+          Scaffold(body: _testHomeScreen(_NoReadingInterpretationRepository())),
     ),
     GoRoute(
       path: Routes.rectification,
@@ -858,7 +871,8 @@ GoRouter _notificationRouter() => GoRouter(
   routes: [
     GoRoute(
       path: '/home',
-      builder: (context, state) => const Scaffold(body: HomeScreen()),
+      builder: (context, state) =>
+          Scaffold(body: _testHomeScreen(_NoReadingInterpretationRepository())),
     ),
     GoRoute(
       path: Routes.notifications,
@@ -866,6 +880,18 @@ GoRouter _notificationRouter() => GoRouter(
     ),
   ],
 );
+
+Widget _testHomeScreen(IInterpretationRepository repository) {
+  final blocs = {
+    for (final domain in InterpretationDomain.values)
+      domain: InterpretationDeepDiveBloc(repository, domain),
+  };
+
+  return HomeScreen(
+    deepDiveBlocs: blocs,
+    currentDomainNotifider: ValueNotifier(InterpretationDomain.summary),
+  );
+}
 
 /// Routed variant of [_harness] for the tabs that navigate away from Home.
 Widget _routedHarness(

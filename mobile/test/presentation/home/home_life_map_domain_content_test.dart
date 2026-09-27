@@ -39,13 +39,10 @@ void main() {
   testWidgets('keeps the card background behind the life-map content', (
     tester,
   ) async {
-    final bloc = InterpretationDeepDiveBloc(_FakeInterpretationRepository())
-      ..add(
-        InterpretationDeepDiveEvent.started(
-          domain: InterpretationDomain.summary,
-          user: UserEntity.empty(),
-        ),
-      );
+    final bloc = InterpretationDeepDiveBloc(
+      _FakeInterpretationRepository(),
+      InterpretationDomain.summary,
+    )..add(InterpretationDeepDiveEvent.started(user: UserEntity.empty()));
     addTearDown(bloc.close);
 
     await tester.pumpWidget(
@@ -58,7 +55,10 @@ void main() {
           home: Scaffold(
             body: BlocProvider.value(
               value: bloc,
-              child: const HomeLifeMapDomainContent(),
+              child: HomeLifeMapDomainContent(
+                interpretationDeepDiveBloc: bloc,
+                onRetry: () {},
+              ),
             ),
           ),
         ),
@@ -85,15 +85,10 @@ void main() {
   testWidgets('scrolls long Markdown with fixed decorative ends', (
     tester,
   ) async {
-    final bloc =
-        InterpretationDeepDiveBloc(
-          _FakeInterpretationRepository(longContent: true),
-        )..add(
-          InterpretationDeepDiveEvent.started(
-            domain: InterpretationDomain.summary,
-            user: UserEntity.empty(),
-          ),
-        );
+    final bloc = InterpretationDeepDiveBloc(
+      _FakeInterpretationRepository(longContent: true),
+      InterpretationDomain.summary,
+    )..add(InterpretationDeepDiveEvent.started(user: UserEntity.empty()));
     addTearDown(bloc.close);
     final controller = ScrollController();
     addTearDown(controller.dispose);
@@ -109,7 +104,10 @@ void main() {
               value: bloc,
               child: SingleChildScrollView(
                 controller: controller,
-                child: const HomeLifeMapDomainContent(),
+                child: HomeLifeMapDomainContent(
+                  interpretationDeepDiveBloc: bloc,
+                  onRetry: () {},
+                ),
               ),
             ),
           ),
@@ -157,13 +155,10 @@ void main() {
       InterpretationApi(dio),
       InterpretationStreamDataSource(dio),
     );
-    final bloc = InterpretationDeepDiveBloc(repository)
-      ..add(
-        InterpretationDeepDiveEvent.started(
-          domain: InterpretationDomain.summary,
-          user: UserEntity.empty(),
-        ),
-      );
+    final bloc = InterpretationDeepDiveBloc(
+      repository,
+      InterpretationDomain.summary,
+    )..add(InterpretationDeepDiveEvent.started(user: UserEntity.empty()));
     addTearDown(
       () => tester.runAsync(() async {
         dio.close(force: true);
@@ -182,7 +177,10 @@ void main() {
           home: Scaffold(
             body: BlocProvider.value(
               value: bloc,
-              child: const HomeLifeMapDomainContent(),
+              child: HomeLifeMapDomainContent(
+                interpretationDeepDiveBloc: bloc,
+                onRetry: () {},
+              ),
             ),
           ),
         ),
@@ -355,13 +353,10 @@ void lifeMapStreamingIndicatorJourneyTests() {
       final repository = _FakeInterpretationRepository()
         ..streamFactory = (_) => events.stream;
       final user = UserEntity.empty();
-      final bloc = InterpretationDeepDiveBloc(repository)
-        ..add(
-          InterpretationDeepDiveEvent.started(
-            domain: InterpretationDomain.summary,
-            user: user,
-          ),
-        );
+      final bloc = InterpretationDeepDiveBloc(
+        repository,
+        InterpretationDomain.summary,
+      )..add(InterpretationDeepDiveEvent.started(user: user));
       addTearDown(() async {
         await bloc.close();
         await events.close();
@@ -377,7 +372,10 @@ void lifeMapStreamingIndicatorJourneyTests() {
             home: Scaffold(
               body: BlocProvider.value(
                 value: bloc,
-                child: const HomeLifeMapDomainContent(),
+                child: HomeLifeMapDomainContent(
+                  interpretationDeepDiveBloc: bloc,
+                  onRetry: () {},
+                ),
               ),
             ),
           ),
@@ -449,15 +447,18 @@ void lifeMapTabSwitchTests() {
                   StreamController<InterpretationStreamEvent>())
               .stream;
         };
-      final bloc = InterpretationDeepDiveBloc(repository)
-        ..add(
-          InterpretationDeepDiveEvent.started(
-            domain: InterpretationDomain.summary,
-            user: user,
-          ),
-        );
+      final summaryBloc = InterpretationDeepDiveBloc(
+        repository,
+        InterpretationDomain.summary,
+      )..add(InterpretationDeepDiveEvent.started(user: user));
+      final healthBloc = InterpretationDeepDiveBloc(
+        repository,
+        InterpretationDomain.health,
+      );
+      var currentDomain = InterpretationDomain.summary;
       addTearDown(() async {
-        await bloc.close();
+        await summaryBloc.close();
+        await healthBloc.close();
         await auth.close();
         for (final controller in controllers.values) {
           await controller.close();
@@ -472,23 +473,26 @@ void lifeMapTabSwitchTests() {
             supportedLocales: AppLocalizations.supportedLocales,
             theme: AppTheme.western,
             home: MultiBlocProvider(
-              providers: [
-                BlocProvider<AuthBloc>.value(value: auth),
-                BlocProvider.value(value: bloc),
-              ],
+              providers: [BlocProvider<AuthBloc>.value(value: auth)],
               child: Scaffold(
                 body: SingleChildScrollView(
                   child: Column(
                     children: [
                       HomeLifeMapTabs(
-                        onTabChanged: (domain) => bloc.add(
-                          InterpretationDeepDiveEvent.domainChanged(
-                            domain: domain,
-                            user: user,
-                          ),
-                        ),
+                        currentDomain: currentDomain,
+                        onTabChanged: (domain) {
+                          currentDomain = domain;
+                          if (domain == InterpretationDomain.health) {
+                            healthBloc.add(
+                              InterpretationDeepDiveEvent.started(user: user),
+                            );
+                          }
+                        },
                       ),
-                      const HomeLifeMapDomainContent(),
+                      HomeLifeMapDomainContent(
+                        interpretationDeepDiveBloc: summaryBloc,
+                        onRetry: () {},
+                      ),
                     ],
                   ),
                 ),
@@ -518,17 +522,12 @@ void lifeMapTabSwitchTests() {
         InterpretationDoneStreamEvent(sequence: 2, interpretation: completed),
       );
       await tester.pump();
-      expect(bloc.state.domain, InterpretationDomain.health);
+      expect(currentDomain, InterpretationDomain.health);
       await tester.tap(
         find.byKey(HomeKey.lifeMapValues(InterpretationDomain.summary.name)),
       );
       await tester.pump();
-      expect(
-        tester
-            .widget<MarkdownBody>(find.byKey(AppStreamingMarkdownKey.body))
-            .data,
-        'Summary completed in background',
-      );
+      expect(summaryBloc.state.content, 'Summary completed in background');
       expect(calls, [
         InterpretationDomain.summary,
         InterpretationDomain.health,
