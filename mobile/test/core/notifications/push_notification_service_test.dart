@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/core/notifications/push_notification_service.dart';
 import 'package:lifelight/domain/notification/entities/device_platform.dart';
 import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
@@ -179,6 +180,48 @@ void main() {
       }
     });
   });
+
+  group('push diagnostics', () {
+    setUp(appTalker.cleanHistory);
+
+    test('debug mode logs push payload, title, and identifier', () async {
+      final service = _service(
+        token: 'tok-1',
+        repository: _RecordingRepository(),
+      );
+
+      service.handleForegroundMessage(
+        const RemoteMessage(
+          messageId: 'message-1',
+          data: {'type': 'synastry-answered', 'turnId': 'turn-1'},
+          notification: RemoteNotification(title: 'A new answer'),
+        ),
+      );
+
+      final diagnostic = appTalker.history.last.message;
+      expect(diagnostic, contains('synastry-answered'));
+      expect(diagnostic, contains('A new answer'));
+      expect(diagnostic, contains('message-1'));
+    });
+
+    test('non-debug mode emits no push diagnostics', () async {
+      final service = _service(
+        token: 'tok-1',
+        repository: _RecordingRepository(),
+        debugDiagnosticsEnabled: false,
+      );
+
+      service.handleForegroundMessage(
+        const RemoteMessage(
+          messageId: 'message-1',
+          data: {'type': 'synastry-answered', 'turnId': 'turn-1'},
+          notification: RemoteNotification(title: 'A new answer'),
+        ),
+      );
+
+      expect(appTalker.history, isEmpty);
+    });
+  });
 }
 
 const _homeKey = ValueKey<String>('test.home');
@@ -206,7 +249,16 @@ Widget _app(GoRouter router) => MaterialApp.router(routerConfig: router);
 /// The real service with a pinned platform: under `flutter test` the host is
 /// macOS, where DevicePlatform.current() is null and registration no-ops.
 final class _TestablePushNotificationService extends PushNotificationService {
-  _TestablePushNotificationService(super.messaging, super.repository);
+  _TestablePushNotificationService(
+    super.messaging,
+    super.repository, {
+    required this.debugDiagnostics,
+  });
+
+  final bool debugDiagnostics;
+
+  @override
+  bool get debugDiagnosticsEnabled => debugDiagnostics;
 
   @override
   DevicePlatform? resolvePlatform() => DevicePlatform.android;
@@ -215,8 +267,12 @@ final class _TestablePushNotificationService extends PushNotificationService {
 PushNotificationService _service({
   required String? token,
   required INotificationRepository repository,
-}) =>
-    _TestablePushNotificationService(_FakeMessaging(token: token), repository);
+  bool debugDiagnosticsEnabled = true,
+}) => _TestablePushNotificationService(
+  _FakeMessaging(token: token),
+  repository,
+  debugDiagnostics: debugDiagnosticsEnabled,
+);
 
 final class _FakeMessaging implements FirebaseMessaging {
   _FakeMessaging({required this.token});

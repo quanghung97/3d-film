@@ -46,6 +46,9 @@ class PushNotificationService implements INotificationPermissionManager {
   late final NotificationNavigationService? _navigationService;
   final Set<String> _activeMessageKeys = <String>{};
 
+  @visibleForTesting
+  bool get debugDiagnosticsEnabled => kDebugMode;
+
   StreamSubscription<String>? _tokenRefreshSub;
   StreamSubscription<RemoteMessage>? _onMessageSub;
   StreamSubscription<RemoteMessage>? _onMessageOpenedSub;
@@ -72,13 +75,13 @@ class PushNotificationService implements INotificationPermissionManager {
   /// Initializes FCM: requests authorization and subscribes to token refresh +
   /// foreground messages. Safe to call at bootstrap; never throws.
   Future<void> init() async {
-    // TEMP DEBUG (unconditional — not gated by kDebugMode — remove once the
-    // simulator push issue is diagnosed).
-    debugPrint('🔔 [PushInit] init() starting');
+    _debugLog(() => '🔔 [PushInit] init() starting');
     try {
       final settings = await _requestPermission();
-      debugPrint(
-        '🔔 [PushInit] permission status: ${settings?.authorizationStatus}',
+      _debugLog(
+        () =>
+            '🔔 [PushInit] permission status: '
+            '${settings?.authorizationStatus}',
       );
       _tokenRefreshSub = _messaging.onTokenRefresh.listen(
         _onTokenRefreshed,
@@ -88,7 +91,7 @@ class PushNotificationService implements INotificationPermissionManager {
       _onMessageSub = FirebaseMessaging.onMessage.listen(
         _onForegroundMessage,
         onError: (Object e, StackTrace st) {
-          debugPrint('🔔 [PushInit] onMessage STREAM ERROR: $e');
+          _debugLog(() => '🔔 [PushInit] onMessage STREAM ERROR: $e');
           appTalker.error('FCM onMessage stream error', e, st);
         },
       );
@@ -98,20 +101,21 @@ class PushNotificationService implements INotificationPermissionManager {
         onError: (Object e, StackTrace st) =>
             appTalker.error('FCM onMessageOpenedApp stream error', e, st),
       );
-      debugPrint('🔔 [PushInit] onMessage/onMessageOpenedApp listeners wired');
+      _debugLog(
+        () => '🔔 [PushInit] onMessage/onMessageOpenedApp listeners wired',
+      );
       // Tapped while the app was terminated: the launch message is delivered
       // once, here, instead of through the stream above.
       final initialMessage = await _messaging.getInitialMessage();
-      if (kDebugMode) {
-        appTalker.debug(
-          '[Push] getInitialMessage: '
-          '${initialMessage == null ? "none (not a cold-start tap)" : initialMessage.data}',
-        );
-      }
+      _debugLog(
+        () =>
+            '[Push] getInitialMessage: '
+            '${initialMessage == null ? "none (not a cold-start tap)" : initialMessage.data}',
+      );
       if (initialMessage != null) _routeFromMessage(initialMessage);
-      debugPrint('🔔 [PushInit] init() completed successfully');
+      _debugLog(() => '🔔 [PushInit] init() completed successfully');
     } on Exception catch (e, st) {
-      debugPrint('🔔 [PushInit] init() THREW: $e');
+      _debugLog(() => '🔔 [PushInit] init() THREW: $e');
       appTalker.error('Failed to init push notifications', e, st);
     }
   }
@@ -252,16 +256,13 @@ class PushNotificationService implements INotificationPermissionManager {
   void routeFromMessage(RemoteMessage message) => _routeFromMessage(message);
 
   void _routeFromMessage(RemoteMessage message) {
-    // TEMP DEBUG (unconditional — remove once diagnosed).
-    debugPrint('🔔 [PushRoute] _routeFromMessage fired, data=${message.data}');
     final location = NotificationRouteMapper.locationForPushData(message.data);
-    debugPrint('🔔 [PushRoute] resolved location=$location');
-    if (kDebugMode) {
-      appTalker.debug(
-        '[Push] tapped/launched: data=${message.data} '
-        '-> ${location ?? "no destination for this type"}',
-      );
-    }
+    _debugLog(
+      () =>
+          '[Push] tapped/launched: data=${message.data} '
+          'title=${message.notification?.title} id=${message.messageId} '
+          '-> ${location ?? "no destination for this type"}',
+    );
     if (location == null) return;
 
     final messageKey = _messageKey(message);
@@ -278,11 +279,7 @@ class PushNotificationService implements INotificationPermissionManager {
       }
       final navigationService = _navigationService;
       if (navigationService != null) {
-        if (kDebugMode) {
-          appTalker.debug(
-            '[Push] resolving stateful destination from $location',
-          );
-        }
+        _debugLog(() => '[Push] resolving stateful destination from $location');
         unawaited(
           navigationService
               .followPushData(context, message.data)
@@ -291,7 +288,7 @@ class PushNotificationService implements INotificationPermissionManager {
         return;
       }
 
-      if (kDebugMode) appTalker.debug('[Push] navigating to $location');
+      _debugLog(() => '[Push] navigating to $location');
       final router = GoRouter.of(context);
       if (router.state.uri.toString() == location) {
         _activeMessageKeys.remove(messageKey);
@@ -334,19 +331,18 @@ class PushNotificationService implements INotificationPermissionManager {
       _onForegroundMessage(message);
 
   void _onForegroundMessage(RemoteMessage message) {
-    // TEMP DEBUG (unconditional — remove once diagnosed).
-    debugPrint(
-      '🔔 [PushForeground] _onForegroundMessage FIRED, data=${message.data}, '
-      'notification.title=${message.notification?.title}',
+    _debugLog(
+      () =>
+          '[Push] foreground (app open): data=${message.data} — this never '
+          'navigates on its own; only a tap (see _routeFromMessage) does; '
+          'title=${message.notification?.title} id=${message.messageId}',
     );
-    if (kDebugMode) {
-      appTalker.debug(
-        '[Push] foreground (app open): data=${message.data} — this never '
-        'navigates on its own; only a tap (see _routeFromMessage) does',
-      );
-    }
     _showForegroundToast(message);
     _foregroundPushController.add(message.data);
+  }
+
+  void _debugLog(String Function() message) {
+    if (debugDiagnosticsEnabled) appTalker.debug(message());
   }
 
   void _showForegroundToast(RemoteMessage message) {

@@ -57,9 +57,12 @@ abstract class NetworkModule {
     );
     dio.interceptors.add(AcceptLanguageInterceptor(appLanguageManager));
     dio.interceptors.add(JournalLeaseInterceptor(journalLeaseStore));
-    if (kDebugMode) dio.interceptors.add(_logger());
+    if (debugDiagnosticsEnabled) dio.interceptors.add(_logger());
     return dio;
   }
+
+  @visibleForTesting
+  bool get debugDiagnosticsEnabled => kDebugMode;
 
   bool _canLog(RequestOptions request) =>
       !request.uri.path.contains('/journal/');
