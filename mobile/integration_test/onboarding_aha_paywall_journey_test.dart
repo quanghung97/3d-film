@@ -7,6 +7,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/iap/i_iap_service.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
@@ -224,11 +225,21 @@ final class _TestAuthBloc extends AuthBloc {
 }
 
 final class _TestPaywallBloc extends PaywallBloc {
-  _TestPaywallBloc() : super(_TestIapService(), _UnusedPaymentRepository());
+  _TestPaywallBloc()
+    : super(
+        _TestIapService(),
+        _UnusedPaymentRepository(),
+        const NoopAnalyticsService(),
+      );
 }
 
 final class _ProPaywallBloc extends PaywallBloc {
-  _ProPaywallBloc() : super(_TestIapService(), _ProPaymentRepository());
+  _ProPaywallBloc()
+    : super(
+        _TestIapService(),
+        _ProPaymentRepository(),
+        const NoopAnalyticsService(),
+      );
 }
 
 final class _ProPaymentRepository implements IPaymentRepository {

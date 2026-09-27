@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart';
 import 'package:lifelight/common/widgets/keys/app_loading_key.dart';
+import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
@@ -1722,7 +1723,7 @@ final class _FailingOnboardingRepository implements IOnboardingRepository {
 }
 
 OnboardingBloc _newOnboardingBloc(IOnboardingRepository repository) =>
-    OnboardingBloc(repository);
+    OnboardingBloc(repository, const NoopAnalyticsService());
 
 OnboardingSubmitResult _resultFor(
   OnboardingCheckpointSubmission submission, {

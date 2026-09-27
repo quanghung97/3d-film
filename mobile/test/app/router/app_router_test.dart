@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/core/analytics/i_analytics_service.dart';
+import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/notification/entities/notification_permission_state.dart';
@@ -556,6 +558,8 @@ Future<String?> _redirectFor(
 }
 
 void _registerNotificationBadgeCubit() {
+  // The Aha-moment route resolves the analytics seam to report Sheet 1 #6.
+  sl.registerLazySingleton<IAnalyticsService>(NoopAnalyticsService.new);
   sl.registerFactory<NotificationBadgeCubit>(
     () => NotificationBadgeCubit(_UnreadNotificationRepository()),
   );
@@ -581,8 +585,11 @@ void _registerNotificationBadgeCubit() {
     InterpretationDomain,
     void
   >(
-    (domain, _) =>
-        InterpretationDeepDiveBloc(_RouterInterpretationRepository(), domain),
+    (domain, _) => InterpretationDeepDiveBloc(
+      _RouterInterpretationRepository(),
+      domain,
+      const NoopAnalyticsService(),
+    ),
   );
   sl.registerFactory<SynastryLettersBloc>(
     () => SynastryLettersBloc(_EmptySynastryRepository()),
@@ -891,7 +898,12 @@ final class _UnusedPaymentRepository implements IPaymentRepository {
 }
 
 final class _TestPaywallBloc extends PaywallBloc {
-  _TestPaywallBloc() : super(_TestIapService(), _UnusedPaymentRepository());
+  _TestPaywallBloc()
+    : super(
+        _TestIapService(),
+        _UnusedPaymentRepository(),
+        const NoopAnalyticsService(),
+      );
 }
 
 final class _TestIapService implements IIapService {

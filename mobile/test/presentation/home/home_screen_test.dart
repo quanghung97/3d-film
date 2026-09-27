@@ -1,3 +1,4 @@
+import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -769,6 +770,7 @@ Widget _harness(
     (domain, _) => InterpretationDeepDiveBloc(
       interpretationRepository ?? _NoReadingInterpretationRepository(),
       domain,
+      const NoopAnalyticsService(),
     ),
   );
 
@@ -885,7 +887,11 @@ GoRouter _notificationRouter() => GoRouter(
 Widget _testHomeScreen(IInterpretationRepository repository) {
   final blocs = {
     for (final domain in InterpretationDomain.values)
-      domain: InterpretationDeepDiveBloc(repository, domain),
+      domain: InterpretationDeepDiveBloc(
+        repository,
+        domain,
+        const NoopAnalyticsService(),
+      ),
   };
 
   return HomeScreen(

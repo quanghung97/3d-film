@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
+import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_recommendation.dart';
@@ -72,7 +73,10 @@ void main() {
     final anchor = DateTime.now();
     repository.clock = () => anchor;
     await startAppliedSession(repository);
-    final bloc = RectificationSwapBloc(repository);
+    final bloc = RectificationSwapBloc(
+      repository,
+      const NoopAnalyticsService(),
+    );
     await tester.pumpWidget(_harness(bloc: bloc));
     bloc.add(const RectificationSwapEvent.started());
     await tester.pumpAndSettle();
@@ -94,7 +98,10 @@ void main() {
   testWidgets('tapping a row changes the local selection', (tester) async {
     final repository = FakeRectificationRepository();
     await startAppliedSession(repository);
-    final bloc = RectificationSwapBloc(repository);
+    final bloc = RectificationSwapBloc(
+      repository,
+      const NoopAnalyticsService(),
+    );
     await tester.pumpWidget(_harness(bloc: bloc));
     bloc.add(const RectificationSwapEvent.started());
     await tester.pumpAndSettle();
@@ -117,7 +124,10 @@ void main() {
     (tester) async {
       final repository = FakeRectificationRepository();
       await startAppliedSession(repository);
-      final bloc = RectificationSwapBloc(repository);
+      final bloc = RectificationSwapBloc(
+        repository,
+        const NoopAnalyticsService(),
+      );
       await tester.pumpWidget(_harness(bloc: bloc));
       bloc.add(const RectificationSwapEvent.started());
       await tester.pumpAndSettle();
@@ -143,7 +153,10 @@ void main() {
     final repository = FakeRectificationRepository();
     await startAppliedSession(repository);
     repository.clock = () => DateTime(2100);
-    final bloc = RectificationSwapBloc(repository);
+    final bloc = RectificationSwapBloc(
+      repository,
+      const NoopAnalyticsService(),
+    );
     await tester.pumpWidget(_harness(bloc: bloc));
     bloc.add(const RectificationSwapEvent.started());
     await tester.pump();
@@ -164,7 +177,10 @@ void main() {
     await startAppliedSession(repository);
     final gate = Completer<void>();
     final gatedRepository = _GatedSwapRepository(repository, gate.future);
-    final bloc = RectificationSwapBloc(gatedRepository);
+    final bloc = RectificationSwapBloc(
+      gatedRepository,
+      const NoopAnalyticsService(),
+    );
     await tester.pumpWidget(_harness(bloc: bloc));
     bloc.add(const RectificationSwapEvent.started());
     await tester.pumpAndSettle();
@@ -191,7 +207,10 @@ void main() {
   ) async {
     final repository = FakeRectificationRepository();
     await startAppliedSession(repository);
-    final bloc = RectificationSwapBloc(repository);
+    final bloc = RectificationSwapBloc(
+      repository,
+      const NoopAnalyticsService(),
+    );
     await tester.pumpWidget(_routerHarness(bloc: bloc));
     bloc.add(const RectificationSwapEvent.started());
     await tester.pumpAndSettle();

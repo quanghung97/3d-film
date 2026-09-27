@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -42,6 +43,7 @@ void main() {
     final bloc = InterpretationDeepDiveBloc(
       _FakeInterpretationRepository(),
       InterpretationDomain.summary,
+      const NoopAnalyticsService(),
     )..add(InterpretationDeepDiveEvent.started(user: UserEntity.empty()));
     addTearDown(bloc.close);
 
@@ -88,6 +90,7 @@ void main() {
     final bloc = InterpretationDeepDiveBloc(
       _FakeInterpretationRepository(longContent: true),
       InterpretationDomain.summary,
+      const NoopAnalyticsService(),
     )..add(InterpretationDeepDiveEvent.started(user: UserEntity.empty()));
     addTearDown(bloc.close);
     final controller = ScrollController();
@@ -158,6 +161,7 @@ void main() {
     final bloc = InterpretationDeepDiveBloc(
       repository,
       InterpretationDomain.summary,
+      const NoopAnalyticsService(),
     )..add(InterpretationDeepDiveEvent.started(user: UserEntity.empty()));
     addTearDown(
       () => tester.runAsync(() async {
@@ -356,6 +360,7 @@ void lifeMapStreamingIndicatorJourneyTests() {
       final bloc = InterpretationDeepDiveBloc(
         repository,
         InterpretationDomain.summary,
+        const NoopAnalyticsService(),
       )..add(InterpretationDeepDiveEvent.started(user: user));
       addTearDown(() async {
         await bloc.close();
@@ -450,10 +455,12 @@ void lifeMapTabSwitchTests() {
       final summaryBloc = InterpretationDeepDiveBloc(
         repository,
         InterpretationDomain.summary,
+        const NoopAnalyticsService(),
       )..add(InterpretationDeepDiveEvent.started(user: user));
       final healthBloc = InterpretationDeepDiveBloc(
         repository,
         InterpretationDomain.health,
+        const NoopAnalyticsService(),
       );
       var currentDomain = InterpretationDomain.summary;
       addTearDown(() async {

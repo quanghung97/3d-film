@@ -128,6 +128,8 @@ final class InAppPurchaseService implements IIapService {
             productId: product,
             title: detailsByProduct[product]!.title,
             priceDisplay: detailsByProduct[product]!.price,
+            rawPrice: detailsByProduct[product]!.rawPrice,
+            currencyCode: detailsByProduct[product]!.currencyCode,
           ),
         )
         .toList(growable: false);

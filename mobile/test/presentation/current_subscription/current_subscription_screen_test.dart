@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/iap/i_iap_service.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
@@ -204,7 +205,11 @@ Future<void> _pumpScreen(
   bool waitForProducts = true,
 }) async {
   final iap = _FakeIapService(productsFuture: productsFuture);
-  final bloc = PaywallBloc(iap, _StubPaymentRepository(snapshot));
+  final bloc = PaywallBloc(
+    iap,
+    _StubPaymentRepository(snapshot),
+    const NoopAnalyticsService(),
+  );
   addTearDown(bloc.close);
   addTearDown(iap.dispose);
 

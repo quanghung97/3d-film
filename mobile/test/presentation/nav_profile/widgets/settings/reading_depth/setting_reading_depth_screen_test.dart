@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/app_router.dart';
@@ -39,7 +40,10 @@ void main() {
     (tester) async {
       final repository = _FakeInterpretationPreferencesRepository();
       sl.registerFactory<InterpretationPreferencesBloc>(
-        () => InterpretationPreferencesBloc(repository),
+        () => InterpretationPreferencesBloc(
+          repository,
+          const NoopAnalyticsService(),
+        ),
       );
 
       const user = UserEntity(
@@ -107,7 +111,10 @@ void main() {
   ) async {
     final repository = _FakeInterpretationPreferencesRepository();
     sl.registerFactory<InterpretationPreferencesBloc>(
-      () => InterpretationPreferencesBloc(repository),
+      () => InterpretationPreferencesBloc(
+        repository,
+        const NoopAnalyticsService(),
+      ),
     );
 
     const user = UserEntity(

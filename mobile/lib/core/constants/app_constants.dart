@@ -98,6 +98,16 @@ abstract final class AppConstants {
   static const String privacyPolicyLink = 'https://geniport.com/lifelight/privacy/';
   static const String termsOfServiceLink = 'https://geniport.com/terms/';
 
+  /// Version of the terms and calculation-disclaimer text the onboarding
+  /// consent page presents, reported as `consent_version`
+  /// (`10-event-tracking.md` Sheet 1 #5 / Sheet 3).
+  ///
+  /// The backend's consent submission carries only the two acknowledgement
+  /// flags, so no server-issued version exists to echo. Bump this whenever the
+  /// displayed consent copy changes materially, so analytics can tell which
+  /// wording a cohort accepted.
+  static const String consentVersion = '1.0.0';
+
 
   //* PIN SETUP
   /// Max number of the PIN setup

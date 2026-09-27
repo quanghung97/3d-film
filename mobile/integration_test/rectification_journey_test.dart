@@ -8,6 +8,7 @@ import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
+import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
@@ -60,10 +61,10 @@ void main() {
       RectificationScreeningBloc.new,
     );
     sl.registerFactory<RectificationQaBloc>(
-      () => RectificationQaBloc(repository),
+      () => RectificationQaBloc(repository, const NoopAnalyticsService()),
     );
     sl.registerFactory<RectificationSwapBloc>(
-      () => RectificationSwapBloc(repository),
+      () => RectificationSwapBloc(repository, const NoopAnalyticsService()),
     );
     // The applied session's success path routes to the recommendation/swap
     // screen, so its bloc is resolved by the full router below.

@@ -1,6 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
+import 'package:lifelight/core/analytics/analytics_event.dart';
+import 'package:lifelight/core/analytics/analytics_param.dart';
+import 'package:lifelight/core/analytics/analytics_value.dart';
+import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
@@ -20,7 +26,7 @@ part 'rectification_swap_bloc.freezed.dart';
 @injectable
 class RectificationSwapBloc
     extends Bloc<RectificationSwapEvent, RectificationSwapState> {
-  RectificationSwapBloc(this._repository)
+  RectificationSwapBloc(this._repository, this._analytics)
     : super(const RectificationSwapState()) {
     on<RectificationSwapStarted>(_onStarted);
     on<RectificationSwapOptionSelected>(_onOptionSelected);
@@ -28,6 +34,7 @@ class RectificationSwapBloc
   }
 
   final IRectificationRepository _repository;
+  final IAnalyticsService _analytics;
 
   /// Synchronous rapid-double-apply guard — see
   /// `RectificationQaBloc._isApplying` for why a synchronous field (not a
@@ -100,6 +107,18 @@ class RectificationSwapBloc
       await _repository.swap(
         sessionId: sessionId,
         proposedTimeId: proposedTimeId,
+      );
+      // Sheet 1 #17. `within_window` is true by construction: the backend
+      // enforces the same window and would have thrown otherwise, so a
+      // completed swap is always an in-window one.
+      unawaited(
+        _analytics.logEvent(
+          AnalyticsEvent.rectificationSwap,
+          parameters: {
+            AnalyticsParam.sessionId: AnalyticsValue.text(sessionId),
+            AnalyticsParam.withinWindow: const AnalyticsValue.flag(value: true),
+          },
+        ),
       );
       if (emit.isDone) return;
       emit(state.copyWith(applyStatus: AppBlocStatus.success));

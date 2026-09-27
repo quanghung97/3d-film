@@ -27,10 +27,26 @@ import 'package:lifelight/presentation/paywall/widgets/paywall_feature_chips.dar
 ///
 /// Lists the Store-backed products and runs the verified purchase/restore flow
 /// through [PaywallBloc].
-class PaywallScreen extends StatelessWidget {
+class PaywallScreen extends StatefulWidget {
   const PaywallScreen({this.trigger = PaywallTrigger.ordinary, super.key});
 
   final PaywallTrigger trigger;
+
+  @override
+  State<PaywallScreen> createState() => _PaywallScreenState();
+}
+
+class _PaywallScreenState extends State<PaywallScreen> {
+  /// Stateful only so `paywall_view` (Sheet 1 #36) is reported once per open.
+  /// `build` runs on every product load and selection; `initState` is the one
+  /// place the screen becoming visible happens exactly once.
+  @override
+  void initState() {
+    super.initState();
+    context.read<PaywallBloc>().add(PaywallEvent.viewed(widget.trigger));
+  }
+
+  PaywallTrigger get trigger => widget.trigger;
 
   void _listener(BuildContext context, PaywallState state) {
     final l10n = AppLocalizations.of(context)!;

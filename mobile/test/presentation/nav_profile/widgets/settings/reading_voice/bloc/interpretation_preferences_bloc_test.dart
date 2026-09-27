@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
@@ -11,6 +12,7 @@ void main() {
   test('initial seeds readingVoice/readingDepth from the current user', () {
     final bloc = InterpretationPreferencesBloc(
       _FakeInterpretationPreferencesRepository(),
+      const NoopAnalyticsService(),
     );
     addTearDown(bloc.close);
 
@@ -37,7 +39,10 @@ void main() {
 
   test('submitting the reading voice only calls updateReadingVoice', () async {
     final repository = _FakeInterpretationPreferencesRepository();
-    final bloc = InterpretationPreferencesBloc(repository);
+    final bloc = InterpretationPreferencesBloc(
+      repository,
+      const NoopAnalyticsService(),
+    );
     addTearDown(bloc.close);
 
     // Changing the value is the only thing the screen dispatches; the bloc
@@ -59,7 +64,10 @@ void main() {
 
   test('submitting the reading depth only calls updateReadingDepth', () async {
     final repository = _FakeInterpretationPreferencesRepository();
-    final bloc = InterpretationPreferencesBloc(repository);
+    final bloc = InterpretationPreferencesBloc(
+      repository,
+      const NoopAnalyticsService(),
+    );
     addTearDown(bloc.close);
 
     bloc.add(
@@ -78,7 +86,10 @@ void main() {
     'changing the astrology mode persists it through the old preferences bloc',
     () async {
       final repository = _FakeInterpretationPreferencesRepository();
-      final bloc = InterpretationPreferencesBloc(repository);
+      final bloc = InterpretationPreferencesBloc(
+        repository,
+        const NoopAnalyticsService(),
+      );
       addTearDown(bloc.close);
 
       bloc.add(
@@ -101,7 +112,10 @@ void main() {
     () async {
       final error = ApiException.customError(errorMessage: 'boom');
       final repository = _FakeInterpretationPreferencesRepository(error: error);
-      final bloc = InterpretationPreferencesBloc(repository);
+      final bloc = InterpretationPreferencesBloc(
+        repository,
+        const NoopAnalyticsService(),
+      );
       addTearDown(bloc.close);
 
       bloc.add(const InterpretationPreferencesEvent.onReadingVoiceSubmitted());

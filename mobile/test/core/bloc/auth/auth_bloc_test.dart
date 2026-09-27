@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/constants/app_error_code_constants.dart';
@@ -217,6 +218,7 @@ void main() {
         final login = LoginBloc(
           _SocialAuthService(),
           _SessionAuthRepository(resolvedUser),
+          const NoopAnalyticsService(),
         );
         login.add(
           const LoginEvent.socialRequested(

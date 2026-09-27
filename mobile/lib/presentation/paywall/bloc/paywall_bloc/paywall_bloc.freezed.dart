@@ -56,11 +56,12 @@ extension PaywallEventPatterns on PaywallEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( PaywallProductsRequested value)?  productsRequested,TResult Function( PaywallPlanSelected value)?  planSelected,TResult Function( PaywallPurchaseRequested value)?  purchaseRequested,TResult Function( PaywallPurchaseUpdated value)?  purchaseUpdated,TResult Function( PaywallRestoreRequested value)?  restoreRequested,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( PaywallProductsRequested value)?  productsRequested,TResult Function( PaywallViewed value)?  viewed,TResult Function( PaywallPlanSelected value)?  planSelected,TResult Function( PaywallPurchaseRequested value)?  purchaseRequested,TResult Function( PaywallPurchaseUpdated value)?  purchaseUpdated,TResult Function( PaywallRestoreRequested value)?  restoreRequested,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case PaywallProductsRequested() when productsRequested != null:
-return productsRequested(_that);case PaywallPlanSelected() when planSelected != null:
+return productsRequested(_that);case PaywallViewed() when viewed != null:
+return viewed(_that);case PaywallPlanSelected() when planSelected != null:
 return planSelected(_that);case PaywallPurchaseRequested() when purchaseRequested != null:
 return purchaseRequested(_that);case PaywallPurchaseUpdated() when purchaseUpdated != null:
 return purchaseUpdated(_that);case PaywallRestoreRequested() when restoreRequested != null:
@@ -82,11 +83,12 @@ return restoreRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( PaywallProductsRequested value)  productsRequested,required TResult Function( PaywallPlanSelected value)  planSelected,required TResult Function( PaywallPurchaseRequested value)  purchaseRequested,required TResult Function( PaywallPurchaseUpdated value)  purchaseUpdated,required TResult Function( PaywallRestoreRequested value)  restoreRequested,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( PaywallProductsRequested value)  productsRequested,required TResult Function( PaywallViewed value)  viewed,required TResult Function( PaywallPlanSelected value)  planSelected,required TResult Function( PaywallPurchaseRequested value)  purchaseRequested,required TResult Function( PaywallPurchaseUpdated value)  purchaseUpdated,required TResult Function( PaywallRestoreRequested value)  restoreRequested,}){
 final _that = this;
 switch (_that) {
 case PaywallProductsRequested():
-return productsRequested(_that);case PaywallPlanSelected():
+return productsRequested(_that);case PaywallViewed():
+return viewed(_that);case PaywallPlanSelected():
 return planSelected(_that);case PaywallPurchaseRequested():
 return purchaseRequested(_that);case PaywallPurchaseUpdated():
 return purchaseUpdated(_that);case PaywallRestoreRequested():
@@ -104,11 +106,12 @@ return restoreRequested(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( PaywallProductsRequested value)?  productsRequested,TResult? Function( PaywallPlanSelected value)?  planSelected,TResult? Function( PaywallPurchaseRequested value)?  purchaseRequested,TResult? Function( PaywallPurchaseUpdated value)?  purchaseUpdated,TResult? Function( PaywallRestoreRequested value)?  restoreRequested,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( PaywallProductsRequested value)?  productsRequested,TResult? Function( PaywallViewed value)?  viewed,TResult? Function( PaywallPlanSelected value)?  planSelected,TResult? Function( PaywallPurchaseRequested value)?  purchaseRequested,TResult? Function( PaywallPurchaseUpdated value)?  purchaseUpdated,TResult? Function( PaywallRestoreRequested value)?  restoreRequested,}){
 final _that = this;
 switch (_that) {
 case PaywallProductsRequested() when productsRequested != null:
-return productsRequested(_that);case PaywallPlanSelected() when planSelected != null:
+return productsRequested(_that);case PaywallViewed() when viewed != null:
+return viewed(_that);case PaywallPlanSelected() when planSelected != null:
 return planSelected(_that);case PaywallPurchaseRequested() when purchaseRequested != null:
 return purchaseRequested(_that);case PaywallPurchaseUpdated() when purchaseUpdated != null:
 return purchaseUpdated(_that);case PaywallRestoreRequested() when restoreRequested != null:
@@ -129,10 +132,11 @@ return restoreRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  productsRequested,TResult Function( StoreProductId productId)?  planSelected,TResult Function()?  purchaseRequested,TResult Function( IapPurchase purchase)?  purchaseUpdated,TResult Function()?  restoreRequested,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  productsRequested,TResult Function( PaywallTrigger trigger)?  viewed,TResult Function( StoreProductId productId)?  planSelected,TResult Function()?  purchaseRequested,TResult Function( IapPurchase purchase)?  purchaseUpdated,TResult Function()?  restoreRequested,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case PaywallProductsRequested() when productsRequested != null:
-return productsRequested();case PaywallPlanSelected() when planSelected != null:
+return productsRequested();case PaywallViewed() when viewed != null:
+return viewed(_that.trigger);case PaywallPlanSelected() when planSelected != null:
 return planSelected(_that.productId);case PaywallPurchaseRequested() when purchaseRequested != null:
 return purchaseRequested();case PaywallPurchaseUpdated() when purchaseUpdated != null:
 return purchaseUpdated(_that.purchase);case PaywallRestoreRequested() when restoreRequested != null:
@@ -154,10 +158,11 @@ return restoreRequested();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  productsRequested,required TResult Function( StoreProductId productId)  planSelected,required TResult Function()  purchaseRequested,required TResult Function( IapPurchase purchase)  purchaseUpdated,required TResult Function()  restoreRequested,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  productsRequested,required TResult Function( PaywallTrigger trigger)  viewed,required TResult Function( StoreProductId productId)  planSelected,required TResult Function()  purchaseRequested,required TResult Function( IapPurchase purchase)  purchaseUpdated,required TResult Function()  restoreRequested,}) {final _that = this;
 switch (_that) {
 case PaywallProductsRequested():
-return productsRequested();case PaywallPlanSelected():
+return productsRequested();case PaywallViewed():
+return viewed(_that.trigger);case PaywallPlanSelected():
 return planSelected(_that.productId);case PaywallPurchaseRequested():
 return purchaseRequested();case PaywallPurchaseUpdated():
 return purchaseUpdated(_that.purchase);case PaywallRestoreRequested():
@@ -175,10 +180,11 @@ return restoreRequested();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  productsRequested,TResult? Function( StoreProductId productId)?  planSelected,TResult? Function()?  purchaseRequested,TResult? Function( IapPurchase purchase)?  purchaseUpdated,TResult? Function()?  restoreRequested,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  productsRequested,TResult? Function( PaywallTrigger trigger)?  viewed,TResult? Function( StoreProductId productId)?  planSelected,TResult? Function()?  purchaseRequested,TResult? Function( IapPurchase purchase)?  purchaseUpdated,TResult? Function()?  restoreRequested,}) {final _that = this;
 switch (_that) {
 case PaywallProductsRequested() when productsRequested != null:
-return productsRequested();case PaywallPlanSelected() when planSelected != null:
+return productsRequested();case PaywallViewed() when viewed != null:
+return viewed(_that.trigger);case PaywallPlanSelected() when planSelected != null:
 return planSelected(_that.productId);case PaywallPurchaseRequested() when purchaseRequested != null:
 return purchaseRequested();case PaywallPurchaseUpdated() when purchaseUpdated != null:
 return purchaseUpdated(_that.purchase);case PaywallRestoreRequested() when restoreRequested != null:
@@ -221,6 +227,74 @@ String toString() {
 
 
 
+
+/// @nodoc
+
+
+class PaywallViewed implements PaywallEvent {
+  const PaywallViewed(this.trigger);
+  
+
+ final  PaywallTrigger trigger;
+
+/// Create a copy of PaywallEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PaywallViewedCopyWith<PaywallViewed> get copyWith => _$PaywallViewedCopyWithImpl<PaywallViewed>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is PaywallViewed&&(identical(other.trigger, trigger) || other.trigger == trigger));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,trigger);
+}
+
+@override
+String toString() {
+    return 'PaywallEvent.viewed(trigger: $trigger)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $PaywallViewedCopyWith<$Res> implements $PaywallEventCopyWith<$Res> {
+  factory $PaywallViewedCopyWith(PaywallViewed value, $Res Function(PaywallViewed) _then) = _$PaywallViewedCopyWithImpl;
+@useResult
+$Res call({
+ PaywallTrigger trigger
+});
+
+
+
+
+}
+/// @nodoc
+class _$PaywallViewedCopyWithImpl<$Res>
+    implements $PaywallViewedCopyWith<$Res> {
+  _$PaywallViewedCopyWithImpl(this._self, this._then);
+
+  final PaywallViewed _self;
+  final $Res Function(PaywallViewed) _then;
+
+/// Create a copy of PaywallEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? trigger = null,}) {
+  return _then(PaywallViewed(
+null == trigger ? _self.trigger : trigger // ignore: cast_nullable_to_non_nullable
+as PaywallTrigger,
+  ));
+}
+
+
+}
 
 /// @nodoc
 

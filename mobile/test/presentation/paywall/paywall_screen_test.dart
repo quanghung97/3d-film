@@ -6,6 +6,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/app_router.dart';
+import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/iap/i_iap_service.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
@@ -36,7 +37,11 @@ void main() {
 
   testWidgets('returns true after a successful purchase', (tester) async {
     final iap = _FakeIapService();
-    final paywallBloc = PaywallBloc(iap, _ProPaymentRepository());
+    final paywallBloc = PaywallBloc(
+      iap,
+      _ProPaymentRepository(),
+      const NoopAnalyticsService(),
+    );
     addTearDown(paywallBloc.close);
     addTearDown(iap.dispose);
     final purchaseResult = await _pumpPaywall(tester, paywallBloc);
@@ -66,7 +71,11 @@ void main() {
     tester,
   ) async {
     final iap = _FakeIapService();
-    final paywallBloc = PaywallBloc(iap, _ProPaymentRepository());
+    final paywallBloc = PaywallBloc(
+      iap,
+      _ProPaymentRepository(),
+      const NoopAnalyticsService(),
+    );
     addTearDown(paywallBloc.close);
     addTearDown(iap.dispose);
     await _pumpPaywall(tester, paywallBloc);
@@ -91,7 +100,11 @@ void main() {
     tester,
   ) async {
     final iap = _FakeIapService();
-    final paywallBloc = PaywallBloc(iap, _ProPaymentRepository());
+    final paywallBloc = PaywallBloc(
+      iap,
+      _ProPaymentRepository(),
+      const NoopAnalyticsService(),
+    );
     addTearDown(paywallBloc.close);
     addTearDown(iap.dispose);
     await _pumpPaywall(tester, paywallBloc);
@@ -115,7 +128,11 @@ void main() {
     'renders each Store-localized price inside a vertically scrollable paywall',
     (tester) async {
       final iap = _FakeIapService();
-      final paywallBloc = PaywallBloc(iap, _ProPaymentRepository());
+      final paywallBloc = PaywallBloc(
+        iap,
+        _ProPaymentRepository(),
+        const NoopAnalyticsService(),
+      );
       addTearDown(paywallBloc.close);
       addTearDown(iap.dispose);
       await _pumpPaywall(tester, paywallBloc);
@@ -155,7 +172,11 @@ void main() {
       final iap = _FakeIapService(
         annualPriceDisplay: r'$1,999,999.00 billed once per year total',
       );
-      final paywallBloc = PaywallBloc(iap, _ProPaymentRepository());
+      final paywallBloc = PaywallBloc(
+        iap,
+        _ProPaymentRepository(),
+        const NoopAnalyticsService(),
+      );
       addTearDown(paywallBloc.close);
       addTearDown(iap.dispose);
       await _pumpPaywall(tester, paywallBloc);

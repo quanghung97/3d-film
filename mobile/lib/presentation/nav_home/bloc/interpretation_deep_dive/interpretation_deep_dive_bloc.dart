@@ -4,6 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
+import 'package:lifelight/core/analytics/analytics_event.dart';
+import 'package:lifelight/core/analytics/analytics_param.dart';
+import 'package:lifelight/core/analytics/analytics_reporting.dart';
+import 'package:lifelight/core/analytics/analytics_user_property.dart';
+import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/core/network/api_exception.dart';
@@ -20,8 +25,11 @@ part 'interpretation_deep_dive_state.dart';
 @injectable
 class InterpretationDeepDiveBloc
     extends Bloc<InterpretationDeepDiveEvent, InterpretationDeepDiveState> {
-  InterpretationDeepDiveBloc(this._repository, @factoryParam this.domain)
-    : super(const InterpretationDeepDiveState()) {
+  InterpretationDeepDiveBloc(
+    this._repository,
+    @factoryParam this.domain,
+    this._analytics,
+  ) : super(const InterpretationDeepDiveState()) {
     on<InterpretationDeepDiveStarted>(_onStarted);
     on<InterpretationDeepDiveRefreshed>(_onRefreshed);
     on<InterpretationDeepDiveStreamEventReceived>(_onStreamEventReceived);
@@ -30,6 +38,7 @@ class InterpretationDeepDiveBloc
 
   final IInterpretationRepository _repository;
   final InterpretationDomain domain;
+  final IAnalyticsService _analytics;
 
   // ignore: cancel_subscriptions
   StreamSubscription<InterpretationStreamEvent>? _streamSubscription;
@@ -133,6 +142,8 @@ class InterpretationDeepDiveBloc
           appTalker.debug('[Interpretation SSE] done');
         }
 
+        _reportView(interpretation);
+
         emit(
           state.copyWith(
             status: AppBlocStatus.success,
@@ -193,5 +204,37 @@ class InterpretationDeepDiveBloc
     await _cancelStream();
 
     return super.close();
+  }
+
+  /// Sheet 1 #19 `interpretation_view`, plus the Sheet 3 properties it
+  /// triggers.
+  ///
+  /// Reported from the completed interpretation rather than from the request:
+  /// the style and length the backend actually generated with are what the row
+  /// describes, and a stream can still fail after the first delta arrives.
+  void _reportView(Interpretation interpretation) {
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvent.interpretationView,
+        parameters: {
+          AnalyticsParam.domain: interpretation.domain.analyticsValue,
+          AnalyticsParam.period: interpretation.timeScope.analyticsValue,
+          AnalyticsParam.style: interpretation.interpretationStyle
+              .analyticsValue,
+        },
+      ),
+    );
+    unawaited(
+      _analytics.setUserProperty(
+        AnalyticsUserProperty.interpretationStyle,
+        interpretation.interpretationStyle.analyticsValue,
+      ),
+    );
+    unawaited(
+      _analytics.setUserProperty(
+        AnalyticsUserProperty.interpretationLength,
+        interpretation.interpretationLength.analyticsValue,
+      ),
+    );
   }
 }

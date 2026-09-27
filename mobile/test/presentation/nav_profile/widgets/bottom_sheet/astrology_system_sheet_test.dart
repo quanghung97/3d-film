@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
+import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
@@ -38,7 +39,10 @@ void main() {
       final authBloc = TestAuthBloc();
       final preferencesRepository = _FakePreferencesRepository();
       final preferencesBloc =
-          InterpretationPreferencesBloc(preferencesRepository)..add(
+          InterpretationPreferencesBloc(
+            preferencesRepository,
+            const NoopAnalyticsService(),
+          )..add(
             InterpretationPreferencesEvent.initial(
               astrologyMode: AstrologyMode.western,
             ),
@@ -130,12 +134,15 @@ void main() {
     final preferencesRepository = _FakePreferencesRepository(
       updatedUser: user.copyWith(mode: AstrologyMode.vedic),
     );
-    final preferencesBloc = InterpretationPreferencesBloc(preferencesRepository)
-      ..add(
-        InterpretationPreferencesEvent.initial(
-          astrologyMode: AstrologyMode.western,
-        ),
-      );
+    final preferencesBloc =
+        InterpretationPreferencesBloc(
+          preferencesRepository,
+          const NoopAnalyticsService(),
+        )..add(
+          InterpretationPreferencesEvent.initial(
+            astrologyMode: AstrologyMode.western,
+          ),
+        );
     addTearDown(authBloc.close);
     addTearDown(preferencesBloc.close);
 

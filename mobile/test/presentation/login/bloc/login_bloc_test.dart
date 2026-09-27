@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
@@ -27,7 +28,11 @@ void main() {
         ),
       );
       final authRepository = _RecordingAuthRepository();
-      final bloc = LoginBloc(socialAuthService, authRepository);
+      final bloc = LoginBloc(
+        socialAuthService,
+        authRepository,
+        const NoopAnalyticsService(),
+      );
       addTearDown(bloc.close);
 
       bloc.add(
@@ -54,7 +59,11 @@ void main() {
         const SocialSignInResult(idToken: 'provider-id-token'),
       );
       final authRepository = _RecordingAuthRepository();
-      final bloc = LoginBloc(socialAuthService, authRepository);
+      final bloc = LoginBloc(
+        socialAuthService,
+        authRepository,
+        const NoopAnalyticsService(),
+      );
       addTearDown(bloc.close);
 
       bloc.add(
@@ -84,7 +93,11 @@ void main() {
         const SocialSignInResult(idToken: 'provider-id-token'),
       );
       final authRepository = _RecordingAuthRepository();
-      final bloc = LoginBloc(socialAuthService, authRepository);
+      final bloc = LoginBloc(
+        socialAuthService,
+        authRepository,
+        const NoopAnalyticsService(),
+      );
       addTearDown(bloc.close);
 
       bloc.add(
@@ -114,7 +127,11 @@ void main() {
         ),
       );
       final authRepository = _RecordingAuthRepository();
-      final bloc = LoginBloc(socialAuthService, authRepository);
+      final bloc = LoginBloc(
+        socialAuthService,
+        authRepository,
+        const NoopAnalyticsService(),
+      );
       addTearDown(bloc.close);
 
       bloc.add(

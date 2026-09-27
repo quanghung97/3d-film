@@ -1,11 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart';
+import 'package:lifelight/core/analytics/analytics_event.dart';
+import 'package:lifelight/core/analytics/analytics_param.dart';
+import 'package:lifelight/core/analytics/analytics_reporting.dart';
+import 'package:lifelight/core/analytics/analytics_user_property.dart';
+import 'package:lifelight/core/analytics/analytics_value.dart';
+import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/auth/entities/access_mode.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
@@ -28,7 +37,8 @@ part 'onboarding_bloc.freezed.dart';
 /// resolved via `sl<OnboardingBloc>()` at the route boundary.
 @injectable
 class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
-  OnboardingBloc(this._onboardingRepository) : super(const OnboardingState()) {
+  OnboardingBloc(this._onboardingRepository, this._analytics)
+    : super(const OnboardingState()) {
     on<OnboardingInitialized>(_onInitialized);
     on<OnboardingPageChanged>(_onPageChanged);
     on<OnboardingNameChanged>(_onNameChanged);
@@ -48,6 +58,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
   }
 
   final IOnboardingRepository _onboardingRepository;
+  final IAnalyticsService _analytics;
 
   void _onInitialized(
     OnboardingInitialized event,
@@ -297,6 +308,8 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
             );
           }
 
+          _reportStepComplete(submission, user);
+
           if (emit.isDone) return;
 
           emit(
@@ -312,6 +325,9 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
           );
         },
         finalSession: (user) async {
+          _reportStepComplete(submission, user);
+          _reportOnboardingComplete(submission, user);
+
           if (emit.isDone) return;
 
           emit(
@@ -345,6 +361,118 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
       );
     }
   }
+
+  /// Sheet 1 #3 `onboarding_step_complete`, once the backend has accepted the
+  /// checkpoint — a locally attempted step that the server rejected is not a
+  /// completed one.
+  void _reportStepComplete(
+    OnboardingCheckpointSubmission submission,
+    UserEntity user,
+  ) {
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvent.onboardingStepComplete,
+        parameters: {
+          AnalyticsParam.stepName: submission.checkpoint.analyticsValue,
+          AnalyticsParam.hasBirthTime: AnalyticsValue.flag(
+            value: _hasBirthTime(user),
+          ),
+        },
+      ),
+    );
+  }
+
+  /// Sheet 1 #5 `consent_accepted` and #4 `onboarding_complete`, plus the
+  /// Sheet 3 properties whose trigger is `onboarding_complete`.
+  ///
+  /// Both fire from the final session rather than from the local consent tick:
+  /// the tick is a UI state the user can still abandon, while this result is
+  /// the server's confirmation that onboarding is actually done.
+  void _reportOnboardingComplete(
+    OnboardingCheckpointSubmission submission,
+    UserEntity user,
+  ) {
+    if (submission.checkpoint == OnboardingCheckpoint.consent) {
+      unawaited(
+        _analytics.logEvent(
+          AnalyticsEvent.consentAccepted,
+          parameters: {
+            AnalyticsParam.consentVersion: const AnalyticsValue.text(
+              AppConstants.consentVersion,
+            ),
+          },
+        ),
+      );
+      unawaited(
+        _analytics.setUserProperty(
+          AnalyticsUserProperty.consentVersion,
+          const AnalyticsValue.text(AppConstants.consentVersion),
+        ),
+      );
+    }
+
+    // `accessMode` is the server's own post-onboarding decision. Absent, the
+    // birth time decides it the same way the backend does, rather than
+    // defaulting to the more valuable mode.
+    final mode =
+        user.accessMode ??
+        (_hasBirthTime(user) ? AccessMode.lifeMap : AccessMode.journal);
+    final interest = user.interests?.firstOrNull;
+
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvent.onboardingComplete,
+        parameters: {
+          AnalyticsParam.mode: mode.analyticsValue,
+          if (interest != null) AnalyticsParam.interest: interest.analyticsValue,
+        },
+      ),
+    );
+    unawaited(
+      _analytics.setUserProperty(
+        AnalyticsUserProperty.appMode,
+        mode.analyticsValue,
+      ),
+    );
+    unawaited(
+      _analytics.setUserProperty(
+        AnalyticsUserProperty.hasBirthTime,
+        AnalyticsValue.flag(value: _hasBirthTime(user)),
+      ),
+    );
+    if (interest != null) {
+      unawaited(
+        _analytics.setUserProperty(
+          AnalyticsUserProperty.primaryInterest,
+          interest.analyticsValue,
+        ),
+      );
+    }
+    if (user.readingVoice case final voice?) {
+      unawaited(
+        _analytics.setUserProperty(
+          AnalyticsUserProperty.interpretationStyle,
+          voice.analyticsValue,
+        ),
+      );
+    }
+    if (user.readingLength case final length?) {
+      unawaited(
+        _analytics.setUserProperty(
+          AnalyticsUserProperty.interpretationLength,
+          length.analyticsValue,
+        ),
+      );
+    }
+  }
+
+  /// Whether the canonical snapshot carries an exact birth time.
+  ///
+  /// Read from the hour/minute the server returned, not from the
+  /// known/unknown answer: a user can answer "known" and not have submitted
+  /// the time yet, and Sheet 1's `has_birth_time` means the time itself.
+  bool _hasBirthTime(UserEntity user) =>
+      user.birthHour != null && user.birthMinute != null;
 
   OnboardingCheckpointSubmission? _submissionFromState() {
     final physicalPage = AppConstants.onboardingPhysicalPageForIndex(

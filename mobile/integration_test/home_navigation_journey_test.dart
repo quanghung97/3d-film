@@ -9,6 +9,7 @@ import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
+import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
@@ -292,8 +293,11 @@ void _ensureHomeRegistrations() {
       InterpretationDomain,
       void
     >(
-      (domain, _) =>
-          InterpretationDeepDiveBloc(_EmptyInterpretationRepository(), domain),
+      (domain, _) => InterpretationDeepDiveBloc(
+        _EmptyInterpretationRepository(),
+        domain,
+        const NoopAnalyticsService(),
+      ),
     );
   }
   if (!sl.isRegistered<RectificationEntryCubit>()) {
@@ -325,7 +329,11 @@ Widget _testHomeScreen() {
   final repository = _EmptyInterpretationRepository();
   final blocs = {
     for (final domain in InterpretationDomain.values)
-      domain: InterpretationDeepDiveBloc(repository, domain),
+      domain: InterpretationDeepDiveBloc(
+        repository,
+        domain,
+        const NoopAnalyticsService(),
+      ),
   };
 
   return HomeScreen(

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart';
+import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/core/network/api_exception.dart';
@@ -796,7 +797,7 @@ void main() {
 }
 
 OnboardingBloc _bloc(IOnboardingRepository repository) =>
-    OnboardingBloc(repository);
+    OnboardingBloc(repository, const NoopAnalyticsService());
 
 Future<void> _settleBloc() async {
   await Future<void>.delayed(Duration.zero);

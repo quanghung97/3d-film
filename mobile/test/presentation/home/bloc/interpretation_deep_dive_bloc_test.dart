@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
@@ -28,10 +29,12 @@ void main() {
         final summaryBloc = InterpretationDeepDiveBloc(
           repository,
           InterpretationDomain.summary,
+          const NoopAnalyticsService(),
         );
         final healthBloc = InterpretationDeepDiveBloc(
           repository,
           InterpretationDomain.health,
+          const NoopAnalyticsService(),
         );
         addTearDown(() async {
           await summaryBloc.close();
@@ -106,10 +109,12 @@ void main() {
         final summaryBloc = InterpretationDeepDiveBloc(
           repository,
           InterpretationDomain.summary,
+          const NoopAnalyticsService(),
         );
         final careerBloc = InterpretationDeepDiveBloc(
           repository,
           InterpretationDomain.career,
+          const NoopAnalyticsService(),
         );
         addTearDown(() async {
           await summaryBloc.close();
@@ -178,14 +183,17 @@ void main() {
         final summaryBloc = InterpretationDeepDiveBloc(
           repository,
           InterpretationDomain.summary,
+          const NoopAnalyticsService(),
         );
         final healthBloc = InterpretationDeepDiveBloc(
           repository,
           InterpretationDomain.health,
+          const NoopAnalyticsService(),
         );
         final careerBloc = InterpretationDeepDiveBloc(
           repository,
           InterpretationDomain.career,
+          const NoopAnalyticsService(),
         );
         summaryBloc.add(
           InterpretationDeepDiveEvent.started(user: UserEntity.empty()),
@@ -213,6 +221,7 @@ void main() {
       final bloc = InterpretationDeepDiveBloc(
         _FakeInterpretationRepository(),
         InterpretationDomain.career,
+        const NoopAnalyticsService(),
       );
 
       final settled = _waitForSettledState(bloc);
@@ -242,6 +251,7 @@ void main() {
           _FakeInterpretationRepository()
             ..failure = ApiException.customError(errorMessage: 'boom'),
           InterpretationDomain.health,
+          const NoopAnalyticsService(),
         );
 
         final settled = _waitForSettledState(bloc);
@@ -264,6 +274,7 @@ void main() {
       final bloc = InterpretationDeepDiveBloc(
         repository,
         InterpretationDomain.health,
+        const NoopAnalyticsService(),
       );
       addTearDown(() async {
         await bloc.close();
@@ -300,6 +311,7 @@ void main() {
       final bloc = InterpretationDeepDiveBloc(
         repository,
         InterpretationDomain.summary,
+        const NoopAnalyticsService(),
       );
       addTearDown(() async {
         await streamController.close();

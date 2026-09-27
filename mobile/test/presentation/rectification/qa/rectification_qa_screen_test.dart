@@ -11,6 +11,7 @@ import 'package:lifelight/common/widgets/keys/app_streaming_markdown_key.dart';
 import 'package:lifelight/common/widgets/keys/app_toast_key.dart';
 import 'package:lifelight/common/widgets/text_gradient.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
+import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
@@ -63,7 +64,10 @@ void main() {
     final repository = FakeRectificationRepository();
     final sessionId = await startFakeSession(repository);
     final gate = Completer<void>();
-    final bloc = RectificationQaBloc(_GatedRepository(repository, gate.future));
+    final bloc = RectificationQaBloc(
+      _GatedRepository(repository, gate.future),
+      const NoopAnalyticsService(),
+    );
 
     await tester.pumpWidget(_harness(bloc: bloc));
     bloc.add(RectificationQaEvent.started(sessionId));
@@ -89,6 +93,7 @@ void main() {
     final gate = Completer<void>();
     final bloc = RectificationQaBloc(
       _GatedStartRepository(FakeRectificationRepository(), gate.future),
+      const NoopAnalyticsService(),
     );
 
     await tester.pumpWidget(_harness(bloc: bloc));
@@ -120,7 +125,10 @@ void main() {
 
   testWidgets('a two-run assistant message renders the in-bubble divider '
       'between its runs', (tester) async {
-    final bloc = RectificationQaBloc(_TwoRunMessageRepository());
+    final bloc = RectificationQaBloc(
+      _TwoRunMessageRepository(),
+      const NoopAnalyticsService(),
+    );
     await tester.pumpWidget(_harness(bloc: bloc));
     bloc.add(const RectificationQaEvent.started('session-1'));
     await tester.pumpAndSettle();
@@ -138,7 +146,7 @@ void main() {
   ) async {
     final repository = FakeRectificationRepository();
     final sessionId = await startFakeSession(repository);
-    final bloc = RectificationQaBloc(repository);
+    final bloc = RectificationQaBloc(repository, const NoopAnalyticsService());
     await tester.pumpWidget(_harness(bloc: bloc));
     bloc.add(RectificationQaEvent.started(sessionId));
     await tester.pumpAndSettle();
@@ -182,7 +190,10 @@ void main() {
 
   testWidgets('composer starts enabled, shows the n/14 counter, and locks '
       'once REQ-RECT-05\'s max is reached', (tester) async {
-    final bloc = RectificationQaBloc(_AlwaysRepliesRepository());
+    final bloc = RectificationQaBloc(
+      _AlwaysRepliesRepository(),
+      const NoopAnalyticsService(),
+    );
     await tester.pumpWidget(_harness(bloc: bloc));
     bloc.add(const RectificationQaEvent.started('session-1'));
     await tester.pumpAndSettle();
@@ -236,7 +247,7 @@ void main() {
       'engine converges', (tester) async {
     final repository = FakeRectificationRepository();
     final sessionId = await startFakeSession(repository);
-    final bloc = RectificationQaBloc(repository);
+    final bloc = RectificationQaBloc(repository, const NoopAnalyticsService());
     await tester.pumpWidget(_harness(bloc: bloc));
     bloc.add(RectificationQaEvent.started(sessionId));
     await tester.pumpAndSettle();
@@ -282,7 +293,10 @@ void main() {
     (tester) async {
       final repository = FakeRectificationRepository();
       final sessionId = await startFakeSession(repository);
-      final bloc = RectificationQaBloc(repository);
+      final bloc = RectificationQaBloc(
+        repository,
+        const NoopAnalyticsService(),
+      );
       await tester.pumpWidget(_harness(bloc: bloc));
       bloc.add(RectificationQaEvent.started(sessionId));
       await tester.pumpAndSettle();
@@ -354,7 +368,7 @@ void main() {
   ) async {
     final repository = FakeRectificationRepository();
     final sessionId = await startFakeSession(repository);
-    final bloc = RectificationQaBloc(repository);
+    final bloc = RectificationQaBloc(repository, const NoopAnalyticsService());
     await tester.pumpWidget(_harness(bloc: bloc));
     bloc.add(RectificationQaEvent.started(sessionId));
     await tester.pumpAndSettle();
@@ -379,7 +393,10 @@ void main() {
     (tester) async {
       final repository = FakeRectificationRepository();
       final sessionId = await startFakeSession(repository);
-      final bloc = RectificationQaBloc(repository);
+      final bloc = RectificationQaBloc(
+        repository,
+        const NoopAnalyticsService(),
+      );
       await tester.pumpWidget(_routerHarness(bloc: bloc));
       bloc.add(RectificationQaEvent.started(sessionId));
       await tester.pumpAndSettle();
@@ -411,6 +428,7 @@ void main() {
       final sessionId = await startFakeSession(repository);
       final bloc = RectificationQaBloc(
         _FailingApplyRectificationRepository(repository),
+        const NoopAnalyticsService(),
       );
       await tester.pumpWidget(_routerHarness(bloc: bloc));
       bloc.add(RectificationQaEvent.started(sessionId));
@@ -445,7 +463,10 @@ void main() {
       repository,
       gate.future,
     );
-    final bloc = RectificationQaBloc(countingRepository);
+    final bloc = RectificationQaBloc(
+      countingRepository,
+      const NoopAnalyticsService(),
+    );
     await tester.pumpWidget(_routerHarness(bloc: bloc));
     bloc.add(RectificationQaEvent.started(sessionId));
     await tester.pumpAndSettle();
@@ -474,6 +495,7 @@ void main() {
     final gate = Completer<void>();
     final bloc = RectificationQaBloc(
       _GatedFirstTextRepository(FakeRectificationRepository(), gate.future),
+      const NoopAnalyticsService(),
     );
 
     await tester.pumpWidget(_harness(bloc: bloc));
@@ -525,6 +547,7 @@ void main() {
     final gate = Completer<void>();
     final bloc = RectificationQaBloc(
       _GatedFirstTextRepository(repository, gate.future),
+      const NoopAnalyticsService(),
     );
     await tester.pumpWidget(_harness(bloc: bloc));
     bloc.add(RectificationQaEvent.started(sessionId));
@@ -558,6 +581,7 @@ void main() {
       _RejectingStartRepository(
         ApiException.customError(errorCode: 402, code: 'QUOTA-001'),
       ),
+      const NoopAnalyticsService(),
     );
 
     await tester.pumpWidget(_harness(bloc: bloc));
@@ -609,6 +633,7 @@ void main() {
       _RejectingStartRepository(
         ApiException.customError(errorCode: 429, code: 'QUOTA-001'),
       ),
+      const NoopAnalyticsService(),
     );
     await tester.pumpWidget(_harness(bloc: bloc));
     bloc.add(
@@ -650,6 +675,7 @@ void main() {
         repository,
         ApiException.customError(errorCode: 500, code: 'SRV-001'),
       ),
+      const NoopAnalyticsService(),
     );
     await tester.pumpWidget(_harness(bloc: bloc));
     bloc.add(RectificationQaEvent.started(sessionId));
@@ -682,7 +708,7 @@ void main() {
       'conversation grows', (tester) async {
     final repository = FakeRectificationRepository();
     final sessionId = await startFakeSession(repository);
-    final bloc = RectificationQaBloc(repository);
+    final bloc = RectificationQaBloc(repository, const NoopAnalyticsService());
     await tester.pumpWidget(_harness(bloc: bloc));
     bloc.add(RectificationQaEvent.started(sessionId));
     await tester.pumpAndSettle();

@@ -7,6 +7,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
@@ -64,7 +65,10 @@ void main() {
               ),
             ),
       });
-      final onboardingBloc = OnboardingBloc(onboardingRepository);
+      final onboardingBloc = OnboardingBloc(
+        onboardingRepository,
+        const NoopAnalyticsService(),
+      );
       addTearDown(() async {
         await onboardingBloc.close();
         await authBloc.close();
@@ -225,7 +229,10 @@ void main() {
           _completedUser(),
         ),
       });
-      final onboardingBloc = OnboardingBloc(onboardingRepository);
+      final onboardingBloc = OnboardingBloc(
+        onboardingRepository,
+        const NoopAnalyticsService(),
+      );
       const birthPlaceRepository = _FakeBirthPlaceRepository([hanoi]);
       await sl.reset();
       sl.registerFactory<OnboardingBloc>(() => onboardingBloc);

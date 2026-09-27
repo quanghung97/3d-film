@@ -4,6 +4,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
+import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
@@ -179,8 +180,11 @@ Widget _harness(
 LoginBloc _loginBlocWithError(ApiException error) =>
     _loginBlocWithRawError(error);
 
-LoginBloc _loginBlocWithRawError(Object error) =>
-    LoginBloc(_FailingSocialAuthService(error), _UnusedAuthRepository());
+LoginBloc _loginBlocWithRawError(Object error) => LoginBloc(
+  _FailingSocialAuthService(error),
+  _UnusedAuthRepository(),
+  const NoopAnalyticsService(),
+);
 
 final class _FailingSocialAuthService implements ISocialAuthService {
   const _FailingSocialAuthService(this.error);

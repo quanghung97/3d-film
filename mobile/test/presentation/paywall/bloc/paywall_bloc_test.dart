@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/iap/i_iap_service.dart';
 import 'package:lifelight/core/network/api_exception.dart';
@@ -19,7 +20,7 @@ void main() {
           entitlement: PaymentEntitlementEntity(plan: PaymentPlan.pro),
         ),
       );
-      final bloc = PaywallBloc(iap, payment);
+      final bloc = PaywallBloc(iap, payment, const NoopAnalyticsService());
       addTearDown(bloc.close);
       addTearDown(iap.dispose);
 
@@ -63,7 +64,7 @@ void main() {
           entitlement: PaymentEntitlementEntity(plan: PaymentPlan.pro),
         ),
       );
-      final bloc = PaywallBloc(iap, payment);
+      final bloc = PaywallBloc(iap, payment, const NoopAnalyticsService());
       addTearDown(bloc.close);
       addTearDown(iap.dispose);
 
@@ -98,7 +99,7 @@ void main() {
       final payment = _ConfigurablePaymentRepository(
         error: ApiException.customError(code: 'PAY-001'),
       );
-      final bloc = PaywallBloc(iap, payment);
+      final bloc = PaywallBloc(iap, payment, const NoopAnalyticsService());
       addTearDown(bloc.close);
       addTearDown(iap.dispose);
 
@@ -133,7 +134,7 @@ void main() {
           entitlement: PaymentEntitlementEntity(plan: PaymentPlan.free),
         ),
       );
-      final bloc = PaywallBloc(iap, payment);
+      final bloc = PaywallBloc(iap, payment, const NoopAnalyticsService());
       addTearDown(bloc.close);
       addTearDown(iap.dispose);
 
@@ -170,7 +171,7 @@ void main() {
       );
       final restore = Completer<List<IapPurchase>>();
       iap.restoreFuture = restore.future;
-      final bloc = PaywallBloc(iap, payment);
+      final bloc = PaywallBloc(iap, payment, const NoopAnalyticsService());
       addTearDown(bloc.close);
       addTearDown(iap.dispose);
 
@@ -212,7 +213,7 @@ void main() {
         ),
       );
       final payment = _ConfigurablePaymentRepository(snapshot: currentSnapshot);
-      final bloc = PaywallBloc(iap, payment);
+      final bloc = PaywallBloc(iap, payment, const NoopAnalyticsService());
       addTearDown(bloc.close);
       addTearDown(iap.dispose);
 
@@ -263,7 +264,7 @@ void main() {
         ),
       );
       final payment = _ConfigurablePaymentRepository(snapshot: currentSnapshot);
-      final bloc = PaywallBloc(iap, payment);
+      final bloc = PaywallBloc(iap, payment, const NoopAnalyticsService());
       addTearDown(bloc.close);
       addTearDown(iap.dispose);
 
@@ -363,4 +364,3 @@ final class _ConfigurablePaymentRepository implements IPaymentRepository {
   @override
   Future<PaymentStateSnapshotEntity> getEntitlement() async => snapshot!;
 }
-

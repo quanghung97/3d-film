@@ -323,8 +323,11 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i46.IPaymentRepository>(
       () => _i583.PaymentRepositoryImpl(gh<_i538.PaymentApi>()),
     );
-    gh.factory<_i402.OnboardingBloc>(
-      () => _i402.OnboardingBloc(gh<_i746.IOnboardingRepository>()),
+    gh.factory<_i989.InterpretationPreferencesBloc>(
+      () => _i989.InterpretationPreferencesBloc(
+        gh<_i242.IInterpretationPreferencesRepository>(),
+        gh<_i644.IAnalyticsService>(),
+      ),
     );
     gh.lazySingleton<_i63.ISynastryRepository>(
       () => _i873.SynastryRepositoryImpl(
@@ -334,11 +337,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i454.NotificationListBloc>(
       () => _i454.NotificationListBloc(gh<_i886.INotificationRepository>()),
-    );
-    gh.factory<_i989.InterpretationPreferencesBloc>(
-      () => _i989.InterpretationPreferencesBloc(
-        gh<_i242.IInterpretationPreferencesRepository>(),
-      ),
     );
     gh.lazySingleton<_i162.NotificationNavigationService>(
       () => _i162.NotificationNavigationService(gh<_i63.ISynastryRepository>()),
@@ -382,8 +380,38 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i191.InstallationId>(),
       ),
     );
+    gh.factory<_i621.RectificationQaBloc>(
+      () => _i621.RectificationQaBloc(
+        gh<_i605.IRectificationRepository>(),
+        gh<_i644.IAnalyticsService>(),
+      ),
+    );
+    gh.factory<_i1021.RectificationSwapBloc>(
+      () => _i1021.RectificationSwapBloc(
+        gh<_i605.IRectificationRepository>(),
+        gh<_i644.IAnalyticsService>(),
+      ),
+    );
+    gh.factory<_i912.PaywallBloc>(
+      () => _i912.PaywallBloc(
+        gh<_i525.IIapService>(),
+        gh<_i46.IPaymentRepository>(),
+        gh<_i644.IAnalyticsService>(),
+      ),
+    );
     gh.factory<_i742.AddressSearchBloc>(
       () => _i742.AddressSearchBloc(gh<_i669.IBirthPlaceRepository>()),
+    );
+    gh.factoryParam<
+      _i1046.InterpretationDeepDiveBloc,
+      _i734.InterpretationDomain,
+      dynamic
+    >(
+      (domain, _) => _i1046.InterpretationDeepDiveBloc(
+        gh<_i261.IInterpretationRepository>(),
+        domain,
+        gh<_i644.IAnalyticsService>(),
+      ),
     );
     gh.factory<_i95.JournalComposeBloc>(
       () => _i95.JournalComposeBloc(
@@ -393,12 +421,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i234.RectificationEntryCubit>(
       () => _i234.RectificationEntryCubit(gh<_i605.IRectificationRepository>()),
-    );
-    gh.factory<_i621.RectificationQaBloc>(
-      () => _i621.RectificationQaBloc(gh<_i605.IRectificationRepository>()),
-    );
-    gh.factory<_i1021.RectificationSwapBloc>(
-      () => _i1021.RectificationSwapBloc(gh<_i605.IRectificationRepository>()),
     );
     gh.factory<_i817.SynastryWorkflowBloc>(
       () => _i817.SynastryWorkflowBloc(
@@ -416,14 +438,10 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i201.NotificationBadgeCubit>(
       () => _i201.NotificationBadgeCubit(gh<_i886.INotificationRepository>()),
     );
-    gh.factoryParam<
-      _i1046.InterpretationDeepDiveBloc,
-      _i734.InterpretationDomain,
-      dynamic
-    >(
-      (domain, _) => _i1046.InterpretationDeepDiveBloc(
-        gh<_i261.IInterpretationRepository>(),
-        domain,
+    gh.factory<_i402.OnboardingBloc>(
+      () => _i402.OnboardingBloc(
+        gh<_i746.IOnboardingRepository>(),
+        gh<_i644.IAnalyticsService>(),
       ),
     );
     gh.factoryParam<_i252.ConversationListBloc, String, dynamic>(
@@ -444,26 +462,21 @@ extension GetItInjectableX on _i174.GetIt {
         pushNotificationService: gh<_i393.PushNotificationService>(),
       ),
     );
-    gh.factory<_i912.PaywallBloc>(
-      () => _i912.PaywallBloc(
-        gh<_i525.IIapService>(),
-        gh<_i46.IPaymentRepository>(),
-      ),
-    );
     gh.factory<_i171.SynastryLettersBloc>(
       () => _i171.SynastryLettersBloc(gh<_i63.ISynastryRepository>()),
     );
     gh.factory<_i919.SynastryReadingFlowBloc>(
       () => _i919.SynastryReadingFlowBloc(gh<_i63.ISynastryRepository>()),
     );
-    gh.factory<_i778.UserProfileBloc>(
-      () => _i778.UserProfileBloc(gh<_i553.IUserRepository>()),
-    );
     gh.factory<_i507.LoginBloc>(
       () => _i507.LoginBloc(
         gh<_i791.ISocialAuthService>(),
         gh<_i367.IAuthRepository>(),
+        gh<_i644.IAnalyticsService>(),
       ),
+    );
+    gh.factory<_i778.UserProfileBloc>(
+      () => _i778.UserProfileBloc(gh<_i553.IUserRepository>()),
     );
     gh.lazySingleton<_i163.INotificationPermissionManager>(
       () => notificationPermissionModule.notificationPermissionManager(

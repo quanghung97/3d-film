@@ -1,12 +1,22 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
+import 'package:lifelight/core/analytics/analytics_event.dart';
+import 'package:lifelight/core/analytics/analytics_param.dart';
+import 'package:lifelight/core/analytics/analytics_reporting.dart';
+import 'package:lifelight/core/analytics/analytics_user_property.dart';
+import 'package:lifelight/core/analytics/analytics_value.dart';
+import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/constants/app_status_code_constants.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/auth/entities/access_mode.dart';
 import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_message.dart';
+import 'package:lifelight/domain/rectification/entities/rectification_session.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_turn_event.dart';
 import 'package:lifelight/domain/rectification/i_rectification_repository.dart';
 import 'package:lifelight/domain/rectification/rectification_constants.dart';
@@ -20,7 +30,7 @@ part 'rectification_qa_bloc.freezed.dart';
 @injectable
 class RectificationQaBloc
     extends Bloc<RectificationQaEvent, RectificationQaState> {
-  RectificationQaBloc(this._repository)
+  RectificationQaBloc(this._repository, this._analytics)
     : super(const RectificationQaState(sessionId: '')) {
     on<RectificationQaStarted>(_onStarted);
     on<RectificationQaSessionRequested>(_onSessionRequested);
@@ -34,6 +44,7 @@ class RectificationQaBloc
   static const localScreeningPeriodNoteId = 'local-screening-period-note';
 
   final IRectificationRepository _repository;
+  final IAnalyticsService _analytics;
 
   /// Synchronous guard because flutter_bloc processes events concurrently
   /// by default.
@@ -132,6 +143,7 @@ class RectificationQaBloc
 
         switch (turnEvent) {
           case RectificationSessionStartedTurnEvent(:final sessionId):
+            _reportSessionStart(sessionId);
             emit(state.copyWith(sessionId: sessionId));
 
           case RectificationMessageTurnEvent(:final message):
@@ -143,6 +155,7 @@ class RectificationQaBloc
             );
 
           case RectificationProposedTimesTurnEvent(:final proposedTimes):
+            _reportOptionsReady(proposedTimes.length);
             emit(
               state.copyWith(
                 proposedTimes: proposedTimes,
@@ -334,6 +347,7 @@ class RectificationQaBloc
             );
 
           case RectificationProposedTimesTurnEvent(:final proposedTimes):
+            _reportOptionsReady(proposedTimes.length);
             emit(
               state.copyWith(
                 proposedTimes: proposedTimes,
@@ -446,10 +460,12 @@ class RectificationQaBloc
     emit(state.copyWith(applyStatus: AppBlocStatus.loading, error: null));
 
     try {
-      await _repository.apply(
+      final session = await _repository.apply(
         sessionId: state.sessionId,
         proposedTimeId: event.proposedTimeId,
       );
+
+      _reportApplied(session);
 
       if (emit.isDone) return;
 
@@ -471,4 +487,101 @@ class RectificationQaBloc
       _isApplying = false;
     }
   }
+
+  /// Sheet 1 #14 `rectification_start`.
+  ///
+  /// `attempt` is `1` or `2+`, the spec's own bucketing. Only the backend's
+  /// `isFirst` can decide it — a client tally would reset on reinstall — and
+  /// the start stream carries just the id, so the session is read back for it.
+  /// That read is deliberately off the critical path: it must not delay The
+  /// Priest's opening turn, and losing the event to a failed read is the
+  /// ordinary analytics trade-off this seam already makes everywhere.
+  ///
+  /// `billed_by` is always `quota_only`: no rectification path in this phase
+  /// takes payment, on any plan.
+  void _reportSessionStart(String sessionId) {
+    unawaited(_logSessionStart(sessionId));
+  }
+
+  Future<void> _logSessionStart(String sessionId) async {
+    bool? isFirst;
+    try {
+      final session = await _repository.loadCurrentSession();
+      if (session?.id == sessionId) isFirst = session?.isFirst;
+    } catch (_) {
+      // Reported as unknown below rather than guessed at.
+    }
+    await _analytics.logEvent(
+      AnalyticsEvent.rectificationStart,
+      parameters: {
+        AnalyticsParam.attempt: AnalyticsValue.text(
+          switch (isFirst) {
+            true => '1',
+            false => '2+',
+            null => 'unknown',
+          },
+        ),
+        AnalyticsParam.billedBy: const AnalyticsValue.text('quota_only'),
+      },
+    );
+  }
+
+  /// Sheet 1 #15 `rectification_options_ready`.
+  void _reportOptionsReady(int optionCount) {
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvent.rectificationOptionsReady,
+        parameters: {
+          AnalyticsParam.optionCount: AnalyticsValue.count(optionCount),
+          AnalyticsParam.sessionId: AnalyticsValue.text(state.sessionId),
+        },
+      ),
+    );
+  }
+
+  /// Sheet 1 #16 `rectification_apply`, #18 `life_map_unlock`, and the Sheet 3
+  /// properties those trigger.
+  ///
+  /// Applying a verified birth time is exactly what moves an account from
+  /// Journal to Life map, so the unlock is reported from the same confirmed
+  /// result rather than guessed at from a later navigation.
+  void _reportApplied(RectificationSession session) {
+    final freeSwapUntil = session.freeSwapUntil;
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvent.rectificationApply,
+        parameters: {
+          AnalyticsParam.sessionId: AnalyticsValue.text(session.id),
+          if (freeSwapUntil != null)
+            AnalyticsParam.freeSwapUntil: _dateValue(freeSwapUntil),
+        },
+      ),
+    );
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvent.lifeMapUnlock,
+        parameters: {
+          AnalyticsParam.source: const AnalyticsValue.text('rectify'),
+        },
+      ),
+    );
+    unawaited(
+      _analytics.setUserProperty(
+        AnalyticsUserProperty.appMode,
+        AccessMode.lifeMap.analyticsValue,
+      ),
+    );
+    unawaited(
+      _analytics.setUserProperty(
+        AnalyticsUserProperty.freeSwapUntil,
+        freeSwapUntil == null ? null : _dateValue(freeSwapUntil),
+      ),
+    );
+  }
+
+  /// A date-only wire value: Sheet 1 types `free_swap_until` as a date, and a
+  /// `DateTime` would be rejected by Firebase outright.
+  AnalyticsValue _dateValue(DateTime value) => AnalyticsValue.text(
+    value.toIso8601String().split('T').first,
+  );
 }

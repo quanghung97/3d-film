@@ -12,6 +12,8 @@ class IapProduct {
     required this.productId,
     required this.title,
     required this.priceDisplay,
+    this.rawPrice = 0,
+    this.currencyCode = '',
     this.trialDescription,
   });
 
@@ -26,6 +28,19 @@ class IapProduct {
 
   /// Store-formatted price string including the currency symbol.
   final String priceDisplay;
+
+  /// Numeric price in [currencyCode] units, for revenue reporting only.
+  ///
+  /// Never rendered: [priceDisplay] is the Store's own localized string and
+  /// stays the single thing a user is shown. Defaults to `0` so the Store
+  /// remains the only source of a real amount — an analytics revenue event is
+  /// suppressed rather than reporting a guessed one.
+  final double rawPrice;
+
+  /// ISO-4217 code matching [rawPrice], e.g. `USD`. Empty when the Store did
+  /// not report one; Firebase rejects a value without its currency, so the
+  /// purchase event is skipped in that case.
+  final String currencyCode;
 
   /// Optional free-trial copy (e.g. `3-day free trial`); null when no trial.
   final String? trialDescription;

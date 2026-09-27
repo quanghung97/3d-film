@@ -3,12 +3,19 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
+import 'package:lifelight/core/analytics/analytics_event.dart';
+import 'package:lifelight/core/analytics/analytics_param.dart';
+import 'package:lifelight/core/analytics/analytics_reporting.dart';
+import 'package:lifelight/core/analytics/analytics_user_property.dart';
+import 'package:lifelight/core/analytics/analytics_value.dart';
+import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/iap/i_iap_service.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
+import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
 
 part 'paywall_event.dart';
 part 'paywall_state.dart';
@@ -31,9 +38,10 @@ abstract final class PaywallErrorCode {
 /// purchase/restore) stays the same — only the DI-provided service changes.
 @injectable
 class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
-  PaywallBloc(this._iap, this._paymentRepository)
+  PaywallBloc(this._iap, this._paymentRepository, this._analytics)
     : super(const PaywallState()) {
     on<PaywallProductsRequested>(_onProductsRequested);
+    on<PaywallViewed>(_onViewed);
     on<PaywallPlanSelected>(_onPlanSelected);
     on<PaywallPurchaseRequested>(_onPurchaseRequested);
     on<PaywallPurchaseUpdated>(_onPurchaseUpdated);
@@ -42,6 +50,7 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
 
   final IIapService _iap;
   final IPaymentRepository _paymentRepository;
+  final IAnalyticsService _analytics;
   StreamSubscription<IapPurchase>? _purchaseSubscription;
   final _processingPurchases = <IapPurchase>{};
   final _completedPurchases = <IapPurchase>{};
@@ -101,6 +110,29 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
         ),
       );
     }
+  }
+
+  /// Sheet 1 #36 `paywall_view`.
+  ///
+  /// `reason` comes from [PaywallTrigger], the only provenance the paywall
+  /// route carries. `quota_exhausted` therefore cannot be reported yet: no
+  /// quota-blocked path opens this screen in this phase, and the Ask-quota
+  /// rows (#23/#24) are not instrumented. An ordinary open is a Pro-feature
+  /// open, which is what every non-onboarding entry point currently is.
+  void _onViewed(PaywallViewed event, Emitter<PaywallState> emit) {
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvent.paywallView,
+        parameters: {
+          AnalyticsParam.reason: AnalyticsValue.text(
+            switch (event.trigger) {
+              PaywallTrigger.onboarding => 'onboarding',
+              PaywallTrigger.ordinary => 'pro_feature',
+            },
+          ),
+        },
+      ),
+    );
   }
 
   void _onPlanSelected(PaywallPlanSelected event, Emitter<PaywallState> emit) {
@@ -184,6 +216,10 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
             productId == null ||
             event.purchase.receiptData.trim().isEmpty) {
           await _finishTransaction(event.purchase);
+          _reportVerifyFailure(
+            productId: productId,
+            errorCode: PaywallErrorCode.purchaseFailed,
+          );
           emit(
             state.copyWith(
               purchaseStatus: AppBlocStatus.failure,
@@ -215,6 +251,10 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
           // natively and blocks a fresh purchase of the same product.
           await _finishTransaction(event.purchase);
           if (!snapshot.isPro) {
+            _reportVerifyFailure(
+              productId: productId,
+              errorCode: PaywallErrorCode.notEntitled,
+            );
             emit(
               state.copyWith(
                 purchaseStatus: AppBlocStatus.failure,
@@ -226,6 +266,13 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
             );
             return;
           }
+          _reportEntitlement(snapshot);
+          // Sheet 1 #37 is typed `purchase`: only a Store-side buy is new
+          // revenue. A restore recovers a plan already paid for, and reporting
+          // it here would double-count it.
+          if (event.purchase.status == IapPurchaseStatus.purchased) {
+            _reportRevenue(productId);
+          }
           emit(
             state.copyWith(
               purchaseStatus: AppBlocStatus.success,
@@ -235,10 +282,15 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
           );
         } catch (error, stackTrace) {
           await _finishTransaction(event.purchase);
+          final failure = ApiException.error(error, stackTrace);
+          _reportVerifyFailure(
+            productId: productId,
+            errorCode: failure.code ?? PaywallErrorCode.purchaseFailed,
+          );
           emit(
             state.copyWith(
               purchaseStatus: AppBlocStatus.failure,
-              error: ApiException.error(error, stackTrace),
+              error: failure,
             ),
           );
         } finally {
@@ -308,6 +360,16 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
         // method's `finally` has already cleared that flag — is still
         // recognized as expected.
         _awaitingRestorePurchases.addAll(purchases);
+        unawaited(
+          _analytics.logEvent(
+            AnalyticsEvent.restorePurchase,
+            parameters: {
+              AnalyticsParam.plansRestored: AnalyticsValue.count(
+                purchases.length,
+              ),
+            },
+          ),
+        );
         for (final purchase in purchases) {
           add(PaywallEvent.purchaseUpdated(purchase));
         }
@@ -322,6 +384,69 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
     } finally {
       _restoreInFlight = false;
     }
+  }
+
+  /// Sheet 1 #41 `iap_verify_fail`.
+  ///
+  /// [productId] is null when the Store reported a product this build does not
+  /// recognise; the failure still matters, so it is reported as `unknown`
+  /// rather than dropped.
+  void _reportVerifyFailure({
+    required StoreProductId? productId,
+    required String errorCode,
+  }) {
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvent.iapVerifyFail,
+        parameters: {
+          AnalyticsParam.productId: AnalyticsValue.text(
+            productId?.wireValue ?? 'unknown',
+          ),
+          AnalyticsParam.errorCode: AnalyticsValue.text(errorCode),
+        },
+      ),
+    );
+  }
+
+  /// Sheet 3 `plan` / `entitlement_snapshot`, from the authoritative snapshot.
+  void _reportEntitlement(PaymentStateSnapshotEntity snapshot) {
+    final plan = snapshot.entitlement.plan;
+    unawaited(
+      _analytics.setUserProperty(
+        AnalyticsUserProperty.plan,
+        plan.analyticsValue,
+      ),
+    );
+    unawaited(
+      _analytics.setUserProperty(
+        AnalyticsUserProperty.entitlementSnapshot,
+        plan.analyticsValue,
+      ),
+    );
+  }
+
+  /// Sheet 1 #37 `subscription_purchase`, as Firebase's revenue event.
+  ///
+  /// Skipped when the Store gave no currency: Firebase rejects a value without
+  /// one, so reporting a bare amount would lose the event entirely — and
+  /// inventing a currency would put a wrong number in revenue reporting.
+  void _reportRevenue(StoreProductId productId) {
+    final product = state.products
+        .where((candidate) => candidate.productId == productId)
+        .firstOrNull;
+    if (product == null ||
+        product.currencyCode.isEmpty ||
+        product.rawPrice <= 0) {
+      return;
+    }
+    unawaited(
+      _analytics.logPurchase(
+        productId: productId.wireValue,
+        plan: PaymentPlan.pro.analyticsName,
+        value: product.rawPrice,
+        currency: product.currencyCode,
+      ),
+    );
   }
 
   @override
