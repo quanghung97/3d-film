@@ -34,7 +34,7 @@ class JournalComposeState {
   final bool unlockRequired;
 
   /// The last non-unlock failure, for surfacing a toast/inline error.
-  final ApiException? error;
+  final AppFailure? error;
 
   /// The entry returned by the most recent successful save.
   final JournalEntry? savedEntry;
@@ -48,7 +48,7 @@ class JournalComposeState {
     AppBlocStatus? saveStatus,
     AppBlocStatus? deleteStatus,
     bool? unlockRequired,
-    ApiException? error,
+    AppFailure? error,
     bool clearError = false,
     JournalEntry? savedEntry,
   }) {

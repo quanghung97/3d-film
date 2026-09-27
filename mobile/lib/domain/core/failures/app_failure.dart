@@ -201,7 +201,8 @@ class AppFailure implements Exception {
       other.retryAfter == retryAfter;
 
   @override
-  int get hashCode => Object.hash(reason, lockedUntil, attemptsLeft, retryAfter);
+  int get hashCode =>
+      Object.hash(reason, lockedUntil, attemptsLeft, retryAfter);
 
   @override
   String toString() =>

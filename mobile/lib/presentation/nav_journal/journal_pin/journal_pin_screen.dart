@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lifelight/common/failures/app_failure_display.dart';
 import 'package:lifelight/common/widgets/app_pin_keyboard/app_pin_keyboard.dart';
 import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
 import 'package:lifelight/common/widgets/loading/app_loading.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme_assets.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_pin/journal_pin_entry_view.dart';
 import 'package:lifelight/presentation/nav_journal/journal_pin/widgets/journal_pin_forgot_view.dart';
@@ -56,6 +56,7 @@ class JournalPinScreen extends StatelessWidget {
       ],
       child: BlocBuilder<JournalGateBloc, JournalGateState>(
         builder: (context, state) {
+          final l10n = AppLocalizations.of(context)!;
           return Scaffold(
             key: NavJournalKey.pinScreen,
             body: Stack(
@@ -173,9 +174,9 @@ class JournalPinScreen extends StatelessWidget {
 
   void _onErrorListener(BuildContext context, JournalGateState state) {
     AppToast.show(
-      message: state.error == null
-          ? l10n.somethingWentWrong
-          : _errorMessage(state.error!),
+      message: state.error.displayMessageOrGeneric(
+        AppLocalizations.of(context)!,
+      ),
       type: AppToastType.error,
     );
   }
@@ -221,12 +222,5 @@ class JournalPinScreen extends StatelessWidget {
     } else {
       context.pop();
     }
-  }
-
-  String _errorMessage(ApiException error) {
-    if (error.message == 'account_mismatch') {
-      return l10n.journalReauthAccountMismatchError;
-    }
-    return error.displayError(l10n);
   }
 }

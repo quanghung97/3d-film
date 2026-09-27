@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
-import 'package:lifelight/core/constants/app_error_code_constants.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
 
 part 'journal_change_pin_event.dart';
@@ -53,7 +53,7 @@ class JournalChangePinBloc
       } else {
         emit(state.copyWith(probing: false, needsSetup: !status.set));
       }
-    } on ApiException {
+    } on AppFailure {
       if (emit.isDone) return;
       emit(state.copyWith(probing: false, statusFailed: true));
     }
@@ -62,8 +62,8 @@ class JournalChangePinBloc
   /// Renders the lockout as a live countdown, ticked locally.
   ///
   /// The deadline is fixed the moment the backend issues it, so re-fetching
-  /// every second would be pure waste — and would keep failing with the same
-  /// `AUTH-004` anyway.
+  /// every second would be pure waste — and would keep reporting the same
+  /// lockout anyway.
   void _startLockCountdown(
     DateTime? lockedUntil,
     Emitter<JournalChangePinState> emit,
@@ -193,26 +193,25 @@ class JournalChangePinBloc
       );
       if (emit.isDone) return;
       emit(state.copyWith(submitting: false, isSuccess: true, pin: ''));
-    } on ApiException catch (e) {
+    } on AppFailure catch (failure) {
       if (emit.isDone) return;
       // A lockout goes through the same countdown path as the opening probe,
       // so the timer starts no matter which request discovered it.
-      if (e.code == AppErrorCodeConstants.journalTemporarilyLocked) {
-        _startLockCountdown(e.lockedUntil, emit);
+      if (failure.isJournalLockedOut) {
+        _startLockCountdown(failure.lockedUntil, emit);
         return;
       }
-      emit(_failureState(e));
+      emit(_failureState(failure));
     }
   }
 
   /// Maps a refusal onto the step the user has to return to. Every branch
   /// clears the collected digits: nothing is retained from a refused attempt.
   ///
-  /// `AUTH-004` is handled by the caller — it starts a timer, which a pure
+  /// A lockout is handled by the caller — it starts a timer, which a pure
   /// state mapper cannot.
-  JournalChangePinState _failureState(ApiException e) {
-    if (e.code == AppErrorCodeConstants.validationFailed &&
-        e.meta['reason'] == 'wrong_current_pin') {
+  JournalChangePinState _failureState(AppFailure failure) {
+    if (failure.reason == AppFailureReason.journalWrongCurrentPin) {
       return state.copyWith(
         submitting: false,
         pin: '',
@@ -229,7 +228,7 @@ class JournalChangePinBloc
       newPin: '',
       step: JournalChangePinStep.current,
       error: JournalChangePinError.unknown,
-      apiError: e,
+      failure: failure,
     );
   }
 

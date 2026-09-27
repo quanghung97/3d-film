@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/network/journal_lease_interceptor.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/data/journal/models/requests/journal_lease_request.dart';
 import 'package:lifelight/data/journal/models/responses/journal_keepalive_response.dart';
 import 'package:lifelight/data/journal/models/responses/journal_lock_response.dart';
@@ -46,8 +48,8 @@ void main() {
       expect(lease.leaseId, 'lease-set');
     });
 
-    test('unlock throws a locked ApiException from the golden lockedError '
-        'envelope', () async {
+    test('unlock throws a journalLockedOut AppFailure from the golden '
+        'lockedError envelope', () async {
       final lockedJson = journalGolden('lockedError');
       final api = _FakeJournalApi()
         ..unlockResponse = ApiResponse<JournalUnlockResponse>.fromJson(
@@ -60,10 +62,10 @@ void main() {
       await expectLater(
         repository.unlock(pin: '000000'),
         throwsA(
-          isA<ApiException>().having(
-            (e) => e.kind,
-            'kind',
-            ApiExceptionKind.locked,
+          isA<AppFailure>().having(
+            (f) => f.reason,
+            'reason',
+            AppFailureReason.journalLockedOut,
           ),
         ),
       );
@@ -111,7 +113,7 @@ void main() {
 
       await expectLater(
         repository.unlock(pin: '000000'),
-        throwsA(isA<ApiException>()),
+        throwsA(isA<AppFailure>()),
       );
       expect(lease.leaseId, 'previous-lease');
     });
@@ -181,7 +183,7 @@ void main() {
       final lease = JournalLeaseStore()..leaseId = 'lease-unlock';
       final repository = JournalRepositoryImpl(api, lease);
 
-      await expectLater(repository.lock(), throwsA(isA<ApiException>()));
+      await expectLater(repository.lock(), throwsA(isA<AppFailure>()));
       expect(lease.leaseId, isNull);
     });
 
@@ -220,7 +222,7 @@ void main() {
     );
 
     test(
-      'changePin surfaces a wrong-current-PIN refusal as an ApiException',
+      'changePin surfaces a wrong-current-PIN refusal as a typed failure',
       () async {
         final golden = journalGolden('wrongCurrentPinError');
         final api = _FakeJournalApi()
@@ -246,13 +248,13 @@ void main() {
             confirmNewPin: '112233',
           ),
           throwsA(
-            isA<ApiException>()
-                .having((e) => e.code, 'code', 'VAL-001')
+            isA<AppFailure>()
                 .having(
-                  (e) => e.meta['reason'],
-                  'meta.reason',
-                  'wrong_current_pin',
-                ),
+                  (f) => f.reason,
+                  'reason',
+                  AppFailureReason.journalWrongCurrentPin,
+                )
+                .having((f) => f.attemptsLeft, 'attemptsLeft', 2),
           ),
         );
       },
@@ -435,14 +437,14 @@ void main() {
       expect(api.setAiOptinCalls, [false]);
     });
 
-    test('a repository failure surfaces as ApiException.error, never a raw '
-        'exception', () async {
+    test('a repository failure surfaces as an AppFailure, never a raw '
+        'exception or a transport type', () async {
       final api = _FakeJournalApi()..getCalendarMonthShouldThrow = true;
       final repository = JournalRepositoryImpl(api, JournalLeaseStore());
 
       await expectLater(
         repository.getCalendarMonth('2026-10'),
-        throwsA(isA<ApiException>()),
+        throwsA(allOf(isA<AppFailure>(), isNot(isA<ApiException>()))),
       );
     });
   });

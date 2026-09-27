@@ -538,7 +538,7 @@ String toString() {
 mixin _$JournalListState {
 
 /// First-of-month, normalized to local midnight.
- DateTime get month; JournalListTab get tab; AppBlocStatus get status; List<JournalEntry> get entries; int get page; bool get hasNextPage; bool get isLoadingMore; ApiException? get error; AppBlocStatus get calendarStatus; List<JournalCalendarDay> get calendarDays; ApiException? get calendarError; DateTime? get selectedDay; AppBlocStatus get dayEntriesStatus; List<JournalEntry> get dayEntries; ApiException? get dayEntriesError;/// True while an idle re-lock (`AUTH-013` / `VAL-001
+ DateTime get month; JournalListTab get tab; AppBlocStatus get status; List<JournalEntry> get entries; int get page; bool get hasNextPage; bool get isLoadingMore; AppFailure? get error; AppBlocStatus get calendarStatus; List<JournalCalendarDay> get calendarDays; AppFailure? get calendarError; DateTime? get selectedDay; AppBlocStatus get dayEntriesStatus; List<JournalEntry> get dayEntries; AppFailure? get dayEntriesError;/// True while an idle re-lock (`AUTH-013` / `VAL-001
 /// journal_pin_required`) is pending acknowledgement. Mirrors
 /// [JournalComposeState.unlockRequired]: the screen reacts by pushing
 /// `Routes.journalPin` and clears it via `unlockAcknowledged` on return.
@@ -581,7 +581,7 @@ abstract mixin class $JournalListStateCopyWith<$Res>  {
   factory $JournalListStateCopyWith(JournalListState value, $Res Function(JournalListState) _then) = _$JournalListStateCopyWithImpl;
 @useResult
 $Res call({
- DateTime month, JournalListTab tab, AppBlocStatus status, List<JournalEntry> entries, int page, bool hasNextPage, bool isLoadingMore, ApiException? error, AppBlocStatus calendarStatus, List<JournalCalendarDay> calendarDays, ApiException? calendarError, DateTime? selectedDay, AppBlocStatus dayEntriesStatus, List<JournalEntry> dayEntries, ApiException? dayEntriesError, bool unlockRequired
+ DateTime month, JournalListTab tab, AppBlocStatus status, List<JournalEntry> entries, int page, bool hasNextPage, bool isLoadingMore, AppFailure? error, AppBlocStatus calendarStatus, List<JournalCalendarDay> calendarDays, AppFailure? calendarError, DateTime? selectedDay, AppBlocStatus dayEntriesStatus, List<JournalEntry> dayEntries, AppFailure? dayEntriesError, bool unlockRequired
 });
 
 
@@ -608,14 +608,14 @@ as List<JournalEntry>,page: null == page ? _self.page : page // ignore: cast_nul
 as int,hasNextPage: null == hasNextPage ? _self.hasNextPage : hasNextPage // ignore: cast_nullable_to_non_nullable
 as bool,isLoadingMore: null == isLoadingMore ? _self.isLoadingMore : isLoadingMore // ignore: cast_nullable_to_non_nullable
 as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,calendarStatus: null == calendarStatus ? _self.calendarStatus : calendarStatus // ignore: cast_nullable_to_non_nullable
+as AppFailure?,calendarStatus: null == calendarStatus ? _self.calendarStatus : calendarStatus // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,calendarDays: null == calendarDays ? _self.calendarDays : calendarDays // ignore: cast_nullable_to_non_nullable
 as List<JournalCalendarDay>,calendarError: freezed == calendarError ? _self.calendarError : calendarError // ignore: cast_nullable_to_non_nullable
-as ApiException?,selectedDay: freezed == selectedDay ? _self.selectedDay : selectedDay // ignore: cast_nullable_to_non_nullable
+as AppFailure?,selectedDay: freezed == selectedDay ? _self.selectedDay : selectedDay // ignore: cast_nullable_to_non_nullable
 as DateTime?,dayEntriesStatus: null == dayEntriesStatus ? _self.dayEntriesStatus : dayEntriesStatus // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,dayEntries: null == dayEntries ? _self.dayEntries : dayEntries // ignore: cast_nullable_to_non_nullable
 as List<JournalEntry>,dayEntriesError: freezed == dayEntriesError ? _self.dayEntriesError : dayEntriesError // ignore: cast_nullable_to_non_nullable
-as ApiException?,unlockRequired: null == unlockRequired ? _self.unlockRequired : unlockRequired // ignore: cast_nullable_to_non_nullable
+as AppFailure?,unlockRequired: null == unlockRequired ? _self.unlockRequired : unlockRequired // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -701,7 +701,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime month,  JournalListTab tab,  AppBlocStatus status,  List<JournalEntry> entries,  int page,  bool hasNextPage,  bool isLoadingMore,  ApiException? error,  AppBlocStatus calendarStatus,  List<JournalCalendarDay> calendarDays,  ApiException? calendarError,  DateTime? selectedDay,  AppBlocStatus dayEntriesStatus,  List<JournalEntry> dayEntries,  ApiException? dayEntriesError,  bool unlockRequired)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime month,  JournalListTab tab,  AppBlocStatus status,  List<JournalEntry> entries,  int page,  bool hasNextPage,  bool isLoadingMore,  AppFailure? error,  AppBlocStatus calendarStatus,  List<JournalCalendarDay> calendarDays,  AppFailure? calendarError,  DateTime? selectedDay,  AppBlocStatus dayEntriesStatus,  List<JournalEntry> dayEntries,  AppFailure? dayEntriesError,  bool unlockRequired)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _JournalListState() when $default != null:
 return $default(_that.month,_that.tab,_that.status,_that.entries,_that.page,_that.hasNextPage,_that.isLoadingMore,_that.error,_that.calendarStatus,_that.calendarDays,_that.calendarError,_that.selectedDay,_that.dayEntriesStatus,_that.dayEntries,_that.dayEntriesError,_that.unlockRequired);case _:
@@ -722,7 +722,7 @@ return $default(_that.month,_that.tab,_that.status,_that.entries,_that.page,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime month,  JournalListTab tab,  AppBlocStatus status,  List<JournalEntry> entries,  int page,  bool hasNextPage,  bool isLoadingMore,  ApiException? error,  AppBlocStatus calendarStatus,  List<JournalCalendarDay> calendarDays,  ApiException? calendarError,  DateTime? selectedDay,  AppBlocStatus dayEntriesStatus,  List<JournalEntry> dayEntries,  ApiException? dayEntriesError,  bool unlockRequired)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime month,  JournalListTab tab,  AppBlocStatus status,  List<JournalEntry> entries,  int page,  bool hasNextPage,  bool isLoadingMore,  AppFailure? error,  AppBlocStatus calendarStatus,  List<JournalCalendarDay> calendarDays,  AppFailure? calendarError,  DateTime? selectedDay,  AppBlocStatus dayEntriesStatus,  List<JournalEntry> dayEntries,  AppFailure? dayEntriesError,  bool unlockRequired)  $default,) {final _that = this;
 switch (_that) {
 case _JournalListState():
 return $default(_that.month,_that.tab,_that.status,_that.entries,_that.page,_that.hasNextPage,_that.isLoadingMore,_that.error,_that.calendarStatus,_that.calendarDays,_that.calendarError,_that.selectedDay,_that.dayEntriesStatus,_that.dayEntries,_that.dayEntriesError,_that.unlockRequired);case _:
@@ -742,7 +742,7 @@ return $default(_that.month,_that.tab,_that.status,_that.entries,_that.page,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime month,  JournalListTab tab,  AppBlocStatus status,  List<JournalEntry> entries,  int page,  bool hasNextPage,  bool isLoadingMore,  ApiException? error,  AppBlocStatus calendarStatus,  List<JournalCalendarDay> calendarDays,  ApiException? calendarError,  DateTime? selectedDay,  AppBlocStatus dayEntriesStatus,  List<JournalEntry> dayEntries,  ApiException? dayEntriesError,  bool unlockRequired)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime month,  JournalListTab tab,  AppBlocStatus status,  List<JournalEntry> entries,  int page,  bool hasNextPage,  bool isLoadingMore,  AppFailure? error,  AppBlocStatus calendarStatus,  List<JournalCalendarDay> calendarDays,  AppFailure? calendarError,  DateTime? selectedDay,  AppBlocStatus dayEntriesStatus,  List<JournalEntry> dayEntries,  AppFailure? dayEntriesError,  bool unlockRequired)?  $default,) {final _that = this;
 switch (_that) {
 case _JournalListState() when $default != null:
 return $default(_that.month,_that.tab,_that.status,_that.entries,_that.page,_that.hasNextPage,_that.isLoadingMore,_that.error,_that.calendarStatus,_that.calendarDays,_that.calendarError,_that.selectedDay,_that.dayEntriesStatus,_that.dayEntries,_that.dayEntriesError,_that.unlockRequired);case _:
@@ -774,7 +774,7 @@ class _JournalListState implements JournalListState {
 @override@JsonKey() final  int page;
 @override@JsonKey() final  bool hasNextPage;
 @override@JsonKey() final  bool isLoadingMore;
-@override final  ApiException? error;
+@override final  AppFailure? error;
 @override@JsonKey() final  AppBlocStatus calendarStatus;
  final  List<JournalCalendarDay> _calendarDays;
 @override@JsonKey() List<JournalCalendarDay> get calendarDays {
@@ -783,7 +783,7 @@ class _JournalListState implements JournalListState {
   return EqualUnmodifiableListView(_calendarDays);
 }
 
-@override final  ApiException? calendarError;
+@override final  AppFailure? calendarError;
 @override final  DateTime? selectedDay;
 @override@JsonKey() final  AppBlocStatus dayEntriesStatus;
  final  List<JournalEntry> _dayEntries;
@@ -793,7 +793,7 @@ class _JournalListState implements JournalListState {
   return EqualUnmodifiableListView(_dayEntries);
 }
 
-@override final  ApiException? dayEntriesError;
+@override final  AppFailure? dayEntriesError;
 /// True while an idle re-lock (`AUTH-013` / `VAL-001
 /// journal_pin_required`) is pending acknowledgement. Mirrors
 /// [JournalComposeState.unlockRequired]: the screen reacts by pushing
@@ -835,7 +835,7 @@ abstract mixin class _$JournalListStateCopyWith<$Res> implements $JournalListSta
   factory _$JournalListStateCopyWith(_JournalListState value, $Res Function(_JournalListState) _then) = __$JournalListStateCopyWithImpl;
 @override @useResult
 $Res call({
- DateTime month, JournalListTab tab, AppBlocStatus status, List<JournalEntry> entries, int page, bool hasNextPage, bool isLoadingMore, ApiException? error, AppBlocStatus calendarStatus, List<JournalCalendarDay> calendarDays, ApiException? calendarError, DateTime? selectedDay, AppBlocStatus dayEntriesStatus, List<JournalEntry> dayEntries, ApiException? dayEntriesError, bool unlockRequired
+ DateTime month, JournalListTab tab, AppBlocStatus status, List<JournalEntry> entries, int page, bool hasNextPage, bool isLoadingMore, AppFailure? error, AppBlocStatus calendarStatus, List<JournalCalendarDay> calendarDays, AppFailure? calendarError, DateTime? selectedDay, AppBlocStatus dayEntriesStatus, List<JournalEntry> dayEntries, AppFailure? dayEntriesError, bool unlockRequired
 });
 
 
@@ -862,14 +862,14 @@ as List<JournalEntry>,page: null == page ? _self.page : page // ignore: cast_nul
 as int,hasNextPage: null == hasNextPage ? _self.hasNextPage : hasNextPage // ignore: cast_nullable_to_non_nullable
 as bool,isLoadingMore: null == isLoadingMore ? _self.isLoadingMore : isLoadingMore // ignore: cast_nullable_to_non_nullable
 as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,calendarStatus: null == calendarStatus ? _self.calendarStatus : calendarStatus // ignore: cast_nullable_to_non_nullable
+as AppFailure?,calendarStatus: null == calendarStatus ? _self.calendarStatus : calendarStatus // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,calendarDays: null == calendarDays ? _self._calendarDays : calendarDays // ignore: cast_nullable_to_non_nullable
 as List<JournalCalendarDay>,calendarError: freezed == calendarError ? _self.calendarError : calendarError // ignore: cast_nullable_to_non_nullable
-as ApiException?,selectedDay: freezed == selectedDay ? _self.selectedDay : selectedDay // ignore: cast_nullable_to_non_nullable
+as AppFailure?,selectedDay: freezed == selectedDay ? _self.selectedDay : selectedDay // ignore: cast_nullable_to_non_nullable
 as DateTime?,dayEntriesStatus: null == dayEntriesStatus ? _self.dayEntriesStatus : dayEntriesStatus // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,dayEntries: null == dayEntries ? _self._dayEntries : dayEntries // ignore: cast_nullable_to_non_nullable
 as List<JournalEntry>,dayEntriesError: freezed == dayEntriesError ? _self.dayEntriesError : dayEntriesError // ignore: cast_nullable_to_non_nullable
-as ApiException?,unlockRequired: null == unlockRequired ? _self.unlockRequired : unlockRequired // ignore: cast_nullable_to_non_nullable
+as AppFailure?,unlockRequired: null == unlockRequired ? _self.unlockRequired : unlockRequired // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

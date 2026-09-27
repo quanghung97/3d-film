@@ -54,8 +54,7 @@ extension ApiExceptionFailureMapping on ApiException {
       AppFailureReason.expiredSession,
 
     AppErrorCodeConstants.sessionRevoked ||
-    AppErrorCodeConstants.refreshTokenReuse =>
-      AppFailureReason.revokedSession,
+    AppErrorCodeConstants.refreshTokenReuse => AppFailureReason.revokedSession,
 
     AppErrorCodeConstants.invalidSocialCredential =>
       AppFailureReason.invalidSocialCredential,
@@ -79,8 +78,7 @@ extension ApiExceptionFailureMapping on ApiException {
     // ------------------------------------------------------------------------
     // Conflict
     // ------------------------------------------------------------------------
-    AppErrorCodeConstants.identityConflict =>
-      AppFailureReason.identityConflict,
+    AppErrorCodeConstants.identityConflict => AppFailureReason.identityConflict,
 
     AppErrorCodeConstants.accountDeletionInProgress =>
       AppFailureReason.accountDeletionInProgress,
@@ -91,8 +89,7 @@ extension ApiExceptionFailureMapping on ApiException {
     AppErrorCodeConstants.providerAlreadyLinked =>
       AppFailureReason.providerAlreadyLinked,
 
-    AppErrorCodeConstants.lastSignInMethod =>
-      AppFailureReason.lastSignInMethod,
+    AppErrorCodeConstants.lastSignInMethod => AppFailureReason.lastSignInMethod,
 
     AppErrorCodeConstants.invalidResourceState =>
       AppFailureReason.invalidResourceState,
@@ -165,8 +162,7 @@ extension ApiExceptionFailureMapping on ApiException {
     // ------------------------------------------------------------------------
     // Resource / validation
     // ------------------------------------------------------------------------
-    AppErrorCodeConstants.resourceNotFound =>
-      AppFailureReason.resourceNotFound,
+    AppErrorCodeConstants.resourceNotFound => AppFailureReason.resourceNotFound,
 
     AppErrorCodeConstants.tooManyGoals => AppFailureReason.tooManyGoals,
 

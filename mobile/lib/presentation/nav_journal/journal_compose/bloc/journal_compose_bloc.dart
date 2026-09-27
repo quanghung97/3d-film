@@ -7,10 +7,9 @@ import 'package:lifelight/core/analytics/analytics_param.dart';
 import 'package:lifelight/core/analytics/analytics_value.dart';
 import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
-import 'package:lifelight/domain/journal/journal_unlock_failure.dart';
 
 part 'journal_compose_event.dart';
 part 'journal_compose_state.dart';
@@ -114,7 +113,7 @@ class JournalComposeBloc
       emit(
         state.copyWith(saveStatus: AppBlocStatus.success, savedEntry: saved),
       );
-    } on ApiException catch (e) {
+    } on AppFailure catch (e) {
       if (emit.isDone) return;
       if (_requiresUnlock(e)) {
         emit(
@@ -154,7 +153,7 @@ class JournalComposeBloc
         ),
       );
       emit(state.copyWith(deleteStatus: AppBlocStatus.success));
-    } on ApiException catch (e) {
+    } on AppFailure catch (e) {
       if (emit.isDone) return;
       if (_requiresUnlock(e)) {
         emit(
@@ -177,5 +176,5 @@ class JournalComposeBloc
     emit(state.copyWith(unlockRequired: false));
   }
 
-  bool _requiresUnlock(ApiException e) => e.requiresJournalUnlock;
+  bool _requiresUnlock(AppFailure e) => e.requiresJournalUnlock;
 }

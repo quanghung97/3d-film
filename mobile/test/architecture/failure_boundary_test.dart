@@ -10,12 +10,13 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('presentation holds no transport types', () {
     test('no BLoC state file references ApiException or DioException', () {
-      final offenders = _dartFiles('lib/presentation')
-          .where(_isStateFile)
-          .where((file) => _mentionsTransportType(file.readAsStringSync()))
-          .map(_relative)
-          .toList()
-        ..sort();
+      final offenders =
+          _dartFiles('lib/presentation')
+              .where(_isStateFile)
+              .where((file) => _mentionsTransportType(file.readAsStringSync()))
+              .map(_relative)
+              .toList()
+            ..sort();
 
       expect(
         offenders,
@@ -28,27 +29,29 @@ void main() {
 
     test('no presentation file at all references ApiException or '
         'DioException', () {
-      final offenders = _dartFiles('lib/presentation')
-          .where((file) => _mentionsTransportType(file.readAsStringSync()))
-          .map(_relative)
-          .toList()
-        ..sort();
+      final offenders =
+          _dartFiles('lib/presentation')
+              .where((file) => _mentionsTransportType(file.readAsStringSync()))
+              .map(_relative)
+              .toList()
+            ..sort();
 
       expect(offenders, isEmpty);
     });
 
     test('no presentation file branches on a backend error code or HTTP '
         'status', () {
-      final offenders = _dartFiles('lib/presentation')
-          .where((file) {
-            final source = file.readAsStringSync();
-            return source.contains('AppErrorCodeConstants') ||
-                source.contains('AppStatusCodeConstants') ||
-                source.contains("meta['reason']");
-          })
-          .map(_relative)
-          .toList()
-        ..sort();
+      final offenders =
+          _dartFiles('lib/presentation')
+              .where((file) {
+                final source = file.readAsStringSync();
+                return source.contains('AppErrorCodeConstants') ||
+                    source.contains('AppStatusCodeConstants') ||
+                    source.contains("meta['reason']");
+              })
+              .map(_relative)
+              .toList()
+            ..sort();
 
       expect(
         offenders,
@@ -63,15 +66,16 @@ void main() {
   group('domain stays free of UI and transport', () {
     test('no domain file imports generated localizations or the global '
         'l10n helper', () {
-      final offenders = _dartFiles('lib/domain')
-          .where((file) {
-            final source = file.readAsStringSync();
-            return source.contains('lifelight/l10n/') ||
-                source.contains('lifelight/core/i18n/');
-          })
-          .map(_relative)
-          .toList()
-        ..sort();
+      final offenders =
+          _dartFiles('lib/domain')
+              .where((file) {
+                final source = file.readAsStringSync();
+                return source.contains('lifelight/l10n/') ||
+                    source.contains('lifelight/core/i18n/');
+              })
+              .map(_relative)
+              .toList()
+            ..sort();
 
       expect(
         offenders,
@@ -85,30 +89,32 @@ void main() {
     test('no domain file imports core or presentation', () {
       // `freezed_annotation`/`json_annotation` serialization metadata stays
       // allowed; those are the explicitly permitted packages.
-      final offenders = _dartFiles('lib/domain')
-          .where((file) {
-            final source = file.readAsStringSync();
-            return source.contains('lifelight/core/') ||
-                source.contains('lifelight/presentation/') ||
-                source.contains('lifelight/data/');
-          })
-          .map(_relative)
-          .toList()
-        ..sort();
+      final offenders =
+          _dartFiles('lib/domain')
+              .where((file) {
+                final source = file.readAsStringSync();
+                return source.contains('lifelight/core/') ||
+                    source.contains('lifelight/presentation/') ||
+                    source.contains('lifelight/data/');
+              })
+              .map(_relative)
+              .toList()
+            ..sort();
 
       expect(offenders, isEmpty);
     });
 
     test('no domain file imports Flutter or Dio', () {
-      final offenders = _dartFiles('lib/domain')
-          .where((file) {
-            final source = file.readAsStringSync();
-            return source.contains('package:flutter/') ||
-                source.contains('package:dio/');
-          })
-          .map(_relative)
-          .toList()
-        ..sort();
+      final offenders =
+          _dartFiles('lib/domain')
+              .where((file) {
+                final source = file.readAsStringSync();
+                return source.contains('package:flutter/') ||
+                    source.contains('package:dio/');
+              })
+              .map(_relative)
+              .toList()
+            ..sort();
 
       expect(offenders, isEmpty);
     });
@@ -116,14 +122,15 @@ void main() {
 
   group('core does not depend on presentation', () {
     test('no core file imports presentation', () {
-      final offenders = _dartFiles('lib/core')
-          .where(
-            (file) =>
-                file.readAsStringSync().contains('lifelight/presentation/'),
-          )
-          .map(_relative)
-          .toList()
-        ..sort();
+      final offenders =
+          _dartFiles('lib/core')
+              .where(
+                (file) =>
+                    file.readAsStringSync().contains('lifelight/presentation/'),
+              )
+              .map(_relative)
+              .toList()
+            ..sort();
 
       expect(offenders, isEmpty);
     });
@@ -131,18 +138,19 @@ void main() {
 
   group('the transport type is confined to its own boundary', () {
     test('only core/network and data reference ApiException', () {
-      final offenders = _dartFiles('lib')
-          .where((file) {
-            final path = _relative(file);
-            if (path.startsWith('lib/core/network/') ||
-                path.startsWith('lib/data/')) {
-              return false;
-            }
-            return _mentionsTransportType(file.readAsStringSync());
-          })
-          .map(_relative)
-          .toList()
-        ..sort();
+      final offenders =
+          _dartFiles('lib')
+              .where((file) {
+                final path = _relative(file);
+                if (path.startsWith('lib/core/network/') ||
+                    path.startsWith('lib/data/')) {
+                  return false;
+                }
+                return _mentionsTransportType(file.readAsStringSync());
+              })
+              .map(_relative)
+              .toList()
+            ..sort();
 
       expect(
         offenders,

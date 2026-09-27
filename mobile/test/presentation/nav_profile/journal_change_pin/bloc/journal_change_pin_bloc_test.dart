@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/data/core/api_response.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
@@ -10,24 +10,10 @@ import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/presentation/nav_profile/journal_change_pin/bloc/journal_change_pin_bloc.dart';
 
 /// `PATCH /journal/pin` refusals, per `contracts/journal/wire-golden.json`.
-final _wrongCurrentPin = ApiException.fromResponse(
-  const ApiResponse<dynamic>(
-    success: false,
-    message: '',
-    error: ApiError(code: 'VAL-001', meta: {'reason': 'wrong_current_pin'}),
-  ),
-);
+const _wrongCurrentPin = AppFailure(AppFailureReason.journalWrongCurrentPin);
 
-ApiException _lockedError(DateTime lockedUntil) => ApiException.fromResponse(
-  ApiResponse<dynamic>(
-    success: false,
-    message: '',
-    error: ApiError(
-      code: 'AUTH-004',
-      meta: {'lockedUntil': lockedUntil.toIso8601String()},
-    ),
-  ),
-);
+AppFailure _lockedError(DateTime lockedUntil) =>
+    AppFailure(AppFailureReason.journalLockedOut, lockedUntil: lockedUntil);
 
 /// Feeds a full 6-digit PIN one keypress at a time, letting the bloc drain its
 /// event queue between presses so each digit lands on the state the previous
@@ -201,8 +187,8 @@ final class _FakeJournalRepository implements IJournalRepository {
     this.pinStatus,
   });
 
-  final ApiException? changePinError;
-  ApiException? statusError;
+  final AppFailure? changePinError;
+  AppFailure? statusError;
   final JournalPinStatus? pinStatus;
   int statusCalls = 0;
   final changePinCalls = <(String, String, String)>[];

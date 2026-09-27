@@ -4,10 +4,10 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/common/widgets/app_calendar_month/app_calendar_month.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/data/core/api_response.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
@@ -30,22 +30,10 @@ JournalEntry _entry(String id, {String? title}) => JournalEntry(
 );
 
 /// The 15-minute idle re-lock (`journal.service.ts` `assertUnlocked()`).
-final _relockError = ApiException.fromResponse(
-  const ApiResponse<dynamic>(
-    success: false,
-    message: '',
-    error: ApiError(code: 'AUTH-013'),
-  ),
-);
+const _relockError = AppFailure(AppFailureReason.journalUnlockRequired);
 
 /// An ordinary failure — must render a recoverable error, not the PIN route.
-final _serverError = ApiException.fromResponse(
-  const ApiResponse<dynamic>(
-    success: false,
-    message: 'boom',
-    error: ApiError(code: 'SRV-001'),
-  ),
-);
+const _serverError = AppFailure(AppFailureReason.internalServerError);
 
 Widget _harness(JournalListBloc bloc) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
@@ -446,8 +434,8 @@ final class _FakeJournalRepository implements IJournalRepository {
   });
 
   final JournalEntryPage? entriesPage1;
-  final ApiException? entriesError;
-  final ApiException? calendarError;
+  final AppFailure? entriesError;
+  final AppFailure? calendarError;
   final List<JournalCalendarDay> calendarDays;
   final Map<String, List<JournalEntry>> dayEntries;
 

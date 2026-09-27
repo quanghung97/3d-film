@@ -27,9 +27,17 @@ void main() {
     test('a wrong-account re-auth explains the account, not a 403', () {
       const failure = AppFailure(AppFailureReason.journalAccountMismatch);
 
+      expect(failure.displayMessage(en), en.journalReauthAccountMismatchError);
+    });
+
+    test('an expired reset re-auth says the sign-in timed out, not that '
+        'onboarding is restricted', () {
+      const failure = AppFailure(AppFailureReason.journalReauthRequired);
+
+      expect(failure.displayMessage(en), en.journalReauthExpiredError);
       expect(
         failure.displayMessage(en),
-        en.journalReauthAccountMismatchError,
+        isNot(en.apiErrorAuthAccessRestricted),
       );
     });
 
@@ -46,14 +54,9 @@ void main() {
     });
 
     test('a retryable store verification outage blames the gateway', () {
-      const failure = AppFailure(
-        AppFailureReason.storeVerificationUnavailable,
-      );
+      const failure = AppFailure(AppFailureReason.storeVerificationUnavailable);
 
-      expect(
-        failure.displayMessage(en),
-        en.apiErrorPaymentGatewayUnavailable,
-      );
+      expect(failure.displayMessage(en), en.apiErrorPaymentGatewayUnavailable);
     });
 
     test('a rejected store claim blames the receipt', () {
@@ -118,9 +121,7 @@ void main() {
     });
 
     test('a present failure uses its own message', () {
-      const AppFailure? failure = AppFailure(
-        AppFailureReason.journalWrongPin,
-      );
+      const failure = AppFailure(AppFailureReason.journalWrongPin);
 
       expect(failure.displayMessageOrGeneric(en), en.journalPinWrongError);
     });
@@ -131,9 +132,10 @@ void main() {
       // Two locales through the same failure prove the string is resolved from
       // the argument, so there is no path for a cached backend sentence.
       const failure = AppFailure(AppFailureReason.quotaExceeded);
-      final messages = <AppLocalizations>[en, vi]
-          .map(failure.displayMessage)
-          .toSet();
+      final messages = <AppLocalizations>[
+        en,
+        vi,
+      ].map(failure.displayMessage).toSet();
 
       expect(messages, hasLength(2));
     });

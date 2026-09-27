@@ -73,21 +73,27 @@ void main() {
     );
   });
 
-  test('an AppFailure thrown by an inner guard is rethrown unchanged',
-      () async {
-    const inner = AppFailure(AppFailureReason.journalWrongPin, attemptsLeft: 2);
+  test(
+    'an AppFailure thrown by an inner guard is rethrown unchanged',
+    () async {
+      const inner = AppFailure(
+        AppFailureReason.journalWrongPin,
+        attemptsLeft: 2,
+      );
 
-    await expectLater(
-      guardFailure<void>(() async => guardFailure<void>(() async => throw inner)),
-      throwsA(same(inner)),
-    );
-  });
+      await expectLater(
+        guardFailure<void>(
+          () async => guardFailure<void>(() async => throw inner),
+        ),
+        throwsA(same(inner)),
+      );
+    },
+  );
 
   test('the synchronous guard contains a local failure too', () {
     expect(
-      () => guardFailureSync<void>(
-        () => throw const SocketException('no route'),
-      ),
+      () =>
+          guardFailureSync<void>(() => throw const SocketException('no route')),
       throwsA(
         isA<AppFailure>().having(
           (f) => f.reason,

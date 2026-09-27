@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/data/core/api_response.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
@@ -20,33 +20,15 @@ JournalEntry _entry(String id, {String? title}) => JournalEntry(
   updatedAt: DateTime(2026, 9),
 );
 
-final _failure = ApiException.fromResponse(
-  const ApiResponse<dynamic>(
-    success: false,
-    message: 'boom',
-    error: ApiError(code: 'RES-001'),
-  ),
-);
+const _failure = AppFailure(AppFailureReason.resourceNotFound);
 
 /// The 15-minute idle re-lock (`journal.service.ts` `assertUnlocked()`).
-final _relockError = ApiException.fromResponse(
-  const ApiResponse<dynamic>(
-    success: false,
-    message: '',
-    error: ApiError(code: 'AUTH-013'),
-  ),
-);
+const _relockError = AppFailure(AppFailureReason.journalUnlockRequired);
 
 /// The other half of the re-lock contract: no PIN hash at all. Compose has
 /// always treated this as "needs the PIN screen" too, so the list must not
 /// recognise a narrower set of codes than compose does.
-final _pinRequiredError = ApiException.fromResponse(
-  const ApiResponse<dynamic>(
-    success: false,
-    message: '',
-    error: ApiError(code: 'VAL-001', meta: {'reason': 'journal_pin_required'}),
-  ),
-);
+const _pinRequiredError = AppFailure(AppFailureReason.journalPinRequired);
 
 void main() {
   group('JournalListBloc — Chronicle List', () {
@@ -361,12 +343,12 @@ final class _FakeJournalRepository implements IJournalRepository {
 
   final JournalEntryPage? entriesPage1;
   final JournalEntryPage? entriesPage2;
-  final ApiException? entriesError;
+  final AppFailure? entriesError;
 
   /// Fails only the `?day=` read, leaving the plain list read healthy — the
   /// three surfaces re-lock independently.
-  final ApiException? dayEntriesError;
-  final ApiException? calendarError;
+  final AppFailure? dayEntriesError;
+  final AppFailure? calendarError;
   final List<JournalCalendarDay> calendarDays;
   final Map<String, List<JournalEntry>> dayEntries;
 

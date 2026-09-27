@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lifelight/common/failures/app_failure_display.dart';
 import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/core/constants/app_error_code_constants.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
@@ -16,7 +15,11 @@ import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 
 /// Explains reset recovery before pushing the dedicated reauthentication screen.
 class JournalPinForgotView extends StatelessWidget {
-  const JournalPinForgotView({required this.state, this.inTab = false, super.key});
+  const JournalPinForgotView({
+    required this.state,
+    this.inTab = false,
+    super.key,
+  });
 
   final JournalGateReauth state;
   final bool inTab;
@@ -74,7 +77,7 @@ class JournalPinForgotView extends StatelessWidget {
                   if (state.error != null) ...[
                     16.verticalSpace,
                     Text(
-                      _errorMessage(l10n, state.error!),
+                      state.error!.displayMessage(l10n),
                       key: NavJournalKey.reauthError,
                       textAlign: TextAlign.center,
                       style: body.text4Intrinsic.copyWith(
@@ -116,29 +119,12 @@ class JournalPinForgotView extends StatelessWidget {
           right: 0,
           child: AppBarWrapper(
             backButtonKey: NavJournalKey.pinBackButton,
-            onBack: () => inTab
-                ? Navigator.of(context).pop(false)
-                : context.pop(false),
+            onBack: () =>
+                inTab ? Navigator.of(context).pop(false) : context.pop(false),
             title: '',
           ),
         ),
       ],
     );
-  }
-
-  String _errorMessage(AppLocalizations l10n, ApiException error) {
-    if (error.message == 'account_mismatch' ||
-        error.meta['reason'] == 'account_mismatch') {
-      return l10n.journalReauthAccountMismatchError;
-    }
-    // The re-auth proof expired (or was never stamped) — matched on the wire
-    // contract rather than a sentinel message, since this one is a real
-    // backend 403. `displayError` would fall back to the generic AUTH-003
-    // copy, which reads as an onboarding/entitlement problem.
-    if (error.code == AppErrorCodeConstants.accessRestricted &&
-        error.meta['reason'] == 'reauth_required') {
-      return l10n.journalReauthExpiredError;
-    }
-    return error.displayError(l10n);
   }
 }

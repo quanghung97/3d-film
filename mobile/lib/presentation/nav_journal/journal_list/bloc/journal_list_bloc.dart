@@ -2,11 +2,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
-import 'package:lifelight/domain/journal/journal_unlock_failure.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 import 'package:lifelight/shared/extensions/num_extensions.dart';
 
@@ -107,7 +106,7 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
           error: null,
         ),
       );
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       if (emit.isDone || requestVersion != _listVersion) return;
       if (error.requiresJournalUnlock) {
         _relockedSurface = _RelockedSurface.list;
@@ -171,7 +170,7 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
           error: null,
         ),
       );
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       if (emit.isDone || requestVersion != _listVersion) return;
       if (error.requiresJournalUnlock) {
         _relockedSurface = _RelockedSurface.list;
@@ -213,7 +212,7 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
           calendarError: null,
         ),
       );
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       if (emit.isDone || requestVersion != _calendarVersion) return;
       if (error.requiresJournalUnlock) {
         _relockedSurface = _RelockedSurface.calendar;
@@ -251,7 +250,7 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
           dayEntriesError: null,
         ),
       );
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       if (emit.isDone || requestVersion != _dayVersion) return;
       if (error.requiresJournalUnlock) {
         _relockedSurface = _RelockedSurface.dayEntries;

@@ -5,9 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/data/core/api_response.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
@@ -21,13 +21,7 @@ import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_lis
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 import '../../../core/analytics/fake_analytics_service.dart';
 
-final _pinRequiredError = ApiException.fromResponse(
-  const ApiResponse<dynamic>(
-    success: false,
-    message: '',
-    error: ApiError(code: 'VAL-001', meta: {'reason': 'journal_pin_required'}),
-  ),
-);
+const _pinRequiredError = AppFailure(AppFailureReason.journalPinRequired);
 
 JournalEntry _entry({String title = 'My day', String body = 'It was good.'}) =>
     JournalEntry(
@@ -294,7 +288,7 @@ final class _FakeJournalRepository implements IJournalRepository {
   Future<void> lock() async {}
 
   final JournalEntry? createResult;
-  final ApiException? createError;
+  final AppFailure? createError;
 
   int createCalls = 0;
   int updateCalls = 0;

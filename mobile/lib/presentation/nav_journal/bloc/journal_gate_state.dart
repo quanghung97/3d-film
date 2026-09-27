@@ -25,7 +25,7 @@ final class JournalGateNeedSetPin extends JournalGateState {
 
   final String pin;
   final bool isReset;
-  final ApiException? error;
+  final AppFailure? error;
   final bool submitting;
 }
 
@@ -43,7 +43,7 @@ final class JournalGateConfirmPin extends JournalGateState {
   final String firstPin;
   final String pin;
   final bool isReset;
-  final ApiException? error;
+  final AppFailure? error;
   final bool submitting;
 }
 
@@ -64,7 +64,7 @@ final class JournalGateNeedUnlock extends JournalGateState {
   });
 
   final String pin;
-  final ApiException? error;
+  final AppFailure? error;
   final bool submitting;
 }
 
@@ -83,7 +83,7 @@ final class JournalGateLocked extends JournalGateState {
 final class JournalGateReauth extends JournalGateState {
   const JournalGateReauth({this.error, this.submitting = false});
 
-  final ApiException? error;
+  final AppFailure? error;
   final bool submitting;
 }
 
@@ -96,7 +96,7 @@ final class JournalGateUnlocked extends JournalGateState {
 final class JournalGateNetworkError extends JournalGateState {
   const JournalGateNetworkError({required this.error});
 
-  final ApiException error;
+  final AppFailure error;
 }
 
 extension JournalGateStateX on JournalGateState {
@@ -119,9 +119,9 @@ extension JournalGateStateX on JournalGateState {
       this is JournalGateReauth && (this as JournalGateReauth).error != null ||
       this is JournalGateNetworkError;
 
-  /// Get the structured error if any. The UI localizes it with
-  /// [ApiException.displayError] instead of showing a backend code.
-  ApiException? get error => this is JournalGateNeedSetPin
+  /// The typed failure behind this state, if any. The UI localizes it with
+  /// `AppFailureDisplay.displayMessage` instead of showing a backend code.
+  AppFailure? get error => this is JournalGateNeedSetPin
       ? (this as JournalGateNeedSetPin).error
       : this is JournalGateConfirmPin
       ? (this as JournalGateConfirmPin).error

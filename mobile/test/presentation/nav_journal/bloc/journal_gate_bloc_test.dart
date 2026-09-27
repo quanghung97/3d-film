@@ -3,10 +3,10 @@ import 'package:lifelight/core/analytics/analytics_event.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/constants/app_error_code_constants.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/data/core/api_response.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
@@ -26,42 +26,16 @@ import '../../../core/analytics/fake_analytics_service.dart';
 /// - no PIN set              -> 400 VAL-001, meta.reason == 'journal_pin_required'
 /// - PIN set, not unlocked   -> 401 AUTH-013 (never AUTH-001 — that would force-logout)
 /// - locked out              -> 423 AUTH-004, meta.lockedUntil
-final _needSetPinError = ApiException.fromResponse(
-  const ApiResponse<dynamic>(
-    success: false,
-    message: '',
-    error: ApiError(code: 'VAL-001', meta: {'reason': 'journal_pin_required'}),
-  ),
-);
+const _needSetPinError = AppFailure(AppFailureReason.journalPinRequired);
 
-final _needUnlockError = ApiException.fromResponse(
-  const ApiResponse<dynamic>(
-    success: false,
-    message: '',
-    error: ApiError(code: 'AUTH-013'),
-  ),
-);
+const _needUnlockError = AppFailure(AppFailureReason.journalUnlockRequired);
 
 /// `resetPin` refused because the re-auth proof is missing or older than the
 /// backend's 5-minute window — 403 AUTH-003, meta.reason == 'reauth_required'.
-final _reauthRequiredError = ApiException.fromResponse(
-  const ApiResponse<dynamic>(
-    success: false,
-    message: '',
-    error: ApiError(code: 'AUTH-003', meta: {'reason': 'reauth_required'}),
-  ),
-);
+const _reauthRequiredError = AppFailure(AppFailureReason.journalReauthRequired);
 
-ApiException _lockedError(DateTime lockedUntil) => ApiException.fromResponse(
-  ApiResponse<dynamic>(
-    success: false,
-    message: '',
-    error: ApiError(
-      code: 'AUTH-004',
-      meta: {'lockedUntil': lockedUntil.toIso8601String()},
-    ),
-  ),
-);
+AppFailure _lockedError(DateTime lockedUntil) =>
+    AppFailure(AppFailureReason.journalLockedOut, lockedUntil: lockedUntil);
 
 void main() {
   group('checking', () {
@@ -120,12 +94,13 @@ void main() {
         expect(authBloc.state.user?.id, 'user-1');
 
         // Assert the CLASSIFICATION too, not just this bloc's routing. The
-        // bloc branches on `e.code`, so it would keep passing even if the
-        // AUTH-013 -> locked mapping were deleted — while every other
-        // consumer silently regressed to `unauthorized`, which is what drives
-        // session teardown and the bounce to sign-in.
-        expect(_needUnlockError.kind, ApiExceptionKind.locked);
-        expect(_needUnlockError.isUnauthorized, isFalse);
+        // bloc branches on the reason, so it would keep passing even if the
+        // AUTH-013 -> journalUnlockRequired mapping were deleted — while every
+        // other consumer silently regressed to a session teardown and the
+        // bounce to sign-in. `toAppFailure`'s own test covers the wire side;
+        // this pins the invariant the failure value must carry.
+        expect(_needUnlockError.requiresJournalUnlock, isTrue);
+        expect(_needUnlockError.requiresSignOut, isFalse);
         expect(
           AppErrorCodeConstants.requiresForceLogout(
             AppErrorCodeConstants.journalUnlockRequired,
@@ -235,9 +210,10 @@ void main() {
       await bloc.stream.firstWhere((s) => s is JournalGateNeedSetPin);
 
       final state = bloc.state as JournalGateNeedSetPin;
-      expect(state.error, isA<ApiException>());
-      expect(state.error?.code, AppErrorCodeConstants.validationFailed);
-      expect(state.error?.meta['reason'], 'pin_mismatch');
+      expect(
+        state.error,
+        const AppFailure(AppFailureReason.journalPinMismatch),
+      );
       expect(state.pin, isEmpty);
     });
 
@@ -270,16 +246,7 @@ void main() {
       'e.g. set on another device in between)',
       () async {
         final journalRepository = _FakeJournalRepository(
-          setPinError: ApiException.fromResponse(
-            const ApiResponse<dynamic>(
-              success: false,
-              message: '',
-              error: ApiError(
-                code: 'VAL-001',
-                meta: {'reason': 'journal_pin_already_set'},
-              ),
-            ),
-          ),
+          setPinError: const AppFailure(AppFailureReason.journalPinAlreadySet),
         );
         final bloc = _bloc(journalRepository: journalRepository)
           ..add(const JournalGateEvent.started());
@@ -322,13 +289,7 @@ void main() {
       () async {
         final journalRepository = _FakeJournalRepository(
           getEntriesError: _needUnlockError,
-          unlockError: ApiException.fromResponse(
-            const ApiResponse<dynamic>(
-              success: false,
-              message: '',
-              error: ApiError(code: 'VAL-001', meta: {'reason': 'wrong_pin'}),
-            ),
-          ),
+          unlockError: const AppFailure(AppFailureReason.journalWrongPin),
         );
         final bloc = _bloc(journalRepository: journalRepository)
           ..add(const JournalGateEvent.started());
@@ -343,9 +304,7 @@ void main() {
         );
 
         final state = bloc.state as JournalGateNeedUnlock;
-        expect(state.error, isA<ApiException>());
-        expect(state.error?.code, AppErrorCodeConstants.validationFailed);
-        expect(state.error?.meta['reason'], 'wrong_pin');
+        expect(state.error, const AppFailure(AppFailureReason.journalWrongPin));
         expect(state.pin, isEmpty);
       },
     );
@@ -429,15 +388,9 @@ void main() {
         analytics: analytics,
         journalRepository: _FakeJournalRepository(
           getEntriesError: _needUnlockError,
-          unlockError: ApiException.fromResponse(
-            const ApiResponse<dynamic>(
-              success: false,
-              message: '',
-              error: ApiError(
-                code: 'VAL-001',
-                meta: {'reason': 'wrong_pin', 'attemptsLeft': 2},
-              ),
-            ),
+          unlockError: const AppFailure(
+            AppFailureReason.journalWrongPin,
+            attemptsLeft: 2,
           ),
         ),
       )..add(const JournalGateEvent.started());
@@ -513,17 +466,11 @@ void main() {
 
   group('unlock attempts left', () {
     test('a wrong PIN carries attemptsLeft through to the state', () async {
-      // The view reads it off the state's exception, so the countdown reaches
+      // The view reads it off the state's failure, so the countdown reaches
       // the screen without a parallel field to keep in sync.
-      final wrongPin = ApiException.fromResponse(
-        const ApiResponse<dynamic>(
-          success: false,
-          message: '',
-          error: ApiError(
-            code: 'VAL-001',
-            meta: {'reason': 'wrong_pin', 'attemptsLeft': 2},
-          ),
-        ),
+      const wrongPin = AppFailure(
+        AppFailureReason.journalWrongPin,
+        attemptsLeft: 2,
       );
       final bloc = _bloc(
         journalRepository: _FakeJournalRepository(
@@ -751,10 +698,13 @@ void main() {
 
         expect(journalRepository.resetPinCalls, 1);
         final state = bloc.state as JournalGateReauth;
-        // The refusal is carried through as the real exception, so the view
-        // can match on the wire contract and localize it.
-        expect(state.error?.code, AppErrorCodeConstants.accessRestricted);
-        expect(state.error?.meta['reason'], 'reauth_required');
+        // The refusal is carried through as the typed reason, so the view can
+        // localize the "re-auth expired" copy rather than the generic
+        // access-restricted copy.
+        expect(
+          state.error,
+          const AppFailure(AppFailureReason.journalReauthRequired),
+        );
       },
     );
 
@@ -765,13 +715,7 @@ void main() {
       final authBloc = await _authenticatedAuthBloc(userId: 'same-user');
       final journalRepository = _FakeJournalRepository(
         getEntriesError: _needUnlockError,
-        resetPinError: ApiException.fromResponse(
-          const ApiResponse<dynamic>(
-            success: false,
-            message: '',
-            error: ApiError(code: 'SRV-001'),
-          ),
-        ),
+        resetPinError: const AppFailure(AppFailureReason.internalServerError),
       );
       final bloc = _bloc(
         authBloc: authBloc,
@@ -801,7 +745,10 @@ void main() {
       );
 
       final state = bloc.state as JournalGateNeedSetPin;
-      expect(state.error?.code, 'SRV-001');
+      expect(
+        state.error,
+        const AppFailure(AppFailureReason.internalServerError),
+      );
       expect(state.isReset, isTrue);
     });
   });
@@ -905,7 +852,7 @@ final class _FakeJournalRepository implements IJournalRepository {
     Object? getEntriesError = _unset,
   }) : getEntriesError = identical(getEntriesError, _unset)
            ? _needSetPinError
-           : getEntriesError as ApiException?;
+           : getEntriesError as AppFailure?;
 
   /// Sentinel distinguishing "caller didn't pass `getEntriesError`" (defaults
   /// to the "no PIN set" contract) from "caller explicitly passed `null`"
@@ -914,14 +861,14 @@ final class _FakeJournalRepository implements IJournalRepository {
   /// non-const [_needSetPinError].
   static const Object _unset = Object();
 
-  final ApiException? setPinError;
-  final ApiException? resetPinError;
-  final ApiException? unlockError;
+  final AppFailure? setPinError;
+  final AppFailure? resetPinError;
+  final AppFailure? unlockError;
   final JournalPinStatus? pinStatus;
 
   /// The checking probe's outcome (`getEntries`). `null` means it succeeds
   /// (already unlocked); defaults to the "no PIN set" contract.
-  final ApiException? getEntriesError;
+  final AppFailure? getEntriesError;
 
   int setPinCalls = 0;
   int resetPinCalls = 0;
@@ -937,14 +884,13 @@ final class _FakeJournalRepository implements IJournalRepository {
     if (error == null) {
       return const JournalPinStatus(set: true, unlocked: true);
     }
-    if (error.code == AppErrorCodeConstants.validationFailed &&
-        error.meta['reason'] == 'journal_pin_required') {
+    if (error.reason == AppFailureReason.journalPinRequired) {
       return const JournalPinStatus(set: false, unlocked: false);
     }
-    if (error.code == AppErrorCodeConstants.journalUnlockRequired) {
+    if (error.reason == AppFailureReason.journalUnlockRequired) {
       return const JournalPinStatus(set: true, unlocked: false);
     }
-    if (error.code == AppErrorCodeConstants.journalTemporarilyLocked) {
+    if (error.reason == AppFailureReason.journalLockedOut) {
       return JournalPinStatus(
         set: true,
         unlocked: false,

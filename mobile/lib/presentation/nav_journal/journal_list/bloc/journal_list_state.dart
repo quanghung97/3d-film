@@ -23,17 +23,17 @@ abstract class JournalListState with _$JournalListState {
     @Default(1) int page,
     @Default(false) bool hasNextPage,
     @Default(false) bool isLoadingMore,
-    ApiException? error,
+    AppFailure? error,
 
     // -- Time Wheel (calendar) ----------------------------------------------
     @Default(AppBlocStatus.initial) AppBlocStatus calendarStatus,
     @Default(<JournalCalendarDay>[]) List<JournalCalendarDay> calendarDays,
-    ApiException? calendarError,
+    AppFailure? calendarError,
 
     DateTime? selectedDay,
     @Default(AppBlocStatus.initial) AppBlocStatus dayEntriesStatus,
     @Default(<JournalEntry>[]) List<JournalEntry> dayEntries,
-    ApiException? dayEntriesError,
+    AppFailure? dayEntriesError,
 
     /// True while an idle re-lock (`AUTH-013` / `VAL-001
     /// journal_pin_required`) is pending acknowledgement. Mirrors

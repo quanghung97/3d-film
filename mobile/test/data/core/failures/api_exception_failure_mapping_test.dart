@@ -208,7 +208,9 @@ void main() {
     test('a 429 carries its retry-after cooldown', () {
       final failure = _failureFor(
         status: 429,
-        headers: const {'retry-after': ['30']},
+        headers: const {
+          'retry-after': ['30'],
+        },
       );
 
       expect(failure.retryAfter, const Duration(seconds: 30));
@@ -346,13 +348,13 @@ AppFailure _failureFor({
     headers: headers,
     data: <String, dynamic>{
       'success': false,
-      if (message != null) 'message': message,
+      'message': ?message,
       'data': null,
       if (code != null)
         'error': <String, dynamic>{
           'code': code,
           'fields': const <String, dynamic>{},
-          if (meta != null) 'meta': meta,
+          'meta': ?meta,
         },
     },
   ),

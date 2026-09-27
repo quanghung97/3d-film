@@ -8,7 +8,6 @@ import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
@@ -23,6 +22,7 @@ import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/cubit/journal_tab_cubit.dart';
 import 'package:lifelight/presentation/nav_journal/journal_shell_screen.dart';
 import 'package:lifelight/presentation/nav_journal/journal_pin/journal_pin_screen.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_status_cubit.dart';
@@ -221,7 +221,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
     if (state is JournalGateUnlocked) {
       try {
         await _journal.keepalive();
-      } on ApiException {
+      } on AppFailure {
         if (mounted && attempt == _journalTab.state.visit) _enterJournal();
         return;
       }
@@ -261,7 +261,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
       }
       try {
         await _journal.keepalive();
-      } on ApiException {
+      } on AppFailure {
         // The lease is gone (revoked session, or expired against a clock this
         // client cannot see). Retrying cannot revive it, so stop and re-gate
         // rather than polling a refusal.

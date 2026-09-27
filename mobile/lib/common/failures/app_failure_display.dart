@@ -63,6 +63,10 @@ extension AppFailureDisplay on AppFailure {
     AppFailureReason.journalPinMismatch => l10n.journalPinMismatchError,
     AppFailureReason.journalAccountMismatch =>
       l10n.journalReauthAccountMismatchError,
+    // The re-auth proof expired or was never stamped. The generic AUTH-003
+    // copy would read as an onboarding/entitlement problem, which sends the
+    // user looking in the wrong place.
+    AppFailureReason.journalReauthRequired => l10n.journalReauthExpiredError,
 
     // ------------------------------------------------------------------------
     // Payment
@@ -116,7 +120,6 @@ extension AppFailureDisplay on AppFailure {
     AppFailureReason.journalUnlockRequired ||
     AppFailureReason.journalPinRequired ||
     AppFailureReason.journalPinAlreadySet ||
-    AppFailureReason.journalReauthRequired ||
     AppFailureReason.catalogUnavailable ||
     AppFailureReason.notEntitled ||
     AppFailureReason.validationFailed ||

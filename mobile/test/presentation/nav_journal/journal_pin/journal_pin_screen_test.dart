@@ -6,11 +6,11 @@ import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/common/widgets/app_pin_keyboard/app_pin_keyboard.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/data/core/api_response.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
@@ -30,29 +30,12 @@ import '../../../core/analytics/fake_analytics_service.dart';
 
 /// Checking-probe contract (`getPinStatus`), per
 /// `contracts/journal/wire-golden.json` / `journal.service.ts`.
-final _needUnlockError = ApiException.fromResponse(
-  const ApiResponse<dynamic>(
-    success: false,
-    message: '',
-    error: ApiError(code: 'AUTH-013'),
-  ),
-);
+const _needUnlockError = AppFailure(AppFailureReason.journalUnlockRequired);
 
-/// 423 AUTH-004 with a deadline — the state that actually offers forgot-PIN.
-final _lockedError = ApiException.fromResponse(
-  ApiResponse<dynamic>(
-    success: false,
-    message: '',
-    error: ApiError(
-      code: 'AUTH-004',
-      meta: {
-        'lockedUntil': DateTime.now()
-            .toUtc()
-            .add(const Duration(hours: 2))
-            .toIso8601String(),
-      },
-    ),
-  ),
+/// A lockout with a deadline — the state that actually offers forgot-PIN.
+final _lockedError = AppFailure(
+  AppFailureReason.journalLockedOut,
+  lockedUntil: DateTime.now().toUtc().add(const Duration(hours: 2)),
 );
 
 void main() {
@@ -120,15 +103,9 @@ void main() {
       authBloc: authBloc,
       journalRepository: _FakeJournalRepository(
         getEntriesError: _needUnlockError,
-        unlockError: ApiException.fromResponse(
-          const ApiResponse<dynamic>(
-            success: false,
-            message: '',
-            error: ApiError(
-              code: 'VAL-001',
-              meta: {'reason': 'wrong_pin', 'attemptsLeft': 2},
-            ),
-          ),
+        unlockError: const AppFailure(
+          AppFailureReason.journalWrongPin,
+          attemptsLeft: 2,
         ),
       ),
     )..add(const JournalGateEvent.started());
@@ -203,15 +180,9 @@ void main() {
     );
     final journalRepository = _FakeJournalRepository(
       getEntriesError: _needUnlockError,
-      unlockError: ApiException.fromResponse(
-        ApiResponse<dynamic>(
-          success: false,
-          message: '',
-          error: ApiError(
-            code: 'AUTH-004',
-            meta: {'lockedUntil': lockedUntil.toIso8601String()},
-          ),
-        ),
+      unlockError: AppFailure(
+        AppFailureReason.journalLockedOut,
+        lockedUntil: lockedUntil,
       ),
     );
     final bloc = _bloc(authBloc: authBloc, journalRepository: journalRepository)
@@ -339,7 +310,7 @@ final class _FakeJournalRepository implements IJournalRepository {
   _FakeJournalRepository({this.unlockError, Object? getEntriesError = _unset})
     : getEntriesError = identical(getEntriesError, _unset)
           ? _defaultNeedSetPinError
-          : getEntriesError as ApiException?;
+          : getEntriesError as AppFailure?;
 
   /// Sentinel distinguishing "caller didn't pass `getEntriesError`" (defaults
   /// to the "no PIN set" contract) from "caller explicitly passed `null`"
@@ -348,19 +319,12 @@ final class _FakeJournalRepository implements IJournalRepository {
   /// [_defaultNeedSetPinError].
   static const Object _unset = Object();
 
-  static final ApiException _defaultNeedSetPinError = ApiException.fromResponse(
-    const ApiResponse<dynamic>(
-      success: false,
-      message: '',
-      error: ApiError(
-        code: 'VAL-001',
-        meta: {'reason': 'journal_pin_required'},
-      ),
-    ),
+  static const AppFailure _defaultNeedSetPinError = AppFailure(
+    AppFailureReason.journalPinRequired,
   );
 
-  final ApiException? unlockError;
-  final ApiException? getEntriesError;
+  final AppFailure? unlockError;
+  final AppFailure? getEntriesError;
 
   int setPinCalls = 0;
   int unlockCalls = 0;
@@ -371,14 +335,13 @@ final class _FakeJournalRepository implements IJournalRepository {
     if (error == null) {
       return const JournalPinStatus(set: true, unlocked: true);
     }
-    if (error.code == 'VAL-001' &&
-        error.meta['reason'] == 'journal_pin_required') {
+    if (error.reason == AppFailureReason.journalPinRequired) {
       return const JournalPinStatus(set: false, unlocked: false);
     }
-    if (error.code == 'AUTH-013') {
+    if (error.reason == AppFailureReason.journalUnlockRequired) {
       return const JournalPinStatus(set: true, unlocked: false);
     }
-    if (error.code == 'AUTH-004') {
+    if (error.reason == AppFailureReason.journalLockedOut) {
       return JournalPinStatus(
         set: true,
         unlocked: false,
