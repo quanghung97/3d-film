@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -114,7 +115,10 @@ void main() {
       _FailingSynastryApi(),
       _streamSource,
     );
-    await expectLater(repository.getWallet(), throwsA(isA<ApiException>()));
+    await expectLater(
+      repository.getWallet(),
+      throwsA(allOf(isA<AppFailure>(), isNot(isA<ApiException>()))),
+    );
   });
 }
 

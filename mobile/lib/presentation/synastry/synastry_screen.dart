@@ -2,18 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/common/failures/app_failure_display.dart';
 import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
 import 'package:lifelight/common/widgets/loading/app_loading.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/wrapper/common_bloc_listener.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_home/widgets/home_transit_overview.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
@@ -64,7 +65,11 @@ class SynastryScreen extends StatelessWidget {
               status: state.createProfileStatus,
               onSuccess: () => Navigator.pop(listenerContext),
               onFailure: () {
-                AppToast.error(message: state.error.displayErrorWithNull);
+                AppToast.error(
+                  message: state.error.displayMessageOrGeneric(
+                    AppLocalizations.of(listenerContext)!,
+                  ),
+                );
               },
             ),
             child: SynastryProfileSheet(
@@ -162,7 +167,11 @@ class SynastryScreen extends StatelessWidget {
             // An accepted reading needs no toast: the pending view opening is
             // the confirmation, and it says more than a line of text could.
             if (state.submitStatus.isFailure && state.error != null) {
-              AppToast.error(message: state.error.displayErrorWithNull);
+              AppToast.error(
+                message: state.error.displayMessageOrGeneric(
+                  AppLocalizations.of(context)!,
+                ),
+              );
             }
           }
         },

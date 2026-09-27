@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
@@ -178,10 +179,10 @@ final class _Repository implements ISynastryRepository {
   _Repository({required this.pages}) : _error = null;
   _Repository.error()
     : pages = const [],
-      _error = ApiException.customError(errorMessage: 'offline');
+      _error = const AppFailure(AppFailureReason.network);
 
   final List<SynastryTurnPage> pages;
-  final ApiException? _error;
+  final AppFailure? _error;
   final requestedPages = <int>[];
 
   @override

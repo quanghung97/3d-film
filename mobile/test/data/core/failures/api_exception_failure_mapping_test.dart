@@ -191,11 +191,27 @@ void main() {
   });
 
   group('quota and access', () {
-    test('QUOTA-001 is a quota failure', () {
+    test('QUOTA-001 splits on status: 402 means the allowance ran out', () {
+      // The backend returns the same code for both, and only the status
+      // separates "you have used your allowance" from "your tier allows none
+      // at all" — which need opposite copy and opposite CTAs.
+      final failure = _failureFor(status: 402, code: 'QUOTA-001');
+
+      expect(failure.reason, AppFailureReason.quotaExhausted);
+      expect(failure.isQuotaExceeded, isTrue);
+    });
+
+    test('QUOTA-001 on a 429 means the tier allows none at all', () {
       final failure = _failureFor(status: 429, code: 'QUOTA-001');
 
-      expect(failure.reason, AppFailureReason.quotaExceeded);
+      expect(failure.reason, AppFailureReason.upgradeRequired);
       expect(failure.isQuotaExceeded, isTrue);
+    });
+
+    test('QUOTA-001 with no usable status stays the generic quota reason', () {
+      final failure = _failureFor(status: 400, code: 'QUOTA-001');
+
+      expect(failure.reason, AppFailureReason.quotaExceeded);
     });
 
     test('a 402 with no code is still a quota failure', () {

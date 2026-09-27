@@ -35,7 +35,7 @@ abstract class SynastryReadingFlowState with _$SynastryReadingFlowState {
 
     /// Last applied frame sequence — the resume cursor.
     @Default(0) int lastSequence,
-    ApiException? error,
+    AppFailure? error,
   }) = _SynastryReadingFlowState;
 }
 

@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/common/failures/app_failure_display.dart';
 import 'package:lifelight/common/widgets/lifemap_cta/app_lifemap_cta.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
@@ -66,7 +67,7 @@ class _HomeRectificationCtaView extends StatelessWidget {
     final error = state.error;
     if (error != null) {
       AppToast.show(
-        message: error.displayError(l10n),
+        message: error.displayMessage(l10n),
         type: AppToastType.error,
       );
       context.read<RectificationEntryCubit>().destinationHandled();

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
@@ -156,7 +157,7 @@ void main() {
     });
 
     test(
-      'apply surfaces a repository failure through ApiException.error',
+      'apply surfaces a repository failure as a typed AppFailure',
       () async {
         final api = _FakeApi()..applyShouldFail = true;
         final repository = RectificationRepositoryImpl(
@@ -167,7 +168,7 @@ void main() {
 
         await expectLater(
           repository.apply(sessionId: 'rect-session-1', proposedTimeId: 'p1'),
-          throwsA(isA<ApiException>()),
+          throwsA(allOf(isA<AppFailure>(), isNot(isA<ApiException>()))),
         );
       },
     );

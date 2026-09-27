@@ -2,7 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
 
@@ -44,7 +44,7 @@ class UserProfileBloc extends Bloc<UserProfileEvent, UserProfileState> {
       final user = await _userRepository.fetchMe();
 
       emit(state.copyWith(status: AppBlocStatus.success, user: user));
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       emit(state.copyWith(status: AppBlocStatus.failure, error: error));
     }
   }

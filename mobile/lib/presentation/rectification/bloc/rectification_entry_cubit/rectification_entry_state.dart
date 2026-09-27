@@ -9,7 +9,7 @@ abstract class RectificationEntryState with _$RectificationEntryState {
     /// The resolved facts, once [status] is success. `destinationHandled` and
     /// `cacheInvalidated` both clear them before the next tap.
     RectificationRecommendation? recommendation,
-    ApiException? error,
+    AppFailure? error,
   }) = _RectificationEntryState;
 }
 

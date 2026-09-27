@@ -26,7 +26,7 @@ abstract class SynastryWorkflowState with _$SynastryWorkflowState {
     /// after the API confirmed it.
     String? profileCreatedId,
     SynastryTurn? pendingTurn,
-    ApiException? error,
+    AppFailure? error,
   }) = _SynastryWorkflowState;
 }
 

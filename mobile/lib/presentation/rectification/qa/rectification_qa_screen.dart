@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/common/failures/app_failure_display.dart';
 import 'package:lifelight/common/scaffold/app_scaffold.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
@@ -212,7 +213,7 @@ class _RectificationQaScreenState extends State<RectificationQaScreen> {
     final message = switch (state) {
       _ when state.isQuotaExhausted => l10n.rectificationQaQuotaExhausted,
       _ when state.isUpgradeRequired => l10n.rectificationQaUpgradeRequired,
-      _ => error.displayError(l10n),
+      _ => error.displayMessage(l10n),
     };
     AppToast.show(message: message, type: AppToastType.error);
   }

@@ -295,7 +295,7 @@ String toString() {
 /// @nodoc
 mixin _$UserProfileState {
 
- AppBlocStatus get status; UserEntity? get user; ApiException? get error;
+ AppBlocStatus get status; UserEntity? get user; AppFailure? get error;
 /// Create a copy of UserProfileState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -331,7 +331,7 @@ abstract mixin class $UserProfileStateCopyWith<$Res>  {
   factory $UserProfileStateCopyWith(UserProfileState value, $Res Function(UserProfileState) _then) = _$UserProfileStateCopyWithImpl;
 @useResult
 $Res call({
- AppBlocStatus status, UserEntity? user, ApiException? error
+ AppBlocStatus status, UserEntity? user, AppFailure? error
 });
 
 
@@ -353,7 +353,7 @@ class _$UserProfileStateCopyWithImpl<$Res>
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as UserEntity?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,
+as AppFailure?,
   ));
 }
 /// Create a copy of UserProfileState
@@ -450,7 +450,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  UserEntity? user,  ApiException? error)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  UserEntity? user,  AppFailure? error)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UserProfileState() when $default != null:
 return $default(_that.status,_that.user,_that.error);case _:
@@ -471,7 +471,7 @@ return $default(_that.status,_that.user,_that.error);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  UserEntity? user,  ApiException? error)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  UserEntity? user,  AppFailure? error)  $default,) {final _that = this;
 switch (_that) {
 case _UserProfileState():
 return $default(_that.status,_that.user,_that.error);case _:
@@ -491,7 +491,7 @@ return $default(_that.status,_that.user,_that.error);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  UserEntity? user,  ApiException? error)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  UserEntity? user,  AppFailure? error)?  $default,) {final _that = this;
 switch (_that) {
 case _UserProfileState() when $default != null:
 return $default(_that.status,_that.user,_that.error);case _:
@@ -511,7 +511,7 @@ class _UserProfileState implements UserProfileState {
 
 @override@JsonKey() final  AppBlocStatus status;
 @override final  UserEntity? user;
-@override final  ApiException? error;
+@override final  AppFailure? error;
 
 /// Create a copy of UserProfileState
 /// with the given fields replaced by the non-null parameter values.
@@ -545,7 +545,7 @@ abstract mixin class _$UserProfileStateCopyWith<$Res> implements $UserProfileSta
   factory _$UserProfileStateCopyWith(_UserProfileState value, $Res Function(_UserProfileState) _then) = __$UserProfileStateCopyWithImpl;
 @override @useResult
 $Res call({
- AppBlocStatus status, UserEntity? user, ApiException? error
+ AppBlocStatus status, UserEntity? user, AppFailure? error
 });
 
 
@@ -567,7 +567,7 @@ class __$UserProfileStateCopyWithImpl<$Res>
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as UserEntity?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,
+as AppFailure?,
   ));
 }
 

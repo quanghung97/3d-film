@@ -6,9 +6,10 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/notifications/push_message.dart';
 import 'package:lifelight/core/notifications/push_notification_service.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
@@ -128,15 +129,15 @@ class SynastryWorkflowBloc
           error: null,
         ),
       );
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       if (emit.isDone || requestVersion != _loadVersion) return;
       emit(state.copyWith(status: AppBlocStatus.failure, error: error));
-    } catch (error, stackTrace) {
+    } catch (_) {
       if (emit.isDone || requestVersion != _loadVersion) return;
       emit(
         state.copyWith(
           status: AppBlocStatus.failure,
-          error: ApiException.error(error, stackTrace),
+          error: const AppFailure(AppFailureReason.unknown),
         ),
       );
     }
@@ -294,15 +295,15 @@ class SynastryWorkflowBloc
         ),
       );
       _startPendingPoll();
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       if (emit.isDone) return;
       emit(state.copyWith(submitStatus: AppBlocStatus.failure, error: error));
-    } catch (error, stackTrace) {
+    } catch (_) {
       if (emit.isDone) return;
       emit(
         state.copyWith(
           submitStatus: AppBlocStatus.failure,
-          error: ApiException.error(error, stackTrace),
+          error: const AppFailure(AppFailureReason.unknown),
         ),
       );
     }
@@ -343,7 +344,7 @@ class SynastryWorkflowBloc
         ),
       );
       return emit.isDone ? null : profile;
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       if (emit.isDone) return null;
       emit(
         state.copyWith(
@@ -352,12 +353,12 @@ class SynastryWorkflowBloc
         ),
       );
       return null;
-    } catch (error, stackTrace) {
+    } catch (_) {
       if (emit.isDone) return null;
       emit(
         state.copyWith(
           createProfileStatus: AppBlocStatus.failure,
-          error: ApiException.error(error, stackTrace),
+          error: const AppFailure(AppFailureReason.unknown),
         ),
       );
       return null;

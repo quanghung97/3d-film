@@ -41,10 +41,23 @@ void main() {
 
     test('no presentation file branches on a backend error code or HTTP '
         'status', () {
+      // The sign-out `reason` sentinel is deliberately exempt: it is a
+      // separate channel from failures — two of its values report an action
+      // the user took, not an error — and presentation legitimately names
+      // those constants when it asks for a sign-out.
+      const signOutReasonConstants = [
+        'AppErrorCodeConstants.onboardingResetReason',
+        'AppErrorCodeConstants.logoutReason',
+        'AppErrorCodeConstants.deleteAccountReason',
+      ];
+
       final offenders =
           _dartFiles('lib/presentation')
               .where((file) {
-                final source = file.readAsStringSync();
+                var source = file.readAsStringSync();
+                for (final exempt in signOutReasonConstants) {
+                  source = source.replaceAll(exempt, '');
+                }
                 return source.contains('AppErrorCodeConstants') ||
                     source.contains('AppStatusCodeConstants') ||
                     source.contains("meta['reason']");
@@ -138,12 +151,17 @@ void main() {
 
   group('the transport type is confined to its own boundary', () {
     test('only core/network and data reference ApiException', () {
+      // `lib/l10n/` is generated output whose doc comments quote the ARB
+      // descriptions; `app_failure.dart` names the type once, in the doc
+      // comment explaining what it replaced.
       final offenders =
           _dartFiles('lib')
               .where((file) {
                 final path = _relative(file);
                 if (path.startsWith('lib/core/network/') ||
-                    path.startsWith('lib/data/')) {
+                    path.startsWith('lib/data/') ||
+                    path.startsWith('lib/l10n/') ||
+                    path == 'lib/domain/core/failures/app_failure.dart') {
                   return false;
                 }
                 return _mentionsTransportType(file.readAsStringSync());

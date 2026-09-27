@@ -133,6 +133,8 @@ class AppFailure implements Exception {
     AppFailureReason.notEntitled => AppFailureCategory.payment,
 
     AppFailureReason.quotaExceeded ||
+    AppFailureReason.quotaExhausted ||
+    AppFailureReason.upgradeRequired ||
     AppFailureReason.storyQuotaExceeded ||
     AppFailureReason.affirmationRegenerationLimit ||
     AppFailureReason.rateLimited => AppFailureCategory.quota,

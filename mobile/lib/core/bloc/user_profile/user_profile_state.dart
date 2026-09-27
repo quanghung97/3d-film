@@ -5,6 +5,6 @@ abstract class UserProfileState with _$UserProfileState {
   const factory UserProfileState({
     @Default(AppBlocStatus.initial) AppBlocStatus status,
     UserEntity? user,
-    ApiException? error,
+    AppFailure? error,
   }) = _UserProfileState;
 }

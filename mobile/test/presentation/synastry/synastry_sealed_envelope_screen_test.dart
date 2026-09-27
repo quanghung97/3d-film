@@ -4,8 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/common/widgets/keys/app_bar_wrapper_key.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
@@ -248,11 +249,11 @@ final class _Repository implements ISynastryRepository {
   _Repository.error()
     : resultText = null,
       gate = null,
-      _error = ApiException.customError(errorMessage: 'offline');
+      _error = const AppFailure(AppFailureReason.network);
 
   final String? resultText;
   final Completer<SynastryTurn>? gate;
-  ApiException? _error;
+  AppFailure? _error;
   final openCalls = <String>[];
 
   void stopFailing() => _error = null;

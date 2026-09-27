@@ -15,7 +15,7 @@ abstract class SynastryLettersState with _$SynastryLettersState {
     /// Null when no notification launched this screen, or the requested
     /// turn was not found within the bounded search.
     String? focusedTurnId,
-    ApiException? error,
+    AppFailure? error,
   }) = _SynastryLettersState;
 }
 

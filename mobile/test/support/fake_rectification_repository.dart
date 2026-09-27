@@ -1,6 +1,8 @@
 import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/data/core/failures/api_exception_failure_mapping.dart';
 import 'package:lifelight/data/core/api_response.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_recommendation.dart';
@@ -286,23 +288,24 @@ class FakeRectificationRepository implements IRectificationRepository {
     return session;
   }
 
-  ApiException _stateConflict(String message) => _apiError(
+  AppFailure _stateConflict(String message) => _apiError(
     code: AppErrorCodeConstants.invalidResourceState,
     message: message,
   );
 
-  /// Builds an [ApiException] through the `success: false` envelope path so
-  /// [ApiException.kind] (and its `is*` getters) are derived from [code] the
-  /// same way a real backend response would be, instead of defaulting to
-  /// [ApiExceptionKind.client] (see [ApiException.customError]).
-  ApiException _apiError({required String code, required String message}) =>
+  /// Builds the failure a real repository would throw for [code].
+  ///
+  /// Runs the envelope through the production `toAppFailure` mapper rather
+  /// than naming a reason directly, so a change to the code-to-reason table
+  /// shows up here instead of letting the fake drift from the real boundary.
+  AppFailure _apiError({required String code, required String message}) =>
       ApiException.fromResponse(
         ApiResponse<dynamic>(
           success: false,
           message: message,
           error: ApiError(code: code),
         ),
-      );
+      ).toAppFailure();
 
   RectificationMessage _assistantMessage(
     String id,

@@ -151,7 +151,15 @@ extension ApiExceptionFailureMapping on ApiException {
     // ------------------------------------------------------------------------
     // Quota
     // ------------------------------------------------------------------------
-    AppErrorCodeConstants.quotaExceeded => AppFailureReason.quotaExceeded,
+    // One code, two meanings, separated only by the status: a 402 means the
+    // caller's allowance is used up, a 429 that their tier permits none at
+    // all. They need opposite copy, so they cannot share a reason.
+    AppErrorCodeConstants.quotaExceeded => switch (errorCode) {
+      AppStatusCodeConstants.paymentRequired => AppFailureReason.quotaExhausted,
+      AppStatusCodeConstants.tooManyRequests =>
+        AppFailureReason.upgradeRequired,
+      _ => AppFailureReason.quotaExceeded,
+    },
 
     AppErrorCodeConstants.storyQuotaExceeded =>
       AppFailureReason.storyQuotaExceeded,

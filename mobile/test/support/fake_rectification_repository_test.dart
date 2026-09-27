@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'fake_rectification_repository.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_message.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_status.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_turn_event.dart';
@@ -101,9 +102,11 @@ void main() {
               .sendAnswer(sessionId: sessionId, message: 'one too many')
               .toList(),
           throwsA(
-            isA<ApiException>()
-                .having((e) => e.isValidation, 'isValidation', isTrue)
-                .having((e) => e.code, 'code', 'VAL-001'),
+            isA<AppFailure>().having(
+              (f) => f.reason,
+              'reason',
+              AppFailureReason.validationFailed,
+            ),
           ),
         );
       },
@@ -139,9 +142,13 @@ void main() {
       await expectLater(
         repo.apply(sessionId: sessionId, proposedTimeId: 'anything'),
         throwsA(
-          isA<ApiException>()
-              .having((e) => e.isConflict, 'isConflict', isTrue)
-              .having((e) => e.code, 'code', 'RES-002'),
+          isA<AppFailure>()
+              .having((f) => f.isConflict, 'isConflict', isTrue)
+              .having(
+                (f) => f.reason,
+                'reason',
+                AppFailureReason.invalidResourceState,
+              ),
         ),
       );
     });
@@ -189,9 +196,11 @@ void main() {
         await expectLater(
           repo.swap(sessionId: sessionId, proposedTimeId: otherId),
           throwsA(
-            isA<ApiException>()
-                .having((e) => e.isRateLimited, 'isRateLimited', isTrue)
-                .having((e) => e.code, 'code', 'QUOTA-001'),
+            isA<AppFailure>().having(
+              (f) => f.isQuotaExceeded,
+              'isQuotaExceeded',
+              isTrue,
+            ),
           ),
         );
       },
@@ -208,9 +217,13 @@ void main() {
           proposedTimeId: terminal.proposedTimes.first.id,
         ),
         throwsA(
-          isA<ApiException>()
-              .having((e) => e.isConflict, 'isConflict', isTrue)
-              .having((e) => e.code, 'code', 'RES-002'),
+          isA<AppFailure>()
+              .having((f) => f.isConflict, 'isConflict', isTrue)
+              .having(
+                (f) => f.reason,
+                'reason',
+                AppFailureReason.invalidResourceState,
+              ),
         ),
       );
     });

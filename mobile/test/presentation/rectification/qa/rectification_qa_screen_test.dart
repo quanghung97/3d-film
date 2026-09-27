@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/keys/app_streaming_markdown_key.dart';
@@ -13,7 +15,6 @@ import 'package:lifelight/common/widgets/text_gradient.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_message.dart';
@@ -579,7 +580,7 @@ void main() {
       'toast and locks the composer', (tester) async {
     final bloc = RectificationQaBloc(
       _RejectingStartRepository(
-        ApiException.customError(errorCode: 402, code: 'QUOTA-001'),
+        const AppFailure(AppFailureReason.quotaExhausted),
       ),
       const NoopAnalyticsService(),
     );
@@ -631,7 +632,7 @@ void main() {
       'composer — the tier allows no rectification at all', (tester) async {
     final bloc = RectificationQaBloc(
       _RejectingStartRepository(
-        ApiException.customError(errorCode: 429, code: 'QUOTA-001'),
+        const AppFailure(AppFailureReason.upgradeRequired),
       ),
       const NoopAnalyticsService(),
     );
@@ -673,7 +674,7 @@ void main() {
     final bloc = RectificationQaBloc(
       _RejectingAnswerRepository(
         repository,
-        ApiException.customError(errorCode: 500, code: 'SRV-001'),
+        const AppFailure(AppFailureReason.internalServerError),
       ),
       const NoopAnalyticsService(),
     );
@@ -988,7 +989,7 @@ final class _TwoRunMessageRepository implements IRectificationRepository {
   }) => throw UnimplementedError();
 }
 
-/// Fails [IRectificationRepository.apply] with a typed [ApiException],
+/// Fails [IRectificationRepository.apply] with a typed [AppFailure],
 /// proving the apply sheet surfaces the failure (Task 5) instead of
 /// swallowing it.
 final class _FailingApplyRectificationRepository
@@ -1005,7 +1006,7 @@ final class _FailingApplyRectificationRepository
   Future<RectificationSession> apply({
     required String sessionId,
     required String proposedTimeId,
-  }) => throw ApiException.customError(errorMessage: 'apply failed');
+  }) => throw const AppFailure(AppFailureReason.internalServerError);
 
   @override
   Future<RectificationSession?> loadCurrentSession() =>
@@ -1157,7 +1158,7 @@ final class _RejectingStartRepository implements IRectificationRepository {
 
   _RejectingStartRepository(this._error);
 
-  final ApiException _error;
+  final AppFailure _error;
 
   @override
   Stream<RectificationTurnEvent> startSession({
@@ -1199,7 +1200,7 @@ final class _RejectingAnswerRepository implements IRectificationRepository {
   _RejectingAnswerRepository(this._delegate, this._error);
 
   final IRectificationRepository _delegate;
-  final ApiException _error;
+  final AppFailure _error;
 
   @override
   Stream<RectificationTurnEvent> sendAnswer({

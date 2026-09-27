@@ -94,6 +94,10 @@ extension AppFailureDisplay on AppFailure {
     // Quota
     // ------------------------------------------------------------------------
     AppFailureReason.quotaExceeded => l10n.apiErrorQuotaExceeded,
+    // Rectification is the only feature that raises the 402/429 split, and
+    // these are the sentences it already showed for each.
+    AppFailureReason.quotaExhausted => l10n.rectificationQaQuotaExhausted,
+    AppFailureReason.upgradeRequired => l10n.rectificationQaUpgradeRequired,
     AppFailureReason.storyQuotaExceeded => l10n.apiErrorStoryQuotaExceeded,
     AppFailureReason.affirmationRegenerationLimit =>
       l10n.apiErrorAffirmationLimit,

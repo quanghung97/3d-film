@@ -1,8 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
@@ -210,7 +211,7 @@ final class _SynastryRepository implements ISynastryRepository {
   @override
   Future<SynastryTurn> openTurn(String turnId) async {
     openCalls++;
-    if (openThrows) throw ApiException.customError(errorMessage: 'nope');
+    if (openThrows) throw const AppFailure(AppFailureReason.network);
     return openFuture ?? turn();
   }
 

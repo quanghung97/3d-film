@@ -6,7 +6,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
@@ -100,12 +100,13 @@ class SynastryReadingFlowBloc
       );
       _debugLog('open state=success turnId=${turn.id}');
       _subscribeToNarrative(turn);
-    } on ApiException catch (error, stackTrace) {
+    } on AppFailure catch (error, stackTrace) {
       if (kDebugMode) {
+        // The wire status/code are already logged by the repository's failure
+        // guard; this only adds which turn was being opened.
         appTalker.error(
           '[Synastry Reading] open failed turnId=${event.turnId} '
-          'kind=${error.kind.name} statusCode=${error.errorCode} '
-          'code=${error.code}',
+          'reason=${error.reason.name}',
           error,
           stackTrace,
         );

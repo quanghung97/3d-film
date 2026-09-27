@@ -25,7 +25,7 @@ abstract class RectificationQaState with _$RectificationQaState {
     /// of [status]/[sendStatus] so it never re-triggers the first-load or
     /// per-turn loading UI.
     @Default(AppBlocStatus.initial) AppBlocStatus applyStatus,
-    ApiException? error,
+    AppFailure? error,
   }) = _RectificationQaState;
 }
 
@@ -48,22 +48,20 @@ extension RectificationQaStateX on RectificationQaState {
   /// so both lock the composer.
   bool get isQuotaRefused => isQuotaExhausted || isUpgradeRequired;
 
-  /// `QUOTA-001`/402 — the caller subscribes but has spent this month's
-  /// re-rectification allowance, so the turn succeeds again next month.
+  /// The caller subscribes but has spent this month's re-rectification
+  /// allowance, so the turn succeeds again next month.
   ///
-  /// The status carries as much meaning as the code here: the backend
-  /// returns the very same `QUOTA-001` with 429 for [isUpgradeRequired],
-  /// which needs the opposite message.
+  /// On the wire this is `QUOTA-001`/402. The data boundary already separated
+  /// it from the 429 carrying the very same code, which needs the opposite
+  /// message — so this reads one typed reason instead of a code/status pair.
   bool get isQuotaExhausted =>
-      error?.code == AppErrorCodeConstants.quotaExceeded &&
-      error?.errorCode == AppStatusCodeConstants.paymentRequired;
+      error?.reason == AppFailureReason.quotaExhausted;
 
-  /// `QUOTA-001`/429 — the caller's tier allows no re-rectification at all
-  /// (a hard limit of 0), so only a subscription unblocks it. Reached only
-  /// on a 2nd+ session: every account's first one is free regardless.
+  /// The caller's tier allows no re-rectification at all (a hard limit of 0),
+  /// so only a subscription unblocks it. Reached only on a 2nd+ session:
+  /// every account's first one is free regardless.
   bool get isUpgradeRequired =>
-      error?.code == AppErrorCodeConstants.quotaExceeded &&
-      error?.errorCode == AppStatusCodeConstants.tooManyRequests;
+      error?.reason == AppFailureReason.upgradeRequired;
 
   /// SRS `REQ-RECT-05`: the dynamic Q&A field locks once the session has
   /// forwarded [RectificationConstants.maxQuestions] follow-up turns.

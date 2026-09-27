@@ -1,8 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_recommendation.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_session.dart';
@@ -47,7 +48,7 @@ void main() {
       await cubit.entryRequested();
 
       expect(cubit.state.status, AppBlocStatus.failure);
-      expect(cubit.state.error, isA<ApiException>());
+      expect(cubit.state.error, isA<AppFailure>());
       expect(cubit.state.target, isNull);
       await cubit.close();
     });
@@ -152,13 +153,13 @@ void main() {
   });
 }
 
-/// Fails `loadRecommendation` with a typed [ApiException].
+/// Fails `loadRecommendation` with a typed [AppFailure].
 final class _FailingRepository extends _DelegatingRepository {
   _FailingRepository() : super(FakeRectificationRepository());
 
   @override
   Future<RectificationRecommendation> loadRecommendation() async =>
-      throw ApiException.customError(errorMessage: 'boom');
+      throw const AppFailure(AppFailureReason.network);
 }
 
 /// Holds `loadRecommendation` open until [_gate] completes and counts calls,

@@ -544,7 +544,7 @@ mixin _$RectificationQaState {
  int get answeredCount;/// The apply confirm sheet's `REQ-RECT-02` round-trip phase, independent
 /// of [status]/[sendStatus] so it never re-triggers the first-load or
 /// per-turn loading UI.
- AppBlocStatus get applyStatus; ApiException? get error;
+ AppBlocStatus get applyStatus; AppFailure? get error;
 /// Create a copy of RectificationQaState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -580,7 +580,7 @@ abstract mixin class $RectificationQaStateCopyWith<$Res>  {
   factory $RectificationQaStateCopyWith(RectificationQaState value, $Res Function(RectificationQaState) _then) = _$RectificationQaStateCopyWithImpl;
 @useResult
 $Res call({
- String sessionId, AppBlocStatus status, AppBlocStatus sendStatus, List<RectificationMessage> messages, List<ProposedTime> proposedTimes, int answeredCount, AppBlocStatus applyStatus, ApiException? error
+ String sessionId, AppBlocStatus status, AppBlocStatus sendStatus, List<RectificationMessage> messages, List<ProposedTime> proposedTimes, int answeredCount, AppBlocStatus applyStatus, AppFailure? error
 });
 
 
@@ -607,7 +607,7 @@ as List<RectificationMessage>,proposedTimes: null == proposedTimes ? _self.propo
 as List<ProposedTime>,answeredCount: null == answeredCount ? _self.answeredCount : answeredCount // ignore: cast_nullable_to_non_nullable
 as int,applyStatus: null == applyStatus ? _self.applyStatus : applyStatus // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,
+as AppFailure?,
   ));
 }
 
@@ -692,7 +692,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String sessionId,  AppBlocStatus status,  AppBlocStatus sendStatus,  List<RectificationMessage> messages,  List<ProposedTime> proposedTimes,  int answeredCount,  AppBlocStatus applyStatus,  ApiException? error)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String sessionId,  AppBlocStatus status,  AppBlocStatus sendStatus,  List<RectificationMessage> messages,  List<ProposedTime> proposedTimes,  int answeredCount,  AppBlocStatus applyStatus,  AppFailure? error)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RectificationQaState() when $default != null:
 return $default(_that.sessionId,_that.status,_that.sendStatus,_that.messages,_that.proposedTimes,_that.answeredCount,_that.applyStatus,_that.error);case _:
@@ -713,7 +713,7 @@ return $default(_that.sessionId,_that.status,_that.sendStatus,_that.messages,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String sessionId,  AppBlocStatus status,  AppBlocStatus sendStatus,  List<RectificationMessage> messages,  List<ProposedTime> proposedTimes,  int answeredCount,  AppBlocStatus applyStatus,  ApiException? error)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String sessionId,  AppBlocStatus status,  AppBlocStatus sendStatus,  List<RectificationMessage> messages,  List<ProposedTime> proposedTimes,  int answeredCount,  AppBlocStatus applyStatus,  AppFailure? error)  $default,) {final _that = this;
 switch (_that) {
 case _RectificationQaState():
 return $default(_that.sessionId,_that.status,_that.sendStatus,_that.messages,_that.proposedTimes,_that.answeredCount,_that.applyStatus,_that.error);case _:
@@ -733,7 +733,7 @@ return $default(_that.sessionId,_that.status,_that.sendStatus,_that.messages,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String sessionId,  AppBlocStatus status,  AppBlocStatus sendStatus,  List<RectificationMessage> messages,  List<ProposedTime> proposedTimes,  int answeredCount,  AppBlocStatus applyStatus,  ApiException? error)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String sessionId,  AppBlocStatus status,  AppBlocStatus sendStatus,  List<RectificationMessage> messages,  List<ProposedTime> proposedTimes,  int answeredCount,  AppBlocStatus applyStatus,  AppFailure? error)?  $default,) {final _that = this;
 switch (_that) {
 case _RectificationQaState() when $default != null:
 return $default(_that.sessionId,_that.status,_that.sendStatus,_that.messages,_that.proposedTimes,_that.answeredCount,_that.applyStatus,_that.error);case _:
@@ -781,7 +781,7 @@ class _RectificationQaState implements RectificationQaState {
 /// of [status]/[sendStatus] so it never re-triggers the first-load or
 /// per-turn loading UI.
 @override@JsonKey() final  AppBlocStatus applyStatus;
-@override final  ApiException? error;
+@override final  AppFailure? error;
 
 /// Create a copy of RectificationQaState
 /// with the given fields replaced by the non-null parameter values.
@@ -815,7 +815,7 @@ abstract mixin class _$RectificationQaStateCopyWith<$Res> implements $Rectificat
   factory _$RectificationQaStateCopyWith(_RectificationQaState value, $Res Function(_RectificationQaState) _then) = __$RectificationQaStateCopyWithImpl;
 @override @useResult
 $Res call({
- String sessionId, AppBlocStatus status, AppBlocStatus sendStatus, List<RectificationMessage> messages, List<ProposedTime> proposedTimes, int answeredCount, AppBlocStatus applyStatus, ApiException? error
+ String sessionId, AppBlocStatus status, AppBlocStatus sendStatus, List<RectificationMessage> messages, List<ProposedTime> proposedTimes, int answeredCount, AppBlocStatus applyStatus, AppFailure? error
 });
 
 
@@ -842,7 +842,7 @@ as List<RectificationMessage>,proposedTimes: null == proposedTimes ? _self._prop
 as List<ProposedTime>,answeredCount: null == answeredCount ? _self.answeredCount : answeredCount // ignore: cast_nullable_to_non_nullable
 as int,applyStatus: null == applyStatus ? _self.applyStatus : applyStatus // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,
+as AppFailure?,
   ));
 }
 

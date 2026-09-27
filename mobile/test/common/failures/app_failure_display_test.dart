@@ -41,6 +41,19 @@ void main() {
       );
     });
 
+    test('an exhausted allowance and a tier that allows none read '
+        'differently', () {
+      const exhausted = AppFailure(AppFailureReason.quotaExhausted);
+      const upgrade = AppFailure(AppFailureReason.upgradeRequired);
+
+      expect(exhausted.displayMessage(en), en.rectificationQaQuotaExhausted);
+      expect(upgrade.displayMessage(en), en.rectificationQaUpgradeRequired);
+      expect(
+        exhausted.displayMessage(en),
+        isNot(upgrade.displayMessage(en)),
+      );
+    });
+
     test('a revoked session says sign in again, never "no permission"', () {
       const failure = AppFailure(AppFailureReason.revokedSession);
 

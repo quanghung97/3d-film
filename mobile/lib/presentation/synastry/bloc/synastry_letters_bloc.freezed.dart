@@ -316,7 +316,7 @@ mixin _$SynastryLettersState {
  AppBlocStatus get status; List<SynastryTurn> get turns; Map<String, SynastryProfile> get profilesById; int get page; bool get hasNextPage; bool get isLoadingMore;/// The notified turn to scroll to and highlight, once found in [turns].
 /// Null when no notification launched this screen, or the requested
 /// turn was not found within the bounded search.
- String? get focusedTurnId; ApiException? get error;
+ String? get focusedTurnId; AppFailure? get error;
 /// Create a copy of SynastryLettersState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -352,7 +352,7 @@ abstract mixin class $SynastryLettersStateCopyWith<$Res>  {
   factory $SynastryLettersStateCopyWith(SynastryLettersState value, $Res Function(SynastryLettersState) _then) = _$SynastryLettersStateCopyWithImpl;
 @useResult
 $Res call({
- AppBlocStatus status, List<SynastryTurn> turns, Map<String, SynastryProfile> profilesById, int page, bool hasNextPage, bool isLoadingMore, String? focusedTurnId, ApiException? error
+ AppBlocStatus status, List<SynastryTurn> turns, Map<String, SynastryProfile> profilesById, int page, bool hasNextPage, bool isLoadingMore, String? focusedTurnId, AppFailure? error
 });
 
 
@@ -379,7 +379,7 @@ as int,hasNextPage: null == hasNextPage ? _self.hasNextPage : hasNextPage // ign
 as bool,isLoadingMore: null == isLoadingMore ? _self.isLoadingMore : isLoadingMore // ignore: cast_nullable_to_non_nullable
 as bool,focusedTurnId: freezed == focusedTurnId ? _self.focusedTurnId : focusedTurnId // ignore: cast_nullable_to_non_nullable
 as String?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,
+as AppFailure?,
   ));
 }
 
@@ -464,7 +464,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<SynastryTurn> turns,  Map<String, SynastryProfile> profilesById,  int page,  bool hasNextPage,  bool isLoadingMore,  String? focusedTurnId,  ApiException? error)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<SynastryTurn> turns,  Map<String, SynastryProfile> profilesById,  int page,  bool hasNextPage,  bool isLoadingMore,  String? focusedTurnId,  AppFailure? error)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SynastryLettersState() when $default != null:
 return $default(_that.status,_that.turns,_that.profilesById,_that.page,_that.hasNextPage,_that.isLoadingMore,_that.focusedTurnId,_that.error);case _:
@@ -485,7 +485,7 @@ return $default(_that.status,_that.turns,_that.profilesById,_that.page,_that.has
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<SynastryTurn> turns,  Map<String, SynastryProfile> profilesById,  int page,  bool hasNextPage,  bool isLoadingMore,  String? focusedTurnId,  ApiException? error)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<SynastryTurn> turns,  Map<String, SynastryProfile> profilesById,  int page,  bool hasNextPage,  bool isLoadingMore,  String? focusedTurnId,  AppFailure? error)  $default,) {final _that = this;
 switch (_that) {
 case _SynastryLettersState():
 return $default(_that.status,_that.turns,_that.profilesById,_that.page,_that.hasNextPage,_that.isLoadingMore,_that.focusedTurnId,_that.error);case _:
@@ -505,7 +505,7 @@ return $default(_that.status,_that.turns,_that.profilesById,_that.page,_that.has
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  List<SynastryTurn> turns,  Map<String, SynastryProfile> profilesById,  int page,  bool hasNextPage,  bool isLoadingMore,  String? focusedTurnId,  ApiException? error)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  List<SynastryTurn> turns,  Map<String, SynastryProfile> profilesById,  int page,  bool hasNextPage,  bool isLoadingMore,  String? focusedTurnId,  AppFailure? error)?  $default,) {final _that = this;
 switch (_that) {
 case _SynastryLettersState() when $default != null:
 return $default(_that.status,_that.turns,_that.profilesById,_that.page,_that.hasNextPage,_that.isLoadingMore,_that.focusedTurnId,_that.error);case _:
@@ -545,7 +545,7 @@ class _SynastryLettersState implements SynastryLettersState {
 /// Null when no notification launched this screen, or the requested
 /// turn was not found within the bounded search.
 @override final  String? focusedTurnId;
-@override final  ApiException? error;
+@override final  AppFailure? error;
 
 /// Create a copy of SynastryLettersState
 /// with the given fields replaced by the non-null parameter values.
@@ -579,7 +579,7 @@ abstract mixin class _$SynastryLettersStateCopyWith<$Res> implements $SynastryLe
   factory _$SynastryLettersStateCopyWith(_SynastryLettersState value, $Res Function(_SynastryLettersState) _then) = __$SynastryLettersStateCopyWithImpl;
 @override @useResult
 $Res call({
- AppBlocStatus status, List<SynastryTurn> turns, Map<String, SynastryProfile> profilesById, int page, bool hasNextPage, bool isLoadingMore, String? focusedTurnId, ApiException? error
+ AppBlocStatus status, List<SynastryTurn> turns, Map<String, SynastryProfile> profilesById, int page, bool hasNextPage, bool isLoadingMore, String? focusedTurnId, AppFailure? error
 });
 
 
@@ -606,7 +606,7 @@ as int,hasNextPage: null == hasNextPage ? _self.hasNextPage : hasNextPage // ign
 as bool,isLoadingMore: null == isLoadingMore ? _self.isLoadingMore : isLoadingMore // ignore: cast_nullable_to_non_nullable
 as bool,focusedTurnId: freezed == focusedTurnId ? _self.focusedTurnId : focusedTurnId // ignore: cast_nullable_to_non_nullable
 as String?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,
+as AppFailure?,
   ));
 }
 

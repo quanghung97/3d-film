@@ -2,7 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_recommendation.dart';
 import 'package:lifelight/domain/rectification/i_rectification_repository.dart';
 
@@ -50,15 +51,15 @@ class RectificationEntryCubit extends Cubit<RectificationEntryState> {
           recommendation: recommendation,
         ),
       );
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       if (isClosed) return;
       emit(state.copyWith(status: AppBlocStatus.failure, error: error));
-    } catch (error, stackTrace) {
+    } catch (error) {
       if (isClosed) return;
       emit(
         state.copyWith(
           status: AppBlocStatus.failure,
-          error: ApiException.error(error, stackTrace),
+          error: _asFailure(error),
         ),
       );
     } finally {
@@ -81,4 +82,14 @@ class RectificationEntryCubit extends Cubit<RectificationEntryState> {
     if (state.recommendation == null) return;
     emit(const RectificationEntryState());
   }
+
+  /// The typed failure for something raised inside a handler.
+  ///
+  /// A repository or stream call has already been classified at the data
+  /// boundary, so that verdict is kept; a fault raised locally has no
+  /// business reason to report.
+  static AppFailure _asFailure(Object error) => error is AppFailure
+      ? error
+      : const AppFailure(AppFailureReason.unknown);
+
 }

@@ -10,9 +10,8 @@ import 'package:lifelight/core/analytics/analytics_user_property.dart';
 import 'package:lifelight/core/analytics/analytics_value.dart';
 import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/constants/app_error_code_constants.dart';
-import 'package:lifelight/core/constants/app_status_code_constants.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/auth/entities/access_mode.dart';
 import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_message.dart';
@@ -83,10 +82,8 @@ class RectificationQaBloc
         emit(
           state.copyWith(
             status: AppBlocStatus.failure,
-            error: ApiException.customError(
-              errorMessage:
-                  'Rectification session ${event.sessionId} not found',
-            ),
+            // The deep link named a session this account does not have.
+            error: const AppFailure(AppFailureReason.resourceNotFound),
           ),
         );
         return;
@@ -100,17 +97,17 @@ class RectificationQaBloc
           answeredCount: session.questionCount,
         ),
       );
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       if (emit.isDone) return;
 
       emit(state.copyWith(status: AppBlocStatus.failure, error: error));
-    } catch (error, stackTrace) {
+    } catch (error) {
       if (emit.isDone) return;
 
       emit(
         state.copyWith(
           status: AppBlocStatus.failure,
-          error: ApiException.error(error, stackTrace),
+          error: _asFailure(error),
         ),
       );
     }
@@ -164,17 +161,17 @@ class RectificationQaBloc
             );
         }
       }
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       if (emit.isDone) return;
 
       emit(state.copyWith(status: AppBlocStatus.failure, error: error));
-    } catch (error, stackTrace) {
+    } catch (error) {
       if (emit.isDone) return;
 
       emit(
         state.copyWith(
           status: AppBlocStatus.failure,
-          error: ApiException.error(error, stackTrace),
+          error: _asFailure(error),
         ),
       );
     } finally {
@@ -360,7 +357,7 @@ class RectificationQaBloc
             break;
         }
       }
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       if (emit.isDone) return;
 
       _emitSendFailure(
@@ -369,13 +366,13 @@ class RectificationQaBloc
         error: error,
         emit: emit,
       );
-    } catch (error, stackTrace) {
+    } catch (error) {
       if (emit.isDone) return;
 
       _emitSendFailure(
         messageId: messageId,
         accepted: accepted,
-        error: ApiException.error(error, stackTrace),
+        error: _asFailure(error),
         emit: emit,
       );
     } finally {
@@ -389,7 +386,7 @@ class RectificationQaBloc
   void _emitSendFailure({
     required String messageId,
     required bool accepted,
-    required ApiException error,
+    required AppFailure error,
     required Emitter<RectificationQaState> emit,
   }) {
     emit(
@@ -470,17 +467,17 @@ class RectificationQaBloc
       if (emit.isDone) return;
 
       emit(state.copyWith(applyStatus: AppBlocStatus.success));
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       if (emit.isDone) return;
 
       emit(state.copyWith(applyStatus: AppBlocStatus.failure, error: error));
-    } catch (error, stackTrace) {
+    } catch (error) {
       if (emit.isDone) return;
 
       emit(
         state.copyWith(
           applyStatus: AppBlocStatus.failure,
-          error: ApiException.error(error, stackTrace),
+          error: _asFailure(error),
         ),
       );
     } finally {
@@ -584,4 +581,14 @@ class RectificationQaBloc
   AnalyticsValue _dateValue(DateTime value) => AnalyticsValue.text(
     value.toIso8601String().split('T').first,
   );
+
+  /// The typed failure for something raised inside a handler.
+  ///
+  /// A repository or stream call has already been classified at the data
+  /// boundary, so that verdict is kept; a fault raised locally has no
+  /// business reason to report.
+  static AppFailure _asFailure(Object error) => error is AppFailure
+      ? error
+      : const AppFailure(AppFailureReason.unknown);
+
 }

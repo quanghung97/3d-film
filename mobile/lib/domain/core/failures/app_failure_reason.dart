@@ -162,8 +162,21 @@ enum AppFailureReason {
   // Quota / rate limiting
   // ---------------------------------------------------------------------------
 
-  /// `QUOTA-001` — a generic quota or throttle was exceeded.
+  /// `QUOTA-001` — a generic quota or throttle was exceeded, with no status
+  /// specific enough to say which kind.
   quotaExceeded,
+
+  /// `QUOTA-001` on a 402 — the caller's allowance for this feature is used
+  /// up. Waiting or a higher tier restores it.
+  ///
+  /// Deliberately distinct from [upgradeRequired] even though the backend
+  /// sends the same code for both: only the HTTP status separates them, and
+  /// they need opposite copy and opposite calls to action.
+  quotaExhausted,
+
+  /// `QUOTA-001` on a 429 — the caller's tier allows none of this at all, so
+  /// only a subscription unblocks it.
+  upgradeRequired,
 
   /// `QUOTA-002` — the story quota is exhausted.
   storyQuotaExceeded,
