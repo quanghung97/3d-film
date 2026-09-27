@@ -1,7 +1,6 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsEnum,
-  IsIn,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -10,7 +9,7 @@ import {
 
 import { Language } from '@common/enums';
 import { IsValidTimezone } from '@common/validators';
-import type { SocialProvider } from '../interfaces';
+import { SocialProvider } from '../enums';
 
 /**
  * POST /auth/social request body (docs/design/api/auth.md). Mobile sends the
@@ -18,7 +17,8 @@ import type { SocialProvider } from '../interfaces';
  * wire name so the contract matches the spec exactly.
  */
 export class SocialAuthDto {
-  @IsIn(['apple', 'google', 'facebook'])
+  @ApiProperty({ enum: SocialProvider, example: SocialProvider.GOOGLE })
+  @IsEnum(SocialProvider)
   provider!: SocialProvider;
 
   @IsString()

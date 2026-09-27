@@ -5,7 +5,7 @@ part of 'login_bloc.dart';
 sealed class LoginEvent with _$LoginEvent {
   /// Runs social sign-in for [provider].
   const factory LoginEvent.socialRequested({
-    required String provider,
+    required SocialAuthProvider provider,
     required String language,
     String? timezone,
   }) = LoginSocialRequested;

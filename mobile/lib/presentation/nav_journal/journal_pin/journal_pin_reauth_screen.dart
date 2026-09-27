@@ -9,9 +9,9 @@ import 'package:lifelight/common/widgets/loading/app_loading.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/core/design_system/tokens/generated/app_token_font_families.g.dart';
-import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/login/widgets/social_login_button.dart';
@@ -51,9 +51,9 @@ class JournalPinReauthScreen extends StatelessWidget {
       builder: (context, state) {
         final busy = state.isSubmitting;
         final error = state.error;
-        void signIn(String provider) => context.read<JournalGateBloc>().add(
-          JournalGateEvent.reauthRequested(provider),
-        );
+        void signIn(SocialAuthProvider provider) => context
+            .read<JournalGateBloc>()
+            .add(JournalGateEvent.reauthRequested(provider));
         return PopScope(
           canPop: !busy,
           child: Scaffold(

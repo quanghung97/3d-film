@@ -8,6 +8,7 @@ import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/config/app_config.dart';
+import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 /// Real [ISocialAuthService] backed by the native social sign-in SDKs.
@@ -25,7 +26,7 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 /// succeed when it is unavailable.
 class StoreSocialAuthService implements ISocialAuthService {
   @override
-  Future<SocialSignInResult> signIn(String provider) async {
+  Future<SocialSignInResult> signIn(SocialAuthProvider provider) async {
     // Each SDK reports a dismissed sheet in its own vocabulary. Normalizing
     // them here is what lets callers tell "the user changed their mind" apart
     // from "sign-in is broken" — the two need opposite UI treatment.
@@ -37,12 +38,6 @@ class StoreSocialAuthService implements ISocialAuthService {
           return await _appleSignIn();
         case SocialAuthProvider.facebook:
           return await _facebookSignIn();
-        default:
-          throw ArgumentError.value(
-            provider,
-            'provider',
-            'Unsupported provider',
-          );
       }
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled) {

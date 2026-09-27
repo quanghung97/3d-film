@@ -1,10 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsIn, IsNotEmpty, IsString } from 'class-validator';
-import type { SocialProvider } from '@/modules/auth/interfaces';
+import { IsEnum, IsNotEmpty, IsString } from 'class-validator';
+import { SocialProvider } from '@/modules/auth/enums';
 
 export class ReauthPinDto {
-  @ApiProperty({ enum: ['apple', 'google', 'facebook'] })
-  @IsIn(['apple', 'google', 'facebook'])
+  @ApiProperty({ enum: SocialProvider })
+  @IsEnum(SocialProvider)
   provider!: SocialProvider;
 
   @ApiProperty({ description: 'Fresh identity token from the social provider' })

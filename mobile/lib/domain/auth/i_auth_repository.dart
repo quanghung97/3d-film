@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 
 /// Social login + token lifecycle. Methods throw `ApiException` on failure;
@@ -15,7 +16,7 @@ abstract interface class IAuthRepository {
   /// verified token (Apple supplies it on the first authorization only). The
   /// backend prefers the provider-attested name whenever it has one.
   Future<UserEntity> loginWithSocial({
-    required String provider,
+    required SocialAuthProvider provider,
     required String idToken,
     required String language,
     String? timezone,

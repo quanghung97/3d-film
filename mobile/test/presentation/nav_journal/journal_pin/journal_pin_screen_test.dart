@@ -11,6 +11,7 @@ import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/data/core/api_response.dart';
+import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
@@ -407,7 +408,7 @@ final class _FakeJournalRepository implements IJournalRepository {
 
   @override
   Future<String> reauthenticatePin({
-    required String provider,
+    required SocialAuthProvider provider,
     required String idToken,
   }) async => 'reset-token';
 
@@ -461,7 +462,7 @@ final class _FakeJournalRepository implements IJournalRepository {
 
 final class _FakeSocialAuthService implements ISocialAuthService {
   @override
-  Future<SocialSignInResult> signIn(String provider) async =>
+  Future<SocialSignInResult> signIn(SocialAuthProvider provider) async =>
       const SocialSignInResult(idToken: 'id-token');
 
   @override
@@ -474,7 +475,7 @@ final class _FakeAuthRepository implements IAuthRepository {
 
   @override
   Future<UserEntity> loginWithSocial({
-    required String provider,
+    required SocialAuthProvider provider,
     required String idToken,
     required String language,
     String? timezone,

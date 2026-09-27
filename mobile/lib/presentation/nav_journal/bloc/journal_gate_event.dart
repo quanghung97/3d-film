@@ -19,7 +19,7 @@ sealed class JournalGateEvent {
   const factory JournalGateEvent.forgotPinRequested() =
       JournalGateForgotPinRequested;
 
-  const factory JournalGateEvent.reauthRequested(String provider) =
+  const factory JournalGateEvent.reauthRequested(SocialAuthProvider provider) =
       JournalGateReauthRequested;
 
   const factory JournalGateEvent.successAcknowledged() =
@@ -53,7 +53,7 @@ final class JournalGateForgotPinRequested extends JournalGateEvent {
 final class JournalGateReauthRequested extends JournalGateEvent {
   const JournalGateReauthRequested(this.provider);
 
-  final String provider;
+  final SocialAuthProvider provider;
 }
 
 final class JournalGateSuccessAcknowledged extends JournalGateEvent {

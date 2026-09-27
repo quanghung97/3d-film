@@ -7,6 +7,7 @@ import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/data/core/api_response.dart';
+import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
@@ -636,6 +637,36 @@ void main() {
       },
     );
 
+    test('the chosen provider reaches both the native SDK and the reauth '
+        'request', () async {
+      // The reauth request must name the same provider whose SDK just produced
+      // the credential; a mismatch makes the backend verify the token against
+      // the wrong issuer and reject a legitimate PIN reset.
+      final authBloc = await _authenticatedAuthBloc(userId: 'same-user');
+      final socialAuthService = _FakeSocialAuthService();
+      final journalRepository = _FakeJournalRepository(
+        getEntriesError: _needUnlockError,
+      );
+      final bloc = _bloc(
+        authBloc: authBloc,
+        journalRepository: journalRepository,
+        socialAuthService: socialAuthService,
+      )..add(const JournalGateEvent.started());
+      addTearDown(bloc.close);
+      addTearDown(authBloc.close);
+      await bloc.stream.firstWhere((s) => s is! JournalGateChecking);
+      bloc.add(const JournalGateEvent.forgotPinRequested());
+      await bloc.stream.firstWhere((s) => s is JournalGateReauth);
+
+      bloc.add(
+        const JournalGateEvent.reauthRequested(SocialAuthProvider.apple),
+      );
+      await bloc.stream.firstWhere((s) => s is JournalGateNeedSetPin);
+
+      expect(socialAuthService.receivedProvider, SocialAuthProvider.apple);
+      expect(journalRepository.reauthProvider, SocialAuthProvider.apple);
+    });
+
     test(
       'a successful reauth moves to a fresh needSetPin(isReset) and resets rather than sets',
       () async {
@@ -812,7 +843,7 @@ final class _UnusedAuthRepository implements IAuthRepository {
 
   @override
   Future<UserEntity> loginWithSocial({
-    required String provider,
+    required SocialAuthProvider provider,
     required String idToken,
     required String language,
     String? timezone,
@@ -952,11 +983,16 @@ final class _FakeJournalRepository implements IJournalRepository {
     if (unlockError != null) throw unlockError!;
   }
 
+  SocialAuthProvider? reauthProvider;
+
   @override
   Future<String> reauthenticatePin({
-    required String provider,
+    required SocialAuthProvider provider,
     required String idToken,
-  }) async => 'reset-token';
+  }) async {
+    reauthProvider = provider;
+    return 'reset-token';
+  }
 
   @override
   Future<JournalEntry> createEntry({required String body, String? title}) =>
@@ -1003,9 +1039,13 @@ final class _FakeJournalRepository implements IJournalRepository {
 final class _FakeSocialAuthService implements ISocialAuthService {
   _FakeSocialAuthService();
 
+  SocialAuthProvider? receivedProvider;
+
   @override
-  Future<SocialSignInResult> signIn(String provider) async =>
-      const SocialSignInResult(idToken: 'id-token');
+  Future<SocialSignInResult> signIn(SocialAuthProvider provider) async {
+    receivedProvider = provider;
+    return const SocialSignInResult(idToken: 'id-token');
+  }
 
   @override
   Future<void> signOut() async {}
@@ -1022,7 +1062,7 @@ final class _FakeAuthRepository implements IAuthRepository {
 
   @override
   Future<UserEntity> loginWithSocial({
-    required String provider,
+    required SocialAuthProvider provider,
     required String idToken,
     required String language,
     String? timezone,

@@ -16,6 +16,7 @@ import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/data/core/api_response.dart';
+import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
@@ -366,7 +367,7 @@ final class _JourneyJournalRepository implements IJournalRepository {
 
   @override
   Future<String> reauthenticatePin({
-    required String provider,
+    required SocialAuthProvider provider,
     required String idToken,
   }) {
     throw UnimplementedError();
@@ -387,7 +388,7 @@ final class _NoopSecureStore implements SecureStore {
 final class _UnusedAuthRepository implements IAuthRepository {
   @override
   Future<UserEntity> loginWithSocial({
-    required String provider,
+    required SocialAuthProvider provider,
     required String idToken,
     required String language,
     String? timezone,
@@ -429,7 +430,7 @@ final class _UnusedPaymentRepository implements IPaymentRepository {
 
 final class _UnusedSocialAuthService implements ISocialAuthService {
   @override
-  Future<SocialSignInResult> signIn(String provider) =>
+  Future<SocialSignInResult> signIn(SocialAuthProvider provider) =>
       throw UnimplementedError();
 
   @override

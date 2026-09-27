@@ -27,10 +27,10 @@ import type {
   SocialAuthResult,
   LinkProviderResult,
   UnlinkProviderResult,
-  SocialProvider,
   SocialIdentity,
   EntitlementSnapshot,
 } from '../interfaces';
+import type { SocialProvider } from '../enums';
 import { SOFT_DELETE_WINDOW_MS } from '../constants';
 import { SocialVerifierService } from './social-verifier.service';
 import { ProviderCredentialService } from './provider-credential.service';

@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 
 part 'social_login_request.freezed.dart';
 part 'social_login_request.g.dart';
@@ -9,8 +10,9 @@ abstract class SocialLoginRequest with _$SocialLoginRequest {
   const SocialLoginRequest._();
 
   const factory SocialLoginRequest({
-    /// OAuth provider used for this sign-in (for example, `google` or `apple`).
-    required String provider,
+    /// Identity provider that issued [idToken], serialized as its exact wire
+    /// value (`apple`, `google`, or `facebook`).
+    required SocialAuthProvider provider,
 
     /// Identity token issued by the provider, encoded as `id_token`.
     @JsonKey(name: 'id_token') required String idToken,
@@ -56,7 +58,7 @@ abstract class SocialLoginRequest with _$SocialLoginRequest {
   /// [language] defaults to `en` only for callers without a resolved locale;
   /// normal sign-in flows pass the current app language explicitly.
   factory SocialLoginRequest.fromEntity({
-    required String provider,
+    required SocialAuthProvider provider,
     required String idToken,
     String language = 'en',
     String? timezone,

@@ -7,6 +7,7 @@ import 'package:lifelight/data/core/api_response_extensions.dart';
 import 'package:lifelight/data/auth/apis/auth_api.dart';
 import 'package:lifelight/data/auth/auth_session_coordinator.dart';
 import 'package:lifelight/data/auth/models/requests/social_login_request.dart';
+import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 
@@ -26,7 +27,7 @@ class AuthRepositoryImpl implements IAuthRepository {
 
   @override
   Future<UserEntity> loginWithSocial({
-    required String provider,
+    required SocialAuthProvider provider,
     required String idToken,
     required String language,
     String? timezone,

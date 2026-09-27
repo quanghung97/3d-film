@@ -8,7 +8,7 @@ part of 'social_login_request.dart';
 
 _SocialLoginRequest _$SocialLoginRequestFromJson(Map<String, dynamic> json) =>
     _SocialLoginRequest(
-      provider: json['provider'] as String,
+      provider: $enumDecode(_$SocialAuthProviderEnumMap, json['provider']),
       idToken: json['id_token'] as String,
       language: json['language'] as String,
       timezone: json['timezone'] as String?,
@@ -19,7 +19,7 @@ _SocialLoginRequest _$SocialLoginRequestFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$SocialLoginRequestToJson(_SocialLoginRequest instance) =>
     <String, dynamic>{
-      'provider': instance.provider,
+      'provider': _$SocialAuthProviderEnumMap[instance.provider]!,
       'id_token': instance.idToken,
       'language': instance.language,
       'timezone': instance.timezone,
@@ -27,3 +27,9 @@ Map<String, dynamic> _$SocialLoginRequestToJson(_SocialLoginRequest instance) =>
       'authorization_code': ?instance.authorizationCode,
       'full_name': ?instance.fullName,
     };
+
+const _$SocialAuthProviderEnumMap = {
+  SocialAuthProvider.apple: 'apple',
+  SocialAuthProvider.google: 'google',
+  SocialAuthProvider.facebook: 'facebook',
+};

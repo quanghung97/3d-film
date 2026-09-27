@@ -16,8 +16,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ReauthPinRequest {
 
-/// Identity provider: apple, google, or facebook.
- String get provider;/// Fresh provider credential, sent as `id_token`.
+/// Identity provider proving the account, serialized as its exact wire
+/// value (`apple`, `google`, or `facebook`).
+ SocialAuthProvider get provider;/// Fresh provider credential, sent as `id_token`.
 @JsonKey(name: 'id_token') String get idToken;
 /// Create a copy of ReauthPinRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -56,7 +57,7 @@ abstract mixin class $ReauthPinRequestCopyWith<$Res>  {
   factory $ReauthPinRequestCopyWith(ReauthPinRequest value, $Res Function(ReauthPinRequest) _then) = _$ReauthPinRequestCopyWithImpl;
 @useResult
 $Res call({
- String provider,@JsonKey(name: 'id_token') String idToken
+ SocialAuthProvider provider,@JsonKey(name: 'id_token') String idToken
 });
 
 
@@ -76,7 +77,7 @@ class _$ReauthPinRequestCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') @override $Res call({Object? provider = null,Object? idToken = null,}) {
   return _then(ReauthPinRequest(
 provider: null == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
-as String,idToken: null == idToken ? _self.idToken : idToken // ignore: cast_nullable_to_non_nullable
+as SocialAuthProvider,idToken: null == idToken ? _self.idToken : idToken // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
@@ -162,7 +163,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String provider, @JsonKey(name: 'id_token')  String idToken)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SocialAuthProvider provider, @JsonKey(name: 'id_token')  String idToken)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ReauthPinRequest() when $default != null:
 return $default(_that.provider,_that.idToken);case _:
@@ -183,7 +184,7 @@ return $default(_that.provider,_that.idToken);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String provider, @JsonKey(name: 'id_token')  String idToken)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SocialAuthProvider provider, @JsonKey(name: 'id_token')  String idToken)  $default,) {final _that = this;
 switch (_that) {
 case _ReauthPinRequest():
 return $default(_that.provider,_that.idToken);case _:
@@ -203,7 +204,7 @@ return $default(_that.provider,_that.idToken);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String provider, @JsonKey(name: 'id_token')  String idToken)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SocialAuthProvider provider, @JsonKey(name: 'id_token')  String idToken)?  $default,) {final _that = this;
 switch (_that) {
 case _ReauthPinRequest() when $default != null:
 return $default(_that.provider,_that.idToken);case _:
@@ -221,8 +222,9 @@ class _ReauthPinRequest implements ReauthPinRequest {
   const _ReauthPinRequest({required this.provider, @JsonKey(name: 'id_token') required this.idToken});
   factory _ReauthPinRequest.fromJson(Map<String, dynamic> json) => _$ReauthPinRequestFromJson(json);
 
-/// Identity provider: apple, google, or facebook.
-@override final  String provider;
+/// Identity provider proving the account, serialized as its exact wire
+/// value (`apple`, `google`, or `facebook`).
+@override final  SocialAuthProvider provider;
 /// Fresh provider credential, sent as `id_token`.
 @override@JsonKey(name: 'id_token') final  String idToken;
 
@@ -261,7 +263,7 @@ abstract mixin class _$ReauthPinRequestCopyWith<$Res> implements $ReauthPinReque
   factory _$ReauthPinRequestCopyWith(_ReauthPinRequest value, $Res Function(_ReauthPinRequest) _then) = __$ReauthPinRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String provider,@JsonKey(name: 'id_token') String idToken
+ SocialAuthProvider provider,@JsonKey(name: 'id_token') String idToken
 });
 
 
@@ -281,7 +283,7 @@ class __$ReauthPinRequestCopyWithImpl<$Res>
 @override @pragma('vm:prefer-inline') $Res call({Object? provider = null,Object? idToken = null,}) {
   return _then(_ReauthPinRequest(
 provider: null == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
-as String,idToken: null == idToken ? _self.idToken : idToken // ignore: cast_nullable_to_non_nullable
+as SocialAuthProvider,idToken: null == idToken ? _self.idToken : idToken // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

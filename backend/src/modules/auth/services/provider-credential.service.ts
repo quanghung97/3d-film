@@ -3,7 +3,7 @@ import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 import * as jwt from 'jsonwebtoken';
 
 import type { AppConfig } from '@/config/app.config';
-import type { SocialProvider } from '../interfaces';
+import { SocialProvider } from '../enums';
 import {
   APPLE_CLIENT_SECRET_TTL_SECONDS,
   APPLE_ISSUER,
@@ -56,7 +56,7 @@ export class ProviderCredentialService {
   ): Promise<ProviderCredential | null> {
     try {
       switch (provider) {
-        case 'apple':
+        case SocialProvider.APPLE:
           return await this.exchangeApple(authorizationCode);
         default:
           // Only Apple is in scope. App Store Review Guideline 5.1.1(v)

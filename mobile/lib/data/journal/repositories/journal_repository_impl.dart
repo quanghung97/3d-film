@@ -15,6 +15,7 @@ import 'package:lifelight/data/journal/models/requests/update_journal_entry_requ
 import 'package:lifelight/data/journal/models/responses/journal_calendar_day_response.dart';
 import 'package:lifelight/data/journal/models/responses/journal_entry_response.dart';
 import 'package:lifelight/data/journal/models/responses/journal_pin_status_response.dart';
+import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
@@ -94,7 +95,7 @@ class JournalRepositoryImpl implements IJournalRepository {
 
   @override
   Future<String> reauthenticatePin({
-    required String provider,
+    required SocialAuthProvider provider,
     required String idToken,
   }) async {
     try {

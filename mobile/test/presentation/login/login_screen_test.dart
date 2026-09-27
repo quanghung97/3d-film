@@ -9,6 +9,7 @@ import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
@@ -187,7 +188,8 @@ final class _FailingSocialAuthService implements ISocialAuthService {
   final Object error;
 
   @override
-  Future<SocialSignInResult> signIn(String provider) => Future.error(error);
+  Future<SocialSignInResult> signIn(SocialAuthProvider provider) =>
+      Future.error(error);
 
   @override
   Future<void> signOut() async {}
@@ -199,7 +201,7 @@ final class _UnusedAuthRepository implements IAuthRepository {
 
   @override
   Future<UserEntity> loginWithSocial({
-    required String provider,
+    required SocialAuthProvider provider,
     required String idToken,
     required String language,
     String? timezone,

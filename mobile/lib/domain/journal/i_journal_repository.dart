@@ -1,3 +1,5 @@
+import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
+
 import 'entities/journal_calendar_day.dart';
 import 'entities/journal_entry.dart';
 import 'entities/journal_entry_page.dart';
@@ -42,7 +44,7 @@ abstract interface class IJournalRepository {
 
   /// Verify the current account with a provider and return a one-use reset proof.
   Future<String> reauthenticatePin({
-    required String provider,
+    required SocialAuthProvider provider,
     required String idToken,
   });
 

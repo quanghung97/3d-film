@@ -1,4 +1,4 @@
-import type { SocialProvider } from './social-provider.type';
+import type { SocialProvider } from '../enums';
 
 export interface LinkProviderResult {
   provider: SocialProvider;

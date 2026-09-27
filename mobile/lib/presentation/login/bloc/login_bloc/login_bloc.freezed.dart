@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$LoginEvent {
 
- String get provider; String get language; String? get timezone;
+ SocialAuthProvider get provider; String get language; String? get timezone;
 /// Create a copy of LoginEvent
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -51,7 +51,7 @@ abstract mixin class $LoginEventCopyWith<$Res>  {
   factory $LoginEventCopyWith(LoginEvent value, $Res Function(LoginEvent) _then) = _$LoginEventCopyWithImpl;
 @useResult
 $Res call({
- String provider, String language, String? timezone
+ SocialAuthProvider provider, String language, String? timezone
 });
 
 
@@ -71,7 +71,7 @@ class _$LoginEventCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') @override $Res call({Object? provider = null,Object? language = null,Object? timezone = freezed,}) {
   return _then(LoginEvent.socialRequested(
 provider: null == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
-as String,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
+as SocialAuthProvider,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
 as String,timezone: freezed == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
@@ -155,7 +155,7 @@ return socialRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String provider,  String language,  String? timezone)?  socialRequested,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( SocialAuthProvider provider,  String language,  String? timezone)?  socialRequested,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case LoginSocialRequested() when socialRequested != null:
 return socialRequested(_that.provider,_that.language,_that.timezone);case _:
@@ -176,7 +176,7 @@ return socialRequested(_that.provider,_that.language,_that.timezone);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String provider,  String language,  String? timezone)  socialRequested,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( SocialAuthProvider provider,  String language,  String? timezone)  socialRequested,}) {final _that = this;
 switch (_that) {
 case LoginSocialRequested():
 return socialRequested(_that.provider,_that.language,_that.timezone);}
@@ -193,7 +193,7 @@ return socialRequested(_that.provider,_that.language,_that.timezone);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String provider,  String language,  String? timezone)?  socialRequested,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( SocialAuthProvider provider,  String language,  String? timezone)?  socialRequested,}) {final _that = this;
 switch (_that) {
 case LoginSocialRequested() when socialRequested != null:
 return socialRequested(_that.provider,_that.language,_that.timezone);case _:
@@ -211,7 +211,7 @@ class LoginSocialRequested implements LoginEvent {
   const LoginSocialRequested({required this.provider, required this.language, this.timezone});
   
 
-@override final  String provider;
+@override final  SocialAuthProvider provider;
 @override final  String language;
 @override final  String? timezone;
 
@@ -247,7 +247,7 @@ abstract mixin class $LoginSocialRequestedCopyWith<$Res> implements $LoginEventC
   factory $LoginSocialRequestedCopyWith(LoginSocialRequested value, $Res Function(LoginSocialRequested) _then) = _$LoginSocialRequestedCopyWithImpl;
 @override @useResult
 $Res call({
- String provider, String language, String? timezone
+ SocialAuthProvider provider, String language, String? timezone
 });
 
 
@@ -267,7 +267,7 @@ class _$LoginSocialRequestedCopyWithImpl<$Res>
 @override @pragma('vm:prefer-inline') $Res call({Object? provider = null,Object? language = null,Object? timezone = freezed,}) {
   return _then(LoginSocialRequested(
 provider: null == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
-as String,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
+as SocialAuthProvider,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
 as String,timezone: freezed == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
 as String?,
   ));

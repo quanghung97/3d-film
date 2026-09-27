@@ -15,6 +15,7 @@ import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
@@ -485,7 +486,7 @@ final class _EmptyJournalRepository implements IJournalRepository {
 
 final class _UnusedSocialAuthService implements ISocialAuthService {
   @override
-  Future<SocialSignInResult> signIn(String provider) =>
+  Future<SocialSignInResult> signIn(SocialAuthProvider provider) =>
       throw UnimplementedError();
 
   @override

@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/auth/apis/auth_api.dart';
@@ -22,7 +23,7 @@ void main() {
     );
 
     final user = await repository.loginWithSocial(
-      provider: 'google',
+      provider: SocialAuthProvider.google,
       idToken: 'provider-id-token',
       language: 'vi',
       timezone: 'Asia/Ho_Chi_Minh',
@@ -50,7 +51,7 @@ void main() {
     );
 
     await repository.loginWithSocial(
-      provider: 'google',
+      provider: SocialAuthProvider.google,
       idToken: 'provider-id-token',
       language: 'en',
       authorizationCode: 'provider-authorization-code',
@@ -75,7 +76,7 @@ void main() {
 
       await expectLater(
         repository.loginWithSocial(
-          provider: 'google',
+          provider: SocialAuthProvider.google,
           idToken: 'provider-id-token',
           language: 'en',
         ),

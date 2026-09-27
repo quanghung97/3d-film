@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
@@ -74,6 +75,34 @@ void main() {
   );
 
   test(
+    'routes the chosen provider to the native service and the request',
+    () async {
+      // The provider the user tapped selects which native SDK runs AND which
+      // identity the backend verifies. If those two ever disagree the wrong
+      // account is signed in, so both hand-offs are asserted together.
+      final socialAuthService = _StubSocialAuthService(
+        const SocialSignInResult(idToken: 'provider-id-token'),
+      );
+      final authRepository = _RecordingAuthRepository();
+      final bloc = LoginBloc(socialAuthService, authRepository);
+      addTearDown(bloc.close);
+
+      bloc.add(
+        const LoginEvent.socialRequested(
+          provider: SocialAuthProvider.facebook,
+          language: 'en',
+        ),
+      );
+      await bloc.stream.firstWhere(
+        (state) => state.status != AppBlocStatus.loading,
+      );
+
+      expect(socialAuthService.receivedProvider, SocialAuthProvider.facebook);
+      expect(authRepository.receivedProvider, SocialAuthProvider.facebook);
+    },
+  );
+
+  test(
     'forwards the captured provider display name to the repository',
     () async {
       // Apple exposes the name on the credential and only on the first
@@ -108,14 +137,20 @@ final class _StubSocialAuthService implements ISocialAuthService {
 
   final SocialSignInResult result;
 
+  SocialAuthProvider? receivedProvider;
+
   @override
-  Future<SocialSignInResult> signIn(String provider) async => result;
+  Future<SocialSignInResult> signIn(SocialAuthProvider provider) async {
+    receivedProvider = provider;
+    return result;
+  }
 
   @override
   Future<void> signOut() async {}
 }
 
 final class _RecordingAuthRepository implements IAuthRepository {
+  SocialAuthProvider? receivedProvider;
   String? receivedAuthorizationCode;
   String? receivedFullName;
 
@@ -124,13 +159,14 @@ final class _RecordingAuthRepository implements IAuthRepository {
 
   @override
   Future<UserEntity> loginWithSocial({
-    required String provider,
+    required SocialAuthProvider provider,
     required String idToken,
     required String language,
     String? timezone,
     String? authorizationCode,
     String? fullName,
   }) async {
+    receivedProvider = provider;
     receivedAuthorizationCode = authorizationCode;
     receivedFullName = fullName;
     return const UserEntity(

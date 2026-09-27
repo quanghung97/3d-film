@@ -12,6 +12,7 @@ import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
@@ -1141,7 +1142,7 @@ final class _UnlockedJournalRepository implements IJournalRepository {
 
   @override
   Future<String> reauthenticatePin({
-    required String provider,
+    required SocialAuthProvider provider,
     required String idToken,
   }) {
     // TODO: implement reauthenticatePin
@@ -1179,7 +1180,7 @@ final class _UnusedBirthPlaceRepository implements IBirthPlaceRepository {
 
 final class _UnusedSocialAuthService implements ISocialAuthService {
   @override
-  Future<SocialSignInResult> signIn(String provider) =>
+  Future<SocialSignInResult> signIn(SocialAuthProvider provider) =>
       throw UnimplementedError();
 
   @override

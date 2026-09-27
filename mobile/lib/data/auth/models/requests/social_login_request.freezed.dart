@@ -16,8 +16,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SocialLoginRequest {
 
-/// OAuth provider used for this sign-in (for example, `google` or `apple`).
- String get provider;/// Identity token issued by the provider, encoded as `id_token`.
+/// Identity provider that issued [idToken], serialized as its exact wire
+/// value (`apple`, `google`, or `facebook`).
+ SocialAuthProvider get provider;/// Identity token issued by the provider, encoded as `id_token`.
 @JsonKey(name: 'id_token') String get idToken;/// Preferred language code for this session.
  String get language;/// Optional IANA timezone of the client; null when unavailable.
  String? get timezone;/// Persistent per-installation UUID, sent as `installationId` when set.
@@ -65,7 +66,7 @@ abstract mixin class $SocialLoginRequestCopyWith<$Res>  {
   factory $SocialLoginRequestCopyWith(SocialLoginRequest value, $Res Function(SocialLoginRequest) _then) = _$SocialLoginRequestCopyWithImpl;
 @useResult
 $Res call({
- String provider,@JsonKey(name: 'id_token') String idToken, String language, String? timezone,@JsonKey(includeIfNull: false) String? installationId,@JsonKey(name: 'authorization_code', includeIfNull: false) String? authorizationCode,@JsonKey(name: 'full_name', includeIfNull: false) String? fullName
+ SocialAuthProvider provider,@JsonKey(name: 'id_token') String idToken, String language, String? timezone,@JsonKey(includeIfNull: false) String? installationId,@JsonKey(name: 'authorization_code', includeIfNull: false) String? authorizationCode,@JsonKey(name: 'full_name', includeIfNull: false) String? fullName
 });
 
 
@@ -85,7 +86,7 @@ class _$SocialLoginRequestCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') @override $Res call({Object? provider = null,Object? idToken = null,Object? language = null,Object? timezone = freezed,Object? installationId = freezed,Object? authorizationCode = freezed,Object? fullName = freezed,}) {
   return _then(SocialLoginRequest(
 provider: null == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
-as String,idToken: null == idToken ? _self.idToken : idToken // ignore: cast_nullable_to_non_nullable
+as SocialAuthProvider,idToken: null == idToken ? _self.idToken : idToken // ignore: cast_nullable_to_non_nullable
 as String,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
 as String,timezone: freezed == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
 as String?,installationId: freezed == installationId ? _self.installationId : installationId // ignore: cast_nullable_to_non_nullable
@@ -176,7 +177,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String provider, @JsonKey(name: 'id_token')  String idToken,  String language,  String? timezone, @JsonKey(includeIfNull: false)  String? installationId, @JsonKey(name: 'authorization_code', includeIfNull: false)  String? authorizationCode, @JsonKey(name: 'full_name', includeIfNull: false)  String? fullName)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SocialAuthProvider provider, @JsonKey(name: 'id_token')  String idToken,  String language,  String? timezone, @JsonKey(includeIfNull: false)  String? installationId, @JsonKey(name: 'authorization_code', includeIfNull: false)  String? authorizationCode, @JsonKey(name: 'full_name', includeIfNull: false)  String? fullName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SocialLoginRequest() when $default != null:
 return $default(_that.provider,_that.idToken,_that.language,_that.timezone,_that.installationId,_that.authorizationCode,_that.fullName);case _:
@@ -197,7 +198,7 @@ return $default(_that.provider,_that.idToken,_that.language,_that.timezone,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String provider, @JsonKey(name: 'id_token')  String idToken,  String language,  String? timezone, @JsonKey(includeIfNull: false)  String? installationId, @JsonKey(name: 'authorization_code', includeIfNull: false)  String? authorizationCode, @JsonKey(name: 'full_name', includeIfNull: false)  String? fullName)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SocialAuthProvider provider, @JsonKey(name: 'id_token')  String idToken,  String language,  String? timezone, @JsonKey(includeIfNull: false)  String? installationId, @JsonKey(name: 'authorization_code', includeIfNull: false)  String? authorizationCode, @JsonKey(name: 'full_name', includeIfNull: false)  String? fullName)  $default,) {final _that = this;
 switch (_that) {
 case _SocialLoginRequest():
 return $default(_that.provider,_that.idToken,_that.language,_that.timezone,_that.installationId,_that.authorizationCode,_that.fullName);case _:
@@ -217,7 +218,7 @@ return $default(_that.provider,_that.idToken,_that.language,_that.timezone,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String provider, @JsonKey(name: 'id_token')  String idToken,  String language,  String? timezone, @JsonKey(includeIfNull: false)  String? installationId, @JsonKey(name: 'authorization_code', includeIfNull: false)  String? authorizationCode, @JsonKey(name: 'full_name', includeIfNull: false)  String? fullName)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SocialAuthProvider provider, @JsonKey(name: 'id_token')  String idToken,  String language,  String? timezone, @JsonKey(includeIfNull: false)  String? installationId, @JsonKey(name: 'authorization_code', includeIfNull: false)  String? authorizationCode, @JsonKey(name: 'full_name', includeIfNull: false)  String? fullName)?  $default,) {final _that = this;
 switch (_that) {
 case _SocialLoginRequest() when $default != null:
 return $default(_that.provider,_that.idToken,_that.language,_that.timezone,_that.installationId,_that.authorizationCode,_that.fullName);case _:
@@ -235,8 +236,9 @@ class _SocialLoginRequest extends SocialLoginRequest {
   const _SocialLoginRequest({required this.provider, @JsonKey(name: 'id_token') required this.idToken, required this.language, this.timezone, @JsonKey(includeIfNull: false) this.installationId, @JsonKey(name: 'authorization_code', includeIfNull: false) this.authorizationCode, @JsonKey(name: 'full_name', includeIfNull: false) this.fullName}): super._();
   factory _SocialLoginRequest.fromJson(Map<String, dynamic> json) => _$SocialLoginRequestFromJson(json);
 
-/// OAuth provider used for this sign-in (for example, `google` or `apple`).
-@override final  String provider;
+/// Identity provider that issued [idToken], serialized as its exact wire
+/// value (`apple`, `google`, or `facebook`).
+@override final  SocialAuthProvider provider;
 /// Identity token issued by the provider, encoded as `id_token`.
 @override@JsonKey(name: 'id_token') final  String idToken;
 /// Preferred language code for this session.
@@ -290,7 +292,7 @@ abstract mixin class _$SocialLoginRequestCopyWith<$Res> implements $SocialLoginR
   factory _$SocialLoginRequestCopyWith(_SocialLoginRequest value, $Res Function(_SocialLoginRequest) _then) = __$SocialLoginRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String provider,@JsonKey(name: 'id_token') String idToken, String language, String? timezone,@JsonKey(includeIfNull: false) String? installationId,@JsonKey(name: 'authorization_code', includeIfNull: false) String? authorizationCode,@JsonKey(name: 'full_name', includeIfNull: false) String? fullName
+ SocialAuthProvider provider,@JsonKey(name: 'id_token') String idToken, String language, String? timezone,@JsonKey(includeIfNull: false) String? installationId,@JsonKey(name: 'authorization_code', includeIfNull: false) String? authorizationCode,@JsonKey(name: 'full_name', includeIfNull: false) String? fullName
 });
 
 
@@ -310,7 +312,7 @@ class __$SocialLoginRequestCopyWithImpl<$Res>
 @override @pragma('vm:prefer-inline') $Res call({Object? provider = null,Object? idToken = null,Object? language = null,Object? timezone = freezed,Object? installationId = freezed,Object? authorizationCode = freezed,Object? fullName = freezed,}) {
   return _then(_SocialLoginRequest(
 provider: null == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
-as String,idToken: null == idToken ? _self.idToken : idToken // ignore: cast_nullable_to_non_nullable
+as SocialAuthProvider,idToken: null == idToken ? _self.idToken : idToken // ignore: cast_nullable_to_non_nullable
 as String,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
 as String,timezone: freezed == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
 as String?,installationId: freezed == installationId ? _self.installationId : installationId // ignore: cast_nullable_to_non_nullable

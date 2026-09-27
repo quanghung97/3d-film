@@ -6,6 +6,7 @@ import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
+import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/network/token_interceptor.dart';
@@ -218,7 +219,10 @@ void main() {
           _SessionAuthRepository(resolvedUser),
         );
         login.add(
-          const LoginEvent.socialRequested(provider: 'google', language: 'vi'),
+          const LoginEvent.socialRequested(
+            provider: SocialAuthProvider.google,
+            language: 'vi',
+          ),
         );
         await login.stream.firstWhere((state) => state.user != null);
         expect(
@@ -1220,7 +1224,7 @@ final class _TrackingConversationCache implements IConversationCache {
 final class _UnusedAuthRepository implements IAuthRepository {
   @override
   Future<UserEntity> loginWithSocial({
-    required String provider,
+    required SocialAuthProvider provider,
     required String idToken,
     required String language,
     String? timezone,
@@ -1432,7 +1436,7 @@ final class _LogoutAuthRepository implements IAuthRepository {
 
   @override
   Future<UserEntity> loginWithSocial({
-    required String provider,
+    required SocialAuthProvider provider,
     required String idToken,
     required String language,
     String? timezone,
@@ -1449,7 +1453,7 @@ final class _FailingLogoutAuthRepository implements IAuthRepository {
 
   @override
   Future<UserEntity> loginWithSocial({
-    required String provider,
+    required SocialAuthProvider provider,
     required String idToken,
     required String language,
     String? timezone,
@@ -1460,7 +1464,7 @@ final class _FailingLogoutAuthRepository implements IAuthRepository {
 
 final class _SocialAuthService implements ISocialAuthService {
   @override
-  Future<SocialSignInResult> signIn(String provider) async =>
+  Future<SocialSignInResult> signIn(SocialAuthProvider provider) async =>
       const SocialSignInResult(idToken: 'id-token');
 
   @override
@@ -1471,7 +1475,7 @@ final class _RecordingSocialAuthService implements ISocialAuthService {
   int signOutCalls = 0;
 
   @override
-  Future<SocialSignInResult> signIn(String provider) =>
+  Future<SocialSignInResult> signIn(SocialAuthProvider provider) =>
       throw UnimplementedError();
 
   @override
@@ -1482,7 +1486,7 @@ final class _RecordingSocialAuthService implements ISocialAuthService {
 
 final class _FailingSignOutSocialAuthService implements ISocialAuthService {
   @override
-  Future<SocialSignInResult> signIn(String provider) =>
+  Future<SocialSignInResult> signIn(SocialAuthProvider provider) =>
       throw UnimplementedError();
 
   @override
@@ -1494,7 +1498,7 @@ final class _SessionAuthRepository implements IAuthRepository {
   final UserEntity user;
   @override
   Future<UserEntity> loginWithSocial({
-    required String provider,
+    required SocialAuthProvider provider,
     required String idToken,
     required String language,
     String? timezone,
