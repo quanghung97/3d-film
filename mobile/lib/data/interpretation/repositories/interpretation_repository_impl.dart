@@ -1,5 +1,5 @@
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/data/core/failures/repository_failure_guard.dart';
 import 'package:lifelight/data/core/api_response_extensions.dart';
 import 'package:lifelight/data/interpretation/apis/interpretation_api.dart';
 import 'package:lifelight/data/interpretation/datasources/interpretation_stream_data_source.dart';
@@ -32,18 +32,14 @@ class InterpretationRepositoryImpl implements IInterpretationRepository {
   Future<Interpretation> getDeepDive({
     required InterpretationDomain domain,
     required UserEntity user,
-  }) async {
-    try {
-      final request = InterpretationDeepDiveRequest.fromUser(
-        domain,
-        userEntity: user,
-        now: _now(),
-      );
-      return (await _api.getInterpretation(request)).requireData().toEntity();
-    } catch (error, stackTrace) {
-      throw ApiException.error(error, stackTrace);
-    }
-  }
+  }) async => guardFailure(() async {
+    final request = InterpretationDeepDiveRequest.fromUser(
+      domain,
+      userEntity: user,
+      now: _now(),
+    );
+    return (await _api.getInterpretation(request)).requireData().toEntity();
+  });
 
   @override
   Stream<InterpretationStreamEvent> streamDeepDive({

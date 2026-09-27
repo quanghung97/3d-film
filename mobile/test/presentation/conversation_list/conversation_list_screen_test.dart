@@ -3,8 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
@@ -272,7 +273,7 @@ final class _RetryableConversationRepository
   }) async {
     requestCount++;
     if (requestCount == 1) {
-      throw ApiException.customError(errorMessage: 'offline');
+      throw const AppFailure(AppFailureReason.network);
     }
     return const ConversationPage(
       conversations: [],

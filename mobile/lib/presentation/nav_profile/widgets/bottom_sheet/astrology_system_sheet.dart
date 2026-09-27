@@ -2,20 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/common/failures/app_failure_display.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/wrapper/auth_user_wrapper.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/wrapper/common_bloc_listener.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/gen/assets.gen.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_profile/keys/nav_profile_key.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
 import 'package:lifelight/shared/extensions/string_extensions.dart';
@@ -42,6 +42,7 @@ class AstrologySystemBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return BlocListener<
       InterpretationPreferencesBloc,
       InterpretationPreferencesState
@@ -60,7 +61,9 @@ class AstrologySystemBottomSheet extends StatelessWidget {
           Navigator.of(context).pop();
         },
         onFailure: () {
-          AppToast.error(message: state.error.displayErrorWithNull);
+          AppToast.error(
+            message: state.error.displayMessageOrGeneric(l10n),
+          );
         },
       ),
       child: AuthUserWrapper(

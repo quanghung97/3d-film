@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
@@ -46,13 +47,13 @@ void main() {
     bloc.add(const ConversationListEvent.started());
     await Future<void>.delayed(Duration.zero);
 
-    repository.error = ApiException.customError(errorMessage: 'offline');
+    repository.error = const AppFailure(AppFailureReason.network);
     bloc.add(const ConversationListEvent.refreshed());
     await Future<void>.delayed(Duration.zero);
 
     expect(bloc.state.status, AppBlocStatus.failure);
     expect(bloc.state.conversations, [_conversation]);
-    expect(bloc.state.error?.message, 'offline');
+    expect(bloc.state.error, const AppFailure(AppFailureReason.network));
   });
 
   test('appends a de-duplicated cursor page once', () async {
@@ -85,7 +86,7 @@ void main() {
     'retains an owner-scoped cache when the first network load fails',
     () async {
       final repository = _ConversationRepository()
-        ..error = ApiException.customError(errorMessage: 'offline');
+        ..error = const AppFailure(AppFailureReason.network);
       final cache = _ConversationListCache()
         ..cachedEntries = [
           ConversationCacheEntry(
@@ -238,7 +239,7 @@ final class _ConversationRepository
     with ConversationRepositoryTestStubs
     implements IConversationRepository {
   final requestedCursors = <String?>[];
-  ApiException? error;
+  AppFailure? error;
 
   @override
   Future<ConversationPage> getConversations({

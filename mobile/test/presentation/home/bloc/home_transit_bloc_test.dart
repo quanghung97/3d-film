@@ -1,9 +1,10 @@
 import 'dart:async';
 
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/transit/entities/transit_aspect.dart';
 import 'package:lifelight/domain/transit/i_transit_repository.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
@@ -164,7 +165,7 @@ void main() {
 
     test('reports a failure without events for Home to show retry', () async {
       final repository = FakeTransitRepository()
-        ..failure = ApiException.customError(errorMessage: 'boom');
+        ..failure = const AppFailure(AppFailureReason.network);
       final bloc = HomeTransitBloc(repository);
 
       await _dispatchAndWait(

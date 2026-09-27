@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lifelight/common/failures/app_failure_display.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/common/widgets/entitlement_gate.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_compose/widgets/conversation_compose_input_bar.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
@@ -29,7 +30,7 @@ class ConversationDetailScreen extends StatefulWidget {
 class _ConversationDetailScreenState extends State<ConversationDetailScreen>
     with WidgetsBindingObserver {
   final _messageController = TextEditingController();
-  ApiException? _lastToastedError;
+  AppFailure? _lastToastedError;
 
   /// Assistant message whose completion already refreshed the list. SSE can
   /// redeliver a terminal frame, and that must not spend another request.
@@ -149,7 +150,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
             if (error == null || error == _lastToastedError) return;
             _lastToastedError = error;
             AppToast.show(
-              message: error.displayError(l10n),
+              message: error.displayMessage(l10n),
               type: AppToastType.error,
               messageKey: ConversationDetailKey.sendFailureToast,
             );

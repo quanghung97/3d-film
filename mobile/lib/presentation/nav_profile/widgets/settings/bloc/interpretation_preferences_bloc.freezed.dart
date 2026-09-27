@@ -577,7 +577,7 @@ String toString() {
 /// @nodoc
 mixin _$InterpretationPreferencesState {
 
- ReadingVoiceEnum get readingVoice; ReadingDepthEnum get readingDepth; AstrologyMode get astrologyMode; AppBlocStatus get status; ApiException? get error; UserEntity? get user;
+ ReadingVoiceEnum get readingVoice; ReadingDepthEnum get readingDepth; AstrologyMode get astrologyMode; AppBlocStatus get status; AppFailure? get error; UserEntity? get user;
 /// Create a copy of InterpretationPreferencesState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -613,7 +613,7 @@ abstract mixin class $InterpretationPreferencesStateCopyWith<$Res>  {
   factory $InterpretationPreferencesStateCopyWith(InterpretationPreferencesState value, $Res Function(InterpretationPreferencesState) _then) = _$InterpretationPreferencesStateCopyWithImpl;
 @useResult
 $Res call({
- ReadingVoiceEnum readingVoice, ReadingDepthEnum readingDepth, AstrologyMode astrologyMode, AppBlocStatus status, ApiException? error, UserEntity? user
+ ReadingVoiceEnum readingVoice, ReadingDepthEnum readingDepth, AstrologyMode astrologyMode, AppBlocStatus status, AppFailure? error, UserEntity? user
 });
 
 
@@ -637,7 +637,7 @@ as ReadingVoiceEnum,readingDepth: null == readingDepth ? _self.readingDepth : re
 as ReadingDepthEnum,astrologyMode: null == astrologyMode ? _self.astrologyMode : astrologyMode // ignore: cast_nullable_to_non_nullable
 as AstrologyMode,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as AppFailure?,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as UserEntity?,
   ));
 }
@@ -735,7 +735,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingDepth,  AstrologyMode astrologyMode,  AppBlocStatus status,  ApiException? error,  UserEntity? user)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingDepth,  AstrologyMode astrologyMode,  AppBlocStatus status,  AppFailure? error,  UserEntity? user)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _InterpretationPreferencesState() when $default != null:
 return $default(_that.readingVoice,_that.readingDepth,_that.astrologyMode,_that.status,_that.error,_that.user);case _:
@@ -756,7 +756,7 @@ return $default(_that.readingVoice,_that.readingDepth,_that.astrologyMode,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingDepth,  AstrologyMode astrologyMode,  AppBlocStatus status,  ApiException? error,  UserEntity? user)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingDepth,  AstrologyMode astrologyMode,  AppBlocStatus status,  AppFailure? error,  UserEntity? user)  $default,) {final _that = this;
 switch (_that) {
 case _InterpretationPreferencesState():
 return $default(_that.readingVoice,_that.readingDepth,_that.astrologyMode,_that.status,_that.error,_that.user);case _:
@@ -776,7 +776,7 @@ return $default(_that.readingVoice,_that.readingDepth,_that.astrologyMode,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingDepth,  AstrologyMode astrologyMode,  AppBlocStatus status,  ApiException? error,  UserEntity? user)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingDepth,  AstrologyMode astrologyMode,  AppBlocStatus status,  AppFailure? error,  UserEntity? user)?  $default,) {final _that = this;
 switch (_that) {
 case _InterpretationPreferencesState() when $default != null:
 return $default(_that.readingVoice,_that.readingDepth,_that.astrologyMode,_that.status,_that.error,_that.user);case _:
@@ -798,7 +798,7 @@ class _InterpretationPreferencesState implements InterpretationPreferencesState 
 @override@JsonKey() final  ReadingDepthEnum readingDepth;
 @override@JsonKey() final  AstrologyMode astrologyMode;
 @override@JsonKey() final  AppBlocStatus status;
-@override final  ApiException? error;
+@override final  AppFailure? error;
 @override final  UserEntity? user;
 
 /// Create a copy of InterpretationPreferencesState
@@ -833,7 +833,7 @@ abstract mixin class _$InterpretationPreferencesStateCopyWith<$Res> implements $
   factory _$InterpretationPreferencesStateCopyWith(_InterpretationPreferencesState value, $Res Function(_InterpretationPreferencesState) _then) = __$InterpretationPreferencesStateCopyWithImpl;
 @override @useResult
 $Res call({
- ReadingVoiceEnum readingVoice, ReadingDepthEnum readingDepth, AstrologyMode astrologyMode, AppBlocStatus status, ApiException? error, UserEntity? user
+ ReadingVoiceEnum readingVoice, ReadingDepthEnum readingDepth, AstrologyMode astrologyMode, AppBlocStatus status, AppFailure? error, UserEntity? user
 });
 
 
@@ -857,7 +857,7 @@ as ReadingVoiceEnum,readingDepth: null == readingDepth ? _self.readingDepth : re
 as ReadingDepthEnum,astrologyMode: null == astrologyMode ? _self.astrologyMode : astrologyMode // ignore: cast_nullable_to_non_nullable
 as AstrologyMode,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as AppFailure?,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as UserEntity?,
   ));
 }

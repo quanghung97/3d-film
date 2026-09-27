@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/common/failures/app_failure_display.dart';
 import 'package:lifelight/common/widgets/app_back_button.dart';
 import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
@@ -38,7 +39,7 @@ class NotificationScreen extends StatelessWidget {
           current.error != null,
       listener: (context, state) {
         AppToast.show(
-          message: state.error!.displayError(l10n),
+          message: state.error!.displayMessage(l10n),
           type: AppToastType.error,
         );
       },

@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
@@ -43,7 +43,7 @@ void main() {
       bloc.state.connectionState,
       ConversationConnectionState.reconnecting,
     );
-    expect(bloc.state.nonBlockingError, isA<ApiException>());
+    expect(bloc.state.nonBlockingError, isA<AppFailure>());
   });
 
   test('keeps the terminal outcome when EOF arrives after done', () async {

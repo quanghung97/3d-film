@@ -1,10 +1,10 @@
+import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/transit/entities/transit_aspect.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
 import 'package:lifelight/domain/transit/i_transit_repository.dart';
@@ -83,7 +83,7 @@ class HomeTransitBloc extends Bloc<HomeTransitEvent, HomeTransitState> {
               .toList(growable: false),
         ),
       );
-    } on ApiException catch (e) {
+    } on AppFailure catch (e) {
       if (emit.isDone) return;
       // The UI renders a localized retry state. Logging the typed failure
       // must not depend on a mounted router.

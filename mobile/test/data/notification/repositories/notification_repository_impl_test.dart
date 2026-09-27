@@ -10,6 +10,7 @@ import 'package:lifelight/data/notification/models/responses/notification_badge_
 import 'package:lifelight/data/notification/models/responses/notification_preferences_response.dart';
 import 'package:lifelight/data/notification/models/responses/notification_response.dart';
 import 'package:lifelight/data/notification/repositories/notification_repository_impl.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/notification/entities/device_platform.dart';
 import 'package:lifelight/domain/notification/entities/notification_entity.dart';
 
@@ -68,7 +69,7 @@ void main() {
     expect(api.unregisteredToken, 'fcm-token-1');
   });
 
-  test('wraps a device-token transport failure as an ApiException', () async {
+  test('wraps a device-token transport failure as a typed failure', () async {
     // A raw DioException must not escape the data boundary into presentation.
     final repository = NotificationRepositoryImpl(_FailingNotificationApi());
 
@@ -77,7 +78,7 @@ void main() {
         token: 'fcm-token-1',
         platform: DevicePlatform.ios,
       ),
-      throwsA(isA<ApiException>()),
+      throwsA(allOf(isA<AppFailure>(), isNot(isA<ApiException>()))),
     );
   });
 }

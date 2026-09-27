@@ -11,7 +11,8 @@ import 'package:lifelight/core/analytics/analytics_user_property.dart';
 import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation_stream_event.dart';
@@ -183,12 +184,20 @@ class InterpretationDeepDiveBloc
     emit(
       state.copyWith(
         status: AppBlocStatus.failure,
-        errorCode: ApiException.error(event.error),
+        errorCode: _asFailure(event.error),
       ),
     );
 
     await _cancelStream();
   }
+
+  /// The typed failure for a stream error.
+  ///
+  /// The SSE data source already classified anything it raised; a fault from
+  /// elsewhere on the stream has no business reason to report.
+  static AppFailure _asFailure(Object error) => error is AppFailure
+      ? error
+      : const AppFailure(AppFailureReason.unknown);
 
   Future<void> _cancelStream() async {
     final subscription = _streamSubscription;

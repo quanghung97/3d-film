@@ -1,6 +1,6 @@
+import 'package:lifelight/data/core/failures/repository_failure_guard.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/data/core/api_response_extensions.dart';
 import 'package:lifelight/data/transit/apis/transit_api.dart';
 import 'package:lifelight/data/transit/models/responses/transit_news_response.dart';
@@ -14,15 +14,11 @@ class TransitRepositoryImpl implements ITransitRepository {
   final TransitApi _api;
 
   @override
-  Future<TransitFeed> loadLatest(AstrologyMode mode) async {
-    try {
-      final response = (await _api.getLatest(mode.wireValue)).requireData();
-      return TransitFeed(
-        events: response.toEntities(),
-        aspects: response.toAspects(),
-      );
-    } catch (error, stackTrace) {
-      throw ApiException.error(error, stackTrace);
-    }
-  }
+  Future<TransitFeed> loadLatest(AstrologyMode mode) async => guardFailure(() async {
+    final response = (await _api.getLatest(mode.wireValue)).requireData();
+    return TransitFeed(
+      events: response.toEntities(),
+      aspects: response.toAspects(),
+    );
+  });
 }

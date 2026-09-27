@@ -10,7 +10,7 @@ abstract class InterpretationPreferencesState
 
     @Default(AppBlocStatus.initial) AppBlocStatus status,
 
-    ApiException? error,
+    AppFailure? error,
 
     UserEntity? user,
   }) = _InterpretationPreferencesState;

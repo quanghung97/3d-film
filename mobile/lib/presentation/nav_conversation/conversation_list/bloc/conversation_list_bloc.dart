@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
@@ -89,7 +89,7 @@ class ConversationListBloc
           ),
         );
       }
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       if (emit.isDone || requestVersion != _requestVersion) return;
       emit(
         state.copyWith(
@@ -192,7 +192,7 @@ class ConversationListBloc
           ),
         );
       }
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       if (emit.isDone || requestVersion != _requestVersion) return;
       emit(
         state.copyWith(

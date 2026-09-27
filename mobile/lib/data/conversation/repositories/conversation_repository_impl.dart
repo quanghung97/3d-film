@@ -1,5 +1,5 @@
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/data/core/failures/repository_failure_guard.dart';
 import 'package:lifelight/data/conversation/apis/conversation_api.dart';
 import 'package:lifelight/data/conversation/datasources/conversation_stream_data_source.dart';
 import 'package:lifelight/data/conversation/models/requests/create_conversation_request.dart';
@@ -29,83 +29,63 @@ class ConversationRepositoryImpl implements IConversationRepository {
   Future<ConversationPage> getConversations({
     String? after,
     int limit = IConversationRepository.defaultPageSize,
-  }) async {
-    try {
-      final response = await _api.getConversations(after: after, limit: limit);
-      final conversations = response
-          .requireData()
-          .map((conversation) => conversation.toEntity())
-          .toList(growable: false);
-      return ConversationPage(
-        conversations: conversations,
-        endCursor: response.meta?.endCursor,
-        hasNextPage: response.meta?.hasNextPage ?? false,
-      );
-    } catch (error, stackTrace) {
-      throw ApiException.error(error, stackTrace);
-    }
-  }
+  }) async => guardFailure(() async {
+    final response = await _api.getConversations(after: after, limit: limit);
+    final conversations = response
+        .requireData()
+        .map((conversation) => conversation.toEntity())
+        .toList(growable: false);
+    return ConversationPage(
+      conversations: conversations,
+      endCursor: response.meta?.endCursor,
+      hasNextPage: response.meta?.hasNextPage ?? false,
+    );
+  });
 
   @override
   Future<SendMessageResult> createConversation(
     CreateConversationInput input,
-  ) async {
-    try {
-      final response = await _api.createConversation(
-        CreateConversationRequest.fromInput(input),
-      );
-      return response.requireData().toEntity();
-    } catch (error, stackTrace) {
-      throw ApiException.error(error, stackTrace);
-    }
-  }
+  ) async => guardFailure(() async {
+    final response = await _api.createConversation(
+      CreateConversationRequest.fromInput(input),
+    );
+    return response.requireData().toEntity();
+  });
 
   @override
   Future<ConversationDetail> getConversation(
     String conversationId, {
     String? after,
     int limit = IConversationRepository.defaultPageSize,
-  }) async {
-    try {
-      return (await _api.getConversation(
-        conversationId,
-        after: after,
-        limit: limit,
-      )).requireData().toEntity();
-    } catch (error, stackTrace) {
-      throw ApiException.error(error, stackTrace);
-    }
-  }
+  }) async => guardFailure(() async {
+    return (await _api.getConversation(
+      conversationId,
+      after: after,
+      limit: limit,
+    )).requireData().toEntity();
+  });
 
   @override
   Future<SendMessageResult> sendMessage(
     String conversationId,
     SendMessageInput input,
-  ) async {
-    try {
-      return (await _api.sendMessage(
-        conversationId,
-        CreateMessageRequest.fromInput(input),
-      )).requireData().toEntity();
-    } catch (error, stackTrace) {
-      throw ApiException.error(error, stackTrace);
-    }
-  }
+  ) async => guardFailure(() async {
+    return (await _api.sendMessage(
+      conversationId,
+      CreateMessageRequest.fromInput(input),
+    )).requireData().toEntity();
+  });
 
   @override
   Future<SendMessageResult> retryGeneration(
     String conversationId,
     String userMessageId,
-  ) async {
-    try {
-      return (await _api.retryGeneration(
-        conversationId,
-        userMessageId,
-      )).requireData().toEntity();
-    } catch (error, stackTrace) {
-      throw ApiException.error(error, stackTrace);
-    }
-  }
+  ) async => guardFailure(() async {
+    return (await _api.retryGeneration(
+      conversationId,
+      userMessageId,
+    )).requireData().toEntity();
+  });
 
   @override
   Stream<ConversationStreamEvent> streamMessage(
@@ -114,23 +94,15 @@ class ConversationRepositoryImpl implements IConversationRepository {
   }) => _streamDataSource.streamMessage(assistantMessageId, after: after);
 
   @override
-  Future<void> markConversationRead(String conversationId) async {
-    try {
-      await _api.markConversationRead(conversationId);
-    } catch (error, stackTrace) {
-      throw ApiException.error(error, stackTrace);
-    }
-  }
+  Future<void> markConversationRead(String conversationId) async => guardFailure(() async {
+    await _api.markConversationRead(conversationId);
+  });
 
   @override
-  Future<void> reportMessage(String assistantMessageId, String reason) async {
-    try {
-      await _api.reportMessage(
-        assistantMessageId,
-        ReportMessageRequest(reason: reason),
-      );
-    } catch (error, stackTrace) {
-      throw ApiException.error(error, stackTrace);
-    }
-  }
+  Future<void> reportMessage(String assistantMessageId, String reason) async => guardFailure(() async {
+    await _api.reportMessage(
+      assistantMessageId,
+      ReportMessageRequest(reason: reason),
+    );
+  });
 }

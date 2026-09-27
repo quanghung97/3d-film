@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,7 +9,6 @@ import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
@@ -89,7 +90,7 @@ void main() {
     final cached = _detail(
       messages: [_message('assistant-1', content: 'cached answer')],
     );
-    final error = ApiException.customError(errorMessage: 'offline');
+    const error = AppFailure(AppFailureReason.network);
     final cache = _FakeConversationCache()
       ..cached = ConversationCacheEntry(
         conversationId: 'conversation-1',
@@ -410,7 +411,7 @@ void main() {
   test('retries a failed follow-up with the same client id', () async {
     final repository = _FakeConversationRepository()
       ..detail = _detail(messages: [_message('assistant-1')])
-      ..sendErrors.add(ApiException.customError(errorMessage: 'offline'))
+      ..sendErrors.add(const AppFailure(AppFailureReason.network))
       ..sendResult = const SendMessageResult(
         conversationId: 'conversation-1',
         userMessageId: 'user-2',
@@ -703,7 +704,7 @@ void main() {
       'reuses the logical client id when unchanged text is retried',
       () async {
         final repository = _FakeConversationRepository()
-          ..createError = ApiException.customError(errorMessage: 'offline');
+          ..createError = const AppFailure(AppFailureReason.network);
         final ids = _FakeClientMessageIdGenerator(
           '550e8400-e29b-41d4-a716-446655440000',
         );
@@ -735,7 +736,7 @@ void main() {
       'generates a new client id when the normalized text changes',
       () async {
         final repository = _FakeConversationRepository()
-          ..createError = ApiException.customError(errorMessage: 'offline');
+          ..createError = const AppFailure(AppFailureReason.network);
         final ids = _FakeClientMessageIdGenerator.sequence([
           '550e8400-e29b-41d4-a716-446655440000',
           '550e8400-e29b-41d4-a716-446655440001',
@@ -765,8 +766,8 @@ void main() {
       },
     );
 
-    test('retains the typed API exception after POST fails', () async {
-      final error = ApiException.customError(errorMessage: 'offline');
+    test('retains the typed failure after POST fails', () async {
+      const error = AppFailure(AppFailureReason.network);
       final repository = _FakeConversationRepository()..createError = error;
       final bloc = _createBloc(repository, _FakeConversationCache());
       addTearDown(bloc.close);
@@ -1022,7 +1023,7 @@ final class _FakeConversationRepository
   final readConversationIds = <String>[];
   final sentInputs = <SendMessageInput>[];
   final createdInputs = <CreateConversationInput>[];
-  ApiException? createError;
+  AppFailure? createError;
   final sendErrors = <Object>[];
   final retriedUserMessageIds = <String>[];
   final retryErrors = <Object>[];

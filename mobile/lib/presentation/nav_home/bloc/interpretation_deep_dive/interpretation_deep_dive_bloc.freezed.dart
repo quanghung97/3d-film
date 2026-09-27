@@ -516,7 +516,7 @@ mixin _$InterpretationDeepDiveState implements DiagnosticableTreeMixin {
  AppBlocStatus get status;/// Latest completed interpretation for the current domain.
  Interpretation? get interpretation;/// Partial Markdown accumulated while SSE is streaming.
  String get streamingContent;/// Error code if the interpretation request failed.
- ApiException? get errorCode;
+ AppFailure? get errorCode;
 /// Create a copy of InterpretationDeepDiveState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -559,7 +559,7 @@ abstract mixin class $InterpretationDeepDiveStateCopyWith<$Res>  {
   factory $InterpretationDeepDiveStateCopyWith(InterpretationDeepDiveState value, $Res Function(InterpretationDeepDiveState) _then) = _$InterpretationDeepDiveStateCopyWithImpl;
 @useResult
 $Res call({
- AppBlocStatus status, Interpretation? interpretation, String streamingContent, ApiException? errorCode
+ AppBlocStatus status, Interpretation? interpretation, String streamingContent, AppFailure? errorCode
 });
 
 
@@ -582,7 +582,7 @@ status: null == status ? _self.status : status // ignore: cast_nullable_to_non_n
 as AppBlocStatus,interpretation: freezed == interpretation ? _self.interpretation : interpretation // ignore: cast_nullable_to_non_nullable
 as Interpretation?,streamingContent: null == streamingContent ? _self.streamingContent : streamingContent // ignore: cast_nullable_to_non_nullable
 as String,errorCode: freezed == errorCode ? _self.errorCode : errorCode // ignore: cast_nullable_to_non_nullable
-as ApiException?,
+as AppFailure?,
   ));
 }
 /// Create a copy of InterpretationDeepDiveState
@@ -679,7 +679,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  Interpretation? interpretation,  String streamingContent,  ApiException? errorCode)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  Interpretation? interpretation,  String streamingContent,  AppFailure? errorCode)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _InterpretationDeepDiveState() when $default != null:
 return $default(_that.status,_that.interpretation,_that.streamingContent,_that.errorCode);case _:
@@ -700,7 +700,7 @@ return $default(_that.status,_that.interpretation,_that.streamingContent,_that.e
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  Interpretation? interpretation,  String streamingContent,  ApiException? errorCode)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  Interpretation? interpretation,  String streamingContent,  AppFailure? errorCode)  $default,) {final _that = this;
 switch (_that) {
 case _InterpretationDeepDiveState():
 return $default(_that.status,_that.interpretation,_that.streamingContent,_that.errorCode);case _:
@@ -720,7 +720,7 @@ return $default(_that.status,_that.interpretation,_that.streamingContent,_that.e
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  Interpretation? interpretation,  String streamingContent,  ApiException? errorCode)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  Interpretation? interpretation,  String streamingContent,  AppFailure? errorCode)?  $default,) {final _that = this;
 switch (_that) {
 case _InterpretationDeepDiveState() when $default != null:
 return $default(_that.status,_that.interpretation,_that.streamingContent,_that.errorCode);case _:
@@ -745,7 +745,7 @@ class _InterpretationDeepDiveState with DiagnosticableTreeMixin implements Inter
 /// Partial Markdown accumulated while SSE is streaming.
 @override@JsonKey() final  String streamingContent;
 /// Error code if the interpretation request failed.
-@override final  ApiException? errorCode;
+@override final  AppFailure? errorCode;
 
 /// Create a copy of InterpretationDeepDiveState
 /// with the given fields replaced by the non-null parameter values.
@@ -785,7 +785,7 @@ abstract mixin class _$InterpretationDeepDiveStateCopyWith<$Res> implements $Int
   factory _$InterpretationDeepDiveStateCopyWith(_InterpretationDeepDiveState value, $Res Function(_InterpretationDeepDiveState) _then) = __$InterpretationDeepDiveStateCopyWithImpl;
 @override @useResult
 $Res call({
- AppBlocStatus status, Interpretation? interpretation, String streamingContent, ApiException? errorCode
+ AppBlocStatus status, Interpretation? interpretation, String streamingContent, AppFailure? errorCode
 });
 
 
@@ -808,7 +808,7 @@ status: null == status ? _self.status : status // ignore: cast_nullable_to_non_n
 as AppBlocStatus,interpretation: freezed == interpretation ? _self.interpretation : interpretation // ignore: cast_nullable_to_non_nullable
 as Interpretation?,streamingContent: null == streamingContent ? _self.streamingContent : streamingContent // ignore: cast_nullable_to_non_nullable
 as String,errorCode: freezed == errorCode ? _self.errorCode : errorCode // ignore: cast_nullable_to_non_nullable
-as ApiException?,
+as AppFailure?,
   ));
 }
 

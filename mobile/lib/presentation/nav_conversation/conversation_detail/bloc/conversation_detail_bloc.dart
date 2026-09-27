@@ -9,7 +9,8 @@ import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
@@ -278,11 +279,11 @@ class ConversationDetailBloc
       unawaited(_markRead(conversationId));
       await _subscribeToActive(emit);
       return _SnapshotOutcome.success;
-    } on Object catch (error, stackTrace) {
+    } on Object catch (error) {
       if (emit.isDone || requestVersion != _requestVersion) {
         return _SnapshotOutcome.aborted;
       }
-      final apiError = _asApiException(error, stackTrace);
+      final failure = _asFailure(error);
       if (retainCacheOnFailure && state.conversation != null) {
         final hasActiveGeneration = state.hasActiveGeneration;
         emit(
@@ -293,7 +294,7 @@ class ConversationDetailBloc
                 ? ConversationConnectionState.offline
                 : ConversationConnectionState.idle,
             pageError: null,
-            nonBlockingError: apiError,
+            nonBlockingError: failure,
           ),
         );
         return hasActiveGeneration
@@ -305,7 +306,7 @@ class ConversationDetailBloc
           status: AppBlocStatus.failure,
           isRefreshing: false,
           connectionState: ConversationConnectionState.offline,
-          pageError: apiError,
+          pageError: failure,
           nonBlockingError: null,
         ),
       );
@@ -349,12 +350,12 @@ class ConversationDetailBloc
         ),
       );
       unawaited(_writeCache());
-    } on Object catch (error, stackTrace) {
+    } on Object catch (error) {
       if (emit.isDone || requestVersion != _requestVersion) return;
       emit(
         state.copyWith(
           isLoadingOlder: false,
-          olderPageError: _asApiException(error, stackTrace),
+          olderPageError: _asFailure(error),
         ),
       );
     }
@@ -466,15 +467,15 @@ class ConversationDetailBloc
       unawaited(_persistSeed(seed));
 
       add(ConversationDetailEvent.reconcileRequested(acceptedSeed: seed));
-    } on Object catch (error, stackTrace) {
+    } on Object catch (error) {
       if (emit.isDone || conversationId != _conversationId) return;
 
-      final apiError = _asApiException(error, stackTrace);
+      final failure = _asFailure(error);
 
       // Keep pendingUserMessage on screen.
-      emit(state.copyWith(isSubmitting: false, nonBlockingError: apiError));
+      emit(state.copyWith(isSubmitting: false, nonBlockingError: failure));
 
-      if (apiError.isConflict) {
+      if (failure.isConflict) {
         // A 409 can mean this clientMessageId was already accepted.
         // Do not remove the optimistic row until GET reconciliation succeeds.
         _clearPendingAfterSnapshotClientMessageId = clientMessageId;
@@ -514,13 +515,13 @@ class ConversationDetailBloc
       // authoritative snapshot carries it again and the normal reconcile path
       // owns both rendering and SSE resubscription.
       add(const ConversationDetailEvent.reconcileRequested());
-    } on Object catch (error, stackTrace) {
+    } on Object catch (error) {
       if (emit.isDone || conversationId != _conversationId) return;
-      final apiError = _asApiException(error, stackTrace);
-      emit(state.copyWith(isSubmitting: false, nonBlockingError: apiError));
+      final failure = _asFailure(error);
+      emit(state.copyWith(isSubmitting: false, nonBlockingError: failure));
       // A conflict means the server no longer considers this turn failed, so
       // the authoritative snapshot already has the answer this retry wanted.
-      if (apiError.isConflict) {
+      if (failure.isConflict) {
         add(const ConversationDetailEvent.reconcileRequested());
       }
     }
@@ -631,7 +632,7 @@ class ConversationDetailBloc
     emit(
       state.copyWith(
         connectionState: ConversationConnectionState.reconnecting,
-        nonBlockingError: _asApiException(event.error),
+        nonBlockingError: _asFailure(event.error),
       ),
     );
     _scheduleReconnect();
@@ -1022,8 +1023,14 @@ class ConversationDetailBloc
     return first.id.compareTo(second.id);
   }
 
-  ApiException _asApiException(Object error, [StackTrace? stackTrace]) =>
-      error is ApiException ? error : ApiException.error(error, stackTrace);
+  /// The typed failure for something raised inside a handler.
+  ///
+  /// A repository call has already been classified at the data boundary, so
+  /// that verdict is kept. Anything else raised locally has no business
+  /// reason to report.
+  static AppFailure _asFailure(Object error) => error is AppFailure
+      ? error
+      : const AppFailure(AppFailureReason.unknown);
 }
 
 /// Result of one snapshot fetch, used by handlers to decide on a retry.

@@ -13,7 +13,7 @@ abstract class InterpretationDeepDiveState with _$InterpretationDeepDiveState {
     @Default('') String streamingContent,
 
     /// Error code if the interpretation request failed.
-    ApiException? errorCode,
+    AppFailure? errorCode,
   }) = _InterpretationDeepDiveState;
 }
 

@@ -277,7 +277,7 @@ String toString() {
 /// @nodoc
 mixin _$ConversationListState {
 
- AppBlocStatus get status; List<ConversationSummary> get conversations; String? get endCursor; bool get hasNextPage; bool get isLoadingMore; ApiException? get error;
+ AppBlocStatus get status; List<ConversationSummary> get conversations; String? get endCursor; bool get hasNextPage; bool get isLoadingMore; AppFailure? get error;
 /// Create a copy of ConversationListState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -313,7 +313,7 @@ abstract mixin class $ConversationListStateCopyWith<$Res>  {
   factory $ConversationListStateCopyWith(ConversationListState value, $Res Function(ConversationListState) _then) = _$ConversationListStateCopyWithImpl;
 @useResult
 $Res call({
- AppBlocStatus status, List<ConversationSummary> conversations, String? endCursor, bool hasNextPage, bool isLoadingMore, ApiException? error
+ AppBlocStatus status, List<ConversationSummary> conversations, String? endCursor, bool hasNextPage, bool isLoadingMore, AppFailure? error
 });
 
 
@@ -338,7 +338,7 @@ as List<ConversationSummary>,endCursor: freezed == endCursor ? _self.endCursor :
 as String?,hasNextPage: null == hasNextPage ? _self.hasNextPage : hasNextPage // ignore: cast_nullable_to_non_nullable
 as bool,isLoadingMore: null == isLoadingMore ? _self.isLoadingMore : isLoadingMore // ignore: cast_nullable_to_non_nullable
 as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,
+as AppFailure?,
   ));
 }
 
@@ -423,7 +423,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<ConversationSummary> conversations,  String? endCursor,  bool hasNextPage,  bool isLoadingMore,  ApiException? error)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<ConversationSummary> conversations,  String? endCursor,  bool hasNextPage,  bool isLoadingMore,  AppFailure? error)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ConversationListState() when $default != null:
 return $default(_that.status,_that.conversations,_that.endCursor,_that.hasNextPage,_that.isLoadingMore,_that.error);case _:
@@ -444,7 +444,7 @@ return $default(_that.status,_that.conversations,_that.endCursor,_that.hasNextPa
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<ConversationSummary> conversations,  String? endCursor,  bool hasNextPage,  bool isLoadingMore,  ApiException? error)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<ConversationSummary> conversations,  String? endCursor,  bool hasNextPage,  bool isLoadingMore,  AppFailure? error)  $default,) {final _that = this;
 switch (_that) {
 case _ConversationListState():
 return $default(_that.status,_that.conversations,_that.endCursor,_that.hasNextPage,_that.isLoadingMore,_that.error);case _:
@@ -464,7 +464,7 @@ return $default(_that.status,_that.conversations,_that.endCursor,_that.hasNextPa
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  List<ConversationSummary> conversations,  String? endCursor,  bool hasNextPage,  bool isLoadingMore,  ApiException? error)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  List<ConversationSummary> conversations,  String? endCursor,  bool hasNextPage,  bool isLoadingMore,  AppFailure? error)?  $default,) {final _that = this;
 switch (_that) {
 case _ConversationListState() when $default != null:
 return $default(_that.status,_that.conversations,_that.endCursor,_that.hasNextPage,_that.isLoadingMore,_that.error);case _:
@@ -493,7 +493,7 @@ class _ConversationListState implements ConversationListState {
 @override final  String? endCursor;
 @override@JsonKey() final  bool hasNextPage;
 @override@JsonKey() final  bool isLoadingMore;
-@override final  ApiException? error;
+@override final  AppFailure? error;
 
 /// Create a copy of ConversationListState
 /// with the given fields replaced by the non-null parameter values.
@@ -527,7 +527,7 @@ abstract mixin class _$ConversationListStateCopyWith<$Res> implements $Conversat
   factory _$ConversationListStateCopyWith(_ConversationListState value, $Res Function(_ConversationListState) _then) = __$ConversationListStateCopyWithImpl;
 @override @useResult
 $Res call({
- AppBlocStatus status, List<ConversationSummary> conversations, String? endCursor, bool hasNextPage, bool isLoadingMore, ApiException? error
+ AppBlocStatus status, List<ConversationSummary> conversations, String? endCursor, bool hasNextPage, bool isLoadingMore, AppFailure? error
 });
 
 
@@ -552,7 +552,7 @@ as List<ConversationSummary>,endCursor: freezed == endCursor ? _self.endCursor :
 as String?,hasNextPage: null == hasNextPage ? _self.hasNextPage : hasNextPage // ignore: cast_nullable_to_non_nullable
 as bool,isLoadingMore: null == isLoadingMore ? _self.isLoadingMore : isLoadingMore // ignore: cast_nullable_to_non_nullable
 as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,
+as AppFailure?,
   ));
 }
 

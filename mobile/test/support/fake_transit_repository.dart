@@ -1,4 +1,4 @@
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
@@ -27,7 +27,7 @@ class FakeTransitRepository implements ITransitRepository {
   List<TransitAspect> aspects;
 
   /// Thrown instead of returning [events] when set, for the failure path.
-  ApiException? failure;
+  AppFailure? failure;
 
   /// Completes before the load resolves when set, so a test can assert what
   /// Home renders while the request is still in flight.

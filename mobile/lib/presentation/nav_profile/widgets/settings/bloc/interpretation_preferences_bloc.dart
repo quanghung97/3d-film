@@ -10,7 +10,7 @@ import 'package:lifelight/core/analytics/analytics_user_property.dart';
 import 'package:lifelight/core/analytics/analytics_value.dart';
 import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
@@ -92,7 +92,7 @@ class InterpretationPreferencesBloc
       _reportStyleChange(state.readingVoice);
 
       emit(state.copyWith(status: AppBlocStatus.success, user: result));
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       emit(state.copyWith(status: AppBlocStatus.failure, error: error));
     }
   }
@@ -109,7 +109,7 @@ class InterpretationPreferencesBloc
       _reportLengthChange(state.readingDepth);
 
       emit(state.copyWith(status: AppBlocStatus.success, user: result));
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       emit(state.copyWith(status: AppBlocStatus.failure, error: error));
     }
   }
@@ -150,7 +150,7 @@ class InterpretationPreferencesBloc
       final result = await _repository.updateAstrologyMode(state.astrologyMode);
 
       emit(state.copyWith(status: AppBlocStatus.success, user: result));
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       emit(state.copyWith(status: AppBlocStatus.failure, error: error));
     }
   }

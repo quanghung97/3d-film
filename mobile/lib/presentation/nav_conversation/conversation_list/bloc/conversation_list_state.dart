@@ -8,6 +8,6 @@ abstract class ConversationListState with _$ConversationListState {
     String? endCursor,
     @Default(false) bool hasNextPage,
     @Default(false) bool isLoadingMore,
-    ApiException? error,
+    AppFailure? error,
   }) = _ConversationListState;
 }

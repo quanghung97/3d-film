@@ -4,13 +4,12 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/common/failures/app_failure_display.dart';
 import 'package:lifelight/common/scaffold/app_scaffold.dart';
 import 'package:lifelight/common/widgets/loading/app_loading.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
@@ -74,8 +73,9 @@ class _SettingReadingDepthView extends StatelessWidget {
       AppLoading.show();
     } else {
       AppLoading.dismiss(context);
+      final l10n = AppLocalizations.of(context)!;
       if (state.status.isFailure) {
-        AppToast.show(message: state.error.displayErrorWithNull);
+        AppToast.show(message: state.error.displayMessageOrGeneric(l10n));
       } else if (state.status.isSuccess) {
         if (state.user case final updatedUser?) {
           context.read<AuthBloc>().add(AuthEvent.userUpdated(user: updatedUser));

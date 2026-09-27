@@ -2,7 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/analytics/analytics_event.dart';
 import 'package:lifelight/core/analytics/analytics_user_property.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
@@ -194,13 +195,13 @@ final class _StubRepository implements IInterpretationPreferencesRepository {
 final class _FailingRepository implements IInterpretationPreferencesRepository {
   @override
   Future<UserEntity> updateReadingVoice(ReadingVoiceEnum voice) =>
-      throw ApiException.customError();
+      throw const AppFailure(AppFailureReason.unknown);
 
   @override
   Future<UserEntity> updateReadingDepth(ReadingDepthEnum depth) =>
-      throw ApiException.customError();
+      throw const AppFailure(AppFailureReason.unknown);
 
   @override
   Future<UserEntity> updateAstrologyMode(AstrologyMode mode) =>
-      throw ApiException.customError();
+      throw const AppFailure(AppFailureReason.unknown);
 }

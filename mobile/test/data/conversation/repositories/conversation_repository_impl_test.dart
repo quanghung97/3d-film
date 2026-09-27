@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/data/conversation/apis/conversation_api.dart';
 import 'package:lifelight/data/conversation/datasources/conversation_stream_data_source.dart';
 import 'package:lifelight/data/conversation/models/requests/create_conversation_request.dart';
@@ -11,6 +10,8 @@ import 'package:lifelight/data/conversation/models/responses/conversation_summar
 import 'package:lifelight/data/conversation/models/responses/send_message_result_response.dart';
 import 'package:lifelight/data/conversation/repositories/conversation_repository_impl.dart';
 import 'package:lifelight/data/core/api_response.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
 import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
 import 'package:lifelight/domain/conversation/entities/send_message_input.dart';
@@ -165,7 +166,7 @@ void main() {
     },
   );
 
-  test('translates an unsuccessful conversation envelope to ApiException', () {
+  test('translates an unsuccessful conversation envelope to a typed failure', () {
     final repository = ConversationRepositoryImpl(
       _ConversationApi()
         ..listResponse = const ApiResponse(
@@ -179,13 +180,15 @@ void main() {
     expect(
       repository.getConversations,
       throwsA(
-        isA<ApiException>()
-            .having((error) => error.code, 'code', 'QUOTA-001')
+        // The quota condition survives as a typed reason; the backend's own
+        // sentence does not cross the boundary.
+        isA<AppFailure>()
             .having(
-              (error) => error.message,
-              'message',
-              'Conversation quota exhausted',
-            ),
+              (failure) => failure.reason,
+              'reason',
+              AppFailureReason.quotaExceeded,
+            )
+            .having((failure) => failure.isQuotaExceeded, 'isQuota', isTrue),
       ),
     );
   });

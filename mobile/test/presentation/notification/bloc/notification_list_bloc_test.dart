@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/notification/entities/notification_entity.dart';
 import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
@@ -120,10 +121,10 @@ final class _Repository with NoopDeviceTokenRegistration implements INotificatio
   _Repository.error()
     : pages = const [],
       markReadFails = false,
-      _error = ApiException.customError(errorMessage: 'offline');
+      _error = const AppFailure(AppFailureReason.network);
 
   final List<NotificationPageEntity> pages;
-  final ApiException? _error;
+  final AppFailure? _error;
   final bool markReadFails;
   final requestedPages = <int>[];
   final markedRead = <String>[];
@@ -144,7 +145,7 @@ final class _Repository with NoopDeviceTokenRegistration implements INotificatio
   @override
   Future<void> markRead(String notificationId) async {
     if (markReadFails) {
-      throw ApiException.customError(errorMessage: 'offline');
+      throw const AppFailure(AppFailureReason.network);
     }
     markedRead.add(notificationId);
   }

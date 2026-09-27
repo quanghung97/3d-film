@@ -56,13 +56,13 @@ abstract class ConversationDetailState with _$ConversationDetailState {
     ConversationSnapshotSource snapshotSource,
 
     /// Full-page load/reconciliation failure when no usable content exists.
-    ApiException? pageError,
+    AppFailure? pageError,
 
     /// Non-blocking stale, stream, or submission failure.
-    ApiException? nonBlockingError,
+    AppFailure? nonBlockingError,
 
     /// Inline failure for the older-page retry row.
-    ApiException? olderPageError,
+    AppFailure? olderPageError,
 
     /// Temporary accepted command data without invented timestamps.
     ConversationAcceptedSeed? acceptedSeed,

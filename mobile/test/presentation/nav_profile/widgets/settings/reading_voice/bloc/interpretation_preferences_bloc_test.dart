@@ -1,7 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
@@ -108,9 +109,9 @@ void main() {
   );
 
   test(
-    'a failed submission surfaces the ApiException on the shared error field',
+    'a failed submission surfaces the typed failure on the shared error field',
     () async {
-      final error = ApiException.customError(errorMessage: 'boom');
+      const error = AppFailure(AppFailureReason.network);
       final repository = _FakeInterpretationPreferencesRepository(error: error);
       final bloc = InterpretationPreferencesBloc(
         repository,
@@ -132,7 +133,7 @@ final class _FakeInterpretationPreferencesRepository
     implements IInterpretationPreferencesRepository {
   _FakeInterpretationPreferencesRepository({this.error});
 
-  final ApiException? error;
+  final AppFailure? error;
   int updateReadingVoiceCallCount = 0;
   int updateReadingDepthCallCount = 0;
   int updateAstrologyModeCallCount = 0;

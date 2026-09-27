@@ -1,4 +1,6 @@
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -22,8 +24,6 @@ import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
-import 'package:lifelight/core/constants/app_error_code_constants.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:lifelight/domain/auth/entities/access_mode.dart';
@@ -1065,9 +1065,7 @@ final class _UnlockedJournalRepository implements IJournalRepository {
   Future<DateTime> keepalive() async {
     keepaliveCalls++;
     if (failKeepalive) {
-      throw ApiException.customError(
-        code: AppErrorCodeConstants.journalUnlockRequired,
-      );
+      throw const AppFailure(AppFailureReason.journalUnlockRequired);
     }
     return DateTime.now().toUtc();
   }
@@ -1158,7 +1156,7 @@ final class _UnlockedJournalRepository implements IJournalRepository {
 
 /// Satisfies [SynastryWorkflowBloc]'s constructor. Its `started` event loads
 /// profiles and a wallet; both resolve empty so the bloc settles instead of
-/// throwing past its `on ApiException` guard.
+/// throwing past its `on AppFailure` guard.
 final class _UnusedSynastryRepository implements ISynastryRepository {
   @override
   Future<List<SynastryProfile>> getProfiles() async => [];
@@ -1213,7 +1211,7 @@ final class _FakeNotificationPermissionManager
 
 /// Satisfies [UserProfileBloc]'s constructor. `fetchMe` resolves rather than
 /// throwing — the profile tab legitimately loads a profile when mounted, and an
-/// `UnimplementedError` escapes the BLoC's `on ApiException` guard and fails
+/// `UnimplementedError` escapes the BLoC's `on AppFailure` guard and fails
 /// the test. This suite asserts nothing about the profile's contents.
 final class _UnusedUserRepository implements IUserRepository {
   @override

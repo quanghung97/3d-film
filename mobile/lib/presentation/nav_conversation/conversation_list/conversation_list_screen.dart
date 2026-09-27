@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/common/failures/app_failure_display.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
@@ -26,7 +27,7 @@ class ConversationListScreen extends StatelessWidget {
           previous.error != current.error && current.error != null,
       listener: (context, state) {
         AppToast.show(
-          message: state.error!.displayError(l10n),
+          message: state.error!.displayMessage(l10n),
           type: AppToastType.error,
         );
       },

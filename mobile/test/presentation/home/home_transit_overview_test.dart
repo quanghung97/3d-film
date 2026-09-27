@@ -1,12 +1,13 @@
 import 'dart:async';
 
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/app/router/app_router.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
@@ -624,7 +625,7 @@ void main() {
   ) async {
     _setViewport(tester);
     final repository = FakeTransitRepository()
-      ..failure = ApiException.customError(errorMessage: 'boom');
+      ..failure = const AppFailure(AppFailureReason.network);
 
     await tester.pumpWidget(_harness(repository));
     for (var attempt = 0; attempt < 20; attempt++) {
