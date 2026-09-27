@@ -24,9 +24,9 @@ class FakeTransitApi implements TransitApi {
   AstrologyMode? lastRequestedMode;
 
   @override
-  Future<ApiResponse<TransitNewsResponse>> getLatest(String mode) async {
+  Future<ApiResponse<TransitNewsResponse>> getLatest(AstrologyMode mode) async {
     callCount++;
-    lastRequestedMode = AstrologyMode.values.byName(mode);
+    lastRequestedMode = mode;
     final error = this.error;
     if (error != null) throw error;
     return ApiResponse<TransitNewsResponse>(

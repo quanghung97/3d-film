@@ -1,5 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_language.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_persona.dart';
 
 part 'conversation_settings_response.freezed.dart';
 part 'conversation_settings_response.g.dart';
@@ -11,13 +14,13 @@ abstract class ConversationSettingsResponse
   /// Creates a strict settings response model.
   const factory ConversationSettingsResponse({
     /// Server-owned conversation mode.
-    required String mode,
+    required AstrologyMode mode,
 
     /// Server-owned assistant persona identifier.
-    required String personaId,
+    required ConversationPersona personaId,
 
     /// Language selected for the first turn.
-    required String language,
+    required ConversationLanguage language,
 
     /// Optional first-turn latitude.
     double? currentLatitude,

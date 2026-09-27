@@ -17,9 +17,9 @@ T _$identity<T>(T value) => value;
 mixin _$ConversationSettingsResponse {
 
 /// Server-owned conversation mode.
- String get mode;/// Server-owned assistant persona identifier.
- String get personaId;/// Language selected for the first turn.
- String get language;/// Optional first-turn latitude.
+ AstrologyMode get mode;/// Server-owned assistant persona identifier.
+ ConversationPersona get personaId;/// Language selected for the first turn.
+ ConversationLanguage get language;/// Optional first-turn latitude.
  double? get currentLatitude;/// Optional first-turn longitude.
  double? get currentLongitude;
 /// Create a copy of ConversationSettingsResponse
@@ -59,7 +59,7 @@ abstract mixin class $ConversationSettingsResponseCopyWith<$Res>  {
   factory $ConversationSettingsResponseCopyWith(ConversationSettingsResponse value, $Res Function(ConversationSettingsResponse) _then) = _$ConversationSettingsResponseCopyWithImpl;
 @useResult
 $Res call({
- String mode, String personaId, String language, double? currentLatitude, double? currentLongitude
+ AstrologyMode mode, ConversationPersona personaId, ConversationLanguage language, double? currentLatitude, double? currentLongitude
 });
 
 
@@ -79,9 +79,9 @@ class _$ConversationSettingsResponseCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') @override $Res call({Object? mode = null,Object? personaId = null,Object? language = null,Object? currentLatitude = freezed,Object? currentLongitude = freezed,}) {
   return _then(ConversationSettingsResponse(
 mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
-as String,personaId: null == personaId ? _self.personaId : personaId // ignore: cast_nullable_to_non_nullable
-as String,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
-as String,currentLatitude: freezed == currentLatitude ? _self.currentLatitude : currentLatitude // ignore: cast_nullable_to_non_nullable
+as AstrologyMode,personaId: null == personaId ? _self.personaId : personaId // ignore: cast_nullable_to_non_nullable
+as ConversationPersona,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
+as ConversationLanguage,currentLatitude: freezed == currentLatitude ? _self.currentLatitude : currentLatitude // ignore: cast_nullable_to_non_nullable
 as double?,currentLongitude: freezed == currentLongitude ? _self.currentLongitude : currentLongitude // ignore: cast_nullable_to_non_nullable
 as double?,
   ));
@@ -168,7 +168,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String mode,  String personaId,  String language,  double? currentLatitude,  double? currentLongitude)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AstrologyMode mode,  ConversationPersona personaId,  ConversationLanguage language,  double? currentLatitude,  double? currentLongitude)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ConversationSettingsResponse() when $default != null:
 return $default(_that.mode,_that.personaId,_that.language,_that.currentLatitude,_that.currentLongitude);case _:
@@ -189,7 +189,7 @@ return $default(_that.mode,_that.personaId,_that.language,_that.currentLatitude,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String mode,  String personaId,  String language,  double? currentLatitude,  double? currentLongitude)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AstrologyMode mode,  ConversationPersona personaId,  ConversationLanguage language,  double? currentLatitude,  double? currentLongitude)  $default,) {final _that = this;
 switch (_that) {
 case _ConversationSettingsResponse():
 return $default(_that.mode,_that.personaId,_that.language,_that.currentLatitude,_that.currentLongitude);case _:
@@ -209,7 +209,7 @@ return $default(_that.mode,_that.personaId,_that.language,_that.currentLatitude,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String mode,  String personaId,  String language,  double? currentLatitude,  double? currentLongitude)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AstrologyMode mode,  ConversationPersona personaId,  ConversationLanguage language,  double? currentLatitude,  double? currentLongitude)?  $default,) {final _that = this;
 switch (_that) {
 case _ConversationSettingsResponse() when $default != null:
 return $default(_that.mode,_that.personaId,_that.language,_that.currentLatitude,_that.currentLongitude);case _:
@@ -228,11 +228,11 @@ class _ConversationSettingsResponse implements ConversationSettingsResponse {
   factory _ConversationSettingsResponse.fromJson(Map<String, dynamic> json) => _$ConversationSettingsResponseFromJson(json);
 
 /// Server-owned conversation mode.
-@override final  String mode;
+@override final  AstrologyMode mode;
 /// Server-owned assistant persona identifier.
-@override final  String personaId;
+@override final  ConversationPersona personaId;
 /// Language selected for the first turn.
-@override final  String language;
+@override final  ConversationLanguage language;
 /// Optional first-turn latitude.
 @override final  double? currentLatitude;
 /// Optional first-turn longitude.
@@ -273,7 +273,7 @@ abstract mixin class _$ConversationSettingsResponseCopyWith<$Res> implements $Co
   factory _$ConversationSettingsResponseCopyWith(_ConversationSettingsResponse value, $Res Function(_ConversationSettingsResponse) _then) = __$ConversationSettingsResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String mode, String personaId, String language, double? currentLatitude, double? currentLongitude
+ AstrologyMode mode, ConversationPersona personaId, ConversationLanguage language, double? currentLatitude, double? currentLongitude
 });
 
 
@@ -293,9 +293,9 @@ class __$ConversationSettingsResponseCopyWithImpl<$Res>
 @override @pragma('vm:prefer-inline') $Res call({Object? mode = null,Object? personaId = null,Object? language = null,Object? currentLatitude = freezed,Object? currentLongitude = freezed,}) {
   return _then(_ConversationSettingsResponse(
 mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
-as String,personaId: null == personaId ? _self.personaId : personaId // ignore: cast_nullable_to_non_nullable
-as String,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
-as String,currentLatitude: freezed == currentLatitude ? _self.currentLatitude : currentLatitude // ignore: cast_nullable_to_non_nullable
+as AstrologyMode,personaId: null == personaId ? _self.personaId : personaId // ignore: cast_nullable_to_non_nullable
+as ConversationPersona,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
+as ConversationLanguage,currentLatitude: freezed == currentLatitude ? _self.currentLatitude : currentLatitude // ignore: cast_nullable_to_non_nullable
 as double?,currentLongitude: freezed == currentLongitude ? _self.currentLongitude : currentLongitude // ignore: cast_nullable_to_non_nullable
 as double?,
   ));

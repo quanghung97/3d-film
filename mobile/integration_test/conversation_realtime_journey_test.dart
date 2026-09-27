@@ -11,12 +11,15 @@ import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_language.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_message_page.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_persona.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_stream_event.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
 import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
@@ -571,9 +574,9 @@ ConversationDetail _initialDetail() => ConversationDetail(
   id: 'conversation-1',
   title: 'Morning guidance',
   settings: const ConversationSettings(
-    mode: 'western',
-    personaId: 'digital-soulmate',
-    language: 'en',
+    mode: AstrologyMode.western,
+    personaId: ConversationPersona.digitalSoulmate,
+    language: ConversationLanguage.en,
   ),
   messages: ConversationMessagePage(
     messages: [

@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isar_community/isar.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/data/conversation/datasources/conversation_isar_data_source.dart';
 import 'package:lifelight/data/conversation/datasources/conversation_list_local_data_source.dart';
 import 'package:lifelight/data/conversation/models/local/conversation_cache_record.dart';
@@ -13,6 +14,8 @@ import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.
 import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_message_page.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_language.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_persona.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
 
 void main() {
@@ -158,10 +161,9 @@ void main() {
       entry.summary!.latestMessagePreview,
       refreshedSummary.latestMessagePreview,
     );
-    expect(
-      entry.detail!.messages.messages.map((message) => message.id),
-      ['message-1'],
-    );
+    expect(entry.detail!.messages.messages.map((message) => message.id), [
+      'message-1',
+    ]);
     expect(entry.messages.map((message) => message.content), [
       'Message message-1',
     ]);
@@ -192,9 +194,9 @@ void main() {
         summaries: [_summary('conversation-fresh', minute: 3)],
       );
 
-      final ids = (await cache.readRecent(ownerUserId: 'owner-a'))
-          .map((entry) => entry.conversationId)
-          .toSet();
+      final ids = (await cache.readRecent(
+        ownerUserId: 'owner-a',
+      )).map((entry) => entry.conversationId).toSet();
       expect(ids, isNot(contains('conversation-stale')));
       expect(ids, containsAll(['conversation-detail', 'conversation-fresh']));
     },
@@ -416,6 +418,36 @@ void main() {
     );
     expect(await isar.conversationCacheRecords.where().findAll(), isEmpty);
   });
+
+  for (final corruptField in const ['mode', 'personaId', 'language']) {
+    test('deletes cached detail with unknown $corruptField', () async {
+      final record = ConversationCacheRecord()
+        ..ownerUserId = 'owner-a'
+        ..conversationId = 'conversation-corrupt'
+        ..hasDetail = true
+        ..summaryTitle = 'Corrupt'
+        ..lastMessageAt = DateTime.utc(2026, 9, 16)
+        ..createdAt = DateTime.utc(2026, 9, 15)
+        ..detailMode = corruptField == 'mode' ? 'future-mode' : 'western'
+        ..detailPersonaId = corruptField == 'personaId'
+            ? 'future-persona'
+            : 'digital-soulmate'
+        ..detailLanguage = corruptField == 'language' ? 'xx' : 'en'
+        ..updatedAt = DateTime.utc(2026, 9, 16);
+      await isar.writeTxn(() async {
+        await isar.conversationCacheRecords.put(record);
+      });
+
+      expect(
+        await cache.readConversation(
+          ownerUserId: 'owner-a',
+          conversationId: 'conversation-corrupt',
+        ),
+        isNull,
+      );
+      expect(await isar.conversationCacheRecords.where().findAll(), isEmpty);
+    });
+  }
 }
 
 ConversationCacheEntry _entry(String id, {required int minute}) =>
@@ -453,9 +485,9 @@ ConversationDetail _detail(
   id: id,
   title: 'Title $id',
   settings: const ConversationSettings(
-    mode: 'western',
-    personaId: 'digital-soulmate',
-    language: 'en',
+    mode: AstrologyMode.western,
+    personaId: ConversationPersona.digitalSoulmate,
+    language: ConversationLanguage.en,
   ),
   messages: ConversationMessagePage(
     messages: messages,

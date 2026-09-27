@@ -1,11 +1,14 @@
 import 'package:isar_community/isar.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/data/conversation/datasources/conversation_list_local_data_source.dart';
 import 'package:lifelight/data/conversation/models/local/conversation_cache_record.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_language.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_message_page.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_persona.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 
@@ -339,9 +342,15 @@ final class ConversationIsarDataSource implements IConversationCache {
             id: record.conversationId,
             title: summary?.title ?? _required(record.summaryTitle, 'title'),
             settings: ConversationSettings(
-              mode: _required(record.detailMode, 'detailMode'),
-              personaId: _required(record.detailPersonaId, 'detailPersonaId'),
-              language: _required(record.detailLanguage, 'detailLanguage'),
+              mode: AstrologyMode.fromWireValue(
+                _required(record.detailMode, 'detailMode'),
+              ),
+              personaId: ConversationPersona.fromWireValue(
+                _required(record.detailPersonaId, 'detailPersonaId'),
+              ),
+              language: ConversationLanguage.fromWireValue(
+                _required(record.detailLanguage, 'detailLanguage'),
+              ),
               currentLatitude: record.detailCurrentLatitude,
               currentLongitude: record.detailCurrentLongitude,
             ),
@@ -405,9 +414,9 @@ final class ConversationIsarDataSource implements IConversationCache {
       ..createdAt = summary?.createdAt ?? detail?.createdAt
       ..hasSummary = summary != null
       ..hasDetail = detail != null
-      ..detailMode = detail?.settings.mode
-      ..detailPersonaId = detail?.settings.personaId
-      ..detailLanguage = detail?.settings.language
+      ..detailMode = detail?.settings.mode.wireValue
+      ..detailPersonaId = detail?.settings.personaId.wireValue
+      ..detailLanguage = detail?.settings.language.wireValue
       ..detailCurrentLatitude = detail?.settings.currentLatitude
       ..detailCurrentLongitude = detail?.settings.currentLongitude
       ..detailLastReadAt = detail?.lastReadAt

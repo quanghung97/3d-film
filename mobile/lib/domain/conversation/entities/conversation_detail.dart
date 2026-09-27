@@ -1,4 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_language.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_persona.dart';
 
 import 'conversation_message_page.dart';
 
@@ -10,13 +13,13 @@ abstract class ConversationSettings with _$ConversationSettings {
   /// Creates Conversation settings returned by the backend.
   const factory ConversationSettings({
     /// Server-owned astrology mode.
-    required String mode,
+    required AstrologyMode mode,
 
     /// Server-owned assistant persona identifier.
-    required String personaId,
+    required ConversationPersona personaId,
 
     /// Language selected for the first turn.
-    required String language,
+    required ConversationLanguage language,
 
     /// Optional first-turn latitude.
     double? currentLatitude,
