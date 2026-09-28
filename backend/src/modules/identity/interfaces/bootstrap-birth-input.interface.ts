@@ -17,6 +17,8 @@ import type {
 export interface BootstrapBirthInput {
   name: string;
   gender: PartnerGender;
+  /** Explicit chart system; never rely on the partner's Vedic default. */
+  mode: 'vedic' | 'western';
   sexualOrientation?: PartnerSexualOrientation;
   birthDate: string; // YYYY-MM-DD
   // Bootstrap always creates a chart, so a known time is required at this

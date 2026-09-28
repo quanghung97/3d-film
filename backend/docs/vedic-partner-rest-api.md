@@ -103,7 +103,7 @@ explicitly returns list/summary data — treat them as absent unless present.
 | `gender` | `PersonGender` | ✅ | Chart subject's gender. |
 | `sexualOrientation` | `SexualOrientation` | optional | Only valid when `gender: 'other'`. |
 | `name` | string | optional | Label for the saved chart. |
-| `mode` | `'vedic' \| 'western'` | optional | Defaults to `vedic` — selects nakshatra/pada vs. lunar-mansion fields in the result. |
+| `mode` | `'vedic' \| 'western'` | ✅ | Explicitly selects nakshatra/pada vs. lunar-mansion fields in the result; there is no implicit Vedic default. |
 | `outputMode` | `'compact' \| 'full' \| 'partner'` | optional | Shapes how much of the computed result comes back. |
 | `dashaBefore` / `dashaAfter` | integer ≥ 0 | optional | Dasha periods to include before/after birth. |
 | `varga` | comma-separated `VargaKey[]` | optional | Defaults to D9 only. |

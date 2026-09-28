@@ -669,6 +669,7 @@ export class RectificationService {
       await this.identity.updateBirthTime(userId, {
         birthTime: proposal.finalTime,
         gender: mapGender(user.gender),
+        mode: user.conversationMode,
       });
     } catch {
       throw new AppException('SRV-001', 500);
@@ -748,6 +749,7 @@ export class RectificationService {
       await this.identity.updateBirthTime(userId, {
         birthTime: proposal.finalTime,
         gender: mapGender(user.gender),
+        mode: user.conversationMode,
       });
     } catch {
       throw new AppException('SRV-001', 500);

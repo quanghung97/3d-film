@@ -754,7 +754,9 @@ describe('UsersService.updateInterpretationPreferences', () => {
     const { em } = buildEm({
       findOneImpl: (entity) => (entity === User ? user : null),
     });
-    const service = await buildService(em);
+    const service = await buildService(em, {
+      isPremium: jest.fn().mockResolvedValue(true),
+    });
 
     const result = await service.updateInterpretationPreferences(USER_ID, {
       mode: 'vedic',
@@ -763,6 +765,29 @@ describe('UsersService.updateInterpretationPreferences', () => {
     expect(user.conversationMode).toBe('vedic');
     expect(result.mode).toBe('vedic');
     expect(em.flush).toHaveBeenCalled();
+  });
+
+  it('rejects Vedic mode for a Free user', async () => {
+    const user: Record<string, unknown> = {
+      id: USER_ID,
+      language: 'en',
+      conversationMode: 'western',
+      onboardingCompleted: true,
+      preferredInterpretationStyle: 'beginner_friendly',
+      preferredInterpretationLength: 'brief',
+    };
+    const { em } = buildEm({
+      findOneImpl: (entity) => (entity === User ? user : null),
+    });
+    const service = await buildService(em, {
+      isPremium: jest.fn().mockResolvedValue(false),
+    });
+
+    await expect(
+      service.updateInterpretationPreferences(USER_ID, { mode: 'vedic' }),
+    ).rejects.toMatchObject({ code: 'PREMIUM_REQUIRED', status: 403 });
+    expect(user.conversationMode).toBe('western');
+    expect(em.flush).not.toHaveBeenCalled();
   });
 
   it('leaves a field untouched when omitted from the request', async () => {

@@ -147,6 +147,7 @@ describe('CustomerChartResolverService', () => {
       const result = await service.bootstrap('u1', {
         name: 'Alice',
         gender: 'female',
+        mode: 'western',
         birthDate: '1990-01-01',
         birthTime: '10:00:00',
         birthCity: 'Hanoi',
@@ -162,6 +163,7 @@ describe('CustomerChartResolverService', () => {
           date: '1990-01-01',
           time: '10:00:00',
           place: 'Hanoi',
+          mode: 'western',
         }),
       );
       expect(findOne).not.toHaveBeenCalled();
@@ -200,6 +202,7 @@ describe('CustomerChartResolverService', () => {
         service.updateBirthTime('u1', {
           birthTime: '11:30:00',
           gender: 'female',
+          mode: 'western',
         }),
       ).rejects.toBeInstanceOf(BadRequestException);
 
@@ -228,6 +231,7 @@ describe('CustomerChartResolverService', () => {
       const result = await service.updateBirthTime('u1', {
         birthTime: '11:30:00',
         gender: 'female',
+        mode: 'western',
       });
 
       expect(createChart).toHaveBeenCalledWith(
@@ -236,6 +240,7 @@ describe('CustomerChartResolverService', () => {
           date: '1990-01-01',
           time: '11:30:00',
           place: 'Hanoi',
+          mode: 'western',
         }),
       );
       expect(birthData.chartId).toBe('new-chart');
@@ -257,6 +262,7 @@ describe('CustomerChartResolverService', () => {
         service.updateBirthTime('unknown-user', {
           birthTime: '11:30:00',
           gender: 'female',
+          mode: 'western',
         }),
       ).rejects.toBeInstanceOf(NotFoundException);
     });
@@ -280,11 +286,16 @@ describe('CustomerChartResolverService', () => {
       const result = await service.updateBirthTime('u1', {
         birthTime: '21:30:00',
         gender: 'female',
+        mode: 'western',
       });
 
       expect(findOrCreateCustomer).toHaveBeenCalledWith({ name: 'u1' });
       expect(createChart).toHaveBeenCalledWith(
-        expect.objectContaining({ customerId: 'cust-new', time: '21:30:00' }),
+        expect.objectContaining({
+          customerId: 'cust-new',
+          time: '21:30:00',
+          mode: 'western',
+        }),
       );
       expect(birthData.customerId).toBe('cust-new');
       expect(result).toEqual({

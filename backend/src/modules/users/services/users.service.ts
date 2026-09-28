@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 
+import { AppException } from '@common/exceptions';
 import { ENTITLEMENT_READER } from '@common/security/entitlement-reader';
 import type { EntitlementReader } from '@common/security/entitlement-reader';
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
@@ -105,7 +106,10 @@ export class UsersService {
       name: user.name ?? null,
       name_source: user.nameSource ?? null,
       avatar_url: user.avatarUrl ?? null,
-      mode: user.conversationMode ?? ConversationMode.WESTERN,
+      mode:
+        isPro || user.conversationMode !== ConversationMode.VEDIC
+          ? (user.conversationMode ?? ConversationMode.WESTERN)
+          : ConversationMode.WESTERN,
       access_mode: user.accessMode ?? null,
       gender: user.gender ?? null,
       sexual_orientation: user.sexualOrientation ?? null,
@@ -142,6 +146,7 @@ export class UsersService {
    * Partial update of `mode`/`reading_voice`/`reading_depth` (nav_profile
    * settings screen) — PATCH semantics: a field omitted from `dto` is left
    * untouched.
+   * Vedic mode is Pro-only; Free callers remain on Western mode.
    * Reuses onboarding's REQ-ONBD-005 Free-tier cap so this route can't be
    * used to bypass the `reading_depth` paywall enforced on `PATCH
    * /users/me/preferences`.
@@ -153,6 +158,13 @@ export class UsersService {
     const user = await this.em.findOne(User, { id: userId });
     if (!user) {
       throw new UnauthorizedException('No valid JWT token provided');
+    }
+
+    if (
+      dto.mode === ConversationMode.VEDIC &&
+      !(await this.entitlementReader.isPremium(userId))
+    ) {
+      throw new AppException('PREMIUM_REQUIRED', 403);
     }
 
     if (dto.reading_voice !== undefined) {

@@ -31,7 +31,8 @@ export interface CreateChartDto {
   timezone?: string;
   gender: PartnerGender;
   sexualOrientation?: PartnerSexualOrientation;
-  mode?: 'vedic' | 'western';
+  /** Required so the partner never falls back to its default Vedic mode. */
+  mode: 'vedic' | 'western';
 }
 
 /** POST /partner/charts response. */

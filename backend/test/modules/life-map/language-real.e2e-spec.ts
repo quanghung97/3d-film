@@ -79,6 +79,7 @@ describe('Language feature — REAL core-vedic smoke', () => {
       longitude: 105.8542,
       timezone: 'Asia/Ho_Chi_Minh',
       gender: 'male',
+      mode: 'western',
     });
 
     // --- Seed a life_map user + birth data + onboarding ---

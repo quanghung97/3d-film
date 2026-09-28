@@ -27,7 +27,8 @@ export class UpdateInterpretationPreferencesDto {
 
   @ApiPropertyOptional({
     enum: ConversationMode,
-    description: 'Astrology system used for new readings: western or vedic.',
+    description:
+      'Astrology system used for new readings: western or vedic. Vedic requires Pro.',
   })
   @IsOptional()
   @IsEnum(ConversationMode)

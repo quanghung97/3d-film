@@ -415,6 +415,7 @@ export class OnboardingService {
         gender: mapGender(
           (snapshot.gender as ProfileGender | null) ?? ProfileGender.OTHER,
         ),
+        mode: snapshot.mode,
         birthDate: snapshot.birth_date!,
         birthTime: this.formatBirthTime(
           snapshot.birth_hour,

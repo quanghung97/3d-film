@@ -73,6 +73,7 @@ describe('VedicRestClient', () => {
       latitude: 21.0278,
       longitude: 105.8342,
       gender: 'female',
+      mode: 'western',
     });
 
     expect(result).toEqual({ id: 'chart-1', result: { ascSign: 'Leo' } });

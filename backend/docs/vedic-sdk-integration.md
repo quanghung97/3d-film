@@ -219,7 +219,7 @@ export class VedicRestClient implements OnModuleInit {
     longitude?: number;
     timezone?: string;
     gender: string;
-    mode?: 'vedic' | 'western';
+    mode: 'vedic' | 'western';
   }): Promise<{ id: string; result: unknown }> {
     return (await this.post('/partner/charts', dto)) as { id: string; result: unknown };
   }

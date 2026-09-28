@@ -165,6 +165,7 @@ export class SynastryService {
         timezone: profile.timezone,
         gender: profile.gender as PartnerGender,
         ...orientation,
+        mode: astrologyMode,
       });
       dashaTimeline = await this.vedic.getDashaTimeline({
         partnerAChartId: ref.chartId,

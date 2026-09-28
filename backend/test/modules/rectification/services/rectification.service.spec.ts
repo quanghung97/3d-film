@@ -844,6 +844,7 @@ describe('RectificationService', () => {
       expect(updateBirthTime).toHaveBeenCalledWith('u1', {
         birthTime: '21:15:00',
         gender: 'female',
+        mode: 'western',
       });
       expect(session.status).toBe(RectificationStatus.APPLIED);
       expect(session.selectedTimeId).toBe('p1');
@@ -922,6 +923,7 @@ describe('RectificationService', () => {
       expect(updateBirthTime).toHaveBeenCalledWith('u1', {
         birthTime: '22:00:00',
         gender: 'female',
+        mode: 'western',
       });
       expect(session.selectedTimeId).toBe('p2');
       expect(session.status).toBe(RectificationStatus.APPLIED);

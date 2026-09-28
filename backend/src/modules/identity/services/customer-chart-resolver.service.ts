@@ -77,6 +77,7 @@ export class CustomerChartResolverService {
       longitude: birth.longitude,
       timezone: birth.timezone,
       gender: birth.gender,
+      mode: birth.mode,
     });
 
     return {
@@ -178,6 +179,7 @@ export class CustomerChartResolverService {
       longitude: birthData.longitude,
       timezone: birthData.timezone,
       gender: newTime.gender,
+      mode: newTime.mode,
     });
 
     birthData.birthTime = newTime.birthTime;
