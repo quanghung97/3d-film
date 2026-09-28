@@ -90,9 +90,11 @@ class HomeTransitBloc extends Bloc<HomeTransitEvent, HomeTransitState> {
       );
     } on AppFailure catch (e) {
       if (emit.isDone) return;
-      // The UI renders a localized retry state. Logging the typed failure
-      // must not depend on a mounted router.
-      appTalker.error(e.toString());
+      if (!e.isCancelled) {
+        // The UI renders a localized retry state. Logging the typed failure
+        // must not depend on a mounted router.
+        appTalker.error(e.toString());
+      }
       emit(state.copyWith(status: AppBlocStatus.failure));
     }
   }

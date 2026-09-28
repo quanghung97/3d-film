@@ -1259,31 +1259,13 @@
       }
     }
   },
-  "lifeMapHouseName1": "Ascendant (Lagna)",
-  "lifeMapHouseThemes1": "Identity • Appearance • Life Path",
-  "lifeMapHouseName2": "Wealth House",
-  "lifeMapHouseThemes2": "Money • Family • Speech",
-  "lifeMapHouseName3": "Communication House",
-  "lifeMapHouseThemes3": "Siblings • Skills • Communication",
-  "lifeMapHouseName4": "Home House",
-  "lifeMapHouseThemes4": "Home • Mother • Inner Peace",
-  "lifeMapHouseName5": "Creativity House",
-  "lifeMapHouseThemes5": "Love • Children • Creativity",
-  "lifeMapHouseName6": "Service House",
-  "lifeMapHouseThemes6": "Health • Work • Daily Routine",
-  "lifeMapHouseName7": "Partnership House",
-  "lifeMapHouseThemes7": "Marriage • Business • Partnerships",
-  "lifeMapHouseName8": "Transformation House",
-  "lifeMapHouseThemes8": "Secrets • Rebirth • Shared Wealth",
-  "lifeMapHouseName9": "Fortune House",
-  "lifeMapHouseThemes9": "Dharma • Travel • Spirituality",
-  "lifeMapHouseName10": "Career House",
-  "lifeMapHouseThemes10": "Career • Status • Reputation",
-  "lifeMapHouseName11": "Gains House",
-  "lifeMapHouseThemes11": "Friends • Goals • Success",
-  "lifeMapHouseName12": "Liberation House",
-  "lifeMapHouseThemes12": "Solitude • Spiritual Growth • Letting Go",
   "lifeMapTableClose": "Close",
+  "lifeMapChartEmpty": "No chart details are available yet.",
+  "lifeMapChartFailure": "We couldn't load your chart details.",
+  "lifeMapChartValueUnavailable": "—",
+  "@lifeMapChartValueUnavailable": {
+    "description": "Fallback shown when a chart house has no title or meaning."
+  },
   "@lifeMapTableClose": {
     "description": "Accessibility label of the chart-house bottom sheet close control"
   },

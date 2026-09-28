@@ -786,16 +786,10 @@ void main() {
     );
 
     await tester.tap(find.byKey(OnboardingKey.birthTimeNoOption));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    expect(
-      tester
-          .element(find.byKey(OnboardingKey.screen))
-          .read<OnboardingBloc>()
-          .state
-          .birthTimeKnowledge,
-      BirthTimeKnowledge.unknown,
-    );
+    expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
+    expect(find.byKey(OnboardingKey.birthTimeCard), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -866,7 +860,7 @@ void main() {
   });
 
   testWidgets(
-    'skips step five when unknown is selected on step four and swipes back to step four',
+    'advances from unknown birth time to interests and swipes back to step four',
     (tester) async {
       const place = BirthPlaceEntity(
         placeId: 99,
@@ -899,11 +893,8 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(OnboardingKey.birthTimeNoOption));
-      await tester.pump();
-      expect(find.byKey(OnboardingKey.birthTimePickerCard), findsNothing);
-
-      await tester.tap(find.byKey(OnboardingKey.continueButton));
       await tester.pumpAndSettle();
+      expect(find.byKey(OnboardingKey.birthTimePickerCard), findsNothing);
       expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
       expect(find.byKey(OnboardingKey.birthTimePickerCard), findsNothing);
 
@@ -1560,88 +1551,72 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
   });
 
-  testWidgets('skips the picker after the server accepts an unknown time', (
-    tester,
-  ) async {
-    final onboardingRepository = _FakeOnboardingRepository();
-    const place = BirthPlaceEntity(
-      placeId: 99,
-      displayName: 'Ho Chi Minh, Vietnam',
-      latitude: 10.8231,
-      longitude: 106.6297,
-      city: 'Ho Chi Minh City',
-      country: 'Vietnam',
-    );
-    await tester.pumpWidget(
-      _harness(
-        repository: _FakeBirthPlaceRepository(place),
-        onboardingRepository: onboardingRepository,
-      ),
-    );
-    await tester.pumpAndSettle();
-    await _skipCarousel(tester);
+  testWidgets(
+    'submits an unknown birth time and skips the picker immediately',
+    (tester) async {
+      final onboardingRepository = _FakeOnboardingRepository();
+      const place = BirthPlaceEntity(
+        placeId: 99,
+        displayName: 'Ho Chi Minh, Vietnam',
+        latitude: 10.8231,
+        longitude: 106.6297,
+        city: 'Ho Chi Minh City',
+        country: 'Vietnam',
+      );
+      await tester.pumpWidget(
+        _harness(
+          repository: _FakeBirthPlaceRepository(place),
+          onboardingRepository: onboardingRepository,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _skipCarousel(tester);
 
-    await _fillValidProfile(tester);
-    await tester.tap(find.byKey(OnboardingKey.continueButton));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(OnboardingKey.continueButton));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(OnboardingKey.addressSearchField), 'Var');
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(OnboardingKey.addressResult(place.placeId)));
-    await tester.pump();
-    await tester.tap(find.byKey(OnboardingKey.continueButton));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(OnboardingKey.birthTimeNoOption));
-    await tester.pump();
-    expect(
-      tester
-          .element(find.byKey(OnboardingKey.screen))
-          .read<OnboardingBloc>()
-          .state
-          .currentPage,
-      AppConstants.onboardingPageIndexForPhysicalPage(
-        AppConstants.onboardingBirthTimePhysicalPage,
-      ),
-    );
-    expect(
-      tester
-          .element(find.byKey(OnboardingKey.screen))
-          .read<OnboardingBloc>()
-          .state
-          .birthTimeKnowledge,
-      BirthTimeKnowledge.unknown,
-    );
-    await tester.tap(find.byKey(OnboardingKey.continueButton));
-    await tester.pumpAndSettle();
+      await _fillValidProfile(tester);
+      await tester.tap(find.byKey(OnboardingKey.continueButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.continueButton));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(OnboardingKey.addressSearchField),
+        'Var',
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.addressResult(place.placeId)));
+      await tester.pump();
+      await tester.tap(find.byKey(OnboardingKey.continueButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.birthTimeNoOption));
+      await tester.pumpAndSettle();
 
-    final bloc = tester
-        .element(find.byKey(OnboardingKey.screen))
-        .read<OnboardingBloc>();
-    expect(
-      onboardingRepository.submission?.checkpoint,
-      OnboardingCheckpoint.birthTimeKnowledge,
-    );
-    expect(
-      onboardingRepository.submission?.birthTimeKnowledge,
-      BirthTimeKnowledge.unknown,
-    );
-    expect(
-      bloc.state.currentPage,
-      AppConstants.onboardingPageIndexForPhysicalPage(
-        AppConstants.onboardingInterestsPhysicalPage,
-      ),
-    );
-    expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
-    expect(bloc.state.birthTime, isNull);
-    expect(
-      tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
-      isNotNull,
-    );
-    expect(bloc.state.birthTimeKnowledge, BirthTimeKnowledge.unknown);
-    expect(tester.takeException(), isNull);
-  });
+      final bloc = tester
+          .element(find.byKey(OnboardingKey.screen))
+          .read<OnboardingBloc>();
+      expect(
+        onboardingRepository.submission?.checkpoint,
+        OnboardingCheckpoint.birthTimeKnowledge,
+      );
+      expect(
+        onboardingRepository.submission?.birthTimeKnowledge,
+        BirthTimeKnowledge.unknown,
+      );
+      expect(
+        bloc.state.currentPage,
+        AppConstants.onboardingPageIndexForPhysicalPage(
+          AppConstants.onboardingInterestsPhysicalPage,
+        ),
+      );
+      expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
+      expect(bloc.state.birthTime, isNull);
+      expect(
+        tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
+        isNotNull,
+      );
+      expect(bloc.state.birthTimeKnowledge, BirthTimeKnowledge.unknown);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
 
 void _expectPaidReadingLengthsLocked() {

@@ -5,6 +5,7 @@ import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/domain/transit/entities/transit_aspect.dart';
 import 'package:lifelight/domain/transit/i_transit_repository.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
@@ -175,6 +176,22 @@ void main() {
 
       expect(bloc.state.status, AppBlocStatus.failure);
       expect(bloc.state.events, isEmpty);
+      await bloc.close();
+    });
+
+    test('does not log a request cancelled during session teardown', () async {
+      appTalker.cleanHistory();
+      final repository = FakeTransitRepository()
+        ..failure = const AppFailure(AppFailureReason.cancelled);
+      final bloc = HomeTransitBloc(repository);
+
+      await _dispatchAndWait(
+        bloc,
+        const HomeTransitEvent.started(AstrologyMode.western),
+      );
+
+      expect(bloc.state.status, AppBlocStatus.failure);
+      expect(appTalker.history, isEmpty);
       await bloc.close();
     });
 

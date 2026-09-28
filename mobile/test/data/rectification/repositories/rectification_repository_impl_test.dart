@@ -106,6 +106,7 @@ void main() {
           'proResetIn': '2026-10-01',
           'appliedSessionId': 'rect-session-1',
           'freeSwapUntil': '2026-09-22',
+          'birthDate': '1990-01-01',
           'proposedTimes': <Map<String, dynamic>>[],
         };
       final repository = RectificationRepositoryImpl(
@@ -122,6 +123,10 @@ void main() {
       expect(recommendation.hasAnySession, isTrue);
       expect(recommendation.isWithinFreeSwapWindow, isTrue);
       expect(recommendation.appliedSessionId, 'rect-session-1');
+      expect(
+        recommendation.birthDate,
+        DateTime.parse('1990-01-01'),
+      );
       expect(recommendation.proResetIn, DateTime(2026, 10));
       expect(
         recommendation.freeSwapUntil,
@@ -339,6 +344,7 @@ final class _FakeApi implements RectificationApi {
     'proResetIn': '2026-10-01',
     'appliedSessionId': null,
     'freeSwapUntil': null,
+    'birthDate': null,
     'proposedTimes': <Map<String, dynamic>>[],
   };
 

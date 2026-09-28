@@ -821,79 +821,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get lifeMapHouseName1 => 'Ascendant (Lagna)';
-
-  @override
-  String get lifeMapHouseThemes1 => 'Identity • Appearance • Life Path';
-
-  @override
-  String get lifeMapHouseName2 => 'Wealth House';
-
-  @override
-  String get lifeMapHouseThemes2 => 'Money • Family • Speech';
-
-  @override
-  String get lifeMapHouseName3 => 'Communication House';
-
-  @override
-  String get lifeMapHouseThemes3 => 'Siblings • Skills • Communication';
-
-  @override
-  String get lifeMapHouseName4 => 'Home House';
-
-  @override
-  String get lifeMapHouseThemes4 => 'Home • Mother • Inner Peace';
-
-  @override
-  String get lifeMapHouseName5 => 'Creativity House';
-
-  @override
-  String get lifeMapHouseThemes5 => 'Love • Children • Creativity';
-
-  @override
-  String get lifeMapHouseName6 => 'Service House';
-
-  @override
-  String get lifeMapHouseThemes6 => 'Health • Work • Daily Routine';
-
-  @override
-  String get lifeMapHouseName7 => 'Partnership House';
-
-  @override
-  String get lifeMapHouseThemes7 => 'Marriage • Business • Partnerships';
-
-  @override
-  String get lifeMapHouseName8 => 'Transformation House';
-
-  @override
-  String get lifeMapHouseThemes8 => 'Secrets • Rebirth • Shared Wealth';
-
-  @override
-  String get lifeMapHouseName9 => 'Fortune House';
-
-  @override
-  String get lifeMapHouseThemes9 => 'Dharma • Travel • Spirituality';
-
-  @override
-  String get lifeMapHouseName10 => 'Career House';
-
-  @override
-  String get lifeMapHouseThemes10 => 'Career • Status • Reputation';
-
-  @override
-  String get lifeMapHouseName11 => 'Gains House';
-
-  @override
-  String get lifeMapHouseThemes11 => 'Friends • Goals • Success';
-
-  @override
-  String get lifeMapHouseName12 => 'Liberation House';
-
-  @override
-  String get lifeMapHouseThemes12 => 'Solitude • Spiritual Growth • Letting Go';
-
-  @override
   String get lifeMapTableClose => 'Close';
+
+  @override
+  String get lifeMapChartEmpty => 'No chart details are available yet.';
+
+  @override
+  String get lifeMapChartFailure => 'We couldn\'t load your chart details.';
+
+  @override
+  String get lifeMapChartValueUnavailable => '—';
 
   @override
   String get overview => 'Overview';

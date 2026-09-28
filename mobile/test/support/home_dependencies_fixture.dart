@@ -12,6 +12,7 @@ import 'package:lifelight/domain/journal/entities/journal_entry.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
 import 'package:lifelight/domain/journal/entities/journal_pin_status.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
+import 'package:lifelight/domain/astrology/i_life_map_chart_repository.dart';
 import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
 import 'package:lifelight/domain/notification/entities/notification_permission_state.dart';
 import 'package:lifelight/domain/notification/i_notification_permission_manager.dart';
@@ -32,6 +33,7 @@ import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/presentation/home_dependencies.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
+import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_status_cubit.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
@@ -39,6 +41,7 @@ import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cu
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 
 import 'fake_rectification_repository.dart';
+import 'fake_lifemap_chart_repository.dart';
 import 'fake_transit_repository.dart';
 import 'notification_repository_test_stubs.dart';
 
@@ -62,6 +65,7 @@ HomeDependencies homeDependenciesFixture({
   ISynastryRepository? synastryRepository,
   IBirthPlaceRepository? birthPlaceRepository,
   IInterpretationPreferencesRepository? preferencesRepository,
+  ILifeMapChartRepository? lifeMapChartRepository,
 }) {
   final notifications = notificationRepository ?? InertNotificationRepository();
   final interpretations =
@@ -91,6 +95,9 @@ HomeDependencies homeDependenciesFixture({
     createInterpretationPreferences: () => InterpretationPreferencesBloc(
       preferencesRepository ?? InertPreferencesRepository(),
       const NoopAnalyticsService(),
+    ),
+    createLifeMapChart: () => LifeMapChartBloc(
+      lifeMapChartRepository ?? FakeLifeMapChartRepository(),
     ),
     journalRepository: journalRepository,
   );

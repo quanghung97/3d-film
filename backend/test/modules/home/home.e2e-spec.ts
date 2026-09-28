@@ -11,6 +11,7 @@ import { configureApp } from '../../../src/app.setup';
 import { TokenService } from '../../../src/common/security/services/token.service';
 import { User } from '../../../src/modules/users/entities/user.entity';
 import { UserOnboarding } from '../../../src/modules/onboarding/entities/user-onboarding.entity';
+import { BirthData } from '../../../src/modules/identity/entities/birth-data.entity';
 import { VedicGrpcClient } from '../../../src/modules/vedic/services/vedic-grpc-client.service';
 import { CustomerChartResolverService } from '../../../src/modules/identity/services/customer-chart-resolver.service';
 import { NotificationService } from '../../../src/modules/notifications/services/notification.service';
@@ -87,6 +88,32 @@ describe('Home (e2e, F10)', () => {
     await em.flush();
   }
 
+  async function createBirthData(em, userId: string) {
+    const birthData = em.create(
+      BirthData,
+      {
+        ownerUserId: userId,
+        chartResult: {
+          mode: 'vedic',
+          houses: [
+            {
+              house: 1,
+              sanskrit: 'Tanu',
+              meaning: 'Self',
+              sign: 'Leo',
+              houseLord: 'Sun',
+              planets: [],
+              aspectedBy: [],
+            },
+          ],
+        },
+      },
+      { partial: true },
+    );
+    em.persist(birthData);
+    await em.flush();
+  }
+
   beforeAll(async () => {
     grpcMock = { deepDive: jest.fn() };
     identityMock = {
@@ -133,6 +160,7 @@ describe('Home (e2e, F10)', () => {
     const em = orm.em.fork();
     const userId = await createUser(em, 'main');
     await createOnboarding(em, userId, 'career');
+    await createBirthData(em, userId);
 
     ({ token } = await seedAuthSession(app, em, {
       userId,
@@ -143,6 +171,7 @@ describe('Home (e2e, F10)', () => {
 
   afterAll(async () => {
     const em = orm.em.fork();
+    await em.nativeDelete(BirthData, { ownerUserId: { $in: seededUserIds } });
     await em.nativeDelete(Interpretation, { userId: { $in: seededUserIds } });
     await em.nativeDelete(UserOnboarding, { userId: { $in: seededUserIds } });
     await em.nativeDelete(User, { id: { $in: seededUserIds } });
@@ -179,6 +208,16 @@ describe('Home (e2e, F10)', () => {
     expect(res.body.data.hero).toBe('transit-news');
     expect(res.body.data.news).toBeTruthy();
     expect(res.body.data.news.events).toHaveLength(1);
+  });
+
+  it('GET /api/v1/home/lifemap/chart returns the stored chart result', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/home/lifemap/chart')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+
+    expect(res.body.data.chartResult.mode).toBe('vedic');
+    expect(res.body.data.chartResult.houses[0].meaning).toBe('Self');
   });
 
   it('GET /api/v1/transit-news/latest (empty panchanga) -> 200, empty:true (not 5xx)', async () => {

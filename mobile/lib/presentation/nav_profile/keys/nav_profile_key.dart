@@ -66,6 +66,7 @@ abstract final class NavProfileKey {
   static const journalPinDescription = ValueKey<String>(
     'profile.journalPinDescription',
   );
+  static const journalPinTile = ValueKey<String>('profile.journalPinTile');
 
   // -- change journal PIN (UC-JOUR-W-03) ------------------------------------
   static const changePinScreen = ValueKey<String>('profile.changePinScreen');

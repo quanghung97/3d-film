@@ -6976,7 +6976,7 @@
           "name": "subscription_ownership_events_type_users_check",
           "expression": "((event_type = 'initial_claim'::text) AND (from_user_id IS NULL)) OR ((event_type = 'ownership_transfer'::text) AND (from_user_id IS NOT NULL) AND (from_user_id <> to_user_id))",
           "definition": "CHECK ((((event_type = 'initial_claim'::text) AND (from_user_id IS NULL)) OR ((event_type = 'ownership_transfer'::text) AND (from_user_id IS NOT NULL) AND (from_user_id <> to_user_id))))",
-          "columnName": "event_type"
+          "columnName": "to_user_id"
         }
       ],
       "triggers": [],
@@ -7376,8 +7376,8 @@
       "checks": [
         {
           "name": "subscription_transaction_events_normalized_state_shape_check",
-          "expression": "(jsonb_typeof(normalized_state) = 'object'::text) AND (normalized_state ?& ARRAY['currentProductId'::text, 'billingPeriod'::text, 'status'::text, 'currentPeriodStart'::text, 'currentPeriodEnd'::text, 'autoRenewing'::text, 'isEntitling'::text, 'pendingProductId'::text, 'pendingEffectiveAt'::text, 'revokedAt'::text, 'revocationReason'::text]) AND ((normalized_state - ARRAY['currentProductId'::text, 'billingPeriod'::text, 'status'::text, 'currentPeriodStart'::text, 'currentPeriodEnd'::text, 'autoRenewing'::text, 'isEntitling'::text, 'pendingProductId'::text, 'pendingEffectiveAt'::text, 'revokedAt'::text, 'revocationReason'::text]) = '{}'::jsonb) AND (jsonb_typeof((normalized_state -> 'currentProductId'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'billingPeriod'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'status'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'currentPeriodStart'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'currentPeriodEnd'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'autoRenewing'::text)) = 'boolean'::text) AND (jsonb_typeof((normalized_state -> 'isEntitling'::text)) = 'boolean'::text) AND (jsonb_typeof((normalized_state -> 'pendingProductId'::text)) = ANY (ARRAY['string'::text, 'null'::text])) AND (jsonb_typeof((normalized_state -> 'pendingEffectiveAt'::text)) = ANY (ARRAY['string'::text, 'null'::text])) AND (jsonb_typeof((normalized_state -> 'revokedAt'::text)) = ANY (ARRAY['string'::text, 'null'::text])) AND (jsonb_typeof((normalized_state -> 'revocationReason'::text)) = ANY (ARRAY['string'::text, 'null'::text]))",
-          "definition": "CHECK (((jsonb_typeof(normalized_state) = 'object'::text) AND (normalized_state ?& ARRAY['currentProductId'::text, 'billingPeriod'::text, 'status'::text, 'currentPeriodStart'::text, 'currentPeriodEnd'::text, 'autoRenewing'::text, 'isEntitling'::text, 'pendingProductId'::text, 'pendingEffectiveAt'::text, 'revokedAt'::text, 'revocationReason'::text]) AND ((normalized_state - ARRAY['currentProductId'::text, 'billingPeriod'::text, 'status'::text, 'currentPeriodStart'::text, 'currentPeriodEnd'::text, 'autoRenewing'::text, 'isEntitling'::text, 'pendingProductId'::text, 'pendingEffectiveAt'::text, 'revokedAt'::text, 'revocationReason'::text]) = '{}'::jsonb) AND (jsonb_typeof((normalized_state -> 'currentProductId'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'billingPeriod'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'status'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'currentPeriodStart'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'currentPeriodEnd'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'autoRenewing'::text)) = 'boolean'::text) AND (jsonb_typeof((normalized_state -> 'isEntitling'::text)) = 'boolean'::text) AND (jsonb_typeof((normalized_state -> 'pendingProductId'::text)) = ANY (ARRAY['string'::text, 'null'::text])) AND (jsonb_typeof((normalized_state -> 'pendingEffectiveAt'::text)) = ANY (ARRAY['string'::text, 'null'::text])) AND (jsonb_typeof((normalized_state -> 'revokedAt'::text)) = ANY (ARRAY['string'::text, 'null'::text])) AND (jsonb_typeof((normalized_state -> 'revocationReason'::text)) = ANY (ARRAY['string'::text, 'null'::text]))))",
+          "expression": "CHECK (((jsonb_typeof(normalized_state) = 'object'::text) AND (normalized_state ?& ARRAY['currentProductId'::text, 'billingPeriod'::text, 'status'::text, 'currentPeriodStart'::text, 'currentPeriodEnd'::text, 'autoRenewing'::text, 'isEntitling'::text, 'pendingProductId'::text, 'pendingEffectiveAt'::text, 'revokedAt'::text, 'revocationReason'::text]) AND ((normalized_state - ARRAY['currentProductId'::text, 'billingPeriod'::text, 'status'::text, 'currentPeriodStart'::text, 'currentPeriodEnd'::text, 'autoRenewing'::text, 'isEntitling'::text, 'pendingProductId'::text, 'pendingEffectiveAt'::text, 'revokedAt'::text, 'revocationReason'::text]) = '{}'::jsonb) AND (jsonb_typeof((normalized_state -> 'currentProductId'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'billingPeriod'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'status'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'currentPeriodStart'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'currentPeriodEnd'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'autoRenewing'::text)) = 'boolean'::text) AND (jsonb_typeof((normalized_state -> 'isEntitling'::text)) = 'boolean'::text) AND (jsonb_typeof((normalized_state -> 'pendingProductId'::text)) = ANY (ARRAY['string'::text, 'null'::text])) AND (jsonb_typeof((normalized_state -> 'pendingEffectiveAt'::text)) = ANY (ARRAY['string'::text, 'null'::text])) AND (jsonb_typeof((normalized_state -> 'revokedAt'::text)) = ANY (ARRAY['string'::text, 'null'::text])) AND (jsonb_typeof((normalized_state -> 'revocationReason'::text)) = ANY (ARRAY['string'::text, 'null'::text])))) NOT VALID",
+          "definition": "CHECK (((jsonb_typeof(normalized_state) = 'object'::text) AND (normalized_state ?& ARRAY['currentProductId'::text, 'billingPeriod'::text, 'status'::text, 'currentPeriodStart'::text, 'currentPeriodEnd'::text, 'autoRenewing'::text, 'isEntitling'::text, 'pendingProductId'::text, 'pendingEffectiveAt'::text, 'revokedAt'::text, 'revocationReason'::text]) AND ((normalized_state - ARRAY['currentProductId'::text, 'billingPeriod'::text, 'status'::text, 'currentPeriodStart'::text, 'currentPeriodEnd'::text, 'autoRenewing'::text, 'isEntitling'::text, 'pendingProductId'::text, 'pendingEffectiveAt'::text, 'revokedAt'::text, 'revocationReason'::text]) = '{}'::jsonb) AND (jsonb_typeof((normalized_state -> 'currentProductId'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'billingPeriod'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'status'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'currentPeriodStart'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'currentPeriodEnd'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'autoRenewing'::text)) = 'boolean'::text) AND (jsonb_typeof((normalized_state -> 'isEntitling'::text)) = 'boolean'::text) AND (jsonb_typeof((normalized_state -> 'pendingProductId'::text)) = ANY (ARRAY['string'::text, 'null'::text])) AND (jsonb_typeof((normalized_state -> 'pendingEffectiveAt'::text)) = ANY (ARRAY['string'::text, 'null'::text])) AND (jsonb_typeof((normalized_state -> 'revokedAt'::text)) = ANY (ARRAY['string'::text, 'null'::text])) AND (jsonb_typeof((normalized_state -> 'revocationReason'::text)) = ANY (ARRAY['string'::text, 'null'::text])))) NOT VALID",
           "columnName": "normalized_state"
         },
         {
@@ -8105,39 +8105,39 @@
       "checks": [
         {
           "name": "subscriptions_canonical_entitling_check",
-          "expression": "(lineage_id IS NULL) OR (is_entitling IS NOT NULL)",
-          "definition": "CHECK (((lineage_id IS NULL) OR (is_entitling IS NOT NULL)))",
+          "expression": "CHECK (((lineage_id IS NULL) OR (is_entitling IS NOT NULL))) NOT VALID",
+          "definition": "CHECK (((lineage_id IS NULL) OR (is_entitling IS NOT NULL))) NOT VALID",
           "columnName": "lineage_id"
         },
         {
           "name": "subscriptions_canonical_period_end_check",
           "expression": "(lineage_id IS NULL) OR (current_period_end IS NOT NULL)",
           "definition": "CHECK (((lineage_id IS NULL) OR (current_period_end IS NOT NULL)))",
-          "columnName": "lineage_id"
+          "columnName": "current_period_end"
         },
         {
           "name": "subscriptions_canonical_status_check",
           "expression": "lineage_id IS NULL) OR ((status = 'active'::text) OR (status = 'grace_period'::text) OR (status = 'billing_retry'::text) OR (status = 'expired'::text) OR (status = 'revoked'::text) OR (status = 'superseded'::text)",
           "definition": "CHECK (((lineage_id IS NULL) OR ((status)::text = 'active'::text) OR ((status)::text = 'grace_period'::text) OR ((status)::text = 'billing_retry'::text) OR ((status)::text = 'expired'::text) OR ((status)::text = 'revoked'::text) OR ((status)::text = 'superseded'::text)))",
-          "columnName": "status"
+          "columnName": "lineage_id"
         },
         {
           "name": "subscriptions_pending_product_effective_at_check",
           "expression": "(lineage_id IS NULL) OR ((pending_product_id IS NULL) AND (pending_effective_at IS NULL)) OR ((pending_product_id IS NOT NULL) AND (pending_effective_at IS NOT NULL) AND ((pending_product_id = 'com.geniport.lifelight.monthly'::text) OR (pending_product_id = 'com.geniport.lifelight.annual'::text)))",
           "definition": "CHECK (((lineage_id IS NULL) OR ((pending_product_id IS NULL) AND (pending_effective_at IS NULL)) OR ((pending_product_id IS NOT NULL) AND (pending_effective_at IS NOT NULL) AND ((pending_product_id = 'com.geniport.lifelight.monthly'::text) OR (pending_product_id = 'com.geniport.lifelight.annual'::text)))))",
-          "columnName": "pending_effective_at"
+          "columnName": "pending_product_id"
         },
         {
           "name": "subscriptions_store_product_period_check",
           "expression": "(lineage_id IS NULL) OR ((current_product_id IS NOT NULL) AND (billing_period IS NOT NULL) AND (((current_product_id = 'com.geniport.lifelight.monthly'::text) AND (billing_period = 'monthly'::text)) OR ((current_product_id = 'com.geniport.lifelight.annual'::text) AND (billing_period = 'yearly'::text))))",
           "definition": "CHECK (((lineage_id IS NULL) OR ((current_product_id IS NOT NULL) AND (billing_period IS NOT NULL) AND (((current_product_id = 'com.geniport.lifelight.monthly'::text) AND (billing_period = 'monthly'::text)) OR ((current_product_id = 'com.geniport.lifelight.annual'::text) AND (billing_period = 'yearly'::text))))))",
-          "columnName": "billing_period"
+          "columnName": "current_product_id"
         },
         {
           "name": "subscriptions_store_snapshot_check",
           "expression": "lineage_id IS NULL) OR ((latest_transaction_id IS NOT NULL) AND (store_snapshot_id IS NOT NULL) AND (store_snapshot_hash IS NOT NULL) AND ((((provider = 'apple'::text) AND store_snapshot_at IS NOT NULL)) OR (((provider = 'google'::text) AND (store_snapshot_at IS NULL))))",
           "definition": "CHECK (((lineage_id IS NULL) OR ((latest_transaction_id IS NOT NULL) AND (store_snapshot_id IS NOT NULL) AND (store_snapshot_hash IS NOT NULL) AND ((((provider)::text = 'apple'::text) AND (store_snapshot_at IS NOT NULL)) OR (((provider)::text = 'google'::text) AND (store_snapshot_at IS NULL))))))",
-          "columnName": "store_snapshot_at"
+          "columnName": "latest_transaction_id"
         }
       ],
       "triggers": [],

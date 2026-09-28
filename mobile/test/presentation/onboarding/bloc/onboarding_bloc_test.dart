@@ -381,35 +381,41 @@ void main() {
     },
   );
 
-  test('submits the birth-time knowledge checkpoint', () async {
-    final repository = _ScriptedOnboardingRepository(
-      onSubmit: (_) async => OnboardingSubmitResult.intermediate(
-        _user(
-          next: OnboardingCheckpoint.preferences,
-          birthTimeKnowledge: BirthTimeKnowledge.unknown,
+  test(
+    'submits and advances immediately when the birth time is unknown',
+    () async {
+      final repository = _ScriptedOnboardingRepository(
+        onSubmit: (_) async => OnboardingSubmitResult.intermediate(
+          _user(
+            next: OnboardingCheckpoint.preferences,
+            birthTimeKnowledge: BirthTimeKnowledge.unknown,
+          ),
         ),
-      ),
-    );
-    final bloc = _bloc(repository);
+      );
+      final bloc = _bloc(repository);
 
-    bloc
-      ..add(const OnboardingEvent.pageChanged(3))
-      ..add(
-        const OnboardingEvent.birthTimeKnowledgeChanged(
-          BirthTimeKnowledge.unknown,
-        ),
-      )
-      ..add(const OnboardingEvent.continueRequested());
-    await _settleBloc();
+      bloc
+        ..add(const OnboardingEvent.pageChanged(3))
+        ..add(
+          const OnboardingEvent.birthTimeChanged(TimeOfDay(hour: 9, minute: 7)),
+        )
+        ..add(
+          const OnboardingEvent.birthTimeKnowledgeChanged(
+            BirthTimeKnowledge.unknown,
+          ),
+        );
+      await _settleBloc();
 
-    final submission = repository.submissions.single;
-    expect(submission.checkpoint, OnboardingCheckpoint.birthTimeKnowledge);
-    expect(submission.birthTimeKnowledge, BirthTimeKnowledge.unknown);
-    expect(submission.birthTime, isNull);
-    expect(bloc.state.currentPage, 5);
+      final submission = repository.submissions.single;
+      expect(submission.checkpoint, OnboardingCheckpoint.birthTimeKnowledge);
+      expect(submission.birthTimeKnowledge, BirthTimeKnowledge.unknown);
+      expect(submission.birthTime, isNull);
+      expect(bloc.state.currentPage, 5);
+      expect(bloc.state.birthTime, isNull);
 
-    await bloc.close();
-  });
+      await bloc.close();
+    },
+  );
 
   test('submits a known birth time in canonical HH:mm:ss form', () async {
     final repository = _ScriptedOnboardingRepository(
@@ -755,7 +761,7 @@ void main() {
   );
 
   test(
-    'skips the picker after the canonical unknown-time preferences target',
+    'advances to the canonical unknown-time preferences target immediately',
     () async {
       final repository = _ScriptedOnboardingRepository(
         onSubmit: (_) async => OnboardingSubmitResult.intermediate(
@@ -774,8 +780,7 @@ void main() {
           const OnboardingEvent.birthTimeKnowledgeChanged(
             BirthTimeKnowledge.unknown,
           ),
-        )
-        ..add(const OnboardingEvent.continueRequested());
+        );
       await _settleBloc();
 
       expect(bloc.state.currentPage, 5);

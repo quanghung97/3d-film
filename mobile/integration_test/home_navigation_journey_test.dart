@@ -35,6 +35,7 @@ import 'package:lifelight/domain/interpretation/i_interpretation_repository.dart
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
+import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 import 'package:lifelight/presentation/nav_home/home_screen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/home_page_view.dart';
@@ -54,6 +55,7 @@ import '../test/presentation/home/home_life_map_domain_content_test.dart'
 import '../test/support/test_auth_bloc.dart';
 import '../test/support/conversation_repository_test_stubs.dart';
 import '../test/support/fake_rectification_repository.dart';
+import '../test/support/fake_lifemap_chart_repository.dart';
 import '../test/support/home_dependencies_fixture.dart';
 import '../test/support/fake_transit_repository.dart';
 import '../test/support/notification_repository_test_stubs.dart';
@@ -314,6 +316,7 @@ Widget _testHomeScreen() {
     currentDomainNotifider: ValueNotifier(InterpretationDomain.summary),
     createRectificationEntry: () =>
         RectificationEntryCubit(FakeRectificationRepository()),
+    createLifeMapChart: () => LifeMapChartBloc(FakeLifeMapChartRepository()),
   );
 }
 

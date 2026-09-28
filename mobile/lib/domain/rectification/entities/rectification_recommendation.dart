@@ -64,6 +64,9 @@ abstract class RectificationRecommendation with _$RectificationRecommendation {
     /// the device-local end of the reported calendar day.
     DateTime? freeSwapUntil,
 
+    /// The caller's current birth date, or `null` when it is not available.
+    DateTime? birthDate,
+
     /// Proposals belonging to [appliedSessionId], for the swap screen.
     @Default(<ProposedTime>[]) List<ProposedTime> proposedTimes,
   }) = _RectificationRecommendation;

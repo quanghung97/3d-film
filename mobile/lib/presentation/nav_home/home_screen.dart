@@ -14,13 +14,14 @@ import 'package:lifelight/domain/auth/entities/access_mode.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
+import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 import 'package:lifelight/presentation/nav_home/widgets/home_header.dart';
 import 'package:lifelight/presentation/nav_home/widgets/home_rectification_cta.dart';
 import 'package:lifelight/presentation/nav_home/widgets/home_transit_overview.dart';
 import 'package:lifelight/presentation/nav_home/widgets/life_map_tabs/home_life_map_domain_content.dart';
 import 'package:lifelight/presentation/nav_home/widgets/life_map_tabs/home_life_map_tabs.dart';
-import 'package:lifelight/presentation/nav_home/widgets/lifemap_table_sheet.dart';
+import 'package:lifelight/presentation/nav_home/widgets/lifemap_table_sheet/lifemap_table_sheet.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
@@ -30,6 +31,7 @@ class HomeScreen extends StatelessWidget {
     required this.deepDiveBlocs,
     required this.currentDomainNotifider,
     required this.createRectificationEntry,
+    required this.createLifeMapChart,
     super.key,
   });
 
@@ -41,6 +43,9 @@ class HomeScreen extends StatelessWidget {
   /// rebuilt as Home's state changes, so the factory travels rather than an
   /// instance that a rebuild would orphan.
   final RectificationEntryCubit Function() createRectificationEntry;
+
+  /// Builds the chart reader owned by the Life Map detail sheet.
+  final LifeMapChartBloc Function() createLifeMapChart;
 
   InterpretationDeepDiveBloc _blocByDomain(InterpretationDomain domain) =>
       deepDiveBlocs[domain]!;
@@ -148,6 +153,7 @@ class HomeScreen extends StatelessWidget {
                                 builder: (sheetContext) => LifemapTableSheet(
                                   onClose: () =>
                                       Navigator.of(sheetContext).pop(),
+                                  createChartBloc: createLifeMapChart,
                                 ),
                               ),
                             ),

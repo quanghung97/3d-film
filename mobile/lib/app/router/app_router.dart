@@ -7,7 +7,6 @@ import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/presentation/component_audit/component_audit_screen.dart';
 import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
 import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
@@ -16,6 +15,7 @@ import 'package:lifelight/presentation/home_dependencies.dart';
 import 'package:lifelight/presentation/home_page_view.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
+import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_status_cubit.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
@@ -574,6 +574,7 @@ HomeDependencies _homeDependencies() => HomeDependencies(
   createSynastryWorkflow: sl.call<SynastryWorkflowBloc>,
   createAddressSearch: sl.call<AddressSearchBloc>,
   createInterpretationPreferences: sl.call<InterpretationPreferencesBloc>,
+  createLifeMapChart: sl.call<LifeMapChartBloc>,
   createUserProfile: sl.call<UserProfileBloc>,
   journalRepository: sl<IJournalRepository>(),
 );
@@ -586,7 +587,6 @@ String? _resolveRedirect(AuthBloc authBloc, String location) {
       return _isAuthenticatedReachable(location) ? null : Routes.home;
     }(),
     AuthUnauthenticated() => () {
-      appTalker.error('Unauthenticated path accessed: $location');
       if (_unauthenticatedPaths.contains(location)) {
         return null;
       }

@@ -77,3 +77,15 @@ extension ZodiacSignX on ZodiacSign {
         },
       };
 }
+
+/// Nullable sign display for optional chart fields.
+extension NullableZodiacSignX on ZodiacSign? {
+  /// Returns no label for absent or unknown signs.
+  String? displayNameOrNull(
+    AppLocalizations l10n, {
+    required AstrologyMode mode,
+  }) => switch (this) {
+    null || ZodiacSign.unknown => null,
+    final sign => sign.displayName(l10n, mode: mode),
+  };
+}

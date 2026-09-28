@@ -26,12 +26,15 @@ import '../../core/bloc/auth/auth_bloc.dart' as _i138;
 import '../../core/bloc/user_profile/user_profile_bloc.dart' as _i778;
 import '../../core/i18n/app_language_manager.dart' as _i741;
 import '../../core/iap/i_iap_service.dart' as _i525;
-import '../../core/iap/iap_module.dart' as _i40;
+import '../../core/iap/iap_module.dart' as _i41;
 import '../../core/identifiers/client_message_id_generator.dart' as _i396;
 import '../../core/network/journal_lease_interceptor.dart' as _i442;
 import '../../core/notifications/push_notification_service.dart' as _i393;
 import '../../core/storage/installation_id.dart' as _i191;
 import '../../core/storage/secure_store.dart' as _i571;
+import '../../data/astrology/apis/life_map_chart_api.dart' as _i1053;
+import '../../data/astrology/repositories/life_map_chart_repository_impl.dart'
+    as _i338;
 import '../../data/auth/apis/auth_api.dart' as _i555;
 import '../../data/auth/auth_session_coordinator.dart' as _i86;
 import '../../data/auth/datasources/local_auth_session_store.dart' as _i541;
@@ -78,6 +81,7 @@ import '../../data/user/apis/user_api.dart' as _i802;
 import '../../data/user/repositories/interpretation_preferences_repository_impl.dart'
     as _i156;
 import '../../data/user/repositories/user_repository_iml.dart' as _i677;
+import '../../domain/astrology/i_life_map_chart_repository.dart' as _i1040;
 import '../../domain/auth/i_auth_repository.dart' as _i367;
 import '../../domain/conversation/i_conversation_cache.dart' as _i355;
 import '../../domain/conversation/i_conversation_repository.dart' as _i130;
@@ -106,6 +110,8 @@ import '../../presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dar
     as _i751;
 import '../../presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart'
     as _i1046;
+import '../../presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart'
+    as _i40;
 import '../../presentation/nav_journal/bloc/journal_gate_bloc.dart' as _i237;
 import '../../presentation/nav_journal/journal_compose/bloc/journal_compose_bloc.dart'
     as _i95;
@@ -247,6 +253,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i361.Dio>(instanceName: 'dio.main'),
       ),
     );
+    gh.factory<_i1053.LifeMapChartApi>(
+      () => _i1053.LifeMapChartApi(gh<_i361.Dio>(instanceName: 'dio.main')),
+    );
     gh.factory<_i555.AuthApi>(
       () => _i555.AuthApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
@@ -298,6 +307,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i816.InterpretationApi>(),
         gh<_i732.InterpretationStreamDataSource>(),
       ),
+    );
+    gh.lazySingleton<_i1040.ILifeMapChartRepository>(
+      () => _i338.LifeMapChartRepositoryImpl(gh<_i1053.LifeMapChartApi>()),
     );
     gh.lazySingleton<_i746.IOnboardingRepository>(
       () => _i733.OnboardingRepositoryImpl(
@@ -377,6 +389,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i802.UserApi>(),
         gh<_i571.SecureStore>(),
       ),
+    );
+    gh.factory<_i40.LifeMapChartBloc>(
+      () => _i40.LifeMapChartBloc(gh<_i1040.ILifeMapChartRepository>()),
     );
     gh.factory<_i118.JournalListBloc>(
       () => _i118.JournalListBloc(gh<_i794.IJournalRepository>()),
@@ -509,7 +524,7 @@ class _$VendorModule extends _i320.VendorModule {}
 
 class _$SocialAuthModule extends _i90.SocialAuthModule {}
 
-class _$IapModule extends _i40.IapModule {}
+class _$IapModule extends _i41.IapModule {}
 
 class _$NotificationPermissionModule
     extends _i736.NotificationPermissionModule {}

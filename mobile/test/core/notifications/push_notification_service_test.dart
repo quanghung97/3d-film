@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/core/notifications/push_message.dart';
 import 'package:lifelight/core/notifications/push_notification_service.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/notification/entities/device_platform.dart';
 import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
@@ -40,6 +42,19 @@ void main() {
     final service = _service(token: 'tok-1', repository: _FailingRepository());
 
     await expectLater(service.unregisterCurrentToken(), completes);
+  });
+
+  test('cancelled token registration and unregistration stay silent', () async {
+    appTalker.cleanHistory();
+    final service = _service(
+      token: 'tok-1',
+      repository: _CancelledRepository(),
+    );
+
+    await service.registerCurrentToken();
+    await service.unregisterCurrentToken();
+
+    expect(appTalker.history, isEmpty);
   });
 
   test('sends nothing when the platform has no FCM token', () async {
@@ -407,4 +422,16 @@ final class _FailingRepository extends _RecordingRepository {
   @override
   Future<void> unregisterDeviceToken(String token) async =>
       throw Exception('backend down');
+}
+
+final class _CancelledRepository extends _RecordingRepository {
+  @override
+  Future<void> registerDeviceToken({
+    required String token,
+    required DevicePlatform platform,
+  }) async => throw const AppFailure(AppFailureReason.cancelled);
+
+  @override
+  Future<void> unregisterDeviceToken(String token) async =>
+      throw const AppFailure(AppFailureReason.cancelled);
 }

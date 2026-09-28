@@ -13,9 +13,14 @@ import {
 } from '@common/security/entitlement-reader';
 import { User } from '@/modules/users/entities/user.entity';
 import { UserOnboarding } from '@/modules/onboarding/entities/user-onboarding.entity';
+import { BirthData } from '@/modules/identity/entities/birth-data.entity';
 import { LifeMapService } from '@/modules/life-map/services/life-map.service';
 import { TransitNewsService } from './transit-news.service';
-import { TransitNewsEventsQueryDto, TransitNewsAspectsQueryDto } from '../dto';
+import {
+  LifeMapChartResponseDto,
+  TransitNewsEventsQueryDto,
+  TransitNewsAspectsQueryDto,
+} from '../dto';
 import { InterpretationDomain, TimeScope } from '@/modules/life-map/enums';
 import { ConversationMode } from '@/modules/conversation/enums';
 
@@ -130,6 +135,17 @@ export class HomeService {
       key,
       locked: isFree ? !allowed.has(key) : false,
     }));
+  }
+
+  /** Reads the chart persisted by identity for the Life Map detail sheet. */
+  async getLifeMapChart(userId: string): Promise<LifeMapChartResponseDto> {
+    const birthData = await this.em.findOne(
+      BirthData,
+      { ownerUserId: userId },
+      { fields: ['chartResult'] },
+    );
+
+    return { chartResult: birthData?.chartResult ?? null };
   }
 
   /** Resolve the tier through the entitlement reader; fails safe to 'free' when

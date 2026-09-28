@@ -74,7 +74,9 @@ abstract class NetworkModule {
       // The recovery request/response contains provider credentials and reset proofs.
       requestFilter: _canLog,
       responseFilter: (response) => _canLog(response.requestOptions),
-      errorFilter: (error) => _canLog(error.requestOptions),
+      errorFilter: (error) =>
+          error.type != DioExceptionType.cancel &&
+          _canLog(error.requestOptions),
     ),
   );
 }

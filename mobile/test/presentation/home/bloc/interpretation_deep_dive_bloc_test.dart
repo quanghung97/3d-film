@@ -4,9 +4,12 @@ import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation_stream_event.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation_time_scope.dart';
@@ -262,6 +265,29 @@ void main() {
         await bloc.close();
       },
     );
+
+    test('does not log a cancelled interpretation stream', () async {
+      appTalker.cleanHistory();
+      final stream = StreamController<InterpretationStreamEvent>();
+      final repository = _FakeInterpretationRepository()
+        ..streamController = stream;
+      final bloc = InterpretationDeepDiveBloc(
+        repository,
+        InterpretationDomain.health,
+        const NoopAnalyticsService(),
+      );
+
+      bloc.add(InterpretationDeepDiveEvent.started(user: UserEntity.empty()));
+      await Future<void>.delayed(Duration.zero);
+
+      stream.addError(const AppFailure(AppFailureReason.cancelled));
+      await _waitForSettledState(bloc);
+
+      expect(bloc.state.status, AppBlocStatus.failure);
+      expect(appTalker.history, isEmpty);
+      await bloc.close();
+      await stream.close();
+    });
 
     test('ignores an older response after a retry starts', () async {
       final streams = <StreamController<InterpretationStreamEvent>>[];

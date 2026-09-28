@@ -23,8 +23,8 @@ abstract class RectificationApi {
   @GET('/rectification/sessions')
   Future<ApiResponse<List<RectificationSessionResponse>>> getSessions();
 
-  /// Reports the entitlement, quota and free-swap facts a rectification
-  /// entry point needs to decide where to lead. Reserves nothing.
+  /// Reports the routing facts, swap proposals and current birth date (when
+  /// available). It does not return the Q&A/chat-history events.
   @GET('/rectification/recommended')
   Future<ApiResponse<RecommendedRectificationResponse>> getRecommended();
 

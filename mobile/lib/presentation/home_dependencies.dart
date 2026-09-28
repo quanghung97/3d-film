@@ -1,5 +1,6 @@
 import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
+import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
@@ -28,6 +29,7 @@ class HomeDependencies {
     required this.createAddressSearch,
     required this.createUserProfile,
     required this.createInterpretationPreferences,
+    required this.createLifeMapChart,
     required this.journalRepository,
   });
 
@@ -59,6 +61,9 @@ class HomeDependencies {
   /// it, so a dismissed sheet leaves no half-changed selection behind.
   final InterpretationPreferencesBloc Function()
   createInterpretationPreferences;
+
+  /// Life Map detail sheet: created when the sheet opens and closed with it.
+  final LifeMapChartBloc Function() createLifeMapChart;
 
   /// Journal tab: the lease the shell renews while an authorized visit is in
   /// the foreground. A repository rather than a factory — it is a singleton

@@ -2,11 +2,14 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/data/core/failures/repository_failure_guard.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 
 void main() {
+  setUp(appTalker.cleanHistory);
+
   test('a successful operation passes its value through', () async {
     expect(await guardFailure(() async => 7), 7);
   });
@@ -28,6 +31,29 @@ void main() {
       ),
     );
   });
+
+  test(
+    'a cancelled request becomes a typed failure without a diagnostic log',
+    () async {
+      await expectLater(
+        guardFailure<void>(
+          () async => throw DioException(
+            requestOptions: RequestOptions(path: '/notifications'),
+            type: DioExceptionType.cancel,
+          ),
+        ),
+        throwsA(
+          isA<AppFailure>().having(
+            (f) => f.reason,
+            'reason',
+            AppFailureReason.cancelled,
+          ),
+        ),
+      );
+
+      expect(appTalker.history, isEmpty);
+    },
+  );
 
   test('a backend envelope failure keeps its business reason', () async {
     await expectLater(

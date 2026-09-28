@@ -3,9 +3,15 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
+import 'package:lifelight/domain/astrology/i_life_map_chart_repository.dart';
+import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
-import 'package:lifelight/presentation/nav_home/widgets/lifemap_table_sheet.dart';
+import 'package:lifelight/presentation/nav_home/widgets/lifemap_table_sheet/lifemap_table_sheet.dart';
+
+import '../../support/fake_lifemap_chart_repository.dart';
 
 void main() {
   testWidgets('barrier dismissal returns to the screen below the sheet', (
@@ -28,6 +34,7 @@ void main() {
                     context: context,
                     builder: (sheetContext) => LifemapTableSheet(
                       onClose: () => Navigator.of(sheetContext).pop(),
+                      createChartBloc: _createChartBloc,
                     ),
                   ),
                   child: const Text('Open chart'),
@@ -64,6 +71,41 @@ void main() {
     await tester.pump();
     expect(find.byKey(HomeKey.lifeMapHouse(12)), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('loads the backend chart when the sheet opens', (tester) async {
+    final repository = FakeLifeMapChartRepository();
+    _viewport(tester);
+    await tester.pumpWidget(_harness(chartRepository: repository));
+    await tester.pump();
+
+    expect(repository.loadCallCount, 1);
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.lifeMapHouseThemes(1))).data,
+      'Meaning 1',
+    );
+  });
+
+  testWidgets('localizes a Western chart sign instead of using enum names', (
+    tester,
+  ) async {
+    final repository = FakeLifeMapChartRepository(
+      chart: const WesternPartnerChartResult(
+        houses: [
+          WesternPartnerChartHouse(
+            house: 1,
+            sign: ZodiacSign.leo,
+            meaning: 'Self',
+          ),
+        ],
+      ),
+    );
+    _viewport(tester);
+    await tester.pumpWidget(_harness(chartRepository: repository));
+    await tester.pump();
+
+    final name = find.byKey(HomeKey.lifeMapHouseName(1));
+    expect(tester.widget<Text>(name).data, 'Leo');
   });
 
   testWidgets('localizes the banner and close semantics in Vietnamese', (
@@ -117,6 +159,7 @@ Widget _harness({
   Locale locale = const Locale('en'),
   VoidCallback? onClose,
   TextScaler textScaler = TextScaler.noScaling,
+  ILifeMapChartRepository? chartRepository,
 }) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
@@ -126,7 +169,13 @@ Widget _harness({
     supportedLocales: AppLocalizations.supportedLocales,
     home: MediaQuery(
       data: MediaQuery.of(context).copyWith(textScaler: textScaler),
-      child: Scaffold(body: LifemapTableSheet(onClose: onClose ?? () {})),
+      child: Scaffold(
+        body: LifemapTableSheet(
+          onClose: onClose ?? () {},
+          createChartBloc: () =>
+              LifeMapChartBloc(chartRepository ?? FakeLifeMapChartRepository()),
+        ),
+      ),
     ),
   ),
 );
@@ -137,3 +186,6 @@ void _viewport(WidgetTester tester, {Size size = const Size(390, 844)}) {
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 }
+
+LifeMapChartBloc _createChartBloc() =>
+    LifeMapChartBloc(FakeLifeMapChartRepository());

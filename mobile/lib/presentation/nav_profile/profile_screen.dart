@@ -220,6 +220,10 @@ class ProfileScreen extends StatelessWidget {
   /// `601:9480`/`860:9221` draw the three steps as the same chrome-free PIN
   /// screen the gate uses, and the keypad needs the whole height.
   void _onJournalPinPressed(BuildContext context) {
+    if (context.read<AuthBloc>().state.user?.hasJournalPin == false) {
+      context.push(Routes.journalPin);
+      return;
+    }
     context.push(Routes.journalChangePin);
   }
 

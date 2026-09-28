@@ -6,6 +6,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/core/notifications/push_message.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/notification/entities/device_platform.dart';
 import 'package:lifelight/domain/notification/entities/notification_permission_state.dart';
 import 'package:lifelight/domain/notification/i_notification_permission_manager.dart';
@@ -174,7 +175,9 @@ class PushNotificationService implements INotificationPermissionManager {
     } on Exception catch (e, st) {
       // The session is going away regardless. A row left behind is pruned
       // server-side once FCM reports the token dead on a later send.
-      appTalker.error('Failed to unregister FCM device token', e, st);
+      if (!_isCancelled(e)) {
+        appTalker.error('Failed to unregister FCM device token', e, st);
+      }
     }
   }
 
@@ -242,9 +245,13 @@ class PushNotificationService implements INotificationPermissionManager {
         platform: platform,
       );
     } on Exception catch (e, st) {
-      appTalker.error('Failed to register FCM device token', e, st);
+      if (!_isCancelled(e)) {
+        appTalker.error('Failed to register FCM device token', e, st);
+      }
     }
   }
+
+  bool _isCancelled(Object error) => error is AppFailure && error.isCancelled;
 
   Future<NotificationSettings?> _requestPermission() async {
     try {

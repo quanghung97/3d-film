@@ -161,26 +161,30 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     );
   }
 
-  void _onBirthTimeKnowledgeChanged(
+  Future<void> _onBirthTimeKnowledgeChanged(
     OnboardingBirthTimeKnowledgeChanged event,
     Emitter<OnboardingState> emit,
-  ) {
+  ) async {
     final physicalPage = AppConstants.onboardingPhysicalPageForIndex(
       state.currentPage,
     );
     final skipsPickerFromKnowledgeStep =
         physicalPage == AppConstants.onboardingBirthTimePhysicalPage;
-    emit(
-      state.copyWith(
-        birthTimeKnowledge: event.knowledge,
-        birthTime: event.knowledge != BirthTimeKnowledge.unknown
-            ? state.birthTime
-            : null,
-        skipBirthTimePicker:
-            event.knowledge == BirthTimeKnowledge.unknown &&
-            (skipsPickerFromKnowledgeStep || state.skipBirthTimePicker),
-      ),
+    final nextState = state.copyWith(
+      birthTimeKnowledge: event.knowledge,
+      birthTime: event.knowledge != BirthTimeKnowledge.unknown
+          ? state.birthTime
+          : null,
+      skipBirthTimePicker:
+          event.knowledge == BirthTimeKnowledge.unknown &&
+          (skipsPickerFromKnowledgeStep || state.skipBirthTimePicker),
     );
+    emit(nextState);
+
+    if (event.knowledge == BirthTimeKnowledge.unknown &&
+        physicalPage == AppConstants.onboardingBirthTimePhysicalPage) {
+      await _onContinueRequested(const OnboardingContinueRequested(), emit);
+    }
   }
 
   void _onBirthTimeChanged(

@@ -378,6 +378,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                   currentDomainNotifider: _currentDomainNotifier,
                   createRectificationEntry:
                       widget.dependencies.createRectificationEntry,
+                  createLifeMapChart: widget.dependencies.createLifeMapChart,
                 ),
               ),
               KeyedSubtree(

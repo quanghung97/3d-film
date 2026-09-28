@@ -48,6 +48,10 @@ abstract class RecommendedRectificationResponse
     /// instant for the swap screen countdown.
     String? freeSwapUntil,
 
+    /// The caller's current birth date under `birthDate`, as `YYYY-MM-DD`,
+    /// or `null` when no birth date has been saved.
+    String? birthDate,
+
     /// Proposals for `appliedSessionId` under `proposedTimes`; empty when
     /// no session has been applied.
     @Default(<ProposedTimeResponse>[]) List<ProposedTimeResponse> proposedTimes,
@@ -71,6 +75,7 @@ extension RecommendedRectificationResponseMapping
         : DateTime.parse(proResetIn!).toLocal(),
     appliedSessionId: appliedSessionId,
     freeSwapUntil: freeSwapUntil?.toEndOfLocalDayFromYMD(),
+    birthDate: birthDate == null ? null : DateTime.parse(birthDate!),
     proposedTimes: proposedTimes
         .map((proposedTime) => proposedTime.toEntity())
         .toList(growable: false),

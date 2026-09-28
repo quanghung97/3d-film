@@ -71,6 +71,13 @@ export class RecommendedRectificationDto {
   freeSwapUntil!: string | null;
 
   /**
+   * The caller's current birth date from BirthData, `YYYY-MM-DD`, when one
+   * has been saved. This is returned independently of the applied session.
+   */
+  @ApiProperty({ nullable: true, example: '1990-01-01' })
+  birthDate!: string | null;
+
+  /**
    * Whether the free-swap window is still open today, decided server-side
    * with the same comparison `swap()` enforces, so the client never has to
    * re-derive it against a different clock or timezone.

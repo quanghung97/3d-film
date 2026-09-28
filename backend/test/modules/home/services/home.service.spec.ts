@@ -181,3 +181,57 @@ describe('HomeService.getTabs', () => {
     expect(tabs.filter((t: any) => t.locked)).toHaveLength(0);
   });
 });
+
+describe('HomeService.getLifeMapChart', () => {
+  let service: HomeService;
+  let em: any;
+
+  beforeEach(async () => {
+    em = {
+      findOne: jest.fn(),
+    };
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        HomeService,
+        { provide: EntityManager, useValue: em },
+        { provide: LifeMapService, useValue: {} },
+        { provide: TransitNewsService, useValue: {} },
+        {
+          provide: ENTITLEMENT_READER,
+          useValue: { getTier: jest.fn() },
+        },
+      ],
+    }).compile();
+    service = moduleRef.get(HomeService);
+  });
+
+  it('returns the stored chart result without changing meaning strings', async () => {
+    const chartResult = {
+      mode: 'vedic',
+      houses: [
+        {
+          house: 1,
+          sanskrit: 'Tanu',
+          meaning: 'Self',
+          sign: 'Leo',
+          houseLord: 'Sun',
+          planets: [],
+          aspectedBy: [],
+        },
+      ],
+    };
+    em.findOne.mockResolvedValue({ chartResult });
+
+    await expect(service.getLifeMapChart('u1')).resolves.toEqual({
+      chartResult,
+    });
+  });
+
+  it('returns a null chart result when the user has no stored chart', async () => {
+    em.findOne.mockResolvedValue(null);
+
+    await expect(service.getLifeMapChart('u1')).resolves.toEqual({
+      chartResult: null,
+    });
+  });
+});

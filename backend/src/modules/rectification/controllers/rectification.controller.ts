@@ -124,12 +124,12 @@ export class RectificationController {
   @Get('recommended')
   @ApiOperation({
     summary:
-      'Resolve where a rectification entry point should lead (entitlement, unrestricted access, free-swap window)',
+      'Resolve rectification entry routing and return the swap payload (without Q&A history)',
   })
   @ApiResponse({
     status: 200,
     description:
-      'RecommendedRectificationDto — reports entitlement/unrestricted-access/free-swap facts',
+      'RecommendedRectificationDto — routing facts, swap proposals, and current birth date when available; no chat history',
   })
   @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
   getRecommended(

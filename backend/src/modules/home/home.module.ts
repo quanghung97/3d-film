@@ -6,6 +6,7 @@ import { VedicModule } from '@/modules/vedic/vedic.module';
 import { PaymentModule } from '@/modules/payment/payment.module';
 import { userSchema } from '@/modules/users/entities/user.entity';
 import { userOnboardingSchema } from '@/modules/onboarding/entities/user-onboarding.entity';
+import { birthDataSchema } from '@/modules/identity/entities/birth-data.entity';
 
 import { HomeService } from './services/home.service';
 import { TransitNewsService } from './services/transit-news.service';
@@ -20,7 +21,11 @@ import { HomeController } from './controllers/home.controller';
  */
 @Module({
   imports: [
-    MikroOrmModule.forFeature([userSchema, userOnboardingSchema]),
+    MikroOrmModule.forFeature([
+      userSchema,
+      userOnboardingSchema,
+      birthDataSchema,
+    ]),
     LifeMapModule,
     VedicModule,
     PaymentModule,

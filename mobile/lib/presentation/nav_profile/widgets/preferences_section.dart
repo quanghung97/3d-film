@@ -58,6 +58,7 @@ class PreferencesSection extends StatelessWidget {
                   onTap: onReadingDepthPressed,
                 ),
                 SettingsTile(
+                  key: NavProfileKey.journalPinTile,
                   title: l10n.settingsJournalSecurityPinTitle,
                   subtitle: user.hasJournalPin == false
                       ? l10n.settingsJournalSecurityPinCreate

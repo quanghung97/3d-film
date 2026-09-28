@@ -119,6 +119,66 @@ void main() {
   );
 
   testWidgets(
+    'selecting an unknown birth time advances without tapping Continue',
+    (tester) async {
+      final resumedUser = _incompleteUser(
+        name: 'Linh',
+        birthDate: DateTime(1996, 9, 14),
+        birthCity: 'Hanoi',
+        birthTimezone: 'Asia/Ho_Chi_Minh',
+        nextRequiredCheckpoint: OnboardingCheckpoint.birthTimeKnowledge,
+      );
+      final authBloc = _JourneyAuthBloc(
+        sessionStore: _TrackingLocalAuthSessionStore(),
+        initialUser: resumedUser,
+        isColdStartSession: true,
+      );
+      final onboardingRepository = _ScriptedOnboardingRepository({
+        OnboardingCheckpoint.birthTimeKnowledge:
+            OnboardingSubmitResult.intermediate(
+              _incompleteUser(
+                name: 'Linh',
+                birthDate: DateTime(1996, 9, 14),
+                birthCity: 'Hanoi',
+                birthTimezone: 'Asia/Ho_Chi_Minh',
+                birthTimeKnowledge: BirthTimeKnowledge.unknown,
+                nextRequiredCheckpoint: OnboardingCheckpoint.preferences,
+              ),
+            ),
+      });
+      final onboardingBloc = OnboardingBloc(
+        onboardingRepository,
+        const NoopAnalyticsService(),
+      );
+      addTearDown(() async {
+        await onboardingBloc.close();
+        await authBloc.close();
+      });
+
+      await tester.pumpWidget(
+        _harness(
+          authBloc: authBloc,
+          onboardingBloc: onboardingBloc,
+          birthPlaceRepository: const _FakeBirthPlaceRepository([]),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(OnboardingKey.birthTimeNoOption));
+      await tester.pumpAndSettle();
+
+      expect(onboardingRepository.submissions, hasLength(1));
+      expect(
+        onboardingRepository.submissions.single.birthTimeKnowledge,
+        BirthTimeKnowledge.unknown,
+      );
+      expect(onboardingRepository.submissions.single.birthTime, isNull);
+      expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
+      expect(find.byKey(OnboardingKey.birthTimeCard), findsNothing);
+    },
+  );
+
+  testWidgets(
     'submits profile through consent with local interests and authenticates after the final session',
     (tester) async {
       const hanoi = BirthPlaceEntity(

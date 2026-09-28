@@ -60,6 +60,7 @@ import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/c
 import 'package:lifelight/presentation/home_page_view.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
+import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 import 'package:lifelight/presentation/nav_home/home_screen.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
@@ -72,6 +73,7 @@ import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import '../../support/test_auth_bloc.dart';
 import '../../support/conversation_repository_test_stubs.dart';
 import '../../support/fake_rectification_repository.dart';
+import '../../support/fake_lifemap_chart_repository.dart';
 import '../../support/home_dependencies_fixture.dart';
 import '../../support/fake_transit_repository.dart';
 import '../../support/notification_repository_test_stubs.dart';
@@ -961,6 +963,7 @@ Widget _testHomeScreen(
     // where the CTA's cubit is resolved — the widget no longer does it.
     createRectificationEntry: () =>
         RectificationEntryCubit(rectificationRepository),
+    createLifeMapChart: () => LifeMapChartBloc(FakeLifeMapChartRepository()),
   );
 }
 

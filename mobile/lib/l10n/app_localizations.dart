@@ -1222,155 +1222,29 @@ abstract class AppLocalizations {
   /// **'House {number}'**
   String lifeMapHouseNumber(int number);
 
-  /// No description provided for @lifeMapHouseName1.
-  ///
-  /// In en, this message translates to:
-  /// **'Ascendant (Lagna)'**
-  String get lifeMapHouseName1;
-
-  /// No description provided for @lifeMapHouseThemes1.
-  ///
-  /// In en, this message translates to:
-  /// **'Identity • Appearance • Life Path'**
-  String get lifeMapHouseThemes1;
-
-  /// No description provided for @lifeMapHouseName2.
-  ///
-  /// In en, this message translates to:
-  /// **'Wealth House'**
-  String get lifeMapHouseName2;
-
-  /// No description provided for @lifeMapHouseThemes2.
-  ///
-  /// In en, this message translates to:
-  /// **'Money • Family • Speech'**
-  String get lifeMapHouseThemes2;
-
-  /// No description provided for @lifeMapHouseName3.
-  ///
-  /// In en, this message translates to:
-  /// **'Communication House'**
-  String get lifeMapHouseName3;
-
-  /// No description provided for @lifeMapHouseThemes3.
-  ///
-  /// In en, this message translates to:
-  /// **'Siblings • Skills • Communication'**
-  String get lifeMapHouseThemes3;
-
-  /// No description provided for @lifeMapHouseName4.
-  ///
-  /// In en, this message translates to:
-  /// **'Home House'**
-  String get lifeMapHouseName4;
-
-  /// No description provided for @lifeMapHouseThemes4.
-  ///
-  /// In en, this message translates to:
-  /// **'Home • Mother • Inner Peace'**
-  String get lifeMapHouseThemes4;
-
-  /// No description provided for @lifeMapHouseName5.
-  ///
-  /// In en, this message translates to:
-  /// **'Creativity House'**
-  String get lifeMapHouseName5;
-
-  /// No description provided for @lifeMapHouseThemes5.
-  ///
-  /// In en, this message translates to:
-  /// **'Love • Children • Creativity'**
-  String get lifeMapHouseThemes5;
-
-  /// No description provided for @lifeMapHouseName6.
-  ///
-  /// In en, this message translates to:
-  /// **'Service House'**
-  String get lifeMapHouseName6;
-
-  /// No description provided for @lifeMapHouseThemes6.
-  ///
-  /// In en, this message translates to:
-  /// **'Health • Work • Daily Routine'**
-  String get lifeMapHouseThemes6;
-
-  /// No description provided for @lifeMapHouseName7.
-  ///
-  /// In en, this message translates to:
-  /// **'Partnership House'**
-  String get lifeMapHouseName7;
-
-  /// No description provided for @lifeMapHouseThemes7.
-  ///
-  /// In en, this message translates to:
-  /// **'Marriage • Business • Partnerships'**
-  String get lifeMapHouseThemes7;
-
-  /// No description provided for @lifeMapHouseName8.
-  ///
-  /// In en, this message translates to:
-  /// **'Transformation House'**
-  String get lifeMapHouseName8;
-
-  /// No description provided for @lifeMapHouseThemes8.
-  ///
-  /// In en, this message translates to:
-  /// **'Secrets • Rebirth • Shared Wealth'**
-  String get lifeMapHouseThemes8;
-
-  /// No description provided for @lifeMapHouseName9.
-  ///
-  /// In en, this message translates to:
-  /// **'Fortune House'**
-  String get lifeMapHouseName9;
-
-  /// No description provided for @lifeMapHouseThemes9.
-  ///
-  /// In en, this message translates to:
-  /// **'Dharma • Travel • Spirituality'**
-  String get lifeMapHouseThemes9;
-
-  /// No description provided for @lifeMapHouseName10.
-  ///
-  /// In en, this message translates to:
-  /// **'Career House'**
-  String get lifeMapHouseName10;
-
-  /// No description provided for @lifeMapHouseThemes10.
-  ///
-  /// In en, this message translates to:
-  /// **'Career • Status • Reputation'**
-  String get lifeMapHouseThemes10;
-
-  /// No description provided for @lifeMapHouseName11.
-  ///
-  /// In en, this message translates to:
-  /// **'Gains House'**
-  String get lifeMapHouseName11;
-
-  /// No description provided for @lifeMapHouseThemes11.
-  ///
-  /// In en, this message translates to:
-  /// **'Friends • Goals • Success'**
-  String get lifeMapHouseThemes11;
-
-  /// No description provided for @lifeMapHouseName12.
-  ///
-  /// In en, this message translates to:
-  /// **'Liberation House'**
-  String get lifeMapHouseName12;
-
-  /// No description provided for @lifeMapHouseThemes12.
-  ///
-  /// In en, this message translates to:
-  /// **'Solitude • Spiritual Growth • Letting Go'**
-  String get lifeMapHouseThemes12;
-
   /// Accessibility label of the chart-house bottom sheet close control
   ///
   /// In en, this message translates to:
   /// **'Close'**
   String get lifeMapTableClose;
+
+  /// No description provided for @lifeMapChartEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No chart details are available yet.'**
+  String get lifeMapChartEmpty;
+
+  /// No description provided for @lifeMapChartFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load your chart details.'**
+  String get lifeMapChartFailure;
+
+  /// Fallback shown when a chart house has no title or meaning.
+  ///
+  /// In en, this message translates to:
+  /// **'—'**
+  String get lifeMapChartValueUnavailable;
 
   /// Overview tab of the Life Map
   ///

@@ -822,80 +822,16 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get lifeMapHouseName1 => 'Cung Mọc (Lagna)';
-
-  @override
-  String get lifeMapHouseThemes1 => 'Bản sắc • Ngoại hình • Đường đời';
-
-  @override
-  String get lifeMapHouseName2 => 'Nhà Tài Lộc';
-
-  @override
-  String get lifeMapHouseThemes2 => 'Tiền bạc • Gia đình • Lời nói';
-
-  @override
-  String get lifeMapHouseName3 => 'Nhà Giao Tiếp';
-
-  @override
-  String get lifeMapHouseThemes3 => 'Anh chị em • Kỹ năng • Giao tiếp';
-
-  @override
-  String get lifeMapHouseName4 => 'Nhà Gia Đình';
-
-  @override
-  String get lifeMapHouseThemes4 => 'Mái ấm • Mẹ • Bình yên nội tâm';
-
-  @override
-  String get lifeMapHouseName5 => 'Nhà Sáng Tạo';
-
-  @override
-  String get lifeMapHouseThemes5 => 'Tình yêu • Con cái • Sáng tạo';
-
-  @override
-  String get lifeMapHouseName6 => 'Nhà Phục Vụ';
-
-  @override
-  String get lifeMapHouseThemes6 => 'Sức khỏe • Công việc • Nếp sống';
-
-  @override
-  String get lifeMapHouseName7 => 'Nhà Quan Hệ';
-
-  @override
-  String get lifeMapHouseThemes7 => 'Hôn nhân • Kinh doanh • Hợp tác';
-
-  @override
-  String get lifeMapHouseName8 => 'Nhà Chuyển Hóa';
-
-  @override
-  String get lifeMapHouseThemes8 => 'Bí mật • Tái sinh • Tài sản chung';
-
-  @override
-  String get lifeMapHouseName9 => 'Nhà May Mắn';
-
-  @override
-  String get lifeMapHouseThemes9 => 'Đạo lý • Du lịch • Tâm linh';
-
-  @override
-  String get lifeMapHouseName10 => 'Nhà Sự Nghiệp';
-
-  @override
-  String get lifeMapHouseThemes10 => 'Sự nghiệp • Vị thế • Danh tiếng';
-
-  @override
-  String get lifeMapHouseName11 => 'Nhà Thành Tựu';
-
-  @override
-  String get lifeMapHouseThemes11 => 'Bạn bè • Mục tiêu • Thành công';
-
-  @override
-  String get lifeMapHouseName12 => 'Nhà Giải Thoát';
-
-  @override
-  String get lifeMapHouseThemes12 =>
-      'Một mình • Trưởng thành tâm linh • Buông bỏ';
-
-  @override
   String get lifeMapTableClose => 'Đóng';
+
+  @override
+  String get lifeMapChartEmpty => 'Chưa có dữ liệu chi tiết lá số.';
+
+  @override
+  String get lifeMapChartFailure => 'Không thể tải chi tiết lá số.';
+
+  @override
+  String get lifeMapChartValueUnavailable => '—';
 
   @override
   String get overview => 'Tổng quan';

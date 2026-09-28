@@ -134,7 +134,7 @@ class _AppSearchFieldState extends State<AppSearchField> {
     final colors = context.appColors;
     final typography = AppTypography.of(context);
     final textStyle = typography.body.compact.copyWith(
-      color: colors.text.primary.withValues(alpha: 0.5),
+      color: colors.text.primary,
       fontSize: 14.sp,
       height: 20 / 14,
     );

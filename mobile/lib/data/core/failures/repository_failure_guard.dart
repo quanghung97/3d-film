@@ -46,11 +46,13 @@ AppFailure _logged(Object error, StackTrace stackTrace) {
   // The redacted logging boundary: the diagnostic detail is recorded here and
   // nowhere else. The kind/code pair identifies the wire condition without
   // echoing a response body, so nothing user-supplied or secret is written.
-  appTalker.warning(
-    'Repository failure ${failure.reason.name} '
-    '(kind: ${exception.kind.name}, status: ${exception.errorCode})',
-    error,
-    stackTrace,
-  );
+  if (!failure.isCancelled) {
+    appTalker.warning(
+      'Repository failure ${failure.reason.name} '
+      '(kind: ${exception.kind.name}, status: ${exception.errorCode})',
+      error,
+      stackTrace,
+    );
+  }
   return failure;
 }

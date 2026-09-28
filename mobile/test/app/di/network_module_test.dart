@@ -28,6 +28,22 @@ void main() {
       expect(filter(RequestOptions(path: '/notifications')), isTrue);
       expect(filter(RequestOptions(path: '/journal/entries')), isFalse);
     });
+
+    test('debug logger filters expected cancelled request errors', () {
+      final dio = _mainDio(debugDiagnosticsEnabled: true);
+      final logger = dio.interceptors.whereType<TalkerDioLogger>().single;
+      final filter = logger.settings.errorFilter!;
+
+      expect(
+        filter(
+          DioException(
+            requestOptions: RequestOptions(path: '/notifications'),
+            type: DioExceptionType.cancel,
+          ),
+        ),
+        isFalse,
+      );
+    });
   });
 }
 

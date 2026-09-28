@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -50,7 +51,7 @@ class InterpretationDeepDiveBloc
     InterpretationDeepDiveStarted event,
     Emitter<InterpretationDeepDiveState> emit,
   ) async {
-    if (!event.isRetry && (state.isBusy || state.hasData )) {
+    if (!event.isRetry && (state.isBusy || state.hasData)) {
       return;
     }
 
@@ -174,7 +175,7 @@ class InterpretationDeepDiveBloc
       return;
     }
 
-    if (kDebugMode) {
+    if (kDebugMode && !_isCancelled(event.error)) {
       appTalker.debug(
         '[Interpretation SSE] stream failed: '
         '${event.error.runtimeType}',
@@ -195,9 +196,12 @@ class InterpretationDeepDiveBloc
   ///
   /// The SSE data source already classified anything it raised; a fault from
   /// elsewhere on the stream has no business reason to report.
-  static AppFailure _asFailure(Object error) => error is AppFailure
-      ? error
-      : const AppFailure(AppFailureReason.unknown);
+  static AppFailure _asFailure(Object error) =>
+      error is AppFailure ? error : const AppFailure(AppFailureReason.unknown);
+
+  static bool _isCancelled(Object error) =>
+      (error is AppFailure && error.isCancelled) ||
+      error is DioException && error.type == DioExceptionType.cancel;
 
   Future<void> _cancelStream() async {
     final subscription = _streamSubscription;
@@ -228,8 +232,8 @@ class InterpretationDeepDiveBloc
         parameters: {
           AnalyticsParam.domain: interpretation.domain.analyticsValue,
           AnalyticsParam.period: interpretation.timeScope.analyticsValue,
-          AnalyticsParam.style: interpretation.interpretationStyle
-              .analyticsValue,
+          AnalyticsParam.style:
+              interpretation.interpretationStyle.analyticsValue,
         },
       ),
     );

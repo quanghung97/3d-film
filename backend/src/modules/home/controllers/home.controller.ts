@@ -16,6 +16,7 @@ import {
   TransitNewsEventsQueryDto,
   TransitNewsLatestQueryDto,
   TransitNewsLatestResponseDto,
+  LifeMapChartResponseDto,
 } from '../dto';
 
 /**
@@ -104,5 +105,22 @@ export class HomeController {
   @ApiResponse({ status: 200, description: 'array of { key, locked }' })
   async getTabs(@CurrentUserId() userId: string) {
     return this.homeService.getTabs(userId);
+  }
+
+  @Get('home/lifemap/chart')
+  @ApiOperation({
+    summary: "Get the authenticated user's stored Life Map chart",
+  })
+  @ApiResponse({
+    status: 200,
+    type: LifeMapChartResponseDto,
+    description:
+      '{ chartResult } — chartResult is null when no stored chart is available',
+  })
+  @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
+  getLifeMapChart(
+    @CurrentUserId() userId: string,
+  ): Promise<LifeMapChartResponseDto> {
+    return this.homeService.getLifeMapChart(userId);
   }
 }

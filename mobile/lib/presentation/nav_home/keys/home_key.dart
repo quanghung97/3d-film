@@ -35,6 +35,10 @@ abstract final class HomeKey {
     'home.lifeMap.tableScrollable',
   );
   static const lifeMapTable = ValueKey<String>('home.lifeMap.table');
+  static const lifeMapChartStatusMessage = ValueKey<String>(
+    'home.lifeMap.chartStatusMessage',
+  );
+  static const lifeMapChartRetry = ValueKey<String>('home.lifeMap.chartRetry');
   static ValueKey<String> lifeMapHouse(int number) =>
       ValueKey<String>('home.lifeMap.house.$number');
   static ValueKey<String> lifeMapHouseName(int number) =>
