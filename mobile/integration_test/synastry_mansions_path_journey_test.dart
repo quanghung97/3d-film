@@ -1,0 +1,136 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:lifelight/common/widgets/keys/app_parchment_sheet_key.dart';
+import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
+import 'package:lifelight/presentation/synastry/widgets/synastry_dasha_timeline_card.dart';
+
+/// Covers the timeline-to-parchment journey on a device/emulator: a period
+/// opens its detail state and a year opens every period in that year.
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('opens period and year Mansions Path detail sheets', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (_, _) => MaterialApp(
+          theme: AppTheme.western,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(
+            body: SynastryDashaTimelineCard(timeline: _timeline),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    await tester.tap(find.byKey(SynastryKey.readingDashaMarker('2027-01-01')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(SynastryKey.readingDashaDetailSheet), findsOneWidget);
+    expect(
+      find.byKey(SynastryKey.readingDashaSheetPoint('2027-01-01')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(AppParchmentSheetKey.closeButton));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(SynastryKey.readingDashaAxisTick(2026)));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(SynastryKey.readingDashaSheetPoint('2026-01-01')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(SynastryKey.readingDashaSheetPoint('2026-06-01')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(SynastryKey.readingDashaSheetPoint('2027-01-01')),
+      findsNothing,
+    );
+  });
+}
+
+const _timeline = SynastryDashaTimeline(
+  windowPreset: SynastryWindowPreset.threeYears,
+  granularity: SynastryDashaGranularity.year,
+  anchorDate: '2027-01-01',
+  from: '2026-01-01',
+  to: '2028-01-01',
+  points: [
+    SynastryDashaPoint(
+      startDate: '2026-01-01',
+      endDate: '2026-03-31',
+      representativeDate: '2026-01-01',
+      mahaLordA: 'Jupiter',
+      antarLordA: 'Venus',
+      pratyantarLordA: 'Mercury',
+      mahaLordB: 'Saturn',
+      antarLordB: 'Mars',
+      pratyantarLordB: 'Moon',
+      tag: SynastryDashaTag.supportive,
+      score: 5,
+      signals: SynastryDashaSignals(
+        relationship: 'friend',
+        strength: 'moderate',
+        varga: 'D9',
+      ),
+    ),
+    SynastryDashaPoint(
+      startDate: '2026-06-01',
+      endDate: '2026-08-31',
+      representativeDate: '2026-06-01',
+      mahaLordA: 'Jupiter',
+      antarLordA: 'Venus',
+      pratyantarLordA: 'Mercury',
+      mahaLordB: 'Saturn',
+      antarLordB: 'Mars',
+      pratyantarLordB: 'Moon',
+      tag: SynastryDashaTag.neutral,
+      score: 3,
+      signals: SynastryDashaSignals(
+        relationship: 'neutral',
+        strength: 'moderate',
+        varga: 'D9',
+      ),
+    ),
+    SynastryDashaPoint(
+      startDate: '2027-01-01',
+      endDate: '2027-03-31',
+      representativeDate: '2027-01-01',
+      mahaLordA: 'Jupiter',
+      antarLordA: 'Venus',
+      pratyantarLordA: 'Mercury',
+      mahaLordB: 'Saturn',
+      antarLordB: 'Mars',
+      pratyantarLordB: 'Moon',
+      tag: SynastryDashaTag.caution,
+      score: 1,
+      signals: SynastryDashaSignals(
+        relationship: 'enemy',
+        strength: 'moderate',
+        varga: 'D9',
+      ),
+      events: [
+        SynastryDashaEvent(
+          kind: SynastryDashaEventKind.ingress,
+          planet: 'Jupiter',
+          occursAtUtc: '2027-01-02T00:00:00Z',
+          detail: 'Communication may feel challenging',
+        ),
+      ],
+    ),
+  ],
+);

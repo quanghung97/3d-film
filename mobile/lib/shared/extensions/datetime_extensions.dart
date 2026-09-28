@@ -25,6 +25,9 @@ extension DateTimeX on DateTime {
     return '$d/$m/$y';
   }
 
+  /// This date as `dd-MM-yyyy`, used by the lunar-mansion period cards.
+  String get toDDMMYYYYHyphen => DateFormat('dd-MM-yyyy').format(this);
+
   /// This time-of-day as 24h `HH:mm`, e.g. `DateTime(..., 9, 7)` → `"09:07"`.
   String get toHHMM => '${hour.toTwoDigits}:${minute.toTwoDigits}';
 
@@ -94,7 +97,6 @@ extension TimeOfDayX on TimeOfDay {
   }
 
   /// Converts a [TimeOfDay] to a [DateTime] on the current date.
-  
 }
 
 /// Inclusive last (month, day) of each sign's tropical span, in calendar order.

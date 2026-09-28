@@ -1963,7 +1963,7 @@
   "synastryResultSealedTitle": "Chạm để mở luận giải của bạn",
   "synastryResultSealedSubtitle": "Khám phá điều các vì sao tiết lộ về sự kết nối giữa hai bạn.",
   "synastryResultOpenErrorTitle": "Không thể mở thư này.",
-  "synastryReadingScreenTitle": "Lời hồi đáp Tương hợp",
+  "synastryReadingScreenTitle": "Thư Tương hợp",
   "synastryReadingTabOverview": "Tổng quan",
   "synastryReadingTabScore": "Điểm tương hợp",
   "synastryReadingHighlightsHeading": "Điểm nhấn phân tích",
@@ -1983,6 +1983,31 @@
   "synastryDashaTagSupportive": "Thuận lợi",
   "synastryDashaTagNeutral": "Trung tính",
   "synastryDashaTagCaution": "Lưu ý",
+  "synastryDashaJourneyThisYear": "Hành trình tương hợp của bạn trong năm nay",
+  "@synastryDashaJourneyThisYear": {
+    "description": "Tiêu đề F-08 cho sheet chi tiết một năm hoặc một giai đoạn Mặt Trăng"
+  },
+  "synastryDashaLevelMajor": "Đại vận",
+  "@synastryDashaLevelMajor": {
+    "description": "Nhãn F-08 cho cấp maha dasha"
+  },
+  "synastryDashaLevelSub": "Tiểu vận",
+  "@synastryDashaLevelSub": {
+    "description": "Nhãn F-08 cho cấp antar dasha"
+  },
+  "synastryDashaLevelSubSub": "Tiểu tiểu vận",
+  "@synastryDashaLevelSubSub": {
+    "description": "Nhãn F-08 cho cấp pratyantar dasha"
+  },
+  "synastryDashaEventsCount": "{count, plural, =1 {1 sự kiện} other {{count} sự kiện}}",
+  "@synastryDashaEventsCount": {
+    "description": "Số lượng giai đoạn trong một nhóm F-08",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "synastryConjunctionStrengthExact": "Hấp lực cực mạnh",
   "synastryConjunctionStrengthStrong": "Ngưỡng mộ sâu sắc",
   "synastryConjunctionStrengthModerate": "Trợ lực hành động",

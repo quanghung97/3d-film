@@ -4530,6 +4530,36 @@ abstract class AppLocalizations {
   /// **'Caution'**
   String get synastryDashaTagCaution;
 
+  /// F-08 title for a selected lunar-mansion year or period detail sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Your relationship journey this year'**
+  String get synastryDashaJourneyThisYear;
+
+  /// F-08 label for the maha dasha level
+  ///
+  /// In en, this message translates to:
+  /// **'Major'**
+  String get synastryDashaLevelMajor;
+
+  /// F-08 label for the antar dasha level
+  ///
+  /// In en, this message translates to:
+  /// **'Sub'**
+  String get synastryDashaLevelSub;
+
+  /// F-08 label for the pratyantar dasha level
+  ///
+  /// In en, this message translates to:
+  /// **'Sub-sub'**
+  String get synastryDashaLevelSubSub;
+
+  /// F-08 category count for lunar-mansion periods
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 event} other {{count} events}}'**
+  String synastryDashaEventsCount(int count);
+
   /// F-07a strength phrase for a tight conjunction under 1 degree of orb
   ///
   /// In en, this message translates to:

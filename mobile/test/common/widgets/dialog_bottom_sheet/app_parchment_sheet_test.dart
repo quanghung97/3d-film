@@ -99,6 +99,43 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('keeps a fixed header outside the scrollable body', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _harness(
+        AppParchmentSheet(
+          onClose: _noop,
+          fixedHeader: const Text('Pinned header', key: Key('test.header')),
+          child: Column(
+            children: [
+              for (var i = 0; i < 40; i++)
+                SizedBox(height: 40, child: Text('Body row $i')),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final headerTop = tester
+        .getTopLeft(find.byKey(const Key('test.header')))
+        .dy;
+    final bodyTop = tester.getTopLeft(find.text('Body row 0')).dy;
+    await tester.drag(
+      find.byKey(AppParchmentSheetKey.scrollable),
+      const Offset(0, -300),
+    );
+    await tester.pump();
+
+    expect(
+      tester.getTopLeft(find.byKey(const Key('test.header'))).dy,
+      headerTop,
+    );
+    expect(tester.getTopLeft(find.text('Body row 0')).dy, lessThan(bodyTop));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('holds its shape with near-empty content', (tester) async {
     await tester.pumpWidget(
       _harness(

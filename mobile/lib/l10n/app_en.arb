@@ -2781,6 +2781,31 @@
   "@synastryDashaTagCaution": {
     "description": "F-07b legend label for SynastryDashaTag.caution periods"
   },
+  "synastryDashaJourneyThisYear": "Your relationship journey this year",
+  "@synastryDashaJourneyThisYear": {
+    "description": "F-08 title for a selected lunar-mansion year or period detail sheet"
+  },
+  "synastryDashaLevelMajor": "Major",
+  "@synastryDashaLevelMajor": {
+    "description": "F-08 label for the maha dasha level"
+  },
+  "synastryDashaLevelSub": "Sub",
+  "@synastryDashaLevelSub": {
+    "description": "F-08 label for the antar dasha level"
+  },
+  "synastryDashaLevelSubSub": "Sub-sub",
+  "@synastryDashaLevelSubSub": {
+    "description": "F-08 label for the pratyantar dasha level"
+  },
+  "synastryDashaEventsCount": "{count, plural, =1 {1 event} other {{count} events}}",
+  "@synastryDashaEventsCount": {
+    "description": "F-08 category count for lunar-mansion periods",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "synastryConjunctionStrengthExact": "Exceptionally strong",
   "@synastryConjunctionStrengthExact": {
     "description": "F-07a strength phrase for a tight conjunction under 1 degree of orb"

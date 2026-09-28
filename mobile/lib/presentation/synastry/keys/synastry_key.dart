@@ -171,6 +171,24 @@ abstract final class SynastryKey {
   static const readingDashaTimelineLegend = ValueKey<String>(
     'synastry.readingDashaTimelineLegend',
   );
+  static const readingDashaDetailSheet = ValueKey<String>(
+    'synastry.readingDashaDetailSheet',
+  );
+  static const readingDashaSheetTitle = ValueKey<String>(
+    'synastry.readingDashaSheetTitle',
+  );
+  static const readingDashaSheetYearRibbon = ValueKey<String>(
+    'synastry.readingDashaSheetYearRibbon',
+  );
+
+  static ValueKey<String> readingDashaSheetPoint(String representativeDate) =>
+      ValueKey<String>('synastry.readingDashaSheetPoint.$representativeDate');
+
+  static ValueKey<String> readingDashaSheetCategory(String tag) =>
+      ValueKey<String>('synastry.readingDashaSheetCategory.$tag');
+
+  static ValueKey<String> readingDashaSheetConnector(String tag) =>
+      ValueKey<String>('synastry.readingDashaSheetConnector.$tag');
 
   /// One Ashta Koota score card, keyed by the backend-provided factor name
   /// (stable, never localized — see [SynastryKootaScore.factor]).
@@ -204,7 +222,7 @@ abstract final class SynastryKey {
   static ValueKey<String> readingTightConjunctionStrength(String pairId) =>
       ValueKey<String>('synastry.readingTightConjunctionStrength.$pairId');
 
-  /// One plotted dasha period marker, keyed by its representative date.
+  /// One plotted dasha year/tag marker, keyed by its first representative date.
   static ValueKey<String> readingDashaMarker(String representativeDate) =>
       ValueKey<String>('synastry.readingDashaMarker.$representativeDate');
 

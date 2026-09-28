@@ -2695,6 +2695,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get synastryDashaTagCaution => 'Caution';
 
   @override
+  String get synastryDashaJourneyThisYear =>
+      'Your relationship journey this year';
+
+  @override
+  String get synastryDashaLevelMajor => 'Major';
+
+  @override
+  String get synastryDashaLevelSub => 'Sub';
+
+  @override
+  String get synastryDashaLevelSubSub => 'Sub-sub';
+
+  @override
+  String synastryDashaEventsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count events',
+      one: '1 event',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get synastryConjunctionStrengthExact => 'Exceptionally strong';
 
   @override

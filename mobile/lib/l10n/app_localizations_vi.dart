@@ -2619,7 +2619,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get synastryResultOpenErrorTitle => 'Không thể mở thư này.';
 
   @override
-  String get synastryReadingScreenTitle => 'Lời hồi đáp Tương hợp';
+  String get synastryReadingScreenTitle => 'Thư Tương hợp';
 
   @override
   String get synastryReadingTabOverview => 'Tổng quan';
@@ -2691,6 +2691,30 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get synastryDashaTagCaution => 'Lưu ý';
+
+  @override
+  String get synastryDashaJourneyThisYear =>
+      'Hành trình tương hợp của bạn trong năm nay';
+
+  @override
+  String get synastryDashaLevelMajor => 'Đại vận';
+
+  @override
+  String get synastryDashaLevelSub => 'Tiểu vận';
+
+  @override
+  String get synastryDashaLevelSubSub => 'Tiểu tiểu vận';
+
+  @override
+  String synastryDashaEventsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sự kiện',
+      one: '1 sự kiện',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get synastryConjunctionStrengthExact => 'Hấp lực cực mạnh';

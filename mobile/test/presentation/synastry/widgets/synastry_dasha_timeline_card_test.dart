@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/common/widgets/curved_ribbon_caption.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
@@ -12,7 +13,7 @@ import 'package:lifelight/presentation/synastry/widgets/synastry_dasha_timeline_
 /// `AppDialogBg`.
 void main() {
   testWidgets(
-    'renders one marker per point, on the lane matching its tag, using the '
+    'renders one marker per year/tag group, on the lane matching its tag, using the '
     'asset for that tag',
     (tester) async {
       await _pump(tester, _threeTagTimeline());
@@ -450,6 +451,245 @@ void main() {
       expect(endMarker.right, lessThanOrEqualTo(canvas.right));
     },
   );
+
+  testWidgets('tapping a type marker opens its detail sheet', (tester) async {
+    final timeline = SynastryDashaTimeline(
+      windowPreset: SynastryWindowPreset.threeYears,
+      granularity: SynastryDashaGranularity.year,
+      anchorDate: '2027-01-01',
+      from: '2026-01-01',
+      to: '2028-01-01',
+      points: [
+        _point(
+          date: '2027-01-01',
+          tag: SynastryDashaTag.supportive,
+          eventDensity: 4,
+          events: const [
+            SynastryDashaEvent(
+              kind: SynastryDashaEventKind.ingress,
+              planet: 'Jupiter',
+              occursAtUtc: '2027-01-02T00:00:00Z',
+              detail: 'A period of deeper connection',
+            ),
+            SynastryDashaEvent(
+              kind: SynastryDashaEventKind.aspect,
+              planet: 'Venus',
+              occursAtUtc: '2027-01-03T00:00:00Z',
+              detail: 'Shared growth & understanding',
+            ),
+          ],
+        ),
+      ],
+    );
+
+    await _pump(tester, timeline);
+
+    await tester.tap(find.byKey(SynastryKey.readingDashaMarker('2027-01-01')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(SynastryKey.readingDashaDetailSheet), findsOneWidget);
+    expect(find.byKey(SynastryKey.readingDashaSheetTitle), findsOneWidget);
+    expect(find.byType(CurvedRibbonCaption), findsOneWidget);
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(
+              SynastryKey.readingDashaSheetCategory(
+                SynastryDashaTag.supportive.name,
+              ),
+            ),
+          )
+          .data,
+      'Favorable (1 event)',
+    );
+    expect(
+      find.byKey(SynastryKey.readingDashaSheetPoint('2027-01-01')),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'A: Major: Jupiter - Sub: Venus - Sub-sub: Mercury\n'
+        'B: Major: Saturn - Sub: Mars - Sub-sub: Moon',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('A period of deeper connection'), findsOneWidget);
+    expect(find.text('Shared growth & understanding'), findsOneWidget);
+  });
+
+  testWidgets(
+    'tapping a tag marker opens every period with that tag in the year',
+    (tester) async {
+      await _pump(
+        tester,
+        SynastryDashaTimeline(
+          windowPreset: SynastryWindowPreset.threeYears,
+          granularity: SynastryDashaGranularity.year,
+          anchorDate: '2027-01-01',
+          from: '2026-01-01',
+          to: '2028-01-01',
+          points: [
+            _point(date: '2027-01-01', tag: SynastryDashaTag.neutral),
+            _point(date: '2027-06-01', tag: SynastryDashaTag.neutral),
+            _point(date: '2027-09-01', tag: SynastryDashaTag.caution),
+          ],
+        ),
+      );
+
+      expect(
+        find.byKey(SynastryKey.readingDashaMarker('2027-01-01')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(SynastryKey.readingDashaMarker('2027-06-01')),
+        findsNothing,
+      );
+
+      await tester.tap(
+        find.byKey(SynastryKey.readingDashaMarker('2027-01-01')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(
+                SynastryKey.readingDashaSheetCategory(
+                  SynastryDashaTag.neutral.name,
+                ),
+              ),
+            )
+            .data,
+        'Neutral (2 events)',
+      );
+      expect(
+        find.byKey(SynastryKey.readingDashaSheetPoint('2027-01-01')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(SynastryKey.readingDashaSheetPoint('2027-06-01')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(SynastryKey.readingDashaSheetPoint('2027-09-01')),
+        findsNothing,
+      );
+    },
+  );
+
+  testWidgets('tapping a year opens every period in that year', (tester) async {
+    await _pump(
+      tester,
+      SynastryDashaTimeline(
+        windowPreset: SynastryWindowPreset.threeYears,
+        granularity: SynastryDashaGranularity.year,
+        anchorDate: '2027-01-01',
+        from: '2026-01-01',
+        to: '2028-01-01',
+        points: [
+          _point(
+            date: '2026-01-01',
+            tag: SynastryDashaTag.supportive,
+            eventDensity: 3,
+          ),
+          _point(
+            date: '2026-06-01',
+            tag: SynastryDashaTag.supportive,
+            eventDensity: 5,
+          ),
+          _point(
+            date: '2027-01-01',
+            tag: SynastryDashaTag.caution,
+            eventDensity: 7,
+          ),
+        ],
+      ),
+    );
+
+    await tester.tap(find.byKey(SynastryKey.readingDashaAxisTick(2026)));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(SynastryKey.readingDashaDetailSheet), findsOneWidget);
+    expect(find.byType(CurvedRibbonCaption), findsOneWidget);
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(
+              SynastryKey.readingDashaSheetCategory(
+                SynastryDashaTag.supportive.name,
+              ),
+            ),
+          )
+          .data,
+      'Favorable (2 events)',
+    );
+    expect(
+      find.byKey(
+        SynastryKey.readingDashaSheetConnector(
+          SynastryDashaTag.supportive.name,
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(SynastryKey.readingDashaSheetPoint('2026-01-01')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(SynastryKey.readingDashaSheetPoint('2026-06-01')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(SynastryKey.readingDashaSheetPoint('2027-01-01')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('counts rendered period items without the ICU placeholder', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      SynastryDashaTimeline(
+        windowPreset: SynastryWindowPreset.threeYears,
+        granularity: SynastryDashaGranularity.year,
+        anchorDate: '2027-01-01',
+        from: '2027-01-01',
+        to: '2027-01-01',
+        points: [
+          _point(
+            date: '2027-01-01',
+            tag: SynastryDashaTag.supportive,
+            eventDensity: 7,
+          ),
+        ],
+      ),
+      locale: const Locale('vi'),
+    );
+
+    await tester.tap(find.byKey(SynastryKey.readingDashaMarker('2027-01-01')));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(
+              SynastryKey.readingDashaSheetCategory(
+                SynastryDashaTag.supportive.name,
+              ),
+            ),
+          )
+          .data,
+      'Thuận lợi (1 sự kiện)',
+    );
+    expect(
+      find.text(
+        'A: Đại vận: Jupiter - Tiểu vận: Venus - Tiểu tiểu vận: Mercury\n'
+        'B: Đại vận: Saturn - Tiểu vận: Mars - Tiểu tiểu vận: Moon',
+      ),
+      findsOneWidget,
+    );
+  });
 }
 
 SynastryDashaTimeline _threeTagTimeline() => SynastryDashaTimeline(
@@ -468,6 +708,8 @@ SynastryDashaTimeline _threeTagTimeline() => SynastryDashaTimeline(
 SynastryDashaPoint _point({
   required String date,
   required SynastryDashaTag tag,
+  int? eventDensity,
+  List<SynastryDashaEvent>? events,
 }) => SynastryDashaPoint(
   startDate: date,
   endDate: date,
@@ -480,11 +722,13 @@ SynastryDashaPoint _point({
   pratyantarLordB: 'Moon',
   tag: tag,
   score: 5,
-  signals: const SynastryDashaSignals(
+  signals: SynastryDashaSignals(
     relationship: 'friend',
     strength: 'moderate',
     varga: 'D9',
+    eventDensity: eventDensity,
   ),
+  events: events,
 );
 
 /// The "now" indicator is painted by `_DashaChartPainter`, a private class
@@ -501,7 +745,11 @@ double? _indicatorX(WidgetTester tester) {
   return (customPaint.painter as dynamic).indicatorX as double?;
 }
 
-Future<void> _pump(WidgetTester tester, SynastryDashaTimeline timeline) async {
+Future<void> _pump(
+  WidgetTester tester,
+  SynastryDashaTimeline timeline, {
+  Locale locale = const Locale('en'),
+}) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
@@ -510,7 +758,7 @@ Future<void> _pump(WidgetTester tester, SynastryDashaTimeline timeline) async {
       designSize: const Size(390, 844),
       builder: (_, _) => MaterialApp(
         theme: AppTheme.western,
-        locale: const Locale('en'),
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: SynastryDashaTimelineCard(timeline: timeline)),
