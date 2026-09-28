@@ -41,6 +41,8 @@ export interface CanonicalUserSnapshot {
   last_submitted_checkpoint: string | null;
   next_required_checkpoint: NextRequiredCheckpoint;
   is_pro: boolean;
+  /** Whether the account has a journal PIN configured, without exposing its hash. */
+  has_journal_pin: boolean;
   /**
    * REQ-JOUR-003 — whether The Priest may read journal entries for context.
    * Additive: older clients ignore it. Without it the Profile toggle has no

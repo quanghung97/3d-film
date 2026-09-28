@@ -25,10 +25,10 @@ part 'journal_gate_state.dart';
 ///
 /// ## What "checking" actually does
 ///
-/// It reads the un-gated `GET /journal/pin/status` endpoint. The response
-/// explicitly carries whether a PIN exists, whether the sliding unlock window
-/// is active, and any lockout deadline, so checking the gate never fetches
-/// journal content or relies on error codes from a content endpoint.
+/// A canonical auth user snapshot tells the client whether the account has
+/// ever configured a PIN. For the first-time setup path that avoids an
+/// unnecessary status request. Older snapshots without that additive field
+/// still fall back to the un-gated `GET /journal/pin/status` endpoint.
 @injectable
 class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
   JournalGateBloc(
@@ -60,6 +60,10 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
     JournalGateStarted event,
     Emitter<JournalGateState> emit,
   ) async {
+    if (_authBloc.state.user?.hasJournalPin == false) {
+      emit(const JournalGateNeedSetPin());
+      return;
+    }
     emit(const JournalGateChecking());
     try {
       final status = await _journalRepository.getPinStatus();
@@ -168,6 +172,7 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
       }
       if (emit.isDone) return;
       if (!isReset) {
+        _authBloc.add(const AuthEvent.userUpdated());
         // Activation KPI (`10-event-tracking.md`). A reset replaces an
         // existing PIN, so it is not an activation and deliberately does not
         // fire here.

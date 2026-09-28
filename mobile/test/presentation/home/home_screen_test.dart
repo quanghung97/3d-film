@@ -492,7 +492,18 @@ void main() {
     (tester) async {
       _setViewport(tester);
       final repository = _UnlockedJournalRepository();
-      await tester.pumpWidget(_harness(journalRepository: repository));
+      await tester.pumpWidget(
+        _harness(
+          journalRepository: repository,
+          user: const UserEntity(
+            id: 'journal-user',
+            isNewUser: false,
+            hasCompletedOnboarding: true,
+            language: 'en',
+            hasJournalPin: false,
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(
@@ -508,7 +519,7 @@ void main() {
       expect(find.byKey(NavJournalKey.listScreen), findsNothing);
       expect(repository.getEntriesCalls, 0);
       await tester.pump();
-      expect(repository.getPinStatusCalls, 1);
+      expect(repository.getPinStatusCalls, 0);
       final pinScreen = find.byKey(NavJournalKey.pinScreen);
       expect(pinScreen, findsOneWidget);
       await tester.pump(const Duration(milliseconds: 100));
@@ -738,6 +749,7 @@ Widget _harness({
   ITransitRepository? transitRepository,
   ISynastryRepository? synastryRepository,
 }) {
+  final authBloc = user == null ? TestAuthBloc() : TestAuthBloc(user: user);
   final child = HomePageView(
     initialIndex: initialIndex,
     dependencies: homeDependenciesFixture(
@@ -770,8 +782,7 @@ Widget _harness({
           'test-user',
         )..add(const ConversationListEvent.started()),
         child: BlocProvider<AuthBloc>(
-          create: (_) =>
-              user == null ? TestAuthBloc() : TestAuthBloc(user: user),
+          create: (_) => authBloc,
           // The profile tab listens to the language bloc, so every tab that the
           // page view can reach needs it in scope.
           child: BlocProvider<AppLanguageBloc>(
@@ -791,7 +802,7 @@ Widget _harness({
                     create: (_) => JournalGateBloc(
                       journalRepository ?? _UnlockedJournalRepository(),
                       _UnusedSocialAuthService(),
-                      TestAuthBloc(),
+                      authBloc,
                       FakeAnalyticsService(),
                     ),
                   ),

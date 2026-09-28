@@ -6,6 +6,7 @@ import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/notification/entities/notification_permission_state.dart';
 import 'package:lifelight/domain/notification/entities/device_platform.dart';
 import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
@@ -112,6 +113,68 @@ void main() {
       );
     },
   );
+
+  testWidgets('shows create PIN until the auth user has a journal PIN', (
+    tester,
+  ) async {
+    final cubit = NotificationStatusCubit(
+      _FakeNotificationPermissionManager(
+        NotificationPermissionState.authorized,
+      ),
+      _FakeNotificationRepository(enabled: true),
+    )..load();
+    addTearDown(cubit.close);
+
+    await tester.pumpWidget(
+      _harness(
+        cubit,
+        user: const UserEntity(
+          id: 'user-1',
+          isNewUser: false,
+          hasCompletedOnboarding: true,
+          language: 'en',
+          hasJournalPin: false,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(NavProfileKey.journalPinDescription)).data,
+      'Create PIN',
+    );
+  });
+
+  testWidgets('shows change PIN after the auth user creates a journal PIN', (
+    tester,
+  ) async {
+    final cubit = NotificationStatusCubit(
+      _FakeNotificationPermissionManager(
+        NotificationPermissionState.authorized,
+      ),
+      _FakeNotificationRepository(enabled: true),
+    )..load();
+    addTearDown(cubit.close);
+
+    await tester.pumpWidget(
+      _harness(
+        cubit,
+        user: const UserEntity(
+          id: 'user-1',
+          isNewUser: false,
+          hasCompletedOnboarding: true,
+          language: 'en',
+          hasJournalPin: true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(NavProfileKey.journalPinDescription)).data,
+      'Change PIN',
+    );
+  });
 }
 
 final class _FakeNotificationRepository implements INotificationRepository {
@@ -153,38 +216,42 @@ final class _FakeNotificationRepository implements INotificationRepository {
   Future<void> unregisterDeviceToken(String token) async {}
 }
 
-Widget _harness(NotificationStatusCubit cubit) => ScreenUtilPlusInit(
-  designSize: const Size(390, 844),
-  builder: (context, _) => MaterialApp(
-    navigatorKey: rootNavigatorKey,
-    theme: AppTheme.western,
-    locale: const Locale('en'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: MultiBlocProvider(
-      providers: [
-        BlocProvider<AuthBloc>(create: (_) => TestAuthBloc()),
-        BlocProvider<AppLanguageBloc>(
-          create: (_) =>
-              testAppLanguageBloc()
-                ..add(const AppLanguageEvent.initialRequested()),
-        ),
-        BlocProvider<NotificationStatusCubit>.value(value: cubit),
-      ],
-      child: const Scaffold(
-        body: SingleChildScrollView(
-          child: PreferencesSection(
-            onReadingVoicePressed: _noop,
-            onReadingDepthPressed: _noop,
-            onJournalPinPressed: _noop,
-            onLanguagePressed: _noop,
-            onAstrologySystemPressed: _noop,
+Widget _harness(NotificationStatusCubit cubit, {UserEntity? user}) =>
+    ScreenUtilPlusInit(
+      designSize: const Size(390, 844),
+      builder: (context, _) => MaterialApp(
+        navigatorKey: rootNavigatorKey,
+        theme: AppTheme.western,
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider<AuthBloc>(
+              create: (_) =>
+                  user == null ? TestAuthBloc() : TestAuthBloc(user: user),
+            ),
+            BlocProvider<AppLanguageBloc>(
+              create: (_) =>
+                  testAppLanguageBloc()
+                    ..add(const AppLanguageEvent.initialRequested()),
+            ),
+            BlocProvider<NotificationStatusCubit>.value(value: cubit),
+          ],
+          child: const Scaffold(
+            body: SingleChildScrollView(
+              child: PreferencesSection(
+                onReadingVoicePressed: _noop,
+                onReadingDepthPressed: _noop,
+                onJournalPinPressed: _noop,
+                onLanguagePressed: _noop,
+                onAstrologySystemPressed: _noop,
+              ),
+            ),
           ),
         ),
       ),
-    ),
-  ),
-);
+    );
 
 void _noop() {}
 

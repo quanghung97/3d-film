@@ -1764,6 +1764,7 @@
   "settingsReadingDepthBalanced": "Cân bằng",
   "onboardingLifeMapDetailLevelDescription": "Chọn mức độ chi tiết tâm linh cho Bản đồ Cuộc đời của bạn",
   "settingsJournalSecurityPinTitle": "Mã PIN bảo mật nhật ký",
+  "settingsJournalSecurityPinCreate": "Tạo mã PIN",
   "settingsJournalSecurityPinChange": "Đổi mã PIN",
   "settingsSubscriptionWalletSectionTitle": "GÓI ĐĂNG KÝ & VÍ",
   "settingsCurrentSubscriptionTitle": "Gói đăng ký hiện tại",

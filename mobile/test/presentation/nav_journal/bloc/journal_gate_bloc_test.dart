@@ -40,6 +40,26 @@ AppFailure _lockedError(DateTime lockedUntil) =>
 void main() {
   group('checking', () {
     test(
+      'uses auth user data to show setup without probing PIN status',
+      () async {
+        final authBloc = await _authenticatedAuthBloc(hasJournalPin: false);
+        addTearDown(authBloc.close);
+        final journalRepository = _FakeJournalRepository(getEntriesError: null);
+        final bloc = _bloc(
+          authBloc: authBloc,
+          journalRepository: journalRepository,
+        );
+        addTearDown(bloc.close);
+
+        bloc.add(const JournalGateEvent.started(requirePin: true));
+        await bloc.stream.firstWhere((s) => s is JournalGateNeedSetPin);
+
+        expect(bloc.state, isA<JournalGateNeedSetPin>());
+        expect(journalRepository.getPinStatusCalls, 0);
+      },
+    );
+
+    test(
       'probe reporting journal_pin_required (VAL-001) goes to needSetPin',
       () async {
         final bloc = _bloc(
@@ -238,6 +258,35 @@ void main() {
       bloc.add(const JournalGateEvent.successAcknowledged());
       await bloc.stream.firstWhere((s) => s is JournalGateUnlocked);
       expect(bloc.state, isA<JournalGateUnlocked>());
+    });
+
+    test('refreshes the authenticated user after creating a PIN', () async {
+      final authBloc = await _authenticatedAuthBloc(
+        hasJournalPin: false,
+        userRepository: _RefreshingUserRepository(),
+      );
+      addTearDown(authBloc.close);
+      final refreshed = authBloc.stream.firstWhere(
+        (state) => state.user?.hasJournalPin == true,
+      );
+      final bloc = _bloc(
+        authBloc: authBloc,
+        journalRepository: _FakeJournalRepository(getEntriesError: null),
+      )..add(const JournalGateEvent.started());
+      addTearDown(bloc.close);
+      await bloc.stream.firstWhere((s) => s is JournalGateNeedSetPin);
+
+      for (final digit in [1, 2, 3, 4, 5, 6]) {
+        bloc.add(JournalGateEvent.digitEntered(digit));
+      }
+      await bloc.stream.firstWhere((s) => s is JournalGateConfirmPin);
+      for (final digit in [1, 2, 3, 4, 5, 6]) {
+        bloc.add(JournalGateEvent.digitEntered(digit));
+      }
+      await bloc.stream.firstWhere((s) => s is JournalGateSuccess);
+      await refreshed;
+
+      expect(authBloc.state.user?.hasJournalPin, isTrue);
     });
 
     test(
@@ -770,16 +819,23 @@ JournalGateBloc _bloc({
   );
 }
 
-AuthBloc _unauthenticatedAuthBloc() => AuthBloc(
-  _UnusedAuthRepository(),
-  LocalAuthSessionStore(_InMemorySecureStore()),
-  _UnusedUserRepository(),
-  _UnusedPaymentRepository(),
-);
+AuthBloc _unauthenticatedAuthBloc({IUserRepository? userRepository}) =>
+    AuthBloc(
+      _UnusedAuthRepository(),
+      LocalAuthSessionStore(_InMemorySecureStore()),
+      userRepository ?? _UnusedUserRepository(),
+      _UnusedPaymentRepository(),
+    );
 
-Future<AuthBloc> _authenticatedAuthBloc({String userId = 'user-1'}) async {
-  final bloc = _unauthenticatedAuthBloc();
-  bloc.add(AuthEvent.loginSucceeded(_userFor(userId)));
+Future<AuthBloc> _authenticatedAuthBloc({
+  String userId = 'user-1',
+  bool? hasJournalPin,
+  IUserRepository? userRepository,
+}) async {
+  final bloc = _unauthenticatedAuthBloc(userRepository: userRepository);
+  bloc.add(
+    AuthEvent.loginSucceeded(_userFor(userId, hasJournalPin: hasJournalPin)),
+  );
   await bloc.stream.firstWhere((s) => s.user?.id == userId);
   return bloc;
 }
@@ -827,12 +883,21 @@ final class _UnusedPaymentRepository implements IPaymentRepository {
   }) => throw UnimplementedError();
 }
 
-UserEntity _userFor(String userId) => UserEntity(
+UserEntity _userFor(String userId, {bool? hasJournalPin}) => UserEntity(
   id: userId,
   isNewUser: false,
   hasCompletedOnboarding: true,
   language: 'en',
+  hasJournalPin: hasJournalPin,
 );
+
+final class _RefreshingUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> fetchMe() async => _userFor('user-1', hasJournalPin: true);
+
+  @override
+  Future<void> deleteAccount() => throw UnimplementedError();
+}
 
 final class _FakeJournalRepository implements IJournalRepository {
   @override

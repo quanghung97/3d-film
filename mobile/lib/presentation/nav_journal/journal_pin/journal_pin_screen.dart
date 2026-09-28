@@ -110,9 +110,9 @@ class JournalPinScreen extends StatelessWidget {
                       fill: AppPinKeyboardFill.elevated,
                       showHint: false,
                     ),
-                    // In-tab, the probe renders the unlock keypad straight away
-                    // while the loading dialog is managed by the listener above.
-                    // The keypad is the whole surface once the probe resolves.
+                    // In-tab, the gate keeps the existing popup surface visible
+                    // while a legacy/existing-PIN status probe is in flight. A
+                    // first-time account skips that probe and renders setup.
                     JournalGateChecking() when inTab => JournalPinEntryView(
                       inTab: inTab,
                       appBarTitle: l10n.journalSecureLedgerTitle,

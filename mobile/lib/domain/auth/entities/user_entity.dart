@@ -79,6 +79,11 @@ abstract class UserEntity with _$UserEntity {
     /// reinstall instead of defaulting to off for a user who opted in.
     @Default(false) bool journalAiOptin,
 
+    /// Whether the account has configured a journal PIN. Null means the
+    /// snapshot predates this additive field, so callers should fall back to
+    /// the journal status endpoint.
+    bool? hasJournalPin,
+
     /// Whether required onboarding consent has been accepted.
     @Default(false) bool consentAccepted,
 

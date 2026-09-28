@@ -59,8 +59,11 @@ class PreferencesSection extends StatelessWidget {
                 ),
                 SettingsTile(
                   title: l10n.settingsJournalSecurityPinTitle,
-                  subtitle: l10n.settingsJournalSecurityPinChange,
+                  subtitle: user.hasJournalPin == false
+                      ? l10n.settingsJournalSecurityPinCreate
+                      : l10n.settingsJournalSecurityPinChange,
                   showDivider: true,
+                  subtitleKey: NavProfileKey.journalPinDescription,
                   onTap: onJournalPinPressed,
                 ),
                 // SettingsTile(

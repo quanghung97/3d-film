@@ -46,6 +46,7 @@ UserLocal _$UserLocalFromJson(Map<String, dynamic> json) => UserLocal(
     json['reading_length'],
   ),
   isPro: json['is_pro'] as bool? ?? false,
+  hasJournalPin: json['has_journal_pin'] as bool?,
   consentAccepted: json['consent_accepted'] as bool? ?? false,
   profileSubmittedAt: json['profile_submitted_at'] == null
       ? null
@@ -87,6 +88,7 @@ Map<String, dynamic> _$UserLocalToJson(UserLocal instance) => <String, dynamic>{
   'reading_voice': _$ReadingVoiceEnumEnumMap[instance.readingVoice],
   'reading_length': _$ReadingDepthEnumEnumMap[instance.readingLength],
   'is_pro': instance.isPro,
+  'has_journal_pin': instance.hasJournalPin,
   'consent_accepted': instance.consentAccepted,
   'profile_submitted_at': instance.profileSubmittedAt?.toIso8601String(),
   'last_submitted_checkpoint':

@@ -2270,6 +2270,7 @@
     "description": "Description for selecting the spiritual detail level of the Life Map generation"
   },
   "settingsJournalSecurityPinTitle": "Journal Security PIN",
+  "settingsJournalSecurityPinCreate": "Create PIN",
   "settingsJournalSecurityPinChange": "Change PIN",
   "settingsSubscriptionWalletSectionTitle": "SUBSCRIPTION & WALLET",
   "settingsCurrentSubscriptionTitle": "Current Subscription",

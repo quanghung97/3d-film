@@ -3521,6 +3521,12 @@ abstract class AppLocalizations {
   /// **'Journal Security PIN'**
   String get settingsJournalSecurityPinTitle;
 
+  /// No description provided for @settingsJournalSecurityPinCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create PIN'**
+  String get settingsJournalSecurityPinCreate;
+
   /// No description provided for @settingsJournalSecurityPinChange.
   ///
   /// In en, this message translates to:

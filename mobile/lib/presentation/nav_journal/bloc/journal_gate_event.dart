@@ -4,12 +4,12 @@ part of 'journal_gate_bloc.dart';
 sealed class JournalGateEvent {
   const JournalGateEvent();
 
-  /// Re-derives the gate state from scratch: checks the local "PIN has been
-  /// set" marker for the signed-in account (never a guarded server call —
-  /// see the class doc on [JournalGateBloc] for why). Dispatch again after
-  /// any global auth-state mutation (e.g. re-auth) instead of resuming a
-  /// cached state.
-  const factory JournalGateEvent.started({bool requirePin}) = JournalGateStarted;
+  /// Re-derives the gate state from scratch: uses the canonical auth snapshot
+  /// when it explicitly says that no PIN exists, and otherwise falls back to
+  /// the journal status endpoint. Dispatch again after any global auth-state
+  /// mutation (e.g. re-auth) instead of resuming a cached state.
+  const factory JournalGateEvent.started({bool requirePin}) =
+      JournalGateStarted;
 
   const factory JournalGateEvent.digitEntered(int digit) =
       JournalGatePinDigitEntered;

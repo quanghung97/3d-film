@@ -111,6 +111,7 @@ describe('UsersService.getMe', () => {
       onboardingCompleted: true,
       preferredInterpretationStyle: 'beginner_friendly',
       preferredInterpretationLength: 'brief',
+      journalPinHash: 'hashed-pin',
     };
     const birthData = {
       ownerUserId: USER_ID,
@@ -182,6 +183,7 @@ describe('UsersService.getMe', () => {
       last_submitted_checkpoint: 'readingLength',
       next_required_checkpoint: null,
       is_pro: true,
+      has_journal_pin: true,
     });
 
     expect(entitlement.isPremium).toHaveBeenCalledWith(USER_ID);
@@ -245,9 +247,10 @@ describe('UsersService.getMe', () => {
         'preferredInterpretationStyle',
         'preferredInterpretationLength',
         // REQ-JOUR-003 consent flag, not a secret: the Profile toggle needs it
-        // to render its own state after a reinstall. The PIN hash below stays
-        // excluded — that is what this spec actually guards.
+        // to render its own state after a reinstall. The hash is read only to
+        // project the safe has_journal_pin boolean below.
         'journalAiOptin',
+        'journalPinHash',
       ],
     });
     expect(birthDataOptions).toEqual({
@@ -260,7 +263,7 @@ describe('UsersService.getMe', () => {
         'longitude',
       ],
     });
-    expect(userOptions.fields).not.toContain('journalPinHash');
+    expect(userOptions.fields).toContain('journalPinHash');
     expect(birthDataOptions.fields).not.toContain('chartResult');
   });
 
@@ -282,6 +285,7 @@ describe('UsersService.getMe', () => {
     const snapshot = await service.getCanonicalSnapshot(USER_ID);
 
     expect(snapshot.journal_ai_optin).toBe(true);
+    expect(snapshot.has_journal_pin).toBe(false);
   });
 
   it('returns empty optional collections and null birth fields before onboarding', async () => {

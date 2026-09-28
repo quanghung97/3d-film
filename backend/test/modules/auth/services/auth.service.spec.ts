@@ -109,6 +109,7 @@ function canonicalSnapshot(
     last_submitted_checkpoint: null,
     next_required_checkpoint: 'profile',
     is_pro: false,
+    has_journal_pin: false,
     ...overrides,
   };
 }

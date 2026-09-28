@@ -2102,6 +2102,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsJournalSecurityPinTitle => 'Journal Security PIN';
 
   @override
+  String get settingsJournalSecurityPinCreate => 'Create PIN';
+
+  @override
   String get settingsJournalSecurityPinChange => 'Change PIN';
 
   @override

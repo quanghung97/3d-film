@@ -36,20 +36,28 @@ import 'package:lifelight/domain/notification/entities/notification_page_entity.
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
+import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_compose/bloc/journal_compose_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
+import 'package:lifelight/presentation/notification/cubit/notification_status_cubit.dart';
+import 'package:lifelight/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
+import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
+import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
+import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 
 import '../test/support/conversation_repository_test_stubs.dart';
 import '../test/support/fake_rectification_repository.dart';
 import '../test/support/fake_transit_repository.dart';
+import '../test/support/home_dependencies_fixture.dart';
 import '../test/support/notification_repository_test_stubs.dart';
 import '../test/core/analytics/fake_analytics_service.dart';
 
@@ -64,6 +72,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   late _JourneyJournalRepository repository;
+  late _JourneyAuthBloc authBloc;
 
   setUp(() async {
     repository = _JourneyJournalRepository();
@@ -73,7 +82,7 @@ void main() {
       () => JournalGateBloc(
         repository,
         _UnusedSocialAuthService(),
-        _JourneyAuthBloc(),
+        authBloc,
         FakeAnalyticsService(),
       ),
     );
@@ -94,10 +103,42 @@ void main() {
     sl.registerFactory<NotificationBadgeCubit>(
       () => NotificationBadgeCubit(_EmptyNotificationRepository()),
     );
+    sl.registerFactory<NotificationStatusCubit>(
+      () => NotificationStatusCubit(
+        GrantedNotificationPermissionManager(),
+        _EmptyNotificationRepository(),
+      ),
+    );
     // The Home tab (index 0) mounts on the way to the journal tab, so it
     // needs its own cubits — this journey never interacts with Home itself.
     sl.registerFactory<HomeTransitBloc>(
       () => HomeTransitBloc(FakeTransitRepository()),
+    );
+    sl.registerFactoryParam<
+      InterpretationDeepDiveBloc,
+      InterpretationDomain,
+      void
+    >(
+      (domain, _) => InterpretationDeepDiveBloc(
+        InertInterpretationRepository(),
+        domain,
+        FakeAnalyticsService(),
+      ),
+    );
+    sl.registerFactory<SynastryWorkflowBloc>(
+      () => SynastryWorkflowBloc(InertSynastryRepository()),
+    );
+    sl.registerFactory<AddressSearchBloc>(
+      () => AddressSearchBloc(InertBirthPlaceRepository()),
+    );
+    sl.registerFactory<UserProfileBloc>(
+      () => UserProfileBloc(_JourneyUserRepository()),
+    );
+    sl.registerFactory<InterpretationPreferencesBloc>(
+      () => InterpretationPreferencesBloc(
+        InertPreferencesRepository(),
+        FakeAnalyticsService(),
+      ),
     );
     sl.registerFactory<RectificationEntryCubit>(
       () => RectificationEntryCubit(FakeRectificationRepository()),
@@ -109,7 +150,7 @@ void main() {
   testWidgets(
     'set-PIN, write an entry, see it in the list, open it, then delete it',
     (tester) async {
-      final authBloc = _JourneyAuthBloc();
+      authBloc = _JourneyAuthBloc();
       final router = buildAppRouter(authBloc);
       addTearDown(authBloc.close);
       addTearDown(router.dispose);
@@ -124,6 +165,7 @@ void main() {
       );
       await _settle(tester);
       expect(find.byKey(NavJournalKey.pinScreen), findsOneWidget);
+      expect(repository.getPinStatusCalls, 0);
 
       // --- G-01/G-02: set a 6-digit PIN, confirm it -----------------------
       for (final digit in [1, 2, 3, 4, 5, 6]) {
@@ -235,6 +277,7 @@ const _user = UserEntity(
   isNewUser: false,
   hasCompletedOnboarding: true,
   language: 'en',
+  hasJournalPin: false,
 );
 
 /// Authenticated from construction, mirroring
@@ -244,7 +287,7 @@ final class _JourneyAuthBloc extends AuthBloc {
     : super(
         _UnusedAuthRepository(),
         LocalAuthSessionStore(_NoopSecureStore()),
-        _UnusedUserRepository(),
+        _JourneyUserRepository(),
         _UnusedPaymentRepository(),
       ) {
     emit(const AuthState.authenticated(_user));
@@ -266,6 +309,7 @@ final class _JourneyJournalRepository implements IJournalRepository {
   Future<void> lock() async {}
 
   bool _pinSet = false;
+  int getPinStatusCalls = 0;
   final List<JournalEntry> entries = [];
   var _nextId = 0;
 
@@ -361,8 +405,9 @@ final class _JourneyJournalRepository implements IJournalRepository {
       throw UnimplementedError();
 
   @override
-  Future<JournalPinStatus> getPinStatus() {
-    throw UnimplementedError();
+  Future<JournalPinStatus> getPinStatus() async {
+    getPinStatusCalls++;
+    return const JournalPinStatus(set: true, unlocked: true);
   }
 
   @override
@@ -372,6 +417,14 @@ final class _JourneyJournalRepository implements IJournalRepository {
   }) {
     throw UnimplementedError();
   }
+}
+
+final class _JourneyUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> fetchMe() async => _user.copyWith(hasJournalPin: true);
+
+  @override
+  Future<void> deleteAccount() => throw UnimplementedError();
 }
 
 final class _NoopSecureStore implements SecureStore {
@@ -398,14 +451,6 @@ final class _UnusedAuthRepository implements IAuthRepository {
 
   @override
   Future<void> logout() => throw UnimplementedError();
-}
-
-final class _UnusedUserRepository implements IUserRepository {
-  @override
-  Future<UserEntity> fetchMe() => throw UnimplementedError();
-
-  @override
-  Future<void> deleteAccount() => throw UnimplementedError();
 }
 
 final class _UnusedPaymentRepository implements IPaymentRepository {

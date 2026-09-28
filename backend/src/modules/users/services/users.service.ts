@@ -66,6 +66,7 @@ export class UsersService {
           'preferredInterpretationStyle',
           'preferredInterpretationLength',
           'journalAiOptin',
+          'journalPinHash',
         ],
       },
     );
@@ -138,6 +139,7 @@ export class UsersService {
         birthData,
       ),
       is_pro: isPro,
+      has_journal_pin: Boolean(user.journalPinHash),
       journal_ai_optin: user.journalAiOptin,
     };
   }

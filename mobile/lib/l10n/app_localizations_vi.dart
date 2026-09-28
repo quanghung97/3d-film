@@ -2110,6 +2110,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsJournalSecurityPinTitle => 'Mã PIN bảo mật nhật ký';
 
   @override
+  String get settingsJournalSecurityPinCreate => 'Tạo mã PIN';
+
+  @override
   String get settingsJournalSecurityPinChange => 'Đổi mã PIN';
 
   @override

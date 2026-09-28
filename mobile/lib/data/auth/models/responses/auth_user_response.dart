@@ -90,6 +90,10 @@ abstract class AuthUserResponse with _$AuthUserResponse {
     /// `is_pro` entitlement flag; defaults to false only when absent.
     @JsonKey(name: 'is_pro') @Default(false) bool isPro,
 
+    /// Whether the account has configured a journal PIN. This is a safe
+    /// boolean projection; the PIN hash is never part of the response.
+    @JsonKey(name: 'has_journal_pin') bool? hasJournalPin,
+
     /// REQ-JOUR-003 — whether The Priest may read journal entries for context.
     /// Defaults to false only when absent (older backends), which matches the
     /// column default.
@@ -147,6 +151,7 @@ extension AuthUserResponseMapping on AuthUserResponse {
       readingVoice: readingVoice,
       readingLength: readingLength,
       plan: isPro ? PaymentPlan.pro : PaymentPlan.free,
+      hasJournalPin: hasJournalPin,
       journalAiOptin: journalAiOptin,
       consentAccepted: consentAccepted,
       profileSubmittedAt: profileSubmittedAt,

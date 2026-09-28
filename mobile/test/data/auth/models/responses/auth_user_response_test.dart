@@ -32,6 +32,7 @@ void main() {
       'reading_voice': 'beginner_friendly',
       'reading_length': 'brief',
       'is_pro': true,
+      'has_journal_pin': true,
       'consent_accepted': false,
       'profile_submitted_at': '2026-09-11T03:00:00.000Z',
       'last_submitted_checkpoint': 'birthDate',
@@ -58,6 +59,7 @@ void main() {
     expect(user.birthMinute, 0);
     expect(user.interests, [InterpretationDomain.career]);
     expect(user.plan == PaymentPlan.pro, isTrue);
+    expect(user.hasJournalPin, isTrue);
     expect(user.consentAccepted, isFalse);
     expect(user.sexualOrientation, isNull);
     expect(user.avatarUrl, isNull);
@@ -180,5 +182,24 @@ void main() {
     expect(absent.nextRequiredCheckpoint, isNull);
     expect(explicitNull.accessMode, isNull);
     expect(explicitNull.nextRequiredCheckpoint, isNull);
+  });
+
+  test('maps the optional journal PIN status into the user entity', () {
+    final withoutPin = AuthUserResponse.fromJson({
+      'user_id': 'user-1',
+      'is_new_user': false,
+      'has_completed_onboarding': true,
+      'language': 'vi',
+      'has_journal_pin': false,
+    });
+    final unknown = AuthUserResponse.fromJson({
+      'user_id': 'user-1',
+      'is_new_user': false,
+      'has_completed_onboarding': true,
+      'language': 'vi',
+    });
+
+    expect(withoutPin.toEntity().hasJournalPin, isFalse);
+    expect(unknown.toEntity().hasJournalPin, isNull);
   });
 }
