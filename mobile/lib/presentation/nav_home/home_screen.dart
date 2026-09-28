@@ -21,6 +21,7 @@ import 'package:lifelight/presentation/nav_home/widgets/home_transit_overview.da
 import 'package:lifelight/presentation/nav_home/widgets/life_map_tabs/home_life_map_domain_content.dart';
 import 'package:lifelight/presentation/nav_home/widgets/life_map_tabs/home_life_map_tabs.dart';
 import 'package:lifelight/presentation/nav_home/widgets/lifemap_table_sheet.dart';
+import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 
@@ -28,11 +29,18 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({
     required this.deepDiveBlocs,
     required this.currentDomainNotifider,
+    required this.createRectificationEntry,
     super.key,
   });
 
   final Map<InterpretationDomain, InterpretationDeepDiveBloc> deepDiveBlocs;
   final ValueNotifier<InterpretationDomain> currentDomainNotifider;
+
+  /// Builds the cubit the rectification CTA owns, forwarded from the Home
+  /// composition boundary. The CTA lives inside a scrolling column that is
+  /// rebuilt as Home's state changes, so the factory travels rather than an
+  /// instance that a rebuild would orphan.
+  final RectificationEntryCubit Function() createRectificationEntry;
 
   InterpretationDeepDiveBloc _blocByDomain(InterpretationDomain domain) =>
       deepDiveBlocs[domain]!;
@@ -122,7 +130,9 @@ class HomeScreen extends StatelessWidget {
 
                         //* into Flow E.
                         32.verticalSpace,
-                        const HomeRectificationCta(),
+                        HomeRectificationCta(
+                          createEntry: createRectificationEntry,
+                        ),
                         //* Rectification CTA Section: the Home entry point
 
                         //* Life Map CTA Section: shown only in Life Map access mode.

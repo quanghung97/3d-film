@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/failures/app_failure_display.dart';
 import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
@@ -33,7 +32,13 @@ import 'package:lifelight/presentation/nav_profile/widgets/user_profile_section/
 import 'package:lifelight/shared/utils/app_utils.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({required this.createPreferences, super.key});
+
+  /// Builds the bloc the astrology-system sheet owns, supplied by the Home
+  /// composition boundary. A factory rather than an instance: the sheet is
+  /// created and closed per opening, so a dismissed sheet leaves no
+  /// half-changed selection for the next one to inherit.
+  final InterpretationPreferencesBloc Function() createPreferences;
 
   void _authLogoutStatusListener(BuildContext context, AuthState state) {
     if (state.logoutStatus.isLoading) {
@@ -198,7 +203,7 @@ class ProfileScreen extends StatelessWidget {
     AppBottomSheet.show(
       context: context,
       builder: (context) => BlocProvider(
-        create: (context) => sl<InterpretationPreferencesBloc>()
+        create: (context) => createPreferences()
           ..add(
             InterpretationPreferencesEvent.initial(
               astrologyMode: user?.astrologyMode ?? AstrologyMode.western,

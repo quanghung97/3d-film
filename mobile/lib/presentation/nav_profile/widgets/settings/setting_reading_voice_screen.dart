@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/common/failures/app_failure_display.dart';
 import 'package:lifelight/common/scaffold/app_scaffold.dart';
 import 'package:lifelight/common/widgets/loading/app_loading.dart';
@@ -16,14 +15,18 @@ import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_v
 import 'package:lifelight/presentation/onboarding/interests/widgets/onboarding_reading_voice_card.dart';
 
 class SettingReadingVoiceScreen extends StatelessWidget {
-  const SettingReadingVoiceScreen({super.key});
+  const SettingReadingVoiceScreen({required this.createPreferences, super.key});
+
+  /// Builds the bloc this route owns, supplied by the route composition
+  /// boundary in `app_router.dart`.
+  final InterpretationPreferencesBloc Function() createPreferences;
 
   @override
   Widget build(BuildContext context) {
     final user = context.read<AuthBloc>().state.user!;
 
     return BlocProvider(
-      create: (_) => sl<InterpretationPreferencesBloc>()
+      create: (_) => createPreferences()
         ..add(
           InterpretationPreferencesInitial(readingVoice: user.readingVoice),
         ),
@@ -54,7 +57,9 @@ class _SettingReadingVoiceView extends StatelessWidget {
         AppToast.show(message: state.error.displayMessageOrGeneric(l10n));
       } else if (state.status.isSuccess) {
         if (state.user case final updatedUser?) {
-          context.read<AuthBloc>().add(AuthEvent.userUpdated(user: updatedUser));
+          context.read<AuthBloc>().add(
+            AuthEvent.userUpdated(user: updatedUser),
+          );
         }
         AppToast.show(message: l10n.updateSuccess);
       }

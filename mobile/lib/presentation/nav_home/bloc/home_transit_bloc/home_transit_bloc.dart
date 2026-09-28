@@ -16,8 +16,9 @@ part 'home_transit_state.dart';
 /// Owns Home's transit overview: the one read of the panchanga feed and the
 /// loading/empty/failure states the section renders around it.
 ///
-/// `@injectable` (factory), resolved at the call site via
-/// `sl<HomeTransitBloc>()`, mirroring the other Home-scoped blocs.
+/// `@injectable` (factory), resolved at the Home route composition boundary
+/// (`HomeDependencies.createHomeTransit`) and provided to the shell, mirroring
+/// the other Home-scoped blocs.
 @injectable
 class HomeTransitBloc extends Bloc<HomeTransitEvent, HomeTransitState> {
   HomeTransitBloc(

@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/common/scaffold/home_scaffold.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
@@ -27,13 +26,24 @@ import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_status_cubit.dart';
 import 'package:lifelight/presentation/nav_profile/profile_screen.dart';
+import 'package:lifelight/presentation/home_dependencies.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 import 'package:lifelight/presentation/synastry/synastry_screen.dart';
 
 /// Post-auth landing screen.
 class HomePageView extends StatelessWidget {
-  const HomePageView({this.initialIndex = 0, this.user, super.key});
+  const HomePageView({
+    required this.dependencies,
+    this.initialIndex = 0,
+    this.user,
+    super.key,
+  });
+
+  /// Everything the shell and its tabs need from the container, resolved once
+  /// at the route composition boundary. Nothing below this widget reaches for
+  /// the service locator.
+  final HomeDependencies dependencies;
 
   /// The page shown when the home shell is first built.
   final int initialIndex;
@@ -51,17 +61,18 @@ class HomePageView extends StatelessWidget {
         BlocProvider<JournalTabCubit>(create: (_) => JournalTabCubit()),
         BlocProvider<NotificationStatusCubit>(
           lazy: false,
-          create: (_) => sl<NotificationStatusCubit>()..load(),
+          create: (_) => dependencies.createNotificationStatus()..load(),
         ),
       ],
-      child: _HomeScreenView(user: user),
+      child: _HomeScreenView(dependencies: dependencies, user: user),
     );
   }
 }
 
 class _HomeScreenView extends StatefulWidget {
-  const _HomeScreenView({this.user});
+  const _HomeScreenView({required this.dependencies, this.user});
 
+  final HomeDependencies dependencies;
   final UserEntity? user;
 
   @override
@@ -78,7 +89,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
   bool _journalEntryPending = false;
   Timer? _journalKeepalive;
 
-  IJournalRepository get _journal => sl<IJournalRepository>();
+  IJournalRepository get _journal => widget.dependencies.journalRepository;
   JournalTabCubit get _journalTab => context.read<JournalTabCubit>();
 
   late final Map<InterpretationDomain, InterpretationDeepDiveBloc>
@@ -91,7 +102,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
 
     _deepDiveBlocs = {
       for (final domain in InterpretationDomain.values)
-        domain: sl<InterpretationDeepDiveBloc>(param1: domain),
+        domain: widget.dependencies.createDeepDive(domain),
     };
 
     _deepDiveBlocs[InterpretationDomain.summary]!.add(
@@ -315,7 +326,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
     return MultiBlocProvider(
       providers: [
         BlocProvider<HomeTransitBloc>(
-          create: (context) => sl<HomeTransitBloc>()
+          create: (context) => widget.dependencies.createHomeTransit()
             ..add(
               HomeTransitEvent.started(
                 context.read<AuthBloc>().state.user?.mode ??
@@ -340,6 +351,8 @@ class _HomeScreenViewState extends State<_HomeScreenView>
               child: HomeScreen(
                 deepDiveBlocs: _deepDiveBlocs,
                 currentDomainNotifider: _currentDomainNotifier,
+                createRectificationEntry:
+                    widget.dependencies.createRectificationEntry,
               ),
             ),
             KeyedSubtree(
@@ -358,17 +371,18 @@ class _HomeScreenViewState extends State<_HomeScreenView>
               child: MultiBlocProvider(
                 providers: [
                   BlocProvider<SynastryWorkflowBloc>(
-                    create: (context) => sl<SynastryWorkflowBloc>()
-                      ..add(
-                        SynastryWorkflowEvent.modeSelected(
-                          context.read<AuthBloc>().state.user?.mode ??
-                              AstrologyMode.western,
-                        ),
-                      )
-                      ..add(const SynastryWorkflowEvent.started()),
+                    create: (context) =>
+                        widget.dependencies.createSynastryWorkflow()
+                          ..add(
+                            SynastryWorkflowEvent.modeSelected(
+                              context.read<AuthBloc>().state.user?.mode ??
+                                  AstrologyMode.western,
+                            ),
+                          )
+                          ..add(const SynastryWorkflowEvent.started()),
                   ),
                   BlocProvider<AddressSearchBloc>(
-                    create: (_) => sl<AddressSearchBloc>(),
+                    create: (_) => widget.dependencies.createAddressSearch(),
                   ),
                 ],
                 child: const SynastryScreen(),
@@ -377,14 +391,17 @@ class _HomeScreenViewState extends State<_HomeScreenView>
             KeyedSubtree(
               key: HomeKey.tabBody(AppBottomNavDestination.profile.name),
               child: BlocProvider(
-                create: (ctx) => sl<UserProfileBloc>()
+                create: (ctx) => widget.dependencies.createUserProfile()
                   ..add(
                     UserProfileEvent.started(
                       initialUser: ctx.read<AuthBloc>().state.user,
                       needFetch: true,
                     ),
                   ),
-                child: const ProfileScreen(),
+                child: ProfileScreen(
+                  createPreferences:
+                      widget.dependencies.createInterpretationPreferences,
+                ),
               ),
             ),
           ];

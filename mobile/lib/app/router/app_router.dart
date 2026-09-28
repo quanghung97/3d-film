@@ -10,13 +10,22 @@ import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/presentation/component_audit/component_audit_screen.dart';
 import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
+import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
+import 'package:lifelight/domain/journal/i_journal_repository.dart';
+import 'package:lifelight/presentation/home_dependencies.dart';
 import 'package:lifelight/presentation/home_page_view.dart';
+import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
+import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
+import 'package:lifelight/presentation/notification/cubit/notification_status_cubit.dart';
+import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
+import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_detail_screen.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_profile/journal_change_pin/bloc/journal_change_pin_bloc.dart';
 import 'package:lifelight/presentation/nav_profile/journal_change_pin/journal_change_pin_screen.dart';
+import 'package:lifelight/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/settings/setting_reading_depth_screen.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/settings/setting_reading_voice_screen.dart';
 import 'package:lifelight/presentation/notification/bloc/notification_list_bloc.dart';
@@ -461,12 +470,16 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
       GoRoute(
         path: Routes.settingReadingVoice,
         name: Routes.settingReadingVoice,
-        builder: (context, state) => const SettingReadingVoiceScreen(),
+        builder: (context, state) => SettingReadingVoiceScreen(
+          createPreferences: sl.call<InterpretationPreferencesBloc>,
+        ),
       ),
       GoRoute(
         path: Routes.settingReadingDepth,
         name: Routes.settingReadingDepth,
-        builder: (context, state) => const SettingReadingDepthScreen(),
+        builder: (context, state) => SettingReadingDepthScreen(
+          createPreferences: sl.call<InterpretationPreferencesBloc>,
+        ),
       ),
       GoRoute(
         path: Routes.rectification,
@@ -538,9 +551,31 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
 
 /// Builds the home shell. `ConversationListBloc` and `NotificationBadgeCubit`
 /// are provided by the enclosing [ShellRoute], which also covers the detail
-/// route.
-Widget _homeRoute({int initialIndex = 0, UserEntity? user}) =>
-    HomePageView(initialIndex: initialIndex, user: user);
+/// route; everything the five tabs own is resolved here, in [_homeDependencies],
+/// so nothing below this boundary touches the container.
+Widget _homeRoute({int initialIndex = 0, UserEntity? user}) => HomePageView(
+  dependencies: _homeDependencies(),
+  initialIndex: initialIndex,
+  user: user,
+);
+
+/// The single place Home's dependencies are resolved from the container.
+///
+/// Factories rather than instances: the tabs own controllers with different
+/// lifetimes, and each provider still decides when to create and close what it
+/// owns. `IJournalRepository` is the exception — a lazy singleton holding the
+/// session's lease, which the journal tab renews rather than re-creates.
+HomeDependencies _homeDependencies() => HomeDependencies(
+  createNotificationStatus: sl.call<NotificationStatusCubit>,
+  createHomeTransit: sl.call<HomeTransitBloc>,
+  createDeepDive: (domain) => sl<InterpretationDeepDiveBloc>(param1: domain),
+  createRectificationEntry: sl.call<RectificationEntryCubit>,
+  createSynastryWorkflow: sl.call<SynastryWorkflowBloc>,
+  createAddressSearch: sl.call<AddressSearchBloc>,
+  createInterpretationPreferences: sl.call<InterpretationPreferencesBloc>,
+  createUserProfile: sl.call<UserProfileBloc>,
+  journalRepository: sl<IJournalRepository>(),
+);
 
 /// Pure redirect decision, extracted so it is unit-testable without a widget.
 String? _resolveRedirect(AuthBloc authBloc, String location) {

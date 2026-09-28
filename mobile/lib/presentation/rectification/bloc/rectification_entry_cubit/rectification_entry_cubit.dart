@@ -18,8 +18,9 @@ part 'rectification_entry_cubit.freezed.dart';
 /// the cause as the flow allows. One call up front turns that into an
 /// immediate, accurate answer.
 ///
-/// `@injectable` (factory), resolved at the call site via
-/// `sl<RectificationEntryCubit>()`, mirroring the other rectification blocs.
+/// `@injectable` (factory), resolved at the Home route composition boundary
+/// (`HomeDependencies.createRectificationEntry`) and handed to the CTA as a
+/// factory, so the card still owns one per card rather than per route.
 @injectable
 class RectificationEntryCubit extends Cubit<RectificationEntryState> {
   RectificationEntryCubit(this._repository)

@@ -80,6 +80,7 @@ class PreferencesSection extends StatelessWidget {
                   onTap: onLanguagePressed,
                 ),
                 SettingsTile(
+                  key: NavProfileKey.astrologySystemTile,
                   title: l10n.settingsAstrologySystemTitle,
                   subtitle: user.astrologyMode.name.capitalizeFirstLetter,
                   onTap: onAstrologySystemPressed,

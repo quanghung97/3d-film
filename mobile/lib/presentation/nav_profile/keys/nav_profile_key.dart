@@ -19,6 +19,9 @@ abstract final class NavProfileKey {
       ValueKey<String>('profile.languageSelectionIndicator.$code');
 
   // -- astrology system preference ------------------------------------------
+  static const astrologySystemTile = ValueKey<String>(
+    'profile.astrologySystemTile',
+  );
   static const astrologySystemSheet = ValueKey<String>(
     'profile.astrologySystemSheet',
   );

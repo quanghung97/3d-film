@@ -4,7 +4,6 @@ import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/failures/app_failure_display.dart';
 import 'package:lifelight/common/widgets/lifemap_cta/app_lifemap_cta.dart';
@@ -22,14 +21,18 @@ import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 /// The tap resolves where it leads before navigating, so a caller still in a
 /// free-swap window reaches that option instead of starting a new session.
 class HomeRectificationCta extends StatelessWidget {
-  const HomeRectificationCta({super.key});
+  const HomeRectificationCta({required this.createEntry, super.key});
+
+  /// Builds the cubit this card owns, supplied by the Home composition
+  /// boundary. A factory rather than an instance: the card is created per
+  /// card rather than per route, because Home is a persistent tab and a
+  /// route-scoped cubit would outlive the taps it serves.
+  final RectificationEntryCubit Function() createEntry;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider<RectificationEntryCubit>(
-      // Resolved per card rather than per route: Home is a persistent tab,
-      // so a route-scoped cubit would outlive the taps it serves.
-      create: (_) => sl<RectificationEntryCubit>(),
+      create: (_) => createEntry(),
       child: const _HomeRectificationCtaView(),
     );
   }
