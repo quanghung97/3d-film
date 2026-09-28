@@ -18,14 +18,16 @@ abstract class HomeTransitState with _$HomeTransitState {
 }
 
 extension HomeTransitStateX on HomeTransitState {
-  /// Show placeholders from the first frame until the read settles.
+  /// Whether the feed has an in-flight operation, including pull-to-refresh.
   bool get isBusy =>
       status == AppBlocStatus.initial ||
       status == AppBlocStatus.loading ||
       status == AppBlocStatus.refreshing;
 
+  /// Show placeholders only when there is no settled feed to keep visible.
+  bool get isLoading =>
+      status == AppBlocStatus.initial || status == AppBlocStatus.loading;
+
   /// Whether the section has successfully loaded data at least once.
-  bool get hasData =>
-      status == AppBlocStatus.success &&
-      (events.isNotEmpty || aspects.isNotEmpty);
+  bool get hasData => events.isNotEmpty || aspects.isNotEmpty;
 }

@@ -154,6 +154,31 @@ void main() {
     },
   );
 
+  test('keeps cached profiles visible while a refresh is in flight', () async {
+    final repository = _SynastryRepository();
+    final bloc = SynastryWorkflowBloc(repository);
+    bloc.add(const SynastryWorkflowEvent.started());
+    await bloc.stream.firstWhere((state) => state.status.isSuccess);
+
+    final gate = Completer<List<SynastryProfile>>();
+    repository.pendingProfiles = gate.future;
+    final refreshing = bloc.stream.firstWhere(
+      (state) => state.status == AppBlocStatus.refreshing,
+    );
+    bloc.add(const SynastryWorkflowEvent.refreshed());
+    final refreshingState = await refreshing;
+
+    expect(refreshingState.profiles.single.name, 'Anjali');
+
+    final completed = bloc.stream.firstWhere(
+      (state) => state.status.isSuccess && state.profiles.single.name == 'Mei',
+    );
+    gate.complete([_profile(name: 'Mei')]);
+    final completedState = await completed;
+    expect(completedState.profiles.single.name, 'Mei');
+    await bloc.close();
+  });
+
   test(
     'submits the selected typed intent and range once despite repeated taps',
     () async {
@@ -389,6 +414,7 @@ final class _SynastryRepository implements ISynastryRepository {
   Future<SynastryTurn>? getTurnFuture;
   Future<SynastryTurn>? submitFuture;
   Future<List<SynastryProfile>>? firstProfiles;
+  Future<List<SynastryProfile>>? pendingProfiles;
   SynastryRelationshipIntent? lastIntent;
   AstrologyMode? lastMode;
   SynastryWindowPreset? lastWindow;
@@ -405,26 +431,17 @@ final class _SynastryRepository implements ISynastryRepository {
 
   @override
   Future<List<SynastryProfile>> getProfiles() async {
+    final pending = pendingProfiles;
+    if (pending != null) {
+      pendingProfiles = null;
+      return pending;
+    }
     final first = firstProfiles;
     if (first != null) {
       firstProfiles = null;
       return first;
     }
-    return [
-      SynastryProfile(
-        id: 'p1',
-        name: 'Anjali',
-        birthDate: '1992-04-18',
-        birthTime: '07:30:00',
-        birthCity: 'Hanoi',
-        timezone: 'Asia/Ho_Chi_Minh',
-        latitude: 21.0285,
-        longitude: 105.8542,
-        gender: SynastryProfileGender.female,
-        status: SynastryProfileStatus.active,
-        createdAt: DateTime.utc(2026, 9, 23),
-      ),
-    ];
+    return [_profile()];
   }
 
   @override
@@ -493,6 +510,20 @@ final class _SynastryRepository implements ISynastryRepository {
   @override
   Future<SynastryTurn> openTurn(String turnId) => throw UnimplementedError();
 }
+
+SynastryProfile _profile({String name = 'Anjali'}) => SynastryProfile(
+  id: 'p1',
+  name: name,
+  birthDate: '1992-04-18',
+  birthTime: '07:30:00',
+  birthCity: 'Hanoi',
+  timezone: 'Asia/Ho_Chi_Minh',
+  latitude: 21.0285,
+  longitude: 105.8542,
+  gender: SynastryProfileGender.female,
+  status: SynastryProfileStatus.active,
+  createdAt: DateTime.utc(2026, 9, 23),
+);
 
 /// A [PushNotificationService] double that lets a test emit a foreground push
 /// directly, without any Firebase machinery.

@@ -100,7 +100,15 @@ class SynastryWorkflowBloc
   ) async {
     if (event is SynastryWorkflowStarted && state.status.isSuccess) return;
     final requestVersion = ++_loadVersion;
-    emit(state.copyWith(status: AppBlocStatus.loading, error: null));
+    // Keep cached profiles visible while a refresh is resolving.
+    emit(
+      state.copyWith(
+        status: event is SynastryWorkflowRefreshed
+            ? AppBlocStatus.refreshing
+            : AppBlocStatus.loading,
+        error: null,
+      ),
+    );
     try {
       final profilesAndWallet = await Future.wait<Object>([
         _repository.getProfiles(),

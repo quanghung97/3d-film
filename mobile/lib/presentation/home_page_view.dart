@@ -334,6 +334,16 @@ class _HomeScreenViewState extends State<_HomeScreenView>
               ),
             ),
         ),
+        BlocProvider<SynastryWorkflowBloc>(
+          create: (context) => widget.dependencies.createSynastryWorkflow()
+            ..add(
+              SynastryWorkflowEvent.modeSelected(
+                context.read<AuthBloc>().state.user?.mode ??
+                    AstrologyMode.western,
+              ),
+            )
+            ..add(const SynastryWorkflowEvent.started()),
+        ),
       ],
       child: BlocConsumer<HomePageControllerCubit, HomePageControllerState>(
         listenWhen: (previous, current) => previous.page != current.page,
@@ -370,17 +380,6 @@ class _HomeScreenViewState extends State<_HomeScreenView>
               key: HomeKey.tabBody(AppBottomNavDestination.synastry.name),
               child: MultiBlocProvider(
                 providers: [
-                  BlocProvider<SynastryWorkflowBloc>(
-                    create: (context) =>
-                        widget.dependencies.createSynastryWorkflow()
-                          ..add(
-                            SynastryWorkflowEvent.modeSelected(
-                              context.read<AuthBloc>().state.user?.mode ??
-                                  AstrologyMode.western,
-                            ),
-                          )
-                          ..add(const SynastryWorkflowEvent.started()),
-                  ),
                   BlocProvider<AddressSearchBloc>(
                     create: (_) => widget.dependencies.createAddressSearch(),
                   ),

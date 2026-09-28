@@ -216,6 +216,46 @@ void main() {
         await bloc.close();
       },
     );
+
+    test(
+      'keeps cached rows during refresh and replaces them after success',
+      () async {
+        final repository = FakeTransitRepository();
+        final bloc = HomeTransitBloc(repository);
+
+        await _dispatchAndWait(
+          bloc,
+          const HomeTransitEvent.started(AstrologyMode.western),
+        );
+        final cachedEventIds = bloc.state.events
+            .map((event) => event.id)
+            .toList();
+        final gate = Completer<void>();
+        repository
+          ..events = [
+            FakeTransitRepository.defaultEvents.first.copyWith(id: 'evt-new'),
+          ]
+          ..aspects = const []
+          ..pendingLoad = gate.future;
+
+        final refreshing = bloc.stream.firstWhere(
+          (state) => state.status == AppBlocStatus.refreshing,
+        );
+        bloc.add(const HomeTransitEvent.refreshed(AstrologyMode.western));
+        final refreshingState = await refreshing;
+
+        expect(refreshingState.events.map((event) => event.id), cachedEventIds);
+        expect(refreshingState.isLoading, isFalse);
+
+        final completed = bloc.stream.firstWhere(
+          (state) => state.status == AppBlocStatus.success,
+        );
+        gate.complete();
+        final completedState = await completed;
+        expect(completedState.events.map((event) => event.id), ['evt-new']);
+        await bloc.close();
+      },
+    );
   });
 }
 

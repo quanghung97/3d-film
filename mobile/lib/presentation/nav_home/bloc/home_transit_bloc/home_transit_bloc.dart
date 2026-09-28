@@ -61,9 +61,13 @@ class HomeTransitBloc extends Bloc<HomeTransitEvent, HomeTransitState> {
     required AstrologyMode mode,
     bool isRefresh = false,
   }) async {
+    final hasCachedData = state.hasData;
+    // A refresh with cached rows keeps them rendered until the new feed wins.
     emit(
       state.copyWith(
-        status: isRefresh ? AppBlocStatus.refreshing : AppBlocStatus.loading,
+        status: isRefresh && hasCachedData
+            ? AppBlocStatus.refreshing
+            : AppBlocStatus.loading,
       ),
     );
 

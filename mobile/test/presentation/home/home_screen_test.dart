@@ -45,6 +45,12 @@ import 'package:lifelight/domain/notification/entities/notification_page_entity.
 import 'package:lifelight/domain/notification/entities/notification_permission_state.dart';
 import 'package:lifelight/domain/notification/i_notification_permission_manager.dart';
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_turn_page.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
+import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
@@ -58,6 +64,7 @@ import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_lis
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
+import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 
 import '../../support/test_auth_bloc.dart';
 import '../../support/conversation_repository_test_stubs.dart';
@@ -452,6 +459,34 @@ void main() {
     });
   }
 
+  testWidgets('keeps Synastry cache when switching away and back', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final repository = _HomeSynastryRepository();
+    await tester.pumpWidget(_harness(synastryRepository: repository));
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.synastry.name)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(SynastryKey.profile('p1')), findsOneWidget);
+    expect(repository.getProfilesCalls, 1);
+
+    await tester.tap(
+      find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.home.name)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.synastry.name)),
+    );
+    await tester.pump();
+
+    expect(find.byKey(SynastryKey.profile('p1')), findsOneWidget);
+    expect(repository.getProfilesCalls, 1);
+  });
+
   testWidgets(
     'journal tap selects immediately but never loads content before PIN',
     (tester) async {
@@ -701,6 +736,7 @@ Widget _harness({
   INotificationPermissionManager? notificationPermissionManager,
   IRectificationRepository? rectificationRepository,
   ITransitRepository? transitRepository,
+  ISynastryRepository? synastryRepository,
 }) {
   final child = HomePageView(
     initialIndex: initialIndex,
@@ -713,6 +749,7 @@ Widget _harness({
       notificationPermissionManager: notificationPermissionManager,
       rectificationRepository: rectificationRepository,
       transitRepository: transitRepository,
+      synastryRepository: synastryRepository,
     ),
   );
 
@@ -1153,3 +1190,79 @@ final class _FakeNotificationPermissionManager
 /// throwing — the profile tab legitimately loads a profile when mounted, and an
 /// `UnimplementedError` escapes the BLoC's `on AppFailure` guard and fails
 /// the test. This suite asserts nothing about the profile's contents.
+
+/// Supplies one saved partner and its completed reading for the Home tab cache
+/// lifetime test.
+final class _HomeSynastryRepository implements ISynastryRepository {
+  int getProfilesCalls = 0;
+
+  @override
+  Future<List<SynastryProfile>> getProfiles() async {
+    getProfilesCalls++;
+    return [
+      SynastryProfile(
+        id: 'p1',
+        name: 'Anjali',
+        birthDate: '1992-04-18',
+        birthTime: '07:30:00',
+        birthCity: 'Hanoi',
+        timezone: 'Asia/Ho_Chi_Minh',
+        latitude: 21.0285,
+        longitude: 105.8542,
+        gender: SynastryProfileGender.female,
+        status: SynastryProfileStatus.active,
+        createdAt: DateTime.utc(2026, 9, 23),
+      ),
+    ];
+  }
+
+  @override
+  Future<SynastryWallet> getWallet() async => const SynastryWallet(
+    turnsRemaining: 1,
+    turnGrant: 1,
+    profilesUsed: 1,
+    profileCap: 1,
+    tier: SynastryTier.free,
+    canCreateProfile: false,
+    contentLocked: false,
+  );
+
+  @override
+  Future<SynastryTurnPage> getTurns({int page = 1, int limit = 20}) async =>
+      SynastryTurnPage(
+        turns: [
+          SynastryTurn(
+            id: 't1',
+            profileId: 'p1',
+            relationshipIntent: SynastryRelationshipIntent.love,
+            astrologyMode: AstrologyMode.western,
+            dashaWindowPreset: SynastryWindowPreset.threeYears,
+            status: SynastryTurnStatus.answeredSealed,
+            createdAt: DateTime.utc(2026, 9, 23),
+          ),
+        ],
+        hasNextPage: false,
+      );
+
+  @override
+  Future<SynastryProfile> createProfile(CreateSynastryProfile input) =>
+      throw UnimplementedError();
+
+  @override
+  Future<SynastryTurn> getTurn(String turnId) => throw UnimplementedError();
+
+  @override
+  Future<SynastryTurn> openTurn(String turnId) => throw UnimplementedError();
+
+  @override
+  Stream<SynastryStreamEvent> streamTurn(String turnId, {int after = 0}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<SynastryTurn> submitTurn({
+    required String profileId,
+    required SynastryRelationshipIntent relationshipIntent,
+    AstrologyMode astrologyMode = AstrologyMode.western,
+    SynastryWindowPreset windowPreset = SynastryWindowPreset.threeYears,
+  }) => throw UnimplementedError();
+}

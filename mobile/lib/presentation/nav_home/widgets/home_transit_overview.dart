@@ -49,10 +49,11 @@ class HomeTransitOverview extends StatelessWidget {
           children: [
             HomeTransitRibbon(title: l10n.homeTransitOverviewTitle),
             SizedBox(height: AppSpacing.md),
-            if (state.isBusy)
+            if (state.isLoading)
               const AppCardShimmers()
-            else if (state.status == AppBlocStatus.failure ||
-                (state.events.isEmpty && state.aspects.isEmpty))
+            else if ((state.status == AppBlocStatus.failure ||
+                    (state.events.isEmpty && state.aspects.isEmpty)) &&
+                !state.hasData)
               Padding(
                 padding: EdgeInsets.symmetric(
                   horizontal: AppSpacing.xl,

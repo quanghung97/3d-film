@@ -8,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/app/router/app_router.dart';
+import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
@@ -51,6 +52,43 @@ void main() {
     expect(find.byKey(HomeKey.transitCard('evt-moon')), findsOneWidget);
     expect(find.byKey(HomeKey.transitCard('evt-sun')), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('keeps cached cards visible while the feed refreshes', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final repository = FakeTransitRepository();
+    await tester.pumpWidget(_harness(repository));
+    await tester.pumpAndSettle();
+
+    final bloc = tester
+        .element(find.byKey(HomeKey.transitOverviewBanner))
+        .read<HomeTransitBloc>();
+    final gate = Completer<void>();
+    repository
+      ..events = [
+        FakeTransitRepository.defaultEvents.first.copyWith(id: 'evt-new'),
+      ]
+      ..aspects = const []
+      ..pendingLoad = gate.future;
+
+    final refreshing = bloc.stream.firstWhere(
+      (state) => state.status == AppBlocStatus.refreshing,
+    );
+    bloc.add(const HomeTransitEvent.refreshed(AstrologyMode.western));
+    await refreshing;
+    await tester.pump();
+
+    expect(find.byKey(HomeKey.transitCardPlaceholder(0)), findsNothing);
+    expect(find.byKey(HomeKey.transitCard('evt-moon')), findsOneWidget);
+    expect(find.byKey(HomeKey.transitCard('evt-new')), findsNothing);
+
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(HomeKey.transitCard('evt-moon')), findsNothing);
+    expect(find.byKey(HomeKey.transitCard('evt-new')), findsOneWidget);
   });
 
   testWidgets('opens the selected event in a dismissible detail sheet with '
