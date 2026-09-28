@@ -779,6 +779,69 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+    'skips step five when unknown is selected on step four and swipes back to step four',
+    (tester) async {
+      const place = BirthPlaceEntity(
+        placeId: 99,
+        displayName: 'Ho Chi Minh, Vietnam',
+        latitude: 10.8231,
+        longitude: 106.6297,
+        city: 'Ho Chi Minh City',
+        country: 'Vietnam',
+      );
+      await tester.pumpWidget(
+        _harness(repository: _FakeBirthPlaceRepository(place)),
+      );
+      await tester.pumpAndSettle();
+      await _skipCarousel(tester);
+
+      await _fillValidProfile(tester);
+      await tester.tap(find.byKey(OnboardingKey.continueButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.continueButton));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(OnboardingKey.addressSearchField),
+        'Var',
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.addressResult(place.placeId)));
+      await tester.pump();
+      await tester.tap(find.byKey(OnboardingKey.continueButton));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(OnboardingKey.birthTimeNoOption));
+      await tester.pump();
+      expect(find.byKey(OnboardingKey.birthTimePickerCard), findsNothing);
+
+      await tester.tap(find.byKey(OnboardingKey.continueButton));
+      await tester.pumpAndSettle();
+      expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
+      expect(find.byKey(OnboardingKey.birthTimePickerCard), findsNothing);
+
+      await tester.drag(
+        find.byKey(OnboardingKey.pageView),
+        const Offset(350, 0),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(OnboardingKey.birthTimeCard), findsOneWidget);
+      expect(find.byKey(OnboardingKey.birthTimePickerCard), findsNothing);
+      expect(
+        tester
+            .element(find.byKey(OnboardingKey.screen))
+            .read<OnboardingBloc>()
+            .state
+            .currentPage,
+        AppConstants.onboardingPageIndexForPhysicalPage(
+          AppConstants.onboardingBirthTimePhysicalPage,
+        ),
+      );
+    },
+  );
+
   testWidgets('renders step six with one selected interest', (tester) async {
     await _openInterests(tester);
 
@@ -890,6 +953,14 @@ void main() {
       expect(submission.checkpoint, OnboardingCheckpoint.birthTimeKnowledge);
       expect(submission.birthTimeKnowledge, BirthTimeKnowledge.unknown);
       expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
+
+      await tester.drag(
+        find.byKey(OnboardingKey.pageView),
+        const Offset(350, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(OnboardingKey.birthTimePickerCard), findsOneWidget);
+      expect(find.byKey(OnboardingKey.birthTimeCard), findsNothing);
     },
   );
 

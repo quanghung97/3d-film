@@ -68,7 +68,14 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     final user = event.user;
     if (user == null) return;
 
-    emit(_stateFromUser(user, status: AppBlocStatus.initial));
+    emit(
+      _stateFromUser(
+        user,
+        status: AppBlocStatus.initial,
+        skipBirthTimePicker:
+            user.birthTimeKnowledge == BirthTimeKnowledge.unknown,
+      ),
+    );
   }
 
   void _onPageChanged(
@@ -158,12 +165,20 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     OnboardingBirthTimeKnowledgeChanged event,
     Emitter<OnboardingState> emit,
   ) {
+    final physicalPage = AppConstants.onboardingPhysicalPageForIndex(
+      state.currentPage,
+    );
+    final skipsPickerFromKnowledgeStep =
+        physicalPage == AppConstants.onboardingBirthTimePhysicalPage;
     emit(
       state.copyWith(
         birthTimeKnowledge: event.knowledge,
-        birthTime: event.knowledge == BirthTimeKnowledge.unknown
-            ? null
-            : state.birthTime,
+        birthTime: event.knowledge != BirthTimeKnowledge.unknown
+            ? state.birthTime
+            : null,
+        skipBirthTimePicker:
+            event.knowledge == BirthTimeKnowledge.unknown &&
+            (skipsPickerFromKnowledgeStep || state.skipBirthTimePicker),
       ),
     );
   }
@@ -177,6 +192,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
         birthTime: event.birthTime,
         birthTimePeriod: AppTimePickerPeriod.fromHour(event.birthTime.hour),
         birthTimeKnowledge: BirthTimeKnowledge.known,
+        skipBirthTimePicker: false,
       ),
     );
   }
@@ -191,6 +207,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
         state.copyWith(
           birthTimePeriod: event.period,
           birthTimeKnowledge: BirthTimeKnowledge.known,
+          skipBirthTimePicker: false,
         ),
       );
       return;
@@ -205,6 +222,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
         ),
         birthTimePeriod: event.period,
         birthTimeKnowledge: BirthTimeKnowledge.known,
+        skipBirthTimePicker: false,
       ),
     );
   }
@@ -327,16 +345,17 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
           );
         },
         finalSession: (user) async {
-          _reportStepComplete(submission, user);
-          _reportOnboardingComplete(submission, user);
+          final normalizedUser = _normalizeUnknownBirthTimeUser(user);
+          _reportStepComplete(submission, normalizedUser);
+          _reportOnboardingComplete(submission, normalizedUser);
 
           if (emit.isDone) return;
 
           emit(
             _stateFromUser(
-              user,
+              normalizedUser,
               status: AppBlocStatus.success,
-              submitResult: OnboardingSubmitResult.finalSession(user),
+              submitResult: OnboardingSubmitResult.finalSession(normalizedUser),
             ),
           );
         },
@@ -419,9 +438,10 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     // `accessMode` is the server's own post-onboarding decision. Absent, the
     // birth time decides it the same way the backend does, rather than
     // defaulting to the more valuable mode.
-    final mode =
-        user.accessMode ??
-        (_hasBirthTime(user) ? AccessMode.lifeMap : AccessMode.journal);
+    final mode = user.birthTimeKnowledge == BirthTimeKnowledge.unknown
+        ? AccessMode.journal
+        : user.accessMode ??
+              (_hasBirthTime(user) ? AccessMode.lifeMap : AccessMode.journal);
     final interest = user.interests?.firstOrNull;
 
     unawaited(
@@ -478,6 +498,16 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
   /// the time yet, and Sheet 1's `has_birth_time` means the time itself.
   bool _hasBirthTime(UserEntity user) =>
       user.birthHour != null && user.birthMinute != null;
+
+  UserEntity _normalizeUnknownBirthTimeUser(UserEntity user) {
+    if (user.birthTimeKnowledge != BirthTimeKnowledge.unknown) return user;
+
+    return user.copyWith(
+      accessMode: AccessMode.journal,
+      birthHour: null,
+      birthMinute: null,
+    );
+  }
 
   OnboardingCheckpointSubmission? _submissionFromState() {
     final physicalPage = AppConstants.onboardingPhysicalPageForIndex(
@@ -580,9 +610,12 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     required AppBlocStatus status,
     OnboardingSubmitResult? submitResult,
     OnboardingCheckpoint? targetCheckpoint,
+    bool? skipBirthTimePicker,
   }) {
     final canonicalBirthTime =
-        user.birthHour != null && user.birthMinute != null
+        user.birthTimeKnowledge == BirthTimeKnowledge.known &&
+            user.birthHour != null &&
+            user.birthMinute != null
         ? TimeOfDay(hour: user.birthHour!, minute: user.birthMinute!)
         : null;
     final targetPage = OnboardingCheckpointPage.pageIndexFor(
@@ -629,6 +662,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
       birthTimePeriod: birthTime == null
           ? state.birthTimePeriod
           : AppTimePickerPeriod.fromHour(birthTime.hour),
+      skipBirthTimePicker: skipBirthTimePicker ?? state.skipBirthTimePicker,
       // The backend sends an empty list, not null, until `preferences` is
       // submitted, so an empty canonical list means "not answered yet" and
       // must not wipe the local selection.

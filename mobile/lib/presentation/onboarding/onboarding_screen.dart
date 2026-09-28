@@ -64,14 +64,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final initialPage = OnboardingCheckpointPage.pageIndexFor(
       _initialUser?.computedNextRequiredCheckpoint,
     );
-    _initialPageCount = (initialPage ?? 0) + 1;
+    final skipBirthTimePicker = _shouldSkipBirthTimePickerForUser(_initialUser);
+    _initialPageCount =
+        _pageViewIndexForPhysicalPage(
+          initialPage ?? 0,
+          skipBirthTimePicker: skipBirthTimePicker,
+        ) +
+        1;
     _shouldLogout =
         authState is AuthOnboardingRequired &&
         authState.isColdStartSession &&
         _initialUser?.computedNextRequiredCheckpoint ==
             OnboardingCheckpoint.profile;
 
-    _pageController = PageController(initialPage: initialPage ?? 0);
+    _pageController = PageController(
+      initialPage: _pageViewIndexForPhysicalPage(
+        initialPage ?? 0,
+        skipBirthTimePicker: skipBirthTimePicker,
+      ),
+    );
     _showCarousel = ValueNotifier(!_shouldLogout && _initialUser == null);
 
     if (_shouldLogout) {
@@ -106,12 +117,48 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _showCarousel.value = false;
   }
 
+  bool _shouldSkipBirthTimePickerForUser(UserEntity? user) =>
+      user?.birthTimeKnowledge == BirthTimeKnowledge.unknown;
+
+  List<int> _physicalPageIndices({required bool skipBirthTimePicker}) {
+    final pageIndices = List<int>.generate(
+      AppConstants.onboardingConsentPhysicalPage,
+      (index) => index,
+    );
+    if (skipBirthTimePicker) {
+      pageIndices.remove(
+        AppConstants.onboardingPageIndexForPhysicalPage(
+          AppConstants.onboardingBirthTimePickerPhysicalPage,
+        ),
+      );
+    }
+    return pageIndices;
+  }
+
+  int _pageViewIndexForPhysicalPage(
+    int physicalPageIndex, {
+    required bool skipBirthTimePicker,
+  }) {
+    final pageIndex = _physicalPageIndices(
+      skipBirthTimePicker: skipBirthTimePicker,
+    ).indexOf(physicalPageIndex);
+    return pageIndex < 0 ? 0 : pageIndex;
+  }
+
   List<Widget> _visiblePages(OnboardingState state, List<Widget> pages) {
-    final currentPageCount = state.currentPage + 1;
+    final physicalPageIndices = _physicalPageIndices(
+      skipBirthTimePicker: state.skipBirthTimePicker,
+    );
+    final currentPageIndex = physicalPageIndices.indexOf(state.currentPage);
+    final currentPageCount =
+        (currentPageIndex < 0 ? state.currentPage : currentPageIndex) + 1;
     final visiblePageCount = currentPageCount > _initialPageCount
         ? currentPageCount
         : _initialPageCount;
-    return pages.take(visiblePageCount).toList(growable: false);
+    return physicalPageIndices
+        .take(visiblePageCount)
+        .map((physicalPageIndex) => pages[physicalPageIndex])
+        .toList(growable: false);
   }
 
   void _onPageChanged(int index) {
@@ -123,27 +170,39 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       return;
     }
 
-    if (index > _onboardingBloc.state.currentPage) {
-      _moveToPage(_onboardingBloc.state.currentPage);
+    final state = _onboardingBloc.state;
+    final physicalPageIndices = _physicalPageIndices(
+      skipBirthTimePicker: state.skipBirthTimePicker,
+    );
+    if (index >= physicalPageIndices.length) return;
+    final physicalPageIndex = physicalPageIndices[index];
+
+    if (physicalPageIndex > state.currentPage) {
+      _moveToPage(state.currentPage);
       return;
     }
-    _onboardingBloc.add(OnboardingEvent.pageChanged(index));
+    _onboardingBloc.add(OnboardingEvent.pageChanged(physicalPageIndex));
   }
 
-  void _moveToPage(int index) {
-    if (!_pageController.hasClients || _pageController.page?.round() == index) {
+  void _moveToPage(int physicalPageIndex) {
+    final pageIndex = _pageViewIndexForPhysicalPage(
+      physicalPageIndex,
+      skipBirthTimePicker: _onboardingBloc.state.skipBirthTimePicker,
+    );
+    if (!_pageController.hasClients ||
+        _pageController.page?.round() == pageIndex) {
       return;
     }
-    _programmaticPageTarget = index;
+    _programmaticPageTarget = pageIndex;
     unawaited(
       _pageController
           .animateToPage(
-            index,
+            pageIndex,
             duration: const Duration(milliseconds: 240),
             curve: Curves.easeOut,
           )
           .whenComplete(() {
-            if (_programmaticPageTarget == index) {
+            if (_programmaticPageTarget == pageIndex) {
               _programmaticPageTarget = null;
             }
           }),
