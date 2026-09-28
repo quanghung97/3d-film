@@ -37,37 +37,6 @@ extension OnboardingStateContinue on OnboardingState {
   bool get hasFinalSessionResult =>
       submitResult is OnboardingSubmitFinalSession;
 
-  /// Whether a physical page can be opened from the canonical user snapshot.
-  bool canAccessPage(int pageIndex) {
-    if (pageIndex <= currentPage) return true;
-
-    final user = currentUser;
-    if (user == null) return false;
-
-    return switch (AppConstants.onboardingPhysicalPageForIndex(pageIndex)) {
-      AppConstants.onboardingProfilePhysicalPage =>
-        user.profileSubmittedAt != null && user.isCompleteProfileStep,
-      AppConstants.onboardingBirthDatePhysicalPage =>
-        user.isCompleteBirthDateStep,
-      AppConstants.onboardingAddressPhysicalPage =>
-        user.isCompleteBirthPlaceStep,
-      AppConstants.onboardingBirthTimePhysicalPage =>
-        user.isCompleteBirthTimeKnowledgeStep,
-      AppConstants.onboardingBirthTimePickerPhysicalPage =>
-        user.birthTimeKnowledge == BirthTimeKnowledge.known &&
-            user.birthHour != null &&
-            user.birthMinute != null,
-      AppConstants.onboardingInterestsPhysicalPage =>
-        user.isCompletePreferencesStep,
-      AppConstants.onboardingReadingVoicePhysicalPage =>
-        user.isCompletePreferencesStep,
-      AppConstants.onboardingReadingLengthPhysicalPage =>
-        user.readingLength != null,
-      AppConstants.onboardingConsentPhysicalPage => user.consentAccepted,
-      _ => false,
-    };
-  }
-
   /// Whether the active onboarding page has all data required to continue.
   bool get canContinue {
     if (hasFinalSessionResult) return false;

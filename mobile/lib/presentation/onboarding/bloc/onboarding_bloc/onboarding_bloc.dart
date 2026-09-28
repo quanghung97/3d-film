@@ -85,10 +85,6 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     final clearsFailure =
         state.status == AppBlocStatus.failure &&
         event.index != state.currentPage;
-    if (state.currentUser != null && !state.canAccessPage(event.index)) {
-      return;
-    }
-
     var nextState = state.copyWith(
       currentPage: event.index,
       status: clearsFailure ? AppBlocStatus.initial : state.status,

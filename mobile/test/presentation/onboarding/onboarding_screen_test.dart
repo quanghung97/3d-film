@@ -211,11 +211,11 @@ void main() {
       gender: Gender.female,
       sexualOrientation: SexualOrientation.queer,
       profileSubmittedAt: DateTime.utc(2026, 9, 14),
-      birthDate: DateTime.utc(1996, 7, 17),
       birthCity: 'Hanoi',
       birthTimezone: 'Asia/Ho_Chi_Minh',
-      // These values exist in a stale local snapshot but the missing
-      // birth-time answer means they must not light later segments.
+      birthTimeKnowledge: BirthTimeKnowledge.unknown,
+      // These values exist in a stale local snapshot but must not light later
+      // segments after the missing birth date.
       interests: const [InterpretationDomain.health],
       readingVoice: ReadingVoiceEnum.practicalCoach,
       readingLength: ReadingDepthEnum.brief,
@@ -227,15 +227,6 @@ void main() {
 
     await tester.pumpWidget(_harness(authBloc: authBloc));
     await tester.pumpAndSettle();
-
-    final pageView = tester.widget<PageView>(
-      find.byKey(OnboardingKey.pageView),
-    );
-    expect(
-      (pageView.childrenDelegate as SliverChildListDelegate)
-          .estimatedChildCount,
-      4,
-    );
 
     expect(
       tester
@@ -252,7 +243,7 @@ void main() {
           .state
           .currentPage,
       AppConstants.onboardingPageIndexForPhysicalPage(
-        AppConstants.onboardingBirthTimePhysicalPage,
+        AppConstants.onboardingBirthDatePhysicalPage,
       ),
     );
   });
@@ -1485,7 +1476,7 @@ void main() {
     },
   );
 
-  testWidgets('rejects an idle forward swipe without sending a checkpoint', (
+  testWidgets('allows an idle forward swipe without sending a checkpoint', (
     tester,
   ) async {
     final onboardingRepository = _FakeOnboardingRepository();
@@ -1503,7 +1494,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(OnboardingKey.profileCard), findsOneWidget);
+    expect(find.byKey(OnboardingKey.birthDateCard), findsOneWidget);
     expect(onboardingRepository.submissions, isEmpty);
   });
 

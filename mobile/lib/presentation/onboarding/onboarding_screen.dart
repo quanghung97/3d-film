@@ -153,7 +153,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       state.currentUser,
     ).map(OnboardingCheckpointPage.pageIndexForSemanticStep).nonNulls;
     final furthestVisiblePhysicalPage = [
-      state.currentPage,
+      state.currentPage + 1,
       ...savedPageIndices,
     ].reduce((left, right) => left > right ? left : right);
     final currentPageIndex = physicalPageIndices.indexOf(
@@ -189,36 +189,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (index >= physicalPageIndices.length) return;
     final physicalPageIndex = physicalPageIndices[index];
 
-    if (!state.canAccessPage(physicalPageIndex)) {
-      _moveToPage(state.currentPage);
-      return;
-    }
     _onboardingBloc.add(OnboardingEvent.pageChanged(physicalPageIndex));
-  }
-
-  void _moveToPage(int physicalPageIndex) {
-    final pageIndex = _pageViewIndexForPhysicalPage(
-      physicalPageIndex,
-      skipBirthTimePicker: _onboardingBloc.state.skipBirthTimePicker,
-    );
-    if (!_pageController.hasClients ||
-        _pageController.page?.round() == pageIndex) {
-      return;
-    }
-    _programmaticPageTarget = pageIndex;
-    unawaited(
-      _pageController
-          .animateToPage(
-            pageIndex,
-            duration: const Duration(milliseconds: 240),
-            curve: Curves.easeOut,
-          )
-          .whenComplete(() {
-            if (_programmaticPageTarget == pageIndex) {
-              _programmaticPageTarget = null;
-            }
-          }),
-    );
   }
 
   Future<void> _onPaidOptionSelected(ReadingDepthEnum length) async {
