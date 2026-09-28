@@ -1,5 +1,5 @@
 {
-  "scope-context": "Focus this {{scope}} interpretation for the {{domain}} domain on the period beginning {{date}}.",
+  "scope-context": "Focus this {scope} interpretation for the {domain} domain on the period beginning {date}.",
   "scopes": {
     "day": "day",
     "week": "week",

@@ -461,9 +461,9 @@ export class LifeMapService {
   }
 
   /**
-   * Existing cached rows contain the pre-localization English prefix. Rewrite
-   * only that prefix on a cache hit so users do not need to wait for a new
-   * interpretation before seeing the selected language.
+   * Existing cached rows can contain either the pre-localization English
+   * prefix or unresolved interpolation placeholders. Rewrite only that prefix
+   * on a cache hit so users do not need to wait for a new interpretation.
    */
   private async migrateLegacyScopeContext(
     interpretation: Interpretation,
@@ -477,17 +477,29 @@ export class LifeMapService {
       'en',
     );
     const englishPrefix = `${englishContext}\n\n`;
-    if (!interpretation.content.startsWith(englishPrefix)) return;
-
     const localizedContext = this.buildScopeContext(
       interpretation.domain,
       interpretation.timeScope,
       scopeDate,
       language,
     );
-    if (localizedContext === englishContext) return;
 
-    interpretation.content = `${localizedContext}\n\n${interpretation.content.slice(englishPrefix.length)}`;
+    if (
+      interpretation.content.startsWith(englishPrefix) &&
+      localizedContext !== englishContext
+    ) {
+      interpretation.content = `${localizedContext}\n\n${interpretation.content.slice(englishPrefix.length)}`;
+      await this.em.flush();
+      return;
+    }
+
+    const separatorIndex = interpretation.content.indexOf('\n\n');
+    if (separatorIndex === -1) return;
+
+    const cachedContext = interpretation.content.slice(0, separatorIndex);
+    if (!/\{\{?(?:scope|domain|date)\}\}?/.test(cachedContext)) return;
+
+    interpretation.content = `${localizedContext}${interpretation.content.slice(separatorIndex)}`;
     await this.em.flush();
   }
 

@@ -92,7 +92,7 @@ describe('LifeMapService', () => {
         const translations: Record<string, Record<string, string>> = {
           en: {
             'life-map.scope-context':
-              'Focus this {{scope}} interpretation for the {{domain}} domain on the period beginning {{date}}.',
+              'Focus this {scope} interpretation for the {domain} domain on the period beginning {date}.',
             'life-map.scopes.day': 'day',
             'life-map.scopes.week': 'week',
             'life-map.scopes.month': 'month',
@@ -103,7 +103,7 @@ describe('LifeMapService', () => {
           },
           vi: {
             'life-map.scope-context':
-              'Tập trung vào diễn giải {{scope}} này cho lĩnh vực {{domain}} trong khoảng thời gian bắt đầu từ {{date}}.',
+              'Tập trung vào diễn giải {scope} này cho lĩnh vực {domain} trong khoảng thời gian bắt đầu từ {date}.',
             'life-map.scopes.day': 'ngày',
             'life-map.scopes.week': 'tuần',
             'life-map.scopes.month': 'tháng',
@@ -115,9 +115,9 @@ describe('LifeMapService', () => {
         };
         if (key === 'life-map.scope-context') {
           return translations[language][key]
-            .replace('{{scope}}', args.scope)
-            .replace('{{domain}}', args.domain)
-            .replace('{{date}}', args.date);
+            .replace('{scope}', args.scope)
+            .replace('{domain}', args.domain)
+            .replace('{date}', args.date);
         }
         return translations[language][key] ?? key;
       }),
@@ -244,6 +244,33 @@ describe('LifeMapService', () => {
         timeScope: TimeScope.DAY,
         content:
           'Focus this day interpretation for the summary domain on the period beginning 2026-09-22.\n\nlegacy reading',
+      } as Interpretation;
+      em.findOne.mockImplementation((entity: any) => {
+        if (entity === User) return Promise.resolve(user());
+        if (entity === Interpretation) return Promise.resolve(cached);
+        return Promise.resolve(null);
+      });
+
+      const res = await service.getOrGenerate('u1', {
+        domain: InterpretationDomain.SUMMARY,
+        scope: TimeScope.DAY,
+        date: new Date('2026-09-22'),
+      });
+
+      expect(res.content).toBe(
+        'Tập trung vào diễn giải ngày này cho lĩnh vực tổng quan trong khoảng thời gian bắt đầu từ 2026-09-22.\n\nlegacy reading',
+      );
+      expect(em.flush).toHaveBeenCalled();
+      expect(vedic.deepDive).not.toHaveBeenCalled();
+    });
+
+    it('repairs unresolved scope placeholders on a cache hit', async () => {
+      entitlement.getTier.mockResolvedValue('pro');
+      const cached = {
+        domain: InterpretationDomain.SUMMARY,
+        timeScope: TimeScope.DAY,
+        content:
+          'Tập trung vào diễn giải {scope} này cho lĩnh vực {domain} trong khoảng thời gian bắt đầu từ {date}.\n\nlegacy reading',
       } as Interpretation;
       em.findOne.mockImplementation((entity: any) => {
         if (entity === User) return Promise.resolve(user());

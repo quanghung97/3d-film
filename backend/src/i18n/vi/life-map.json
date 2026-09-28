@@ -1,5 +1,5 @@
 {
-  "scope-context": "Tập trung vào diễn giải {{scope}} này cho lĩnh vực {{domain}} trong khoảng thời gian bắt đầu từ {{date}}.",
+  "scope-context": "Tập trung vào diễn giải {scope} này cho lĩnh vực {domain} trong khoảng thời gian bắt đầu từ {date}.",
   "scopes": {
     "day": "ngày",
     "week": "tuần",
