@@ -68,19 +68,86 @@ async function setup(user: any, vedicRestOverrides: Record<string, any> = {}) {
 }
 
 describe('TransitNewsService.getLatest', () => {
+  it('fills missing event and aspect rows with Moon data', async () => {
+    const moonEvent = { id: 'moon', planet: 'Moon' };
+    const getPanchangaEvents = jest
+      .fn()
+      .mockResolvedValueOnce([
+        { id: 'sun', planet: 'Sun' },
+        { id: 'mercury', planet: 'Mercury' },
+      ])
+      .mockResolvedValueOnce([moonEvent]);
+    const getPanchangaAspects = jest
+      .fn()
+      .mockResolvedValueOnce([
+        makeAspect({
+          pairKey: 'Mars:Venus:7th House',
+          aspectingPlanet: 'Mars',
+          aspectedPlanet: 'Venus',
+        }),
+      ])
+      .mockResolvedValueOnce([
+        makeAspect({
+          pairKey: 'Moon:Mercury:7th House',
+          aspectingPlanet: 'Moon',
+          aspectedPlanet: 'Mercury',
+        }),
+        makeAspect({
+          pairKey: 'Mercury:Moon:7th House',
+          aspectingPlanet: 'Mercury',
+          aspectedPlanet: 'Moon',
+        }),
+      ]);
+    const { service } = await setup(makeUser(), {
+      getPanchangaEvents,
+      getPanchangaAspects,
+    });
+
+    const res = await service.getLatest('u1');
+
+    expect(res.events.map((event) => event.id)).toEqual([
+      'sun',
+      'mercury',
+      'moon',
+    ]);
+    expect(res.aspects.map((aspect) => aspect.pairKey)).toEqual([
+      'Mars:Venus:7th House',
+      'Moon:Mercury:7th House',
+      'Mercury:Moon:7th House',
+    ]);
+    expect(getPanchangaEvents).toHaveBeenCalledTimes(2);
+    expect(getPanchangaEvents.mock.calls[1][0]).toEqual(
+      expect.objectContaining({ planets: ['Moon'], limit: 1 }),
+    );
+    expect(getPanchangaAspects).toHaveBeenCalledTimes(2);
+    expect(getPanchangaAspects.mock.calls[1][0]).toEqual(
+      expect.objectContaining({ limit: 6 }),
+    );
+  });
+
   it('excludes Moon events and aspects in both directions from the latest response', async () => {
     const { service, vedicRest } = await setup(makeUser(), {
       getPanchangaEvents: jest.fn().mockResolvedValue([
         { id: 'moon', planet: 'Moon' },
         { id: 'sun', planet: 'Sun' },
+        { id: 'mercury', planet: 'Mercury' },
+        { id: 'venus', planet: 'Venus' },
       ]),
-      getPanchangaAspects: jest
-        .fn()
-        .mockResolvedValue([
-          makeAspect({ aspectingPlanet: 'Moon' }),
-          makeAspect({ aspectedPlanet: 'Moon' }),
-          makeAspect({ aspectingPlanet: 'Mars', aspectedPlanet: 'Venus' }),
-        ]),
+      getPanchangaAspects: jest.fn().mockResolvedValue([
+        makeAspect({ aspectingPlanet: 'Moon' }),
+        makeAspect({ aspectedPlanet: 'Moon' }),
+        makeAspect({ aspectingPlanet: 'Mars', aspectedPlanet: 'Venus' }),
+        makeAspect({
+          pairKey: 'Jupiter:Saturn:7th House',
+          aspectingPlanet: 'Jupiter',
+          aspectedPlanet: 'Saturn',
+        }),
+        makeAspect({
+          pairKey: 'Venus:Mars:7th House',
+          aspectingPlanet: 'Venus',
+          aspectedPlanet: 'Mars',
+        }),
+      ]),
     });
 
     const res = await service.getLatest('u1');
@@ -88,13 +155,23 @@ describe('TransitNewsService.getLatest', () => {
     expect(
       vedicRest.getPanchangaEvents.mock.calls[0][0].excludePlanets,
     ).toEqual(['Moon']);
-    expect(res.events.map((event) => event.id)).toEqual(['sun']);
-    expect(res.aspects).toHaveLength(1);
+    expect(res.events.map((event) => event.id)).toEqual([
+      'sun',
+      'mercury',
+      'venus',
+    ]);
+    expect(res.aspects).toHaveLength(3);
     expect(res.aspects[0].aspectingPlanet).toBe('Mars');
+    expect(
+      res.aspects.every(
+        (aspect) =>
+          aspect.aspectingPlanet !== 'Moon' && aspect.aspectedPlanet !== 'Moon',
+      ),
+    ).toBe(true);
     expect(res.empty).toBe(false);
   });
 
-  it('marks a latest feed with only Moon rows as empty', async () => {
+  it('uses Moon rows when they are the only available latest data', async () => {
     const { service } = await setup(makeUser(), {
       getPanchangaEvents: jest
         .fn()
@@ -106,9 +183,10 @@ describe('TransitNewsService.getLatest', () => {
 
     const res = await service.getLatest('u1');
 
-    expect(res.events).toEqual([]);
-    expect(res.aspects).toEqual([]);
-    expect(res.empty).toBe(true);
+    expect(res.events).toEqual([{ id: 'moon', planet: 'Moon' }]);
+    expect(res.aspects).toHaveLength(1);
+    expect(res.aspects[0].aspectedPlanet).toBe('Moon');
+    expect(res.empty).toBe(false);
   });
 
   it('returns events + aspects + asOf, empty=false on non-empty', async () => {
@@ -194,8 +272,8 @@ describe('TransitNewsService — in-day caching', () => {
     const first = await service.getLatest('u1');
     const second = await service.getLatest('u1');
 
-    expect(vedicRest.getPanchangaEvents).toHaveBeenCalledTimes(1);
-    expect(vedicRest.getPanchangaAspects).toHaveBeenCalledTimes(1);
+    expect(vedicRest.getPanchangaEvents).toHaveBeenCalledTimes(2);
+    expect(vedicRest.getPanchangaAspects).toHaveBeenCalledTimes(2);
     expect(second.events).toEqual(first.events);
     expect(second.aspects).toEqual(first.aspects);
   });
@@ -370,7 +448,7 @@ describe('TransitNewsService — reader mode', () => {
     expect(em.findOne).toHaveBeenCalledTimes(2);
 
     await service.getLatest('u1');
-    expect(em.findOne).toHaveBeenCalledTimes(4);
+    expect(em.findOne).toHaveBeenCalledTimes(6);
   });
 
   it('falls back to western when the user row is missing', async () => {

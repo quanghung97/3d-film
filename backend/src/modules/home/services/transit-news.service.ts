@@ -128,11 +128,10 @@ export class TransitNewsService {
    * Combined read for the home hero: events + aspects in one payload. Journal
    * mode users still see news (no AUTH gate here). Never throws on an empty payload.
    *
-   * Each kind is limited to `TRANSIT_NEWS_LATEST_LIMIT` at the partner query
-   * itself, not sliced after the fact: the hero renders that many rows and
-   * discards the rest, so fetching a fortnight of them wastes partner quota
-   * and payload on every view. The filterable `getEvents`/`getAspects` reads
-   * are unaffected and keep their own `limit`.
+   * Each kind targets `TRANSIT_NEWS_LATEST_LIMIT` rows. Non-Moon rows are
+   * preferred, and Moon rows are appended only when a kind has fewer rows than
+   * the target. The filterable `getEvents`/`getAspects` reads are unaffected
+   * and keep their own `limit`.
    */
   async getLatest(
     userId: string,
@@ -146,21 +145,83 @@ export class TransitNewsService {
       }),
       this.getAspects(userId, { limit: TRANSIT_NEWS_LATEST_LIMIT, mode }),
     ]);
-    // Keep the public latest feed Moon-free even when a partner fails to
-    // honor the exclusion or supplies Moon on either side of a Drishti pair.
-    const visibleEvents = events.events.filter(
-      (event) => event.planet !== 'Moon',
-    );
-    const visibleAspects = aspects.aspects.filter(
-      (aspect) =>
-        aspect.aspectingPlanet !== 'Moon' && aspect.aspectedPlanet !== 'Moon',
-    );
+
+    let visibleEvents = this.selectLatestEvents(events.events);
+    if (visibleEvents.length < TRANSIT_NEWS_LATEST_LIMIT) {
+      try {
+        const moonEvents = await this.getEvents(userId, {
+          limit: TRANSIT_NEWS_LATEST_LIMIT - visibleEvents.length,
+          mode,
+          planets: ['Moon'],
+        });
+        visibleEvents = this.selectLatestEvents([
+          ...visibleEvents,
+          ...moonEvents.events,
+        ]);
+      } catch (error) {
+        this.logger.warn(
+          { err: error },
+          'optional Moon transit events unavailable; keeping available events',
+        );
+      }
+    }
+
+    let visibleAspects = this.selectLatestAspects(aspects.aspects);
+    if (visibleAspects.length < TRANSIT_NEWS_LATEST_LIMIT) {
+      try {
+        const additionalAspects = await this.getAspects(userId, {
+          limit: TRANSIT_NEWS_LATEST_LIMIT * 2,
+          mode,
+        });
+        visibleAspects = this.selectLatestAspects([
+          ...aspects.aspects,
+          ...additionalAspects.aspects,
+        ]);
+      } catch (error) {
+        this.logger.warn(
+          { err: error },
+          'optional transit aspects unavailable; keeping available aspects',
+        );
+      }
+    }
+
     return {
       events: visibleEvents,
       aspects: visibleAspects,
       asOf: events.asOf,
       empty: visibleEvents.length === 0 && visibleAspects.length === 0,
     };
+  }
+
+  /** Prefer non-Moon events, then use Moon rows to fill the hero's cap. */
+  private selectLatestEvents(events: PanchangaEvent[]): PanchangaEvent[] {
+    const unique = new Map<string, PanchangaEvent>();
+    for (const event of events) {
+      unique.set(event.id, event);
+    }
+    const uniqueEvents = Array.from(unique.values());
+    return [
+      ...uniqueEvents.filter((event) => event.planet !== 'Moon'),
+      ...uniqueEvents.filter((event) => event.planet === 'Moon'),
+    ].slice(0, TRANSIT_NEWS_LATEST_LIMIT);
+  }
+
+  /** Prefer non-Moon aspects, then use Moon-involved rows to fill the cap. */
+  private selectLatestAspects(aspects: TransitAspectDto[]): TransitAspectDto[] {
+    const unique = new Map<string, TransitAspectDto>();
+    for (const aspect of aspects) {
+      unique.set(
+        `${aspect.pairKey}|${aspect.exactAtUtc}|${aspect.aspectingPlanet}|${aspect.aspectedPlanet}`,
+        aspect,
+      );
+    }
+    const uniqueAspects = Array.from(unique.values());
+    const isMoonAspect = (aspect: TransitAspectDto): boolean =>
+      aspect.aspectingPlanet === 'Moon' || aspect.aspectedPlanet === 'Moon';
+    return [
+      ...uniqueAspects.filter((aspect) => !isMoonAspect(aspect)),
+      ...uniqueAspects.filter(isMoonAspect),
+    ].slice(0, TRANSIT_NEWS_LATEST_LIMIT);
   }
 
   /**
