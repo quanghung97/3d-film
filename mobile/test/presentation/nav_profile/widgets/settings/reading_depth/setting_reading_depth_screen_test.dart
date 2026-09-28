@@ -4,7 +4,6 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
@@ -30,21 +29,11 @@ void main() {
     });
   });
 
-  tearDown(() async {
-    await sl.reset();
-  });
-
   testWidgets(
     'seeds the initial selection from the user readingLength and syncs '
     'AuthBloc after a successful submit',
     (tester) async {
       final repository = _FakeInterpretationPreferencesRepository();
-      sl.registerFactory<InterpretationPreferencesBloc>(
-        () => InterpretationPreferencesBloc(
-          repository,
-          const NoopAnalyticsService(),
-        ),
-      );
 
       const user = UserEntity(
         id: 'user-1',
@@ -66,7 +55,12 @@ void main() {
             supportedLocales: AppLocalizations.supportedLocales,
             home: BlocProvider<AuthBloc>.value(
               value: authBloc,
-              child: const SettingReadingDepthScreen(),
+              child: SettingReadingDepthScreen(
+                createPreferences: () => InterpretationPreferencesBloc(
+                  repository,
+                  const NoopAnalyticsService(),
+                ),
+              ),
             ),
           ),
         ),
@@ -110,12 +104,6 @@ void main() {
     tester,
   ) async {
     final repository = _FakeInterpretationPreferencesRepository();
-    sl.registerFactory<InterpretationPreferencesBloc>(
-      () => InterpretationPreferencesBloc(
-        repository,
-        const NoopAnalyticsService(),
-      ),
-    );
 
     const user = UserEntity(
       id: 'user-1',
@@ -138,7 +126,12 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: BlocProvider<AuthBloc>.value(
             value: authBloc,
-            child: const SettingReadingDepthScreen(),
+            child: SettingReadingDepthScreen(
+              createPreferences: () => InterpretationPreferencesBloc(
+                repository,
+                const NoopAnalyticsService(),
+              ),
+            ),
           ),
         ),
       ),

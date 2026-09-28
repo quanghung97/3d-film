@@ -38,6 +38,7 @@ import 'package:lifelight/domain/synastry/entities/synastry_turn_page.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
 import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation.dart';
+import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation_stream_event.dart';
 import 'package:lifelight/domain/interpretation/i_interpretation_repository.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
@@ -45,6 +46,8 @@ import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
+import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
+import 'package:lifelight/domain/user/i_interpretation_preferences_repository.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
@@ -55,6 +58,7 @@ import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
+import 'package:lifelight/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_status_cubit.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
@@ -66,6 +70,7 @@ import 'package:lifelight/core/theme/app_theme.dart';
 
 import '../../support/conversation_location_test_doubles.dart';
 import '../../support/fake_rectification_repository.dart';
+import '../../support/home_dependencies_fixture.dart';
 import '../../support/fake_transit_repository.dart';
 import '../../support/conversation_repository_test_stubs.dart';
 import '../../support/notification_repository_test_stubs.dart';
@@ -450,6 +455,56 @@ void main() {
   });
 
   testWidgets(
+    'the settings routes compose the preferences bloc, one owned instance '
+    'per route',
+    (tester) async {
+      // The screens used to resolve this inside their own build. The route
+      // owning it is what lets each visit start from the user's stored
+      // preference and be closed when the route is popped.
+      // Siblings above tear down with `unregister`, leaving the analytics
+      // seam bound; reset before registering, as the paywall tests do.
+      await sl.reset();
+      _registerNotificationBadgeCubit();
+      var created = 0;
+      sl.registerFactory<InterpretationPreferencesBloc>(() {
+        created++;
+        return InterpretationPreferencesBloc(
+          _UnusedPreferencesRepository(),
+          const NoopAnalyticsService(),
+        );
+      });
+      addTearDown(sl.reset);
+
+      final authBloc = _TestAuthBloc();
+      final router = buildAppRouter(authBloc);
+      addTearDown(authBloc.close);
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(_routerHarness(router, authBloc));
+      authBloc.setState(const AuthState.authenticated(_user));
+      await tester.pumpAndSettle();
+      expect(created, 0, reason: 'Home must not compose a settings bloc');
+
+      router.push(Routes.settingReadingVoice);
+      await tester.pumpAndSettle();
+      expect(created, 1);
+
+      router.pop();
+      await tester.pumpAndSettle();
+      router.push(Routes.settingReadingDepth);
+      await tester.pumpAndSettle();
+
+      expect(
+        created,
+        2,
+        reason:
+            'each route owns its own instance; a shared one would carry the '
+            'previous screen half-changed selection into this one',
+      );
+    },
+  );
+
+  testWidgets(
     'reaches concrete rectification Q&A/swap session locations without '
     'bouncing to Home',
     (tester) async {
@@ -594,6 +649,10 @@ void _registerNotificationBadgeCubit() {
   sl.registerFactory<SynastryLettersBloc>(
     () => SynastryLettersBloc(_EmptySynastryRepository()),
   );
+  // Home's route boundary resolves the journal lease holder when it composes
+  // the shell's dependencies, rather than leaving the widget to reach for it
+  // on the first journal tap.
+  sl.registerLazySingleton<IJournalRepository>(InertJournalRepository.new);
 }
 
 final class _RouterInterpretationRepository
@@ -800,6 +859,21 @@ final class _UnusedAuthRepository implements IAuthRepository {
     String? authorizationCode,
     String? fullName,
   }) => throw UnimplementedError();
+}
+
+final class _UnusedPreferencesRepository
+    implements IInterpretationPreferencesRepository {
+  @override
+  Future<UserEntity> updateAstrologyMode(AstrologyMode mode) =>
+      throw UnimplementedError();
+
+  @override
+  Future<UserEntity> updateReadingDepth(ReadingDepthEnum readingDepth) =>
+      throw UnimplementedError();
+
+  @override
+  Future<UserEntity> updateReadingVoice(ReadingVoiceEnum readingVoice) =>
+      throw UnimplementedError();
 }
 
 final class _UnusedUserRepository implements IUserRepository {

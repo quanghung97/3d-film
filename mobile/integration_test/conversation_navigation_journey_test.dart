@@ -34,6 +34,7 @@ import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/c
 import 'package:lifelight/presentation/home_page_view.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 
+import '../test/support/home_dependencies_fixture.dart';
 import '../test/support/test_auth_bloc.dart';
 import '../test/support/conversation_repository_test_stubs.dart';
 import '../test/support/notification_repository_test_stubs.dart';
@@ -65,7 +66,11 @@ void main() {
                     NotificationBadgeCubit(_NotificationRepository())..load(),
               ),
             ],
-            child: const HomePageView(),
+            child: HomePageView(
+              dependencies: homeDependenciesFixture(
+                journalRepository: InertJournalRepository(),
+              ),
+            ),
           ),
         ),
         GoRoute(
@@ -145,7 +150,9 @@ final class _EmptyConversationRepository
       throw UnimplementedError();
 }
 
-final class _NotificationRepository with NoopDeviceTokenRegistration implements INotificationRepository {
+final class _NotificationRepository
+    with NoopDeviceTokenRegistration
+    implements INotificationRepository {
   @override
   Future<int> getUnreadCount() async => 0;
 

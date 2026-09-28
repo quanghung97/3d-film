@@ -7,7 +7,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
@@ -16,16 +15,10 @@ import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
-import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
-import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
-import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:lifelight/domain/auth/entities/access_mode.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/journal/entities/journal_pin_status.dart';
@@ -33,7 +26,8 @@ import 'package:lifelight/domain/interpretation/entities/interpretation.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation_stream_event.dart';
 import 'package:lifelight/domain/interpretation/i_interpretation_repository.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
-import 'package:lifelight/domain/user/i_user_repository.dart';
+import 'package:lifelight/domain/rectification/i_rectification_repository.dart';
+import 'package:lifelight/domain/transit/i_transit_repository.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
@@ -63,12 +57,12 @@ import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
-import 'package:lifelight/presentation/notification/cubit/notification_status_cubit.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
 
 import '../../support/test_auth_bloc.dart';
 import '../../support/conversation_repository_test_stubs.dart';
 import '../../support/fake_rectification_repository.dart';
+import '../../support/home_dependencies_fixture.dart';
 import '../../support/fake_transit_repository.dart';
 import '../../support/notification_repository_test_stubs.dart';
 import '../../core/analytics/fake_analytics_service.dart';
@@ -88,51 +82,13 @@ void main() {
     rectificationRepository = FakeRectificationRepository();
     transitRepository = FakeTransitRepository();
     notificationPermissionManager = _FakeNotificationPermissionManager();
-    sl.registerFactory<RectificationEntryCubit>(
-      () => RectificationEntryCubit(rectificationRepository),
-    );
-    sl.registerFactory<HomeTransitBloc>(
-      () => HomeTransitBloc(transitRepository),
-    );
-    // The journal tab's in-tab shell resolves its list BLoC from the
-    // container once `JournalGateBloc` (provided above) reaches unlocked.
-    sl.registerFactory<JournalListBloc>(
-      () => JournalListBloc(_UnlockedJournalRepository()),
-    );
-    sl.registerLazySingleton<IJournalRepository>(
-      _UnlockedJournalRepository.new,
-    );
-    // The profile tab's PreferencesSection resolves this from the container
-    // directly (not from an ancestor provider), so selecting that tab needs it
-    // registered even though this suite asserts nothing about its contents.
-    sl.registerFactory<UserProfileBloc>(
-      () => UserProfileBloc(_UnusedUserRepository()),
-    );
-    sl.registerFactory<NotificationStatusCubit>(
-      () => NotificationStatusCubit(
-        notificationPermissionManager,
-        _EmptyNotificationRepository(0),
-      ),
-    );
-    // `PageView` builds every tab body eagerly, so selecting any tab mounts the
-    // synastry tab's providers too — both resolve from the container, not from
-    // an ancestor. Registered with inert repositories because this suite
-    // asserts which page the shell lands on, not synastry's contents.
-    sl.registerFactory<SynastryWorkflowBloc>(
-      () => SynastryWorkflowBloc(_UnusedSynastryRepository()),
-    );
-    sl.registerFactory<AddressSearchBloc>(
-      () => AddressSearchBloc(_UnusedBirthPlaceRepository()),
-    );
   });
-
-  tearDown(sl.reset);
 
   testWidgets('renders the background, five tabs, and the home page', (
     tester,
   ) async {
     _setViewport(tester);
-    await tester.pumpWidget(_harness(const HomePageView()));
+    await tester.pumpWidget(_harness());
     await tester.pumpAndSettle();
 
     expect(find.byKey(HomeKey.screen), findsOneWidget);
@@ -163,7 +119,6 @@ void main() {
       _setViewport(tester);
       await tester.pumpWidget(
         _harness(
-          const HomePageView(),
           interpretationRepository: _NoReadingInterpretationRepository(),
           user: const UserEntity(
             id: 'life-map-user',
@@ -201,7 +156,7 @@ void main() {
     tester,
   ) async {
     _setViewport(tester);
-    await tester.pumpWidget(_harness(const HomePageView()));
+    await tester.pumpWidget(_harness());
     await tester.pumpAndSettle();
 
     expect(find.byKey(HomeKey.transitOverviewBanner), findsOneWidget);
@@ -224,10 +179,12 @@ void main() {
     tester,
   ) async {
     _setViewport(tester);
-    final router = _rectificationRouter();
+    final router = _rectificationRouter(rectificationRepository);
     addTearDown(router.dispose);
 
-    await tester.pumpWidget(_routedHarness(router));
+    await tester.pumpWidget(
+      _routedHarness(router, transitRepository: transitRepository),
+    );
     await tester.pumpAndSettle();
     await tapRectificationCta(tester);
 
@@ -242,10 +199,12 @@ void main() {
     _setViewport(tester);
     // Drive the fake to an applied session, which opens its swap window.
     await rectificationRepository.applyFirstProposal();
-    final router = _rectificationRouter();
+    final router = _rectificationRouter(rectificationRepository);
     addTearDown(router.dispose);
 
-    await tester.pumpWidget(_routedHarness(router));
+    await tester.pumpWidget(
+      _routedHarness(router, transitRepository: transitRepository),
+    );
     await tester.pumpAndSettle();
     await tapRectificationCta(tester);
 
@@ -264,10 +223,16 @@ void main() {
     rectificationRepository.plan = PaymentPlan.free;
     // Burn the always-free first session so quota starts to apply.
     await rectificationRepository.startSession(knownTime: '14:00').toList();
-    final router = _rectificationRouter();
+    final router = _rectificationRouter(rectificationRepository);
     addTearDown(router.dispose);
 
-    await tester.pumpWidget(_routedHarness(router, plan: PaymentPlan.free));
+    await tester.pumpWidget(
+      _routedHarness(
+        router,
+        transitRepository: transitRepository,
+        plan: PaymentPlan.free,
+      ),
+    );
     await tester.pumpAndSettle();
     await tapRectificationCta(tester);
 
@@ -279,10 +244,12 @@ void main() {
     _setViewport(tester);
     rectificationRepository.quotaRemaining = 0;
     await rectificationRepository.startSession(knownTime: '14:00').toList();
-    final router = _rectificationRouter();
+    final router = _rectificationRouter(rectificationRepository);
     addTearDown(router.dispose);
 
-    await tester.pumpWidget(_routedHarness(router));
+    await tester.pumpWidget(
+      _routedHarness(router, transitRepository: transitRepository),
+    );
     await tester.pumpAndSettle();
     await tapRectificationCta(tester);
 
@@ -312,10 +279,12 @@ void main() {
     rectificationRepository.quotaRemaining = 0;
     await rectificationRepository.startSession(knownTime: '14:00').toList();
     final before = rectificationRepository.recommendationCallCount;
-    final router = _rectificationRouter();
+    final router = _rectificationRouter(rectificationRepository);
     addTearDown(router.dispose);
 
-    await tester.pumpWidget(_routedHarness(router));
+    await tester.pumpWidget(
+      _routedHarness(router, transitRepository: transitRepository),
+    );
     await tester.pumpAndSettle();
     await tapRectificationCta(tester);
     // Let the first toast go before asking for a second one.
@@ -338,10 +307,12 @@ void main() {
       'it was about may have been spent while away', (tester) async {
     _setViewport(tester);
     final before = rectificationRepository.recommendationCallCount;
-    final router = _rectificationRouter();
+    final router = _rectificationRouter(rectificationRepository);
     addTearDown(router.dispose);
 
-    await tester.pumpWidget(_routedHarness(router));
+    await tester.pumpWidget(
+      _routedHarness(router, transitRepository: transitRepository),
+    );
     await tester.pumpAndSettle();
     await tapRectificationCta(tester);
     expect(find.byKey(_rectificationIntroKey), findsOneWidget);
@@ -361,7 +332,7 @@ void main() {
     tester,
   ) async {
     _setViewport(tester);
-    await tester.pumpWidget(_harness(const HomePageView(), unreadCount: 1));
+    await tester.pumpWidget(_harness(unreadCount: 1));
     await tester.pump();
 
     expect(find.byKey(HomeKey.notificationButton), findsOneWidget);
@@ -372,7 +343,7 @@ void main() {
     tester,
   ) async {
     _setViewport(tester);
-    await tester.pumpWidget(_harness(const HomePageView()));
+    await tester.pumpWidget(_harness());
     await tester.pump();
 
     expect(find.byKey(HomeKey.notificationButton), findsOneWidget);
@@ -383,11 +354,15 @@ void main() {
     'reloads the unread badge after returning from the notification screen',
     (tester) async {
       final repository = _CountingNotificationRepository(1);
-      final router = _notificationRouter();
+      final router = _notificationRouter(rectificationRepository);
       addTearDown(router.dispose);
 
       await tester.pumpWidget(
-        _routedHarness(router, notificationRepository: repository),
+        _routedHarness(
+          router,
+          transitRepository: transitRepository,
+          notificationRepository: repository,
+        ),
       );
       await tester.pumpAndSettle();
       expect(repository.callCount, 1, reason: 'the shell loads it once');
@@ -412,9 +387,7 @@ void main() {
   testWidgets('reloads the unread badge when the app resumes', (tester) async {
     _setViewport(tester);
     final repository = _CountingNotificationRepository(1);
-    await tester.pumpWidget(
-      _harness(const HomePageView(), notificationRepository: repository),
-    );
+    await tester.pumpWidget(_harness(notificationRepository: repository));
     await tester.pump();
     expect(repository.callCount, 1, reason: 'the shell loads it once');
 
@@ -437,7 +410,9 @@ void main() {
     tester,
   ) async {
     _setViewport(tester);
-    await tester.pumpWidget(_harness(const HomePageView()));
+    await tester.pumpWidget(
+      _harness(notificationPermissionManager: notificationPermissionManager),
+    );
     await tester.pumpAndSettle();
     expect(
       notificationPermissionManager.readCalls,
@@ -456,7 +431,7 @@ void main() {
   for (final destination in AppBottomNavDestination.values.skip(1)) {
     testWidgets('selects the ${destination.name} tab', (tester) async {
       _setViewport(tester);
-      await tester.pumpWidget(_harness(const HomePageView()));
+      await tester.pumpWidget(_harness());
       await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(AppBottomNavKey.tab(destination.name)));
@@ -482,11 +457,7 @@ void main() {
     (tester) async {
       _setViewport(tester);
       final repository = _UnlockedJournalRepository();
-      sl.unregister<IJournalRepository>();
-      sl.registerSingleton<IJournalRepository>(repository);
-      await tester.pumpWidget(
-        _harness(const HomePageView(), journalRepository: repository),
-      );
+      await tester.pumpWidget(_harness(journalRepository: repository));
       await tester.pumpAndSettle();
 
       await tester.tap(
@@ -526,11 +497,7 @@ void main() {
       // without this timer.
       _setViewport(tester);
       final repository = _UnlockedJournalRepository();
-      sl.unregister<IJournalRepository>();
-      sl.registerSingleton<IJournalRepository>(repository);
-      await tester.pumpWidget(
-        _harness(const HomePageView(), journalRepository: repository),
-      );
+      await tester.pumpWidget(_harness(journalRepository: repository));
       await _authorizeJournalVisit(tester);
 
       expect(repository.keepaliveCalls, 0, reason: 'nothing is due yet');
@@ -545,11 +512,7 @@ void main() {
     testWidgets('leaving the tab stops the renewals', (tester) async {
       _setViewport(tester);
       final repository = _UnlockedJournalRepository();
-      sl.unregister<IJournalRepository>();
-      sl.registerSingleton<IJournalRepository>(repository);
-      await tester.pumpWidget(
-        _harness(const HomePageView(), journalRepository: repository),
-      );
+      await tester.pumpWidget(_harness(journalRepository: repository));
       await _authorizeJournalVisit(tester);
 
       await tester.pump(AppConstants.journalKeepaliveInterval);
@@ -571,11 +534,7 @@ void main() {
     ) async {
       _setViewport(tester);
       final repository = _UnlockedJournalRepository();
-      sl.unregister<IJournalRepository>();
-      sl.registerSingleton<IJournalRepository>(repository);
-      await tester.pumpWidget(
-        _harness(const HomePageView(), journalRepository: repository),
-      );
+      await tester.pumpWidget(_harness(journalRepository: repository));
       await _authorizeJournalVisit(tester);
 
       // The lease died server-side mid-visit — a revoked session, or the 60
@@ -609,9 +568,7 @@ void main() {
     // route constant matching proves nothing on its own.
     _setViewport(tester);
     await tester.pumpWidget(
-      _harness(
-        HomePageView(initialIndex: AppBottomNavDestination.journal.index),
-      ),
+      _harness(initialIndex: AppBottomNavDestination.journal.index),
     );
     await tester.pumpAndSettle();
 
@@ -633,7 +590,7 @@ void main() {
     tester,
   ) async {
     _setViewport(tester);
-    await tester.pumpWidget(_harness(const HomePageView()));
+    await tester.pumpWidget(_harness());
     await tester.pumpAndSettle();
 
     const destination = AppBottomNavDestination.profile;
@@ -666,29 +623,9 @@ void lifeMapTableJourneyTests() {
   testWidgets('opens and dismisses the chart-house sheet from Home', (
     tester,
   ) async {
-    sl.registerFactory<RectificationEntryCubit>(
-      () => RectificationEntryCubit(FakeRectificationRepository()),
-    );
-    sl.registerFactory<HomeTransitBloc>(
-      () => HomeTransitBloc(FakeTransitRepository()),
-    );
-    sl.registerFactory<JournalListBloc>(
-      () => JournalListBloc(_UnlockedJournalRepository()),
-    );
-    sl.registerFactory<UserProfileBloc>(
-      () => UserProfileBloc(_UnusedUserRepository()),
-    );
-    sl.registerFactory<NotificationStatusCubit>(
-      () => NotificationStatusCubit(
-        _FakeNotificationPermissionManager(),
-        _EmptyNotificationRepository(0),
-      ),
-    );
-    addTearDown(sl.reset);
     _setViewport(tester);
     await tester.pumpWidget(
       _harness(
-        const HomePageView(),
         interpretationRepository: _NoReadingInterpretationRepository(),
         user: const UserEntity(
           id: 'life-map-user',
@@ -751,26 +688,31 @@ void _setViewport(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
-Widget _harness(
-  Widget child, {
+/// Stands in for `app_router.dart`'s Home composition boundary: this is where
+/// the shell's dependencies are resolved, so nothing inside the widget tree
+/// reaches for the container and no test has to mutate it.
+Widget _harness({
+  int initialIndex = 0,
   int unreadCount = 0,
   UserEntity? user,
   IInterpretationRepository? interpretationRepository,
   IJournalRepository? journalRepository,
   INotificationRepository? notificationRepository,
+  INotificationPermissionManager? notificationPermissionManager,
+  IRectificationRepository? rectificationRepository,
+  ITransitRepository? transitRepository,
 }) {
-  if (sl.isRegistered<InterpretationDeepDiveBloc>()) {
-    sl.unregister<InterpretationDeepDiveBloc>();
-  }
-  sl.registerFactoryParam<
-    InterpretationDeepDiveBloc,
-    InterpretationDomain,
-    void
-  >(
-    (domain, _) => InterpretationDeepDiveBloc(
-      interpretationRepository ?? _NoReadingInterpretationRepository(),
-      domain,
-      const NoopAnalyticsService(),
+  final child = HomePageView(
+    initialIndex: initialIndex,
+    dependencies: homeDependenciesFixture(
+      journalRepository: journalRepository ?? _UnlockedJournalRepository(),
+      interpretationRepository:
+          interpretationRepository ?? _NoReadingInterpretationRepository(),
+      notificationRepository:
+          notificationRepository ?? _EmptyNotificationRepository(unreadCount),
+      notificationPermissionManager: notificationPermissionManager,
+      rectificationRepository: rectificationRepository,
+      transitRepository: transitRepository,
     ),
   );
 
@@ -838,7 +780,9 @@ const _rectificationSwapKey = ValueKey<String>('test.rectificationSwap');
 const _paywallKey = ValueKey<String>('test.paywall');
 
 /// Home plus every destination the rectification CTA can reach.
-GoRouter _rectificationRouter() => GoRouter(
+GoRouter _rectificationRouter(
+  IRectificationRepository rectificationRepository,
+) => GoRouter(
   // The quota refusal surfaces as a toast, which inserts into the root
   // navigator's overlay — so this router has to own that key.
   navigatorKey: rootNavigatorKey,
@@ -846,8 +790,12 @@ GoRouter _rectificationRouter() => GoRouter(
   routes: [
     GoRoute(
       path: '/home',
-      builder: (context, state) =>
-          Scaffold(body: _testHomeScreen(_NoReadingInterpretationRepository())),
+      builder: (context, state) => Scaffold(
+        body: _testHomeScreen(
+          _NoReadingInterpretationRepository(),
+          rectificationRepository,
+        ),
+      ),
     ),
     GoRoute(
       path: Routes.rectification,
@@ -868,14 +816,20 @@ const _notificationsScreenKey = ValueKey<String>('test.notificationsScreen');
 
 /// Home plus the real notification-center route, for the bell's own
 /// navigate-and-reload behavior.
-GoRouter _notificationRouter() => GoRouter(
+GoRouter _notificationRouter(
+  IRectificationRepository rectificationRepository,
+) => GoRouter(
   navigatorKey: rootNavigatorKey,
   initialLocation: '/home',
   routes: [
     GoRoute(
       path: '/home',
-      builder: (context, state) =>
-          Scaffold(body: _testHomeScreen(_NoReadingInterpretationRepository())),
+      builder: (context, state) => Scaffold(
+        body: _testHomeScreen(
+          _NoReadingInterpretationRepository(),
+          rectificationRepository,
+        ),
+      ),
     ),
     GoRoute(
       path: Routes.notifications,
@@ -884,7 +838,10 @@ GoRouter _notificationRouter() => GoRouter(
   ],
 );
 
-Widget _testHomeScreen(IInterpretationRepository repository) {
+Widget _testHomeScreen(
+  IInterpretationRepository repository,
+  IRectificationRepository rectificationRepository,
+) {
   final blocs = {
     for (final domain in InterpretationDomain.values)
       domain: InterpretationDeepDiveBloc(
@@ -897,12 +854,17 @@ Widget _testHomeScreen(IInterpretationRepository repository) {
   return HomeScreen(
     deepDiveBlocs: blocs,
     currentDomainNotifider: ValueNotifier(InterpretationDomain.summary),
+    // This harness stands in for the route composition boundary, so it is
+    // where the CTA's cubit is resolved — the widget no longer does it.
+    createRectificationEntry: () =>
+        RectificationEntryCubit(rectificationRepository),
   );
 }
 
 /// Routed variant of [_harness] for the tabs that navigate away from Home.
 Widget _routedHarness(
   GoRouter router, {
+  required ITransitRepository transitRepository,
   PaymentPlan plan = PaymentPlan.pro,
   INotificationRepository? notificationRepository,
 }) => ScreenUtilPlusInit(
@@ -923,7 +885,7 @@ Widget _routedHarness(
       ),
       child: BlocProvider<HomeTransitBloc>(
         create: (_) =>
-            sl<HomeTransitBloc>()
+            HomeTransitBloc(transitRepository)
               ..add(const HomeTransitEvent.started(AstrologyMode.western)),
         child: BlocProvider<NotificationBadgeCubit>(
           create: (_) => NotificationBadgeCubit(
@@ -1157,30 +1119,8 @@ final class _UnlockedJournalRepository implements IJournalRepository {
 /// Satisfies [SynastryWorkflowBloc]'s constructor. Its `started` event loads
 /// profiles and a wallet; both resolve empty so the bloc settles instead of
 /// throwing past its `on AppFailure` guard.
-final class _UnusedSynastryRepository implements ISynastryRepository {
-  @override
-  Future<List<SynastryProfile>> getProfiles() async => [];
-
-  @override
-  Future<SynastryWallet> getWallet() async => const SynastryWallet(
-    turnsRemaining: 0,
-    turnGrant: 0,
-    profilesUsed: 0,
-    profileCap: 0,
-    tier: SynastryTier.free,
-    canCreateProfile: false,
-    contentLocked: true,
-  );
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
-}
 
 /// Satisfies [AddressSearchBloc]'s constructor; the field is never edited here.
-final class _UnusedBirthPlaceRepository implements IBirthPlaceRepository {
-  @override
-  Future<List<BirthPlaceEntity>> searchCities(String query) async => [];
-}
 
 final class _UnusedSocialAuthService implements ISocialAuthService {
   @override
@@ -1213,15 +1153,3 @@ final class _FakeNotificationPermissionManager
 /// throwing — the profile tab legitimately loads a profile when mounted, and an
 /// `UnimplementedError` escapes the BLoC's `on AppFailure` guard and fails
 /// the test. This suite asserts nothing about the profile's contents.
-final class _UnusedUserRepository implements IUserRepository {
-  @override
-  Future<UserEntity> fetchMe() async => const UserEntity(
-    id: 'test-user',
-    isNewUser: false,
-    hasCompletedOnboarding: true,
-    language: 'en',
-  );
-
-  @override
-  Future<void> deleteAccount() => throw UnimplementedError();
-}

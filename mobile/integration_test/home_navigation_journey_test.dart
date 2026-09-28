@@ -4,7 +4,6 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
@@ -12,13 +11,10 @@ import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
-import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
-import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/journal/entities/journal_pin_status.dart';
@@ -32,17 +28,11 @@ import 'package:lifelight/domain/conversation/entities/send_message_result.dart'
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
 import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
-import 'package:lifelight/domain/notification/entities/notification_permission_state.dart';
-import 'package:lifelight/domain/notification/i_notification_permission_manager.dart';
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation_stream_event.dart';
 import 'package:lifelight/domain/interpretation/i_interpretation_repository.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
-import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
-import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/nav_home/home_screen.dart';
@@ -53,20 +43,18 @@ import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
-import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/rectification/intro/rectification_intro_screen.dart';
 import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
-import 'package:lifelight/presentation/notification/cubit/notification_status_cubit.dart';
 import 'package:lifelight/presentation/nav_profile/keys/nav_profile_key.dart';
-import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 
 import '../test/presentation/home/home_life_map_domain_content_test.dart'
     as life_map;
 import '../test/support/test_auth_bloc.dart';
 import '../test/support/conversation_repository_test_stubs.dart';
 import '../test/support/fake_rectification_repository.dart';
+import '../test/support/home_dependencies_fixture.dart';
 import '../test/support/fake_transit_repository.dart';
 import '../test/support/notification_repository_test_stubs.dart';
 import '../test/core/analytics/fake_analytics_service.dart';
@@ -160,6 +148,33 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+    'opens the astrology-system sheet from Profile on the bloc the Home '
+    'composition supplied',
+    (tester) async {
+      // The sheet's bloc used to be resolved inside this screen callback.
+      // Reaching it through the tab proves the instance now travelling down
+      // from the Home composition boundary arrives seeded and usable.
+      await tester.pumpWidget(_harness());
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.profile.name)),
+      );
+      await tester.pumpAndSettle();
+
+      final astrologyTile = find.byKey(NavProfileKey.astrologySystemTile);
+      await tester.ensureVisible(astrologyTile);
+      await tester.tap(astrologyTile);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(NavProfileKey.astrologySystemSheet), findsOneWidget);
+      expect(find.byKey(NavProfileKey.astrologyWesternOption), findsOneWidget);
+      expect(find.byKey(NavProfileKey.astrologyVedicOption), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('reaches the rectification flow from the Home CTA', (
     tester,
   ) async {
@@ -171,7 +186,7 @@ void main() {
           path: '/home',
           builder: (context, state) => BlocProvider<HomeTransitBloc>(
             create: (_) =>
-                sl<HomeTransitBloc>()
+                HomeTransitBloc(FakeTransitRepository())
                   ..add(const HomeTransitEvent.started(AstrologyMode.western)),
             child: Scaffold(body: _testHomeScreen()),
           ),
@@ -199,7 +214,6 @@ void main() {
 }
 
 Widget _routedHarness(GoRouter router) {
-  _ensureHomeRegistrations();
   return ScreenUtilPlusInit(
     designSize: const Size(390, 844),
     builder: (context, _) => MaterialApp.router(
@@ -213,7 +227,7 @@ Widget _routedHarness(GoRouter router) {
         child: BlocProvider<NotificationBadgeCubit>(
           create: (_) => NotificationBadgeCubit(_EmptyNotificationRepository()),
           child: BlocProvider<HomeTransitBloc>(
-            create: (_) => sl<HomeTransitBloc>(),
+            create: (_) => HomeTransitBloc(FakeTransitRepository()),
             child: child ?? const SizedBox.shrink(),
           ),
         ),
@@ -222,107 +236,66 @@ Widget _routedHarness(GoRouter router) {
   );
 }
 
+/// Stands in for `app_router.dart`'s Home composition boundary: the journey
+/// resolves the shell's dependencies once, here, exactly as the route does.
 Widget _harness() {
-  _ensureNotificationStatusRegistration();
-  return ScreenUtilPlusInit(
-    designSize: const Size(390, 844),
-    builder: (context, _) => MaterialApp(
-      navigatorKey: rootNavigatorKey,
-      theme: AppTheme.western,
-      locale: const Locale('en'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: BlocProvider<ConversationListBloc>(
-        create: (_) => ConversationListBloc(
-          _EmptyConversationRepository(),
-          _EmptyConversationListCache(),
-          'test-user',
-        )..add(const ConversationListEvent.started()),
-        child: BlocProvider<AuthBloc>(
-          create: (_) => TestAuthBloc(),
-          // The profile tab listens to the language bloc, so every tab the
-          // page view can reach needs it in scope.
-          child: BlocProvider<AppLanguageBloc>(
-            create: (_) =>
-                testAppLanguageBloc()
-                  ..add(const AppLanguageEvent.initialRequested()),
-            child: BlocProvider<NotificationBadgeCubit>(
+  final journalRepository = _EmptyJournalRepository();
+  // `AuthBloc` and the language bloc sit ABOVE `MaterialApp`, as `app.dart`
+  // places them: the profile sheets open on the root navigator, so a provider
+  // below the app would be out of their scope.
+  return MultiBlocProvider(
+    providers: [
+      BlocProvider<AuthBloc>(create: (_) => TestAuthBloc()),
+      BlocProvider<AppLanguageBloc>(
+        create: (_) =>
+            testAppLanguageBloc()
+              ..add(const AppLanguageEvent.initialRequested()),
+      ),
+    ],
+    child: ScreenUtilPlusInit(
+      designSize: const Size(390, 844),
+      builder: (context, _) => MaterialApp(
+        navigatorKey: rootNavigatorKey,
+        theme: AppTheme.western,
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider<ConversationListBloc>(
+              create: (_) => ConversationListBloc(
+                _EmptyConversationRepository(),
+                _EmptyConversationListCache(),
+                'test-user',
+              )..add(const ConversationListEvent.started()),
+            ),
+            BlocProvider<NotificationBadgeCubit>(
               create: (_) =>
                   NotificationBadgeCubit(_EmptyNotificationRepository()),
-              child: BlocProvider<JournalGateBloc>(
-                create: (_) => JournalGateBloc(
-                  _EmptyJournalRepository(),
-                  _UnusedSocialAuthService(),
-                  TestAuthBloc(),
-                  FakeAnalyticsService(),
-                ),
-                child: BlocProvider<JournalListBloc>(
-                  create: (_) => JournalListBloc(_EmptyJournalRepository()),
-                  child: const HomePageView(),
-                ),
+            ),
+            BlocProvider<JournalGateBloc>(
+              create: (_) => JournalGateBloc(
+                journalRepository,
+                _UnusedSocialAuthService(),
+                TestAuthBloc(),
+                FakeAnalyticsService(),
               ),
+            ),
+            BlocProvider<JournalListBloc>(
+              create: (_) => JournalListBloc(journalRepository),
+            ),
+          ],
+          child: HomePageView(
+            dependencies: homeDependenciesFixture(
+              journalRepository: journalRepository,
+              transitRepository: FakeTransitRepository(),
+              rectificationRepository: FakeRectificationRepository(),
             ),
           ),
         ),
       ),
     ),
   );
-}
-
-void _ensureNotificationStatusRegistration() {
-  _ensureHomeRegistrations();
-  if (!sl.isRegistered<NotificationStatusCubit>()) {
-    sl.registerFactory<NotificationStatusCubit>(
-      () => NotificationStatusCubit(
-        _FakeNotificationPermissionManager(),
-        _EmptyNotificationRepository(),
-      ),
-    );
-  }
-}
-
-void _ensureHomeRegistrations() {
-  if (!sl.isRegistered<HomeTransitBloc>()) {
-    sl.registerFactory<HomeTransitBloc>(
-      () => HomeTransitBloc(FakeTransitRepository()),
-    );
-  }
-  if (!sl.isRegistered<InterpretationDeepDiveBloc>()) {
-    sl.registerFactoryParam<
-      InterpretationDeepDiveBloc,
-      InterpretationDomain,
-      void
-    >(
-      (domain, _) => InterpretationDeepDiveBloc(
-        _EmptyInterpretationRepository(),
-        domain,
-        const NoopAnalyticsService(),
-      ),
-    );
-  }
-  if (!sl.isRegistered<RectificationEntryCubit>()) {
-    sl.registerFactory<RectificationEntryCubit>(
-      () => RectificationEntryCubit(FakeRectificationRepository()),
-    );
-  }
-  if (!sl.isRegistered<UserProfileBloc>()) {
-    sl.registerFactory<UserProfileBloc>(
-      () => UserProfileBloc(_EmptyUserRepository()),
-    );
-  }
-  if (!sl.isRegistered<SynastryWorkflowBloc>()) {
-    sl.registerFactory<SynastryWorkflowBloc>(
-      () => SynastryWorkflowBloc(_EmptySynastryRepository()),
-    );
-  }
-  if (!sl.isRegistered<AddressSearchBloc>()) {
-    sl.registerFactory<AddressSearchBloc>(
-      () => AddressSearchBloc(_EmptyBirthPlaceRepository()),
-    );
-  }
-  if (!sl.isRegistered<IJournalRepository>()) {
-    sl.registerLazySingleton<IJournalRepository>(_EmptyJournalRepository.new);
-  }
 }
 
 Widget _testHomeScreen() {
@@ -339,6 +312,8 @@ Widget _testHomeScreen() {
   return HomeScreen(
     deepDiveBlocs: blocs,
     currentDomainNotifider: ValueNotifier(InterpretationDomain.summary),
+    createRectificationEntry: () =>
+        RectificationEntryCubit(FakeRectificationRepository()),
   );
 }
 
@@ -411,20 +386,6 @@ final class _EmptyNotificationRepository
   Future<void> markRead(String notificationId) => throw UnimplementedError();
 }
 
-final class _FakeNotificationPermissionManager
-    implements INotificationPermissionManager {
-  @override
-  Future<NotificationPermissionState> getNotificationPermission() async =>
-      NotificationPermissionState.authorized;
-
-  @override
-  Future<NotificationPermissionState> requestNotificationPermission() async =>
-      NotificationPermissionState.authorized;
-
-  @override
-  Future<void> openNotificationSettings() async {}
-}
-
 final class _EmptyInterpretationRepository
     implements IInterpretationRepository {
   @override
@@ -438,43 +399,6 @@ final class _EmptyInterpretationRepository
     required InterpretationDomain domain,
     required UserEntity user,
   }) => const Stream<InterpretationStreamEvent>.empty();
-}
-
-final class _EmptyUserRepository implements IUserRepository {
-  @override
-  Future<UserEntity> fetchMe() async => const UserEntity(
-    id: 'test-user',
-    isNewUser: false,
-    hasCompletedOnboarding: true,
-    language: 'en',
-  );
-
-  @override
-  Future<void> deleteAccount() async {}
-}
-
-final class _EmptyBirthPlaceRepository implements IBirthPlaceRepository {
-  @override
-  Future<List<BirthPlaceEntity>> searchCities(String query) async => [];
-}
-
-final class _EmptySynastryRepository implements ISynastryRepository {
-  @override
-  Future<List<SynastryProfile>> getProfiles() async => [];
-
-  @override
-  Future<SynastryWallet> getWallet() async => const SynastryWallet(
-    turnsRemaining: 0,
-    turnGrant: 0,
-    profilesUsed: 0,
-    profileCap: 0,
-    tier: SynastryTier.free,
-    canCreateProfile: false,
-    contentLocked: true,
-  );
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
 final class _EmptyJournalRepository implements IJournalRepository {
