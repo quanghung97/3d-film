@@ -5,6 +5,7 @@ import { IdentityModule } from '@/modules/identity/identity.module';
 import { NotificationsModule } from '@/modules/notifications/notifications.module';
 import { PaymentModule } from '@/modules/payment/payment.module';
 import { VedicModule } from '@/modules/vedic/vedic.module';
+import { I18nModule } from '@/i18n/i18n.module';
 import { userSchema } from '@/modules/users/entities/user.entity';
 import { userOnboardingSchema } from '@/modules/onboarding/entities/user-onboarding.entity';
 
@@ -33,6 +34,7 @@ import { InterpretationController } from './controllers/interpretation.controlle
     NotificationsModule,
     PaymentModule,
     VedicModule,
+    I18nModule,
   ],
   controllers: [InterpretationController],
   providers: [LifeMapService],

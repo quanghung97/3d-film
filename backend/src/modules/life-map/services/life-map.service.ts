@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { UniqueConstraintViolationException } from '@mikro-orm/core';
+import { I18nService } from 'nestjs-i18n';
 import type {
   DeepDiveEvent,
   DeepDiveRequest,
@@ -73,6 +74,7 @@ export class LifeMapService {
     @Optional()
     @Inject(ENTITLEMENT_READER)
     private readonly entitlement: EntitlementReader | null,
+    private readonly i18n: I18nService,
   ) {}
 
   /**
@@ -166,6 +168,7 @@ export class LifeMapService {
       language,
     });
     if (cached) {
+      await this.migrateLegacyScopeContext(cached, language, scopeDate);
       return cached;
     }
 
@@ -183,6 +186,7 @@ export class LifeMapService {
           args.domain,
           args.scope,
           scopeDate,
+          language,
         ),
       },
       onTextDelta,
@@ -439,9 +443,52 @@ export class LifeMapService {
     domain: InterpretationDomain,
     scope: TimeScope,
     date: Date,
+    language: string,
   ): string {
     const iso = date.toISOString().slice(0, 10);
-    return `Focus this ${scope} interpretation for the ${domain} domain on the period beginning ${iso}.`;
+    const scopeLabel = this.i18n.translate<string, string>(
+      `life-map.scopes.${scope}`,
+      { lang: language },
+    );
+    const domainLabel = this.i18n.translate<string, string>(
+      `life-map.domains.${domain}`,
+      { lang: language },
+    );
+    return this.i18n.translate<string, string>('life-map.scope-context', {
+      lang: language,
+      args: { scope: scopeLabel, domain: domainLabel, date: iso },
+    });
+  }
+
+  /**
+   * Existing cached rows contain the pre-localization English prefix. Rewrite
+   * only that prefix on a cache hit so users do not need to wait for a new
+   * interpretation before seeing the selected language.
+   */
+  private async migrateLegacyScopeContext(
+    interpretation: Interpretation,
+    language: string,
+    scopeDate: Date,
+  ): Promise<void> {
+    const englishContext = this.buildScopeContext(
+      interpretation.domain,
+      interpretation.timeScope,
+      scopeDate,
+      'en',
+    );
+    const englishPrefix = `${englishContext}\n\n`;
+    if (!interpretation.content.startsWith(englishPrefix)) return;
+
+    const localizedContext = this.buildScopeContext(
+      interpretation.domain,
+      interpretation.timeScope,
+      scopeDate,
+      language,
+    );
+    if (localizedContext === englishContext) return;
+
+    interpretation.content = `${localizedContext}\n\n${interpretation.content.slice(englishPrefix.length)}`;
+    await this.em.flush();
   }
 
   /**

@@ -59,6 +59,7 @@ describe('LifeMapService', () => {
   let identity: any;
   let notifications: any;
   let entitlement: any;
+  let i18n: any;
   let service: LifeMapService;
 
   const user = (over: Partial<User> = {}): User =>
@@ -84,12 +85,50 @@ describe('LifeMapService', () => {
     };
     notifications = { sendToUser: jest.fn().mockResolvedValue(undefined) };
     entitlement = FREE_TIER;
+    i18n = {
+      translate: jest.fn((key: string, options?: any) => {
+        const language = options?.lang === 'vi' ? 'vi' : 'en';
+        const args = options?.args ?? {};
+        const translations: Record<string, Record<string, string>> = {
+          en: {
+            'life-map.scope-context':
+              'Focus this {{scope}} interpretation for the {{domain}} domain on the period beginning {{date}}.',
+            'life-map.scopes.day': 'day',
+            'life-map.scopes.week': 'week',
+            'life-map.scopes.month': 'month',
+            'life-map.scopes.year': 'year',
+            'life-map.domains.summary': 'summary',
+            'life-map.domains.career': 'career',
+            'life-map.domains.health': 'health',
+          },
+          vi: {
+            'life-map.scope-context':
+              'Tập trung vào diễn giải {{scope}} này cho lĩnh vực {{domain}} trong khoảng thời gian bắt đầu từ {{date}}.',
+            'life-map.scopes.day': 'ngày',
+            'life-map.scopes.week': 'tuần',
+            'life-map.scopes.month': 'tháng',
+            'life-map.scopes.year': 'năm',
+            'life-map.domains.summary': 'tổng quan',
+            'life-map.domains.career': 'sự nghiệp',
+            'life-map.domains.health': 'sức khỏe',
+          },
+        };
+        if (key === 'life-map.scope-context') {
+          return translations[language][key]
+            .replace('{{scope}}', args.scope)
+            .replace('{{domain}}', args.domain)
+            .replace('{{date}}', args.date);
+        }
+        return translations[language][key] ?? key;
+      }),
+    };
     service = new LifeMapService(
       em,
       vedic,
       identity,
       notifications,
       entitlement,
+      i18n,
     );
   });
 
@@ -156,7 +195,7 @@ describe('LifeMapService', () => {
       // 2026-08-22 is a Saturday — the WEEK scope normalizes to its ISO
       // (Monday-start) week, 2026-08-17.
       expect(res.content).toBe(
-        'Focus this week interpretation for the career domain on the period beginning 2026-08-17.\n\nhi',
+        'Tập trung vào diễn giải tuần này cho lĩnh vực sự nghiệp trong khoảng thời gian bắt đầu từ 2026-08-17.\n\nhi',
       );
       expect(vedic.deepDive).toHaveBeenCalled();
     });
@@ -192,10 +231,37 @@ describe('LifeMapService', () => {
       );
 
       expect(deltas).toEqual([
-        'Focus this day interpretation for the summary domain on the period beginning 2026-09-22.\n\n',
+        'Tập trung vào diễn giải ngày này cho lĩnh vực tổng quan trong khoảng thời gian bắt đầu từ 2026-09-22.\n\n',
         'first',
         ' second',
       ]);
+    });
+
+    it('localizes the legacy English prefix on a cache hit', async () => {
+      entitlement.getTier.mockResolvedValue('pro');
+      const cached = {
+        domain: InterpretationDomain.SUMMARY,
+        timeScope: TimeScope.DAY,
+        content:
+          'Focus this day interpretation for the summary domain on the period beginning 2026-09-22.\n\nlegacy reading',
+      } as Interpretation;
+      em.findOne.mockImplementation((entity: any) => {
+        if (entity === User) return Promise.resolve(user());
+        if (entity === Interpretation) return Promise.resolve(cached);
+        return Promise.resolve(null);
+      });
+
+      const res = await service.getOrGenerate('u1', {
+        domain: InterpretationDomain.SUMMARY,
+        scope: TimeScope.DAY,
+        date: new Date('2026-09-22'),
+      });
+
+      expect(res.content).toBe(
+        'Tập trung vào diễn giải ngày này cho lĩnh vực tổng quan trong khoảng thời gian bắt đầu từ 2026-09-22.\n\nlegacy reading',
+      );
+      expect(em.flush).toHaveBeenCalled();
+      expect(vedic.deepDive).not.toHaveBeenCalled();
     });
 
     it('cache miss → deepDive called with mapped topic + customerId; result persisted; second call returns cached (no 2nd deepDive)', async () => {
@@ -226,7 +292,7 @@ describe('LifeMapService', () => {
       // 2026-08-22 is a Saturday — the WEEK scope normalizes to its ISO
       // (Monday-start) week, 2026-08-17.
       expect(first.content).toBe(
-        'Focus this week interpretation for the health domain on the period beginning 2026-08-17.\n\npart1part2',
+        'Tập trung vào diễn giải tuần này cho lĩnh vực sức khỏe trong khoảng thời gian bắt đầu từ 2026-08-17.\n\npart1part2',
       );
       expect(vedic.deepDive).toHaveBeenCalledTimes(1);
       const req = vedic.deepDive.mock.calls[0][0];
@@ -643,7 +709,7 @@ describe('LifeMapService', () => {
       });
 
       expect(res.scopeDate).toEqual(new Date('2026-08-01T00:00:00.000Z'));
-      expect(res.content).toContain('period beginning 2026-08-01');
+      expect(res.content).toContain('bắt đầu từ 2026-08-01');
     });
 
     it('YEAR scope normalizes the cache key + prompt context to the first of the year', async () => {
@@ -669,7 +735,7 @@ describe('LifeMapService', () => {
       });
 
       expect(res.scopeDate).toEqual(new Date('2026-01-01T00:00:00.000Z'));
-      expect(res.content).toContain('period beginning 2026-01-01');
+      expect(res.content).toContain('bắt đầu từ 2026-01-01');
     });
   });
 
