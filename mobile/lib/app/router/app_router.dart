@@ -586,8 +586,8 @@ String? _resolveRedirect(AuthBloc authBloc, String location) {
       return _isAuthenticatedReachable(location) ? null : Routes.home;
     }(),
     AuthUnauthenticated() => () {
+      appTalker.error('Unauthenticated path accessed: $location');
       if (_unauthenticatedPaths.contains(location)) {
-        appTalker.error('Unauthenticated path accessed: $location');
         return null;
       }
       return Routes.login;

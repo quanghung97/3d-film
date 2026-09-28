@@ -388,6 +388,52 @@ void main() {
     await bloc.close();
   });
 
+  test(
+    'does not emit a second logout when session expiry races with logout',
+    () async {
+      final logoutRepository = _PendingLogoutAuthRepository();
+      final bloc = AuthBloc(
+        logoutRepository,
+        LocalAuthSessionStore(
+          _MutableSecureStore({
+            TokenInterceptor.accessTokenKey: 'access',
+            TokenInterceptor.refreshTokenKey: 'refresh',
+          }),
+        ),
+        _UnusedUserRepository(),
+        _PaymentRepository(),
+      );
+      const user = UserEntity(
+        id: 'user-1',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'vi',
+      );
+      final unauthenticated = <AuthState>[];
+      final subscription = bloc.stream
+          .where((state) => state is AuthUnauthenticated)
+          .listen(unauthenticated.add);
+
+      bloc.add(const AuthEvent.loginSucceeded(user));
+      await bloc.stream.firstWhere((state) => state is AuthAuthenticated);
+      bloc.add(const AuthEvent.loggedOut());
+      await logoutRepository.started.future;
+
+      bloc.add(const AuthEvent.sessionExpired('AUTH-001'));
+      logoutRepository.completed.complete();
+      await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(
+        unauthenticated,
+        hasLength(1),
+        reason: 'one session teardown must produce one redirect to /login',
+      );
+      await subscription.cancel();
+      await bloc.close();
+    },
+  );
+
   group('push device token lifecycle', () {
     const user = UserEntity(
       id: 'user-1',
@@ -1439,6 +1485,27 @@ final class _LogoutAuthRepository implements IAuthRepository {
   @override
   Future<void> logout() async {
     logoutCalls++;
+  }
+
+  @override
+  Future<UserEntity> loginWithSocial({
+    required SocialAuthProvider provider,
+    required String idToken,
+    required String language,
+    String? timezone,
+    String? authorizationCode,
+    String? fullName,
+  }) => throw UnimplementedError();
+}
+
+final class _PendingLogoutAuthRepository implements IAuthRepository {
+  final started = Completer<void>();
+  final completed = Completer<void>();
+
+  @override
+  Future<void> logout() async {
+    started.complete();
+    await completed.future;
   }
 
   @override

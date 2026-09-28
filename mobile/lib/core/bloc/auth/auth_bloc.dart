@@ -83,6 +83,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   /// concurrent 401 must not start a second teardown.
   bool _accountDeletionInProgress = false;
 
+  /// Prevents user-initiated logout and forced session expiry from tearing
+  /// down the same session concurrently and emitting two auth transitions.
+  bool _sessionTeardownInProgress = false;
+
   Future<void> _onStartupRequested(
     AuthStartupRequested event,
     Emitter<AuthState> emit,
@@ -256,6 +260,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     _accountDeletionInProgress = false;
+    _sessionTeardownInProgress = false;
 
     ++_entitlementRequestId;
     await _clearConversationCacheIfAccountChanged(
@@ -293,6 +298,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     _accountDeletionInProgress = false;
+    _sessionTeardownInProgress = false;
 
     final user = event.user;
     await _clearConversationCacheIfAccountChanged(state.user?.id, user.id);
@@ -303,6 +309,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthLoggedOut event,
     Emitter<AuthState> emit,
   ) async {
+    if (_sessionTeardownInProgress || state is AuthUnauthenticated) return;
+    _sessionTeardownInProgress = true;
+
     if (state is AuthAuthenticated) {
       emit(
         (state as AuthAuthenticated).copyWith(
@@ -340,7 +349,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthSessionExpired event,
     Emitter<AuthState> emit,
   ) async {
-    if (_accountDeletionInProgress) return;
+    if (_accountDeletionInProgress ||
+        _sessionTeardownInProgress ||
+        state is AuthUnauthenticated) {
+      return;
+    }
+    _sessionTeardownInProgress = true;
 
     var ownerId = state.user?.id;
     if (ownerId == null) {

@@ -137,12 +137,11 @@ extension UserEntityDefaults on UserEntity {
   bool get isCompletePreferencesStep =>
       interests?.length == 1 && readingVoice != null;
 
-  /// Computes the resume checkpoint from canonical user data.
-  ///
-  /// [nextRequiredCheckpoint] is a server hint and may be stale while a
-  /// profile is being corrected. This getter is the mobile source of truth.
+  /// Returns the server-owned resume checkpoint when present. The local data
+  /// fallback is only for older cached snapshots that predate this field.
   OnboardingCheckpoint? get computedNextRequiredCheckpoint {
     if (hasCompletedOnboarding) return null;
+    if (nextRequiredCheckpoint != null) return nextRequiredCheckpoint;
     if (profileSubmittedAt == null || !isCompleteProfileStep) {
       return OnboardingCheckpoint.profile;
     }
