@@ -80,7 +80,6 @@ class PlanCard extends StatelessWidget {
                     ),
                     fontFamily: AppTokenFontFamilies.serif,
                   ),
-                  textAlign: TextAlign.center,
                 ),
               ],
             ),

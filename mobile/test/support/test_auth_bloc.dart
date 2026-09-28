@@ -16,7 +16,7 @@ final class TestAuthBloc extends AuthBloc {
   }) : super(
          _UnusedAuthRepository(),
          LocalAuthSessionStore(_InMemorySecureStore()),
-         _UnusedUserRepository(),
+         _UnusedUserRepository(user),
          _UnusedPaymentRepository(),
        ) {
     emit(AuthState.authenticated(user, paymentState: paymentState));
@@ -86,8 +86,12 @@ final class _UnusedAuthRepository implements IAuthRepository {
 }
 
 final class _UnusedUserRepository implements IUserRepository {
+  _UnusedUserRepository(this._user);
+
+  final UserEntity _user;
+
   @override
-  Future<UserEntity> fetchMe() => throw UnimplementedError();
+  Future<UserEntity> fetchMe() async => _user;
 
   @override
   Future<void> deleteAccount() => throw UnimplementedError();

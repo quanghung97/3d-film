@@ -8,6 +8,7 @@ import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
+import 'package:lifelight/domain/auth/entities/access_mode.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
@@ -321,6 +322,12 @@ class _HomeScreenViewState extends State<_HomeScreenView>
     pages.selectPage(index);
   }
 
+  void _reloadSelectedLifeMapReading(UserEntity user) {
+    _deepDiveBlocs[_currentDomainNotifier.value]!.add(
+      InterpretationDeepDiveEvent.started(user: user, isRetry: true),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
@@ -345,80 +352,89 @@ class _HomeScreenViewState extends State<_HomeScreenView>
             ..add(const SynastryWorkflowEvent.started()),
         ),
       ],
-      child: BlocConsumer<HomePageControllerCubit, HomePageControllerState>(
-        listenWhen: (previous, current) => previous.page != current.page,
+      child: BlocListener<AuthBloc, AuthState>(
+        listenWhen: (previous, current) =>
+            previous.user?.accessMode == AccessMode.journal &&
+            current.user?.accessMode == AccessMode.lifeMap,
         listener: (context, state) {
-          if (!_pageController.hasClients ||
-              _pageController.page?.round() == state.page) {
-            return;
-          }
-          _pageController.jumpToPage(state.page);
+          final user = state.user;
+          if (user != null) _reloadSelectedLifeMapReading(user);
         },
-        builder: (context, pageState) {
-          final tabBodies = [
-            KeyedSubtree(
-              key: HomeKey.tabBody(AppBottomNavDestination.home.name),
-              child: HomeScreen(
-                deepDiveBlocs: _deepDiveBlocs,
-                currentDomainNotifider: _currentDomainNotifier,
-                createRectificationEntry:
-                    widget.dependencies.createRectificationEntry,
-              ),
-            ),
-            KeyedSubtree(
-              key: HomeKey.tabBody(AppBottomNavDestination.ask.name),
-              child: const ConversationListScreen(),
-            ),
-            KeyedSubtree(
-              key: HomeKey.tabBody(AppBottomNavDestination.journal.name),
-              child: BlocBuilder<JournalTabCubit, JournalTabState>(
-                buildWhen: (previous, current) => previous != current,
-                builder: _buildJournalTab,
-              ),
-            ),
-            KeyedSubtree(
-              key: HomeKey.tabBody(AppBottomNavDestination.synastry.name),
-              child: MultiBlocProvider(
-                providers: [
-                  BlocProvider<AddressSearchBloc>(
-                    create: (_) => widget.dependencies.createAddressSearch(),
-                  ),
-                ],
-                child: const SynastryScreen(),
-              ),
-            ),
-            KeyedSubtree(
-              key: HomeKey.tabBody(AppBottomNavDestination.profile.name),
-              child: BlocProvider(
-                create: (ctx) => widget.dependencies.createUserProfile()
-                  ..add(
-                    UserProfileEvent.started(
-                      initialUser: ctx.read<AuthBloc>().state.user,
-                      needFetch: true,
-                    ),
-                  ),
-                child: ProfileScreen(
-                  createPreferences:
-                      widget.dependencies.createInterpretationPreferences,
+        child: BlocConsumer<HomePageControllerCubit, HomePageControllerState>(
+          listenWhen: (previous, current) => previous.page != current.page,
+          listener: (context, state) {
+            if (!_pageController.hasClients ||
+                _pageController.page?.round() == state.page) {
+              return;
+            }
+            _pageController.jumpToPage(state.page);
+          },
+          builder: (context, pageState) {
+            final tabBodies = [
+              KeyedSubtree(
+                key: HomeKey.tabBody(AppBottomNavDestination.home.name),
+                child: HomeScreen(
+                  deepDiveBlocs: _deepDiveBlocs,
+                  currentDomainNotifider: _currentDomainNotifier,
+                  createRectificationEntry:
+                      widget.dependencies.createRectificationEntry,
                 ),
               ),
-            ),
-          ];
+              KeyedSubtree(
+                key: HomeKey.tabBody(AppBottomNavDestination.ask.name),
+                child: const ConversationListScreen(),
+              ),
+              KeyedSubtree(
+                key: HomeKey.tabBody(AppBottomNavDestination.journal.name),
+                child: BlocBuilder<JournalTabCubit, JournalTabState>(
+                  buildWhen: (previous, current) => previous != current,
+                  builder: _buildJournalTab,
+                ),
+              ),
+              KeyedSubtree(
+                key: HomeKey.tabBody(AppBottomNavDestination.synastry.name),
+                child: MultiBlocProvider(
+                  providers: [
+                    BlocProvider<AddressSearchBloc>(
+                      create: (_) => widget.dependencies.createAddressSearch(),
+                    ),
+                  ],
+                  child: const SynastryScreen(),
+                ),
+              ),
+              KeyedSubtree(
+                key: HomeKey.tabBody(AppBottomNavDestination.profile.name),
+                child: BlocProvider(
+                  create: (ctx) => widget.dependencies.createUserProfile()
+                    ..add(
+                      UserProfileEvent.started(
+                        initialUser: ctx.read<AuthBloc>().state.user,
+                        needFetch: true,
+                      ),
+                    ),
+                  child: ProfileScreen(
+                    createPreferences:
+                        widget.dependencies.createInterpretationPreferences,
+                  ),
+                ),
+              ),
+            ];
 
-          return HomeScaffold(
-            key: HomeKey.screen,
-            body: PageView(
-              key: HomeKey.content,
-              controller: _pageController,
-              onPageChanged: _onPageChanged,
-              children: tabBodies,
-            ),
-            selectedIndex: pageState.page,
-            busyIndex: pageState.busyIndex,
-            onNavigationTap: _onNavigationTap,
-            backgroundKey: HomeKey.background,
-          );
-        },
+            return HomeScaffold(
+              key: HomeKey.screen,
+              body: PageView(
+                key: HomeKey.content,
+                controller: _pageController,
+                onPageChanged: _onPageChanged,
+                children: tabBodies,
+              ),
+              selectedIndex: pageState.page,
+              busyIndex: pageState.busyIndex,
+              onNavigationTap: _onNavigationTap,
+              backgroundKey: HomeKey.background,
+            );
+          },
+        ),
       ),
     );
   }

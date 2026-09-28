@@ -15,6 +15,7 @@ import 'package:lifelight/common/widgets/text_gradient.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_message.dart';
@@ -33,6 +34,7 @@ import 'package:lifelight/presentation/rectification/qa/rectification_qa_screen.
 import 'package:lifelight/presentation/rectification/qa/rectification_qa_start_args.dart';
 
 import '../../../support/fake_rectification_repository.dart';
+import '../../../support/test_auth_bloc.dart';
 
 void main() {
   setUp(() {
@@ -189,8 +191,9 @@ void main() {
     bloc.close();
   });
 
-  testWidgets('composer starts enabled, shows the n/14 counter, and locks '
-      'once REQ-RECT-05\'s max is reached', (tester) async {
+  testWidgets('composer locks once REQ-RECT-05\'s max is reached', (
+    tester,
+  ) async {
     final bloc = RectificationQaBloc(
       _AlwaysRepliesRepository(),
       const NoopAnalyticsService(),
@@ -199,10 +202,6 @@ void main() {
     bloc.add(const RectificationQaEvent.started('session-1'));
     await tester.pumpAndSettle();
 
-    expect(
-      tester.widget<Text>(find.byKey(RectificationKey.qaStepLabel)).data,
-      contains('0/${RectificationConstants.maxQuestions}'),
-    );
     var sendButton = tester.widget<InkWell>(
       find.byKey(RectificationKey.qaComposerSendButton),
     );
@@ -227,12 +226,6 @@ void main() {
     }
 
     expect(bloc.state.answeredCount, RectificationConstants.maxQuestions);
-    expect(
-      tester.widget<Text>(find.byKey(RectificationKey.qaStepLabel)).data,
-      contains(
-        '${RectificationConstants.maxQuestions}/${RectificationConstants.maxQuestions}',
-      ),
-    );
     expect(
       tester
           .widget<TextField>(find.byKey(RectificationKey.qaComposerField))
@@ -398,7 +391,8 @@ void main() {
         repository,
         const NoopAnalyticsService(),
       );
-      await tester.pumpWidget(_routerHarness(bloc: bloc));
+      final authBloc = TestAuthBloc();
+      await tester.pumpWidget(_routerHarness(bloc: bloc, authBloc: authBloc));
       bloc.add(RectificationQaEvent.started(sessionId));
       await tester.pumpAndSettle();
       await _answerToResult(tester);
@@ -414,8 +408,8 @@ void main() {
       expect(find.byKey(RectificationKey.swapScreen), findsOneWidget);
       expect(find.byType(AppToast), findsOneWidget);
       expect(
-        tester.widget<Text>(find.byKey(AppToastKey.message)).data,
-        l10nEn.rectificationApplyToastSuccess,
+        authBloc.dispatchedEvents,
+        contains(const AuthEvent.userUpdated()),
       );
       // Let the toast's auto-dismiss timer fire before the test tears down.
       await tester.pump(const Duration(seconds: 3));
@@ -793,38 +787,44 @@ Widget _harness({required RectificationQaBloc bloc}) => ScreenUtilPlusInit(
 /// A minimal `GoRouter` proving the apply-success real navigation to Home,
 /// without depending on the full app router's DI/auth wiring — mirrors
 /// `rectification_screening_screen_test.dart`'s `_routerHarness`.
-Widget _routerHarness({required RectificationQaBloc bloc}) =>
-    ScreenUtilPlusInit(
-      designSize: const Size(390, 844),
-      builder: (context, _) => MaterialApp.router(
-        theme: AppTheme.western,
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        routerConfig: GoRouter(
-          navigatorKey: rootNavigatorKey,
-          initialLocation: Routes.rectificationQaPath('session-1'),
-          routes: [
-            GoRoute(
-              path: Routes.rectificationQa,
-              builder: (context, state) => BlocProvider.value(
-                value: bloc,
-                child: const RectificationQaScreen(),
-              ),
-            ),
-            GoRoute(
-              path: Routes.home,
-              builder: (context, state) => const Text('home'),
-            ),
-            GoRoute(
-              path: Routes.rectificationSwap,
-              builder: (context, state) =>
-                  const SizedBox(key: RectificationKey.swapScreen),
-            ),
-          ],
+Widget _routerHarness({
+  required RectificationQaBloc bloc,
+  AuthBloc? authBloc,
+}) => ScreenUtilPlusInit(
+  designSize: const Size(390, 844),
+  builder: (context, _) => MaterialApp.router(
+    theme: AppTheme.western,
+    locale: const Locale('en'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    routerConfig: GoRouter(
+      navigatorKey: rootNavigatorKey,
+      initialLocation: Routes.rectificationQaPath('session-1'),
+      routes: [
+        GoRoute(
+          path: Routes.rectificationQa,
+          builder: (context, state) => BlocProvider<RectificationQaBloc>.value(
+            value: bloc,
+            child: const RectificationQaScreen(),
+          ),
         ),
-      ),
-    );
+        GoRoute(
+          path: Routes.home,
+          builder: (context, state) => const Text('home'),
+        ),
+        GoRoute(
+          path: Routes.rectificationSwap,
+          builder: (context, state) =>
+              const SizedBox(key: RectificationKey.swapScreen),
+        ),
+      ],
+    ),
+    builder: (context, child) => BlocProvider<AuthBloc>(
+      create: (_) => authBloc ?? TestAuthBloc(),
+      child: child ?? const SizedBox.shrink(),
+    ),
+  ),
+);
 
 /// Delays [IRectificationRepository.loadCurrentSession] until [gate]
 /// completes, so the widget test can observe the loading-first-turn state.

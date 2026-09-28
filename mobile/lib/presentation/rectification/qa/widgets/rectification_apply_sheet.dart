@@ -10,6 +10,7 @@ import 'package:lifelight/common/widgets/text_gradient.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/wrapper/common_bloc_listener.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
@@ -148,12 +149,11 @@ class RectificationApplySheet extends StatelessWidget {
       status: state.applyStatus,
       onSuccess: () {
         AppToast.show(message: l10n.updateSuccess);
+        context.read<AuthBloc>().add(const AuthEvent.userUpdated());
         context.pushReplacement(Routes.rectificationSwap);
       },
       onFailure: () =>
-          AppToast.error(
-            message: state.error.displayMessageOrGeneric(l10n),
-          ),
+          AppToast.error(message: state.error.displayMessageOrGeneric(l10n)),
     );
   }
 }

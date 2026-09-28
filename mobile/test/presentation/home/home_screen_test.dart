@@ -11,6 +11,7 @@ import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
+import 'package:lifelight/common/widgets/keys/app_streaming_markdown_key.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
@@ -24,7 +25,9 @@ import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/journal/entities/journal_pin_status.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation_stream_event.dart';
+import 'package:lifelight/domain/interpretation/entities/interpretation_time_scope.dart';
 import 'package:lifelight/domain/interpretation/i_interpretation_repository.dart';
+import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/domain/rectification/i_rectification_repository.dart';
 import 'package:lifelight/domain/transit/i_transit_repository.dart';
@@ -173,6 +176,56 @@ void main() {
     expect(find.byKey(HomeKey.rectificationCta), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'reloads the selected Life Map reading when access changes from Journal',
+    (tester) async {
+      _setViewport(tester);
+      const journalUser = UserEntity(
+        id: 'mode-change-user',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'en',
+        accessMode: AccessMode.journal,
+      );
+      final authBloc = TestAuthBloc(user: journalUser);
+      final interpretationRepository = _AccessModeInterpretationRepository();
+
+      await tester.pumpWidget(
+        _harness(
+          authBloc: authBloc,
+          interpretationRepository: interpretationRepository,
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(interpretationRepository.requestedAccessModes, [
+        AccessMode.journal,
+      ]);
+
+      authBloc.add(
+        AuthEvent.userUpdated(
+          user: journalUser.copyWith(accessMode: AccessMode.lifeMap),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      await tester.pump();
+
+      expect(interpretationRepository.requestedAccessModes, [
+        AccessMode.journal,
+        AccessMode.lifeMap,
+      ]);
+      expect(find.byKey(HomeKey.lifeMapDomainContent), findsOneWidget);
+      expect(find.byKey(AppStreamingMarkdownKey.error), findsNothing);
+      expect(find.byKey(AppStreamingMarkdownKey.body), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    },
+  );
 
   /// Taps the CTA and settles, after scrolling it into view.
   Future<void> tapRectificationCta(WidgetTester tester) async {
@@ -741,6 +794,7 @@ Widget _harness({
   int initialIndex = 0,
   int unreadCount = 0,
   UserEntity? user,
+  TestAuthBloc? authBloc,
   IInterpretationRepository? interpretationRepository,
   IJournalRepository? journalRepository,
   INotificationRepository? notificationRepository,
@@ -749,7 +803,8 @@ Widget _harness({
   ITransitRepository? transitRepository,
   ISynastryRepository? synastryRepository,
 }) {
-  final authBloc = user == null ? TestAuthBloc() : TestAuthBloc(user: user);
+  final resolvedAuthBloc =
+      authBloc ?? (user == null ? TestAuthBloc() : TestAuthBloc(user: user));
   final child = HomePageView(
     initialIndex: initialIndex,
     dependencies: homeDependenciesFixture(
@@ -782,7 +837,7 @@ Widget _harness({
           'test-user',
         )..add(const ConversationListEvent.started()),
         child: BlocProvider<AuthBloc>(
-          create: (_) => authBloc,
+          create: (_) => resolvedAuthBloc,
           // The profile tab listens to the language bloc, so every tab that the
           // page view can reach needs it in scope.
           child: BlocProvider<AppLanguageBloc>(
@@ -802,7 +857,7 @@ Widget _harness({
                     create: (_) => JournalGateBloc(
                       journalRepository ?? _UnlockedJournalRepository(),
                       _UnusedSocialAuthService(),
-                      authBloc,
+                      resolvedAuthBloc,
                       FakeAnalyticsService(),
                     ),
                   ),
@@ -959,6 +1014,46 @@ final class _NoReadingInterpretationRepository
     required InterpretationDomain domain,
     required UserEntity user,
   }) => const Stream<InterpretationStreamEvent>.empty();
+}
+
+final class _AccessModeInterpretationRepository
+    implements IInterpretationRepository {
+  final requestedAccessModes = <AccessMode?>[];
+
+  @override
+  Future<Interpretation> getDeepDive({
+    required InterpretationDomain domain,
+    required UserEntity user,
+  }) => throw UnimplementedError();
+
+  @override
+  Stream<InterpretationStreamEvent> streamDeepDive({
+    required InterpretationDomain domain,
+    required UserEntity user,
+  }) {
+    requestedAccessModes.add(user.accessMode);
+    if (user.accessMode != AccessMode.lifeMap) {
+      return Stream<InterpretationStreamEvent>.error(
+        const AppFailure(AppFailureReason.unknown),
+      );
+    }
+
+    return Stream<InterpretationStreamEvent>.fromIterable([
+      InterpretationDoneStreamEvent(
+        sequence: 1,
+        interpretation: Interpretation(
+          domain: domain,
+          timeScope: InterpretationTimeScope.day,
+          scopeDate: DateTime(2026, 9, 28),
+          mode: AstrologyMode.western,
+          interpretationStyle: ReadingVoiceEnum.beginnerFriendly,
+          interpretationLength: ReadingDepthEnum.brief,
+          content: 'Life Map reading',
+          generatedAt: DateTime(2026, 9, 28),
+        ),
+      ),
+    ]);
+  }
 }
 
 final class _EmptyConversationRepository
