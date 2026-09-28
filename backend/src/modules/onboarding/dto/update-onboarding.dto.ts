@@ -35,7 +35,8 @@ export class UpdateOnboardingDto {
   @ApiPropertyOptional()
   @ValidateIf(
     (dto: UpdateOnboardingDto) =>
-      dto.checkpoint === OnboardingCheckpoint.PROFILE,
+      dto.checkpoint === OnboardingCheckpoint.PROFILE ||
+      (dto.checkpoint === OnboardingCheckpoint.CONSENT && dto.name != null),
   )
   @IsString()
   @IsNotEmpty()
@@ -44,7 +45,8 @@ export class UpdateOnboardingDto {
   @ApiPropertyOptional({ enum: ProfileGender })
   @ValidateIf(
     (dto: UpdateOnboardingDto) =>
-      dto.checkpoint === OnboardingCheckpoint.PROFILE,
+      dto.checkpoint === OnboardingCheckpoint.PROFILE ||
+      (dto.checkpoint === OnboardingCheckpoint.CONSENT && dto.gender != null),
   )
   @IsEnum(ProfileGender)
   gender?: ProfileGender | null;
@@ -52,7 +54,9 @@ export class UpdateOnboardingDto {
   @ApiPropertyOptional({ enum: SexualOrientation })
   @ValidateIf(
     (dto: UpdateOnboardingDto) =>
-      dto.checkpoint === OnboardingCheckpoint.PROFILE,
+      dto.checkpoint === OnboardingCheckpoint.PROFILE ||
+      (dto.checkpoint === OnboardingCheckpoint.CONSENT &&
+        dto.sexual_orientation != null),
   )
   @IsEnum(SexualOrientation)
   sexual_orientation?: SexualOrientation | null;
@@ -60,7 +64,9 @@ export class UpdateOnboardingDto {
   @ApiPropertyOptional({ example: '1990-01-01' })
   @ValidateIf(
     (dto: UpdateOnboardingDto) =>
-      dto.checkpoint === OnboardingCheckpoint.BIRTH_DATE,
+      dto.checkpoint === OnboardingCheckpoint.BIRTH_DATE ||
+      (dto.checkpoint === OnboardingCheckpoint.CONSENT &&
+        dto.birth_date != null),
   )
   @IsDateString({ strict: true })
   birth_date?: string;
@@ -68,7 +74,9 @@ export class UpdateOnboardingDto {
   @ApiPropertyOptional({ example: 'Hanoi' })
   @ValidateIf(
     (dto: UpdateOnboardingDto) =>
-      dto.checkpoint === OnboardingCheckpoint.BIRTH_PLACE,
+      dto.checkpoint === OnboardingCheckpoint.BIRTH_PLACE ||
+      (dto.checkpoint === OnboardingCheckpoint.CONSENT &&
+        dto.birth_city != null),
   )
   @IsString()
   @IsNotEmpty()
@@ -77,7 +85,8 @@ export class UpdateOnboardingDto {
   @ApiPropertyOptional({ example: 'Asia/Ho_Chi_Minh' })
   @ValidateIf(
     (dto: UpdateOnboardingDto) =>
-      dto.checkpoint === OnboardingCheckpoint.BIRTH_PLACE,
+      dto.checkpoint === OnboardingCheckpoint.BIRTH_PLACE ||
+      (dto.checkpoint === OnboardingCheckpoint.CONSENT && dto.timezone != null),
   )
   @IsTimeZone()
   timezone?: string;
@@ -103,7 +112,9 @@ export class UpdateOnboardingDto {
   @ApiPropertyOptional({ enum: ['known', 'unknown'] })
   @ValidateIf(
     (dto: UpdateOnboardingDto) =>
-      dto.checkpoint === OnboardingCheckpoint.BIRTH_TIME_KNOWLEDGE,
+      dto.checkpoint === OnboardingCheckpoint.BIRTH_TIME_KNOWLEDGE ||
+      (dto.checkpoint === OnboardingCheckpoint.CONSENT &&
+        dto.birth_time_knowledge != null),
   )
   @IsIn(['known', 'unknown'])
   birth_time_knowledge?: 'known' | 'unknown';
@@ -111,7 +122,9 @@ export class UpdateOnboardingDto {
   @ApiPropertyOptional({ example: '10:30:00' })
   @ValidateIf(
     (dto: UpdateOnboardingDto) =>
-      dto.checkpoint === OnboardingCheckpoint.BIRTH_TIME,
+      dto.checkpoint === OnboardingCheckpoint.BIRTH_TIME ||
+      (dto.checkpoint === OnboardingCheckpoint.CONSENT &&
+        dto.birth_time != null),
   )
   @Matches(/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/)
   birth_time?: string;
@@ -119,7 +132,9 @@ export class UpdateOnboardingDto {
   @ApiPropertyOptional({ enum: MVP_ONBOARDING_INTERESTS })
   @ValidateIf(
     (dto: UpdateOnboardingDto) =>
-      dto.checkpoint === OnboardingCheckpoint.PREFERENCES,
+      dto.checkpoint === OnboardingCheckpoint.PREFERENCES ||
+      (dto.checkpoint === OnboardingCheckpoint.CONSENT &&
+        dto.selected_interest != null),
   )
   @IsIn(MVP_ONBOARDING_INTERESTS)
   selected_interest?: (typeof MVP_ONBOARDING_INTERESTS)[number];
@@ -127,7 +142,9 @@ export class UpdateOnboardingDto {
   @ApiPropertyOptional({ enum: InterpretationStyle })
   @ValidateIf(
     (dto: UpdateOnboardingDto) =>
-      dto.checkpoint === OnboardingCheckpoint.PREFERENCES,
+      dto.checkpoint === OnboardingCheckpoint.PREFERENCES ||
+      (dto.checkpoint === OnboardingCheckpoint.CONSENT &&
+        dto.reading_voice != null),
   )
   @IsEnum(InterpretationStyle)
   reading_voice?: InterpretationStyle;
@@ -135,7 +152,9 @@ export class UpdateOnboardingDto {
   @ApiPropertyOptional({ enum: InterpretationLength })
   @ValidateIf(
     (dto: UpdateOnboardingDto) =>
-      dto.checkpoint === OnboardingCheckpoint.READING_LENGTH,
+      dto.checkpoint === OnboardingCheckpoint.READING_LENGTH ||
+      (dto.checkpoint === OnboardingCheckpoint.CONSENT &&
+        dto.reading_length != null),
   )
   @IsEnum(InterpretationLength)
   reading_length?: InterpretationLength;

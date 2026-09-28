@@ -72,15 +72,21 @@ export class OnboardingService {
     userId: string,
     dto: UpdateOnboardingDto,
   ): Promise<OnboardingCheckpointResult | SocialAuthResult> {
+    if (dto.checkpoint === OnboardingCheckpoint.CONSENT) {
+      await this.hydrateConsentSnapshot(userId, dto);
+      const hydrated = await this.users.getCanonicalSnapshot(userId);
+      this.assertCheckpointCanBeSubmitted(
+        dto.checkpoint,
+        hydrated.next_required_checkpoint,
+      );
+      return this.completeConsent(userId, dto, hydrated);
+    }
+
     const current = await this.users.getCanonicalSnapshot(userId);
     this.assertCheckpointCanBeSubmitted(
       dto.checkpoint,
       current.next_required_checkpoint,
     );
-
-    if (dto.checkpoint === OnboardingCheckpoint.CONSENT) {
-      return this.completeConsent(userId, dto, current);
-    }
 
     switch (dto.checkpoint) {
       case OnboardingCheckpoint.PROFILE:
@@ -109,6 +115,130 @@ export class OnboardingService {
     }
 
     return this.users.getCanonicalSnapshot(userId);
+  }
+
+  private async hydrateConsentSnapshot(
+    userId: string,
+    dto: UpdateOnboardingDto,
+  ): Promise<void> {
+    const hasProfile =
+      dto.name != null && dto.gender != null && dto.sexual_orientation != null;
+    const hasBirthDate = dto.birth_date != null;
+    const hasBirthPlace = dto.birth_city != null && dto.timezone != null;
+    const hasBirthTimeKnowledge = dto.birth_time_knowledge != null;
+    const hasPreferences =
+      dto.selected_interest != null && dto.reading_voice != null;
+    const hasReadingLength = dto.reading_length != null;
+
+    if (
+      !hasProfile &&
+      !hasBirthDate &&
+      !hasBirthPlace &&
+      !hasBirthTimeKnowledge &&
+      !hasPreferences &&
+      !hasReadingLength
+    ) {
+      return;
+    }
+
+    await this.em.transactional(async (tx) => {
+      await this.lockOnboardingMutation(tx, userId);
+      const user = await tx.findOne(User, { id: userId });
+      if (!user) {
+        throw new UnauthorizedException('No valid JWT token provided');
+      }
+      if (user.onboardingCompleted) {
+        throw new AppException('AUTH-003', 403);
+      }
+
+      let onboarding = await tx.findOne(UserOnboarding, { userId });
+      let birthData = await tx.findOne(BirthData, { ownerUserId: userId });
+
+      if (hasProfile) {
+        if (!onboarding) {
+          onboarding = tx.create(UserOnboarding, { userId }, { partial: true });
+          tx.persist(onboarding);
+        }
+        user.name = dto.name!.trim();
+        user.nameSource = UserNameSource.ONBOARDING;
+        user.gender = dto.gender!;
+        user.sexualOrientation = dto.sexual_orientation!;
+        onboarding.profileSubmittedAt ??= new Date();
+      }
+
+      if (hasBirthDate || hasBirthPlace || hasBirthTimeKnowledge) {
+        if (!onboarding?.profileSubmittedAt) {
+          throw new AppException('VAL-001', 400);
+        }
+        if (!birthData) {
+          birthData = tx.create(
+            BirthData,
+            { ownerUserId: userId },
+            { partial: true },
+          );
+          tx.persist(birthData);
+        }
+      }
+
+      if (hasBirthDate) birthData!.birthDate = dto.birth_date!;
+      if (hasBirthPlace) {
+        if ((dto.birth_latitude == null) !== (dto.birth_longitude == null)) {
+          throw new AppException('VAL-001', 400);
+        }
+        birthData!.birthCity = dto.birth_city!.trim();
+        birthData!.timezone = dto.timezone!;
+        birthData!.latitude = dto.birth_latitude;
+        birthData!.longitude = dto.birth_longitude;
+      }
+      if (hasBirthTimeKnowledge) {
+        if (
+          !birthData?.birthDate ||
+          !birthData.birthCity ||
+          !birthData.timezone
+        ) {
+          throw new AppException('VAL-001', 400);
+        }
+        onboarding!.birthTimeKnown = dto.birth_time_knowledge === 'known';
+        if (!onboarding!.birthTimeKnown) {
+          birthData!.birthTime = undefined;
+          birthData!.timeVerified = false;
+        }
+      }
+      if (dto.birth_time != null) {
+        if (!onboarding?.birthTimeKnown || !birthData) {
+          throw new AppException('VAL-001', 400);
+        }
+        birthData.birthTime = dto.birth_time;
+      }
+
+      if (hasPreferences) {
+        if (!onboarding?.profileSubmittedAt) {
+          throw new AppException('VAL-001', 400);
+        }
+        await tx.nativeDelete(Interest, { userId });
+        tx.persist(
+          tx.create(
+            Interest,
+            { userId, interestKey: dto.selected_interest! },
+            { partial: true },
+          ),
+        );
+        onboarding.selectedInterest = dto.selected_interest!;
+        user.preferredInterpretationStyle = dto.reading_voice!;
+      }
+      if (hasReadingLength) {
+        if (!onboarding?.selectedInterest) {
+          throw new AppException('VAL-001', 400);
+        }
+        user.preferredInterpretationLength = await this.capInterpretationLength(
+          userId,
+          dto.reading_length!,
+        );
+        onboarding.readingLengthSubmittedAt = new Date();
+      }
+
+      await tx.flush();
+    });
   }
 
   private async saveProfile(

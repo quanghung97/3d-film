@@ -127,7 +127,7 @@ void main() {
     );
     expect(
       consent.copyWith(gender: null).computedNextRequiredCheckpoint,
-      OnboardingCheckpoint.profile,
+      OnboardingCheckpoint.consent,
     );
   });
 
@@ -194,6 +194,85 @@ void main() {
       isTrue,
     );
   });
+
+  test('allows journal onboarding without birth-place coordinates', () {
+    const user = UserEntity(
+      id: 'journal-user',
+      isNewUser: false,
+      hasCompletedOnboarding: false,
+      language: 'vi',
+      name: 'Linh',
+      gender: Gender.female,
+      sexualOrientation: SexualOrientation.queer,
+      birthCity: 'Hanoi',
+      birthTimezone: 'Asia/Ho_Chi_Minh',
+      birthTimeKnowledge: BirthTimeKnowledge.unknown,
+      interests: [InterpretationDomain.health],
+      readingVoice: ReadingVoiceEnum.practicalCoach,
+      readingLength: ReadingDepthEnum.brief,
+    );
+
+    expect(user.isCompleteBirthPlaceStep, isTrue);
+    expect(user.isCompleteBirthTimeStep, isTrue);
+  });
+
+  test(
+    'continues without submitting when the profile matches the current user',
+    () async {
+      final user = _user(next: OnboardingCheckpoint.birthDate);
+      final repository = _ScriptedOnboardingRepository();
+      final bloc = _bloc(repository);
+
+      bloc
+        ..add(OnboardingEvent.initialized(user: user))
+        ..add(const OnboardingEvent.pageChanged(0))
+        ..add(const OnboardingEvent.nameChanged('Linh'))
+        ..add(const OnboardingEvent.genderChanged(Gender.male))
+        ..add(
+          const OnboardingEvent.orientationChanged(
+            SexualOrientation.heterosexual,
+          ),
+        )
+        ..add(const OnboardingEvent.continueRequested());
+      await _settleBloc();
+
+      expect(repository.submissions, isEmpty);
+      expect(bloc.state.currentPage, 1);
+
+      await bloc.close();
+    },
+  );
+
+  test(
+    'submits a matching profile when the server still requires that checkpoint',
+    () async {
+      final user = _user(
+        next: OnboardingCheckpoint.profile,
+        name: 'Linh',
+        gender: Gender.male,
+        sexualOrientation: SexualOrientation.heterosexual,
+      );
+      final repository = _ScriptedOnboardingRepository(
+        onSubmit: (_) async => OnboardingSubmitResult.intermediate(
+          _user(next: OnboardingCheckpoint.birthDate),
+        ),
+      );
+      final bloc = _bloc(repository);
+
+      bloc
+        ..add(OnboardingEvent.initialized(user: user))
+        ..add(const OnboardingEvent.continueRequested());
+      await _settleBloc();
+
+      expect(repository.submissions, hasLength(1));
+      expect(
+        repository.submissions.single.checkpoint,
+        OnboardingCheckpoint.profile,
+      );
+
+      await bloc.close();
+    },
+  );
 
   test('submits only the active profile checkpoint', () async {
     final repository = _ScriptedOnboardingRepository(
@@ -496,6 +575,49 @@ void main() {
     expect(bloc.state.submitResult, OnboardingSubmitResult.finalSession(user));
     expect(bloc.state.toString(), isNot(contains('access-token-secret')));
     expect(bloc.state.toString(), isNot(contains('refresh-token-secret')));
+
+    await bloc.close();
+  });
+
+  test('submits the known user snapshot with consent', () async {
+    final user = _user(
+      next: OnboardingCheckpoint.consent,
+      name: 'Linh',
+      birthDate: DateTime.utc(1996, 7, 17),
+      birthCity: 'Hanoi',
+      birthTimezone: 'Asia/Ho_Chi_Minh',
+      birthLatitude: 21.0285,
+      birthLongitude: 105.8542,
+      birthTimeKnowledge: BirthTimeKnowledge.known,
+      birthHour: 9,
+      birthMinute: 7,
+      interests: const [InterpretationDomain.finance],
+      readingVoice: ReadingVoiceEnum.practicalCoach,
+      readingLength: ReadingDepthEnum.balanced,
+    );
+    final repository = _ScriptedOnboardingRepository(
+      onSubmit: (_) async => OnboardingSubmitResult.finalSession(
+        user.copyWith(hasCompletedOnboarding: true),
+      ),
+    );
+    final bloc = _bloc(repository)
+      ..add(OnboardingEvent.initialized(user: user))
+      ..add(const OnboardingEvent.consentChanged(true))
+      ..add(const OnboardingEvent.continueRequested());
+    await _settleBloc();
+
+    final submission = repository.submissions.single;
+    expect(submission.name, 'Linh');
+    expect(submission.birthDate, DateTime.utc(1996, 7, 17));
+    expect(submission.birthCity, 'Hanoi');
+    expect(submission.timezone, 'Asia/Ho_Chi_Minh');
+    expect(submission.birthLatitude, 21.0285);
+    expect(submission.birthLongitude, 105.8542);
+    expect(submission.birthTimeKnowledge, BirthTimeKnowledge.known);
+    expect(submission.birthTime, '09:07:00');
+    expect(submission.selectedInterest, InterpretationDomain.finance);
+    expect(submission.readingVoice, ReadingVoiceEnum.practicalCoach);
+    expect(submission.readingLength, ReadingDepthEnum.balanced);
 
     await bloc.close();
   });

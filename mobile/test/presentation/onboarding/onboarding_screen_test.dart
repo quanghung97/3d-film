@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart';
 import 'package:lifelight/common/widgets/keys/app_loading_key.dart';
+import 'package:lifelight/common/widgets/keys/app_segmented_progress_key.dart';
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/constants/app_error_code_constants.dart';
@@ -161,6 +162,100 @@ void main() {
       expect(find.byKey(OnboardingKey.consentCard), findsNothing);
     },
   );
+
+  testWidgets(
+    'resumes at the backend-required checkpoint over locally filled defaults',
+    (tester) async {
+      final user = UserEntity(
+        id: 'resumed-user',
+        isNewUser: false,
+        hasCompletedOnboarding: false,
+        language: 'en',
+        name: 'Linh',
+        gender: Gender.female,
+        sexualOrientation: SexualOrientation.queer,
+        profileSubmittedAt: DateTime.utc(2026, 9, 14),
+        birthDate: DateTime.utc(1996, 7, 17),
+        birthCity: 'Hanoi',
+        birthTimezone: 'Asia/Ho_Chi_Minh',
+        birthTimeKnowledge: BirthTimeKnowledge.unknown,
+        interests: const [InterpretationDomain.health],
+        readingVoice: ReadingVoiceEnum.practicalCoach,
+        // This may be an app default even though the server has not persisted
+        // its reading-length checkpoint yet.
+        readingLength: ReadingDepthEnum.brief,
+        nextRequiredCheckpoint: OnboardingCheckpoint.readingLength,
+      );
+      final authBloc = _TestAuthBloc(
+        initialState: AuthState.onboardingRequired(user),
+      );
+      addTearDown(authBloc.close);
+
+      await tester.pumpWidget(_harness(authBloc: authBloc));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(OnboardingKey.readingLengthList), findsOneWidget);
+      expect(find.byKey(OnboardingKey.consentCard), findsNothing);
+    },
+  );
+
+  testWidgets('deactivates later segments after the first missing step', (
+    tester,
+  ) async {
+    final user = UserEntity(
+      id: 'resumed-user',
+      isNewUser: false,
+      hasCompletedOnboarding: false,
+      language: 'en',
+      name: 'Linh',
+      gender: Gender.female,
+      sexualOrientation: SexualOrientation.queer,
+      profileSubmittedAt: DateTime.utc(2026, 9, 14),
+      birthDate: DateTime.utc(1996, 7, 17),
+      birthCity: 'Hanoi',
+      birthTimezone: 'Asia/Ho_Chi_Minh',
+      // These values exist in a stale local snapshot but the missing
+      // birth-time answer means they must not light later segments.
+      interests: const [InterpretationDomain.health],
+      readingVoice: ReadingVoiceEnum.practicalCoach,
+      readingLength: ReadingDepthEnum.brief,
+    );
+    final authBloc = _TestAuthBloc(
+      initialState: AuthState.onboardingRequired(user),
+    );
+    addTearDown(authBloc.close);
+
+    await tester.pumpWidget(_harness(authBloc: authBloc));
+    await tester.pumpAndSettle();
+
+    final pageView = tester.widget<PageView>(
+      find.byKey(OnboardingKey.pageView),
+    );
+    expect(
+      (pageView.childrenDelegate as SliverChildListDelegate)
+          .estimatedChildCount,
+      4,
+    );
+
+    expect(
+      tester
+          .widget<GestureDetector>(
+            find.byKey(AppSegmentedProgressKey.segment(5)),
+          )
+          .onTap,
+      isNull,
+    );
+    expect(
+      tester
+          .element(find.byKey(OnboardingKey.screen))
+          .read<OnboardingBloc>()
+          .state
+          .currentPage,
+      AppConstants.onboardingPageIndexForPhysicalPage(
+        AppConstants.onboardingBirthTimePhysicalPage,
+      ),
+    );
+  });
 
   testWidgets(
     'does not render onboarding while an incomplete Profile is logging out',

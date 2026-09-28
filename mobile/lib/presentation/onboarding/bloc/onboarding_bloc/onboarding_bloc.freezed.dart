@@ -1342,7 +1342,7 @@ String toString() {
 /// @nodoc
 mixin _$OnboardingState {
 
- int get currentPage; String get name; Gender? get gender; SexualOrientation? get sexualOrientation; DateTime? get birthDate; BirthPlaceEntity? get birthPlace; String? get birthCity; String? get birthTimezone; double? get birthLatitude; double? get birthLongitude; BirthTimeKnowledge get birthTimeKnowledge; TimeOfDay? get birthTime; AppTimePickerPeriod get birthTimePeriod; bool get skipBirthTimePicker; List<InterpretationDomain> get interests; ReadingVoiceEnum get readingVoice; ReadingDepthEnum get readingLength; bool get isPro; bool get consentAccepted; AppBlocStatus get status; OnboardingCheckpoint? get submittingCheckpoint; OnboardingSubmitResult? get submitResult; AppFailure? get error;
+ int get currentPage; UserEntity? get currentUser; String get name; Gender? get gender; SexualOrientation? get sexualOrientation; DateTime? get birthDate; BirthPlaceEntity? get birthPlace; String? get birthCity; String? get birthTimezone; double? get birthLatitude; double? get birthLongitude; BirthTimeKnowledge get birthTimeKnowledge; TimeOfDay? get birthTime; AppTimePickerPeriod get birthTimePeriod; bool get skipBirthTimePicker; List<InterpretationDomain> get interests; ReadingVoiceEnum get readingVoice; ReadingDepthEnum get readingLength; bool get isPro; bool get consentAccepted; AppBlocStatus get status; OnboardingCheckpoint? get submittingCheckpoint; OnboardingSubmitResult? get submitResult; AppFailure? get error;
 /// Create a copy of OnboardingState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1354,20 +1354,20 @@ $OnboardingStateCopyWith<OnboardingState> get copyWith => _$OnboardingStateCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as OnboardingState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingState&&(identical(other.currentPage, _this.currentPage) || other.currentPage == _this.currentPage)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.gender, _this.gender) || other.gender == _this.gender)&&(identical(other.sexualOrientation, _this.sexualOrientation) || other.sexualOrientation == _this.sexualOrientation)&&(identical(other.birthDate, _this.birthDate) || other.birthDate == _this.birthDate)&&(identical(other.birthPlace, _this.birthPlace) || other.birthPlace == _this.birthPlace)&&(identical(other.birthCity, _this.birthCity) || other.birthCity == _this.birthCity)&&(identical(other.birthTimezone, _this.birthTimezone) || other.birthTimezone == _this.birthTimezone)&&(identical(other.birthLatitude, _this.birthLatitude) || other.birthLatitude == _this.birthLatitude)&&(identical(other.birthLongitude, _this.birthLongitude) || other.birthLongitude == _this.birthLongitude)&&(identical(other.birthTimeKnowledge, _this.birthTimeKnowledge) || other.birthTimeKnowledge == _this.birthTimeKnowledge)&&(identical(other.birthTime, _this.birthTime) || other.birthTime == _this.birthTime)&&(identical(other.birthTimePeriod, _this.birthTimePeriod) || other.birthTimePeriod == _this.birthTimePeriod)&&(identical(other.skipBirthTimePicker, _this.skipBirthTimePicker) || other.skipBirthTimePicker == _this.skipBirthTimePicker)&&const DeepCollectionEquality().equals(other.interests, _this.interests)&&(identical(other.readingVoice, _this.readingVoice) || other.readingVoice == _this.readingVoice)&&(identical(other.readingLength, _this.readingLength) || other.readingLength == _this.readingLength)&&(identical(other.isPro, _this.isPro) || other.isPro == _this.isPro)&&(identical(other.consentAccepted, _this.consentAccepted) || other.consentAccepted == _this.consentAccepted)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.submittingCheckpoint, _this.submittingCheckpoint) || other.submittingCheckpoint == _this.submittingCheckpoint)&&(identical(other.submitResult, _this.submitResult) || other.submitResult == _this.submitResult)&&(identical(other.error, _this.error) || other.error == _this.error));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingState&&(identical(other.currentPage, _this.currentPage) || other.currentPage == _this.currentPage)&&(identical(other.currentUser, _this.currentUser) || other.currentUser == _this.currentUser)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.gender, _this.gender) || other.gender == _this.gender)&&(identical(other.sexualOrientation, _this.sexualOrientation) || other.sexualOrientation == _this.sexualOrientation)&&(identical(other.birthDate, _this.birthDate) || other.birthDate == _this.birthDate)&&(identical(other.birthPlace, _this.birthPlace) || other.birthPlace == _this.birthPlace)&&(identical(other.birthCity, _this.birthCity) || other.birthCity == _this.birthCity)&&(identical(other.birthTimezone, _this.birthTimezone) || other.birthTimezone == _this.birthTimezone)&&(identical(other.birthLatitude, _this.birthLatitude) || other.birthLatitude == _this.birthLatitude)&&(identical(other.birthLongitude, _this.birthLongitude) || other.birthLongitude == _this.birthLongitude)&&(identical(other.birthTimeKnowledge, _this.birthTimeKnowledge) || other.birthTimeKnowledge == _this.birthTimeKnowledge)&&(identical(other.birthTime, _this.birthTime) || other.birthTime == _this.birthTime)&&(identical(other.birthTimePeriod, _this.birthTimePeriod) || other.birthTimePeriod == _this.birthTimePeriod)&&(identical(other.skipBirthTimePicker, _this.skipBirthTimePicker) || other.skipBirthTimePicker == _this.skipBirthTimePicker)&&const DeepCollectionEquality().equals(other.interests, _this.interests)&&(identical(other.readingVoice, _this.readingVoice) || other.readingVoice == _this.readingVoice)&&(identical(other.readingLength, _this.readingLength) || other.readingLength == _this.readingLength)&&(identical(other.isPro, _this.isPro) || other.isPro == _this.isPro)&&(identical(other.consentAccepted, _this.consentAccepted) || other.consentAccepted == _this.consentAccepted)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.submittingCheckpoint, _this.submittingCheckpoint) || other.submittingCheckpoint == _this.submittingCheckpoint)&&(identical(other.submitResult, _this.submitResult) || other.submitResult == _this.submitResult)&&(identical(other.error, _this.error) || other.error == _this.error));
 }
 
 
 @override
 int get hashCode {
   final _this = this as OnboardingState;
-  return Object.hashAll([runtimeType,_this.currentPage,_this.name,_this.gender,_this.sexualOrientation,_this.birthDate,_this.birthPlace,_this.birthCity,_this.birthTimezone,_this.birthLatitude,_this.birthLongitude,_this.birthTimeKnowledge,_this.birthTime,_this.birthTimePeriod,_this.skipBirthTimePicker,const DeepCollectionEquality().hash(_this.interests),_this.readingVoice,_this.readingLength,_this.isPro,_this.consentAccepted,_this.status,_this.submittingCheckpoint,_this.submitResult,_this.error]);
+  return Object.hashAll([runtimeType,_this.currentPage,_this.currentUser,_this.name,_this.gender,_this.sexualOrientation,_this.birthDate,_this.birthPlace,_this.birthCity,_this.birthTimezone,_this.birthLatitude,_this.birthLongitude,_this.birthTimeKnowledge,_this.birthTime,_this.birthTimePeriod,_this.skipBirthTimePicker,const DeepCollectionEquality().hash(_this.interests),_this.readingVoice,_this.readingLength,_this.isPro,_this.consentAccepted,_this.status,_this.submittingCheckpoint,_this.submitResult,_this.error]);
 }
 
 @override
 String toString() {
   final _this = this as OnboardingState;
-  return 'OnboardingState(currentPage: ${_this.currentPage}, name: ${_this.name}, gender: ${_this.gender}, sexualOrientation: ${_this.sexualOrientation}, birthDate: ${_this.birthDate}, birthPlace: ${_this.birthPlace}, birthCity: ${_this.birthCity}, birthTimezone: ${_this.birthTimezone}, birthLatitude: ${_this.birthLatitude}, birthLongitude: ${_this.birthLongitude}, birthTimeKnowledge: ${_this.birthTimeKnowledge}, birthTime: ${_this.birthTime}, birthTimePeriod: ${_this.birthTimePeriod}, skipBirthTimePicker: ${_this.skipBirthTimePicker}, interests: ${_this.interests}, readingVoice: ${_this.readingVoice}, readingLength: ${_this.readingLength}, isPro: ${_this.isPro}, consentAccepted: ${_this.consentAccepted}, status: ${_this.status}, submittingCheckpoint: ${_this.submittingCheckpoint}, submitResult: ${_this.submitResult}, error: ${_this.error})';
+  return 'OnboardingState(currentPage: ${_this.currentPage}, currentUser: ${_this.currentUser}, name: ${_this.name}, gender: ${_this.gender}, sexualOrientation: ${_this.sexualOrientation}, birthDate: ${_this.birthDate}, birthPlace: ${_this.birthPlace}, birthCity: ${_this.birthCity}, birthTimezone: ${_this.birthTimezone}, birthLatitude: ${_this.birthLatitude}, birthLongitude: ${_this.birthLongitude}, birthTimeKnowledge: ${_this.birthTimeKnowledge}, birthTime: ${_this.birthTime}, birthTimePeriod: ${_this.birthTimePeriod}, skipBirthTimePicker: ${_this.skipBirthTimePicker}, interests: ${_this.interests}, readingVoice: ${_this.readingVoice}, readingLength: ${_this.readingLength}, isPro: ${_this.isPro}, consentAccepted: ${_this.consentAccepted}, status: ${_this.status}, submittingCheckpoint: ${_this.submittingCheckpoint}, submitResult: ${_this.submitResult}, error: ${_this.error})';
 }
 
 
@@ -1378,11 +1378,11 @@ abstract mixin class $OnboardingStateCopyWith<$Res>  {
   factory $OnboardingStateCopyWith(OnboardingState value, $Res Function(OnboardingState) _then) = _$OnboardingStateCopyWithImpl;
 @useResult
 $Res call({
- int currentPage, String name, Gender? gender, SexualOrientation? sexualOrientation, DateTime? birthDate, BirthPlaceEntity? birthPlace, String? birthCity, String? birthTimezone, double? birthLatitude, double? birthLongitude, BirthTimeKnowledge birthTimeKnowledge, TimeOfDay? birthTime, AppTimePickerPeriod birthTimePeriod, bool skipBirthTimePicker, List<InterpretationDomain> interests, ReadingVoiceEnum readingVoice, ReadingDepthEnum readingLength, bool isPro, bool consentAccepted, AppBlocStatus status, OnboardingCheckpoint? submittingCheckpoint, OnboardingSubmitResult? submitResult, AppFailure? error
+ int currentPage, UserEntity? currentUser, String name, Gender? gender, SexualOrientation? sexualOrientation, DateTime? birthDate, BirthPlaceEntity? birthPlace, String? birthCity, String? birthTimezone, double? birthLatitude, double? birthLongitude, BirthTimeKnowledge birthTimeKnowledge, TimeOfDay? birthTime, AppTimePickerPeriod birthTimePeriod, bool skipBirthTimePicker, List<InterpretationDomain> interests, ReadingVoiceEnum readingVoice, ReadingDepthEnum readingLength, bool isPro, bool consentAccepted, AppBlocStatus status, OnboardingCheckpoint? submittingCheckpoint, OnboardingSubmitResult? submitResult, AppFailure? error
 });
 
 
-$BirthPlaceEntityCopyWith<$Res>? get birthPlace;$OnboardingSubmitResultCopyWith<$Res>? get submitResult;
+$UserEntityCopyWith<$Res>? get currentUser;$BirthPlaceEntityCopyWith<$Res>? get birthPlace;$OnboardingSubmitResultCopyWith<$Res>? get submitResult;
 
 }
 /// @nodoc
@@ -1395,10 +1395,11 @@ class _$OnboardingStateCopyWithImpl<$Res>
 
 /// Create a copy of OnboardingState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? currentPage = null,Object? name = null,Object? gender = freezed,Object? sexualOrientation = freezed,Object? birthDate = freezed,Object? birthPlace = freezed,Object? birthCity = freezed,Object? birthTimezone = freezed,Object? birthLatitude = freezed,Object? birthLongitude = freezed,Object? birthTimeKnowledge = null,Object? birthTime = freezed,Object? birthTimePeriod = null,Object? skipBirthTimePicker = null,Object? interests = null,Object? readingVoice = null,Object? readingLength = null,Object? isPro = null,Object? consentAccepted = null,Object? status = null,Object? submittingCheckpoint = freezed,Object? submitResult = freezed,Object? error = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? currentPage = null,Object? currentUser = freezed,Object? name = null,Object? gender = freezed,Object? sexualOrientation = freezed,Object? birthDate = freezed,Object? birthPlace = freezed,Object? birthCity = freezed,Object? birthTimezone = freezed,Object? birthLatitude = freezed,Object? birthLongitude = freezed,Object? birthTimeKnowledge = null,Object? birthTime = freezed,Object? birthTimePeriod = null,Object? skipBirthTimePicker = null,Object? interests = null,Object? readingVoice = null,Object? readingLength = null,Object? isPro = null,Object? consentAccepted = null,Object? status = null,Object? submittingCheckpoint = freezed,Object? submitResult = freezed,Object? error = freezed,}) {
   return _then(OnboardingState(
 currentPage: null == currentPage ? _self.currentPage : currentPage // ignore: cast_nullable_to_non_nullable
-as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as int,currentUser: freezed == currentUser ? _self.currentUser : currentUser // ignore: cast_nullable_to_non_nullable
+as UserEntity?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,gender: freezed == gender ? _self.gender : gender // ignore: cast_nullable_to_non_nullable
 as Gender?,sexualOrientation: freezed == sexualOrientation ? _self.sexualOrientation : sexualOrientation // ignore: cast_nullable_to_non_nullable
 as SexualOrientation?,birthDate: freezed == birthDate ? _self.birthDate : birthDate // ignore: cast_nullable_to_non_nullable
@@ -1424,6 +1425,18 @@ as AppFailure?,
   ));
 }
 /// Create a copy of OnboardingState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$UserEntityCopyWith<$Res>? get currentUser {
+    if (_self.currentUser == null) {
+    return null;
+  }
+
+  return $UserEntityCopyWith<$Res>(_self.currentUser!, (value) {
+    return _then(_self.copyWith(currentUser: value));
+  });
+}/// Create a copy of OnboardingState
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
@@ -1529,10 +1542,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int currentPage,  String name,  Gender? gender,  SexualOrientation? sexualOrientation,  DateTime? birthDate,  BirthPlaceEntity? birthPlace,  String? birthCity,  String? birthTimezone,  double? birthLatitude,  double? birthLongitude,  BirthTimeKnowledge birthTimeKnowledge,  TimeOfDay? birthTime,  AppTimePickerPeriod birthTimePeriod,  bool skipBirthTimePicker,  List<InterpretationDomain> interests,  ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingLength,  bool isPro,  bool consentAccepted,  AppBlocStatus status,  OnboardingCheckpoint? submittingCheckpoint,  OnboardingSubmitResult? submitResult,  AppFailure? error)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int currentPage,  UserEntity? currentUser,  String name,  Gender? gender,  SexualOrientation? sexualOrientation,  DateTime? birthDate,  BirthPlaceEntity? birthPlace,  String? birthCity,  String? birthTimezone,  double? birthLatitude,  double? birthLongitude,  BirthTimeKnowledge birthTimeKnowledge,  TimeOfDay? birthTime,  AppTimePickerPeriod birthTimePeriod,  bool skipBirthTimePicker,  List<InterpretationDomain> interests,  ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingLength,  bool isPro,  bool consentAccepted,  AppBlocStatus status,  OnboardingCheckpoint? submittingCheckpoint,  OnboardingSubmitResult? submitResult,  AppFailure? error)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OnboardingState() when $default != null:
-return $default(_that.currentPage,_that.name,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthPlace,_that.birthCity,_that.birthTimezone,_that.birthLatitude,_that.birthLongitude,_that.birthTimeKnowledge,_that.birthTime,_that.birthTimePeriod,_that.skipBirthTimePicker,_that.interests,_that.readingVoice,_that.readingLength,_that.isPro,_that.consentAccepted,_that.status,_that.submittingCheckpoint,_that.submitResult,_that.error);case _:
+return $default(_that.currentPage,_that.currentUser,_that.name,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthPlace,_that.birthCity,_that.birthTimezone,_that.birthLatitude,_that.birthLongitude,_that.birthTimeKnowledge,_that.birthTime,_that.birthTimePeriod,_that.skipBirthTimePicker,_that.interests,_that.readingVoice,_that.readingLength,_that.isPro,_that.consentAccepted,_that.status,_that.submittingCheckpoint,_that.submitResult,_that.error);case _:
   return orElse();
 
 }
@@ -1550,10 +1563,10 @@ return $default(_that.currentPage,_that.name,_that.gender,_that.sexualOrientatio
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int currentPage,  String name,  Gender? gender,  SexualOrientation? sexualOrientation,  DateTime? birthDate,  BirthPlaceEntity? birthPlace,  String? birthCity,  String? birthTimezone,  double? birthLatitude,  double? birthLongitude,  BirthTimeKnowledge birthTimeKnowledge,  TimeOfDay? birthTime,  AppTimePickerPeriod birthTimePeriod,  bool skipBirthTimePicker,  List<InterpretationDomain> interests,  ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingLength,  bool isPro,  bool consentAccepted,  AppBlocStatus status,  OnboardingCheckpoint? submittingCheckpoint,  OnboardingSubmitResult? submitResult,  AppFailure? error)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int currentPage,  UserEntity? currentUser,  String name,  Gender? gender,  SexualOrientation? sexualOrientation,  DateTime? birthDate,  BirthPlaceEntity? birthPlace,  String? birthCity,  String? birthTimezone,  double? birthLatitude,  double? birthLongitude,  BirthTimeKnowledge birthTimeKnowledge,  TimeOfDay? birthTime,  AppTimePickerPeriod birthTimePeriod,  bool skipBirthTimePicker,  List<InterpretationDomain> interests,  ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingLength,  bool isPro,  bool consentAccepted,  AppBlocStatus status,  OnboardingCheckpoint? submittingCheckpoint,  OnboardingSubmitResult? submitResult,  AppFailure? error)  $default,) {final _that = this;
 switch (_that) {
 case _OnboardingState():
-return $default(_that.currentPage,_that.name,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthPlace,_that.birthCity,_that.birthTimezone,_that.birthLatitude,_that.birthLongitude,_that.birthTimeKnowledge,_that.birthTime,_that.birthTimePeriod,_that.skipBirthTimePicker,_that.interests,_that.readingVoice,_that.readingLength,_that.isPro,_that.consentAccepted,_that.status,_that.submittingCheckpoint,_that.submitResult,_that.error);case _:
+return $default(_that.currentPage,_that.currentUser,_that.name,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthPlace,_that.birthCity,_that.birthTimezone,_that.birthLatitude,_that.birthLongitude,_that.birthTimeKnowledge,_that.birthTime,_that.birthTimePeriod,_that.skipBirthTimePicker,_that.interests,_that.readingVoice,_that.readingLength,_that.isPro,_that.consentAccepted,_that.status,_that.submittingCheckpoint,_that.submitResult,_that.error);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1570,10 +1583,10 @@ return $default(_that.currentPage,_that.name,_that.gender,_that.sexualOrientatio
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int currentPage,  String name,  Gender? gender,  SexualOrientation? sexualOrientation,  DateTime? birthDate,  BirthPlaceEntity? birthPlace,  String? birthCity,  String? birthTimezone,  double? birthLatitude,  double? birthLongitude,  BirthTimeKnowledge birthTimeKnowledge,  TimeOfDay? birthTime,  AppTimePickerPeriod birthTimePeriod,  bool skipBirthTimePicker,  List<InterpretationDomain> interests,  ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingLength,  bool isPro,  bool consentAccepted,  AppBlocStatus status,  OnboardingCheckpoint? submittingCheckpoint,  OnboardingSubmitResult? submitResult,  AppFailure? error)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int currentPage,  UserEntity? currentUser,  String name,  Gender? gender,  SexualOrientation? sexualOrientation,  DateTime? birthDate,  BirthPlaceEntity? birthPlace,  String? birthCity,  String? birthTimezone,  double? birthLatitude,  double? birthLongitude,  BirthTimeKnowledge birthTimeKnowledge,  TimeOfDay? birthTime,  AppTimePickerPeriod birthTimePeriod,  bool skipBirthTimePicker,  List<InterpretationDomain> interests,  ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingLength,  bool isPro,  bool consentAccepted,  AppBlocStatus status,  OnboardingCheckpoint? submittingCheckpoint,  OnboardingSubmitResult? submitResult,  AppFailure? error)?  $default,) {final _that = this;
 switch (_that) {
 case _OnboardingState() when $default != null:
-return $default(_that.currentPage,_that.name,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthPlace,_that.birthCity,_that.birthTimezone,_that.birthLatitude,_that.birthLongitude,_that.birthTimeKnowledge,_that.birthTime,_that.birthTimePeriod,_that.skipBirthTimePicker,_that.interests,_that.readingVoice,_that.readingLength,_that.isPro,_that.consentAccepted,_that.status,_that.submittingCheckpoint,_that.submitResult,_that.error);case _:
+return $default(_that.currentPage,_that.currentUser,_that.name,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthPlace,_that.birthCity,_that.birthTimezone,_that.birthLatitude,_that.birthLongitude,_that.birthTimeKnowledge,_that.birthTime,_that.birthTimePeriod,_that.skipBirthTimePicker,_that.interests,_that.readingVoice,_that.readingLength,_that.isPro,_that.consentAccepted,_that.status,_that.submittingCheckpoint,_that.submitResult,_that.error);case _:
   return null;
 
 }
@@ -1585,10 +1598,11 @@ return $default(_that.currentPage,_that.name,_that.gender,_that.sexualOrientatio
 
 
 class _OnboardingState implements OnboardingState {
-  const _OnboardingState({this.currentPage = 0, this.name = '', this.gender, this.sexualOrientation, this.birthDate, this.birthPlace, this.birthCity, this.birthTimezone, this.birthLatitude, this.birthLongitude, this.birthTimeKnowledge = BirthTimeKnowledge.known, this.birthTime, this.birthTimePeriod = AppTimePickerPeriod.am, this.skipBirthTimePicker = false,  List<InterpretationDomain> interests = const <InterpretationDomain>[InterpretationDomain.spiritual], this.readingVoice = ReadingVoiceEnum.digitalSoulmate, this.readingLength = ReadingDepthEnum.brief, this.isPro = false, this.consentAccepted = false, this.status = AppBlocStatus.initial, this.submittingCheckpoint, this.submitResult, this.error}): _interests = interests;
+  const _OnboardingState({this.currentPage = 0, this.currentUser, this.name = '', this.gender, this.sexualOrientation, this.birthDate, this.birthPlace, this.birthCity, this.birthTimezone, this.birthLatitude, this.birthLongitude, this.birthTimeKnowledge = BirthTimeKnowledge.known, this.birthTime, this.birthTimePeriod = AppTimePickerPeriod.am, this.skipBirthTimePicker = false,  List<InterpretationDomain> interests = const <InterpretationDomain>[InterpretationDomain.spiritual], this.readingVoice = ReadingVoiceEnum.digitalSoulmate, this.readingLength = ReadingDepthEnum.brief, this.isPro = false, this.consentAccepted = false, this.status = AppBlocStatus.initial, this.submittingCheckpoint, this.submitResult, this.error}): _interests = interests;
   
 
 @override@JsonKey() final  int currentPage;
+@override final  UserEntity? currentUser;
 @override@JsonKey() final  String name;
 @override final  Gender? gender;
 @override final  SexualOrientation? sexualOrientation;
@@ -1628,18 +1642,18 @@ _$OnboardingStateCopyWith<_OnboardingState> get copyWith => __$OnboardingStateCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OnboardingState&&(identical(other.currentPage, currentPage) || other.currentPage == currentPage)&&(identical(other.name, name) || other.name == name)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.sexualOrientation, sexualOrientation) || other.sexualOrientation == sexualOrientation)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&(identical(other.birthPlace, birthPlace) || other.birthPlace == birthPlace)&&(identical(other.birthCity, birthCity) || other.birthCity == birthCity)&&(identical(other.birthTimezone, birthTimezone) || other.birthTimezone == birthTimezone)&&(identical(other.birthLatitude, birthLatitude) || other.birthLatitude == birthLatitude)&&(identical(other.birthLongitude, birthLongitude) || other.birthLongitude == birthLongitude)&&(identical(other.birthTimeKnowledge, birthTimeKnowledge) || other.birthTimeKnowledge == birthTimeKnowledge)&&(identical(other.birthTime, birthTime) || other.birthTime == birthTime)&&(identical(other.birthTimePeriod, birthTimePeriod) || other.birthTimePeriod == birthTimePeriod)&&(identical(other.skipBirthTimePicker, skipBirthTimePicker) || other.skipBirthTimePicker == skipBirthTimePicker)&&const DeepCollectionEquality().equals(other.interests, _interests)&&(identical(other.readingVoice, readingVoice) || other.readingVoice == readingVoice)&&(identical(other.readingLength, readingLength) || other.readingLength == readingLength)&&(identical(other.isPro, isPro) || other.isPro == isPro)&&(identical(other.consentAccepted, consentAccepted) || other.consentAccepted == consentAccepted)&&(identical(other.status, status) || other.status == status)&&(identical(other.submittingCheckpoint, submittingCheckpoint) || other.submittingCheckpoint == submittingCheckpoint)&&(identical(other.submitResult, submitResult) || other.submitResult == submitResult)&&(identical(other.error, error) || other.error == error));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OnboardingState&&(identical(other.currentPage, currentPage) || other.currentPage == currentPage)&&(identical(other.currentUser, currentUser) || other.currentUser == currentUser)&&(identical(other.name, name) || other.name == name)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.sexualOrientation, sexualOrientation) || other.sexualOrientation == sexualOrientation)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&(identical(other.birthPlace, birthPlace) || other.birthPlace == birthPlace)&&(identical(other.birthCity, birthCity) || other.birthCity == birthCity)&&(identical(other.birthTimezone, birthTimezone) || other.birthTimezone == birthTimezone)&&(identical(other.birthLatitude, birthLatitude) || other.birthLatitude == birthLatitude)&&(identical(other.birthLongitude, birthLongitude) || other.birthLongitude == birthLongitude)&&(identical(other.birthTimeKnowledge, birthTimeKnowledge) || other.birthTimeKnowledge == birthTimeKnowledge)&&(identical(other.birthTime, birthTime) || other.birthTime == birthTime)&&(identical(other.birthTimePeriod, birthTimePeriod) || other.birthTimePeriod == birthTimePeriod)&&(identical(other.skipBirthTimePicker, skipBirthTimePicker) || other.skipBirthTimePicker == skipBirthTimePicker)&&const DeepCollectionEquality().equals(other.interests, _interests)&&(identical(other.readingVoice, readingVoice) || other.readingVoice == readingVoice)&&(identical(other.readingLength, readingLength) || other.readingLength == readingLength)&&(identical(other.isPro, isPro) || other.isPro == isPro)&&(identical(other.consentAccepted, consentAccepted) || other.consentAccepted == consentAccepted)&&(identical(other.status, status) || other.status == status)&&(identical(other.submittingCheckpoint, submittingCheckpoint) || other.submittingCheckpoint == submittingCheckpoint)&&(identical(other.submitResult, submitResult) || other.submitResult == submitResult)&&(identical(other.error, error) || other.error == error));
 }
 
 
 @override
 int get hashCode {
-    return Object.hashAll([runtimeType,currentPage,name,gender,sexualOrientation,birthDate,birthPlace,birthCity,birthTimezone,birthLatitude,birthLongitude,birthTimeKnowledge,birthTime,birthTimePeriod,skipBirthTimePicker,const DeepCollectionEquality().hash(_interests),readingVoice,readingLength,isPro,consentAccepted,status,submittingCheckpoint,submitResult,error]);
+    return Object.hashAll([runtimeType,currentPage,currentUser,name,gender,sexualOrientation,birthDate,birthPlace,birthCity,birthTimezone,birthLatitude,birthLongitude,birthTimeKnowledge,birthTime,birthTimePeriod,skipBirthTimePicker,const DeepCollectionEquality().hash(_interests),readingVoice,readingLength,isPro,consentAccepted,status,submittingCheckpoint,submitResult,error]);
 }
 
 @override
 String toString() {
-    return 'OnboardingState(currentPage: $currentPage, name: $name, gender: $gender, sexualOrientation: $sexualOrientation, birthDate: $birthDate, birthPlace: $birthPlace, birthCity: $birthCity, birthTimezone: $birthTimezone, birthLatitude: $birthLatitude, birthLongitude: $birthLongitude, birthTimeKnowledge: $birthTimeKnowledge, birthTime: $birthTime, birthTimePeriod: $birthTimePeriod, skipBirthTimePicker: $skipBirthTimePicker, interests: $interests, readingVoice: $readingVoice, readingLength: $readingLength, isPro: $isPro, consentAccepted: $consentAccepted, status: $status, submittingCheckpoint: $submittingCheckpoint, submitResult: $submitResult, error: $error)';
+    return 'OnboardingState(currentPage: $currentPage, currentUser: $currentUser, name: $name, gender: $gender, sexualOrientation: $sexualOrientation, birthDate: $birthDate, birthPlace: $birthPlace, birthCity: $birthCity, birthTimezone: $birthTimezone, birthLatitude: $birthLatitude, birthLongitude: $birthLongitude, birthTimeKnowledge: $birthTimeKnowledge, birthTime: $birthTime, birthTimePeriod: $birthTimePeriod, skipBirthTimePicker: $skipBirthTimePicker, interests: $interests, readingVoice: $readingVoice, readingLength: $readingLength, isPro: $isPro, consentAccepted: $consentAccepted, status: $status, submittingCheckpoint: $submittingCheckpoint, submitResult: $submitResult, error: $error)';
 }
 
 
@@ -1650,11 +1664,11 @@ abstract mixin class _$OnboardingStateCopyWith<$Res> implements $OnboardingState
   factory _$OnboardingStateCopyWith(_OnboardingState value, $Res Function(_OnboardingState) _then) = __$OnboardingStateCopyWithImpl;
 @override @useResult
 $Res call({
- int currentPage, String name, Gender? gender, SexualOrientation? sexualOrientation, DateTime? birthDate, BirthPlaceEntity? birthPlace, String? birthCity, String? birthTimezone, double? birthLatitude, double? birthLongitude, BirthTimeKnowledge birthTimeKnowledge, TimeOfDay? birthTime, AppTimePickerPeriod birthTimePeriod, bool skipBirthTimePicker, List<InterpretationDomain> interests, ReadingVoiceEnum readingVoice, ReadingDepthEnum readingLength, bool isPro, bool consentAccepted, AppBlocStatus status, OnboardingCheckpoint? submittingCheckpoint, OnboardingSubmitResult? submitResult, AppFailure? error
+ int currentPage, UserEntity? currentUser, String name, Gender? gender, SexualOrientation? sexualOrientation, DateTime? birthDate, BirthPlaceEntity? birthPlace, String? birthCity, String? birthTimezone, double? birthLatitude, double? birthLongitude, BirthTimeKnowledge birthTimeKnowledge, TimeOfDay? birthTime, AppTimePickerPeriod birthTimePeriod, bool skipBirthTimePicker, List<InterpretationDomain> interests, ReadingVoiceEnum readingVoice, ReadingDepthEnum readingLength, bool isPro, bool consentAccepted, AppBlocStatus status, OnboardingCheckpoint? submittingCheckpoint, OnboardingSubmitResult? submitResult, AppFailure? error
 });
 
 
-@override $BirthPlaceEntityCopyWith<$Res>? get birthPlace;@override $OnboardingSubmitResultCopyWith<$Res>? get submitResult;
+@override $UserEntityCopyWith<$Res>? get currentUser;@override $BirthPlaceEntityCopyWith<$Res>? get birthPlace;@override $OnboardingSubmitResultCopyWith<$Res>? get submitResult;
 
 }
 /// @nodoc
@@ -1667,10 +1681,11 @@ class __$OnboardingStateCopyWithImpl<$Res>
 
 /// Create a copy of OnboardingState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? currentPage = null,Object? name = null,Object? gender = freezed,Object? sexualOrientation = freezed,Object? birthDate = freezed,Object? birthPlace = freezed,Object? birthCity = freezed,Object? birthTimezone = freezed,Object? birthLatitude = freezed,Object? birthLongitude = freezed,Object? birthTimeKnowledge = null,Object? birthTime = freezed,Object? birthTimePeriod = null,Object? skipBirthTimePicker = null,Object? interests = null,Object? readingVoice = null,Object? readingLength = null,Object? isPro = null,Object? consentAccepted = null,Object? status = null,Object? submittingCheckpoint = freezed,Object? submitResult = freezed,Object? error = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? currentPage = null,Object? currentUser = freezed,Object? name = null,Object? gender = freezed,Object? sexualOrientation = freezed,Object? birthDate = freezed,Object? birthPlace = freezed,Object? birthCity = freezed,Object? birthTimezone = freezed,Object? birthLatitude = freezed,Object? birthLongitude = freezed,Object? birthTimeKnowledge = null,Object? birthTime = freezed,Object? birthTimePeriod = null,Object? skipBirthTimePicker = null,Object? interests = null,Object? readingVoice = null,Object? readingLength = null,Object? isPro = null,Object? consentAccepted = null,Object? status = null,Object? submittingCheckpoint = freezed,Object? submitResult = freezed,Object? error = freezed,}) {
   return _then(_OnboardingState(
 currentPage: null == currentPage ? _self.currentPage : currentPage // ignore: cast_nullable_to_non_nullable
-as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as int,currentUser: freezed == currentUser ? _self.currentUser : currentUser // ignore: cast_nullable_to_non_nullable
+as UserEntity?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,gender: freezed == gender ? _self.gender : gender // ignore: cast_nullable_to_non_nullable
 as Gender?,sexualOrientation: freezed == sexualOrientation ? _self.sexualOrientation : sexualOrientation // ignore: cast_nullable_to_non_nullable
 as SexualOrientation?,birthDate: freezed == birthDate ? _self.birthDate : birthDate // ignore: cast_nullable_to_non_nullable
@@ -1697,6 +1712,18 @@ as AppFailure?,
 }
 
 /// Create a copy of OnboardingState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$UserEntityCopyWith<$Res>? get currentUser {
+    if (_self.currentUser == null) {
+    return null;
+  }
+
+  return $UserEntityCopyWith<$Res>(_self.currentUser!, (value) {
+    return _then(_self.copyWith(currentUser: value));
+  });
+}/// Create a copy of OnboardingState
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')

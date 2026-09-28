@@ -149,9 +149,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final physicalPageIndices = _physicalPageIndices(
       skipBirthTimePicker: state.skipBirthTimePicker,
     );
-    final currentPageIndex = physicalPageIndices.indexOf(state.currentPage);
+    final savedPageIndices = OnboardingCheckpointPage.completedSegmentIndexes(
+      state.currentUser,
+    ).map(OnboardingCheckpointPage.pageIndexForSemanticStep).nonNulls;
+    final furthestVisiblePhysicalPage = [
+      state.currentPage,
+      ...savedPageIndices,
+    ].reduce((left, right) => left > right ? left : right);
+    final currentPageIndex = physicalPageIndices.indexOf(
+      furthestVisiblePhysicalPage,
+    );
     final currentPageCount =
-        (currentPageIndex < 0 ? state.currentPage : currentPageIndex) + 1;
+        (currentPageIndex < 0
+            ? furthestVisiblePhysicalPage
+            : currentPageIndex) +
+        1;
     final visiblePageCount = currentPageCount > _initialPageCount
         ? currentPageCount
         : _initialPageCount;
@@ -167,7 +179,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       if (index == programmaticTarget) {
         _programmaticPageTarget = null;
       }
-      return;
+      if (index == programmaticTarget) return;
     }
 
     final state = _onboardingBloc.state;
@@ -177,7 +189,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (index >= physicalPageIndices.length) return;
     final physicalPageIndex = physicalPageIndices[index];
 
-    if (physicalPageIndex > state.currentPage) {
+    if (!state.canAccessPage(physicalPageIndex)) {
       _moveToPage(state.currentPage);
       return;
     }
@@ -238,7 +250,29 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _onPageListener(BuildContext context, OnboardingState state) {
-    _moveToPage(state.currentPage);
+    final pageIndex = _pageViewIndexForPhysicalPage(
+      state.currentPage,
+      skipBirthTimePicker: state.skipBirthTimePicker,
+    );
+    if (_pageController.hasClients &&
+        _pageController.page?.round() == pageIndex) {
+      return;
+    }
+    _jumpToPage(state.currentPage);
+  }
+
+  void _jumpToPage(int physicalPageIndex) {
+    final pageIndex = _pageViewIndexForPhysicalPage(
+      physicalPageIndex,
+      skipBirthTimePicker: _onboardingBloc.state.skipBirthTimePicker,
+    );
+    if (!_pageController.hasClients ||
+        _pageController.page?.round() == pageIndex) {
+      return;
+    }
+    _programmaticPageTarget = pageIndex;
+    _pageController.jumpToPage(pageIndex);
+    _programmaticPageTarget = null;
   }
 
   void _onSubmitResult(BuildContext context, OnboardingState state) {

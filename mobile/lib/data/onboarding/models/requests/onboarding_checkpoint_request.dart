@@ -98,7 +98,8 @@ final class OnboardingCheckpointRequest {
     financeDisclaimerShown: submission.financeDisclaimerShown,
   );
 
-  /// Serializes only the fields the declared checkpoint is allowed to mutate.
+  /// Serializes the final consent acknowledgement with every known onboarding
+  /// value, so the backend can persist a resumed user's missing checkpoints.
   Map<String, dynamic> toJson() {
     final wire = _OnboardingCheckpointRequestWire(
       checkpoint: checkpoint,
@@ -156,6 +157,26 @@ final class OnboardingCheckpointRequest {
       },
       OnboardingCheckpoint.consent => {
         'checkpoint': wire['checkpoint'],
+        if (wire['name'] != null) 'name': wire['name'],
+        if (wire['gender'] != null) 'gender': wire['gender'],
+        if (wire['sexual_orientation'] != null)
+          'sexual_orientation': wire['sexual_orientation'],
+        if (wire['birth_date'] != null) 'birth_date': wire['birth_date'],
+        if (wire['birth_city'] != null) 'birth_city': wire['birth_city'],
+        if (wire['timezone'] != null) 'timezone': wire['timezone'],
+        if (wire['birth_latitude'] != null)
+          'birth_latitude': wire['birth_latitude'],
+        if (wire['birth_longitude'] != null)
+          'birth_longitude': wire['birth_longitude'],
+        if (wire['birth_time_knowledge'] != null)
+          'birth_time_knowledge': wire['birth_time_knowledge'],
+        if (wire['birth_time'] != null) 'birth_time': wire['birth_time'],
+        if (wire['selected_interest'] != null)
+          'selected_interest': wire['selected_interest'],
+        if (wire['reading_voice'] != null)
+          'reading_voice': wire['reading_voice'],
+        if (wire['reading_length'] != null)
+          'reading_length': wire['reading_length'],
         'tos_accepted': wire['tos_accepted'],
         'finance_disclaimer_shown': wire['finance_disclaimer_shown'],
       },

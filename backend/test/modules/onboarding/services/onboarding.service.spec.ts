@@ -812,7 +812,10 @@ describe('OnboardingService.update', () => {
       interests: [{ userId: USER_ID, interestKey: 'career' }],
     });
     const users = {
-      getCanonicalSnapshot: jest.fn(() => Promise.resolve(consentSnapshot())),
+      getCanonicalSnapshot: jest
+        .fn()
+        .mockResolvedValueOnce({ next_required_checkpoint: 'profile' })
+        .mockResolvedValueOnce(consentSnapshot()),
     };
     const session = {
       access_token: 'new-access-token',
@@ -854,6 +857,101 @@ describe('OnboardingService.update', () => {
     ).rejects.toMatchObject({ code: 'AUTH-003', status: 403 });
     expect(created.filter((entry) => entry.entity === Consent)).toHaveLength(2);
     expect(auth.issueSession).toHaveBeenCalledTimes(1);
+  });
+
+  it('completes journal onboarding without latitude or longitude', async () => {
+    const user = {
+      id: USER_ID,
+      onboardingCompleted: false,
+      name: 'Alice',
+      gender: 'female',
+      preferredInterpretationStyle: 'warm_friend',
+      preferredInterpretationLength: 'brief',
+    };
+    const onboarding = {
+      userId: USER_ID,
+      profileSubmittedAt: new Date('2026-09-11T00:00:00.000Z'),
+      birthTimeKnown: false,
+      selectedInterest: 'career',
+      readingLengthSubmittedAt: new Date('2026-09-11T00:01:00.000Z'),
+    };
+    const birthData = {
+      ownerUserId: USER_ID,
+      birthDate: '1990-01-01',
+      birthCity: 'Hanoi',
+      timezone: 'Asia/Ho_Chi_Minh',
+      timeVerified: false,
+    };
+    const { em } = buildEm(user, {
+      onboarding,
+      birthData,
+      interests: [{ userId: USER_ID, interestKey: 'career' }],
+    });
+    const users = {
+      getCanonicalSnapshot: jest.fn(() =>
+        Promise.resolve(
+          consentSnapshot({
+            birth_latitude: null,
+            birth_longitude: null,
+          }),
+        ),
+      ),
+    };
+    const session = { user: { user_id: USER_ID } };
+    const auth = { issueSession: jest.fn(() => Promise.resolve(session)) };
+    const service = await buildCheckpointService(em, users, undefined, auth);
+
+    await expect(
+      service.update(USER_ID, {
+        checkpoint: 'consent',
+        tos_accepted: true,
+        finance_disclaimer_shown: true,
+      }),
+    ).resolves.toBe(session);
+
+    expect(user).toMatchObject({
+      onboardingCompleted: true,
+      accessMode: 'journal',
+    });
+  });
+
+  it('hydrates missing persisted steps from a full consent resume payload', async () => {
+    const user = { id: USER_ID, onboardingCompleted: false };
+    const { em } = buildEm(user);
+    const users = {
+      getCanonicalSnapshot: jest.fn(() => Promise.resolve(consentSnapshot())),
+    };
+    const session = { user: { user_id: USER_ID } };
+    const auth = { issueSession: jest.fn(() => Promise.resolve(session)) };
+    const service = await buildCheckpointService(em, users, undefined, auth);
+
+    await expect(
+      service.update(USER_ID, {
+        checkpoint: 'consent',
+        name: 'Alice',
+        gender: 'female',
+        sexual_orientation: 'queer',
+        birth_date: '1990-01-01',
+        birth_city: 'Hanoi',
+        timezone: 'Asia/Ho_Chi_Minh',
+        birth_time_knowledge: 'unknown',
+        selected_interest: 'career',
+        reading_voice: 'warm_friend',
+        reading_length: 'brief',
+        tos_accepted: true,
+        finance_disclaimer_shown: true,
+      }),
+    ).resolves.toBe(session);
+
+    expect(user).toMatchObject({
+      name: 'Alice',
+      gender: 'female',
+      sexualOrientation: 'queer',
+      preferredInterpretationStyle: 'warm_friend',
+      preferredInterpretationLength: 'brief',
+      onboardingCompleted: true,
+      accessMode: 'journal',
+    });
   });
 
   it('allows only one concurrent known-time consent completion to commit', async () => {

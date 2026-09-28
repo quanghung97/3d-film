@@ -85,6 +85,10 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     final clearsFailure =
         state.status == AppBlocStatus.failure &&
         event.index != state.currentPage;
+    if (state.currentUser != null && !state.canAccessPage(event.index)) {
+      return;
+    }
+
     var nextState = state.copyWith(
       currentPage: event.index,
       status: clearsFailure ? AppBlocStatus.initial : state.status,
@@ -305,6 +309,27 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
       return;
     }
 
+    final currentUser = state.currentUser;
+    if (currentUser != null &&
+        currentUser.computedNextRequiredCheckpoint != submission.checkpoint &&
+        _submissionMatchesUser(submission, currentUser)) {
+      final targetCheckpoint = _nextCheckpointAfterSubmission(
+        submission,
+        currentUser,
+      );
+      emit(
+        state.copyWith(
+          currentPage:
+              OnboardingCheckpointPage.pageIndexFor(targetCheckpoint) ??
+              state.currentPage,
+          status: AppBlocStatus.success,
+          error: null,
+          submitResult: null,
+        ),
+      );
+      return;
+    }
+
     emit(
       state.copyWith(
         status: AppBlocStatus.loading,
@@ -449,7 +474,8 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
         AnalyticsEvent.onboardingComplete,
         parameters: {
           AnalyticsParam.mode: mode.analyticsValue,
-          if (interest != null) AnalyticsParam.interest: interest.analyticsValue,
+          if (interest != null)
+            AnalyticsParam.interest: interest.analyticsValue,
         },
       ),
     );
@@ -579,13 +605,82 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
           readingLength: state.readingLength,
         ),
       AppConstants.onboardingConsentPhysicalPage when state.consentAccepted =>
-        const OnboardingCheckpointSubmission(
+        OnboardingCheckpointSubmission(
           checkpoint: OnboardingCheckpoint.consent,
+          name: state.name.trim(),
+          gender: state.gender,
+          sexualOrientation: state.sexualOrientation,
+          birthDate: state.birthDate,
+          birthCity: city,
+          timezone: state.birthTimezone,
+          birthLatitude: state.birthLatitude,
+          birthLongitude: state.birthLongitude,
+          birthTimeKnowledge: state.birthTimeKnowledge,
+          birthTime:
+              state.birthTimeKnowledge == BirthTimeKnowledge.known &&
+                  state.birthTime != null
+              ? state.birthTime!.toHHMMSS()
+              : null,
+          selectedInterest: selectedInterest,
+          readingVoice: state.readingVoice,
+          readingLength: state.readingLength,
           tosAccepted: true,
           financeDisclaimerShown: true,
         ),
       _ => null,
     };
+  }
+
+  bool _submissionMatchesUser(
+    OnboardingCheckpointSubmission submission,
+    UserEntity user,
+  ) => switch (submission.checkpoint) {
+    OnboardingCheckpoint.profile =>
+      user.profileSubmittedAt != null &&
+          user.name?.trim() == submission.name?.trim() &&
+          user.gender == submission.gender &&
+          user.sexualOrientation == submission.sexualOrientation,
+    OnboardingCheckpoint.birthDate => _isSameCalendarDate(
+      user.birthDate,
+      submission.birthDate,
+    ),
+    OnboardingCheckpoint.birthPlace =>
+      user.birthCity?.trim() == submission.birthCity?.trim() &&
+          user.birthTimezone?.trim() == submission.timezone?.trim() &&
+          user.birthLatitude == submission.birthLatitude &&
+          user.birthLongitude == submission.birthLongitude,
+    OnboardingCheckpoint.birthTimeKnowledge =>
+      user.birthTimeKnowledge == submission.birthTimeKnowledge,
+    OnboardingCheckpoint.birthTime =>
+      user.birthTimeKnowledge == BirthTimeKnowledge.known &&
+          user.birthHour == _hourFromSubmission(submission.birthTime) &&
+          user.birthMinute == _minuteFromSubmission(submission.birthTime),
+    OnboardingCheckpoint.preferences =>
+      user.interests?.length == 1 &&
+          user.interests?.single == submission.selectedInterest &&
+          user.readingVoice == submission.readingVoice,
+    OnboardingCheckpoint.readingLength =>
+      user.readingLength == submission.readingLength,
+    OnboardingCheckpoint.consent => user.consentAccepted,
+  };
+
+  bool _isSameCalendarDate(DateTime? left, DateTime? right) =>
+      left?.year == right?.year &&
+      left?.month == right?.month &&
+      left?.day == right?.day;
+
+  int? _hourFromSubmission(String? birthTime) => _birthTimeParts(birthTime)?.$1;
+
+  int? _minuteFromSubmission(String? birthTime) =>
+      _birthTimeParts(birthTime)?.$2;
+
+  (int, int)? _birthTimeParts(String? birthTime) {
+    final parts = birthTime?.split(':');
+    if (parts?.length != 3) return null;
+
+    final hour = int.tryParse(parts![0]);
+    final minute = int.tryParse(parts[1]);
+    return hour == null || minute == null ? null : (hour, minute);
   }
 
   OnboardingCheckpoint? _nextCheckpointAfterSubmission(
@@ -644,6 +739,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
 
     return state.copyWith(
       currentPage: targetPage ?? state.currentPage,
+      currentUser: user,
       // `email` is identity data, never a Profile-completion signal, so it must
       // not hydrate the submitted display name.
       name: user.name ?? state.name,
