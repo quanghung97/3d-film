@@ -1,3 +1,5 @@
+import type { PartnerChartResult } from './partner-chart-result.interface';
+
 /** Mirrors the partner REST `PersonGender` enum (backend/docs/vedic-partner-rest-api.md §3). */
 export type PartnerGender = 'male' | 'female' | 'other';
 
@@ -35,7 +37,7 @@ export interface CreateChartDto {
 /** POST /partner/charts response. */
 export interface CreateChartResult {
   id: string;
-  result: unknown;
+  result: PartnerChartResult;
 }
 
 /** Reference to an already-persisted chart, used by createCompatibility. */

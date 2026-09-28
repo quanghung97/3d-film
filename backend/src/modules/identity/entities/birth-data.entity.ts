@@ -1,5 +1,6 @@
 import { EntitySchema } from '@mikro-orm/core';
 import { BaseEntity, baseEntitySchema } from '@common/entities';
+import type { PartnerChartResult } from '../../vedic/interfaces';
 
 /**
  * BIRTH_DATA — the caller's own 1:1 chart-bearing birth record. Owned by
@@ -37,7 +38,7 @@ export class BirthData extends BaseEntity {
    * — unlike the sealed narrative text — but a large blob, so it's only read
    * back when an endpoint explicitly chooses to surface it.
    */
-  chartResult?: unknown;
+  chartResult?: PartnerChartResult;
 }
 
 export const birthDataSchema = new EntitySchema<BirthData, BaseEntity>({

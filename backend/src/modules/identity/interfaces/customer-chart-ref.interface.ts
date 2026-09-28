@@ -1,3 +1,5 @@
+import type { PartnerChartResult } from '../../vedic/interfaces';
+
 /** Resolved core-vedic identity for the caller's own chart — returned by
  *  CustomerChartResolverService.bootstrap/getOrHeal/updateBirthTime. */
 export interface CustomerChartRef {
@@ -8,5 +10,5 @@ export interface CustomerChartRef {
    * `id`. Persisted verbatim on `BirthData.chartResult` (mirrors
    * `SynastryTurn.result`) — NOT a secret, unlike the sealed narrative text.
    */
-  chartResult?: unknown;
+  chartResult?: PartnerChartResult;
 }
