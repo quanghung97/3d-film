@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:lifelight/common/widgets/keys/app_card_bg_key.dart';
 import 'package:lifelight/common/widgets/keys/app_dialog_bg_key.dart';
 import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 
 /// The decorative notched dialog frame from Figma's `DialogBg` component set.
@@ -179,13 +178,7 @@ class AppCardBg extends StatelessWidget {
         : Assets.images.imageCardDeactive;
 
     final frame = SizedBox.expand(
-      child: asset.svg(
-        key: frameKey ?? AppCardBgKey.frame,
-        fit: BoxFit.fill,
-        colorFilter: isActive
-            ? null
-            : const ColorFilter.mode(AppColors.colorC4C4C4, BlendMode.srcIn),
-      ),
+      child: asset.svg(key: frameKey ?? AppCardBgKey.frame, fit: BoxFit.fill),
     );
 
     if (!shimmer) {

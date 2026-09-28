@@ -42,6 +42,15 @@ class RectificationScreeningScreen extends StatelessWidget {
           trailing: RectificationScreeningStepIndicator(
             label: l10n.rectificationScreeningStepLabel,
           ),
+          onBack: () {
+            if (context.canPop()) {
+              context.pop();
+              return;
+            }
+
+            // GO HOME
+            context.goNamed(Routes.home);
+          },
           body: Column(
             children: [
               Expanded(

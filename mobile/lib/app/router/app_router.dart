@@ -120,6 +120,7 @@ const Set<String> _onboardingRequiredPaths = {
   Routes.onboarding,
   Routes.paywall,
   Routes.restorePurchaseConfirm,
+  Routes.componentAudit,
 };
 
 /// Builds the central [GoRouter], driven by [authBloc] for the redirect.
