@@ -18,7 +18,10 @@ class RectificationScreeningStepIndicator extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          const AppSegmentedProgress(total: 3, current: 1),
+          SizedBox(
+            width: 80.w,
+            child: const AppSegmentedProgress(total: 3, current: 1),
+          ),
           SizedBox(height: 6.h),
           Text(
             label,

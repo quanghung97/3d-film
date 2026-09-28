@@ -57,10 +57,10 @@ class OnboardingProfileHeader extends StatelessWidget {
                         Text(
                           l10n.onboardingStepOneOfEight(step, totalSteps),
                           key: OnboardingKey.stepLabel,
-                          style: typography.body.compact.copyWith(
-                            color: AppColors.colorA39E93,
-                            fontSize: 14.sp,
-                            height: 18 / 14,
+                          style: typography.body.compact.medium.copyWith(
+                            color: context.appColors.text.base.white.withValues(
+                              alpha: 0.9,
+                            ),
                           ),
                         ),
                       ],
