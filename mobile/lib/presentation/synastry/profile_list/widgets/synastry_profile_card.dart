@@ -38,8 +38,8 @@ class SynastryProfileCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final typography = AppTypography.of(context);
     final colors = context.appColors;
-    final locale = Localizations.localeOf(context);
     final enabled = profile.status != SynastryProfileStatus.locked;
+    final reading = turn;
     final metaStyle = typography.body.text5Intrinsic128.copyWith(
       color: colors.text.muted,
     );
@@ -71,27 +71,28 @@ class SynastryProfileCard extends StatelessWidget {
                           color: colors.text.darkBlue.primary,
                         ),
                       ),
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              '${_intentLabel(l10n, turn!.relationshipIntent)} · ',
+                      if (reading != null)
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                '${_intentLabel(l10n, reading.relationshipIntent)} · ',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: metaStyle,
+                              ),
+                            ),
+                            Text(
+                              reading.status == SynastryTurnStatus.pending
+                                  ? l10n.synastryReadingPendingLabel
+                                  : reading.createdAt.toDDMMYYYY,
+                              key: SynastryKey.profileStatus(profile.id),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: metaStyle,
                             ),
-                          ),
-                          Text(
-                            turn!.status == SynastryTurnStatus.pending
-                                ? l10n.synastryReadingPendingLabel
-                                : turn!.createdAt.toLongDate(locale),
-                            key: SynastryKey.profileStatus(profile.id),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: metaStyle,
-                          ),
-                        ],
-                      ),
+                          ],
+                        ),
                     ],
                   ),
                 ),

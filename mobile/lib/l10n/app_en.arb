@@ -2683,7 +2683,7 @@
       }
     }
   },
-  "synastryReadingPendingLabel": "Analyzing",
+  "synastryReadingPendingLabel": "Loading",
   "synastryBirthDateHint": "DD / MM / YYYY",
   "synastryBirthTimeHint": "HH : MM",
   "synastryWindowLabel": "Reading window",

@@ -99,11 +99,11 @@ void main() {
       final pending = tester.widget<Text>(
         find.byKey(SynastryKey.profileStatus('p2')),
       );
-      expect(pending.data, contains('Analyzing'));
+      expect(pending.data, 'Loading');
       final dated = tester.widget<Text>(
         find.byKey(SynastryKey.profileStatus('p1')),
       );
-      expect(dated.data, isNot(contains('Analyzing')));
+      expect(dated.data, '10/08/2026');
       expect(
         find.byKey(SynastryKey.profileStatus('p3')),
         findsNothing,

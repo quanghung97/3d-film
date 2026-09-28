@@ -2534,7 +2534,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get synastryReadingPendingLabel => 'Analyzing';
+  String get synastryReadingPendingLabel => 'Loading';
 
   @override
   String get synastryBirthDateHint => 'DD / MM / YYYY';

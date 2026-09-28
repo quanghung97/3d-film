@@ -4244,7 +4244,7 @@ abstract class AppLocalizations {
   /// No description provided for @synastryReadingPendingLabel.
   ///
   /// In en, this message translates to:
-  /// **'Analyzing'**
+  /// **'Loading'**
   String get synastryReadingPendingLabel;
 
   /// No description provided for @synastryBirthDateHint.
