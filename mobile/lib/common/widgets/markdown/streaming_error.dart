@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/common/widgets/keys/app_streaming_markdown_key.dart';
+import 'package:lifelight/common/widgets/keys/app_streaming_markdown_v2_key.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
@@ -45,7 +45,7 @@ class StreamingErrorWidget extends StatelessWidget {
         : colors.text.secondary;
 
     return DecoratedBox(
-      key: errorKey ?? AppStreamingMarkdownKey.error,
+      key: errorKey ?? AppStreamingMarkdownV2Key.error,
       decoration: const BoxDecoration(color: Colors.transparent),
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: isDark ? 12.h : 24.h),
@@ -79,7 +79,7 @@ class StreamingErrorWidget extends StatelessWidget {
                 onPressed: onRetry,
                 size: AppButtonSize.s,
                 variant: AppButtonVariant.link,
-                buttonKey: retryKey ?? AppStreamingMarkdownKey.errorRetry,
+                buttonKey: retryKey ?? AppStreamingMarkdownV2Key.errorRetry,
                 textColor: isDark ? colors.text.accent : colors.status.error,
               ),
           ],

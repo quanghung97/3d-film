@@ -11,7 +11,7 @@ import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
-import 'package:lifelight/common/widgets/keys/app_streaming_markdown_key.dart';
+import 'package:lifelight/common/widgets/keys/app_streaming_markdown_v2_key.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
@@ -220,8 +220,8 @@ void main() {
         AccessMode.lifeMap,
       ]);
       expect(find.byKey(HomeKey.lifeMapDomainContent), findsOneWidget);
-      expect(find.byKey(AppStreamingMarkdownKey.error), findsNothing);
-      expect(find.byKey(AppStreamingMarkdownKey.body), findsOneWidget);
+      expect(find.byKey(AppStreamingMarkdownV2Key.error), findsNothing);
+      expect(find.byKey(AppStreamingMarkdownV2Key.body), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       await tester.pumpWidget(const SizedBox.shrink());

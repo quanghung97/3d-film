@@ -220,7 +220,7 @@ class _AppStreamingMarkdownV2State extends State<AppStreamingMarkdownV2> {
         );
     final defaultStyleSheet = _defaultStyleSheet(context);
     final markdown = LifelightMarkdown(
-      text,
+      isStreaming ? _sanitizePartialMarkdown(text) : text,
       key: AppStreamingMarkdownV2Key.body,
       style: body,
       styleSheet:
@@ -303,6 +303,144 @@ class _AppStreamingMarkdownV2State extends State<AppStreamingMarkdownV2> {
     );
     return defaultStyle;
   }
+}
+
+String _sanitizePartialMarkdown(String text) {
+  final lines = text.split('\n');
+  final output = StringBuffer();
+  String? openFence;
+
+  for (var lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+    final line = lines[lineIndex];
+    final trimmed = line.trimLeft();
+    final fenceMatch = RegExp(r'^(`{3,}|~{3,})').firstMatch(trimmed);
+
+    if (openFence != null) {
+      output.write(line);
+      if (trimmed.startsWith(openFence)) {
+        openFence = null;
+      }
+    } else if (fenceMatch != null) {
+      openFence = fenceMatch.group(1);
+      output.write(line);
+    } else {
+      output.write(_sanitizePartialInlineMarkdown(line));
+    }
+
+    if (lineIndex < lines.length - 1) {
+      output.write('\n');
+    }
+  }
+
+  if (openFence != null) {
+    if (!text.endsWith('\n')) {
+      output.write('\n');
+    }
+    output.write(openFence);
+  }
+
+  return output.toString();
+}
+
+String _sanitizePartialInlineMarkdown(String line) {
+  final output = StringBuffer();
+  final blockPrefix = RegExp(
+    r'^\s*(?:#{1,6}\s+|>\s?|[-+*]\s+|\d+[.)]\s+)',
+  ).firstMatch(line);
+  var index = blockPrefix?.end ?? 0;
+
+  output.write(line.substring(0, index));
+  while (index < line.length) {
+    final char = line[index];
+    if (char == r'\') {
+      if (index < line.length - 1) {
+        output.write(line.substring(index, index + 2));
+        index += 2;
+      } else {
+        index++;
+      }
+      continue;
+    }
+
+    if (char == '[') {
+      final labelEnd = _findUnescaped(line, ']', index + 1);
+      if (labelEnd == -1) {
+        break;
+      }
+      if (labelEnd + 1 < line.length && line[labelEnd + 1] == '(') {
+        final targetEnd = _findUnescaped(line, ')', labelEnd + 2);
+        if (targetEnd == -1) {
+          break;
+        }
+        output.write(line.substring(index, targetEnd + 1));
+        index = targetEnd + 1;
+        continue;
+      }
+    }
+
+    if (char == '`' || char == '*' || char == '_') {
+      final runLength = _markerRunLength(line, index, char);
+      final canOpen = char == '`' || _canOpenEmphasis(line, index, runLength);
+      if (canOpen) {
+        final marker = char * runLength;
+        final close = _findUnescaped(line, marker, index + runLength);
+        if (close == -1) {
+          index += runLength;
+          continue;
+        }
+        output.write(line.substring(index, close + runLength));
+        index = close + runLength;
+        continue;
+      }
+      output.write(line.substring(index, index + runLength));
+      index += runLength;
+      continue;
+    }
+
+    output.write(char);
+    index++;
+  }
+
+  return output.toString();
+}
+
+int _findUnescaped(String text, String marker, int start) {
+  var index = text.indexOf(marker, start);
+  while (index != -1) {
+    var backslashes = 0;
+    for (
+      var previous = index - 1;
+      previous >= 0 && text[previous] == r'\';
+      previous--
+    ) {
+      backslashes++;
+    }
+    if (backslashes.isEven) {
+      return index;
+    }
+    index = text.indexOf(marker, index + marker.length);
+  }
+  return -1;
+}
+
+int _markerRunLength(String text, int start, String marker) {
+  var end = start;
+  while (end < text.length && text[end] == marker) {
+    end++;
+  }
+  return end - start;
+}
+
+bool _canOpenEmphasis(String text, int start, int runLength) {
+  final next = start + runLength;
+  if (next >= text.length || RegExp(r'\s').hasMatch(text[next])) {
+    return false;
+  }
+  if (start == 0) {
+    return true;
+  }
+  final previous = text[start - 1];
+  return RegExp(r'\s|[^\w\s]').hasMatch(previous);
 }
 
 /// The three animated dots used by the streaming Markdown indicators.

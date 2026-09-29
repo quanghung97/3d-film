@@ -78,6 +78,14 @@ void main() {
       expect(kinds, ['bold', 'italic', 'strike', 'code', 'under']);
     });
 
+    test('underscore emphasis', () {
+      final para = p('__bold__ and _italic_').children[0] as MdParagraph;
+
+      expect(para.children.whereType<MdBold>(), hasLength(1));
+      expect(para.children.whereType<MdItalic>(), hasLength(1));
+      expect(inlineText(para.children), 'bold and italic');
+    });
+
     test('links, images and source tags', () {
       final doc = p(
         'See [docs](https://x.com) and ![100x200](img.png) and [1]',

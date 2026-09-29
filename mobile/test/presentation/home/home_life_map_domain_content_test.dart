@@ -6,12 +6,11 @@ import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/common/widgets/keys/app_dialog_bg_key.dart';
-import 'package:lifelight/common/widgets/keys/app_streaming_markdown_key.dart';
+import 'package:lifelight/common/widgets/keys/app_streaming_markdown_v2_key.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/data/interpretation/apis/interpretation_api.dart';
 import 'package:lifelight/data/interpretation/datasources/interpretation_stream_data_source.dart';
@@ -27,6 +26,7 @@ import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/widgets/life_map_tabs/home_life_map_domain_content.dart';
+import 'package:lifelight_markdown/lifelight_markdown.dart';
 
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
@@ -74,14 +74,16 @@ void main() {
     expect(content, findsOneWidget);
     expect(tester.getSize(cardFrame), tester.getSize(content));
 
-    final markdown = tester.widget<MarkdownBody>(
-      find.byKey(AppStreamingMarkdownKey.body),
+    final markdown = tester.widget<LifelightMarkdown>(
+      find.byKey(AppStreamingMarkdownV2Key.body),
     );
     final style = markdown.styleSheet!;
-    expect(style.h2!.fontSize, greaterThan(style.p!.fontSize!));
-    expect(style.h2!.fontSize, lessThan(style.p!.fontSize! * 1.1));
-    expect(style.h2!.fontWeight, FontWeight.w600);
-    expect((style.blockquoteDecoration! as BoxDecoration).color, isNull);
+    final bodyStyle = markdown.style!;
+    final heading = style.heading!.levelTextStyles![2]!;
+    expect(heading.fontSize, greaterThan(bodyStyle.fontSize!));
+    expect(heading.fontSize, lessThan(bodyStyle.fontSize! * 1.1));
+    expect(heading.fontWeight, FontWeight.w600);
+    expect(style.blockQuote!.backgroundColor, isNull);
     expect(tester.takeException(), isNull);
   });
   testWidgets('scrolls long Markdown with fixed decorative ends', (
@@ -192,8 +194,8 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.byKey(AppStreamingMarkdownKey.waitingLabel), findsOneWidget);
-    expect(find.byKey(AppStreamingMarkdownKey.caret), findsOneWidget);
+    expect(find.byKey(AppStreamingMarkdownV2Key.waitingLabel), findsOneWidget);
+    expect(find.byKey(AppStreamingMarkdownV2Key.caret), findsOneWidget);
 
     streamController.add(
       Uint8List.fromList(
@@ -211,25 +213,26 @@ void main() {
     expect(bloc.state.streamingContent, 'Streaming first chunk');
     for (
       var frame = 0;
-      frame < 10 && find.byKey(AppStreamingMarkdownKey.body).evaluate().isEmpty;
+      frame < 10 &&
+          find.byKey(AppStreamingMarkdownV2Key.body).evaluate().isEmpty;
       frame++
     ) {
       await tester.pump(const Duration(milliseconds: 33));
     }
 
-    final partial = tester.widget<MarkdownBody>(
-      find.byKey(AppStreamingMarkdownKey.body),
+    final partial = tester.widget<LifelightMarkdown>(
+      find.byKey(AppStreamingMarkdownV2Key.body),
     );
-    expect(partial.data, isNotEmpty);
-    expect(partial.data.length, lessThan('Streaming first chunk'.length));
+    expect(partial.data, 'Streaming first chunk');
+    expect(partial.isStreaming, isTrue);
     await tester.pump(const Duration(seconds: 2));
 
-    final markdown = tester.widget<MarkdownBody>(
-      find.byKey(AppStreamingMarkdownKey.body),
+    final markdown = tester.widget<LifelightMarkdown>(
+      find.byKey(AppStreamingMarkdownV2Key.body),
     );
     expect(markdown.data, contains('Streaming first chunk'));
-    final body = find.byKey(AppStreamingMarkdownKey.body);
-    final dots = find.byKey(AppStreamingMarkdownKey.caret);
+    final body = find.byKey(AppStreamingMarkdownV2Key.body);
+    final dots = find.byKey(AppStreamingMarkdownV2Key.caret);
     expect(dots, findsOneWidget);
     expect(
       tester.getTopLeft(dots).dx,
@@ -252,10 +255,10 @@ void main() {
     }
     expect(bloc.state.isBusy, isFalse);
     await tester.pump();
-    expect(find.byKey(AppStreamingMarkdownKey.caret), findsNothing);
+    expect(find.byKey(AppStreamingMarkdownV2Key.caret), findsNothing);
     expect(
       tester
-          .widget<MarkdownBody>(find.byKey(AppStreamingMarkdownKey.body))
+          .widget<LifelightMarkdown>(find.byKey(AppStreamingMarkdownV2Key.body))
           .data,
       'Streaming first chunk',
     );
@@ -387,7 +390,10 @@ void lifeMapStreamingIndicatorJourneyTests() {
         ),
       );
       await tester.pump();
-      expect(find.byKey(AppStreamingMarkdownKey.waitingLabel), findsOneWidget);
+      expect(
+        find.byKey(AppStreamingMarkdownV2Key.waitingLabel),
+        findsOneWidget,
+      );
 
       events.add(
         const InterpretationTextDeltaStreamEvent(sequence: 1, content: 'Hello'),
@@ -395,10 +401,10 @@ void lifeMapStreamingIndicatorJourneyTests() {
       for (
         var frame = 0;
         frame < 20 &&
-            (find.byKey(AppStreamingMarkdownKey.body).evaluate().isEmpty ||
+            (find.byKey(AppStreamingMarkdownV2Key.body).evaluate().isEmpty ||
                 tester
-                        .widget<MarkdownBody>(
-                          find.byKey(AppStreamingMarkdownKey.body),
+                        .widget<LifelightMarkdown>(
+                          find.byKey(AppStreamingMarkdownV2Key.body),
                         )
                         .data !=
                     'Hello');
@@ -406,9 +412,10 @@ void lifeMapStreamingIndicatorJourneyTests() {
       ) {
         await tester.pump(const Duration(milliseconds: 33));
       }
-      final body = find.byKey(AppStreamingMarkdownKey.body);
-      final dots = find.byKey(AppStreamingMarkdownKey.caret);
-      expect(tester.widget<MarkdownBody>(body).data, 'Hello');
+      await tester.pump(const Duration(milliseconds: 33));
+      final body = find.byKey(AppStreamingMarkdownV2Key.body);
+      final dots = find.byKey(AppStreamingMarkdownV2Key.caret);
+      expect(tester.widget<LifelightMarkdown>(body).data, 'Hello');
       expect(dots, findsOneWidget);
       expect(
         tester.getTopLeft(dots).dx,
@@ -426,8 +433,8 @@ void lifeMapStreamingIndicatorJourneyTests() {
         await tester.pump(const Duration(milliseconds: 33));
       }
       await tester.pump();
-      expect(find.byKey(AppStreamingMarkdownKey.caret), findsNothing);
-      expect(tester.widget<MarkdownBody>(body).data, 'Hello');
+      expect(find.byKey(AppStreamingMarkdownV2Key.caret), findsNothing);
+      expect(tester.widget<LifelightMarkdown>(body).data, 'Hello');
       expect(tester.takeException(), isNull);
     },
   );

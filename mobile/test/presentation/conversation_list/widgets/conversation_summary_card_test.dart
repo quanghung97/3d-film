@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/widgets/conversation_summary_card.dart';
+import 'package:lifelight_markdown/lifelight_markdown.dart';
 
 void main() {
   group('ConversationSummaryCard preview', () {
@@ -77,7 +77,7 @@ void main() {
     ) async {
       await tester.pumpWidget(_harness(_card('A very long answer. ' * 40)));
 
-      final preview = tester.widget<MarkdownPreview>(
+      final preview = tester.widget<LifelightMarkdown>(
         find.byKey(ConversationListKey.conversationPreview('c1')),
       );
 
@@ -95,7 +95,6 @@ void main() {
       final colored = _previewStyles(
         tester,
       ).where((style) => style.color != null).toList();
-
       expect(colored, isNotEmpty);
       for (final style in colored) {
         expect(
@@ -110,32 +109,38 @@ void main() {
 
 /// Every style applied inside the rendered preview span tree.
 List<TextStyle> _previewStyles(WidgetTester tester) {
-  final rendered = tester.widget<Text>(
+  final rendered = tester.widgetList<RichText>(
     find.descendant(
-      of: find.byType(MarkdownPreview),
-      matching: find.byType(Text),
+      of: find.byType(LifelightMarkdown),
+      matching: find.byWidgetPredicate((widget) => widget is RichText),
     ),
   );
-  return _flatten(
-    rendered.textSpan! as TextSpan,
-  ).whereType<TextStyle>().toList();
+  return rendered
+      .expand((richText) => _flatten(richText.text as TextSpan))
+      .whereType<TextStyle>()
+      .toList();
 }
 
 String _previewText(WidgetTester tester) {
-  final rendered = tester.widget<Text>(
+  final rendered = tester.widgetList<RichText>(
     find.descendant(
-      of: find.byType(MarkdownPreview),
-      matching: find.byType(Text),
+      of: find.byType(LifelightMarkdown),
+      matching: find.byWidgetPredicate((widget) => widget is RichText),
     ),
   );
-  return rendered.textSpan!.toPlainText();
+  return rendered
+      .map((richText) => (richText.text as TextSpan).toPlainText())
+      .join();
 }
 
-List<TextStyle?> _flatten(TextSpan span) => [
-  span.style,
-  for (final child in span.children ?? const <InlineSpan>[])
-    if (child is TextSpan) ..._flatten(child),
-];
+List<TextStyle?> _flatten(TextSpan span, [TextStyle? inherited]) {
+  final effectiveStyle = inherited?.merge(span.style) ?? span.style;
+  return [
+    if (span.text?.isNotEmpty == true) effectiveStyle,
+    for (final child in span.children ?? const <InlineSpan>[])
+      if (child is TextSpan) ..._flatten(child, effectiveStyle),
+  ];
+}
 
 Widget _card(String preview) => ConversationSummaryCard(
   conversation: _conversation(preview: preview),

@@ -9,7 +9,7 @@ import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/widgets/keys/app_streaming_markdown_key.dart';
+import 'package:lifelight/common/widgets/keys/app_streaming_markdown_v2_key.dart';
 import 'package:lifelight/common/widgets/keys/app_toast_key.dart';
 import 'package:lifelight/common/widgets/text_gradient.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
@@ -517,7 +517,7 @@ void main() {
     // so it is not a plain `Text` and `find.text` cannot see it.
     expect(
       tester
-          .widget<Text>(find.byKey(AppStreamingMarkdownKey.waitingLabel))
+          .widget<Text>(find.byKey(AppStreamingMarkdownV2Key.waitingLabel))
           .textSpan!
           .toPlainText(includePlaceholders: false),
       l10nEn.rectificationQaWaitingLabel,

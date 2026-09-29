@@ -76,8 +76,6 @@ dependencies:
   # ==========================================
   cupertino_icons: ^1.0.8
   flutter_screenutil_plus: ^1.6.0
-  flutter_markdown_plus:
-    path: packages/flutter_markdown_plus
   lifelight_markdown:
     path: packages/lifelight_markdown
   flutter_svg: ^2.3.0

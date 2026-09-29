@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/common/widgets/markdown/app_streaming_markdown.dart';
+import 'package:lifelight/common/widgets/markdown/app_streaming_markdown_v2.dart';
 import 'package:lifelight/common/wrapper/auth_user_wrapper.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
@@ -14,6 +14,7 @@ import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/shared/utils/app_utils.dart';
+import 'package:lifelight_markdown/lifelight_markdown.dart';
 
 /// Which ground [SynastryReadingNarrative] is painted on.
 enum SynastryNarrativeSurface { dark, light }
@@ -61,9 +62,11 @@ class SynastryReadingNarrative extends StatelessWidget {
         final isPro = user.isPro;
 
         if (isPro) {
-          return AppStreamingMarkdown(
+          return AppStreamingMarkdownV2(
             key: SynastryKey.readingNarrative,
             text: text,
+            textAlign: TextAlign.center,
+            bodyStyle: _lightBodyStyle(context),
             revealText: isStreaming,
             isStreaming: isStreaming,
             styleSheet: styleSheet,
@@ -79,9 +82,11 @@ class SynastryReadingNarrative extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AppStreamingMarkdown(
+            AppStreamingMarkdownV2(
               key: SynastryKey.readingNarrative,
               text: parts.visible,
+              textAlign: TextAlign.center,
+              bodyStyle: _lightBodyStyle(context),
               revealText: isStreaming && parts.blurred == null,
               isStreaming: isStreaming && parts.blurred == null,
               styleSheet: styleSheet,
@@ -95,12 +100,15 @@ class SynastryReadingNarrative extends StatelessWidget {
                     ImageFiltered(
                       imageFilter: ui.ImageFilter.blur(sigmaX: 5, sigmaY: 5),
                       child: IgnorePointer(
-                        child: AppStreamingMarkdown(
+                        child: AppStreamingMarkdownV2(
                           text: blurred,
+                          textAlign: TextAlign.center,
+                          bodyStyle: _lightBodyStyle(context),
                           revealText: false,
                           isStreaming: isStreaming,
                           showStreamingIndicator: false,
                           indicatorColor: _indicatorColor(context),
+                          styleSheet: _lightStyleSheet(context),
                         ),
                       ),
                     ),
@@ -134,34 +142,39 @@ class SynastryReadingNarrative extends StatelessWidget {
     };
   }
 
-  MarkdownStyleSheet _lightStyleSheet(BuildContext context) {
-    final colors = context.appColors;
+  TextStyle _lightBodyStyle(BuildContext context) => AppTypography.of(context)
+      .body
+      .text4Intrinsic
+      .copyWith(color: context.appColors.text.darkBlue.primary, height: 1.4);
 
-    final body = AppTypography.of(context).body.text4Intrinsic.copyWith(
-      color: colors.text.darkBlue.primary,
-      height: 1.4,
-    );
+  LifelightMarkdownStyleSheet _lightStyleSheet(BuildContext context) {
+    final body = _lightBodyStyle(context);
 
     final heading = body.copyWith(fontWeight: FontWeight.w600);
 
-    return MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(
-      p: body,
-      textAlign: .center,
+    EdgeInsets headingPadding(double top) =>
+        EdgeInsets.only(top: top, bottom: AppSpacing.xs);
 
-      h1: heading.copyWith(fontSize: body.fontSize! * 1.28),
-      h2: heading.copyWith(fontSize: body.fontSize! * 1.18),
-      h3: heading.copyWith(fontSize: body.fontSize! * 1.10),
-      h4: heading,
-      h5: heading,
-      h6: heading,
-
-      h1Padding: EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.xs),
-      h2Padding: EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.xs),
-      h3Padding: EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xs),
-
-      strong: body.copyWith(fontWeight: FontWeight.w600),
-      em: body.copyWith(fontStyle: FontStyle.italic),
-      listBullet: body,
+    return LifelightMarkdownStyleSheet(
+      strongStyle: body.copyWith(fontWeight: FontWeight.w600),
+      emphasisStyle: body.copyWith(fontStyle: FontStyle.italic),
+      heading: HeadingStyle(
+        showDivider: false,
+        levelTextStyles: {
+          1: heading.copyWith(fontSize: body.fontSize! * 1.28),
+          2: heading.copyWith(fontSize: body.fontSize! * 1.18),
+          3: heading.copyWith(fontSize: body.fontSize! * 1.10),
+          4: heading,
+          5: heading,
+          6: heading,
+        },
+        levelPaddings: {
+          1: headingPadding(AppSpacing.md),
+          2: headingPadding(AppSpacing.md),
+          3: headingPadding(AppSpacing.sm),
+        },
+      ),
+      list: ListStyle(bulletColor: body.color, markerTextStyle: body),
     );
   }
 }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/markdown/app_streaming_markdown.dart';
+import 'package:lifelight/common/widgets/markdown/app_streaming_markdown_v2.dart';
 import 'package:lifelight/common/widgets/message_bubble/app_message_bubble.dart';
 import 'package:lifelight/common/widgets/message_bubble/app_message_bubble_alignment.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
@@ -12,7 +12,7 @@ import 'package:lifelight/presentation/rectification/keys/rectification_key.dart
 /// streaming but has yielded no text yet.
 ///
 /// Mirrors the conversation-detail waiting state: an empty
-/// [AppStreamingMarkdown] whose `waitingLabel` renders the animated dots
+/// [AppStreamingMarkdownV2] whose `waitingLabel` renders the animated dots
 /// beside status copy, so an in-flight SSE round-trip reads as The Priest
 /// composing a reply rather than as a frozen screen. It disappears the
 /// moment the first `text_delta` lands and the real keyed bubble takes over.
@@ -38,7 +38,7 @@ class RectificationQaPendingBubble extends StatelessWidget {
           key: RectificationKey.qaPendingBubble,
           alignment: AppMessageBubbleAlignment.assistant,
           bubbleMode: MesageBubbleMode.light,
-          child: AppStreamingMarkdown(
+          child: AppStreamingMarkdownV2(
             text: '',
             isStreaming: true,
             waitingLabel: l10n.rectificationQaWaitingLabel,

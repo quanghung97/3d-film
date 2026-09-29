@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:intl/intl.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
@@ -8,6 +7,7 @@ import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
+import 'package:lifelight_markdown/lifelight_markdown.dart';
 
 class ConversationSummaryCard extends StatelessWidget {
   const ConversationSummaryCard({
@@ -81,14 +81,47 @@ class ConversationSummaryCard extends StatelessWidget {
                           ),
                           if (answer.isNotEmpty) ...[
                             SizedBox(height: 4.h),
-                            MarkdownPreview(
-                              data: answer,
+                            LifelightMarkdown(
+                              answer,
                               key: ConversationListKey.conversationPreview(
                                 conversation.id,
                               ),
                               style: context.textTheme.body.text4.copyWith(
                                 color: colors.text.onPrimary.withValues(
                                   alpha: 0.7,
+                                ),
+                              ),
+                              inlineCodeStyle: InlineCodeStyle(
+                                color: colors.text.onPrimary.withValues(
+                                  alpha: 0.7,
+                                ),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.start,
+                              styleSheet: LifelightMarkdownStyleSheet(
+                                blockSpacing: 0,
+                                heading: HeadingStyle(
+                                  textStyle: TextStyle(
+                                    color: colors.text.onPrimary.withValues(
+                                      alpha: 0.7,
+                                    ),
+                                  ),
+                                ),
+                                strongStyle: TextStyle(
+                                  color: colors.text.onPrimary.withValues(
+                                    alpha: 0.7,
+                                  ),
+                                ),
+                                emphasisStyle: TextStyle(
+                                  color: colors.text.onPrimary.withValues(
+                                    alpha: 0.7,
+                                  ),
+                                ),
+                                link: LinkStyle(
+                                  color: colors.text.onPrimary.withValues(
+                                    alpha: 0.7,
+                                  ),
                                 ),
                               ),
                             ),

@@ -13,6 +13,7 @@ import 'ast.dart';
 const int _bang = 0x21; // '!'
 const int _openBracket = 0x5B; // '['
 const int _star = 0x2A; // '*'
+const int _underscore = 0x5F; // '_'
 const int _tilde = 0x7E; // '~'
 const int _backtick = 0x60; // '`'
 const int _lt = 0x3C; // '<'
@@ -40,6 +41,7 @@ final Uint8List _inlineTriggers = () {
     _bang,
     _dollar,
     _star,
+    _underscore,
     _lt,
     _openBracket,
     _backslash,
@@ -135,21 +137,22 @@ List<MdNode> parseInline(String text, bool useDollar) {
       }
     }
 
-    // **bold**  /  *italic*
-    if (!matched && c == _star) {
-      // Emphasis is decided by the length of the *run* of asterisks, not by
-      // the first one. Reading `***both***` as `**` starting at the second
-      // asterisk left a stray `*` inside the bold, and closing a single `*`
-      // with `indexOf('*')` landed on the opening half of a nested `**`, which
-      // dropped the bold and cut the italic into pieces.
+    // **bold** / *italic* and their underscore equivalents.
+    if (!matched && (c == _star || c == _underscore)) {
+      final marker = c;
+      // Emphasis is decided by the length of the whole delimiter run, not by
+      // its first character. Reading `***both***` as `**` starting at the
+      // second marker left a stray delimiter inside the bold.
       var run = 1;
-      while (i + run < n && text.codeUnitAt(i + run) == _star) {
+      while (i + run < n && text.codeUnitAt(i + run) == marker) {
         run += 1;
       }
 
-      // `***x***` is both.
-      if (run >= 3) {
-        final close = _nextStarRun(text, i + run, 3);
+      final canOpen = marker == _star || _canOpenUnderscore(text, i, run);
+
+      // `***x***` / `___x___` is both.
+      if (canOpen && run >= 3) {
+        final close = _nextEmphasisRun(text, i + run, 3, marker);
         if (close != -1) {
           final inner = text.substring(i + 3, close);
           if (inner.trim().isNotEmpty) {
@@ -164,8 +167,8 @@ List<MdNode> parseInline(String text, bool useDollar) {
           }
         }
       }
-      if (!matched && run == 2) {
-        final close = _nextStarRun(text, i + 2, 2);
+      if (!matched && canOpen && run == 2) {
+        final close = _nextEmphasisRun(text, i + 2, 2, marker);
         if (close != -1) {
           final inner = text.substring(i + 2, close);
           if (inner.trim().isNotEmpty) {
@@ -176,10 +179,16 @@ List<MdNode> parseInline(String text, bool useDollar) {
           }
         }
       }
-      if (!matched && run == 1) {
-        // Only a lone asterisk closes an italic; a `**` inside it opens a
-        // bold, which the recursive parse below then claims.
-        final close = _nextStarRun(text, i + 1, 1, exact: true);
+      if (!matched && canOpen && run == 1) {
+        // Only a lone delimiter closes an italic; a bold run inside it opens
+        // a bold span, which the recursive parse below then claims.
+        final close = _nextEmphasisRun(
+          text,
+          i + 1,
+          1,
+          marker,
+          exact: true,
+        );
         if (close != -1) {
           final inner = text.substring(i + 1, close);
           if (inner.trim().isNotEmpty) {
@@ -388,29 +397,55 @@ class _Delims {
   }
 }
 
-/// Start of the next run of asterisks at or after [from].
+/// Start of the next run of [marker] delimiters at or after [from].
 ///
 /// With [exact] the run must be exactly [length] long — how an italic finds
 /// its closer, since a `**` in the middle opens a bold rather than closing the
 /// italic. Otherwise the run must be at least [length].
-int _nextStarRun(String text, int from, int length, {bool exact = false}) {
+int _nextEmphasisRun(
+  String text,
+  int from,
+  int length,
+  int marker, {
+  bool exact = false,
+}) {
   var i = from;
   while (i < text.length) {
-    if (text.codeUnitAt(i) != _star) {
+    if (text.codeUnitAt(i) != marker) {
       i += 1;
       continue;
     }
     var run = 1;
-    while (i + run < text.length && text.codeUnitAt(i + run) == _star) {
+    while (i + run < text.length && text.codeUnitAt(i + run) == marker) {
       run += 1;
     }
-    if (exact ? run == length : run >= length) {
+    final closesWord =
+        marker != _underscore ||
+        i + run == text.length ||
+        !_isWordCodeUnit(text.codeUnitAt(i + run));
+    if ((exact ? run == length : run >= length) && closesWord) {
       return i;
     }
     i += run;
   }
   return -1;
 }
+
+bool _canOpenUnderscore(String text, int start, int runLength) {
+  final next = start + runLength;
+  return next < text.length &&
+      !_isWhitespaceCodeUnit(text.codeUnitAt(next)) &&
+      (start == 0 || !_isWordCodeUnit(text.codeUnitAt(start - 1)));
+}
+
+bool _isWhitespaceCodeUnit(int codeUnit) =>
+    codeUnit == 0x20 || (codeUnit >= 0x09 && codeUnit <= 0x0D);
+
+bool _isWordCodeUnit(int codeUnit) =>
+    (codeUnit >= 0x30 && codeUnit <= 0x39) ||
+    (codeUnit >= 0x41 && codeUnit <= 0x5A) ||
+    (codeUnit >= 0x61 && codeUnit <= 0x7A) ||
+    codeUnit == _underscore;
 
 _InlineMatch? _tryImage(String text, int i, _Delims delims) {
   final n = text.length;

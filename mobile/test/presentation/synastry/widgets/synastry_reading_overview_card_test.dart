@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/markdown/app_streaming_markdown.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/common/widgets/markdown/app_streaming_markdown_v2.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
@@ -9,6 +11,8 @@ import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_reading_overview_card.dart';
+
+import '../support/synastry_auth_bloc.dart';
 
 /// F-07a synastry overview section (Figma `431:8206`): the Lagna
 /// (Ascendant) comparison headline/supporting line, bound to
@@ -122,10 +126,10 @@ void main() {
       resultText: 'A settled reading paragraph.',
     );
 
-    final markdown = tester.widget<AppStreamingMarkdown>(
+    final markdown = tester.widget<AppStreamingMarkdownV2>(
       find.byKey(SynastryKey.readingNarrative),
     );
-    final body = markdown.styleSheet?.p?.color;
+    final body = markdown.bodyStyle?.color;
 
     expect(body, isNotNull);
     expect(
@@ -147,7 +151,7 @@ void main() {
       resultText: 'The settled full narrative.',
     );
 
-    final markdown = tester.widget<AppStreamingMarkdown>(
+    final markdown = tester.widget<AppStreamingMarkdownV2>(
       find.byKey(SynastryKey.readingNarrative),
     );
 
@@ -166,7 +170,7 @@ void main() {
       isStreaming: true,
     );
 
-    final markdown = tester.widget<AppStreamingMarkdown>(
+    final markdown = tester.widget<AppStreamingMarkdownV2>(
       find.byKey(SynastryKey.readingNarrative),
     );
 
@@ -183,7 +187,7 @@ void main() {
       streamedText: 'Partial text left over from before the drop',
     );
 
-    final markdown = tester.widget<AppStreamingMarkdown>(
+    final markdown = tester.widget<AppStreamingMarkdownV2>(
       find.byKey(SynastryKey.readingNarrative),
     );
 
@@ -209,7 +213,7 @@ void main() {
   testWidgets('the streaming indicator is legible on the light parchment', (
     tester,
   ) async {
-    // `AppStreamingMarkdown` defaults `indicatorColor` to
+    // `AppStreamingMarkdownV2` defaults `indicatorColor` to
     // `text.base.white`, which is right for the dark narrative surface and
     // invisible on this card's parchment. `home_life_map_domain_content.dart`
     // — the same SSE-into-parchment pattern — passes `text.onPrimary` for
@@ -222,7 +226,7 @@ void main() {
       isStreaming: true,
     );
 
-    final markdown = tester.widget<AppStreamingMarkdown>(
+    final markdown = tester.widget<AppStreamingMarkdownV2>(
       find.byKey(SynastryKey.readingNarrative),
     );
 
@@ -300,17 +304,20 @@ Future<void> _pump(
   await tester.pumpWidget(
     ScreenUtilPlusInit(
       designSize: const Size(390, 844),
-      builder: (_, _) => MaterialApp(
-        theme: AppTheme.western,
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: SynastryReadingOverviewCard(
-            lagnaComparison: lagnaComparison,
-            partnerName: partnerName,
-            mode: AstrologyMode.western,
-            resultText: resultText,
+      builder: (_, _) => BlocProvider<AuthBloc>(
+        create: (_) => SynastryAuthBloc(),
+        child: MaterialApp(
+          theme: AppTheme.western,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SynastryReadingOverviewCard(
+              lagnaComparison: lagnaComparison,
+              partnerName: partnerName,
+              mode: AstrologyMode.western,
+              resultText: resultText,
+            ),
           ),
         ),
       ),
@@ -319,7 +326,7 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
-/// Like [_pump], but for `isStreaming: true` scenarios: [AppStreamingMarkdown]
+/// Like [_pump], but for `isStreaming: true` scenarios: [AppStreamingMarkdownV2]
 /// runs a repeating caret/dots animation while streaming, so a bounded
 /// `pump()` is used instead of `pumpAndSettle()`, which would never settle.
 Future<void> _pumpStreaming(
@@ -336,19 +343,22 @@ Future<void> _pumpStreaming(
   await tester.pumpWidget(
     ScreenUtilPlusInit(
       designSize: const Size(390, 844),
-      builder: (_, _) => MaterialApp(
-        theme: AppTheme.western,
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: SynastryReadingOverviewCard(
-            lagnaComparison: lagnaComparison,
-            partnerName: partnerName,
-            mode: AstrologyMode.western,
-            resultText: resultText,
-            streamedText: streamedText,
-            isStreaming: isStreaming,
+      builder: (_, _) => BlocProvider<AuthBloc>(
+        create: (_) => SynastryAuthBloc(),
+        child: MaterialApp(
+          theme: AppTheme.western,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SynastryReadingOverviewCard(
+              lagnaComparison: lagnaComparison,
+              partnerName: partnerName,
+              mode: AstrologyMode.western,
+              resultText: resultText,
+              streamedText: streamedText,
+              isStreaming: isStreaming,
+            ),
           ),
         ),
       ),
@@ -371,18 +381,21 @@ Future<void> _pumpUnbounded(
   await tester.pumpWidget(
     ScreenUtilPlusInit(
       designSize: const Size(390, 844),
-      builder: (_, _) => MaterialApp(
-        theme: AppTheme.western,
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: SynastryReadingOverviewCard(
-              lagnaComparison: lagnaComparison,
-              partnerName: partnerName,
-              mode: AstrologyMode.western,
-              resultText: resultText,
+      builder: (_, _) => BlocProvider<AuthBloc>(
+        create: (_) => SynastryAuthBloc(),
+        child: MaterialApp(
+          theme: AppTheme.western,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: SynastryReadingOverviewCard(
+                lagnaComparison: lagnaComparison,
+                partnerName: partnerName,
+                mode: AstrologyMode.western,
+                resultText: resultText,
+              ),
             ),
           ),
         ),

@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/widgets/keys/app_streaming_markdown_key.dart';
+import 'package:lifelight/common/widgets/keys/app_streaming_markdown_v2_key.dart';
 import 'package:lifelight/common/widgets/text_gradient.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_gradients.dart';
@@ -83,14 +83,14 @@ void main() {
 
       expect(find.byKey(SynastryKey.readingScreen), findsOneWidget);
       expect(
-        find.byKey(AppStreamingMarkdownKey.body),
+        find.byKey(AppStreamingMarkdownV2Key.body),
         findsOneWidget,
         reason: 'the full narrative must render exactly once',
       );
       expect(
         find.descendant(
           of: find.byKey(SynastryKey.readingOverviewCard),
-          matching: find.byKey(AppStreamingMarkdownKey.body),
+          matching: find.byKey(AppStreamingMarkdownV2Key.body),
         ),
         findsOneWidget,
         reason:
@@ -295,7 +295,7 @@ void main() {
       );
 
       expect(find.byKey(SynastryKey.readingLockedState), findsOneWidget);
-      expect(find.byKey(AppStreamingMarkdownKey.body), findsNothing);
+      expect(find.byKey(AppStreamingMarkdownV2Key.body), findsNothing);
       expect(find.byKey(SynastryKey.readingScore), findsNothing);
       expect(find.text('SECRET REVEAL: 87% compatible'), findsNothing);
     },
@@ -347,7 +347,7 @@ void main() {
       ),
     );
 
-    expect(find.byKey(AppStreamingMarkdownKey.body), findsOneWidget);
+    expect(find.byKey(AppStreamingMarkdownV2Key.body), findsOneWidget);
     expect(
       find.byKey(SynastryKey.readingScore),
       findsNothing,

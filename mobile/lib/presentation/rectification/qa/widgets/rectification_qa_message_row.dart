@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/markdown/app_streaming_markdown.dart';
+import 'package:lifelight/common/widgets/markdown/app_streaming_markdown_v2.dart';
 import 'package:lifelight/common/widgets/message_bubble/app_message_bubble.dart';
 import 'package:lifelight/common/widgets/message_bubble/app_message_bubble_alignment.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
@@ -10,6 +10,7 @@ import 'package:lifelight/domain/rectification/entities/rectification_message.da
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
+import 'package:lifelight_markdown/lifelight_markdown.dart';
 
 /// One [RectificationMessage] rendered as a keyed conversation bubble.
 class RectificationQaMessageRow extends StatelessWidget {
@@ -108,7 +109,7 @@ class _UserDeliveryStatus extends StatelessWidget {
   }
 }
 
-/// Assistant content rendered through [AppStreamingMarkdown].
+/// Assistant content rendered through [AppStreamingMarkdownV2].
 class _AssistantBubbleContent extends StatelessWidget {
   const _AssistantBubbleContent({required this.message});
 
@@ -122,10 +123,11 @@ class _AssistantBubbleContent extends StatelessWidget {
     final styleSheet = _markdownStyle(context);
 
     if (parts.length < 2) {
-      return AppStreamingMarkdown(
+      return AppStreamingMarkdownV2(
         text: message.content,
         revealText: false,
         isStreaming: message.isStreaming,
+        bodyStyle: _markdownBodyStyle(context),
         styleSheet: styleSheet,
         indicatorColor: context.appColors.text.darkBlue.primary,
       );
@@ -149,9 +151,10 @@ class _AssistantBubbleContent extends StatelessWidget {
                 child: const SizedBox(height: 0, width: double.infinity),
               ),
             ),
-          AppStreamingMarkdown(
+          AppStreamingMarkdownV2(
             text: parts[i],
             revealText: false,
+            bodyStyle: _markdownBodyStyle(context),
             styleSheet: styleSheet,
           ),
         ],
@@ -159,58 +162,65 @@ class _AssistantBubbleContent extends StatelessWidget {
     );
   }
 
-  MarkdownStyleSheet _markdownStyle(BuildContext context) {
+  TextStyle _markdownBodyStyle(BuildContext context) {
     final colors = context.appColors;
     final typography = context.textTheme;
     final textColor = colors.text.darkBlue.primary;
 
-    final body = typography.body.text4.medium.copyWith(
-      color: textColor,
-      height: 1.4,
-    );
+    return typography.body.text4.medium.copyWith(color: textColor, height: 1.4);
+  }
+
+  LifelightMarkdownStyleSheet _markdownStyle(BuildContext context) {
+    final colors = context.appColors;
+    final typography = context.textTheme;
+    final textColor = colors.text.darkBlue.primary;
+    final body = _markdownBodyStyle(context);
 
     final strong = typography.body.text4.bold.copyWith(
       color: textColor,
       height: 1.4,
     );
 
-    return MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(
-      p: body,
-      pPadding: EdgeInsets.only(bottom: AppSpacing.xs),
-      strong: strong,
-      listBullet: body,
-      listIndent: AppSpacing.lg,
-      listBulletPadding: EdgeInsets.only(right: AppSpacing.xs),
-      h1: typography.body.text2.bold.copyWith(color: textColor, height: 1.3),
-      h2: typography.body.text3.bold.copyWith(color: textColor, height: 1.35),
-      h3: strong,
-      h1Padding: EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xs),
-      h2Padding: EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xs),
-      h3Padding: EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.xs),
-      blockquote: body,
-      blockquotePadding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs,
-      ),
-      blockquoteDecoration: BoxDecoration(
-        border: Border(
-          left: BorderSide(
-            color: colors.border.strong.withValues(alpha: 0.35),
-            width: 2,
+    return LifelightMarkdownStyleSheet(
+      blockSpacing: AppSpacing.xs,
+      strongStyle: strong,
+      heading: HeadingStyle(
+        showDivider: false,
+        levelTextStyles: {
+          1: typography.body.text2.bold.copyWith(color: textColor, height: 1.3),
+          2: typography.body.text3.bold.copyWith(
+            color: textColor,
+            height: 1.35,
           ),
+          3: strong,
+        },
+        levelPaddings: {
+          1: EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xs),
+          2: EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xs),
+          3: EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.xs),
+        },
+      ),
+      blockQuote: BlockQuoteStyle(
+        barColor: colors.border.strong.withValues(alpha: 0.35),
+        barWidth: 2,
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xs,
         ),
+        textStyle: body,
       ),
-      tableHead: strong,
-      tableBody: body,
-      tableCellsPadding: EdgeInsets.all(AppSpacing.xs),
-      tableBorder: TableBorder.all(
-        color: colors.border.strong.withValues(alpha: 0.2),
+      list: ListStyle(
+        bulletColor: body.color,
+        markerTextStyle: body,
+        indent: AppSpacing.lg,
+        gapAfterMarker: AppSpacing.xs,
       ),
-      horizontalRuleDecoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: colors.border.strong.withValues(alpha: 0.3)),
-        ),
+      table: TableStyle(
+        borderColor: colors.border.strong.withValues(alpha: 0.2),
+        cellPadding: EdgeInsets.all(AppSpacing.xs),
+        headerTextStyle: strong,
       ),
+      hr: HrStyle(color: colors.border.strong.withValues(alpha: 0.3)),
     );
   }
 }

@@ -46,6 +46,73 @@ void main() {
     },
   );
 
+  testWidgets('hides unfinished Markdown markers while a reply streams', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _harness(
+        const AppStreamingMarkdownV2(
+          text: 'Lời khuyên **quan tr',
+          isStreaming: true,
+          revealText: false,
+        ),
+      ),
+    );
+
+    final markdown = tester.widget<LifelightMarkdown>(
+      find.byKey(AppStreamingMarkdownV2Key.body),
+    );
+    expect(markdown.data, 'Lời khuyên quan tr');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('keeps animated dots beside the end of a streaming answer', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _harness(
+        const SizedBox(
+          width: 320,
+          child: AppStreamingMarkdownV2(
+            text: 'hello',
+            isStreaming: true,
+            revealText: false,
+          ),
+        ),
+      ),
+    );
+
+    final body = find.byKey(AppStreamingMarkdownV2Key.body);
+    final dots = find.byKey(AppStreamingMarkdownV2Key.caret);
+    expect(dots, findsOneWidget);
+    expect(
+      tester.getTopLeft(dots).dx,
+      lessThan(tester.getTopRight(body).dx - 40),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('applies custom body and Markdown styles', (tester) async {
+    const bodyStyle = TextStyle(fontSize: 42, color: Color(0xFF00FF00));
+    await tester.pumpWidget(
+      _harness(
+        const AppStreamingMarkdownV2(
+          text: 'A custom styled answer.',
+          revealText: false,
+          bodyStyle: bodyStyle,
+          styleSheet: LifelightMarkdownStyleSheet(blockSpacing: 0),
+        ),
+      ),
+    );
+
+    final markdown = tester.widget<LifelightMarkdown>(
+      find.byKey(AppStreamingMarkdownV2Key.body),
+    );
+    expect(markdown.style, bodyStyle);
+    expect(markdown.styleSheet?.blockSpacing, 0);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('renders the app error surface with a retry action', (
     tester,
   ) async {

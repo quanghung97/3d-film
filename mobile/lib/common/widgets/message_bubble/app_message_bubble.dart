@@ -10,7 +10,7 @@ import 'package:lifelight/core/theme/app_typography.dart';
 /// A chat bubble for the rectification Q&A conversation (Figma `303:1435`
 /// assistant / `303:1439` user), with an optional caption outside the bubble.
 ///
-/// [child] is opaque content — e.g. `AppStreamingMarkdown` for an assistant
+/// [child] is opaque content — e.g. `AppStreamingMarkdownV2` for an assistant
 /// turn, or a plain `Text` for a user turn — so this widget never renders
 /// text itself.
 ///

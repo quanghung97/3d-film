@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/keys/app_streaming_markdown_key.dart';
+import 'package:lifelight/common/widgets/keys/app_streaming_markdown_v2_key.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_assistant_message_row.dart';
+import 'package:lifelight_markdown/lifelight_markdown.dart';
 
 void main() {
-  MarkdownStyleSheet sheet(WidgetTester tester) => tester
-      .widget<MarkdownBody>(find.byKey(AppStreamingMarkdownKey.body))
-      .styleSheet!;
+  LifelightMarkdown markdown(WidgetTester tester) => tester
+      .widget<LifelightMarkdown>(find.byKey(AppStreamingMarkdownV2Key.body));
+
+  LifelightMarkdownStyleSheet sheet(WidgetTester tester) =>
+      markdown(tester).styleSheet!;
 
   setUp(() {
     // Design-size viewport so `.r`-scaled spacing resolves to design pixels.
@@ -38,14 +40,14 @@ void main() {
       await tester.pump();
 
       expect(tester.takeException(), isNull);
-      expect(find.byKey(AppStreamingMarkdownKey.body), findsOneWidget);
+      expect(find.byKey(AppStreamingMarkdownV2Key.body), findsOneWidget);
     });
 
     testWidgets('gives body copy a long-form line height', (tester) async {
       await tester.pumpWidget(_harness(_message(content: 'Một đoạn văn dài.')));
       await tester.pump();
 
-      final body = sheet(tester).p!;
+      final body = markdown(tester).style!;
       expect(
         body.height,
         inInclusiveRange(1.45, 1.55),
@@ -67,14 +69,19 @@ void main() {
       await tester.pump();
 
       final style = sheet(tester);
-      final body = style.p!;
-      for (final heading in <TextStyle>[style.h1!, style.h2!, style.h3!]) {
+      final body = markdown(tester).style!;
+      final headings = style.heading!.levelTextStyles!;
+      for (final heading in <TextStyle>[
+        headings[1]!,
+        headings[2]!,
+        headings[3]!,
+      ]) {
         expect(heading.fontWeight!.value, greaterThan(body.fontWeight!.value));
         expect(heading.color!.a, greaterThan(body.color!.a));
       }
-      expect(style.h1!.fontSize, greaterThan(style.h2!.fontSize!));
-      expect(style.h2!.fontSize, greaterThan(style.h3!.fontSize!));
-      expect(style.h3!.fontSize, greaterThanOrEqualTo(body.fontSize!));
+      expect(headings[1]!.fontSize, greaterThan(headings[2]!.fontSize!));
+      expect(headings[2]!.fontSize, greaterThan(headings[3]!.fontSize!));
+      expect(headings[3]!.fontSize, greaterThanOrEqualTo(body.fontSize!));
     });
 
     testWidgets('leads headings with more space than it trails them', (
@@ -85,9 +92,9 @@ void main() {
 
       final style = sheet(tester);
       for (final padding in <EdgeInsets>[
-        style.h1Padding!,
-        style.h2Padding!,
-        style.h3Padding!,
+        style.heading!.levelPaddings![1]!.resolve(TextDirection.ltr),
+        style.heading!.levelPaddings![2]!.resolve(TextDirection.ltr),
+        style.heading!.levelPaddings![3]!.resolve(TextDirection.ltr),
       ]) {
         expect(padding.top, greaterThan(padding.bottom));
       }
@@ -102,11 +109,11 @@ void main() {
       await tester.pump();
 
       final style = sheet(tester);
-      final strong = style.strong!;
+      final strong = style.strongStyle!;
       expect(strong.fontWeight, FontWeight.bold);
       expect(
         strong.fontSize,
-        anyOf(isNull, style.p!.fontSize),
+        anyOf(isNull, markdown(tester).style!.fontSize),
         reason: 'bold must not enlarge surrounding body copy',
       );
     });
@@ -120,8 +127,11 @@ void main() {
       await tester.pump();
 
       final style = sheet(tester);
-      expect(style.listBullet!.height, style.p!.height);
-      expect(style.listIndent, lessThan(24));
+      expect(
+        style.list!.markerTextStyle!.height,
+        markdown(tester).style!.height,
+      );
+      expect(style.list!.indent, lessThan(24));
     });
 
     testWidgets('styles blockquotes as secondary supporting copy', (
@@ -131,9 +141,12 @@ void main() {
       await tester.pump();
 
       final style = sheet(tester);
-      expect(style.blockquote!.fontStyle, FontStyle.italic);
-      expect(style.blockquote!.height, style.p!.height);
-      expect(style.blockquotePadding, isNotNull);
+      expect(style.blockQuote!.textStyle!.fontStyle, FontStyle.italic);
+      expect(
+        style.blockQuote!.textStyle!.height,
+        markdown(tester).style!.height,
+      );
+      expect(style.blockQuote!.padding, isNotNull);
     });
   });
 
@@ -189,7 +202,7 @@ void main() {
       await tester.pump();
 
       final l10n = await AppLocalizations.delegate.load(const Locale('en'));
-      final label = find.byKey(AppStreamingMarkdownKey.waitingLabel);
+      final label = find.byKey(AppStreamingMarkdownV2Key.waitingLabel);
       expect(label, findsOneWidget);
       // The label and its trailing dots share one Text.rich so the dots wrap
       // with the copy, which puts the words in `textSpan`, not in `data`.
@@ -215,7 +228,7 @@ void main() {
         find.text(l10n.conversationDetailChartGuidanceLabel),
         findsNothing,
       );
-      expect(find.byKey(AppStreamingMarkdownKey.waitingLabel), findsNothing);
+      expect(find.byKey(AppStreamingMarkdownV2Key.waitingLabel), findsNothing);
     });
 
     testWidgets('styles an empty failed answer for the dark conversation', (
@@ -241,8 +254,8 @@ void main() {
         ConversationDetailKey.assistantFailure(message.id),
       );
       expect(failure, findsOneWidget);
-      expect(find.byKey(AppStreamingMarkdownKey.error), findsOneWidget);
-      final retry = find.byKey(AppStreamingMarkdownKey.errorRetry);
+      expect(find.byKey(AppStreamingMarkdownV2Key.error), findsOneWidget);
+      final retry = find.byKey(AppStreamingMarkdownV2Key.errorRetry);
       expect(retry, findsOneWidget);
 
       await tester.tap(retry);
@@ -255,7 +268,7 @@ void main() {
         colors.surface.assistantBubble,
       );
       final errorSurface = tester.widget<DecoratedBox>(
-        find.byKey(AppStreamingMarkdownKey.error),
+        find.byKey(AppStreamingMarkdownV2Key.error),
       );
       expect(
         (errorSurface.decoration as BoxDecoration).color,
@@ -285,7 +298,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byKey(AppStreamingMarkdownKey.body), findsOneWidget);
+      expect(find.byKey(AppStreamingMarkdownV2Key.body), findsOneWidget);
       expect(
         find.byKey(ConversationDetailKey.incompleteFooter(message.id)),
         findsOneWidget,

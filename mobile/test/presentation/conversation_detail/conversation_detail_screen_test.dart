@@ -8,7 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/app/router/app_router.dart';
-import 'package:lifelight/common/widgets/keys/app_streaming_markdown_key.dart';
+import 'package:lifelight/common/widgets/keys/app_streaming_markdown_v2_key.dart';
 import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
@@ -84,7 +84,7 @@ void main() {
       find.byKey(ConversationDetailKey.messageTimestamp('user-1')),
       findsOneWidget,
     );
-    expect(find.byKey(AppStreamingMarkdownKey.body), findsOneWidget);
+    expect(find.byKey(AppStreamingMarkdownV2Key.body), findsOneWidget);
   });
 
   testWidgets('keeps the composer disabled while assistant output streams', (
@@ -192,9 +192,9 @@ void main() {
       find.byKey(ConversationDetailKey.assistantFailure('assistant-1')),
       findsOneWidget,
     );
-    expect(find.byKey(AppStreamingMarkdownKey.error), findsOneWidget);
+    expect(find.byKey(AppStreamingMarkdownV2Key.error), findsOneWidget);
 
-    final retry = find.byKey(AppStreamingMarkdownKey.errorRetry);
+    final retry = find.byKey(AppStreamingMarkdownV2Key.errorRetry);
     expect(retry, findsOneWidget);
     await tester.tap(retry);
     await _settle(tester);
