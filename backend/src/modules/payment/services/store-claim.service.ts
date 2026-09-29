@@ -31,6 +31,14 @@ import { EntitlementService } from './entitlement.service';
 import { PaymentStateService } from './payment-state.service';
 import { PlanService } from './plan.service';
 
+/**
+ * Stand-in fingerprint for a `manual_release` audit row whose lineage has no
+ * verified projection to cite. `store_snapshot_hash` is `varchar(64)` NOT NULL
+ * and every real value is a SHA-256 hex digest, so this deliberately
+ * non-hex-width marker can never collide with one.
+ */
+const MANUAL_RELEASE_SNAPSHOT_HASH = 'manual_release';
+
 @Injectable()
 export class StoreClaimService {
   constructor(
@@ -200,9 +208,16 @@ export class StoreClaimService {
           // ['lineage_id', 'provider']) — a bare scalar here makes MikroORM
           // build an anonymous composite-type comparison, which Postgres
           // rejects. Filter by the full referenced key instead.
-          const projection = await tx.findOne(Subscription, {
-            lineageId: { id: lineage.id, provider: lineage.provider },
-          });
+          // Locked like the webhook path's equivalent read (:432-436) — the
+          // lineage lock plus UNIQUE (lineage_id) serializes this in practice,
+          // but that asymmetry was implicit; make it explicit.
+          const projection = await tx.findOne(
+            Subscription,
+            {
+              lineageId: { id: lineage.id, provider: lineage.provider },
+            },
+            { lockMode: LockMode.PESSIMISTIC_WRITE },
+          );
           let comparison = projection
             ? this.compareVerifiedStoreSnapshot(projection, claimSnapshot)
             : 'applied';
@@ -233,34 +248,30 @@ export class StoreClaimService {
               throw new AppException('PAY-001', 503);
             }
           }
-          if (comparison === 'stale') {
+          const priorOwnerId = this.ownerId(lineage.currentOwnerUserId);
+          // A pure ownership claim onto an unowned lineage must not be gated
+          // by snapshot recency (C3) — freshness protects the retained
+          // projection from being overwritten by older data, it must not
+          // veto binding ownership after account deletion. A lineage with a
+          // live owner keeps today's freshness gate unchanged.
+          if (comparison === 'stale' && priorOwnerId) {
             throw new AppException('PAY-001', 503);
           }
           const markerAdvanced =
             comparison === 'noop' &&
             projection &&
             this.advanceAppleSnapshotMarker(projection, claimSnapshot);
-          const priorOwnerId = this.ownerId(lineage.currentOwnerUserId);
           const priorEntitling = projection?.isEntitling === true;
           const isSameOwner = priorOwnerId === userId;
-          const shouldTransfer =
-            priorOwnerId &&
-            !isSameOwner &&
-            claimSnapshot.isEntitling === true &&
-            projection?.isEntitling === false;
-
-          if (
-            priorOwnerId &&
-            !isSameOwner &&
-            claimSnapshot.isEntitling === true &&
-            !shouldTransfer
-          ) {
+          // Automatic binding only onto an unowned lineage. A live owner is
+          // never displaced automatically, even when this lineage no longer
+          // entitles them (CR-20260929-strict-purchase-ownership).
+          if (priorOwnerId && !isSameOwner) {
             throw new AppException('PAY-002', 409);
           }
 
           const ownershipChanged =
-            claimSnapshot.isEntitling === true &&
-            (!priorOwnerId || shouldTransfer);
+            !priorOwnerId && claimSnapshot.isEntitling === true;
           if (ownershipChanged) {
             lineage.currentOwnerUserId = userId;
           }
@@ -313,6 +324,7 @@ export class StoreClaimService {
                 previousEntitling: priorEntitling,
                 nextOwnerId: latestOwnerId ?? priorOwnerId ?? userId,
                 nextEntitling: claimSnapshot.isEntitling === true,
+                lineageId: lineage.id,
               });
             }
             persisted.push(resolvedProjection);
@@ -325,19 +337,21 @@ export class StoreClaimService {
                 eventType: this.eventType(projection, claimSnapshot),
                 latestTransactionId: claimSnapshot.latestTransactionId,
                 normalizedState: state,
+                inAppOwnershipType: claimSnapshot.inAppOwnershipType,
               } as any),
             );
           }
 
           if (ownershipChanged) {
+            // ownershipChanged only fires for an unowned lineage (see the
+            // gate above), so `initial_claim` is the only automatic
+            // ownership event now; `ownership_transfer` is never emitted by
+            // this claim path (CR-20260929-strict-purchase-ownership).
             persisted.push(
               tx.create(SubscriptionOwnershipEvent, {
                 lineageId: lineage.id,
-                fromUserId: priorOwnerId,
                 toUserId: userId,
-                eventType: priorOwnerId
-                  ? 'ownership_transfer'
-                  : 'initial_claim',
+                eventType: 'initial_claim',
                 storeSnapshotId: claimSnapshot.storeSnapshotId,
                 storeSnapshotHash: claimSnapshot.storeSnapshotHash,
               } as any),
@@ -368,6 +382,68 @@ export class StoreClaimService {
       ...this.toSubscriptionDto(subscription, userId),
       snapshot: await this.paymentState.getSnapshot(userId),
     };
+  }
+
+  /**
+   * Manual recovery step 1 of 2 (CR-20260929-strict-purchase-ownership).
+   * Detaches a lineage from its current owner so a different, still-existing
+   * account can claim it through the ordinary verified restore path — this
+   * method never binds a lineage to an account itself. Service-method only,
+   * with NO controller route: no admin authorization/RolesGuard exists in
+   * this codebase yet (see AdminModule/FailedJobsController), so exposing
+   * this over HTTP would let any authenticated user detach someone else's
+   * purchase and restore it to their own account.
+   */
+  async releaseLineageOwner(lineageId: string): Promise<void> {
+    const priorOwnerId = await this.em.transactional(async (tx) => {
+      const lineage = await tx.findOne(
+        SubscriptionLineage,
+        { id: lineageId },
+        { lockMode: LockMode.PESSIMISTIC_WRITE },
+      );
+      if (!lineage) {
+        throw new AppException('PAY-001', 404);
+      }
+
+      const ownerId = this.ownerId(lineage.currentOwnerUserId);
+      if (!ownerId) {
+        return undefined;
+      }
+
+      // Locked like the claim path's equivalent read — a release and a
+      // concurrent claim must not interleave on the same projection.
+      const projection = await tx.findOne(
+        Subscription,
+        { lineageId: { id: lineage.id, provider: lineage.provider } },
+        { lockMode: LockMode.PESSIMISTIC_WRITE },
+      );
+
+      lineage.currentOwnerUserId = null as any;
+      tx.persist([
+        lineage,
+        tx.create(SubscriptionOwnershipEvent, {
+          lineageId: lineage.id,
+          fromUserId: ownerId,
+          toUserId: null,
+          eventType: 'manual_release',
+          // Both columns are NOT NULL, and an owned lineage can legitimately
+          // have no projection: the C3 path binds ownership from a stale
+          // snapshot without applying it, so nothing is written. Fall back to
+          // an explicit marker instead of letting the insert fail.
+          storeSnapshotId: projection?.storeSnapshotId ?? 'manual_release',
+          storeSnapshotHash:
+            projection?.storeSnapshotHash ?? MANUAL_RELEASE_SNAPSHOT_HASH,
+        } as any),
+      ]);
+      await tx.flush();
+
+      return ownerId;
+    });
+
+    // Never call invalidate(undefined) here — that clears the WHOLE cache.
+    if (priorOwnerId) {
+      await this.entitlement.invalidate(priorOwnerId);
+    }
   }
 
   /**
@@ -409,6 +485,25 @@ export class StoreClaimService {
 
         const lineage = await this.findWebhookLineage(tx, provider, event);
         if (!lineage) {
+          // C6: an orphaned first purchase (verify failed after Apple already
+          // charged the user) must not be silently swallowed. Apple's webhook
+          // already carries a verified signed transaction — evidence strong
+          // enough to create the lineage from, with zero extra outbound calls.
+          // Google's RTDN carries only an opaque purchase-token reference, not
+          // a verified snapshot, so there is no equivalent evidence here; leave
+          // its orphan case as `ignored_no_lineage`, unchanged.
+          if (provider === StorePaymentProvider.APPLE) {
+            const orphanSnapshot = await refetch();
+            if (orphanSnapshot) {
+              this.assertWebhookSnapshot(provider, orphanSnapshot);
+              return this.recoverOrphanedAppleLineage(
+                tx,
+                webhookEvent,
+                event,
+                orphanSnapshot,
+              );
+            }
+          }
           return this.finishWebhookEvent(
             tx,
             webhookEvent,
@@ -509,6 +604,93 @@ export class StoreClaimService {
       // retry instead of seeing a committed duplicate.
       throw new AppException('PAY-001', 503);
     }
+  }
+
+  /**
+   * C6: creates the lineage and its projection straight from a verified Apple
+   * webhook snapshot when no lineage exists yet (the client's `verify` call
+   * failed after Apple already charged the user). The lineage is created
+   * UNOWNED — a webhook must never set `current_owner_user_id`; the next
+   * legitimate restore binds it through the existing unowned-claim path.
+   * Reuses the 'applied' outcome (no new CHECK-constrained value) because the
+   * lineage genuinely is created and applied here, same as a normal claim.
+   */
+  private async recoverOrphanedAppleLineage(
+    tx: EntityManager,
+    webhookEvent: WebhookEvent,
+    event: NormalizedWebhookEvent,
+    snapshot: VerifiedStoreSubscription,
+  ): Promise<{
+    outcome: NonNullable<WebhookEvent['outcome']>;
+    ownerId?: string;
+  }> {
+    const lineage = tx.create(SubscriptionLineage, {
+      id: randomUUID(),
+      provider: snapshot.provider,
+      providerLineageKey: snapshot.providerLineageKey,
+    } as any);
+    // Flush before re-reading FOR UPDATE, same as a fresh claim — the lock
+    // must be real, not only held on an in-memory entity.
+    tx.persist(lineage);
+    await tx.flush();
+    const lockedLineage = await tx.findOne(
+      SubscriptionLineage,
+      { id: lineage.id },
+      { lockMode: LockMode.PESSIMISTIC_WRITE },
+    );
+    if (!lockedLineage) {
+      throw new AppException('PAY-001', 503);
+    }
+
+    const plan = await this.planService.mapProductToPlan(
+      snapshot.provider as any,
+      snapshot.currentProductId,
+    );
+    const projection = tx.create(Subscription, {
+      planId: plan.id,
+      provider: snapshot.provider,
+      providerSubscriptionId: snapshot.providerSubscriptionId,
+      status: snapshot.status,
+      currentPeriodStart: snapshot.currentPeriodStart,
+      currentPeriodEnd: snapshot.currentPeriodEnd,
+      productRef: snapshot.currentProductId,
+      autoRenewing: snapshot.autoRenewing,
+      lineageId: lockedLineage.id,
+      currentProductId: snapshot.currentProductId,
+      billingPeriod: snapshot.billingPeriod,
+      pendingProductId: snapshot.pendingProductId,
+      pendingEffectiveAt: snapshot.pendingEffectiveAt,
+      latestTransactionId: snapshot.latestTransactionId,
+      storeSnapshotAt: snapshot.storeSnapshotAt,
+      storeSnapshotId: snapshot.storeSnapshotId,
+      storeSnapshotHash: snapshot.storeSnapshotHash,
+      isEntitling: snapshot.isEntitling,
+      revokedAt: snapshot.revokedAt,
+      revocationReason: snapshot.revocationReason,
+    } as any);
+
+    tx.persist([
+      projection,
+      tx.create(SubscriptionTransactionEvent, {
+        lineageId: lockedLineage.id,
+        storeSnapshotHash: snapshot.storeSnapshotHash,
+        storeSnapshotAt: snapshot.storeSnapshotAt,
+        storeSnapshotId: snapshot.storeSnapshotId,
+        eventType: 'purchase',
+        latestTransactionId: snapshot.latestTransactionId,
+        normalizedState: this.toNormalizedState(snapshot),
+        inAppOwnershipType: snapshot.inAppOwnershipType,
+      } as any),
+    ] as any);
+
+    return this.finishWebhookEvent(
+      tx,
+      webhookEvent,
+      event,
+      'applied',
+      lockedLineage,
+      snapshot,
+    );
   }
 
   private async findWebhookLineage(
@@ -707,6 +889,7 @@ export class StoreClaimService {
         nextOwnerId:
           this.ownerId(lineage.currentOwnerUserId) ?? projection.userId,
         nextEntitling: snapshot.isEntitling === true,
+        lineageId: lineage.id,
       });
     }
     tx.persist([
@@ -719,6 +902,7 @@ export class StoreClaimService {
         eventType,
         latestTransactionId: snapshot.latestTransactionId,
         normalizedState: this.toNormalizedState(snapshot),
+        inAppOwnershipType: snapshot.inAppOwnershipType,
       } as any),
     ] as any);
     return 'applied';

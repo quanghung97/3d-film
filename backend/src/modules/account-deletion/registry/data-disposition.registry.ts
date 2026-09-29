@@ -497,6 +497,22 @@ export const DATA_DISPOSITION_REGISTRY: readonly DataDispositionEntry[] = [
     phase: PurgePhase.NOT_PURGED,
   },
   {
+    table: 'synastry_entitlement_balances',
+    disposition: DataDisposition.RETAIN,
+    locatedBy: {
+      kind: LocatedByKind.NOT_APPLICABLE,
+      detail: 'lineage_id only, no user_id',
+    },
+    phase: PurgePhase.NOT_PURGED,
+    notes:
+      'Paid-turn grants, consumption, and top-up history keyed to the entitlement ' +
+      '(subscription_lineages.id), not the user — two ints and two timestamps, no ' +
+      'personal data. RETAIN so a restored purchase never regains turns already ' +
+      'consumed and a new account cannot re-farm the paid grant by deleting and ' +
+      're-claiming the same lineage (C2). `synastry_wallets` above keeps the DELETE ' +
+      'disposition — it now holds only the user-scoped free turn.',
+  },
+  {
     table: 'webhook_events',
     disposition: DataDisposition.RETAIN,
     locatedBy: {

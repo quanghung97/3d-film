@@ -8,6 +8,7 @@ class AppBottomSheet {
   static Future<T?> show<T>({
     required BuildContext context,
     required WidgetBuilder builder,
+    BoxConstraints? constraints,
     bool isDismissible = true,
     bool enableDrag = true,
     bool useSafeArea = true,
@@ -19,6 +20,7 @@ class AppBottomSheet {
       isScrollControlled: true,
       isDismissible: isDismissible,
       enableDrag: enableDrag,
+      constraints: constraints,
       backgroundColor: Colors.transparent,
       builder: builder,
     );

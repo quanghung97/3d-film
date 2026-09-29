@@ -97,8 +97,11 @@ abstract final class HomeKey {
   static ValueKey<String> transitAspectCardTiming(String identityKey) =>
       ValueKey<String>('home.transitAspectCardTiming.$identityKey');
 
-  /// The opened transit's parchment detail sheet and its text sections.
+  /// The opened transit's parchment detail sheet and Markdown description.
   static const transitDetailSheet = ValueKey<String>('home.transitDetailSheet');
+  static const transitDetailParchment = ValueKey<String>(
+    'home.transitDetailParchment',
+  );
   static const transitDetailClose = ValueKey<String>('home.transitDetailClose');
   static const transitDetailScrollable = ValueKey<String>(
     'home.transitDetailScrollable',
@@ -107,17 +110,8 @@ abstract final class HomeKey {
   static const transitDetailTiming = ValueKey<String>(
     'home.transitDetailTiming',
   );
-  static const transitDetailSummary = ValueKey<String>(
-    'home.transitDetailSummary',
-  );
-  static const transitDetailInterpretation = ValueKey<String>(
-    'home.transitDetailInterpretation',
-  );
-  static const transitDetailGuidance = ValueKey<String>(
-    'home.transitDetailGuidance',
-  );
-  static const transitDetailMethodNote = ValueKey<String>(
-    'home.transitDetailMethodNote',
+  static const transitDetailDescription = ValueKey<String>(
+    'home.transitDetailDescription',
   );
 
   /// One placeholder row shown while the transit feed is still loading,

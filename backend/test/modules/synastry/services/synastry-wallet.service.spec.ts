@@ -5,6 +5,7 @@ import { UniqueConstraintViolationException } from '@mikro-orm/core';
 import { AppException } from '@common/exceptions';
 import { SynastryWalletService } from '@/modules/synastry/services/synastry-wallet.service';
 import { SynastryWallet } from '@/modules/synastry/entities/synastry-wallet.entity';
+import { SynastryEntitlementBalance } from '@/modules/synastry/entities/synastry-entitlement-balance.entity';
 import { SynastryProfile } from '@/modules/synastry/entities/synastry-profile.entity';
 import { SynastryTurn } from '@/modules/synastry/entities/synastry-turn.entity';
 import {
@@ -23,10 +24,20 @@ function makeWallet(overrides: Record<string, any> = {}) {
   return {
     id: 'w1',
     userId: 'u1',
-    turnsRemaining: 0,
+    freeTurnsRemaining: 0,
     profilesUsed: 0,
-    lastTopupAt: undefined,
     contentLocked: false,
+    ...overrides,
+  };
+}
+
+function makeBalance(overrides: Record<string, any> = {}) {
+  return {
+    lineageId: 'lineage-1',
+    paidTurnsGranted: 0,
+    paidTurnsConsumed: 0,
+    initialGrantAt: undefined,
+    lastTopupAt: undefined,
     ...overrides,
   };
 }
@@ -39,6 +50,11 @@ function makeEm(overrides: Record<string, jest.Mock> = {}) {
     persist: jest.fn(),
     flush: jest.fn().mockResolvedValue(undefined),
     remove: jest.fn(),
+    // No lineage by default (a Free user owns none) — `resolveLineageId`
+    // resolves this via raw SQL against `subscription_lineages`.
+    getConnection: jest.fn(() => ({
+      execute: jest.fn().mockResolvedValue([]),
+    })),
     ...overrides,
   };
   // HIGH-16: spend/refund/applyYearlyTopup/reserveProfileSlot run inside
@@ -49,6 +65,13 @@ function makeEm(overrides: Record<string, jest.Mock> = {}) {
     em.transactional = jest.fn((cb: any) => cb(em));
   }
   return em;
+}
+
+/** Points `em.getConnection().execute()` at a single resolved lineage id. */
+function withLineage(em: any, lineageId: string) {
+  em.getConnection = jest.fn(() => ({
+    execute: jest.fn().mockResolvedValue([{ id: lineageId }]),
+  }));
 }
 
 const FREE_READER = { getTier: jest.fn().mockResolvedValue('free') };
@@ -71,6 +94,7 @@ describe('SynastryWalletService', () => {
         previousEntitling: false,
         nextOwnerId: 'new-pro-owner',
         nextEntitling: true,
+        lineageId: 'lineage-1',
       });
 
       expect(em.find).not.toHaveBeenCalledWith(
@@ -96,6 +120,7 @@ describe('SynastryWalletService', () => {
         previousEntitling: true,
         nextOwnerId: 'new-pro-owner',
         nextEntitling: true,
+        lineageId: 'lineage-1',
       });
 
       expect(em.find).toHaveBeenCalledWith(
@@ -108,11 +133,32 @@ describe('SynastryWalletService', () => {
         expect.objectContaining({ userId: 'new-pro-owner' }),
       );
     });
+
+    it('grants the paid cap on the NEW owner entitlement balance, once', async () => {
+      const balance = makeBalance({ paidTurnsGranted: 0 });
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryEntitlementBalance
+          ? Promise.resolve(balance)
+          : Promise.resolve(makeWallet()),
+      );
+      const svc = new SynastryWalletService(em, PAID_READER as any);
+
+      await svc.apply(em, {
+        previousOwnerId: null,
+        previousEntitling: false,
+        nextOwnerId: 'new-pro-owner',
+        nextEntitling: true,
+        lineageId: 'lineage-1',
+      });
+
+      expect(balance.paidTurnsGranted).toBe(SYNASTRY_PAID_TURN_CAP);
+      expect(balance.initialGrantAt).toBeInstanceOf(Date);
+    });
   });
 
   describe('spend', () => {
     it('QUOTA-001 when the pool is empty (free tier base = 1)', async () => {
-      const wallet = makeWallet({ turnsRemaining: 0 });
+      const wallet = makeWallet({ freeTurnsRemaining: 0 });
       em.findOne.mockImplementation((e: any) =>
         e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
       );
@@ -124,7 +170,7 @@ describe('SynastryWalletService', () => {
     });
 
     it('AUTH-003 when content is locked', async () => {
-      const wallet = makeWallet({ turnsRemaining: 3, contentLocked: true });
+      const wallet = makeWallet({ freeTurnsRemaining: 3, contentLocked: true });
       em.findOne.mockImplementation((e: any) =>
         e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
       );
@@ -135,44 +181,159 @@ describe('SynastryWalletService', () => {
       });
     });
 
-    it('decrements one turn for an active pool', async () => {
-      const wallet = makeWallet({ turnsRemaining: 2 });
+    it('decrements the free turn first for an active pool', async () => {
+      const wallet = makeWallet({ freeTurnsRemaining: 2 });
       em.findOne.mockImplementation((e: any) =>
         e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
       );
       const svc = new SynastryWalletService(em, PAID_READER as any);
-      const w = await svc.spend('u1');
-      expect(w.turnsRemaining).toBe(1);
+      const { wallet: w, paidTurn } = await svc.spend('u1');
+      expect(w.freeTurnsRemaining).toBe(1);
+      expect(paidTurn).toBe(false);
       expect(em.flush).toHaveBeenCalled();
     });
-  });
 
-  describe('refund (idempotent, PRIN-007)', () => {
-    it('refunds +1 and marks FAILED only when still PENDING', async () => {
-      const wallet = makeWallet({ turnsRemaining: 0 });
-      const turn: any = { userId: 'u1', status: SynastryTurnStatus.PENDING };
+    it('spends from the PAID balance once the free turn is exhausted', async () => {
+      const wallet = makeWallet({ freeTurnsRemaining: 0 });
+      const balance = makeBalance({
+        paidTurnsGranted: SYNASTRY_PAID_TURN_CAP,
+        paidTurnsConsumed: 0,
+      });
+      withLineage(em, 'lineage-1');
+      em.findOne.mockImplementation((e: any) => {
+        if (e === SynastryWallet) return Promise.resolve(wallet);
+        if (e === SynastryEntitlementBalance) return Promise.resolve(balance);
+        return Promise.resolve(null);
+      });
+      const svc = new SynastryWalletService(em, PAID_READER as any);
+
+      const { wallet: w, paidTurn } = await svc.spend('u1');
+
+      expect(w.freeTurnsRemaining).toBe(0);
+      expect(balance.paidTurnsConsumed).toBe(1);
+      expect(paidTurn).toBe(true);
+    });
+
+    it('QUOTA-001 when both the free turn and the paid balance are exhausted', async () => {
+      const wallet = makeWallet({ freeTurnsRemaining: 0 });
+      const balance = makeBalance({
+        paidTurnsGranted: SYNASTRY_PAID_TURN_CAP,
+        paidTurnsConsumed: SYNASTRY_PAID_TURN_CAP,
+      });
+      withLineage(em, 'lineage-1');
+      em.findOne.mockImplementation((e: any) => {
+        if (e === SynastryWallet) return Promise.resolve(wallet);
+        if (e === SynastryEntitlementBalance) return Promise.resolve(balance);
+        return Promise.resolve(null);
+      });
+      const svc = new SynastryWalletService(em, PAID_READER as any);
+
+      await expect(svc.spend('u1')).rejects.toMatchObject({
+        code: 'QUOTA-001',
+        status: 402,
+      });
+    });
+
+    it('Free user with no lineage: spend only ever touches the wallet', async () => {
+      const wallet = makeWallet({ freeTurnsRemaining: 1 });
       em.findOne.mockImplementation((e: any) =>
         e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
       );
       const svc = new SynastryWalletService(em, FREE_READER as any);
-      await svc.refund(turn);
-      expect(wallet.turnsRemaining).toBe(1);
-      expect(turn.status).toBe(SynastryTurnStatus.FAILED);
-    });
 
-    it('does nothing when the turn is no longer PENDING', async () => {
-      const wallet = makeWallet({ turnsRemaining: 0 });
+      const { wallet: w, paidTurn } = await svc.spend('u1');
+
+      expect(w.freeTurnsRemaining).toBe(0);
+      expect(paidTurn).toBe(false);
+      expect(em.findOne).not.toHaveBeenCalledWith(
+        SynastryEntitlementBalance,
+        expect.anything(),
+        expect.anything(),
+      );
+    });
+  });
+
+  describe('refund (idempotent, PRIN-007)', () => {
+    it('refunds the FREE bucket and marks FAILED only when still PENDING', async () => {
+      const wallet = makeWallet({ freeTurnsRemaining: 0 });
       const turn: any = {
         userId: 'u1',
-        status: SynastryTurnStatus.ANSWERED_SEALED,
+        status: SynastryTurnStatus.PENDING,
+        paidTurn: false,
       };
       em.findOne.mockImplementation((e: any) =>
         e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
       );
       const svc = new SynastryWalletService(em, FREE_READER as any);
       await svc.refund(turn);
-      expect(wallet.turnsRemaining).toBe(0);
+      expect(wallet.freeTurnsRemaining).toBe(1);
+      expect(turn.status).toBe(SynastryTurnStatus.FAILED);
+    });
+
+    it('refunds the PAID bucket when the turn drew from it', async () => {
+      const balance = makeBalance({
+        paidTurnsGranted: SYNASTRY_PAID_TURN_CAP,
+        paidTurnsConsumed: 2,
+      });
+      const turn: any = {
+        userId: 'u1',
+        status: SynastryTurnStatus.PENDING,
+        paidTurn: true,
+      };
+      withLineage(em, 'lineage-1');
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryEntitlementBalance
+          ? Promise.resolve(balance)
+          : Promise.resolve(null),
+      );
+      const svc = new SynastryWalletService(em, PAID_READER as any);
+      await svc.refund(turn);
+      expect(balance.paidTurnsConsumed).toBe(1);
+      expect(turn.status).toBe(SynastryTurnStatus.FAILED);
+    });
+
+    it('does nothing when the turn is no longer PENDING', async () => {
+      const wallet = makeWallet({ freeTurnsRemaining: 0 });
+      const turn: any = {
+        userId: 'u1',
+        status: SynastryTurnStatus.ANSWERED_SEALED,
+        paidTurn: false,
+      };
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
+      );
+      const svc = new SynastryWalletService(em, FREE_READER as any);
+      await svc.refund(turn);
+      expect(wallet.freeTurnsRemaining).toBe(0);
       expect(turn.status).toBe(SynastryTurnStatus.ANSWERED_SEALED);
+    });
+  });
+
+  describe('refundSpend (immediate pre-persist undo)', () => {
+    it('credits the free wallet when paidTurn is false', async () => {
+      const wallet = makeWallet({ freeTurnsRemaining: 0 });
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
+      );
+      const svc = new SynastryWalletService(em, FREE_READER as any);
+      await svc.refundSpend('u1', false);
+      expect(wallet.freeTurnsRemaining).toBe(1);
+    });
+
+    it('credits the paid balance when paidTurn is true', async () => {
+      const balance = makeBalance({
+        paidTurnsGranted: SYNASTRY_PAID_TURN_CAP,
+        paidTurnsConsumed: 1,
+      });
+      withLineage(em, 'lineage-1');
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryEntitlementBalance
+          ? Promise.resolve(balance)
+          : Promise.resolve(null),
+      );
+      const svc = new SynastryWalletService(em, PAID_READER as any);
+      await svc.refundSpend('u1', true);
+      expect(balance.paidTurnsConsumed).toBe(0);
     });
   });
 
@@ -203,16 +364,59 @@ describe('SynastryWalletService', () => {
     });
   });
 
-  describe('yearly top-up', () => {
-    it('adds +4 uncapped and stamps lastTopupAt', async () => {
-      const wallet = makeWallet({ turnsRemaining: 100 });
+  describe('yearly top-up (per-lineage, C2)', () => {
+    it('no-op when the caller owns no lineage', async () => {
+      const svc = new SynastryWalletService(em, FREE_READER as any);
+      await svc.applyYearlyTopup('u1', undefined);
+      expect(em.findOne).not.toHaveBeenCalled();
+    });
+
+    it('adds +4 uncapped and stamps the BALANCE lastTopupAt on first eligibility', async () => {
+      const balance = makeBalance({ paidTurnsGranted: 100 });
       em.findOne.mockImplementation((e: any) =>
-        e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
+        e === SynastryEntitlementBalance
+          ? Promise.resolve(balance)
+          : Promise.resolve(null),
       );
       const svc = new SynastryWalletService(em, FREE_READER as any);
-      await svc.applyYearlyTopup('u1');
-      expect(wallet.turnsRemaining).toBe(100 + SYNASTRY_YEARLY_TOPUP);
-      expect(wallet.lastTopupAt).toBeInstanceOf(Date);
+      await svc.applyYearlyTopup('u1', 'lineage-1');
+      expect(balance.paidTurnsGranted).toBe(100 + SYNASTRY_YEARLY_TOPUP);
+      expect(balance.lastTopupAt).toBeInstanceOf(Date);
+    });
+
+    it('does not re-apply before the yearly anniversary', async () => {
+      const balance = makeBalance({
+        paidTurnsGranted: 100,
+        lastTopupAt: new Date(),
+      });
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryEntitlementBalance
+          ? Promise.resolve(balance)
+          : Promise.resolve(null),
+      );
+      const svc = new SynastryWalletService(em, FREE_READER as any);
+      await svc.applyYearlyTopup('u1', 'lineage-1');
+      expect(balance.paidTurnsGranted).toBe(100);
+    });
+
+    it('applies once per anniversary PER LINEAGE, not per account', async () => {
+      const balance = makeBalance({ paidTurnsGranted: 100 });
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryEntitlementBalance
+          ? Promise.resolve(balance)
+          : Promise.resolve(null),
+      );
+      const svc = new SynastryWalletService(em, FREE_READER as any);
+
+      // Account A credits the top-up for the lineage...
+      await svc.applyYearlyTopup('account-a', 'lineage-1');
+      expect(balance.paidTurnsGranted).toBe(100 + SYNASTRY_YEARLY_TOPUP);
+
+      // ...a DIFFERENT account owning the SAME lineage (e.g. after a restore)
+      // must not double the top-up: the gate is the lineage's own
+      // last_topup_at, not anything keyed by account.
+      await svc.applyYearlyTopup('account-b', 'lineage-1');
+      expect(balance.paidTurnsGranted).toBe(100 + SYNASTRY_YEARLY_TOPUP);
     });
   });
 
@@ -275,6 +479,20 @@ describe('SynastryWalletService', () => {
       expect(only.status).toBe(SynastryProfileStatus.ACTIVE);
     });
 
+    it('applyDropLock does not touch the entitlement balance', async () => {
+      const wallet = makeWallet({ contentLocked: false });
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
+      );
+      const svc = new SynastryWalletService(em, FREE_READER as any);
+      await svc.applyDropLock('u1');
+      expect(em.findOne).not.toHaveBeenCalledWith(
+        SynastryEntitlementBalance,
+        expect.anything(),
+        expect.anything(),
+      );
+    });
+
     it('applyRepurchaseUnlock unlocks the wallet and all locked profiles', async () => {
       const wallet = makeWallet({ contentLocked: true });
       const locked: any = { id: 'p1', status: SynastryProfileStatus.LOCKED };
@@ -288,6 +506,67 @@ describe('SynastryWalletService', () => {
       await svc.applyRepurchaseUnlock('u1');
       expect(wallet.contentLocked).toBe(false);
       expect(locked.status).toBe(SynastryProfileStatus.ACTIVE);
+    });
+
+    it('applyRepurchaseUnlock with no lineageId never touches the entitlement balance', async () => {
+      const wallet = makeWallet({ contentLocked: true });
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
+      );
+      const svc = new SynastryWalletService(em, FREE_READER as any);
+      await svc.applyRepurchaseUnlock('u1');
+      expect(em.findOne).not.toHaveBeenCalledWith(
+        SynastryEntitlementBalance,
+        expect.anything(),
+        expect.anything(),
+      );
+    });
+
+    it('C2 — first claim on a lineage credits the paid cap exactly once; a second unlock credits nothing', async () => {
+      const balance = makeBalance();
+      const wallet = makeWallet({ contentLocked: true });
+      em.findOne.mockImplementation((e: any) => {
+        if (e === SynastryEntitlementBalance) return Promise.resolve(balance);
+        if (e === SynastryWallet) return Promise.resolve(wallet);
+        return Promise.resolve(null);
+      });
+      const svc = new SynastryWalletService(em, PAID_READER as any);
+
+      // First unlock (first-ever purchase): grants the paid cap once.
+      await svc.applyRepurchaseUnlock('u1', 'lineage-1');
+      expect(balance.paidTurnsGranted).toBe(SYNASTRY_PAID_TURN_CAP);
+      expect(balance.initialGrantAt).toBeInstanceOf(Date);
+
+      // Second unlock on the SAME lineage (e.g. a drop → re-claim cycle, or —
+      // the exploit this closes — a brand NEW account re-claiming the same
+      // lineage after the prior account was deleted): credits ZERO turns.
+      await svc.applyRepurchaseUnlock('u2', 'lineage-1');
+      expect(balance.paidTurnsGranted).toBe(SYNASTRY_PAID_TURN_CAP);
+    });
+
+    it('C2 — a re-claim by a NEW account credits zero turns (the exploit, closed)', async () => {
+      // The lineage already has a full grant from its original owner.
+      const balance = makeBalance({
+        paidTurnsGranted: SYNASTRY_PAID_TURN_CAP,
+        paidTurnsConsumed: SYNASTRY_PAID_TURN_CAP,
+        initialGrantAt: new Date('2026-01-01'),
+      });
+      const newAccountWallet = makeWallet({
+        userId: 'new-account',
+        contentLocked: false,
+      });
+      em.findOne.mockImplementation((e: any) => {
+        if (e === SynastryEntitlementBalance) return Promise.resolve(balance);
+        if (e === SynastryWallet) return Promise.resolve(newAccountWallet);
+        return Promise.resolve(null);
+      });
+      const svc = new SynastryWalletService(em, PAID_READER as any);
+
+      // Old account deleted; a brand new account restores the same purchase.
+      await svc.applyRepurchaseUnlock('new-account', 'lineage-1');
+
+      expect(balance.paidTurnsGranted).toBe(SYNASTRY_PAID_TURN_CAP);
+      expect(balance.paidTurnsConsumed).toBe(SYNASTRY_PAID_TURN_CAP);
     });
 
     it('locks answered turns and restores their historical envelope state after Pro returns', async () => {
@@ -329,42 +608,35 @@ describe('SynastryWalletService', () => {
   });
 
   describe('ensureWallet base seeding (B1)', () => {
-    it('seeds a fresh FREE wallet to the base turn cap (1)', async () => {
+    it('seeds a fresh wallet to the FREE turn cap regardless of tier — paid lives on the balance now', async () => {
       em.findOne.mockResolvedValue(null);
-      const svc = new SynastryWalletService(em, FREE_READER as any);
+      const svc = new SynastryWalletService(em, PAID_READER as any);
       const wallet = await svc.ensureWallet('u1');
-      expect(wallet.turnsRemaining).toBe(SYNASTRY_FREE_TURN_CAP);
+      expect(wallet.freeTurnsRemaining).toBe(SYNASTRY_FREE_TURN_CAP);
       expect(wallet.profilesUsed).toBe(0);
       expect(em.persist).toHaveBeenCalled();
       expect(em.flush).toHaveBeenCalled();
     });
 
-    it('seeds a fresh Pro wallet to the paid base turn cap (4)', async () => {
-      em.findOne.mockResolvedValue(null);
-      const svc = new SynastryWalletService(em, PAID_READER as any);
-      const wallet = await svc.ensureWallet('u1');
-      expect(wallet.turnsRemaining).toBe(SYNASTRY_PAID_TURN_CAP);
-    });
-
-    it('fails safe to free base when ENTITLEMENT_READER is unbound', async () => {
+    it('fails safe to the free base when ENTITLEMENT_READER is unbound', async () => {
       em.findOne.mockResolvedValue(null);
       const svc = new SynastryWalletService(em, undefined);
       const wallet = await svc.ensureWallet('u1');
-      expect(wallet.turnsRemaining).toBe(SYNASTRY_FREE_TURN_CAP);
+      expect(wallet.freeTurnsRemaining).toBe(SYNASTRY_FREE_TURN_CAP);
     });
 
     it('returns the existing wallet without re-seeding', async () => {
-      const existing = makeWallet({ turnsRemaining: 2 });
+      const existing = makeWallet({ freeTurnsRemaining: 2 });
       em.findOne.mockResolvedValue(existing);
       const svc = new SynastryWalletService(em, PAID_READER as any);
       const wallet = await svc.ensureWallet('u1');
       expect(wallet).toBe(existing);
-      expect(wallet.turnsRemaining).toBe(2);
+      expect(wallet.freeTurnsRemaining).toBe(2);
       expect(em.persist).not.toHaveBeenCalled();
     });
 
     it('returns the winning row instead of leaking UniqueConstraintViolationException on a concurrent double-create', async () => {
-      const winner = makeWallet({ id: 'winner', turnsRemaining: 1 });
+      const winner = makeWallet({ id: 'winner', freeTurnsRemaining: 1 });
       // First findOne (the check) misses; flush hits the unique constraint the
       // other concurrent call already won; the re-fetch after catch finds it.
       em.findOne.mockResolvedValueOnce(null).mockResolvedValueOnce(winner);
@@ -393,8 +665,8 @@ describe('SynastryWalletService', () => {
   });
 
   describe('getSnapshot', () => {
-    it('returns Free controls and does not cap accumulated turns', async () => {
-      const wallet = makeWallet({ turnsRemaining: 9, profilesUsed: 0 });
+    it('returns Free controls and does not cap accumulated free turns', async () => {
+      const wallet = makeWallet({ freeTurnsRemaining: 9, profilesUsed: 0 });
       em.findOne.mockResolvedValue(wallet);
       const svc = new SynastryWalletService(em, FREE_READER as any);
 
@@ -410,27 +682,51 @@ describe('SynastryWalletService', () => {
       });
     });
 
-    it('returns Pro controls and allows a balance above the base grant', async () => {
-      const wallet = makeWallet({ turnsRemaining: 12, profilesUsed: 3 });
-      em.findOne.mockResolvedValue(wallet);
+    it('sums free + paid remaining for a Pro user who owns a lineage', async () => {
+      const wallet = makeWallet({ freeTurnsRemaining: 1, profilesUsed: 3 });
+      const balance = makeBalance({
+        paidTurnsGranted: 12,
+        paidTurnsConsumed: 4,
+        lastTopupAt: new Date('2026-01-01T00:00:00.000Z'),
+      });
+      withLineage(em, 'lineage-1');
+      em.findOne.mockImplementation((e: any) => {
+        if (e === SynastryWallet) return Promise.resolve(wallet);
+        if (e === SynastryEntitlementBalance) return Promise.resolve(balance);
+        return Promise.resolve(null);
+      });
       const svc = new SynastryWalletService(em, PAID_READER as any);
 
       await expect(svc.getSnapshot('u1')).resolves.toMatchObject({
-        turnsRemaining: 12,
+        // 1 free + (12 granted - 4 consumed) paid = 9
+        turnsRemaining: 9,
         turnGrant: SYNASTRY_PAID_TURN_CAP,
         profilesUsed: 3,
         profileCap: SYNASTRY_PAID_PROFILE_CAP,
         tier: 'pro',
         canCreateProfile: true,
+        lastTopupAt: balance.lastTopupAt,
+      });
+    });
+
+    it('a Pro user who owns no lineage sees only the free remaining', async () => {
+      const wallet = makeWallet({ freeTurnsRemaining: 1, profilesUsed: 3 });
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
+      );
+      const svc = new SynastryWalletService(em, PAID_READER as any);
+
+      await expect(svc.getSnapshot('u1')).resolves.toMatchObject({
+        turnsRemaining: 1,
+        lastTopupAt: undefined,
       });
     });
 
     it('normalizes an unsupported entitlement to Free and disables profile creation when locked', async () => {
       const wallet = makeWallet({
-        turnsRemaining: 5,
+        freeTurnsRemaining: 5,
         profilesUsed: 0,
         contentLocked: true,
-        lastTopupAt: new Date('2026-01-01T00:00:00.000Z'),
       });
       em.findOne.mockResolvedValue(wallet);
       const reader = { getTier: jest.fn().mockResolvedValue('lifetime') };
@@ -443,7 +739,6 @@ describe('SynastryWalletService', () => {
         tier: 'free',
         canCreateProfile: false,
         contentLocked: true,
-        lastTopupAt: wallet.lastTopupAt,
       });
     });
   });

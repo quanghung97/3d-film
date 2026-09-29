@@ -8,8 +8,8 @@ part 'transit_aspect.freezed.dart';
 /// One transit-transit Parashara Drishti aspect cycle, as Home reads it.
 ///
 /// Mirrors the backend's `TransitAspectDto`
-/// (`backend/src/modules/home/dto/transit-aspect.dto.ts`), reduced to what a
-/// Home row shows. Drishti is **directional**: [aspectingPlanet] casts the
+/// (`backend/src/modules/home/dto/transit-aspect.dto.ts`), reduced to what
+/// Home shows. Drishti is **directional**: [aspectingPlanet] casts the
 /// aspect onto [aspectedPlanet], which is why the Vedic subtitle names each
 /// planet's own sign rather than describing an axis.
 @freezed
@@ -57,6 +57,9 @@ abstract class TransitAspect with _$TransitAspect {
 
     /// When the aspect passes out of range, in device-local time.
     required DateTime exitAt,
+
+    /// Optional Markdown description supplied by the transit feed.
+    String? description,
   }) = _TransitAspect;
 
   /// Stable per-row identity for widget keys.

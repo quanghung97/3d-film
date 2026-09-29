@@ -349,6 +349,7 @@ export class AppleAdapter implements PaymentGatewayAdapter {
         ? String(transaction.revocationReason)
         : null,
       isTrial: transaction.offerType === 1,
+      inAppOwnershipType: transaction.inAppOwnershipType ?? null,
     } satisfies Omit<VerifiedStoreSubscription, 'storeSnapshotHash'>;
 
     return {
@@ -424,6 +425,7 @@ export class AppleAdapter implements PaymentGatewayAdapter {
         ? String(transaction.revocationReason)
         : null,
       isTrial: transaction.offerType === 1,
+      inAppOwnershipType: transaction.inAppOwnershipType ?? null,
     } satisfies Omit<VerifiedStoreSubscription, 'storeSnapshotHash'>;
 
     return {
@@ -457,6 +459,9 @@ export class AppleAdapter implements PaymentGatewayAdapter {
     const {
       storeSnapshotAt: _storeSnapshotAt,
       storeSnapshotId: _storeSnapshotId,
+      // Audit-only (C5): must not perturb the replay-idempotency fingerprint —
+      // excluded exactly like storeSnapshotAt/storeSnapshotId above.
+      inAppOwnershipType: _inAppOwnershipType,
       ...state
     } = snapshot;
     return createHash('sha256')

@@ -194,6 +194,8 @@ export interface PanchangaEvent {
   lunarMansion?: string;
   mansionLord?: string;
   mansionQuarter?: number;
+  /** Optional Markdown explanation supplied with this transit event. */
+  description?: string;
 }
 
 /**
@@ -219,4 +221,6 @@ export interface PanchangaAspect {
   aspectedRetrograde: boolean;
   aspectingSign: string;
   aspectedSign: string;
+  /** Optional Markdown explanation supplied with this transit aspect. */
+  description?: string;
 }

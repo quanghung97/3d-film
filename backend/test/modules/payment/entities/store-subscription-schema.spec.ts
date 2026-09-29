@@ -245,8 +245,14 @@ describe('Store subscription EntitySchema metadata', () => {
         'subscription_ownership_events_type_users_check',
       ),
     ).toBe(
-      '"event_type" = \'initial_claim\' and "from_user_id" is null or "event_type" = \'ownership_transfer\' and "from_user_id" is not null and "from_user_id" <> "to_user_id"',
+      '"event_type" = \'initial_claim\' and "from_user_id" is null or "event_type" = \'ownership_transfer\' and "from_user_id" is not null and "from_user_id" <> "to_user_id" or "event_type" = \'manual_release\' and "from_user_id" is not null and "to_user_id" is null',
     );
+    // CR-20260929-strict-purchase-ownership: a manual release detaches a
+    // lineage from its owner (owner -> null) without a new owner, so the
+    // audit row's to_user_id must accept null.
+    expect(
+      subscriptionOwnershipEventSchema.meta.properties.toUserId.nullable,
+    ).toBe(true);
     hasIndex(
       subscriptionOwnershipEventSchema,
       'subscription_ownership_events_lineage_occurred_at_index',

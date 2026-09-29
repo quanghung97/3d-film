@@ -37,6 +37,12 @@ export class SubscriptionTransactionEvent {
   eventType!: SubscriptionTransactionEventType;
   latestTransactionId!: string;
   normalizedState!: StoreNormalizedState;
+  /**
+   * Apple's `inAppOwnershipType` ('PURCHASED' | 'FAMILY_SHARED') at the time
+   * this snapshot was applied. Null for Google (no equivalent). Audit-only
+   * (C5) — its own column, not part of `normalizedState`'s shape-checked jsonb.
+   */
+  inAppOwnershipType?: string;
   appliedAt: Date = new Date();
 }
 
@@ -120,6 +126,11 @@ export const subscriptionTransactionEventSchema =
         fieldName: 'latest_transaction_id',
       },
       normalizedState: { type: 'jsonb', fieldName: 'normalized_state' },
+      inAppOwnershipType: {
+        type: 'text',
+        fieldName: 'in_app_ownership_type',
+        nullable: true,
+      },
       appliedAt: {
         type: 'Date',
         fieldName: 'applied_at',

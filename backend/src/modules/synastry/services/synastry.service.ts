@@ -105,7 +105,7 @@ export class SynastryService {
     }
 
     // Spend first (AUTH-003 / QUOTA-001 thrown here before any external call).
-    const wallet = await this.wallet.spend(userId);
+    const { wallet, paidTurn } = await this.wallet.spend(userId);
 
     // core-vedic only accepts `sexualOrientation` when `gender === 'other'`
     // (vedic-partner-rest-api.md §3 / SDK proto); forwarding it for any other
@@ -143,9 +143,8 @@ export class SynastryService {
     } catch (e) {
       // Compatibility is the primary payload; chart resolution or the external
       // call failed before the turn was persisted, so refund the spent turn
-      // and rethrow.
-      wallet.turnsRemaining += 1;
-      await this.em.flush();
+      // (to the bucket it was drawn from) and rethrow.
+      await this.wallet.refundSpend(userId, paidTurn);
       throw e;
     }
 
@@ -188,6 +187,7 @@ export class SynastryService {
         astrologyMode,
         dashaWindowPreset,
         status: SynastryTurnStatus.PENDING,
+        paidTurn,
         result,
         dashaTimeline,
       },
@@ -209,8 +209,9 @@ export class SynastryService {
         { lane: 'low' },
       );
     } catch (err) {
-      // Infra failure — refund the spent turn and drop the orphan row.
-      wallet.turnsRemaining += 1;
+      // Infra failure — refund the spent turn (to its bucket) and drop the
+      // orphan row.
+      await this.wallet.refundSpend(userId, paidTurn);
       this.em.remove(turn);
       await this.em.flush();
       throw err;
@@ -291,8 +292,7 @@ export class SynastryService {
           // Only an opened reading may include content in a list. Every other
           // state is card/metadata-only and must remain redacted.
           hideResultText:
-            t.status !== SynastryTurnStatus.ANSWERED_OPENED ||
-            t.contentLocked,
+            t.status !== SynastryTurnStatus.ANSWERED_OPENED || t.contentLocked,
         }),
       ),
       new PaginationMeta(query.page, query.limit, total),

@@ -325,9 +325,21 @@ describe('QuotaService', () => {
   });
 
   describe('transaction-aware reservation/refund', () => {
+    // `conversation-daily` is entitlement-scoped (QUOTA_OWNER), so `reserve`
+    // now also probes for an owned lineage through this same transaction —
+    // give it a minimal EntityManager-shaped `getConnection`/
+    // `getTransactionContext` (resolving no lineage) so that probe doesn't
+    // throw; these tests are about transaction FORWARDING, not lineage
+    // resolution.
+    const makeNoLineageTx = () => ({
+      name: 'caller transaction',
+      getConnection: () => ({ execute: jest.fn(async () => []) }),
+      getTransactionContext: () => ({}),
+    });
+
     it('forwards the caller transaction to reserve store operations and returns the quota key', async () => {
       const { service, store } = makePremiumService();
-      const tx = { name: 'caller transaction' };
+      const tx = makeNoLineageTx();
       const now = new Date('2026-06-16T10:00:00.000Z');
 
       const key = await service.reserve(
@@ -363,7 +375,7 @@ describe('QuotaService', () => {
 
     it('forwards the caller transaction when releasing a rejected reservation', async () => {
       const { service, store } = makePremiumService();
-      const tx = { name: 'caller transaction' };
+      const tx = makeNoLineageTx();
       const now = new Date('2026-06-16T10:00:00.000Z');
 
       // Fill the tier's allowance exactly, whatever it is currently
@@ -551,7 +563,13 @@ describe('QuotaService', () => {
       const now = new Date('2026-06-16T00:00:00Z');
       await service.checkAndReserve({ userId: 'u1' }, 'story', now, 'UTC');
 
-      expect(execute).not.toHaveBeenCalled();
+      // 'story' is entitlement-scoped (QUOTA_OWNER), so the ONE call here is
+      // the lineage probe, which is deliberately independent of
+      // QUOTA_SUBJECT_KEYS_ENABLED (see the design-doc comment on
+      // `writeKey`). This mock's row has no lineage to resolve, so the flag
+      // still fully governs the LEGACY user-subject dual-read: it is never
+      // consulted a second time, and the write lands on the legacy key.
+      expect(execute).toHaveBeenCalledTimes(1);
       expect(store.incr).toHaveBeenCalledWith('quota:u1:story:20260616');
     });
 
@@ -649,6 +667,162 @@ describe('QuotaService', () => {
         `quota:${SUBJECT_ID}:story:20260616`,
         {},
       );
+    });
+  });
+
+  // Entitlement-scoped quota ownership (design doc:
+  // docs/specs/planning/entitlement-quota-ownership/entitlement-quota-ownership-2026-09-29-brainstorm.md).
+  // `story`/`affirmation_regen`/`rectification-monthly`/`conversation-daily`
+  // are all Pro benefits (QUOTA_OWNER), so their counters key on the
+  // `subscription_lineages.id` the caller currently owns, not on `userId` —
+  // this is what stops "consume quota -> delete -> new account -> restore
+  // the same purchase -> fresh quota".
+  describe('entitlement-scoped counters (QUOTA_OWNER)', () => {
+    const LINEAGE_ID = '22222222-2222-2222-2222-222222222222';
+    const OTHER_LINEAGE_ID = '33333333-3333-3333-3333-333333333333';
+
+    // `lineageId: undefined` means "owns no lineage" (the raw SQL resolves
+    // no row). `legacySubjectId` feeds the pre-existing `users.quota_subject_id`
+    // fallback so the two lookups can be told apart even though both go
+    // through the same mocked `execute`.
+    const makeEntitlementService = (
+      opts: {
+        lineageId?: string | null;
+        legacySubjectId?: string | null;
+        subjectKeysEnabled?: boolean;
+      } = {},
+    ) => {
+      const store = makeStore();
+      const entitlement: jest.Mocked<EntitlementReader> = {
+        isPremium: jest.fn().mockResolvedValue(true),
+        getTier: jest.fn().mockResolvedValue('pro'),
+        invalidate: jest.fn(),
+      };
+      const execute = jest.fn(async (sql: string) => {
+        if (sql.includes('subscription_lineages')) {
+          const id = opts.lineageId ?? null;
+          return id ? [{ id }] : [];
+        }
+        return [{ quota_subject_id: opts.legacySubjectId ?? null }];
+      });
+      const em = { getConnection: () => ({ execute }) };
+      const config = {
+        quota: { subjectKeysEnabled: opts.subjectKeysEnabled ?? false },
+      };
+      return {
+        store,
+        execute,
+        service: new QuotaService(store, entitlement, em, config),
+      };
+    };
+
+    it('keys the reservation on the owned lineage id, not the userId', async () => {
+      const { store, service } = makeEntitlementService({
+        lineageId: LINEAGE_ID,
+      });
+      const now = new Date('2026-06-16T00:00:00Z');
+
+      await service.checkAndReserve({ userId: 'u1' }, 'story', now, 'UTC');
+
+      const key = service.periodKey(LINEAGE_ID, 'story', now, 'UTC');
+      expect(key).toBe(`quota:${LINEAGE_ID}:story:20260616`);
+      expect(store.counters.get(key)).toBe(1);
+      expect(store.counters.has('quota:u1:story:20260616')).toBe(false);
+    });
+
+    it('resolves the owned lineage with a deterministic, ascending-id-ordered, single-row query', async () => {
+      const { execute, service } = makeEntitlementService({
+        lineageId: LINEAGE_ID,
+      });
+      const now = new Date('2026-06-16T00:00:00Z');
+
+      await service.checkAndReserve({ userId: 'u1' }, 'story', now, 'UTC');
+
+      const lineageCall = execute.mock.calls.find(([sql]) =>
+        sql.includes('subscription_lineages'),
+      );
+      expect(lineageCall).toBeDefined();
+      const [sql, params] = lineageCall as [string, unknown[]];
+      expect(sql.toLowerCase()).toContain('order by id');
+      expect(sql.toLowerCase()).toContain('limit 1');
+      expect(params).toEqual(['u1']);
+    });
+
+    it('a user owning no lineage falls back to the user-subject/legacy key (Free path still works)', async () => {
+      const { store, service } = makeEntitlementService({
+        lineageId: null,
+        subjectKeysEnabled: false,
+      });
+      const now = new Date('2026-06-16T00:00:00Z');
+
+      await service.checkAndReserve({ userId: 'u1' }, 'story', now, 'UTC');
+
+      const key = service.periodKey('u1', 'story', now, 'UTC');
+      expect(key).toBe('quota:u1:story:20260616');
+      expect(store.counters.get(key)).toBe(1);
+    });
+
+    it('remaining() reads the same key the write path targets (no read/write key divergence)', async () => {
+      const { store, service } = makeEntitlementService({
+        lineageId: LINEAGE_ID,
+      });
+      const now = new Date('2026-06-16T00:00:00Z');
+
+      // Usage recorded under the legacy userId key must NOT be what
+      // `remaining()` reports once this taskType is entitlement-scoped.
+      store.counters.set('quota:u1:story:20260616', 99);
+      store.counters.set(`quota:${LINEAGE_ID}:story:20260616`, 1);
+
+      const result = await service.remaining(
+        { userId: 'u1' },
+        'story',
+        now,
+        'UTC',
+      );
+
+      expect(result).toEqual({ remaining: 0, limit: 1 });
+    });
+
+    it('a refund decrements the stored key verbatim, even if the owner changed after the reservation', async () => {
+      const { store, service, execute } = makeEntitlementService({
+        lineageId: LINEAGE_ID,
+      });
+      const now = new Date('2026-06-16T00:00:00Z');
+
+      await service.checkAndReserve({ userId: 'u1' }, 'story', now, 'UTC');
+      const key = service.periodKey(LINEAGE_ID, 'story', now, 'UTC');
+      expect(store.counters.get(key)).toBe(1);
+
+      // Simulate the lineage's ownership moving on before the refund runs —
+      // the refund must still decrement the ORIGINAL key, never re-derive one.
+      execute.mockImplementation(async (sql: string) =>
+        sql.includes('subscription_lineages')
+          ? [{ id: OTHER_LINEAGE_ID }]
+          : [{ quota_subject_id: null }],
+      );
+
+      await service.refundByKey(
+        { userId: 'u1', taskType: 'story', quotaKey: key },
+        {} as never,
+      );
+
+      expect(store.decr).toHaveBeenCalledWith(key, {});
+      expect(store.counters.get(key)).toBe(0);
+      expect(
+        store.counters.get(`quota:${OTHER_LINEAGE_ID}:story:20260616`),
+      ).toBe(undefined);
+    });
+
+    it('keeps exactly 4 colon-separated segments with the bucket as the 4th (QuotaCleanupTask split_part compatibility)', async () => {
+      const { service } = makeEntitlementService({ lineageId: LINEAGE_ID });
+      const now = new Date('2026-06-16T00:00:00Z');
+
+      await service.checkAndReserve({ userId: 'u1' }, 'story', now, 'UTC');
+      const key = service.periodKey(LINEAGE_ID, 'story', now, 'UTC');
+
+      const segments = key.split(':');
+      expect(segments).toHaveLength(4);
+      expect(segments[3]).toBe('20260616');
     });
   });
 });

@@ -262,6 +262,31 @@ describe('GoogleAdapter', () => {
       expect(result).not.toHaveProperty('rawReceipt');
     });
 
+    it('records a null ownership type — Google has no Family Sharing equivalent (C5)', async () => {
+      subscriptionsV2Get.mockResolvedValue({
+        data: {
+          subscriptionState: 'SUBSCRIPTION_STATE_ACTIVE',
+          startTime: '2026-09-01T00:00:00.000Z',
+          latestOrderId: 'GPA.1234-5678',
+          lineItems: [
+            {
+              productId: 'com.geniport.lifelight.monthly',
+              expiryTime: '2026-10-01T00:00:00.000Z',
+              latestSuccessfulOrderId: 'GPA.1234-5678',
+              autoRenewingPlan: { autoRenewEnabled: true },
+            },
+          ],
+        },
+      });
+
+      const result = await adapter.verifyStorePurchase({
+        receiptData: 'current-verified-token',
+        productRef: 'com.geniport.lifelight.monthly',
+      });
+
+      expect(result.inAppOwnershipType).toBeNull();
+    });
+
     it('rejects mismatched and unapproved Store product IDs', async () => {
       subscriptionsV2Get.mockResolvedValue({
         data: {

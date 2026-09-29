@@ -6598,7 +6598,7 @@
           "name": "subscription_google_token_aliases_seen_at_check",
           "expression": "last_seen_at >= first_seen_at",
           "definition": "CHECK ((last_seen_at >= first_seen_at))",
-          "columnName": "first_seen_at"
+          "columnName": "last_seen_at"
         }
       ],
       "triggers": [],
@@ -6926,7 +6926,7 @@
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
-          "nullable": false,
+          "nullable": true,
           "unique": false,
           "length": null,
           "precision": null,
@@ -6974,8 +6974,8 @@
       "checks": [
         {
           "name": "subscription_ownership_events_type_users_check",
-          "expression": "((event_type = 'initial_claim'::text) AND (from_user_id IS NULL)) OR ((event_type = 'ownership_transfer'::text) AND (from_user_id IS NOT NULL) AND (from_user_id <> to_user_id))",
-          "definition": "CHECK ((((event_type = 'initial_claim'::text) AND (from_user_id IS NULL)) OR ((event_type = 'ownership_transfer'::text) AND (from_user_id IS NOT NULL) AND (from_user_id <> to_user_id))))",
+          "expression": "((event_type = 'initial_claim'::text) AND (from_user_id IS NULL)) OR ((event_type = 'ownership_transfer'::text) AND (from_user_id IS NOT NULL) AND (from_user_id <> to_user_id)) OR ((event_type = 'manual_release'::text) AND (from_user_id IS NOT NULL) AND (to_user_id IS NULL))",
+          "definition": "CHECK ((((event_type = 'initial_claim'::text) AND (from_user_id IS NULL)) OR ((event_type = 'ownership_transfer'::text) AND (from_user_id IS NOT NULL) AND (from_user_id <> to_user_id)) OR ((event_type = 'manual_release'::text) AND (from_user_id IS NOT NULL) AND (to_user_id IS NULL))))",
           "columnName": "to_user_id"
         }
       ],
@@ -7235,6 +7235,23 @@
           "collation": null,
           "enumItems": [],
           "mappedType": "uuid"
+        },
+        "in_app_ownership_type": {
+          "name": "in_app_ownership_type",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
         },
         "latest_transaction_id": {
           "name": "latest_transaction_id",
@@ -8125,19 +8142,19 @@
           "name": "subscriptions_pending_product_effective_at_check",
           "expression": "(lineage_id IS NULL) OR ((pending_product_id IS NULL) AND (pending_effective_at IS NULL)) OR ((pending_product_id IS NOT NULL) AND (pending_effective_at IS NOT NULL) AND ((pending_product_id = 'com.geniport.lifelight.monthly'::text) OR (pending_product_id = 'com.geniport.lifelight.annual'::text)))",
           "definition": "CHECK (((lineage_id IS NULL) OR ((pending_product_id IS NULL) AND (pending_effective_at IS NULL)) OR ((pending_product_id IS NOT NULL) AND (pending_effective_at IS NOT NULL) AND ((pending_product_id = 'com.geniport.lifelight.monthly'::text) OR (pending_product_id = 'com.geniport.lifelight.annual'::text)))))",
-          "columnName": "pending_product_id"
+          "columnName": "pending_effective_at"
         },
         {
           "name": "subscriptions_store_product_period_check",
           "expression": "(lineage_id IS NULL) OR ((current_product_id IS NOT NULL) AND (billing_period IS NOT NULL) AND (((current_product_id = 'com.geniport.lifelight.monthly'::text) AND (billing_period = 'monthly'::text)) OR ((current_product_id = 'com.geniport.lifelight.annual'::text) AND (billing_period = 'yearly'::text))))",
           "definition": "CHECK (((lineage_id IS NULL) OR ((current_product_id IS NOT NULL) AND (billing_period IS NOT NULL) AND (((current_product_id = 'com.geniport.lifelight.monthly'::text) AND (billing_period = 'monthly'::text)) OR ((current_product_id = 'com.geniport.lifelight.annual'::text) AND (billing_period = 'yearly'::text))))))",
-          "columnName": "current_product_id"
+          "columnName": "lineage_id"
         },
         {
           "name": "subscriptions_store_snapshot_check",
           "expression": "lineage_id IS NULL) OR ((latest_transaction_id IS NOT NULL) AND (store_snapshot_id IS NOT NULL) AND (store_snapshot_hash IS NOT NULL) AND ((((provider = 'apple'::text) AND store_snapshot_at IS NOT NULL)) OR (((provider = 'google'::text) AND (store_snapshot_at IS NULL))))",
           "definition": "CHECK (((lineage_id IS NULL) OR ((latest_transaction_id IS NOT NULL) AND (store_snapshot_id IS NOT NULL) AND (store_snapshot_hash IS NOT NULL) AND ((((provider)::text = 'apple'::text) AND (store_snapshot_at IS NOT NULL)) OR (((provider)::text = 'google'::text) AND (store_snapshot_at IS NULL))))))",
-          "columnName": "latest_transaction_id"
+          "columnName": "store_snapshot_hash"
         }
       ],
       "triggers": [],
@@ -8154,6 +8171,167 @@
             "provider"
           ],
           "referencedTableName": "public.subscription_lineages"
+        }
+      },
+      "comment": null
+    },
+    {
+      "name": "synastry_entitlement_balances",
+      "schema": "public",
+      "columns": {
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "initial_grant_at": {
+          "name": "initial_grant_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "last_topup_at": {
+          "name": "last_topup_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "lineage_id": {
+          "name": "lineage_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "paid_turns_consumed": {
+          "name": "paid_turns_consumed",
+          "type": "int",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "0",
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "paid_turns_granted": {
+          "name": "paid_turns_granted",
+          "type": "int",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "0",
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        }
+      },
+      "indexes": [
+        {
+          "columnNames": [
+            "lineage_id"
+          ],
+          "composite": false,
+          "constraint": true,
+          "keyName": "synastry_entitlement_balances_pkey",
+          "primary": true,
+          "unique": true
+        }
+      ],
+      "checks": [
+        {
+          "name": "synastry_entitlement_balances_consumed_check",
+          "expression": "(paid_turns_consumed >= 0) AND (paid_turns_granted >= 0) AND (paid_turns_consumed <= paid_turns_granted)",
+          "definition": "CHECK (((paid_turns_consumed >= 0) AND (paid_turns_granted >= 0) AND (paid_turns_consumed <= paid_turns_granted)))",
+          "columnName": "paid_turns_granted"
+        }
+      ],
+      "triggers": [],
+      "foreignKeys": {
+        "synastry_entitlement_balances_lineage_id_foreign": {
+          "columnNames": [
+            "lineage_id"
+          ],
+          "constraintName": "synastry_entitlement_balances_lineage_id_foreign",
+          "localTableName": "public.synastry_entitlement_balances",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "referencedTableName": "public.subscription_lineages",
+          "deleteRule": "restrict"
         }
       },
       "comment": null
@@ -8935,6 +9113,23 @@
           "enumItems": [],
           "mappedType": "string"
         },
+        "paid_turn": {
+          "name": "paid_turn",
+          "type": "boolean",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "false",
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "boolean"
+        },
         "profile_id": {
           "name": "profile_id",
           "type": "uuid",
@@ -9208,6 +9403,23 @@
           "enumItems": [],
           "mappedType": "datetime"
         },
+        "free_turns_remaining": {
+          "name": "free_turns_remaining",
+          "type": "int",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "0",
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
         "id": {
           "name": "id",
           "type": "uuid",
@@ -9225,42 +9437,8 @@
           "enumItems": [],
           "mappedType": "uuid"
         },
-        "last_topup_at": {
-          "name": "last_topup_at",
-          "type": "timestamptz(6)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": 6,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "collation": null,
-          "enumItems": [],
-          "mappedType": "datetime"
-        },
         "profiles_used": {
           "name": "profiles_used",
-          "type": "int",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": "0",
-          "comment": null,
-          "collation": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "turns_remaining": {
-          "name": "turns_remaining",
           "type": "int",
           "unsigned": false,
           "autoincrement": false,

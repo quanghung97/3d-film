@@ -20,7 +20,6 @@ import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/widgets/home_transit_card.dart';
 import 'package:lifelight/presentation/nav_home/widgets/home_transit_card_placeholder.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_detail_bottom_sheet.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_detail_reading.dart';
 import 'package:lifelight/presentation/nav_home/widgets/home_transit_ribbon.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 import 'package:lifelight/shared/extensions/num_extensions.dart';
@@ -28,9 +27,8 @@ import 'package:lifelight/shared/extensions/num_extensions.dart';
 /// The ribbon heading and today's transit rows (Figma `847:8514` →
 /// `166:291`), filled from the panchanga feed.
 ///
-/// The feed carries positions and occurrence timestamps but no prose, so each
-/// row's reading line is a fixed phrase chosen by event type and its trailing
-/// time is formatted against the device locale.
+/// Cards summarize the feed facts with localized labels. The detail sheet uses
+/// the partner's Markdown description, when supplied, for its main content.
 class HomeTransitOverview extends StatelessWidget {
   const HomeTransitOverview({required this.mode, super.key});
 
@@ -44,6 +42,7 @@ class HomeTransitOverview extends StatelessWidget {
     final displayMode = context.appThemeAssets.mode;
 
     return BlocBuilder<HomeTransitBloc, HomeTransitState>(
+      buildWhen: (previous, current) => previous != current,
       builder: (context, state) {
         return Column(
           children: [
@@ -97,13 +96,13 @@ class HomeTransitOverview extends StatelessWidget {
                   timing: event.timing(locale: Localizations.localeOf(context)),
                   onTap: () => AppBottomSheet.show<void>(
                     context: context,
+                    constraints: const BoxConstraints(),
                     builder: (sheetContext) => TransitDetailBottomSheet(
                       event: event,
                       title: l10n.homeTransitTitle(
                         event.planet.displayName(l10n, mode: displayMode),
                         event.positionIn(l10n, displayMode),
                       ),
-                      summary: event.detailSummary(l10n, displayMode),
                       timing: event.timing(
                         locale: Localizations.localeOf(context),
                       ),
@@ -140,6 +139,7 @@ class HomeTransitOverview extends StatelessWidget {
                   ),
                   onTap: () => AppBottomSheet.show<void>(
                     context: context,
+                    constraints: const BoxConstraints(),
                     builder: (sheetContext) => TransitDetailBottomSheet(
                       aspect: aspect,
                       title: aspect.title(
@@ -147,7 +147,6 @@ class HomeTransitOverview extends StatelessWidget {
                         displayMode,
                         locale: Localizations.localeOf(context),
                       ),
-                      summary: aspect.positions(l10n, displayMode),
                       timing: aspect.timing(
                         l10n,
                         displayMode,

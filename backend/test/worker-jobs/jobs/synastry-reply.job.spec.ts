@@ -121,7 +121,7 @@ describe('SynastryReplyJob', () => {
     ).not.toContain('Hello world');
   });
 
-  it('sends personaId mapped from the user\'s interpretation style, mode/language unchanged', async () => {
+  it("sends personaId mapped from the user's interpretation style, mode/language unchanged", async () => {
     const turn: any = {
       id: 't1',
       userId: 'u1',
@@ -187,9 +187,7 @@ describe('SynastryReplyJob', () => {
         compatibilityNarrative: jest
           .fn()
           .mockReturnValue(
-            narrativeStream([
-              { kind: 'text_delta', event: { content: 'Hi' } },
-            ]),
+            narrativeStream([{ kind: 'text_delta', event: { content: 'Hi' } }]),
           ),
       };
 
@@ -228,7 +226,7 @@ describe('SynastryReplyJob', () => {
     );
   });
 
-  it('clamps a Free-tier user\'s length preference to BRIEF at generate-time (HIGH-11 mirror)', async () => {
+  it("clamps a Free-tier user's length preference to BRIEF at generate-time (HIGH-11 mirror)", async () => {
     const turn: any = {
       id: 't1',
       userId: 'u1',

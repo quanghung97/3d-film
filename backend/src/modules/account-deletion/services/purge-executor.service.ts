@@ -258,6 +258,15 @@ export class PurgeExecutorService {
    * one way and verified another.
    */
   private predicateFor(entry: DataDispositionEntry): string | null {
+    // Located by subject-set membership rather than a FK walk — the registry
+    // states this one in prose, so it gets the same dedicated predicate as
+    // ResidueCheckerService.countFor rather than the JOIN_PATH parser below.
+    if (entry.table === 'quota_subject_merges') {
+      return (
+        '"losing_subject_id" IN (SELECT "quota_subject_id" FROM "users" WHERE "id" = ?)' +
+        ' OR "surviving_subject_id" IN (SELECT "quota_subject_id" FROM "users" WHERE "id" = ?)'
+      );
+    }
     switch (entry.locatedBy.kind) {
       case LocatedByKind.DIRECT_COLUMN:
         return `"${entry.locatedBy.detail}" = ?`;

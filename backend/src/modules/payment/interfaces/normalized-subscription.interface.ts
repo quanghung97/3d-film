@@ -40,6 +40,12 @@ export interface VerifiedStoreSubscription {
   revokedAt: Date | null;
   revocationReason: string | null;
   isTrial: boolean;
+  /**
+   * Apple's `inAppOwnershipType` on the decoded transaction ('PURCHASED' |
+   * 'FAMILY_SHARED'). Google: null — Google Play has no equivalent concept.
+   * Audit-only (C5): never returned from any API response.
+   */
+  inAppOwnershipType: string | null;
   googleTokenAliases?: Array<{
     purchaseToken: string;
     isCurrent: boolean;

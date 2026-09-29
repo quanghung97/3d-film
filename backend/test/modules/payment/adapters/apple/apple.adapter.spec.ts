@@ -322,6 +322,75 @@ describe('AppleAdapter', () => {
       expect(result.storeSnapshotHash).toHaveLength(64);
     });
 
+    it('records a FAMILY_SHARED ownership type on the snapshot (C5)', async () => {
+      verifyAndDecodeTransaction.mockResolvedValue({
+        originalTransactionId: 'orig-tx-1',
+        transactionId: 'direct-tx-1',
+        productId: 'com.geniport.lifelight.monthly',
+        purchaseDate: Date.UTC(2026, 8, 12),
+        signedDate: Date.UTC(2026, 8, 12),
+        expiresDate: Date.UTC(2026, 9, 12),
+        inAppOwnershipType: 'FAMILY_SHARED',
+      });
+
+      const result = await adapter.verifyStorePurchase({
+        receiptData: 'direct-transaction-jws',
+        productRef: 'com.geniport.lifelight.monthly',
+      });
+
+      expect(result.inAppOwnershipType).toBe('FAMILY_SHARED');
+    });
+
+    it('records a PURCHASED ownership type on the snapshot', async () => {
+      verifyAndDecodeTransaction.mockResolvedValue({
+        originalTransactionId: 'orig-tx-1',
+        transactionId: 'direct-tx-1',
+        productId: 'com.geniport.lifelight.monthly',
+        purchaseDate: Date.UTC(2026, 8, 12),
+        signedDate: Date.UTC(2026, 8, 12),
+        expiresDate: Date.UTC(2026, 9, 12),
+        inAppOwnershipType: 'PURCHASED',
+      });
+
+      const result = await adapter.verifyStorePurchase({
+        receiptData: 'direct-transaction-jws',
+        productRef: 'com.geniport.lifelight.monthly',
+      });
+
+      expect(result.inAppOwnershipType).toBe('PURCHASED');
+    });
+
+    it('does not change the replay-idempotency hash when ownership type differs (C5)', async () => {
+      const baseTransaction = {
+        originalTransactionId: 'orig-tx-1',
+        transactionId: 'direct-tx-1',
+        productId: 'com.geniport.lifelight.monthly',
+        purchaseDate: Date.UTC(2026, 8, 12),
+        signedDate: Date.UTC(2026, 8, 12),
+        expiresDate: Date.UTC(2026, 9, 12),
+      };
+
+      verifyAndDecodeTransaction.mockResolvedValue({
+        ...baseTransaction,
+        inAppOwnershipType: 'PURCHASED',
+      });
+      const purchased = await adapter.verifyStorePurchase({
+        receiptData: 'direct-transaction-jws',
+        productRef: 'com.geniport.lifelight.monthly',
+      });
+
+      verifyAndDecodeTransaction.mockResolvedValue({
+        ...baseTransaction,
+        inAppOwnershipType: 'FAMILY_SHARED',
+      });
+      const familyShared = await adapter.verifyStorePurchase({
+        receiptData: 'direct-transaction-jws',
+        productRef: 'com.geniport.lifelight.monthly',
+      });
+
+      expect(familyShared.storeSnapshotHash).toBe(purchased.storeSnapshotHash);
+    });
+
     it('reports expired for a transaction past its expiry date', async () => {
       verifyAndDecodeTransaction.mockResolvedValue({
         originalTransactionId: 'orig-tx-1',
@@ -540,6 +609,40 @@ describe('AppleAdapter', () => {
 
       expect(event.providerSubscriptionId).toBe('');
       expect(verifyAndDecodeTransaction).not.toHaveBeenCalled();
+    });
+
+    it('records the FAMILY_SHARED ownership type on the webhook verifiedSnapshot (C5)', async () => {
+      const now = Date.UTC(2026, 8, 12);
+      verifyAndDecodeNotification.mockResolvedValue({
+        notificationType: 'SUBSCRIBED',
+        notificationUUID: 'uuid-family-shared',
+        signedDate: now,
+        data: {
+          signedTransactionInfo: 'signed-tx',
+          signedRenewalInfo: 'signed-renewal',
+          status: 1, // Status.ACTIVE
+        },
+      });
+      verifyAndDecodeTransaction.mockResolvedValue({
+        originalTransactionId: 'orig-tx-1',
+        transactionId: 'server-tx-1',
+        productId: 'com.geniport.lifelight.monthly',
+        purchaseDate: now - 1000,
+        signedDate: now,
+        expiresDate: now + 30 * 24 * 60 * 60 * 1000,
+        inAppOwnershipType: 'FAMILY_SHARED',
+      });
+      verifyAndDecodeRenewalInfo.mockResolvedValue({
+        autoRenewStatus: 1,
+        signedDate: now,
+      });
+
+      const event = await adapter.parseWebhook({
+        body: JSON.stringify({ signedPayload: 'signed.jws' }),
+        headers: {},
+      });
+
+      expect(event.verifiedSnapshot.inAppOwnershipType).toBe('FAMILY_SHARED');
     });
 
     it('builds a verifiedSnapshot from the transaction + renewal info Apple already sent', async () => {

@@ -64,6 +64,29 @@ const QUOTA_PERIOD: Record<QuotaTaskType, QuotaPeriod> = {
   'conversation-daily': 'daily',
 };
 
+/**
+ * Which identity a task type's counter is scoped to (entitlement-quota-
+ * ownership design doc §3, "The classification"):
+ *
+ * - `'entitlement'` — the allowance exists BECAUSE OF the subscription. The
+ *   counter must key on the entitling `subscription_lineages.id`
+ *   (entitlementId), not on `userId`, so it survives "delete account ->
+ *   register a different identity -> restore the same purchase" instead of
+ *   resetting.
+ * - `'user'` — the allowance would exist for a Free account too, or it is a
+ *   safety/security counter. Keys on the user subject exactly as before.
+ *
+ * All four current task types are Pro-only benefits, so all four map to
+ * `'entitlement'` today; the union exists so a future Free-tier daily/
+ * monthly counter can opt out.
+ */
+const QUOTA_OWNER: Record<QuotaTaskType, 'user' | 'entitlement'> = {
+  affirmation_regen: 'entitlement',
+  story: 'entitlement',
+  'rectification-monthly': 'entitlement',
+  'conversation-daily': 'entitlement',
+};
+
 interface TierLimits {
   free: number;
   premium: number;
@@ -253,10 +276,71 @@ export class QuotaService implements QuotaReader {
   }
 
   /**
-   * The key a WRITE (incr/decr) targets: the quota subject's key once
-   * `QUOTA_SUBJECT_KEYS_ENABLED` and the user has a resolved subject, the
-   * legacy `quota:{userId}:...` key otherwise (database reference M2,
-   * "Dual-read" — writes go to the subject key only).
+   * The id of the `subscription_lineages` row this user currently owns, or
+   * null if they own none (a Free user, or an account whose lineage was
+   * detached by deletion/never claimed one). Raw SQL, not the ORM, for the
+   * same reason as `lookupSubjectId`: `common/quota` must not import
+   * `payment` module entities (would invert the common -> module dependency
+   * direction).
+   *
+   * Deliberately does NOT filter on `subscriptions.is_entitling`: this
+   * resolves WHICH counter row a reservation lands in, not WHETHER the user
+   * is authorized to reserve at all — `limitFor` (via
+   * `EntitlementReader.getTier`) is the authorization check, and every
+   * entitlement-scoped task type has a Free limit of 0, so a non-entitled
+   * caller is rejected in `reserveSlot` before this is ever reached. Adding
+   * an `is_entitling` join would also fragment one lineage's counter across
+   * a transient entitlement lapse (grace period, billing retry) even though
+   * the same purchase stays owned throughout — ownership, not current
+   * entitlement status, is the stable identity this key needs.
+   *
+   * Tie-break `order by id` ascending, `limit 1`: deterministic if an
+   * account somehow owns two lineages (design doc §3, "Worked example").
+   */
+  private async lookupEntitlementSubjectId(
+    userId: string,
+    transaction?: QuotaTransaction,
+  ): Promise<string | null> {
+    const em = transaction ?? this.em;
+    if (!em) return null;
+    const sql =
+      'select id from subscription_lineages where current_owner_user_id = ? order by id limit 1';
+
+    // See the identical narrowing comment in `lookupSubjectId` — the two
+    // EntityManager flavours' `execute` overload sets don't unify.
+    type Row = { id: string };
+    const connection = em.getConnection() as {
+      execute(
+        query: string,
+        params?: unknown[],
+        method?: 'all' | 'get' | 'run',
+        ctx?: unknown,
+      ): Promise<Row[]>;
+    };
+
+    const rows: Row[] = transaction
+      ? await connection.execute(
+          sql,
+          [userId],
+          'all',
+          transaction.getTransactionContext(),
+        )
+      : await connection.execute(sql, [userId]);
+    return rows[0]?.id ?? null;
+  }
+
+  /**
+   * The key a WRITE (incr/decr) targets.
+   *
+   * Entitlement-scoped task types (`QUOTA_OWNER`) resolve the owned lineage
+   * first, UNCONDITIONALLY — independent of `QUOTA_SUBJECT_KEYS_ENABLED`.
+   * That flag governs only the pre-existing user-subject migration path
+   * (legacy `userId` key -> `quota_subject_id` key); entitlement keying is a
+   * new, correct-by-construction path, not a migration of those keys, so it
+   * does not need the flag (design doc §"Implementation order", the
+   * recommended option). When the caller owns no lineage (a Free user
+   * consuming a Free allowance), it falls through to that existing
+   * user-subject behavior unchanged.
    */
   private async writeKey(
     userId: string,
@@ -265,6 +349,13 @@ export class QuotaService implements QuotaReader {
     tz: string,
     transaction?: QuotaTransaction,
   ): Promise<string> {
+    if (QUOTA_OWNER[taskType] === 'entitlement') {
+      const lineageId = await this.lookupEntitlementSubjectId(
+        userId,
+        transaction,
+      );
+      if (lineageId) return this.periodKey(lineageId, taskType, now, tz);
+    }
     if (!this.subjectKeysEnabled())
       return this.periodKey(userId, taskType, now, tz);
     const subjectId = await this.lookupSubjectId(userId, transaction);
@@ -416,6 +507,18 @@ export class QuotaService implements QuotaReader {
     const legacyKey = this.periodKey(user.userId, taskType, now, tz);
 
     let used: number;
+    if (QUOTA_OWNER[taskType] === 'entitlement') {
+      // Mirror `writeKey`: resolve the owned lineage first, unconditionally,
+      // so a read never diverges from where the write landed.
+      const lineageId = await this.lookupEntitlementSubjectId(user.userId);
+      if (lineageId) {
+        used = await this.store.get(
+          this.periodKey(lineageId, taskType, now, tz),
+        );
+        return { remaining: Math.max(0, limit - used), limit };
+      }
+    }
+
     if (this.subjectKeysEnabled()) {
       // Dual-read (database reference M2): the subject key first, falling
       // back to the legacy user key — writes only ever go to the subject

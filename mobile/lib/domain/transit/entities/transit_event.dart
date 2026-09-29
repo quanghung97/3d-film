@@ -46,9 +46,8 @@ enum TransitEventType {
 ///
 /// Mirrors the backend's `PanchangaEvent`
 /// (`backend/src/modules/vedic/interfaces/vedic-rest.interface.ts`), reduced
-/// to what a Home row shows. The feed carries positions and an occurrence time
-/// only — no prose — so the reading line beside each row is composed from
-/// these facts at the presentation layer rather than read off the wire.
+/// to what Home shows. The feed carries positions and an occurrence time for
+/// the row, plus an optional Markdown description for the detail sheet.
 @freezed
 abstract class TransitEvent with _$TransitEvent {
   const factory TransitEvent({
@@ -81,5 +80,8 @@ abstract class TransitEvent with _$TransitEvent {
 
     /// Vedic pada or Western mansion quarter after the event, if supplied.
     int? division,
+
+    /// Optional Markdown description supplied by the transit feed.
+    String? description,
   }) = _TransitEvent;
 }

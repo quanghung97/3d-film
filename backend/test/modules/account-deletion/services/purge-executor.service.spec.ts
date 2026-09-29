@@ -34,6 +34,7 @@ describe('PurgeExecutorService.purge', () => {
   function buildEm(request: unknown = undefined) {
     const phaseLog: string[] = [];
     const deletedTables: string[] = [];
+    const executed: { sql: string; params: unknown[] }[] = [];
     let usersDeleted = false;
 
     const row = request ?? {
@@ -47,7 +48,8 @@ describe('PurgeExecutorService.purge', () => {
       findOne: jest.fn(() => Promise.resolve(row)),
       flush: jest.fn(() => Promise.resolve()),
       getConnection: () => ({
-        execute: jest.fn((sql: string) => {
+        execute: jest.fn((sql: string, params: unknown[] = []) => {
+          executed.push({ sql, params });
           const match = /delete\s+from\s+"?([a-z_]+)"?/i.exec(sql);
           if (match) {
             deletedTables.push(match[1]);
@@ -75,6 +77,7 @@ describe('PurgeExecutorService.purge', () => {
       row,
       phaseLog,
       deletedTables,
+      executed,
       usersDeleted: () => usersDeleted,
     };
   }
@@ -230,6 +233,25 @@ describe('PurgeExecutorService.purge', () => {
     expect(residue.verify).not.toHaveBeenCalled();
   });
 
+  it("deletes quota_subject_merges rows for the deleted user's quota subject", async () => {
+    // The registry states this table's location in prose (subject-set
+    // membership), not a `col -> table.col` join path, so it must get its own
+    // resolvable predicate rather than falling through the join-path parser.
+    const { em, executed } = buildEm();
+    const service = await buildService(em);
+
+    await service.purge(REQUEST_ID);
+
+    const mergeDelete = executed.find((e) =>
+      /delete\s+from\s+"?quota_subject_merges"?/i.test(e.sql),
+    );
+    expect(mergeDelete).toBeDefined();
+    expect(mergeDelete!.sql).toMatch(/losing_subject_id/);
+    expect(mergeDelete!.sql).toMatch(/surviving_subject_id/);
+    expect(mergeDelete!.sql).toMatch(/quota_subject_id/);
+    expect(mergeDelete!.params).toEqual([USER_ID, USER_ID]);
+  });
+
   it('never touches a RETAIN table', async () => {
     const { em, deletedTables } = buildEm();
     const service = await buildService(em);
@@ -245,5 +267,119 @@ describe('PurgeExecutorService.purge', () => {
     ]) {
       expect(deletedTables).not.toContain(retained);
     }
+  });
+});
+
+/**
+ * End-to-end: a user who went through a quota-subject merge must still purge
+ * cleanly. Wires the REAL ResidueCheckerService (not mocked) behind the
+ * executor, backed by an EM double that models actual quota_subject_merges
+ * rows keyed by subject id — so this proves the delete and the residue check
+ * agree, not just that some SQL string was produced.
+ */
+describe('PurgeExecutorService.purge — quota subject merge', () => {
+  const USER_ID = 'user-uuid-1';
+  const OTHER_USER_ID = 'user-uuid-2';
+  const REQUEST_ID = 'request-uuid-1';
+  const USER_QUOTA_SUBJECT_ID = 'subject-uuid-1';
+  const OTHER_USER_QUOTA_SUBJECT_ID = 'subject-uuid-2';
+
+  it('purges the merge ledger and passes certification without touching another live account', async () => {
+    const quotaSubjectByUser: Record<string, string> = {
+      [USER_ID]: USER_QUOTA_SUBJECT_ID,
+      [OTHER_USER_ID]: OTHER_USER_QUOTA_SUBJECT_ID,
+    };
+    // One merge row belongs to this user's quota subject; the other belongs
+    // to an unrelated, still-live account's subject.
+    let mergeRows = [
+      {
+        losing_subject_id: 'retired-subject-a',
+        surviving_subject_id: USER_QUOTA_SUBJECT_ID,
+      },
+      {
+        losing_subject_id: 'retired-subject-b',
+        surviving_subject_id: OTHER_USER_QUOTA_SUBJECT_ID,
+      },
+    ];
+
+    const row = {
+      id: REQUEST_ID,
+      userId: USER_ID,
+      state: DeletionRequestState.PENDING,
+      attempts: 0,
+    };
+
+    const matchesSubject = (subjectId: string, userId: string) =>
+      quotaSubjectByUser[userId] === subjectId;
+
+    const execute = jest.fn((sql: string, params: unknown[] = []) => {
+      const isMergeLedgerSql = /quota_subject_merges/i.test(sql);
+      if (isMergeLedgerSql && /count\(/i.test(sql)) {
+        const [uid] = params;
+        const remaining = mergeRows.filter(
+          (r) =>
+            matchesSubject(r.losing_subject_id, uid as string) ||
+            matchesSubject(r.surviving_subject_id, uid as string),
+        );
+        return Promise.resolve([{ count: String(remaining.length) }]);
+      }
+      if (isMergeLedgerSql && /delete\s+from/i.test(sql)) {
+        const [uid] = params;
+        mergeRows = mergeRows.filter(
+          (r) =>
+            !matchesSubject(r.losing_subject_id, uid as string) &&
+            !matchesSubject(r.surviving_subject_id, uid as string),
+        );
+        return Promise.resolve([]);
+      }
+      if (/subject_unresolved/i.test(sql)) {
+        return Promise.resolve([{ count: '0' }]);
+      }
+      // Every other checked table: nothing left behind.
+      if (/count\(/i.test(sql)) {
+        return Promise.resolve([{ count: '0' }]);
+      }
+      return Promise.resolve([]);
+    });
+
+    const txEm = {
+      findOne: jest.fn(() => Promise.resolve(row)),
+      flush: jest.fn(() => Promise.resolve()),
+      getConnection: () => ({ execute }),
+      execute,
+    };
+    const em = {
+      transactional: jest.fn((cb: (tx: unknown) => unknown) => cb(txEm)),
+      findOne: txEm.findOne,
+      flush: txEm.flush,
+      getConnection: txEm.getConnection,
+      execute,
+    };
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        PurgeExecutorService,
+        ResidueCheckerService,
+        { provide: EntityManager, useValue: em },
+        {
+          provide: 'APP_CONFIG',
+          useValue: { accountDeletion: { purgeEnabled: true } },
+        },
+        ...mockPinoLoggers('PurgeExecutorService', 'ResidueCheckerService'),
+      ],
+    }).compile();
+    const service = moduleRef.get(PurgeExecutorService);
+
+    await expect(service.purge(REQUEST_ID)).resolves.toBeUndefined();
+
+    expect(row.state).toBe(DeletionRequestState.PURGED);
+    // Only the deleted user's own merge row is gone — the other live
+    // account's ledger entry survives untouched.
+    expect(mergeRows).toEqual([
+      {
+        losing_subject_id: 'retired-subject-b',
+        surviving_subject_id: OTHER_USER_QUOTA_SUBJECT_ID,
+      },
+    ]);
   });
 });

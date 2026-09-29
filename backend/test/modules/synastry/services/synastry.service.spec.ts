@@ -11,9 +11,7 @@ import {
   SynastryTurnStatus,
   SynastryAstrologyMode,
 } from '@/modules/synastry/enums';
-import {
-  SYNASTRY_FREE_TURN_CAP,
-} from '@/modules/synastry/constants';
+import { SYNASTRY_FREE_TURN_CAP } from '@/modules/synastry/constants';
 
 function makeEm(overrides: Record<string, jest.Mock> = {}) {
   const em: any = {
@@ -75,11 +73,14 @@ describe('SynastryService', () => {
       }),
     };
     wallet = {
-      spend: jest.fn().mockResolvedValue({ id: 'w1', turnsRemaining: 0 }),
+      spend: jest
+        .fn()
+        .mockResolvedValue({ wallet: { id: 'w1' }, paidTurn: false }),
       isPremiumTier: jest.fn().mockResolvedValue(true),
       reserveProfileSlot: jest.fn().mockResolvedValue(undefined),
       ensureWallet: jest.fn().mockResolvedValue({ id: 'w1' }),
       refund: jest.fn(),
+      refundSpend: jest.fn().mockResolvedValue(undefined),
     };
     jobDispatcher = { dispatch: jest.fn().mockResolvedValue(undefined) };
     service = new SynastryService(em, identity, vedic, wallet, jobDispatcher);
@@ -154,6 +155,7 @@ describe('SynastryService', () => {
           profileId: 'p1',
           compatibilityId: 'comp-1',
           status: SynastryTurnStatus.PENDING,
+          paidTurn: false,
         }),
         expect.anything(),
       );
@@ -173,13 +175,21 @@ describe('SynastryService', () => {
         service.sendTurn('u1', { profileId: 'p1' }),
       ).rejects.toThrow();
       expect(wallet.spend).toHaveBeenCalled();
-      // refund: turnsRemaining incremented back on the wallet returned by spend
+      // refund: credits the bucket the spend drew from
+      expect(wallet.refundSpend).toHaveBeenCalledWith('u1', false);
       expect(em.remove).toHaveBeenCalled();
     });
 
+    it('dispatch failure refunds the PAID bucket when the spend drew from it', async () => {
+      wallet.spend.mockResolvedValue({ wallet: { id: 'w1' }, paidTurn: true });
+      jobDispatcher.dispatch.mockRejectedValue(new Error('SQS down'));
+      await expect(
+        service.sendTurn('u1', { profileId: 'p1' }),
+      ).rejects.toThrow();
+      expect(wallet.refundSpend).toHaveBeenCalledWith('u1', true);
+    });
+
     it('HIGH-20: refunds the spent turn when getOrHeal (chart resolution) fails', async () => {
-      const spentWallet = { id: 'w1', turnsRemaining: 0 };
-      wallet.spend.mockResolvedValue(spentWallet);
       identity.getOrHeal.mockRejectedValue(new Error('chart resolution down'));
 
       await expect(service.sendTurn('u1', { profileId: 'p1' })).rejects.toThrow(
@@ -187,8 +197,7 @@ describe('SynastryService', () => {
       );
 
       expect(wallet.spend).toHaveBeenCalledWith('u1');
-      expect(spentWallet.turnsRemaining).toBe(1);
-      expect(em.flush).toHaveBeenCalled();
+      expect(wallet.refundSpend).toHaveBeenCalledWith('u1', false);
       // No turn was ever persisted for the failed attempt.
       expect(em.create).not.toHaveBeenCalled();
       expect(jobDispatcher.dispatch).not.toHaveBeenCalled();
@@ -367,6 +376,18 @@ describe('SynastryService', () => {
 
       expect(wallet.spend).toHaveBeenCalledWith('u1');
       expect(vedic.createCompatibility).toHaveBeenCalled();
+    });
+
+    it('persists paidTurn: true when spend() drew from the paid bucket', async () => {
+      wallet.spend.mockResolvedValue({ wallet: { id: 'w1' }, paidTurn: true });
+
+      await service.sendTurn('u1', { profileId: 'p1' });
+
+      expect(em.create).toHaveBeenCalledWith(
+        SynastryTurn,
+        expect.objectContaining({ paidTurn: true }),
+        expect.anything(),
+      );
     });
   });
 
@@ -646,7 +667,7 @@ describe('SynastryService', () => {
           throw new AppException('QUOTA-001', 402);
         }
         remaining -= 1;
-        return { id: 'w1', turnsRemaining: remaining };
+        return { wallet: { id: 'w1' }, paidTurn: false };
       });
     });
 

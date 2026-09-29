@@ -89,6 +89,77 @@ class FakeTransitRepository implements ITransitRepository {
     ),
   ];
 
+  static final saturnMoonAspectDescription =
+      '''
+## Sao Thổ đang tác động đến Mặt Trăng
+
+**Sao Thổ** đang tạo một góc chiếu đến **Mặt Trăng natal** của bạn tại **Nhà 3**.
+
+> Đây là giai đoạn dễ khiến suy nghĩ trở nên nghiêm túc hơn, chậm hơn và có xu hướng tự kiểm điểm nhiều hơn bình thường.
+
+### Luận giải
+
+Mặt Trăng đại diện cho **cảm xúc, phản ứng bản năng và cảm giác an toàn**, trong khi Sao Thổ mang năng lượng của **kỷ luật, giới hạn và trách nhiệm**.
+
+Khi hai nguồn năng lượng này tương tác, bạn có thể cảm thấy:
+
+- Khó diễn đạt cảm xúc một cách tự nhiên.
+- Có xu hướng suy nghĩ nhiều trước khi nói.
+- Trách nhiệm liên quan đến học tập, giao tiếp hoặc người thân trở nên rõ ràng hơn.
+- Một số cuộc trò chuyện có thể khiến bạn phải nhìn lại cách mình phản ứng về mặt cảm xúc.
+
+### Trong lĩnh vực giao tiếp
+
+Vì transit này diễn ra tại **Nhà 3**, trọng tâm có thể rơi vào:
+
+- giao tiếp hằng ngày;
+- học tập và xử lý thông tin;
+- anh chị em hoặc những người ở gần;
+- các chuyến đi ngắn;
+- cách bạn diễn đạt suy nghĩ và cảm xúc.
+
+Bạn có thể thấy mình ít muốn nói hơn, nhưng những điều được nói ra trong giai đoạn này thường có trọng lượng hơn.
+
+### Góc nhìn Vệ Đà
+
+Trong cách đọc Vệ Đà, đây là một **Drishti của Sao Thổ lên Mặt Trăng**.
+
+**Tương đương phương Tây:** góc vuông${'  '}
+**Nguồn góc chiếu:** Parashara Drishti${'  '}
+**Thời điểm chính xác:** 29/09/2026, 14:35
+
+> Tên góc chiếu phương Tây ở đây chỉ là cách quy đổi để dễ hình dung, không phải góc được tính trực tiếp từ kinh độ hoàng đạo.
+
+### Gợi ý chiêm nghiệm
+
+Thay vì cố ép mình phải phản ứng ngay, hãy cho bản thân thêm thời gian để:
+
+1. Quan sát cảm xúc trước khi hành động.
+2. Viết ra điều bạn đang nghĩ nếu khó diễn đạt bằng lời.
+3. Phân biệt giữa **trách nhiệm thực tế** và **áp lực do chính mình tạo ra**.
+4. Tránh đưa ra kết luận lớn khi tâm trạng đang nặng nề.
+
+**Câu hỏi để tự nhìn lại:**${'  '}
+Điều gì trong cách bạn giao tiếp hiện tại cần thêm sự rõ ràng, kiên nhẫn hoặc giới hạn?
+'''
+          .trim();
+
+  static final saturnMoonAspect = TransitAspect(
+    pairKey: 'Saturn:Moon:3rd House',
+    aspectingPlanet: AstrologyPlanet.saturn,
+    aspectedPlanet: AstrologyPlanet.moon,
+    aspectingSign: ZodiacSign.capricorn,
+    aspectedSign: ZodiacSign.aries,
+    aspectHouse: 3,
+    westernEquivalentAspectType: WesternEquivalentAspectType.square,
+    aspectingRetrograde: false,
+    aspectedRetrograde: false,
+    entryAt: DateTime(2026, 9, 29, 13, 35),
+    exactAt: DateTime(2026, 9, 29, 14, 35),
+    exitAt: DateTime(2026, 9, 29, 15, 35),
+    description: saturnMoonAspectDescription,
+  );
+
   @override
   Future<TransitFeed> loadLatest(AstrologyMode mode) async {
     loadCallCount++;

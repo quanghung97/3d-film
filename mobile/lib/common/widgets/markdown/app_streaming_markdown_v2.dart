@@ -182,14 +182,15 @@ class _AppStreamingMarkdownV2State extends State<AppStreamingMarkdownV2> {
     final showIndicator = widget.showStreamingIndicator && isStreaming;
     final indicatorColor =
         widget.indicatorColor ?? context.appColors.text.base.white;
+    final renderedText = isStreaming ? _sanitizePartialMarkdown(text) : text;
 
-    if (text.isEmpty && showIndicator) {
+    if (renderedText.isEmpty && showIndicator) {
       final dots = _AnimatedDots(
         indicatorKey: AppStreamingMarkdownV2Key.caret,
         color: indicatorColor,
       );
       final waitingLabel = widget.waitingLabel;
-      if (waitingLabel == null) {
+      if (text.isNotEmpty || waitingLabel == null) {
         return dots;
       }
       return Text.rich(
@@ -220,7 +221,7 @@ class _AppStreamingMarkdownV2State extends State<AppStreamingMarkdownV2> {
         );
     final defaultStyleSheet = _defaultStyleSheet(context);
     final markdown = LifelightMarkdown(
-      isStreaming ? _sanitizePartialMarkdown(text) : text,
+      renderedText,
       key: AppStreamingMarkdownV2Key.body,
       style: body,
       styleSheet:
@@ -343,6 +344,12 @@ String _sanitizePartialMarkdown(String text) {
 }
 
 String _sanitizePartialInlineMarkdown(String line) {
+  // A hash-only line may be the first delta of an ATX heading. The parser
+  // treats it as text until the heading's required space and title arrive.
+  if (RegExp(r'^\s*#{1,6}\s*$').hasMatch(line)) {
+    return '';
+  }
+
   final output = StringBuffer();
   final blockPrefix = RegExp(
     r'^\s*(?:#{1,6}\s+|>\s?|[-+*]\s+|\d+[.)]\s+)',

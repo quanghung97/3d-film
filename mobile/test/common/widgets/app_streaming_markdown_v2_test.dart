@@ -66,6 +66,64 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('holds an unfinished ATX heading marker while streaming', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _harness(
+        const AppStreamingMarkdownV2(
+          text: '##',
+          isStreaming: true,
+          revealText: false,
+          waitingLabel: 'Thinking',
+        ),
+      ),
+    );
+
+    expect(find.byKey(AppStreamingMarkdownV2Key.body), findsNothing);
+    expect(find.byKey(AppStreamingMarkdownV2Key.caret), findsOneWidget);
+    expect(find.byKey(AppStreamingMarkdownV2Key.waitingLabel), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('renders settled headings without Markdown markers', (
+    tester,
+  ) async {
+    const text =
+        'Về mặt kiến trúc, có thể tóm gọn:\n\n'
+        '- Trục chính của cuộc đời — House 10.\n'
+        '- Trục cảm xúc — Moon ở House 6.\n'
+        '---\n'
+        '## Sự nghiệp và vị thế xã hội — nơi dòng chảy hội tụ\n\n'
+        'House 10 của bạn không chỉ **mạnh**.';
+
+    Widget build(bool isStreaming) => _harness(
+      AppStreamingMarkdownV2(
+        text: text,
+        isStreaming: isStreaming,
+        revealText: isStreaming,
+      ),
+    );
+
+    await tester.pumpWidget(build(true));
+    await tester.pumpWidget(build(false));
+
+    final body = tester.element(find.byKey(AppStreamingMarkdownV2Key.body));
+    final renderedText = StringBuffer();
+    void collectRichText(Element element) {
+      final widget = element.widget;
+      if (widget is RichText) {
+        renderedText.write(widget.text.toPlainText(includePlaceholders: false));
+      }
+      element.visitChildren(collectRichText);
+    }
+
+    collectRichText(body);
+    expect(renderedText.toString(), contains('Sự nghiệp và vị thế xã hội'));
+    expect(renderedText.toString(), isNot(contains('##')));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('keeps animated dots beside the end of a streaming answer', (
     tester,
   ) async {

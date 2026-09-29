@@ -72,6 +72,7 @@ _TransitEventResponse _$TransitEventResponseFromJson(
     unknownValue: AstrologyPlanet.unknown,
   ),
   mansionQuarter: (json['mansionQuarter'] as num?)?.toInt(),
+  description: json['description'] as String?,
 );
 
 Map<String, dynamic> _$TransitEventResponseToJson(
@@ -90,6 +91,7 @@ Map<String, dynamic> _$TransitEventResponseToJson(
   'lunarMansion': instance.lunarMansion,
   'mansionLord': _$AstrologyPlanetEnumMap[instance.mansionLord],
   'mansionQuarter': instance.mansionQuarter,
+  'description': instance.description,
 };
 
 const _$AstrologyPlanetEnumMap = {
@@ -173,6 +175,7 @@ _TransitAspectResponse _$TransitAspectResponseFromJson(
         unknownValue: WesternEquivalentAspectType.unknown,
       ) ??
       WesternEquivalentAspectType.unknown,
+  description: json['description'] as String?,
 );
 
 Map<String, dynamic> _$TransitAspectResponseToJson(
@@ -192,6 +195,7 @@ Map<String, dynamic> _$TransitAspectResponseToJson(
   'westernEquivalentAspectType':
       _$WesternEquivalentAspectTypeEnumMap[instance
           .westernEquivalentAspectType]!,
+  'description': instance.description,
 };
 
 const _$WesternEquivalentAspectTypeEnumMap = {

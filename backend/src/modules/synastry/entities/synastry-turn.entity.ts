@@ -47,6 +47,12 @@ export class SynastryTurn extends BaseEntity {
   /** Hides all historical reading content after a Pro entitlement loss. */
   contentLocked: boolean = false;
   /**
+   * Which bucket this turn's spend drew from — free wallet allowance
+   * (`false`) or the entitlement's paid balance (`true`). Recorded at spend
+   * time so a refund credits the correct bucket back instead of guessing.
+   */
+  paidTurn: boolean = false;
+  /**
    * The interpretation length resolved (and tier-clamped, mirroring
    * life-map's HIGH-11 generate-time re-check) when the reply job ran.
    * Recorded for future use — core-vedic's `CompatibilityNarrativeRequest`
@@ -117,6 +123,11 @@ export const synastryTurnSchema = new EntitySchema<SynastryTurn, BaseEntity>({
       type: 'boolean',
       default: false,
       fieldName: 'content_locked',
+    },
+    paidTurn: {
+      type: 'boolean',
+      default: false,
+      fieldName: 'paid_turn',
     },
     interpretationLength: {
       type: 'string',

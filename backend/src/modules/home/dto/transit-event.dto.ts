@@ -72,4 +72,10 @@ export class TransitEventDto {
 
   @ApiPropertyOptional({ example: 2, description: 'Western mode only' })
   mansionQuarter?: number;
+
+  @ApiPropertyOptional({
+    example: '### Transit\n\nA **Markdown** description of this event.',
+    description: 'Partner-provided Markdown description of the transit',
+  })
+  description?: string;
 }

@@ -16,7 +16,7 @@
   "INTERNAL": "Đã có lỗi xảy ra, vui lòng thử lại",
   "MODEL_UNAVAILABLE": "Trợ lý Vedas tạm thời không khả dụng, vui lòng thử lại sau",
   "PAY-001": "Không thể xác minh bằng chứng mua hàng hoặc mã sản phẩm từ Store",
-  "PAY-002": "Gói đăng ký Store đang hoạt động này thuộc về một tài khoản khác",
+  "PAY-002": "Giao dịch mua này đã được liên kết với một tài khoản khác. Vui lòng liên hệ hỗ trợ để khôi phục",
   "PAY-003": "Giao dịch mua từ Store này đang chờ xử lý và chưa thể được nhận",
   "PAY-004": "Mã sản phẩm không khớp giữa yêu cầu và hóa đơn",
   "PAY-005": "Không tìm thấy gói dịch vụ cho mã sản phẩm này",

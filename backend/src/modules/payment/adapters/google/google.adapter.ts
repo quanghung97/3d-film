@@ -393,6 +393,8 @@ export class GoogleAdapter implements PaymentGatewayAdapter {
       revokedAt: null,
       revocationReason: null,
       isTrial: Boolean(lineItem?.offerDetails?.offerId),
+      // Google Play has no Family Sharing equivalent (C5).
+      inAppOwnershipType: null,
       googleTokenAliases: aliases,
     } satisfies Omit<VerifiedStoreSubscription, 'storeSnapshotHash'>;
 
@@ -430,6 +432,9 @@ export class GoogleAdapter implements PaymentGatewayAdapter {
       googleTokenAliases: _googleTokenAliases,
       storeSnapshotAt: _storeSnapshotAt,
       storeSnapshotId: _storeSnapshotId,
+      // Audit-only (C5); always null for Google today but excluded for the
+      // same reason as Apple — it must never perturb the replay fingerprint.
+      inAppOwnershipType: _inAppOwnershipType,
       ...state
     } = snapshot;
     return createHash('sha256')

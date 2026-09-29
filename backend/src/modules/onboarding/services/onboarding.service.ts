@@ -200,8 +200,8 @@ export class OnboardingService {
         }
         onboarding!.birthTimeKnown = dto.birth_time_knowledge === 'known';
         if (!onboarding!.birthTimeKnown) {
-          birthData!.birthTime = undefined;
-          birthData!.timeVerified = false;
+          birthData.birthTime = undefined;
+          birthData.timeVerified = false;
         }
       }
       if (dto.birth_time != null) {

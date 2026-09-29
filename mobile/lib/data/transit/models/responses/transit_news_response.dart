@@ -35,8 +35,8 @@ abstract class TransitNewsResponse with _$TransitNewsResponse {
 /// Wire shape of one `PanchangaEvent`
 /// (`backend/src/modules/vedic/interfaces/vedic-rest.interface.ts`).
 ///
-/// The partner provides positions before/after the event and mode-specific
-/// divisions/rulers for the detail reading; unrelated metadata is omitted.
+/// The partner provides positions before/after the event, mode-specific
+/// divisions/rulers, and an optional Markdown description for the detail.
 @freezed
 abstract class TransitEventResponse with _$TransitEventResponse {
   const factory TransitEventResponse({
@@ -92,6 +92,9 @@ abstract class TransitEventResponse with _$TransitEventResponse {
 
     /// Western division under `mansionQuarter` (1–4); absent in Vedic mode.
     int? mansionQuarter,
+
+    /// Partner-provided Markdown description under `description`.
+    String? description,
   }) = _TransitEventResponse;
 
   factory TransitEventResponse.fromJson(Map<String, dynamic> json) =>
@@ -101,11 +104,11 @@ abstract class TransitEventResponse with _$TransitEventResponse {
 /// Wire shape of one `TransitAspectDto`
 /// (`backend/src/modules/home/dto/transit-aspect.dto.ts`).
 ///
-/// The partner returns more than a Home row shows (`aspectType` prose, the
-/// `*Local` timings, `timezone`, `orb`, `aspectSource`); only the fields a row
-/// renders are modelled, so an unused field changing shape cannot break the
-/// feed. `aspectType` in particular is deliberately skipped — [aspectHouse] is
-/// its structured form and is what the UI localizes.
+/// The partner returns more than Home displays (`aspectType` prose, the
+/// `*Local` timings, `timezone`, `orb`, `aspectSource`); only the fields the
+/// cards and detail sheet use are modelled. `aspectType` in particular is
+/// deliberately skipped — [aspectHouse] is its structured form and is what
+/// the UI localizes.
 @freezed
 abstract class TransitAspectResponse with _$TransitAspectResponse {
   const factory TransitAspectResponse({
@@ -162,6 +165,9 @@ abstract class TransitAspectResponse with _$TransitAspectResponse {
     @JsonKey(unknownEnumValue: WesternEquivalentAspectType.unknown)
     @Default(WesternEquivalentAspectType.unknown)
     WesternEquivalentAspectType westernEquivalentAspectType,
+
+    /// Partner-provided Markdown description under `description`.
+    String? description,
   }) = _TransitAspectResponse;
 
   factory TransitAspectResponse.fromJson(Map<String, dynamic> json) =>
@@ -189,6 +195,7 @@ extension TransitAspectResponseMapping on TransitAspectResponse {
     westernEquivalentAspectType: westernEquivalentAspectType,
     aspectingRetrograde: aspectingRetrograde,
     aspectedRetrograde: aspectedRetrograde,
+    description: description,
     entryAt: DateTime.parse(entryAtUtc).toLocal(),
     exactAt: DateTime.parse(exactAtUtc).toLocal(),
     exitAt: DateTime.parse(exitAtUtc).toLocal(),
@@ -206,6 +213,7 @@ extension TransitEventResponseMapping on TransitEventResponse {
     toPosition: to,
     ruler: nakshatraLord ?? mansionLord,
     division: pada ?? mansionQuarter,
+    description: description,
     occursAt: DateTime.parse(occursAtUtc).toLocal(),
   );
 }

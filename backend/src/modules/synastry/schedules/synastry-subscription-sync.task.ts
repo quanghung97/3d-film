@@ -12,8 +12,6 @@ import { Plan } from '@/modules/payment/entities/plan.entity';
 import { SynastryWalletService } from '@/modules/synastry/services/synastry-wallet.service';
 import { SYNASTRY_SUBSCRIPTION_SYNC_CRON } from '@/modules/synastry/constants';
 
-const MS_PER_YEAR = 365 * 24 * 60 * 60 * 1000;
-
 /**
  * Catalog convention (matches `LIFETIME_PLAN_SLUG` in EntitlementService): the
  * `Plan.slug` that marks the yearly-billed plan.
@@ -103,20 +101,21 @@ export class SynastrySubscriptionSyncTask {
           if (!sub.userId) continue;
 
           const isYearly = this.isYearlyPlan(planById.get(sub.planId));
+          const lineageId = this.lineageId(sub.lineageId);
 
           if (
             sub.status === SubscriptionStatus.ACTIVE ||
             sub.status === SubscriptionStatus.TRIALING
           ) {
-            // Repurchase / still-active → unlock content (idempotent).
-            await this.wallet.applyRepurchaseUnlock(sub.userId);
+            // Repurchase / still-active → unlock content (idempotent); grants
+            // the paid cap only once per lineage (C2 — see
+            // SynastryWalletService.applyRepurchaseUnlock).
+            await this.wallet.applyRepurchaseUnlock(sub.userId, lineageId);
 
             if (isYearly) {
-              const w = await this.wallet.ensureWallet(sub.userId);
-              const last = w.lastTopupAt;
-              if (!last || Date.now() - last.getTime() >= MS_PER_YEAR) {
-                await this.wallet.applyYearlyTopup(sub.userId);
-              }
+              // Gated inside applyYearlyTopup on the balance's OWN
+              // last_topup_at (per-lineage, C2) — no wallet pre-check needed.
+              await this.wallet.applyYearlyTopup(sub.userId, lineageId);
             }
           } else if (
             sub.status === SubscriptionStatus.EXPIRED ||
@@ -146,5 +145,10 @@ export class SynastrySubscriptionSyncTask {
    */
   private isYearlyPlan(plan?: Plan | null): boolean {
     return plan?.slug === YEARLY_PLAN_SLUG;
+  }
+
+  /** Narrows the `Entity | string` FK union `mapToPk` leaves on a relation. */
+  private lineageId(lineageId: Subscription['lineageId']): string | undefined {
+    return typeof lineageId === 'string' ? lineageId : lineageId?.id;
   }
 }

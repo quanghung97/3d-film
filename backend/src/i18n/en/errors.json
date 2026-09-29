@@ -16,7 +16,7 @@
   "INTERNAL": "Internal server error",
   "MODEL_UNAVAILABLE": "The Vedic assistant is temporarily unavailable, please try again later",
   "PAY-001": "The Store purchase proof or product could not be verified",
-  "PAY-002": "This active Store subscription belongs to another account",
+  "PAY-002": "This purchase is linked to another account. Please contact support to recover it",
   "PAY-003": "This Store purchase is pending and cannot be claimed yet",
   "PAY-004": "Product reference mismatch between client and receipt",
   "PAY-005": "Plan not found for the given product reference",
