@@ -1,14 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/analytics/analytics_event.dart';
-import 'package:lifelight/core/analytics/analytics_param.dart';
-import 'package:lifelight/core/analytics/analytics_reporting.dart';
-import 'package:lifelight/core/analytics/analytics_user_property.dart';
-import 'package:lifelight/core/analytics/analytics_value.dart';
 import 'package:lifelight/core/analytics/i_analytics_service.dart';
+import 'package:lifelight/core/analytics/event_tracking_manager.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
@@ -77,27 +71,6 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
   /// anything the client can infer: the same tapped button creates an account
   /// or resumes one, and only the exchange knows which happened.
   void _reportSignIn(UserEntity user, SocialAuthProvider provider) {
-    final method = provider.analyticsValue;
-    unawaited(
-      _analytics.logEvent(
-        user.isNewUser ? AnalyticsEvent.signUp : AnalyticsEvent.login,
-        parameters: {AnalyticsParam.method: method},
-      ),
-    );
-    unawaited(
-      _analytics.setUserProperty(
-        AnalyticsUserProperty.userId,
-        AnalyticsValue.text(user.id),
-      ),
-    );
-    unawaited(
-      _analytics.setUserProperty(AnalyticsUserProperty.authMethod, method),
-    );
-    unawaited(
-      _analytics.setUserProperty(
-        AnalyticsUserProperty.plan,
-        user.plan.analyticsValue,
-      ),
-    );
+    EventTrackingManager(_analytics).reportSignIn(user, provider);
   }
 }

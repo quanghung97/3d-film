@@ -5,6 +5,9 @@ import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/analytics/analytics_event.dart';
+import 'package:lifelight/core/analytics/noop_analytics_service.dart';
+import 'package:lifelight/core/analytics/event_tracking_manager.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/i18n/app_language_manager.dart';
@@ -28,12 +31,95 @@ import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
 import 'package:lifelight/domain/location/entities/location_permission_state.dart';
 import 'package:lifelight/domain/location/i_location_manager.dart';
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
 
+import '../../../core/analytics/fake_analytics_service.dart';
 import '../../../support/conversation_location_test_doubles.dart';
 import '../../../support/test_auth_bloc.dart';
 
 void main() {
+  group('analytics', () {
+    test('records an accepted question without its content', () async {
+      final analytics = FakeAnalyticsService();
+      final repository = _FakeConversationRepository()
+        ..detail = _detail(messages: [_message('assistant-message-1')]);
+      final bloc = _createBloc(
+        repository,
+        _FakeConversationCache(),
+        eventTracking: EventTrackingManager(analytics),
+      );
+      addTearDown(bloc.close);
+
+      bloc
+        ..add(const ConversationDetailEvent.draftStarted())
+        ..add(const ConversationDetailEvent.messageSubmitted('Where next?'));
+      await _settle();
+
+      expect(analytics.parametersOf(AnalyticsEvent.askQuestionSubmit), {
+        'length': 11,
+        'structure_ok': 'true',
+      });
+    });
+
+    test('records a rejected malformed question without its content', () async {
+      final analytics = FakeAnalyticsService();
+      final repository = _FakeConversationRepository()
+        ..createError = const AppFailure(AppFailureReason.contentTooShort);
+      final bloc = _createBloc(
+        repository,
+        _FakeConversationCache(),
+        eventTracking: EventTrackingManager(analytics),
+      );
+      addTearDown(bloc.close);
+
+      bloc
+        ..add(const ConversationDetailEvent.draftStarted())
+        ..add(const ConversationDetailEvent.messageSubmitted('No'));
+      await _settle();
+
+      expect(analytics.parametersOf(AnalyticsEvent.askQuestionRejected), {
+        'reason': 'contentTooShort',
+      });
+    });
+
+    test(
+      'records a quota rejection with the authoritative entitlement',
+      () async {
+        final analytics = FakeAnalyticsService();
+        final authBloc = TestAuthBloc(
+          paymentState: const PaymentStateSnapshotEntity(
+            entitlement: PaymentEntitlementEntity(plan: PaymentPlan.free),
+            conversationQuota: ConversationQuotaEntity(remaining: 0, limit: 1),
+          ),
+        );
+        final repository = _FakeConversationRepository()
+          ..createError = const AppFailure(AppFailureReason.quotaExhausted);
+        final bloc = _createBloc(
+          repository,
+          _FakeConversationCache(),
+          authBloc: authBloc,
+          eventTracking: EventTrackingManager(analytics),
+        );
+        addTearDown(() async {
+          await bloc.close();
+          await authBloc.close();
+        });
+
+        bloc
+          ..add(const ConversationDetailEvent.draftStarted())
+          ..add(const ConversationDetailEvent.messageSubmitted('Where next?'));
+        await _settle();
+
+        expect(analytics.parametersOf(AnalyticsEvent.askQuotaExhausted), {
+          'plan': 'free',
+          'quota': 1,
+        });
+      },
+    );
+
+  });
+
   test(
     'renders cache before network and opens SSE after snapshot watermark',
     () async {
@@ -907,12 +993,14 @@ ConversationDetailBloc _createBloc(
   AppLanguageManager? language,
   IClientMessageIdGenerator? ids,
   AuthBloc? authBloc,
+  EventTrackingManager? eventTracking,
 }) => ConversationDetailBloc(
   repository,
   cache,
   location ?? FakeLocationManager(),
   language ?? testLanguageManager(),
   ids ?? _FakeClientMessageIdGenerator('550e8400-e29b-41d4-a716-446655440000'),
+  eventTracking ?? EventTrackingManager(const NoopAnalyticsService()),
   'user-1',
   authBloc,
 );

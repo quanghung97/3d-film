@@ -3,11 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/analytics/analytics_event.dart';
-import 'package:lifelight/core/analytics/analytics_param.dart';
-import 'package:lifelight/core/analytics/analytics_reporting.dart';
-import 'package:lifelight/core/analytics/analytics_user_property.dart';
-import 'package:lifelight/core/analytics/analytics_value.dart';
+import 'package:lifelight/core/analytics/event_tracking_manager.dart';
 import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
@@ -43,6 +39,9 @@ class InterpretationPreferencesBloc
 
   final IInterpretationPreferencesRepository _repository;
   final IAnalyticsService _analytics;
+  late final EventTrackingManager _eventTracking = EventTrackingManager(
+    _analytics,
+  );
 
   /// The value in effect before the change now being saved.
   ///
@@ -162,23 +161,8 @@ class InterpretationPreferencesBloc
     final previous = _previousReadingVoice;
     _previousReadingVoice = null;
     if (previous != null) {
-      unawaited(
-        _analytics.logEvent(
-          AnalyticsEvent.interpretationStyleChange,
-          parameters: {
-            AnalyticsParam.fromStyle: previous.analyticsValue,
-            AnalyticsParam.toStyle: voice.analyticsValue,
-            AnalyticsParam.source: const AnalyticsValue.text('settings'),
-          },
-        ),
-      );
+      unawaited(_eventTracking.reportStyleChanged(previous, voice));
     }
-    unawaited(
-      _analytics.setUserProperty(
-        AnalyticsUserProperty.interpretationStyle,
-        voice.analyticsValue,
-      ),
-    );
   }
 
   /// Sheet 1 #39 `interpretation_length_change` plus Sheet 3's
@@ -187,22 +171,7 @@ class InterpretationPreferencesBloc
     final previous = _previousReadingDepth;
     _previousReadingDepth = null;
     if (previous != null) {
-      unawaited(
-        _analytics.logEvent(
-          AnalyticsEvent.interpretationLengthChange,
-          parameters: {
-            AnalyticsParam.fromLength: previous.analyticsValue,
-            AnalyticsParam.toLength: depth.analyticsValue,
-            AnalyticsParam.source: const AnalyticsValue.text('settings'),
-          },
-        ),
-      );
+      unawaited(_eventTracking.reportLengthChanged(previous, depth));
     }
-    unawaited(
-      _analytics.setUserProperty(
-        AnalyticsUserProperty.interpretationLength,
-        depth.analyticsValue,
-      ),
-    );
   }
 }

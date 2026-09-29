@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/analytics/event_tracking_manager.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
@@ -42,6 +43,7 @@ class ConversationDetailBloc
     this._locationManager,
     this._languageManager,
     this._clientMessageIdGenerator,
+    this._eventTracking,
     @factoryParam this._ownerUserId, [
     @factoryParam this._authBloc,
   ]) : super(const ConversationDetailState()) {
@@ -77,6 +79,8 @@ class ConversationDetailBloc
   final IClientMessageIdGenerator _clientMessageIdGenerator;
   final String _ownerUserId;
   final AuthBloc? _authBloc;
+  final EventTrackingManager _eventTracking;
+  bool _reportedAskQuotaExhausted = false;
 
   StreamSubscription<ConversationStreamEvent>? _streamSubscription;
   Timer? _reconnectTimer;
@@ -430,6 +434,8 @@ class ConversationDetailBloc
               ),
             );
 
+      unawaited(_eventTracking.reportQuestionSubmitted(length: message.length));
+
       if (emit.isDone || conversationId != _conversationId) return;
 
       _retryableMessage = null;
@@ -471,6 +477,7 @@ class ConversationDetailBloc
       if (emit.isDone || conversationId != _conversationId) return;
 
       final failure = _asFailure(error);
+      _reportQuestionRejected(failure);
 
       // Keep pendingUserMessage on screen.
       emit(state.copyWith(isSubmitting: false, nonBlockingError: failure));
@@ -620,6 +627,20 @@ class ConversationDetailBloc
   void _logStreamPhase(ConversationStreamEvent event) {
     final kind = event.runtimeType;
     if (_loggedStreamKinds.add(kind)) appTalker.debug('[SSE] $kind');
+  }
+
+  void _reportQuestionRejected(AppFailure failure) {
+    if (failure.category == AppFailureCategory.validation) {
+      unawaited(_eventTracking.reportQuestionRejected(failure));
+      return;
+    }
+    if (!failure.isQuotaExceeded) return;
+
+    final paymentState = _authBloc?.state.paymentState;
+    if (paymentState == null) return;
+    if (_reportedAskQuotaExhausted) return;
+    _reportedAskQuotaExhausted = true;
+    unawaited(_eventTracking.reportAskQuotaExhausted(paymentState));
   }
 
   Future<void> _onStreamFailed(
@@ -1028,9 +1049,8 @@ class ConversationDetailBloc
   /// A repository call has already been classified at the data boundary, so
   /// that verdict is kept. Anything else raised locally has no business
   /// reason to report.
-  static AppFailure _asFailure(Object error) => error is AppFailure
-      ? error
-      : const AppFailure(AppFailureReason.unknown);
+  static AppFailure _asFailure(Object error) =>
+      error is AppFailure ? error : const AppFailure(AppFailureReason.unknown);
 }
 
 /// Result of one snapshot fetch, used by handlers to decide on a retry.

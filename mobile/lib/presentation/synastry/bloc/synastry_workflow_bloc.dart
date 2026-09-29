@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
+import 'package:lifelight/core/analytics/event_tracking_manager.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/core/notifications/push_message.dart';
@@ -28,9 +29,12 @@ class SynastryWorkflowBloc
   SynastryWorkflowBloc(
     this._repository, {
     PushNotificationService? pushNotificationService,
+    EventTrackingManager? eventTracking,
   })
     // ignore: prefer_initializing_formals
     : _pushNotificationService = pushNotificationService,
+       // ignore: prefer_initializing_formals
+       _eventTracking = eventTracking,
        super(const SynastryWorkflowState()) {
     on<SynastryWorkflowStarted>(_onLoad);
     on<SynastryWorkflowRefreshed>(_onLoad);
@@ -83,6 +87,7 @@ class SynastryWorkflowBloc
 
   final ISynastryRepository _repository;
   final PushNotificationService? _pushNotificationService;
+  final EventTrackingManager? _eventTracking;
   var _loadVersion = 0;
   Timer? _pendingPollTimer;
   var _pendingPollCount = 0;
@@ -294,6 +299,10 @@ class SynastryWorkflowBloc
         windowPreset: window,
       );
       if (emit.isDone) return;
+      final knownTurn = state.latestTurnFor(profileId);
+      if (knownTurn?.id != pending.id && state.pendingTurn?.id != pending.id) {
+        unawaited(_eventTracking?.reportSynastryRequested());
+      }
       emit(
         state.copyWith(
           submitStatus: AppBlocStatus.success,
@@ -341,13 +350,14 @@ class SynastryWorkflowBloc
     try {
       final profile = await _repository.createProfile(input);
       if (emit.isDone) return null;
+      final wallet = await _repository.getWallet();
       emit(
         state.copyWith(
           createProfileStatus: AppBlocStatus.success,
           profiles: [profile, ...state.profiles],
           selectedProfileId: profile.id,
           profileCreatedId: profile.id,
-          wallet: await _repository.getWallet(),
+          wallet: wallet,
           error: null,
         ),
       );

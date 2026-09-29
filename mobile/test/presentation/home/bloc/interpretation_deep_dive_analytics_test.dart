@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/analytics/analytics_event.dart';
-import 'package:lifelight/core/analytics/analytics_user_property.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
@@ -40,7 +39,7 @@ void main() {
       });
     });
 
-    test('the reading style and length become user properties', () async {
+    test('viewing a reading does not change user preferences', () async {
       final analytics = FakeAnalyticsService();
       final bloc = InterpretationDeepDiveBloc(
         _StubRepository(),
@@ -54,14 +53,7 @@ void main() {
         (state) => state.status == AppBlocStatus.success,
       );
 
-      expect(
-        analytics.propertyOf(AnalyticsUserProperty.interpretationStyle),
-        'poetic_storyteller',
-      );
-      expect(
-        analytics.propertyOf(AnalyticsUserProperty.interpretationLength),
-        'balanced',
-      );
+      expect(analytics.userProperties, isEmpty);
     });
 
     test('a failed stream reports no view', () async {
@@ -128,6 +120,7 @@ void main() {
         ),
         hasLength(2),
       );
+      expect(analytics.userProperties, isEmpty);
     });
   });
 }

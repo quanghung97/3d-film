@@ -44,7 +44,11 @@ void main() {
 
     expect(analytics.propertyOf(AnalyticsUserProperty.userId), 'user-1');
     expect(analytics.propertyOf(AnalyticsUserProperty.authMethod), 'facebook');
-    expect(analytics.propertyOf(AnalyticsUserProperty.plan), 'free');
+    expect(
+      analytics.propertyOf(AnalyticsUserProperty.plan),
+      isNull,
+      reason: 'a sign-in snapshot is not a changed entitlement',
+    );
   });
 
   test('a cancelled provider sheet reports nothing', () async {

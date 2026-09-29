@@ -8,6 +8,7 @@ import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
+import 'package:lifelight/core/analytics/event_tracking_manager.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/notification/entities/notification_permission_state.dart';
@@ -615,6 +616,9 @@ Future<String?> _redirectFor(
 void _registerNotificationBadgeCubit() {
   // The Aha-moment route resolves the analytics seam to report Sheet 1 #6.
   sl.registerLazySingleton<IAnalyticsService>(NoopAnalyticsService.new);
+  sl.registerLazySingleton<EventTrackingManager>(
+    () => EventTrackingManager(sl<IAnalyticsService>()),
+  );
   sl.registerFactory<NotificationBadgeCubit>(
     () => NotificationBadgeCubit(_UnreadNotificationRepository()),
   );
@@ -688,6 +692,7 @@ void _registerConversationDetailBloc() {
       FakeLocationManager(),
       testLanguageManager(),
       _Ids(),
+      EventTrackingManager(const NoopAnalyticsService()),
       ownerUserId,
     ),
   );

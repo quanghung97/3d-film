@@ -3,11 +3,8 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/analytics/analytics_event.dart';
-import 'package:lifelight/core/analytics/analytics_param.dart';
 import 'package:lifelight/core/analytics/analytics_reporting.dart';
-import 'package:lifelight/core/analytics/analytics_user_property.dart';
-import 'package:lifelight/core/analytics/analytics_value.dart';
+import 'package:lifelight/core/analytics/event_tracking_manager.dart';
 import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/iap/i_iap_service.dart';
@@ -45,6 +42,9 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
   final IIapService _iap;
   final IPaymentRepository _paymentRepository;
   final IAnalyticsService _analytics;
+  late final EventTrackingManager _eventTracking = EventTrackingManager(
+    _analytics,
+  );
   StreamSubscription<IapPurchase>? _purchaseSubscription;
   final _processingPurchases = <IapPurchase>{};
   final _completedPurchases = <IapPurchase>{};
@@ -62,6 +62,7 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
   /// Android path, where they are `add()`-ed only *after* `restorePurchases()`
   /// resolves (i.e. after [_restoreInFlight] has already been reset).
   final _awaitingRestorePurchases = <IapPurchase>{};
+  final _verifiedRestores = <IapPurchase>{};
 
   Future<void> _onProductsRequested(
     PaywallProductsRequested event,
@@ -113,17 +114,10 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
   /// open, which is what every non-onboarding entry point currently is.
   void _onViewed(PaywallViewed event, Emitter<PaywallState> emit) {
     unawaited(
-      _analytics.logEvent(
-        AnalyticsEvent.paywallView,
-        parameters: {
-          AnalyticsParam.reason: AnalyticsValue.text(
-            switch (event.trigger) {
-              PaywallTrigger.onboarding => 'onboarding',
-              PaywallTrigger.ordinary => 'pro_feature',
-            },
-          ),
-        },
-      ),
+      _eventTracking.reportPaywallViewed(switch (event.trigger) {
+        PaywallTrigger.onboarding => 'onboarding',
+        PaywallTrigger.ordinary => 'pro_feature',
+      }),
     );
   }
 
@@ -254,12 +248,13 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
             );
             return;
           }
-          _reportEntitlement(snapshot);
           // Sheet 1 #37 is typed `purchase`: only a Store-side buy is new
           // revenue. A restore recovers a plan already paid for, and reporting
           // it here would double-count it.
           if (event.purchase.status == IapPurchaseStatus.purchased) {
             _reportRevenue(productId);
+          } else if (_verifiedRestores.add(event.purchase)) {
+            unawaited(_eventTracking.reportRestoreSucceeded(plansRestored: 1));
           }
           emit(
             state.copyWith(
@@ -275,10 +270,7 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
           final failure = error is AppFailure
               ? error
               : const AppFailure(AppFailureReason.purchaseFailed);
-          _reportVerifyFailure(
-            productId: productId,
-            reason: failure.reason,
-          );
+          _reportVerifyFailure(productId: productId, reason: failure.reason);
           emit(
             state.copyWith(
               purchaseStatus: AppBlocStatus.failure,
@@ -350,16 +342,6 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
         // method's `finally` has already cleared that flag — is still
         // recognized as expected.
         _awaitingRestorePurchases.addAll(purchases);
-        unawaited(
-          _analytics.logEvent(
-            AnalyticsEvent.restorePurchase,
-            parameters: {
-              AnalyticsParam.plansRestored: AnalyticsValue.count(
-                purchases.length,
-              ),
-            },
-          ),
-        );
         for (final purchase in purchases) {
           add(PaywallEvent.purchaseUpdated(purchase));
         }
@@ -393,31 +375,9 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
     required AppFailureReason reason,
   }) {
     unawaited(
-      _analytics.logEvent(
-        AnalyticsEvent.iapVerifyFail,
-        parameters: {
-          AnalyticsParam.productId: AnalyticsValue.text(
-            productId?.wireValue ?? 'unknown',
-          ),
-          AnalyticsParam.errorCode: AnalyticsValue.text(reason.name),
-        },
-      ),
-    );
-  }
-
-  /// Sheet 3 `plan` / `entitlement_snapshot`, from the authoritative snapshot.
-  void _reportEntitlement(PaymentStateSnapshotEntity snapshot) {
-    final plan = snapshot.entitlement.plan;
-    unawaited(
-      _analytics.setUserProperty(
-        AnalyticsUserProperty.plan,
-        plan.analyticsValue,
-      ),
-    );
-    unawaited(
-      _analytics.setUserProperty(
-        AnalyticsUserProperty.entitlementSnapshot,
-        plan.analyticsValue,
+      _eventTracking.reportPurchaseVerifyFailed(
+        productId: productId?.wireValue ?? 'unknown',
+        reason: reason.name,
       ),
     );
   }
@@ -437,7 +397,7 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
       return;
     }
     unawaited(
-      _analytics.logPurchase(
+      _eventTracking.reportPurchaseVerified(
         productId: productId.wireValue,
         plan: PaymentPlan.pro.analyticsName,
         value: product.rawPrice,

@@ -4,6 +4,8 @@ import 'package:flutter/widgets.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
+import 'package:lifelight/core/analytics/noop_analytics_service.dart';
+import 'package:lifelight/core/analytics/event_tracking_manager.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
@@ -239,6 +241,7 @@ ConversationDetailBloc _createBloc(IConversationRepository repository) =>
       FakeLocationManager(),
       testLanguageManager(),
       _Ids(),
+      EventTrackingManager(const NoopAnalyticsService()),
       'user-1',
     );
 

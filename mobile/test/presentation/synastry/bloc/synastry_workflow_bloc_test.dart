@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/analytics/analytics_event.dart';
+import 'package:lifelight/core/analytics/event_tracking_manager.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/notifications/push_message.dart';
@@ -14,7 +16,65 @@ import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
 import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 
+import '../../../core/analytics/fake_analytics_service.dart';
+
 void main() {
+  test('resending an existing reading does not report a new request', () async {
+    final analytics = FakeAnalyticsService();
+    final repository = _SynastryRepository();
+    final bloc = SynastryWorkflowBloc(
+      repository,
+      eventTracking: EventTrackingManager(analytics),
+    );
+    addTearDown(bloc.close);
+    bloc.add(const SynastryWorkflowEvent.started());
+    await bloc.stream.firstWhere((state) => state.status.isSuccess);
+    bloc
+      ..add(const SynastryWorkflowEvent.profileSelected('p1'))
+      ..add(
+        const SynastryWorkflowEvent.intentSelected(
+          SynastryRelationshipIntent.love,
+        ),
+      )
+      ..add(const SynastryWorkflowEvent.submissionRequested());
+    await bloc.stream.firstWhere((state) => state.submitStatus.isSuccess);
+    bloc.add(const SynastryWorkflowEvent.submissionRequested());
+    await bloc.stream.firstWhere((state) => state.submitStatus.isLoading);
+    await bloc.stream.firstWhere((state) => state.submitStatus.isSuccess);
+    expect(repository.submitCalls, 2);
+    expect(
+      analytics.names.where(
+        (name) => name == AnalyticsEvent.synastryRequest.wireName,
+      ),
+      hasLength(1),
+    );
+  });
+
+  test('reports an accepted synastry request without birth details', () async {
+    final analytics = FakeAnalyticsService();
+    final repository = _SynastryRepository();
+    final bloc = SynastryWorkflowBloc(
+      repository,
+      eventTracking: EventTrackingManager(analytics),
+    );
+    bloc.add(const SynastryWorkflowEvent.started());
+    await bloc.stream.firstWhere((state) => state.status.isSuccess);
+
+    bloc.add(
+      const SynastryWorkflowEvent.partnerSaved(
+        input: _input,
+        intent: SynastryRelationshipIntent.friendship,
+        windowPreset: SynastryWindowPreset.sevenYears,
+      ),
+    );
+    await bloc.stream.firstWhere((state) => state.pendingTurn != null);
+
+    expect(analytics.parametersOf(AnalyticsEvent.synastryRequest), {
+      'within_quota': 'true',
+    });
+    await bloc.close();
+  });
+
   test(
     'saving a partner creates it and sends its reading in one step',
     () async {

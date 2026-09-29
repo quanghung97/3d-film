@@ -18,6 +18,7 @@ import 'package:injectable/injectable.dart' as _i526;
 import 'package:isar_community/isar.dart' as _i214;
 
 import '../../core/analytics/firebase_analytics_service.dart' as _i630;
+import '../../core/analytics/event_tracking_manager.dart' as _i632;
 import '../../core/analytics/i_analytics_service.dart' as _i644;
 import '../../core/auth/i_social_auth_service.dart' as _i791;
 import '../../core/auth/social_auth_module.dart' as _i90;
@@ -198,6 +199,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i644.IAnalyticsService>(
       () => _i630.FirebaseAnalyticsService(),
     );
+    gh.lazySingleton<_i632.EventTrackingManager>(
+      () => _i632.EventTrackingManager(gh<_i644.IAnalyticsService>()),
+    );
     gh.lazySingleton<_i541.LocalAuthSessionStore>(
       () => _i541.LocalAuthSessionStore(gh<_i571.SecureStore>()),
     );
@@ -373,17 +377,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i809.ConversationStreamDataSource>(),
       ),
     );
-    gh.factoryParam<_i699.ConversationDetailBloc, String, _i138.AuthBloc?>(
-      (_ownerUserId, _authBloc) => _i699.ConversationDetailBloc(
-        gh<_i130.IConversationRepository>(),
-        gh<_i355.IConversationCache>(),
-        gh<_i443.ILocationManager>(),
-        gh<_i741.AppLanguageManager>(),
-        gh<_i396.IClientMessageIdGenerator>(),
-        _ownerUserId,
-        _authBloc,
-      ),
-    );
     gh.lazySingleton<_i553.IUserRepository>(
       () => _i677.UserRepositoryImpl(
         gh<_i802.UserApi>(),
@@ -418,6 +411,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i644.IAnalyticsService>(),
       ),
     );
+    gh.factory<_i817.SynastryWorkflowBloc>(
+      () => _i817.SynastryWorkflowBloc(
+        gh<_i63.ISynastryRepository>(),
+        pushNotificationService: gh<_i393.PushNotificationService>(),
+        eventTracking: gh<_i632.EventTrackingManager>(),
+      ),
+    );
     gh.factory<_i912.PaywallBloc>(
       () => _i912.PaywallBloc(
         gh<_i525.IIapService>(),
@@ -436,12 +436,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i234.RectificationEntryCubit>(
       () => _i234.RectificationEntryCubit(gh<_i605.IRectificationRepository>()),
-    );
-    gh.factory<_i817.SynastryWorkflowBloc>(
-      () => _i817.SynastryWorkflowBloc(
-        gh<_i63.ISynastryRepository>(),
-        pushNotificationService: gh<_i393.PushNotificationService>(),
-      ),
     );
     gh.lazySingleton<_i393.PushNotificationService>(
       () => _i393.PushNotificationService(
@@ -482,6 +476,18 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i919.SynastryReadingFlowBloc>(
       () => _i919.SynastryReadingFlowBloc(gh<_i63.ISynastryRepository>()),
+    );
+    gh.factoryParam<_i699.ConversationDetailBloc, String, _i138.AuthBloc?>(
+      (_ownerUserId, _authBloc) => _i699.ConversationDetailBloc(
+        gh<_i130.IConversationRepository>(),
+        gh<_i355.IConversationCache>(),
+        gh<_i443.ILocationManager>(),
+        gh<_i741.AppLanguageManager>(),
+        gh<_i396.IClientMessageIdGenerator>(),
+        gh<_i632.EventTrackingManager>(),
+        _ownerUserId,
+        _authBloc,
+      ),
     );
     gh.factory<_i507.LoginBloc>(
       () => _i507.LoginBloc(

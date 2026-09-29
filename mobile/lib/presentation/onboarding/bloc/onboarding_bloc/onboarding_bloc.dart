@@ -5,11 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart';
-import 'package:lifelight/core/analytics/analytics_event.dart';
-import 'package:lifelight/core/analytics/analytics_param.dart';
-import 'package:lifelight/core/analytics/analytics_reporting.dart';
-import 'package:lifelight/core/analytics/analytics_user_property.dart';
-import 'package:lifelight/core/analytics/analytics_value.dart';
+import 'package:lifelight/core/analytics/event_tracking_manager.dart';
 import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
@@ -60,6 +56,9 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
 
   final IOnboardingRepository _onboardingRepository;
   final IAnalyticsService _analytics;
+  late final EventTrackingManager _eventTracking = EventTrackingManager(
+    _analytics,
+  );
 
   void _onInitialized(
     OnboardingInitialized event,
@@ -418,17 +417,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     OnboardingCheckpointSubmission submission,
     UserEntity user,
   ) {
-    unawaited(
-      _analytics.logEvent(
-        AnalyticsEvent.onboardingStepComplete,
-        parameters: {
-          AnalyticsParam.stepName: submission.checkpoint.analyticsValue,
-          AnalyticsParam.hasBirthTime: AnalyticsValue.flag(
-            value: _hasBirthTime(user),
-          ),
-        },
-      ),
-    );
+    unawaited(_eventTracking.reportOnboardingStep(submission, user));
   }
 
   /// Sheet 1 #5 `consent_accepted` and #4 `onboarding_complete`, plus the
@@ -441,89 +430,8 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     OnboardingCheckpointSubmission submission,
     UserEntity user,
   ) {
-    if (submission.checkpoint == OnboardingCheckpoint.consent) {
-      unawaited(
-        _analytics.logEvent(
-          AnalyticsEvent.consentAccepted,
-          parameters: {
-            AnalyticsParam.consentVersion: const AnalyticsValue.text(
-              AppConstants.consentVersion,
-            ),
-          },
-        ),
-      );
-      unawaited(
-        _analytics.setUserProperty(
-          AnalyticsUserProperty.consentVersion,
-          const AnalyticsValue.text(AppConstants.consentVersion),
-        ),
-      );
-    }
-
-    // `accessMode` is the server's own post-onboarding decision. Absent, the
-    // birth time decides it the same way the backend does, rather than
-    // defaulting to the more valuable mode.
-    final mode = user.birthTimeKnowledge == BirthTimeKnowledge.unknown
-        ? AccessMode.journal
-        : user.accessMode ??
-              (_hasBirthTime(user) ? AccessMode.lifeMap : AccessMode.journal);
-    final interest = user.interests?.firstOrNull;
-
-    unawaited(
-      _analytics.logEvent(
-        AnalyticsEvent.onboardingComplete,
-        parameters: {
-          AnalyticsParam.mode: mode.analyticsValue,
-          if (interest != null)
-            AnalyticsParam.interest: interest.analyticsValue,
-        },
-      ),
-    );
-    unawaited(
-      _analytics.setUserProperty(
-        AnalyticsUserProperty.appMode,
-        mode.analyticsValue,
-      ),
-    );
-    unawaited(
-      _analytics.setUserProperty(
-        AnalyticsUserProperty.hasBirthTime,
-        AnalyticsValue.flag(value: _hasBirthTime(user)),
-      ),
-    );
-    if (interest != null) {
-      unawaited(
-        _analytics.setUserProperty(
-          AnalyticsUserProperty.primaryInterest,
-          interest.analyticsValue,
-        ),
-      );
-    }
-    if (user.readingVoice case final voice?) {
-      unawaited(
-        _analytics.setUserProperty(
-          AnalyticsUserProperty.interpretationStyle,
-          voice.analyticsValue,
-        ),
-      );
-    }
-    if (user.readingLength case final length?) {
-      unawaited(
-        _analytics.setUserProperty(
-          AnalyticsUserProperty.interpretationLength,
-          length.analyticsValue,
-        ),
-      );
-    }
+    unawaited(_eventTracking.reportOnboardingComplete(submission, user));
   }
-
-  /// Whether the canonical snapshot carries an exact birth time.
-  ///
-  /// Read from the hour/minute the server returned, not from the
-  /// known/unknown answer: a user can answer "known" and not have submitted
-  /// the time yet, and Sheet 1's `has_birth_time` means the time itself.
-  bool _hasBirthTime(UserEntity user) =>
-      user.birthHour != null && user.birthMinute != null;
 
   UserEntity _normalizeUnknownBirthTimeUser(UserEntity user) {
     if (user.birthTimeKnowledge != BirthTimeKnowledge.unknown) return user;

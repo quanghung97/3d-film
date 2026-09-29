@@ -5,11 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
-import 'package:lifelight/core/analytics/analytics_event.dart';
-import 'package:lifelight/core/analytics/analytics_param.dart';
-import 'package:lifelight/core/analytics/analytics_reporting.dart';
-import 'package:lifelight/core/analytics/analytics_user_property.dart';
-import 'package:lifelight/core/analytics/analytics_value.dart';
+import 'package:lifelight/core/analytics/event_tracking_manager.dart';
 import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
@@ -21,10 +17,14 @@ import 'package:lifelight/presentation/aha_moment/keys/aha_moment_key.dart';
 
 /// Route arguments for the post-onboarding first-reading transition.
 final class AhaMomentRouteArgs {
-  const AhaMomentRouteArgs({required this.openPaywallAfterDelay});
+  const AhaMomentRouteArgs({
+    required this.openPaywallAfterDelay,
+    this.firstFreeView = false,
+  });
 
   /// Whether the mandatory delay should be followed by the onboarding paywall.
   final bool openPaywallAfterDelay;
+  final bool firstFreeView;
 }
 
 /// First-reading screen shown during the post-onboarding transition.
@@ -32,6 +32,8 @@ class AhaMomentScreen extends StatefulWidget {
   const AhaMomentScreen({
     this.onDelayComplete,
     this.analytics = const NoopAnalyticsService(),
+    this.eventTracking,
+    this.firstFreeView = false,
     super.key,
   });
 
@@ -41,6 +43,8 @@ class AhaMomentScreen extends StatefulWidget {
   /// Records Sheet 1 #6. Defaults to a no-op so a bare mount — widget tests,
   /// previews — needs no DI, while the route supplies the real service.
   final IAnalyticsService analytics;
+  final EventTrackingManager? eventTracking;
+  final bool firstFreeView;
 
   @override
   State<AhaMomentScreen> createState() => _AhaMomentScreenState();
@@ -70,22 +74,9 @@ class _AhaMomentScreenState extends State<AhaMomentScreen> {
   /// because widget tests and previews mount this screen bare.
   void _reportViewed() {
     final user = context.read<AuthBloc?>()?.state.user;
-    final interest = user?.interests?.firstOrNull;
     unawaited(
-      widget.analytics.logEvent(
-        AnalyticsEvent.ahaMomentViewed,
-        parameters: {
-          if (interest != null) AnalyticsParam.interest: interest.analyticsValue,
-          if (user != null)
-            AnalyticsParam.accountId: AnalyticsValue.text(user.id),
-        },
-      ),
-    );
-    unawaited(
-      widget.analytics.setUserProperty(
-        AnalyticsUserProperty.ahaMomentConsumed,
-        const AnalyticsValue.flag(value: true),
-      ),
+      (widget.eventTracking ?? EventTrackingManager(widget.analytics))
+          .reportAhaMomentViewed(user, firstFreeView: widget.firstFreeView),
     );
   }
 

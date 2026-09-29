@@ -10,6 +10,8 @@ import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
+import 'package:lifelight/core/analytics/noop_analytics_service.dart';
+import 'package:lifelight/core/analytics/event_tracking_manager.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
@@ -90,6 +92,7 @@ void main() {
                   _LocationManager(),
                   AppLanguageManager()..updateLanguage('en'),
                   const _ClientMessageIdGenerator(),
+                  EventTrackingManager(const NoopAnalyticsService()),
                   'user-1',
                 )..add(const ConversationDetailEvent.draftStarted()),
               ),

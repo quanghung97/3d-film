@@ -3,16 +3,11 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/analytics/analytics_event.dart';
-import 'package:lifelight/core/analytics/analytics_param.dart';
-import 'package:lifelight/core/analytics/analytics_reporting.dart';
-import 'package:lifelight/core/analytics/analytics_user_property.dart';
-import 'package:lifelight/core/analytics/analytics_value.dart';
+import 'package:lifelight/core/analytics/event_tracking_manager.dart';
 import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
-import 'package:lifelight/domain/auth/entities/access_mode.dart';
 import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_message.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_session.dart';
@@ -44,6 +39,9 @@ class RectificationQaBloc
 
   final IRectificationRepository _repository;
   final IAnalyticsService _analytics;
+  late final EventTrackingManager _eventTracking = EventTrackingManager(
+    _analytics,
+  );
 
   /// Synchronous guard because flutter_bloc processes events concurrently
   /// by default.
@@ -105,10 +103,7 @@ class RectificationQaBloc
       if (emit.isDone) return;
 
       emit(
-        state.copyWith(
-          status: AppBlocStatus.failure,
-          error: _asFailure(error),
-        ),
+        state.copyWith(status: AppBlocStatus.failure, error: _asFailure(error)),
       );
     }
   }
@@ -169,10 +164,7 @@ class RectificationQaBloc
       if (emit.isDone) return;
 
       emit(
-        state.copyWith(
-          status: AppBlocStatus.failure,
-          error: _asFailure(error),
-        ),
+        state.copyWith(status: AppBlocStatus.failure, error: _asFailure(error)),
       );
     } finally {
       if (!emit.isDone && state.status == AppBlocStatus.loading) {
@@ -508,17 +500,11 @@ class RectificationQaBloc
     } catch (_) {
       // Reported as unknown below rather than guessed at.
     }
-    await _analytics.logEvent(
-      AnalyticsEvent.rectificationStart,
-      parameters: {
-        AnalyticsParam.attempt: AnalyticsValue.text(
-          switch (isFirst) {
-            true => '1',
-            false => '2+',
-            null => 'unknown',
-          },
-        ),
-        AnalyticsParam.billedBy: const AnalyticsValue.text('quota_only'),
+    await _eventTracking.reportRectificationStart(
+      attempt: switch (isFirst) {
+        true => '1',
+        false => '2+',
+        null => 'unknown',
       },
     );
   }
@@ -526,12 +512,9 @@ class RectificationQaBloc
   /// Sheet 1 #15 `rectification_options_ready`.
   void _reportOptionsReady(int optionCount) {
     unawaited(
-      _analytics.logEvent(
-        AnalyticsEvent.rectificationOptionsReady,
-        parameters: {
-          AnalyticsParam.optionCount: AnalyticsValue.count(optionCount),
-          AnalyticsParam.sessionId: AnalyticsValue.text(state.sessionId),
-        },
+      _eventTracking.reportRectificationOptionsReady(
+        optionCount: optionCount,
+        sessionId: state.sessionId,
       ),
     );
   }
@@ -543,52 +526,14 @@ class RectificationQaBloc
   /// Journal to Life map, so the unlock is reported from the same confirmed
   /// result rather than guessed at from a later navigation.
   void _reportApplied(RectificationSession session) {
-    final freeSwapUntil = session.freeSwapUntil;
-    unawaited(
-      _analytics.logEvent(
-        AnalyticsEvent.rectificationApply,
-        parameters: {
-          AnalyticsParam.sessionId: AnalyticsValue.text(session.id),
-          if (freeSwapUntil != null)
-            AnalyticsParam.freeSwapUntil: _dateValue(freeSwapUntil),
-        },
-      ),
-    );
-    unawaited(
-      _analytics.logEvent(
-        AnalyticsEvent.lifeMapUnlock,
-        parameters: {
-          AnalyticsParam.source: const AnalyticsValue.text('rectify'),
-        },
-      ),
-    );
-    unawaited(
-      _analytics.setUserProperty(
-        AnalyticsUserProperty.appMode,
-        AccessMode.lifeMap.analyticsValue,
-      ),
-    );
-    unawaited(
-      _analytics.setUserProperty(
-        AnalyticsUserProperty.freeSwapUntil,
-        freeSwapUntil == null ? null : _dateValue(freeSwapUntil),
-      ),
-    );
+    unawaited(_eventTracking.reportRectificationApplied(session));
   }
-
-  /// A date-only wire value: Sheet 1 types `free_swap_until` as a date, and a
-  /// `DateTime` would be rejected by Firebase outright.
-  AnalyticsValue _dateValue(DateTime value) => AnalyticsValue.text(
-    value.toIso8601String().split('T').first,
-  );
 
   /// The typed failure for something raised inside a handler.
   ///
   /// A repository or stream call has already been classified at the data
   /// boundary, so that verdict is kept; a fault raised locally has no
   /// business reason to report.
-  static AppFailure _asFailure(Object error) => error is AppFailure
-      ? error
-      : const AppFailure(AppFailureReason.unknown);
-
+  static AppFailure _asFailure(Object error) =>
+      error is AppFailure ? error : const AppFailure(AppFailureReason.unknown);
 }

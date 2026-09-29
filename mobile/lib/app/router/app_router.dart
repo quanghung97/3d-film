@@ -5,7 +5,7 @@ import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/go_router_refresh_stream.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
-import 'package:lifelight/core/analytics/i_analytics_service.dart';
+import 'package:lifelight/core/analytics/event_tracking_manager.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/presentation/component_audit/component_audit_screen.dart';
 import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
@@ -406,11 +406,12 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
               ? state.extra! as AhaMomentRouteArgs
               : null;
           if (args == null) {
-            return AhaMomentScreen(analytics: sl<IAnalyticsService>());
+            return AhaMomentScreen(eventTracking: sl<EventTrackingManager>());
           }
 
           return AhaMomentScreen(
-            analytics: sl<IAnalyticsService>(),
+            eventTracking: sl<EventTrackingManager>(),
+            firstFreeView: args.firstFreeView,
             onDelayComplete: () async {
               if (!args.openPaywallAfterDelay) {
                 if (context.mounted) context.pop();

@@ -51,15 +51,14 @@ void main() {
     );
   });
 
-  testWidgets('reports the view even without a signed-in identity', (
+  testWidgets('does not attribute an anonymous screen to a free account', (
     tester,
   ) async {
     final analytics = FakeAnalyticsService();
     await tester.pumpWidget(_harness(analytics, user: null));
     await tester.pump();
 
-    expect(analytics.logged(AnalyticsEvent.ahaMomentViewed), isTrue);
-    expect(analytics.parametersOf(AnalyticsEvent.ahaMomentViewed), isEmpty);
+    expect(analytics.logged(AnalyticsEvent.ahaMomentViewed), isFalse);
   });
 
   testWidgets('reports once per open, not on every rebuild', (tester) async {
@@ -95,10 +94,13 @@ Widget _harness(FakeAnalyticsService analytics, {required UserEntity? user}) =>
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: user == null
-            ? AhaMomentScreen(analytics: analytics)
+            ? AhaMomentScreen(analytics: analytics, firstFreeView: true)
             : BlocProvider<AuthBloc>.value(
                 value: _StubAuthBloc(user),
-                child: AhaMomentScreen(analytics: analytics),
+                child: AhaMomentScreen(
+                  analytics: analytics,
+                  firstFreeView: true,
+                ),
               ),
       ),
     );

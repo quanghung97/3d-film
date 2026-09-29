@@ -387,6 +387,27 @@ void main() {
   });
 
   group('analytics', () {
+    test('a network error is not a failed PIN attempt', () async {
+      final analytics = FakeAnalyticsService();
+      final bloc = _bloc(
+        analytics: analytics,
+        journalRepository: _FakeJournalRepository(
+          getEntriesError: _needUnlockError,
+          unlockError: const AppFailure(AppFailureReason.network),
+        ),
+      )..add(const JournalGateEvent.started());
+      addTearDown(bloc.close);
+      await bloc.stream.firstWhere((s) => s is JournalGateNeedUnlock);
+      for (final digit in [1, 2, 3, 4, 5, 6]) {
+        bloc.add(JournalGateEvent.digitEntered(digit));
+      }
+      await bloc.stream.firstWhere(
+        (s) => s is JournalGateNeedUnlock && s.error != null,
+      );
+      expect(analytics.logged(AnalyticsEvent.journalUnlock), isFalse);
+      expect(analytics.logged(AnalyticsEvent.journalLocked3h), isFalse);
+    });
+
     test('a first-time set fires journal_pin_set; a reset does not', () async {
       // Activation KPI: a reset replaces an existing PIN, so counting it would
       // inflate activation with users who were already activated.

@@ -10,6 +10,8 @@ import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
+import 'package:lifelight/core/analytics/noop_analytics_service.dart';
+import 'package:lifelight/core/analytics/event_tracking_manager.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
@@ -288,6 +290,7 @@ GoRouter _buildRouter(
                 _LocationManager(),
                 AppLanguageManager()..updateLanguage('en'),
                 _ClientMessageIdGenerator(),
+                EventTrackingManager(const NoopAnalyticsService()),
                 'user-1',
               )..add(startEvent),
             ),

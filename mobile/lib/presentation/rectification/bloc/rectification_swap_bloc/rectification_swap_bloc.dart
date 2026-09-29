@@ -3,9 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/analytics/analytics_event.dart';
-import 'package:lifelight/core/analytics/analytics_param.dart';
-import 'package:lifelight/core/analytics/analytics_value.dart';
+import 'package:lifelight/core/analytics/event_tracking_manager.dart';
 import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
@@ -36,6 +34,9 @@ class RectificationSwapBloc
 
   final IRectificationRepository _repository;
   final IAnalyticsService _analytics;
+  late final EventTrackingManager _eventTracking = EventTrackingManager(
+    _analytics,
+  );
 
   /// Synchronous rapid-double-apply guard — see
   /// `RectificationQaBloc._isApplying` for why a synchronous field (not a
@@ -78,10 +79,7 @@ class RectificationSwapBloc
     } catch (error) {
       if (emit.isDone) return;
       emit(
-        state.copyWith(
-          status: AppBlocStatus.failure,
-          error: _asFailure(error),
-        ),
+        state.copyWith(status: AppBlocStatus.failure, error: _asFailure(error)),
       );
     }
   }
@@ -111,15 +109,7 @@ class RectificationSwapBloc
       // Sheet 1 #17. `within_window` is true by construction: the backend
       // enforces the same window and would have thrown otherwise, so a
       // completed swap is always an in-window one.
-      unawaited(
-        _analytics.logEvent(
-          AnalyticsEvent.rectificationSwap,
-          parameters: {
-            AnalyticsParam.sessionId: AnalyticsValue.text(sessionId),
-            AnalyticsParam.withinWindow: const AnalyticsValue.flag(value: true),
-          },
-        ),
-      );
+      unawaited(_eventTracking.reportRectificationSwapped(sessionId));
       if (emit.isDone) return;
       emit(state.copyWith(applyStatus: AppBlocStatus.success));
     } on AppFailure catch (error) {
@@ -143,8 +133,6 @@ class RectificationSwapBloc
   /// A repository or stream call has already been classified at the data
   /// boundary, so that verdict is kept; a fault raised locally has no
   /// business reason to report.
-  static AppFailure _asFailure(Object error) => error is AppFailure
-      ? error
-      : const AppFailure(AppFailureReason.unknown);
-
+  static AppFailure _asFailure(Object error) =>
+      error is AppFailure ? error : const AppFailure(AppFailureReason.unknown);
 }

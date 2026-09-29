@@ -15,6 +15,7 @@ import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/domain/auth/entities/access_mode.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_submit_result.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
@@ -266,7 +267,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         WidgetsBinding.instance.addPostFrameCallback(
           (_) => router.push(
             Routes.ahaMoment,
-            extra: AhaMomentRouteArgs(openPaywallAfterDelay: !isPro),
+            extra: AhaMomentRouteArgs(
+              openPaywallAfterDelay: !isPro,
+              firstFreeView: !isPro && user.accessMode == AccessMode.lifeMap,
+            ),
           ),
         );
       },

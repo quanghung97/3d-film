@@ -8,6 +8,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/app/router/app_router.dart';
+import 'package:lifelight/core/analytics/event_tracking_manager.dart';
+import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/common/widgets/keys/app_streaming_markdown_v2_key.dart';
 import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
 import 'package:lifelight/core/network/api_exception.dart';
@@ -640,6 +642,7 @@ ConversationDetailBloc _bloc(
   location ?? FakeLocationManager(testCoordinate()),
   testLanguageManager('en'),
   _Ids(),
+  EventTrackingManager(const NoopAnalyticsService()),
   'user-1',
 );
 

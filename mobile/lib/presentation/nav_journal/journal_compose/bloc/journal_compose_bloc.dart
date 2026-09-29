@@ -2,9 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/analytics/analytics_event.dart';
-import 'package:lifelight/core/analytics/analytics_param.dart';
-import 'package:lifelight/core/analytics/analytics_value.dart';
+import 'package:lifelight/core/analytics/event_tracking_manager.dart';
 import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
@@ -40,6 +38,9 @@ class JournalComposeBloc
 
   final IJournalRepository _repository;
   final IAnalyticsService _analytics;
+  late final EventTrackingManager _eventTracking = EventTrackingManager(
+    _analytics,
+  );
 
   void _onStarted(
     JournalComposeStarted event,
@@ -103,12 +104,9 @@ class JournalComposeBloc
       // Distinguishes a new entry from an edit by which call was made, not by
       // the response — the id is present either way.
       unawaited(
-        _analytics.logEvent(
-          isCreate
-              ? AnalyticsEvent.journalEntryCreate
-              : AnalyticsEvent.journalEntryUpdate,
-          parameters: {AnalyticsParam.entryId: AnalyticsValue.text(saved.id)},
-        ),
+        isCreate
+            ? _eventTracking.reportJournalEntryCreated(saved)
+            : _eventTracking.reportJournalEntryUpdated(saved),
       );
       emit(
         state.copyWith(saveStatus: AppBlocStatus.success, savedEntry: saved),
@@ -146,12 +144,7 @@ class JournalComposeBloc
     try {
       await _repository.deleteEntry(id);
       if (emit.isDone) return;
-      unawaited(
-        _analytics.logEvent(
-          AnalyticsEvent.journalEntryDelete,
-          parameters: {AnalyticsParam.entryId: AnalyticsValue.text(id)},
-        ),
-      );
+      unawaited(_eventTracking.reportJournalEntryDeleted(id));
       emit(state.copyWith(deleteStatus: AppBlocStatus.success));
     } on AppFailure catch (e) {
       if (emit.isDone) return;

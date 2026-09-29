@@ -55,7 +55,7 @@ void main() {
       },
     );
 
-    test('the verified plan is published as the plan user property', () async {
+    test('a purchase does not infer an entitlement change on mobile', () async {
       final analytics = FakeAnalyticsService();
       final iap = _FakeIapService();
       final bloc = PaywallBloc(
@@ -68,7 +68,7 @@ void main() {
 
       await _buyMonthly(bloc, iap);
 
-      expect(analytics.propertyOf(AnalyticsUserProperty.plan), 'pro');
+      expect(analytics.propertyOf(AnalyticsUserProperty.plan), isNull);
     });
 
     test('a backend rejection reports no revenue', () async {
@@ -114,11 +114,7 @@ void main() {
       await _buyMonthly(bloc, iap);
 
       expect(analytics.purchases, isEmpty);
-      expect(
-        analytics.propertyOf(AnalyticsUserProperty.plan),
-        'pro',
-        reason: 'the entitlement is known even when the price is not',
-      );
+      expect(analytics.propertyOf(AnalyticsUserProperty.plan), isNull);
     });
   });
 
@@ -260,6 +256,37 @@ void main() {
   });
 
   group('restore_purchase (Sheet 1 #43)', () {
+    test(
+      'a Store restore rejected by the backend reports no restore',
+      () async {
+        final analytics = FakeAnalyticsService();
+        final iap = _FakeIapService();
+        final bloc = PaywallBloc(
+          iap,
+          _ConfigurablePaymentRepository(snapshot: _freeSnapshot),
+          analytics,
+        );
+        addTearDown(bloc.close);
+        addTearDown(iap.dispose);
+        iap.restoreFuture = Future.value(const [
+          IapPurchase(
+            status: IapPurchaseStatus.restored,
+            provider: StorePaymentProvider.google,
+            productId: StoreProductId.monthly,
+            receiptData: 'restore-proof',
+          ),
+        ]);
+
+        bloc.add(const PaywallEvent.restoreRequested());
+        await bloc.stream.firstWhere(
+          (state) => state.purchaseStatus == AppBlocStatus.failure,
+        );
+
+        expect(analytics.logged(AnalyticsEvent.restorePurchase), isFalse);
+        expect(analytics.propertyOf(AnalyticsUserProperty.plan), isNull);
+      },
+    );
+
     test('a successful restore reports how many plans came back', () async {
       final analytics = FakeAnalyticsService();
       final iap = _FakeIapService();
@@ -287,7 +314,7 @@ void main() {
       expect(analytics.parametersOf(AnalyticsEvent.restorePurchase), {
         'plans_restored': 1,
       });
-      expect(analytics.propertyOf(AnalyticsUserProperty.plan), 'pro');
+      expect(analytics.propertyOf(AnalyticsUserProperty.plan), isNull);
       expect(
         analytics.purchases,
         isEmpty,
