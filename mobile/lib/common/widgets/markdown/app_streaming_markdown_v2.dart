@@ -1,0 +1,368 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/common/widgets/keys/app_streaming_markdown_v2_key.dart';
+import 'package:lifelight/common/widgets/markdown/streaming_error.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_spacing.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight_markdown/lifelight_markdown.dart';
+
+export 'streaming_error.dart' show StreamingErrorSurface;
+
+typedef AppStreamingMarkdownV2TapLinkCallback =
+    void Function(String text, String? href, String title);
+
+/// Renders an app-styled answer with the local Lifelight Markdown renderer.
+class AppStreamingMarkdownV2 extends StatefulWidget {
+  /// Creates a streaming Markdown view backed by `lifelight_markdown`.
+  const AppStreamingMarkdownV2({
+    super.key,
+    this.text,
+    this.stream,
+    this.isStreaming = false,
+    this.bodyStyle,
+    this.textAlign = TextAlign.start,
+    this.styleSheet,
+    this.revealText = true,
+    this.charsPerTick = 2,
+    this.tickInterval = const Duration(milliseconds: 33),
+    this.showStreamingIndicator = true,
+    this.waitingLabel,
+    this.indicatorColor,
+    this.tapToSkip = true,
+    this.onCompleted,
+    this.selectable = false,
+    this.onTapLink,
+    this.isError = false,
+    this.onRetryWhenError,
+    this.errorSurface = StreamingErrorSurface.light,
+  }) : assert(text == null || stream == null, 'Supply either text or stream'),
+       assert(charsPerTick > 0, 'charsPerTick must be positive');
+
+  /// The full answer received so far.
+  final String? text;
+
+  /// A stream of delta chunks appended to the answer.
+  final Stream<String>? stream;
+
+  /// Whether a text source may still receive another chunk.
+  final bool isStreaming;
+
+  /// Base paragraph style; unset values use the app's default body style.
+  final TextStyle? bodyStyle;
+
+  /// Alignment for paragraph text.
+  final TextAlign textAlign;
+
+  /// Overrides for the local renderer's style sheet.
+  final LifelightMarkdownStyleSheet? styleSheet;
+
+  /// Whether new text is revealed progressively.
+  final bool revealText;
+
+  /// Characters revealed per tick at the base cadence.
+  final int charsPerTick;
+
+  /// Delay between two reveals.
+  final Duration tickInterval;
+
+  /// Whether to show animated dots while the source is active.
+  final bool showStreamingIndicator;
+
+  /// Status copy shown beside the dots before any text arrives.
+  final String? waitingLabel;
+
+  /// Colour of the animated dots and waiting copy.
+  final Color? indicatorColor;
+
+  /// Whether tapping reveals the current answer immediately.
+  final bool tapToSkip;
+
+  /// Called once after the answer has finished revealing.
+  final VoidCallback? onCompleted;
+
+  /// Whether the rendered answer can be selected.
+  final bool selectable;
+
+  /// Called when the reader taps a Markdown link.
+  final AppStreamingMarkdownV2TapLinkCallback? onTapLink;
+
+  /// Whether to show the app's retry surface instead of Markdown.
+  final bool isError;
+
+  /// Called by the retry action in the error surface.
+  final VoidCallback? onRetryWhenError;
+
+  /// Palette used for the error surface.
+  final StreamingErrorSurface errorSurface;
+
+  @override
+  State<AppStreamingMarkdownV2> createState() => _AppStreamingMarkdownV2State();
+}
+
+class _AppStreamingMarkdownV2State extends State<AppStreamingMarkdownV2> {
+  StreamSubscription<String>? _subscription;
+  String _streamText = '';
+  bool _streamIsOpen = false;
+  int _streamGeneration = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _bindStream();
+  }
+
+  @override
+  void didUpdateWidget(covariant AppStreamingMarkdownV2 oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.stream != oldWidget.stream) {
+      _streamGeneration++;
+      unawaited(_subscription?.cancel());
+      _subscription = null;
+      _streamText = '';
+      _streamIsOpen = false;
+      _bindStream();
+    }
+  }
+
+  @override
+  void dispose() {
+    _streamGeneration++;
+    unawaited(_subscription?.cancel());
+    super.dispose();
+  }
+
+  void _bindStream() {
+    final stream = widget.stream;
+    if (stream == null) {
+      return;
+    }
+    _streamIsOpen = true;
+    final generation = ++_streamGeneration;
+    _subscription = stream.listen(
+      (chunk) {
+        if (!mounted || generation != _streamGeneration) {
+          return;
+        }
+        setState(() => _streamText += chunk);
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        if (!mounted || generation != _streamGeneration) {
+          return;
+        }
+        setState(() => _streamIsOpen = false);
+      },
+      onDone: () {
+        if (!mounted || generation != _streamGeneration) {
+          return;
+        }
+        setState(() => _streamIsOpen = false);
+      },
+      cancelOnError: true,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.isError) {
+      return StreamingErrorWidget(
+        onRetry: widget.onRetryWhenError,
+        surface: widget.errorSurface,
+        errorKey: AppStreamingMarkdownV2Key.error,
+        retryKey: AppStreamingMarkdownV2Key.errorRetry,
+      );
+    }
+
+    final text = widget.stream == null ? widget.text ?? '' : _streamText;
+    final isStreaming = widget.stream == null
+        ? widget.isStreaming
+        : _streamIsOpen;
+    final showIndicator = widget.showStreamingIndicator && isStreaming;
+    final indicatorColor =
+        widget.indicatorColor ?? context.appColors.text.base.white;
+
+    if (text.isEmpty && showIndicator) {
+      final dots = _AnimatedDots(
+        indicatorKey: AppStreamingMarkdownV2Key.caret,
+        color: indicatorColor,
+      );
+      final waitingLabel = widget.waitingLabel;
+      if (waitingLabel == null) {
+        return dots;
+      }
+      return Text.rich(
+        key: AppStreamingMarkdownV2Key.waitingLabel,
+        TextSpan(
+          style: context.textTheme.body.text4Intrinsic.copyWith(
+            color:
+                widget.indicatorColor ??
+                context.appColors.text.base.whiteSecondary,
+          ),
+          children: [
+            TextSpan(text: waitingLabel),
+            WidgetSpan(
+              alignment: PlaceholderAlignment.baseline,
+              baseline: TextBaseline.alphabetic,
+              child: dots,
+            ),
+          ],
+        ),
+      );
+    }
+
+    final body =
+        widget.bodyStyle ??
+        context.textTheme.body.text4.copyWith(
+          color: context.appColors.text.onPrimary,
+          height: 1.4,
+        );
+    final defaultStyleSheet = _defaultStyleSheet(context);
+    final markdown = LifelightMarkdown(
+      text,
+      key: AppStreamingMarkdownV2Key.body,
+      style: body,
+      styleSheet:
+          widget.styleSheet?.merge(defaultStyleSheet) ?? defaultStyleSheet,
+      textAlign: widget.textAlign,
+      onLinkTap: (url, label) => widget.onTapLink?.call(label, url, label),
+      animation: widget.revealText
+          ? LifelightMarkdownAnimation.typewriter
+          : LifelightMarkdownAnimation.none,
+      isStreaming: isStreaming,
+      charactersPerSecond:
+          widget.charsPerTick /
+          (widget.tickInterval.inMicroseconds / Duration.microsecondsPerSecond),
+      trailingIndicator: widget.showStreamingIndicator
+          ? _AnimatedDots(
+              indicatorKey: AppStreamingMarkdownV2Key.caret,
+              color: indicatorColor,
+            )
+          : null,
+      tapToSkip: widget.tapToSkip,
+      onCompleted: widget.onCompleted,
+      snapInitialText: false,
+    );
+    return widget.selectable ? SelectionArea(child: markdown) : markdown;
+  }
+
+  LifelightMarkdownStyleSheet _defaultStyleSheet(BuildContext context) {
+    const lineHeight = 1.4;
+    final colors = context.appColors;
+    final body = context.textTheme.body.text4.copyWith(
+      color: colors.text.onPrimary,
+      height: lineHeight,
+    );
+    final heading = body.copyWith(fontWeight: FontWeight.w600);
+    EdgeInsets headingPadding(double top) =>
+        EdgeInsets.only(top: top, bottom: AppSpacing.xs);
+    final defaultStyle = LifelightMarkdownStyleSheet(
+      blockSpacing: 4.h,
+      strongStyle: body.copyWith(fontWeight: FontWeight.bold),
+      emphasisStyle: body.copyWith(fontStyle: FontStyle.italic),
+      heading: HeadingStyle(
+        showDivider: false,
+        levelTextStyles: {
+          1: heading.copyWith(fontSize: body.fontSize! * 1.25),
+          2: heading.copyWith(fontSize: body.fontSize! * 1.15),
+          3: heading.copyWith(fontSize: body.fontSize! * 1.07),
+          4: heading,
+          5: heading,
+          6: heading,
+        },
+        levelPaddings: {
+          1: headingPadding(AppSpacing.md),
+          2: headingPadding(AppSpacing.md),
+          3: headingPadding(AppSpacing.sm),
+          4: headingPadding(AppSpacing.sm),
+          5: headingPadding(AppSpacing.sm),
+          6: headingPadding(AppSpacing.sm),
+        },
+      ),
+      blockQuote: BlockQuoteStyle(
+        barWidth: 0,
+        padding: EdgeInsets.only(left: 12.w),
+        margin: EdgeInsets.zero,
+        textStyle: body.copyWith(fontStyle: FontStyle.italic),
+      ),
+      list: ListStyle(
+        bulletColor: body.color,
+        markerTextStyle: body,
+        indent: AppSpacing.lg,
+        gapAfterMarker: AppSpacing.sm,
+      ),
+      link: LinkStyle(
+        color: body.color,
+        decoration: TextDecoration.underline,
+        decorationColor: body.color?.withValues(alpha: 0.6),
+      ),
+      table: TableStyle(
+        headerTextStyle: body.copyWith(fontWeight: FontWeight.w600),
+      ),
+    );
+    return defaultStyle;
+  }
+}
+
+/// The three animated dots used by the streaming Markdown indicators.
+class _AnimatedDots extends StatefulWidget {
+  const _AnimatedDots({required this.color, this.indicatorKey});
+
+  final Color color;
+  final Key? indicatorKey;
+
+  @override
+  State<_AnimatedDots> createState() => _AnimatedDotsState();
+}
+
+class _AnimatedDotsState extends State<_AnimatedDots>
+    with SingleTickerProviderStateMixin {
+  static const _duration = Duration(milliseconds: 1000);
+
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: _duration,
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    key: widget.indicatorKey,
+    animation: _controller,
+    builder: (context, child) => Padding(
+      padding: EdgeInsetsDirectional.only(start: 4.w),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: List.generate(
+          3,
+          (index) => Padding(
+            padding: EdgeInsetsDirectional.only(end: index < 2 ? 2.w : 0),
+            child: Opacity(
+              opacity: _opacityFor(index),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: widget.color,
+                  shape: BoxShape.circle,
+                ),
+                child: SizedBox.square(dimension: 3.r),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  double _opacityFor(int index) {
+    const dotCount = 3;
+    final shifted = (_controller.value - (index / dotCount)) % 1.0;
+    final wave = 1 - ((shifted - 0.5).abs() * 2);
+    return 0.25 + (wave.clamp(0.0, 1.0) * 0.75);
+  }
+}

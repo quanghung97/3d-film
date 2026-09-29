@@ -19,6 +19,8 @@ class StreamingErrorWidget extends StatelessWidget {
   const StreamingErrorWidget({
     required this.onRetry,
     required this.surface,
+    this.errorKey,
+    this.retryKey,
     super.key,
   });
 
@@ -27,6 +29,9 @@ class StreamingErrorWidget extends StatelessWidget {
 
   /// Semantic palette for the hosting surface.
   final StreamingErrorSurface surface;
+
+  final Key? errorKey;
+  final Key? retryKey;
 
   @override
   Widget build(BuildContext context) {
@@ -40,10 +45,8 @@ class StreamingErrorWidget extends StatelessWidget {
         : colors.text.secondary;
 
     return DecoratedBox(
-      key: AppStreamingMarkdownKey.error,
-      decoration: BoxDecoration(
-        color: isDark ? colors.surface.overlay : Colors.transparent,
-      ),
+      key: errorKey ?? AppStreamingMarkdownKey.error,
+      decoration: const BoxDecoration(color: Colors.transparent),
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: isDark ? 12.h : 24.h),
         child: Column(
@@ -76,7 +79,7 @@ class StreamingErrorWidget extends StatelessWidget {
                 onPressed: onRetry,
                 size: AppButtonSize.s,
                 variant: AppButtonVariant.link,
-                buttonKey: AppStreamingMarkdownKey.errorRetry,
+                buttonKey: retryKey ?? AppStreamingMarkdownKey.errorRetry,
                 textColor: isDark ? colors.text.accent : colors.status.error,
               ),
           ],

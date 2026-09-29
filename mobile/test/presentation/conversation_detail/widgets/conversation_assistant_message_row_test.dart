@@ -254,6 +254,16 @@ void main() {
         (decoration as BoxDecoration).color,
         colors.surface.assistantBubble,
       );
+      final errorSurface = tester.widget<DecoratedBox>(
+        find.byKey(AppStreamingMarkdownKey.error),
+      );
+      expect(
+        (errorSurface.decoration as BoxDecoration).color,
+        Colors.transparent,
+        reason:
+            'the error copy should use its existing assistant bubble, not a '
+            'second blue panel',
+      );
     });
 
     testWidgets('keeps partial failed markdown and its incomplete footer', (

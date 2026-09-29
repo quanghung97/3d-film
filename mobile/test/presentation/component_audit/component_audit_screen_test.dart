@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/common/widgets/keys/app_streaming_markdown_key.dart';
+import 'package:lifelight/common/widgets/keys/app_streaming_markdown_v2_key.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
@@ -9,6 +12,7 @@ import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/notification/keys/notification_key.dart';
 import 'package:lifelight/presentation/component_audit/component_audit_screen.dart';
 import 'package:lifelight/presentation/component_audit/keys/component_audit_key.dart';
+import '../../support/test_auth_bloc.dart';
 
 /// Every component the gallery is expected to catalogue. Kept here so adding a
 /// shared widget without listing it in the gallery fails a test rather than
@@ -30,6 +34,7 @@ const _expectedEntries = <String>[
   'appSegmentedProgress',
   'appMessageBubble',
   'appStreamingMarkdown',
+  'appStreamingMarkdownV2',
   'conversationMessageStates',
   'appToast',
   'homeTransitOverview',
@@ -85,6 +90,103 @@ void main() {
         reason: '$id should be listed in the component audit',
       );
     }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('lists both streaming markdown versions for comparison', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    final v1Entry = find.byKey(ComponentAuditKey.entry('appStreamingMarkdown'));
+    await tester.scrollUntilVisible(
+      v1Entry,
+      200,
+      continuous: true,
+      scrollable: find.descendant(
+        of: find.byKey(ComponentAuditKey.list),
+        matching: find.byType(Scrollable),
+      ),
+    );
+
+    expect(v1Entry, findsOneWidget);
+    final v2Entry = find.byKey(
+      ComponentAuditKey.entry('appStreamingMarkdownV2'),
+    );
+    await _dragToKeyedScroll(tester, v2Entry, ComponentAuditKey.list);
+    expect(
+      v2Entry,
+      findsOneWidget,
+      reason: 'V2 should be available beside V1 for direct comparison',
+    );
+  });
+
+  testWidgets('V2 audit compares custom styles, streaming dots, and retry', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    final v2Entry = find.byKey(
+      ComponentAuditKey.entry('appStreamingMarkdownV2'),
+    );
+    await _dragToKeyedScroll(tester, v2Entry, ComponentAuditKey.list);
+    expect(v2Entry, findsOneWidget);
+    await tester.tap(v2Entry);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final waitingPreview = find.byKey(
+      ComponentAuditKey.statePreview('Waiting for the first chunk'),
+    );
+    await _dragToKeyedScroll(
+      tester,
+      waitingPreview,
+      ComponentAuditKey.detailBody,
+    );
+    expect(
+      find.descendant(
+        of: waitingPreview,
+        matching: find.byKey(AppStreamingMarkdownV2Key.waitingLabel),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: waitingPreview,
+        matching: find.byKey(AppStreamingMarkdownV2Key.caret),
+      ),
+      findsOneWidget,
+    );
+
+    final stylePreview = find.byKey(
+      ComponentAuditKey.statePreview('Custom assistant styles'),
+    );
+    await _dragToKeyedScroll(
+      tester,
+      stylePreview,
+      ComponentAuditKey.detailBody,
+    );
+    expect(
+      find.descendant(
+        of: stylePreview,
+        matching: find.byKey(AppStreamingMarkdownV2Key.body),
+      ),
+      findsOneWidget,
+    );
+
+    final errorPreview = find.byKey(
+      ComponentAuditKey.statePreview('Error: retry'),
+    );
+    await _dragToKeyedScroll(
+      tester,
+      errorPreview,
+      ComponentAuditKey.detailBody,
+    );
+    final retry = find.descendant(
+      of: errorPreview,
+      matching: find.byKey(AppStreamingMarkdownV2Key.errorRetry),
+    );
+    expect(retry, findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -186,6 +288,10 @@ void main() {
         'Assistant: completed markdown',
         'Assistant: failed before content',
         'Assistant: failed with partial markdown',
+        'Assistant V2: waiting for the first chunk',
+        'Assistant V2: streaming markdown',
+        'Assistant V2: completed markdown',
+        'Assistant V2: failed before content',
       ]) {
         final stateGroup = find.byKey(ComponentAuditKey.stateGroup(label));
         final scrollable = find.descendant(
@@ -200,6 +306,24 @@ void main() {
         );
         expect(stateGroup, findsOneWidget);
       }
+      final v2Streaming = find.byKey(
+        ComponentAuditKey.statePreview('Assistant V2: streaming markdown'),
+      );
+      await tester.scrollUntilVisible(
+        v2Streaming,
+        200,
+        scrollable: find.descendant(
+          of: find.byKey(ComponentAuditKey.detailBody),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(
+        find.descendant(
+          of: v2Streaming,
+          matching: find.byKey(AppStreamingMarkdownV2Key.body),
+        ),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     },
   );
@@ -236,6 +360,9 @@ void main() {
         'Streaming: long content',
         'Streaming: mid-markdown syntax',
         'Streaming: settled',
+        'V2 narrative: waiting for the first chunk',
+        'V2 narrative: streaming markdown',
+        'V2 narrative: settled markdown',
       ]) {
         final stateGroup = find.byKey(ComponentAuditKey.stateGroup(label));
         await tester.scrollUntilVisible(
@@ -249,9 +376,21 @@ void main() {
           reason: '$label should be one of the streaming lifecycle states',
         );
       }
-      // The waiting state is the only one with no revealed text yet, so it
-      // is the only place the waiting dots/caret render alone.
-      expect(find.byKey(AppStreamingMarkdownKey.caret), findsWidgets);
+      final v2Settled = find.byKey(
+        ComponentAuditKey.statePreview('V2 narrative: settled markdown'),
+      );
+      await tester.scrollUntilVisible(
+        v2Settled,
+        200,
+        scrollable: detailScrollable,
+      );
+      expect(
+        find.descendant(
+          of: v2Settled,
+          matching: find.byKey(AppStreamingMarkdownV2Key.body),
+        ),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     },
   );
@@ -466,10 +605,28 @@ void main() {
 
 Widget _harness() => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
-  builder: (context, _) => MaterialApp(
-    theme: AppTheme.western,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: const ComponentAuditScreen(),
+  builder: (context, _) => BlocProvider<AuthBloc>(
+    create: (_) => TestAuthBloc(),
+    child: MaterialApp(
+      theme: AppTheme.western,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: const ComponentAuditScreen(),
+    ),
   ),
 );
+
+Future<void> _dragToKeyedScroll(
+  WidgetTester tester,
+  Finder target,
+  Key scrollKey,
+) async {
+  for (var attempt = 0; attempt < 20 && target.evaluate().isEmpty; attempt++) {
+    await tester.drag(find.byKey(scrollKey), const Offset(0, -180));
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+  if (target.evaluate().isNotEmpty) {
+    await tester.ensureVisible(target);
+    await tester.pump();
+  }
+}

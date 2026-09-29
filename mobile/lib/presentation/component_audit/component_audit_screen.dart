@@ -29,6 +29,7 @@ import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/common/widgets/message_bubble/app_message_bubble.dart';
 import 'package:lifelight/common/widgets/message_bubble/app_message_bubble_alignment.dart';
 import 'package:lifelight/common/widgets/markdown/app_streaming_markdown.dart';
+import 'package:lifelight/common/widgets/markdown/app_streaming_markdown_v2.dart';
 import 'package:lifelight/common/widgets/progress/app_segmented_progress.dart';
 import 'package:lifelight/common/widgets/app_search_icon.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
@@ -38,7 +39,16 @@ import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight_markdown/lifelight_markdown.dart'
+    show
+        BlockQuoteStyle,
+        HeadingStyle,
+        LifelightMarkdownStyleSheet,
+        LinkStyle,
+        ListStyle,
+        TableStyle;
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_assistant_message_row.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_user_message_row.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
@@ -806,13 +816,83 @@ final List<_AuditEntry> _auditEntries = [
           revealText: false,
         ),
       ),
+      _AuditState(
+        label: 'Custom assistant styles',
+        build: (context) => AppStreamingMarkdown(
+          text: _markdownAuditStructuredSample,
+          revealText: false,
+          styleSheet: _markdownAuditStyle(context),
+        ),
+      ),
+      _AuditState(
+        label: 'Error: retry',
+        build: (context) =>
+            AppStreamingMarkdown(isError: true, onRetryWhenError: () {}),
+      ),
+    ],
+  ),
+  _AuditEntry(
+    id: 'appStreamingMarkdownV2',
+    name: 'AppStreamingMarkdownV2',
+    summary:
+        'Local lifelight_markdown renderer with matching custom styles, '
+        'streaming indicators, and error UI',
+    states: [
+      _AuditState(
+        label: 'Waiting for the first chunk',
+        build: (context) => AppStreamingMarkdownV2(
+          text: '',
+          isStreaming: true,
+          waitingLabel: 'Looking to your chart for insight and guidance',
+          indicatorColor: context.appColors.text.onPrimary,
+        ),
+      ),
+      _AuditState(
+        label: 'Streaming: short line',
+        build: (context) => AppStreamingMarkdownV2(
+          text: 'The stars are aligning.',
+          isStreaming: true,
+          indicatorColor: context.appColors.text.onPrimary,
+        ),
+      ),
+      _AuditState(
+        label: 'Streaming: wrapped and formatted',
+        build: (context) => AppStreamingMarkdownV2(
+          text:
+              'Your **Life Map** reveals a grounded direction for today. '
+              'Take a moment to notice what matters most right now.',
+          isStreaming: true,
+          indicatorColor: context.appColors.text.onPrimary,
+        ),
+      ),
+      _AuditState(
+        label: 'Finished',
+        build: (context) => const AppStreamingMarkdownV2(
+          text: 'Your **Life Map** is ready.',
+          revealText: false,
+        ),
+      ),
+      _AuditState(
+        label: 'Custom assistant styles',
+        build: (context) => AppStreamingMarkdownV2(
+          text: _markdownAuditStructuredSample,
+          revealText: false,
+          bodyStyle: _markdownAuditBodyStyle(context),
+          styleSheet: _lifelightMarkdownAuditStyle(context),
+        ),
+      ),
+      _AuditState(
+        label: 'Error: retry',
+        build: (context) =>
+            AppStreamingMarkdownV2(isError: true, onRetryWhenError: () {}),
+      ),
     ],
   ),
   _AuditEntry(
     id: 'conversationMessageStates',
     name: 'Conversation message states',
     summary:
-        'User delivery plus assistant waiting, streaming, completed, and failed states',
+        'User delivery, the current assistant states, and audit-only V2 previews',
     states: [
       _AuditState(
         label: 'User: sending',
@@ -887,6 +967,35 @@ final List<_AuditEntry> _auditEntries = [
           retryUserMessageId: 'audit-user-partial-failure',
           onRetry: () {},
         ),
+      ),
+      _AuditState(
+        label: 'Assistant V2: waiting for the first chunk',
+        note: 'Audit-only V2 preview in a conversation-style bubble',
+        build: (context) =>
+            _conversationV2AuditPreview(context, text: '', isStreaming: true),
+      ),
+      _AuditState(
+        label: 'Assistant V2: streaming markdown',
+        note: 'Uses the same content as the current V1 streaming sample',
+        build: (context) => _conversationV2AuditPreview(
+          context,
+          text:
+              'Your **Moon placement** suggests a steady, practical next step.',
+          isStreaming: true,
+        ),
+      ),
+      _AuditState(
+        label: 'Assistant V2: completed markdown',
+        build: (context) => _conversationV2AuditPreview(
+          context,
+          text:
+              '## Guidance\n\n- Keep the next step small.\n- Review it tonight.',
+        ),
+      ),
+      _AuditState(
+        label: 'Assistant V2: failed before content',
+        build: (context) =>
+            _conversationV2AuditPreview(context, text: '', isError: true),
       ),
     ],
   ),
@@ -1307,10 +1416,8 @@ final List<_AuditEntry> _auditEntries = [
         label: 'Waiting for the first chunk',
         note:
             'isStreaming with no text yet — the only state where the '
-            'animated dots render alone. AppStreamingMarkdown\'s dots '
-            'default to white (indicatorColor), which is the same colour '
-            'this light parchment card paints its own body text in, so '
-            'check this state on the light backdrop (default)',
+            'animated dots render alone. This production V1 card uses the '
+            'light-surface indicator colour; V2 equivalents are shown below.',
         build: (context) => const SynastryReadingOverviewCard(
           lagnaComparison: _differingLagnaComparison,
           partnerName: 'Hoang',
@@ -1388,6 +1495,31 @@ final List<_AuditEntry> _auditEntries = [
           lagnaComparison: _sameSignLagnaComparison,
           partnerName: 'Hoang',
           mode: AstrologyMode.vedic,
+        ),
+      ),
+      _AuditState(
+        label: 'V2 narrative: waiting for the first chunk',
+        note: 'Audit-only V2 preview styled for the same light parchment',
+        build: (context) => _synastryOverviewV2AuditPreview(
+          context,
+          text: '',
+          isStreaming: true,
+        ),
+      ),
+      _AuditState(
+        label: 'V2 narrative: streaming markdown',
+        note: 'Same partial markdown sample as the production V1 card',
+        build: (context) => _synastryOverviewV2AuditPreview(
+          context,
+          text: _overviewStreamingSample.substring(0, 65),
+          isStreaming: true,
+        ),
+      ),
+      _AuditState(
+        label: 'V2 narrative: settled markdown',
+        build: (context) => _synastryOverviewV2AuditPreview(
+          context,
+          text: _overviewStreamingSample,
         ),
       ),
     ],
@@ -1915,5 +2047,317 @@ class _CheckboxDemo extends StatelessWidget {
             );
           },
         ),
+  );
+}
+
+const _markdownAuditStructuredSample =
+    '## A steady next step\n\n'
+    'Your **Life Map** points toward a thoughtful choice.\n\n'
+    '- Keep the first step small.\n'
+    '- Notice how it feels.\n\n'
+    '> Give yourself room to adjust as you learn.\n\n'
+    '[Review your chart](https://example.com) when you are ready.';
+
+Widget _conversationV2AuditPreview(
+  BuildContext context, {
+  required String text,
+  bool isStreaming = false,
+  bool isError = false,
+}) {
+  final colors = context.appColors;
+  return DecoratedBox(
+    decoration: BoxDecoration(
+      color: colors.surface.assistantBubble,
+      borderRadius: BorderRadius.only(
+        topLeft: Radius.circular(AppRadius.xs),
+        topRight: Radius.circular(AppRadius.lg),
+        bottomLeft: Radius.circular(AppRadius.lg),
+        bottomRight: Radius.circular(AppRadius.lg),
+      ),
+      border: Border.fromBorderSide(
+        BorderSide(color: colors.text.yellow.primary.withValues(alpha: 0.16)),
+      ),
+    ),
+    child: Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+      child: AppStreamingMarkdownV2(
+        text: text,
+        isStreaming: isStreaming,
+        bodyStyle: _markdownAuditBodyStyle(context),
+        styleSheet: _lifelightMarkdownAuditStyle(context),
+        waitingLabel: 'Looking to your chart for insight and guidance',
+        indicatorColor: colors.text.base.white,
+        isError: isError,
+        errorSurface: StreamingErrorSurface.conversationDark,
+        onRetryWhenError: isError ? () {} : null,
+      ),
+    ),
+  );
+}
+
+Widget _synastryOverviewV2AuditPreview(
+  BuildContext context, {
+  required String text,
+  bool isStreaming = false,
+}) {
+  final l10n = AppLocalizations.of(context)!;
+  final colors = context.appColors;
+  final typography = context.textTheme;
+  final body = _synastryV2AuditBodyStyle(context);
+  final heading = body.copyWith(fontWeight: FontWeight.w600);
+  final signA = _differingLagnaComparison.signA.displayName(
+    l10n,
+    mode: AstrologyMode.vedic,
+  );
+  final signB = _differingLagnaComparison.signB.displayName(
+    l10n,
+    mode: AstrologyMode.vedic,
+  );
+
+  return SizedBox(
+    width: double.infinity,
+    child: Stack(
+      children: [
+        const Positioned.fill(child: AppDialogBg()),
+        Positioned(
+          bottom: 0,
+          right: 0,
+          child: IgnorePointer(
+            child: Assets.images.synastry.imageSynastryOverviewSparkle.image(
+              width: 52.w,
+              height: 64.h,
+            ),
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.only(
+            top: 24.r,
+            right: AppSpacing.lg,
+            bottom: 64.h,
+            left: AppSpacing.lg,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.synastryReadingOverviewLabel,
+                textAlign: TextAlign.center,
+                style: typography.body.text2.semibold.copyWith(
+                  color: colors.text.darkBlue.primary,
+                  fontSize: 20.sp,
+                ),
+              ),
+              SizedBox(height: AppSpacing.xl),
+              Text(
+                l10n.synastryReadingOverviewHeadline(signA, 'Hoang', signB),
+                textAlign: TextAlign.center,
+                style: typography.body.text3Intrinsic.medium.copyWith(
+                  color: colors.text.darkBlue.primary,
+                ),
+              ),
+              SizedBox(height: AppSpacing.lg),
+              Text(
+                l10n.synastryReadingOverviewSupportingLine(
+                  'Hoang',
+                  l10n.synastryLordRelationshipFriend,
+                ),
+                textAlign: TextAlign.center,
+                style: typography.body.text4Intrinsic.copyWith(
+                  color: colors.text.darkBlue.primary,
+                ),
+              ),
+              SizedBox(height: AppSpacing.lg),
+              AppStreamingMarkdownV2(
+                text: text,
+                isStreaming: isStreaming,
+                textAlign: TextAlign.center,
+                bodyStyle: body,
+                styleSheet: _synastryV2AuditStyle(context, body),
+                indicatorColor: colors.text.onPrimary,
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+TextStyle _synastryV2AuditBodyStyle(BuildContext context) =>
+    AppTypography.of(context).body.text4Intrinsic.copyWith(
+      color: context.appColors.text.darkBlue.primary,
+      height: 1.4,
+    );
+
+LifelightMarkdownStyleSheet _synastryV2AuditStyle(
+  BuildContext context,
+  TextStyle body,
+) {
+  final heading = body.copyWith(fontWeight: FontWeight.w600);
+  EdgeInsets headingPadding(double top) =>
+      EdgeInsets.only(top: top, bottom: AppSpacing.xs);
+
+  return LifelightMarkdownStyleSheet(
+    blockSpacing: 10.r,
+    strongStyle: heading,
+    emphasisStyle: body.copyWith(fontStyle: FontStyle.italic),
+    heading: HeadingStyle(
+      showDivider: false,
+      levelTextStyles: {
+        1: heading.copyWith(fontSize: body.fontSize! * 1.28),
+        2: heading.copyWith(fontSize: body.fontSize! * 1.18),
+        3: heading.copyWith(fontSize: body.fontSize! * 1.10),
+        4: heading,
+        5: heading,
+        6: heading,
+      },
+      levelPaddings: {
+        1: headingPadding(AppSpacing.md),
+        2: headingPadding(AppSpacing.md),
+        3: headingPadding(AppSpacing.sm),
+        4: headingPadding(AppSpacing.sm),
+        5: headingPadding(AppSpacing.sm),
+        6: headingPadding(AppSpacing.sm),
+      },
+    ),
+    list: ListStyle(
+      bulletColor: body.color,
+      markerTextStyle: body,
+      indent: AppSpacing.lg,
+      gapAfterMarker: AppSpacing.sm,
+    ),
+  );
+}
+
+TextStyle _markdownAuditBodyStyle(BuildContext context) {
+  final colors = context.appColors;
+  return AppTypography.of(context).body.text4Intrinsic.copyWith(
+    color: colors.text.base.white.withValues(alpha: 0.84),
+    height: 1.5,
+  );
+}
+
+MarkdownStyleSheet _markdownAuditStyle(BuildContext context) {
+  final colors = context.appColors;
+  final body = _markdownAuditBodyStyle(context);
+  final headingColor = colors.text.base.white.withValues(alpha: 0.95);
+  final heading = body.copyWith(
+    fontWeight: FontWeight.w600,
+    color: headingColor,
+  );
+  EdgeInsets headingPadding(double top) =>
+      EdgeInsets.only(top: top, bottom: AppSpacing.xs);
+
+  return MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(
+    p: body,
+    h1: heading.copyWith(fontSize: body.fontSize! * 1.25),
+    h2: heading.copyWith(fontSize: body.fontSize! * 1.15),
+    h3: heading.copyWith(fontSize: body.fontSize! * 1.07),
+    h4: heading,
+    h5: heading,
+    h6: heading,
+    h1Padding: headingPadding(AppSpacing.md),
+    h2Padding: headingPadding(AppSpacing.md),
+    h3Padding: headingPadding(AppSpacing.sm),
+    h4Padding: headingPadding(AppSpacing.sm),
+    h5Padding: headingPadding(AppSpacing.sm),
+    h6Padding: headingPadding(AppSpacing.sm),
+    strong: body.copyWith(fontWeight: FontWeight.bold, color: headingColor),
+    em: body.copyWith(
+      fontStyle: FontStyle.italic,
+      color: body.color!.withValues(alpha: 0.9),
+    ),
+    listBullet: body.copyWith(color: headingColor),
+    listIndent: AppSpacing.lg,
+    listBulletPadding: EdgeInsets.only(right: AppSpacing.sm),
+    blockquote: body.copyWith(
+      color: colors.text.base.white.withValues(alpha: 0.72),
+      fontStyle: FontStyle.italic,
+    ),
+    blockquotePadding: EdgeInsets.only(
+      left: AppSpacing.md,
+      top: AppSpacing.xs,
+      bottom: AppSpacing.xs,
+    ),
+    blockquoteDecoration: BoxDecoration(
+      border: Border(
+        left: BorderSide(color: colors.border.secondary, width: 2.w),
+      ),
+    ),
+    tableHead: heading,
+    tableBody: body,
+    a: body.copyWith(
+      color: headingColor,
+      decoration: TextDecoration.underline,
+      decorationColor: headingColor.withValues(alpha: 0.6),
+    ),
+    pPadding: EdgeInsets.zero,
+    blockSpacing: 10.r,
+  );
+}
+
+LifelightMarkdownStyleSheet _lifelightMarkdownAuditStyle(BuildContext context) {
+  final colors = context.appColors;
+  final body = _markdownAuditBodyStyle(context);
+  final headingColor = colors.text.base.white.withValues(alpha: 0.95);
+  final heading = body.copyWith(
+    fontWeight: FontWeight.w600,
+    color: headingColor,
+  );
+  EdgeInsets headingPadding(double top) =>
+      EdgeInsets.only(top: top, bottom: AppSpacing.xs);
+
+  return LifelightMarkdownStyleSheet(
+    blockSpacing: 10.r,
+    strongStyle: heading.copyWith(fontWeight: FontWeight.bold),
+    emphasisStyle: body.copyWith(
+      fontStyle: FontStyle.italic,
+      color: body.color!.withValues(alpha: 0.9),
+    ),
+    heading: HeadingStyle(
+      showDivider: false,
+      levelTextStyles: {
+        1: heading.copyWith(fontSize: body.fontSize! * 1.25),
+        2: heading.copyWith(fontSize: body.fontSize! * 1.15),
+        3: heading.copyWith(fontSize: body.fontSize! * 1.07),
+        4: heading,
+        5: heading,
+        6: heading,
+      },
+      levelPaddings: {
+        1: headingPadding(AppSpacing.md),
+        2: headingPadding(AppSpacing.md),
+        3: headingPadding(AppSpacing.sm),
+        4: headingPadding(AppSpacing.sm),
+        5: headingPadding(AppSpacing.sm),
+        6: headingPadding(AppSpacing.sm),
+      },
+    ),
+    list: ListStyle(
+      bulletColor: headingColor,
+      markerTextStyle: body.copyWith(color: headingColor),
+      indent: AppSpacing.lg,
+      gapAfterMarker: AppSpacing.sm,
+    ),
+    blockQuote: BlockQuoteStyle(
+      barWidth: 2.w,
+      barColor: colors.border.secondary,
+      padding: EdgeInsets.only(
+        left: AppSpacing.md,
+        top: AppSpacing.xs,
+        bottom: AppSpacing.xs,
+      ),
+      margin: EdgeInsets.zero,
+      textStyle: body.copyWith(
+        color: colors.text.base.white.withValues(alpha: 0.72),
+        fontStyle: FontStyle.italic,
+      ),
+    ),
+    table: TableStyle(headerTextStyle: heading),
+    link: LinkStyle(
+      color: headingColor,
+      decoration: TextDecoration.underline,
+      decorationColor: headingColor.withValues(alpha: 0.6),
+    ),
   );
 }
