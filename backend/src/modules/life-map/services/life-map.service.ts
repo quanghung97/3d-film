@@ -53,6 +53,40 @@ export interface GetInterpretationArgs {
 
 type InterpretationTextDeltaHandler = (content: string) => void | Promise<void>;
 
+/** Collapses the engine's duplicated ATX prefix without changing code fences. */
+function normalizeDuplicateAtxHeadingMarkers(markdown: string): string {
+  const lines = markdown.split('\n');
+  let fenceCharacter: '`' | '~' | null = null;
+  let fenceLength = 0;
+
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    const fence = /^ {0,3}(`{3,}|~{3,})/.exec(line);
+
+    if (fenceCharacter != null) {
+      if (
+        fence != null &&
+        fence[1][0] === fenceCharacter &&
+        fence[1].length >= fenceLength &&
+        line.slice(fence[0].length).trim().length === 0
+      ) {
+        fenceCharacter = null;
+      }
+      continue;
+    }
+
+    if (fence != null) {
+      fenceCharacter = fence[1][0] as '`' | '~';
+      fenceLength = fence[1].length;
+      continue;
+    }
+
+    lines[index] = line.replace(/^( {0,3}#{1,6})[ \t]+\1[ \t]+(?=\S)/, '$1 ');
+  }
+
+  return lines.join('\n');
+}
+
 /**
  * F05 life-map interpretations + AHA_MOMENT (Wave-2).
  *
@@ -168,28 +202,24 @@ export class LifeMapService {
       language,
     });
     if (cached) {
-      await this.migrateLegacyScopeContext(cached, language, scopeDate);
+      await this.stripLegacyScopeContext(cached, language, scopeDate);
       return cached;
     }
 
-    const content = await this.generateDeepDive(
-      {
-        userId,
-        user,
-        topic: DOMAIN_TOPIC_MAP[args.domain],
-        style,
-        length,
-        mode,
-        personaId,
-        language,
-        scopeContext: this.buildScopeContext(
-          args.domain,
-          args.scope,
-          scopeDate,
+    const content = normalizeDuplicateAtxHeadingMarkers(
+      await this.generateDeepDive(
+        {
+          userId,
+          user,
+          topic: DOMAIN_TOPIC_MAP[args.domain],
+          style,
+          length,
+          mode,
+          personaId,
           language,
-        ),
-      },
-      onTextDelta,
+        },
+        onTextDelta,
+      ),
     );
 
     const now = new Date();
@@ -437,70 +467,75 @@ export class LifeMapService {
     }
   }
 
-  /** Folds the requested date + scope into the prompt context (the SDK has NO
-   *  date param — REQ-INTP scope handling). Prepended instruction text only. */
-  private buildScopeContext(
+  /** Rebuilds the old prefix so it can be removed from cached content. */
+  private buildLegacyScopeContext(
     domain: InterpretationDomain,
     scope: TimeScope,
     date: Date,
     language: string,
   ): string {
     const iso = date.toISOString().slice(0, 10);
-    const scopeLabel = this.i18n.translate<string, string>(
-      `life-map.scopes.${scope}`,
-      { lang: language },
-    );
-    const domainLabel = this.i18n.translate<string, string>(
-      `life-map.domains.${domain}`,
-      { lang: language },
-    );
-    return this.i18n.translate<string, string>('life-map.scope-context', {
-      lang: language,
-      args: { scope: scopeLabel, domain: domainLabel, date: iso },
-    });
+    const translateFor = (lang: string): string => {
+      const scopeLabel = this.i18n.translate<string, string>(
+        `life-map.scopes.${scope}`,
+        { lang },
+      );
+      const domainLabel = this.i18n.translate<string, string>(
+        `life-map.domains.${domain}`,
+        { lang },
+      );
+      return this.i18n.translate<string, string>('life-map.scope-context', {
+        lang,
+        args: { scope: scopeLabel, domain: domainLabel, date: iso },
+      });
+    };
+
+    return translateFor(language);
   }
 
   /**
-   * Existing cached rows can contain either the pre-localization English
-   * prefix or unresolved interpolation placeholders. Rewrite only that prefix
-   * on a cache hit so users do not need to wait for a new interpretation.
+   * Existing cached rows can contain the old scope prefix or unresolved
+   * interpolation placeholders. Remove that paragraph on a cache hit.
    */
-  private async migrateLegacyScopeContext(
+  private async stripLegacyScopeContext(
     interpretation: Interpretation,
     language: string,
     scopeDate: Date,
   ): Promise<void> {
-    const englishContext = this.buildScopeContext(
-      interpretation.domain,
-      interpretation.timeScope,
-      scopeDate,
-      'en',
-    );
-    const englishPrefix = `${englishContext}\n\n`;
-    const localizedContext = this.buildScopeContext(
-      interpretation.domain,
-      interpretation.timeScope,
-      scopeDate,
-      language,
-    );
+    let content = interpretation.content;
+    const separatorIndex = content.indexOf('\n\n');
+    if (separatorIndex !== -1) {
+      const cachedContext = content.slice(0, separatorIndex);
+      const hasUnresolvedPlaceholder = /\{\{?(?:scope|domain|date)\}\}?/.test(
+        cachedContext,
+      );
+      const hasLegacyKey = cachedContext === 'life-map.scope-context';
+      const knownLegacyContexts = [...new Set([language, 'en', 'vi'])].map(
+        (legacyLanguage) =>
+          this.buildLegacyScopeContext(
+            interpretation.domain,
+            interpretation.timeScope,
+            scopeDate,
+            legacyLanguage,
+          ),
+      );
+      const hasLegacyTranslatedContext =
+        knownLegacyContexts.includes(cachedContext);
 
-    if (
-      interpretation.content.startsWith(englishPrefix) &&
-      localizedContext !== englishContext
-    ) {
-      interpretation.content = `${localizedContext}\n\n${interpretation.content.slice(englishPrefix.length)}`;
-      await this.em.flush();
-      return;
+      if (
+        hasLegacyKey ||
+        hasUnresolvedPlaceholder ||
+        hasLegacyTranslatedContext
+      ) {
+        content = content.slice(separatorIndex + 2);
+      }
     }
 
-    const separatorIndex = interpretation.content.indexOf('\n\n');
-    if (separatorIndex === -1) return;
-
-    const cachedContext = interpretation.content.slice(0, separatorIndex);
-    if (!/\{\{?(?:scope|domain|date)\}\}?/.test(cachedContext)) return;
-
-    interpretation.content = `${localizedContext}${interpretation.content.slice(separatorIndex)}`;
-    await this.em.flush();
+    content = normalizeDuplicateAtxHeadingMarkers(content);
+    if (content !== interpretation.content) {
+      interpretation.content = content;
+      await this.em.flush();
+    }
   }
 
   /**
@@ -520,12 +555,10 @@ export class LifeMapService {
       personaId?: PersonaId;
       /** LLM response language; defaults to the user profile language. */
       language?: string;
-      scopeContext?: string;
     },
     onTextDelta?: InterpretationTextDeltaHandler,
   ): Promise<string> {
-    const { userId, user, topic, mode, personaId, language, scopeContext } =
-      params;
+    const { userId, user, topic, mode, personaId, language } = params;
 
     let ref: CustomerChartRef;
     try {
@@ -564,8 +597,6 @@ export class LifeMapService {
     };
 
     let fullText = '';
-    const scopePrefix = scopeContext ? `${scopeContext}\n\n` : '';
-    if (scopePrefix && onTextDelta) await onTextDelta(scopePrefix);
     try {
       const stream: AsyncIterable<DeepDiveEvent> = this.vedic.deepDive(request);
       for await (const ev of stream) {
@@ -580,11 +611,6 @@ export class LifeMapService {
       throw new AppException('AI-001', 503);
     }
 
-    // If a scope context was supplied (interpretation path), fold it in as a
-    // leading instruction. AHA moments omit it (no date framing).
-    if (scopeContext) {
-      fullText = `${scopePrefix}${fullText}`;
-    }
     return fullText;
   }
 }

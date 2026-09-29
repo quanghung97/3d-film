@@ -191,12 +191,7 @@ describe('LifeMapService', () => {
         scope: TimeScope.WEEK,
         date: new Date('2026-08-22'),
       });
-      // Scope context is folded into the content (prefix), per REQ-INTP scope handling.
-      // 2026-08-22 is a Saturday — the WEEK scope normalizes to its ISO
-      // (Monday-start) week, 2026-08-17.
-      expect(res.content).toBe(
-        'Tập trung vào diễn giải tuần này cho lĩnh vực sự nghiệp trong khoảng thời gian bắt đầu từ 2026-08-17.\n\nhi',
-      );
+      expect(res.content).toBe('hi');
       expect(vedic.deepDive).toHaveBeenCalled();
     });
   });
@@ -218,7 +213,7 @@ describe('LifeMapService', () => {
       );
       const deltas: string[] = [];
 
-      await service.getOrGenerate(
+      const res = await service.getOrGenerate(
         'u1',
         {
           domain: InterpretationDomain.SUMMARY,
@@ -230,14 +225,42 @@ describe('LifeMapService', () => {
         },
       );
 
-      expect(deltas).toEqual([
-        'Tập trung vào diễn giải ngày này cho lĩnh vực tổng quan trong khoảng thời gian bắt đầu từ 2026-09-22.\n\n',
-        'first',
-        ' second',
-      ]);
+      expect(deltas).toEqual(['first', ' second']);
+      expect(res.content).toBe('first second');
     });
 
-    it('localizes the legacy English prefix on a cache hit', async () => {
+    it('normalizes repeated ATX markers in generated headings', async () => {
+      entitlement.getTier.mockResolvedValue('pro');
+      em.findOne.mockImplementation((entity: any) => {
+        if (entity === User) return Promise.resolve(user());
+        if (entity === Interpretation) return Promise.resolve(null);
+        return Promise.resolve(null);
+      });
+      const generatedMarkdown =
+        '## ## Sự nghiệp và vị thế xã hội\n\n' +
+        '```markdown\n## ## literal in code\n```';
+      vedic.deepDive.mockReturnValue(
+        deepDiveStream([
+          {
+            kind: 'text_delta',
+            event: { content: generatedMarkdown },
+          },
+        ]),
+      );
+
+      const res = await service.getOrGenerate('u1', {
+        domain: InterpretationDomain.SUMMARY,
+        scope: TimeScope.DAY,
+        date: new Date('2026-09-22'),
+      });
+
+      expect(res.content).toBe(
+        '## Sự nghiệp và vị thế xã hội\n\n' +
+          '```markdown\n## ## literal in code\n```',
+      );
+    });
+
+    it('strips the legacy English scope prefix on a cache hit', async () => {
       entitlement.getTier.mockResolvedValue('pro');
       const cached = {
         domain: InterpretationDomain.SUMMARY,
@@ -257,14 +280,12 @@ describe('LifeMapService', () => {
         date: new Date('2026-09-22'),
       });
 
-      expect(res.content).toBe(
-        'Tập trung vào diễn giải ngày này cho lĩnh vực tổng quan trong khoảng thời gian bắt đầu từ 2026-09-22.\n\nlegacy reading',
-      );
+      expect(res.content).toBe('legacy reading');
       expect(em.flush).toHaveBeenCalled();
       expect(vedic.deepDive).not.toHaveBeenCalled();
     });
 
-    it('repairs unresolved scope placeholders on a cache hit', async () => {
+    it('strips unresolved scope placeholders on a cache hit', async () => {
       entitlement.getTier.mockResolvedValue('pro');
       const cached = {
         domain: InterpretationDomain.SUMMARY,
@@ -284,8 +305,33 @@ describe('LifeMapService', () => {
         date: new Date('2026-09-22'),
       });
 
+      expect(res.content).toBe('legacy reading');
+      expect(em.flush).toHaveBeenCalled();
+      expect(vedic.deepDive).not.toHaveBeenCalled();
+    });
+
+    it('strips the literal scope-context key and repeated headings on a cache hit', async () => {
+      entitlement.getTier.mockResolvedValue('pro');
+      const cached = {
+        domain: InterpretationDomain.SUMMARY,
+        timeScope: TimeScope.DAY,
+        content:
+          'life-map.scope-context\n\n## ## Sự nghiệp và vị thế xã hội\n\nlegacy reading',
+      } as Interpretation;
+      em.findOne.mockImplementation((entity: any) => {
+        if (entity === User) return Promise.resolve(user());
+        if (entity === Interpretation) return Promise.resolve(cached);
+        return Promise.resolve(null);
+      });
+
+      const res = await service.getOrGenerate('u1', {
+        domain: InterpretationDomain.SUMMARY,
+        scope: TimeScope.DAY,
+        date: new Date('2026-09-22'),
+      });
+
       expect(res.content).toBe(
-        'Tập trung vào diễn giải ngày này cho lĩnh vực tổng quan trong khoảng thời gian bắt đầu từ 2026-09-22.\n\nlegacy reading',
+        '## Sự nghiệp và vị thế xã hội\n\nlegacy reading',
       );
       expect(em.flush).toHaveBeenCalled();
       expect(vedic.deepDive).not.toHaveBeenCalled();
@@ -315,12 +361,7 @@ describe('LifeMapService', () => {
         scope: TimeScope.WEEK,
         date: new Date('2026-08-22'),
       });
-      // Scope context is folded into the content (prefix) per REQ-INTP scope handling.
-      // 2026-08-22 is a Saturday — the WEEK scope normalizes to its ISO
-      // (Monday-start) week, 2026-08-17.
-      expect(first.content).toBe(
-        'Tập trung vào diễn giải tuần này cho lĩnh vực sức khỏe trong khoảng thời gian bắt đầu từ 2026-08-17.\n\npart1part2',
-      );
+      expect(first.content).toBe('part1part2');
       expect(vedic.deepDive).toHaveBeenCalledTimes(1);
       const req = vedic.deepDive.mock.calls[0][0];
       expect(req.topic).toBe(DOMAIN_TOPIC_MAP[InterpretationDomain.HEALTH]); // 'health'
