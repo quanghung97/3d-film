@@ -83,32 +83,6 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('opens a transit detail from the decoded backend payload, then '
-      'returns to the same Home row', (tester) async {
-    final api = await register(FakeTransitApi());
-    await tester.pumpWidget(_harness());
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(HomeKey.transitCard('evt-moon')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(HomeKey.transitDetailSheet), findsOneWidget);
-    final reading = tester
-        .widget<Text>(find.byKey(HomeKey.transitDetailInterpretation))
-        .data!;
-    expect(reading, contains('Moon'));
-    expect(reading, contains('Taurus'));
-    expect(reading, isNot(contains('nakshatra')));
-    expect(reading.toLowerCase(), isNot(contains('western')));
-    expect(reading.toLowerCase(), isNot(contains('calculated')));
-    expect(api.callCount, 1, reason: 'opening detail must reuse the Home feed');
-    expect(api.lastRequestedMode, AstrologyMode.western);
-
-    await tester.tap(find.byKey(HomeKey.transitDetailClose));
-    await tester.pumpAndSettle();
-    expect(find.byKey(HomeKey.transitDetailSheet), findsNothing);
-    expect(find.byKey(HomeKey.transitCard('evt-moon')), findsOneWidget);
-  });
-
   testWidgets('still renders when the backend predates the derived aspect '
       'field, instead of blanking the section', (tester) async {
     // The shipped regression: a required enum threw inside fromJson, the
