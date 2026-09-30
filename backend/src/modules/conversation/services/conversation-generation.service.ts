@@ -342,7 +342,7 @@ export class ConversationGenerationService {
     const birth = isFirstTurn
       ? await em.findOne(BirthData, { ownerUserId: conversation.userId })
       : null;
-    if (isFirstTurn && !birth?.customerId) {
+    if (isFirstTurn && (!birth?.customerId || !birth.chartId)) {
       throw new ConversationGenerationFailure('customer chart missing');
     }
 
@@ -367,6 +367,7 @@ export class ConversationGenerationService {
 
     if (isFirstTurn) {
       request.customerId = birth!.customerId;
+      request.chartId = birth!.chartId;
       request.currentTimezone = user.timezone;
       request.currentLatitude = conversation.currentLatitude ?? undefined;
       request.currentLongitude = conversation.currentLongitude ?? undefined;

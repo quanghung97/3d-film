@@ -280,10 +280,10 @@ changes under you.
 
 ## 5. Identity bootstrap (`customerId` / `chartId`)
 
-`chat`, `deepDive`, `dailyGuidance`, `personalizedCalendar`, and `muhurta` all take
-a `customerId`, **not raw birth data** — the main backend resolves the subject
-from their latest **persisted chart**. Before the first gRPC streaming call for a
-subject, create that identity once via REST:
+`chat`, `deepDive`, `dailyGuidance`, `personalizedCalendar`, and `muhurta` use a
+`customerId` and the exact persisted `chartId`, **not raw birth data** — the main
+backend resolves the subject from that chart. Before the first gRPC streaming call
+for a subject, create that identity once via REST:
 
 1. `POST /partner/customers` → `{ id: "cust-…" }`
 2. `POST /partner/charts` (with the customer's birth data) → `{ id: "chart-…", result: {...} }`
@@ -343,7 +343,7 @@ orientation:
 
 | RPC | Kind | Session? | Needs |
 |---|---|---|---|
-| `chat` | stream | yes | `customerId` (1st turn) / `sessionId` (follow-up) |
+| `chat` | stream | yes | `customerId` + `chartId` (1st turn) / `sessionId` (follow-up) |
 | `deepDive` | stream | yes | same, plus `topic` |
 | `compatibilityNarrative` | stream | no | `compatibilityId` |
 | `dailyGuidance` | stream | no | `customerId` |

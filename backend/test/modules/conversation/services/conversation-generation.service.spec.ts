@@ -73,7 +73,7 @@ function makeHarness(events) {
       }
       if (entity === User && where.id === user.id) return user;
       if (entity === BirthData && where.ownerUserId === user.id) {
-        return { customerId: 'customer-1' };
+        return { customerId: 'customer-1', chartId: 'chart-1' };
       }
       return null;
     }),
@@ -124,6 +124,7 @@ describe('ConversationGenerationService', () => {
     expect(harness.vedic.chat).toHaveBeenCalledWith(
       expect.objectContaining({
         customerId: 'customer-1',
+        chartId: 'chart-1',
         mode: 'western',
         personaId: 'digital-soulmate',
       }),
@@ -152,6 +153,32 @@ describe('ConversationGenerationService', () => {
     expect(JSON.stringify(harness.createdEvents)).not.toContain(
       'private reasoning',
     );
+  });
+
+  it('does not start a first-turn chat without the persisted chart id required by core-vedic', async () => {
+    const harness = makeHarness([]);
+    const baseFindOne = harness.em.findOne;
+    harness.em.findOne = jest.fn(async (entity, where) => {
+      if (
+        entity === BirthData &&
+        where.ownerUserId === harness.conversation.userId
+      ) {
+        return { customerId: 'customer-1' };
+      }
+      return baseFindOne(entity, where);
+    });
+    const service = new ConversationGenerationService(
+      harness.em as never,
+      harness.vedic as never,
+      harness.quota as never,
+      undefined,
+    );
+
+    await service.generate(harness.assistant.id);
+
+    expect(harness.vedic.chat).not.toHaveBeenCalled();
+    expect(harness.assistant.status).toBe(MessageStatus.FAILED);
+    expect(harness.userMessage.quotaState).toBe(MessageQuotaState.REFUNDED);
   });
 
   it('retains persisted partial text, emits terminal error, clears engine session, and refunds once on provider error', async () => {
