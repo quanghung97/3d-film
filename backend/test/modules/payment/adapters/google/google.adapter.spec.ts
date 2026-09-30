@@ -177,6 +177,128 @@ describe('GoogleAdapter', () => {
   });
 
   describe('verifyStorePurchase', () => {
+    it('maps the shared Android product and annual base plan to the canonical annual SKU', async () => {
+      subscriptionsV2Get.mockResolvedValue({
+        data: {
+          subscriptionState: 'SUBSCRIPTION_STATE_ACTIVE',
+          startTime: '2026-09-01T00:00:00.000Z',
+          latestOrderId: 'GPA.1234-5678',
+          lineItems: [
+            {
+              productId: 'com.geniport.lifelight.pro.subscription',
+              offerDetails: { basePlanId: 'lifelight-pro-annual' },
+              expiryTime: '2027-09-01T00:00:00.000Z',
+              latestSuccessfulOrderId: 'GPA.1234-5678',
+            },
+          ],
+        },
+      });
+
+      const result = await adapter.verifyStorePurchase({
+        receiptData: 'current-verified-token',
+      });
+      expect(result).toMatchObject({
+        currentProductId: 'com.geniport.lifelight.annual',
+        billingPeriod: 'yearly',
+      });
+    });
+
+    it('rejects a mismatched or unknown Android base plan', async () => {
+      subscriptionsV2Get.mockResolvedValue({
+        data: {
+          subscriptionState: 'SUBSCRIPTION_STATE_ACTIVE',
+          startTime: '2026-09-01T00:00:00.000Z',
+          latestOrderId: 'GPA.1234-5678',
+          lineItems: [
+            {
+              productId: 'com.geniport.lifelight.pro.subscription',
+              offerDetails: { basePlanId: 'unknown-plan' },
+              expiryTime: '2027-09-01T00:00:00.000Z',
+            },
+          ],
+        },
+      });
+      await expect(
+        adapter.verifyStorePurchase({
+          receiptData: 'current-verified-token',
+          productRef: 'com.geniport.lifelight.annual',
+        }),
+      ).rejects.toMatchObject({ code: 'PAY-001', status: 400 });
+    });
+
+    it('does not trust a claimed monthly plan over a verified annual base plan', async () => {
+      subscriptionsV2Get.mockResolvedValue({
+        data: {
+          subscriptionState: 'SUBSCRIPTION_STATE_ACTIVE',
+          startTime: '2026-09-01T00:00:00.000Z',
+          latestOrderId: 'GPA.1234-5678',
+          lineItems: [
+            {
+              productId: 'com.geniport.lifelight.pro.subscription',
+              offerDetails: { basePlanId: 'lifelight-pro-annual' },
+              expiryTime: '2027-09-01T00:00:00.000Z',
+            },
+          ],
+        },
+      });
+      const result = await adapter.verifyStorePurchase({
+        receiptData: 'current-verified-token',
+        productRef: 'com.geniport.lifelight.monthly',
+      });
+      expect(result).toMatchObject({
+        currentProductId: 'com.geniport.lifelight.annual',
+        billingPeriod: 'yearly',
+      });
+    });
+
+    it('refetches a monthly base plan and drops an ambiguous shared-product deferred change', async () => {
+      subscriptionsV2Get.mockResolvedValue({
+        data: {
+          subscriptionState: 'SUBSCRIPTION_STATE_ACTIVE',
+          startTime: '2026-09-01T00:00:00.000Z',
+          latestOrderId: 'GPA.1234-5678',
+          lineItems: [
+            {
+              productId: 'com.geniport.lifelight.pro.subscription',
+              offerDetails: { basePlanId: 'lifelight-pro-monthly' },
+              deferredItemReplacement: {
+                productId: 'com.geniport.lifelight.pro.subscription',
+              },
+              expiryTime: '2026-10-01T00:00:00.000Z',
+            },
+          ],
+        },
+      });
+      const result = await adapter.refetchStoreSubscription('rtdn-token');
+      expect(result).toMatchObject({
+        currentProductId: 'com.geniport.lifelight.monthly',
+        billingPeriod: 'monthly',
+        pendingProductId: null,
+        pendingEffectiveAt: null,
+      });
+    });
+
+    it('rejects a shared Android purchase with no verified base plan', async () => {
+      subscriptionsV2Get.mockResolvedValue({
+        data: {
+          subscriptionState: 'SUBSCRIPTION_STATE_ACTIVE',
+          startTime: '2026-09-01T00:00:00.000Z',
+          latestOrderId: 'GPA.1234-5678',
+          lineItems: [
+            {
+              productId: 'com.geniport.lifelight.pro.subscription',
+              expiryTime: '2026-10-01T00:00:00.000Z',
+            },
+          ],
+        },
+      });
+      await expect(
+        adapter.verifyStorePurchase({
+          receiptData: 'current-verified-token',
+        }),
+      ).rejects.toMatchObject({ code: 'PAY-001', status: 400 });
+    });
+
     it('throws PAY-001/503 when the configured Google package is missing', async () => {
       const noPackage = {
         ...config,

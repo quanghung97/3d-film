@@ -1019,7 +1019,11 @@ export class StoreClaimService {
     if (
       (dto.provider !== StorePaymentProvider.APPLE &&
         dto.provider !== StorePaymentProvider.GOOGLE) ||
-      !isStoreProductId(dto.productRef) ||
+      (dto.provider === StorePaymentProvider.APPLE &&
+        !isStoreProductId(dto.productRef)) ||
+      (dto.provider === StorePaymentProvider.GOOGLE &&
+        dto.productRef !== undefined &&
+        !isStoreProductId(dto.productRef)) ||
       !dto.receiptData?.trim()
     ) {
       throw new AppException('PAY-001', 400);
@@ -1038,7 +1042,8 @@ export class StoreClaimService {
       !snapshot ||
       snapshot.provider !== dto.provider ||
       !isStoreProductId(snapshot.currentProductId) ||
-      snapshot.currentProductId !== dto.productRef ||
+      (dto.productRef !== undefined &&
+        snapshot.currentProductId !== dto.productRef) ||
       !snapshot.providerLineageKey ||
       !snapshot.latestTransactionId ||
       !snapshot.storeSnapshotId ||

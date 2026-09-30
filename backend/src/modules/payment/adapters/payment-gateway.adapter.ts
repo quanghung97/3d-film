@@ -16,7 +16,7 @@ export interface VerifyPurchaseInput {
 
 export interface VerifyStorePurchaseInput {
   receiptData: string;
-  productRef: string;
+  productRef?: string;
   orderId?: string;
 }
 

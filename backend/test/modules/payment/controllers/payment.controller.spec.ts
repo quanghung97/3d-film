@@ -56,6 +56,23 @@ describe('PaymentController', () => {
       );
     });
 
+    it('requires an Apple product but allows a Google token without a client-selected plan', async () => {
+      const apple = Object.assign(new VerifyPurchaseDto(), {
+        provider: 'apple',
+        receiptData: 'opaque-proof',
+      });
+      const google = Object.assign(new VerifyPurchaseDto(), {
+        provider: 'google',
+        receiptData: 'opaque-proof',
+      });
+      expect(await validate(apple)).not.toHaveLength(0);
+      expect(await validate(google)).toHaveLength(0);
+      await expect(
+        controller.verify('user-1', google),
+      ).resolves.toBeUndefined();
+      expect(storeClaim.claim).toHaveBeenCalledWith('user-1', google);
+    });
+
     it('documents the canonical snapshot fields returned to mobile clients', () => {
       for (const [target, property] of [
         [StoreClaimResultDto.prototype, 'snapshot'],

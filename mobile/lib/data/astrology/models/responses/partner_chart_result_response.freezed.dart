@@ -24,7 +24,7 @@ PartnerChartResultResponse _$PartnerChartResultResponseFromJson(
           return WesternPartnerChartResultResponse.fromJson(
             json
           );
-
+        
           default:
             throw CheckedFromJsonException(
   json,
@@ -33,7 +33,7 @@ PartnerChartResultResponse _$PartnerChartResultResponseFromJson(
   'Invalid union type "${json['mode']}"!'
 );
         }
-
+      
 }
 
 /// @nodoc

@@ -41,6 +41,41 @@ void main() {
     },
   );
 
+  test('Android restore omits the unobservable Google base plan', () async {
+    final api = _RecordingPaymentApi();
+    final repository = PaymentRepositoryImpl(api);
+
+    await repository.restore(
+      provider: StorePaymentProvider.google,
+      productRef: StoreProductId.monthly,
+      receiptData: 'opaque-play-token',
+    );
+
+    expect(api.restoreRequest?.toJson(), {
+      'provider': 'google',
+      'receiptData': 'opaque-play-token',
+    });
+  });
+
+  test(
+    'Android verification omits the unobservable Google base plan',
+    () async {
+      final api = _RecordingPaymentApi();
+      final repository = PaymentRepositoryImpl(api);
+
+      await repository.verify(
+        provider: StorePaymentProvider.google,
+        productRef: StoreProductId.annual,
+        receiptData: 'opaque-play-token',
+      );
+
+      expect(api.verifyRequest?.toJson(), {
+        'provider': 'google',
+        'receiptData': 'opaque-play-token',
+      });
+    },
+  );
+
   test(
     'uses the verify route and maps only its nested authoritative snapshot',
     () async {
@@ -55,7 +90,6 @@ void main() {
 
       expect(api.verifyRequest?.toJson(), {
         'provider': 'google',
-        'productRef': 'com.geniport.lifelight.annual',
         'receiptData': 'opaque-store-proof',
       });
       expect(snapshot.entitlement.plan, PaymentPlan.pro);

@@ -16,4 +16,16 @@ void main() {
       'receiptData': 'opaque-store-proof',
     });
   });
+
+  test('omits the client plan when restoring an Android subscription', () {
+    const request = StoreClaimRequest(
+      provider: StorePaymentProvider.google,
+      receiptData: 'opaque-play-token',
+    );
+
+    expect(request.toJson(), {
+      'provider': 'google',
+      'receiptData': 'opaque-play-token',
+    });
+  });
 }

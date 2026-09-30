@@ -27,6 +27,12 @@ enum StoreProductId {
 
   const StoreProductId(this.wireValue);
 
+  /// Google Play base plan belonging to the shared Android subscription SKU.
+  String get googleBasePlanId => switch (this) {
+    StoreProductId.monthly => 'lifelight-pro-monthly',
+    StoreProductId.annual => 'lifelight-pro-annual',
+  };
+
   /// Exact Store product identifier used by the client and backend contract.
   final String wireValue;
 

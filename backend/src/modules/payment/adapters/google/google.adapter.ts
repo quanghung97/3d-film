@@ -10,6 +10,8 @@ import type { AppConfig } from '@/config/app.config';
 import { PaymentProvider } from '../../enums';
 import { StorePaymentProvider } from '../../enums';
 import {
+  GOOGLE_BASE_PLAN_PRODUCT_IDS,
+  GOOGLE_SUBSCRIPTION_PRODUCT_ID,
   isStoreProductId,
   STORE_PRODUCT_BILLING_PERIOD,
 } from '../../constants';
@@ -328,14 +330,18 @@ export class GoogleAdapter implements PaymentGatewayAdapter {
     requestedProductId?: string,
   ): VerifiedStoreSubscription {
     const lineItem = data.lineItems?.[0];
-    const currentProductId = lineItem?.productId ?? undefined;
+    const currentProductId =
+      lineItem?.productId === GOOGLE_SUBSCRIPTION_PRODUCT_ID
+        ? GOOGLE_BASE_PLAN_PRODUCT_IDS[lineItem.offerDetails?.basePlanId ?? '']
+        : (lineItem?.productId ?? undefined);
     const expiryTime = lineItem?.expiryTime ?? undefined;
     const startTime = data.startTime ?? undefined;
     const latestTransactionId =
       lineItem?.latestSuccessfulOrderId ?? data.latestOrderId ?? undefined;
     if (
       !isStoreProductId(currentProductId) ||
-      (requestedProductId !== undefined &&
+      (lineItem?.productId !== GOOGLE_SUBSCRIPTION_PRODUCT_ID &&
+        requestedProductId !== undefined &&
         currentProductId !== requestedProductId) ||
       !expiryTime ||
       !startTime ||
@@ -354,8 +360,14 @@ export class GoogleAdapter implements PaymentGatewayAdapter {
     }
 
     const mappedStatus = this.toStoreStatus(data.subscriptionState ?? '');
-    const requestedPendingProductId =
+    const pendingStoreProductId =
       lineItem?.deferredItemReplacement?.productId ?? null;
+    // The V2 deferred replacement supplies only a product ID. Both Android
+    // plans share that ID, so it cannot identify a pending billing period.
+    const requestedPendingProductId =
+      pendingStoreProductId === GOOGLE_SUBSCRIPTION_PRODUCT_ID
+        ? null
+        : pendingStoreProductId;
     if (
       requestedPendingProductId !== null &&
       !isStoreProductId(requestedPendingProductId)

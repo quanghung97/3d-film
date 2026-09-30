@@ -172,6 +172,47 @@ function rollBackPersistedOnFailure(harness) {
 }
 
 describe('StoreClaimService', () => {
+  it('accepts a Google claim without a client-selected base plan and persists the verified plan', async () => {
+    const module = await loadStoreClaimService();
+    if (!module) return;
+    const harness = buildHarness({
+      snapshot: verifiedSnapshot({
+        provider: 'google',
+        productRef: 'com.geniport.lifelight.annual',
+        currentProductId: 'com.geniport.lifelight.annual',
+        billingPeriod: 'yearly',
+        providerLineageKey: 'google-lineage',
+        storeSnapshotAt: null,
+        googleTokenAliases: [
+          { purchaseToken: 'opaque-proof', isCurrent: true },
+        ],
+      }),
+    });
+    const service = new module.StoreClaimService(
+      harness.em,
+      harness.registry,
+      harness.planService,
+      harness.paymentState,
+      harness.entitlement,
+      { encryption: { key: 'test-google-claim-key' } },
+      harness.synastryTransition,
+    );
+
+    const result = await service.claim('owner-1', {
+      provider: 'google',
+      receiptData: 'opaque-proof',
+    });
+
+    expect(harness.registry.resolveStore().verifyPurchase).toHaveBeenCalledWith(
+      expect.objectContaining({ receiptData: 'opaque-proof' }),
+    );
+    expect(harness.planService.mapProductToPlan).toHaveBeenCalledWith(
+      'google',
+      'com.geniport.lifelight.annual',
+    );
+    expect(result.productRef).toBe('com.geniport.lifelight.annual');
+  });
+
   it('passes the Free→Pro claim transition to the port inside the projection transaction', async () => {
     const module = await loadStoreClaimService();
     if (!module) return;

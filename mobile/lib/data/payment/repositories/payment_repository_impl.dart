@@ -23,7 +23,7 @@ class PaymentRepositoryImpl implements IPaymentRepository {
     final response = await _api.verify(
       StoreClaimRequest(
         provider: provider,
-        productRef: productRef,
+        productRef: provider == StorePaymentProvider.apple ? productRef : null,
         receiptData: receiptData,
       ),
     );
@@ -39,7 +39,7 @@ class PaymentRepositoryImpl implements IPaymentRepository {
     final response = await _api.restore(
       StoreClaimRequest(
         provider: provider,
-        productRef: productRef,
+        productRef: provider == StorePaymentProvider.apple ? productRef : null,
         receiptData: receiptData,
       ),
     );
@@ -47,9 +47,10 @@ class PaymentRepositoryImpl implements IPaymentRepository {
   });
 
   @override
-  Future<PaymentStateSnapshotEntity> getEntitlement() async => guardFailure(() async {
-    return paymentStateSnapshotToEntity(
-      (await _api.getEntitlement()).requireData(),
-    );
-  });
+  Future<PaymentStateSnapshotEntity> getEntitlement() async =>
+      guardFailure(() async {
+        return paymentStateSnapshotToEntity(
+          (await _api.getEntitlement()).requireData(),
+        );
+      });
 }

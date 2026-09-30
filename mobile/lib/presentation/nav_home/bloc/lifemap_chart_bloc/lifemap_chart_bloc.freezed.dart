@@ -177,7 +177,7 @@ return refreshed();case _:
 
 class LifeMapChartStarted implements LifeMapChartEvent {
   const LifeMapChartStarted();
-
+  
 
 
 
@@ -209,7 +209,7 @@ String toString() {
 
 class LifeMapChartRefreshed implements LifeMapChartEvent {
   const LifeMapChartRefreshed();
-
+  
 
 
 
@@ -438,7 +438,7 @@ return $default(_that.status,_that.chart);case _:
 
 class _LifeMapChartState implements LifeMapChartState {
   const _LifeMapChartState({this.status = AppBlocStatus.initial, this.chart});
-
+  
 
 @override@JsonKey() final  AppBlocStatus status;
 @override final  PartnerChartResult? chart;

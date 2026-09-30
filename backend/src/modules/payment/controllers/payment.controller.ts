@@ -137,7 +137,11 @@ export class PaymentController {
     if (
       (dto.provider !== StorePaymentProvider.APPLE &&
         dto.provider !== StorePaymentProvider.GOOGLE) ||
-      !isStoreProductId(dto.productRef)
+      (dto.provider === StorePaymentProvider.APPLE &&
+        !isStoreProductId(dto.productRef)) ||
+      (dto.provider === StorePaymentProvider.GOOGLE &&
+        dto.productRef !== undefined &&
+        !isStoreProductId(dto.productRef))
     ) {
       throw new AppException('PAY-001', 400);
     }

@@ -11,6 +11,72 @@ import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 
 void main() {
+  test('a shared Android SKU restore without a plan fails closed', () async {
+    final iap = _FakeIapService();
+    final payment = _ConfigurablePaymentRepository();
+    final bloc = PaywallBloc(iap, payment, const NoopAnalyticsService());
+    addTearDown(bloc.close);
+    addTearDown(iap.dispose);
+    const purchase = IapPurchase(
+      status: IapPurchaseStatus.restored,
+      provider: StorePaymentProvider.google,
+      productId: null,
+      receiptData: 'restore-proof',
+    );
+    iap.restoreFuture = Future.value([purchase]);
+    final failure = bloc.stream.firstWhere(
+      (state) => state.purchaseStatus == AppBlocStatus.failure,
+    );
+    bloc.add(const PaywallEvent.restoreRequested());
+    await failure;
+    expect(payment.restoredProduct, isNull);
+    expect(iap.completedPurchases, [purchase]);
+  });
+
+  test('unprompted shared Android SKU never reaches the backend', () async {
+    final iap = _FakeIapService();
+    final payment = _ConfigurablePaymentRepository();
+    final bloc = PaywallBloc(iap, payment, const NoopAnalyticsService());
+    addTearDown(bloc.close);
+    addTearDown(iap.dispose);
+    bloc.add(const PaywallEvent.productsRequested());
+    await bloc.stream.firstWhere((state) => state.products.isNotEmpty);
+    const purchase = IapPurchase(
+      status: IapPurchaseStatus.purchased,
+      provider: StorePaymentProvider.google,
+      productId: null,
+      receiptData: 'stale-proof',
+    );
+    iap.emitPurchase(purchase);
+    await Future<void>.delayed(Duration.zero);
+    expect(payment.verifiedProduct, isNull);
+    expect(iap.completedPurchases, [purchase]);
+  });
+
+  test('a forged Android product marker cannot select a plan', () async {
+    final iap = _FakeIapService();
+    final payment = _ConfigurablePaymentRepository();
+    final bloc = PaywallBloc(iap, payment, const NoopAnalyticsService());
+    addTearDown(bloc.close);
+    addTearDown(iap.dispose);
+    bloc.add(const PaywallEvent.productsRequested());
+    await bloc.stream.firstWhere((state) => state.products.isNotEmpty);
+    bloc.add(const PaywallEvent.purchaseRequested());
+    await bloc.stream.firstWhere(
+      (state) => state.purchaseStatus == AppBlocStatus.loading,
+    );
+    const purchase = IapPurchase(
+      status: IapPurchaseStatus.purchased,
+      provider: StorePaymentProvider.google,
+      productId: null,
+      receiptData: 'unknown-product-proof',
+    );
+    iap.emitPurchase(purchase);
+    await Future<void>.delayed(Duration.zero);
+    expect(payment.verifiedProduct, isNull);
+    expect(iap.completedPurchases, [purchase]);
+  });
+
   test(
     'a stale Store-queued purchase arriving without a buy/restore is finished '
     'silently and never reaches the backend',
