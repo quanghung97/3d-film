@@ -11,6 +11,7 @@ import { Notification } from '@/modules/notifications/entities/notification.enti
 import { NotificationStatus } from '@/modules/notifications/enums';
 import { NotificationType } from '@common/enums';
 import { User } from '@/modules/users/entities/user.entity';
+import { getLoggerToken } from 'nestjs-pino';
 
 describe('NotificationService', () => {
   let service: NotificationService;
@@ -29,6 +30,7 @@ describe('NotificationService', () => {
   // the key back — nestjs-i18n's missing-translation behavior — so tests that
   // don't care about text exercise the fallback path.
   let translate: jest.Mock;
+  let logger: { error: jest.Mock };
 
   beforeEach(async () => {
     findOne = jest.fn();
@@ -39,6 +41,7 @@ describe('NotificationService', () => {
     flush = jest.fn().mockResolvedValue(undefined);
     dispatch = jest.fn().mockResolvedValue(undefined);
     translate = jest.fn((key: string) => key);
+    logger = { error: jest.fn() };
 
     // Run the transactional callback with a tx that exposes create/persist/flush.
     const tx = { create, persist, flush };
@@ -73,6 +76,7 @@ describe('NotificationService', () => {
           provide: I18nService,
           useValue: { translate },
         },
+        { provide: getLoggerToken(NotificationService.name), useValue: logger },
       ],
     }).compile();
 
@@ -149,6 +153,40 @@ describe('NotificationService', () => {
         }),
         { lane: 'normal' },
       );
+    });
+
+    it('logs settled dispatch rejections with notification identifiers and continues', async () => {
+      create
+        .mockReturnValueOnce({ id: 'notif-1' })
+        .mockReturnValueOnce({ id: 'notif-2' });
+      dispatch.mockRejectedValueOnce(new Error('SQS unavailable'));
+
+      await expect(
+        service.sendBatchToUsers([
+          {
+            userId: 'user-1',
+            type: NotificationType.INSPIRATIONAL,
+            titleKey: 't1',
+            bodyKey: 'b1',
+          },
+          {
+            userId: 'user-2',
+            type: NotificationType.INSPIRATIONAL,
+            titleKey: 't2',
+            bodyKey: 'b2',
+          },
+        ]),
+      ).resolves.toBeUndefined();
+
+      expect(logger.error).toHaveBeenCalledWith(
+        expect.objectContaining({
+          err: expect.any(Error),
+          notificationId: 'notif-1',
+          userId: 'user-1',
+        }),
+        'Notification dispatch rejected',
+      );
+      expect(dispatch).toHaveBeenCalledTimes(2);
     });
 
     it('dispatches after the notification is flushed (id available)', async () => {

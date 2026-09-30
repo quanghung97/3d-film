@@ -191,6 +191,88 @@ describe('SqsWorkerService', () => {
     });
   });
 
+  describe('processOne — audited poison messages', () => {
+    it.each([
+      ['not-json', 'parse_error'],
+      ['[]', 'invalid_envelope'],
+      [JSON.stringify({ type: 'test', payload: null }), 'invalid_envelope'],
+      [JSON.stringify({ type: '', payload: {} }), 'invalid_type'],
+      [JSON.stringify({ type: 'unknown', payload: {} }), 'unregistered_type'],
+    ])('records %s as %s before deleting', async (body, reason) => {
+      const worker = await createWorker([LANE], true);
+      await worker.processOne(LANE, makeMessage({ Body: body }));
+
+      expect(recordMock).toHaveBeenCalledWith(
+        expect.any(String),
+        urlFor('jobs-normal'),
+        'msg-1',
+        {},
+        reason,
+      );
+      expect(
+        sendMock.mock.calls.filter((c) => c[0] instanceof DeleteMessageCommand),
+      ).toHaveLength(1);
+    });
+
+    it('keeps a poison message if its audit cannot be saved', async () => {
+      const worker = await createWorker([LANE], true);
+      recordMock.mockRejectedValue(new Error('db unavailable'));
+      await worker.processOne(LANE, makeMessage({ Body: 'not-json' }));
+      expect(
+        sendMock.mock.calls.filter((c) => c[0] instanceof DeleteMessageCommand),
+      ).toHaveLength(0);
+    });
+
+    it('passes only schema-validated payload to its handler', async () => {
+      const worker = await createWorker([LANE], true);
+      const handle = jest.fn().mockResolvedValue(undefined);
+      @SqsJob({
+        type: 'validated',
+        payloadSchema: {
+          safeParse: (input) =>
+            typeof input.notificationId === 'string'
+              ? {
+                  success: true,
+                  data: { notificationId: input.notificationId },
+                }
+              : { success: false, error: 'invalid' },
+        },
+      })
+      class ValidatedJob {
+        handle = handle;
+      }
+      registry.register('validated', new ValidatedJob());
+
+      await worker.processOne(
+        LANE,
+        makeMessage({
+          Body: JSON.stringify({
+            type: 'validated',
+            payload: { notificationId: 'n-1', extra: 'unsafe' },
+          }),
+        }),
+      );
+      expect(handle).toHaveBeenCalledWith({ notificationId: 'n-1' });
+      await worker.processOne(
+        LANE,
+        makeMessage({
+          Body: JSON.stringify({
+            type: 'validated',
+            payload: { notificationId: 1 },
+          }),
+        }),
+      );
+      expect(handle).toHaveBeenCalledTimes(1);
+      expect(recordMock).toHaveBeenCalledWith(
+        'validated',
+        urlFor('jobs-normal'),
+        'msg-1',
+        {},
+        'schema_validation_failed',
+      );
+    });
+  });
+
   describe('receive — lane polling (URL resolved by name)', () => {
     it('always polls MaxNumberOfMessages=10 on the resolved URL', async () => {
       const worker = await createWorker([LANE]);
@@ -408,6 +490,26 @@ describe('SqsWorkerService', () => {
       await destroy;
       await started;
       expect(done).toBe(true);
+    });
+  });
+
+  describe('shutdown during receive', () => {
+    it('drains a pending poll without handing a late message to the handler', async () => {
+      const worker = await createWorker([LANE]);
+      let releaseReceive: (messages: Message[]) => void;
+      const pending = new Promise<Message[]>((resolve) => {
+        releaseReceive = resolve;
+      });
+      worker.receive = jest.fn().mockReturnValue(pending);
+      const handle = jest.spyOn(worker, 'processOne');
+
+      const started = worker.start();
+      await Promise.resolve();
+      const stopping = worker.onModuleDestroy();
+      releaseReceive!([makeMessage()]);
+      await Promise.all([started, stopping]);
+
+      expect(handle).not.toHaveBeenCalled();
     });
   });
 

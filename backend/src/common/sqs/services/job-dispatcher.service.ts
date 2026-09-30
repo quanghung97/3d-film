@@ -59,7 +59,7 @@ export class JobDispatcher {
   async dispatch(
     type: string,
     payload: Record<string, unknown>,
-    opts?: { delaySeconds?: number; lane?: SqsLane; dlqAttempt?: number },
+    opts?: { delaySeconds?: number; lane?: SqsLane },
   ): Promise<void> {
     // Resolve the lane NAME. An unknown/omitted lane falls back to `normal` so a
     // typo degrades QoS instead of dropping the job (mirrors lumina's
@@ -82,11 +82,7 @@ export class JobDispatcher {
     const handler = this.registry.get(type);
     const meta = handler ? getSqsJobMetadata(handler.constructor) : undefined;
 
-    const messageBody = JSON.stringify({
-      type,
-      payload,
-      ...(opts?.dlqAttempt !== undefined ? { dlqAttempt: opts.dlqAttempt } : {}),
-    });
+    const messageBody = JSON.stringify({ type, payload });
     const isFifo = queueName.endsWith('.fifo');
 
     // FIFO queues reject per-message DelaySeconds (delay is queue-level only).
@@ -104,12 +100,8 @@ export class JobDispatcher {
       new SendMessageCommand({
         QueueUrl: queueUrl,
         MessageBody: messageBody,
-        // LOW-45: stamp the source lane's queue URL as a message attribute.
-        // SQS attributes survive a redrive to the shared DLQ untouched, but
-        // AWS gives no built-in way to recover which queue a DLQ message
-        // originally came from — SqsDlqWorkerTask reads this back so its own
-        // worker_failed_jobs recording uses the SAME (queueUrl, messageId)
-        // idempotency key as SqsWorkerService's terminal-failure recording.
+        // Preserve the source lane for operators inspecting messages in the DLQ.
+        // Terminal failures are recorded by SqsWorkerService before SQS redrive.
         MessageAttributes: {
           sourceQueueUrl: { DataType: 'String', StringValue: queueUrl },
         },

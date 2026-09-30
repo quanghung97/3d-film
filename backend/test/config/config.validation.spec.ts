@@ -13,6 +13,7 @@ const fullValidFixture = {
   PARTNER_API_KEY: 'test-partner-api-key',
   REST_TARGET_BASE_URL: 'https://rest.vedic.example.com',
   QUOTA_ALIAS_HMAC_SECRET: 'b'.repeat(64),
+  AWS_REGION: 'ap-southeast-1',
 };
 
 type FixtureKey = keyof typeof fullValidFixture;
@@ -26,6 +27,13 @@ const fixtureWithout = (...keys: FixtureKey[]): Record<string, unknown> => {
 };
 
 describe('config.validation - validate()', () => {
+  it('rejects missing or empty AWS_REGION', () => {
+    expect(() => validate(fixtureWithout('AWS_REGION'))).toThrow(/AWS_REGION/);
+    expect(() => validate({ ...fullValidFixture, AWS_REGION: '' })).toThrow(
+      /AWS_REGION/,
+    );
+  });
+
   it('throws when ENCRYPTION_KEY is missing', () => {
     expect(() => validate(fixtureWithout('ENCRYPTION_KEY'))).toThrow();
   });

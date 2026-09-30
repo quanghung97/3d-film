@@ -81,7 +81,7 @@ export class EnvironmentVariables {
 
   // AWS / SQS
   @IsString()
-  @IsOptional()
+  @IsNotEmpty()
   AWS_REGION: string = '';
 
   @IsString()

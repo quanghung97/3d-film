@@ -16,7 +16,6 @@ import { reminderSendSchema } from '@/modules/notifications/entities/reminder-se
 import { ReminderTask } from './modules/notifications/schedules/reminder.task';
 import { EngagementPushTask } from './modules/notifications/schedules/engagement-push.task';
 import { TransitNewsService } from './modules/home/services/transit-news.service';
-import { SqsDlqWorkerTask } from './common/sqs/schedules/sqs-dlq-worker.task';
 import { StoreReconciliationTask } from './modules/payment/schedules/store-reconciliation.task';
 import { WebhookCleanupTask } from './modules/payment/schedules/webhook-cleanup.task';
 import { outboxMessageSchema } from './common/outbox/entities/outbox-message.entity';
@@ -51,11 +50,11 @@ import { StreamEventCleanupTask } from './modules/conversation/schedules/stream-
  * as uninstantiated classes under each feature module's `schedules/` folder:
  *   - ReminderTask             — per-minute notification reminder sweep
  *   - EngagementPushTask       — weekly engagement pushes (Pro upsell, tip, career digest)
- *   - SqsDlqWorkerTask         — 30s dead-letter queue auto-retry
  *   - StoreReconciliationTask  — 6h Store-refetch lifecycle reconciliation
  *   - WebhookCleanupTask       — daily webhook/throttle/quota cleanup
  *   - OutboxRelayTask          — publishes PENDING transactional-outbox rows to SQS
  *   - OutboxCleanupTask        — daily deletion of terminal outbox_messages/worker_failed_jobs rows
+ * Terminal SQS failures stay in the DLQ; no scheduled automatic redelivery runs here.
  *   - AccountAnonymizeTask     — daily anonymization of soft-deleted accounts past window
  *   - QuotaCleanupTask         — daily deletion of expired quota_counters rows
  *   - QuotaSubjectRetentionTask — daily deletion of expired quota_subjects/quota_subject_merges rows
@@ -118,7 +117,6 @@ import { StreamEventCleanupTask } from './modules/conversation/schedules/stream-
     // ProviderCredentialService below). Its own deps — EntityManager and
     // VedicRestClient — are already available via MikroOrmModule + VedicModule.
     TransitNewsService,
-    SqsDlqWorkerTask,
     StoreReconciliationTask,
     WebhookCleanupTask,
     OutboxRelayTask,

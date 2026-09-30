@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { I18nService } from 'nestjs-i18n';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 
-import { SqsJob } from '@common/sqs/decorators';
+import { SqsJob, SqsPayloadSchema } from '@common/sqs/decorators';
 import { SqsJobHandler } from '@common/sqs/interfaces';
 import { FirebaseService } from '@common/firebase/firebase.service';
 import { DeviceTokenService } from '@/modules/notifications/services/device-token.service';
@@ -59,6 +59,46 @@ export type SendNotificationCommand = {
   data?: Record<string, string>;
 };
 
+const sendNotificationPayloadSchema: SqsPayloadSchema = {
+  safeParse(input) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      return {
+        success: false,
+        error: new Error('Expected notification payload object'),
+      };
+    }
+
+    const payload = input as Record<string, unknown>;
+    const requiredStrings = [
+      'notificationId',
+      'userId',
+      'lang',
+      'titleKey',
+      'bodyKey',
+    ];
+    if (
+      !requiredStrings.every((key) => typeof payload[key] === 'string') ||
+      !payload.args ||
+      typeof payload.args !== 'object' ||
+      Array.isArray(payload.args) ||
+      (payload.data !== undefined &&
+        (!payload.data ||
+          typeof payload.data !== 'object' ||
+          Array.isArray(payload.data) ||
+          !Object.values(payload.data).every(
+            (value) => typeof value === 'string',
+          )))
+    ) {
+      return {
+        success: false,
+        error: new Error('Invalid notification payload'),
+      };
+    }
+
+    return { success: true, data: payload };
+  },
+};
+
 /**
  * Deliver a queued push notification via FCM.
  *
@@ -89,6 +129,7 @@ export type SendNotificationCommand = {
   // Never let two workers push the same notification concurrently.
   unique: true,
   uniqueBy: ['notificationId'],
+  payloadSchema: sendNotificationPayloadSchema,
 })
 export class SendNotificationJob implements SqsJobHandler {
   constructor(

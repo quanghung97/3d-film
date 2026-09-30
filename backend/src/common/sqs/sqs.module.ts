@@ -38,6 +38,14 @@ const LANE_ENV: ReadonlyArray<{ lane: SqsLane; env: string }> = [
  * configuration throws here inside the useFactory so the app refuses to boot
  * rather than surfacing an opaque AWS error on the first dispatch.
  */
+export function resolveAwsRegion(configService: ConfigService): string {
+  const region = getEnvVar(configService, 'AWS_REGION', '').trim();
+  if (!region) {
+    throw new Error('AWS_REGION is required to construct the SQS client');
+  }
+  return region;
+}
+
 export function parseLaneConfigs(
   configService: ConfigService,
 ): SqsLaneConfig[] {
@@ -72,7 +80,7 @@ export class SqsModule {
         {
           provide: SQS_CLIENT,
           useFactory: (configService: ConfigService) => {
-            const region = getEnvVar(configService, 'AWS_REGION', '');
+            const region = resolveAwsRegion(configService);
             const endpoint = getEnvVar<string | undefined>(
               configService,
               'SQS_ENDPOINT',

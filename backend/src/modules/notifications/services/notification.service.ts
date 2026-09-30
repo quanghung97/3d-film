@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { I18nService } from 'nestjs-i18n';
 
@@ -28,6 +29,8 @@ export class NotificationService {
     private readonly em: EntityManager,
     private readonly jobDispatcher: JobDispatcher,
     private readonly i18n: I18nService,
+    @InjectPinoLogger(NotificationService.name)
+    private readonly logger: PinoLogger,
   ) {}
 
   /**
@@ -102,7 +105,7 @@ export class NotificationService {
     for (let i = 0; i < notifications.length; i += DISPATCH_CONCURRENCY) {
       const end = Math.min(i + DISPATCH_CONCURRENCY, notifications.length);
       const batch = notifications.slice(i, end);
-      await Promise.allSettled(
+      const results = await Promise.allSettled(
         batch.map((n, j) => {
           const p = payloads[i + j];
           const command: SendNotificationCommand = {
@@ -119,6 +122,18 @@ export class NotificationService {
           });
         }),
       );
+      results.forEach((result, j) => {
+        if (result.status === 'rejected') {
+          this.logger.error(
+            {
+              err: result.reason,
+              notificationId: batch[j].id,
+              userId: payloads[i + j].userId,
+            },
+            'Notification dispatch rejected',
+          );
+        }
+      });
     }
   }
 

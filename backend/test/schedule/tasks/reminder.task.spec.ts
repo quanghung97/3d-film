@@ -316,6 +316,85 @@ describe('ReminderTask', () => {
     );
   });
 
+  it('logs a failed reminder batch once per recipient', async () => {
+    const userId = 'user-failure';
+    const logger = pinoLoggerStub();
+    const em = makeEm(
+      [
+        {
+          userId,
+          type: NotificationType.PRACTICE_REMINDER,
+          time: '20:00',
+          enabled: true,
+        },
+      ],
+      [{ id: userId, timezone: 'Asia/Ho_Chi_Minh' }],
+    );
+    const notificationService = {
+      sendBatchToUsers: jest
+        .fn()
+        .mockRejectedValue(new Error('dispatch failed')),
+    };
+    const task = new ReminderTask(
+      logger as any,
+      em as any,
+      notificationService as any,
+    );
+
+    await expect(task.tick(FIXED_NOW)).resolves.toBeUndefined();
+
+    expect(logger.error).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId,
+        notificationType: NotificationType.PRACTICE_REMINDER,
+      }),
+      'Failed to dispatch reminder',
+    );
+  });
+
+  it('does not overlap a reminder sweep in the same process', async () => {
+    const userId = 'user-single-flight';
+    const em = makeEm(
+      [
+        {
+          userId,
+          type: NotificationType.PRACTICE_REMINDER,
+          time: '20:00',
+          enabled: true,
+        },
+      ],
+      [{ id: userId, timezone: 'Asia/Ho_Chi_Minh' }],
+    );
+    let releaseFind: () => void;
+    let findStarted: () => void;
+    const started = new Promise<void>((resolve) => {
+      findStarted = resolve;
+    });
+    const originalFind = em.find;
+    em.find.mockImplementationOnce(async (...args: unknown[]) => {
+      findStarted();
+      await new Promise<void>((resolve) => {
+        releaseFind = resolve;
+      });
+      return originalFind(...args);
+    });
+    const notificationService = makeNotificationService();
+    const task = new ReminderTask(
+      pinoLoggerStub(),
+      em as any,
+      notificationService as any,
+    );
+
+    const firstTick = task.tick(FIXED_NOW);
+    await started;
+    const overlappingTick = task.tick(FIXED_NOW);
+
+    await expect(overlappingTick).resolves.toBeUndefined();
+    expect(em.find).toHaveBeenCalledTimes(1);
+    releaseFind();
+    await firstTick;
+  });
+
   it('skips dispatch when the (user,type,local-date) idempotency row already exists', async () => {
     // Simulates a second scheduler replica (or a retry after a crashed peer)
     // sweeping the same (user, type, local-day): ON CONFLICT DO NOTHING makes the

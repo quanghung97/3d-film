@@ -35,6 +35,7 @@ export class ReminderTask {
    * advisory lock — ASCII "RMND" = 0x524D4E44 = 1381129540.
    */
   private static readonly SWEEP_LOCK_KEY = 1381129540;
+  private static running = false;
 
   constructor(
     @InjectPinoLogger(ReminderTask.name)
@@ -45,6 +46,16 @@ export class ReminderTask {
 
   @Cron('*/5 * * * *') // every 5 minutes
   async tick(now: Date = new Date()): Promise<void> {
+    if (ReminderTask.running) return;
+    ReminderTask.running = true;
+    try {
+      await this.runSweep(now);
+    } finally {
+      ReminderTask.running = false;
+    }
+  }
+
+  private async runSweep(now: Date): Promise<void> {
     // Fork a contextual EM for this tick, exactly as the HTTP middleware does
     // per request (see outbox-relay.service.ts) — this task runs in a bare
     // ApplicationContext (schedule.ts) with no per-request context.
@@ -183,12 +194,17 @@ export class ReminderTask {
               })),
             );
           } catch (err) {
-            const stack =
-              err instanceof Error ? (err.stack ?? err.message) : String(err);
-            this.logger.error(
-              `Failed to dispatch ${toDispatch.length} reminder(s) outside the lock`,
-              stack,
-            );
+            for (const candidate of toDispatch) {
+              this.logger.error(
+                {
+                  err,
+                  userId: candidate.userId,
+                  notificationType: candidate.type,
+                  scheduledLocalDate: candidate.scheduledLocalDate,
+                },
+                'Failed to dispatch reminder',
+              );
+            }
           }
         }
       }

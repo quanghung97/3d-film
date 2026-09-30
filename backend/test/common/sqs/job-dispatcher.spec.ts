@@ -111,20 +111,6 @@ describe('JobDispatcher', () => {
       );
     });
 
-    it('carries the DLQ attempt in the envelope, not the handler payload', async () => {
-      await dispatcher.dispatch(
-        'email',
-        { to: 'e@test.com' },
-        { lane: 'normal', dlqAttempt: 2 },
-      );
-      const cmd = sendMock.mock.calls[0][0] as SendMessageCommand;
-      expect(JSON.parse(cmd.input.MessageBody!)).toEqual({
-        type: 'email',
-        payload: { to: 'e@test.com' },
-        dlqAttempt: 2,
-      });
-    });
-
     it('stamps sourceQueueUrl as a message attribute (LOW-45)', async () => {
       await dispatcher.dispatch(
         'email',

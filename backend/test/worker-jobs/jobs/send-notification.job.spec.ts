@@ -6,6 +6,7 @@ import { DeviceTokenService } from '@/modules/notifications/services/device-toke
 import { NotificationPreferenceService } from '@/modules/notifications/services/notification-preference.service';
 import { FirebaseService } from '@common/firebase/firebase.service';
 import { I18nService } from 'nestjs-i18n';
+import { getSqsJobMetadata } from '@common/sqs/decorators';
 
 describe('SendNotificationJob (FCM-only, command-bus style)', () => {
   let job: SendNotificationJob;
@@ -48,6 +49,22 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
       { translate } as any as I18nService,
       logger,
     );
+  });
+
+  it('declares a notification payload schema that preserves optional push fields', () => {
+    const schema = getSqsJobMetadata(SendNotificationJob).payloadSchema;
+    const commandWithData = {
+      ...command,
+      data: { type: 'custom', notificationId: 'notif-1' },
+    };
+
+    expect(schema.safeParse(commandWithData)).toEqual({
+      success: true,
+      data: commandWithData,
+    });
+    expect(schema.safeParse({ ...command, userId: 42 })).toMatchObject({
+      success: false,
+    });
   });
 
   it('localizes with the command lang and sends via FCM', async () => {
