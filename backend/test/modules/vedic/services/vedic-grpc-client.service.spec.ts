@@ -176,6 +176,7 @@ describe('VedicGrpcClient', () => {
 
     const req = {
       customerId: 'cust-4',
+      chartId: 'chart-4',
       from: '2026-08-01',
       to: '2026-08-31',
       mode: 'vedic' as const,
@@ -198,6 +199,7 @@ describe('VedicGrpcClient', () => {
 
     const req = {
       customerId: 'cust-5',
+      chartId: 'chart-5',
       date: '2026-08-15',
       purpose: 'marriage',
       mode: 'vedic' as const,
@@ -245,6 +247,7 @@ describe('VedicGrpcClient', () => {
     await expect(
       service.personalizedCalendar({
         customerId: 'cust-4',
+        chartId: 'chart-4',
         from: '2026-08-01',
         to: '2026-08-31',
         mode: 'vedic' as const,

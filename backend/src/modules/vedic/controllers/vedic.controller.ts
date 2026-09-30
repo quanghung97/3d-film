@@ -97,9 +97,10 @@ export class VedicController {
     @CurrentUserId() userId: string,
     @Body() dto: PersonalizedCalendarDto,
   ): Promise<PersonalizedCalendarResponseDto> {
-    const { customerId } = await this.identity.getOrHeal(userId);
+    const { customerId, chartId } = await this.identity.getOrHeal(userId);
     return this.vedic.personalizedCalendar({
       customerId,
+      chartId,
       from: dto.from,
       to: dto.to,
       mode: dto.mode ?? 'vedic',
@@ -123,9 +124,10 @@ export class VedicController {
     @CurrentUserId() userId: string,
     @Body() dto: MuhurtaDto,
   ): Promise<MuhurtaResponseDto> {
-    const { customerId } = await this.identity.getOrHeal(userId);
+    const { customerId, chartId } = await this.identity.getOrHeal(userId);
     return this.vedic.muhurta({
       customerId,
+      chartId,
       date: dto.date,
       purpose: dto.purpose,
       mode: dto.mode ?? 'vedic',

@@ -328,6 +328,16 @@ class _HomeScreenViewState extends State<_HomeScreenView>
     );
   }
 
+  bool _hasChartInputsChanged(UserEntity previous, UserEntity current) =>
+      previous.birthDate != current.birthDate ||
+      previous.birthCity != current.birthCity ||
+      previous.birthTimezone != current.birthTimezone ||
+      previous.birthLatitude != current.birthLatitude ||
+      previous.birthLongitude != current.birthLongitude ||
+      previous.birthHour != current.birthHour ||
+      previous.birthMinute != current.birthMinute ||
+      previous.mode != current.mode;
+
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
@@ -353,9 +363,16 @@ class _HomeScreenViewState extends State<_HomeScreenView>
         ),
       ],
       child: BlocListener<AuthBloc, AuthState>(
-        listenWhen: (previous, current) =>
-            previous.user?.accessMode == AccessMode.journal &&
-            current.user?.accessMode == AccessMode.lifeMap,
+        listenWhen: (previous, current) {
+          final previousUser = previous.user;
+          final currentUser = current.user;
+          if (previousUser == null || currentUser == null) return false;
+
+          return (previousUser.accessMode == AccessMode.journal &&
+                  currentUser.accessMode == AccessMode.lifeMap) ||
+              (currentUser.accessMode == AccessMode.lifeMap &&
+                  _hasChartInputsChanged(previousUser, currentUser));
+        },
         listener: (context, state) {
           final user = state.user;
           if (user != null) _reloadSelectedLifeMapReading(user);

@@ -51,6 +51,7 @@ describe('VedicController — personalized calendar / muhurta', () => {
       expect(identity.getOrHeal).toHaveBeenCalledWith(USER_ID);
       expect(vedic.personalizedCalendar).toHaveBeenCalledWith({
         customerId: 'cust-1',
+        chartId: 'ch-1',
         from: '2026-08-01',
         to: '2026-08-31',
         mode: 'vedic',
@@ -86,6 +87,7 @@ describe('VedicController — personalized calendar / muhurta', () => {
       expect(identity.getOrHeal).toHaveBeenCalledWith(USER_ID);
       expect(vedic.muhurta).toHaveBeenCalledWith({
         customerId: 'cust-2',
+        chartId: 'ch-2',
         date: '2026-08-15',
         purpose: 'marriage',
         mode: 'vedic',

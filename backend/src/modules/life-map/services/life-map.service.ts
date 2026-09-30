@@ -272,6 +272,11 @@ export class LifeMapService {
     return interpretation;
   }
 
+  /** Drops derived readings after the subject's persisted chart changes. */
+  async invalidateInterpretations(userId: string): Promise<void> {
+    await this.em.nativeDelete(Interpretation, { userId });
+  }
+
   /**
    * GET /interpretations/history — paginated list of the caller's cached
    * interpretations (history). Newest `scopeDate` first. `content` is omitted
@@ -581,9 +586,11 @@ export class LifeMapService {
 
     const request: DeepDiveRequest = {
       topic,
-      // `customerId` resolves the subject's chart in the engine; `getOrHeal`
-      // returns `{customerId, chartId}` — use the customer id, not the chart id.
+      // Both identifiers are required to bind this request to the exact
+      // persisted chart selected by Life Light (rather than the engine's
+      // latest chart for the customer).
       customerId: ref.customerId,
+      chartId: ref.chartId,
       mode: engineMode,
       // User-selected persona (from the listPersonas catalog) when supplied,
       // else the life-map default voice. The AHA path omits it → default.

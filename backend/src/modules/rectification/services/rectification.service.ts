@@ -679,6 +679,7 @@ export class RectificationService {
         gender: mapGender(user.gender),
         mode: user.conversationMode,
       });
+      await this.lifeMap.invalidateInterpretations(userId);
     } catch {
       throw new AppException('SRV-001', 500);
     }
@@ -759,6 +760,7 @@ export class RectificationService {
         gender: mapGender(user.gender),
         mode: user.conversationMode,
       });
+      await this.lifeMap.invalidateInterpretations(userId);
     } catch {
       throw new AppException('SRV-001', 500);
     }

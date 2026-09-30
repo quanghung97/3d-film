@@ -229,6 +229,55 @@ void main() {
     },
   );
 
+  testWidgets(
+    'reloads the selected Life Map reading when rectification changes birth time',
+    (tester) async {
+      _setViewport(tester);
+      const originalUser = UserEntity(
+        id: 'rectified-user',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'en',
+        accessMode: AccessMode.lifeMap,
+        birthHour: 9,
+        birthMinute: 30,
+      );
+      final authBloc = TestAuthBloc(user: originalUser);
+      final interpretationRepository = _AccessModeInterpretationRepository();
+
+      await tester.pumpWidget(
+        _harness(
+          authBloc: authBloc,
+          interpretationRepository: interpretationRepository,
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(interpretationRepository.requestedAccessModes, [
+        AccessMode.lifeMap,
+      ]);
+
+      authBloc.add(
+        AuthEvent.userUpdated(
+          user: originalUser.copyWith(birthHour: 10, birthMinute: 15),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      await tester.pump();
+
+      expect(interpretationRepository.requestedAccessModes, [
+        AccessMode.lifeMap,
+        AccessMode.lifeMap,
+      ]);
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    },
+  );
+
   /// Taps the CTA and settles, after scrolling it into view.
   Future<void> tapRectificationCta(WidgetTester tester) async {
     final cta = find.byKey(HomeKey.rectificationCta);

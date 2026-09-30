@@ -57,6 +57,7 @@ describe('RectificationService', () => {
   let flush: jest.Mock;
   let rectifyBirthTime: jest.Mock;
   let updateBirthTime: jest.Mock;
+  let invalidateInterpretations: jest.Mock;
   let checkAndReserve: jest.Mock;
   let rollback: jest.Mock;
   let remaining: jest.Mock;
@@ -73,6 +74,7 @@ describe('RectificationService', () => {
     flush = jest.fn().mockResolvedValue(undefined);
     rectifyBirthTime = jest.fn();
     updateBirthTime = jest.fn();
+    invalidateInterpretations = jest.fn().mockResolvedValue(undefined);
     checkAndReserve = jest.fn().mockResolvedValue(undefined);
     rollback = jest.fn().mockResolvedValue(undefined);
     // Only getRecommended reads these two; a pro-with-headroom default keeps
@@ -125,7 +127,10 @@ describe('RectificationService', () => {
         },
         {
           provide: LifeMapService,
-          useValue: { generateAhaMoment: jest.fn(() => Promise.resolve(null)) },
+          useValue: {
+            generateAhaMoment: jest.fn(() => Promise.resolve(null)),
+            invalidateInterpretations,
+          },
         },
         { provide: ENTITLEMENT_READER, useValue: { getTier } },
       ],
@@ -846,6 +851,7 @@ describe('RectificationService', () => {
         gender: 'female',
         mode: 'western',
       });
+      expect(invalidateInterpretations).toHaveBeenCalledWith('u1');
       expect(session.status).toBe(RectificationStatus.APPLIED);
       expect(session.selectedTimeId).toBe('p1');
       expect(session.firstAppliedAt).toBeInstanceOf(Date);
@@ -925,6 +931,7 @@ describe('RectificationService', () => {
         gender: 'female',
         mode: 'western',
       });
+      expect(invalidateInterpretations).toHaveBeenCalledWith('u1');
       expect(session.selectedTimeId).toBe('p2');
       expect(session.status).toBe(RectificationStatus.APPLIED);
       expect(checkAndReserve).not.toHaveBeenCalled();

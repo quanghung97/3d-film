@@ -35,6 +35,7 @@ function makeEm(overrides: Record<string, jest.Mock> = {}) {
     persist: jest.fn(),
     flush: jest.fn().mockResolvedValue(undefined),
     remove: jest.fn(),
+    nativeDelete: jest.fn().mockResolvedValue(0),
     fork: jest.fn(),
     // #7 — generateAhaMoment wraps its write in a transactional advisory
     // lock (`em.transactional(async (tx) => {...})`). Reuse this same mock
@@ -366,6 +367,7 @@ describe('LifeMapService', () => {
       const req = vedic.deepDive.mock.calls[0][0];
       expect(req.topic).toBe(DOMAIN_TOPIC_MAP[InterpretationDomain.HEALTH]); // 'health'
       expect(req.customerId).toBe('c1');
+      expect(req.chartId).toBe('chart1');
       expect(req.personaId).toBe('digital-soulmate');
       expect(em.persist).toHaveBeenCalled();
 
@@ -387,6 +389,14 @@ describe('LifeMapService', () => {
       });
       expect(second).toBe(first);
       expect(vedic.deepDive).toHaveBeenCalledTimes(1);
+    });
+
+    it('invalidates every cached interpretation for a user after their chart changes', async () => {
+      await service.invalidateInterpretations('u1');
+
+      expect(em.nativeDelete).toHaveBeenCalledWith(Interpretation, {
+        userId: 'u1',
+      });
     });
 
     it('user-selected persona: forwarded to the engine, folded into the cache key + persisted row', async () => {
