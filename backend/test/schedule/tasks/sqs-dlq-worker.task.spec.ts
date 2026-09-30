@@ -77,7 +77,7 @@ describe('SqsDlqWorkerTask', () => {
     expect(jobDispatcher.dispatch).toHaveBeenCalledWith(
       'order.placed',
       { orderId: 'ord-1' },
-      { lane: 'normal' },
+      { lane: 'normal', dlqAttempt: 1 },
     );
   });
 
@@ -146,6 +146,59 @@ describe('SqsDlqWorkerTask', () => {
       'msg-1',
       { orderId: 'ord-1' },
       'DLQ auto-retry',
+    );
+  });
+
+  it('stops re-dispatching after three DLQ redeliveries and preserves the message', async () => {
+    configService.get.mockReturnValue('jobs-dlq');
+    urlResolver.resolve.mockResolvedValue(
+      'http://sqs:4566/000000000000/jobs-dlq',
+    );
+    sqsClient.send.mockResolvedValue({
+      Messages: [
+        {
+          MessageId: 'msg-poison',
+          ReceiptHandle: 'rh-poison',
+          Body: JSON.stringify({
+            type: 'order.placed',
+            payload: { orderId: 'ord-1' },
+            dlqAttempt: 3,
+          }),
+        },
+      ],
+    });
+
+    await task.pollDlq();
+
+    expect(jobDispatcher.dispatch).not.toHaveBeenCalled();
+    expect(sqsClient.send).toHaveBeenCalledTimes(1); // receive only, no delete
+  });
+
+  it('increments the DLQ counter without passing it to the handler payload', async () => {
+    configService.get.mockReturnValue('jobs-dlq');
+    urlResolver.resolve.mockResolvedValue(
+      'http://sqs:4566/000000000000/jobs-dlq',
+    );
+    sqsClient.send.mockResolvedValue({
+      Messages: [
+        {
+          MessageId: 'msg-2',
+          ReceiptHandle: 'rh-2',
+          Body: JSON.stringify({
+            type: 'order.placed',
+            payload: { orderId: 'ord-1' },
+            dlqAttempt: 2,
+          }),
+        },
+      ],
+    });
+
+    await task.pollDlq();
+
+    expect(jobDispatcher.dispatch).toHaveBeenCalledWith(
+      'order.placed',
+      { orderId: 'ord-1' },
+      { lane: 'normal', dlqAttempt: 3 },
     );
   });
 

@@ -59,7 +59,7 @@ export class JobDispatcher {
   async dispatch(
     type: string,
     payload: Record<string, unknown>,
-    opts?: { delaySeconds?: number; lane?: SqsLane },
+    opts?: { delaySeconds?: number; lane?: SqsLane; dlqAttempt?: number },
   ): Promise<void> {
     // Resolve the lane NAME. An unknown/omitted lane falls back to `normal` so a
     // typo degrades QoS instead of dropping the job (mirrors lumina's
@@ -82,7 +82,11 @@ export class JobDispatcher {
     const handler = this.registry.get(type);
     const meta = handler ? getSqsJobMetadata(handler.constructor) : undefined;
 
-    const messageBody = JSON.stringify({ type, payload });
+    const messageBody = JSON.stringify({
+      type,
+      payload,
+      ...(opts?.dlqAttempt !== undefined ? { dlqAttempt: opts.dlqAttempt } : {}),
+    });
     const isFifo = queueName.endsWith('.fifo');
 
     // FIFO queues reject per-message DelaySeconds (delay is queue-level only).

@@ -12,6 +12,8 @@ import { SqsFailedJobService } from '@common/sqs/services/sqs-failed-job.service
 import { JobDispatcher } from '@common/sqs/services/job-dispatcher.service';
 import { SqsQueueUrlResolver } from '@common/sqs/services/sqs-queue-url-resolver.service';
 
+const MAX_DLQ_REDELIVERIES = 3;
+
 /**
  * Periodically polls the shared dead-letter queue (`jobs-dlq`) and automatically
  * retries any message found by re-dispatching it to the `normal` lane.
@@ -90,7 +92,11 @@ export class SqsDlqWorkerTask {
 
     for (const msg of messages) {
       try {
-        let body: { type?: string; payload?: Record<string, unknown> };
+        let body: {
+          type?: string;
+          payload?: Record<string, unknown>;
+          dlqAttempt?: number;
+        };
         try {
           body = JSON.parse(msg.Body ?? '{}');
         } catch {
@@ -123,8 +129,17 @@ export class SqsDlqWorkerTask {
           'DLQ auto-retry',
         );
 
+        const dlqAttempt = body.dlqAttempt ?? 0;
+        if (dlqAttempt >= MAX_DLQ_REDELIVERIES) {
+          this.logger.warn(
+            `DLQ message ${msg.MessageId} (type=${type}) reached ${MAX_DLQ_REDELIVERIES} redeliveries; leaving in DLQ`,
+          );
+          continue;
+        }
+
         await this.jobDispatcher.dispatch(type, payload ?? {}, {
           lane: 'normal',
+          dlqAttempt: dlqAttempt + 1,
         });
 
         await this.deleteFromDlq(dlqUrl, msg.ReceiptHandle!);
