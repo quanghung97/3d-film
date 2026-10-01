@@ -52,6 +52,12 @@ describe('Conversation realtime DTO validation', () => {
     expect(await errorsFor(dto)).toEqual([]);
   });
 
+  it('requires readingVoice on the first turn', async () => {
+    const dto = validConversationDto();
+    dto.readingVoice = undefined;
+    expect(await errorsFor(dto)).toContain('isEnum');
+  });
+
   it('requires a UUID client message id, mode, language, and an all-or-none coordinate pair', async () => {
     const dto = new CreateConversationDto();
     dto.clientMessageId = 'not-a-uuid';

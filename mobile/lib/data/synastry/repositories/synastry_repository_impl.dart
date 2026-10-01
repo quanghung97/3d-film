@@ -1,4 +1,6 @@
 import 'package:lifelight/data/core/failures/repository_failure_guard.dart';
+import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
+import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/data/core/api_response_extensions.dart';
@@ -18,10 +20,11 @@ import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
 
 @LazySingleton(as: ISynastryRepository)
 class SynastryRepositoryImpl implements ISynastryRepository {
-  SynastryRepositoryImpl(this._api, this._streamSource);
+  SynastryRepositoryImpl(this._api, this._streamSource, this._sessionStore);
 
   final SynastryApi _api;
   final SynastryStreamDataSource _streamSource;
+  final LocalAuthSessionStore _sessionStore;
 
   @override
   Future<List<SynastryProfile>> getProfiles() async => guardFailure(() async {
@@ -66,12 +69,16 @@ class SynastryRepositoryImpl implements ISynastryRepository {
     AstrologyMode astrologyMode = AstrologyMode.western,
     SynastryWindowPreset windowPreset = SynastryWindowPreset.threeYears,
   }) async => guardFailure(() async {
+    final readingVoice =
+        (await _sessionStore.read())?.cachedUser.readingVoice ??
+        ReadingVoiceEnum.beginnerFriendly;
     return (await _api.submitTurn(
       CreateSynastryTurnRequest(
         profileId: profileId,
         relationshipIntent: relationshipIntent,
         astrologyMode: astrologyMode,
         dashaWindowPreset: windowPreset,
+        readingVoice: readingVoice,
       ),
     )).requireData().toEntity();
   });

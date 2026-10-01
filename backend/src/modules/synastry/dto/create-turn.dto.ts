@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { InterpretationStyle } from '@/modules/onboarding/enums';
 import {
   SynastryAstrologyMode,
   SynastryDashaWindowPreset,
@@ -19,6 +20,10 @@ export class CreateTurnDto {
   })
   @IsEnum(SynastryRelationshipIntent)
   relationshipIntent!: SynastryRelationshipIntent;
+
+  @ApiProperty({ enum: InterpretationStyle })
+  @IsEnum(InterpretationStyle)
+  readingVoice!: InterpretationStyle;
 
   @ApiPropertyOptional({
     enum: SynastryAstrologyMode,

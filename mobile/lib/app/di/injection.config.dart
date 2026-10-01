@@ -296,6 +296,13 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i802.UserApi>(
       () => _i802.UserApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
+    gh.lazySingleton<_i63.ISynastryRepository>(
+      () => _i873.SynastryRepositoryImpl(
+        gh<_i988.SynastryApi>(),
+        gh<_i756.SynastryStreamDataSource>(),
+        gh<_i541.LocalAuthSessionStore>(),
+      ),
+    );
     gh.lazySingleton<_i605.IRectificationRepository>(
       () => _i363.RectificationRepositoryImpl(
         gh<_i1002.RectificationApi>(),
@@ -341,6 +348,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i644.IAnalyticsService>(),
       ),
     );
+    gh.factory<_i171.SynastryLettersBloc>(
+      () => _i171.SynastryLettersBloc(gh<_i63.ISynastryRepository>()),
+    );
+    gh.factory<_i919.SynastryReadingFlowBloc>(
+      () => _i919.SynastryReadingFlowBloc(gh<_i63.ISynastryRepository>()),
+    );
     gh.lazySingleton<_i794.IJournalRepository>(
       () => _i100.JournalRepositoryImpl(
         gh<_i478.JournalApi>(),
@@ -354,12 +367,6 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i989.InterpretationPreferencesBloc(
         gh<_i242.IInterpretationPreferencesRepository>(),
         gh<_i644.IAnalyticsService>(),
-      ),
-    );
-    gh.lazySingleton<_i63.ISynastryRepository>(
-      () => _i873.SynastryRepositoryImpl(
-        gh<_i988.SynastryApi>(),
-        gh<_i756.SynastryStreamDataSource>(),
       ),
     );
     gh.factory<_i454.NotificationListBloc>(
@@ -482,12 +489,6 @@ extension GetItInjectableX on _i174.GetIt {
         socialAuthService: gh<_i791.ISocialAuthService>(),
         pushNotificationService: gh<_i393.PushNotificationService>(),
       ),
-    );
-    gh.factory<_i171.SynastryLettersBloc>(
-      () => _i171.SynastryLettersBloc(gh<_i63.ISynastryRepository>()),
-    );
-    gh.factory<_i919.SynastryReadingFlowBloc>(
-      () => _i919.SynastryReadingFlowBloc(gh<_i63.ISynastryRepository>()),
     );
     gh.factory<_i507.LoginBloc>(
       () => _i507.LoginBloc(

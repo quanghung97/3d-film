@@ -39,8 +39,8 @@ const HEARTBEAT_INTERVAL_MS = 15_000;
 /**
  * F05 life-map interpretations routes (owner-only, JWT-protected).
  *
- *   GET /interpretations/stream?domain&scope&date → replay/generate via SSE
- *   GET /interpretations?domain&scope&date → cached-or-generated interpretation
+ *   GET /interpretations/stream?domain&scope&date&personaId → replay/generate via SSE
+ *   GET /interpretations?domain&scope&date&personaId → cached-or-generated interpretation
  */
 @ApiTags('Life Map')
 @ApiBearerAuth()

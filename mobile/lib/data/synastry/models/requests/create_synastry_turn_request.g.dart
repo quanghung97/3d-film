@@ -14,6 +14,7 @@ _CreateSynastryTurnRequest _$CreateSynastryTurnRequestFromJson(
     _$SynastryRelationshipIntentEnumMap,
     json['relationshipIntent'],
   ),
+  readingVoice: $enumDecode(_$ReadingVoiceEnumEnumMap, json['readingVoice']),
   astrologyMode: $enumDecode(_$AstrologyModeEnumMap, json['astrologyMode']),
   dashaWindowPreset: $enumDecode(
     _$SynastryWindowPresetEnumMap,
@@ -27,6 +28,7 @@ Map<String, dynamic> _$CreateSynastryTurnRequestToJson(
   'profileId': instance.profileId,
   'relationshipIntent':
       _$SynastryRelationshipIntentEnumMap[instance.relationshipIntent]!,
+  'readingVoice': _$ReadingVoiceEnumEnumMap[instance.readingVoice]!,
   'astrologyMode': _$AstrologyModeEnumMap[instance.astrologyMode]!,
   'dashaWindowPreset':
       _$SynastryWindowPresetEnumMap[instance.dashaWindowPreset]!,
@@ -36,6 +38,15 @@ const _$SynastryRelationshipIntentEnumMap = {
   SynastryRelationshipIntent.love: 'love',
   SynastryRelationshipIntent.friendship: 'friendship',
   SynastryRelationshipIntent.partnership: 'partnership',
+};
+
+const _$ReadingVoiceEnumEnumMap = {
+  ReadingVoiceEnum.digitalSoulmate: 'digital_soulmate',
+  ReadingVoiceEnum.warmFriend: 'warm_friend',
+  ReadingVoiceEnum.practicalCoach: 'practical_coach',
+  ReadingVoiceEnum.classicJyotishi: 'classic_jyotishi',
+  ReadingVoiceEnum.poeticStoryteller: 'poetic_storyteller',
+  ReadingVoiceEnum.beginnerFriendly: 'beginner_friendly',
 };
 
 const _$AstrologyModeEnumMap = {

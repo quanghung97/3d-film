@@ -51,6 +51,7 @@ void main() {
       'domain': 'career',
       'scope': 'day',
       'date': '2026-09-22',
+      'personaId': 'beginner-friendly',
     });
     expect(response.data?.content, 'Career reading');
   });

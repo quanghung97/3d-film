@@ -205,7 +205,7 @@ export class SynastryService {
       // only deprioritizes AI generation behind notification delivery.
       await this.jobDispatcher.dispatch(
         'synastry-reply',
-        { turnId: turn.id },
+        { turnId: turn.id, readingVoice: dto.readingVoice },
         { lane: 'low' },
       );
     } catch (err) {

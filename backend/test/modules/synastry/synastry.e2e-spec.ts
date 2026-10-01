@@ -126,6 +126,7 @@ describe('Synastry (e2e, F11)', () => {
         profileId,
         relationshipIntent:
           options.relationshipIntent ?? SynastryRelationshipIntent.LOVE,
+        readingVoice: 'beginner_friendly',
         ...(options.astrologyMode
           ? { astrologyMode: options.astrologyMode }
           : {}),
@@ -456,6 +457,7 @@ describe('Synastry (e2e, F11)', () => {
       .send({
         profileId: profileIds.free,
         relationshipIntent: SynastryRelationshipIntent.LOVE,
+        readingVoice: 'beginner_friendly',
       })
       .expect(202);
     const turnId = res.body.data.id;
@@ -477,6 +479,7 @@ describe('Synastry (e2e, F11)', () => {
     // Dispatched the reply job with the turn id.
     expect(capturedDispatch.type).toBe('synastry-reply');
     expect(capturedDispatch.payload.turnId).toBe(turnId);
+    expect(capturedDispatch.payload.readingVoice).toBe('beginner_friendly');
 
     // Wallet decremented by one.
     const walletAfter = await request(app.getHttpServer())
@@ -540,6 +543,7 @@ describe('Synastry (e2e, F11)', () => {
       .send({
         profileId: profileIds.free,
         relationshipIntent: SynastryRelationshipIntent.FRIENDSHIP,
+        readingVoice: 'beginner_friendly',
       })
       .expect(402);
     expect(res.body.error.code).toBe('QUOTA-001');
@@ -658,6 +662,7 @@ describe('Synastry (e2e, F11)', () => {
       .send({
         profileId: profileIds.locked,
         relationshipIntent: SynastryRelationshipIntent.LOVE,
+        readingVoice: 'beginner_friendly',
       })
       .expect(401);
     expect(res.body.error.code).toBe('AUTH-003');
@@ -680,6 +685,7 @@ describe('Synastry (e2e, F11)', () => {
       .send({
         profileId: profileIds.refund,
         relationshipIntent: SynastryRelationshipIntent.LOVE,
+        readingVoice: 'beginner_friendly',
       })
       .expect(202);
     const turnId = res.body.data.id;

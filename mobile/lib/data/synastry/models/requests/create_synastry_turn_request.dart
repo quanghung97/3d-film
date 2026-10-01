@@ -1,5 +1,6 @@
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 
 part 'create_synastry_turn_request.freezed.dart';
@@ -14,6 +15,9 @@ abstract class CreateSynastryTurnRequest with _$CreateSynastryTurnRequest {
 
     /// Love, friendship or partnership; never conflated with astrology mode.
     required SynastryRelationshipIntent relationshipIntent,
+
+    /// Saved user voice sent under `readingVoice` for narrative generation.
+    required ReadingVoiceEnum readingVoice,
 
     /// Explicit engine system; the server defaults to western if omitted.
     required AstrologyMode astrologyMode,

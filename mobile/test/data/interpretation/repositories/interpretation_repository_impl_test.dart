@@ -39,6 +39,7 @@ void main() {
         'domain': 'health',
         'scope': 'day',
         'date': '2026-09-22',
+        'personaId': 'beginner-friendly',
       });
       expect(interpretation.domain, InterpretationDomain.health);
       expect(interpretation.content, 'Health reading');

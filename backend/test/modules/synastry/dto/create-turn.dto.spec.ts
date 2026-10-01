@@ -8,11 +8,22 @@ describe('CreateTurnDto', () => {
     const dto = Object.assign(new CreateTurnDto(), {
       profileId: 'p1',
       relationshipIntent: 'love',
+      readingVoice: 'beginner_friendly',
     });
 
     expect(dto.astrologyMode).toBe('western');
     expect(dto.dashaWindowPreset).toBe('3y');
     expect(await validate(dto)).toHaveLength(0);
+  });
+
+  it('requires the reading voice for a turn', async () => {
+    const dto = Object.assign(new CreateTurnDto(), {
+      profileId: 'p1',
+      relationshipIntent: 'love',
+    });
+    expect(
+      (await validate(dto)).some((error) => error.property === 'readingVoice'),
+    ).toBe(true);
   });
 
   it('rejects an unknown intent, astrology mode, or reading range', async () => {

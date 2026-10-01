@@ -1,6 +1,8 @@
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_persona.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation_time_scope.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
@@ -14,6 +16,7 @@ final class InterpretationDeepDiveRequest {
     required this.domain,
     required this.scope,
     required this.date,
+    required this.personaId,
     this.mode,
   });
 
@@ -28,6 +31,16 @@ final class InterpretationDeepDiveRequest {
     scope: InterpretationTimeScope.day,
     date: (now ?? DateTime.now()).toYYYYMMDD(),
     mode: userEntity.mode,
+    personaId: switch (userEntity.readingVoice) {
+      ReadingVoiceEnum.digitalSoulmate ||
+      null => ConversationPersona.digitalSoulmate,
+      ReadingVoiceEnum.warmFriend => ConversationPersona.warmFriend,
+      ReadingVoiceEnum.practicalCoach => ConversationPersona.practicalCoach,
+      ReadingVoiceEnum.classicJyotishi => ConversationPersona.classicalJyotishi,
+      ReadingVoiceEnum.poeticStoryteller =>
+        ConversationPersona.poeticStoryteller,
+      ReadingVoiceEnum.beginnerFriendly => ConversationPersona.beginnerFriendly,
+    },
   );
 
   /// Requested interpretation topic under the `domain` query key.
@@ -39,6 +52,10 @@ final class InterpretationDeepDiveRequest {
   /// Local device calendar date under the `date` query key, formatted as
   /// `yyyy-MM-dd`.
   final String date;
+
+  /// Engine voice sent under the `personaId` query key; defaults to the
+  /// digital soulmate voice when the user has no saved reading preference.
+  final ConversationPersona personaId;
 
   /// Optional astrology system under the `mode` query key (`vedic` or
   /// `western`). When absent, the backend applies its default.

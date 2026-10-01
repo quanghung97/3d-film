@@ -162,7 +162,9 @@ describe('Life Map — interpretations (e2e, F05)', () => {
     entitlementMock.getTier.mockImplementation(() => Promise.resolve('pro'));
 
     const res = await request(app.getHttpServer())
-      .get('/api/v1/interpretations?domain=health&scope=week&date=2026-08-22')
+      .get(
+        '/api/v1/interpretations?domain=health&scope=week&date=2026-08-22&personaId=digital-soulmate',
+      )
       .set('Authorization', `Bearer ${tokens.main}`)
       .expect(200);
 
@@ -172,7 +174,9 @@ describe('Life Map — interpretations (e2e, F05)', () => {
     // Second call with the same (user,domain,scope,date,style,length) hits the
     // cache — same content, no regeneration.
     const cached = await request(app.getHttpServer())
-      .get('/api/v1/interpretations?domain=health&scope=week&date=2026-08-22')
+      .get(
+        '/api/v1/interpretations?domain=health&scope=week&date=2026-08-22&personaId=digital-soulmate',
+      )
       .set('Authorization', `Bearer ${tokens.main}`)
       .expect(200);
     expect(cached.body.data.content).toBe(res.body.data.content);
@@ -181,7 +185,7 @@ describe('Life Map — interpretations (e2e, F05)', () => {
   it('GET /api/v1/interpretations (journal-mode user) -> 401 AUTH-003', async () => {
     entitlementMock.getTier.mockImplementation(() => Promise.resolve('pro'));
     const res = await request(app.getHttpServer())
-      .get('/api/v1/interpretations?domain=summary')
+      .get('/api/v1/interpretations?domain=summary&personaId=digital-soulmate')
       .set('Authorization', `Bearer ${tokens.journal}`)
       .expect(401);
     expect(res.body.error.code).toBe('AUTH-003');
@@ -192,7 +196,7 @@ describe('Life Map — interpretations (e2e, F05)', () => {
 
     // Disallowed domain → 401 AUTH-003.
     const blocked = await request(app.getHttpServer())
-      .get('/api/v1/interpretations?domain=finance')
+      .get('/api/v1/interpretations?domain=finance&personaId=digital-soulmate')
       .set('Authorization', `Bearer ${tokens.free}`)
       .expect(401);
     expect(blocked.body.error.code).toBe('AUTH-003');
@@ -202,7 +206,7 @@ describe('Life Map — interpretations (e2e, F05)', () => {
       asyncGen([{ kind: 'text_delta', event: { content: 'free summary' } }]),
     );
     await request(app.getHttpServer())
-      .get('/api/v1/interpretations?domain=summary')
+      .get('/api/v1/interpretations?domain=summary&personaId=digital-soulmate')
       .set('Authorization', `Bearer ${tokens.free}`)
       .expect(200);
 
@@ -211,7 +215,7 @@ describe('Life Map — interpretations (e2e, F05)', () => {
       asyncGen([{ kind: 'text_delta', event: { content: 'career reading' } }]),
     );
     const allowed = await request(app.getHttpServer())
-      .get('/api/v1/interpretations?domain=career')
+      .get('/api/v1/interpretations?domain=career&personaId=digital-soulmate')
       .set('Authorization', `Bearer ${tokens.free}`)
       .expect(200);
     expect(allowed.body.data.content).toContain('career reading');
@@ -224,7 +228,9 @@ describe('Life Map — interpretations (e2e, F05)', () => {
     });
 
     const res = await request(app.getHttpServer())
-      .get('/api/v1/interpretations?domain=spiritual')
+      .get(
+        '/api/v1/interpretations?domain=spiritual&personaId=digital-soulmate',
+      )
       .set('Authorization', `Bearer ${tokens.main}`)
       .expect(503);
     expect(res.body.error.code).toBe('AI-001');
@@ -245,7 +251,9 @@ describe('Life Map — interpretations (e2e, F05)', () => {
 
     // Generate one interpretation so the history has a row (cache miss → persist).
     await request(app.getHttpServer())
-      .get('/api/v1/interpretations?domain=health&scope=month&date=2026-08-22')
+      .get(
+        '/api/v1/interpretations?domain=health&scope=month&date=2026-08-22&personaId=digital-soulmate',
+      )
       .set('Authorization', `Bearer ${tokens.main}`)
       .expect(200);
 

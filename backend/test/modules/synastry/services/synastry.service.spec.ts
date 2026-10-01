@@ -127,6 +127,7 @@ describe('SynastryService', () => {
         relationshipIntent: 'love',
         astrologyMode: SynastryAstrologyMode.VEDIC,
         dashaWindowPreset: '3y',
+        readingVoice: 'warm_friend',
       };
       const result = await service.sendTurn('u1', dto);
 
@@ -163,7 +164,7 @@ describe('SynastryService', () => {
       // never head-of-line-blocks the 'notification' push job's 'normal' lane.
       expect(jobDispatcher.dispatch).toHaveBeenCalledWith(
         'synastry-reply',
-        { turnId: 't1' },
+        { turnId: 't1', readingVoice: 'warm_friend' },
         { lane: 'low' },
       );
       expect(result.status).toBe(SynastryTurnStatus.PENDING);

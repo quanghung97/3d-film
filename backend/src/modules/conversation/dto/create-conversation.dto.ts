@@ -9,19 +9,17 @@ import { ConversationLanguage, ConversationMode } from '../enums';
 
 /**
  * First-turn request. Mode is required so the conversation's astrology system
- * is immutable after creation. Reading preferences are accepted as the
- * authenticated client's current snapshot; older clients may omit them while
- * the server continues to use the stored User values.
+ * is immutable after creation. Reading voice is required from the
+ * authenticated client's current snapshot.
  */
 export class CreateConversationDto extends CreateMessageDto {
   @ApiProperty({ enum: ConversationMode, example: ConversationMode.WESTERN })
   @IsEnum(ConversationMode)
   mode!: ConversationMode;
 
-  @ApiPropertyOptional({ enum: InterpretationStyle })
-  @IsOptional()
+  @ApiProperty({ enum: InterpretationStyle })
   @IsEnum(InterpretationStyle)
-  readingVoice?: InterpretationStyle;
+  readingVoice!: InterpretationStyle;
 
   @ApiPropertyOptional({ enum: InterpretationLength })
   @IsOptional()

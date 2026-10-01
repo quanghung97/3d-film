@@ -2,6 +2,9 @@ import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
+import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/data/synastry/apis/synastry_api.dart';
@@ -19,7 +22,11 @@ import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
 void main() {
   test('loads partner records and the backend wallet controls', () async {
     final api = _SynastryApi();
-    final repository = SynastryRepositoryImpl(api, _streamSource);
+    final repository = SynastryRepositoryImpl(
+      api,
+      _streamSource,
+      _sessionStore,
+    );
 
     expect((await repository.getProfiles()).single.birthTime, '07:30:00');
     final wallet = await repository.getWallet();
@@ -32,7 +39,11 @@ void main() {
     'creates a complete one-step profile, omitting inapplicable orientation',
     () async {
       final api = _SynastryApi();
-      final repository = SynastryRepositoryImpl(api, _streamSource);
+      final repository = SynastryRepositoryImpl(
+        api,
+        _streamSource,
+        _sessionStore,
+      );
       final profile = await repository.createProfile(
         const CreateSynastryProfile(
           name: 'Anjali',
@@ -62,7 +73,11 @@ void main() {
       // The list endpoint always returns every partner, regardless of mode —
       // guards against silently reintroducing the removed filter.
       final api = _SynastryApi();
-      final repository = SynastryRepositoryImpl(api, _streamSource);
+      final repository = SynastryRepositoryImpl(
+        api,
+        _streamSource,
+        _sessionStore,
+      );
 
       await repository.getProfiles();
 
@@ -74,7 +89,11 @@ void main() {
     'submits explicitly chosen intent, mode and range and opens the turn',
     () async {
       final api = _SynastryApi();
-      final repository = SynastryRepositoryImpl(api, _streamSource);
+      final repository = SynastryRepositoryImpl(
+        api,
+        _streamSource,
+        _sessionStore,
+      );
 
       final pending = await repository.submitTurn(
         profileId: 'p1',
@@ -87,6 +106,7 @@ void main() {
         'relationshipIntent': 'partnership',
         'astrologyMode': 'vedic',
         'dashaWindowPreset': '7y',
+        'readingVoice': 'warm_friend',
       });
       expect(pending.status, SynastryTurnStatus.pending);
 
@@ -97,11 +117,31 @@ void main() {
     },
   );
 
+  test('sends a reading voice when the local user has none', () async {
+    final api = _SynastryApi();
+    final repository = SynastryRepositoryImpl(
+      api,
+      _streamSource,
+      _EmptySessionStore(),
+    );
+
+    await repository.submitTurn(
+      profileId: 'p1',
+      relationshipIntent: SynastryRelationshipIntent.love,
+    );
+
+    expect(api.submitted?.toJson()['readingVoice'], 'beginner_friendly');
+  });
+
   test(
     'lists paginated turns and preserves accumulated balance semantics',
     () async {
       final api = _SynastryApi();
-      final repository = SynastryRepositoryImpl(api, _streamSource);
+      final repository = SynastryRepositoryImpl(
+        api,
+        _streamSource,
+        _sessionStore,
+      );
       final page = await repository.getTurns(page: 2, limit: 10);
       expect(api.requestedPage, 2);
       expect(api.requestedLimit, 10);
@@ -114,12 +154,35 @@ void main() {
     final repository = SynastryRepositoryImpl(
       _FailingSynastryApi(),
       _streamSource,
+      _sessionStore,
     );
     await expectLater(
       repository.getWallet(),
       throwsA(allOf(isA<AppFailure>(), isNot(isA<ApiException>()))),
     );
   });
+}
+
+final _sessionStore = _FakeSessionStore();
+
+class _FakeSessionStore extends Fake implements LocalAuthSessionStore {
+  @override
+  Future<LocalAuthSession?> read() async => LocalAuthSession(
+    accessToken: 'test',
+    refreshToken: 'test',
+    cachedUser: const UserEntity(
+      id: 'u1',
+      isNewUser: false,
+      hasCompletedOnboarding: true,
+      language: 'en',
+      readingVoice: ReadingVoiceEnum.warmFriend,
+    ),
+  );
+}
+
+class _EmptySessionStore extends Fake implements LocalAuthSessionStore {
+  @override
+  Future<LocalAuthSession?> read() async => null;
 }
 
 class _SynastryApi implements SynastryApi {

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/data/conversation/models/requests/create_conversation_request.dart';
 import 'package:lifelight/data/synastry/models/requests/create_synastry_turn_request.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
@@ -19,6 +20,7 @@ void main() {
         relationshipIntent: SynastryRelationshipIntent.love,
         astrologyMode: mode,
         dashaWindowPreset: SynastryWindowPreset.threeYears,
+        readingVoice: ReadingVoiceEnum.beginnerFriendly,
       );
 
       expect(conversation.mode, same(mode));

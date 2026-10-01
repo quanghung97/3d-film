@@ -45,6 +45,7 @@ void main() {
       'domain': 'summary',
       'scope': 'day',
       'date': '2026-09-22',
+      'personaId': 'digital-soulmate',
       'mode': 'western',
     });
     expect(adapter.request?.headers['Accept'], 'text/event-stream');

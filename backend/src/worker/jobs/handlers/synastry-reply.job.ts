@@ -32,7 +32,11 @@ import {
 } from '@/modules/synastry/constants';
 
 /** Wire payload for the `synastry-reply` SQS job. */
-export type SynastryReplyCommand = { turnId: string };
+export type SynastryReplyCommand = {
+  turnId: string;
+  /** Absent on jobs queued before the reading-voice contract change. */
+  readingVoice?: InterpretationStyle;
+};
 
 /**
  * Answers a queued SYNASTRY_TURN by streaming the compatibility narrative from
@@ -153,7 +157,9 @@ export class SynastryReplyJob implements SqsJobHandler {
         mode: turn.astrologyMode as 'vedic' | 'western',
         language,
         windowPreset: turn.dashaWindowPreset,
-        personaId: this.mapPersonaId(user?.preferredInterpretationStyle),
+        personaId: this.mapPersonaId(
+          payload.readingVoice ?? user?.preferredInterpretationStyle,
+        ),
       };
       for await (const ev of this.vedic.compatibilityNarrative(request)) {
         if (ev.kind === 'text_delta') {

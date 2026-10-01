@@ -1,5 +1,11 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsDateString, IsEnum, IsIn, IsOptional } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  IsDateString,
+  IsEnum,
+  IsIn,
+  IsNotEmpty,
+  IsOptional,
+} from 'class-validator';
 import type { PersonaId } from 'public-vedic-sdk';
 import { InterpretationDomain, TimeScope, LifeMapMode } from '../enums';
 
@@ -76,18 +82,14 @@ export class InterpretationQueryDto {
   @IsOptional()
   mode?: LifeMapMode;
 
-  // Personal-agent voice. core-vedic's DeepDiveRequest `personaId` falls back to
-  // "digital-soulmate" when unrecognized/empty; we validate against the known
-  // catalog so only engine-recognized voices reach the engine. When omitted,
-  // `LifeMapService` defaults to LIFE_MAP_PERSONA_ID.
-  @ApiPropertyOptional({
+  // Personal-agent voice selected from the authenticated user's readingVoice.
+  @ApiProperty({
     enum: PERSONA_IDS,
-    description:
-      'persona voice for the deep-dive (defaults to digital-soulmate)',
+    description: 'persona voice for the deep-dive',
   })
-  @IsOptional()
+  @IsNotEmpty()
   @IsIn(PERSONA_IDS)
-  personaId?: PersonaId;
+  personaId!: PersonaId;
 
   // LLM response language. core-vedic's DeepDiveRequest `language` is an ISO-639-1
   // code (free string the engine resolves via `resolveLanguageName`); we validate

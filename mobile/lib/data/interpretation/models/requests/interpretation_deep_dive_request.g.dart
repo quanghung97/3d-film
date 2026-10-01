@@ -12,6 +12,7 @@ InterpretationDeepDiveRequest _$InterpretationDeepDiveRequestFromJson(
   domain: $enumDecode(_$InterpretationDomainEnumMap, json['domain']),
   scope: $enumDecode(_$InterpretationTimeScopeEnumMap, json['scope']),
   date: json['date'] as String,
+  personaId: $enumDecode(_$ConversationPersonaEnumMap, json['personaId']),
   mode: $enumDecodeNullable(_$AstrologyModeEnumMap, json['mode']),
 );
 
@@ -21,6 +22,7 @@ Map<String, dynamic> _$InterpretationDeepDiveRequestToJson(
   'domain': _$InterpretationDomainEnumMap[instance.domain]!,
   'scope': _$InterpretationTimeScopeEnumMap[instance.scope]!,
   'date': instance.date,
+  'personaId': _$ConversationPersonaEnumMap[instance.personaId]!,
   'mode': ?_$AstrologyModeEnumMap[instance.mode],
 };
 
@@ -38,6 +40,16 @@ const _$InterpretationTimeScopeEnumMap = {
   InterpretationTimeScope.week: 'week',
   InterpretationTimeScope.month: 'month',
   InterpretationTimeScope.year: 'year',
+};
+
+const _$ConversationPersonaEnumMap = {
+  ConversationPersona.digitalSoulmate: 'digital-soulmate',
+  ConversationPersona.classicalJyotishi: 'classical-jyotishi',
+  ConversationPersona.practicalCoach: 'practical-coach',
+  ConversationPersona.poeticStoryteller: 'poetic-storyteller',
+  ConversationPersona.warmFriend: 'warm-friend',
+  ConversationPersona.beginnerFriendly: 'beginner-friendly',
+  ConversationPersona.astroMentor: 'astro-mentor',
 };
 
 const _$AstrologyModeEnumMap = {
