@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 
@@ -30,7 +31,15 @@ class AppBottomNavTopFlourish extends StatelessWidget {
                   height: 2.h,
                   child: Assets.icons.iconLineLeft.svg(fit: BoxFit.fill),
                 ),
-                Icon(Icons.star, size: 12.r, color: colors.icon.onDark),
+                Assets.icons.iconNavStar.svg(
+                  key: AppBottomNavKey.flourishStar,
+                  width: 12.r,
+                  height: 12.r,
+                  colorFilter: ColorFilter.mode(
+                    colors.icon.onDark,
+                    BlendMode.srcIn,
+                  ),
+                ),
                 SizedBox(
                   width: lineWidth,
                   height: 2.h,

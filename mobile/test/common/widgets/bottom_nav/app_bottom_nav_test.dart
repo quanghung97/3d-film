@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 
 void main() {
@@ -46,6 +49,54 @@ void main() {
       reason: 'tabs render left to right in enum order',
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('labels use Figma Bodytext 5/Medium', (tester) async {
+    await tester.pumpWidget(_harness(const AppBottomNav(selectedIndex: 0)));
+    await tester.pumpAndSettle();
+
+    final context = tester.element(
+      find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.home.name)),
+    );
+    final expected = context.textTheme.body.text5Intrinsic128.medium;
+    final style = tester
+        .widget<Text>(
+          find.byKey(AppBottomNavKey.label(AppBottomNavDestination.home.name)),
+        )
+        .style!;
+    expect(style.fontSize, expected.fontSize);
+    expect(style.height, expected.height);
+    expect(style.fontWeight, FontWeight.w500);
+  });
+
+  testWidgets('the flourish centres the Figma sparkle', (tester) async {
+    await tester.pumpWidget(_harness(const AppBottomNav(selectedIndex: 0)));
+    await tester.pumpAndSettle();
+
+    final star = tester.widget<SvgPicture>(
+      find.byKey(AppBottomNavKey.flourishStar),
+    );
+    expect(
+      (star.bytesLoader as SvgAssetLoader).assetName,
+      Assets.icons.iconNavStar.path,
+    );
+  });
+
+  testWidgets('leaves Figma\'s 33pt below the tabs', (tester) async {
+    tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_harness(const AppBottomNav(selectedIndex: 0)));
+    await tester.pumpAndSettle();
+
+    final bar = tester.getRect(find.byKey(AppBottomNavKey.bar));
+    final tab = tester.getRect(
+      find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.home.name)),
+    );
+    // Figma `665:6455`: the tab row pads 12pt below the labels, then a 21pt
+    // home-indicator band closes the bar.
+    expect(bar.bottom - tab.bottom, closeTo(33, 0.5));
   });
 
   for (var index = 0; index < AppBottomNavDestination.values.length; index++) {

@@ -45,7 +45,9 @@ class AppBottomNav extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
-                padding: EdgeInsets.fromLTRB(8.r, 12.h, 8.r, 40.h),
+                // Figma `665:6455`: the tab row pads 12pt above and below,
+                // then a 21pt home-indicator band closes the bar.
+                padding: EdgeInsets.fromLTRB(8.r, 12.h, 8.r, 33.h),
                 child: Row(
                   children: [
                     // Figma lays the five tabs edge to edge across the bar, so

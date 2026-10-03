@@ -126,6 +126,10 @@ class $AssetsIconsGen {
   SvgGenImage get iconNavProfile =>
       const SvgGenImage('assets/icons/icon_nav_profile.svg');
 
+  /// File path: assets/icons/icon_nav_star.svg
+  SvgGenImage get iconNavStar =>
+      const SvgGenImage('assets/icons/icon_nav_star.svg');
+
   /// File path: assets/icons/icon_rectification_promo.svg
   SvgGenImage get iconRectificationPromo =>
       const SvgGenImage('assets/icons/icon_rectification_promo.svg');
@@ -202,6 +206,7 @@ class $AssetsIconsGen {
     iconNavHome,
     iconNavJournal,
     iconNavProfile,
+    iconNavStar,
     iconRectificationPromo,
     iconRectifyAgain,
     iconSearch,

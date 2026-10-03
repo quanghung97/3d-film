@@ -55,9 +55,10 @@ class AppBottomNavTab extends StatelessWidget {
               Text(
                 destination.label(l10n),
                 key: AppBottomNavKey.label(destination.name),
-                style: AppTypography.of(
-                  context,
-                ).label.small.medium.copyWith(color: colors.icon.onDark),
+                // Figma Bodytext 5/Medium.
+                style: context.textTheme.body.text5Intrinsic128.medium.copyWith(
+                  color: colors.icon.onDark,
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

@@ -92,7 +92,7 @@ class ChartScreen extends StatelessWidget {
             titleStyle: body.text1Intrinsic.medium.copyWith(
               color: colors.text.base.white,
             ),
-            descriptionStyle: body.text4Normal140.copyWith(
+            descriptionStyle: body.text4Normal140.fontNormal.copyWith(
               color: colors.text.base.white,
             ),
           ),

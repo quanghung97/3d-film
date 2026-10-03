@@ -40,46 +40,43 @@ class LifeMapHouseRow extends StatelessWidget {
     final secondaryStyle = body.text5Intrinsic128.copyWith(
       color: colors.text.base.whiteSecondary,
     );
-    // Figma pads the house and name cells 24pt on their trailing side.
-    final cellPadding = EdgeInsets.only(right: 24.w);
 
     return Container(
       key: ChartKey.lifeMapHouse(number),
-      // A floor rather than Figma's fixed 46pt, so two-line Vietnamese
-      // meanings and large text grow the row instead of clipping.
+      // A floor rather than Figma's fixed 46pt, so three-line meanings and
+      // large text grow the row instead of clipping. The rule is drawn
+      // inside that 46pt, as Figma's INSIDE stroke is.
       constraints: BoxConstraints(minHeight: 46.h),
       decoration: isFirst
           ? null
           : BoxDecoration(
               border: Border(top: BorderSide(color: colors.border.faint)),
             ),
-      padding: EdgeInsets.symmetric(vertical: 8.h),
+      // Two 15.36pt lines plus this padding still fit within the 46pt floor.
+      padding: EdgeInsets.symmetric(vertical: 7.h),
       child: Row(
         children: [
-          Expanded(
-            flex: 20,
-            child: Padding(
-              padding: cellPadding,
-              child: Text(label, style: primaryStyle),
-            ),
-          ),
+          // Figma's house and name text is auto-width and runs into its cell's
+          // 24pt trailing padding, so only the column width wraps it; the
+          // fixed-width themes text does respect that padding.
+          Expanded(flex: 20, child: Text(label, style: primaryStyle)),
           Expanded(
             flex: 35,
-            child: Padding(
-              padding: cellPadding,
-              child: Text(
-                name,
-                key: ChartKey.lifeMapHouseName(number),
-                style: primaryStyle,
-              ),
+            child: Text(
+              name,
+              key: ChartKey.lifeMapHouseName(number),
+              style: primaryStyle,
             ),
           ),
           Expanded(
             flex: 45,
-            child: Text(
-              meaning,
-              key: ChartKey.lifeMapHouseThemes(number),
-              style: secondaryStyle,
+            child: Padding(
+              padding: EdgeInsets.only(right: 24.w),
+              child: Text(
+                meaning,
+                key: ChartKey.lifeMapHouseThemes(number),
+                style: secondaryStyle,
+              ),
             ),
           ),
         ],
