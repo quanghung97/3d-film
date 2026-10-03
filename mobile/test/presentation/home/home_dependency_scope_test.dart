@@ -14,8 +14,8 @@ import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/user/i_interpretation_preferences_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
-import 'package:lifelight/presentation/nav_home/widgets/home_rectification_cta.dart';
+import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
+import 'package:lifelight/presentation/nav_chart/widgets/chart_rectification_card.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/settings/setting_reading_depth_screen.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/settings/setting_reading_voice_screen.dart';
@@ -61,7 +61,7 @@ void main() {
       await tester.pumpWidget(_routedHarness(router));
       await tester.pumpAndSettle();
 
-      final cta = find.byKey(HomeKey.rectificationCta);
+      final cta = find.byKey(ChartKey.rectificationCard);
       expect(cta, findsOneWidget);
       await tester.tap(cta);
       await tester.pumpAndSettle();
@@ -205,7 +205,7 @@ GoRouter _rectificationRouter({
     GoRoute(
       path: '/home',
       builder: (context, state) => Scaffold(
-        body: Center(child: HomeRectificationCta(createEntry: createEntry)),
+        body: Center(child: ChartRectificationCard(createEntry: createEntry)),
       ),
     ),
     GoRoute(

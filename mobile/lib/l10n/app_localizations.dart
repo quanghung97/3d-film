@@ -1258,23 +1258,11 @@ abstract class AppLocalizations {
   /// **'Life Map'**
   String get lifeMap;
 
-  /// Curved ribbon title on the Home Life Map house glossary
-  ///
-  /// In en, this message translates to:
-  /// **'Chart detail'**
-  String get lifeMapTableTitle;
-
   /// Ordinal label for each of the twelve houses in the chart glossary
   ///
   /// In en, this message translates to:
   /// **'House {number}'**
   String lifeMapHouseNumber(int number);
-
-  /// Accessibility label of the chart-house bottom sheet close control
-  ///
-  /// In en, this message translates to:
-  /// **'Close'**
-  String get lifeMapTableClose;
 
   /// No description provided for @lifeMapChartEmpty.
   ///
@@ -1312,17 +1300,59 @@ abstract class AppLocalizations {
   /// **'Ask'**
   String get bottomNavAsk;
 
-  /// Bottom navigation Journal label
+  /// Bottom navigation Calendar label; the tab currently hosts the journal
   ///
   /// In en, this message translates to:
-  /// **'Journal'**
-  String get bottomNavJournal;
+  /// **'Calendar'**
+  String get bottomNavCalendar;
 
-  /// Bottom navigation Synastry label
+  /// Bottom navigation Chart label
+  ///
+  /// In en, this message translates to:
+  /// **'Chart'**
+  String get bottomNavChart;
+
+  /// Chart tab top-bar title
+  ///
+  /// In en, this message translates to:
+  /// **'Chart'**
+  String get chartTitle;
+
+  /// Chart tab top-bar subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Explore Your Life Chart'**
+  String get chartSubtitle;
+
+  /// Line above the Rectification card for a reader who already has a Life Map
+  ///
+  /// In en, this message translates to:
+  /// **'For more accurate insights, update your birth time!'**
+  String get chartRectificationHint;
+
+  /// Line above the Rectification card for a reader without a Life Map yet
+  ///
+  /// In en, this message translates to:
+  /// **'Update your birth time to see Life Map and Life Aspects'**
+  String get chartRectificationRequiredHint;
+
+  /// Title of the Chart tab card that opens Synastry
   ///
   /// In en, this message translates to:
   /// **'Synastry'**
-  String get bottomNavSynastry;
+  String get chartSynastryTitle;
+
+  /// Subtitle of the Chart tab card that opens Synastry
+  ///
+  /// In en, this message translates to:
+  /// **'Couple chart'**
+  String get chartSynastrySubtitle;
+
+  /// Heading above the Chart tab's per-domain readings
+  ///
+  /// In en, this message translates to:
+  /// **'Life Aspects'**
+  String get chartLifeAspectsTitle;
 
   /// Bottom navigation Profile label
   ///

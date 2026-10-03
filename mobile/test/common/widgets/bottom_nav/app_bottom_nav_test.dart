@@ -22,6 +22,32 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('orders and labels the destinations as Figma does', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness(const AppBottomNav(selectedIndex: 0)));
+    await tester.pumpAndSettle();
+
+    const destinations = AppBottomNavDestination.values;
+    final labels = [
+      for (final destination in destinations)
+        tester
+            .widget<Text>(find.byKey(AppBottomNavKey.label(destination.name)))
+            .data,
+    ];
+    expect(labels, ['Home', 'Calendar', 'Ask', 'Chart', 'Profile']);
+    final lefts = [
+      for (final destination in destinations)
+        tester.getTopLeft(find.byKey(AppBottomNavKey.tab(destination.name))).dx,
+    ];
+    expect(
+      lefts,
+      [...lefts]..sort(),
+      reason: 'tabs render left to right in enum order',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   for (var index = 0; index < AppBottomNavDestination.values.length; index++) {
     testWidgets('renders with index $index selected', (tester) async {
       await tester.pumpWidget(_harness(AppBottomNav(selectedIndex: index)));
@@ -90,6 +116,16 @@ void main() {
           )
           .data,
       'Trang chủ',
+    );
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(
+              AppBottomNavKey.label(AppBottomNavDestination.chart.name),
+            ),
+          )
+          .data,
+      'Biểu đồ',
     );
     expect(tester.takeException(), isNull);
   });

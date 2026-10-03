@@ -1288,10 +1288,6 @@
   "@lifeMap": {
     "description": "Title of the Life Map"
   },
-  "lifeMapTableTitle": "Chart detail",
-  "@lifeMapTableTitle": {
-    "description": "Curved ribbon title on the Home Life Map house glossary"
-  },
   "lifeMapHouseNumber": "House {number}",
   "@lifeMapHouseNumber": {
     "description": "Ordinal label for each of the twelve houses in the chart glossary",
@@ -1301,15 +1297,11 @@
       }
     }
   },
-  "lifeMapTableClose": "Close",
   "lifeMapChartEmpty": "No chart details are available yet.",
   "lifeMapChartFailure": "We couldn't load your chart details.",
   "lifeMapChartValueUnavailable": "—",
   "@lifeMapChartValueUnavailable": {
     "description": "Fallback shown when a chart house has no title or meaning."
-  },
-  "@lifeMapTableClose": {
-    "description": "Accessibility label of the chart-house bottom sheet close control"
   },
   "overview": "Overview",
   "@overview": {
@@ -1323,13 +1315,41 @@
   "@bottomNavAsk": {
     "description": "Bottom navigation Ask label"
   },
-  "bottomNavJournal": "Journal",
-  "@bottomNavJournal": {
-    "description": "Bottom navigation Journal label"
+  "bottomNavCalendar": "Calendar",
+  "@bottomNavCalendar": {
+    "description": "Bottom navigation Calendar label; the tab currently hosts the journal"
   },
-  "bottomNavSynastry": "Synastry",
-  "@bottomNavSynastry": {
-    "description": "Bottom navigation Synastry label"
+  "bottomNavChart": "Chart",
+  "@bottomNavChart": {
+    "description": "Bottom navigation Chart label"
+  },
+  "chartTitle": "Chart",
+  "@chartTitle": {
+    "description": "Chart tab top-bar title"
+  },
+  "chartSubtitle": "Explore Your Life Chart",
+  "@chartSubtitle": {
+    "description": "Chart tab top-bar subtitle"
+  },
+  "chartRectificationHint": "For more accurate insights, update your birth time!",
+  "@chartRectificationHint": {
+    "description": "Line above the Rectification card for a reader who already has a Life Map"
+  },
+  "chartRectificationRequiredHint": "Update your birth time to see Life Map and Life Aspects",
+  "@chartRectificationRequiredHint": {
+    "description": "Line above the Rectification card for a reader without a Life Map yet"
+  },
+  "chartSynastryTitle": "Synastry",
+  "@chartSynastryTitle": {
+    "description": "Title of the Chart tab card that opens Synastry"
+  },
+  "chartSynastrySubtitle": "Couple chart",
+  "@chartSynastrySubtitle": {
+    "description": "Subtitle of the Chart tab card that opens Synastry"
+  },
+  "chartLifeAspectsTitle": "Life Aspects",
+  "@chartLifeAspectsTitle": {
+    "description": "Heading above the Chart tab's per-domain readings"
   },
   "bottomNavProfile": "Profile",
   "@bottomNavProfile": {

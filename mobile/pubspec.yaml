@@ -188,6 +188,7 @@ flutter:
     - assets/icons/zodiac/
     - assets/images/
     - assets/images/rectification/
+    - assets/images/chart/
     - assets/images/journal/
     - assets/images/lifemap/
     - assets/images/synastry/

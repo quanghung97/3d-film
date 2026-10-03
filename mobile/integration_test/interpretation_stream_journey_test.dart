@@ -1,6 +1,6 @@
 import 'package:integration_test/integration_test.dart';
 
-import '../test/presentation/home/home_life_map_domain_content_test.dart'
+import '../test/presentation/nav_chart/widgets/life_aspects/chart_life_aspect_content_test.dart'
     as journey;
 
 /// Exercises HTTP SSE bytes through the real parser, repository, BLoC and

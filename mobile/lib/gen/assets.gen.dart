@@ -110,6 +110,10 @@ class $AssetsIconsGen {
   SvgGenImage get iconNavAsk =>
       const SvgGenImage('assets/icons/icon_nav_ask.svg');
 
+  /// File path: assets/icons/icon_nav_chart.svg
+  SvgGenImage get iconNavChart =>
+      const SvgGenImage('assets/icons/icon_nav_chart.svg');
+
   /// File path: assets/icons/icon_nav_home.png
   AssetGenImage get iconNavHome =>
       const AssetGenImage('assets/icons/icon_nav_home.png');
@@ -121,10 +125,6 @@ class $AssetsIconsGen {
   /// File path: assets/icons/icon_nav_profile.svg
   SvgGenImage get iconNavProfile =>
       const SvgGenImage('assets/icons/icon_nav_profile.svg');
-
-  /// File path: assets/icons/icon_nav_synastry.svg
-  SvgGenImage get iconNavSynastry =>
-      const SvgGenImage('assets/icons/icon_nav_synastry.svg');
 
   /// File path: assets/icons/icon_rectification_promo.svg
   SvgGenImage get iconRectificationPromo =>
@@ -198,10 +198,10 @@ class $AssetsIconsGen {
     iconLineRight,
     iconMessageStar,
     iconNavAsk,
+    iconNavChart,
     iconNavHome,
     iconNavJournal,
     iconNavProfile,
-    iconNavSynastry,
     iconRectificationPromo,
     iconRectifyAgain,
     iconSearch,
@@ -234,6 +234,9 @@ class $AssetsImagesGen {
   /// File path: assets/images/card_bg_active.svg
   SvgGenImage get cardBgActive =>
       const SvgGenImage('assets/images/card_bg_active.svg');
+
+  /// Directory path: assets/images/chart
+  $AssetsImagesChartGen get chart => const $AssetsImagesChartGen();
 
   /// File path: assets/images/conversation_compose_empty.webp
   AssetGenImage get conversationComposeEmpty =>
@@ -519,6 +522,36 @@ class $AssetsIconsZodiacGen {
     scorpio,
     taurus,
     virgo,
+  ];
+}
+
+class $AssetsImagesChartGen {
+  const $AssetsImagesChartGen();
+
+  /// File path: assets/images/chart/image_chart_card_bg.svg
+  SvgGenImage get imageChartCardBg =>
+      const SvgGenImage('assets/images/chart/image_chart_card_bg.svg');
+
+  /// File path: assets/images/chart/image_chart_ornament.webp
+  AssetGenImage get imageChartOrnament =>
+      const AssetGenImage('assets/images/chart/image_chart_ornament.webp');
+
+  /// File path: assets/images/chart/image_chart_rectification_clock.webp
+  AssetGenImage get imageChartRectificationClock => const AssetGenImage(
+    'assets/images/chart/image_chart_rectification_clock.webp',
+  );
+
+  /// File path: assets/images/chart/image_chart_synastry_cupid.webp
+  AssetGenImage get imageChartSynastryCupid => const AssetGenImage(
+    'assets/images/chart/image_chart_synastry_cupid.webp',
+  );
+
+  /// List of all assets
+  List<dynamic> get values => [
+    imageChartCardBg,
+    imageChartOrnament,
+    imageChartRectificationClock,
+    imageChartSynastryCupid,
   ];
 }
 

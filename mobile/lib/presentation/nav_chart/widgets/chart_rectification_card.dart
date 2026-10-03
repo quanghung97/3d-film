@@ -1,31 +1,32 @@
 import 'dart:async';
 
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/failures/app_failure_display.dart';
-import 'package:lifelight/common/widgets/lifemap_cta/app_lifemap_cta.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_recommendation.dart';
+import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
+import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
+import 'package:lifelight/presentation/nav_chart/widgets/chart_feature_card.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 
-/// Home's entry point into the birth-time rectification flow (Figma
-/// `847:8502`, variant `rectification-cta`).
+/// The Chart tab's entry point into the birth-time rectification flow (Figma
+/// `Frame 1000004508`, `2174:27341`).
 ///
 /// The tap resolves where it leads before navigating, so a caller still in a
 /// free-swap window reaches that option instead of starting a new session.
-class HomeRectificationCta extends StatelessWidget {
-  const HomeRectificationCta({required this.createEntry, super.key});
+class ChartRectificationCard extends StatelessWidget {
+  const ChartRectificationCard({required this.createEntry, super.key});
 
   /// Builds the cubit this card owns, supplied by the Home composition
   /// boundary. A factory rather than an instance: the card is created per
-  /// card rather than per route, because Home is a persistent tab and a
+  /// card rather than per route, because Chart is a persistent tab and a
   /// route-scoped cubit would outlive the taps it serves.
   final RectificationEntryCubit Function() createEntry;
 
@@ -33,13 +34,13 @@ class HomeRectificationCta extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider<RectificationEntryCubit>(
       create: (_) => createEntry(),
-      child: const _HomeRectificationCtaView(),
+      child: const _ChartRectificationCardView(),
     );
   }
 }
 
-class _HomeRectificationCtaView extends StatelessWidget {
-  const _HomeRectificationCtaView();
+class _ChartRectificationCardView extends StatelessWidget {
+  const _ChartRectificationCardView();
 
   @override
   Widget build(BuildContext context) {
@@ -48,11 +49,23 @@ class _HomeRectificationCtaView extends StatelessWidget {
     return BlocConsumer<RectificationEntryCubit, RectificationEntryState>(
       listenWhen: (previous, current) => previous.status != current.status,
       listener: (context, state) => _handle(context, state, l10n),
-      builder: (context, state) => AppLifemapCta(
-        key: HomeKey.rectificationCta,
-        mode: AstrologyMode.western,
+      builder: (context, state) => ChartFeatureCard(
+        key: ChartKey.rectificationCard,
+        titleKey: ChartKey.rectificationCardTitle,
+        subtitleKey: ChartKey.rectificationCardSubtitle,
         title: l10n.homeRectificationCtaTitle,
         subtitle: l10n.homeRectificationCtaSubtitle,
+        // Figma `image 135`: 112pt square, overhanging the card's top and
+        // trailing edges before `CardBg` clips it.
+        artwork: Positioned(
+          top: -4.r,
+          right: -3.r,
+          child: Assets.images.chart.imageChartRectificationClock.image(
+            width: 112.r,
+            height: 112.r,
+            excludeFromSemantics: true,
+          ),
+        ),
         // Ignoring the tap while one is in flight, rather than hiding or
         // swapping the card, keeps the layout still during the round-trip.
         onTap: state.isResolving
@@ -83,7 +96,7 @@ class _HomeRectificationCtaView extends StatelessWidget {
 
     // Marked handled before navigating: this cubit is scoped to the card, so
     // it outlives the push, and leaving the destination set would let a stale
-    // verdict fire again when the user returns to Home.
+    // verdict fire again when the user returns to Chart.
     final cubit = context.read<RectificationEntryCubit>()..destinationHandled();
 
     switch (target) {
@@ -99,7 +112,7 @@ class _HomeRectificationCtaView extends StatelessWidget {
   }
 
   /// Navigates, then clears the resolved verdict once the user is back on
-  /// Home.
+  /// Chart.
   void _pushThenInvalidate(
     BuildContext context,
     RectificationEntryCubit cubit,
@@ -132,7 +145,7 @@ class _HomeRectificationCtaView extends StatelessWidget {
         resetsOn.toHHMM,
         resetsOn.toDDMMYYYY,
       ),
-      messageKey: HomeKey.rectificationQuotaToastMessage,
+      messageKey: ChartKey.rectificationQuotaToastMessage,
       type: AppToastType.warning,
     );
   }

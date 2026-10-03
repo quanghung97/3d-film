@@ -1,9 +1,9 @@
 import 'package:lifelight/common/display/astrology_display.dart';
 import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_home/widgets/lifemap_table_sheet/models/lifemap_house_row_data.dart';
+import 'package:lifelight/presentation/nav_chart/widgets/life_map/models/life_map_house_row_data.dart';
 
-/// Maps a typed chart result to the rows consumed by the Life Map sheet.
+/// Maps a typed chart result to the rows consumed by the Life Map table.
 extension PartnerChartResultLifeMapX on PartnerChartResult {
   List<LifeMapHouseRowData> lifeMapHouseRows(AppLocalizations l10n) {
     final mode = this.mode;

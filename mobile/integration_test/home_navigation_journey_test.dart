@@ -16,7 +16,6 @@ import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/journal/entities/journal_pin_status.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
@@ -36,7 +35,8 @@ import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
-import 'package:lifelight/presentation/nav_home/home_screen.dart';
+import 'package:lifelight/presentation/nav_chart/chart_screen.dart';
+import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/home_page_view.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
@@ -51,7 +51,7 @@ import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cu
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 import 'package:lifelight/presentation/nav_profile/keys/nav_profile_key.dart';
 
-import '../test/presentation/home/home_life_map_domain_content_test.dart'
+import '../test/presentation/nav_chart/widgets/life_aspects/chart_life_aspect_content_test.dart'
     as life_map;
 import '../test/support/test_auth_bloc.dart';
 import '../test/support/conversation_repository_test_stubs.dart';
@@ -275,21 +275,16 @@ void main() {
     },
   );
 
-  testWidgets('reaches the rectification flow from the Home CTA', (
+  testWidgets('reaches the rectification flow from the Chart card', (
     tester,
   ) async {
     final router = GoRouter(
       navigatorKey: rootNavigatorKey,
-      initialLocation: '/home',
+      initialLocation: '/chart',
       routes: [
         GoRoute(
-          path: '/home',
-          builder: (context, state) => BlocProvider<HomeTransitBloc>(
-            create: (_) =>
-                HomeTransitBloc(FakeTransitRepository())
-                  ..add(const HomeTransitEvent.started(AstrologyMode.western)),
-            child: Scaffold(body: _testHomeScreen()),
-          ),
+          path: '/chart',
+          builder: (context, state) => Scaffold(body: _testChartScreen()),
         ),
         GoRoute(
           path: Routes.rectification,
@@ -302,8 +297,7 @@ void main() {
     await tester.pumpWidget(_routedHarness(router));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(HomeKey.transitOverviewBanner), findsOneWidget);
-    final cta = find.byKey(HomeKey.rectificationCta);
+    final cta = find.byKey(ChartKey.rectificationCard);
     await tester.ensureVisible(cta);
     await tester.tap(cta);
     await tester.pumpAndSettle();
@@ -398,7 +392,7 @@ Widget _harness() {
   );
 }
 
-Widget _testHomeScreen() {
+Widget _testChartScreen() {
   final repository = _EmptyInterpretationRepository();
   final blocs = {
     for (final domain in InterpretationDomain.values)
@@ -409,12 +403,13 @@ Widget _testHomeScreen() {
       ),
   };
 
-  return HomeScreen(
+  return ChartScreen(
     deepDiveBlocs: blocs,
-    currentDomainNotifider: ValueNotifier(InterpretationDomain.summary),
+    currentDomainNotifier: ValueNotifier(InterpretationDomain.summary),
     createRectificationEntry: () =>
         RectificationEntryCubit(FakeRectificationRepository()),
     createLifeMapChart: () => LifeMapChartBloc(FakeLifeMapChartRepository()),
+    onSynastryTap: () {},
   );
 }
 

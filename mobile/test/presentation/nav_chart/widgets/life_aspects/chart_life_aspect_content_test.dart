@@ -11,6 +11,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/common/widgets/keys/app_dialog_bg_key.dart';
 import 'package:lifelight/common/widgets/keys/app_streaming_markdown_v2_key.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/data/interpretation/apis/interpretation_api.dart';
 import 'package:lifelight/data/interpretation/datasources/interpretation_stream_data_source.dart';
@@ -24,20 +25,20 @@ import 'package:lifelight/domain/interpretation/entities/interpretation_time_sco
 import 'package:lifelight/domain/interpretation/i_interpretation_repository.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
-import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
-import 'package:lifelight/presentation/nav_home/widgets/life_map_tabs/home_life_map_domain_content.dart';
+import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
+import 'package:lifelight/presentation/nav_chart/widgets/life_aspects/chart_life_aspect_content.dart';
 import 'package:lifelight_markdown/lifelight_markdown.dart';
 
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/presentation/nav_home/widgets/life_map_tabs/home_life_map_tabs.dart';
+import 'package:lifelight/presentation/nav_chart/widgets/life_aspects/chart_life_aspect_tabs.dart';
 
-import '../../support/test_auth_bloc.dart';
+import '../../../../support/test_auth_bloc.dart';
 
 void main() {
   lifeMapTabSwitchTests();
   lifeMapStreamingIndicatorJourneyTests();
-  testWidgets('keeps the card background behind the life-map content', (
+  testWidgets('sets the reading on the night sky in the Figma body style', (
     tester,
   ) async {
     final bloc = InterpretationDeepDiveBloc(
@@ -57,7 +58,7 @@ void main() {
           home: Scaffold(
             body: BlocProvider.value(
               value: bloc,
-              child: HomeLifeMapDomainContent(
+              child: ChartLifeAspectContent(
                 interpretationDeepDiveBloc: bloc,
                 onRetry: () {},
               ),
@@ -68,17 +69,21 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final cardFrame = find.byKey(AppDialogBgKey.surface);
-    expect(cardFrame, findsOneWidget);
-    final content = find.byKey(HomeKey.lifeMapDomainContent);
-    expect(content, findsOneWidget);
-    expect(tester.getSize(cardFrame), tester.getSize(content));
+    expect(find.byKey(ChartKey.lifeAspectContent), findsOneWidget);
+    expect(
+      find.byKey(AppDialogBgKey.surface),
+      findsNothing,
+      reason: 'Figma `2174:27435` sets the reading on the page, not a card',
+    );
 
     final markdown = tester.widget<LifelightMarkdown>(
       find.byKey(AppStreamingMarkdownV2Key.body),
     );
     final style = markdown.styleSheet!;
     final bodyStyle = markdown.style!;
+    final colors = AppTheme.western.extension<AppColors>()!;
+    expect(markdown.textAlign, TextAlign.center);
+    expect(bodyStyle.color, colors.text.base.whiteSecondary);
     final heading = style.heading!.levelTextStyles![2]!;
     expect(heading.fontSize, greaterThan(bodyStyle.fontSize!));
     expect(heading.fontSize, lessThan(bodyStyle.fontSize! * 1.1));
@@ -86,7 +91,7 @@ void main() {
     expect(style.blockQuote!.backgroundColor, isNull);
     expect(tester.takeException(), isNull);
   });
-  testWidgets('scrolls long Markdown with fixed decorative ends', (
+  testWidgets('grows with long Markdown inside the tab scroll view', (
     tester,
   ) async {
     final bloc = InterpretationDeepDiveBloc(
@@ -95,8 +100,6 @@ void main() {
       const NoopAnalyticsService(),
     )..add(InterpretationDeepDiveEvent.started(user: UserEntity.empty()));
     addTearDown(bloc.close);
-    final controller = ScrollController();
-    addTearDown(controller.dispose);
     await tester.pumpWidget(
       ScreenUtilPlusInit(
         designSize: const Size(390, 844),
@@ -108,8 +111,7 @@ void main() {
             body: BlocProvider.value(
               value: bloc,
               child: SingleChildScrollView(
-                controller: controller,
-                child: HomeLifeMapDomainContent(
+                child: ChartLifeAspectContent(
                   interpretationDeepDiveBloc: bloc,
                   onRetry: () {},
                 ),
@@ -120,24 +122,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final surface = find.byKey(AppDialogBgKey.surface);
-    final content = find.byKey(HomeKey.lifeMapDomainContent);
-    expect(tester.getSize(surface), tester.getSize(content));
+    final content = find.byKey(ChartKey.lifeAspectContent);
     expect(tester.getSize(content).height, greaterThan(3000));
-    expect(tester.getSize(find.byKey(AppDialogBgKey.topSlice)).height, 16);
-    final middle = find.byKey(AppDialogBgKey.middleSlice);
-    final frame = find.byKey(AppDialogBgKey.frame);
-    final scale = tester.getSize(frame).height / 392;
-    expect(
-      tester.getTopLeft(frame).dy + 16 * scale,
-      closeTo(tester.getTopLeft(middle).dy, 0.001),
-    );
-    controller.jumpTo(controller.position.maxScrollExtent);
-    await tester.pumpAndSettle();
-    expect(
-      tester.getBottomRight(find.byKey(AppDialogBgKey.bottomSlice)).dy,
-      closeTo(tester.getBottomRight(content).dy, 0.001),
-    );
     expect(tester.takeException(), isNull);
   });
 
@@ -183,7 +169,7 @@ void main() {
           home: Scaffold(
             body: BlocProvider.value(
               value: bloc,
-              child: HomeLifeMapDomainContent(
+              child: ChartLifeAspectContent(
                 interpretationDeepDiveBloc: bloc,
                 onRetry: () {},
               ),
@@ -380,7 +366,7 @@ void lifeMapStreamingIndicatorJourneyTests() {
             home: Scaffold(
               body: BlocProvider.value(
                 value: bloc,
-                child: HomeLifeMapDomainContent(
+                child: ChartLifeAspectContent(
                   interpretationDeepDiveBloc: bloc,
                   onRetry: () {},
                 ),
@@ -492,7 +478,7 @@ void lifeMapTabSwitchTests() {
                 body: SingleChildScrollView(
                   child: Column(
                     children: [
-                      HomeLifeMapTabs(
+                      ChartLifeAspectTabs(
                         currentDomain: currentDomain,
                         onTabChanged: (domain) {
                           currentDomain = domain;
@@ -503,7 +489,7 @@ void lifeMapTabSwitchTests() {
                           }
                         },
                       ),
-                      HomeLifeMapDomainContent(
+                      ChartLifeAspectContent(
                         interpretationDeepDiveBloc: summaryBloc,
                         onRetry: () {},
                       ),
@@ -524,7 +510,7 @@ void lifeMapTabSwitchTests() {
       );
       await tester.pump();
       await tester.tap(
-        find.byKey(HomeKey.lifeMapValues(InterpretationDomain.health.name)),
+        find.byKey(ChartKey.lifeAspectTab(InterpretationDomain.health.name)),
       );
       await tester.pump();
       expect(controllers[InterpretationDomain.summary]!.hasListener, isTrue);
@@ -538,7 +524,7 @@ void lifeMapTabSwitchTests() {
       await tester.pump();
       expect(currentDomain, InterpretationDomain.health);
       await tester.tap(
-        find.byKey(HomeKey.lifeMapValues(InterpretationDomain.summary.name)),
+        find.byKey(ChartKey.lifeAspectTab(InterpretationDomain.summary.name)),
       );
       await tester.pump();
       expect(summaryBloc.state.content, 'Summary completed in background');

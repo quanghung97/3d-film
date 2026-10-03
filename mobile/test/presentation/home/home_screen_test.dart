@@ -1,4 +1,3 @@
-import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
@@ -58,40 +57,30 @@ import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/c
 import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 import 'package:lifelight/presentation/home_page_view.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
-import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
-import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
-import 'package:lifelight/presentation/nav_home/home_screen.dart';
+import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
+import 'package:lifelight/presentation/nav_home/home_transit_orbit_screen.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_mock.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
-import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 
 import '../../support/test_auth_bloc.dart';
 import '../../support/conversation_repository_test_stubs.dart';
-import '../../support/fake_rectification_repository.dart';
-import '../../support/fake_lifemap_chart_repository.dart';
 import '../../support/home_dependencies_fixture.dart';
 import '../../support/fake_transit_repository.dart';
 import '../../support/notification_repository_test_stubs.dart';
 import '../../core/analytics/fake_analytics_service.dart';
 
 void main() {
-  /// The rectification CTA resolves its destination through a cubit it pulls
-  /// from the container, so every Home test needs one registered. Each test
-  /// that cares about routing overrides [rectificationRepository] first.
-  late FakeRectificationRepository rectificationRepository;
-
   /// The transit overview reads its feed through a bloc Home pulls from the
   /// container, the same way the rectification CTA does.
   late FakeTransitRepository transitRepository;
   late _FakeNotificationPermissionManager notificationPermissionManager;
 
   setUp(() {
-    rectificationRepository = FakeRectificationRepository();
     transitRepository = FakeTransitRepository();
     notificationPermissionManager = _FakeNotificationPermissionManager();
   });
@@ -125,40 +114,24 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-    'Life Map CTA opens the chart-house table and close returns Home',
-    (tester) async {
-      _setViewport(tester);
-      // The Home tab temporarily shows only the transit orbit mockup, so
-      // HomeScreen's own sections are reached by routing to it directly.
-      await tester.pumpWidget(
-        _routedHarness(
-          _rectificationRouter(rectificationRepository),
-          transitRepository: transitRepository,
-          user: _lifeMapUser,
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
+  testWidgets('the Chart tab shows a Life Map reader their chart houses', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    await tester.pumpWidget(_harness(user: _lifeMapUser));
+    await tester.pumpAndSettle();
 
-      final cta = find.byKey(HomeKey.lifeMapCta);
-      expect(cta, findsOneWidget);
-      await tester.ensureVisible(cta);
-      await tester.tap(cta);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(
+      find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.chart.name)),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
 
-      expect(find.byKey(HomeKey.lifeMapTableSheet), findsOneWidget);
-      expect(find.byKey(HomeKey.lifeMapTableBanner), findsOneWidget);
-      expect(find.byKey(HomeKey.lifeMapHouse(1)), findsOneWidget);
-      await tester.tap(find.byKey(HomeKey.lifeMapTableClose));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(find.byKey(HomeKey.lifeMapTableSheet), findsNothing);
-      expect(cta, findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-  );
+    expect(find.byKey(ChartKey.lifeMapBanner), findsOneWidget);
+    expect(find.byKey(ChartKey.lifeMapHouse(1)), findsOneWidget);
+    expect(find.byKey(ChartKey.rectificationCard), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('shows only the transit orbit mockup on the Home tab', (
     tester,
@@ -176,11 +149,11 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(HomeKey.transitOverviewBanner), findsNothing);
-    expect(find.byKey(HomeKey.rectificationCta), findsNothing);
+    expect(find.byKey(ChartKey.rectificationCard), findsNothing);
     expect(
-      find.byKey(HomeKey.lifeMapCta),
+      find.byKey(ChartKey.lifeMapSection),
       findsNothing,
-      reason: 'even a Life Map reader sees only the orbit for now',
+      reason: 'a Life Map reader finds their chart on the Chart tab',
     );
     expect(tester.takeException(), isNull);
   });
@@ -283,167 +256,6 @@ void main() {
     },
   );
 
-  /// Taps the CTA and settles, after scrolling it into view.
-  Future<void> tapRectificationCta(WidgetTester tester) async {
-    final cta = find.byKey(HomeKey.rectificationCta);
-    await tester.ensureVisible(cta);
-    await tester.tap(cta);
-    await tester.pumpAndSettle();
-  }
-
-  testWidgets('opens the rectification intro when an allowance remains', (
-    tester,
-  ) async {
-    _setViewport(tester);
-    final router = _rectificationRouter(rectificationRepository);
-    addTearDown(router.dispose);
-
-    await tester.pumpWidget(
-      _routedHarness(router, transitRepository: transitRepository),
-    );
-    await tester.pumpAndSettle();
-    await tapRectificationCta(tester);
-
-    expect(find.byKey(_rectificationIntroKey), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('opens the swap screen while the free-swap window is open, '
-      'rather than spending an allowance on a change that is free', (
-    tester,
-  ) async {
-    _setViewport(tester);
-    // Drive the fake to an applied session, which opens its swap window.
-    await rectificationRepository.applyFirstProposal();
-    final router = _rectificationRouter(rectificationRepository);
-    addTearDown(router.dispose);
-
-    await tester.pumpWidget(
-      _routedHarness(router, transitRepository: transitRepository),
-    );
-    await tester.pumpAndSettle();
-    await tapRectificationCta(tester);
-
-    expect(find.byKey(_rectificationSwapKey), findsOneWidget);
-    expect(
-      router.state.uri.toString(),
-      Routes.rectificationSwap,
-      reason:
-          'the swap screen hydrates the applied session from recommendation',
-    );
-  });
-
-  testWidgets('opens the paywall for a spent free tier, since only '
-      'subscribing unblocks it', (tester) async {
-    _setViewport(tester);
-    rectificationRepository.plan = PaymentPlan.free;
-    // Burn the always-free first session so quota starts to apply.
-    await rectificationRepository.startSession(knownTime: '14:00').toList();
-    final router = _rectificationRouter(rectificationRepository);
-    addTearDown(router.dispose);
-
-    await tester.pumpWidget(
-      _routedHarness(
-        router,
-        transitRepository: transitRepository,
-        plan: PaymentPlan.free,
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tapRectificationCta(tester);
-
-    expect(find.byKey(_paywallKey), findsOneWidget);
-  });
-
-  testWidgets('keeps a spent subscriber on Home and names the refill date, '
-      'since the paywall has nothing to sell them', (tester) async {
-    _setViewport(tester);
-    rectificationRepository.quotaRemaining = 0;
-    await rectificationRepository.startSession(knownTime: '14:00').toList();
-    final router = _rectificationRouter(rectificationRepository);
-    addTearDown(router.dispose);
-
-    await tester.pumpWidget(
-      _routedHarness(router, transitRepository: transitRepository),
-    );
-    await tester.pumpAndSettle();
-    await tapRectificationCta(tester);
-
-    final message = find.byKey(HomeKey.rectificationQuotaToastMessage);
-    expect(message, findsOneWidget);
-    expect(find.byKey(_rectificationIntroKey), findsNothing);
-    expect(find.byKey(_paywallKey), findsNothing);
-    expect(
-      tester.widget<Text>(message).data,
-      contains('09:30 01/10/2026'),
-      reason:
-          'the toast must say when the allowance comes back, to the '
-          'minute — a bare date cannot name a refill hours away',
-    );
-
-    // The toast self-dismisses; drain its timer so the test ends clean.
-    await tester.pump(const Duration(seconds: 3));
-    await tester.pumpAndSettle();
-    expect(message, findsNothing);
-  });
-
-  testWidgets('re-reads the verdict on every tap, so a policy change takes '
-      'effect immediately instead of replaying a stale refusal', (
-    tester,
-  ) async {
-    _setViewport(tester);
-    rectificationRepository.quotaRemaining = 0;
-    await rectificationRepository.startSession(knownTime: '14:00').toList();
-    final before = rectificationRepository.recommendationCallCount;
-    final router = _rectificationRouter(rectificationRepository);
-    addTearDown(router.dispose);
-
-    await tester.pumpWidget(
-      _routedHarness(router, transitRepository: transitRepository),
-    );
-    await tester.pumpAndSettle();
-    await tapRectificationCta(tester);
-    // Let the first toast go before asking for a second one.
-    await tester.pump(const Duration(seconds: 3));
-    await tester.pumpAndSettle();
-    await tapRectificationCta(tester);
-
-    expect(find.byKey(HomeKey.rectificationQuotaToastMessage), findsOneWidget);
-    expect(
-      rectificationRepository.recommendationCallCount - before,
-      2,
-      reason: 'each tap asks the server again (see RectificationEntryCubit)',
-    );
-
-    await tester.pump(const Duration(seconds: 3));
-    await tester.pumpAndSettle();
-  });
-
-  testWidgets('re-reads after returning from the intro, since the allowance '
-      'it was about may have been spent while away', (tester) async {
-    _setViewport(tester);
-    final before = rectificationRepository.recommendationCallCount;
-    final router = _rectificationRouter(rectificationRepository);
-    addTearDown(router.dispose);
-
-    await tester.pumpWidget(
-      _routedHarness(router, transitRepository: transitRepository),
-    );
-    await tester.pumpAndSettle();
-    await tapRectificationCta(tester);
-    expect(find.byKey(_rectificationIntroKey), findsOneWidget);
-
-    router.pop();
-    await tester.pumpAndSettle();
-    await tapRectificationCta(tester);
-
-    expect(
-      rectificationRepository.recommendationCallCount - before,
-      2,
-      reason: 'a destination is never replayed from cache',
-    );
-  });
-
   testWidgets('shows the notification bell with a badge when unread exist', (
     tester,
   ) async {
@@ -470,7 +282,7 @@ void main() {
     'reloads the unread badge after returning from the notification screen',
     (tester) async {
       final repository = _CountingNotificationRepository(1);
-      final router = _notificationRouter(rectificationRepository);
+      final router = _notificationRouter();
       addTearDown(router.dispose);
 
       await tester.pumpWidget(
@@ -568,7 +380,7 @@ void main() {
     });
   }
 
-  testWidgets('keeps Synastry cache when switching away and back', (
+  testWidgets('keeps Synastry cache when closing and reopening it from Chart', (
     tester,
   ) async {
     _setViewport(tester);
@@ -576,21 +388,25 @@ void main() {
     await tester.pumpWidget(_harness(synastryRepository: repository));
     await tester.pumpAndSettle();
 
+    Future<void> openSynastry() async {
+      final card = find.byKey(ChartKey.synastryCard);
+      await tester.ensureVisible(card);
+      await tester.tap(card);
+      await tester.pumpAndSettle();
+    }
+
     await tester.tap(
-      find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.synastry.name)),
+      find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.chart.name)),
     );
     await tester.pumpAndSettle();
+    await openSynastry();
     expect(find.byKey(SynastryKey.profile('p1')), findsOneWidget);
     expect(repository.getProfilesCalls, 1);
 
-    await tester.tap(
-      find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.home.name)),
-    );
+    await tester.tap(find.byKey(SynastryKey.backButton));
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.synastry.name)),
-    );
-    await tester.pump();
+    expect(find.byKey(SynastryKey.screen), findsNothing);
+    await openSynastry();
 
     expect(find.byKey(SynastryKey.profile('p1')), findsOneWidget);
     expect(repository.getProfilesCalls, 1);
@@ -773,34 +589,32 @@ void main() {
   });
 }
 
-/// Device journey for opening the Life Map glossary from Home.
-void lifeMapTableJourneyTests() {
-  testWidgets('opens and dismisses the chart-house sheet from Home', (
+/// Device journey for the Chart tab: a Life Map reader's houses, then
+/// Synastry opened from its card and closed again.
+void chartTabJourneyTests() {
+  testWidgets('shows the chart houses and opens Synastry from Chart', (
     tester,
   ) async {
     _setViewport(tester);
-    // The Home tab temporarily shows only the transit orbit mockup, so the
-    // journey starts from HomeScreen routed on its own.
-    await tester.pumpWidget(
-      _routedHarness(
-        _rectificationRouter(FakeRectificationRepository()),
-        transitRepository: FakeTransitRepository(),
-        user: _lifeMapUser,
-      ),
+    await tester.pumpWidget(_harness(user: _lifeMapUser));
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.chart.name)),
     );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    final cta = find.byKey(HomeKey.lifeMapCta);
-    await tester.ensureVisible(cta);
-    await tester.tap(cta);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byKey(HomeKey.lifeMapTableSheet), findsOneWidget);
-    expect(find.byKey(HomeKey.lifeMapHouse(1)), findsOneWidget);
-    await tester.tap(find.byKey(HomeKey.lifeMapTableClose));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byKey(HomeKey.lifeMapTableSheet), findsNothing);
+    await tester.pumpAndSettle();
+    expect(find.byKey(ChartKey.lifeMapHouse(1)), findsOneWidget);
+
+    final card = find.byKey(ChartKey.synastryCard);
+    await tester.ensureVisible(card);
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+    expect(find.byKey(SynastryKey.screen), findsOneWidget);
+
+    await tester.tap(find.byKey(SynastryKey.backButton));
+    await tester.pumpAndSettle();
+    expect(find.byKey(SynastryKey.screen), findsNothing);
+    expect(find.byKey(ChartKey.synastryCard), findsOneWidget);
   });
 }
 
@@ -882,7 +696,11 @@ Widget _harness({
       locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: BlocProvider<ConversationListBloc>(
+      home: child,
+      // Above the navigator, as the ShellRoute's providers and the app's
+      // AuthBloc are in production, so routes pushed from a tab (Synastry)
+      // still find them.
+      builder: (context, navigator) => BlocProvider<ConversationListBloc>(
         create: (_) => ConversationListBloc(
           _EmptyConversationRepository(),
           _EmptyConversationListCache(),
@@ -918,7 +736,7 @@ Widget _harness({
                         JournalListBloc(_UnlockedJournalRepository()),
                   ),
                 ],
-                child: child,
+                child: navigator!,
               ),
             ),
           ),
@@ -928,8 +746,6 @@ Widget _harness({
   );
 }
 
-/// Stand-ins for the CTA's four destinations, so each can be asserted
-/// without composing that flow's blocs.
 /// A reader in Life Map access mode, who gets the Life Map sections.
 const _lifeMapUser = UserEntity(
   id: 'life-map-user',
@@ -940,61 +756,18 @@ const _lifeMapUser = UserEntity(
   mode: AstrologyMode.western,
 );
 
-const _rectificationIntroKey = ValueKey<String>('test.rectificationIntro');
-const _rectificationSwapKey = ValueKey<String>('test.rectificationSwap');
-const _paywallKey = ValueKey<String>('test.paywall');
-
-/// Home plus every destination the rectification CTA can reach.
-GoRouter _rectificationRouter(
-  IRectificationRepository rectificationRepository,
-) => GoRouter(
-  // The quota refusal surfaces as a toast, which inserts into the root
-  // navigator's overlay — so this router has to own that key.
-  navigatorKey: rootNavigatorKey,
-  initialLocation: '/home',
-  routes: [
-    GoRoute(
-      path: '/home',
-      builder: (context, state) => Scaffold(
-        body: _testHomeScreen(
-          _NoReadingInterpretationRepository(),
-          rectificationRepository,
-        ),
-      ),
-    ),
-    GoRoute(
-      path: Routes.rectification,
-      builder: (context, state) => const Scaffold(key: _rectificationIntroKey),
-    ),
-    GoRoute(
-      path: Routes.rectificationSwap,
-      builder: (context, state) => const Scaffold(key: _rectificationSwapKey),
-    ),
-    GoRoute(
-      path: Routes.paywall,
-      builder: (context, state) => const Scaffold(key: _paywallKey),
-    ),
-  ],
-);
-
 const _notificationsScreenKey = ValueKey<String>('test.notificationsScreen');
 
 /// Home plus the real notification-center route, for the bell's own
 /// navigate-and-reload behavior.
-GoRouter _notificationRouter(
-  IRectificationRepository rectificationRepository,
-) => GoRouter(
+GoRouter _notificationRouter() => GoRouter(
   navigatorKey: rootNavigatorKey,
   initialLocation: '/home',
   routes: [
     GoRoute(
       path: '/home',
-      builder: (context, state) => Scaffold(
-        body: _testHomeScreen(
-          _NoReadingInterpretationRepository(),
-          rectificationRepository,
-        ),
-      ),
+      builder: (context, state) =>
+          const Scaffold(body: HomeTransitOrbitScreen()),
     ),
     GoRoute(
       path: Routes.notifications,
@@ -1002,30 +775,6 @@ GoRouter _notificationRouter(
     ),
   ],
 );
-
-Widget _testHomeScreen(
-  IInterpretationRepository repository,
-  IRectificationRepository rectificationRepository,
-) {
-  final blocs = {
-    for (final domain in InterpretationDomain.values)
-      domain: InterpretationDeepDiveBloc(
-        repository,
-        domain,
-        const NoopAnalyticsService(),
-      ),
-  };
-
-  return HomeScreen(
-    deepDiveBlocs: blocs,
-    currentDomainNotifider: ValueNotifier(InterpretationDomain.summary),
-    // This harness stands in for the route composition boundary, so it is
-    // where the CTA's cubit is resolved — the widget no longer does it.
-    createRectificationEntry: () =>
-        RectificationEntryCubit(rectificationRepository),
-    createLifeMapChart: () => LifeMapChartBloc(FakeLifeMapChartRepository()),
-  );
-}
 
 /// Routed variant of [_harness] for the tabs that navigate away from Home.
 Widget _routedHarness(

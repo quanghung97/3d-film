@@ -13,6 +13,7 @@ import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/conversation_list_screen.dart';
+import 'package:lifelight/presentation/nav_chart/chart_screen.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:lifelight/presentation/nav_home/cubit/home_page_controller_cubit.dart';
@@ -28,7 +29,6 @@ import 'package:lifelight/presentation/notification/cubit/notification_badge_cub
 import 'package:lifelight/presentation/notification/cubit/notification_status_cubit.dart';
 import 'package:lifelight/presentation/nav_profile/profile_screen.dart';
 import 'package:lifelight/presentation/home_dependencies.dart';
-import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 import 'package:lifelight/presentation/synastry/synastry_screen.dart';
 
@@ -388,15 +388,9 @@ class _HomeScreenViewState extends State<_HomeScreenView>
           },
           builder: (context, pageState) {
             final tabBodies = [
-              // Home temporarily shows only the transit orbit mockup;
-              // `HomeScreen` returns here with its other sections.
               KeyedSubtree(
                 key: HomeKey.tabBody(AppBottomNavDestination.home.name),
                 child: const HomeTransitOrbitScreen(),
-              ),
-              KeyedSubtree(
-                key: HomeKey.tabBody(AppBottomNavDestination.ask.name),
-                child: const ConversationListScreen(),
               ),
               KeyedSubtree(
                 key: HomeKey.tabBody(AppBottomNavDestination.journal.name),
@@ -406,14 +400,24 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                 ),
               ),
               KeyedSubtree(
-                key: HomeKey.tabBody(AppBottomNavDestination.synastry.name),
-                child: MultiBlocProvider(
-                  providers: [
-                    BlocProvider<AddressSearchBloc>(
-                      create: (_) => widget.dependencies.createAddressSearch(),
+                key: HomeKey.tabBody(AppBottomNavDestination.ask.name),
+                child: const ConversationListScreen(),
+              ),
+              KeyedSubtree(
+                key: HomeKey.tabBody(AppBottomNavDestination.chart.name),
+                child: ChartScreen(
+                  deepDiveBlocs: _deepDiveBlocs,
+                  currentDomainNotifier: _currentDomainNotifier,
+                  createRectificationEntry:
+                      widget.dependencies.createRectificationEntry,
+                  createLifeMapChart: widget.dependencies.createLifeMapChart,
+                  onSynastryTap: () => Navigator.of(context).push(
+                    SynastryScreen.route(
+                      workflow: context.read<SynastryWorkflowBloc>(),
+                      createAddressSearch:
+                          widget.dependencies.createAddressSearch,
                     ),
-                  ],
-                  child: const SynastryScreen(),
+                  ),
                 ),
               ),
               KeyedSubtree(

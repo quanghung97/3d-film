@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 
-/// The five destinations in the bottom navigation bar, in Figma's order.
-enum AppBottomNavDestination { home, ask, journal, synastry, profile }
+/// The five destinations in the bottom navigation bar, in Figma's order
+/// (`665:6455`). [journal] is labelled "Calendar" and still hosts the journal.
+enum AppBottomNavDestination { home, journal, ask, chart, profile }
 
 extension AppBottomNavDestinationX on AppBottomNavDestination {
   /// The tab glyph, tinted with [tint] at [size].
@@ -24,7 +25,7 @@ extension AppBottomNavDestinationX on AppBottomNavDestination {
     final asset = switch (this) {
       AppBottomNavDestination.ask => Assets.icons.iconNavAsk,
       AppBottomNavDestination.journal => Assets.icons.iconNavJournal,
-      AppBottomNavDestination.synastry => Assets.icons.iconNavSynastry,
+      AppBottomNavDestination.chart => Assets.icons.iconNavChart,
       AppBottomNavDestination.profile => Assets.icons.iconNavProfile,
       AppBottomNavDestination.home => throw StateError('handled above'),
     };
@@ -38,8 +39,8 @@ extension AppBottomNavDestinationX on AppBottomNavDestination {
   String label(AppLocalizations l10n) => switch (this) {
     AppBottomNavDestination.home => l10n.bottomNavHome,
     AppBottomNavDestination.ask => l10n.bottomNavAsk,
-    AppBottomNavDestination.journal => l10n.bottomNavJournal,
-    AppBottomNavDestination.synastry => l10n.bottomNavSynastry,
+    AppBottomNavDestination.journal => l10n.bottomNavCalendar,
+    AppBottomNavDestination.chart => l10n.bottomNavChart,
     AppBottomNavDestination.profile => l10n.bottomNavProfile,
   };
 }

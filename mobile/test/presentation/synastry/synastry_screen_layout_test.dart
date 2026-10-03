@@ -67,20 +67,21 @@ void main() {
       );
     });
 
-    testWidgets('leaves the Figma top-bar gap above the title', (tester) async {
+    testWidgets('puts the back button in the Figma top bar above the title', (
+      tester,
+    ) async {
       await _mount(tester, _Repository());
 
+      final back = tester.getRect(find.byKey(SynastryKey.backButton));
       final screen = tester.getRect(find.byKey(SynastryKey.screen));
       final title = tester.getRect(find.byKey(SynastryKey.title));
 
-      // Figma stacks a 44pt status bar and a 63pt top bar above the content
-      // frame's own 12pt padding. SafeArea covers the status bar, so the top
-      // bar's 63pt has to be spacing the screen supplies itself.
-      expect(
-        title.top - screen.top,
-        greaterThanOrEqualTo(70),
-        reason: 'the title must clear the Figma top-bar band',
-      );
+      // Figma `2174:27887`: a 64pt top bar padding the 32pt back button 20pt
+      // in and 16pt down, then the content frame's own 64pt top padding.
+      expect(back.width, closeTo(32, 0.5));
+      expect(back.left, closeTo(20, 0.5));
+      expect(screen.top - back.bottom, closeTo(16, 0.5));
+      expect(title.top - screen.top, closeTo(64, 0.5));
     });
   });
 

@@ -102,7 +102,7 @@ Future<void> _pump(WidgetTester tester, _Repository repository) async {
             BlocProvider.value(value: search),
           ],
           child: HomeScaffold(
-            selectedIndex: AppBottomNavDestination.synastry.index,
+            selectedIndex: AppBottomNavDestination.chart.index,
             onNavigationTap: (_) {},
             body: const SynastryScreen(),
           ),

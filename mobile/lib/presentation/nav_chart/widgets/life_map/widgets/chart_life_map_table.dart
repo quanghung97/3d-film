@@ -8,20 +8,23 @@ import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
-import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
-import 'package:lifelight/presentation/nav_home/widgets/lifemap_table_sheet/extensions/partner_chart_result_lifemap.dart';
-import 'package:lifelight/presentation/nav_home/widgets/lifemap_table_sheet/models/lifemap_house_row_data.dart';
-import 'package:lifelight/presentation/nav_home/widgets/lifemap_table_sheet/widgets/lifemap_house_row.dart';
+import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
+import 'package:lifelight/presentation/nav_chart/widgets/life_map/extensions/partner_chart_result_life_map.dart';
+import 'package:lifelight/presentation/nav_chart/widgets/life_map/models/life_map_house_row_data.dart';
+import 'package:lifelight/presentation/nav_chart/widgets/life_map/widgets/life_map_house_row.dart';
 
-/// Scrollable chart content for the Life Map detail sheet.
-class LifeMapTableSheetContent extends StatelessWidget {
-  const LifeMapTableSheetContent({
+/// The chart-house table (Figma `Table` `2174:27252`), or its loading,
+/// failure and empty states.
+///
+/// Laid out inline: the Chart tab's own scroll view scrolls it.
+class ChartLifeMapTable extends StatelessWidget {
+  const ChartLifeMapTable({
     required this.chartState,
     required this.onRetry,
     super.key,
   });
 
-  /// Current async chart state supplied by the sheet's Bloc boundary.
+  /// Current async chart state supplied by the section's Bloc boundary.
   final LifeMapChartState chartState;
 
   /// Reloads the chart after a failed request.
@@ -32,13 +35,9 @@ class LifeMapTableSheetContent extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final rows = chartState.chart?.lifeMapHouseRows(l10n) ?? const [];
 
-    return SingleChildScrollView(
-      key: HomeKey.lifeMapTableScrollable,
-      padding: EdgeInsets.fromLTRB(27.w, 0, 27.w, 40.h),
-      child: Column(
-        key: HomeKey.lifeMapTable,
-        children: _content(l10n: l10n, rows: rows),
-      ),
+    return Column(
+      key: ChartKey.lifeMapTable,
+      children: _content(l10n: l10n, rows: rows),
     );
   }
 
@@ -71,14 +70,17 @@ class LifeMapTableSheetContent extends StatelessWidget {
 
     final placeholder = l10n.lifeMapChartValueUnavailable;
     return [
-      for (var index = 0; index < rows.length; index++)
+      for (var index = 0; index < rows.length; index++) ...[
+        // Figma's table body spaces its rows 2pt apart.
+        if (index > 0) SizedBox(height: 2.h),
         LifeMapHouseRow(
           number: rows[index].number ?? index + 1,
           label: l10n.lifeMapHouseNumber(rows[index].number ?? index + 1),
           name: rows[index].title ?? placeholder,
           meaning: rows[index].meaning ?? placeholder,
-          isLast: index == rows.length - 1,
+          isFirst: index == 0,
         ),
+      ],
     ];
   }
 }
@@ -101,14 +103,16 @@ class _StatusMessage extends StatelessWidget {
         children: [
           Text(
             message,
-            key: HomeKey.lifeMapChartStatusMessage,
+            key: ChartKey.lifeMapChartStatusMessage,
             textAlign: TextAlign.center,
-            style: body.text5Intrinsic128.copyWith(color: colors.text.muted),
+            style: body.text5Intrinsic128.copyWith(
+              color: colors.text.base.whiteSecondary,
+            ),
           ),
           if (onRetry != null && retryLabel != null) ...[
             SizedBox(height: AppSpacing.md),
             AppButton(
-              buttonKey: HomeKey.lifeMapChartRetry,
+              buttonKey: ChartKey.lifeMapChartRetry,
               label: retryLabel,
               variant: AppButtonVariant.link,
               onPressed: onRetry,

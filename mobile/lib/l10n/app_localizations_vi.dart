@@ -847,15 +847,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get lifeMap => 'Bản đồ cuộc đời';
 
   @override
-  String get lifeMapTableTitle => 'Chi tiết lá số';
-
-  @override
   String lifeMapHouseNumber(int number) {
     return 'Nhà $number';
   }
-
-  @override
-  String get lifeMapTableClose => 'Đóng';
 
   @override
   String get lifeMapChartEmpty => 'Chưa có dữ liệu chi tiết lá số.';
@@ -876,10 +870,33 @@ class AppLocalizationsVi extends AppLocalizations {
   String get bottomNavAsk => 'Hỏi';
 
   @override
-  String get bottomNavJournal => 'Nhật ký';
+  String get bottomNavCalendar => 'Lịch';
 
   @override
-  String get bottomNavSynastry => 'Synastry';
+  String get bottomNavChart => 'Biểu đồ';
+
+  @override
+  String get chartTitle => 'Biểu đồ';
+
+  @override
+  String get chartSubtitle => 'Khám phá biểu đồ cuộc đời bạn';
+
+  @override
+  String get chartRectificationHint =>
+      'Nếu muốn thông tin đúng hơn hãy cập nhật giờ sinh!';
+
+  @override
+  String get chartRectificationRequiredHint =>
+      'Cập nhật giờ sinh để xem Life Map, Life Aspects';
+
+  @override
+  String get chartSynastryTitle => 'Synastry';
+
+  @override
+  String get chartSynastrySubtitle => 'Biểu đồ cặp đôi';
+
+  @override
+  String get chartLifeAspectsTitle => 'Life Aspects';
 
   @override
   String get bottomNavProfile => 'Hồ sơ';

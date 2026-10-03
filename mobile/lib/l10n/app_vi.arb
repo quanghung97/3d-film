@@ -6,8 +6,15 @@
   "routeNotFound": "Không tìm thấy: {route}",
   "bottomNavHome": "Trang chủ",
   "bottomNavAsk": "Hỏi",
-  "bottomNavJournal": "Nhật ký",
-  "bottomNavSynastry": "Synastry",
+  "bottomNavCalendar": "Lịch",
+  "bottomNavChart": "Biểu đồ",
+  "chartTitle": "Biểu đồ",
+  "chartSubtitle": "Khám phá biểu đồ cuộc đời bạn",
+  "chartRectificationHint": "Nếu muốn thông tin đúng hơn hãy cập nhật giờ sinh!",
+  "chartRectificationRequiredHint": "Cập nhật giờ sinh để xem Life Map, Life Aspects",
+  "chartSynastryTitle": "Synastry",
+  "chartSynastrySubtitle": "Biểu đồ cặp đôi",
+  "chartLifeAspectsTitle": "Life Aspects",
   "bottomNavProfile": "Hồ sơ",
   "askPriestTitle": "Hỏi The Priest",
   "askPriestRemainingToday": "Còn {remaining}/{limit} lượt trong hôm nay",
@@ -1105,7 +1112,6 @@
   "@lifeMap": {
     "description": "Tiêu đề của Life Map"
   },
-  "lifeMapTableTitle": "Chi tiết lá số",
   "lifeMapHouseNumber": "Nhà {number}",
   "@lifeMapHouseNumber": {
     "placeholders": {
@@ -1114,7 +1120,6 @@
       }
     }
   },
-  "lifeMapTableClose": "Đóng",
   "lifeMapChartEmpty": "Chưa có dữ liệu chi tiết lá số.",
   "lifeMapChartFailure": "Không thể tải chi tiết lá số.",
   "lifeMapChartValueUnavailable": "—",

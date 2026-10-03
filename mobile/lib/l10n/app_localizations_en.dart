@@ -847,15 +847,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lifeMap => 'Life Map';
 
   @override
-  String get lifeMapTableTitle => 'Chart detail';
-
-  @override
   String lifeMapHouseNumber(int number) {
     return 'House $number';
   }
-
-  @override
-  String get lifeMapTableClose => 'Close';
 
   @override
   String get lifeMapChartEmpty => 'No chart details are available yet.';
@@ -876,10 +870,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bottomNavAsk => 'Ask';
 
   @override
-  String get bottomNavJournal => 'Journal';
+  String get bottomNavCalendar => 'Calendar';
 
   @override
-  String get bottomNavSynastry => 'Synastry';
+  String get bottomNavChart => 'Chart';
+
+  @override
+  String get chartTitle => 'Chart';
+
+  @override
+  String get chartSubtitle => 'Explore Your Life Chart';
+
+  @override
+  String get chartRectificationHint =>
+      'For more accurate insights, update your birth time!';
+
+  @override
+  String get chartRectificationRequiredHint =>
+      'Update your birth time to see Life Map and Life Aspects';
+
+  @override
+  String get chartSynastryTitle => 'Synastry';
+
+  @override
+  String get chartSynastrySubtitle => 'Couple chart';
+
+  @override
+  String get chartLifeAspectsTitle => 'Life Aspects';
 
   @override
   String get bottomNavProfile => 'Profile';

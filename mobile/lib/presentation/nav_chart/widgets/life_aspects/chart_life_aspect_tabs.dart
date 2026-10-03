@@ -6,11 +6,12 @@ import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/app_segmented_tabs.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
+import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
 import 'package:lifelight/presentation/onboarding/interests/onboarding_interests_options.dart';
 
-class HomeLifeMapTabs extends StatelessWidget {
-  const HomeLifeMapTabs({
+/// The Life Aspects reading tabs (Figma `tabs-container` `2174:27421`).
+class ChartLifeAspectTabs extends StatelessWidget {
+  const ChartLifeAspectTabs({
     required this.onTabChanged,
     required this.currentDomain,
     super.key,
@@ -37,7 +38,7 @@ class HomeLifeMapTabs extends StatelessWidget {
             for (final interest in lifeMapTabs)
               AppSegmentedTabItem(
                 label: interest.displayName(l10n),
-                itemKey: HomeKey.lifeMapValues(interest.name),
+                itemKey: ChartKey.lifeAspectTab(interest.name),
                 needPro: _getNeedPro(
                   isPro: isPro,
                   userInterests: userInterests,

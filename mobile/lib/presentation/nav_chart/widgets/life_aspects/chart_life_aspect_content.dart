@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/common/widgets/markdown/app_streaming_markdown_v2.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
-import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
+import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
 import 'package:lifelight_markdown/lifelight_markdown.dart';
 
-class HomeLifeMapDomainContent extends StatelessWidget {
-  const HomeLifeMapDomainContent({
+/// The selected Life Aspect's streamed reading (Figma `Text` `2174:27435`),
+/// set straight on the night sky rather than on a card.
+class ChartLifeAspectContent extends StatelessWidget {
+  const ChartLifeAspectContent({
     required this.interpretationDeepDiveBloc,
     required this.onRetry,
     super.key,
@@ -25,68 +25,38 @@ class HomeLifeMapDomainContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      key: HomeKey.lifeMapDomainContent,
+    return Container(
+      key: ChartKey.lifeAspectContent,
       width: double.infinity,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          const Positioned.fill(child: AppDialogBg()),
-          Positioned(
-            left: 0,
-            bottom: 2.h,
-            right: 0,
-            child: Assets.images.lifemap.lifemapCarpetDecoration.image(),
+      padding: EdgeInsets.fromLTRB(12.w, 12.h, 12.w, 24.h),
+      child:
+          BlocBuilder<InterpretationDeepDiveBloc, InterpretationDeepDiveState>(
+            bloc: interpretationDeepDiveBloc,
+            buildWhen: (previous, current) => previous != current,
+            builder: (context, state) {
+              return AppStreamingMarkdownV2(
+                text: state.content,
+                isStreaming: state.isBusy,
+                revealText: state.isBusy,
+                isError: state.status.isFailure,
+                onRetryWhenError: onRetry,
+                errorSurface: StreamingErrorSurface.conversationDark,
+                waitingLabel: AppLocalizations.of(
+                  context,
+                )!.conversationDetailChartGuidanceLabel,
+                indicatorColor: context.appColors.text.base.whiteSecondary,
+                textAlign: TextAlign.center,
+                bodyStyle: _markdownBodyStyle(context),
+                styleSheet: _markdownStyle(context),
+              );
+            },
           ),
-          Positioned(
-            left: 0,
-            bottom: 24.h,
-            child: Assets.images.lifemap.lifemapSun.image(height: 71.h),
-          ),
-          Positioned(
-            right: 0,
-            bottom: 32.h,
-            child: Assets.images.imageLifemapStarburst.image(height: 104.h),
-          ),
-
-          Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: 16.w,
-            ).copyWith(top: 16.h, bottom: 104.h),
-            width: double.infinity,
-            child:
-                BlocBuilder<
-                  InterpretationDeepDiveBloc,
-                  InterpretationDeepDiveState
-                >(
-                  bloc: interpretationDeepDiveBloc,
-                  buildWhen: (previous, current) => previous != current,
-                  builder: (context, state) {
-                    return AppStreamingMarkdownV2(
-                      text: state.content,
-                      isStreaming: state.isBusy,
-                      revealText: state.isBusy,
-                      isError: state.status.isFailure,
-                      onRetryWhenError: onRetry,
-                      waitingLabel: AppLocalizations.of(
-                        context,
-                      )!.conversationDetailChartGuidanceLabel,
-                      indicatorColor: context.appColors.text.onPrimary,
-                      bodyStyle: _markdownBodyStyle(context),
-                      styleSheet: _markdownStyle(context),
-                    );
-                  },
-                ),
-          ),
-        ],
-      ),
     );
   }
 
   TextStyle _markdownBodyStyle(BuildContext context) =>
       AppTypography.of(context).body.text4Intrinsic.copyWith(
-        color: context.appColors.text.onPrimary,
-        height: 1.4,
+        color: context.appColors.text.base.whiteSecondary,
       );
 
   LifelightMarkdownStyleSheet _markdownStyle(BuildContext context) {
@@ -127,10 +97,7 @@ class HomeLifeMapDomainContent extends StatelessWidget {
           horizontal: AppSpacing.md,
           vertical: AppSpacing.xs,
         ),
-        textStyle: body.copyWith(
-          color: colors.text.secondary,
-          fontStyle: FontStyle.italic,
-        ),
+        textStyle: body.copyWith(fontStyle: FontStyle.italic),
       ),
       list: ListStyle(
         bulletColor: body.color,
@@ -142,7 +109,7 @@ class HomeLifeMapDomainContent extends StatelessWidget {
         headerTextStyle: body.copyWith(fontWeight: FontWeight.w600),
       ),
       link: LinkStyle(
-        color: colors.text.onPrimary,
+        color: colors.text.base.white,
         decoration: TextDecoration.underline,
       ),
     );

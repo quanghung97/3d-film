@@ -168,9 +168,9 @@ void main() {
     expect(find.text(l10n.onboardingBirthDateCardTitle), findsNothing);
     expect(find.text(l10n.onboardingBirthTimePickerTitle), findsNothing);
 
-    // "Synastry" is the tab's name; it labels neither the sheet nor its
-    // reading-window dropdown.
-    expect(find.text(l10n.bottomNavSynastry), findsNothing);
+    // "Synastry" names the Chart tab's card; it labels neither the sheet
+    // nor its reading-window dropdown.
+    expect(find.text(l10n.chartSynastryTitle), findsNothing);
     // Saving also sends the reading, so the CTA says what it does next
     // rather than "save".
     expect(find.text(l10n.synastryViewLabel), findsOneWidget);

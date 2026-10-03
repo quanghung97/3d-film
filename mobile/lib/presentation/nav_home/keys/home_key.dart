@@ -24,33 +24,6 @@ abstract final class HomeKey {
   /// The scrolling body of the Home tab.
   static const homeContent = ValueKey<String>('home.homeContent');
 
-  /// The Life Map CTA and chart-house glossary sheet.
-  static const lifeMapCta = ValueKey<String>('home.lifeMap.cta');
-  static const lifeMapTableSheet = ValueKey<String>('home.lifeMap.tableSheet');
-  static const lifeMapTableClose = ValueKey<String>('home.lifeMap.tableClose');
-  static const lifeMapTableBanner = ValueKey<String>(
-    'home.lifeMap.tableBanner',
-  );
-  static const lifeMapTableScrollable = ValueKey<String>(
-    'home.lifeMap.tableScrollable',
-  );
-  static const lifeMapTable = ValueKey<String>('home.lifeMap.table');
-  static const lifeMapChartStatusMessage = ValueKey<String>(
-    'home.lifeMap.chartStatusMessage',
-  );
-  static const lifeMapChartRetry = ValueKey<String>('home.lifeMap.chartRetry');
-  static ValueKey<String> lifeMapHouse(int number) =>
-      ValueKey<String>('home.lifeMap.house.$number');
-  static ValueKey<String> lifeMapHouseName(int number) =>
-      ValueKey<String>('home.lifeMap.houseName.$number');
-  static ValueKey<String> lifeMapHouseThemes(int number) =>
-      ValueKey<String>('home.lifeMap.houseThemes.$number');
-
-  /// The rendered interpretation card in the Life Map tab.
-  static const lifeMapDomainContent = ValueKey<String>(
-    'home.lifeMap.domainContent',
-  );
-
   /// The ribbon heading above the transit list.
   static const transitOverviewBanner = ValueKey<String>(
     'home.transitOverviewBanner',
@@ -224,19 +197,6 @@ abstract final class HomeKey {
     'home.transitOrbitDetailSelectionCopy',
   );
 
-  /// The call-to-action that opens the birth-time rectification flow.
-  static const rectificationCta = ValueKey<String>('home.rectificationCta');
-
-  /// The toast shown when a subscriber taps the rectification CTA with
-  /// their monthly allowance already spent — there is nowhere to send them,
-  /// so they stay on Home and are told when it refills.
-  static const rectificationQuotaToastMessage = ValueKey<String>(
-    'home.rectificationQuotaToastMessage',
-  );
-
   //* Life map Tab keys.
   static const overviewTab = ValueKey<String>('home.lifeMap.overviewTab');
-
-  static ValueKey<String> lifeMapValues(String name) =>
-      ValueKey<String>('home.lifeMap.${name}Tab');
 }

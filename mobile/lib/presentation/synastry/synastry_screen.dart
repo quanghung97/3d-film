@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/failures/app_failure_display.dart';
+import 'package:lifelight/common/scaffold/app_scaffold.dart';
+import 'package:lifelight/common/widgets/app_back_button.dart';
 import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
 import 'package:lifelight/common/widgets/loading/app_loading.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
@@ -28,13 +31,27 @@ import 'package:lifelight/presentation/synastry/synastry_reading_screen.dart';
 import 'package:lifelight/presentation/synastry/synastry_sealed_envelope_screen.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_feature_panel.dart';
 
-/// Height of Figma's `top-bar` frame (`I412:4401;393:2361`), which sits
-/// between the status bar and the content column and renders empty.
-const _figmaTopBarHeight = 63.0;
-
-/// Synastry tab: saved partner, relationship intent and submitted readings.
+/// Synastry: saved partner, relationship intent and submitted readings.
 class SynastryScreen extends StatelessWidget {
   const SynastryScreen({super.key});
+
+  /// Opens Synastry above the home shell, from the Chart tab's Synastry card.
+  ///
+  /// The shell owns [workflow], so saved partners and the wallet survive
+  /// closing and reopening the screen; the address search lives as long as
+  /// the route.
+  static Route<void> route({
+    required SynastryWorkflowBloc workflow,
+    required AddressSearchBloc Function() createAddressSearch,
+  }) => MaterialPageRoute<void>(
+    builder: (_) => MultiBlocProvider(
+      providers: [
+        BlocProvider<SynastryWorkflowBloc>.value(value: workflow),
+        BlocProvider<AddressSearchBloc>(create: (_) => createAddressSearch()),
+      ],
+      child: const SynastryScreen(),
+    ),
+  );
 
   Future<void> _addProfile(
     BuildContext context, {
@@ -110,6 +127,29 @@ class SynastryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Figma `synastry` `2174:27887`: a full page over the home shell, its
+    // `top-bar` holding only the back button.
+    return AppScaffold(
+      title: AppLocalizations.of(context)!.synastryScreenTitle,
+      hasAppBar: false,
+      paddingAll: EdgeInsets.zero,
+      body: Column(
+        children: [
+          //* Top Bar Section: back to the Chart tab.
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+            child: const Align(
+              alignment: Alignment.centerLeft,
+              child: AppBackButton(key: SynastryKey.backButton),
+            ),
+          ),
+          Expanded(child: _buildContent()),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildContent() {
     return BlocListener<SynastryWorkflowBloc, SynastryWorkflowState>(
       listenWhen: (previous, current) =>
           previous.submitStatus != current.submitStatus &&
@@ -183,12 +223,10 @@ class SynastryScreen extends StatelessWidget {
 
               return ListView(
                 key: SynastryKey.screen,
-                // Figma stacks a 44pt status bar and a 63pt top bar above the
-                // content frame's own 12pt padding. `SafeArea` already covers the
-                // status bar, so the top bar's band is spacing this screen supplies.
+                // Figma's content frame pads 64pt below the top bar.
                 padding: EdgeInsets.fromLTRB(
                   AppSpacing.lg,
-                  AppSpacing.md + _figmaTopBarHeight,
+                  64.h,
                   AppSpacing.lg,
                   AppSpacing.xl,
                 ),
