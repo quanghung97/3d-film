@@ -141,40 +141,38 @@ const _$ZodiacSignEnumMap = {
 _TransitAspectResponse _$TransitAspectResponseFromJson(
   Map<String, dynamic> json,
 ) => _TransitAspectResponse(
-  pairKey: json['pairKey'] as String,
-  aspectingPlanet: $enumDecode(
+  pairKey: json['pairKey'] as String?,
+  aspectingPlanet: $enumDecodeNullable(
     _$AstrologyPlanetEnumMap,
     json['aspectingPlanet'],
     unknownValue: AstrologyPlanet.unknown,
   ),
-  aspectedPlanet: $enumDecode(
+  aspectedPlanet: $enumDecodeNullable(
     _$AstrologyPlanetEnumMap,
     json['aspectedPlanet'],
     unknownValue: AstrologyPlanet.unknown,
   ),
-  aspectingSign: $enumDecode(
+  aspectingSign: $enumDecodeNullable(
     _$ZodiacSignEnumMap,
     json['aspectingSign'],
     unknownValue: ZodiacSign.unknown,
   ),
-  aspectedSign: $enumDecode(
+  aspectedSign: $enumDecodeNullable(
     _$ZodiacSignEnumMap,
     json['aspectedSign'],
     unknownValue: ZodiacSign.unknown,
   ),
-  aspectHouse: (json['aspectHouse'] as num).toInt(),
-  aspectingRetrograde: json['aspectingRetrograde'] as bool,
-  aspectedRetrograde: json['aspectedRetrograde'] as bool,
-  entryAtUtc: json['entryAtUtc'] as String,
-  exactAtUtc: json['exactAtUtc'] as String,
-  exitAtUtc: json['exitAtUtc'] as String,
-  westernEquivalentAspectType:
-      $enumDecodeNullable(
-        _$WesternEquivalentAspectTypeEnumMap,
-        json['westernEquivalentAspectType'],
-        unknownValue: WesternEquivalentAspectType.unknown,
-      ) ??
-      WesternEquivalentAspectType.unknown,
+  aspectHouse: (json['aspectHouse'] as num?)?.toInt(),
+  aspectingRetrograde: json['aspectingRetrograde'] as bool?,
+  aspectedRetrograde: json['aspectedRetrograde'] as bool?,
+  entryAtUtc: json['entryAtUtc'] as String?,
+  exactAtUtc: json['exactAtUtc'] as String?,
+  exitAtUtc: json['exitAtUtc'] as String?,
+  westernEquivalentAspectType: $enumDecodeNullable(
+    _$WesternEquivalentAspectTypeEnumMap,
+    json['westernEquivalentAspectType'],
+    unknownValue: WesternEquivalentAspectType.unknown,
+  ),
   description: json['description'] as String?,
 );
 
@@ -182,10 +180,10 @@ Map<String, dynamic> _$TransitAspectResponseToJson(
   _TransitAspectResponse instance,
 ) => <String, dynamic>{
   'pairKey': instance.pairKey,
-  'aspectingPlanet': _$AstrologyPlanetEnumMap[instance.aspectingPlanet]!,
-  'aspectedPlanet': _$AstrologyPlanetEnumMap[instance.aspectedPlanet]!,
-  'aspectingSign': _$ZodiacSignEnumMap[instance.aspectingSign]!,
-  'aspectedSign': _$ZodiacSignEnumMap[instance.aspectedSign]!,
+  'aspectingPlanet': _$AstrologyPlanetEnumMap[instance.aspectingPlanet],
+  'aspectedPlanet': _$AstrologyPlanetEnumMap[instance.aspectedPlanet],
+  'aspectingSign': _$ZodiacSignEnumMap[instance.aspectingSign],
+  'aspectedSign': _$ZodiacSignEnumMap[instance.aspectedSign],
   'aspectHouse': instance.aspectHouse,
   'aspectingRetrograde': instance.aspectingRetrograde,
   'aspectedRetrograde': instance.aspectedRetrograde,
@@ -194,7 +192,7 @@ Map<String, dynamic> _$TransitAspectResponseToJson(
   'exitAtUtc': instance.exitAtUtc,
   'westernEquivalentAspectType':
       _$WesternEquivalentAspectTypeEnumMap[instance
-          .westernEquivalentAspectType]!,
+          .westernEquivalentAspectType],
   'description': instance.description,
 };
 

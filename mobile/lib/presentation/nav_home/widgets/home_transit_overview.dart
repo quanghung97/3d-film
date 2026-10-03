@@ -10,6 +10,8 @@ import 'package:lifelight/core/theme/app_theme_assets.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/common/display/astrology_display.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
+import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import 'package:lifelight/domain/transit/entities/transit_aspect.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
 import 'package:lifelight/domain/transit/entities/western_equivalent_aspect_type.dart';
@@ -270,22 +272,23 @@ extension on TransitAspect {
     AstrologyMode mode, {
     required Locale locale,
   }) {
-    final aspecting = aspectingPlanet
+    final aspecting = (aspectingPlanet ?? AstrologyPlanet.unknown)
         .displayName(l10n, mode: mode)
-        .withRetrograde(aspectingRetrograde);
-    final aspected = aspectedPlanet
+        .withRetrograde(aspectingRetrograde == true);
+    final aspected = (aspectedPlanet ?? AstrologyPlanet.unknown)
         .displayName(l10n, mode: mode)
-        .withRetrograde(aspectedRetrograde);
+        .withRetrograde(aspectedRetrograde == true);
 
     if (mode == AstrologyMode.vedic) {
       return l10n.homeTransitAspectVedicTitle(
         aspecting,
-        aspectHouse.toLocalizedOrdinal(locale: locale),
+        aspectHouse?.toLocalizedOrdinal(locale: locale) ?? '?',
         aspected,
       );
     }
 
-    return switch (westernEquivalentAspectType) {
+    return switch (westernEquivalentAspectType ??
+        WesternEquivalentAspectType.unknown) {
       WesternEquivalentAspectType.conjunction =>
         l10n.homeTransitAspectWesternConjunction(aspecting, aspected),
       WesternEquivalentAspectType.sextile =>
@@ -315,14 +318,29 @@ extension on TransitAspect {
   /// receiving one.
   String positions(AppLocalizations l10n, AstrologyMode mode) => switch (mode) {
     AstrologyMode.western => l10n.homeTransitAspectWesternSubtitle(
-      aspectingSign.displayName(l10n, mode: AstrologyMode.western),
-      aspectedSign.displayName(l10n, mode: AstrologyMode.western),
+      (aspectingSign ?? ZodiacSign.unknown).displayName(
+        l10n,
+        mode: AstrologyMode.western,
+      ),
+      (aspectedSign ?? ZodiacSign.unknown).displayName(
+        l10n,
+        mode: AstrologyMode.western,
+      ),
     ),
     AstrologyMode.vedic => l10n.homeTransitAspectVedicSubtitle(
-      aspectingPlanet.displayName(l10n, mode: mode),
-      aspectingSign.displayName(l10n, mode: AstrologyMode.vedic),
-      aspectedPlanet.displayName(l10n, mode: mode),
-      aspectedSign.displayName(l10n, mode: AstrologyMode.vedic),
+      (aspectingPlanet ?? AstrologyPlanet.unknown).displayName(
+        l10n,
+        mode: mode,
+      ),
+      (aspectingSign ?? ZodiacSign.unknown).displayName(
+        l10n,
+        mode: AstrologyMode.vedic,
+      ),
+      (aspectedPlanet ?? AstrologyPlanet.unknown).displayName(l10n, mode: mode),
+      (aspectedSign ?? ZodiacSign.unknown).displayName(
+        l10n,
+        mode: AstrologyMode.vedic,
+      ),
     ),
   };
 
@@ -337,7 +355,9 @@ extension on TransitAspect {
     AstrologyMode mode, {
     required Locale locale,
   }) {
-    final time = exactAt.toLocalizedTime(locale: locale);
+    final exactTime = exactAt;
+    if (exactTime == null) return '';
+    final time = exactTime.toLocalizedTime(locale: locale);
     return switch (mode) {
       AstrologyMode.western => l10n.homeTransitAspectWesternPeak(time),
       AstrologyMode.vedic => l10n.homeTransitAspectVedicExact(time),

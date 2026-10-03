@@ -114,57 +114,51 @@ abstract class TransitAspectResponse with _$TransitAspectResponse {
   const factory TransitAspectResponse({
     /// The partner's pair + aspect identity under `pairKey`, e.g.
     /// `"Saturn:Venus:7th House"`.
-    required String pairKey,
+    String? pairKey,
 
     /// The planet casting the aspect, under `aspectingPlanet`. Drishti is
     /// directional, so this side is not interchangeable with the other.
     @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)
-    required AstrologyPlanet aspectingPlanet,
+    AstrologyPlanet? aspectingPlanet,
 
     /// The planet receiving the aspect, under `aspectedPlanet`.
     @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)
-    required AstrologyPlanet aspectedPlanet,
+    AstrologyPlanet? aspectedPlanet,
 
     /// The sign the casting planet occupies, under `aspectingSign`.
-    @JsonKey(unknownEnumValue: ZodiacSign.unknown)
-    required ZodiacSign aspectingSign,
+    @JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign? aspectingSign,
 
     /// The sign the receiving planet occupies, under `aspectedSign`.
-    @JsonKey(unknownEnumValue: ZodiacSign.unknown)
-    required ZodiacSign aspectedSign,
+    @JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign? aspectedSign,
 
     /// The whole-sign Drishti house under `aspectHouse`, 1–12.
-    required int aspectHouse,
+    int? aspectHouse,
 
     /// Whether the casting planet is retrograde, under `aspectingRetrograde`.
-    required bool aspectingRetrograde,
+    bool? aspectingRetrograde,
 
     /// Whether the receiving planet is retrograde, under `aspectedRetrograde`.
-    required bool aspectedRetrograde,
+    bool? aspectedRetrograde,
 
     /// When the aspect comes into range, under `entryAtUtc`, as an ISO-8601
-    /// UTC timestamp.
-    required String entryAtUtc,
+    /// UTC timestamp; null when the source has no entry time.
+    String? entryAtUtc,
 
     /// The exact Drishti moment, under `exactAtUtc`. Drishti-derived, not the
-    /// exact moment of a degree-based Western aspect.
-    required String exactAtUtc,
+    /// exact moment of a degree-based Western aspect. Null when unknown.
+    String? exactAtUtc,
 
-    /// When the aspect passes out of range, under `exitAtUtc`.
-    required String exitAtUtc,
+    /// When the aspect passes out of range, under `exitAtUtc`; null while no
+    /// exit time is known.
+    String? exitAtUtc,
 
     /// The backend's derived Western wording under
     /// `westernEquivalentAspectType`.
     ///
-    /// `UNKNOWN` is an official wire value, but the field is still optional
-    /// with an `unknown` default: a backend older than the derivation omits
-    /// it entirely, and a required enum would throw on the whole payload —
-    /// blanking the section over one absent display label. Western mode then
-    /// falls back to neutral "aspects" wording; Vedic is unaffected, since it
-    /// renders from [aspectHouse].
+    /// `UNKNOWN` is an official wire value. An omitted or null field stays
+    /// null; Western mode uses neutral "aspects" wording for it.
     @JsonKey(unknownEnumValue: WesternEquivalentAspectType.unknown)
-    @Default(WesternEquivalentAspectType.unknown)
-    WesternEquivalentAspectType westernEquivalentAspectType,
+    WesternEquivalentAspectType? westernEquivalentAspectType,
 
     /// Partner-provided Markdown description under `description`.
     String? description,
@@ -196,9 +190,9 @@ extension TransitAspectResponseMapping on TransitAspectResponse {
     aspectingRetrograde: aspectingRetrograde,
     aspectedRetrograde: aspectedRetrograde,
     description: description,
-    entryAt: DateTime.parse(entryAtUtc).toLocal(),
-    exactAt: DateTime.parse(exactAtUtc).toLocal(),
-    exitAt: DateTime.parse(exitAtUtc).toLocal(),
+    entryAt: entryAtUtc == null ? null : DateTime.parse(entryAtUtc!).toLocal(),
+    exactAt: exactAtUtc == null ? null : DateTime.parse(exactAtUtc!).toLocal(),
+    exitAt: exitAtUtc == null ? null : DateTime.parse(exitAtUtc!).toLocal(),
   );
 }
 

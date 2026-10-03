@@ -212,6 +212,52 @@ void main() {
   });
 
   group('aspects', () {
+    test('accepts an aspect with every field absent', () {
+      final aspect = parse(
+        aspects: <dynamic>[<String, dynamic>{}],
+      ).toAspects().single;
+
+      expect(aspect.pairKey, isNull);
+      expect(aspect.aspectingPlanet, isNull);
+      expect(aspect.aspectedPlanet, isNull);
+      expect(aspect.aspectingSign, isNull);
+      expect(aspect.aspectedSign, isNull);
+      expect(aspect.aspectHouse, isNull);
+      expect(aspect.westernEquivalentAspectType, isNull);
+      expect(aspect.aspectingRetrograde, isNull);
+      expect(aspect.aspectedRetrograde, isNull);
+      expect(aspect.entryAt, isNull);
+      expect(aspect.exactAt, isNull);
+      expect(aspect.exitAt, isNull);
+      expect(aspect.description, isNull);
+    });
+
+    test('keeps missing entry and exact times nullable in the entity', () {
+      final json = aspectJson()
+        ..['entryAtUtc'] = null
+        ..['exactAtUtc'] = null;
+
+      final aspect = parse(aspects: <dynamic>[json]).toAspects().single;
+
+      expect(aspect.entryAt, isNull);
+      expect(aspect.exactAt, isNull);
+      expect(aspect.identityKey, isNotEmpty);
+    });
+
+    test('maps an aspect with no known exit time', () {
+      final json = aspectJson()
+        ..['exitAtUtc'] = null
+        ..['exitAtLocal'] = null;
+
+      final aspect = parse(aspects: <dynamic>[json]).toAspects().single;
+
+      expect(aspect.exitAt, isNull);
+      expect(
+        aspect.exactAt,
+        DateTime.parse('2026-09-21T02:50:00.000Z').toLocal(),
+      );
+    });
+
     test('maps the aspect wire contract to domain aspects', () {
       final response = parse(aspects: <dynamic>[aspectJson()]);
 
@@ -232,8 +278,14 @@ void main() {
         DateTime.parse('2026-09-21T02:50:00.000Z').toLocal(),
         reason: 'timings come from the *Utc fields, converted for display',
       );
-      expect(aspect.entryAt, DateTime.parse('2026-09-21T00:56:00.000Z').toLocal());
-      expect(aspect.exitAt, DateTime.parse('2026-09-21T04:45:00.000Z').toLocal());
+      expect(
+        aspect.entryAt,
+        DateTime.parse('2026-09-21T00:56:00.000Z').toLocal(),
+      );
+      expect(
+        aspect.exitAt,
+        DateTime.parse('2026-09-21T04:45:00.000Z').toLocal(),
+      );
     });
 
     test('maps every western equivalent the backend derives', () {
@@ -251,7 +303,9 @@ void main() {
 
       for (final entry in cases.entries) {
         final response = parse(
-          aspects: <dynamic>[aspectJson(westernEquivalentAspectType: entry.key)],
+          aspects: <dynamic>[
+            aspectJson(westernEquivalentAspectType: entry.key),
+          ],
         );
         expect(
           response.toAspects().single.westernEquivalentAspectType,
@@ -294,14 +348,12 @@ void main() {
 
       expect(response.toEntities(), hasLength(1));
       final aspect = response.toAspects().single;
-      expect(
-        aspect.westernEquivalentAspectType,
-        WesternEquivalentAspectType.unknown,
-      );
+      expect(aspect.westernEquivalentAspectType, isNull);
       expect(
         aspect.aspectHouse,
         7,
-        reason: 'vedic wording still renders — it reads the house, not the '
+        reason:
+            'vedic wording still renders — it reads the house, not the '
             'derived western label',
       );
     });

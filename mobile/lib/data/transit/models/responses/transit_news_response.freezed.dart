@@ -680,29 +680,26 @@ mixin _$TransitAspectResponse {
 
 /// The partner's pair + aspect identity under `pairKey`, e.g.
 /// `"Saturn:Venus:7th House"`.
- String get pairKey;/// The planet casting the aspect, under `aspectingPlanet`. Drishti is
+ String? get pairKey;/// The planet casting the aspect, under `aspectingPlanet`. Drishti is
 /// directional, so this side is not interchangeable with the other.
-@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet get aspectingPlanet;/// The planet receiving the aspect, under `aspectedPlanet`.
-@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet get aspectedPlanet;/// The sign the casting planet occupies, under `aspectingSign`.
-@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign get aspectingSign;/// The sign the receiving planet occupies, under `aspectedSign`.
-@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign get aspectedSign;/// The whole-sign Drishti house under `aspectHouse`, 1–12.
- int get aspectHouse;/// Whether the casting planet is retrograde, under `aspectingRetrograde`.
- bool get aspectingRetrograde;/// Whether the receiving planet is retrograde, under `aspectedRetrograde`.
- bool get aspectedRetrograde;/// When the aspect comes into range, under `entryAtUtc`, as an ISO-8601
-/// UTC timestamp.
- String get entryAtUtc;/// The exact Drishti moment, under `exactAtUtc`. Drishti-derived, not the
-/// exact moment of a degree-based Western aspect.
- String get exactAtUtc;/// When the aspect passes out of range, under `exitAtUtc`.
- String get exitAtUtc;/// The backend's derived Western wording under
+@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet? get aspectingPlanet;/// The planet receiving the aspect, under `aspectedPlanet`.
+@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet? get aspectedPlanet;/// The sign the casting planet occupies, under `aspectingSign`.
+@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign? get aspectingSign;/// The sign the receiving planet occupies, under `aspectedSign`.
+@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign? get aspectedSign;/// The whole-sign Drishti house under `aspectHouse`, 1–12.
+ int? get aspectHouse;/// Whether the casting planet is retrograde, under `aspectingRetrograde`.
+ bool? get aspectingRetrograde;/// Whether the receiving planet is retrograde, under `aspectedRetrograde`.
+ bool? get aspectedRetrograde;/// When the aspect comes into range, under `entryAtUtc`, as an ISO-8601
+/// UTC timestamp; null when the source has no entry time.
+ String? get entryAtUtc;/// The exact Drishti moment, under `exactAtUtc`. Drishti-derived, not the
+/// exact moment of a degree-based Western aspect. Null when unknown.
+ String? get exactAtUtc;/// When the aspect passes out of range, under `exitAtUtc`; null while no
+/// exit time is known.
+ String? get exitAtUtc;/// The backend's derived Western wording under
 /// `westernEquivalentAspectType`.
 ///
-/// `UNKNOWN` is an official wire value, but the field is still optional
-/// with an `unknown` default: a backend older than the derivation omits
-/// it entirely, and a required enum would throw on the whole payload —
-/// blanking the section over one absent display label. Western mode then
-/// falls back to neutral "aspects" wording; Vedic is unaffected, since it
-/// renders from [aspectHouse].
-@JsonKey(unknownEnumValue: WesternEquivalentAspectType.unknown) WesternEquivalentAspectType get westernEquivalentAspectType;/// Partner-provided Markdown description under `description`.
+/// `UNKNOWN` is an official wire value. An omitted or null field stays
+/// null; Western mode uses neutral "aspects" wording for it.
+@JsonKey(unknownEnumValue: WesternEquivalentAspectType.unknown) WesternEquivalentAspectType? get westernEquivalentAspectType;/// Partner-provided Markdown description under `description`.
  String? get description;
 /// Create a copy of TransitAspectResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -741,7 +738,7 @@ abstract mixin class $TransitAspectResponseCopyWith<$Res>  {
   factory $TransitAspectResponseCopyWith(TransitAspectResponse value, $Res Function(TransitAspectResponse) _then) = _$TransitAspectResponseCopyWithImpl;
 @useResult
 $Res call({
- String pairKey,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet aspectingPlanet,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet aspectedPlanet,@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign aspectingSign,@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign aspectedSign, int aspectHouse, bool aspectingRetrograde, bool aspectedRetrograde, String entryAtUtc, String exactAtUtc, String exitAtUtc,@JsonKey(unknownEnumValue: WesternEquivalentAspectType.unknown) WesternEquivalentAspectType westernEquivalentAspectType, String? description
+ String? pairKey,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet? aspectingPlanet,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet? aspectedPlanet,@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign? aspectingSign,@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign? aspectedSign, int? aspectHouse, bool? aspectingRetrograde, bool? aspectedRetrograde, String? entryAtUtc, String? exactAtUtc, String? exitAtUtc,@JsonKey(unknownEnumValue: WesternEquivalentAspectType.unknown) WesternEquivalentAspectType? westernEquivalentAspectType, String? description
 });
 
 
@@ -758,21 +755,21 @@ class _$TransitAspectResponseCopyWithImpl<$Res>
 
 /// Create a copy of TransitAspectResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? pairKey = null,Object? aspectingPlanet = null,Object? aspectedPlanet = null,Object? aspectingSign = null,Object? aspectedSign = null,Object? aspectHouse = null,Object? aspectingRetrograde = null,Object? aspectedRetrograde = null,Object? entryAtUtc = null,Object? exactAtUtc = null,Object? exitAtUtc = null,Object? westernEquivalentAspectType = null,Object? description = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? pairKey = freezed,Object? aspectingPlanet = freezed,Object? aspectedPlanet = freezed,Object? aspectingSign = freezed,Object? aspectedSign = freezed,Object? aspectHouse = freezed,Object? aspectingRetrograde = freezed,Object? aspectedRetrograde = freezed,Object? entryAtUtc = freezed,Object? exactAtUtc = freezed,Object? exitAtUtc = freezed,Object? westernEquivalentAspectType = freezed,Object? description = freezed,}) {
   return _then(TransitAspectResponse(
-pairKey: null == pairKey ? _self.pairKey : pairKey // ignore: cast_nullable_to_non_nullable
-as String,aspectingPlanet: null == aspectingPlanet ? _self.aspectingPlanet : aspectingPlanet // ignore: cast_nullable_to_non_nullable
-as AstrologyPlanet,aspectedPlanet: null == aspectedPlanet ? _self.aspectedPlanet : aspectedPlanet // ignore: cast_nullable_to_non_nullable
-as AstrologyPlanet,aspectingSign: null == aspectingSign ? _self.aspectingSign : aspectingSign // ignore: cast_nullable_to_non_nullable
-as ZodiacSign,aspectedSign: null == aspectedSign ? _self.aspectedSign : aspectedSign // ignore: cast_nullable_to_non_nullable
-as ZodiacSign,aspectHouse: null == aspectHouse ? _self.aspectHouse : aspectHouse // ignore: cast_nullable_to_non_nullable
-as int,aspectingRetrograde: null == aspectingRetrograde ? _self.aspectingRetrograde : aspectingRetrograde // ignore: cast_nullable_to_non_nullable
-as bool,aspectedRetrograde: null == aspectedRetrograde ? _self.aspectedRetrograde : aspectedRetrograde // ignore: cast_nullable_to_non_nullable
-as bool,entryAtUtc: null == entryAtUtc ? _self.entryAtUtc : entryAtUtc // ignore: cast_nullable_to_non_nullable
-as String,exactAtUtc: null == exactAtUtc ? _self.exactAtUtc : exactAtUtc // ignore: cast_nullable_to_non_nullable
-as String,exitAtUtc: null == exitAtUtc ? _self.exitAtUtc : exitAtUtc // ignore: cast_nullable_to_non_nullable
-as String,westernEquivalentAspectType: null == westernEquivalentAspectType ? _self.westernEquivalentAspectType : westernEquivalentAspectType // ignore: cast_nullable_to_non_nullable
-as WesternEquivalentAspectType,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+pairKey: freezed == pairKey ? _self.pairKey : pairKey // ignore: cast_nullable_to_non_nullable
+as String?,aspectingPlanet: freezed == aspectingPlanet ? _self.aspectingPlanet : aspectingPlanet // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet?,aspectedPlanet: freezed == aspectedPlanet ? _self.aspectedPlanet : aspectedPlanet // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet?,aspectingSign: freezed == aspectingSign ? _self.aspectingSign : aspectingSign // ignore: cast_nullable_to_non_nullable
+as ZodiacSign?,aspectedSign: freezed == aspectedSign ? _self.aspectedSign : aspectedSign // ignore: cast_nullable_to_non_nullable
+as ZodiacSign?,aspectHouse: freezed == aspectHouse ? _self.aspectHouse : aspectHouse // ignore: cast_nullable_to_non_nullable
+as int?,aspectingRetrograde: freezed == aspectingRetrograde ? _self.aspectingRetrograde : aspectingRetrograde // ignore: cast_nullable_to_non_nullable
+as bool?,aspectedRetrograde: freezed == aspectedRetrograde ? _self.aspectedRetrograde : aspectedRetrograde // ignore: cast_nullable_to_non_nullable
+as bool?,entryAtUtc: freezed == entryAtUtc ? _self.entryAtUtc : entryAtUtc // ignore: cast_nullable_to_non_nullable
+as String?,exactAtUtc: freezed == exactAtUtc ? _self.exactAtUtc : exactAtUtc // ignore: cast_nullable_to_non_nullable
+as String?,exitAtUtc: freezed == exitAtUtc ? _self.exitAtUtc : exitAtUtc // ignore: cast_nullable_to_non_nullable
+as String?,westernEquivalentAspectType: freezed == westernEquivalentAspectType ? _self.westernEquivalentAspectType : westernEquivalentAspectType // ignore: cast_nullable_to_non_nullable
+as WesternEquivalentAspectType?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -858,7 +855,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String pairKey, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet aspectingPlanet, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet aspectedPlanet, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign aspectingSign, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign aspectedSign,  int aspectHouse,  bool aspectingRetrograde,  bool aspectedRetrograde,  String entryAtUtc,  String exactAtUtc,  String exitAtUtc, @JsonKey(unknownEnumValue: WesternEquivalentAspectType.unknown)  WesternEquivalentAspectType westernEquivalentAspectType,  String? description)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? pairKey, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet? aspectingPlanet, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet? aspectedPlanet, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign? aspectingSign, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign? aspectedSign,  int? aspectHouse,  bool? aspectingRetrograde,  bool? aspectedRetrograde,  String? entryAtUtc,  String? exactAtUtc,  String? exitAtUtc, @JsonKey(unknownEnumValue: WesternEquivalentAspectType.unknown)  WesternEquivalentAspectType? westernEquivalentAspectType,  String? description)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TransitAspectResponse() when $default != null:
 return $default(_that.pairKey,_that.aspectingPlanet,_that.aspectedPlanet,_that.aspectingSign,_that.aspectedSign,_that.aspectHouse,_that.aspectingRetrograde,_that.aspectedRetrograde,_that.entryAtUtc,_that.exactAtUtc,_that.exitAtUtc,_that.westernEquivalentAspectType,_that.description);case _:
@@ -879,7 +876,7 @@ return $default(_that.pairKey,_that.aspectingPlanet,_that.aspectedPlanet,_that.a
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String pairKey, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet aspectingPlanet, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet aspectedPlanet, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign aspectingSign, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign aspectedSign,  int aspectHouse,  bool aspectingRetrograde,  bool aspectedRetrograde,  String entryAtUtc,  String exactAtUtc,  String exitAtUtc, @JsonKey(unknownEnumValue: WesternEquivalentAspectType.unknown)  WesternEquivalentAspectType westernEquivalentAspectType,  String? description)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? pairKey, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet? aspectingPlanet, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet? aspectedPlanet, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign? aspectingSign, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign? aspectedSign,  int? aspectHouse,  bool? aspectingRetrograde,  bool? aspectedRetrograde,  String? entryAtUtc,  String? exactAtUtc,  String? exitAtUtc, @JsonKey(unknownEnumValue: WesternEquivalentAspectType.unknown)  WesternEquivalentAspectType? westernEquivalentAspectType,  String? description)  $default,) {final _that = this;
 switch (_that) {
 case _TransitAspectResponse():
 return $default(_that.pairKey,_that.aspectingPlanet,_that.aspectedPlanet,_that.aspectingSign,_that.aspectedSign,_that.aspectHouse,_that.aspectingRetrograde,_that.aspectedRetrograde,_that.entryAtUtc,_that.exactAtUtc,_that.exitAtUtc,_that.westernEquivalentAspectType,_that.description);case _:
@@ -899,7 +896,7 @@ return $default(_that.pairKey,_that.aspectingPlanet,_that.aspectedPlanet,_that.a
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String pairKey, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet aspectingPlanet, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet aspectedPlanet, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign aspectingSign, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign aspectedSign,  int aspectHouse,  bool aspectingRetrograde,  bool aspectedRetrograde,  String entryAtUtc,  String exactAtUtc,  String exitAtUtc, @JsonKey(unknownEnumValue: WesternEquivalentAspectType.unknown)  WesternEquivalentAspectType westernEquivalentAspectType,  String? description)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? pairKey, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet? aspectingPlanet, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet? aspectedPlanet, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign? aspectingSign, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign? aspectedSign,  int? aspectHouse,  bool? aspectingRetrograde,  bool? aspectedRetrograde,  String? entryAtUtc,  String? exactAtUtc,  String? exitAtUtc, @JsonKey(unknownEnumValue: WesternEquivalentAspectType.unknown)  WesternEquivalentAspectType? westernEquivalentAspectType,  String? description)?  $default,) {final _that = this;
 switch (_that) {
 case _TransitAspectResponse() when $default != null:
 return $default(_that.pairKey,_that.aspectingPlanet,_that.aspectedPlanet,_that.aspectingSign,_that.aspectedSign,_that.aspectHouse,_that.aspectingRetrograde,_that.aspectedRetrograde,_that.entryAtUtc,_that.exactAtUtc,_that.exitAtUtc,_that.westernEquivalentAspectType,_that.description);case _:
@@ -914,45 +911,42 @@ return $default(_that.pairKey,_that.aspectingPlanet,_that.aspectedPlanet,_that.a
 @JsonSerializable()
 
 class _TransitAspectResponse implements TransitAspectResponse {
-  const _TransitAspectResponse({required this.pairKey, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown) required this.aspectingPlanet, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown) required this.aspectedPlanet, @JsonKey(unknownEnumValue: ZodiacSign.unknown) required this.aspectingSign, @JsonKey(unknownEnumValue: ZodiacSign.unknown) required this.aspectedSign, required this.aspectHouse, required this.aspectingRetrograde, required this.aspectedRetrograde, required this.entryAtUtc, required this.exactAtUtc, required this.exitAtUtc, @JsonKey(unknownEnumValue: WesternEquivalentAspectType.unknown) this.westernEquivalentAspectType = WesternEquivalentAspectType.unknown, this.description});
+  const _TransitAspectResponse({this.pairKey, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown) this.aspectingPlanet, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown) this.aspectedPlanet, @JsonKey(unknownEnumValue: ZodiacSign.unknown) this.aspectingSign, @JsonKey(unknownEnumValue: ZodiacSign.unknown) this.aspectedSign, this.aspectHouse, this.aspectingRetrograde, this.aspectedRetrograde, this.entryAtUtc, this.exactAtUtc, this.exitAtUtc, @JsonKey(unknownEnumValue: WesternEquivalentAspectType.unknown) this.westernEquivalentAspectType, this.description});
   factory _TransitAspectResponse.fromJson(Map<String, dynamic> json) => _$TransitAspectResponseFromJson(json);
 
 /// The partner's pair + aspect identity under `pairKey`, e.g.
 /// `"Saturn:Venus:7th House"`.
-@override final  String pairKey;
+@override final  String? pairKey;
 /// The planet casting the aspect, under `aspectingPlanet`. Drishti is
 /// directional, so this side is not interchangeable with the other.
-@override@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) final  AstrologyPlanet aspectingPlanet;
+@override@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) final  AstrologyPlanet? aspectingPlanet;
 /// The planet receiving the aspect, under `aspectedPlanet`.
-@override@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) final  AstrologyPlanet aspectedPlanet;
+@override@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) final  AstrologyPlanet? aspectedPlanet;
 /// The sign the casting planet occupies, under `aspectingSign`.
-@override@JsonKey(unknownEnumValue: ZodiacSign.unknown) final  ZodiacSign aspectingSign;
+@override@JsonKey(unknownEnumValue: ZodiacSign.unknown) final  ZodiacSign? aspectingSign;
 /// The sign the receiving planet occupies, under `aspectedSign`.
-@override@JsonKey(unknownEnumValue: ZodiacSign.unknown) final  ZodiacSign aspectedSign;
+@override@JsonKey(unknownEnumValue: ZodiacSign.unknown) final  ZodiacSign? aspectedSign;
 /// The whole-sign Drishti house under `aspectHouse`, 1–12.
-@override final  int aspectHouse;
+@override final  int? aspectHouse;
 /// Whether the casting planet is retrograde, under `aspectingRetrograde`.
-@override final  bool aspectingRetrograde;
+@override final  bool? aspectingRetrograde;
 /// Whether the receiving planet is retrograde, under `aspectedRetrograde`.
-@override final  bool aspectedRetrograde;
+@override final  bool? aspectedRetrograde;
 /// When the aspect comes into range, under `entryAtUtc`, as an ISO-8601
-/// UTC timestamp.
-@override final  String entryAtUtc;
+/// UTC timestamp; null when the source has no entry time.
+@override final  String? entryAtUtc;
 /// The exact Drishti moment, under `exactAtUtc`. Drishti-derived, not the
-/// exact moment of a degree-based Western aspect.
-@override final  String exactAtUtc;
-/// When the aspect passes out of range, under `exitAtUtc`.
-@override final  String exitAtUtc;
+/// exact moment of a degree-based Western aspect. Null when unknown.
+@override final  String? exactAtUtc;
+/// When the aspect passes out of range, under `exitAtUtc`; null while no
+/// exit time is known.
+@override final  String? exitAtUtc;
 /// The backend's derived Western wording under
 /// `westernEquivalentAspectType`.
 ///
-/// `UNKNOWN` is an official wire value, but the field is still optional
-/// with an `unknown` default: a backend older than the derivation omits
-/// it entirely, and a required enum would throw on the whole payload —
-/// blanking the section over one absent display label. Western mode then
-/// falls back to neutral "aspects" wording; Vedic is unaffected, since it
-/// renders from [aspectHouse].
-@override@JsonKey(unknownEnumValue: WesternEquivalentAspectType.unknown) final  WesternEquivalentAspectType westernEquivalentAspectType;
+/// `UNKNOWN` is an official wire value. An omitted or null field stays
+/// null; Western mode uses neutral "aspects" wording for it.
+@override@JsonKey(unknownEnumValue: WesternEquivalentAspectType.unknown) final  WesternEquivalentAspectType? westernEquivalentAspectType;
 /// Partner-provided Markdown description under `description`.
 @override final  String? description;
 
@@ -991,7 +985,7 @@ abstract mixin class _$TransitAspectResponseCopyWith<$Res> implements $TransitAs
   factory _$TransitAspectResponseCopyWith(_TransitAspectResponse value, $Res Function(_TransitAspectResponse) _then) = __$TransitAspectResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String pairKey,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet aspectingPlanet,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet aspectedPlanet,@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign aspectingSign,@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign aspectedSign, int aspectHouse, bool aspectingRetrograde, bool aspectedRetrograde, String entryAtUtc, String exactAtUtc, String exitAtUtc,@JsonKey(unknownEnumValue: WesternEquivalentAspectType.unknown) WesternEquivalentAspectType westernEquivalentAspectType, String? description
+ String? pairKey,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet? aspectingPlanet,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet? aspectedPlanet,@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign? aspectingSign,@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign? aspectedSign, int? aspectHouse, bool? aspectingRetrograde, bool? aspectedRetrograde, String? entryAtUtc, String? exactAtUtc, String? exitAtUtc,@JsonKey(unknownEnumValue: WesternEquivalentAspectType.unknown) WesternEquivalentAspectType? westernEquivalentAspectType, String? description
 });
 
 
@@ -1008,21 +1002,21 @@ class __$TransitAspectResponseCopyWithImpl<$Res>
 
 /// Create a copy of TransitAspectResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? pairKey = null,Object? aspectingPlanet = null,Object? aspectedPlanet = null,Object? aspectingSign = null,Object? aspectedSign = null,Object? aspectHouse = null,Object? aspectingRetrograde = null,Object? aspectedRetrograde = null,Object? entryAtUtc = null,Object? exactAtUtc = null,Object? exitAtUtc = null,Object? westernEquivalentAspectType = null,Object? description = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? pairKey = freezed,Object? aspectingPlanet = freezed,Object? aspectedPlanet = freezed,Object? aspectingSign = freezed,Object? aspectedSign = freezed,Object? aspectHouse = freezed,Object? aspectingRetrograde = freezed,Object? aspectedRetrograde = freezed,Object? entryAtUtc = freezed,Object? exactAtUtc = freezed,Object? exitAtUtc = freezed,Object? westernEquivalentAspectType = freezed,Object? description = freezed,}) {
   return _then(_TransitAspectResponse(
-pairKey: null == pairKey ? _self.pairKey : pairKey // ignore: cast_nullable_to_non_nullable
-as String,aspectingPlanet: null == aspectingPlanet ? _self.aspectingPlanet : aspectingPlanet // ignore: cast_nullable_to_non_nullable
-as AstrologyPlanet,aspectedPlanet: null == aspectedPlanet ? _self.aspectedPlanet : aspectedPlanet // ignore: cast_nullable_to_non_nullable
-as AstrologyPlanet,aspectingSign: null == aspectingSign ? _self.aspectingSign : aspectingSign // ignore: cast_nullable_to_non_nullable
-as ZodiacSign,aspectedSign: null == aspectedSign ? _self.aspectedSign : aspectedSign // ignore: cast_nullable_to_non_nullable
-as ZodiacSign,aspectHouse: null == aspectHouse ? _self.aspectHouse : aspectHouse // ignore: cast_nullable_to_non_nullable
-as int,aspectingRetrograde: null == aspectingRetrograde ? _self.aspectingRetrograde : aspectingRetrograde // ignore: cast_nullable_to_non_nullable
-as bool,aspectedRetrograde: null == aspectedRetrograde ? _self.aspectedRetrograde : aspectedRetrograde // ignore: cast_nullable_to_non_nullable
-as bool,entryAtUtc: null == entryAtUtc ? _self.entryAtUtc : entryAtUtc // ignore: cast_nullable_to_non_nullable
-as String,exactAtUtc: null == exactAtUtc ? _self.exactAtUtc : exactAtUtc // ignore: cast_nullable_to_non_nullable
-as String,exitAtUtc: null == exitAtUtc ? _self.exitAtUtc : exitAtUtc // ignore: cast_nullable_to_non_nullable
-as String,westernEquivalentAspectType: null == westernEquivalentAspectType ? _self.westernEquivalentAspectType : westernEquivalentAspectType // ignore: cast_nullable_to_non_nullable
-as WesternEquivalentAspectType,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+pairKey: freezed == pairKey ? _self.pairKey : pairKey // ignore: cast_nullable_to_non_nullable
+as String?,aspectingPlanet: freezed == aspectingPlanet ? _self.aspectingPlanet : aspectingPlanet // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet?,aspectedPlanet: freezed == aspectedPlanet ? _self.aspectedPlanet : aspectedPlanet // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet?,aspectingSign: freezed == aspectingSign ? _self.aspectingSign : aspectingSign // ignore: cast_nullable_to_non_nullable
+as ZodiacSign?,aspectedSign: freezed == aspectedSign ? _self.aspectedSign : aspectedSign // ignore: cast_nullable_to_non_nullable
+as ZodiacSign?,aspectHouse: freezed == aspectHouse ? _self.aspectHouse : aspectHouse // ignore: cast_nullable_to_non_nullable
+as int?,aspectingRetrograde: freezed == aspectingRetrograde ? _self.aspectingRetrograde : aspectingRetrograde // ignore: cast_nullable_to_non_nullable
+as bool?,aspectedRetrograde: freezed == aspectedRetrograde ? _self.aspectedRetrograde : aspectedRetrograde // ignore: cast_nullable_to_non_nullable
+as bool?,entryAtUtc: freezed == entryAtUtc ? _self.entryAtUtc : entryAtUtc // ignore: cast_nullable_to_non_nullable
+as String?,exactAtUtc: freezed == exactAtUtc ? _self.exactAtUtc : exactAtUtc // ignore: cast_nullable_to_non_nullable
+as String?,exitAtUtc: freezed == exitAtUtc ? _self.exitAtUtc : exitAtUtc // ignore: cast_nullable_to_non_nullable
+as String?,westernEquivalentAspectType: freezed == westernEquivalentAspectType ? _self.westernEquivalentAspectType : westernEquivalentAspectType // ignore: cast_nullable_to_non_nullable
+as WesternEquivalentAspectType?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
