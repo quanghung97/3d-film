@@ -93,6 +93,10 @@ abstract class TransitEventResponse with _$TransitEventResponse {
     /// Western division under `mansionQuarter` (1–4); absent in Vedic mode.
     int? mansionQuarter,
 
+    /// Optional editorial headline under `title`, passed through from the
+    /// partner; absent until the partner supplies one.
+    String? title,
+
     /// Partner-provided Markdown description under `description`.
     String? description,
   }) = _TransitEventResponse;
@@ -207,6 +211,7 @@ extension TransitEventResponseMapping on TransitEventResponse {
     toPosition: to,
     ruler: nakshatraLord ?? mansionLord,
     division: pada ?? mansionQuarter,
+    title: title,
     description: description,
     occursAt: DateTime.parse(occursAtUtc).toLocal(),
   );

@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 
 import 'package:lifelight/shared/extensions/num_extensions.dart';
+import 'package:lifelight/shared/extensions/string_extensions.dart';
 
 /// Central formatting extensions for [DateTime]. All display/wire date
 /// formatting goes through here — never inline `padLeft`/manual
@@ -39,6 +40,28 @@ extension DateTimeX on DateTime {
   /// Localized device-local time for message metadata.
   String toLocalizedTime({required Locale locale}) =>
       DateFormat.jm(locale.toString()).format(toLocal());
+
+  /// Localized device-local date and time, e.g. `"Mar 12 9:41 AM"` in `en`.
+  String toLocalizedDateTime({required Locale locale}) =>
+      DateFormat.MMMd(locale.toString()).add_jm().format(toLocal());
+
+  /// Localized abbreviated month, capitalized because it stands alone as a
+  /// line: `"Mar"` (`en`), `"Tháng 3"` (`vi`).
+  String toShortMonthLabel(Locale locale) =>
+      DateFormat.MMM(locale.toString()).format(this).capitalizeFirstLetter;
+
+  /// Two-digit day of the month, e.g. `"01"`.
+  String get toDayLabel => day.toTwoDigits;
+
+  /// Calendar days from [now]'s date to this date, ignoring the time of day:
+  /// `0` on the same day, negative once the date has passed.
+  int calendarDaysFrom(DateTime now) {
+    // UTC dates, so a daylight-saving shift cannot shorten a day.
+    int dayNumber(DateTime date) =>
+        DateTime.utc(date.year, date.month, date.day).millisecondsSinceEpoch ~/
+        Duration.millisecondsPerDay;
+    return dayNumber(this) - dayNumber(now);
+  }
 
   // Format with pattern date format
   String toStringWithPattern({

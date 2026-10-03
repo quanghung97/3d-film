@@ -73,6 +73,13 @@ abstract class ConversationDetailState with _$ConversationDetailState {
     /// Whether the route opened as a draft with no server-side Conversation.
     @Default(false) bool isDraft,
 
+    /// The Home transit the conversation was asked from, shown as its card
+    /// until the loaded detail carries its own.
+    ConversationTransit? transit,
+
+    /// The passage waiting in the draft's composer to be quoted.
+    String? draftQuote,
+
     /// Whether location access was permanently denied, so the route must point
     /// the user at system settings instead of the suppressed OS prompt.
     @Default(false) bool showLocationSettingsPrompt,

@@ -1713,6 +1713,23 @@
           "enumItems": [],
           "mappedType": "text"
         },
+        "transit_context": {
+          "name": "transit_context",
+          "type": "jsonb",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "json"
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamptz(6)",
@@ -3780,6 +3797,23 @@
           "collation": null,
           "enumItems": [],
           "mappedType": "string"
+        },
+        "quote": {
+          "name": "quote",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
         },
         "reply_to_message_id": {
           "name": "reply_to_message_id",

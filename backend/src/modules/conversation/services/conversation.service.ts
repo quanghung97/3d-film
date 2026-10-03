@@ -140,6 +140,7 @@ export class ConversationService {
           lastMessageAt: now,
           nextOrdinal: 3,
           initialClientMessageId: dto.clientMessageId,
+          transitContext: dto.transit,
         },
         { partial: true },
       );
@@ -151,6 +152,7 @@ export class ConversationService {
           role: MessageRole.USER,
           ordinal: 1,
           content: dto.message,
+          quote: dto.quote,
           status: MessageStatus.COMPLETED,
           clientMessageId: dto.clientMessageId,
           quotaState: MessageQuotaState.RESERVED,

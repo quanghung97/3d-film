@@ -10,9 +10,16 @@ sealed class ConversationDetailEvent {
     ConversationAcceptedSeed? acceptedSeed,
   }) = ConversationDetailStarted;
 
-  /// Opens the route as an unsent draft with no server-side Conversation yet.
-  const factory ConversationDetailEvent.draftStarted() =
-      ConversationDetailDraftStarted;
+  /// Opens the route as an unsent draft with no server-side Conversation yet,
+  /// optionally asked from a Home [transit] and quoting a passage of it.
+  const factory ConversationDetailEvent.draftStarted({
+    ConversationTransit? transit,
+    String? quote,
+  }) = ConversationDetailDraftStarted;
+
+  /// Drops the quoted passage waiting in the draft's composer.
+  const factory ConversationDetailEvent.quoteDismissed() =
+      ConversationDetailQuoteDismissed;
 
   /// Re-syncs the current route against the authoritative server snapshot.
   ///
@@ -91,7 +98,19 @@ final class ConversationDetailStarted extends ConversationDetailEvent {
 /// Opens the route as an unsent draft with no server-side Conversation yet.
 final class ConversationDetailDraftStarted extends ConversationDetailEvent {
   /// Creates a draft start event.
-  const ConversationDetailDraftStarted();
+  const ConversationDetailDraftStarted({this.transit, this.quote});
+
+  /// The Home transit the draft is asked from, if any.
+  final ConversationTransit? transit;
+
+  /// The passage of that transit's reading the question will quote, if any.
+  final String? quote;
+}
+
+/// Drops the quoted passage waiting in the draft's composer.
+final class ConversationDetailQuoteDismissed extends ConversationDetailEvent {
+  /// Creates a quote dismissal.
+  const ConversationDetailQuoteDismissed();
 }
 
 /// Re-syncs the current route against the authoritative server snapshot.

@@ -146,6 +146,54 @@ abstract class AppLocalizations {
   /// **'Transit overview'**
   String get homeTransitOverviewTitle;
 
+  /// Accessibility label for the Home transit orbit; swiping up or down moves between transits
+  ///
+  /// In en, this message translates to:
+  /// **'Transit timeline'**
+  String get homeTransitOrbitLabel;
+
+  /// Underlined link under the focused transit on the Home orbit that opens its detail
+  ///
+  /// In en, this message translates to:
+  /// **'View detail'**
+  String get homeTransitOrbitViewDetail;
+
+  /// Underlined link under the focused transit on the Home orbit that starts a question about it
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about this transit'**
+  String get homeTransitOrbitAsk;
+
+  /// Tag in the top bar of a Home transit's detail screen, marking the reading as one for a period of time
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get homeTransitOrbitDetailPeriod;
+
+  /// Copies the selected text to the clipboard
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// Countdown on a Home transit's detail while its moment is still days away: how many calendar days until it happens
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Active next 1 day} other{Active next {count} days}}'**
+  String homeTransitOrbitActiveIn(int count);
+
+  /// Shown on a Home transit's detail once its day has come: when the transit happens, as a localized time (or date and time once past)
+  ///
+  /// In en, this message translates to:
+  /// **'Active at {time}'**
+  String homeTransitOrbitActiveAt(String time);
+
+  /// Action in the toolbar shown over text selected in a Home transit's detail: ask The Priest about the selected passage
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the Priest'**
+  String get homeTransitOrbitDetailAskPriest;
+
   /// Headline of a Home transit card: which planet is where. The position is a nakshatra or a sign depending on what the event was
   ///
   /// In en, this message translates to:
@@ -3147,6 +3195,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter your question...'**
   String get conversationComposePlaceholder;
+
+  /// Header above the question field when the question will quote a passage selected in a Home transit's reading
+  ///
+  /// In en, this message translates to:
+  /// **'Asking the Priest'**
+  String get conversationComposeQuoteLabel;
+
+  /// Accessibility label of the × that drops the quoted passage above the question field
+  ///
+  /// In en, this message translates to:
+  /// **'Remove quote'**
+  String get conversationComposeQuoteDismiss;
+
+  /// Accessibility label of the passage a question quotes from a Home transit's reading; tapping it shows the whole passage
+  ///
+  /// In en, this message translates to:
+  /// **'Quoted: {quote}'**
+  String conversationDetailQuoteSemantics(String quote);
 
   /// Title shown when the conversation list cannot load and has no cached data
   ///

@@ -6,6 +6,7 @@ import {
   ConversationPersonaId,
   ConversationLanguage,
 } from '../enums';
+import type { ConversationTransit } from '../interfaces';
 
 /**
  * A durable conversation. The mode, persona, language, and current
@@ -25,6 +26,8 @@ export class Conversation extends BaseEntity {
   lastReadAt?: Date;
   nextOrdinal: number = 1;
   initialClientMessageId!: string;
+  /** Home transit the conversation was asked from; editorial, not encrypted. */
+  transitContext?: ConversationTransit;
 }
 
 export const conversationSchema = new EntitySchema<Conversation, BaseEntity>({
@@ -90,6 +93,11 @@ export const conversationSchema = new EntitySchema<Conversation, BaseEntity>({
     initialClientMessageId: {
       type: 'uuid',
       fieldName: 'initial_client_message_id',
+    },
+    transitContext: {
+      type: 'jsonb',
+      fieldName: 'transit_context',
+      nullable: true,
     },
   },
 });

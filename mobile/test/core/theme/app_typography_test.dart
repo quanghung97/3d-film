@@ -401,6 +401,27 @@ void main() {
     expect(style.letterSpacing, 0);
   });
 
+  testWidgets('provides body text 3 at 140%', (tester) async {
+    late TextStyle style;
+
+    await tester.pumpWidget(
+      _harness(
+        Builder(
+          builder: (context) {
+            style = context.textTheme.body.text3Normal140.semibold;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(style.fontFamily, AppTokenFontFamilies.serif);
+    expect(style.fontSize, 16.sp);
+    expect(style.fontWeight, FontWeight.w600);
+    expect(style.height, 22.4 / 16);
+    expect(style.letterSpacing, 0);
+  });
+
   testWidgets('provides Manjari body text 5 at 140%', (tester) async {
     late TextStyle style;
 

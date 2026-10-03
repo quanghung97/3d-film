@@ -166,6 +166,48 @@
   "@homeTransitOverviewTitle": {
     "description": "Tiêu đề ruy-băng phía trên danh sách vận trình ở Trang chủ"
   },
+  "homeTransitOrbitLabel": "Dòng thời gian vận trình",
+  "@homeTransitOrbitLabel": {
+    "description": "Nhãn trợ năng cho quỹ đạo vận trình ở Trang chủ; vuốt lên hoặc xuống để chuyển giữa các vận trình"
+  },
+  "homeTransitOrbitViewDetail": "Xem chi tiết",
+  "@homeTransitOrbitViewDetail": {
+    "description": "Liên kết gạch chân dưới vận trình đang được chọn trên quỹ đạo ở Trang chủ, mở phần chi tiết"
+  },
+  "homeTransitOrbitAsk": "Hỏi về vận trình này",
+  "@homeTransitOrbitAsk": {
+    "description": "Liên kết gạch chân dưới vận trình đang được chọn trên quỹ đạo ở Trang chủ, bắt đầu đặt câu hỏi về vận trình đó"
+  },
+  "homeTransitOrbitDetailPeriod": "Giai đoạn",
+  "@homeTransitOrbitDetailPeriod": {
+    "description": "Nhãn trên thanh đầu màn chi tiết vận trình ở Trang chủ, đánh dấu luận giải cho một giai đoạn"
+  },
+  "copy": "Sao chép",
+  "@copy": {
+    "description": "Sao chép đoạn đã chọn vào bộ nhớ tạm"
+  },
+  "homeTransitOrbitActiveIn": "{count, plural, other{Hiệu lực sau {count} ngày}}",
+  "@homeTransitOrbitActiveIn": {
+    "description": "Đếm ngược ở màn chi tiết vận trình khi thời điểm còn vài ngày nữa: còn bao nhiêu ngày lịch",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitOrbitActiveAt": "Hiệu lực lúc {time}",
+  "@homeTransitOrbitActiveAt": {
+    "description": "Hiện ở màn chi tiết vận trình khi đã tới ngày: vận trình xảy ra lúc nào, theo giờ địa phương (kèm ngày nếu đã qua)",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitOrbitDetailAskPriest": "Hỏi The Priest",
+  "@homeTransitOrbitDetailAskPriest": {
+    "description": "Hành động trên thanh công cụ khi chọn đoạn văn ở màn chi tiết vận trình: hỏi The Priest về đoạn đã chọn"
+  },
   "homeTransitTitle": "{planet} ở {position}",
   "@homeTransitTitle": {
     "description": "Tiêu đề thẻ vận trình ở Trang chủ: hành tinh nào đang ở đâu"
@@ -1611,6 +1653,23 @@
   "conversationComposePlaceholder": "Nhập câu hỏi...",
   "@conversationComposePlaceholder": {
     "description": "Gợi ý cho ô nhập câu hỏi trong màn hình soạn cuộc trò chuyện"
+  },
+  "conversationComposeQuoteLabel": "Đang hỏi The Priest",
+  "@conversationComposeQuoteLabel": {
+    "description": "Tiêu đề phía trên ô câu hỏi khi câu hỏi trích một đoạn đã chọn trong luận giải vận trình ở Trang chủ"
+  },
+  "conversationComposeQuoteDismiss": "Bỏ trích dẫn",
+  "@conversationComposeQuoteDismiss": {
+    "description": "Nhãn trợ năng của nút × bỏ đoạn trích phía trên ô câu hỏi"
+  },
+  "conversationDetailQuoteSemantics": "Trích dẫn: {quote}",
+  "@conversationDetailQuoteSemantics": {
+    "description": "Nhãn trợ năng của đoạn trích trong câu hỏi; chạm để xem toàn bộ đoạn",
+    "placeholders": {
+      "quote": {
+        "type": "String"
+      }
+    }
   },
   "conversationListErrorTitle": "Không thể tải cuộc trò chuyện.",
   "@conversationListErrorTitle": {

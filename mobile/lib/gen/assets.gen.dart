@@ -410,6 +410,10 @@ class $AssetsImagesGen {
   /// Directory path: assets/images/synastry
   $AssetsImagesSynastryGen get synastry => const $AssetsImagesSynastryGen();
 
+  /// Directory path: assets/images/transit_orbit
+  $AssetsImagesTransitOrbitGen get transitOrbit =>
+      const $AssetsImagesTransitOrbitGen();
+
   /// List of all assets
   List<dynamic> get values => [
     askLetterCompose,
@@ -653,6 +657,69 @@ class $AssetsImagesSynastryGen {
     imageSynastryOverviewSparkle,
     imageSynastryPairConnector,
     imageSynastryScoreBadge,
+  ];
+}
+
+class $AssetsImagesTransitOrbitGen {
+  const $AssetsImagesTransitOrbitGen();
+
+  /// File path: assets/images/transit_orbit/background_moon.webp
+  AssetGenImage get backgroundMoon =>
+      const AssetGenImage('assets/images/transit_orbit/background_moon.webp');
+
+  /// File path: assets/images/transit_orbit/background_planet.webp
+  AssetGenImage get backgroundPlanet =>
+      const AssetGenImage('assets/images/transit_orbit/background_planet.webp');
+
+  /// File path: assets/images/transit_orbit/planet_jupiter.webp
+  AssetGenImage get planetJupiter =>
+      const AssetGenImage('assets/images/transit_orbit/planet_jupiter.webp');
+
+  /// File path: assets/images/transit_orbit/planet_ketu.webp
+  AssetGenImage get planetKetu =>
+      const AssetGenImage('assets/images/transit_orbit/planet_ketu.webp');
+
+  /// File path: assets/images/transit_orbit/planet_mars.webp
+  AssetGenImage get planetMars =>
+      const AssetGenImage('assets/images/transit_orbit/planet_mars.webp');
+
+  /// File path: assets/images/transit_orbit/planet_mercury.webp
+  AssetGenImage get planetMercury =>
+      const AssetGenImage('assets/images/transit_orbit/planet_mercury.webp');
+
+  /// File path: assets/images/transit_orbit/planet_moon.webp
+  AssetGenImage get planetMoon =>
+      const AssetGenImage('assets/images/transit_orbit/planet_moon.webp');
+
+  /// File path: assets/images/transit_orbit/planet_rahu.webp
+  AssetGenImage get planetRahu =>
+      const AssetGenImage('assets/images/transit_orbit/planet_rahu.webp');
+
+  /// File path: assets/images/transit_orbit/planet_saturn.webp
+  AssetGenImage get planetSaturn =>
+      const AssetGenImage('assets/images/transit_orbit/planet_saturn.webp');
+
+  /// File path: assets/images/transit_orbit/planet_sun.webp
+  AssetGenImage get planetSun =>
+      const AssetGenImage('assets/images/transit_orbit/planet_sun.webp');
+
+  /// File path: assets/images/transit_orbit/planet_venus.webp
+  AssetGenImage get planetVenus =>
+      const AssetGenImage('assets/images/transit_orbit/planet_venus.webp');
+
+  /// List of all assets
+  List<AssetGenImage> get values => [
+    backgroundMoon,
+    backgroundPlanet,
+    planetJupiter,
+    planetKetu,
+    planetMars,
+    planetMercury,
+    planetMoon,
+    planetRahu,
+    planetSaturn,
+    planetSun,
+    planetVenus,
   ];
 }
 

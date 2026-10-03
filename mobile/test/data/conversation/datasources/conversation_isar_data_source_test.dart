@@ -7,6 +7,7 @@ import 'package:isar_community/isar.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/core/storage/conversation_cache_cipher.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/data/conversation/datasources/conversation_isar_data_source.dart';
 import 'package:lifelight/data/conversation/datasources/conversation_list_local_data_source.dart';
 import 'package:lifelight/data/conversation/models/local/conversation_cache_record.dart';
@@ -18,6 +19,7 @@ import 'package:lifelight/domain/conversation/entities/conversation_message_page
 import 'package:lifelight/domain/conversation/entities/conversation_language.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_persona.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_transit.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -359,6 +361,122 @@ void main() {
       expect(ids, containsAll(['conversation-detail', 'conversation-fresh']));
     },
   );
+
+  group('asked from a transit', () {
+    final transit = ConversationTransit(
+      eventId: 'evt-mars-leo',
+      title: 'A changing rhythm around marriage',
+      planet: AstrologyPlanet.mars,
+      occursAt: DateTime.utc(2026, 3, 12, 2, 41),
+      description: 'Mars enters Leo.',
+    );
+    const quote = 'QUOTE_PLAINTEXT_MARKER_5b1d Năng lượng của Sao Hỏa';
+
+    test('keeps the transit and the quoted message across a restart', () async {
+      final messages = [
+        _message('message-1', minute: 1).copyWith(quote: quote),
+        _message(
+          'message-2',
+          minute: 2,
+          role: ConversationMessageRole.assistant,
+        ),
+      ];
+      await cache.upsert(
+        ownerUserId: 'owner-a',
+        entry: ConversationCacheEntry(
+          conversationId: 'conversation-transit',
+          summary: _summary('conversation-transit', minute: 2),
+          detail: _detail(
+            'conversation-transit',
+            messages: messages,
+          ).copyWith(transit: transit),
+          messages: messages,
+          updatedAt: DateTime.utc(2026, 9, 16),
+        ),
+      );
+      cache = ConversationIsarDataSource(
+        isar,
+        cipher: ConversationCacheCipher(secureStore),
+        clock: () => DateTime.utc(2026, 9, 16),
+      );
+
+      final restored = await cache.readConversation(
+        ownerUserId: 'owner-a',
+        conversationId: 'conversation-transit',
+      );
+
+      expect(restored!.detail!.transit, transit);
+      expect(restored.messages.first.quote, quote);
+      expect(restored.messages.last.quote, isNull);
+    });
+
+    test('keeps the quote on an accepted seed', () async {
+      await cache.upsert(
+        ownerUserId: 'owner-a',
+        entry: _entry('conversation-seed', minute: 1),
+      );
+      const seed = ConversationAcceptedSeed(
+        conversationId: 'conversation-seed',
+        userMessageId: 'user-message-1',
+        assistantMessageId: 'assistant-message-1',
+        clientMessageId: '550e8400-e29b-41d4-a716-446655440000',
+        userMessage: 'Is this a good time to start?',
+        generationStatus: ConversationGenerationStatus.queued,
+        latestEventSequence: 1,
+        userQuote: quote,
+      );
+      await cache.upsertAcceptedSeed(
+        ownerUserId: 'owner-a',
+        seed: seed,
+        updatedAt: DateTime.utc(2026, 9, 16, 1),
+      );
+
+      final entry = await cache.readConversation(
+        ownerUserId: 'owner-a',
+        conversationId: 'conversation-seed',
+      );
+
+      expect(entry!.acceptedSeed, seed);
+    });
+
+    test('stores no plaintext quote in the Isar artifact', () async {
+      final messages = [
+        _message('message-1', minute: 1).copyWith(quote: quote),
+      ];
+      await cache.upsert(
+        ownerUserId: 'owner-a',
+        entry: ConversationCacheEntry(
+          conversationId: 'conversation-marker',
+          summary: _summary('conversation-marker', minute: 1),
+          detail: _detail('conversation-marker', messages: messages),
+          messages: messages,
+          updatedAt: DateTime.utc(2026, 9, 16),
+        ),
+      );
+      final path = directory.path;
+      await isar.close();
+
+      var markerFound = false;
+      for (final entity in Directory(path).listSync()) {
+        if (entity is File) {
+          final content = utf8.decode(
+            await entity.readAsBytes(),
+            allowMalformed: true,
+          );
+          markerFound =
+              markerFound || content.contains('QUOTE_PLAINTEXT_MARKER');
+        }
+      }
+
+      expect(markerFound, isFalse);
+      isar = await Isar.open(
+        [ConversationCacheRecordSchema],
+        directory: path,
+        name: 'test-cache',
+        inspector: false,
+      );
+    });
+  });
 
   test('keeps the newest twenty messages in chronological order', () async {
     final summary = _summary('conversation-1', minute: 25);

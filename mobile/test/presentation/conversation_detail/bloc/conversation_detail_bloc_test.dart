@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/analytics/analytics_event.dart';
@@ -24,6 +25,7 @@ import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_persona.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_stream_event.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_transit.dart';
 import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
 import 'package:lifelight/domain/conversation/entities/send_message_input.dart';
 import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
@@ -117,7 +119,6 @@ void main() {
         });
       },
     );
-
   });
 
   test(
@@ -868,6 +869,139 @@ void main() {
       // The typed message stays on screen so the user can retry it.
       expect(bloc.state.pendingUserMessage?.content, 'Show the error');
       expect(bloc.state.conversationId, isNull);
+    });
+
+    group('asked from a transit', () {
+      final transit = ConversationTransit(
+        eventId: 'evt-mars-leo',
+        title: 'A changing rhythm around marriage',
+        planet: AstrologyPlanet.mars,
+        occursAt: DateTime.utc(2026, 3, 12, 2, 41),
+        description: 'Mars enters Leo.',
+      );
+      const quote = 'Năng lượng của Sao Hỏa';
+
+      test('opens on the transit with the quote waiting to be asked', () async {
+        final bloc = _createBloc(
+          _FakeConversationRepository(),
+          _FakeConversationCache(),
+        );
+        addTearDown(bloc.close);
+
+        bloc.add(
+          ConversationDetailEvent.draftStarted(transit: transit, quote: quote),
+        );
+        await _settle();
+
+        expect(bloc.state.isDraft, isTrue);
+        expect(bloc.state.transit, transit);
+        expect(bloc.state.draftQuote, quote);
+      });
+
+      test(
+        'asks with the transit and the quote, then keeps the transit',
+        () async {
+          final repository = _FakeConversationRepository()
+            ..detail = _detail(messages: [_message('assistant-message-1')]);
+          final bloc = _createBloc(repository, _FakeConversationCache());
+          addTearDown(bloc.close);
+
+          bloc.add(
+            ConversationDetailEvent.draftStarted(
+              transit: transit,
+              quote: quote,
+            ),
+          );
+          bloc.add(
+            const ConversationDetailEvent.messageSubmitted(
+              'Is this a good time to start?',
+            ),
+          );
+          await _settle();
+
+          final input = repository.createdInputs.single;
+          expect(input.transit, transit);
+          expect(input.quote, quote);
+          expect(bloc.state.draftQuote, isNull);
+          expect(
+            bloc.state.transit,
+            transit,
+            reason: 'the card stays while the detail has no transit yet',
+          );
+        },
+      );
+
+      test('shows the quote on the question while it is sent', () async {
+        final repository = _FakeConversationRepository()
+          ..createError = const AppFailure(AppFailureReason.network);
+        final bloc = _createBloc(repository, _FakeConversationCache());
+        addTearDown(bloc.close);
+
+        bloc.add(
+          ConversationDetailEvent.draftStarted(transit: transit, quote: quote),
+        );
+        bloc.add(
+          const ConversationDetailEvent.messageSubmitted(
+            'Is this a good time to start?',
+          ),
+        );
+        await _settle();
+
+        expect(bloc.state.pendingUserMessage?.quote, quote);
+      });
+
+      test('asks without the quote once it is dismissed', () async {
+        final repository = _FakeConversationRepository()
+          ..detail = _detail(messages: [_message('assistant-message-1')]);
+        final bloc = _createBloc(repository, _FakeConversationCache());
+        addTearDown(bloc.close);
+
+        bloc.add(
+          ConversationDetailEvent.draftStarted(transit: transit, quote: quote),
+        );
+        bloc.add(const ConversationDetailEvent.quoteDismissed());
+        await _settle();
+        expect(bloc.state.draftQuote, isNull);
+
+        bloc.add(
+          const ConversationDetailEvent.messageSubmitted('About this transit'),
+        );
+        await _settle();
+
+        final input = repository.createdInputs.single;
+        expect(input.transit, transit);
+        expect(input.quote, isNull);
+      });
+
+      test('retries a failed question with the same quote', () async {
+        final repository = _FakeConversationRepository()
+          ..detail = _detail(messages: [_message('assistant-message-1')])
+          ..createError = const AppFailure(AppFailureReason.network);
+        final bloc = _createBloc(repository, _FakeConversationCache());
+        addTearDown(bloc.close);
+
+        bloc.add(
+          ConversationDetailEvent.draftStarted(transit: transit, quote: quote),
+        );
+        bloc.add(
+          const ConversationDetailEvent.messageSubmitted(
+            'Is this a good time to start?',
+          ),
+        );
+        await _settle();
+        repository.createError = null;
+        bloc.add(const ConversationDetailEvent.retryRequested());
+        await _settle();
+
+        expect(repository.createdInputs, hasLength(2));
+        final retried = repository.createdInputs.last;
+        expect(retried.quote, quote);
+        expect(retried.transit, transit);
+        expect(
+          retried.clientMessageId,
+          repository.createdInputs.first.clientMessageId,
+        );
+      });
     });
   });
 

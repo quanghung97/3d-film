@@ -238,6 +238,10 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
                     placeholder: l10n.conversationComposePlaceholder,
                     isSending: state.isSubmitting || state.hasActiveGeneration,
                     isLoading: !isReady,
+                    quote: state.draftQuote,
+                    onQuoteDismissed: () => context
+                        .read<ConversationDetailBloc>()
+                        .add(const ConversationDetailEvent.quoteDismissed()),
                     onSend: () {
                       context.read<ConversationDetailBloc>().add(
                         ConversationDetailEvent.messageSubmitted(

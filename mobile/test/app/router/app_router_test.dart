@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -55,6 +57,9 @@ import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
 import 'package:lifelight/presentation/aha_moment/keys/aha_moment_key.dart';
 import 'package:lifelight/presentation/current_subscription/keys/current_subscription_key.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_transit.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
@@ -453,6 +458,51 @@ void main() {
       find.byKey(ConversationDetailKey.screen),
     );
     expect(detailContext.read<ConversationListBloc>(), isNotNull);
+  });
+
+  testWidgets('opens a draft asked from a transit on its card and quote', (
+    tester,
+  ) async {
+    // Siblings above leave the analytics seam bound; start clean.
+    await sl.reset();
+    _registerNotificationBadgeCubit();
+    _registerConversationListBloc();
+    _registerConversationDetailBloc();
+    addTearDown(sl.reset);
+
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(_routerHarness(router, authBloc));
+    authBloc.setState(const AuthState.authenticated(_user));
+    await tester.pumpAndSettle();
+
+    final transit = ConversationTransit(
+      eventId: 'evt-mars-leo',
+      title: 'A changing rhythm around marriage',
+      planet: AstrologyPlanet.mars,
+      occursAt: DateTime.utc(2026, 3, 12, 2, 41),
+    );
+    unawaited(
+      router.push(
+        Routes.conversationDraft,
+        extra: ConversationDraftArgs(
+          transit: transit,
+          quote: 'Năng lượng của Sao Hỏa',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final state = tester
+        .element(find.byKey(ConversationDetailKey.screen))
+        .read<ConversationDetailBloc>()
+        .state;
+    expect(state.isDraft, isTrue);
+    expect(state.transit, transit);
+    expect(state.draftQuote, 'Năng lượng của Sao Hỏa');
   });
 
   testWidgets(

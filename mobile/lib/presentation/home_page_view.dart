@@ -16,7 +16,7 @@ import 'package:lifelight/presentation/nav_conversation/conversation_list/conver
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:lifelight/presentation/nav_home/cubit/home_page_controller_cubit.dart';
-import 'package:lifelight/presentation/nav_home/home_screen.dart';
+import 'package:lifelight/presentation/nav_home/home_transit_orbit_screen.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/cubit/journal_tab_cubit.dart';
@@ -388,15 +388,11 @@ class _HomeScreenViewState extends State<_HomeScreenView>
           },
           builder: (context, pageState) {
             final tabBodies = [
+              // Home temporarily shows only the transit orbit mockup;
+              // `HomeScreen` returns here with its other sections.
               KeyedSubtree(
                 key: HomeKey.tabBody(AppBottomNavDestination.home.name),
-                child: HomeScreen(
-                  deepDiveBlocs: _deepDiveBlocs,
-                  currentDomainNotifider: _currentDomainNotifier,
-                  createRectificationEntry:
-                      widget.dependencies.createRectificationEntry,
-                  createLifeMapChart: widget.dependencies.createLifeMapChart,
-                ),
+                child: const HomeTransitOrbitScreen(),
               ),
               KeyedSubtree(
                 key: HomeKey.tabBody(AppBottomNavDestination.ask.name),
@@ -444,6 +440,10 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                 key: HomeKey.content,
                 controller: _pageController,
                 onPageChanged: _onPageChanged,
+                // Home's planet backdrop reaches past its page, up behind the
+                // status bar; pages still fill the screen width, so nothing
+                // spills sideways into a neighbouring page.
+                clipBehavior: Clip.none,
                 children: tabBodies,
               ),
               selectedIndex: pageState.page,

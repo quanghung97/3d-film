@@ -2,6 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_language.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_persona.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_transit.dart';
 
 import 'conversation_message_page.dart';
 
@@ -54,5 +55,8 @@ abstract class ConversationDetail with _$ConversationDetail {
 
     /// Timestamp at which the user last viewed the Conversation.
     DateTime? lastReadAt,
+
+    /// The Home transit the conversation was started from, if any.
+    ConversationTransit? transit,
   }) = _ConversationDetail;
 }

@@ -60,6 +60,15 @@ const USER = {
   conversationPersonaId: ConversationPersonaId.DIGITAL_SOULMATE,
 } as User;
 
+const TRANSIT = {
+  eventId: 'evt-mars-leo-20261005',
+  title: 'Mars enters Leo',
+  planet: 'Mars',
+  occursAt: '2026-10-05T03:12:00Z',
+  description: 'Mars brings **drive** to your creative house.',
+};
+const QUOTE = 'Mars brings drive to your creative house.';
+
 describe('ConversationService realtime conversations', () => {
   const originalEncryptionKey = process.env.ENCRYPTION_KEY;
   let em: any;
@@ -203,6 +212,92 @@ describe('ConversationService realtime conversations', () => {
     });
     expect(quota.reserve).not.toHaveBeenCalled();
     expect(jobs.dispatch).not.toHaveBeenCalled();
+  });
+
+  it('stores the transit on the conversation and the quote on the first user message only', async () => {
+    em.tx.findOne.mockImplementation((entity: unknown) =>
+      entity === User ? Promise.resolve(USER) : Promise.resolve(null),
+    );
+
+    await service.createConversation(USER.id, {
+      clientMessageId: '11111111-1111-4111-8111-111111111115',
+      message: 'What does this mean for me?',
+      mode: ConversationMode.WESTERN,
+      readingVoice: 'warm_friend',
+      language: 'en',
+      transit: TRANSIT,
+      quote: QUOTE,
+    });
+
+    expect(em.tx.create).toHaveBeenCalledWith(
+      Conversation,
+      expect.objectContaining({ transitContext: TRANSIT }),
+      expect.any(Object),
+    );
+    const messages = em.tx.create.mock.calls
+      .filter(([entity]) => entity === Message)
+      .map(([, data]) => data);
+    expect(
+      messages.find((message) => message.role === MessageRole.USER),
+    ).toMatchObject({
+      ordinal: 1,
+      content: 'What does this mean for me?',
+      quote: QUOTE,
+    });
+    expect(
+      messages.find((message) => message.role === MessageRole.ASSISTANT).quote,
+    ).toBeUndefined();
+  });
+
+  it('ignores a new transit and quote on a duplicate first-message id and returns the original result', async () => {
+    const conversation = {
+      id: '22222222-2222-4222-8222-222222222222',
+      userId: USER.id,
+      initialClientMessageId: '11111111-1111-4111-8111-111111111112',
+      transitContext: TRANSIT,
+    };
+    const userMessage = {
+      id: 'u-message',
+      conversationId: conversation.id,
+      quote: QUOTE,
+    };
+    const assistant = {
+      id: 'a-message',
+      status: MessageStatus.GENERATING,
+      latestEventSequence: 2,
+    };
+    em.tx.findOne.mockImplementation((entity: unknown, where: any) => {
+      if (entity === Conversation) return Promise.resolve(conversation);
+      if (entity === Message && where.clientMessageId) {
+        return Promise.resolve(userMessage);
+      }
+      if (entity === Message && where.replyToMessageId) {
+        return Promise.resolve(assistant);
+      }
+      return Promise.resolve(null);
+    });
+
+    const result = await service.createConversation(USER.id, {
+      clientMessageId: conversation.initialClientMessageId,
+      message: 'same logical request',
+      mode: ConversationMode.WESTERN,
+      readingVoice: 'warm_friend',
+      language: 'en',
+      transit: { ...TRANSIT, title: 'A different headline' },
+      quote: 'A different passage',
+    });
+
+    expect(result).toEqual({
+      conversationId: conversation.id,
+      userMessageId: userMessage.id,
+      assistantMessageId: assistant.id,
+      generationStatus: MessageStatus.GENERATING,
+      latestEventSequence: 2,
+    });
+    expect(em.tx.create).not.toHaveBeenCalled();
+    expect(em.tx.flush).not.toHaveBeenCalled();
+    expect(conversation.transitContext).toEqual(TRANSIT);
+    expect(userMessage.quote).toBe(QUOTE);
   });
 
   it('rejects a distinct follow-up while an assistant generation is active', async () => {
@@ -642,6 +737,85 @@ describe('ConversationService realtime conversations', () => {
     expect(em.findByCursor.mock.calls[1][1]).toMatchObject({
       after: 'cursor-message-2',
     });
+  });
+
+  function detailConversation(overrides: object = {}) {
+    return {
+      id: 'conversation-1',
+      userId: USER.id,
+      mode: ConversationMode.WESTERN,
+      personaId: ConversationPersonaId.DIGITAL_SOULMATE,
+      language: 'en',
+      currentLatitude: null,
+      currentLongitude: null,
+      title: 'Question',
+      lastMessageAt: new Date(),
+      createdAt: new Date(),
+      ...overrides,
+    };
+  }
+
+  function detailPage(userOverrides: object = {}) {
+    return {
+      items: [
+        {
+          id: 'assistant',
+          role: MessageRole.ASSISTANT,
+          content: 'Reply',
+          status: MessageStatus.COMPLETED,
+          latestEventSequence: 3,
+          createdAt: new Date(),
+        },
+        {
+          id: 'user',
+          role: MessageRole.USER,
+          content: 'What does this mean for me?',
+          status: MessageStatus.COMPLETED,
+          latestEventSequence: 0,
+          createdAt: new Date(),
+          ...userOverrides,
+        },
+      ],
+      totalCount: undefined,
+      startCursor: 'newest',
+      endCursor: 'oldest',
+      hasNextPage: false,
+      hasPrevPage: false,
+    };
+  }
+
+  it('returns the transit snapshot and the quote of the user message in the detail', async () => {
+    em.findOne.mockResolvedValue(
+      detailConversation({ transitContext: TRANSIT }),
+    );
+    em.findByCursor.mockResolvedValue(detailPage({ quote: QUOTE }));
+
+    const result = await service.getConversation(USER.id, 'conversation-1', {
+      limit: 20,
+    });
+
+    expect(result.transit).toEqual(TRANSIT);
+    expect(
+      result.messages.data.map(({ id, quote }) => ({ id, quote })),
+    ).toEqual([
+      { id: 'user', quote: QUOTE },
+      { id: 'assistant', quote: null },
+    ]);
+  });
+
+  it('returns null transit and quotes for a conversation not started from a transit', async () => {
+    em.findOne.mockResolvedValue(detailConversation({ transitContext: null }));
+    em.findByCursor.mockResolvedValue(detailPage({ quote: null }));
+
+    const result = await service.getConversation(USER.id, 'conversation-1', {
+      limit: 20,
+    });
+
+    expect(result.transit).toBeNull();
+    expect(result.messages.data.map((message) => message.quote)).toEqual([
+      null,
+      null,
+    ]);
   });
 
   it('creates a conversation without location when no fresh coordinates exist', async () => {

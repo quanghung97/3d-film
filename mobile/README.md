@@ -67,6 +67,19 @@ Toàn bộ idempotent — chạy lại được, nhưng mỗi lần sẽ ghi đ�
 - Hoàn tất cấu hình trên console của Google/Meta/Apple, các credential còn lại và capability/signing tương ứng. Facebook App ID + iOS URL scheme đã được bootstrap quản lý khi điền `FACEBOOK_APP_ID`.
 - CI: cấu hình Firebase Application Default Credentials.
 
+## Chạy bản release lên iPhone
+
+Build release trỏ vào backend dev (`BASE_URL=https://api-lifelight-dev.geniport.com/api/v1`, giống cấu hình `DEBUG - DEV` trong `.vscode/launch.json` ở thư mục gốc repo), rồi cài và mở app trên iPhone 14 Pro Max "Hoàng":
+
+```bash
+bash scripts/run_release_ios.sh
+```
+
+- Máy được chọn theo UDID `00008120-001E618E02C0C01E` chứ không theo tên. Muốn chạy lên máy khác thì sửa `DEVICE_NAME`/`DEVICE_ID` trong [`scripts/run_release_ios.sh`](scripts/run_release_ios.sh); lấy UDID bằng `fvm flutter devices`.
+- iPhone phải mở khóa, bật Developer Mode và cắm cáp (hoặc cùng mạng với wireless debugging).
+- `BASE_URL` được compile vào binary qua `--dart-define` (đọc ở `lib/core/config/app_config.dart`), nên muốn đổi backend thì phải build lại.
+- Tắt màu log: `NO_COLOR=1 bash scripts/run_release_ios.sh`.
+
 ## Hướng dẫn xử lý các TODO của template
 
 Dùng lệnh sau để rà lại TODO trước khi bắt đầu; khi thay thế xong một phần,

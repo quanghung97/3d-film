@@ -1,10 +1,26 @@
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_transit.dart';
 
 /// Validated input for creating a conversation and its first user message.
 final class CreateConversationInput {
   /// Maximum message length accepted by the Conversation API.
   static const maxMessageLength = 500;
+
+  /// Maximum length of a quoted passage accepted by the Conversation API.
+  static const maxQuoteLength = 500;
+
+  /// Turns a passage selected in a transit's reading into a quote the API
+  /// accepts: trimmed, and cut to [maxQuoteLength] with an ellipsis when
+  /// longer, never splitting a surrogate pair.
+  static String quoteFromSelection(String selection) {
+    final trimmed = selection.trim();
+    if (trimmed.length <= maxQuoteLength) return trimmed;
+    var end = maxQuoteLength - 1;
+    final last = trimmed.codeUnitAt(end - 1);
+    if (last >= 0xD800 && last <= 0xDBFF) end--;
+    return '${trimmed.substring(0, end)}…';
+  }
 
   factory CreateConversationInput({
     required String clientMessageId,
@@ -15,6 +31,8 @@ final class CreateConversationInput {
     ReadingDepthEnum readingLength = ReadingDepthEnum.brief,
     double? currentLatitude,
     double? currentLongitude,
+    ConversationTransit? transit,
+    String? quote,
   }) {
     if (!_uuidPattern.hasMatch(clientMessageId)) {
       throw ArgumentError.value(
@@ -35,6 +53,20 @@ final class CreateConversationInput {
         message,
         'message',
         'must not exceed $maxMessageLength characters',
+      );
+    }
+    if (quote != null && quote.trim().isEmpty) {
+      throw ArgumentError.value(
+        quote,
+        'quote',
+        'must contain at least one non-whitespace character',
+      );
+    }
+    if (quote != null && quote.length > maxQuoteLength) {
+      throw ArgumentError.value(
+        quote,
+        'quote',
+        'must not exceed $maxQuoteLength characters',
       );
     }
     if (language.trim().isEmpty) {
@@ -74,6 +106,8 @@ final class CreateConversationInput {
       readingLength: readingLength,
       currentLatitude: currentLatitude,
       currentLongitude: currentLongitude,
+      transit: transit,
+      quote: quote,
     );
   }
 
@@ -86,6 +120,8 @@ final class CreateConversationInput {
     required this.readingLength,
     required this.currentLatitude,
     required this.currentLongitude,
+    required this.transit,
+    required this.quote,
   });
 
   static final _uuidPattern = RegExp(
@@ -115,4 +151,11 @@ final class CreateConversationInput {
 
   /// Optional finite current longitude in decimal degrees.
   final double? currentLongitude;
+
+  /// The Home transit the question is asked from, sent under `transit`.
+  final ConversationTransit? transit;
+
+  /// The passage of the transit's reading the question quotes, sent under
+  /// `quote`; at most [maxQuoteLength] characters.
+  final String? quote;
 }

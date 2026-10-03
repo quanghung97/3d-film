@@ -43,6 +43,7 @@ import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
+import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_mock.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:lifelight/presentation/rectification/intro/rectification_intro_screen.dart';
 import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
@@ -87,6 +88,103 @@ void main() {
         expect(find.byKey(NavProfileKey.notificationSwitch), findsOneWidget);
       }
     }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('turns the transit orbit through every section and back', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    final sections = HomeTransitOrbitMock.sections;
+    const first = HomeTransitOrbitMock.initialIndex;
+    final orbit = find.byKey(HomeKey.transitOrbit);
+    expect(find.byKey(HomeKey.transitOrbitBackdrop), findsOneWidget);
+    expect(
+      find.byKey(HomeKey.transitOrbitViewDetail(sections[first].id)),
+      findsOneWidget,
+    );
+
+    for (var index = first + 1; index < sections.length; index++) {
+      await tester.drag(orbit, const Offset(0, -300));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(HomeKey.transitOrbitViewDetail(sections[index].id)),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(HomeKey.transitOrbitPlanet(sections[index].planet.name)),
+        findsOneWidget,
+      );
+    }
+
+    // There is nothing past the last transit; the orbit stays put.
+    await tester.drag(orbit, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(HomeKey.transitOrbitViewDetail(sections.last.id)),
+      findsOneWidget,
+    );
+
+    for (var index = sections.length - 2; index >= 0; index--) {
+      await tester.drag(orbit, const Offset(0, 300));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(HomeKey.transitOrbitViewDetail(sections[index].id)),
+        findsOneWidget,
+      );
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('opens a transit detail from the orbit and comes back', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    final section =
+        HomeTransitOrbitMock.sections[HomeTransitOrbitMock.initialIndex];
+    await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(section.id)));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(HomeKey.transitOrbitDetail), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitOrbitDetailTitle)).data,
+      section.title,
+    );
+    expect(
+      find.byKey(HomeKey.transitOrbitDetailPlanet(section.planet.name)),
+      findsOneWidget,
+    );
+    expect(find.byKey(HomeKey.transitOrbitDetailCountdown), findsOneWidget);
+    expect(find.byKey(HomeKey.transitOrbitDetailAsk), findsOneWidget);
+
+    // Selecting a word of the reading offers the transit's own toolbar.
+    final reading = find.byKey(HomeKey.transitOrbitDetailDescription);
+    await tester.longPressAt(tester.getTopLeft(reading) + const Offset(12, 8));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(HomeKey.transitOrbitDetailSelectionToolbar),
+      findsOneWidget,
+    );
+    expect(find.byKey(HomeKey.transitOrbitDetailSelectionAsk), findsOneWidget);
+    await tester.tap(find.byKey(HomeKey.transitOrbitDetailSelectionCopy));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(HomeKey.transitOrbitDetailSelectionToolbar),
+      findsNothing,
+    );
+
+    await tester.tap(find.byKey(HomeKey.transitOrbitDetailBack));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(HomeKey.transitOrbitDetail), findsNothing);
+    expect(
+      find.byKey(HomeKey.transitOrbitViewDetail(section.id)),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 

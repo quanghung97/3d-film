@@ -13,6 +13,8 @@ export class Message extends BaseEntity {
   role!: MessageRole;
   ordinal!: number;
   content: string = '';
+  /** Passage the first user message quotes. Part of the question, so encrypted. */
+  quote?: string;
   status: MessageStatus = MessageStatus.QUEUED;
   replyToMessageId?: string;
   clientMessageId?: string;
@@ -74,6 +76,12 @@ export const messageSchema = new EntitySchema<Message, BaseEntity>({
       type: EncryptedType,
       columnType: 'text',
       fieldName: 'content',
+    },
+    quote: {
+      type: EncryptedType,
+      columnType: 'text',
+      nullable: true,
+      fieldName: 'quote',
     },
     status: {
       type: 'string',

@@ -19,6 +19,7 @@ _ConversationMessageResponse _$ConversationMessageResponseFromJson(
   failureCode: json['failureCode'] as String?,
   replyToMessageId: json['replyToMessageId'] as String?,
   clientMessageId: json['clientMessageId'] as String?,
+  quote: json['quote'] as String?,
 );
 
 Map<String, dynamic> _$ConversationMessageResponseToJson(
@@ -34,6 +35,7 @@ Map<String, dynamic> _$ConversationMessageResponseToJson(
   'failureCode': instance.failureCode,
   'replyToMessageId': instance.replyToMessageId,
   'clientMessageId': instance.clientMessageId,
+  'quote': instance.quote,
 };
 
 const _$ConversationMessageRoleEnumMap = {

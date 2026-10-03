@@ -37,6 +37,39 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeTransitOverviewTitle => 'Tổng quan vận trình';
 
   @override
+  String get homeTransitOrbitLabel => 'Dòng thời gian vận trình';
+
+  @override
+  String get homeTransitOrbitViewDetail => 'Xem chi tiết';
+
+  @override
+  String get homeTransitOrbitAsk => 'Hỏi về vận trình này';
+
+  @override
+  String get homeTransitOrbitDetailPeriod => 'Giai đoạn';
+
+  @override
+  String get copy => 'Sao chép';
+
+  @override
+  String homeTransitOrbitActiveIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hiệu lực sau $count ngày',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeTransitOrbitActiveAt(String time) {
+    return 'Hiệu lực lúc $time';
+  }
+
+  @override
+  String get homeTransitOrbitDetailAskPriest => 'Hỏi The Priest';
+
+  @override
   String homeTransitTitle(String planet, String position) {
     return '$planet ở $position';
   }
@@ -1902,6 +1935,17 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get conversationComposePlaceholder => 'Nhập câu hỏi...';
+
+  @override
+  String get conversationComposeQuoteLabel => 'Đang hỏi The Priest';
+
+  @override
+  String get conversationComposeQuoteDismiss => 'Bỏ trích dẫn';
+
+  @override
+  String conversationDetailQuoteSemantics(String quote) {
+    return 'Trích dẫn: $quote';
+  }
 
   @override
   String get conversationListErrorTitle => 'Không thể tải cuộc trò chuyện.';

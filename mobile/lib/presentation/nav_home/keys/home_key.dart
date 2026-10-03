@@ -119,6 +119,111 @@ abstract final class HomeKey {
   static ValueKey<String> transitCardPlaceholder(int index) =>
       ValueKey<String>('home.transitCardPlaceholder.$index');
 
+  /// The transit orbit's swipe surface; vertical drags move between sections.
+  static const transitOrbit = ValueKey<String>('home.transitOrbit');
+
+  /// The full-bleed backdrop behind Home that follows the focused planet.
+  static const transitOrbitBackdrop = ValueKey<String>(
+    'home.transitOrbitBackdrop',
+  );
+
+  /// The tinted planet layer of the backdrop — absent while the Moon, which
+  /// keeps the untinted night sky, is in focus.
+  static const transitOrbitBackdropTint = ValueKey<String>(
+    'home.transitOrbitBackdropTint',
+  );
+
+  /// The planet artwork inside the orbit, addressed by `AstrologyPlanet.name`.
+  static ValueKey<String> transitOrbitPlanet(String planet) =>
+      ValueKey<String>('home.transitOrbitPlanet.$planet');
+
+  /// One orbit section, addressed by its stable section id; tapping a
+  /// neighbouring section brings it into focus.
+  static ValueKey<String> transitOrbitSection(String id) =>
+      ValueKey<String>('home.transitOrbitSection.$id');
+
+  /// A section's month line, e.g. "Mar" or "Nov - Dec".
+  static ValueKey<String> transitOrbitSectionMonth(String id) =>
+      ValueKey<String>('home.transitOrbitSectionMonth.$id');
+
+  /// A section's day-range line under the month, e.g. "12-23".
+  static ValueKey<String> transitOrbitSectionDays(String id) =>
+      ValueKey<String>('home.transitOrbitSectionDays.$id');
+
+  /// A section's headline.
+  static ValueKey<String> transitOrbitSectionTitle(String id) =>
+      ValueKey<String>('home.transitOrbitSectionTitle.$id');
+
+  /// A section's reading, hidden in the compact previous-section slot.
+  static ValueKey<String> transitOrbitSectionDescription(String id) =>
+      ValueKey<String>('home.transitOrbitSectionDescription.$id');
+
+  /// The focused section's "View detail" link.
+  static ValueKey<String> transitOrbitViewDetail(String id) =>
+      ValueKey<String>('home.transitOrbitViewDetail.$id');
+
+  /// The focused section's "Ask about this transit" link.
+  static ValueKey<String> transitOrbitAsk(String id) =>
+      ValueKey<String>('home.transitOrbitAsk.$id');
+
+  /// A transit's detail screen, opened from its orbit "View detail" link.
+  static const transitOrbitDetail = ValueKey<String>('home.transitOrbitDetail');
+  static const transitOrbitDetailBack = ValueKey<String>(
+    'home.transitOrbitDetailBack',
+  );
+
+  /// The "Period" tag in the detail's top bar.
+  static const transitOrbitDetailPeriod = ValueKey<String>(
+    'home.transitOrbitDetailPeriod',
+  );
+
+  /// The planet artwork in the detail's top corner, addressed by
+  /// `AstrologyPlanet.name`.
+  static ValueKey<String> transitOrbitDetailPlanet(String planet) =>
+      ValueKey<String>('home.transitOrbitDetailPlanet.$planet');
+
+  /// The detail's date chip, and its month and day lines.
+  static const transitOrbitDetailDate = ValueKey<String>(
+    'home.transitOrbitDetailDate',
+  );
+  static const transitOrbitDetailMonth = ValueKey<String>(
+    'home.transitOrbitDetailMonth',
+  );
+  static const transitOrbitDetailDays = ValueKey<String>(
+    'home.transitOrbitDetailDays',
+  );
+
+  /// The countdown beside the date chip: days until the transit, then its
+  /// time once the day has come.
+  static const transitOrbitDetailCountdown = ValueKey<String>(
+    'home.transitOrbitDetailCountdown',
+  );
+  static const transitOrbitDetailTitle = ValueKey<String>(
+    'home.transitOrbitDetailTitle',
+  );
+  static const transitOrbitDetailScrollable = ValueKey<String>(
+    'home.transitOrbitDetailScrollable',
+  );
+  static const transitOrbitDetailDescription = ValueKey<String>(
+    'home.transitOrbitDetailDescription',
+  );
+
+  /// The detail's "Ask about this transit" button.
+  static const transitOrbitDetailAsk = ValueKey<String>(
+    'home.transitOrbitDetailAsk',
+  );
+
+  /// The toolbar over text selected in the detail, and its actions.
+  static const transitOrbitDetailSelectionToolbar = ValueKey<String>(
+    'home.transitOrbitDetailSelectionToolbar',
+  );
+  static const transitOrbitDetailSelectionAsk = ValueKey<String>(
+    'home.transitOrbitDetailSelectionAsk',
+  );
+  static const transitOrbitDetailSelectionCopy = ValueKey<String>(
+    'home.transitOrbitDetailSelectionCopy',
+  );
+
   /// The call-to-action that opens the birth-time rectification flow.
   static const rectificationCta = ValueKey<String>('home.rectificationCta');
 

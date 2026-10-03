@@ -40,8 +40,16 @@ import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/conversation_list_screen.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
+import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
+import 'package:lifelight/domain/notification/i_notification_repository.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
+import 'package:lifelight/presentation/nav_home/home_transit_orbit_screen.dart';
+import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
+import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_mock.dart';
+import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 
 import '../test/support/conversation_repository_test_stubs.dart';
+import '../test/support/notification_repository_test_stubs.dart';
 import '../test/support/test_auth_bloc.dart';
 
 const _figmaUserMessage =
@@ -248,56 +256,160 @@ void main() {
       );
     },
   );
+
+  testWidgets('asks the Priest about a passage of a Home transit', (
+    tester,
+  ) async {
+    final repository = _RealtimeConversationRepository();
+    final cache = _ConversationCache();
+    final router = _buildRouter(
+      repository,
+      cache,
+      initialLocation: Routes.home,
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(_harness(router));
+    await tester.pumpAndSettle();
+
+    final event =
+        HomeTransitOrbitMock.sections[HomeTransitOrbitMock.initialIndex];
+    await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(event.id)));
+    await tester.pumpAndSettle();
+
+    // Select the reading's first word and ask the Priest about it.
+    final reading = find.byKey(HomeKey.transitOrbitDetailDescription);
+    await tester.longPressAt(tester.getTopLeft(reading) + const Offset(12, 8));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(HomeKey.transitOrbitDetailSelectionAsk));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(ConversationDetailKey.transitCard), findsOneWidget);
+    expect(
+      tester
+          .widget<Text>(find.byKey(ConversationDetailKey.transitCardTitle))
+          .data,
+      event.title,
+    );
+    final firstWord = event.description!.split(' ').first;
+    expect(
+      tester.widget<Text>(find.byKey(ConversationComposeKey.quoteText)).data,
+      '“$firstWord”',
+    );
+
+    await tester.enterText(
+      find.byKey(ConversationComposeKey.questionField),
+      'Is this a good time to start?',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(ConversationComposeKey.sendAction));
+    await _pumpUntil(tester, () => repository.createdInputs.isNotEmpty);
+
+    final input = repository.createdInputs.single;
+    expect(input.quote, firstWord);
+    expect(input.transit?.eventId, event.id);
+    expect(input.transit?.title, event.title);
+
+    await _pumpUntil(
+      tester,
+      () => find
+          .byKey(ConversationDetailKey.messageQuote('user-message-1'))
+          .evaluate()
+          .isNotEmpty,
+    );
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(ConversationDetailKey.messageQuote('user-message-1')),
+          )
+          .data,
+      '“$firstWord”',
+    );
+    expect(find.byKey(ConversationComposeKey.quoteHeader), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }
 
 GoRouter _buildRouter(
   _RealtimeConversationRepository repository,
-  _ConversationCache cache,
-) => GoRouter(
-  initialLocation: Routes.conversationList,
+  _ConversationCache cache, {
+  String initialLocation = Routes.conversationList,
+}) => GoRouter(
+  initialLocation: initialLocation,
   routes: [
-    GoRoute(
-      path: Routes.conversationList,
-      builder: (context, state) => BlocProvider(
+    // Like the app router's shell: the list and the detail share one list
+    // BLoC, which the detail refreshes when a generation completes.
+    ShellRoute(
+      builder: (context, state, child) => BlocProvider(
         create: (_) =>
             ConversationListBloc(repository, cache, 'user-1')
               ..add(const ConversationListEvent.started()),
-        child: const Scaffold(body: ConversationListScreen()),
+        child: child,
       ),
-    ),
-    GoRoute(
-      path: Routes.conversationDetail,
-      builder: (context, state) {
-        final seed = state.extra as ConversationAcceptedSeed?;
-        final conversationId = state.pathParameters['conversationId']!;
-        // The draft id opens empty and creates its Conversation on first send.
-        final startEvent = conversationId == Routes.draftConversationId
-            ? const ConversationDetailEvent.draftStarted()
-            : ConversationDetailEvent.started(
-                conversationId,
-                acceptedSeed: seed,
-              );
-        return MultiBlocProvider(
-          providers: [
-            // The composer gates its send action on a resolved entitlement.
-            BlocProvider<AuthBloc>(
-              create: (_) => TestAuthBloc.withQuota(remaining: 5, limit: 5),
-            ),
-            BlocProvider(
-              create: (_) => ConversationDetailBloc(
-                repository,
-                cache,
-                _LocationManager(),
-                AppLanguageManager()..updateLanguage('en'),
-                _ClientMessageIdGenerator(),
-                EventTrackingManager(const NoopAnalyticsService()),
-                'user-1',
-              )..add(startEvent),
-            ),
-          ],
-          child: const ConversationDetailScreen(),
-        );
-      },
+      routes: [
+        // Home's transit orbit, whose detail asks the Priest about a transit.
+        GoRoute(
+          path: Routes.home,
+          builder: (context, state) => MultiBlocProvider(
+            providers: [
+              BlocProvider<AuthBloc>(create: (_) => TestAuthBloc()),
+              BlocProvider(
+                create: (_) => NotificationBadgeCubit(_NoNotifications()),
+              ),
+            ],
+            child: const Scaffold(body: HomeTransitOrbitScreen()),
+          ),
+        ),
+        GoRoute(
+          path: Routes.conversationList,
+          builder: (context, state) =>
+              const Scaffold(body: ConversationListScreen()),
+        ),
+        GoRoute(
+          path: Routes.conversationDetail,
+          builder: (context, state) {
+            final seed = state.extra is ConversationAcceptedSeed
+                ? state.extra! as ConversationAcceptedSeed
+                : null;
+            final conversationId = state.pathParameters['conversationId']!;
+            // The draft id opens empty and creates its Conversation on first send,
+            // on a Home transit's card when asked from one — as the app router.
+            final startEvent = conversationId == Routes.draftConversationId
+                ? switch (state.extra) {
+                    ConversationDraftArgs(:final transit, :final quote) =>
+                      ConversationDetailEvent.draftStarted(
+                        transit: transit,
+                        quote: quote,
+                      ),
+                    _ => const ConversationDetailEvent.draftStarted(),
+                  }
+                : ConversationDetailEvent.started(
+                    conversationId,
+                    acceptedSeed: seed,
+                  );
+            return MultiBlocProvider(
+              providers: [
+                // The composer gates its send action on a resolved entitlement.
+                BlocProvider<AuthBloc>(
+                  create: (_) => TestAuthBloc.withQuota(remaining: 5, limit: 5),
+                ),
+                BlocProvider(
+                  create: (_) => ConversationDetailBloc(
+                    repository,
+                    cache,
+                    _LocationManager(),
+                    AppLanguageManager()..updateLanguage('en'),
+                    _ClientMessageIdGenerator(),
+                    EventTrackingManager(const NoopAnalyticsService()),
+                    'user-1',
+                  )..add(startEvent),
+                ),
+              ],
+              child: const ConversationDetailScreen(),
+            );
+          },
+        ),
+      ],
     ),
   ],
 );
@@ -408,6 +520,7 @@ final class _RealtimeConversationRepository
     createdInputs.add(input);
     _conversationCreated = true;
     _detail = _detail.copyWith(
+      transit: input.transit,
       messages: _detail.messages.copyWith(
         messages: [
           ..._detail.messages.messages,
@@ -417,7 +530,7 @@ final class _RealtimeConversationRepository
             content: input.message,
             createdAt: 23,
             clientMessageId: input.clientMessageId,
-          ),
+          ).copyWith(quote: input.quote),
           _message(
             'assistant-message-1',
             status: ConversationMessageStatus.queued,
@@ -702,4 +815,20 @@ final class _ClientMessageIdGenerator implements IClientMessageIdGenerator {
     _index++;
     return '550e8400-e29b-41d4-a716-44665544000$_index';
   }
+}
+
+final class _NoNotifications
+    with NoopDeviceTokenRegistration
+    implements INotificationRepository {
+  @override
+  Future<int> getUnreadCount() async => 0;
+
+  @override
+  Future<NotificationPageEntity> getFeed({
+    int page = 1,
+    int limit = INotificationRepository.defaultPageSize,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> markRead(String notificationId) => throw UnimplementedError();
 }

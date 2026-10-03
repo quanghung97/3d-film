@@ -17,6 +17,12 @@ _CreateConversationRequest _$CreateConversationRequestFromJson(
   readingLength: $enumDecode(_$ReadingDepthEnumEnumMap, json['readingLength']),
   currentLatitude: (json['currentLatitude'] as num?)?.toDouble(),
   currentLongitude: (json['currentLongitude'] as num?)?.toDouble(),
+  transit: json['transit'] == null
+      ? null
+      : ConversationTransitRequest.fromJson(
+          json['transit'] as Map<String, dynamic>,
+        ),
+  quote: json['quote'] as String?,
 );
 
 Map<String, dynamic> _$CreateConversationRequestToJson(
@@ -30,6 +36,8 @@ Map<String, dynamic> _$CreateConversationRequestToJson(
   'readingLength': _$ReadingDepthEnumEnumMap[instance.readingLength]!,
   'currentLatitude': ?instance.currentLatitude,
   'currentLongitude': ?instance.currentLongitude,
+  'transit': ?instance.transit?.toJson(),
+  'quote': ?instance.quote,
 };
 
 const _$AstrologyModeEnumMap = {

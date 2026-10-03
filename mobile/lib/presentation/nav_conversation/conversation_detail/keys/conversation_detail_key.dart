@@ -59,6 +59,28 @@ abstract final class ConversationDetailKey {
       ValueKey<String>('conversationDetail.messageBubble.$messageId');
 
   /// Stable message content identity.
+  /// The card of the Home transit a conversation was asked from, and its
+  /// month, day, headline and one-line reading.
+  static const transitCard = ValueKey<String>('conversationDetail.transitCard');
+  static const transitCardMonth = ValueKey<String>(
+    'conversationDetail.transitCardMonth',
+  );
+  static const transitCardDay = ValueKey<String>(
+    'conversationDetail.transitCardDay',
+  );
+  static const transitCardTitle = ValueKey<String>(
+    'conversationDetail.transitCardTitle',
+  );
+  static const transitCardDescription = ValueKey<String>(
+    'conversationDetail.transitCardDescription',
+  );
+
+  /// The passage a user message quotes, and the control that folds it.
+  static ValueKey<String> messageQuote(String messageId) =>
+      ValueKey<String>('conversationDetail.messageQuote.$messageId');
+  static ValueKey<String> messageQuoteToggle(String messageId) =>
+      ValueKey<String>('conversationDetail.messageQuoteToggle.$messageId');
+
   static ValueKey<String> messageContent(String messageId) =>
       ValueKey<String>('conversationDetail.messageContent.$messageId');
 

@@ -11,7 +11,6 @@ import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
-import 'package:lifelight/common/widgets/keys/app_streaming_markdown_v2_key.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
@@ -63,6 +62,7 @@ import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/in
 import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 import 'package:lifelight/presentation/nav_home/home_screen.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
+import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_mock.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
@@ -129,17 +129,13 @@ void main() {
     'Life Map CTA opens the chart-house table and close returns Home',
     (tester) async {
       _setViewport(tester);
+      // The Home tab temporarily shows only the transit orbit mockup, so
+      // HomeScreen's own sections are reached by routing to it directly.
       await tester.pumpWidget(
-        _harness(
-          interpretationRepository: _NoReadingInterpretationRepository(),
-          user: const UserEntity(
-            id: 'life-map-user',
-            isNewUser: false,
-            hasCompletedOnboarding: true,
-            language: 'en',
-            accessMode: AccessMode.lifeMap,
-            mode: AstrologyMode.western,
-          ),
+        _routedHarness(
+          _rectificationRouter(rectificationRepository),
+          transitRepository: transitRepository,
+          user: _lifeMapUser,
         ),
       );
       await tester.pump();
@@ -164,18 +160,28 @@ void main() {
     },
   );
 
-  testWidgets('renders the transit overview and the rectification CTA', (
+  testWidgets('shows only the transit orbit mockup on the Home tab', (
     tester,
   ) async {
     _setViewport(tester);
-    await tester.pumpWidget(_harness());
+    await tester.pumpWidget(_harness(user: _lifeMapUser));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(HomeKey.transitOverviewBanner), findsOneWidget);
-    for (final event in FakeTransitRepository.defaultEvents) {
-      expect(find.byKey(HomeKey.transitCard(event.id)), findsOneWidget);
-    }
-    expect(find.byKey(HomeKey.rectificationCta), findsOneWidget);
+    final focused =
+        HomeTransitOrbitMock.sections[HomeTransitOrbitMock.initialIndex];
+    expect(find.byKey(HomeKey.transitOrbit), findsOneWidget);
+    expect(find.byKey(HomeKey.transitOrbitBackdrop), findsOneWidget);
+    expect(
+      find.byKey(HomeKey.transitOrbitViewDetail(focused.id)),
+      findsOneWidget,
+    );
+    expect(find.byKey(HomeKey.transitOverviewBanner), findsNothing);
+    expect(find.byKey(HomeKey.rectificationCta), findsNothing);
+    expect(
+      find.byKey(HomeKey.lifeMapCta),
+      findsNothing,
+      reason: 'even a Life Map reader sees only the orbit for now',
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -215,13 +221,12 @@ void main() {
       await tester.pump();
       await tester.pump();
 
+      // Only the reload is observable: the Home tab temporarily shows the
+      // transit orbit mockup instead of the Life Map reading.
       expect(interpretationRepository.requestedAccessModes, [
         AccessMode.journal,
         AccessMode.lifeMap,
       ]);
-      expect(find.byKey(HomeKey.lifeMapDomainContent), findsOneWidget);
-      expect(find.byKey(AppStreamingMarkdownV2Key.error), findsNothing);
-      expect(find.byKey(AppStreamingMarkdownV2Key.body), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       await tester.pumpWidget(const SizedBox.shrink());
@@ -774,17 +779,13 @@ void lifeMapTableJourneyTests() {
     tester,
   ) async {
     _setViewport(tester);
+    // The Home tab temporarily shows only the transit orbit mockup, so the
+    // journey starts from HomeScreen routed on its own.
     await tester.pumpWidget(
-      _harness(
-        interpretationRepository: _NoReadingInterpretationRepository(),
-        user: const UserEntity(
-          id: 'life-map-user',
-          isNewUser: false,
-          hasCompletedOnboarding: true,
-          language: 'en',
-          accessMode: AccessMode.lifeMap,
-          mode: AstrologyMode.western,
-        ),
+      _routedHarness(
+        _rectificationRouter(FakeRectificationRepository()),
+        transitRepository: FakeTransitRepository(),
+        user: _lifeMapUser,
       ),
     );
     await tester.pump();
@@ -929,6 +930,16 @@ Widget _harness({
 
 /// Stand-ins for the CTA's four destinations, so each can be asserted
 /// without composing that flow's blocs.
+/// A reader in Life Map access mode, who gets the Life Map sections.
+const _lifeMapUser = UserEntity(
+  id: 'life-map-user',
+  isNewUser: false,
+  hasCompletedOnboarding: true,
+  language: 'en',
+  accessMode: AccessMode.lifeMap,
+  mode: AstrologyMode.western,
+);
+
 const _rectificationIntroKey = ValueKey<String>('test.rectificationIntro');
 const _rectificationSwapKey = ValueKey<String>('test.rectificationSwap');
 const _paywallKey = ValueKey<String>('test.paywall');
@@ -1022,6 +1033,7 @@ Widget _routedHarness(
   required ITransitRepository transitRepository,
   PaymentPlan plan = PaymentPlan.pro,
   INotificationRepository? notificationRepository,
+  UserEntity? user,
 }) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp.router(
@@ -1033,11 +1045,14 @@ Widget _routedHarness(
     // The CTA compares the plan the app believes in against the one baked
     // into a cached recommendation, so this harness has to state it.
     builder: (context, child) => BlocProvider<AuthBloc>(
-      create: (_) => TestAuthBloc(
-        paymentState: PaymentStateSnapshotEntity(
+      create: (_) {
+        final paymentState = PaymentStateSnapshotEntity(
           entitlement: PaymentEntitlementEntity(plan: plan),
-        ),
-      ),
+        );
+        return user == null
+            ? TestAuthBloc(paymentState: paymentState)
+            : TestAuthBloc(user: user, paymentState: paymentState);
+      },
       child: BlocProvider<HomeTransitBloc>(
         create: (_) =>
             HomeTransitBloc(transitRepository)

@@ -81,6 +81,11 @@ abstract class TransitEvent with _$TransitEvent {
     /// Vedic pada or Western mansion quarter after the event, if supplied.
     int? division,
 
+    /// Editorial headline for the event, when the feed supplies one. The
+    /// partner sends none yet, so Home falls back to naming the planet and
+    /// its new position.
+    String? title,
+
     /// Optional Markdown description supplied by the transit feed.
     String? description,
   }) = _TransitEvent;

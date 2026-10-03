@@ -194,6 +194,8 @@ export interface PanchangaEvent {
   lunarMansion?: string;
   mansionLord?: string;
   mansionQuarter?: number;
+  /** Optional editorial headline supplied with this transit event. */
+  title?: string;
   /** Optional Markdown explanation supplied with this transit event. */
   description?: string;
 }

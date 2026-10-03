@@ -8,6 +8,7 @@ import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_message_quote.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 
 /// Renders one user-authored Conversation message aligned to the trailing edge.
@@ -21,6 +22,7 @@ class ConversationUserMessageRow extends StatelessWidget {
     required this.content,
     required this.createdAt,
     required this.deliveryStatus,
+    this.quote,
     this.onRetry,
     super.key,
   });
@@ -36,6 +38,7 @@ class ConversationUserMessageRow extends StatelessWidget {
       content: message.content,
       createdAt: message.createdAt,
       deliveryStatus: ConversationDeliveryStatus.sent,
+      quote: message.quote,
     );
   }
 
@@ -44,6 +47,7 @@ class ConversationUserMessageRow extends StatelessWidget {
     required String clientMessageId,
     required String content,
     required bool hasFailed,
+    String? quote,
     VoidCallback? onRetry,
     Key? key,
   }) {
@@ -55,6 +59,7 @@ class ConversationUserMessageRow extends StatelessWidget {
       deliveryStatus: hasFailed
           ? ConversationDeliveryStatus.failed
           : ConversationDeliveryStatus.sending,
+      quote: quote,
       onRetry: onRetry,
     );
   }
@@ -75,6 +80,9 @@ class ConversationUserMessageRow extends StatelessWidget {
 
   /// Local delivery state for this rendered user row.
   final ConversationDeliveryStatus deliveryStatus;
+
+  /// The passage of a Home transit's reading the message quotes, if any.
+  final String? quote;
 
   /// Retries a failed optimistic message.
   final VoidCallback? onRetry;
@@ -126,12 +134,25 @@ class ConversationUserMessageRow extends StatelessWidget {
                           bottomRight: Radius.circular(AppRadius.lg),
                         ),
                       ),
-                      child: Text(
-                        content,
-                        key: ConversationDetailKey.messageContent(id),
-                        style: typography.body.text4Medium.copyWith(
-                          color: colors.text.darkBlue.primary,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (quote case final quote?) ...[
+                            ConversationMessageQuote(
+                              messageId: id,
+                              quote: quote,
+                            ),
+                            SizedBox(height: 4.h),
+                          ],
+                          Text(
+                            content,
+                            key: ConversationDetailKey.messageContent(id),
+                            style: typography.body.text4Medium.copyWith(
+                              color: colors.text.darkBlue.primary,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     if (deliveryStatus ==

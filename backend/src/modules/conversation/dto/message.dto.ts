@@ -10,6 +10,8 @@ export class MessageDto {
   id!: string;
   role!: MessageRole;
   content!: string;
+  /** The passage a user message quotes; null otherwise. */
+  quote!: string | null;
   status!: MessageStatus;
   isComplete!: boolean;
   failureCode?: string;
@@ -23,6 +25,7 @@ export class MessageDto {
     dto.id = message.id;
     dto.role = message.role;
     dto.content = message.content;
+    dto.quote = message.quote ?? null;
     dto.status = message.status;
     dto.isComplete =
       message.role === MessageRole.USER ||

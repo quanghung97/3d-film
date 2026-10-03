@@ -615,6 +615,23 @@ describe('TransitNewsService.getEvents', () => {
     expect(arg.timezone).toBe('America/New_York');
   });
 
+  it("passes the partner's optional title through on each event", async () => {
+    const { service } = await setup(makeUser(), {
+      getPanchangaEvents: jest
+        .fn()
+        .mockResolvedValue([
+          { id: 'e1', title: 'A changing rhythm around marriage' },
+          { id: 'e2' },
+        ]),
+    });
+    const res = await service.getEvents('u1');
+
+    expect(res.events.map((event) => event.title)).toEqual([
+      'A changing rhythm around marriage',
+      undefined,
+    ]);
+  });
+
   it('empty events yield {empty:true}, no throw', async () => {
     const { service } = await setup(makeUser(), {
       getPanchangaEvents: jest.fn().mockResolvedValue([]),

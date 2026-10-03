@@ -19,6 +19,7 @@ import 'package:lifelight/domain/conversation/entities/conversation_detail.dart'
 import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_stream_event.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_transit.dart';
 import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
 import 'package:lifelight/domain/conversation/entities/pending_conversation_message.dart';
 import 'package:lifelight/domain/conversation/entities/send_message_input.dart';
@@ -49,6 +50,7 @@ class ConversationDetailBloc
   ]) : super(const ConversationDetailState()) {
     on<ConversationDetailStarted>(_onStarted);
     on<ConversationDetailDraftStarted>(_onDraftStarted);
+    on<ConversationDetailQuoteDismissed>(_onQuoteDismissed);
     on<ConversationDetailReconcileRequested>(_onReconcileRequested);
     on<ConversationDetailOlderMessagesRequested>(_onOlderMessagesRequested);
     on<ConversationDetailMessageSubmitted>(_onMessageSubmitted);
@@ -89,6 +91,10 @@ class ConversationDetailBloc
   String? _retryableMessage;
   String? _retryableClientMessageId;
 
+  /// The quote the retryable message was first sent with, so a retry
+  /// resends the same question under the same client id.
+  String? _retryableQuote;
+
   /// When a send returns 409, the command may already have been accepted.
   /// Keep the optimistic row visible until an authoritative snapshot succeeds.
   String? _clearPendingAfterSnapshotClientMessageId;
@@ -120,7 +126,21 @@ class ConversationDetailBloc
     Emitter<ConversationDetailState> emit,
   ) {
     // No Conversation exists yet: the first submit creates it in place.
-    emit(state.copyWith(isDraft: true, status: AppBlocStatus.success));
+    emit(
+      state.copyWith(
+        isDraft: true,
+        status: AppBlocStatus.success,
+        transit: event.transit,
+        draftQuote: event.quote,
+      ),
+    );
+  }
+
+  void _onQuoteDismissed(
+    ConversationDetailQuoteDismissed event,
+    Emitter<ConversationDetailState> emit,
+  ) {
+    emit(state.copyWith(draftQuote: null));
   }
 
   Future<void> _onStarted(
@@ -133,6 +153,7 @@ class ConversationDetailBloc
     _reconnectAttempt = 0;
     _retryableMessage = null;
     _retryableClientMessageId = null;
+    _retryableQuote = null;
     _clearPendingAfterSnapshotClientMessageId = null;
     await _loadRoute(
       emit,
@@ -376,8 +397,13 @@ class ConversationDetailBloc
     // A draft route has no Conversation yet: the first submit creates one.
     if (conversationId == null && !state.isDraft) return;
 
+    // Only the question that creates the conversation quotes a passage.
+    final quote = conversationId == null ? state.draftQuote : null;
+
     final canReuse =
-        _retryableMessage == message && _retryableClientMessageId != null;
+        _retryableMessage == message &&
+        _retryableQuote == quote &&
+        _retryableClientMessageId != null;
 
     final clientMessageId = canReuse
         ? _retryableClientMessageId!
@@ -389,11 +415,13 @@ class ConversationDetailBloc
 
     _retryableMessage = message;
     _retryableClientMessageId = clientMessageId;
+    _retryableQuote = quote;
 
     final pendingUserMessage = PendingConversationMessage(
       clientMessageId: clientMessageId,
       content: message,
       createdAt: DateTime.now(),
+      quote: quote,
     );
 
     // Optimistic UI:
@@ -424,6 +452,8 @@ class ConversationDetailBloc
                 readingLength: user?.readingLength ?? ReadingDepthEnum.brief,
                 currentLatitude: coordinate?.latitude,
                 currentLongitude: coordinate?.longitude,
+                transit: state.transit,
+                quote: quote,
               ),
             )
           : await _repository.sendMessage(
@@ -440,12 +470,14 @@ class ConversationDetailBloc
 
       _retryableMessage = null;
       _retryableClientMessageId = null;
+      _retryableQuote = null;
       _clearPendingAfterSnapshotClientMessageId = null;
 
       final seed = ConversationAcceptedSeed.fromResult(
         result: result,
         clientMessageId: clientMessageId,
         userMessage: message,
+        userQuote: quote,
       );
 
       // The accepted draft continues on this same route: adopt the server id
@@ -467,6 +499,7 @@ class ConversationDetailBloc
           nonBlockingError: null,
           pendingUserMessage: null,
           acceptedSeed: seed,
+          draftQuote: null,
         ),
       );
 

@@ -308,7 +308,8 @@ mixin _$ConversationDetail {
  ConversationMessagePage get messages;/// Timestamp of the latest persisted message.
  DateTime get lastMessageAt;/// Server-created Conversation timestamp.
  DateTime get createdAt;/// Timestamp at which the user last viewed the Conversation.
- DateTime? get lastReadAt;
+ DateTime? get lastReadAt;/// The Home transit the conversation was started from, if any.
+ ConversationTransit? get transit;
 /// Create a copy of ConversationDetail
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -320,20 +321,20 @@ $ConversationDetailCopyWith<ConversationDetail> get copyWith => _$ConversationDe
 @override
 bool operator ==(Object other) {
   final _this = this as ConversationDetail;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationDetail&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.settings, _this.settings) || other.settings == _this.settings)&&(identical(other.messages, _this.messages) || other.messages == _this.messages)&&(identical(other.lastMessageAt, _this.lastMessageAt) || other.lastMessageAt == _this.lastMessageAt)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.lastReadAt, _this.lastReadAt) || other.lastReadAt == _this.lastReadAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationDetail&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.settings, _this.settings) || other.settings == _this.settings)&&(identical(other.messages, _this.messages) || other.messages == _this.messages)&&(identical(other.lastMessageAt, _this.lastMessageAt) || other.lastMessageAt == _this.lastMessageAt)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.lastReadAt, _this.lastReadAt) || other.lastReadAt == _this.lastReadAt)&&(identical(other.transit, _this.transit) || other.transit == _this.transit));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ConversationDetail;
-  return Object.hash(runtimeType,_this.id,_this.title,_this.settings,_this.messages,_this.lastMessageAt,_this.createdAt,_this.lastReadAt);
+  return Object.hash(runtimeType,_this.id,_this.title,_this.settings,_this.messages,_this.lastMessageAt,_this.createdAt,_this.lastReadAt,_this.transit);
 }
 
 @override
 String toString() {
   final _this = this as ConversationDetail;
-  return 'ConversationDetail(id: ${_this.id}, title: ${_this.title}, settings: ${_this.settings}, messages: ${_this.messages}, lastMessageAt: ${_this.lastMessageAt}, createdAt: ${_this.createdAt}, lastReadAt: ${_this.lastReadAt})';
+  return 'ConversationDetail(id: ${_this.id}, title: ${_this.title}, settings: ${_this.settings}, messages: ${_this.messages}, lastMessageAt: ${_this.lastMessageAt}, createdAt: ${_this.createdAt}, lastReadAt: ${_this.lastReadAt}, transit: ${_this.transit})';
 }
 
 
@@ -344,11 +345,11 @@ abstract mixin class $ConversationDetailCopyWith<$Res>  {
   factory $ConversationDetailCopyWith(ConversationDetail value, $Res Function(ConversationDetail) _then) = _$ConversationDetailCopyWithImpl;
 @useResult
 $Res call({
- String id, String title, ConversationSettings settings, ConversationMessagePage messages, DateTime lastMessageAt, DateTime createdAt, DateTime? lastReadAt
+ String id, String title, ConversationSettings settings, ConversationMessagePage messages, DateTime lastMessageAt, DateTime createdAt, DateTime? lastReadAt, ConversationTransit? transit
 });
 
 
-$ConversationSettingsCopyWith<$Res> get settings;$ConversationMessagePageCopyWith<$Res> get messages;
+$ConversationSettingsCopyWith<$Res> get settings;$ConversationMessagePageCopyWith<$Res> get messages;$ConversationTransitCopyWith<$Res>? get transit;
 
 }
 /// @nodoc
@@ -361,7 +362,7 @@ class _$ConversationDetailCopyWithImpl<$Res>
 
 /// Create a copy of ConversationDetail
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? settings = null,Object? messages = null,Object? lastMessageAt = null,Object? createdAt = null,Object? lastReadAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? settings = null,Object? messages = null,Object? lastMessageAt = null,Object? createdAt = null,Object? lastReadAt = freezed,Object? transit = freezed,}) {
   return _then(ConversationDetail(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -370,7 +371,8 @@ as ConversationSettings,messages: null == messages ? _self.messages : messages /
 as ConversationMessagePage,lastMessageAt: null == lastMessageAt ? _self.lastMessageAt : lastMessageAt // ignore: cast_nullable_to_non_nullable
 as DateTime,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,lastReadAt: freezed == lastReadAt ? _self.lastReadAt : lastReadAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,transit: freezed == transit ? _self.transit : transit // ignore: cast_nullable_to_non_nullable
+as ConversationTransit?,
   ));
 }
 /// Create a copy of ConversationDetail
@@ -390,6 +392,18 @@ $ConversationMessagePageCopyWith<$Res> get messages {
   
   return $ConversationMessagePageCopyWith<$Res>(_self.messages, (value) {
     return _then(_self.copyWith(messages: value));
+  });
+}/// Create a copy of ConversationDetail
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ConversationTransitCopyWith<$Res>? get transit {
+    if (_self.transit == null) {
+    return null;
+  }
+
+  return $ConversationTransitCopyWith<$Res>(_self.transit!, (value) {
+    return _then(_self.copyWith(transit: value));
   });
 }
 }
@@ -473,10 +487,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  ConversationSettings settings,  ConversationMessagePage messages,  DateTime lastMessageAt,  DateTime createdAt,  DateTime? lastReadAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  ConversationSettings settings,  ConversationMessagePage messages,  DateTime lastMessageAt,  DateTime createdAt,  DateTime? lastReadAt,  ConversationTransit? transit)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ConversationDetail() when $default != null:
-return $default(_that.id,_that.title,_that.settings,_that.messages,_that.lastMessageAt,_that.createdAt,_that.lastReadAt);case _:
+return $default(_that.id,_that.title,_that.settings,_that.messages,_that.lastMessageAt,_that.createdAt,_that.lastReadAt,_that.transit);case _:
   return orElse();
 
 }
@@ -494,10 +508,10 @@ return $default(_that.id,_that.title,_that.settings,_that.messages,_that.lastMes
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  ConversationSettings settings,  ConversationMessagePage messages,  DateTime lastMessageAt,  DateTime createdAt,  DateTime? lastReadAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  ConversationSettings settings,  ConversationMessagePage messages,  DateTime lastMessageAt,  DateTime createdAt,  DateTime? lastReadAt,  ConversationTransit? transit)  $default,) {final _that = this;
 switch (_that) {
 case _ConversationDetail():
-return $default(_that.id,_that.title,_that.settings,_that.messages,_that.lastMessageAt,_that.createdAt,_that.lastReadAt);case _:
+return $default(_that.id,_that.title,_that.settings,_that.messages,_that.lastMessageAt,_that.createdAt,_that.lastReadAt,_that.transit);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -514,10 +528,10 @@ return $default(_that.id,_that.title,_that.settings,_that.messages,_that.lastMes
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  ConversationSettings settings,  ConversationMessagePage messages,  DateTime lastMessageAt,  DateTime createdAt,  DateTime? lastReadAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  ConversationSettings settings,  ConversationMessagePage messages,  DateTime lastMessageAt,  DateTime createdAt,  DateTime? lastReadAt,  ConversationTransit? transit)?  $default,) {final _that = this;
 switch (_that) {
 case _ConversationDetail() when $default != null:
-return $default(_that.id,_that.title,_that.settings,_that.messages,_that.lastMessageAt,_that.createdAt,_that.lastReadAt);case _:
+return $default(_that.id,_that.title,_that.settings,_that.messages,_that.lastMessageAt,_that.createdAt,_that.lastReadAt,_that.transit);case _:
   return null;
 
 }
@@ -529,7 +543,7 @@ return $default(_that.id,_that.title,_that.settings,_that.messages,_that.lastMes
 
 
 class _ConversationDetail implements ConversationDetail {
-  const _ConversationDetail({required this.id, required this.title, required this.settings, required this.messages, required this.lastMessageAt, required this.createdAt, this.lastReadAt});
+  const _ConversationDetail({required this.id, required this.title, required this.settings, required this.messages, required this.lastMessageAt, required this.createdAt, this.lastReadAt, this.transit});
   
 
 /// Stable backend conversation identifier.
@@ -546,6 +560,8 @@ class _ConversationDetail implements ConversationDetail {
 @override final  DateTime createdAt;
 /// Timestamp at which the user last viewed the Conversation.
 @override final  DateTime? lastReadAt;
+/// The Home transit the conversation was started from, if any.
+@override final  ConversationTransit? transit;
 
 /// Create a copy of ConversationDetail
 /// with the given fields replaced by the non-null parameter values.
@@ -557,18 +573,18 @@ _$ConversationDetailCopyWith<_ConversationDetail> get copyWith => __$Conversatio
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationDetail&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.settings, settings) || other.settings == settings)&&(identical(other.messages, messages) || other.messages == messages)&&(identical(other.lastMessageAt, lastMessageAt) || other.lastMessageAt == lastMessageAt)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.lastReadAt, lastReadAt) || other.lastReadAt == lastReadAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationDetail&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.settings, settings) || other.settings == settings)&&(identical(other.messages, messages) || other.messages == messages)&&(identical(other.lastMessageAt, lastMessageAt) || other.lastMessageAt == lastMessageAt)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.lastReadAt, lastReadAt) || other.lastReadAt == lastReadAt)&&(identical(other.transit, transit) || other.transit == transit));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,title,settings,messages,lastMessageAt,createdAt,lastReadAt);
+    return Object.hash(runtimeType,id,title,settings,messages,lastMessageAt,createdAt,lastReadAt,transit);
 }
 
 @override
 String toString() {
-    return 'ConversationDetail(id: $id, title: $title, settings: $settings, messages: $messages, lastMessageAt: $lastMessageAt, createdAt: $createdAt, lastReadAt: $lastReadAt)';
+    return 'ConversationDetail(id: $id, title: $title, settings: $settings, messages: $messages, lastMessageAt: $lastMessageAt, createdAt: $createdAt, lastReadAt: $lastReadAt, transit: $transit)';
 }
 
 
@@ -579,11 +595,11 @@ abstract mixin class _$ConversationDetailCopyWith<$Res> implements $Conversation
   factory _$ConversationDetailCopyWith(_ConversationDetail value, $Res Function(_ConversationDetail) _then) = __$ConversationDetailCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String title, ConversationSettings settings, ConversationMessagePage messages, DateTime lastMessageAt, DateTime createdAt, DateTime? lastReadAt
+ String id, String title, ConversationSettings settings, ConversationMessagePage messages, DateTime lastMessageAt, DateTime createdAt, DateTime? lastReadAt, ConversationTransit? transit
 });
 
 
-@override $ConversationSettingsCopyWith<$Res> get settings;@override $ConversationMessagePageCopyWith<$Res> get messages;
+@override $ConversationSettingsCopyWith<$Res> get settings;@override $ConversationMessagePageCopyWith<$Res> get messages;@override $ConversationTransitCopyWith<$Res>? get transit;
 
 }
 /// @nodoc
@@ -596,7 +612,7 @@ class __$ConversationDetailCopyWithImpl<$Res>
 
 /// Create a copy of ConversationDetail
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? settings = null,Object? messages = null,Object? lastMessageAt = null,Object? createdAt = null,Object? lastReadAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? settings = null,Object? messages = null,Object? lastMessageAt = null,Object? createdAt = null,Object? lastReadAt = freezed,Object? transit = freezed,}) {
   return _then(_ConversationDetail(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -605,7 +621,8 @@ as ConversationSettings,messages: null == messages ? _self.messages : messages /
 as ConversationMessagePage,lastMessageAt: null == lastMessageAt ? _self.lastMessageAt : lastMessageAt // ignore: cast_nullable_to_non_nullable
 as DateTime,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,lastReadAt: freezed == lastReadAt ? _self.lastReadAt : lastReadAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,transit: freezed == transit ? _self.transit : transit // ignore: cast_nullable_to_non_nullable
+as ConversationTransit?,
   ));
 }
 
@@ -626,6 +643,18 @@ $ConversationMessagePageCopyWith<$Res> get messages {
   
   return $ConversationMessagePageCopyWith<$Res>(_self.messages, (value) {
     return _then(_self.copyWith(messages: value));
+  });
+}/// Create a copy of ConversationDetail
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ConversationTransitCopyWith<$Res>? get transit {
+    if (_self.transit == null) {
+    return null;
+  }
+
+  return $ConversationTransitCopyWith<$Res>(_self.transit!, (value) {
+    return _then(_self.copyWith(transit: value));
   });
 }
 }

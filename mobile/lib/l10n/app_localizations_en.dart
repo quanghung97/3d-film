@@ -37,6 +37,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTransitOverviewTitle => 'Transit overview';
 
   @override
+  String get homeTransitOrbitLabel => 'Transit timeline';
+
+  @override
+  String get homeTransitOrbitViewDetail => 'View detail';
+
+  @override
+  String get homeTransitOrbitAsk => 'Ask about this transit';
+
+  @override
+  String get homeTransitOrbitDetailPeriod => 'Period';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String homeTransitOrbitActiveIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Active next $count days',
+      one: 'Active next 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeTransitOrbitActiveAt(String time) {
+    return 'Active at $time';
+  }
+
+  @override
+  String get homeTransitOrbitDetailAskPriest => 'Ask the Priest';
+
+  @override
   String homeTransitTitle(String planet, String position) {
     return '$planet in $position';
   }
@@ -1894,6 +1928,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get conversationComposePlaceholder => 'Enter your question...';
+
+  @override
+  String get conversationComposeQuoteLabel => 'Asking the Priest';
+
+  @override
+  String get conversationComposeQuoteDismiss => 'Remove quote';
+
+  @override
+  String conversationDetailQuoteSemantics(String quote) {
+    return 'Quoted: $quote';
+  }
 
   @override
   String get conversationListErrorTitle => 'Unable to load conversations.';

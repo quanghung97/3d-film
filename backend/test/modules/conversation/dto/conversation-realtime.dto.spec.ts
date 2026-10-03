@@ -1,15 +1,20 @@
 // @ts-nocheck
 import { ValidationPipe } from '@nestjs/common';
+import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 
 import {
+  ConversationTransitDto,
   CreateConversationDto,
   CreateMessageDto,
   ConversationDetailQueryDto,
   ReportMessageDto,
   StreamEventsQueryDto,
 } from '@/modules/conversation/dto';
-import { CONVERSATION_QUESTION_MAX } from '@/modules/conversation/constants';
+import {
+  CONVERSATION_QUESTION_MAX,
+  CONVERSATION_QUOTE_MAX,
+} from '@/modules/conversation/constants';
 import {
   ConversationMode,
   ConversationPersonaId,
@@ -152,5 +157,160 @@ describe('Conversation realtime DTO validation', () => {
         },
       ),
     ).rejects.toBeDefined();
+  });
+});
+
+const TRANSIT = {
+  eventId: 'evt-mars-leo-20261005',
+  title: 'Mars enters Leo',
+  planet: 'Mars',
+  occursAt: '2026-10-05T03:12:00Z',
+  description: 'Mars brings **drive** to your creative house.',
+};
+const QUOTE = 'Mars brings drive to your creative house.';
+
+function transitBody(overrides: object = {}) {
+  return {
+    ...validConversationDto(),
+    transit: { ...TRANSIT },
+    quote: QUOTE,
+    ...overrides,
+  };
+}
+
+/** Validates like the global pipe does: transform, then whitelist nested objects. */
+async function bodyErrorsFor(
+  body: object,
+  metatype = CreateConversationDto,
+): Promise<string[]> {
+  const errors = await validate(plainToInstance(metatype, body), {
+    whitelist: true,
+    forbidNonWhitelisted: true,
+  });
+  return constraintPaths(errors);
+}
+
+/** Flattens nested errors to `path:constraint`, e.g. `transit.title:maxLength`. */
+function constraintPaths(errors: any[], parent = ''): string[] {
+  return errors.flatMap((error) => {
+    const path = parent ? `${parent}.${error.property}` : error.property;
+    return [
+      ...Object.keys(error.constraints ?? {}).map(
+        (constraint) => `${path}:${constraint}`,
+      ),
+      ...constraintPaths(error.children ?? [], path),
+    ];
+  });
+}
+
+describe('Conversation transit and quote DTO validation', () => {
+  const pipe = new ValidationPipe({
+    whitelist: true,
+    forbidNonWhitelisted: true,
+    transform: true,
+  });
+
+  it('accepts a first turn with a transit snapshot and a quote, and a transit without description or quote', async () => {
+    expect(await bodyErrorsFor(transitBody())).toEqual([]);
+
+    const { description: _description, ...withoutDescription } = TRANSIT;
+    expect(
+      await bodyErrorsFor(
+        transitBody({ transit: withoutDescription, quote: undefined }),
+      ),
+    ).toEqual([]);
+
+    const transformed = await pipe.transform(transitBody(), {
+      type: 'body',
+      metatype: CreateConversationDto,
+    });
+    expect(transformed.transit).toBeInstanceOf(ConversationTransitDto);
+    expect(transformed.transit).toEqual(TRANSIT);
+    expect(transformed.quote).toBe(QUOTE);
+  });
+
+  it('rejects a blank or overlong quote', async () => {
+    expect(await bodyErrorsFor(transitBody({ quote: '' }))).toContain(
+      'quote:matches',
+    );
+    expect(await bodyErrorsFor(transitBody({ quote: '  \n\t' }))).toContain(
+      'quote:matches',
+    );
+    expect(
+      await bodyErrorsFor(
+        transitBody({ quote: 'x'.repeat(CONVERSATION_QUOTE_MAX + 1) }),
+      ),
+    ).toEqual(['quote:maxLength']);
+    expect(
+      await bodyErrorsFor(
+        transitBody({ quote: 'x'.repeat(CONVERSATION_QUOTE_MAX) }),
+      ),
+    ).toEqual([]);
+  });
+
+  it('rejects a blank or overlong transit title and the other transit limits', async () => {
+    expect(
+      await bodyErrorsFor(
+        transitBody({ transit: { ...TRANSIT, title: 'x'.repeat(201) } }),
+      ),
+    ).toEqual(['transit.title:maxLength']);
+    expect(
+      await bodyErrorsFor(transitBody({ transit: { ...TRANSIT, title: ' ' } })),
+    ).toContain('transit.title:matches');
+    expect(
+      await bodyErrorsFor(
+        transitBody({ transit: { ...TRANSIT, eventId: 'x'.repeat(129) } }),
+      ),
+    ).toEqual(['transit.eventId:maxLength']);
+    expect(
+      await bodyErrorsFor(
+        transitBody({ transit: { ...TRANSIT, planet: 'x'.repeat(33) } }),
+      ),
+    ).toEqual(['transit.planet:maxLength']);
+    expect(
+      await bodyErrorsFor(
+        transitBody({ transit: { ...TRANSIT, description: 'x'.repeat(4001) } }),
+      ),
+    ).toEqual(['transit.description:maxLength']);
+    expect(
+      await bodyErrorsFor(
+        transitBody({ transit: { ...TRANSIT, occursAt: 'next Tuesday' } }),
+      ),
+    ).toEqual(['transit.occursAt:isIso8601']);
+  });
+
+  it('rejects an unknown key inside transit', async () => {
+    const body = transitBody({ transit: { ...TRANSIT, mood: 'fiery' } });
+
+    expect(await bodyErrorsFor(body)).toEqual([
+      'transit.mood:whitelistValidation',
+    ]);
+    await expect(
+      pipe.transform(body, { type: 'body', metatype: CreateConversationDto }),
+    ).rejects.toBeDefined();
+  });
+
+  it('rejects a transit missing a required field, or one that is not an object', async () => {
+    for (const field of ['eventId', 'title', 'planet', 'occursAt']) {
+      const { [field]: _omitted, ...transit } = TRANSIT;
+      const codes = await bodyErrorsFor(transitBody({ transit }));
+      expect(codes.length).toBeGreaterThan(0);
+      expect(codes.every((code) => code.startsWith(`transit.${field}:`))).toBe(
+        true,
+      );
+    }
+
+    expect(await bodyErrorsFor(transitBody({ transit: [] }))).toContain(
+      'transit:isObject',
+    );
+  });
+
+  it('keeps follow-ups free of transit and quote', async () => {
+    expect(
+      await bodyErrorsFor(
+        { clientMessageId: UUID, message: 'And next?', quote: QUOTE },
+        CreateMessageDto,
+      ),
+    ).toEqual(['quote:whitelistValidation']);
   });
 });

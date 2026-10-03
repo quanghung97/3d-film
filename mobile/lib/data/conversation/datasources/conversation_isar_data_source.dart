@@ -1,6 +1,7 @@
 import 'package:isar_community/isar.dart';
 import 'package:lifelight/core/storage/conversation_cache_cipher.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/data/conversation/datasources/conversation_list_local_data_source.dart';
 import 'package:lifelight/data/conversation/models/local/conversation_cache_record.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
@@ -11,6 +12,7 @@ import 'package:lifelight/domain/conversation/entities/conversation_message.dart
 import 'package:lifelight/domain/conversation/entities/conversation_message_page.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_persona.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_transit.dart';
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 
 /// Isar-backed owner-scoped Conversation cache.
@@ -395,6 +397,7 @@ final class ConversationIsarDataSource implements IConversationCache {
             lastMessageAt: _required(record.lastMessageAt, 'lastMessageAt'),
             lastReadAt: record.detailLastReadAt,
             createdAt: _required(record.createdAt, 'createdAt'),
+            transit: _transitFromRecord(record),
           )
         : null;
     return ConversationCacheEntry(
@@ -453,6 +456,11 @@ final class ConversationIsarDataSource implements IConversationCache {
       ..detailCurrentLatitude = detail?.settings.currentLatitude
       ..detailCurrentLongitude = detail?.settings.currentLongitude
       ..detailLastReadAt = detail?.lastReadAt
+      ..detailTransitEventId = detail?.transit?.eventId
+      ..detailTransitTitle = detail?.transit?.title
+      ..detailTransitPlanet = detail?.transit?.planet.wireValue
+      ..detailTransitOccursAt = detail?.transit?.occursAt.toUtc()
+      ..detailTransitDescription = detail?.transit?.description
       ..olderCursor = entry.olderCursor
       ..hasOlderMessages = entry.hasOlderMessages
       ..messages = await Future.wait(
@@ -481,7 +489,8 @@ final class ConversationIsarDataSource implements IConversationCache {
     ..replyToMessageId = message.replyToMessageId
     ..clientMessageId = message.clientMessageId
     ..createdAt = message.createdAt.toUtc()
-    ..latestEventSequence = message.latestEventSequence;
+    ..latestEventSequence = message.latestEventSequence
+    ..quote = await _encryptNullable(ownerUserId, message.quote);
 
   Future<ConversationMessage> _messageFromRecord(
     ConversationCacheMessageRecord message,
@@ -500,6 +509,12 @@ final class ConversationIsarDataSource implements IConversationCache {
     clientMessageId: message.clientMessageId,
     createdAt: _required(message.createdAt, 'message.createdAt'),
     latestEventSequence: message.latestEventSequence,
+    quote: message.quote == null
+        ? null
+        : await _decryptSensitive(
+            ownerUserId: ownerUserId,
+            value: message.quote!,
+          ),
   );
 
   Future<ConversationAcceptedSeedRecord> _seedToRecord(
@@ -515,7 +530,8 @@ final class ConversationIsarDataSource implements IConversationCache {
       plaintext: seed.userMessage,
     )
     ..generationStatus = _generationStatusName(seed.generationStatus)
-    ..latestEventSequence = seed.latestEventSequence;
+    ..latestEventSequence = seed.latestEventSequence
+    ..userQuote = await _encryptNullable(ownerUserId, seed.userQuote);
 
   Future<ConversationAcceptedSeed> _seedFromRecord(
     ConversationAcceptedSeedRecord seed,
@@ -531,6 +547,12 @@ final class ConversationIsarDataSource implements IConversationCache {
     ),
     generationStatus: _generationStatus(seed.generationStatus),
     latestEventSequence: seed.latestEventSequence,
+    userQuote: seed.userQuote == null
+        ? null
+        : await _decryptSensitive(
+            ownerUserId: ownerUserId,
+            value: seed.userQuote!,
+          ),
   );
 
   int _compareEntries(
@@ -609,6 +631,27 @@ final class ConversationIsarDataSource implements IConversationCache {
     ConversationMessageStatus.completed => 'completed',
     ConversationMessageStatus.failed => 'failed',
   };
+
+  /// The cached transit, or null when the conversation has none. A record
+  /// missing part of it is corrupt, like any other required detail field.
+  ConversationTransit? _transitFromRecord(ConversationCacheRecord record) {
+    final eventId = record.detailTransitEventId;
+    if (eventId == null) return null;
+    final planet = _required(record.detailTransitPlanet, 'detailTransitPlanet');
+    return ConversationTransit(
+      eventId: eventId,
+      title: _required(record.detailTransitTitle, 'detailTransitTitle'),
+      planet: AstrologyPlanet.values.firstWhere(
+        (value) => value.wireValue == planet,
+        orElse: () => AstrologyPlanet.unknown,
+      ),
+      occursAt: _required(
+        record.detailTransitOccursAt,
+        'detailTransitOccursAt',
+      ).toUtc(),
+      description: record.detailTransitDescription,
+    );
+  }
 
   Future<String?> _encryptNullable(String ownerUserId, String? value) async =>
       value == null

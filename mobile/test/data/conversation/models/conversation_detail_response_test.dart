@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/conversation/models/responses/conversation_detail_response.dart';
 import 'package:lifelight/data/conversation/models/responses/conversation_message_response.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_language.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_persona.dart';
@@ -126,6 +127,59 @@ void main() {
     expect(
       () => ConversationMessageResponse.fromJson(json),
       throwsA(isA<Error>()),
+    );
+  });
+  test('maps the transit a conversation was started from', () {
+    final entity = ConversationDetailResponse.fromJson({
+      ..._detailJson(),
+      'transit': {
+        'eventId': 'evt-mars-leo',
+        'title': 'A changing rhythm around marriage',
+        'planet': 'Mars',
+        'occursAt': '2026-03-12T02:41:00.000Z',
+        'description': 'Mars enters Leo.',
+      },
+    }).toEntity();
+
+    final transit = entity.transit!;
+    expect(transit.eventId, 'evt-mars-leo');
+    expect(transit.title, 'A changing rhythm around marriage');
+    expect(transit.planet, AstrologyPlanet.mars);
+    expect(transit.occursAt, DateTime.utc(2026, 3, 12, 2, 41));
+    expect(transit.description, 'Mars enters Leo.');
+  });
+
+  test('has no transit for an ordinary conversation', () {
+    expect(
+      ConversationDetailResponse.fromJson(_detailJson()).toEntity().transit,
+      isNull,
+    );
+    expect(
+      ConversationDetailResponse.fromJson({
+        ..._detailJson(),
+        'transit': null,
+      }).toEntity().transit,
+      isNull,
+    );
+  });
+
+  test('maps the passage a user message quotes', () {
+    final message = ConversationMessageResponse.fromJson({
+      ..._messageJson(),
+      'id': 'user-message-1',
+      'role': 'user',
+      'content': 'Is this a good time to start?',
+      'status': 'completed',
+      'isComplete': true,
+      'failureCode': null,
+      'replyToMessageId': null,
+      'quote': 'Năng lượng của Sao Hỏa',
+    }).toEntity();
+
+    expect(message.quote, 'Năng lượng của Sao Hỏa');
+    expect(
+      ConversationMessageResponse.fromJson(_messageJson()).toEntity().quote,
+      isNull,
     );
   });
 }

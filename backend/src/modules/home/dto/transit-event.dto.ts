@@ -74,6 +74,13 @@ export class TransitEventDto {
   mansionQuarter?: number;
 
   @ApiPropertyOptional({
+    example: 'A changing rhythm around marriage',
+    description:
+      'Partner-provided editorial headline; absent until the partner sends one',
+  })
+  title?: string;
+
+  @ApiPropertyOptional({
     example: '### Transit\n\nA **Markdown** description of this event.',
     description: 'Partner-provided Markdown description of the transit',
   })

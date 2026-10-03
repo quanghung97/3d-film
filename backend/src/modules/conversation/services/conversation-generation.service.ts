@@ -11,7 +11,10 @@ import { JournalEntry } from '@/modules/journal/entities/journal-entry.entity';
 import { User } from '@/modules/users/entities/user.entity';
 import { VedicGrpcClient } from '@/modules/vedic/services/vedic-grpc-client.service';
 
-import { CONVERSATION_MEMORY_WINDOW_DAYS } from '../constants';
+import {
+  CONVERSATION_MEMORY_WINDOW_DAYS,
+  CONVERSATION_TRANSIT_DESCRIPTION_CONTEXT_MAX,
+} from '../constants';
 import { Conversation } from '../entities/conversation.entity';
 import { Message } from '../entities/message.entity';
 import { StreamEvent } from '../entities/stream-event.entity';
@@ -21,6 +24,7 @@ import {
   MessageQuotaState,
   StreamEventKind,
 } from '../enums';
+import type { ConversationTransit } from '../interfaces';
 
 /** Wire type consumed by the generation job. */
 export type ConversationGenerateReplyCommand = { assistantMessageId: string };
@@ -58,6 +62,7 @@ type MessageRecord = {
   role?: MessageRole;
   ordinal?: number;
   content?: string | null;
+  quote?: string | null;
   status?: MessageStatus;
   replyToMessageId?: string | null;
   quotaState?: MessageQuotaState | null;
@@ -81,6 +86,7 @@ type ConversationRecord = {
   language?: string | null;
   currentLatitude?: number | null;
   currentLongitude?: number | null;
+  transitContext?: ConversationTransit | null;
   [key: string]: unknown;
 };
 
@@ -352,7 +358,15 @@ export class ConversationGenerationService {
       assistant,
     );
     const memory = await this.buildMemoryContext(em, user);
-    const prefix = [memory, localContext].filter(Boolean).join('\n\n');
+    // The quote frames only the question it was sent with, so it goes last.
+    const prefix = [
+      memory,
+      this.buildTransitContext(conversation.transitContext),
+      localContext,
+      this.buildQuoteContext(userMessage.quote),
+    ]
+      .filter(Boolean)
+      .join('\n\n');
     const message = prefix
       ? `${prefix}\n\n${userMessage.content ?? ''}`
       : (userMessage.content ?? '');
@@ -424,11 +438,44 @@ export class ConversationGenerationService {
     )) as unknown as MessageRecord[];
     if (rows.length === 0) return undefined;
     return `Earlier completed conversation turns:\n${rows
-      .map(
-        (row) =>
-          `- ${row.role === ROLE_USER ? 'Q' : 'A'}: ${row.content ?? ''}`,
-      )
+      .map((row) => {
+        const quoted = row.quote ? ` (quoting "${row.quote}")` : '';
+        return `- ${row.role === ROLE_USER ? 'Q' : 'A'}${quoted}: ${row.content ?? ''}`;
+      })
       .join('\n')}`;
+  }
+
+  /** Every turn of a conversation asked from a transit keeps the transit. */
+  private buildTransitContext(
+    transit: ConversationTransit | null | undefined,
+  ): string | undefined {
+    if (!transit) return undefined;
+    const lines = [
+      'This conversation was started from a transit:',
+      `- Title: ${transit.title}`,
+      `- Planet: ${transit.planet}`,
+      `- Occurs at: ${transit.occursAt}`,
+    ];
+    const reading = transit.description?.trim();
+    if (reading) {
+      // Cut by code point: a split surrogate pair is invalid UTF-8 on gRPC.
+      const chars = Array.from(reading);
+      const max = CONVERSATION_TRANSIT_DESCRIPTION_CONTEXT_MAX;
+      lines.push(
+        `- Reading: ${
+          chars.length <= max ? reading : `${chars.slice(0, max - 1).join('')}…`
+        }`,
+      );
+    }
+    return lines.join('\n');
+  }
+
+  private buildQuoteContext(
+    quote: string | null | undefined,
+  ): string | undefined {
+    return quote
+      ? `The question below is about this passage the user quoted:\n"${quote}"`
+      : undefined;
   }
 
   /** Retains the existing 30-day opted-in journal/life-event memory behavior. */

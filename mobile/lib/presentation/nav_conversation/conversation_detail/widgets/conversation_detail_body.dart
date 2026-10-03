@@ -17,6 +17,8 @@ import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_connection_banner.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_detail_error_state.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_message_list.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_compose/widgets/conversation_compose_input_bar.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_transit_card.dart';
 
 /// Background, header, and transcript for a populated Conversation route.
 class ConversationDetailBody extends StatelessWidget {
@@ -75,6 +77,15 @@ class ConversationDetailBody extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: 20.w),
                 child: AskPriestAppBar(onBack: () => context.pop()),
               ),
+              //* Transit Section: the Home transit the conversation was
+              //* asked from.
+              if (state.conversation?.transit ?? state.transit
+                  case final transit?)
+                Padding(
+                  // The transcript below starts with its own 12px inset.
+                  padding: EdgeInsets.fromLTRB(16.r, 12.r, 16.r, 0),
+                  child: ConversationTransitCard(transit: transit),
+                ),
               Expanded(
                 child: _ConversationDetailContent(
                   state: state,
@@ -88,6 +99,9 @@ class ConversationDetailBody extends StatelessWidget {
                 ),
               ),
               AppConstants.intputBarHeight.verticalSpace,
+              // The composer grows by the quote it carries.
+              if (state.draftQuote != null)
+                SizedBox(height: ConversationComposeInputBar.quoteHeaderExtent),
             ],
           ),
         ),
@@ -122,7 +136,11 @@ class _ConversationDetailContent extends StatelessWidget {
     if (state.conversation == null &&
         state.acceptedSeed == null &&
         state.pendingUserMessage == null) {
-      // An unsent draft has nothing to load: invite the first question instead.
+      // An unsent draft has nothing to load: invite the first question
+      // instead — unless it is asked from a transit, whose card says enough.
+      if (state.isDraft && state.transit != null) {
+        return const SizedBox.shrink();
+      }
       if (state.isDraft) {
         final l10n = AppLocalizations.of(context)!;
         return Container(

@@ -16,6 +16,7 @@ import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
@@ -27,6 +28,7 @@ import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_persona.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_stream_event.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_transit.dart';
 import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
 import 'package:lifelight/domain/conversation/entities/send_message_input.dart';
 import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
@@ -362,6 +364,148 @@ void main() {
       await tester.pump(const Duration(seconds: 3));
     },
   );
+
+  group('asked from a transit', () {
+    final transit = ConversationTransit(
+      eventId: 'evt-mars-leo',
+      title: 'A changing rhythm around marriage',
+      planet: AstrologyPlanet.mars,
+      occursAt: DateTime(2026, 3, 12, 9, 41),
+      description: 'North Node moves into another quarter of its mansion.',
+    );
+    const quote = 'Năng lượng của Sao Hỏa thúc đẩy chúng ta hành động';
+
+    testWidgets('shows the transit card instead of the empty state', (
+      tester,
+    ) async {
+      _setViewport(tester);
+      final bloc = _bloc(_Repository(_detail(messages: [_message('a')])));
+      addTearDown(bloc.close);
+
+      await tester.pumpWidget(_harness(bloc));
+      bloc.add(ConversationDetailEvent.draftStarted(transit: transit));
+      await _settle(tester);
+
+      expect(find.byKey(ConversationDetailKey.transitCard), findsOneWidget);
+      expect(_text(tester, ConversationDetailKey.transitCardMonth), 'Mar');
+      expect(_text(tester, ConversationDetailKey.transitCardDay), '12');
+      expect(
+        _text(tester, ConversationDetailKey.transitCardTitle),
+        transit.title,
+      );
+      expect(
+        _text(tester, ConversationDetailKey.transitCardDescription),
+        transit.description,
+      );
+      expect(find.byKey(ConversationComposeKey.content), findsNothing);
+      expect(find.byKey(ConversationComposeKey.quoteHeader), findsNothing);
+    });
+
+    testWidgets('shows the quoted passage above the composer until dropped', (
+      tester,
+    ) async {
+      _setViewport(tester);
+      final bloc = _bloc(_Repository(_detail(messages: [_message('a')])));
+      addTearDown(bloc.close);
+
+      await tester.pumpWidget(_harness(bloc));
+      bloc.add(
+        ConversationDetailEvent.draftStarted(transit: transit, quote: quote),
+      );
+      await _settle(tester);
+
+      expect(find.byKey(ConversationComposeKey.quoteHeader), findsOneWidget);
+      expect(
+        _text(tester, ConversationComposeKey.quoteLabel),
+        'Asking the Priest',
+      );
+      expect(_text(tester, ConversationComposeKey.quoteText), '“$quote”');
+
+      await tester.tap(find.byKey(ConversationComposeKey.quoteDismiss));
+      await _settle(tester);
+
+      expect(find.byKey(ConversationComposeKey.quoteHeader), findsNothing);
+      expect(bloc.state.draftQuote, isNull);
+      expect(
+        find.byKey(ConversationDetailKey.transitCard),
+        findsOneWidget,
+        reason: 'dropping the quote keeps the conversation on the transit',
+      );
+    });
+
+    testWidgets('asks with the quote and shows it on the question', (
+      tester,
+    ) async {
+      _setViewport(tester);
+      final repository = _Repository(
+        _detail(messages: [_message('assistant-1', content: 'An answer')]),
+      );
+      final bloc = _bloc(repository);
+      addTearDown(bloc.close);
+
+      await tester.pumpWidget(_harness(bloc));
+      bloc.add(
+        ConversationDetailEvent.draftStarted(transit: transit, quote: quote),
+      );
+      await _settle(tester);
+      await tester.enterText(
+        find.byKey(ConversationComposeKey.questionField),
+        'Is this a good time to start?',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(ConversationComposeKey.sendAction));
+      await tester.pump();
+
+      expect(repository.createdInputs.single.quote, quote);
+      expect(repository.createdInputs.single.transit, transit);
+      expect(find.byKey(ConversationComposeKey.quoteHeader), findsNothing);
+      await _settle(tester);
+    });
+
+    testWidgets('folds a long quote on the question and unfolds it on tap', (
+      tester,
+    ) async {
+      _setViewport(tester);
+      final question = _message(
+        'user-1',
+        role: ConversationMessageRole.user,
+        content: 'Is this a good time to start?',
+      ).copyWith(quote: quote * 3);
+      final bloc = _bloc(
+        _Repository(
+          _detail(
+            messages: [question, _message('assistant-1', createdAt: 2)],
+          ).copyWith(transit: transit),
+        ),
+      );
+      addTearDown(bloc.close);
+
+      await tester.pumpWidget(_harness(bloc));
+      bloc.add(const ConversationDetailEvent.started('conversation-1'));
+      await _settle(tester);
+
+      expect(find.byKey(ConversationDetailKey.transitCard), findsOneWidget);
+      final folded = tester.widget<Text>(
+        find.byKey(ConversationDetailKey.messageQuote('user-1')),
+      );
+      expect(folded.data, '“${quote * 3}”');
+      expect(folded.maxLines, 1);
+
+      await tester.tap(
+        find.byKey(ConversationDetailKey.messageQuoteToggle('user-1')),
+      );
+      await tester.pump();
+
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(ConversationDetailKey.messageQuote('user-1')),
+            )
+            .maxLines,
+        isNull,
+      );
+    });
+  });
 
   testWidgets('renders the compose empty state for a draft conversation', (
     tester,
@@ -885,4 +1029,9 @@ final class _Cache implements IConversationCache {
 final class _Ids implements IClientMessageIdGenerator {
   @override
   String generate() => '550e8400-e29b-41d4-a716-446655440000';
+}
+
+String? _text(WidgetTester tester, Key key) {
+  final text = tester.widget<Text>(find.byKey(key));
+  return text.data ?? text.textSpan?.toPlainText();
 }

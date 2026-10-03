@@ -26,7 +26,10 @@ mixin _$TransitEvent {
  DateTime get occursAt;/// Previous/new position values from the partner, not timestamps.
  String? get fromPosition; String? get toPosition;/// Vedic nakshatra or Western lunar-mansion ruler, if supplied.
  AstrologyPlanet? get ruler;/// Vedic pada or Western mansion quarter after the event, if supplied.
- int? get division;/// Optional Markdown description supplied by the transit feed.
+ int? get division;/// Editorial headline for the event, when the feed supplies one. The
+/// partner sends none yet, so Home falls back to naming the planet and
+/// its new position.
+ String? get title;/// Optional Markdown description supplied by the transit feed.
  String? get description;
 /// Create a copy of TransitEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -39,20 +42,20 @@ $TransitEventCopyWith<TransitEvent> get copyWith => _$TransitEventCopyWithImpl<T
 @override
 bool operator ==(Object other) {
   final _this = this as TransitEvent;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TransitEvent&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.planet, _this.planet) || other.planet == _this.planet)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.sign, _this.sign) || other.sign == _this.sign)&&(identical(other.nakshatra, _this.nakshatra) || other.nakshatra == _this.nakshatra)&&(identical(other.occursAt, _this.occursAt) || other.occursAt == _this.occursAt)&&(identical(other.fromPosition, _this.fromPosition) || other.fromPosition == _this.fromPosition)&&(identical(other.toPosition, _this.toPosition) || other.toPosition == _this.toPosition)&&(identical(other.ruler, _this.ruler) || other.ruler == _this.ruler)&&(identical(other.division, _this.division) || other.division == _this.division)&&(identical(other.description, _this.description) || other.description == _this.description));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TransitEvent&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.planet, _this.planet) || other.planet == _this.planet)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.sign, _this.sign) || other.sign == _this.sign)&&(identical(other.nakshatra, _this.nakshatra) || other.nakshatra == _this.nakshatra)&&(identical(other.occursAt, _this.occursAt) || other.occursAt == _this.occursAt)&&(identical(other.fromPosition, _this.fromPosition) || other.fromPosition == _this.fromPosition)&&(identical(other.toPosition, _this.toPosition) || other.toPosition == _this.toPosition)&&(identical(other.ruler, _this.ruler) || other.ruler == _this.ruler)&&(identical(other.division, _this.division) || other.division == _this.division)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.description, _this.description) || other.description == _this.description));
 }
 
 
 @override
 int get hashCode {
   final _this = this as TransitEvent;
-  return Object.hash(runtimeType,_this.id,_this.planet,_this.type,_this.sign,_this.nakshatra,_this.occursAt,_this.fromPosition,_this.toPosition,_this.ruler,_this.division,_this.description);
+  return Object.hash(runtimeType,_this.id,_this.planet,_this.type,_this.sign,_this.nakshatra,_this.occursAt,_this.fromPosition,_this.toPosition,_this.ruler,_this.division,_this.title,_this.description);
 }
 
 @override
 String toString() {
   final _this = this as TransitEvent;
-  return 'TransitEvent(id: ${_this.id}, planet: ${_this.planet}, type: ${_this.type}, sign: ${_this.sign}, nakshatra: ${_this.nakshatra}, occursAt: ${_this.occursAt}, fromPosition: ${_this.fromPosition}, toPosition: ${_this.toPosition}, ruler: ${_this.ruler}, division: ${_this.division}, description: ${_this.description})';
+  return 'TransitEvent(id: ${_this.id}, planet: ${_this.planet}, type: ${_this.type}, sign: ${_this.sign}, nakshatra: ${_this.nakshatra}, occursAt: ${_this.occursAt}, fromPosition: ${_this.fromPosition}, toPosition: ${_this.toPosition}, ruler: ${_this.ruler}, division: ${_this.division}, title: ${_this.title}, description: ${_this.description})';
 }
 
 
@@ -63,7 +66,7 @@ abstract mixin class $TransitEventCopyWith<$Res>  {
   factory $TransitEventCopyWith(TransitEvent value, $Res Function(TransitEvent) _then) = _$TransitEventCopyWithImpl;
 @useResult
 $Res call({
- String id, AstrologyPlanet planet, TransitEventType type, ZodiacSign sign, String nakshatra, DateTime occursAt, String? fromPosition, String? toPosition, AstrologyPlanet? ruler, int? division, String? description
+ String id, AstrologyPlanet planet, TransitEventType type, ZodiacSign sign, String nakshatra, DateTime occursAt, String? fromPosition, String? toPosition, AstrologyPlanet? ruler, int? division, String? title, String? description
 });
 
 
@@ -80,7 +83,7 @@ class _$TransitEventCopyWithImpl<$Res>
 
 /// Create a copy of TransitEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? planet = null,Object? type = null,Object? sign = null,Object? nakshatra = null,Object? occursAt = null,Object? fromPosition = freezed,Object? toPosition = freezed,Object? ruler = freezed,Object? division = freezed,Object? description = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? planet = null,Object? type = null,Object? sign = null,Object? nakshatra = null,Object? occursAt = null,Object? fromPosition = freezed,Object? toPosition = freezed,Object? ruler = freezed,Object? division = freezed,Object? title = freezed,Object? description = freezed,}) {
   return _then(TransitEvent(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,planet: null == planet ? _self.planet : planet // ignore: cast_nullable_to_non_nullable
@@ -92,7 +95,8 @@ as DateTime,fromPosition: freezed == fromPosition ? _self.fromPosition : fromPos
 as String?,toPosition: freezed == toPosition ? _self.toPosition : toPosition // ignore: cast_nullable_to_non_nullable
 as String?,ruler: freezed == ruler ? _self.ruler : ruler // ignore: cast_nullable_to_non_nullable
 as AstrologyPlanet?,division: freezed == division ? _self.division : division // ignore: cast_nullable_to_non_nullable
-as int?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as int?,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -178,10 +182,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  AstrologyPlanet planet,  TransitEventType type,  ZodiacSign sign,  String nakshatra,  DateTime occursAt,  String? fromPosition,  String? toPosition,  AstrologyPlanet? ruler,  int? division,  String? description)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  AstrologyPlanet planet,  TransitEventType type,  ZodiacSign sign,  String nakshatra,  DateTime occursAt,  String? fromPosition,  String? toPosition,  AstrologyPlanet? ruler,  int? division,  String? title,  String? description)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TransitEvent() when $default != null:
-return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_that.occursAt,_that.fromPosition,_that.toPosition,_that.ruler,_that.division,_that.description);case _:
+return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_that.occursAt,_that.fromPosition,_that.toPosition,_that.ruler,_that.division,_that.title,_that.description);case _:
   return orElse();
 
 }
@@ -199,10 +203,10 @@ return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  AstrologyPlanet planet,  TransitEventType type,  ZodiacSign sign,  String nakshatra,  DateTime occursAt,  String? fromPosition,  String? toPosition,  AstrologyPlanet? ruler,  int? division,  String? description)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  AstrologyPlanet planet,  TransitEventType type,  ZodiacSign sign,  String nakshatra,  DateTime occursAt,  String? fromPosition,  String? toPosition,  AstrologyPlanet? ruler,  int? division,  String? title,  String? description)  $default,) {final _that = this;
 switch (_that) {
 case _TransitEvent():
-return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_that.occursAt,_that.fromPosition,_that.toPosition,_that.ruler,_that.division,_that.description);case _:
+return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_that.occursAt,_that.fromPosition,_that.toPosition,_that.ruler,_that.division,_that.title,_that.description);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -219,10 +223,10 @@ return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  AstrologyPlanet planet,  TransitEventType type,  ZodiacSign sign,  String nakshatra,  DateTime occursAt,  String? fromPosition,  String? toPosition,  AstrologyPlanet? ruler,  int? division,  String? description)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  AstrologyPlanet planet,  TransitEventType type,  ZodiacSign sign,  String nakshatra,  DateTime occursAt,  String? fromPosition,  String? toPosition,  AstrologyPlanet? ruler,  int? division,  String? title,  String? description)?  $default,) {final _that = this;
 switch (_that) {
 case _TransitEvent() when $default != null:
-return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_that.occursAt,_that.fromPosition,_that.toPosition,_that.ruler,_that.division,_that.description);case _:
+return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_that.occursAt,_that.fromPosition,_that.toPosition,_that.ruler,_that.division,_that.title,_that.description);case _:
   return null;
 
 }
@@ -234,7 +238,7 @@ return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_tha
 
 
 class _TransitEvent implements TransitEvent {
-  const _TransitEvent({required this.id, required this.planet, required this.type, required this.sign, required this.nakshatra, required this.occursAt, this.fromPosition, this.toPosition, this.ruler, this.division, this.description});
+  const _TransitEvent({required this.id, required this.planet, required this.type, required this.sign, required this.nakshatra, required this.occursAt, this.fromPosition, this.toPosition, this.ruler, this.division, this.title, this.description});
   
 
 /// Stable identifier for this event, used to address its row.
@@ -258,6 +262,10 @@ class _TransitEvent implements TransitEvent {
 @override final  AstrologyPlanet? ruler;
 /// Vedic pada or Western mansion quarter after the event, if supplied.
 @override final  int? division;
+/// Editorial headline for the event, when the feed supplies one. The
+/// partner sends none yet, so Home falls back to naming the planet and
+/// its new position.
+@override final  String? title;
 /// Optional Markdown description supplied by the transit feed.
 @override final  String? description;
 
@@ -271,18 +279,18 @@ _$TransitEventCopyWith<_TransitEvent> get copyWith => __$TransitEventCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TransitEvent&&(identical(other.id, id) || other.id == id)&&(identical(other.planet, planet) || other.planet == planet)&&(identical(other.type, type) || other.type == type)&&(identical(other.sign, sign) || other.sign == sign)&&(identical(other.nakshatra, nakshatra) || other.nakshatra == nakshatra)&&(identical(other.occursAt, occursAt) || other.occursAt == occursAt)&&(identical(other.fromPosition, fromPosition) || other.fromPosition == fromPosition)&&(identical(other.toPosition, toPosition) || other.toPosition == toPosition)&&(identical(other.ruler, ruler) || other.ruler == ruler)&&(identical(other.division, division) || other.division == division)&&(identical(other.description, description) || other.description == description));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TransitEvent&&(identical(other.id, id) || other.id == id)&&(identical(other.planet, planet) || other.planet == planet)&&(identical(other.type, type) || other.type == type)&&(identical(other.sign, sign) || other.sign == sign)&&(identical(other.nakshatra, nakshatra) || other.nakshatra == nakshatra)&&(identical(other.occursAt, occursAt) || other.occursAt == occursAt)&&(identical(other.fromPosition, fromPosition) || other.fromPosition == fromPosition)&&(identical(other.toPosition, toPosition) || other.toPosition == toPosition)&&(identical(other.ruler, ruler) || other.ruler == ruler)&&(identical(other.division, division) || other.division == division)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,planet,type,sign,nakshatra,occursAt,fromPosition,toPosition,ruler,division,description);
+    return Object.hash(runtimeType,id,planet,type,sign,nakshatra,occursAt,fromPosition,toPosition,ruler,division,title,description);
 }
 
 @override
 String toString() {
-    return 'TransitEvent(id: $id, planet: $planet, type: $type, sign: $sign, nakshatra: $nakshatra, occursAt: $occursAt, fromPosition: $fromPosition, toPosition: $toPosition, ruler: $ruler, division: $division, description: $description)';
+    return 'TransitEvent(id: $id, planet: $planet, type: $type, sign: $sign, nakshatra: $nakshatra, occursAt: $occursAt, fromPosition: $fromPosition, toPosition: $toPosition, ruler: $ruler, division: $division, title: $title, description: $description)';
 }
 
 
@@ -293,7 +301,7 @@ abstract mixin class _$TransitEventCopyWith<$Res> implements $TransitEventCopyWi
   factory _$TransitEventCopyWith(_TransitEvent value, $Res Function(_TransitEvent) _then) = __$TransitEventCopyWithImpl;
 @override @useResult
 $Res call({
- String id, AstrologyPlanet planet, TransitEventType type, ZodiacSign sign, String nakshatra, DateTime occursAt, String? fromPosition, String? toPosition, AstrologyPlanet? ruler, int? division, String? description
+ String id, AstrologyPlanet planet, TransitEventType type, ZodiacSign sign, String nakshatra, DateTime occursAt, String? fromPosition, String? toPosition, AstrologyPlanet? ruler, int? division, String? title, String? description
 });
 
 
@@ -310,7 +318,7 @@ class __$TransitEventCopyWithImpl<$Res>
 
 /// Create a copy of TransitEvent
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? planet = null,Object? type = null,Object? sign = null,Object? nakshatra = null,Object? occursAt = null,Object? fromPosition = freezed,Object? toPosition = freezed,Object? ruler = freezed,Object? division = freezed,Object? description = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? planet = null,Object? type = null,Object? sign = null,Object? nakshatra = null,Object? occursAt = null,Object? fromPosition = freezed,Object? toPosition = freezed,Object? ruler = freezed,Object? division = freezed,Object? title = freezed,Object? description = freezed,}) {
   return _then(_TransitEvent(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,planet: null == planet ? _self.planet : planet // ignore: cast_nullable_to_non_nullable
@@ -322,7 +330,8 @@ as DateTime,fromPosition: freezed == fromPosition ? _self.fromPosition : fromPos
 as String?,toPosition: freezed == toPosition ? _self.toPosition : toPosition // ignore: cast_nullable_to_non_nullable
 as String?,ruler: freezed == ruler ? _self.ruler : ruler // ignore: cast_nullable_to_non_nullable
 as AstrologyPlanet?,division: freezed == division ? _self.division : division // ignore: cast_nullable_to_non_nullable
-as int?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as int?,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

@@ -245,6 +245,15 @@ final class AppBodyTypography {
     letterSpacing: 0,
   );
 
+  /// 16px/140%, one size up from [text4Normal140] — used for the Home
+  /// transit orbit's focused title (Figma `2174:27986`, Lora 600/16, line
+  /// height 22.4). [text3] and [text3Intrinsic] are 100% and 128%.
+  TextStyle get text3Normal140 => _text.bodyLarge!.copyWith(
+    height: 22.4 / 16,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+
   /// 12px/140%, the Manjari metric one size down from [text4Normal140] — used
   /// through `.fontNormal` for the entry timestamp (Figma `339:10064`,
   /// Manjari 400/12, line height 16.8).

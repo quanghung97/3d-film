@@ -1,0 +1,660 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/common/widgets/keys/app_button_key.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
+import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
+import 'package:lifelight/domain/transit/entities/transit_event.dart';
+import 'package:lifelight/gen/assets.gen.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
+import 'package:lifelight/presentation/nav_home/transit_orbit_detail_screen.dart';
+import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit.dart';
+import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_scope.dart';
+import 'package:lifelight_markdown/lifelight_markdown.dart';
+
+void main() {
+  final moon = TransitEvent(
+    id: 'moon-1',
+    planet: AstrologyPlanet.moon,
+    type: TransitEventType.nakshatraChange,
+    sign: ZodiacSign.libra,
+    nakshatra: 'Swati',
+    occursAt: DateTime(2026, 3, 12, 9, 41),
+    title: 'A changing rhythm around marriage',
+    description:
+        'The Moon enters Swati, loosening old expectations around '
+        'commitment and the promises you keep.',
+  );
+  final mars = TransitEvent(
+    id: 'mars-1',
+    planet: AstrologyPlanet.mars,
+    type: TransitEventType.signChange,
+    sign: ZodiacSign.leo,
+    nakshatra: 'Magha',
+    occursAt: DateTime(2026, 3, 20, 18),
+    title: 'Courage to finish what you started',
+    description: 'Mars enters Leo.',
+  );
+
+  group('detail screen', () {
+    testWidgets('shows the date, countdown, headline and full reading', (
+      tester,
+    ) async {
+      await _pumpDetail(tester, moon, now: DateTime(2026, 3, 7, 21));
+
+      expect(find.byKey(HomeKey.transitOrbitDetail), findsOne);
+      expect(find.byKey(HomeKey.transitOrbitDetailBack), findsOne);
+      expect(_text(tester, HomeKey.transitOrbitDetailPeriod), 'Period');
+      expect(_text(tester, HomeKey.transitOrbitDetailMonth), 'Mar');
+      expect(_text(tester, HomeKey.transitOrbitDetailDays), '12');
+      expect(
+        _text(tester, HomeKey.transitOrbitDetailCountdown),
+        'Active next 5 days',
+      );
+      expect(_text(tester, HomeKey.transitOrbitDetailTitle), moon.title);
+      expect(
+        tester
+            .widget<LifelightMarkdown>(
+              find.byKey(HomeKey.transitOrbitDetailDescription),
+            )
+            .data,
+        moon.description,
+      );
+      expect(_text(tester, AppButtonKey.label), 'Ask about this transit');
+      expect(
+        _assetName(tester, HomeKey.transitOrbitDetailPlanet('moon')),
+        Assets.images.transitOrbit.planetMoon.path,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('puts the countdown on the date row, at its right edge', (
+      tester,
+    ) async {
+      await _pumpDetail(tester, moon, now: DateTime(2026, 3, 7));
+
+      final chip = tester.getRect(find.byKey(HomeKey.transitOrbitDetailDate));
+      final countdown = tester.getRect(
+        find.byKey(HomeKey.transitOrbitDetailCountdown),
+      );
+      final title = tester.getRect(find.byKey(HomeKey.transitOrbitDetailTitle));
+
+      expect(countdown.center.dy, closeTo(chip.center.dy, 1));
+      expect(countdown.right, closeTo(title.right, 1));
+      expect(countdown.left, greaterThan(chip.right));
+    });
+
+    testWidgets('gives the time once the day has come, and the date after', (
+      tester,
+    ) async {
+      await _pumpDetail(tester, moon, now: DateTime(2026, 3, 12, 6));
+      expect(
+        _text(tester, HomeKey.transitOrbitDetailCountdown),
+        matches(RegExp(r'^Active at 9:41\sAM$')),
+      );
+
+      await _pumpDetail(tester, moon, now: DateTime(2026, 3, 14));
+      expect(
+        _text(tester, HomeKey.transitOrbitDetailCountdown),
+        matches(RegExp(r'^Active at Mar 12,? 9:41\sAM$')),
+      );
+    });
+
+    testWidgets('counts down live, turning to the time at midnight', (
+      tester,
+    ) async {
+      var now = DateTime(2026, 3, 11, 23, 59, 30);
+      await _pumpDetail(tester, moon, clock: () => now);
+      expect(
+        _text(tester, HomeKey.transitOrbitDetailCountdown),
+        'Active next 1 day',
+      );
+
+      now = DateTime(2026, 3, 12, 0, 0, 30);
+      await tester.pump(const Duration(minutes: 1));
+
+      expect(
+        _text(tester, HomeKey.transitOrbitDetailCountdown),
+        matches(RegExp(r'^Active at 9:41\sAM$')),
+      );
+    });
+
+    testWidgets('names the planet and its position without a feed headline', (
+      tester,
+    ) async {
+      final untitled = TransitEvent(
+        id: moon.id,
+        planet: moon.planet,
+        type: moon.type,
+        sign: moon.sign,
+        nakshatra: moon.nakshatra,
+        occursAt: moon.occursAt,
+      );
+      await _pumpDetail(tester, untitled, now: DateTime(2026, 3, 7));
+
+      expect(_text(tester, HomeKey.transitOrbitDetailTitle), 'Moon in Swati');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('scrolls a long reading above the pinned Ask button', (
+      tester,
+    ) async {
+      final long = TransitEvent(
+        id: moon.id,
+        planet: moon.planet,
+        type: moon.type,
+        sign: moon.sign,
+        nakshatra: moon.nakshatra,
+        occursAt: moon.occursAt,
+        title: moon.title,
+        description: List.filled(80, 'Khi Sao Hỏa tiến vào Sư Tử.').join(' '),
+      );
+      await _pumpDetail(tester, long, now: DateTime(2026, 3, 7));
+
+      final askTop = tester.getTopLeft(
+        find.byKey(HomeKey.transitOrbitDetailAsk),
+      );
+      await tester.drag(
+        find.byKey(HomeKey.transitOrbitDetailScrollable),
+        const Offset(0, -2000),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getTopLeft(find.byKey(HomeKey.transitOrbitDetailAsk)),
+        askTop,
+      );
+      expect(
+        tester
+            .getBottomLeft(find.byKey(HomeKey.transitOrbitDetailDescription))
+            .dy,
+        lessThanOrEqualTo(askTop.dy),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('reports Ask about this transit taps', (tester) async {
+      var asked = 0;
+      await _pumpDetail(
+        tester,
+        moon,
+        now: DateTime(2026, 3, 7),
+        onAsk: () => asked++,
+      );
+
+      await tester.tap(find.byKey(HomeKey.transitOrbitDetailAsk));
+      await tester.pump();
+
+      expect(asked, 1);
+    });
+
+    testWidgets('localizes its labels', (tester) async {
+      await _pumpDetail(
+        tester,
+        moon,
+        now: DateTime(2026, 3, 7),
+        locale: const Locale('vi'),
+      );
+
+      expect(_text(tester, HomeKey.transitOrbitDetailPeriod), 'Giai đoạn');
+      expect(_text(tester, HomeKey.transitOrbitDetailMonth), 'Tháng 3');
+      expect(
+        _text(tester, HomeKey.transitOrbitDetailCountdown),
+        'Hiệu lực sau 5 ngày',
+      );
+      expect(_text(tester, AppButtonKey.label), 'Hỏi về vận trình này');
+    });
+
+    testWidgets('draws the transit planet in the corner', (tester) async {
+      await _pumpDetail(tester, mars, now: DateTime(2026, 3, 13));
+
+      expect(
+        _assetName(tester, HomeKey.transitOrbitDetailPlanet('mars')),
+        Assets.images.transitOrbit.planetMars.path,
+      );
+      expect(
+        find.byKey(HomeKey.transitOrbitDetailPlanet('moon')),
+        findsNothing,
+      );
+    });
+  });
+
+  group('selecting the reading', () {
+    testWidgets('offers Ask the Priest and Copy over the selection', (
+      tester,
+    ) async {
+      await _pumpDetail(tester, moon, now: DateTime(2026, 3, 7));
+      expect(
+        find.byKey(HomeKey.transitOrbitDetailSelectionToolbar),
+        findsNothing,
+      );
+
+      await _selectFirstWord(tester);
+
+      expect(find.byKey(HomeKey.transitOrbitDetailSelectionToolbar), findsOne);
+      expect(
+        tester.getSemantics(find.byKey(HomeKey.transitOrbitDetailSelectionAsk)),
+        matchesSemantics(
+          label: 'Ask the Priest',
+          isButton: true,
+          hasTapAction: true,
+        ),
+      );
+      expect(
+        tester.getSemantics(
+          find.byKey(HomeKey.transitOrbitDetailSelectionCopy),
+        ),
+        matchesSemantics(label: 'Copy', isButton: true, hasTapAction: true),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('highlights the selection in bg-input-disable', (tester) async {
+      await _pumpDetail(tester, moon, now: DateTime(2026, 3, 7));
+
+      final reading = tester.element(
+        find.byKey(HomeKey.transitOrbitDetailDescription),
+      );
+      expect(
+        DefaultSelectionStyle.of(reading).selectionColor,
+        reading.appColors.input.disabledBackground,
+      );
+    });
+
+    testWidgets('puts the toolbar under the selection, centred on it', (
+      tester,
+    ) async {
+      await _pumpDetail(tester, moon, now: DateTime(2026, 3, 7));
+
+      await _selectFirstWord(tester);
+
+      final toolbar = tester.getRect(
+        find.byKey(HomeKey.transitOrbitDetailSelectionToolbar),
+      );
+      final reading = tester.getRect(
+        find.byKey(HomeKey.transitOrbitDetailDescription),
+      );
+      // The first word sits on the reading's first line, so the toolbar
+      // hangs below that line rather than over the headline above it.
+      expect(toolbar.top, greaterThan(reading.top + 8));
+      expect(toolbar.left, greaterThanOrEqualTo(16));
+      expect(toolbar.right, lessThanOrEqualTo(390 - 16));
+    });
+
+    testWidgets('keeps the toolbar on the selection as the reading scrolls', (
+      tester,
+    ) async {
+      final long = TransitEvent(
+        id: moon.id,
+        planet: moon.planet,
+        type: moon.type,
+        sign: moon.sign,
+        nakshatra: moon.nakshatra,
+        occursAt: moon.occursAt,
+        title: moon.title,
+        description: List.filled(80, 'Khi Sao Hỏa tiến vào Sư Tử.').join(' '),
+      );
+      await _pumpDetail(tester, long, now: DateTime(2026, 3, 7));
+      await _selectFirstWord(tester);
+      final before = tester.getTopLeft(
+        find.byKey(HomeKey.transitOrbitDetailSelectionToolbar),
+      );
+      final readingBefore = tester.getTopLeft(
+        find.byKey(HomeKey.transitOrbitDetailDescription),
+      );
+
+      Scrollable.of(
+        tester.element(find.byKey(HomeKey.transitOrbitDetailDescription)),
+      ).position.jumpTo(40);
+      await tester.pump();
+
+      final moved =
+          tester.getTopLeft(find.byKey(HomeKey.transitOrbitDetailDescription)) -
+          readingBefore;
+      expect(moved.dy, closeTo(-40, 0.5));
+      expect(
+        tester.getTopLeft(
+          find.byKey(HomeKey.transitOrbitDetailSelectionToolbar),
+        ),
+        before + moved,
+      );
+    });
+
+    testWidgets('copies the selected words and closes the toolbar', (
+      tester,
+    ) async {
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied = (call.arguments as Map)['text'] as String?;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await _pumpDetail(tester, moon, now: DateTime(2026, 3, 7));
+
+      await _selectFirstWord(tester);
+      await tester.tap(find.byKey(HomeKey.transitOrbitDetailSelectionCopy));
+      await tester.pumpAndSettle();
+
+      expect(copied, 'The');
+      expect(
+        find.byKey(HomeKey.transitOrbitDetailSelectionToolbar),
+        findsNothing,
+      );
+    });
+
+    testWidgets('asks the Priest about the selected words', (tester) async {
+      final asked = <String>[];
+      await _pumpDetail(
+        tester,
+        moon,
+        now: DateTime(2026, 3, 7),
+        onAskAboutSelection: asked.add,
+      );
+
+      await _selectFirstWord(tester);
+      await tester.tap(find.byKey(HomeKey.transitOrbitDetailSelectionAsk));
+      await tester.pumpAndSettle();
+
+      expect(asked, ['The']);
+      expect(
+        find.byKey(HomeKey.transitOrbitDetailSelectionToolbar),
+        findsNothing,
+      );
+    });
+
+    testWidgets('selects a word on a double tap, like a double click', (
+      tester,
+    ) async {
+      final asked = <String>[];
+      await _pumpDetail(
+        tester,
+        moon,
+        now: DateTime(2026, 3, 7),
+        onAskAboutSelection: asked.add,
+      );
+
+      final word = _firstWordAt(tester);
+      await tester.tapAt(word);
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tapAt(word);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(HomeKey.transitOrbitDetailSelectionToolbar), findsOne);
+      await tester.tap(find.byKey(HomeKey.transitOrbitDetailSelectionAsk));
+      await tester.pumpAndSettle();
+      expect(asked, ['The']);
+    }, variant: TargetPlatformVariant.mobile());
+
+    testWidgets('extends the selection by dragging after a long press', (
+      tester,
+    ) async {
+      final asked = <String>[];
+      await _pumpDetail(
+        tester,
+        moon,
+        now: DateTime(2026, 3, 7),
+        onAskAboutSelection: asked.add,
+      );
+
+      final start = _firstWordAt(tester);
+      final gesture = await tester.startGesture(start);
+      await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
+      await gesture.moveTo(start + const Offset(140, 0));
+      await tester.pump();
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(HomeKey.transitOrbitDetailSelectionToolbar), findsOne);
+      await tester.tap(find.byKey(HomeKey.transitOrbitDetailSelectionAsk));
+      await tester.pumpAndSettle();
+
+      expect(asked, hasLength(1));
+      expect(asked.single.split(' ').length, greaterThan(1));
+      expect(moon.description, startsWith(asked.single));
+    }, variant: TargetPlatformVariant.mobile());
+
+    testWidgets('selects by dragging a mouse and copies from its menu', (
+      tester,
+    ) async {
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied = (call.arguments as Map)['text'] as String?;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await _pumpDetail(tester, moon, now: DateTime(2026, 3, 7));
+
+      final start = _firstWordAt(tester) - const Offset(8, 0);
+      final mouse = await tester.startGesture(
+        start,
+        kind: PointerDeviceKind.mouse,
+      );
+      await tester.pump();
+      await mouse.moveTo(start + const Offset(140, 0));
+      await tester.pump();
+      await mouse.up();
+      await tester.pumpAndSettle();
+
+      // A right click on the selection opens the same toolbar.
+      final menu = await tester.startGesture(
+        start + const Offset(20, 0),
+        kind: PointerDeviceKind.mouse,
+        buttons: kSecondaryButton,
+      );
+      await menu.up();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(HomeKey.transitOrbitDetailSelectionCopy));
+      await tester.pumpAndSettle();
+
+      expect(copied, isNotNull);
+      expect(copied!.split(' ').length, greaterThan(1));
+      expect(moon.description, startsWith(copied!));
+    });
+
+    testWidgets('localizes the selection actions', (tester) async {
+      await _pumpDetail(
+        tester,
+        moon,
+        now: DateTime(2026, 3, 7),
+        locale: const Locale('vi'),
+      );
+
+      await _selectFirstWord(tester);
+
+      expect(
+        tester.getSemantics(find.byKey(HomeKey.transitOrbitDetailSelectionAsk)),
+        matchesSemantics(
+          label: 'Hỏi The Priest',
+          isButton: true,
+          hasTapAction: true,
+        ),
+      );
+      expect(
+        tester.getSemantics(
+          find.byKey(HomeKey.transitOrbitDetailSelectionCopy),
+        ),
+        matchesSemantics(label: 'Sao chép', isButton: true, hasTapAction: true),
+      );
+    });
+  });
+
+  group('opening from the orbit', () {
+    testWidgets('flies the planet and headline from the orbit to the detail', (
+      tester,
+    ) async {
+      await _pumpOrbit(tester, [mars, moon], initialIndex: 1);
+
+      final planetFrom = tester.getCenter(
+        find.byKey(HomeKey.transitOrbitPlanet('moon')),
+      );
+      final titleFrom = tester.getCenter(
+        find.byKey(HomeKey.transitOrbitSectionTitle('moon-1')),
+      );
+
+      await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail('moon-1')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+
+      // Mid-flight the shared elements travel in the overlay, between the
+      // orbit and their places on the detail.
+      final planetMid = tester.getCenter(
+        find.byKey(HomeKey.transitOrbitDetailPlanet('moon')),
+      );
+      final titleMid = tester.getCenter(
+        find.byKey(HomeKey.transitOrbitDetailTitle),
+      );
+
+      await tester.pumpAndSettle();
+      expect(find.byKey(HomeKey.transitOrbitDetail), findsOne);
+      final planetTo = tester.getCenter(
+        find.byKey(HomeKey.transitOrbitDetailPlanet('moon')),
+      );
+      final titleTo = tester.getCenter(
+        find.byKey(HomeKey.transitOrbitDetailTitle),
+      );
+
+      _expectBetween(planetMid, planetFrom, planetTo);
+      _expectBetween(titleMid, titleFrom, titleTo);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('back returns to the same focused section', (tester) async {
+      await _pumpOrbit(tester, [mars, moon], initialIndex: 1);
+
+      await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail('moon-1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(HomeKey.transitOrbitDetailBack));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(HomeKey.transitOrbitDetail), findsNothing);
+      expect(find.byKey(HomeKey.transitOrbitViewDetail('moon-1')), findsOne);
+      expect(find.byKey(HomeKey.transitOrbitPlanet('moon')), findsOne);
+      expect(tester.takeException(), isNull);
+    });
+  });
+}
+
+void _expectBetween(Offset mid, Offset from, Offset to) {
+  bool strictlyBetween(double v, double a, double b) =>
+      a == b ? v == a : v > (a < b ? a : b) && v < (a < b ? b : a);
+  expect(
+    strictlyBetween(mid.dx, from.dx, to.dx) ||
+        strictlyBetween(mid.dy, from.dy, to.dy),
+    isTrue,
+    reason: '$mid should lie between $from and $to',
+  );
+}
+
+/// Where the reading's first word sits on screen.
+Offset _firstWordAt(WidgetTester tester) =>
+    tester.getTopLeft(find.byKey(HomeKey.transitOrbitDetailDescription)) +
+    const Offset(12, 8);
+
+/// Long-presses the reading's first word, which selects it and brings up
+/// the selection toolbar.
+Future<void> _selectFirstWord(WidgetTester tester) async {
+  await tester.longPressAt(_firstWordAt(tester));
+  await tester.pumpAndSettle();
+}
+
+String? _text(WidgetTester tester, Key key) {
+  final text = tester.widget<Text>(find.byKey(key));
+  return text.data ?? text.textSpan?.toPlainText();
+}
+
+String _assetName(WidgetTester tester, Key key) =>
+    (tester.widget<Image>(find.byKey(key)).image as AssetImage).assetName;
+
+Widget _app({required Widget home, Locale locale = const Locale('en')}) =>
+    ScreenUtilPlusInit(
+      designSize: const Size(390, 844),
+      builder: (context, _) => MaterialApp(
+        theme: AppTheme.vedic,
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: home,
+      ),
+    );
+
+void _phone(WidgetTester tester) {
+  tester.view
+    ..physicalSize = const Size(390 * 3, 844 * 3)
+    ..devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+}
+
+Future<void> _pumpDetail(
+  WidgetTester tester,
+  TransitEvent event, {
+  DateTime? now,
+  DateTime Function()? clock,
+  Locale locale = const Locale('en'),
+  VoidCallback? onAsk,
+  ValueChanged<String>? onAskAboutSelection,
+}) async {
+  _phone(tester);
+  await tester.pumpWidget(
+    _app(
+      locale: locale,
+      home: TransitOrbitDetailScreen(
+        event: event,
+        onAsk: onAsk,
+        onAskAboutSelection: onAskAboutSelection,
+        clock: clock ?? () => now!,
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _pumpOrbit(
+  WidgetTester tester,
+  List<TransitEvent> sections, {
+  required int initialIndex,
+}) async {
+  _phone(tester);
+  await tester.pumpWidget(
+    _app(
+      home: Scaffold(
+        body: HomeTransitOrbitScope(
+          sections: sections,
+          initialIndex: initialIndex,
+          child: Builder(
+            builder: (context) => HomeTransitOrbit(
+              onViewDetail: (event) => Navigator.of(
+                context,
+              ).push(TransitOrbitDetailScreen.route(event)),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}

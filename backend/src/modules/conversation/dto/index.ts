@@ -1,4 +1,5 @@
 export * from './create-conversation.dto';
+export * from './conversation-transit.dto';
 export * from './create-message.dto';
 export * from './report-message.dto';
 export * from './conversation-id-param.dto';

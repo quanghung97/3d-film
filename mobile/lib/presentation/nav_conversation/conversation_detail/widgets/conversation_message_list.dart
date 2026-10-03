@@ -135,6 +135,7 @@ class _ConversationMessageListState extends State<ConversationMessageList> {
           key: ValueKey('pending-user-$pendingClientMessageId'),
           clientMessageId: pendingClientMessageId,
           content: pendingUserMessage.content,
+          quote: pendingUserMessage.quote,
           hasFailed: widget.pendingUserMessageFailed,
           onRetry: widget.onRetryPendingUserMessage,
         ),

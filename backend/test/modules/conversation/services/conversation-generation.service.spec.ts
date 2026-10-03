@@ -2,6 +2,7 @@
 import { jest } from '@jest/globals';
 
 import { ConversationGenerationService } from '@/modules/conversation/services/conversation-generation.service';
+import { CONVERSATION_TRANSIT_DESCRIPTION_CONTEXT_MAX } from '@/modules/conversation/constants';
 import { Conversation } from '@/modules/conversation/entities/conversation.entity';
 import { Message } from '@/modules/conversation/entities/message.entity';
 import { StreamEvent } from '@/modules/conversation/entities/stream-event.entity';
@@ -19,6 +20,19 @@ import {
 async function* chatEvents(events) {
   for (const event of events) yield event;
 }
+
+const TRANSIT = {
+  eventId: 'evt-mars-leo-20261005',
+  title: 'Mars enters Leo',
+  planet: 'Mars',
+  occursAt: '2026-10-05T03:12:00Z',
+  description: 'Mars brings **drive** to your creative house.',
+};
+const QUOTE = 'Mars brings drive to your creative house.';
+const ANSWERED = [
+  { kind: 'text_delta', event: { content: 'Answer' } },
+  { kind: 'done', event: { sessionId: 'engine-1', tokenUsage: {} } },
+];
 
 function makeHarness(events) {
   const conversation = {
@@ -322,6 +336,125 @@ describe('ConversationGenerationService', () => {
     expect(harness.assistant.failureCode).toBe('AI-001');
     expect(harness.userMessage.quotaState).toBe(MessageQuotaState.RESERVED);
     expect(harness.quota.refund).not.toHaveBeenCalled();
+  });
+
+  describe('transit and quote context', () => {
+    function serviceFor(harness) {
+      return new ConversationGenerationService(
+        harness.em as never,
+        harness.vedic as never,
+        harness.quota as never,
+        undefined,
+      );
+    }
+
+    function sentMessage(harness): string {
+      return harness.vedic.chat.mock.calls[0][0].message;
+    }
+
+    it('sends the bare question when there is no transit, quote, memory or history', async () => {
+      const harness = makeHarness(ANSWERED);
+
+      await serviceFor(harness).generate(harness.assistant.id);
+
+      expect(sentMessage(harness)).toBe('Please help');
+    });
+
+    it('frames a first turn with the transit, then the quoted passage, then the question', async () => {
+      const harness = makeHarness(ANSWERED);
+      harness.conversation.transitContext = TRANSIT;
+      harness.userMessage.content = 'What does this mean for me?';
+      harness.userMessage.quote = QUOTE;
+
+      await serviceFor(harness).generate(harness.assistant.id);
+
+      const message = sentMessage(harness);
+      expect(message).toContain('- Title: Mars enters Leo');
+      expect(message).toContain('- Planet: Mars');
+      expect(message).toContain('- Occurs at: 2026-10-05T03:12:00Z');
+      expect(message).toContain(
+        '- Reading: Mars brings **drive** to your creative house.',
+      );
+      expect(message).toContain(`"${QUOTE}"`);
+      expect(message.indexOf('- Title:')).toBeLessThan(
+        message.indexOf(`"${QUOTE}"`),
+      );
+      expect(message.endsWith('\n\nWhat does this mean for me?')).toBe(true);
+    });
+
+    it('keeps the transit on a follow-up turn and carries earlier quotes in the history', async () => {
+      const harness = makeHarness(ANSWERED);
+      harness.conversation.engineSessionId = 'engine-1';
+      harness.conversation.transitContext = TRANSIT;
+      harness.assistant.ordinal = 4;
+      harness.userMessage.ordinal = 3;
+      harness.userMessage.content = 'And for my work?';
+      harness.em.find = jest.fn(async (entity) =>
+        entity === Message
+          ? [
+              {
+                role: MessageRole.USER,
+                ordinal: 1,
+                content: 'What does this mean for me?',
+                quote: QUOTE,
+              },
+              {
+                role: MessageRole.ASSISTANT,
+                ordinal: 2,
+                content: 'It brings energy.',
+                quote: null,
+              },
+            ]
+          : [],
+      );
+
+      await serviceFor(harness).generate(harness.assistant.id);
+
+      const request = harness.vedic.chat.mock.calls[0][0];
+      expect(request.sessionId).toBe('engine-1');
+      expect(request.message).toContain('- Title: Mars enters Leo');
+      expect(request.message).toContain(
+        `- Q (quoting "${QUOTE}"): What does this mean for me?`,
+      );
+      expect(request.message).toContain('- A: It brings energy.');
+      // The quote belongs to the first turn: it is history now, not a
+      // passage the current question is about.
+      expect(request.message.split(`"${QUOTE}"`)).toHaveLength(2);
+      expect(request.message.endsWith('\n\nAnd for my work?')).toBe(true);
+    });
+
+    it('truncates a long transit reading in the prompt', async () => {
+      const harness = makeHarness(ANSWERED);
+      harness.conversation.transitContext = {
+        ...TRANSIT,
+        description: 'x'.repeat(4000),
+      };
+
+      await serviceFor(harness).generate(harness.assistant.id);
+
+      const message = sentMessage(harness);
+      expect(message).toContain(
+        `- Reading: ${'x'.repeat(CONVERSATION_TRANSIT_DESCRIPTION_CONTEXT_MAX - 1)}…`,
+      );
+      expect(message).not.toContain(
+        'x'.repeat(CONVERSATION_TRANSIT_DESCRIPTION_CONTEXT_MAX),
+      );
+    });
+
+    it('never cuts the reading inside a surrogate pair, which gRPC would encode as invalid UTF-8', async () => {
+      const harness = makeHarness(ANSWERED);
+      const kept = 'x'.repeat(CONVERSATION_TRANSIT_DESCRIPTION_CONTEXT_MAX - 2);
+      harness.conversation.transitContext = {
+        ...TRANSIT,
+        description: `${kept}🔥${'y'.repeat(100)}`,
+      };
+
+      await serviceFor(harness).generate(harness.assistant.id);
+
+      const message = sentMessage(harness);
+      expect(message.isWellFormed()).toBe(true);
+      expect(message).toContain(`- Reading: ${kept}🔥…`);
+    });
   });
 
   it('terminally fails without refund when the conversation is missing during finalizeFailure, instead of escaping generate() and causing an SQS redrive', async () => {

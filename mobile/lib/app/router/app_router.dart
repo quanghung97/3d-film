@@ -21,6 +21,7 @@ import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cu
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_detail_screen.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_profile/journal_change_pin/bloc/journal_change_pin_bloc.dart';
@@ -221,9 +222,17 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
                   ? state.extra! as ConversationAcceptedSeed
                   : null;
               // The draft id has no server-side Conversation to load: the
-              // screen opens empty and creates one on its first send.
+              // screen opens empty and creates one on its first send — on a
+              // Home transit's card when it was asked from one.
               final startEvent = conversationId == Routes.draftConversationId
-                  ? const ConversationDetailEvent.draftStarted()
+                  ? switch (state.extra) {
+                      ConversationDraftArgs(:final transit, :final quote) =>
+                        ConversationDetailEvent.draftStarted(
+                          transit: transit,
+                          quote: quote,
+                        ),
+                      _ => const ConversationDetailEvent.draftStarted(),
+                    }
                   : ConversationDetailEvent.started(
                       conversationId,
                       acceptedSeed: acceptedSeed,

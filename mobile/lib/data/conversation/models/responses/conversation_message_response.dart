@@ -40,6 +40,10 @@ abstract class ConversationMessageResponse with _$ConversationMessageResponse {
 
     /// Optional client id used for idempotency reconciliation.
     String? clientMessageId,
+
+    /// The passage a user message quotes from a transit's reading, under
+    /// `quote`; null otherwise.
+    String? quote,
   }) = _ConversationMessageResponse;
 
   /// Decodes one message and fails on missing required fields or unknown enums.
@@ -61,5 +65,6 @@ extension ConversationMessageResponseMapping on ConversationMessageResponse {
     clientMessageId: clientMessageId,
     createdAt: createdAt,
     latestEventSequence: latestEventSequence,
+    quote: quote,
   );
 }

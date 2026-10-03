@@ -1,4 +1,5 @@
 import type { Conversation } from '../entities/conversation.entity';
+import type { ConversationTransit } from '../interfaces';
 import { CursorMeta, PaginatedResponseDto } from '@common/dto';
 import { ConversationSettingsDto } from './conversation-settings.dto';
 import { MessageDto } from './message.dto';
@@ -8,6 +9,8 @@ export class ConversationDetailDto {
   id!: string;
   title!: string;
   settings!: ConversationSettingsDto;
+  /** Null when the conversation was not asked from a transit. */
+  transit!: ConversationTransit | null;
   messages!: PaginatedResponseDto<MessageDto>;
   lastMessageAt!: Date;
   lastReadAt?: Date;
@@ -28,6 +31,7 @@ export class ConversationDetailDto {
       currentLatitude: conversation.currentLatitude,
       currentLongitude: conversation.currentLongitude,
     };
+    dto.transit = conversation.transitContext ?? null;
     dto.messages = new PaginatedResponseDto(messages, meta);
     dto.lastMessageAt = conversation.lastMessageAt;
     dto.lastReadAt = conversation.lastReadAt;

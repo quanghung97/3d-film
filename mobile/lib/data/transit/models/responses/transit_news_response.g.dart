@@ -72,6 +72,7 @@ _TransitEventResponse _$TransitEventResponseFromJson(
     unknownValue: AstrologyPlanet.unknown,
   ),
   mansionQuarter: (json['mansionQuarter'] as num?)?.toInt(),
+  title: json['title'] as String?,
   description: json['description'] as String?,
 );
 
@@ -91,6 +92,7 @@ Map<String, dynamic> _$TransitEventResponseToJson(
   'lunarMansion': instance.lunarMansion,
   'mansionLord': _$AstrologyPlanetEnumMap[instance.mansionLord],
   'mansionQuarter': instance.mansionQuarter,
+  'title': instance.title,
   'description': instance.description,
 };
 

@@ -90,6 +90,27 @@ void main() {
       DateTime.parse('2026-09-21T02:00:00.000Z').toLocal(),
       reason: 'the event timing comes from occursAtUtc, not position values',
     );
+    expect(
+      event.title,
+      isNull,
+      reason: 'the partner does not send a headline yet',
+    );
+  });
+
+  test('maps an optional headline when the feed supplies one', () {
+    final response = TransitNewsResponse.fromJson(<String, dynamic>{
+      'events': <dynamic>[
+        {...eventJson(), 'title': 'A changing rhythm around marriage'},
+      ],
+      'aspects': <dynamic>[],
+      'asOf': '2026-09-21T02:00:00.000Z',
+      'empty': false,
+    });
+
+    expect(
+      response.toEntities().single.title,
+      'A changing rhythm around marriage',
+    );
   });
 
   test('maps every event type the engine classifies', () {
