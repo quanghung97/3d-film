@@ -595,28 +595,40 @@ void chartTabJourneyTests() {
   testWidgets('shows the chart houses and opens Synastry from Chart', (
     tester,
   ) async {
+    // The Life Aspects reading keeps a waiting animation running while its
+    // stream is open, so this journey pumps for bounded spans instead of
+    // waiting for the frame queue to settle.
+    Future<void> pumpFor(Duration span) async {
+      for (var elapsed = Duration.zero; elapsed < span; elapsed += _frame) {
+        await tester.pump(_frame);
+      }
+    }
+
     _setViewport(tester);
     await tester.pumpWidget(_harness(user: _lifeMapUser));
-    await tester.pumpAndSettle();
+    await pumpFor(const Duration(milliseconds: 500));
 
     await tester.tap(
       find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.chart.name)),
     );
-    await tester.pumpAndSettle();
+    await pumpFor(const Duration(milliseconds: 800));
     expect(find.byKey(ChartKey.lifeMapHouse(1)), findsOneWidget);
 
     final card = find.byKey(ChartKey.synastryCard);
     await tester.ensureVisible(card);
+    await pumpFor(const Duration(milliseconds: 300));
     await tester.tap(card);
-    await tester.pumpAndSettle();
+    await pumpFor(const Duration(milliseconds: 800));
     expect(find.byKey(SynastryKey.screen), findsOneWidget);
 
     await tester.tap(find.byKey(SynastryKey.backButton));
-    await tester.pumpAndSettle();
+    await pumpFor(const Duration(milliseconds: 800));
     expect(find.byKey(SynastryKey.screen), findsNothing);
     expect(find.byKey(ChartKey.synastryCard), findsOneWidget);
   });
 }
+
+const _frame = Duration(milliseconds: 50);
 
 /// Enters the journal tab and satisfies the PIN popup, leaving an authorized
 /// visit on screen with its keepalive running.
