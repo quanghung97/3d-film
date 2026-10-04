@@ -224,8 +224,8 @@ class _FocusedLayout extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _TitleHero(
-                section: section,
+              _OrbitHero(
+                tag: TransitOrbitHero.title(section.id),
                 enabled: keyed,
                 child: Text(
                   section.headline(l10n, context.appThemeAssets.mode),
@@ -241,15 +241,19 @@ class _FocusedLayout extends StatelessWidget {
               ),
               SizedBox(height: 8.r),
               if (description != null) ...[
-                Text(
-                  description,
-                  key: keyed
-                      ? HomeKey.transitOrbitSectionDescription(section.id)
-                      : null,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: body.text4Normal140.copyWith(
-                    color: textColors.whiteSecondary,
+                _OrbitHero(
+                  tag: TransitOrbitHero.description(section.id),
+                  enabled: keyed,
+                  child: Text(
+                    description,
+                    key: keyed
+                        ? HomeKey.transitOrbitSectionDescription(section.id)
+                        : null,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: body.text4Normal140.copyWith(
+                      color: textColors.whiteSecondary,
+                    ),
                   ),
                 ),
                 SizedBox(height: 8.r),
@@ -321,8 +325,8 @@ class _NeighbourLayout extends StatelessWidget {
     final body = context.textTheme.body;
     final textColors = context.appColors.text.base;
     final description = section.description;
-    final title = _TitleHero(
-      section: section,
+    final title = _OrbitHero(
+      tag: TransitOrbitHero.title(section.id),
       enabled: keyed,
       child: Text(
         section.headline(l10n, context.appThemeAssets.mode),
@@ -363,15 +367,19 @@ class _NeighbourLayout extends StatelessWidget {
                 title,
                 if (description != null) ...[
                   SizedBox(height: 8.r),
-                  Text(
-                    description,
-                    key: keyed
-                        ? HomeKey.transitOrbitSectionDescription(section.id)
-                        : null,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: body.text5Normal140.copyWith(
-                      color: textColors.whiteSecondary,
+                  _OrbitHero(
+                    tag: TransitOrbitHero.description(section.id),
+                    enabled: keyed,
+                    child: Text(
+                      description,
+                      key: keyed
+                          ? HomeKey.transitOrbitSectionDescription(section.id)
+                          : null,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: body.text5Normal140.copyWith(
+                        color: textColors.whiteSecondary,
+                      ),
                     ),
                   ),
                 ],
@@ -384,24 +392,24 @@ class _NeighbourLayout extends StatelessWidget {
   }
 }
 
-/// The headline as a shared element with the transit detail. Only the
-/// dominant of the two cross-fading layouts carries it, so each tag stays
-/// unique mid-turn.
-class _TitleHero extends StatelessWidget {
-  const _TitleHero({
-    required this.section,
+/// A headline or reading as a shared element with the transit detail. Only
+/// the dominant of the two cross-fading layouts carries it, so each tag
+/// stays unique mid-turn.
+class _OrbitHero extends StatelessWidget {
+  const _OrbitHero({
+    required this.tag,
     required this.enabled,
     required this.child,
   });
 
-  final TransitEvent section;
+  final Object tag;
   final bool enabled;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => enabled
       ? Hero(
-          tag: TransitOrbitHero.title(section.id),
+          tag: tag,
           flightShuttleBuilder: TransitOrbitHero.morphShuttle,
           child: child,
         )

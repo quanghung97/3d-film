@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -431,6 +432,14 @@ class _SelectableReadingState extends State<_SelectableReading> {
     );
   }
 
+  static ThemeData _selectionTheme(ThemeData theme, Color handles) =>
+      theme.copyWith(
+        textSelectionTheme: theme.textSelectionTheme.copyWith(
+          cursorColor: handles,
+          selectionHandleColor: handles,
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -458,20 +467,42 @@ class _SelectableReadingState extends State<_SelectableReading> {
             key: HomeKey.transitOrbitDetailScrollable,
             child: description == null
                 ? const SizedBox.shrink()
-                : DefaultSelectionStyle(
-                    selectionColor: colors.input.disabledBackground,
-                    child: SelectionArea(
-                      onSelectionChanged: (content) =>
-                          _selection = content?.plainText ?? '',
-                      contextMenuBuilder: _buildMenu,
-                      child: CompositedTransformTarget(
-                        key: _readingKey,
-                        link: _readingLink,
-                        child: LifelightMarkdown(
-                          description,
-                          key: HomeKey.transitOrbitDetailDescription,
-                          style: body.text4Normal140.copyWith(
-                            color: colors.text.base.white,
+                : Theme(
+                    // The selection handles and cursor take the app's yellow
+                    // (the selected bottom-nav label's colour) rather than
+                    // the seeded scheme's primary. A nested Theme reuses the
+                    // ancestor CupertinoTheme, so iOS handles are set on
+                    // their own CupertinoTheme.
+                    data: _selectionTheme(
+                      Theme.of(context),
+                      colors.action.primary,
+                    ),
+                    child: CupertinoTheme(
+                      data: CupertinoTheme.of(
+                        context,
+                      ).copyWith(selectionHandleColor: colors.action.primary),
+                      child: DefaultSelectionStyle(
+                        selectionColor: colors.input.disabledBackground,
+                        cursorColor: colors.action.primary,
+                        child: SelectionArea(
+                          onSelectionChanged: (content) =>
+                              _selection = content?.plainText ?? '',
+                          contextMenuBuilder: _buildMenu,
+                          child: CompositedTransformTarget(
+                            key: _readingKey,
+                            link: _readingLink,
+                            child: Hero(
+                              tag: TransitOrbitHero.description(event.id),
+                              flightShuttleBuilder:
+                                  TransitOrbitHero.morphShuttle,
+                              child: LifelightMarkdown(
+                                description,
+                                key: HomeKey.transitOrbitDetailDescription,
+                                style: body.text4Normal140.copyWith(
+                                  color: colors.text.base.white,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ),

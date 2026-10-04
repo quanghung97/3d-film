@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -501,6 +502,21 @@ void main() {
         matchesSemantics(label: 'Sao chép', isButton: true, hasTapAction: true),
       );
     });
+  });
+
+  testWidgets("selects the reading with the app's yellow handles", (
+    tester,
+  ) async {
+    await _pumpDetail(tester, moon, now: DateTime(2026, 10));
+
+    final reading = tester.element(
+      find.byKey(HomeKey.transitOrbitDetailDescription),
+    );
+    final yellow = reading.appColors.action.primary;
+
+    expect(Theme.of(reading).textSelectionTheme.selectionHandleColor, yellow);
+    expect(Theme.of(reading).textSelectionTheme.cursorColor, yellow);
+    expect(CupertinoTheme.of(reading).selectionHandleColor, yellow);
   });
 
   group('opening from the orbit', () {
