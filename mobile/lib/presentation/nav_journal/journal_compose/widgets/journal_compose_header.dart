@@ -38,19 +38,34 @@ class JournalComposeHeader extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: context.textTheme.body.text2Intrinsic.semibold.copyWith(
+            // Figma Bodytext 2/Medium.
+            style: context.textTheme.body.text2Intrinsic.medium.copyWith(
               color: context.appColors.text.base.white,
             ),
           ),
         ),
         //* Save Action Section: follows the draft body state supplied by the
         //* screen and remains disabled for an empty body.
-        TextButton(
-          key: NavJournalKey.composeSaveButton,
-          onPressed: isSaveEnabled ? onSavePressed : null,
-          child: TextGradient(
-            gradient: AppGradients.subtleCardBorder,
-            child: Text(saveLabel, style: context.textTheme.body.text3.bold),
+        // Figma `action-trigger`: Bodytext 3/Bold in the gradient fill, at
+        // half opacity until there is something to save.
+        Opacity(
+          key: NavJournalKey.composeSaveOpacity,
+          opacity: isSaveEnabled ? 1 : 0.5,
+          child: TextButton(
+            key: NavJournalKey.composeSaveButton,
+            onPressed: isSaveEnabled ? onSavePressed : null,
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: TextGradient(
+              gradient: AppGradients.subtleCardBorder,
+              child: Text(
+                saveLabel,
+                style: context.textTheme.body.text3Intrinsic.bold,
+              ),
+            ),
           ),
         ),
       ],

@@ -18,19 +18,14 @@ import 'package:lifelight/presentation/nav_journal/journal_compose/widgets/journ
 import 'package:lifelight/presentation/nav_journal/journal_compose/widgets/journal_compose_header.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
-import 'package:lifelight/presentation/nav_journal/widgets/app_timestamp_indicator.dart';
 
 /// G-14..G-16 write/edit. Pass [entry] to edit an existing entry; omit it to
 /// compose a new one. The [JournalComposeBloc] is provided by the router
 /// (see `app_router.dart`), matching the rest of the app's screens.
 class JournalComposeScreen extends StatefulWidget {
-  const JournalComposeScreen({this.entry, this.now, super.key});
+  const JournalComposeScreen({this.entry, super.key});
 
   final JournalEntry? entry;
-
-  /// Injectable "now" for the auto-stamp, so captures and tests are stable.
-  /// Defaults to [DateTime.now] — same pattern as `AppCalendarMonth.today`.
-  final DateTime? now;
 
   @override
   State<JournalComposeScreen> createState() => _JournalComposeScreenState();
@@ -41,7 +36,6 @@ class _JournalComposeScreenState extends State<JournalComposeScreen> {
   late final TextEditingController _bodyController;
   late final String _initialTitle;
   late final String _initialBody;
-  late final DateTime _timestamp;
 
   bool get _isDirty =>
       _titleController.text != _initialTitle ||
@@ -52,7 +46,6 @@ class _JournalComposeScreenState extends State<JournalComposeScreen> {
     super.initState();
     _initialTitle = widget.entry?.title ?? '';
     _initialBody = widget.entry?.body ?? '';
-    _timestamp = widget.entry?.entryTimestamp ?? widget.now ?? DateTime.now();
     _titleController = TextEditingController(text: _initialTitle);
     _bodyController = TextEditingController(text: _initialBody);
     context.read<JournalComposeBloc>().add(
@@ -213,39 +206,41 @@ class _JournalComposeScreenState extends State<JournalComposeScreen> {
                 ),
               ),
               SafeArea(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      //* Header Section: back navigation, mode title, and the
-                      //* save action stay grouped in one focused widget.
-                      BlocBuilder<JournalComposeBloc, JournalComposeState>(
-                        buildWhen: (previous, current) =>
-                            previous.saveStatus != current.saveStatus ||
-                            previous.body != current.body,
-                        builder: (context, state) => JournalComposeHeader(
-                          title: widget.entry == null
-                              ? l10n.journalComposeWriteTitle
-                              : l10n.journalComposeEditTitle,
-                          saveLabel: l10n.journalComposeSave,
-                          isSaveEnabled: state.body.trim().isNotEmpty,
-                          onBackPressed: _handleBack,
-                          onSavePressed: _validateBodyAndTitleAndSave,
-                        ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    //* Header Section: back navigation, mode title, and the
+                    //* save action stay grouped in one focused widget.
+                    // Figma `top-bar` (`2174:26312`): 24pt in, 16pt above
+                    // and below.
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 24.w,
+                        vertical: 16.h,
                       ),
-                      24.verticalSpace,
-                      //* Timestamp Section: shows when this entry is being
-                      //* recorded without coupling the indicator to the bloc.
-                      AppTimestampIndicator(
-                        key: NavJournalKey.composeTimestamp,
-                        timestamp: _timestamp,
-                      ),
-                      16.verticalSpace,
-                      //* Editor Section: the paper and its two draft fields own
-                      //* their layout while this screen supplies controllers
-                      //* and bloc event callbacks.
-                      Expanded(
+                      child:
+                          BlocBuilder<JournalComposeBloc, JournalComposeState>(
+                            buildWhen: (previous, current) =>
+                                previous.saveStatus != current.saveStatus ||
+                                previous.body != current.body,
+                            builder: (context, state) => JournalComposeHeader(
+                              title: widget.entry == null
+                                  ? l10n.journalComposeWriteTitle
+                                  : l10n.journalComposeEditTitle,
+                              saveLabel: l10n.journalComposeSave,
+                              isSaveEnabled: state.body.trim().isNotEmpty,
+                              onBackPressed: _handleBack,
+                              onSavePressed: _validateBodyAndTitleAndSave,
+                            ),
+                          ),
+                    ),
+                    //* Editor Section: the two draft fields own their layout
+                    //* while this screen supplies controllers and bloc event
+                    //* callbacks. Figma's content frame pads them 16pt in, 12pt
+                    //* below the top bar and 24pt above the bottom.
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
                         child: JournalComposeEditor(
                           titleController: _titleController,
                           bodyController: _bodyController,
@@ -257,9 +252,8 @@ class _JournalComposeScreenState extends State<JournalComposeScreen> {
                               bloc.add(JournalComposeEvent.bodyChanged(value)),
                         ),
                       ),
-                      16.verticalSpace,
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ],

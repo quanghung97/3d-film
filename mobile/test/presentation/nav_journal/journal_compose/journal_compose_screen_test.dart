@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
@@ -62,6 +63,42 @@ void main() {
       find.byKey(NavJournalKey.composeTitleField),
     );
     expect(titleField.controller!.text, isEmpty);
+  });
+
+  testWidgets('writes straight on the night sky in the Figma styles', (
+    tester,
+  ) async {
+    // Figma `2174:26289`: no paper sheet and no timestamp; the title and body
+    // sit on the page, their placeholders in tx-base-white secondary.
+    await _pumpCompose(tester, repository: _FakeJournalRepository());
+    final colors = AppTheme.western.extension<AppColors>()!;
+
+    expect(find.byKey(NavJournalKey.composeTimestamp), findsNothing);
+    final title = tester.widget<TextField>(
+      find.byKey(NavJournalKey.composeTitleField),
+    );
+    expect(title.style!.color, colors.text.base.white);
+    expect(title.decoration!.hintStyle!.color, colors.text.base.whiteSecondary);
+    final body = tester.widget<TextField>(
+      find.byKey(NavJournalKey.composeBodyField),
+    );
+    expect(body.style!.color, colors.text.base.white);
+    expect(body.decoration!.hintStyle!.color, colors.text.base.whiteSecondary);
+  });
+
+  testWidgets('Save is dimmed until the entry has a body', (tester) async {
+    await _pumpCompose(tester, repository: _FakeJournalRepository());
+    final save = find.byKey(NavJournalKey.composeSaveOpacity);
+
+    expect(tester.widget<Opacity>(save).opacity, 0.5);
+
+    await tester.enterText(
+      find.byKey(NavJournalKey.composeBodyField),
+      'Moonrise over the river.',
+    );
+    await tester.pump();
+
+    expect(tester.widget<Opacity>(save).opacity, 1);
   });
 
   testWidgets('edit mode hydrates the fields from the given entry', (

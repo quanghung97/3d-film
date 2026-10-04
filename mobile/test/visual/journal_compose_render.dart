@@ -128,7 +128,7 @@ void main() {
         screen == 'cancel';
 
     final Widget body = switch (screen) {
-      'write' => JournalComposeScreen(now: _fixedNow),
+      'write' => const JournalComposeScreen(),
       'edit' => JournalComposeScreen(entry: _entry),
       _ => JournalDetailScreen(entry: _entry),
     };

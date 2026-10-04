@@ -87,6 +87,11 @@ abstract final class NavJournalKey {
   static const composeSaveButton = ValueKey<String>(
     'journal.composeSaveButton',
   );
+
+  /// Dims the Save action while the entry has no body yet.
+  static const composeSaveOpacity = ValueKey<String>(
+    'journal.composeSaveOpacity',
+  );
   static const composeTimestamp = ValueKey<String>('journal.composeTimestamp');
 
   // -- detail (G-17) ---------------------------------------------------------
