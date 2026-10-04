@@ -1,0 +1,104 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/common/widgets/button/app_button.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/domain/calendar/entities/calendar_time_window.dart';
+import 'package:lifelight/gen/assets.gen.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/nav_calendar/extensions/calendar_time_window_display.dart';
+import 'package:lifelight/presentation/nav_calendar/keys/calendar_key.dart';
+
+/// The Personalized Calendar sub-tab (Figma `Frame 1000004513`): the shown
+/// day's lucky and unlucky windows, then Ask Priest.
+class CalendarPersonalizedView extends StatelessWidget {
+  const CalendarPersonalizedView({
+    required this.windows,
+    required this.onAskPriest,
+    super.key,
+  });
+
+  final List<CalendarTimeWindow> windows;
+  final VoidCallback onAskPriest;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      key: CalendarKey.personalizedView,
+      padding: EdgeInsets.only(bottom: 24.h),
+      children: [
+        for (final window in windows) ...[
+          _TimeWindowRow(window: window),
+          // Figma spaces the windows 16pt apart.
+          SizedBox(height: 16.h),
+        ],
+        AppButton(
+          buttonKey: CalendarKey.askPriest,
+          variant: AppButtonVariant.secondary,
+          label: AppLocalizations.of(context)!.calendarAskPriest,
+          onPressed: onAskPriest,
+        ),
+      ],
+    );
+  }
+}
+
+/// One window (Figma `Mốc giờ`): its ticket and time range over what it is
+/// good or bad for.
+class _TimeWindowRow extends StatelessWidget {
+  const _TimeWindowRow({required this.window});
+
+  final CalendarTimeWindow window;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = context.appColors;
+    final body = context.textTheme.body;
+    final badge = switch (window.polarity) {
+      CalendarWindowPolarity.lucky => Assets.images.calendar.imageCalendarLucky,
+      CalendarWindowPolarity.badLuck =>
+        Assets.images.calendar.imageCalendarBadLuck,
+    };
+
+    return Padding(
+      key: CalendarKey.timeWindow(window.id),
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Semantics(
+                key: CalendarKey.timeWindowBadge(window.id),
+                label: window.polarityLabel(l10n),
+                image: true,
+                excludeSemantics: true,
+                child: badge.image(
+                  width: 64.r,
+                  height: 32.r,
+                  excludeFromSemantics: true,
+                ),
+              ),
+              SizedBox(width: 10.w),
+              Text(
+                window.timeRange,
+                key: CalendarKey.timeWindowRange(window.id),
+                style: body.text4Intrinsic.semibold.copyWith(
+                  color: colors.text.yellow.primary,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 8.h),
+          Text(
+            window.description,
+            style: body.text4Intrinsic.copyWith(
+              color: colors.text.base.whiteSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

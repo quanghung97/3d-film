@@ -236,6 +236,9 @@ class $AssetsImagesGen {
   AssetGenImage get bookPin =>
       const AssetGenImage('assets/images/book_pin.png');
 
+  /// Directory path: assets/images/calendar
+  $AssetsImagesCalendarGen get calendar => const $AssetsImagesCalendarGen();
+
   /// File path: assets/images/card_bg_active.svg
   SvgGenImage get cardBgActive =>
       const SvgGenImage('assets/images/card_bg_active.svg');
@@ -528,6 +531,22 @@ class $AssetsIconsZodiacGen {
     taurus,
     virgo,
   ];
+}
+
+class $AssetsImagesCalendarGen {
+  const $AssetsImagesCalendarGen();
+
+  /// File path: assets/images/calendar/image_calendar_bad_luck.webp
+  AssetGenImage get imageCalendarBadLuck => const AssetGenImage(
+    'assets/images/calendar/image_calendar_bad_luck.webp',
+  );
+
+  /// File path: assets/images/calendar/image_calendar_lucky.webp
+  AssetGenImage get imageCalendarLucky =>
+      const AssetGenImage('assets/images/calendar/image_calendar_lucky.webp');
+
+  /// List of all assets
+  List<AssetGenImage> get values => [imageCalendarBadLuck, imageCalendarLucky];
 }
 
 class $AssetsImagesChartGen {

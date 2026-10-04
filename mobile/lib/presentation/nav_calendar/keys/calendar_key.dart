@@ -26,6 +26,16 @@ abstract final class CalendarKey {
   static const personalizedTab = ValueKey<String>('calendar.personalizedTab');
   static const journalTab = ValueKey<String>('calendar.journalTab');
 
+  //* Personalized Calendar Section keys.
+  /// One lucky or unlucky window, addressed by its id within the day.
+  static ValueKey<String> timeWindow(String id) =>
+      ValueKey<String>('calendar.timeWindow.$id');
+  static ValueKey<String> timeWindowRange(String id) =>
+      ValueKey<String>('calendar.timeWindowRange.$id');
+  static ValueKey<String> timeWindowBadge(String id) =>
+      ValueKey<String>('calendar.timeWindowBadge.$id');
+  static const askPriest = ValueKey<String>('calendar.askPriest');
+
   /// The body under the selector for each sub-tab.
   static const personalizedView = ValueKey<String>('calendar.personalizedView');
   static const journalView = ValueKey<String>('calendar.journalView');

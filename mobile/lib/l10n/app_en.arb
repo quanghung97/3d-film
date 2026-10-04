@@ -1335,6 +1335,18 @@
   "@calendarTabJournal": {
     "description": "Calendar sub-tab holding the PIN-locked journal"
   },
+  "calendarWindowLucky": "Lucky hour",
+  "@calendarWindowLucky": {
+    "description": "Names a favourable time window; read out for the LUCKY YOU! badge and used in the Ask Priest quote"
+  },
+  "calendarWindowBadLuck": "Unlucky hour",
+  "@calendarWindowBadLuck": {
+    "description": "Names an unfavourable time window; read out for the BAD LUCK badge and used in the Ask Priest quote"
+  },
+  "calendarAskPriest": "Ask Priest",
+  "@calendarAskPriest": {
+    "description": "Button under the Personalized Calendar that asks The Priest about the shown day"
+  },
   "journalWriteCta": "Write your journal",
   "@journalWriteCta": {
     "description": "Button under the journal entries that opens a new entry"

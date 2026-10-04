@@ -885,6 +885,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get calendarTabJournal => 'Nhật ký';
 
   @override
+  String get calendarWindowLucky => 'Giờ tốt';
+
+  @override
+  String get calendarWindowBadLuck => 'Giờ xấu';
+
+  @override
+  String get calendarAskPriest => 'Hỏi The Priest';
+
+  @override
   String get journalWriteCta => 'Viết nhật ký';
 
   @override

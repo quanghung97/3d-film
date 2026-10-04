@@ -1330,6 +1330,24 @@ abstract class AppLocalizations {
   /// **'Journal'**
   String get calendarTabJournal;
 
+  /// Names a favourable time window; read out for the LUCKY YOU! badge and used in the Ask Priest quote
+  ///
+  /// In en, this message translates to:
+  /// **'Lucky hour'**
+  String get calendarWindowLucky;
+
+  /// Names an unfavourable time window; read out for the BAD LUCK badge and used in the Ask Priest quote
+  ///
+  /// In en, this message translates to:
+  /// **'Unlucky hour'**
+  String get calendarWindowBadLuck;
+
+  /// Button under the Personalized Calendar that asks The Priest about the shown day
+  ///
+  /// In en, this message translates to:
+  /// **'Ask Priest'**
+  String get calendarAskPriest;
+
   /// Button under the journal entries that opens a new entry
   ///
   /// In en, this message translates to:

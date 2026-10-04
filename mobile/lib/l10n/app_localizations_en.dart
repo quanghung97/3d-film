@@ -885,6 +885,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarTabJournal => 'Journal';
 
   @override
+  String get calendarWindowLucky => 'Lucky hour';
+
+  @override
+  String get calendarWindowBadLuck => 'Unlucky hour';
+
+  @override
+  String get calendarAskPriest => 'Ask Priest';
+
+  @override
   String get journalWriteCta => 'Write your journal';
 
   @override
