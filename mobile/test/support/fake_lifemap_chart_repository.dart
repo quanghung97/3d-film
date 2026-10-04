@@ -20,9 +20,14 @@ final class FakeLifeMapChartRepository implements ILifeMapChartRepository {
   Object? failure;
   int loadCallCount = 0;
 
+  /// Completes before the load resolves when set, so a test can assert what
+  /// the table shows while the chart is still loading.
+  Future<void>? pendingLoad;
+
   @override
   Future<PartnerChartResult?> loadChart() async {
     loadCallCount++;
+    if (pendingLoad != null) await pendingLoad;
     if (failure != null) throw failure!;
     return chart;
   }

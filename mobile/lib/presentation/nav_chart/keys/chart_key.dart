@@ -41,6 +41,15 @@ abstract final class ChartKey {
   static const lifeMapSection = ValueKey<String>('chart.lifeMap.section');
   static const lifeMapBanner = ValueKey<String>('chart.lifeMap.banner');
   static const lifeMapTable = ValueKey<String>('chart.lifeMap.table');
+
+  /// The placeholder rows standing in for the table while the chart loads.
+  static const lifeMapTableSkeleton = ValueKey<String>(
+    'chart.lifeMap.tableSkeleton',
+  );
+
+  /// One placeholder row, by its position 1–12.
+  static ValueKey<String> lifeMapSkeletonRow(int position) =>
+      ValueKey<String>('chart.lifeMap.skeletonRow.$position');
   static const lifeMapChartStatusMessage = ValueKey<String>(
     'chart.lifeMap.chartStatusMessage',
   );

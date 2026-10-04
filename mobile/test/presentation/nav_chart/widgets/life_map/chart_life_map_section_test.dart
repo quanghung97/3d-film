@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +8,8 @@ import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
 import 'package:lifelight/domain/astrology/i_life_map_chart_repository.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
 import 'package:lifelight/presentation/nav_chart/widgets/life_map/chart_life_map_section.dart';
@@ -27,6 +31,126 @@ void main() {
       expect(find.byKey(ChartKey.lifeMapHouse(house)), findsOneWidget);
     }
     expect(tester.takeException(), isNull);
+  });
+
+  group('while the chart loads', () {
+    testWidgets('shows twelve placeholder rows under the ribbon, no spinner', (
+      tester,
+    ) async {
+      final gate = Completer<void>();
+      _viewport(tester);
+      await tester.pumpWidget(
+        _harness(
+          chartRepository: FakeLifeMapChartRepository()
+            ..pendingLoad = gate.future,
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byKey(ChartKey.lifeMapBanner), findsOneWidget);
+      expect(find.byKey(ChartKey.lifeMapTableSkeleton), findsOneWidget);
+      for (var position = 1; position <= 12; position++) {
+        expect(
+          find.byKey(ChartKey.lifeMapSkeletonRow(position)),
+          findsOneWidget,
+        );
+      }
+      expect(find.byKey(ChartKey.lifeMapSkeletonRow(13)), findsNothing);
+      expect(
+        tester
+            .widget<Column>(find.byKey(ChartKey.lifeMapTable))
+            .children
+            .map((child) => child.key),
+        [ChartKey.lifeMapTableSkeleton],
+        reason: 'the placeholder rows are all the table shows: no spinner',
+      );
+      expect(find.byKey(ChartKey.lifeMapHouse(1)), findsNothing);
+
+      gate.complete();
+      await tester.pump();
+    });
+
+    testWidgets('the rows replace the placeholders where they stood', (
+      tester,
+    ) async {
+      final gate = Completer<void>();
+      _viewport(tester);
+      await tester.pumpWidget(
+        _harness(
+          chartRepository: FakeLifeMapChartRepository()
+            ..pendingLoad = gate.future,
+        ),
+      );
+      await tester.pump();
+      final placeholders = [
+        for (var position = 1; position <= 12; position++)
+          tester.getRect(find.byKey(ChartKey.lifeMapSkeletonRow(position))),
+      ];
+      final loadingTable = tester.getRect(find.byKey(ChartKey.lifeMapTable));
+
+      gate.complete();
+      await tester.pump();
+
+      expect(find.byKey(ChartKey.lifeMapTableSkeleton), findsNothing);
+      for (var house = 1; house <= 12; house++) {
+        expect(
+          tester.getRect(find.byKey(ChartKey.lifeMapHouse(house))),
+          placeholders[house - 1],
+          reason: 'house $house lands exactly on its placeholder',
+        );
+      }
+      expect(
+        tester.getRect(find.byKey(ChartKey.lifeMapTable)),
+        loadingTable,
+        reason: 'the table keeps its height when the chart lands',
+      );
+    });
+  });
+
+  group('keeps the ribbon in every chart state', () {
+    Future<void> expectRibbon(
+      WidgetTester tester,
+      FakeLifeMapChartRepository repository,
+    ) async {
+      _viewport(tester);
+      await tester.pumpWidget(_harness(chartRepository: repository));
+      await tester.pump();
+      expect(find.byKey(ChartKey.lifeMapBanner), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byKey(ChartKey.lifeMapBanner)).dy,
+        lessThan(tester.getTopLeft(find.byKey(ChartKey.lifeMapTable)).dy),
+      );
+    }
+
+    testWidgets('loading', (tester) async {
+      final gate = Completer<void>();
+      await expectRibbon(
+        tester,
+        FakeLifeMapChartRepository()..pendingLoad = gate.future,
+      );
+      expect(find.byKey(ChartKey.lifeMapTableSkeleton), findsOneWidget);
+      gate.complete();
+      await tester.pump();
+    });
+
+    testWidgets('failure', (tester) async {
+      await expectRibbon(
+        tester,
+        FakeLifeMapChartRepository()
+          ..failure = const AppFailure(AppFailureReason.network),
+      );
+      expect(find.byKey(ChartKey.lifeMapChartRetry), findsOneWidget);
+    });
+
+    testWidgets('empty', (tester) async {
+      await expectRibbon(tester, FakeLifeMapChartRepository()..chart = null);
+      expect(find.byKey(ChartKey.lifeMapChartStatusMessage), findsOneWidget);
+    });
+
+    testWidgets('loaded', (tester) async {
+      await expectRibbon(tester, FakeLifeMapChartRepository());
+      expect(find.byKey(ChartKey.lifeMapHouse(12)), findsOneWidget);
+    });
   });
 
   testWidgets('loads the backend chart when the section mounts', (

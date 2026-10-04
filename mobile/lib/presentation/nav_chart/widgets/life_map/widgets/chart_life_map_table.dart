@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
@@ -30,6 +29,9 @@ class ChartLifeMapTable extends StatelessWidget {
   /// Reloads the chart after a failed request.
   final VoidCallback onRetry;
 
+  /// A chart has twelve houses, so the loading table shows twelve rows.
+  static const _houseCount = 12;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -46,10 +48,19 @@ class ChartLifeMapTable extends StatelessWidget {
     required List<LifeMapHouseRowData> rows,
   }) {
     if (chartState.isBusy) {
+      // The rows' own frames, so the table keeps its height when they land.
       return [
-        Padding(
-          padding: EdgeInsets.symmetric(vertical: AppSpacing.xxl),
-          child: const AppCircularProgress(size: 28),
+        Column(
+          key: ChartKey.lifeMapTableSkeleton,
+          children: [
+            for (var position = 1; position <= _houseCount; position++) ...[
+              if (position > 1) SizedBox(height: 2.h),
+              LifeMapHouseRowPlaceholder(
+                key: ChartKey.lifeMapSkeletonRow(position),
+                isFirst: position == 1,
+              ),
+            ],
+          ],
         ),
       ];
     }
