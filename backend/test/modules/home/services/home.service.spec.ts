@@ -8,6 +8,7 @@ import { ENTITLEMENT_READER } from '@common/security/entitlement-reader';
 import { HomeService } from '@/modules/home/services/home.service';
 import { LifeMapService } from '@/modules/life-map/services/life-map.service';
 import { TransitNewsService } from '@/modules/home/services/transit-news.service';
+import { UpcomingTransitsService } from '@/modules/home/services/upcoming-transits.service';
 import { InterpretationDomain } from '@/modules/life-map/enums';
 
 function makeUser(overrides: Record<string, unknown> = {}) {
@@ -24,6 +25,7 @@ describe('HomeService.getHero', () => {
   let em: any;
   let lifeMap: any;
   let transitNews: any;
+  let upcomingTransits: any;
 
   it('forwards the latest endpoint mode to the panchanga reader', async () => {
     await setup(makeUser());
@@ -31,6 +33,15 @@ describe('HomeService.getHero', () => {
     await service.getTransitNewsLatest('u1', 'vedic');
 
     expect(transitNews.getLatest).toHaveBeenCalledWith('u1', 'vedic');
+  });
+
+  it('delegates the upcoming transits read to the upcoming-transits reader', async () => {
+    await setup(makeUser());
+
+    const res = await service.getUpcomingTransits('u1');
+
+    expect(upcomingTransits.getUpcoming).toHaveBeenCalledWith('u1');
+    expect(res).toEqual({ cards: [], asOf: 't', empty: true });
   });
 
   async function setup(user: any, entitlementTier = 'free') {
@@ -53,6 +64,11 @@ describe('HomeService.getHero', () => {
         empty: false,
       }),
     };
+    upcomingTransits = {
+      getUpcoming: jest
+        .fn()
+        .mockResolvedValue({ cards: [], asOf: 't', empty: true }),
+    };
     const entitlement = {
       getTier: jest.fn().mockResolvedValue(entitlementTier),
     };
@@ -63,6 +79,7 @@ describe('HomeService.getHero', () => {
         { provide: EntityManager, useValue: em },
         { provide: LifeMapService, useValue: lifeMap },
         { provide: TransitNewsService, useValue: transitNews },
+        { provide: UpcomingTransitsService, useValue: upcomingTransits },
         { provide: ENTITLEMENT_READER, useValue: entitlement },
       ],
     }).compile();
@@ -145,6 +162,7 @@ describe('HomeService.getTabs', () => {
         { provide: EntityManager, useValue: em },
         { provide: LifeMapService, useValue: lifeMap },
         { provide: TransitNewsService, useValue: transitNews },
+        { provide: UpcomingTransitsService, useValue: {} },
         { provide: ENTITLEMENT_READER, useValue: entitlement },
       ],
     }).compile();
@@ -196,6 +214,7 @@ describe('HomeService.getLifeMapChart', () => {
         { provide: EntityManager, useValue: em },
         { provide: LifeMapService, useValue: {} },
         { provide: TransitNewsService, useValue: {} },
+        { provide: UpcomingTransitsService, useValue: {} },
         {
           provide: ENTITLEMENT_READER,
           useValue: { getTier: jest.fn() },

@@ -45,7 +45,7 @@ Two protocols, one key:
 - **gRPC** — the `public-vedic-sdk` package (`JyotishClient`) covers the
   `InterpretationChatService` streaming/unary RPCs (chat, deep-dive, compatibility
   narrative, daily guidance, mundane reading, rectification, cusp check,
-  personalized calendar, muhurta, personas). **The SDK ships only the wire
+  personalized calendar, upcoming transits, muhurta, personas). **The SDK ships only the wire
   contract + a typed client — no prompts, knowledge-base, or chart-compute logic
   ever leaves the main backend** (its IP-boundary invariant).
 - **REST** — the SDK **does not** cover this. Creating a Customer/Chart/Compatibility
@@ -280,7 +280,7 @@ changes under you.
 
 ## 5. Identity bootstrap (`customerId` / `chartId`)
 
-`chat`, `deepDive`, `dailyGuidance`, `personalizedCalendar`, and `muhurta` use a
+`chat`, `deepDive`, `dailyGuidance`, `personalizedCalendar`, `upcomingTransits`, and `muhurta` use a
 `customerId` and the exact persisted `chartId`, **not raw birth data** — the main
 backend resolves the subject from that chart. Before the first gRPC streaming call
 for a subject, create that identity once via REST:
@@ -304,7 +304,7 @@ fail-closed "heal a stale cached id" pattern, not a fire-and-forget cache.
 - **Streaming RPCs** (`chat`, `deepDive`, `compatibilityNarrative`, `dailyGuidance`,
   `mundaneReading`, `rectifyBirthTime`) **throw** a typed `JyotishError` on
   transport/auth failure — wrap `for await…of` in `try/catch`.
-- **Unary RPCs** (`checkCusp`, `personalizedCalendar`, `muhurta`, `listPersonas`)
+- **Unary RPCs** (`checkCusp`, `personalizedCalendar`, `upcomingTransits`, `muhurta`, `listPersonas`)
   **reject** their `Promise` the same way.
 - There is a **second, non-throwing** failure channel: an in-stream `error`
   **event** (`event.kind === 'error'`) is a domain-level terminal failure (bad
@@ -351,6 +351,7 @@ orientation:
 | `rectifyBirthTime` | stream | yes | birth data or `sessionId` |
 | `checkCusp` | unary | no | known birth time (LLM-free) |
 | `personalizedCalendar` | unary | no | `customerId`, date range (LLM-free) |
+| `upcomingTransits` | unary | no | `customerId` + `chartId`, horizon, request-bound `cursor` (LLM-free) |
 | `muhurta` | unary | no | `customerId`, date, purpose, current lat/long (LLM-free) |
 | `listPersonas` | unary | no | — |
 

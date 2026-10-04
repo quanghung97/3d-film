@@ -168,6 +168,11 @@ const TRANSIT = {
   description: 'Mars brings **drive** to your creative house.',
 };
 const QUOTE = 'Mars brings drive to your creative house.';
+const CARD_CONTEXT = {
+  astroNote: 'Mars transits your 5th house during your Mars period.',
+  entryAt: '2026-10-05T03:12:00.000Z',
+  exitAt: '2026-11-20T08:00:00.000Z',
+};
 
 function transitBody(overrides: object = {}) {
   return {
@@ -277,6 +282,55 @@ describe('Conversation transit and quote DTO validation', () => {
         transitBody({ transit: { ...TRANSIT, occursAt: 'next Tuesday' } }),
       ),
     ).toEqual(['transit.occursAt:isIso8601']);
+  });
+
+  it('accepts the upcoming-transit card context: astroNote, entryAt and exitAt, each optional', async () => {
+    const withCardContext = { ...TRANSIT, ...CARD_CONTEXT };
+    expect(
+      await bodyErrorsFor(transitBody({ transit: withCardContext })),
+    ).toEqual([]);
+    for (const field of Object.keys(CARD_CONTEXT)) {
+      const { [field]: _omitted, ...transit } = withCardContext;
+      expect(await bodyErrorsFor(transitBody({ transit }))).toEqual([]);
+    }
+    expect(
+      await bodyErrorsFor(
+        transitBody({
+          transit: { ...TRANSIT, astroNote: 'x'.repeat(2000) },
+        }),
+      ),
+    ).toEqual([]);
+
+    const transformed = await pipe.transform(
+      transitBody({ transit: withCardContext }),
+      { type: 'body', metatype: CreateConversationDto },
+    );
+    expect(transformed.transit).toEqual(withCardContext);
+  });
+
+  it('rejects an overlong astroNote and a non-ISO window', async () => {
+    expect(
+      await bodyErrorsFor(
+        transitBody({
+          transit: { ...TRANSIT, astroNote: 'x'.repeat(2001) },
+        }),
+      ),
+    ).toEqual(['transit.astroNote:maxLength']);
+    expect(
+      await bodyErrorsFor(
+        transitBody({ transit: { ...TRANSIT, astroNote: 42 } }),
+      ),
+    ).toContain('transit.astroNote:isString');
+    expect(
+      await bodyErrorsFor(
+        transitBody({ transit: { ...TRANSIT, entryAt: 'next Tuesday' } }),
+      ),
+    ).toEqual(['transit.entryAt:isIso8601']);
+    expect(
+      await bodyErrorsFor(
+        transitBody({ transit: { ...TRANSIT, exitAt: 'in a month' } }),
+      ),
+    ).toEqual(['transit.exitAt:isIso8601']);
   });
 
   it('rejects an unknown key inside transit', async () => {

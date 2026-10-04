@@ -13,6 +13,7 @@ import { VedicGrpcClient } from '@/modules/vedic/services/vedic-grpc-client.serv
 
 import {
   CONVERSATION_MEMORY_WINDOW_DAYS,
+  CONVERSATION_TRANSIT_ASTRO_NOTE_CONTEXT_MAX,
   CONVERSATION_TRANSIT_DESCRIPTION_CONTEXT_MAX,
 } from '../constants';
 import { Conversation } from '../entities/conversation.entity';
@@ -456,18 +457,30 @@ export class ConversationGenerationService {
       `- Planet: ${transit.planet}`,
       `- Occurs at: ${transit.occursAt}`,
     ];
+    if (transit.entryAt || transit.exitAt) {
+      lines.push(
+        `- Window: ${`${transit.entryAt ?? ''} → ${transit.exitAt ?? ''}`.trim()}`,
+      );
+    }
     const reading = transit.description?.trim();
     if (reading) {
-      // Cut by code point: a split surrogate pair is invalid UTF-8 on gRPC.
-      const chars = Array.from(reading);
-      const max = CONVERSATION_TRANSIT_DESCRIPTION_CONTEXT_MAX;
       lines.push(
-        `- Reading: ${
-          chars.length <= max ? reading : `${chars.slice(0, max - 1).join('')}…`
-        }`,
+        `- Reading: ${this.cutByCodePoint(reading, CONVERSATION_TRANSIT_DESCRIPTION_CONTEXT_MAX)}`,
+      );
+    }
+    const note = transit.astroNote?.trim();
+    if (note) {
+      lines.push(
+        `- Astrological note: ${this.cutByCodePoint(note, CONVERSATION_TRANSIT_ASTRO_NOTE_CONTEXT_MAX)}`,
       );
     }
     return lines.join('\n');
+  }
+
+  /** Cut by code point: a split surrogate pair is invalid UTF-8 on gRPC. */
+  private cutByCodePoint(text: string, max: number): string {
+    const chars = Array.from(text);
+    return chars.length <= max ? text : `${chars.slice(0, max - 1).join('')}…`;
   }
 
   private buildQuoteContext(

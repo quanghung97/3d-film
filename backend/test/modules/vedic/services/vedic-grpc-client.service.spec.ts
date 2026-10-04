@@ -33,6 +33,7 @@ describe('VedicGrpcClient', () => {
     deepDive: jest.Mock;
     compatibilityNarrative: jest.Mock;
     personalizedCalendar: jest.Mock;
+    upcomingTransits: jest.Mock;
     muhurta: jest.Mock;
   };
 
@@ -43,6 +44,7 @@ describe('VedicGrpcClient', () => {
       deepDive: jest.fn(),
       compatibilityNarrative: jest.fn(),
       personalizedCalendar: jest.fn(),
+      upcomingTransits: jest.fn(),
       muhurta: jest.fn(),
     };
 
@@ -188,6 +190,28 @@ describe('VedicGrpcClient', () => {
     expect(mockClient.personalizedCalendar).toHaveBeenCalledWith(req);
   });
 
+  it('upcomingTransits() forwards the request and returns the client page unchanged', async () => {
+    const page = {
+      cards: [{ id: 'card-1', kind: 'event' }],
+      nextCursor: 'cursor-2',
+      asOfUtc: '2026-10-04T00:00:00.000Z',
+    };
+    mockClient.upcomingTransits.mockResolvedValue(page);
+
+    const req = {
+      customerId: 'cust-6',
+      chartId: 'chart-6',
+      horizonDays: 90 as const,
+      mode: 'western' as const,
+      currentTimezone: 'Asia/Ho_Chi_Minh',
+      cursor: 'cursor-1',
+    };
+    const out = await service.upcomingTransits(req);
+
+    expect(out).toEqual(page);
+    expect(mockClient.upcomingTransits).toHaveBeenCalledWith(req);
+  });
+
   it('muhurta() returns the client result unchanged', async () => {
     const result = {
       available: true,
@@ -252,6 +276,19 @@ describe('VedicGrpcClient', () => {
         to: '2026-08-31',
         mode: 'vedic' as const,
         language: 'vi',
+      }),
+    ).rejects.toBeInstanceOf(VedicGrpcTimeoutError);
+  });
+
+  it('upcomingTransits() rejects with VedicGrpcTimeoutError when the call never settles', async () => {
+    mockClient.upcomingTransits.mockReturnValue(new Promise(() => {})); // hangs forever
+
+    await expect(
+      service.upcomingTransits({
+        customerId: 'cust-6',
+        chartId: 'chart-6',
+        horizonDays: 90 as const,
+        mode: 'vedic' as const,
       }),
     ).rejects.toBeInstanceOf(VedicGrpcTimeoutError);
   });

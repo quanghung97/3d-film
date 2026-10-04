@@ -16,6 +16,8 @@ import type {
   PersonalizedCalendarResponse,
   RectificationEvent,
   RectifyBirthTimeRequest,
+  UpcomingTransitsRequest,
+  UpcomingTransitsResponse,
 } from 'public-vedic-sdk';
 
 /** DI token for the constructed `JyotishClient` — bound in `VedicModule` from
@@ -126,6 +128,18 @@ export class VedicGrpcClient {
     request: PersonalizedCalendarRequest,
   ): Promise<PersonalizedCalendarResponse> {
     return this.withUnaryTimeout(this.client.personalizedCalendar(request));
+  }
+
+  /**
+   * Unary — LLM-free page of the chart's upcoming transit cards (planet
+   * ingresses + transit-transit aspects). The cursor is request-bound: a
+   * continuation must repeat `customerId`/`chartId`/`mode`/`horizonDays`/
+   * `currentTimezone` exactly. Same throw-on-error contract as `checkCusp`.
+   */
+  upcomingTransits(
+    request: UpcomingTransitsRequest,
+  ): Promise<UpcomingTransitsResponse> {
+    return this.withUnaryTimeout(this.client.upcomingTransits(request));
   }
 
   /**

@@ -10,6 +10,7 @@ import { birthDataSchema } from '@/modules/identity/entities/birth-data.entity';
 
 import { HomeService } from './services/home.service';
 import { TransitNewsService } from './services/transit-news.service';
+import { UpcomingTransitsService } from './services/upcoming-transits.service';
 import { HomeController } from './controllers/home.controller';
 
 /**
@@ -31,7 +32,7 @@ import { HomeController } from './controllers/home.controller';
     PaymentModule,
   ],
   controllers: [HomeController],
-  providers: [HomeService, TransitNewsService],
+  providers: [HomeService, TransitNewsService, UpcomingTransitsService],
   exports: [HomeService],
 })
 export class HomeModule {}

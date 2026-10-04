@@ -16,10 +16,12 @@ import { UserOnboarding } from '@/modules/onboarding/entities/user-onboarding.en
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
 import { LifeMapService } from '@/modules/life-map/services/life-map.service';
 import { TransitNewsService } from './transit-news.service';
+import { UpcomingTransitsService } from './upcoming-transits.service';
 import {
   LifeMapChartResponseDto,
   TransitNewsEventsQueryDto,
   TransitNewsAspectsQueryDto,
+  UpcomingTransitsResponseDto,
 } from '../dto';
 import { InterpretationDomain, TimeScope } from '@/modules/life-map/enums';
 import { ConversationMode } from '@/modules/conversation/enums';
@@ -51,6 +53,7 @@ export class HomeService {
     private readonly em: EntityManager,
     private readonly lifeMap: LifeMapService,
     private readonly transitNews: TransitNewsService,
+    private readonly upcomingTransits: UpcomingTransitsService,
     @Optional()
     @Inject(ENTITLEMENT_READER)
     private readonly entitlement: EntitlementReader | null,
@@ -106,6 +109,11 @@ export class HomeService {
   /** Aspect-only transit-news passthrough — forwards aspect-scoped filters. */
   getTransitNewsAspects(userId: string, query: TransitNewsAspectsQueryDto) {
     return this.transitNews.getAspects(userId, query);
+  }
+
+  /** The user's upcoming transits for the Home orbit (empty is OK). */
+  getUpcomingTransits(userId: string): Promise<UpcomingTransitsResponseDto> {
+    return this.upcomingTransits.getUpcoming(userId);
   }
 
   /**

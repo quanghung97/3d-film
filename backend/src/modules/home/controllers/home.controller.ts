@@ -17,6 +17,7 @@ import {
   TransitNewsLatestQueryDto,
   TransitNewsLatestResponseDto,
   LifeMapChartResponseDto,
+  UpcomingTransitsResponseDto,
 } from '../dto';
 
 /**
@@ -24,6 +25,7 @@ import {
  *
  *   GET /home                 → hero (summary on 1st visit, transit-news after)
  *   GET /transit-news/latest  → panchanga news (same shape for all users; empty OK)
+ *   GET /home/upcoming-transits → the user's next 90 days of transits (empty OK)
  *   GET /home/tabs            → 6 tab gating flags for the user's tier
  */
 @ApiTags('Home')
@@ -95,6 +97,25 @@ export class HomeController {
     @Query() query: TransitNewsAspectsQueryDto,
   ) {
     return this.homeService.getTransitNewsAspects(userId, query);
+  }
+
+  @Get('home/upcoming-transits')
+  @ApiOperation({
+    summary:
+      "The user's upcoming transits for the next 3 months (at most 20, LLM-free)",
+  })
+  @ApiResponse({
+    status: 200,
+    type: UpcomingTransitsResponseDto,
+    description:
+      '{ cards, asOf, empty } — no partner chart yet or no transits → {cards: [], empty: true}',
+  })
+  @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
+  @ApiResponse({ status: 503, description: 'AI-001 — engine unavailable' })
+  getUpcomingTransits(
+    @CurrentUserId() userId: string,
+  ): Promise<UpcomingTransitsResponseDto> {
+    return this.homeService.getUpcomingTransits(userId);
   }
 
   @Get('home/tabs')

@@ -14,4 +14,10 @@ export interface ConversationTransit {
   occursAt: string;
   /** The reading the user saw (Markdown). */
   description?: string;
+  /** The upcoming-transit card's technical note. */
+  astroNote?: string;
+  /** ISO-8601; when the transit's influence begins. */
+  entryAt?: string;
+  /** ISO-8601; when the transit's influence ends. */
+  exitAt?: string;
 }

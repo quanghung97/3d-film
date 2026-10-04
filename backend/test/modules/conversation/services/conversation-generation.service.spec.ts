@@ -2,7 +2,10 @@
 import { jest } from '@jest/globals';
 
 import { ConversationGenerationService } from '@/modules/conversation/services/conversation-generation.service';
-import { CONVERSATION_TRANSIT_DESCRIPTION_CONTEXT_MAX } from '@/modules/conversation/constants';
+import {
+  CONVERSATION_TRANSIT_ASTRO_NOTE_CONTEXT_MAX,
+  CONVERSATION_TRANSIT_DESCRIPTION_CONTEXT_MAX,
+} from '@/modules/conversation/constants';
 import { Conversation } from '@/modules/conversation/entities/conversation.entity';
 import { Message } from '@/modules/conversation/entities/message.entity';
 import { StreamEvent } from '@/modules/conversation/entities/stream-event.entity';
@@ -380,6 +383,77 @@ describe('ConversationGenerationService', () => {
         message.indexOf(`"${QUOTE}"`),
       );
       expect(message.endsWith('\n\nWhat does this mean for me?')).toBe(true);
+    });
+
+    it('leaves out the window and note lines for a transit without card context', async () => {
+      const harness = makeHarness(ANSWERED);
+      harness.conversation.transitContext = TRANSIT;
+
+      await serviceFor(harness).generate(harness.assistant.id);
+
+      const message = sentMessage(harness);
+      expect(message).not.toContain('- Window:');
+      expect(message).not.toContain('- Astrological note:');
+    });
+
+    it('adds the window and the astrological note of an upcoming-transit card', async () => {
+      const harness = makeHarness(ANSWERED);
+      harness.conversation.transitContext = {
+        ...TRANSIT,
+        astroNote: 'Mars transits your 5th house during your Mars period.',
+        entryAt: '2026-10-05T03:12:00.000Z',
+        exitAt: '2026-11-20T08:00:00.000Z',
+      };
+
+      await serviceFor(harness).generate(harness.assistant.id);
+
+      const message = sentMessage(harness);
+      expect(message).toContain(
+        '- Window: 2026-10-05T03:12:00.000Z → 2026-11-20T08:00:00.000Z',
+      );
+      expect(message).toContain(
+        '- Astrological note: Mars transits your 5th house during your Mars period.',
+      );
+    });
+
+    it('keeps the window line when only one side of it is known', async () => {
+      const entryOnly = makeHarness(ANSWERED);
+      entryOnly.conversation.transitContext = {
+        ...TRANSIT,
+        entryAt: '2026-10-05T03:12:00.000Z',
+      };
+      const exitOnly = makeHarness(ANSWERED);
+      exitOnly.conversation.transitContext = {
+        ...TRANSIT,
+        exitAt: '2026-11-20T08:00:00.000Z',
+      };
+
+      await serviceFor(entryOnly).generate(entryOnly.assistant.id);
+      await serviceFor(exitOnly).generate(exitOnly.assistant.id);
+
+      expect(sentMessage(entryOnly)).toContain(
+        '- Window: 2026-10-05T03:12:00.000Z →\n',
+      );
+      expect(sentMessage(exitOnly)).toContain(
+        '- Window: → 2026-11-20T08:00:00.000Z\n',
+      );
+    });
+
+    it('cuts a long astrological note by code point', async () => {
+      const harness = makeHarness(ANSWERED);
+      const kept = 'x'.repeat(CONVERSATION_TRANSIT_ASTRO_NOTE_CONTEXT_MAX - 2);
+      harness.conversation.transitContext = {
+        ...TRANSIT,
+        astroNote: `${kept}🔥${'y'.repeat(100)}`,
+      };
+
+      await serviceFor(harness).generate(harness.assistant.id);
+
+      const message = sentMessage(harness);
+      expect(CONVERSATION_TRANSIT_ASTRO_NOTE_CONTEXT_MAX).toBe(1000);
+      expect(message.isWellFormed()).toBe(true);
+      expect(message).toContain(`- Astrological note: ${kept}🔥…`);
+      expect(message).not.toContain('yy');
     });
 
     it('keeps the transit on a follow-up turn and carries earlier quotes in the history', async () => {

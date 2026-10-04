@@ -803,6 +803,25 @@ describe('ConversationService realtime conversations', () => {
     ]);
   });
 
+  it('echoes the upcoming-transit card context stored on the snapshot', async () => {
+    const transit = {
+      ...TRANSIT,
+      astroNote: 'Mars transits your 5th house during your Mars period.',
+      entryAt: '2026-10-05T03:12:00.000Z',
+      exitAt: '2026-11-20T08:00:00.000Z',
+    };
+    em.findOne.mockResolvedValue(
+      detailConversation({ transitContext: transit }),
+    );
+    em.findByCursor.mockResolvedValue(detailPage({ quote: null }));
+
+    const result = await service.getConversation(USER.id, 'conversation-1', {
+      limit: 20,
+    });
+
+    expect(result.transit).toEqual(transit);
+  });
+
   it('returns null transit and quotes for a conversation not started from a transit', async () => {
     em.findOne.mockResolvedValue(detailConversation({ transitContext: null }));
     em.findByCursor.mockResolvedValue(detailPage({ quote: null }));

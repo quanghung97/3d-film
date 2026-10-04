@@ -16,4 +16,7 @@ export const CONVERSATION_MEMORY_WINDOW_DAYS = 30;
 /** Transit reading length given to Conversation generation on every turn. */
 export const CONVERSATION_TRANSIT_DESCRIPTION_CONTEXT_MAX = 2000;
 
+/** Transit card astrological-note length given to Conversation generation on every turn. */
+export const CONVERSATION_TRANSIT_ASTRO_NOTE_CONTEXT_MAX = 1000;
+
 export const CONVERSATION_MESSAGE_PREVIEW_MAX = 120;
