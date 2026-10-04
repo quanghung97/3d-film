@@ -122,4 +122,22 @@ abstract final class NavProfileKey {
   static const aiOptinConsentDecline = ValueKey<String>(
     'profile.aiOptinConsentDecline',
   );
+
+  // -- settings list layout (Figma `2174:30437`) ----------------------------
+  static const username = ValueKey<String>('profile.username');
+  static const userEmail = ValueKey<String>('profile.userEmail');
+  static const journalPinTitle = ValueKey<String>('profile.journalPinTitle');
+  static const deleteAccountTitle = ValueKey<String>(
+    'profile.deleteAccountTitle',
+  );
+  static const subscriptionSectionTitle = ValueKey<String>(
+    'profile.subscriptionSectionTitle',
+  );
+  static const legalsSectionTitle = ValueKey<String>(
+    'profile.legalsSectionTitle',
+  );
+  static const subscriptionDivider = ValueKey<String>(
+    'profile.subscriptionDivider',
+  );
+  static const legalsDivider = ValueKey<String>('profile.legalsDivider');
 }

@@ -14,11 +14,13 @@ import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'dart:async';
 
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/nav_profile/keys/nav_profile_key.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/app_current_version.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/bottom_sheet/astrology_system_sheet.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/bottom_sheet/language_bottom_sheet.dart';
@@ -111,80 +113,91 @@ class ProfileScreen extends StatelessWidget {
           listener: _onLanguageCodeChangeListener,
         ),
       ],
-      child: Padding(
-        padding: EdgeInsets.all(16.r).copyWith(bottom: 0),
-        child: Column(
-          children: [
-            //* User profile
-            const UserProfileSection(),
+      child: Column(
+        children: [
+          //* User Profile Section: avatar, name and email above the list
+          Padding(
+            padding: EdgeInsets.fromLTRB(24.w, 48.h, 24.w, 24.h),
+            child: const UserProfileSection(),
+          ),
 
-            32.verticalSpace,
-            Expanded(
-              child: RefreshWrapper(
-                onRefresh: () => _onRefresh(context),
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      //* Reading preferences
-                      PreferencesSection(
-                        onReadingVoicePressed: () {
-                          _onReadingVoicePressed(context);
-                        },
-                        onReadingDepthPressed: () {
-                          _onReadingDepthPressed(context);
-                        },
-                        onJournalPinPressed: () {
-                          _onJournalPinPressed(context);
-                        },
-                        onLanguagePressed: () {
-                          _onLanguagePressed(context);
-                        },
-                        onAstrologySystemPressed: () {
-                          _onAstrologySystemPressed(context);
-                        },
-                      ),
+          Expanded(
+            child: RefreshWrapper(
+              onRefresh: () => _onRefresh(context),
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(24.w, 12.h, 24.w, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    //* Preferences Section: reading, PIN, language, system, alerts
+                    PreferencesSection(
+                      onReadingVoicePressed: () {
+                        _onReadingVoicePressed(context);
+                      },
+                      onReadingDepthPressed: () {
+                        _onReadingDepthPressed(context);
+                      },
+                      onJournalPinPressed: () {
+                        _onJournalPinPressed(context);
+                      },
+                      onLanguagePressed: () {
+                        _onLanguagePressed(context);
+                      },
+                      onAstrologySystemPressed: () {
+                        _onAstrologySystemPressed(context);
+                      },
+                    ),
 
-                      24.verticalSpace,
+                    // A full-width line centred in Figma's 24 + 24 gap.
+                    Divider(
+                      key: NavProfileKey.subscriptionDivider,
+                      height: 48.h,
+                      thickness: 1.r,
+                      color: context.appColors.stroke.strokeColor3,
+                    ),
 
-                      //* Subscription & Wallet
-                      SubscriptionWalletSection(
-                        onCurrentSubscriptionPressed: () {
-                          _onCurrentSubscriptionPressed(context);
-                        },
-                        onRestorePurchasesPressed: () {
-                          _onRestorePurchasesPressed(context);
-                        },
-                      ),
+                    //* Subscription & Wallet Section: plan and restore rows
+                    SubscriptionWalletSection(
+                      onCurrentSubscriptionPressed: () {
+                        _onCurrentSubscriptionPressed(context);
+                      },
+                      onRestorePurchasesPressed: () {
+                        _onRestorePurchasesPressed(context);
+                      },
+                    ),
 
-                      24.verticalSpace,
+                    Divider(
+                      key: NavProfileKey.legalsDivider,
+                      height: 48.h,
+                      thickness: 1.r,
+                      color: context.appColors.stroke.strokeColor3,
+                    ),
 
-                      //* Legals
-                      LegalsSection(
-                        onTermsPressed: () {
-                          _onTermsPressed(context);
-                        },
-                        onPrivacyPressed: () {
-                          _onPrivacyPressed(context);
-                        },
-                        onLogoutPressed: () {
-                          _onLogoutPressed(context);
-                        },
-                        onDeleteAccountPressed: () {
-                          _onDeleteAccountPressed(context);
-                        },
-                      ),
-                      16.verticalSpace,
-                      const AppCurrentVersion(),
+                    //* Legals Section: policies, log out and delete account
+                    LegalsSection(
+                      onTermsPressed: () {
+                        _onTermsPressed(context);
+                      },
+                      onPrivacyPressed: () {
+                        _onPrivacyPressed(context);
+                      },
+                      onLogoutPressed: () {
+                        _onLogoutPressed(context);
+                      },
+                      onDeleteAccountPressed: () {
+                        _onDeleteAccountPressed(context);
+                      },
+                    ),
+                    16.verticalSpace,
+                    const AppCurrentVersion(),
 
-                      24.verticalSpace,
-                    ],
-                  ),
+                    24.verticalSpace,
+                  ],
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

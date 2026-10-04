@@ -48,22 +48,20 @@ class PreferencesSection extends StatelessWidget {
                 SettingsTile(
                   title: l10n.settingsReadingVoiceTitle,
                   subtitle: user.readingVoice?.title(l10n) ?? '...',
-                  showDivider: true,
                   onTap: onReadingVoicePressed,
                 ),
                 SettingsTile(
                   title: l10n.settingsReadingDepthTitle,
                   subtitle: user.readingLength?.title(l10n) ?? '...',
-                  showDivider: true,
                   onTap: onReadingDepthPressed,
                 ),
                 SettingsTile(
                   key: NavProfileKey.journalPinTile,
                   title: l10n.settingsJournalSecurityPinTitle,
+                  titleKey: NavProfileKey.journalPinTitle,
                   subtitle: user.hasJournalPin == false
                       ? l10n.settingsJournalSecurityPinCreate
                       : l10n.settingsJournalSecurityPinChange,
-                  showDivider: true,
                   subtitleKey: NavProfileKey.journalPinDescription,
                   onTap: onJournalPinPressed,
                 ),
@@ -86,6 +84,7 @@ class PreferencesSection extends StatelessWidget {
                 SettingsTile(
                   key: NavProfileKey.astrologySystemTile,
                   title: l10n.settingsAstrologySystemTitle,
+                  verticalPadding: 16,
                   subtitle: user.astrologyMode.name.capitalizeFirstLetter,
                   onTap: onAstrologySystemPressed,
                 ),
@@ -118,6 +117,7 @@ class PreferencesSection extends StatelessWidget {
                         builder: (context, state) => SettingsTile(
                           key: NavProfileKey.notificationOption,
                           title: l10n.settingsNotificationsTitle,
+                          verticalPadding: 16,
                           subtitle: state.isLoading
                               ? l10n.settingsNotificationsStatusChecking
                               : _notificationStatusLabel(l10n, state),

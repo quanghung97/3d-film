@@ -9,6 +9,8 @@ import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
+import 'package:lifelight/core/design_system/tokens/generated/app_token_font_families.g.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
@@ -95,6 +97,113 @@ void main() {
     expect(find.byKey(_pinSetupRouteKey), findsOneWidget);
     expect(find.byKey(_changePinRouteKey), findsNothing);
   });
+
+  testWidgets('lays the settings out as the flat list of Figma 2174:30437', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (_, _) => MaterialApp(
+          // The language row's name comes from the router-backed `l10n`.
+          navigatorKey: rootNavigatorKey,
+          theme: AppTheme.western,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(
+            body: _ProfileHarness(
+              user: UserEntity(
+                id: 'user-1',
+                isNewUser: false,
+                hasCompletedOnboarding: true,
+                language: 'en',
+                name: 'arjuna',
+                email: 'arjuna@lifelight.ast',
+                hasJournalPin: true,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final username = find.byKey(NavProfileKey.username);
+    final colors = tester.element(username).appColors;
+    final white = colors.text.base.white;
+    final whiteSecondary = colors.text.base.whiteSecondary;
+
+    // Bodytext 2/Medium beside the 48px avatar inset 24 from the edge.
+    _expectTextStyle(tester, username, 20, FontWeight.w500, 25.6, white);
+    expect(tester.getTopLeft(username).dx, 88);
+    _expectTextStyle(
+      tester,
+      find.byKey(NavProfileKey.userEmail),
+      12,
+      FontWeight.w400,
+      15.36,
+      whiteSecondary,
+    );
+
+    // Rows sit directly on the 24px page inset: no card frame or row padding.
+    final pinTitle = find.byKey(NavProfileKey.journalPinTitle);
+    expect(tester.getTopLeft(pinTitle).dx, 24);
+    _expectTextStyle(tester, pinTitle, 14, FontWeight.w500, 17.92, white);
+    _expectTextStyle(
+      tester,
+      find.byKey(NavProfileKey.journalPinDescription),
+      12,
+      FontWeight.w400,
+      15.36,
+      whiteSecondary,
+    );
+
+    // Bodytext 5/SemiBold white group titles, each after a full-width line.
+    for (final key in [
+      NavProfileKey.subscriptionSectionTitle,
+      NavProfileKey.legalsSectionTitle,
+    ]) {
+      final title = find.byKey(key);
+      await tester.ensureVisible(title);
+      expect(tester.getTopLeft(title).dx, 24);
+      _expectTextStyle(tester, title, 12, FontWeight.w600, 15.36, white);
+    }
+    for (final key in [
+      NavProfileKey.subscriptionDivider,
+      NavProfileKey.legalsDivider,
+    ]) {
+      final divider = find.byKey(key);
+      expect(divider, findsOneWidget);
+      expect(tester.widget<Divider>(divider).color, colors.stroke.strokeColor3);
+      expect(tester.widget<Divider>(divider).thickness, 1);
+      expect(tester.getRect(divider).left, 24);
+      expect(tester.getRect(divider).width, 342);
+    }
+
+    final deleteAccount = find.byKey(NavProfileKey.deleteAccountTitle);
+    expect(
+      tester.widget<Text>(deleteAccount).style?.color,
+      colors.status.error,
+    );
+  });
+}
+
+void _expectTextStyle(
+  WidgetTester tester,
+  Finder text,
+  double fontSize,
+  FontWeight fontWeight,
+  double lineHeight,
+  Color color,
+) {
+  final style = tester.widget<Text>(text).style!;
+  expect(style.fontFamily, AppTokenFontFamilies.serif);
+  expect(style.fontSize, fontSize);
+  expect(style.fontWeight, fontWeight);
+  expect(style.height! * fontSize, closeTo(lineHeight, 0.01));
+  expect(style.letterSpacing, 0);
+  expect(style.color, color);
 }
 
 const _pinSetupRouteKey = ValueKey<String>('test.pinSetupRoute');

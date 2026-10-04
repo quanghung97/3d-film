@@ -27,23 +27,17 @@ class AppCircularAvatar extends StatelessWidget {
         shape: BoxShape.circle,
         gradient: AppGradients.subtleCardBorder,
       ),
-      child: Container(
-        padding: EdgeInsets.all(1.r),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: context.appColors.surface.frame,
-        ),
-        child: ClipOval(
-          child: avatarUrl?.isNotEmpty == true
-              ? CachedNetworkImage(
-                  imageUrl: avatarUrl!,
-                  fit: BoxFit.cover,
-                  placeholder: (context, url) => const AppCircularProgress(),
-                  errorWidget: (context, url, error) =>
-                      _AvatarPlaceHolder(initial: initialName),
-                )
-              : _AvatarPlaceHolder(initial: initialName),
-        ),
+      // Figma `2174:30460`: the photo meets the gradient ring directly.
+      child: ClipOval(
+        child: avatarUrl?.isNotEmpty == true
+            ? CachedNetworkImage(
+                imageUrl: avatarUrl!,
+                fit: BoxFit.cover,
+                placeholder: (context, url) => const AppCircularProgress(),
+                errorWidget: (context, url, error) =>
+                    _AvatarPlaceHolder(initial: initialName),
+              )
+            : _AvatarPlaceHolder(initial: initialName),
       ),
     );
   }
