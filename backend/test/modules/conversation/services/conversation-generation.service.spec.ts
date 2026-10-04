@@ -112,6 +112,7 @@ function makeHarness(events) {
   return {
     assistant,
     conversation,
+    user,
     userMessage,
     createdEvents,
     em,
@@ -339,6 +340,57 @@ describe('ConversationGenerationService', () => {
     expect(harness.assistant.failureCode).toBe('AI-001');
     expect(harness.userMessage.quotaState).toBe(MessageQuotaState.RESERVED);
     expect(harness.quota.refund).not.toHaveBeenCalled();
+  });
+
+  describe('reading length', () => {
+    function serviceFor(harness) {
+      return new ConversationGenerationService(
+        harness.em as never,
+        harness.vedic as never,
+        harness.quota as never,
+        undefined,
+      );
+    }
+
+    it.each([
+      ['brief', 'short'],
+      ['balanced', 'medium'],
+      ['deep', 'long'],
+    ])(
+      "sends the user's %s reading length as responseLength %s",
+      async (preferred, expected) => {
+        const harness = makeHarness(ANSWERED);
+        harness.user.preferredInterpretationLength = preferred;
+
+        await serviceFor(harness).generate(harness.assistant.id);
+
+        expect(harness.vedic.chat.mock.calls[0][0].responseLength).toBe(
+          expected,
+        );
+      },
+    );
+
+    it('keeps the reading length on a follow-up turn', async () => {
+      const harness = makeHarness(ANSWERED);
+      harness.conversation.engineSessionId = 'engine-1';
+      harness.user.preferredInterpretationLength = 'deep';
+
+      await serviceFor(harness).generate(harness.assistant.id);
+
+      const request = harness.vedic.chat.mock.calls[0][0];
+      expect(request.sessionId).toBe('engine-1');
+      expect(request.responseLength).toBe('long');
+    });
+
+    it('leaves responseLength unset when the user has no preference', async () => {
+      const harness = makeHarness(ANSWERED);
+
+      await serviceFor(harness).generate(harness.assistant.id);
+
+      expect(harness.vedic.chat.mock.calls[0][0]).not.toHaveProperty(
+        'responseLength',
+      );
+    });
   });
 
   describe('transit and quote context', () => {

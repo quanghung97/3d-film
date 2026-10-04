@@ -1,3 +1,7 @@
+import type { ChatResponseLength } from 'public-vedic-sdk';
+
+import { InterpretationLength } from '@/modules/onboarding/enums';
+
 /** Max user-message length accepted by conversation endpoints. */
 export const CONVERSATION_QUESTION_MAX = 500;
 
@@ -20,3 +24,16 @@ export const CONVERSATION_TRANSIT_DESCRIPTION_CONTEXT_MAX = 2000;
 export const CONVERSATION_TRANSIT_ASTRO_NOTE_CONTEXT_MAX = 1000;
 
 export const CONVERSATION_MESSAGE_PREVIEW_MAX = 120;
+
+/**
+ * The user's reading length (`users.preferred_interpretation_length`) as the
+ * engine's `ChatRequest.responseLength` soft hint, sent on every turn.
+ */
+export const CONVERSATION_RESPONSE_LENGTH: Record<
+  InterpretationLength,
+  ChatResponseLength
+> = {
+  [InterpretationLength.BRIEF]: 'short',
+  [InterpretationLength.BALANCED]: 'medium',
+  [InterpretationLength.DEEP]: 'long',
+};

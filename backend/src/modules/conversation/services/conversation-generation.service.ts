@@ -13,6 +13,7 @@ import { VedicGrpcClient } from '@/modules/vedic/services/vedic-grpc-client.serv
 
 import {
   CONVERSATION_MEMORY_WINDOW_DAYS,
+  CONVERSATION_RESPONSE_LENGTH,
   CONVERSATION_TRANSIT_ASTRO_NOTE_CONTEXT_MAX,
   CONVERSATION_TRANSIT_DESCRIPTION_CONTEXT_MAX,
 } from '../constants';
@@ -379,6 +380,9 @@ export class ConversationGenerationService {
       personaId: (conversation.personaId ??
         'digital-soulmate') as ChatRequest['personaId'],
     };
+    const responseLength =
+      CONVERSATION_RESPONSE_LENGTH[user.preferredInterpretationLength];
+    if (responseLength) request.responseLength = responseLength;
 
     if (isFirstTurn) {
       request.customerId = birth!.customerId;
