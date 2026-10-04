@@ -4,13 +4,13 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
 import 'package:lifelight/common/display/transit_event_display.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_theme_assets.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_transit.dart';
 import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
@@ -23,6 +23,7 @@ import 'package:lifelight/presentation/nav_home/widgets/home_header.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_backdrop.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_scope.dart';
+import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_skeleton.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 
 /// The Home tab as the transit orbit (Figma `2174:27943`): the greeting
@@ -102,12 +103,8 @@ class HomeTransitOrbitScreen extends StatelessWidget {
           HomeUpcomingTransitsState
         >(
           builder: (context, transits) => HomeTransitOrbitScope(
-            // Each loaded answer starts a fresh orbit on its soonest transit,
-            // wherever the previous one was turned to. The other states share
-            // one empty orbit, which keeps the plain sky.
-            key: ObjectKey(
-              transits is HomeUpcomingTransitsSuccess ? transits : null,
-            ),
+            // A refreshed list keeps the reader's transit in focus (see
+            // HomeTransitOrbitScope); the other states have no sections.
             sections: switch (transits) {
               HomeUpcomingTransitsSuccess(:final transits) => transits,
               _ => const <TransitEvent>[],
@@ -140,18 +137,24 @@ class HomeTransitOrbitScreen extends StatelessWidget {
                     //* orbit filling the rest of the screen.
                     Expanded(
                       child: switch (transits) {
-                        HomeUpcomingTransitsLoading() => const Center(
-                          child: AppCircularProgress(
+                        // Until the cache answers, an empty area: a cached
+                        // list then appears without a skeleton first.
+                        HomeUpcomingTransitsInitial() =>
+                          const SizedBox.shrink(),
+                        HomeUpcomingTransitsLoading() =>
+                          const TransitOrbitSkeleton(
                             key: HomeKey.transitOrbitLoading,
                           ),
-                        ),
                         HomeUpcomingTransitsEmpty() => _OrbitStatus(
                           message: l10n.homeUpcomingTransitsEmpty,
                         ),
                         HomeUpcomingTransitsFailure() => _OrbitStatus(
                           message: l10n.homeUpcomingTransitsLoadFailed,
                           onRetry: () =>
-                              context.read<HomeUpcomingTransitsCubit>().load(),
+                              context.read<HomeUpcomingTransitsCubit>().load(
+                                ownerUserId: user.id,
+                                mode: user.astrologyMode,
+                              ),
                         ),
                         HomeUpcomingTransitsSuccess() => HomeTransitOrbit(
                           onViewDetail: (section) =>

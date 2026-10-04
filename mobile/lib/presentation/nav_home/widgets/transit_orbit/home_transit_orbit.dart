@@ -140,7 +140,7 @@ class _OrbitFrame extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         CustomPaint(
-          painter: _OrbitRingPainter(
+          painter: TransitOrbitRingPainter(
             center: center,
             radius: TransitOrbitLayout.ringRadius * scale,
             strokeWidth: TransitOrbitLayout.ringStrokeWidth,
@@ -277,9 +277,10 @@ class _PlanetLayer extends StatelessWidget {
 }
 
 /// The orbit ring: a 1px white stroke at half opacity, drawn inside its
-/// radius (`Ellipse 7`, unbound in Figma).
-class _OrbitRingPainter extends CustomPainter {
-  const _OrbitRingPainter({
+/// radius (`Ellipse 7`, unbound in Figma). The loading skeleton draws the
+/// same ring, so it stays put when the transits arrive.
+class TransitOrbitRingPainter extends CustomPainter {
+  const TransitOrbitRingPainter({
     required this.center,
     required this.radius,
     required this.strokeWidth,
@@ -304,7 +305,7 @@ class _OrbitRingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_OrbitRingPainter oldDelegate) =>
+  bool shouldRepaint(TransitOrbitRingPainter oldDelegate) =>
       center != oldDelegate.center ||
       radius != oldDelegate.radius ||
       strokeWidth != oldDelegate.strokeWidth;

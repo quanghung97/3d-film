@@ -59,6 +59,7 @@ import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 import '../test/support/conversation_repository_test_stubs.dart';
 import '../test/support/fake_rectification_repository.dart';
 import '../test/support/fake_transit_repository.dart';
+import '../test/support/fake_upcoming_transit_cache.dart';
 import '../test/support/home_dependencies_fixture.dart';
 import '../test/support/notification_repository_test_stubs.dart';
 import '../test/core/analytics/fake_analytics_service.dart';
@@ -117,7 +118,10 @@ void main() {
       () => HomeTransitBloc(FakeTransitRepository()),
     );
     sl.registerFactory<HomeUpcomingTransitsCubit>(
-      () => HomeUpcomingTransitsCubit(FakeTransitRepository()),
+      () => HomeUpcomingTransitsCubit(
+        FakeTransitRepository(),
+        FakeUpcomingTransitCache(),
+      ),
     );
     sl.registerFactoryParam<
       InterpretationDeepDiveBloc,

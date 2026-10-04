@@ -99,6 +99,7 @@ import '../../domain/payment/i_payment_repository.dart' as _i46;
 import '../../domain/rectification/i_rectification_repository.dart' as _i605;
 import '../../domain/synastry/i_synastry_repository.dart' as _i63;
 import '../../domain/transit/i_transit_repository.dart' as _i8;
+import '../../domain/transit/i_upcoming_transit_cache.dart' as _i682;
 import '../../domain/user/i_interpretation_preferences_repository.dart'
     as _i242;
 import '../../domain/user/i_user_repository.dart' as _i553;
@@ -153,6 +154,7 @@ import '../../presentation/synastry/bloc/synastry_workflow_bloc.dart' as _i817;
 import 'conversation_cache_module.dart' as _i659;
 import 'network_module.dart' as _i567;
 import 'notification_permission_module.dart' as _i736;
+import 'upcoming_transit_cache_module.dart' as _i798;
 import 'vendor_module.dart' as _i320;
 
 extension GetItInjectableX on _i174.GetIt {
@@ -167,6 +169,7 @@ extension GetItInjectableX on _i174.GetIt {
     final vendorModule = _$VendorModule();
     final socialAuthModule = _$SocialAuthModule();
     final iapModule = _$IapModule();
+    final upcomingTransitCacheModule = _$UpcomingTransitCacheModule();
     final notificationPermissionModule = _$NotificationPermissionModule();
     gh.factory<bool>(() => networkModule.debugDiagnosticsEnabled);
     gh.factory<_i108.RectificationScreeningBloc>(
@@ -215,6 +218,11 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i191.InstallationId>(
       () => _i191.InstallationId(gh<_i571.SecureStore>()),
+    );
+    gh.lazySingleton<_i682.IUpcomingTransitCache>(
+      () => upcomingTransitCacheModule.upcomingTransitCache(
+        gh<_i571.SecureStore>(),
+      ),
     );
     gh.lazySingleton<_i361.Dio>(
       () => networkModule.mainDio(
@@ -374,14 +382,17 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i454.NotificationListBloc>(
       () => _i454.NotificationListBloc(gh<_i886.INotificationRepository>()),
     );
+    gh.factory<_i815.HomeUpcomingTransitsCubit>(
+      () => _i815.HomeUpcomingTransitsCubit(
+        gh<_i8.ITransitRepository>(),
+        gh<_i682.IUpcomingTransitCache>(),
+      ),
+    );
     gh.lazySingleton<_i162.NotificationNavigationService>(
       () => _i162.NotificationNavigationService(gh<_i63.ISynastryRepository>()),
     );
     gh.factory<_i751.HomeTransitBloc>(
       () => _i751.HomeTransitBloc(gh<_i8.ITransitRepository>()),
-    );
-    gh.factory<_i815.HomeUpcomingTransitsCubit>(
-      () => _i815.HomeUpcomingTransitsCubit(gh<_i8.ITransitRepository>()),
     );
     gh.lazySingleton<_i130.IConversationRepository>(
       () => _i111.ConversationRepositoryImpl(
@@ -428,6 +439,18 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i525.IIapService>(),
         gh<_i46.IPaymentRepository>(),
         gh<_i644.IAnalyticsService>(),
+      ),
+    );
+    gh.lazySingleton<_i138.AuthBloc>(
+      () => _i138.AuthBloc(
+        gh<_i367.IAuthRepository>(),
+        gh<_i541.LocalAuthSessionStore>(),
+        gh<_i553.IUserRepository>(),
+        gh<_i46.IPaymentRepository>(),
+        conversationCache: gh<_i355.IConversationCache>(),
+        upcomingTransitCache: gh<_i682.IUpcomingTransitCache>(),
+        socialAuthService: gh<_i791.ISocialAuthService>(),
+        pushNotificationService: gh<_i393.PushNotificationService>(),
       ),
     );
     gh.factory<_i742.AddressSearchBloc>(
@@ -484,17 +507,6 @@ extension GetItInjectableX on _i174.GetIt {
         _ownerUserId,
       ),
     );
-    gh.lazySingleton<_i138.AuthBloc>(
-      () => _i138.AuthBloc(
-        gh<_i367.IAuthRepository>(),
-        gh<_i541.LocalAuthSessionStore>(),
-        gh<_i553.IUserRepository>(),
-        gh<_i46.IPaymentRepository>(),
-        conversationCache: gh<_i355.IConversationCache>(),
-        socialAuthService: gh<_i791.ISocialAuthService>(),
-        pushNotificationService: gh<_i393.PushNotificationService>(),
-      ),
-    );
     gh.factory<_i507.LoginBloc>(
       () => _i507.LoginBloc(
         gh<_i791.ISocialAuthService>(),
@@ -537,6 +549,8 @@ class _$VendorModule extends _i320.VendorModule {}
 class _$SocialAuthModule extends _i90.SocialAuthModule {}
 
 class _$IapModule extends _i41.IapModule {}
+
+class _$UpcomingTransitCacheModule extends _i798.UpcomingTransitCacheModule {}
 
 class _$NotificationPermissionModule
     extends _i736.NotificationPermissionModule {}

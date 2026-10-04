@@ -356,7 +356,13 @@ class _HomeScreenViewState extends State<_HomeScreenView>
             ),
         ),
         BlocProvider<HomeUpcomingTransitsCubit>(
-          create: (_) => widget.dependencies.createUpcomingTransits()..load(),
+          create: (context) {
+            final cubit = widget.dependencies.createUpcomingTransits();
+            if (context.read<AuthBloc>().state.user case final user?) {
+              cubit.load(ownerUserId: user.id, mode: user.astrologyMode);
+            }
+            return cubit;
+          },
         ),
         BlocProvider<SynastryWorkflowBloc>(
           create: (context) => widget.dependencies.createSynastryWorkflow()
@@ -379,8 +385,14 @@ class _HomeScreenViewState extends State<_HomeScreenView>
               currentUser != null &&
               previousUser.mode != currentUser.mode;
         },
-        listener: (context, _) =>
-            context.read<HomeUpcomingTransitsCubit>().load(),
+        listener: (context, state) {
+          if (state.user case final user?) {
+            context.read<HomeUpcomingTransitsCubit>().load(
+              ownerUserId: user.id,
+              mode: user.astrologyMode,
+            );
+          }
+        },
         child: BlocListener<CalendarViewCubit, CalendarViewState>(
           // Switching Calendar sub-tabs moves in and out of the journal without
           // a page change, so it runs the same gate a page change would.

@@ -80,6 +80,7 @@ import '../../support/conversation_location_test_doubles.dart';
 import '../../support/fake_rectification_repository.dart';
 import '../../support/home_dependencies_fixture.dart';
 import '../../support/fake_transit_repository.dart';
+import '../../support/fake_upcoming_transit_cache.dart';
 import '../../support/conversation_repository_test_stubs.dart';
 import '../../support/notification_repository_test_stubs.dart';
 
@@ -739,7 +740,10 @@ void _registerNotificationBadgeCubit() {
     () => HomeTransitBloc(FakeTransitRepository()),
   );
   sl.registerFactory<HomeUpcomingTransitsCubit>(
-    () => HomeUpcomingTransitsCubit(FakeTransitRepository()),
+    () => HomeUpcomingTransitsCubit(
+      FakeTransitRepository(),
+      FakeUpcomingTransitCache(),
+    ),
   );
   sl.registerFactoryParam<
     InterpretationDeepDiveBloc,

@@ -95,10 +95,26 @@ abstract final class HomeKey {
   /// The transit orbit's swipe surface; vertical drags move between sections.
   static const transitOrbit = ValueKey<String>('home.transitOrbit');
 
-  /// The progress indicator filling the orbit area while the upcoming
-  /// transits load.
+  /// The skeleton filling the orbit area while the upcoming transits load
+  /// for the first time.
   static const transitOrbitLoading = ValueKey<String>(
     'home.transitOrbitLoading',
+  );
+
+  /// The skeleton's planet, where the focused transit's planet lands.
+  static const transitOrbitSkeletonPlanet = ValueKey<String>(
+    'home.transitOrbitSkeletonPlanet',
+  );
+
+  /// The skeleton's focused date, where the focused transit's month lands.
+  static const transitOrbitSkeletonDate = ValueKey<String>(
+    'home.transitOrbitSkeletonDate',
+  );
+
+  /// The skeleton's focused headline, where the focused transit's title
+  /// lands.
+  static const transitOrbitSkeletonTitle = ValueKey<String>(
+    'home.transitOrbitSkeletonTitle',
   );
 
   /// What the orbit area says instead of the orbit: that the next three

@@ -50,6 +50,7 @@ import 'package:lifelight/presentation/notification/cubit/notification_badge_cub
 
 import '../test/support/conversation_repository_test_stubs.dart';
 import '../test/support/fake_transit_repository.dart';
+import '../test/support/fake_upcoming_transit_cache.dart';
 import '../test/support/notification_repository_test_stubs.dart';
 import '../test/support/test_auth_bloc.dart';
 import '../test/support/upcoming_transit_fixtures.dart';
@@ -421,7 +422,13 @@ GoRouter _buildRouter(
               ),
               BlocProvider(
                 create: (_) =>
-                    HomeUpcomingTransitsCubit(FakeTransitRepository())..load(),
+                    HomeUpcomingTransitsCubit(
+                      FakeTransitRepository(),
+                      FakeUpcomingTransitCache(),
+                    )..load(
+                      ownerUserId: 'user-1',
+                      mode: AstrologyMode.western,
+                    ),
               ),
             ],
             child: const Scaffold(body: HomeTransitOrbitScreen()),

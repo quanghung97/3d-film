@@ -72,6 +72,7 @@ import '../../support/test_auth_bloc.dart';
 import '../../support/conversation_repository_test_stubs.dart';
 import '../../support/home_dependencies_fixture.dart';
 import '../../support/fake_transit_repository.dart';
+import '../../support/fake_upcoming_transit_cache.dart';
 import '../../support/upcoming_transit_fixtures.dart';
 import '../../support/notification_repository_test_stubs.dart';
 import '../../core/analytics/fake_analytics_service.dart';
@@ -904,7 +905,14 @@ Widget _routedHarness(
             : TestAuthBloc(user: user, paymentState: paymentState);
       },
       child: BlocProvider<HomeUpcomingTransitsCubit>(
-        create: (_) => HomeUpcomingTransitsCubit(transitRepository)..load(),
+        create: (_) =>
+            HomeUpcomingTransitsCubit(
+              transitRepository,
+              FakeUpcomingTransitCache(),
+            )..load(
+              ownerUserId: 'test-user',
+              mode: AstrologyMode.western,
+            ),
         child: BlocProvider<NotificationBadgeCubit>(
           create: (_) => NotificationBadgeCubit(
             notificationRepository ?? _EmptyNotificationRepository(0),

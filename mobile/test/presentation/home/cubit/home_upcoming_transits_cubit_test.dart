@@ -1,137 +1,248 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
+import 'package:lifelight/domain/transit/entities/transit_event.dart';
 import 'package:lifelight/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
 
 import '../../../support/fake_transit_repository.dart';
+import '../../../support/fake_upcoming_transit_cache.dart';
 import '../../../support/upcoming_transit_fixtures.dart';
 
+const _owner = 'user-1';
+
 void main() {
-  test('starts loading, before the first answer arrives', () async {
-    final cubit = HomeUpcomingTransitsCubit(FakeTransitRepository());
-    addTearDown(cubit.close);
+  final transits = UpcomingTransitFixtures.transits;
+  final cachedTransits = transits.sublist(0, 3);
 
-    expect(cubit.state, const HomeUpcomingTransitsState.loading());
+  late FakeTransitRepository repository;
+  late FakeUpcomingTransitCache cache;
+
+  setUp(() {
+    repository = FakeTransitRepository();
+    cache = FakeUpcomingTransitCache();
   });
 
-  test('shows the loaded transits, soonest first', () async {
-    final repository = FakeTransitRepository();
-    final cubit = HomeUpcomingTransitsCubit(repository);
-    addTearDown(cubit.close);
-
-    await cubit.load();
-
-    expect(
-      cubit.state,
-      HomeUpcomingTransitsState.success(UpcomingTransitFixtures.transits),
-    );
-    expect(repository.upcomingCallCount, 1);
-  });
-
-  test('tells a quiet window apart from a failure', () async {
-    final cubit = HomeUpcomingTransitsCubit(
-      FakeTransitRepository(upcoming: const []),
-    );
-    addTearDown(cubit.close);
-
-    await cubit.load();
-
-    expect(cubit.state, const HomeUpcomingTransitsState.empty());
-  });
-
-  test('reports a failed read', () async {
-    final cubit = HomeUpcomingTransitsCubit(
-      FakeTransitRepository()
-        ..upcomingFailure = const AppFailure(AppFailureReason.network),
-    );
-    addTearDown(cubit.close);
-
-    await cubit.load();
-
-    expect(cubit.state, const HomeUpcomingTransitsState.failure());
-  });
-
-  test('a retry after a failure goes back through loading', () async {
-    final repository = FakeTransitRepository()
-      ..upcomingFailure = const AppFailure(AppFailureReason.network);
-    final cubit = HomeUpcomingTransitsCubit(repository);
-    addTearDown(cubit.close);
-    await cubit.load();
+  /// Every state [cubit] emits from here on.
+  List<HomeUpcomingTransitsState> record(HomeUpcomingTransitsCubit cubit) {
     final states = <HomeUpcomingTransitsState>[];
     final subscription = cubit.stream.listen(states.add);
     addTearDown(subscription.cancel);
+    return states;
+  }
 
-    repository.upcomingFailure = null;
-    await cubit.load();
+  HomeUpcomingTransitsCubit build() {
+    final cubit = HomeUpcomingTransitsCubit(repository, cache);
+    addTearDown(cubit.close);
+    return cubit;
+  }
+
+  Future<void> load(
+    HomeUpcomingTransitsCubit cubit, {
+    AstrologyMode mode = AstrologyMode.western,
+  }) async {
+    await cubit.load(ownerUserId: _owner, mode: mode);
     // The state stream delivers asynchronously.
     await Future<void>.delayed(Duration.zero);
+  }
 
-    expect(states, [
-      const HomeUpcomingTransitsState.loading(),
-      HomeUpcomingTransitsState.success(UpcomingTransitFixtures.transits),
-    ]);
-    expect(repository.upcomingCallCount, 2);
+  void cacheFor(AstrologyMode mode, List<TransitEvent> stored) =>
+      cache.entries[(_owner, mode)] = stored;
+
+  test('shows nothing until it knows whether a list is cached', () {
+    expect(build().state, const HomeUpcomingTransitsState.initial());
   });
 
-  test('a reload shows loading, then the fresh answer', () async {
-    final gate = Completer<void>();
-    final repository = FakeTransitRepository();
-    final cubit = HomeUpcomingTransitsCubit(repository);
-    addTearDown(cubit.close);
-    await cubit.load();
+  group('with nothing cached', () {
+    test('loads, shows and stores the transits', () async {
+      final cubit = build();
+      final states = record(cubit);
 
-    repository
-      ..upcoming = [UpcomingTransitFixtures.transits.last]
-      ..pendingUpcoming = gate.future;
-    final reloaded = cubit.load();
-    await Future<void>.delayed(Duration.zero);
-    expect(cubit.state, const HomeUpcomingTransitsState.loading());
+      await load(cubit);
 
-    gate.complete();
-    await reloaded;
-    expect(
-      cubit.state,
-      HomeUpcomingTransitsState.success([
-        UpcomingTransitFixtures.transits.last,
-      ]),
-    );
+      expect(states, [
+        const HomeUpcomingTransitsState.loading(),
+        HomeUpcomingTransitsState.success(transits),
+      ]);
+      expect(cache.entries[(_owner, AstrologyMode.western)], transits);
+    });
+
+    test('shows and stores a quiet window', () async {
+      repository.upcoming = const [];
+      final cubit = build();
+
+      await load(cubit);
+
+      expect(cubit.state, const HomeUpcomingTransitsState.empty());
+      expect(cache.entries[(_owner, AstrologyMode.western)], isEmpty);
+    });
+
+    test('reports a failed read, and a retry recovers', () async {
+      repository.upcomingFailure = const AppFailure(AppFailureReason.network);
+      final cubit = build();
+      await load(cubit);
+      expect(cubit.state, const HomeUpcomingTransitsState.failure());
+      expect(cache.writeCount, 0);
+
+      final states = record(cubit);
+      repository.upcomingFailure = null;
+      await load(cubit);
+
+      expect(states, [
+        const HomeUpcomingTransitsState.loading(),
+        HomeUpcomingTransitsState.success(transits),
+      ]);
+    });
+  });
+
+  group('with a cached list', () {
+    test('shows it at once, then the refreshed list', () async {
+      cacheFor(AstrologyMode.western, cachedTransits);
+      final gate = Completer<void>();
+      repository.pendingUpcoming = gate.future;
+      final cubit = build();
+      final states = record(cubit);
+
+      final loading = cubit.load(
+        ownerUserId: _owner,
+        mode: AstrologyMode.western,
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state, HomeUpcomingTransitsState.success(cachedTransits));
+
+      gate.complete();
+      await loading;
+      await Future<void>.delayed(Duration.zero);
+
+      expect(states, [
+        HomeUpcomingTransitsState.success(cachedTransits),
+        HomeUpcomingTransitsState.success(transits),
+      ], reason: 'no loading state while the cached list is up');
+      expect(cache.entries[(_owner, AstrologyMode.western)], transits);
+    });
+
+    test('keeps it, unwritten, when the refresh is the same', () async {
+      cacheFor(AstrologyMode.western, transits);
+      final cubit = build();
+      final states = record(cubit);
+
+      await load(cubit);
+
+      expect(states, [HomeUpcomingTransitsState.success(transits)]);
+      expect(cache.writeCount, 0);
+    });
+
+    test('keeps showing it when the refresh fails, without an error', () async {
+      cacheFor(AstrologyMode.western, cachedTransits);
+      repository.upcomingFailure = const AppFailure(AppFailureReason.network);
+      final cubit = build();
+      final states = record(cubit);
+
+      await load(cubit);
+
+      expect(states, [HomeUpcomingTransitsState.success(cachedTransits)]);
+      expect(cache.entries[(_owner, AstrologyMode.western)], cachedTransits);
+    });
+
+    test('shows a cached quiet window as empty at once', () async {
+      cacheFor(AstrologyMode.western, const []);
+      repository.upcoming = const [];
+      final cubit = build();
+      final states = record(cubit);
+
+      await load(cubit);
+
+      expect(states, [const HomeUpcomingTransitsState.empty()]);
+    });
+  });
+
+  group('on an astrology-mode change', () {
+    test('switches straight to the list cached for the new mode', () async {
+      final vedic = [transits.last];
+      cacheFor(AstrologyMode.vedic, vedic);
+      repository.upcoming = transits;
+      final cubit = build();
+      await load(cubit);
+
+      final states = record(cubit);
+      final gate = Completer<void>();
+      repository
+        ..upcoming = vedic
+        ..pendingUpcoming = gate.future;
+      final loading = cubit.load(
+        ownerUserId: _owner,
+        mode: AstrologyMode.vedic,
+      );
+      await Future<void>.delayed(Duration.zero);
+      gate.complete();
+      await loading;
+      await Future<void>.delayed(Duration.zero);
+
+      expect(states, [HomeUpcomingTransitsState.success(vedic)]);
+    });
+
+    test('loads afresh when the new mode has nothing cached', () async {
+      final cubit = build();
+      await load(cubit);
+
+      final states = record(cubit);
+      repository.upcoming = [transits.last];
+      await load(cubit, mode: AstrologyMode.vedic);
+
+      expect(states, [
+        const HomeUpcomingTransitsState.loading(),
+        HomeUpcomingTransitsState.success([transits.last]),
+      ]);
+      expect(cache.entries[(_owner, AstrologyMode.vedic)], [transits.last]);
+      expect(
+        cache.entries[(_owner, AstrologyMode.western)],
+        transits,
+        reason: 'the other mode keeps its own list',
+      );
+    });
   });
 
   test('a superseded answer never overwrites a newer load', () async {
     final first = Completer<void>();
-    final repository = FakeTransitRepository()..pendingUpcoming = first.future;
-    final cubit = HomeUpcomingTransitsCubit(repository);
-    addTearDown(cubit.close);
+    repository.pendingUpcoming = first.future;
+    final cubit = build();
 
-    final stale = cubit.load();
+    final stale = cubit.load(ownerUserId: _owner, mode: AstrologyMode.western);
     await Future<void>.delayed(Duration.zero);
     repository
       ..pendingUpcoming = null
       ..upcoming = const [];
-    await cubit.load();
+    await load(cubit, mode: AstrologyMode.vedic);
     expect(cubit.state, const HomeUpcomingTransitsState.empty());
 
     // The first request lands late, still holding the old transits.
-    repository.upcoming = UpcomingTransitFixtures.transits;
+    repository.upcoming = transits;
     first.complete();
     await stale;
 
     expect(cubit.state, const HomeUpcomingTransitsState.empty());
+    expect(
+      cache.entries[(_owner, AstrologyMode.western)],
+      isNull,
+      reason: 'a superseded answer is not stored either',
+    );
   });
 
   test('an answer arriving after close is dropped', () async {
     final gate = Completer<void>();
-    final cubit = HomeUpcomingTransitsCubit(
-      FakeTransitRepository()..pendingUpcoming = gate.future,
-    );
+    repository.pendingUpcoming = gate.future;
+    final cubit = HomeUpcomingTransitsCubit(repository, cache);
 
-    final load = cubit.load();
+    final loading = cubit.load(
+      ownerUserId: _owner,
+      mode: AstrologyMode.western,
+    );
     await Future<void>.delayed(Duration.zero);
     await cubit.close();
     gate.complete();
 
-    await expectLater(load, completes);
+    await expectLater(loading, completes);
   });
 }

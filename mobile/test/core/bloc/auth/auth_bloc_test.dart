@@ -24,9 +24,12 @@ import 'package:lifelight/domain/conversation/entities/conversation_accepted_see
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
+import 'package:lifelight/domain/transit/i_upcoming_transit_cache.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
+
+import '../../../support/fake_upcoming_transit_cache.dart';
 
 void main() {
   test(
@@ -625,6 +628,55 @@ void main() {
     },
   );
 
+  test('logged out clears the current owner\'s upcoming transits', () async {
+    final cache = FakeUpcomingTransitCache();
+    final bloc = _bloc(upcomingTransitCache: cache);
+    const user = UserEntity(
+      id: 'owner-to-clear',
+      isNewUser: false,
+      hasCompletedOnboarding: true,
+      language: 'en',
+    );
+
+    bloc.add(const AuthEvent.loginSucceeded(user));
+    await bloc.stream.firstWhere((state) => state.user?.id == user.id);
+    bloc.add(const AuthEvent.loggedOut());
+    await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
+
+    expect(cache.clearedOwners, ['owner-to-clear']);
+    await bloc.close();
+  });
+
+  test(
+    'account switch clears the previous owner\'s upcoming transits only',
+    () async {
+      final cache = FakeUpcomingTransitCache();
+      final bloc = _bloc(upcomingTransitCache: cache);
+      const firstUser = UserEntity(
+        id: 'first-owner',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'en',
+      );
+      const secondUser = UserEntity(
+        id: 'second-owner',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'en',
+      );
+
+      bloc.add(const AuthEvent.loginSucceeded(firstUser));
+      await bloc.stream.firstWhere((state) => state.user?.id == firstUser.id);
+      bloc.add(const AuthEvent.loginSucceeded(secondUser));
+      await bloc.stream.firstWhere((state) => state.user?.id == secondUser.id);
+      bloc.add(const AuthEvent.loginSucceeded(secondUser));
+      await Future<void>.delayed(Duration.zero);
+
+      expect(cache.clearedOwners, ['first-owner']);
+      await bloc.close();
+    },
+  );
+
   test('logged out clears local session when remote logout fails', () async {
     final secureStore = _MutableSecureStore({
       TokenInterceptor.accessTokenKey: 'access',
@@ -733,30 +785,31 @@ void main() {
       },
     );
 
-    test(
-      'successful account deletion clears the owner conversation cache',
-      () async {
-        final cache = _TrackingConversationCache();
-        final bloc = _bloc(
-          userRepository: _DeleteAccountUserRepository(),
-          conversationCache: cache,
-        );
-        const user = UserEntity(
-          id: 'owner-to-delete',
-          isNewUser: false,
-          hasCompletedOnboarding: true,
-          language: 'en',
-        );
+    test('successful account deletion clears the owner\'s cached conversations '
+        'and upcoming transits', () async {
+      final cache = _TrackingConversationCache();
+      final transitCache = FakeUpcomingTransitCache();
+      final bloc = _bloc(
+        userRepository: _DeleteAccountUserRepository(),
+        conversationCache: cache,
+        upcomingTransitCache: transitCache,
+      );
+      const user = UserEntity(
+        id: 'owner-to-delete',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'en',
+      );
 
-        bloc.add(const AuthEvent.loginSucceeded(user));
-        await bloc.stream.firstWhere((state) => state is AuthAuthenticated);
-        bloc.add(const AuthEvent.deleteAccount());
-        await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
+      bloc.add(const AuthEvent.loginSucceeded(user));
+      await bloc.stream.firstWhere((state) => state is AuthAuthenticated);
+      bloc.add(const AuthEvent.deleteAccount());
+      await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
 
-        expect(cache.clearedOwners, ['owner-to-delete']);
-        await bloc.close();
-      },
-    );
+      expect(cache.clearedOwners, ['owner-to-delete']);
+      expect(transitCache.clearedOwners, ['owner-to-delete']);
+      await bloc.close();
+    });
 
     test(
       'ignores a late session-expired event after a successful deletion',
@@ -1183,6 +1236,7 @@ AuthBloc _bloc({
   IPaymentRepository? paymentRepository,
   IUserRepository? userRepository,
   IConversationCache? conversationCache,
+  IUpcomingTransitCache? upcomingTransitCache,
   PushNotificationService? pushNotificationService,
 }) => AuthBloc(
   _UnusedAuthRepository(),
@@ -1190,6 +1244,7 @@ AuthBloc _bloc({
   userRepository ?? _UnusedUserRepository(),
   paymentRepository ?? _PaymentRepository(),
   conversationCache: conversationCache,
+  upcomingTransitCache: upcomingTransitCache,
   pushNotificationService: pushNotificationService,
 );
 

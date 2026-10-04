@@ -102,6 +102,23 @@ void main() {
         'second',
       );
     });
+
+    test('keeps a key under its own prefix, apart from the default', () async {
+      final other = ConversationCacheCipher(store, keyPrefix: 'app.other.v1.');
+      final envelope = await other.encrypt(
+        ownerUserId: 'owner-a',
+        plaintext: 'other cache',
+      );
+
+      expect(store.values.keys, ['app.other.v1.owner-a']);
+
+      await cipher.deleteKey(ownerUserId: 'owner-a');
+      expect(
+        await other.decrypt(ownerUserId: 'owner-a', envelope: envelope),
+        'other cache',
+        reason: 'deleting the default key leaves the other cache readable',
+      );
+    });
   });
 }
 

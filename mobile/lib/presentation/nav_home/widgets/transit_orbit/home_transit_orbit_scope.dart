@@ -133,9 +133,33 @@ class HomeTransitOrbitScopeState extends State<HomeTransitOrbitScope>
     _precacheNeighbours();
   }
 
+  /// Keeps the reader on the section they were looking at when the sections
+  /// change underneath — a refreshed list — by turning with it to wherever
+  /// it now sits. If it is gone, the orbit stays where it was, within the
+  /// new list.
   @override
   void didUpdateWidget(HomeTransitOrbitScope oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final previous = oldWidget.sections;
+    if (previous.isNotEmpty) {
+      final focused = _position.value.round().clamp(0, previous.length - 1);
+      final now = widget.sections.indexWhere(
+        (section) => section.id == previous[focused].id,
+      );
+      if (now >= 0 && now != focused) {
+        // Shifted as a whole, so a drag in progress carries on; a settling
+        // turn, stopped by the jump, settles again from its new place.
+        final settling = _position.isAnimating;
+        final shift = (now - focused).toDouble();
+        _dragOrigin += now - focused;
+        _dragTurn += shift;
+        _position.value += shift;
+        if (settling) {
+          _settle(_position.value.round().clamp(0, _lastIndex), velocity: 0);
+        }
+        return;
+      }
+    }
     if (_position.value > _lastIndex) {
       _position.value = _lastIndex.toDouble();
     }

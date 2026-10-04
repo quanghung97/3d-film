@@ -28,6 +28,7 @@ import 'package:lifelight/domain/synastry/entities/synastry_turn_page.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
 import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
 import 'package:lifelight/domain/transit/i_transit_repository.dart';
+import 'package:lifelight/domain/transit/i_upcoming_transit_cache.dart';
 import 'package:lifelight/domain/user/i_interpretation_preferences_repository.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/presentation/home_dependencies.dart';
@@ -44,6 +45,7 @@ import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart
 import 'fake_rectification_repository.dart';
 import 'fake_lifemap_chart_repository.dart';
 import 'fake_transit_repository.dart';
+import 'fake_upcoming_transit_cache.dart';
 import 'notification_repository_test_stubs.dart';
 
 /// Builds the [HomeDependencies] a test mounts `HomePageView` with, standing
@@ -67,6 +69,7 @@ HomeDependencies homeDependenciesFixture({
   IBirthPlaceRepository? birthPlaceRepository,
   IInterpretationPreferencesRepository? preferencesRepository,
   ILifeMapChartRepository? lifeMapChartRepository,
+  IUpcomingTransitCache? upcomingTransitCache,
 }) {
   final notifications = notificationRepository ?? InertNotificationRepository();
   final transits = transitRepository ?? FakeTransitRepository();
@@ -79,7 +82,10 @@ HomeDependencies homeDependenciesFixture({
       notifications,
     ),
     createHomeTransit: () => HomeTransitBloc(transits),
-    createUpcomingTransits: () => HomeUpcomingTransitsCubit(transits),
+    createUpcomingTransits: () => HomeUpcomingTransitsCubit(
+      transits,
+      upcomingTransitCache ?? FakeUpcomingTransitCache(),
+    ),
     createDeepDive: (domain) => InterpretationDeepDiveBloc(
       interpretations,
       domain,

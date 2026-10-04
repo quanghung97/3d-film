@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_transit.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
@@ -19,6 +20,7 @@ import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 
 import '../../support/fake_transit_repository.dart';
+import '../../support/fake_upcoming_transit_cache.dart';
 import '../../support/home_dependencies_fixture.dart';
 import '../../support/test_auth_bloc.dart';
 import '../../support/upcoming_transit_fixtures.dart';
@@ -33,7 +35,7 @@ void main() {
     repository = FakeTransitRepository();
   });
 
-  testWidgets('fills the orbit area with a progress indicator while loading', (
+  testWidgets('fills the orbit area with a skeleton on the first load', (
     tester,
   ) async {
     final gate = Completer<void>();
@@ -42,6 +44,9 @@ void main() {
     await tester.pump();
 
     expect(find.byKey(HomeKey.transitOrbitLoading), findsOneWidget);
+    expect(find.byKey(HomeKey.transitOrbitSkeletonPlanet), findsOneWidget);
+    expect(find.byKey(HomeKey.transitOrbitSkeletonDate), findsOneWidget);
+    expect(find.byKey(HomeKey.transitOrbitSkeletonTitle), findsOneWidget);
     expect(find.byKey(HomeKey.transitOrbit), findsNothing);
     expect(
       find.byKey(HomeKey.transitOrbitBackdrop),
@@ -53,6 +58,98 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(HomeKey.transitOrbitLoading), findsNothing);
     expect(find.byKey(HomeKey.transitOrbit), findsOneWidget);
+  });
+
+  testWidgets('draws the skeleton where the orbit lands', (tester) async {
+    final gate = Completer<void>();
+    repository.pendingUpcoming = gate.future;
+    await _pumpScreen(tester, repository);
+    await tester.pump();
+    final planet = tester.getRect(
+      find.byKey(HomeKey.transitOrbitSkeletonPlanet),
+    );
+    final date = tester.getTopLeft(
+      find.byKey(HomeKey.transitOrbitSkeletonDate),
+    );
+    final title = tester.getTopLeft(
+      find.byKey(HomeKey.transitOrbitSkeletonTitle),
+    );
+
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    final realPlanet = tester.getRect(
+      find.byKey(HomeKey.transitOrbitPlanet(soonest.planet.name)),
+    );
+    expect(
+      (planet.center - realPlanet.center).distance,
+      lessThan(8),
+      reason: 'the placeholder planet sits on the planet',
+    );
+    expect(
+      (date -
+              tester.getTopLeft(
+                find.byKey(HomeKey.transitOrbitSectionMonth(soonest.id)),
+              ))
+          .distance,
+      lessThan(4),
+    );
+    expect(
+      (title -
+              tester.getTopLeft(
+                find.byKey(HomeKey.transitOrbitSectionTitle(soonest.id)),
+              ))
+          .distance,
+      lessThan(4),
+    );
+  });
+
+  testWidgets('shows the cached orbit at once, without the skeleton', (
+    tester,
+  ) async {
+    final gate = Completer<void>();
+    repository.pendingUpcoming = gate.future;
+    await _pumpScreen(
+      tester,
+      repository,
+      cache: FakeUpcomingTransitCache({
+        (_owner, AstrologyMode.western): transits,
+      }),
+    );
+    expect(find.byKey(HomeKey.transitOrbitLoading), findsNothing);
+
+    await tester.pump();
+
+    expect(find.byKey(HomeKey.transitOrbitLoading), findsNothing);
+    expect(
+      find.byKey(HomeKey.transitOrbitViewDetail(soonest.id)),
+      findsOneWidget,
+    );
+
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(find.byKey(HomeKey.transitOrbitLoading), findsNothing);
+  });
+
+  testWidgets('a failed refresh keeps the cached orbit, with no error', (
+    tester,
+  ) async {
+    repository.upcomingFailure = const AppFailure(AppFailureReason.network);
+    await _pumpScreen(
+      tester,
+      repository,
+      cache: FakeUpcomingTransitCache({
+        (_owner, AstrologyMode.western): transits,
+      }),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(HomeKey.transitOrbitViewDetail(soonest.id)),
+      findsOneWidget,
+    );
+    expect(find.byKey(HomeKey.transitOrbitStatusMessage), findsNothing);
+    expect(find.byKey(HomeKey.transitOrbitRetryButton), findsNothing);
   });
 
   testWidgets('opens the orbit on the soonest transit', (tester) async {
@@ -131,11 +228,22 @@ void main() {
     );
   });
 
-  testWidgets('a reload opens the orbit on the soonest transit again', (
+  testWidgets('a background refresh keeps the focused transit in view', (
     tester,
   ) async {
-    final cubit = await _pumpScreen(tester, repository);
-    await tester.pumpAndSettle();
+    final gate = Completer<void>();
+    repository
+      ..pendingUpcoming = gate.future
+      // A sooner transit arrived since the list was cached.
+      ..upcoming = [_newcomer, ...transits];
+    await _pumpScreen(
+      tester,
+      repository,
+      cache: FakeUpcomingTransitCache({
+        (_owner, AstrologyMode.western): transits,
+      }),
+    );
+    await tester.pump();
     final orbit = find.byKey(HomeKey.transitOrbit);
     await tester.drag(orbit, const Offset(0, -300));
     await tester.pumpAndSettle();
@@ -146,14 +254,45 @@ void main() {
       findsOneWidget,
     );
 
-    // As after an astrology-mode change: the same window, freshly worded.
-    repository.upcoming = transits.reversed.toList();
-    unawaited(cubit.load());
+    gate.complete();
     await tester.pumpAndSettle();
 
     expect(
-      find.byKey(HomeKey.transitOrbitViewDetail(transits.last.id)),
+      find.byKey(HomeKey.transitOrbitViewDetail(transits[2].id)),
       findsOneWidget,
+      reason: 'the refresh must not turn the orbit under the reader',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a refresh without the focused transit stays as near as it can', (
+    tester,
+  ) async {
+    final gate = Completer<void>();
+    repository
+      ..pendingUpcoming = gate.future
+      ..upcoming = transits.sublist(0, 2);
+    await _pumpScreen(
+      tester,
+      repository,
+      cache: FakeUpcomingTransitCache({
+        (_owner, AstrologyMode.western): transits,
+      }),
+    );
+    await tester.pump();
+    final orbit = find.byKey(HomeKey.transitOrbit);
+    await tester.drag(orbit, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    await tester.drag(orbit, const Offset(0, -300));
+    await tester.pumpAndSettle();
+
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(HomeKey.transitOrbitViewDetail(transits[1].id)),
+      findsOneWidget,
+      reason: 'the focused transit is gone, so the orbit stops at the end',
     );
     expect(tester.takeException(), isNull);
   });
@@ -244,11 +383,21 @@ void main() {
 
 const _draftKey = ValueKey<String>('test.conversationDraft');
 
+/// The signed-in [TestAuthBloc] user, whose cache the orbit reads.
+const _owner = 'test-user';
+
+/// A transit sooner than every fixture, as a refresh might bring.
+final _newcomer = UpcomingTransitFixtures.transits.last.copyWith(
+  id: 'upcoming-newcomer',
+  occursAt: DateTime(2026, 9, 20),
+);
+
 /// Mounts the Home orbit under a router that records each draft it is asked
 /// to open, with the transits read from [repository].
 Future<HomeUpcomingTransitsCubit> _pumpScreen(
   WidgetTester tester,
   FakeTransitRepository repository, {
+  FakeUpcomingTransitCache? cache,
   List<ConversationDraftArgs>? drafts,
   Locale locale = const Locale('en'),
 }) async {
@@ -257,7 +406,10 @@ Future<HomeUpcomingTransitsCubit> _pumpScreen(
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
-  final cubit = HomeUpcomingTransitsCubit(repository)..load();
+  final cubit = HomeUpcomingTransitsCubit(
+    repository,
+    cache ?? FakeUpcomingTransitCache(),
+  )..load(ownerUserId: _owner, mode: AstrologyMode.western);
   addTearDown(cubit.close);
   final router = GoRouter(
     initialLocation: Routes.home,

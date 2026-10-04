@@ -1,0 +1,114 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
+import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
+import 'package:lifelight/domain/transit/entities/transit_event.dart';
+
+part 'upcoming_transit_cache_record.freezed.dart';
+part 'upcoming_transit_cache_record.g.dart';
+
+/// What the upcoming-transit cache stores for one user and mode, as JSON
+/// inside the file's encrypted envelope.
+@freezed
+abstract class UpcomingTransitCacheRecord with _$UpcomingTransitCacheRecord {
+  const factory UpcomingTransitCacheRecord({
+    /// Layout of this record under `version`; a record of any other version
+    /// is read as a miss rather than migrated.
+    required int version,
+
+    /// The transits as Home last showed them, soonest first, under
+    /// `transits`; empty for a quiet window.
+    required List<CachedUpcomingTransit> transits,
+  }) = _UpcomingTransitCacheRecord;
+
+  factory UpcomingTransitCacheRecord.fromJson(Map<String, dynamic> json) =>
+      _$UpcomingTransitCacheRecordFromJson(json);
+
+  /// The layout this build writes and reads.
+  static const currentVersion = 1;
+}
+
+/// One cached upcoming transit: the [TransitEvent] fields an upcoming card
+/// fills. Positions, ruler and division belong to the panchanga feed and
+/// are never set on an upcoming card, so they are not stored.
+@freezed
+abstract class CachedUpcomingTransit with _$CachedUpcomingTransit {
+  const factory CachedUpcomingTransit({
+    /// The card's opaque id under `id`.
+    required String id,
+
+    /// The card's first planet under `planet`, in the feed's spelling.
+    required AstrologyPlanet planet,
+
+    /// The card's event type under `type`, in the feed's spelling.
+    required TransitEventType type,
+
+    /// The first planet's sign under `sign`, in the feed's spelling.
+    required ZodiacSign sign,
+
+    /// The nakshatra under `nakshatra`; empty for an upcoming card.
+    required String nakshatra,
+
+    /// When the card sorts under `occursAt`, as an ISO-8601 UTC timestamp.
+    required DateTime occursAt,
+
+    /// The card's headline under `title`; null when the partner sent none.
+    String? title,
+
+    /// The card's reading under `description`; null when it had none.
+    String? description,
+
+    /// The technical note under `astroNote`; null when the card had none.
+    String? astroNote,
+
+    /// The suggested first question under `chatQuestion`; null when none.
+    String? chatQuestion,
+
+    /// When the transit comes into range under `entryAt`, as ISO-8601 UTC;
+    /// null when unknown.
+    DateTime? entryAt,
+
+    /// When the transit leaves range under `exitAt`, as ISO-8601 UTC; null
+    /// when unknown.
+    DateTime? exitAt,
+  }) = _CachedUpcomingTransit;
+
+  factory CachedUpcomingTransit.fromJson(Map<String, dynamic> json) =>
+      _$CachedUpcomingTransitFromJson(json);
+}
+
+extension TransitEventCacheMapping on TransitEvent {
+  /// This transit as the cache stores it, with its times in UTC.
+  CachedUpcomingTransit toCacheRecord() => CachedUpcomingTransit(
+    id: id,
+    planet: planet,
+    type: type,
+    sign: sign,
+    nakshatra: nakshatra,
+    occursAt: occursAt.toUtc(),
+    title: title,
+    description: description,
+    astroNote: astroNote,
+    chatQuestion: chatQuestion,
+    entryAt: entryAt?.toUtc(),
+    exitAt: exitAt?.toUtc(),
+  );
+}
+
+extension CachedUpcomingTransitMapping on CachedUpcomingTransit {
+  /// The stored transit with its times back in device-local time, as the
+  /// API mapping produces them.
+  TransitEvent toEntity() => TransitEvent(
+    id: id,
+    planet: planet,
+    type: type,
+    sign: sign,
+    nakshatra: nakshatra,
+    occursAt: occursAt.toLocal(),
+    title: title,
+    description: description,
+    astroNote: astroNote,
+    chatQuestion: chatQuestion,
+    entryAt: entryAt?.toLocal(),
+    exitAt: exitAt?.toLocal(),
+  );
+}

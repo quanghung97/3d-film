@@ -6,10 +6,18 @@ import 'package:lifelight/core/storage/secure_store.dart';
 
 /// Authenticated field encryption for owner-scoped Conversation cache text.
 final class ConversationCacheCipher {
-  ConversationCacheCipher(this._store, {Random? random})
-    : _random = random ?? Random.secure();
+  /// [keyPrefix] names where each owner's key is kept, so another owner-
+  /// scoped cache can use this cipher under keys of its own.
+  ConversationCacheCipher(
+    this._store, {
+    Random? random,
+    String keyPrefix = conversationKeyPrefix,
+  }) : _random = random ?? Random.secure(),
+       // ignore: prefer_initializing_formals
+       _keyPrefix = keyPrefix;
 
-  static const _keyPrefix = 'app.conversation_cache_key.v1.';
+  /// Where the Conversation cache keeps each owner's key.
+  static const conversationKeyPrefix = 'app.conversation_cache_key.v1.';
   static const _version = 'v1';
   static const _keyLength = 32;
   static const _nonceLength = 12;
@@ -17,6 +25,7 @@ final class ConversationCacheCipher {
 
   final SecureStore _store;
   final Random _random;
+  final String _keyPrefix;
   final Cipher _algorithm = AesGcm.with256bits();
   final _keys = <String, Future<List<int>>>{};
 

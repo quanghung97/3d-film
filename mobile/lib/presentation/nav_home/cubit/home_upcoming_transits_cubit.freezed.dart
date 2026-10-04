@@ -13,11 +13,17 @@ part of 'home_upcoming_transits_cubit.dart';
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
-mixin _$HomeUpcomingTransitsState {
+mixin _$HomeUpcomingTransitsState implements DiagnosticableTreeMixin {
 
 
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'HomeUpcomingTransitsState'))
+    ;
+}
 
 @override
 bool operator ==(Object other) {
@@ -29,7 +35,7 @@ bool operator ==(Object other) {
 int get hashCode => runtimeType.hashCode;
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'HomeUpcomingTransitsState()';
 }
 
@@ -56,10 +62,11 @@ extension HomeUpcomingTransitsStatePatterns on HomeUpcomingTransitsState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( HomeUpcomingTransitsLoading value)?  loading,TResult Function( HomeUpcomingTransitsSuccess value)?  success,TResult Function( HomeUpcomingTransitsEmpty value)?  empty,TResult Function( HomeUpcomingTransitsFailure value)?  failure,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( HomeUpcomingTransitsInitial value)?  initial,TResult Function( HomeUpcomingTransitsLoading value)?  loading,TResult Function( HomeUpcomingTransitsSuccess value)?  success,TResult Function( HomeUpcomingTransitsEmpty value)?  empty,TResult Function( HomeUpcomingTransitsFailure value)?  failure,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case HomeUpcomingTransitsLoading() when loading != null:
+case HomeUpcomingTransitsInitial() when initial != null:
+return initial(_that);case HomeUpcomingTransitsLoading() when loading != null:
 return loading(_that);case HomeUpcomingTransitsSuccess() when success != null:
 return success(_that);case HomeUpcomingTransitsEmpty() when empty != null:
 return empty(_that);case HomeUpcomingTransitsFailure() when failure != null:
@@ -81,10 +88,11 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( HomeUpcomingTransitsLoading value)  loading,required TResult Function( HomeUpcomingTransitsSuccess value)  success,required TResult Function( HomeUpcomingTransitsEmpty value)  empty,required TResult Function( HomeUpcomingTransitsFailure value)  failure,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( HomeUpcomingTransitsInitial value)  initial,required TResult Function( HomeUpcomingTransitsLoading value)  loading,required TResult Function( HomeUpcomingTransitsSuccess value)  success,required TResult Function( HomeUpcomingTransitsEmpty value)  empty,required TResult Function( HomeUpcomingTransitsFailure value)  failure,}){
 final _that = this;
 switch (_that) {
-case HomeUpcomingTransitsLoading():
+case HomeUpcomingTransitsInitial():
+return initial(_that);case HomeUpcomingTransitsLoading():
 return loading(_that);case HomeUpcomingTransitsSuccess():
 return success(_that);case HomeUpcomingTransitsEmpty():
 return empty(_that);case HomeUpcomingTransitsFailure():
@@ -102,10 +110,11 @@ return failure(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( HomeUpcomingTransitsLoading value)?  loading,TResult? Function( HomeUpcomingTransitsSuccess value)?  success,TResult? Function( HomeUpcomingTransitsEmpty value)?  empty,TResult? Function( HomeUpcomingTransitsFailure value)?  failure,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( HomeUpcomingTransitsInitial value)?  initial,TResult? Function( HomeUpcomingTransitsLoading value)?  loading,TResult? Function( HomeUpcomingTransitsSuccess value)?  success,TResult? Function( HomeUpcomingTransitsEmpty value)?  empty,TResult? Function( HomeUpcomingTransitsFailure value)?  failure,}){
 final _that = this;
 switch (_that) {
-case HomeUpcomingTransitsLoading() when loading != null:
+case HomeUpcomingTransitsInitial() when initial != null:
+return initial(_that);case HomeUpcomingTransitsLoading() when loading != null:
 return loading(_that);case HomeUpcomingTransitsSuccess() when success != null:
 return success(_that);case HomeUpcomingTransitsEmpty() when empty != null:
 return empty(_that);case HomeUpcomingTransitsFailure() when failure != null:
@@ -126,9 +135,10 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<TransitEvent> transits)?  success,TResult Function()?  empty,TResult Function()?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( List<TransitEvent> transits)?  success,TResult Function()?  empty,TResult Function()?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case HomeUpcomingTransitsLoading() when loading != null:
+case HomeUpcomingTransitsInitial() when initial != null:
+return initial();case HomeUpcomingTransitsLoading() when loading != null:
 return loading();case HomeUpcomingTransitsSuccess() when success != null:
 return success(_that.transits);case HomeUpcomingTransitsEmpty() when empty != null:
 return empty();case HomeUpcomingTransitsFailure() when failure != null:
@@ -150,9 +160,10 @@ return failure();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<TransitEvent> transits)  success,required TResult Function()  empty,required TResult Function()  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( List<TransitEvent> transits)  success,required TResult Function()  empty,required TResult Function()  failure,}) {final _that = this;
 switch (_that) {
-case HomeUpcomingTransitsLoading():
+case HomeUpcomingTransitsInitial():
+return initial();case HomeUpcomingTransitsLoading():
 return loading();case HomeUpcomingTransitsSuccess():
 return success(_that.transits);case HomeUpcomingTransitsEmpty():
 return empty();case HomeUpcomingTransitsFailure():
@@ -170,9 +181,10 @@ return failure();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<TransitEvent> transits)?  success,TResult? Function()?  empty,TResult? Function()?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( List<TransitEvent> transits)?  success,TResult? Function()?  empty,TResult? Function()?  failure,}) {final _that = this;
 switch (_that) {
-case HomeUpcomingTransitsLoading() when loading != null:
+case HomeUpcomingTransitsInitial() when initial != null:
+return initial();case HomeUpcomingTransitsLoading() when loading != null:
 return loading();case HomeUpcomingTransitsSuccess() when success != null:
 return success(_that.transits);case HomeUpcomingTransitsEmpty() when empty != null:
 return empty();case HomeUpcomingTransitsFailure() when failure != null:
@@ -187,7 +199,45 @@ return failure();case _:
 /// @nodoc
 
 
-class HomeUpcomingTransitsLoading implements HomeUpcomingTransitsState {
+class HomeUpcomingTransitsInitial with DiagnosticableTreeMixin implements HomeUpcomingTransitsState {
+  const HomeUpcomingTransitsInitial();
+  
+
+
+
+
+
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'HomeUpcomingTransitsState.initial'))
+    ;
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeUpcomingTransitsInitial);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
+    return 'HomeUpcomingTransitsState.initial()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class HomeUpcomingTransitsLoading with DiagnosticableTreeMixin implements HomeUpcomingTransitsState {
   const HomeUpcomingTransitsLoading();
   
 
@@ -195,6 +245,12 @@ class HomeUpcomingTransitsLoading implements HomeUpcomingTransitsState {
 
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'HomeUpcomingTransitsState.loading'))
+    ;
+}
 
 @override
 bool operator ==(Object other) {
@@ -206,7 +262,7 @@ bool operator ==(Object other) {
 int get hashCode => runtimeType.hashCode;
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'HomeUpcomingTransitsState.loading()';
 }
 
@@ -219,7 +275,7 @@ String toString() {
 /// @nodoc
 
 
-class HomeUpcomingTransitsSuccess implements HomeUpcomingTransitsState {
+class HomeUpcomingTransitsSuccess with DiagnosticableTreeMixin implements HomeUpcomingTransitsState {
   const HomeUpcomingTransitsSuccess( List<TransitEvent> transits): _transits = transits;
   
 
@@ -238,6 +294,12 @@ class HomeUpcomingTransitsSuccess implements HomeUpcomingTransitsState {
 $HomeUpcomingTransitsSuccessCopyWith<HomeUpcomingTransitsSuccess> get copyWith => _$HomeUpcomingTransitsSuccessCopyWithImpl<HomeUpcomingTransitsSuccess>(this, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'HomeUpcomingTransitsState.success'))
+    ..add(DiagnosticsProperty('transits', transits));
+}
 
 @override
 bool operator ==(Object other) {
@@ -251,7 +313,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'HomeUpcomingTransitsState.success(transits: $transits)';
 }
 
@@ -293,7 +355,7 @@ as List<TransitEvent>,
 /// @nodoc
 
 
-class HomeUpcomingTransitsEmpty implements HomeUpcomingTransitsState {
+class HomeUpcomingTransitsEmpty with DiagnosticableTreeMixin implements HomeUpcomingTransitsState {
   const HomeUpcomingTransitsEmpty();
   
 
@@ -301,6 +363,12 @@ class HomeUpcomingTransitsEmpty implements HomeUpcomingTransitsState {
 
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'HomeUpcomingTransitsState.empty'))
+    ;
+}
 
 @override
 bool operator ==(Object other) {
@@ -312,7 +380,7 @@ bool operator ==(Object other) {
 int get hashCode => runtimeType.hashCode;
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'HomeUpcomingTransitsState.empty()';
 }
 
@@ -325,7 +393,7 @@ String toString() {
 /// @nodoc
 
 
-class HomeUpcomingTransitsFailure implements HomeUpcomingTransitsState {
+class HomeUpcomingTransitsFailure with DiagnosticableTreeMixin implements HomeUpcomingTransitsState {
   const HomeUpcomingTransitsFailure();
   
 
@@ -333,6 +401,12 @@ class HomeUpcomingTransitsFailure implements HomeUpcomingTransitsState {
 
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'HomeUpcomingTransitsState.failure'))
+    ;
+}
 
 @override
 bool operator ==(Object other) {
@@ -344,7 +418,7 @@ bool operator ==(Object other) {
 int get hashCode => runtimeType.hashCode;
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'HomeUpcomingTransitsState.failure()';
 }
 

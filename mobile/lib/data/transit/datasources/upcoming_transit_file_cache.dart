@@ -1,0 +1,122 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:lifelight/core/logging/app_talker.dart';
+import 'package:lifelight/core/storage/conversation_cache_cipher.dart';
+import 'package:lifelight/data/transit/models/local/upcoming_transit_cache_record.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/transit/entities/transit_event.dart';
+import 'package:lifelight/domain/transit/i_upcoming_transit_cache.dart';
+
+/// Keeps the last upcoming transits as one small file per user and mode
+/// under [_directory], each holding a JSON record sealed in the owner-scoped
+/// [ConversationCacheCipher] envelope (AES-GCM, key in the secure store).
+///
+/// The transits are personal — read from the user's chart — so they are
+/// encrypted at rest like cached conversations, under a key of their own.
+final class UpcomingTransitFileCache implements IUpcomingTransitCache {
+  UpcomingTransitFileCache(this._directory, this._cipher);
+
+  /// Where each owner's cache key lives, apart from the Conversation cache's.
+  static const keyPrefix = 'app.upcoming_transit_cache_key.v1.';
+
+  static const _folder = 'upcoming_transits';
+
+  final Future<Directory> Function() _directory;
+  final ConversationCacheCipher _cipher;
+
+  @override
+  Future<List<TransitEvent>?> read({
+    required String ownerUserId,
+    required AstrologyMode mode,
+  }) async {
+    File? file;
+    try {
+      file = await _file(ownerUserId, mode);
+      if (!file.existsSync()) return null;
+      final json = await _cipher.decrypt(
+        ownerUserId: ownerUserId,
+        envelope: await file.readAsString(),
+      );
+      final record = UpcomingTransitCacheRecord.fromJson(
+        jsonDecode(json) as Map<String, dynamic>,
+      );
+      if (record.version != UpcomingTransitCacheRecord.currentVersion) {
+        throw const FormatException('Unsupported cache record');
+      }
+      return record.transits
+          .map((transit) => transit.toEntity())
+          .toList(growable: false);
+    } on Object {
+      // Corrupt, sealed with a deleted key, or another layout: a miss, and
+      // dropped so it is not tried again. Nothing about it is logged.
+      if (file != null) await _delete(file);
+      return null;
+    }
+  }
+
+  @override
+  Future<void> write({
+    required String ownerUserId,
+    required AstrologyMode mode,
+    required List<TransitEvent> transits,
+  }) async {
+    try {
+      final file = await _file(ownerUserId, mode);
+      await file.parent.create(recursive: true);
+      final record = UpcomingTransitCacheRecord(
+        version: UpcomingTransitCacheRecord.currentVersion,
+        transits: transits.map((transit) => transit.toCacheRecord()).toList(),
+      );
+      final envelope = await _cipher.encrypt(
+        ownerUserId: ownerUserId,
+        plaintext: jsonEncode(record.toJson()),
+      );
+      // Written aside, then moved over the old file, so a write cut short
+      // never leaves a half file to read.
+      final pending = File('${file.path}.pending');
+      await pending.writeAsString(envelope, flush: true);
+      await pending.rename(file.path);
+    } on Object catch (error) {
+      // Best effort: the orbit already shows these transits; only the next
+      // cold start misses them.
+      appTalker.warning(
+        'Upcoming transit cache write failed: ${error.runtimeType}',
+      );
+    }
+  }
+
+  @override
+  Future<void> clearOwner({required String ownerUserId}) async {
+    try {
+      await _cipher.deleteKey(ownerUserId: ownerUserId);
+    } on Object {
+      // The files below go anyway, and without the key they are unreadable.
+    }
+    for (final mode in AstrologyMode.values) {
+      try {
+        await _delete(await _file(ownerUserId, mode));
+      } on Object {
+        // Best effort: an undeletable file is sealed under a deleted key.
+      }
+    }
+  }
+
+  /// The file for [ownerUserId] in [mode]; the id is encoded so any id makes
+  /// a safe file name.
+  Future<File> _file(String ownerUserId, AstrologyMode mode) async {
+    final root = await _directory();
+    final owner = base64Url
+        .encode(utf8.encode(ownerUserId))
+        .replaceAll('=', '');
+    return File('${root.path}/$_folder/${owner}_${mode.wireValue}.json');
+  }
+
+  Future<void> _delete(File file) async {
+    try {
+      if (file.existsSync()) await file.delete();
+    } on FileSystemException {
+      // Already gone, or the next write replaces it.
+    }
+  }
+}

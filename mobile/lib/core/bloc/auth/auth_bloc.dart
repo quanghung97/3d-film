@@ -13,6 +13,7 @@ import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
+import 'package:lifelight/domain/transit/i_upcoming_transit_cache.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
 
@@ -40,6 +41,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     this._userRepository,
     this._paymentRepository, {
     IConversationCache? conversationCache,
+    IUpcomingTransitCache? upcomingTransitCache,
     ISocialAuthService? socialAuthService,
     PushNotificationService? pushNotificationService,
   })
@@ -47,6 +49,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     // private to the auth coordinator.
     // ignore: prefer_initializing_formals
     : _conversationCache = conversationCache,
+       // ignore: prefer_initializing_formals
+       _upcomingTransitCache = upcomingTransitCache,
        // ignore: prefer_initializing_formals
        _socialAuthService = socialAuthService,
        // ignore: prefer_initializing_formals
@@ -70,6 +74,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final IUserRepository _userRepository;
   final IPaymentRepository _paymentRepository;
   final IConversationCache? _conversationCache;
+  final IUpcomingTransitCache? _upcomingTransitCache;
   final ISocialAuthService? _socialAuthService;
   final PushNotificationService? _pushNotificationService;
   int _entitlementRequestId = 0;
@@ -108,7 +113,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
     } on AppFailure catch (e) {
       if (e.requiresSignOut) {
-        await _clearConversationCache(previousOwnerId);
+        await _clearOwnerCaches(previousOwnerId);
         emit(_unauthenticatedFor(e));
         return;
       }
@@ -118,16 +123,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     if (_accountDeletionInProgress) return;
 
     if (user case final currentUser?) {
-      await _clearConversationCacheIfAccountChanged(
-        previousOwnerId,
-        currentUser.id,
-      );
+      await _clearOwnerCachesIfAccountChanged(previousOwnerId, currentUser.id);
       _emitUserState(emit, currentUser, isColdStartSession: true);
       add(const AuthEvent.entitlementRefreshRequested());
       return;
     }
 
-    await _clearConversationCache(previousOwnerId);
+    await _clearOwnerCaches(previousOwnerId);
     emit(const AuthState.unauthenticated());
   }
 
@@ -156,7 +158,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
       if (error.requiresSignOut) {
         await _localAuthSession.clear();
-        await _clearConversationCache(userId);
+        await _clearOwnerCaches(userId);
         emit(_unauthenticatedFor(error));
         return;
       }
@@ -263,10 +265,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     _sessionTeardownInProgress = false;
 
     ++_entitlementRequestId;
-    await _clearConversationCacheIfAccountChanged(
-      state.user?.id,
-      event.user.id,
-    );
+    await _clearOwnerCachesIfAccountChanged(state.user?.id, event.user.id);
     _emitUserState(emit, event.user, isColdStartSession: false);
   }
 
@@ -301,7 +300,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     _sessionTeardownInProgress = false;
 
     final user = event.user;
-    await _clearConversationCacheIfAccountChanged(state.user?.id, user.id);
+    await _clearOwnerCachesIfAccountChanged(state.user?.id, user.id);
     _emitUserState(emit, user, isColdStartSession: false);
   }
 
@@ -451,7 +450,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     _pushRegisteredForUserId = null;
     await _localAuthSession.clear();
     await _clearProviderSession();
-    await _clearConversationCache(ownerId);
+    await _clearOwnerCaches(ownerId);
     await _emitUnauthenticated(emit, reason: reason);
   }
 
@@ -497,21 +496,28 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
-  Future<void> _clearConversationCacheIfAccountChanged(
+  Future<void> _clearOwnerCachesIfAccountChanged(
     String? previousOwnerId,
     String nextOwnerId,
   ) async {
     if (previousOwnerId != null && previousOwnerId != nextOwnerId) {
-      await _clearConversationCache(previousOwnerId);
+      await _clearOwnerCaches(previousOwnerId);
     }
   }
 
-  Future<void> _clearConversationCache(String? ownerId) async {
+  /// Removes what this device keeps for [ownerId]: cached conversations and
+  /// the Home orbit's upcoming transits.
+  Future<void> _clearOwnerCaches(String? ownerId) async {
     if (ownerId == null || ownerId.isEmpty) return;
     try {
       await _conversationCache?.clearOwner(ownerUserId: ownerId);
     } catch (_) {
       // Cache cleanup is best effort and must not block auth state changes.
+    }
+    try {
+      await _upcomingTransitCache?.clearOwner(ownerUserId: ownerId);
+    } catch (_) {
+      // Same as above, and independent of it.
     }
   }
 

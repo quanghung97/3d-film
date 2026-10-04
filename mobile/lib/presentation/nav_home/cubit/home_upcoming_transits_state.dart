@@ -3,7 +3,12 @@ part of 'home_upcoming_transits_cubit.dart';
 /// What the Home orbit shows for the user's upcoming transits.
 @freezed
 sealed class HomeUpcomingTransitsState with _$HomeUpcomingTransitsState {
-  /// Waiting for the first answer, or for a reload.
+  /// Nothing to show yet: the cache has not been read. Brief, and drawn as
+  /// an empty orbit area so a cached list appears without a skeleton first.
+  const factory HomeUpcomingTransitsState.initial() =
+      HomeUpcomingTransitsInitial;
+
+  /// Waiting for the first answer, with nothing cached to show meanwhile.
   const factory HomeUpcomingTransitsState.loading() =
       HomeUpcomingTransitsLoading;
 
