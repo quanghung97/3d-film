@@ -22,6 +22,12 @@ abstract final class NotificationKey {
   static ValueKey<String> turnUnreadDot(String turnId) =>
       ValueKey<String>('notification.turnUnreadDot.$turnId');
 
+  static ValueKey<String> turnEnvelope(String turnId) =>
+      ValueKey<String>('notification.turnEnvelope.$turnId');
+
+  static ValueKey<String> turnDivider(String turnId) =>
+      ValueKey<String>('notification.turnDivider.$turnId');
+
   // Notification detail bottom sheet.
   static const detailSheet = ValueKey<String>('notification.detailSheet');
   static const detailScrollable = ValueKey<String>(

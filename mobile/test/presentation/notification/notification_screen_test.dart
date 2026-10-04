@@ -38,6 +38,30 @@ void main() {
     );
   });
 
+  testWidgets('starts the feed below the board plaque with 12px gaps', (
+    tester,
+  ) async {
+    _setFigmaViewport(tester);
+    await tester.pumpWidget(
+      _harness(
+        _Repository(
+          pages: [
+            _page(['a', 'b']),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final first = tester.getRect(find.byKey(NotificationKey.turnItem('a')));
+    final second = tester.getRect(find.byKey(NotificationKey.turnItem('b')));
+
+    // Figma `2174:27026`: the list starts under the 64px top bar with 64px of
+    // top padding, i.e. y = 172 on the canvas, 128 below the status bar.
+    expect(first.topLeft, const Offset(20, 128));
+    expect(second.top - first.bottom, closeTo(12, 0.01));
+  });
+
   testWidgets('shows the empty state when the feed has no notifications', (
     tester,
   ) async {

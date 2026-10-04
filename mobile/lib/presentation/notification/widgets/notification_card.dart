@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/notification/entities/notification_entity.dart';
 import 'package:lifelight/gen/assets.gen.dart';
@@ -46,25 +45,21 @@ class NotificationCard extends StatelessWidget {
         child: InkWell(
           key: NotificationKey.turnItem(notification.id),
           onTap: onTap,
-          child: Container(
+          // The card fill is hidden in Figma; a bottom stroke separates rows.
+          // Painted by a DecoratedBox so, like Figma's inside stroke, it does
+          // not add to the row's padding.
+          child: DecoratedBox(
+            key: NotificationKey.turnDivider(notification.id),
             decoration: BoxDecoration(
-              gradient: AppGradients.subtleCardBorder,
-              borderRadius: BorderRadius.circular(2.r),
-              boxShadow: [
-                BoxShadow(
-                  color: textColors.yellow.primary.withValues(alpha: 0.12),
-                  blurRadius: 20.r,
-                  offset: Offset(0, 8.h),
+              border: Border(
+                bottom: BorderSide(
+                  color: context.appColors.stroke.strokeColor3,
+                  width: unread ? 1.5 : 1,
                 ),
-              ],
-            ),
-            padding: EdgeInsets.all(1.5.r),
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: AppGradients.ctaCardBackground,
-                borderRadius: BorderRadius.circular(.5.r),
               ),
-              padding: EdgeInsets.all(18.5.r),
+            ),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(12.w, 16.h, 12.w, 24.h),
               child: Row(
                 children: [
                   Stack(
@@ -77,15 +72,16 @@ class NotificationCard extends StatelessWidget {
                               ? Assets.images.notificationEnvelopeSealed
                               : Assets.images.notificationEnvelopeOpened)
                           .image(
-                        width: 36.w,
-                        height: 29.h,
-                        fit: BoxFit.contain,
-                        excludeFromSemantics: true,
-                      ),
+                            key: NotificationKey.turnEnvelope(notification.id),
+                            width: 36.w,
+                            height: unread ? 28.86.h : 28.h,
+                            fit: unread ? BoxFit.cover : BoxFit.fill,
+                            excludeFromSemantics: true,
+                          ),
                       if (unread)
                         Positioned(
-                          top: -2.r,
-                          right: 2.r,
+                          top: -2.568.h,
+                          right: 3.w,
                           child: Container(
                             key: NotificationKey.turnUnreadDot(notification.id),
                             width: 6.r,
@@ -109,9 +105,7 @@ class NotificationCard extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 notification.title,
-                                key: NotificationKey.turnTitle(
-                                  notification.id,
-                                ),
+                                key: NotificationKey.turnTitle(notification.id),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: body.text4Medium.copyWith(
@@ -119,20 +113,20 @@ class NotificationCard extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            SizedBox(width: 8.w),
+                            SizedBox(width: 10.w),
                             Text(
                               metadata,
                               key: NotificationKey.turnMetadata(
                                 notification.id,
                               ),
                               style: body.text5Intrinsic.copyWith(
-                                color: textColors.muted,
+                                color: textColors.base.whiteSecondary,
                               ),
                             ),
                           ],
                         ),
                         if (preview.isNotEmpty) ...[
-                          SizedBox(height: 2.h),
+                          SizedBox(height: 4.h),
                           Text(
                             preview,
                             key: NotificationKey.turnPreview(notification.id),

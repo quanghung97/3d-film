@@ -47,7 +47,7 @@ class NotificationTurnList extends StatelessWidget {
           child: ListView.separated(
             key: NotificationKey.scrollable,
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 24.h),
+            padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 24.h),
             itemCount: state.notifications.length,
             separatorBuilder: (_, _) => SizedBox(height: 12.h),
             itemBuilder: (context, index) {

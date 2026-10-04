@@ -21,7 +21,7 @@ import 'package:lifelight/presentation/notification/widgets/notification_turn_li
 
 /// Notification-center route showing the user's in-app notices.
 ///
-/// Figma `529:13090`.
+/// Figma `2174:26999`.
 class NotificationScreen extends StatelessWidget {
   const NotificationScreen({this.navigationService, super.key});
 
@@ -51,7 +51,7 @@ class NotificationScreen extends StatelessWidget {
               fit: BoxFit.cover,
               excludeFromSemantics: true,
             ),
-            //* Ambient Glow Section: two blurred colour spots over the board.
+            //* Ambient Glow Section: a blurred gold spot over the board.
             const Positioned.fill(child: _AmbientGlow()),
             SafeArea(
               child: Column(
@@ -143,9 +143,9 @@ class NotificationScreen extends StatelessWidget {
   }
 }
 
-/// The two blurred colour spots layered over the notice board (`529:13093`,
-/// `529:13094`). The sibling `star` nodes are empty frames in Figma — they have
-/// no fill, stroke, or children, so they render nothing and are not built here.
+/// The blurred gold spot layered over the notice board (`2174:27002`). Five of
+/// the sibling `star` nodes are empty frames; the sixth (`2174:27004`) holds a
+/// stray 4px stroke that reads as a speck on the board, so none are built.
 class _AmbientGlow extends StatelessWidget {
   const _AmbientGlow();
 
@@ -162,14 +162,6 @@ class _AmbientGlow extends StatelessWidget {
               color: const Color(0xFFF6C05C),
               opacity: 0.15,
               blur: 80.r,
-            ),
-            _spot(
-              left: 180.w,
-              top: 380.h,
-              size: 220.r,
-              color: const Color(0xFFEC4899),
-              opacity: 0.12,
-              blur: 100.r,
             ),
           ],
         ),
