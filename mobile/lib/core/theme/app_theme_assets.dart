@@ -23,13 +23,13 @@ final class AppThemeAssets extends ThemeExtension<AppThemeAssets> {
   factory AppThemeAssets.forMode(AstrologyMode mode) => switch (mode) {
     AstrologyMode.western => AppThemeAssets(
       mode: mode,
-      backgroundImage: Assets.images.imageOnboardingBackground,
+      backgroundImage: Assets.images.transitOrbit.backgroundMoon,
       rectificationIntroIllustration:
           Assets.images.imageRectificationIntroWestern,
     ),
     AstrologyMode.vedic => AppThemeAssets(
       mode: mode,
-      backgroundImage: Assets.images.imageOnboardingBackground,
+      backgroundImage: Assets.images.transitOrbit.backgroundMoon,
       rectificationIntroIllustration:
           Assets.images.imageRectificationIntroVedic,
     ),
@@ -39,7 +39,8 @@ final class AppThemeAssets extends ThemeExtension<AppThemeAssets> {
   /// differs between the two Figma columns.
   final AstrologyMode mode;
 
-  /// Full-bleed background used by `AppScaffold` and `HomeScaffold`.
+  /// Full-bleed background used by `AppScaffold` and `HomeScaffold`: the
+  /// Home transit orbit's moon sky, so every tab sits on the same night sky.
   final AssetGenImage backgroundImage;
 
   /// Rectification intro screen (E1) illustration (Figma `297:1289` western,

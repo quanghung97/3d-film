@@ -65,7 +65,7 @@ class ConversationDetailBody extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         Positioned.fill(
-          child: Assets.images.imageOnboardingBackground.image(
+          child: Assets.images.transitOrbit.backgroundMoon.image(
             fit: BoxFit.fitHeight,
           ),
         ),

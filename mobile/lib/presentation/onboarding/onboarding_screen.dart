@@ -334,7 +334,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             fit: StackFit.expand,
             children: [
               Positioned.fill(
-                child: Assets.images.imageOnboardingBackground.image(
+                child: Assets.images.transitOrbit.backgroundMoon.image(
                   fit: BoxFit.cover,
                 ),
               ),

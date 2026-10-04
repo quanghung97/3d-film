@@ -25,7 +25,7 @@ void main() {
           ),
           // Override with a different real asset so the test can prove the
           // rendered image came from the theme extension, not a hardcoded
-          // reference to Assets.images.imageOnboardingBackground.
+          // reference to Assets.images.transitOrbit.backgroundMoon.
           themeAssets: AppThemeAssets(
             mode: AstrologyMode.western,
             backgroundImage: Assets.images.imageWelcomeBackground,
