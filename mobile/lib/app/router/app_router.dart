@@ -13,6 +13,7 @@ import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/presentation/home_dependencies.dart';
 import 'package:lifelight/presentation/home_page_view.dart';
+import 'package:lifelight/presentation/nav_calendar/cubit/calendar_view_cubit.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
@@ -201,8 +202,11 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
           GoRoute(
             path: Routes.journalTab,
             name: Routes.journalTab,
+            // Practice reminders land on the journal: the Calendar tab,
+            // opened on its PIN-locked Journal sub-tab.
             builder: (context, state) => _homeRoute(
-              initialIndex: AppBottomNavDestination.journal.index,
+              initialIndex: AppBottomNavDestination.calendar.index,
+              initialCalendarTab: CalendarTab.journal,
               user: authBloc.state.user,
             ),
           ),
@@ -564,9 +568,14 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
 /// are provided by the enclosing [ShellRoute], which also covers the detail
 /// route; everything the five tabs own is resolved here, in [_homeDependencies],
 /// so nothing below this boundary touches the container.
-Widget _homeRoute({int initialIndex = 0, UserEntity? user}) => HomePageView(
+Widget _homeRoute({
+  int initialIndex = 0,
+  CalendarTab initialCalendarTab = CalendarTab.personalized,
+  UserEntity? user,
+}) => HomePageView(
   dependencies: _homeDependencies(),
   initialIndex: initialIndex,
+  initialCalendarTab: initialCalendarTab,
   user: user,
 );
 

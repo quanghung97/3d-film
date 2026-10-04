@@ -13,18 +13,18 @@ part 'journal_list_bloc.freezed.dart';
 part 'journal_list_event.dart';
 part 'journal_list_state.dart';
 
-/// Drives G-10..G-13: the Chronicle List (offset-paginated entries) and the
-/// Time Wheel calendar (month markers + selected-day entries).
+/// Drives the Calendar tab's Journal sub-tab: every entry (offset-paginated),
+/// the shown month's journal markers, and the picked day's entries.
 @injectable
 class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
   JournalListBloc(this._repository)
     : super(JournalListState(month: _monthOnly(DateTime.now()))) {
     on<JournalListStarted>(_onStarted);
-    on<JournalListTabChanged>(_onTabChanged);
     on<JournalListRefreshed>(_onRefreshed);
     on<JournalListLoadMoreRequested>(_onLoadMoreRequested);
-    on<JournalListCalendarMonthChanged>(_onCalendarMonthChanged);
+    on<JournalListCalendarMonthShown>(_onCalendarMonthShown);
     on<JournalListCalendarDaySelected>(_onCalendarDaySelected);
+    on<JournalListCalendarDayCleared>(_onCalendarDayCleared);
     on<JournalListUnlockAcknowledged>(_onUnlockAcknowledged);
   }
 
@@ -46,35 +46,17 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
     JournalListStarted event,
     Emitter<JournalListState> emit,
   ) async {
-    // The list is mounted again whenever the user re-enters the Journal tab.
-    // Keep that entry point on the default Chronicle view even though this
-    // bloc survives while the Home page keeps its tab bodies alive.
-    if (state.tab != JournalListTab.chronicle) {
-      emit(state.copyWith(tab: JournalListTab.chronicle));
-    }
     await _loadFirstPage(emit);
-  }
-
-  Future<void> _onTabChanged(
-    JournalListTabChanged event,
-    Emitter<JournalListState> emit,
-  ) async {
-    emit(state.copyWith(tab: event.tab));
-    if (event.tab == JournalListTab.calendar &&
-        state.calendarStatus.isInitial) {
-      await _loadCalendarMonth(emit, state.month);
-    }
   }
 
   Future<void> _onRefreshed(
     JournalListRefreshed event,
     Emitter<JournalListState> emit,
   ) async {
-    if (state.tab == JournalListTab.chronicle) {
-      await _loadFirstPage(emit);
-      return;
+    await _loadFirstPage(emit);
+    if (!state.calendarStatus.isInitial) {
+      await _loadCalendarMonth(emit, state.month);
     }
-    await _loadCalendarMonth(emit, state.month);
     final selectedDay = state.selectedDay;
     if (selectedDay != null) {
       await _loadDayEntries(emit, selectedDay);
@@ -123,14 +105,15 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
     }
   }
 
-  Future<void> _onCalendarMonthChanged(
-    JournalListCalendarMonthChanged event,
+  Future<void> _onCalendarMonthShown(
+    JournalListCalendarMonthShown event,
     Emitter<JournalListState> emit,
   ) async {
-    final newMonth = DateTime(
-      state.month.year,
-      state.month.month + event.deltaMonths,
-    );
+    final newMonth = _monthOnly(event.month);
+    if (newMonth == state.month &&
+        (state.calendarStatus.isSuccess || state.calendarStatus.isLoading)) {
+      return;
+    }
     emit(
       state.copyWith(
         month: newMonth,
@@ -149,6 +132,22 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
     final day = DateTime(event.day.year, event.day.month, event.day.day);
     emit(state.copyWith(selectedDay: day));
     await _loadDayEntries(emit, day);
+  }
+
+  Future<void> _onCalendarDayCleared(
+    JournalListCalendarDayCleared event,
+    Emitter<JournalListState> emit,
+  ) async {
+    // Invalidates a day read still in flight, so it cannot land afterwards.
+    _dayVersion++;
+    emit(
+      state.copyWith(
+        selectedDay: null,
+        dayEntries: const [],
+        dayEntriesStatus: AppBlocStatus.initial,
+        dayEntriesError: null,
+      ),
+    );
   }
 
   Future<void> _loadFirstPage(Emitter<JournalListState> emit) async {

@@ -1317,7 +1317,27 @@
   },
   "bottomNavCalendar": "Calendar",
   "@bottomNavCalendar": {
-    "description": "Bottom navigation Calendar label; the tab currently hosts the journal"
+    "description": "Bottom navigation Calendar label"
+  },
+  "calendarTitle": "Calendar",
+  "@calendarTitle": {
+    "description": "Calendar tab top-bar title"
+  },
+  "calendarSubtitle": "Vedic counsel inbox",
+  "@calendarSubtitle": {
+    "description": "Calendar tab top-bar subtitle"
+  },
+  "calendarTabPersonalized": "Personalized Calendar",
+  "@calendarTabPersonalized": {
+    "description": "Calendar sub-tab with the reader's lucky and unlucky hours"
+  },
+  "calendarTabJournal": "Journal",
+  "@calendarTabJournal": {
+    "description": "Calendar sub-tab holding the PIN-locked journal"
+  },
+  "journalWriteCta": "Write your journal",
+  "@journalWriteCta": {
+    "description": "Button under the journal entries that opens a new entry"
   },
   "bottomNavChart": "Chart",
   "@bottomNavChart": {
@@ -1960,22 +1980,6 @@
   "journalReauthExpiredError": "That sign-in took too long to confirm. Sign in again to reset your PIN.",
   "@journalReauthExpiredError": {
     "description": "Shown on G-06 when resetPin is refused with AUTH-003 reauth_required — the re-auth proof is missing or older than the backend's 5-minute window"
-  },
-  "journalListTitle": "Journal",
-  "@journalListTitle": {
-    "description": "G-10 top-bar title"
-  },
-  "journalListSubtitle": "Your private reflections",
-  "@journalListSubtitle": {
-    "description": "G-10 top-bar subtitle"
-  },
-  "journalTabChronicleList": "Chronicle List",
-  "@journalTabChronicleList": {
-    "description": "G-10/G-13 segmented tab label for the entry list view"
-  },
-  "journalTabTimeWheel": "Time Wheel",
-  "@journalTabTimeWheel": {
-    "description": "G-10/G-13 segmented tab label for the calendar view"
   },
   "journalEmptyTitle": "Your journal is waiting.",
   "@journalEmptyTitle": {

@@ -25,6 +25,7 @@ class AppCalendarMonth extends StatelessWidget {
     this.nextMonthKey,
     this.gridKey,
     this.dayKeyBuilder,
+    this.journalMarkerKeyBuilder,
     super.key,
   });
 
@@ -50,6 +51,9 @@ class AppCalendarMonth extends StatelessWidget {
   /// — shared widgets accept explicit keys rather than importing feature
   /// keys). Defaults to a widget-local key when the caller doesn't need one.
   final Key Function(DateTime day)? dayKeyBuilder;
+
+  /// Builds the key on a day's journal marker, supplied by the owning feature.
+  final Key Function(DateTime day)? journalMarkerKeyBuilder;
 
   /// The 42 (6x7) dates shown in the grid, including the leading/trailing
   /// days from the adjacent months needed to fill whole weeks.
@@ -162,6 +166,7 @@ class AppCalendarMonth extends StatelessWidget {
       isToday: isToday,
       isSelected: isSelected,
       hasJournal: hasJournal,
+      journalMarkerKey: journalMarkerKeyBuilder?.call(day),
       onTap: () => onDaySelected(day),
     );
   }

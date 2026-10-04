@@ -127,62 +127,51 @@ void main() {
     });
   });
 
-  group('JournalListBloc — Time Wheel (calendar)', () {
-    test(
-      'switching to the calendar tab loads the current month once',
-      () async {
-        final repo = _FakeJournalRepository(
-          entriesPage1: const JournalEntryPage(
-            entries: [],
-            page: 1,
-            limit: 20,
-            total: 0,
-            totalPages: 0,
-            hasNextPage: false,
-            hasPrevPage: false,
-          ),
-          calendarDays: const [
-            JournalCalendarDay(day: '2026-09-05', hasJournal: true),
-          ],
-        );
-        final bloc = JournalListBloc(repo);
-        addTearDown(bloc.close);
-
-        bloc.add(const JournalListEvent.tabChanged(JournalListTab.calendar));
-        await bloc.stream.firstWhere((s) => s.calendarStatus.isSuccess);
-
-        expect(bloc.state.tab, JournalListTab.calendar);
-        expect(bloc.state.calendarDays.single.day, '2026-09-05');
-        expect(repo.calendarMonthCalls, ['2026-09']);
-
-        // Switching tab again does not re-fetch the same month.
-        bloc.add(const JournalListEvent.tabChanged(JournalListTab.chronicle));
-        bloc.add(const JournalListEvent.tabChanged(JournalListTab.calendar));
-        await Future<void>.delayed(Duration.zero);
-        expect(repo.calendarMonthCalls, ['2026-09']);
-      },
-    );
-
-    test('calendarMonthChanged loads the requested month', () async {
-      final repo = _FakeJournalRepository();
+  group('JournalListBloc — Calendar month and day', () {
+    test('calendarMonthShown loads that month\'s markers once', () async {
+      final repo = _FakeJournalRepository(
+        calendarDays: const [
+          JournalCalendarDay(day: '2026-09-05', hasJournal: true),
+        ],
+      );
       final bloc = JournalListBloc(repo);
       addTearDown(bloc.close);
 
-      bloc.add(const JournalListEvent.tabChanged(JournalListTab.calendar));
+      bloc.add(JournalListEvent.calendarMonthShown(DateTime(2026, 9)));
       await bloc.stream.firstWhere((s) => s.calendarStatus.isSuccess);
 
-      bloc.add(const JournalListEvent.calendarMonthChanged(1));
-      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.month, DateTime(2026, 9));
+      expect(bloc.state.calendarDays.single.day, '2026-09-05');
+      expect(repo.calendarMonthCalls, ['2026-09']);
 
-      final expectedNextMonth = DateTime(
-        DateTime.now().year,
-        DateTime.now().month + 1,
+      // Showing the same month again (re-entering the sub-tab) does not
+      // re-fetch it.
+      bloc.add(JournalListEvent.calendarMonthShown(DateTime(2026, 9)));
+      await Future<void>.delayed(Duration.zero);
+      expect(repo.calendarMonthCalls, ['2026-09']);
+    });
+
+    test('showing another month loads it and drops the picked day', () async {
+      final repo = _FakeJournalRepository(
+        dayEntries: {
+          '2026-09-12': [_entry('c', title: 'Moon notes')],
+        },
       );
-      expect(bloc.state.month, expectedNextMonth);
-      expect(
-        repo.calendarMonthCalls.last,
-        endsWith('-${expectedNextMonth.month.toString().padLeft(2, '0')}'),
+      final bloc = JournalListBloc(repo);
+      addTearDown(bloc.close);
+
+      bloc.add(JournalListEvent.calendarMonthShown(DateTime(2026, 9)));
+      bloc.add(JournalListEvent.calendarDaySelected(DateTime(2026, 9, 12)));
+      await bloc.stream.firstWhere((s) => s.dayEntriesStatus.isSuccess);
+
+      bloc.add(JournalListEvent.calendarMonthShown(DateTime(2026, 10)));
+      await bloc.stream.firstWhere(
+        (s) => s.month == DateTime(2026, 10) && s.calendarStatus.isSuccess,
       );
+
+      expect(repo.calendarMonthCalls, ['2026-09', '2026-10']);
+      expect(bloc.state.selectedDay, isNull);
+      expect(bloc.state.dayEntries, isEmpty);
     });
 
     test('calendarDaySelected loads that day\'s entries', () async {
@@ -195,14 +184,30 @@ void main() {
       final bloc = JournalListBloc(repo);
       addTearDown(bloc.close);
 
-      bloc.add(const JournalListEvent.tabChanged(JournalListTab.calendar));
-      await bloc.stream.firstWhere((s) => s.calendarStatus.isSuccess);
-
       bloc.add(JournalListEvent.calendarDaySelected(day));
       await bloc.stream.firstWhere((s) => s.dayEntriesStatus.isSuccess);
 
       expect(bloc.state.selectedDay, day);
       expect(bloc.state.dayEntries.single.title, 'Moon notes');
+    });
+
+    test('calendarDayCleared returns to every entry', () async {
+      final repo = _FakeJournalRepository(
+        dayEntries: {
+          '2026-09-12': [_entry('c', title: 'Moon notes')],
+        },
+      );
+      final bloc = JournalListBloc(repo);
+      addTearDown(bloc.close);
+
+      bloc.add(JournalListEvent.calendarDaySelected(DateTime(2026, 9, 12)));
+      await bloc.stream.firstWhere((s) => s.dayEntriesStatus.isSuccess);
+
+      bloc.add(const JournalListEvent.calendarDayCleared());
+      await bloc.stream.firstWhere((s) => s.selectedDay == null);
+
+      expect(bloc.state.dayEntries, isEmpty);
+      expect(bloc.state.dayEntriesStatus, AppBlocStatus.initial);
     });
   });
 
@@ -253,7 +258,7 @@ void main() {
       final bloc = JournalListBloc(repo);
       addTearDown(bloc.close);
 
-      bloc.add(const JournalListEvent.tabChanged(JournalListTab.calendar));
+      bloc.add(JournalListEvent.calendarMonthShown(DateTime(2026, 9)));
       await bloc.stream.firstWhere((s) => s.unlockRequired);
 
       expect(bloc.state.unlockRequired, isTrue);
@@ -265,7 +270,7 @@ void main() {
       final bloc = JournalListBloc(repo);
       addTearDown(bloc.close);
 
-      bloc.add(const JournalListEvent.tabChanged(JournalListTab.calendar));
+      bloc.add(JournalListEvent.calendarMonthShown(DateTime(2026, 9)));
       await bloc.stream.firstWhere((s) => s.calendarStatus.isSuccess);
 
       bloc.add(JournalListEvent.calendarDaySelected(DateTime(2026, 9, 12)));
@@ -307,7 +312,7 @@ void main() {
         final bloc = JournalListBloc(repo);
         addTearDown(bloc.close);
 
-        bloc.add(const JournalListEvent.tabChanged(JournalListTab.calendar));
+        bloc.add(JournalListEvent.calendarMonthShown(DateTime(2026, 9)));
         await bloc.stream.firstWhere((s) => s.unlockRequired);
         expect(repo.calendarMonthCalls.length, 1);
 

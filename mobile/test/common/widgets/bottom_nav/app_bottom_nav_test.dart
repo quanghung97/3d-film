@@ -141,11 +141,11 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(
-      find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.journal.name)),
+      find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.calendar.name)),
     );
     await tester.pumpAndSettle();
 
-    expect(taps, [AppBottomNavDestination.journal.index]);
+    expect(taps, [AppBottomNavDestination.calendar.index]);
     expect(tester.takeException(), isNull);
   });
 

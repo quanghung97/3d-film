@@ -4,7 +4,6 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/widgets/app_calendar_month/app_calendar_month.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
@@ -35,18 +34,39 @@ const _relockError = AppFailure(AppFailureReason.journalUnlockRequired);
 /// An ordinary failure — must render a recoverable error, not the PIN route.
 const _serverError = AppFailure(AppFailureReason.internalServerError);
 
-Widget _harness(JournalListBloc bloc) => ScreenUtilPlusInit(
-  designSize: const Size(390, 844),
-  builder: (context, _) => MaterialApp(
-    theme: AppTheme.western,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: BlocProvider.value(
-      value: bloc,
-      child: const Scaffold(body: JournalListScreen()),
+/// The month the Calendar shows above the journal in these specs.
+final _month = DateTime(2026, 9);
+
+/// Stands in for the Calendar: it supplies the shown month and picked day,
+/// and a spec changes them through these notifiers.
+Widget _harness(
+  JournalListBloc bloc, {
+  ValueNotifier<DateTime>? month,
+  ValueNotifier<DateTime?>? selectedDay,
+}) {
+  final shownMonth = month ?? ValueNotifier(_month);
+  final pickedDay = selectedDay ?? ValueNotifier<DateTime?>(null);
+  return ScreenUtilPlusInit(
+    designSize: const Size(390, 844),
+    builder: (context, _) => MaterialApp(
+      theme: AppTheme.western,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: BlocProvider.value(
+        value: bloc,
+        child: Scaffold(
+          body: ListenableBuilder(
+            listenable: Listenable.merge([shownMonth, pickedDay]),
+            builder: (context, _) => JournalListScreen(
+              month: shownMonth.value,
+              selectedDay: pickedDay.value,
+            ),
+          ),
+        ),
+      ),
     ),
-  ),
-);
+  );
+}
 
 Widget _routerHarness(JournalListBloc bloc, GoRouter router) =>
     ScreenUtilPlusInit(
@@ -66,7 +86,7 @@ GoRouter _listRouter(JournalListBloc bloc) => GoRouter(
       path: Routes.home,
       builder: (context, state) => BlocProvider.value(
         value: bloc,
-        child: const Scaffold(body: JournalListScreen()),
+        child: Scaffold(body: JournalListScreen(month: _month)),
       ),
     ),
     GoRoute(
@@ -87,41 +107,38 @@ GoRouter _listRouter(JournalListBloc bloc) => GoRouter(
   ],
 );
 
+JournalEntryPage _page(List<JournalEntry> entries) => JournalEntryPage(
+  entries: entries,
+  page: 1,
+  limit: 20,
+  total: entries.length,
+  totalPages: entries.isEmpty ? 0 : 1,
+  hasNextPage: false,
+  hasPrevPage: false,
+);
+
 void main() {
-  testWidgets('entering the journal list resets to the Chronicle tab', (
+  testWidgets('opens on every entry and loads the shown month\'s markers', (
     tester,
   ) async {
-    final bloc = JournalListBloc(_FakeJournalRepository());
+    final repo = _FakeJournalRepository(entriesPage1: _page([_entry('a')]));
+    final bloc = JournalListBloc(repo);
     addTearDown(bloc.close);
-
-    bloc.add(const JournalListEvent.tabChanged(JournalListTab.calendar));
-    await bloc.stream.firstWhere(
-      (state) => state.tab == JournalListTab.calendar,
-    );
 
     await tester.pumpWidget(_harness(bloc));
     await tester.pump();
     await tester.pump();
 
     expect(find.byKey(NavJournalKey.listScreen), findsOneWidget);
-    expect(bloc.state.tab, JournalListTab.chronicle);
+    expect(find.byKey(NavJournalKey.entryCard('a')), findsOneWidget);
+    expect(repo.getEntriesCalls, 1);
+    expect(repo.calendarMonths, ['2026-09']);
   });
 
   testWidgets('tapping an entry navigates to the detail route (PR6 wiring)', (
     tester,
   ) async {
-    final entry = _entry('a');
-    final repo = _FakeJournalRepository(
-      entriesPage1: JournalEntryPage(
-        entries: [entry],
-        page: 1,
-        limit: 20,
-        total: 1,
-        totalPages: 1,
-        hasNextPage: false,
-        hasPrevPage: false,
-      ),
-    );
+    final repo = _FakeJournalRepository(entriesPage1: _page([_entry('a')]));
     final bloc = JournalListBloc(repo);
     addTearDown(bloc.close);
     final router = _listRouter(bloc);
@@ -136,226 +153,127 @@ void main() {
     expect(find.text('detail-route-placeholder'), findsOneWidget);
   });
 
-  testWidgets(
-    'tapping the empty-state CTA navigates to the compose route (PR6 wiring)',
-    (tester) async {
-      final repo = _FakeJournalRepository(
-        entriesPage1: const JournalEntryPage(
-          entries: [],
-          page: 1,
-          limit: 20,
-          total: 0,
-          totalPages: 0,
-          hasNextPage: false,
-          hasPrevPage: false,
-        ),
-      );
-      final bloc = JournalListBloc(repo);
-      addTearDown(bloc.close);
-      final router = _listRouter(bloc);
-
-      await tester.pumpWidget(_routerHarness(bloc, router));
-      await tester.pump();
-      await tester.pump();
-
-      await tester.ensureVisible(find.byKey(NavJournalKey.emptyCta));
-      await tester.tap(find.byKey(NavJournalKey.emptyCta));
-      await tester.pumpAndSettle();
-
-      expect(find.text('compose-route-placeholder'), findsOneWidget);
-    },
-  );
-
-  testWidgets('shows the Chronicle List entries with their title', (
+  testWidgets('the write button after the entries opens the compose route', (
     tester,
   ) async {
-    // Supersedes audit D-2: the list and calendar cards are one widget now,
-    // and it renders the title on both surfaces (see
-    // journal_entry_list_card_test.dart).
-    final repo = _FakeJournalRepository(
-      entriesPage1: JournalEntryPage(
-        entries: [_entry('a', title: 'Evening reflection')],
-        page: 1,
-        limit: 20,
-        total: 1,
-        totalPages: 1,
-        hasNextPage: false,
-        hasPrevPage: false,
-      ),
-    );
+    final repo = _FakeJournalRepository(entriesPage1: _page([_entry('a')]));
     final bloc = JournalListBloc(repo);
     addTearDown(bloc.close);
+    final router = _listRouter(bloc);
 
-    await tester.pumpWidget(_harness(bloc));
+    await tester.pumpWidget(_routerHarness(bloc, router));
     await tester.pump();
     await tester.pump();
 
-    expect(find.byKey(NavJournalKey.listScreen), findsOneWidget);
-    expect(find.byKey(NavJournalKey.entryCard('a')), findsOneWidget);
-    expect(find.text('Evening reflection'), findsOneWidget);
-    expect(find.textContaining('Body preview for a'), findsOneWidget);
+    final write = find.byKey(NavJournalKey.writeCta);
+    await tester.ensureVisible(write);
+    await tester.tap(write);
+    await tester.pumpAndSettle();
+
+    expect(find.text('compose-route-placeholder'), findsOneWidget);
   });
 
-  testWidgets('shows the empty state when there are no entries', (
+  testWidgets('the empty-state CTA navigates to the compose route', (
     tester,
   ) async {
-    final repo = _FakeJournalRepository(
-      entriesPage1: const JournalEntryPage(
-        entries: [],
-        page: 1,
-        limit: 20,
-        total: 0,
-        totalPages: 0,
-        hasNextPage: false,
-        hasPrevPage: false,
-      ),
-    );
+    final repo = _FakeJournalRepository(entriesPage1: _page(const []));
     final bloc = JournalListBloc(repo);
     addTearDown(bloc.close);
+    final router = _listRouter(bloc);
 
-    await tester.pumpWidget(_harness(bloc));
+    await tester.pumpWidget(_routerHarness(bloc, router));
     await tester.pump();
     await tester.pump();
 
     expect(find.byKey(NavJournalKey.emptyState), findsOneWidget);
+    await tester.tap(find.byKey(NavJournalKey.emptyCta));
+    await tester.pumpAndSettle();
+
+    expect(find.text('compose-route-placeholder'), findsOneWidget);
   });
 
-  testWidgets(
-    'switching to Time Wheel renders the calendar grid and selecting a day '
-    'with an entry shows its title (Q-15 fallback covered at card level)',
-    (tester) async {
-      final today = DateTime.now();
-      final selectedDay = DateTime(today.year, today.month, 12);
-      final repo = _FakeJournalRepository(
-        entriesPage1: const JournalEntryPage(
-          entries: [],
-          page: 1,
-          limit: 20,
-          total: 0,
-          totalPages: 0,
-          hasNextPage: false,
-          hasPrevPage: false,
-        ),
-        calendarDays: [
-          JournalCalendarDay(
-            day:
-                '${selectedDay.year}-${selectedDay.month.toString().padLeft(2, '0')}-'
-                '${selectedDay.day.toString().padLeft(2, '0')}',
-            hasJournal: true,
-          ),
-        ],
-        dayEntries: {
-          '${selectedDay.year}-${selectedDay.month.toString().padLeft(2, '0')}-'
-              '${selectedDay.day.toString().padLeft(2, '0')}': [
-            _entry('cal-1', title: 'Moon notes'),
-          ],
-        },
-      );
-      final bloc = JournalListBloc(repo);
-      addTearDown(bloc.close);
-
-      await tester.pumpWidget(_harness(bloc));
-      await tester.pump();
-      await tester.pump();
-
-      await tester.tap(find.byKey(NavJournalKey.tabTimeWheel));
-      await tester.pump();
-      await tester.pump();
-
-      expect(find.byKey(NavJournalKey.calendarMonth), findsOneWidget);
-
-      await tester.tap(find.byKey(NavJournalKey.calendarDay(selectedDay)));
-      await tester.pump();
-      await tester.pump();
-
-      expect(find.text('Moon notes'), findsOneWidget);
-    },
-  );
-
-  testWidgets('selecting a day with no entries shows the day-empty message', (
-    tester,
-  ) async {
-    final today = DateTime.now();
-    final selectedDay = DateTime(today.year, today.month, 3);
+  testWidgets('a picked day shows only that day\'s entries', (tester) async {
     final repo = _FakeJournalRepository(
-      entriesPage1: const JournalEntryPage(
-        entries: [],
-        page: 1,
-        limit: 20,
-        total: 0,
-        totalPages: 0,
-        hasNextPage: false,
-        hasPrevPage: false,
-      ),
+      entriesPage1: _page([_entry('a', title: 'Older entry')]),
+      dayEntries: {
+        '2026-09-12': [_entry('cal-1', title: 'Moon notes')],
+      },
     );
     final bloc = JournalListBloc(repo);
     addTearDown(bloc.close);
 
-    await tester.pumpWidget(_harness(bloc));
+    await tester.pumpWidget(
+      _harness(bloc, selectedDay: ValueNotifier(DateTime(2026, 9, 12))),
+    );
     await tester.pump();
     await tester.pump();
 
-    await tester.tap(find.byKey(NavJournalKey.tabTimeWheel));
+    expect(find.byKey(NavJournalKey.entryCard('cal-1')), findsOneWidget);
+    expect(find.byKey(NavJournalKey.entryCard('a')), findsNothing);
+    expect(find.byKey(NavJournalKey.writeCta), findsOneWidget);
+  });
+
+  testWidgets('clearing the pick returns to every entry', (tester) async {
+    final repo = _FakeJournalRepository(
+      entriesPage1: _page([_entry('a', title: 'Older entry')]),
+      dayEntries: {
+        '2026-09-12': [_entry('cal-1', title: 'Moon notes')],
+      },
+    );
+    final bloc = JournalListBloc(repo);
+    addTearDown(bloc.close);
+    final pickedDay = ValueNotifier<DateTime?>(DateTime(2026, 9, 12));
+    addTearDown(pickedDay.dispose);
+
+    await tester.pumpWidget(_harness(bloc, selectedDay: pickedDay));
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(NavJournalKey.entryCard('cal-1')), findsOneWidget);
+
+    pickedDay.value = null;
     await tester.pump();
     await tester.pump();
 
-    await tester.tap(find.byKey(NavJournalKey.calendarDay(selectedDay)));
+    expect(find.byKey(NavJournalKey.entryCard('a')), findsOneWidget);
+    expect(find.byKey(NavJournalKey.entryCard('cal-1')), findsNothing);
+    expect(bloc.state.selectedDay, isNull);
+  });
+
+  testWidgets('a picked day with no entries says so, under the write button', (
+    tester,
+  ) async {
+    final repo = _FakeJournalRepository(entriesPage1: _page([_entry('a')]));
+    final bloc = JournalListBloc(repo);
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(
+      _harness(bloc, selectedDay: ValueNotifier(DateTime(2026, 9, 3))),
+    );
     await tester.pump();
     await tester.pump();
 
     expect(find.byKey(NavJournalKey.calendarDayEntriesEmpty), findsOneWidget);
+    expect(find.byKey(NavJournalKey.writeCta), findsOneWidget);
   });
 
-  testWidgets('an event-only day draws no marker yet (design pending)', (
+  testWidgets('turning the Calendar\'s month loads that month\'s markers', (
     tester,
   ) async {
-    // Mục 7 Phần A opens the CONTRACT only. Two gaps keep the marker
-    // unrendered, and neither belongs to this layer:
-    //  - Figma `341:10344` draws only the journal star — no event marker
-    //    design exists;
-    //  - nothing on the backend writes `calendar_days.has_event`, so the flag
-    //    is always false in practice.
-    // This spec pins the decision so the gap stays visible: when a design
-    // lands, it should fail and be replaced by a real marker assertion.
-    final today = DateTime.now();
-    final eventDay = DateTime(today.year, today.month, 14);
-    final repo = _FakeJournalRepository(
-      entriesPage1: const JournalEntryPage(
-        entries: [],
-        page: 1,
-        limit: 20,
-        total: 0,
-        totalPages: 0,
-        hasNextPage: false,
-        hasPrevPage: false,
-      ),
-      calendarDays: [
-        JournalCalendarDay(
-          day:
-              '${eventDay.year}-${eventDay.month.toString().padLeft(2, '0')}-'
-              '${eventDay.day.toString().padLeft(2, '0')}',
-          hasJournal: false,
-          hasEvent: true,
-        ),
-      ],
-    );
+    final repo = _FakeJournalRepository(entriesPage1: _page([_entry('a')]));
     final bloc = JournalListBloc(repo);
     addTearDown(bloc.close);
+    final month = ValueNotifier(DateTime(2026, 9));
+    addTearDown(month.dispose);
 
-    await tester.pumpWidget(_harness(bloc));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(NavJournalKey.tabTimeWheel));
-    await tester.pumpAndSettle();
+    await tester.pumpWidget(_harness(bloc, month: month));
+    await tester.pump();
 
-    // The day renders and is selectable; it simply carries no marker of its
-    // own. `hasJournalDays` is what drives the star, and an event-only day is
-    // deliberately absent from it.
-    final cell = find.byKey(NavJournalKey.calendarDay(eventDay));
-    expect(cell, findsOneWidget);
-    final month = tester.widget<AppCalendarMonth>(
-      find.byKey(NavJournalKey.calendarMonth),
-    );
-    expect(month.hasJournalDays, isEmpty);
+    month.value = DateTime(2026, 10);
+    await tester.pump();
+    await tester.pump();
+
+    expect(repo.calendarMonths, ['2026-09', '2026-10']);
+    expect(repo.getEntriesCalls, 1, reason: 'the entries do not reload');
   });
 
   testWidgets('a re-locked list pushes the PIN route instead of a blank body', (
@@ -375,8 +293,6 @@ void main() {
   testWidgets('an ordinary list failure shows an error with a retry button', (
     tester,
   ) async {
-    // Before this, `isFailure` fell through to SizedBox.shrink() — a blank
-    // body with nothing to tap and no way to recover.
     final repo = _FakeJournalRepository(entriesError: _serverError);
     final bloc = JournalListBloc(repo);
     addTearDown(bloc.close);
@@ -393,26 +309,6 @@ void main() {
     // The retry actually re-issues the request rather than only clearing.
     expect(repo.getEntriesCalls, 2);
   });
-
-  testWidgets('an ordinary calendar failure shows an error with a retry', (
-    tester,
-  ) async {
-    final repo = _FakeJournalRepository(calendarError: _serverError);
-    final bloc = JournalListBloc(repo);
-    addTearDown(bloc.close);
-
-    await tester.pumpWidget(_harness(bloc));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(NavJournalKey.tabTimeWheel));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(NavJournalKey.calendarError), findsOneWidget);
-
-    await tester.tap(find.byKey(NavJournalKey.calendarRetryButton));
-    await tester.pumpAndSettle();
-    expect(repo.calendarMonthCalls, 2);
-  });
 }
 
 final class _FakeJournalRepository implements IJournalRepository {
@@ -428,19 +324,15 @@ final class _FakeJournalRepository implements IJournalRepository {
   _FakeJournalRepository({
     this.entriesPage1,
     this.entriesError,
-    this.calendarError,
-    this.calendarDays = const [],
     this.dayEntries = const {},
   });
 
   final JournalEntryPage? entriesPage1;
   final AppFailure? entriesError;
-  final AppFailure? calendarError;
-  final List<JournalCalendarDay> calendarDays;
   final Map<String, List<JournalEntry>> dayEntries;
 
   int getEntriesCalls = 0;
-  int calendarMonthCalls = 0;
+  final calendarMonths = <String>[];
 
   @override
   Future<JournalEntryPage> getEntries({
@@ -476,9 +368,8 @@ final class _FakeJournalRepository implements IJournalRepository {
 
   @override
   Future<List<JournalCalendarDay>> getCalendarMonth(String month) async {
-    calendarMonthCalls++;
-    if (calendarError != null) throw calendarError!;
-    return calendarDays;
+    calendarMonths.add(month);
+    return const [];
   }
 
   @override

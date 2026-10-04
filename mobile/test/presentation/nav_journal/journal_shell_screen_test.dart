@@ -12,6 +12,7 @@ import 'package:lifelight/domain/journal/entities/journal_pin_status.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
+import 'package:lifelight/presentation/nav_journal/journal_list/journal_list_screen.dart';
 import 'package:lifelight/presentation/nav_journal/journal_shell_screen.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 
@@ -22,6 +23,9 @@ import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 /// outcome back down as these three flags. The route-pushing behaviour the
 /// earlier revision of this suite asserted is gone with it — the popup specs
 /// live in `test/presentation/home/home_screen_test.dart`.
+/// The month the Calendar shows above the journal.
+final _month = DateTime(2026, 10);
+
 void main() {
   setUp(() {
     final view =
@@ -44,10 +48,11 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _harness(
-        const JournalShellScreen(
+        JournalShellScreen(
           authorized: false,
           concealed: false,
           hasLoaded: false,
+          child: JournalListScreen(month: _month),
         ),
       ),
     );
@@ -65,10 +70,11 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _harness(
-        const JournalShellScreen(
+        JournalShellScreen(
           authorized: true,
           concealed: false,
           hasLoaded: true,
+          child: JournalListScreen(month: _month),
         ),
       ),
     );
@@ -82,10 +88,11 @@ void main() {
       'and semantics', (tester) async {
     await tester.pumpWidget(
       _harness(
-        const JournalShellScreen(
+        JournalShellScreen(
           authorized: false,
           concealed: true,
           hasLoaded: true,
+          child: JournalListScreen(month: _month),
         ),
       ),
     );
@@ -105,10 +112,11 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _harness(
-        const JournalShellScreen(
+        JournalShellScreen(
           authorized: false,
           concealed: true,
           hasLoaded: false,
+          child: JournalListScreen(month: _month),
         ),
       ),
     );
@@ -123,10 +131,11 @@ void main() {
   testWidgets('authorized but concealed withholds the content', (tester) async {
     await tester.pumpWidget(
       _harness(
-        const JournalShellScreen(
+        JournalShellScreen(
           authorized: true,
           concealed: true,
           hasLoaded: true,
+          child: JournalListScreen(month: _month),
         ),
       ),
     );

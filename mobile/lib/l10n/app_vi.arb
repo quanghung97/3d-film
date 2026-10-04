@@ -7,6 +7,11 @@
   "bottomNavHome": "Trang chủ",
   "bottomNavAsk": "Hỏi",
   "bottomNavCalendar": "Lịch",
+  "calendarTitle": "Lịch",
+  "calendarSubtitle": "Hộp thư tư vấn Vệ Đà",
+  "calendarTabPersonalized": "Lịch cá nhân hoá",
+  "calendarTabJournal": "Nhật ký",
+  "journalWriteCta": "Viết nhật ký",
   "bottomNavChart": "Biểu đồ",
   "chartTitle": "Biểu đồ",
   "chartSubtitle": "Khám phá biểu đồ cuộc đời bạn",
@@ -1442,22 +1447,6 @@
   "journalReauthExpiredError": "Lượt đăng nhập này đã quá hạn xác nhận. Hãy đăng nhập lại để đặt lại mã PIN.",
   "@journalReauthExpiredError": {
     "description": "Shown on G-06 when resetPin is refused with AUTH-003 reauth_required — the re-auth proof is missing or older than the backend's 5-minute window"
-  },
-  "journalListTitle": "Nhật ký",
-  "@journalListTitle": {
-    "description": "G-10 top-bar title"
-  },
-  "journalListSubtitle": "Những chiêm nghiệm riêng tư của bạn",
-  "@journalListSubtitle": {
-    "description": "G-10 top-bar subtitle"
-  },
-  "journalTabChronicleList": "Danh Sách Biên Niên",
-  "@journalTabChronicleList": {
-    "description": "G-10/G-13 segmented tab label for the entry list view"
-  },
-  "journalTabTimeWheel": "Bánh Xe Thời Gian",
-  "@journalTabTimeWheel": {
-    "description": "G-10/G-13 segmented tab label for the calendar view"
   },
   "journalEmptyTitle": "Nhật ký của bạn đang chờ.",
   "@journalEmptyTitle": {

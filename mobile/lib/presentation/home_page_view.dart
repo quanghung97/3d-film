@@ -13,6 +13,8 @@ import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/conversation_list_screen.dart';
+import 'package:lifelight/presentation/nav_calendar/calendar_screen.dart';
+import 'package:lifelight/presentation/nav_calendar/cubit/calendar_view_cubit.dart';
 import 'package:lifelight/presentation/nav_chart/chart_screen.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
@@ -21,7 +23,6 @@ import 'package:lifelight/presentation/nav_home/home_transit_orbit_screen.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/cubit/journal_tab_cubit.dart';
-import 'package:lifelight/presentation/nav_journal/journal_shell_screen.dart';
 import 'package:lifelight/presentation/nav_journal/journal_pin/journal_pin_screen.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
@@ -37,6 +38,7 @@ class HomePageView extends StatelessWidget {
   const HomePageView({
     required this.dependencies,
     this.initialIndex = 0,
+    this.initialCalendarTab = CalendarTab.personalized,
     this.user,
     super.key,
   });
@@ -49,6 +51,9 @@ class HomePageView extends StatelessWidget {
   /// The page shown when the home shell is first built.
   final int initialIndex;
 
+  /// The Calendar sub-tab shown first — Journal for the journal deep link.
+  final CalendarTab initialCalendarTab;
+
   /// Current authenticated profile, supplied by the route composition boundary.
   final UserEntity? user;
 
@@ -60,6 +65,9 @@ class HomePageView extends StatelessWidget {
           create: (_) => HomePageControllerCubit(initialPage: initialIndex),
         ),
         BlocProvider<JournalTabCubit>(create: (_) => JournalTabCubit()),
+        BlocProvider<CalendarViewCubit>(
+          create: (_) => CalendarViewCubit(initialTab: initialCalendarTab),
+        ),
         BlocProvider<NotificationStatusCubit>(
           lazy: false,
           create: (_) => dependencies.createNotificationStatus()..load(),
@@ -92,6 +100,18 @@ class _HomeScreenViewState extends State<_HomeScreenView>
 
   IJournalRepository get _journal => widget.dependencies.journalRepository;
   JournalTabCubit get _journalTab => context.read<JournalTabCubit>();
+  CalendarViewCubit get _calendarView => context.read<CalendarViewCubit>();
+
+  /// Whether [page] shows the journal with the Calendar on [tab]: the PIN gate
+  /// applies to the Calendar's Journal sub-tab only.
+  bool _showsJournal(int page, CalendarTab tab) =>
+      page == AppBottomNavDestination.calendar.index &&
+      tab == CalendarTab.journal;
+
+  bool get _onJournal => _showsJournal(
+    context.read<HomePageControllerCubit>().state.page,
+    _calendarView.state.tab,
+  );
 
   late final Map<InterpretationDomain, InterpretationDeepDiveBloc>
   _deepDiveBlocs;
@@ -121,8 +141,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
       initialPage: context.read<HomePageControllerCubit>().state.page,
     );
 
-    if (context.read<HomePageControllerCubit>().state.page ==
-        AppBottomNavDestination.journal.index) {
+    if (_onJournal) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _enterJournal();
       });
@@ -147,13 +166,12 @@ class _HomeScreenViewState extends State<_HomeScreenView>
   void _onPageChanged(int index) {
     final previous = context.read<HomePageControllerCubit>().state.page;
     context.read<HomePageControllerCubit>().pageChanged(index);
-    if (previous == AppBottomNavDestination.journal.index &&
-        index != previous &&
-        _journalTab.state.authorized) {
+    final tab = _calendarView.state.tab;
+    final wasOnJournal = _showsJournal(previous, tab);
+    final nowOnJournal = _showsJournal(index, tab);
+    if (wasOnJournal && !nowOnJournal && _journalTab.state.authorized) {
       _concealJournal();
-    } else if (index == AppBottomNavDestination.journal.index &&
-        index != previous &&
-        !_journalEntryPending) {
+    } else if (nowOnJournal && !wasOnJournal && !_journalEntryPending) {
       _enterJournal();
     }
 
@@ -215,8 +233,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
           !_backgrounded &&
           _journalEntryPending &&
           attempt != _journalTab.state.visit &&
-          context.read<HomePageControllerCubit>().state.page ==
-              AppBottomNavDestination.journal.index;
+          _onJournal;
       _journalEntryPending = false;
       if (reopen) _enterJournal();
     }
@@ -246,14 +263,6 @@ class _HomeScreenViewState extends State<_HomeScreenView>
       _enterJournal();
     }
   }
-
-  Widget _buildJournalTab(BuildContext context, JournalTabState state) =>
-      JournalShellScreen(
-        authorized: state.authorized,
-        concealed: state.concealed,
-        hasLoaded: state.hasLoaded,
-        onUnlock: state.dismissed ? _enterJournal : null,
-      );
 
   /// Renews the server lease while an authorized visit stays in the foreground.
   ///
@@ -294,10 +303,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
       // ever loaded once, at Home's own composition.
       context.read<NotificationBadgeCubit>().load();
       context.read<NotificationStatusCubit>().refresh();
-      if (context.read<HomePageControllerCubit>().state.page ==
-          AppBottomNavDestination.journal.index) {
-        if (!_pinOpen) unawaited(_resumeJournal());
-      }
+      if (_onJournal && !_pinOpen) unawaited(_resumeJournal());
     } else if (state == AppLifecycleState.inactive ||
         state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
@@ -313,12 +319,9 @@ class _HomeScreenViewState extends State<_HomeScreenView>
   void _onNavigationTap(int index) {
     final pages = context.read<HomePageControllerCubit>();
     if (pages.state.page == index) return;
-    if (pages.state.page == AppBottomNavDestination.journal.index) {
-      _concealJournal();
-    }
-    if (index == AppBottomNavDestination.journal.index) {
-      _enterJournal();
-    }
+    final tab = _calendarView.state.tab;
+    if (_showsJournal(pages.state.page, tab)) _concealJournal();
+    if (_showsJournal(index, tab)) _enterJournal();
     pages.selectPage(index);
   }
 
@@ -362,100 +365,111 @@ class _HomeScreenViewState extends State<_HomeScreenView>
             ..add(const SynastryWorkflowEvent.started()),
         ),
       ],
-      child: BlocListener<AuthBloc, AuthState>(
-        listenWhen: (previous, current) {
-          final previousUser = previous.user;
-          final currentUser = current.user;
-          if (previousUser == null || currentUser == null) return false;
-
-          return (previousUser.accessMode == AccessMode.journal &&
-                  currentUser.accessMode == AccessMode.lifeMap) ||
-              (currentUser.accessMode == AccessMode.lifeMap &&
-                  _hasChartInputsChanged(previousUser, currentUser));
-        },
+      child: BlocListener<CalendarViewCubit, CalendarViewState>(
+        // Switching Calendar sub-tabs moves in and out of the journal without
+        // a page change, so it runs the same gate a page change would.
+        listenWhen: (previous, current) => previous.tab != current.tab,
         listener: (context, state) {
-          final user = state.user;
-          if (user != null) _reloadSelectedLifeMapReading(user);
+          final page = context.read<HomePageControllerCubit>().state.page;
+          if (page != AppBottomNavDestination.calendar.index) return;
+          if (state.tab == CalendarTab.journal) {
+            _enterJournal();
+          } else {
+            _concealJournal();
+          }
         },
-        child: BlocConsumer<HomePageControllerCubit, HomePageControllerState>(
-          listenWhen: (previous, current) => previous.page != current.page,
-          listener: (context, state) {
-            if (!_pageController.hasClients ||
-                _pageController.page?.round() == state.page) {
-              return;
-            }
-            _pageController.jumpToPage(state.page);
+        child: BlocListener<AuthBloc, AuthState>(
+          listenWhen: (previous, current) {
+            final previousUser = previous.user;
+            final currentUser = current.user;
+            if (previousUser == null || currentUser == null) return false;
+
+            return (previousUser.accessMode == AccessMode.journal &&
+                    currentUser.accessMode == AccessMode.lifeMap) ||
+                (currentUser.accessMode == AccessMode.lifeMap &&
+                    _hasChartInputsChanged(previousUser, currentUser));
           },
-          builder: (context, pageState) {
-            final tabBodies = [
-              KeyedSubtree(
-                key: HomeKey.tabBody(AppBottomNavDestination.home.name),
-                child: const HomeTransitOrbitScreen(),
-              ),
-              KeyedSubtree(
-                key: HomeKey.tabBody(AppBottomNavDestination.journal.name),
-                child: BlocBuilder<JournalTabCubit, JournalTabState>(
-                  buildWhen: (previous, current) => previous != current,
-                  builder: _buildJournalTab,
+          listener: (context, state) {
+            final user = state.user;
+            if (user != null) _reloadSelectedLifeMapReading(user);
+          },
+          child: BlocConsumer<HomePageControllerCubit, HomePageControllerState>(
+            listenWhen: (previous, current) => previous.page != current.page,
+            listener: (context, state) {
+              if (!_pageController.hasClients ||
+                  _pageController.page?.round() == state.page) {
+                return;
+              }
+              _pageController.jumpToPage(state.page);
+            },
+            builder: (context, pageState) {
+              final tabBodies = [
+                KeyedSubtree(
+                  key: HomeKey.tabBody(AppBottomNavDestination.home.name),
+                  child: const HomeTransitOrbitScreen(),
                 ),
-              ),
-              KeyedSubtree(
-                key: HomeKey.tabBody(AppBottomNavDestination.ask.name),
-                child: const ConversationListScreen(),
-              ),
-              KeyedSubtree(
-                key: HomeKey.tabBody(AppBottomNavDestination.chart.name),
-                child: ChartScreen(
-                  deepDiveBlocs: _deepDiveBlocs,
-                  currentDomainNotifier: _currentDomainNotifier,
-                  createRectificationEntry:
-                      widget.dependencies.createRectificationEntry,
-                  createLifeMapChart: widget.dependencies.createLifeMapChart,
-                  onSynastryTap: () => Navigator.of(context).push(
-                    SynastryScreen.route(
-                      workflow: context.read<SynastryWorkflowBloc>(),
-                      createAddressSearch:
-                          widget.dependencies.createAddressSearch,
-                    ),
-                  ),
+                KeyedSubtree(
+                  key: HomeKey.tabBody(AppBottomNavDestination.calendar.name),
+                  child: CalendarScreen(onJournalUnlock: _enterJournal),
                 ),
-              ),
-              KeyedSubtree(
-                key: HomeKey.tabBody(AppBottomNavDestination.profile.name),
-                child: BlocProvider(
-                  create: (ctx) => widget.dependencies.createUserProfile()
-                    ..add(
-                      UserProfileEvent.started(
-                        initialUser: ctx.read<AuthBloc>().state.user,
-                        needFetch: true,
+                KeyedSubtree(
+                  key: HomeKey.tabBody(AppBottomNavDestination.ask.name),
+                  child: const ConversationListScreen(),
+                ),
+                KeyedSubtree(
+                  key: HomeKey.tabBody(AppBottomNavDestination.chart.name),
+                  child: ChartScreen(
+                    deepDiveBlocs: _deepDiveBlocs,
+                    currentDomainNotifier: _currentDomainNotifier,
+                    createRectificationEntry:
+                        widget.dependencies.createRectificationEntry,
+                    createLifeMapChart: widget.dependencies.createLifeMapChart,
+                    onSynastryTap: () => Navigator.of(context).push(
+                      SynastryScreen.route(
+                        workflow: context.read<SynastryWorkflowBloc>(),
+                        createAddressSearch:
+                            widget.dependencies.createAddressSearch,
                       ),
                     ),
-                  child: ProfileScreen(
-                    createPreferences:
-                        widget.dependencies.createInterpretationPreferences,
                   ),
                 ),
-              ),
-            ];
+                KeyedSubtree(
+                  key: HomeKey.tabBody(AppBottomNavDestination.profile.name),
+                  child: BlocProvider(
+                    create: (ctx) =>
+                        widget.dependencies.createUserProfile()..add(
+                          UserProfileEvent.started(
+                            initialUser: ctx.read<AuthBloc>().state.user,
+                            needFetch: true,
+                          ),
+                        ),
+                    child: ProfileScreen(
+                      createPreferences:
+                          widget.dependencies.createInterpretationPreferences,
+                    ),
+                  ),
+                ),
+              ];
 
-            return HomeScaffold(
-              key: HomeKey.screen,
-              body: PageView(
-                key: HomeKey.content,
-                controller: _pageController,
-                onPageChanged: _onPageChanged,
-                // Home's planet backdrop reaches past its page, up behind the
-                // status bar; pages still fill the screen width, so nothing
-                // spills sideways into a neighbouring page.
-                clipBehavior: Clip.none,
-                children: tabBodies,
-              ),
-              selectedIndex: pageState.page,
-              busyIndex: pageState.busyIndex,
-              onNavigationTap: _onNavigationTap,
-              backgroundKey: HomeKey.background,
-            );
-          },
+              return HomeScaffold(
+                key: HomeKey.screen,
+                body: PageView(
+                  key: HomeKey.content,
+                  controller: _pageController,
+                  onPageChanged: _onPageChanged,
+                  // Home's planet backdrop reaches past its page, up behind the
+                  // status bar; pages still fill the screen width, so nothing
+                  // spills sideways into a neighbouring page.
+                  clipBehavior: Clip.none,
+                  children: tabBodies,
+                ),
+                selectedIndex: pageState.page,
+                busyIndex: pageState.busyIndex,
+                onNavigationTap: _onNavigationTap,
+                backgroundKey: HomeKey.background,
+              );
+            },
+          ),
         ),
       ),
     );

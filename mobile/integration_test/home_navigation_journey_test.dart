@@ -40,7 +40,6 @@ import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/home_page_view.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
-import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_mock.dart';
@@ -74,11 +73,6 @@ void main() {
       expect(find.byKey(AppBottomNavKey.tab(destination.name)), findsOneWidget);
       await tester.tap(find.byKey(AppBottomNavKey.tab(destination.name)));
       await tester.pumpAndSettle();
-      if (destination == AppBottomNavDestination.journal &&
-          find.byKey(NavJournalKey.pinBackButton).evaluate().isNotEmpty) {
-        await tester.tap(find.byKey(NavJournalKey.pinBackButton));
-        await tester.pumpAndSettle();
-      }
       expect(
         tester.widget<PageView>(find.byKey(HomeKey.content)).controller!.page,
         closeTo(destination.index, 0.01),

@@ -873,6 +873,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bottomNavCalendar => 'Calendar';
 
   @override
+  String get calendarTitle => 'Calendar';
+
+  @override
+  String get calendarSubtitle => 'Vedic counsel inbox';
+
+  @override
+  String get calendarTabPersonalized => 'Personalized Calendar';
+
+  @override
+  String get calendarTabJournal => 'Journal';
+
+  @override
+  String get journalWriteCta => 'Write your journal';
+
+  @override
   String get bottomNavChart => 'Chart';
 
   @override
@@ -1775,18 +1790,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get journalReauthExpiredError =>
       'That sign-in took too long to confirm. Sign in again to reset your PIN.';
-
-  @override
-  String get journalListTitle => 'Journal';
-
-  @override
-  String get journalListSubtitle => 'Your private reflections';
-
-  @override
-  String get journalTabChronicleList => 'Chronicle List';
-
-  @override
-  String get journalTabTimeWheel => 'Time Wheel';
 
   @override
   String get journalEmptyTitle => 'Your journal is waiting.';

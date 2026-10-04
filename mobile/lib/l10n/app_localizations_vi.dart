@@ -873,6 +873,21 @@ class AppLocalizationsVi extends AppLocalizations {
   String get bottomNavCalendar => 'Lịch';
 
   @override
+  String get calendarTitle => 'Lịch';
+
+  @override
+  String get calendarSubtitle => 'Hộp thư tư vấn Vệ Đà';
+
+  @override
+  String get calendarTabPersonalized => 'Lịch cá nhân hoá';
+
+  @override
+  String get calendarTabJournal => 'Nhật ký';
+
+  @override
+  String get journalWriteCta => 'Viết nhật ký';
+
+  @override
   String get bottomNavChart => 'Biểu đồ';
 
   @override
@@ -1780,18 +1795,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get journalReauthExpiredError =>
       'Lượt đăng nhập này đã quá hạn xác nhận. Hãy đăng nhập lại để đặt lại mã PIN.';
-
-  @override
-  String get journalListTitle => 'Nhật ký';
-
-  @override
-  String get journalListSubtitle => 'Những chiêm nghiệm riêng tư của bạn';
-
-  @override
-  String get journalTabChronicleList => 'Danh Sách Biên Niên';
-
-  @override
-  String get journalTabTimeWheel => 'Bánh Xe Thời Gian';
 
   @override
   String get journalEmptyTitle => 'Nhật ký của bạn đang chờ.';

@@ -1300,11 +1300,41 @@ abstract class AppLocalizations {
   /// **'Ask'**
   String get bottomNavAsk;
 
-  /// Bottom navigation Calendar label; the tab currently hosts the journal
+  /// Bottom navigation Calendar label
   ///
   /// In en, this message translates to:
   /// **'Calendar'**
   String get bottomNavCalendar;
+
+  /// Calendar tab top-bar title
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get calendarTitle;
+
+  /// Calendar tab top-bar subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Vedic counsel inbox'**
+  String get calendarSubtitle;
+
+  /// Calendar sub-tab with the reader's lucky and unlucky hours
+  ///
+  /// In en, this message translates to:
+  /// **'Personalized Calendar'**
+  String get calendarTabPersonalized;
+
+  /// Calendar sub-tab holding the PIN-locked journal
+  ///
+  /// In en, this message translates to:
+  /// **'Journal'**
+  String get calendarTabJournal;
+
+  /// Button under the journal entries that opens a new entry
+  ///
+  /// In en, this message translates to:
+  /// **'Write your journal'**
+  String get journalWriteCta;
 
   /// Bottom navigation Chart label
   ///
@@ -2901,30 +2931,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That sign-in took too long to confirm. Sign in again to reset your PIN.'**
   String get journalReauthExpiredError;
-
-  /// G-10 top-bar title
-  ///
-  /// In en, this message translates to:
-  /// **'Journal'**
-  String get journalListTitle;
-
-  /// G-10 top-bar subtitle
-  ///
-  /// In en, this message translates to:
-  /// **'Your private reflections'**
-  String get journalListSubtitle;
-
-  /// G-10/G-13 segmented tab label for the entry list view
-  ///
-  /// In en, this message translates to:
-  /// **'Chronicle List'**
-  String get journalTabChronicleList;
-
-  /// G-10/G-13 segmented tab label for the calendar view
-  ///
-  /// In en, this message translates to:
-  /// **'Time Wheel'**
-  String get journalTabTimeWheel;
 
   /// G-11/G-12 empty-state title
   ///

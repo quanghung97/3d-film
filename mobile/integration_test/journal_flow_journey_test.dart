@@ -45,6 +45,7 @@ import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/in
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_compose/bloc/journal_compose_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
+import 'package:lifelight/presentation/nav_calendar/keys/calendar_key.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_status_cubit.dart';
@@ -159,10 +160,13 @@ void main() {
       await tester.pumpWidget(_routerHarness(authBloc, router));
       await _settle(tester);
 
-      // --- enter the journal tab: no PIN yet, gated by the pushed route ---
+      // --- the Calendar opens unlocked; its Journal sub-tab is gated -------
       await tester.tap(
-        find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.journal.name)),
+        find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.calendar.name)),
       );
+      await _settle(tester);
+      expect(find.byKey(NavJournalKey.pinScreen), findsNothing);
+      await tester.tap(find.byKey(CalendarKey.journalTab));
       await _settle(tester);
       expect(find.byKey(NavJournalKey.pinScreen), findsOneWidget);
       expect(repository.getPinStatusCalls, 0);
@@ -213,7 +217,7 @@ void main() {
       );
       await _settle(tester);
       await tester.tap(
-        find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.journal.name)),
+        find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.calendar.name)),
       );
       await _settle(tester);
       expect(find.byKey(NavJournalKey.listScreen), findsOneWidget);
@@ -243,7 +247,7 @@ void main() {
       );
       await _settle(tester);
       await tester.tap(
-        find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.journal.name)),
+        find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.calendar.name)),
       );
       await _settle(tester);
       expect(find.byKey(NavJournalKey.emptyState), findsOneWidget);

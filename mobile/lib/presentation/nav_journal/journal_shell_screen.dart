@@ -1,19 +1,24 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:lifelight/presentation/nav_journal/journal_list/journal_list_screen.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/widgets/journal_locked_prompt.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 
-/// Never constructs the journal list until the PIN route grants this tab access.
+/// Never mounts [child], the journal content, until the PIN route grants the
+/// Journal sub-tab access.
 class JournalShellScreen extends StatelessWidget {
   const JournalShellScreen({
+    required this.child,
     required this.authorized,
     required this.concealed,
     required this.hasLoaded,
     this.onUnlock,
     super.key,
   });
+
+  /// The journal content, mounted only once a visit is authorized and kept
+  /// mounted, blurred and inert, while it is concealed.
+  final Widget child;
 
   final bool authorized;
   final bool concealed;
@@ -35,14 +40,13 @@ class JournalShellScreen extends StatelessWidget {
       }
       return const SizedBox.expand(key: NavJournalKey.shellLoading);
     }
-    const list = JournalListScreen();
-    if (authorized && !concealed) return list;
+    if (authorized && !concealed) return child;
     return Stack(
       fit: StackFit.expand,
       children: [
         ImageFiltered(
           imageFilter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-          child: const IgnorePointer(child: ExcludeSemantics(child: list)),
+          child: IgnorePointer(child: ExcludeSemantics(child: child)),
         ),
         if (onUnlock case final unlock?)
           Positioned.fill(child: JournalLockedPrompt(onUnlock: unlock)),

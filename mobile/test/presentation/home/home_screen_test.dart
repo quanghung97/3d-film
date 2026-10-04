@@ -57,6 +57,8 @@ import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/c
 import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 import 'package:lifelight/presentation/home_page_view.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
+import 'package:lifelight/presentation/nav_calendar/cubit/calendar_view_cubit.dart';
+import 'package:lifelight/presentation/nav_calendar/keys/calendar_key.dart';
 import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
 import 'package:lifelight/presentation/nav_home/home_transit_orbit_screen.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
@@ -412,8 +414,26 @@ void main() {
     expect(repository.getProfilesCalls, 1);
   });
 
+  testWidgets('the Calendar tab opens on Personalized Calendar without asking '
+      'for the PIN', (tester) async {
+    _setViewport(tester);
+    final repository = _UnlockedJournalRepository();
+    await tester.pumpWidget(_harness(journalRepository: repository));
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.calendar.name)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(CalendarKey.personalizedView), findsOneWidget);
+    expect(find.byKey(NavJournalKey.pinScreen), findsNothing);
+    expect(repository.getEntriesCalls, 0);
+  });
+
   testWidgets(
-    'journal tap selects immediately but never loads content before PIN',
+    'the Journal sub-tab selects immediately but never loads content before '
+    'the PIN',
     (tester) async {
       _setViewport(tester);
       final repository = _UnlockedJournalRepository();
@@ -432,14 +452,13 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.tap(
-        find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.journal.name)),
+        find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.calendar.name)),
       );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(CalendarKey.journalTab));
       await tester.pump();
 
-      expect(
-        tester.widget<PageView>(find.byKey(HomeKey.content)).controller!.page,
-        closeTo(AppBottomNavDestination.journal.index, 0.01),
-      );
+      expect(find.byKey(CalendarKey.journalView), findsOneWidget);
       expect(find.byKey(NavJournalKey.shellLoading), findsOneWidget);
       expect(find.byKey(NavJournalKey.listScreen), findsNothing);
       expect(repository.getEntriesCalls, 0);
@@ -500,6 +519,26 @@ void main() {
       expect(repository.keepaliveCalls, 1);
     });
 
+    testWidgets('switching to Personalized Calendar ends the visit', (
+      tester,
+    ) async {
+      _setViewport(tester);
+      final repository = _UnlockedJournalRepository();
+      await tester.pumpWidget(_harness(journalRepository: repository));
+      await _authorizeJournalVisit(tester);
+      final locksBefore = repository.lockCalls;
+
+      await tester.tap(find.byKey(CalendarKey.personalizedTab));
+      await tester.pump();
+
+      // Only the Journal sub-tab is locked: leaving it locks the lease and
+      // stops renewing it, though the Calendar tab itself stays open.
+      expect(repository.lockCalls, locksBefore + 1);
+      await tester.pump(AppConstants.journalKeepaliveInterval * 3);
+      expect(repository.keepaliveCalls, 0);
+      expect(find.byKey(CalendarKey.personalizedView), findsOneWidget);
+    });
+
     testWidgets('a refused renewal stops renewing and withholds content', (
       tester,
     ) async {
@@ -531,25 +570,33 @@ void main() {
     });
   });
 
-  testWidgets('Routes.journalTab opens Home on the Journal tab', (
+  testWidgets('Routes.journalTab opens the Calendar on its Journal sub-tab', (
     tester,
   ) async {
-    // What a practice-reminder notification deep-links to. Journal is a tab,
-    // not a screen, so the assertion is which page the shell lands on — a
+    // What a practice-reminder notification deep-links to. The journal is a
+    // sub-tab, not a screen, so the assertion is where the shell lands — a
     // route constant matching proves nothing on its own.
     _setViewport(tester);
     await tester.pumpWidget(
-      _harness(initialIndex: AppBottomNavDestination.journal.index),
+      _harness(
+        initialIndex: AppBottomNavDestination.calendar.index,
+        initialCalendarTab: CalendarTab.journal,
+      ),
     );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byKey(CalendarKey.journalView), findsOneWidget);
+    expect(find.byKey(NavJournalKey.pinScreen), findsOneWidget);
     await tester.pumpAndSettle();
 
     expect(
       tester.widget<PageView>(find.byKey(HomeKey.content)).controller!.page,
-      closeTo(AppBottomNavDestination.journal.index, 0.01),
+      closeTo(AppBottomNavDestination.calendar.index, 0.01),
     );
     expect(
       find.byKey(
-        HomeKey.tabBody(AppBottomNavDestination.journal.name),
+        HomeKey.tabBody(AppBottomNavDestination.calendar.name),
         skipOffstage: false,
       ),
       findsOneWidget,
@@ -635,8 +682,10 @@ const _frame = Duration(milliseconds: 50);
 Future<void> _authorizeJournalVisit(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await tester.tap(
-    find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.journal.name)),
+    find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.calendar.name)),
   );
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(CalendarKey.journalTab));
   for (var frame = 0; frame < 10; frame++) {
     await tester.pump(const Duration(milliseconds: 32));
   }
@@ -670,6 +719,7 @@ void _setViewport(WidgetTester tester) {
 /// reaches for the container and no test has to mutate it.
 Widget _harness({
   int initialIndex = 0,
+  CalendarTab initialCalendarTab = CalendarTab.personalized,
   int unreadCount = 0,
   UserEntity? user,
   TestAuthBloc? authBloc,
@@ -685,6 +735,7 @@ Widget _harness({
       authBloc ?? (user == null ? TestAuthBloc() : TestAuthBloc(user: user));
   final child = HomePageView(
     initialIndex: initialIndex,
+    initialCalendarTab: initialCalendarTab,
     dependencies: homeDependenciesFixture(
       journalRepository: journalRepository ?? _UnlockedJournalRepository(),
       interpretationRepository:
