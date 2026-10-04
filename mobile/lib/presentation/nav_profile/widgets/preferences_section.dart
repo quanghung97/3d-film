@@ -118,9 +118,12 @@ class PreferencesSection extends StatelessWidget {
                           key: NavProfileKey.notificationOption,
                           title: l10n.settingsNotificationsTitle,
                           verticalPadding: 16,
-                          subtitle: state.isLoading
-                              ? l10n.settingsNotificationsStatusChecking
-                              : _notificationStatusLabel(l10n, state),
+                          // "Checking" only until the first read; after
+                          // that the tile keeps its value and changes only
+                          // when the status does.
+                          subtitle: state.hasLoaded
+                              ? _notificationStatusLabel(l10n, state)
+                              : l10n.settingsNotificationsStatusChecking,
                           subtitleKey: NavProfileKey.notificationStatus,
                           switchKey: NavProfileKey.notificationSwitch,
                           switchValue: state.isEnabled,

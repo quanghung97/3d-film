@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/app/router/app_router.dart';
+import 'package:lifelight/common/widgets/button/switch/app_switch.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
@@ -49,7 +50,9 @@ void main() {
     expect(find.byKey(NavProfileKey.notificationOption), findsOneWidget);
     expect(find.byKey(NavProfileKey.notificationSwitch), findsOneWidget);
     expect(
-      tester.widget<Switch>(find.byKey(NavProfileKey.notificationSwitch)).value,
+      tester
+          .widget<AppSwitch>(find.byKey(NavProfileKey.notificationSwitch))
+          .value,
       isTrue,
     );
     expect(
@@ -107,7 +110,7 @@ void main() {
       expect(manager.openSettingsCalls, 0);
       expect(
         tester
-            .widget<Switch>(find.byKey(NavProfileKey.notificationSwitch))
+            .widget<AppSwitch>(find.byKey(NavProfileKey.notificationSwitch))
             .value,
         isFalse,
       );

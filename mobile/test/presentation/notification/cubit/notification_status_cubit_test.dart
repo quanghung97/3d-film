@@ -56,6 +56,65 @@ void main() {
     expect(cubit.state.isEnabled, isTrue);
   });
 
+  test('is not loaded until the first read completes', () async {
+    final cubit = NotificationStatusCubit(
+      _FakeNotificationPermissionManager(
+        NotificationPermissionState.authorized,
+      ),
+      _FakeNotificationRepository(enabled: true),
+    );
+    addTearDown(cubit.close);
+
+    expect(cubit.state.hasLoaded, isFalse);
+    await cubit.load();
+    expect(cubit.state.hasLoaded, isTrue);
+  });
+
+  test('a background refresh with nothing changed emits nothing', () async {
+    final cubit = NotificationStatusCubit(
+      _FakeNotificationPermissionManager(
+        NotificationPermissionState.authorized,
+      ),
+      _FakeNotificationRepository(enabled: true),
+    );
+    addTearDown(cubit.close);
+    await cubit.load();
+
+    final emitted = <NotificationStatusState>[];
+    final subscription = cubit.stream.listen(emitted.add);
+    addTearDown(subscription.cancel);
+    await cubit.refresh();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(emitted, isEmpty);
+  });
+
+  test(
+    'a background refresh emits only the changed value, never loading',
+    () async {
+      final manager = _FakeNotificationPermissionManager(
+        NotificationPermissionState.authorized,
+      );
+      final cubit = NotificationStatusCubit(
+        manager,
+        _FakeNotificationRepository(enabled: true),
+      );
+      addTearDown(cubit.close);
+      await cubit.load();
+
+      final emitted = <NotificationStatusState>[];
+      final subscription = cubit.stream.listen(emitted.add);
+      addTearDown(subscription.cancel);
+      manager.status = NotificationPermissionState.denied;
+      await cubit.refresh();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(emitted, hasLength(1));
+      expect(emitted.single.status, NotificationPermissionState.denied);
+      expect(emitted.single.isLoading, isFalse);
+    },
+  );
+
   test('turning off only disables the account preference', () async {
     final manager = _FakeNotificationPermissionManager(
       NotificationPermissionState.authorized,

@@ -16,9 +16,16 @@ class NotificationStatusCubit extends Cubit<NotificationStatusState> {
 
   Future<void> load() => refresh();
 
+  /// Re-reads the permission and the account preference, e.g. on app resume.
+  ///
+  /// A background read: it never shows a checking state, and it emits only
+  /// when a value actually changed. Finishing also releases a toggle it
+  /// superseded.
   Future<void> refresh() async {
     final operation = ++_operation;
-    emit(state.copyWith(isLoading: true, showSettingsPrompt: false));
+    if (state.showSettingsPrompt) {
+      emit(state.copyWith(showSettingsPrompt: false));
+    }
     try {
       final values = await Future.wait<Object?>([
         _permissionManager.getNotificationPermission(),
@@ -32,6 +39,7 @@ class NotificationStatusCubit extends Cubit<NotificationStatusState> {
           status: status,
           appEnabled: appEnabled,
           isLoading: false,
+          hasLoaded: true,
         ),
       );
     } catch (_) {
@@ -41,6 +49,7 @@ class NotificationStatusCubit extends Cubit<NotificationStatusState> {
           status: NotificationPermissionState.unableToDetermine,
           appEnabled: false,
           isLoading: false,
+          hasLoaded: true,
         ),
       );
     }
@@ -114,12 +123,17 @@ class NotificationStatusState {
     this.appEnabled = true,
     this.isLoading = false,
     this.showSettingsPrompt = false,
+    this.hasLoaded = false,
   });
 
   final NotificationPermissionState status;
   final bool appEnabled;
   final bool isLoading;
   final bool showSettingsPrompt;
+
+  /// Whether the permission and account preference have been read at least
+  /// once; until then the status is unknown rather than off.
+  final bool hasLoaded;
 
   bool get isEnabled => appEnabled && status.isGranted;
 
@@ -128,11 +142,13 @@ class NotificationStatusState {
     bool? appEnabled,
     bool? isLoading,
     bool? showSettingsPrompt,
+    bool? hasLoaded,
   }) => NotificationStatusState(
     status: status ?? this.status,
     appEnabled: appEnabled ?? this.appEnabled,
     isLoading: isLoading ?? this.isLoading,
     showSettingsPrompt: showSettingsPrompt ?? this.showSettingsPrompt,
+    hasLoaded: hasLoaded ?? this.hasLoaded,
   );
 
   @override
@@ -142,9 +158,10 @@ class NotificationStatusState {
           other.status == status &&
           other.appEnabled == appEnabled &&
           other.isLoading == isLoading &&
-          other.showSettingsPrompt == showSettingsPrompt;
+          other.showSettingsPrompt == showSettingsPrompt &&
+          other.hasLoaded == hasLoaded;
 
   @override
   int get hashCode =>
-      Object.hash(status, appEnabled, isLoading, showSettingsPrompt);
+      Object.hash(status, appEnabled, isLoading, showSettingsPrompt, hasLoaded);
 }
