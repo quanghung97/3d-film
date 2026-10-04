@@ -20,6 +20,9 @@ abstract final class ConversationDetailKey {
   static const connectionBanner = ValueKey<String>(
     'conversationDetail.connectionBanner',
   );
+  static const connectionBannerText = ValueKey<String>(
+    'conversationDetail.connectionBannerText',
+  );
 
   /// Older-page progress or retry surface.
   static const olderPageIndicator = ValueKey<String>(

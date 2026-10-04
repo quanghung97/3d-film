@@ -2015,18 +2015,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get conversationDetailRetryGeneration => 'Ask again';
 
   @override
-  String get conversationDetailConnecting => 'Connecting...';
-
-  @override
   String get conversationDetailReconnecting => 'Trying to reconnect...';
 
   @override
   String get conversationDetailOffline =>
       'You\'re viewing saved messages. Reconnect to load the latest response.';
-
-  @override
-  String get conversationDetailStale =>
-      'Showing saved messages while we refresh.';
 
   @override
   String get conversationDetailLoadingOlder => 'Loading older messages';

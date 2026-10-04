@@ -2021,18 +2021,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get conversationDetailRetryGeneration => 'Hỏi lại';
 
   @override
-  String get conversationDetailConnecting => 'Đang kết nối...';
-
-  @override
   String get conversationDetailReconnecting => 'Đang thử kết nối lại...';
 
   @override
   String get conversationDetailOffline =>
       'Bạn đang xem tin nhắn đã lưu. Hãy kết nối lại để tải phản hồi mới nhất.';
-
-  @override
-  String get conversationDetailStale =>
-      'Đang hiển thị tin nhắn đã lưu trong khi làm mới.';
 
   @override
   String get conversationDetailLoadingOlder => 'Đang tải tin nhắn cũ hơn';

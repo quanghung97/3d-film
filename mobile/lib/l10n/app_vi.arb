@@ -1720,10 +1720,6 @@
   "@conversationDetailRetryGeneration": {
     "description": "Nút chạy lại phần tạo câu trả lời đã thất bại cho tin nhắn phía trên"
   },
-  "conversationDetailConnecting": "Đang kết nối...",
-  "@conversationDetailConnecting": {
-    "description": "Trạng thái khi kết nối SSE của cuộc trò chuyện đang được mở"
-  },
   "conversationDetailReconnecting": "Đang thử kết nối lại...",
   "@conversationDetailReconnecting": {
     "description": "Trạng thái khi kết nối SSE của cuộc trò chuyện đang được thử lại"
@@ -1731,10 +1727,6 @@
   "conversationDetailOffline": "Bạn đang xem tin nhắn đã lưu. Hãy kết nối lại để tải phản hồi mới nhất.",
   "@conversationDetailOffline": {
     "description": "Trạng thái khi cuộc trò chuyện từ cache không thể làm mới"
-  },
-  "conversationDetailStale": "Đang hiển thị tin nhắn đã lưu trong khi làm mới.",
-  "@conversationDetailStale": {
-    "description": "Trạng thái khi nội dung cuộc trò chuyện từ cache đang được kiểm tra lại"
   },
   "conversationDetailLoadingOlder": "Đang tải tin nhắn cũ hơn",
   "@conversationDetailLoadingOlder": {

@@ -3346,12 +3346,6 @@ abstract class AppLocalizations {
   /// **'Ask again'**
   String get conversationDetailRetryGeneration;
 
-  /// Non-blocking status while the Conversation SSE connection opens
-  ///
-  /// In en, this message translates to:
-  /// **'Connecting...'**
-  String get conversationDetailConnecting;
-
   /// Non-blocking status while a Conversation SSE connection is retried
   ///
   /// In en, this message translates to:
@@ -3363,12 +3357,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'re viewing saved messages. Reconnect to load the latest response.'**
   String get conversationDetailOffline;
-
-  /// Non-blocking status while cached Conversation content is revalidated
-  ///
-  /// In en, this message translates to:
-  /// **'Showing saved messages while we refresh.'**
-  String get conversationDetailStale;
 
   /// Accessibility label for the older Conversation page loader
   ///

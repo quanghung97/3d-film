@@ -2259,10 +2259,6 @@
   "@conversationDetailRetryGeneration": {
     "description": "Button that re-runs the failed generation for the user message above it"
   },
-  "conversationDetailConnecting": "Connecting...",
-  "@conversationDetailConnecting": {
-    "description": "Non-blocking status while the Conversation SSE connection opens"
-  },
   "conversationDetailReconnecting": "Trying to reconnect...",
   "@conversationDetailReconnecting": {
     "description": "Non-blocking status while a Conversation SSE connection is retried"
@@ -2270,10 +2266,6 @@
   "conversationDetailOffline": "You're viewing saved messages. Reconnect to load the latest response.",
   "@conversationDetailOffline": {
     "description": "Non-blocking status when a cached Conversation cannot be refreshed"
-  },
-  "conversationDetailStale": "Showing saved messages while we refresh.",
-  "@conversationDetailStale": {
-    "description": "Non-blocking status while cached Conversation content is revalidated"
   },
   "conversationDetailLoadingOlder": "Loading older messages",
   "@conversationDetailLoadingOlder": {
