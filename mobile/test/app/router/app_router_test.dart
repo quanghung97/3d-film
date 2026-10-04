@@ -61,6 +61,7 @@ import 'package:lifelight/domain/conversation/entities/conversation_transit.dart
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
@@ -68,6 +69,7 @@ import 'package:lifelight/presentation/nav_profile/widgets/settings/bloc/interpr
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_status_cubit.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
+import 'package:lifelight/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_letters_bloc.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
@@ -505,6 +507,53 @@ void main() {
     expect(state.draftQuote, 'Năng lượng của Sao Hỏa');
   });
 
+  testWidgets('opens a draft asked about a whole transit on its suggested '
+      'question', (tester) async {
+    await sl.reset();
+    _registerNotificationBadgeCubit();
+    _registerConversationListBloc();
+    _registerConversationDetailBloc();
+    addTearDown(sl.reset);
+
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(_routerHarness(router, authBloc));
+    authBloc.setState(const AuthState.authenticated(_user));
+    await tester.pumpAndSettle();
+
+    unawaited(
+      router.push(
+        Routes.conversationDraft,
+        extra: ConversationDraftArgs(
+          transit: ConversationTransit(
+            eventId: 'evt-mars-leo',
+            title: 'Courage to finish what you started',
+            planet: AstrologyPlanet.mars,
+            occursAt: DateTime.utc(2026, 3, 12, 2, 41),
+          ),
+          question: 'What should I finish first?',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final field = tester.widget<TextField>(
+      find.byKey(ConversationComposeKey.questionField),
+    );
+    expect(field.controller?.text, 'What should I finish first?');
+    expect(
+      tester
+          .element(find.byKey(ConversationDetailKey.screen))
+          .read<ConversationDetailBloc>()
+          .state
+          .draftQuote,
+      isNull,
+    );
+  });
+
   testWidgets(
     'the settings routes compose the preferences bloc, one owned instance '
     'per route',
@@ -688,6 +737,9 @@ void _registerNotificationBadgeCubit() {
   // the Home tab mounts.
   sl.registerFactory<HomeTransitBloc>(
     () => HomeTransitBloc(FakeTransitRepository()),
+  );
+  sl.registerFactory<HomeUpcomingTransitsCubit>(
+    () => HomeUpcomingTransitsCubit(FakeTransitRepository()),
   );
   sl.registerFactoryParam<
     InterpretationDeepDiveBloc,

@@ -191,5 +191,36 @@ void main() {
       expect(quote, endsWith('…'));
       expect(CreateConversationInput.quoteFromSelection('  Short  '), 'Short');
     });
+
+    test('offers a suggested question as a message the API accepts', () {
+      expect(
+        CreateConversationInput.messageFromSuggestion(
+          '  What should I finish first?  ',
+        ),
+        'What should I finish first?',
+      );
+
+      final long = CreateConversationInput.messageFromSuggestion('a' * 600);
+      expect(long.length, CreateConversationInput.maxMessageLength);
+      expect(long, isNot(endsWith('…')), reason: 'the user edits it freely');
+    });
+
+    test('never splits a surrogate pair when cutting a suggestion', () {
+      // An emoji straddling the limit would otherwise leave half a pair.
+      final suggestion =
+          '${'a' * (CreateConversationInput.maxMessageLength - 1)}🌙 tail';
+
+      final message = CreateConversationInput.messageFromSuggestion(suggestion);
+
+      expect(message, 'a' * (CreateConversationInput.maxMessageLength - 1));
+      expect(
+        () => CreateConversationInput(
+          clientMessageId: validClientMessageId,
+          message: message,
+          language: validLanguage,
+        ),
+        returnsNormally,
+      );
+    });
   });
 }

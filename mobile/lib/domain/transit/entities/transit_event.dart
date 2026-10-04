@@ -88,5 +88,22 @@ abstract class TransitEvent with _$TransitEvent {
 
     /// Optional Markdown description supplied by the transit feed.
     String? description,
+
+    /// Technical prose for the detail (planet names, the numbered house, the
+    /// period lord), when an upcoming-transit card supplies one. Given to The
+    /// Priest as context when the user asks about the transit.
+    String? astroNote,
+
+    /// The upcoming-transit card's suggested first question, offered in the
+    /// composer when the user asks about the whole transit.
+    String? chatQuestion,
+
+    /// When the transit comes into range, in device-local time; null when
+    /// the card has no entry milestone.
+    DateTime? entryAt,
+
+    /// When the transit leaves range, in device-local time; null when the
+    /// card has no exit milestone.
+    DateTime? exitAt,
   }) = _TransitEvent;
 }

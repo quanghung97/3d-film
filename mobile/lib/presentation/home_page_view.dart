@@ -19,6 +19,7 @@ import 'package:lifelight/presentation/nav_chart/chart_screen.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:lifelight/presentation/nav_home/cubit/home_page_controller_cubit.dart';
+import 'package:lifelight/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
 import 'package:lifelight/presentation/nav_home/home_transit_orbit_screen.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
@@ -354,6 +355,9 @@ class _HomeScreenViewState extends State<_HomeScreenView>
               ),
             ),
         ),
+        BlocProvider<HomeUpcomingTransitsCubit>(
+          create: (_) => widget.dependencies.createUpcomingTransits()..load(),
+        ),
         BlocProvider<SynastryWorkflowBloc>(
           create: (context) => widget.dependencies.createSynastryWorkflow()
             ..add(
@@ -365,110 +369,124 @@ class _HomeScreenViewState extends State<_HomeScreenView>
             ..add(const SynastryWorkflowEvent.started()),
         ),
       ],
-      child: BlocListener<CalendarViewCubit, CalendarViewState>(
-        // Switching Calendar sub-tabs moves in and out of the journal without
-        // a page change, so it runs the same gate a page change would.
-        listenWhen: (previous, current) => previous.tab != current.tab,
-        listener: (context, state) {
-          final page = context.read<HomePageControllerCubit>().state.page;
-          if (page != AppBottomNavDestination.calendar.index) return;
-          if (state.tab == CalendarTab.journal) {
-            _enterJournal();
-          } else {
-            _concealJournal();
-          }
+      child: BlocListener<AuthBloc, AuthState>(
+        // The server answers in the user's stored astrology mode, so a
+        // changed mode leaves the orbit's transits in the old vocabulary.
+        listenWhen: (previous, current) {
+          final previousUser = previous.user;
+          final currentUser = current.user;
+          return previousUser != null &&
+              currentUser != null &&
+              previousUser.mode != currentUser.mode;
         },
-        child: BlocListener<AuthBloc, AuthState>(
-          listenWhen: (previous, current) {
-            final previousUser = previous.user;
-            final currentUser = current.user;
-            if (previousUser == null || currentUser == null) return false;
-
-            return (previousUser.accessMode == AccessMode.journal &&
-                    currentUser.accessMode == AccessMode.lifeMap) ||
-                (currentUser.accessMode == AccessMode.lifeMap &&
-                    _hasChartInputsChanged(previousUser, currentUser));
-          },
+        listener: (context, _) =>
+            context.read<HomeUpcomingTransitsCubit>().load(),
+        child: BlocListener<CalendarViewCubit, CalendarViewState>(
+          // Switching Calendar sub-tabs moves in and out of the journal without
+          // a page change, so it runs the same gate a page change would.
+          listenWhen: (previous, current) => previous.tab != current.tab,
           listener: (context, state) {
-            final user = state.user;
-            if (user != null) _reloadSelectedLifeMapReading(user);
+            final page = context.read<HomePageControllerCubit>().state.page;
+            if (page != AppBottomNavDestination.calendar.index) return;
+            if (state.tab == CalendarTab.journal) {
+              _enterJournal();
+            } else {
+              _concealJournal();
+            }
           },
-          child: BlocConsumer<HomePageControllerCubit, HomePageControllerState>(
-            listenWhen: (previous, current) => previous.page != current.page,
-            listener: (context, state) {
-              if (!_pageController.hasClients ||
-                  _pageController.page?.round() == state.page) {
-                return;
-              }
-              _pageController.jumpToPage(state.page);
+          child: BlocListener<AuthBloc, AuthState>(
+            listenWhen: (previous, current) {
+              final previousUser = previous.user;
+              final currentUser = current.user;
+              if (previousUser == null || currentUser == null) return false;
+
+              return (previousUser.accessMode == AccessMode.journal &&
+                      currentUser.accessMode == AccessMode.lifeMap) ||
+                  (currentUser.accessMode == AccessMode.lifeMap &&
+                      _hasChartInputsChanged(previousUser, currentUser));
             },
-            builder: (context, pageState) {
-              final tabBodies = [
-                KeyedSubtree(
-                  key: HomeKey.tabBody(AppBottomNavDestination.home.name),
-                  child: const HomeTransitOrbitScreen(),
-                ),
-                KeyedSubtree(
-                  key: HomeKey.tabBody(AppBottomNavDestination.calendar.name),
-                  child: CalendarScreen(onJournalUnlock: _enterJournal),
-                ),
-                KeyedSubtree(
-                  key: HomeKey.tabBody(AppBottomNavDestination.ask.name),
-                  child: const ConversationListScreen(),
-                ),
-                KeyedSubtree(
-                  key: HomeKey.tabBody(AppBottomNavDestination.chart.name),
-                  child: ChartScreen(
-                    deepDiveBlocs: _deepDiveBlocs,
-                    currentDomainNotifier: _currentDomainNotifier,
-                    createRectificationEntry:
-                        widget.dependencies.createRectificationEntry,
-                    createLifeMapChart: widget.dependencies.createLifeMapChart,
-                    onSynastryTap: () => Navigator.of(context).push(
-                      SynastryScreen.route(
-                        workflow: context.read<SynastryWorkflowBloc>(),
-                        createAddressSearch:
-                            widget.dependencies.createAddressSearch,
+            listener: (context, state) {
+              final user = state.user;
+              if (user != null) _reloadSelectedLifeMapReading(user);
+            },
+            child: BlocConsumer<HomePageControllerCubit, HomePageControllerState>(
+              listenWhen: (previous, current) => previous.page != current.page,
+              listener: (context, state) {
+                if (!_pageController.hasClients ||
+                    _pageController.page?.round() == state.page) {
+                  return;
+                }
+                _pageController.jumpToPage(state.page);
+              },
+              builder: (context, pageState) {
+                final tabBodies = [
+                  KeyedSubtree(
+                    key: HomeKey.tabBody(AppBottomNavDestination.home.name),
+                    child: const HomeTransitOrbitScreen(),
+                  ),
+                  KeyedSubtree(
+                    key: HomeKey.tabBody(AppBottomNavDestination.calendar.name),
+                    child: CalendarScreen(onJournalUnlock: _enterJournal),
+                  ),
+                  KeyedSubtree(
+                    key: HomeKey.tabBody(AppBottomNavDestination.ask.name),
+                    child: const ConversationListScreen(),
+                  ),
+                  KeyedSubtree(
+                    key: HomeKey.tabBody(AppBottomNavDestination.chart.name),
+                    child: ChartScreen(
+                      deepDiveBlocs: _deepDiveBlocs,
+                      currentDomainNotifier: _currentDomainNotifier,
+                      createRectificationEntry:
+                          widget.dependencies.createRectificationEntry,
+                      createLifeMapChart:
+                          widget.dependencies.createLifeMapChart,
+                      onSynastryTap: () => Navigator.of(context).push(
+                        SynastryScreen.route(
+                          workflow: context.read<SynastryWorkflowBloc>(),
+                          createAddressSearch:
+                              widget.dependencies.createAddressSearch,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                KeyedSubtree(
-                  key: HomeKey.tabBody(AppBottomNavDestination.profile.name),
-                  child: BlocProvider(
-                    create: (ctx) =>
-                        widget.dependencies.createUserProfile()..add(
-                          UserProfileEvent.started(
-                            initialUser: ctx.read<AuthBloc>().state.user,
-                            needFetch: true,
+                  KeyedSubtree(
+                    key: HomeKey.tabBody(AppBottomNavDestination.profile.name),
+                    child: BlocProvider(
+                      create: (ctx) =>
+                          widget.dependencies.createUserProfile()..add(
+                            UserProfileEvent.started(
+                              initialUser: ctx.read<AuthBloc>().state.user,
+                              needFetch: true,
+                            ),
                           ),
-                        ),
-                    child: ProfileScreen(
-                      createPreferences:
-                          widget.dependencies.createInterpretationPreferences,
+                      child: ProfileScreen(
+                        createPreferences:
+                            widget.dependencies.createInterpretationPreferences,
+                      ),
                     ),
                   ),
-                ),
-              ];
+                ];
 
-              return HomeScaffold(
-                key: HomeKey.screen,
-                body: PageView(
-                  key: HomeKey.content,
-                  controller: _pageController,
-                  onPageChanged: _onPageChanged,
-                  // Home's planet backdrop reaches past its page, up behind the
-                  // status bar; pages still fill the screen width, so nothing
-                  // spills sideways into a neighbouring page.
-                  clipBehavior: Clip.none,
-                  children: tabBodies,
-                ),
-                selectedIndex: pageState.page,
-                busyIndex: pageState.busyIndex,
-                onNavigationTap: _onNavigationTap,
-                backgroundKey: HomeKey.background,
-              );
-            },
+                return HomeScaffold(
+                  key: HomeKey.screen,
+                  body: PageView(
+                    key: HomeKey.content,
+                    controller: _pageController,
+                    onPageChanged: _onPageChanged,
+                    // Home's planet backdrop reaches past its page, up behind the
+                    // status bar; pages still fill the screen width, so nothing
+                    // spills sideways into a neighbouring page.
+                    clipBehavior: Clip.none,
+                    children: tabBodies,
+                  ),
+                  selectedIndex: pageState.page,
+                  busyIndex: pageState.busyIndex,
+                  onNavigationTap: _onNavigationTap,
+                  backgroundKey: HomeKey.background,
+                );
+              },
+            ),
           ),
         ),
       ),

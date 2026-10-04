@@ -1,0 +1,136 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
+import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
+import 'package:lifelight/domain/transit/entities/transit_event.dart';
+import 'package:lifelight/shared/extensions/string_extensions.dart';
+
+part 'upcoming_transits_response.freezed.dart';
+part 'upcoming_transits_response.g.dart';
+
+/// Wire shape of `GET /home/upcoming-transits`
+/// (`backend/src/modules/home/dto/`, contract
+/// `docs/specs/planning/home-upcoming-transits/`).
+///
+/// `asOf` and `empty` are not modelled: nothing reads the partner's query
+/// anchor, and `empty` is `cards.isEmpty`.
+@freezed
+abstract class UpcomingTransitsResponse with _$UpcomingTransitsResponse {
+  const factory UpcomingTransitsResponse({
+    /// The user's upcoming transit cards under `cards`: today to three months
+    /// out, at most 20, in the partner's `sortAtUtc` order (soonest first).
+    /// Empty when the user has no partner chart yet or the window is quiet.
+    @Default(<UpcomingTransitCardResponse>[])
+    List<UpcomingTransitCardResponse> cards,
+  }) = _UpcomingTransitsResponse;
+
+  factory UpcomingTransitsResponse.fromJson(Map<String, dynamic> json) =>
+      _$UpcomingTransitsResponseFromJson(json);
+}
+
+/// Wire shape of one `UpcomingTransitCardDto`.
+///
+/// Only what the orbit and the ask flow use is modelled; `kind`, `house`,
+/// `highlighted`, `resonance` and the other milestones are deliberately
+/// skipped. Text the partner has none of arrives as `''`.
+@freezed
+abstract class UpcomingTransitCardResponse with _$UpcomingTransitCardResponse {
+  const factory UpcomingTransitCardResponse({
+    /// Opaque card identifier under `id`; also the conversation snapshot's
+    /// `eventId`.
+    required String id,
+
+    /// The card's first transiting planet under `planet` (`why.transit[0]`),
+    /// also for a two-planet aspect card. An unrecognised body decodes to
+    /// [AstrologyPlanet.unknown] rather than failing the whole list.
+    @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)
+    required AstrologyPlanet planet,
+
+    /// The partner's event type under `eventType`, passed through by the
+    /// backend unnarrowed. A value this build does not know, such as an
+    /// aspect card's, maps to [TransitEventType.unknown].
+    @JsonKey(unknownEnumValue: TransitEventType.unknown)
+    required TransitEventType eventType,
+
+    /// The first planet's sign under `sign`; [ZodiacSign.unknown] when
+    /// unrecognised.
+    @JsonKey(unknownEnumValue: ZodiacSign.unknown) required ZodiacSign sign,
+
+    /// The card's headline under `title`.
+    required String title,
+
+    /// The card's template-rendered reading under `narrative`.
+    required String narrative,
+
+    /// Technical prose for the detail under `astroNote`: display-mode planet
+    /// names, the numbered house and the period lord.
+    required String astroNote,
+
+    /// The partner's suggested first question under `chatQuestion`.
+    required String chatQuestion,
+
+    /// When the card sorts under `sortAtUtc`, as an ISO-8601 UTC timestamp;
+    /// the date the orbit shows.
+    required String sortAtUtc,
+
+    /// The transit's window under `milestones`.
+    required UpcomingTransitMilestonesResponse milestones,
+  }) = _UpcomingTransitCardResponse;
+
+  factory UpcomingTransitCardResponse.fromJson(Map<String, dynamic> json) =>
+      _$UpcomingTransitCardResponseFromJson(json);
+}
+
+/// Wire shape of a card's `milestones`; `exactAtUtc` and
+/// `earlierMilestoneMissing` are not modelled.
+@freezed
+abstract class UpcomingTransitMilestonesResponse
+    with _$UpcomingTransitMilestonesResponse {
+  const factory UpcomingTransitMilestonesResponse({
+    /// When the transit comes into range under `entryAtUtc`, as an ISO-8601
+    /// UTC timestamp; null when the partner has no entry time.
+    String? entryAtUtc,
+
+    /// When the transit leaves range under `exitAtUtc`, as an ISO-8601 UTC
+    /// timestamp; null when the partner has no exit time.
+    String? exitAtUtc,
+  }) = _UpcomingTransitMilestonesResponse;
+
+  factory UpcomingTransitMilestonesResponse.fromJson(
+    Map<String, dynamic> json,
+  ) => _$UpcomingTransitMilestonesResponseFromJson(json);
+}
+
+extension UpcomingTransitsResponseMapping on UpcomingTransitsResponse {
+  /// The cards as the orbit's transits, in the partner's order. A card whose
+  /// planet this build does not know is dropped: the orbit draws each
+  /// transit as its planet and has nothing to draw for it.
+  List<TransitEvent> toEntities() => cards
+      .where((card) => card.planet != AstrologyPlanet.unknown)
+      .map((card) => card.toEntity())
+      .toList(growable: false);
+}
+
+extension UpcomingTransitCardResponseMapping on UpcomingTransitCardResponse {
+  TransitEvent toEntity() => TransitEvent(
+    id: id,
+    planet: planet,
+    type: eventType,
+    sign: sign,
+    // An upcoming card names no nakshatra; its headline is the card title.
+    nakshatra: '',
+    occursAt: DateTime.parse(sortAtUtc).toLocal(),
+    title: _present(title),
+    description: _present(narrative),
+    astroNote: _present(astroNote),
+    chatQuestion: _present(chatQuestion),
+    entryAt: milestones.entryAtUtc == null
+        ? null
+        : DateTime.parse(milestones.entryAtUtc!).toLocal(),
+    exitAt: milestones.exitAtUtc == null
+        ? null
+        : DateTime.parse(milestones.exitAtUtc!).toLocal(),
+  );
+}
+
+/// The partner sends `''` for text it has none of; the entity says absent.
+String? _present(String text) => text.isNullOrBlank ? null : text;

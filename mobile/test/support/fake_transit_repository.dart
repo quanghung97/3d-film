@@ -8,6 +8,8 @@ import 'package:lifelight/domain/transit/entities/transit_feed.dart';
 import 'package:lifelight/domain/transit/entities/western_equivalent_aspect_type.dart';
 import 'package:lifelight/domain/transit/i_transit_repository.dart';
 
+import 'upcoming_transit_fixtures.dart';
+
 /// Scripted stand-in for the transit feed, so Home's loading, empty, and
 /// populated states are all reachable without a backend.
 ///
@@ -17,8 +19,10 @@ class FakeTransitRepository implements ITransitRepository {
   FakeTransitRepository({
     List<TransitEvent>? events,
     List<TransitAspect>? aspects,
+    List<TransitEvent>? upcoming,
   }) : events = events ?? defaultEvents,
-       aspects = aspects ?? defaultAspects;
+       aspects = aspects ?? defaultAspects,
+       upcoming = upcoming ?? UpcomingTransitFixtures.transits;
 
   /// What the next [loadLatest] returns. Set to `[]` for the empty feed.
   List<TransitEvent> events;
@@ -35,6 +39,18 @@ class FakeTransitRepository implements ITransitRepository {
 
   int loadCallCount = 0;
   AstrologyMode? lastRequestedMode;
+
+  /// What the next [loadUpcoming] returns. Set to `[]` for a quiet window.
+  List<TransitEvent> upcoming;
+
+  /// Thrown instead of returning [upcoming] when set, for the failure path.
+  AppFailure? upcomingFailure;
+
+  /// Completes before [loadUpcoming] resolves when set, so a test can assert
+  /// what the orbit renders while the request is still in flight.
+  Future<void>? pendingUpcoming;
+
+  int upcomingCallCount = 0;
 
   static final defaultEvents = <TransitEvent>[
     TransitEvent(
@@ -168,5 +184,14 @@ Thay vì cố ép mình phải phản ứng ngay, hãy cho bản thân thêm th�
     final failure = this.failure;
     if (failure != null) throw failure;
     return TransitFeed(events: events, aspects: aspects);
+  }
+
+  @override
+  Future<List<TransitEvent>> loadUpcoming() async {
+    upcomingCallCount++;
+    if (pendingUpcoming != null) await pendingUpcoming;
+    final failure = upcomingFailure;
+    if (failure != null) throw failure;
+    return upcoming;
   }
 }

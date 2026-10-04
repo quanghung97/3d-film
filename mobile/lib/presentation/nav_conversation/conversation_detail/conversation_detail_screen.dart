@@ -20,7 +20,11 @@ import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/c
 /// Route-level composition for a populated realtime Conversation.
 class ConversationDetailScreen extends StatefulWidget {
   /// Creates the detail screen.
-  const ConversationDetailScreen({super.key});
+  const ConversationDetailScreen({this.initialMessage, super.key});
+
+  /// What the composer opens with, for the user to edit or send: a draft's
+  /// suggested question. Null opens it empty.
+  final String? initialMessage;
 
   @override
   State<ConversationDetailScreen> createState() =>
@@ -29,7 +33,9 @@ class ConversationDetailScreen extends StatefulWidget {
 
 class _ConversationDetailScreenState extends State<ConversationDetailScreen>
     with WidgetsBindingObserver {
-  final _messageController = TextEditingController();
+  late final _messageController = TextEditingController(
+    text: widget.initialMessage,
+  );
   AppFailure? _lastToastedError;
 
   /// Assistant message whose completion already refreshed the list. SSE can

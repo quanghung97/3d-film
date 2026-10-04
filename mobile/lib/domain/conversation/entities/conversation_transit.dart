@@ -26,5 +26,15 @@ abstract class ConversationTransit with _$ConversationTransit {
 
     /// The reading the user saw, as Markdown, when the feed supplied one.
     String? description,
+
+    /// The transit card's technical note (planet names, the numbered house,
+    /// the period lord), when it had one; context for The Priest.
+    String? astroNote,
+
+    /// When the transit comes into range, when known.
+    DateTime? entryAt,
+
+    /// When the transit leaves range, when known.
+    DateTime? exitAt,
   }) = _ConversationTransit;
 }

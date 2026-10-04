@@ -9,8 +9,13 @@ import 'package:lifelight/domain/conversation/entities/conversation_transit.dart
 /// route opens a plain draft.
 @immutable
 final class ConversationDraftArgs {
-  const ConversationDraftArgs({this.transit, this.quote});
+  const ConversationDraftArgs({this.transit, this.quote, this.question});
 
   final ConversationTransit? transit;
   final String? quote;
+
+  /// What the composer opens with, for the user to edit or send — never
+  /// sent on its own: a Home transit's suggested question when the whole
+  /// transit is asked about.
+  final String? question;
 }

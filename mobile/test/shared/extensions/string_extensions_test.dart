@@ -14,4 +14,21 @@ void main() {
       expect(() => 'not-a-date'.toEndOfLocalDayFromYMD(), throwsFormatException);
     });
   });
+
+  group('String.cutToLength', () {
+    test('returns a string within the limit unchanged', () {
+      expect('Mars in Leo'.cutToLength(11), 'Mars in Leo');
+      expect(''.cutToLength(0), '');
+    });
+
+    test('cuts a longer string to the limit', () {
+      expect('Mars in Leo'.cutToLength(4), 'Mars');
+    });
+
+    test('drops a surrogate pair the limit would split', () {
+      // "🌙" is two UTF-16 code units; the limit falls between them.
+      expect('ab🌙cd'.cutToLength(3), 'ab');
+      expect('ab🌙cd'.cutToLength(4), 'ab🌙');
+    });
+  });
 }

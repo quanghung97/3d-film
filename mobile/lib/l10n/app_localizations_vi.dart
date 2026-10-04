@@ -34,6 +34,14 @@ class AppLocalizationsVi extends AppLocalizations {
       'Không thể tải tổng quan vận trình. Vui lòng thử lại.';
 
   @override
+  String get homeUpcomingTransitsEmpty =>
+      'Không có vận trình lớn nào trong 3 tháng tới.';
+
+  @override
+  String get homeUpcomingTransitsLoadFailed =>
+      'Không thể tải các vận trình sắp tới. Vui lòng thử lại.';
+
+  @override
   String get homeTransitOverviewTitle => 'Tổng quan vận trình';
 
   @override

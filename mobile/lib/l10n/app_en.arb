@@ -33,6 +33,14 @@
   "@homeTransitLoadFailed": {
     "description": "Home transit message when the feed request fails; a retry button follows"
   },
+  "homeUpcomingTransitsEmpty": "No major transits in the next 3 months.",
+  "@homeUpcomingTransitsEmpty": {
+    "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"
+  },
+  "homeUpcomingTransitsLoadFailed": "We couldn't load your upcoming transits. Please try again.",
+  "@homeUpcomingTransitsLoadFailed": {
+    "description": "Shown in place of the Home transit orbit when loading the upcoming transits fails; a retry button follows"
+  },
   "homeTransitOverviewTitle": "Transit overview",
   "@homeTransitOverviewTitle": {
     "description": "Ribbon heading above the Home transit list"

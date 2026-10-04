@@ -95,6 +95,23 @@ abstract final class HomeKey {
   /// The transit orbit's swipe surface; vertical drags move between sections.
   static const transitOrbit = ValueKey<String>('home.transitOrbit');
 
+  /// The progress indicator filling the orbit area while the upcoming
+  /// transits load.
+  static const transitOrbitLoading = ValueKey<String>(
+    'home.transitOrbitLoading',
+  );
+
+  /// What the orbit area says instead of the orbit: that the next three
+  /// months hold no transits, or that loading them failed.
+  static const transitOrbitStatusMessage = ValueKey<String>(
+    'home.transitOrbitStatusMessage',
+  );
+
+  /// Reloads the upcoming transits after a failed load.
+  static const transitOrbitRetryButton = ValueKey<String>(
+    'home.transitOrbitRetryButton',
+  );
+
   /// The full-bleed backdrop behind Home that follows the focused planet.
   static const transitOrbitBackdrop = ValueKey<String>(
     'home.transitOrbitBackdrop',

@@ -32,6 +32,7 @@ import 'package:lifelight/domain/user/i_interpretation_preferences_repository.da
 import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/presentation/home_dependencies.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
+import 'package:lifelight/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
@@ -68,6 +69,7 @@ HomeDependencies homeDependenciesFixture({
   ILifeMapChartRepository? lifeMapChartRepository,
 }) {
   final notifications = notificationRepository ?? InertNotificationRepository();
+  final transits = transitRepository ?? FakeTransitRepository();
   final interpretations =
       interpretationRepository ?? InertInterpretationRepository();
 
@@ -76,8 +78,8 @@ HomeDependencies homeDependenciesFixture({
       notificationPermissionManager ?? GrantedNotificationPermissionManager(),
       notifications,
     ),
-    createHomeTransit: () =>
-        HomeTransitBloc(transitRepository ?? FakeTransitRepository()),
+    createHomeTransit: () => HomeTransitBloc(transits),
+    createUpcomingTransits: () => HomeUpcomingTransitsCubit(transits),
     createDeepDive: (domain) => InterpretationDeepDiveBloc(
       interpretations,
       domain,

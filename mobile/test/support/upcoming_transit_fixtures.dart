@@ -2,25 +2,27 @@ import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
 
-/// Placeholder transits for the Home orbit until it is wired to the transit
-/// feed — one per Navagraha, so every planet's artwork can be reviewed.
+/// Upcoming transits as the Home orbit receives them from
+/// `ITransitRepository.loadUpcoming` — one per Navagraha, soonest first, so a
+/// journey can turn the orbit through every planet's artwork.
 ///
-/// Shaped as the feed's own [TransitEvent]s, so wiring the orbit to the
-/// feed later swaps the source rather than the model. The partner sends no
-/// headline yet; these carry one, as the feed's `title` will.
-abstract final class HomeTransitOrbitMock {
-  /// Opens on the Moon between the Sun and Mars, as the Figma Home frame
-  /// (`2174:27943`) shows it.
-  static const initialIndex = 1;
-
-  static final sections = <TransitEvent>[
+/// The soonest one carries everything an upcoming card can: a window, the
+/// technical note and the suggested question the composer opens with.
+abstract final class UpcomingTransitFixtures {
+  static final transits = <TransitEvent>[
     TransitEvent(
-      id: 'mock-sun',
+      id: 'upcoming-sun',
       planet: AstrologyPlanet.sun,
       type: TransitEventType.nakshatraChange,
       sign: ZodiacSign.virgo,
       nakshatra: 'Hasta',
       occursAt: DateTime(2026, 9, 28, 6, 15),
+      entryAt: DateTime(2026, 9, 17, 4, 30),
+      exitAt: DateTime(2026, 10, 17, 4, 30),
+      astroNote:
+          'Sun transits your 6th house in Virgo during your Venus–Mercury '
+          'period, which ends on 12 Jan 2027.',
+      chatQuestion: 'How can I make the most of this stretch at work?',
       title: 'A brighter sense of purpose',
       description:
           'The Sun crosses the last degrees of Virgo, steadying your '
@@ -37,7 +39,7 @@ abstract final class HomeTransitOrbitMock {
           'and more personal, ready to shine in the season ahead.',
     ),
     TransitEvent(
-      id: 'mock-moon',
+      id: 'upcoming-moon',
       planet: AstrologyPlanet.moon,
       type: TransitEventType.nakshatraChange,
       sign: ZodiacSign.libra,
@@ -59,7 +61,7 @@ abstract final class HomeTransitOrbitMock {
           'has its phases; patience now builds trust that lasts.',
     ),
     TransitEvent(
-      id: 'mock-mars',
+      id: 'upcoming-mars',
       planet: AstrologyPlanet.mars,
       type: TransitEventType.signChange,
       sign: ZodiacSign.leo,
@@ -81,7 +83,7 @@ abstract final class HomeTransitOrbitMock {
           'what matters and to finish strong.',
     ),
     TransitEvent(
-      id: 'mock-mercury',
+      id: 'upcoming-mercury',
       planet: AstrologyPlanet.mercury,
       type: TransitEventType.signChange,
       sign: ZodiacSign.libra,
@@ -103,7 +105,7 @@ abstract final class HomeTransitOrbitMock {
           'leaving room for a more honest connection.',
     ),
     TransitEvent(
-      id: 'mock-jupiter',
+      id: 'upcoming-jupiter',
       planet: AstrologyPlanet.jupiter,
       type: TransitEventType.direct,
       sign: ZodiacSign.cancer,
@@ -125,7 +127,7 @@ abstract final class HomeTransitOrbitMock {
           'return to you in unexpected ways.',
     ),
     TransitEvent(
-      id: 'mock-venus',
+      id: 'upcoming-venus',
       planet: AstrologyPlanet.venus,
       type: TransitEventType.nakshatraChange,
       sign: ZodiacSign.scorpio,
@@ -147,7 +149,7 @@ abstract final class HomeTransitOrbitMock {
           'connection feel warmer and more secure than before.',
     ),
     TransitEvent(
-      id: 'mock-saturn',
+      id: 'upcoming-saturn',
       planet: AstrologyPlanet.saturn,
       type: TransitEventType.retrograde,
       sign: ZodiacSign.pisces,
@@ -169,7 +171,7 @@ abstract final class HomeTransitOrbitMock {
           'discipline has built, piece by patient piece.',
     ),
     TransitEvent(
-      id: 'mock-rahu',
+      id: 'upcoming-rahu',
       planet: AstrologyPlanet.rahu,
       type: TransitEventType.nakshatraChange,
       sign: ZodiacSign.aquarius,
@@ -191,7 +193,7 @@ abstract final class HomeTransitOrbitMock {
           'path you would never have imagined.',
     ),
     TransitEvent(
-      id: 'mock-ketu',
+      id: 'upcoming-ketu',
       planet: AstrologyPlanet.ketu,
       type: TransitEventType.padaChange,
       sign: ZodiacSign.leo,

@@ -17,6 +17,7 @@ import 'package:lifelight/presentation/nav_calendar/cubit/calendar_view_cubit.da
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
+import 'package:lifelight/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_status_cubit.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
@@ -246,7 +247,14 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
                   param1: authBloc.state.user?.id ?? '',
                   param2: authBloc,
                 )..add(startEvent),
-                child: const ConversationDetailScreen(),
+                // A draft asked about a whole Home transit opens on the
+                // transit's suggested question.
+                child: ConversationDetailScreen(
+                  initialMessage: switch (state.extra) {
+                    ConversationDraftArgs(:final question) => question,
+                    _ => null,
+                  },
+                ),
               );
             },
           ),
@@ -588,6 +596,7 @@ Widget _homeRoute({
 HomeDependencies _homeDependencies() => HomeDependencies(
   createNotificationStatus: sl.call<NotificationStatusCubit>,
   createHomeTransit: sl.call<HomeTransitBloc>,
+  createUpcomingTransits: sl.call<HomeUpcomingTransitsCubit>,
   createDeepDive: (domain) => sl<InterpretationDeepDiveBloc>(param1: domain),
   createRectificationEntry: sl.call<RectificationEntryCubit>,
   createSynastryWorkflow: sl.call<SynastryWorkflowBloc>,

@@ -140,6 +140,18 @@ abstract class AppLocalizations {
   /// **'We couldn\'t load the transit overview. Please try again.'**
   String get homeTransitLoadFailed;
 
+  /// Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months
+  ///
+  /// In en, this message translates to:
+  /// **'No major transits in the next 3 months.'**
+  String get homeUpcomingTransitsEmpty;
+
+  /// Shown in place of the Home transit orbit when loading the upcoming transits fails; a retry button follows
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load your upcoming transits. Please try again.'**
+  String get homeUpcomingTransitsLoadFailed;
+
   /// Ribbon heading above the Home transit list
   ///
   /// In en, this message translates to:

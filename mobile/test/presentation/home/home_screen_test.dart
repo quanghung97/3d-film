@@ -56,13 +56,12 @@ import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 import 'package:lifelight/presentation/home_page_view.dart';
-import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
+import 'package:lifelight/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_view_cubit.dart';
 import 'package:lifelight/presentation/nav_calendar/keys/calendar_key.dart';
 import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
 import 'package:lifelight/presentation/nav_home/home_transit_orbit_screen.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_mock.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
@@ -73,6 +72,7 @@ import '../../support/test_auth_bloc.dart';
 import '../../support/conversation_repository_test_stubs.dart';
 import '../../support/home_dependencies_fixture.dart';
 import '../../support/fake_transit_repository.dart';
+import '../../support/upcoming_transit_fixtures.dart';
 import '../../support/notification_repository_test_stubs.dart';
 import '../../core/analytics/fake_analytics_service.dart';
 
@@ -135,15 +135,14 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('shows only the transit orbit mockup on the Home tab', (
+  testWidgets('shows only the upcoming transit orbit on the Home tab', (
     tester,
   ) async {
     _setViewport(tester);
     await tester.pumpWidget(_harness(user: _lifeMapUser));
     await tester.pumpAndSettle();
 
-    final focused =
-        HomeTransitOrbitMock.sections[HomeTransitOrbitMock.initialIndex];
+    final focused = UpcomingTransitFixtures.transits.first;
     expect(find.byKey(HomeKey.transitOrbit), findsOneWidget);
     expect(find.byKey(HomeKey.transitOrbitBackdrop), findsOneWidget);
     expect(
@@ -156,6 +155,45 @@ void main() {
       find.byKey(ChartKey.lifeMapSection),
       findsNothing,
       reason: 'a Life Map reader finds their chart on the Chart tab',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('reloads the upcoming transits when the astrology mode changes', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final authBloc = TestAuthBloc(user: _lifeMapUser);
+    await tester.pumpWidget(
+      _harness(authBloc: authBloc, transitRepository: transitRepository),
+    );
+    await tester.pumpAndSettle();
+    expect(transitRepository.upcomingCallCount, 1);
+
+    // Other profile changes leave the transits as they are.
+    authBloc.add(
+      AuthEvent.userUpdated(user: _lifeMapUser.copyWith(name: 'Renamed')),
+    );
+    await tester.pumpAndSettle();
+    expect(transitRepository.upcomingCallCount, 1);
+
+    // The server answers in the stored mode, which the user just changed.
+    transitRepository.upcoming = [UpcomingTransitFixtures.transits.last];
+    authBloc.add(
+      AuthEvent.userUpdated(
+        user: _lifeMapUser.copyWith(name: 'Renamed', mode: AstrologyMode.vedic),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(transitRepository.upcomingCallCount, 2);
+    expect(
+      find.byKey(
+        HomeKey.transitOrbitViewDetail(
+          UpcomingTransitFixtures.transits.last.id,
+        ),
+      ),
+      findsOneWidget,
     );
     expect(tester.takeException(), isNull);
   });
@@ -196,8 +234,8 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      // Only the reload is observable: the Home tab temporarily shows the
-      // transit orbit mockup instead of the Life Map reading.
+      // Only the reload is observable: the Home tab shows the transit orbit
+      // instead of the Life Map reading.
       expect(interpretationRepository.requestedAccessModes, [
         AccessMode.journal,
         AccessMode.lifeMap,
@@ -865,10 +903,8 @@ Widget _routedHarness(
             ? TestAuthBloc(paymentState: paymentState)
             : TestAuthBloc(user: user, paymentState: paymentState);
       },
-      child: BlocProvider<HomeTransitBloc>(
-        create: (_) =>
-            HomeTransitBloc(transitRepository)
-              ..add(const HomeTransitEvent.started(AstrologyMode.western)),
+      child: BlocProvider<HomeUpcomingTransitsCubit>(
+        create: (_) => HomeUpcomingTransitsCubit(transitRepository)..load(),
         child: BlocProvider<NotificationBadgeCubit>(
           create: (_) => NotificationBadgeCubit(
             notificationRepository ?? _EmptyNotificationRepository(0),

@@ -19,6 +19,22 @@ extension StringX on String {
   bool get isValidEmail =>
       RegExp(r'^[\w.+-]+@[\w-]+\.[a-zA-Z]{2,}$').hasMatch(this);
 
+  /// This string cut to at most [maxLength] UTF-16 code units, never between
+  /// the two halves of a surrogate pair (an emoji is dropped whole). Within
+  /// the limit it is returned unchanged.
+  ///
+  /// A backend `MaxLength` counts a surrogate pair as one character, so a cut
+  /// string always fits a limit of the same number.
+  String cutToLength(int maxLength) {
+    if (length <= maxLength) return this;
+    var end = maxLength;
+    if (end > 0) {
+      final last = codeUnitAt(end - 1);
+      if (last >= 0xD800 && last <= 0xDBFF) end--;
+    }
+    return substring(0, end);
+  }
+
   /// Parses a `YYYY-MM-DD` wire date (e.g. a rectification session's
   /// `freeSwapUntil`) into the last instant of that day, device-local.
   /// Throws [FormatException] for a malformed date.

@@ -4,6 +4,8 @@ import 'package:injectable/injectable.dart';
 import 'package:lifelight/data/core/api_response_extensions.dart';
 import 'package:lifelight/data/transit/apis/transit_api.dart';
 import 'package:lifelight/data/transit/models/responses/transit_news_response.dart';
+import 'package:lifelight/data/transit/models/responses/upcoming_transits_response.dart';
+import 'package:lifelight/domain/transit/entities/transit_event.dart';
 import 'package:lifelight/domain/transit/entities/transit_feed.dart';
 import 'package:lifelight/domain/transit/i_transit_repository.dart';
 
@@ -21,4 +23,9 @@ class TransitRepositoryImpl implements ITransitRepository {
       aspects: response.toAspects(),
     );
   });
+
+  @override
+  Future<List<TransitEvent>> loadUpcoming() => guardFailure(
+    () async => (await _api.getUpcomingTransits()).requireData().toEntities(),
+  );
 }

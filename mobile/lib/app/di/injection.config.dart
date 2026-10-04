@@ -113,6 +113,8 @@ import '../../presentation/nav_home/bloc/interpretation_deep_dive/interpretation
     as _i1046;
 import '../../presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart'
     as _i40;
+import '../../presentation/nav_home/cubit/home_upcoming_transits_cubit.dart'
+    as _i815;
 import '../../presentation/nav_journal/bloc/journal_gate_bloc.dart' as _i237;
 import '../../presentation/nav_journal/journal_compose/bloc/journal_compose_bloc.dart'
     as _i95;
@@ -377,6 +379,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i751.HomeTransitBloc>(
       () => _i751.HomeTransitBloc(gh<_i8.ITransitRepository>()),
+    );
+    gh.factory<_i815.HomeUpcomingTransitsCubit>(
+      () => _i815.HomeUpcomingTransitsCubit(gh<_i8.ITransitRepository>()),
     );
     gh.lazySingleton<_i130.IConversationRepository>(
       () => _i111.ConversationRepositoryImpl(

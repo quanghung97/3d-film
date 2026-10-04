@@ -18,6 +18,13 @@ _ConversationTransitResponse _$ConversationTransitResponseFromJson(
   ),
   occursAt: DateTime.parse(json['occursAt'] as String),
   description: json['description'] as String?,
+  astroNote: json['astroNote'] as String?,
+  entryAt: json['entryAt'] == null
+      ? null
+      : DateTime.parse(json['entryAt'] as String),
+  exitAt: json['exitAt'] == null
+      ? null
+      : DateTime.parse(json['exitAt'] as String),
 );
 
 Map<String, dynamic> _$ConversationTransitResponseToJson(
@@ -28,6 +35,9 @@ Map<String, dynamic> _$ConversationTransitResponseToJson(
   'planet': _$AstrologyPlanetEnumMap[instance.planet]!,
   'occursAt': instance.occursAt.toIso8601String(),
   'description': instance.description,
+  'astroNote': instance.astroNote,
+  'entryAt': instance.entryAt?.toIso8601String(),
+  'exitAt': instance.exitAt?.toIso8601String(),
 };
 
 const _$AstrologyPlanetEnumMap = {

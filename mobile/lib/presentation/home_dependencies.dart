@@ -3,6 +3,7 @@ import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
+import 'package:lifelight/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_status_cubit.dart';
@@ -23,6 +24,7 @@ class HomeDependencies {
   const HomeDependencies({
     required this.createNotificationStatus,
     required this.createHomeTransit,
+    required this.createUpcomingTransits,
     required this.createDeepDive,
     required this.createRectificationEntry,
     required this.createSynastryWorkflow,
@@ -38,6 +40,10 @@ class HomeDependencies {
 
   /// Shell-owned: today's transit feed, started with the user's mode.
   final HomeTransitBloc Function() createHomeTransit;
+
+  /// Shell-owned: the Home orbit's upcoming transits, loaded once and
+  /// reloaded when the user's astrology mode changes.
+  final HomeUpcomingTransitsCubit Function() createUpcomingTransits;
 
   /// Home tab: one per [InterpretationDomain], all created together and
   /// closed together, because the Life Map tabs switch between them without

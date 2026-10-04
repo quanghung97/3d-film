@@ -3,6 +3,7 @@ import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/network/dio_scope.dart';
 import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/data/transit/models/responses/transit_news_response.dart';
+import 'package:lifelight/data/transit/models/responses/upcoming_transits_response.dart';
 import 'package:retrofit/retrofit.dart';
 
 part 'transit_api.g.dart';
@@ -20,4 +21,10 @@ abstract class TransitApi {
   Future<ApiResponse<TransitNewsResponse>> getLatest(
     @Query('mode') String mode,
   );
+
+  /// The user's upcoming transits for the Home orbit. The server applies the
+  /// user's stored astrology mode and timezone, so the read takes no
+  /// parameters.
+  @GET('/home/upcoming-transits')
+  Future<ApiResponse<UpcomingTransitsResponse>> getUpcomingTransits();
 }

@@ -462,6 +462,61 @@ void main() {
       await _settle(tester);
     });
 
+    testWidgets('opens the composer on the suggested question, unsent', (
+      tester,
+    ) async {
+      _setViewport(tester);
+      final repository = _Repository(
+        _detail(messages: [_message('assistant-1', content: 'An answer')]),
+      );
+      final bloc = _bloc(repository);
+      addTearDown(bloc.close);
+
+      await tester.pumpWidget(
+        _harness(bloc, initialMessage: 'What should I finish first?'),
+      );
+      bloc.add(ConversationDetailEvent.draftStarted(transit: transit));
+      await _settle(tester);
+
+      expect(
+        _fieldText(tester),
+        'What should I finish first?',
+        reason: 'the suggestion is the user\'s to edit before asking',
+      );
+      expect(repository.createdInputs, isEmpty);
+
+      await tester.enterText(
+        find.byKey(ConversationComposeKey.questionField),
+        'What should I finish first, at work?',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(ConversationComposeKey.sendAction));
+      await tester.pump();
+
+      expect(
+        repository.createdInputs.single.message,
+        'What should I finish first, at work?',
+      );
+      expect(repository.createdInputs.single.transit, transit);
+      await _settle(tester);
+    });
+
+    testWidgets('opens an empty composer without a suggested question', (
+      tester,
+    ) async {
+      _setViewport(tester);
+      final bloc = _bloc(_Repository(_detail(messages: [_message('a')])));
+      addTearDown(bloc.close);
+
+      await tester.pumpWidget(_harness(bloc));
+      bloc.add(
+        ConversationDetailEvent.draftStarted(transit: transit, quote: quote),
+      );
+      await _settle(tester);
+
+      expect(_fieldText(tester), isEmpty);
+    });
+
     testWidgets('folds a long quote on the question and unfolds it on tap', (
       tester,
     ) async {
@@ -793,6 +848,7 @@ ConversationDetailBloc _bloc(
 Widget _harness(
   ConversationDetailBloc bloc, {
   ConversationListBloc? listBloc,
+  String? initialMessage,
 }) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
@@ -820,7 +876,7 @@ Widget _harness(
                 ConversationListBloc(_ListRepository(), _Cache(), 'user-1'),
           ),
       ],
-      child: const ConversationDetailScreen(),
+      child: ConversationDetailScreen(initialMessage: initialMessage),
     ),
   ),
 );
@@ -1035,3 +1091,8 @@ String? _text(WidgetTester tester, Key key) {
   final text = tester.widget<Text>(find.byKey(key));
   return text.data ?? text.textSpan?.toPlainText();
 }
+
+String? _fieldText(WidgetTester tester) => tester
+    .widget<TextField>(find.byKey(ConversationComposeKey.questionField))
+    .controller
+    ?.text;

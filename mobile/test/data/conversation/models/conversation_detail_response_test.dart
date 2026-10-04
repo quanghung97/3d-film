@@ -147,6 +147,31 @@ void main() {
     expect(transit.planet, AstrologyPlanet.mars);
     expect(transit.occursAt, DateTime.utc(2026, 3, 12, 2, 41));
     expect(transit.description, 'Mars enters Leo.');
+    expect(transit.astroNote, isNull);
+    expect(transit.entryAt, isNull);
+    expect(transit.exitAt, isNull);
+  });
+
+  test('maps the note and window echoed for an upcoming card', () {
+    final transit = ConversationDetailResponse.fromJson({
+      ..._detailJson(),
+      'transit': {
+        'eventId': 'card-mars',
+        'title': 'Courage to finish what you started',
+        'planet': 'Mars',
+        'occursAt': '2026-03-12T02:41:00.000Z',
+        'astroNote': 'Mars transits your 5th house during your Venus period.',
+        'entryAt': '2026-03-01T01:00:00.000Z',
+        'exitAt': '2026-04-20T18:30:00.000Z',
+      },
+    }).toEntity().transit!;
+
+    expect(
+      transit.astroNote,
+      'Mars transits your 5th house during your Venus period.',
+    );
+    expect(transit.entryAt, DateTime.utc(2026, 3, 1, 1));
+    expect(transit.exitAt, DateTime.utc(2026, 4, 20, 18, 30));
   });
 
   test('has no transit for an ordinary conversation', () {

@@ -1,6 +1,7 @@
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_transit.dart';
+import 'package:lifelight/shared/extensions/string_extensions.dart';
 
 /// Validated input for creating a conversation and its first user message.
 final class CreateConversationInput {
@@ -21,6 +22,12 @@ final class CreateConversationInput {
     if (last >= 0xD800 && last <= 0xDBFF) end--;
     return '${trimmed.substring(0, end)}…';
   }
+
+  /// Turns a suggested question into a message the API accepts: trimmed,
+  /// and cut to [maxMessageLength] when longer, never splitting a surrogate
+  /// pair. No ellipsis: the user edits it before sending.
+  static String messageFromSuggestion(String suggestion) =>
+      suggestion.trim().cutToLength(maxMessageLength);
 
   factory CreateConversationInput({
     required String clientMessageId,

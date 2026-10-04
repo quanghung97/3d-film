@@ -32,6 +32,8 @@ import 'package:lifelight/domain/interpretation/entities/interpretation.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation_stream_event.dart';
 import 'package:lifelight/domain/interpretation/i_interpretation_repository.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
@@ -42,7 +44,6 @@ import 'package:lifelight/presentation/home_page_view.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_mock.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:lifelight/presentation/rectification/intro/rectification_intro_screen.dart';
 import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
@@ -58,6 +59,7 @@ import '../test/support/fake_rectification_repository.dart';
 import '../test/support/fake_lifemap_chart_repository.dart';
 import '../test/support/home_dependencies_fixture.dart';
 import '../test/support/fake_transit_repository.dart';
+import '../test/support/upcoming_transit_fixtures.dart';
 import '../test/support/notification_repository_test_stubs.dart';
 import '../test/core/analytics/fake_analytics_service.dart';
 
@@ -91,8 +93,9 @@ void main() {
     await tester.pumpWidget(_harness());
     await tester.pumpAndSettle();
 
-    final sections = HomeTransitOrbitMock.sections;
-    const first = HomeTransitOrbitMock.initialIndex;
+    // The orbit opens on the soonest of the user's upcoming transits.
+    final sections = UpcomingTransitFixtures.transits;
+    const first = 0;
     final orbit = find.byKey(HomeKey.transitOrbit);
     expect(find.byKey(HomeKey.transitOrbitBackdrop), findsOneWidget);
     expect(
@@ -132,14 +135,40 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('retries the upcoming transits after a failed load', (
+    tester,
+  ) async {
+    final transitRepository = FakeTransitRepository()
+      ..upcomingFailure = const AppFailure(AppFailureReason.network);
+    await tester.pumpWidget(_harness(transitRepository: transitRepository));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(HomeKey.transitOrbit), findsNothing);
+    expect(find.byKey(HomeKey.transitOrbitStatusMessage), findsOneWidget);
+
+    transitRepository.upcomingFailure = null;
+    await tester.tap(find.byKey(HomeKey.transitOrbitRetryButton));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(HomeKey.transitOrbitStatusMessage), findsNothing);
+    expect(
+      find.byKey(
+        HomeKey.transitOrbitViewDetail(
+          UpcomingTransitFixtures.transits.first.id,
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('opens a transit detail from the orbit and comes back', (
     tester,
   ) async {
     await tester.pumpWidget(_harness());
     await tester.pumpAndSettle();
 
-    final section =
-        HomeTransitOrbitMock.sections[HomeTransitOrbitMock.initialIndex];
+    final section = UpcomingTransitFixtures.transits.first;
     await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(section.id)));
     await tester.pumpAndSettle();
 
@@ -326,7 +355,7 @@ Widget _routedHarness(GoRouter router) {
 
 /// Stands in for `app_router.dart`'s Home composition boundary: the journey
 /// resolves the shell's dependencies once, here, exactly as the route does.
-Widget _harness() {
+Widget _harness({FakeTransitRepository? transitRepository}) {
   final journalRepository = _EmptyJournalRepository();
   // `AuthBloc` and the language bloc sit ABOVE `MaterialApp`, as `app.dart`
   // places them: the profile sheets open on the root navigator, so a provider
@@ -376,7 +405,7 @@ Widget _harness() {
           child: HomePageView(
             dependencies: homeDependenciesFixture(
               journalRepository: journalRepository,
-              transitRepository: FakeTransitRepository(),
+              transitRepository: transitRepository ?? FakeTransitRepository(),
               rectificationRepository: FakeRectificationRepository(),
             ),
           ),

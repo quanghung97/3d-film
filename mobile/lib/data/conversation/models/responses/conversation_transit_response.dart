@@ -27,6 +27,18 @@ abstract class ConversationTransitResponse with _$ConversationTransitResponse {
     /// The reading the user saw, as Markdown, under `description`; null when
     /// the feed supplied none.
     String? description,
+
+    /// The card's technical note under `astroNote`; null when the
+    /// conversation was asked without one.
+    String? astroNote,
+
+    /// When the transit comes into range under `entryAt`, as ISO-8601; null
+    /// when unknown.
+    DateTime? entryAt,
+
+    /// When the transit leaves range under `exitAt`, as ISO-8601; null when
+    /// unknown.
+    DateTime? exitAt,
   }) = _ConversationTransitResponse;
 
   factory ConversationTransitResponse.fromJson(Map<String, dynamic> json) =>
@@ -40,5 +52,8 @@ extension ConversationTransitResponseMapping on ConversationTransitResponse {
     planet: planet,
     occursAt: occursAt,
     description: description,
+    astroNote: astroNote,
+    entryAt: entryAt,
+    exitAt: exitAt,
   );
 }

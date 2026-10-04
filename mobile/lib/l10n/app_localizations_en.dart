@@ -34,6 +34,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'We couldn\'t load the transit overview. Please try again.';
 
   @override
+  String get homeUpcomingTransitsEmpty =>
+      'No major transits in the next 3 months.';
+
+  @override
+  String get homeUpcomingTransitsLoadFailed =>
+      'We couldn\'t load your upcoming transits. Please try again.';
+
+  @override
   String get homeTransitOverviewTitle => 'Transit overview';
 
   @override

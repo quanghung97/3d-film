@@ -23,6 +23,21 @@ void main() {
       expect(adapter.request?.queryParameters, {'mode': entry.value});
     }
   });
+
+  test('reads the upcoming transits with no query parameters', () async {
+    final adapter = _RecordingAdapter();
+    final api = TransitApi(
+      Dio(BaseOptions(baseUrl: 'https://api.example.test'))
+        ..httpClientAdapter = adapter,
+    );
+
+    final response = await api.getUpcomingTransits();
+
+    expect(adapter.request?.method, 'GET');
+    expect(adapter.request?.path, '/home/upcoming-transits');
+    expect(adapter.request?.queryParameters, isEmpty);
+    expect(response.data?.cards, isEmpty);
+  });
 }
 
 final class _RecordingAdapter implements HttpClientAdapter {
@@ -39,11 +54,13 @@ final class _RecordingAdapter implements HttpClientAdapter {
       jsonEncode({
         'success': true,
         'message': 'OK',
+        // Answers both reads: each decodes only the keys it models.
         'data': {
           'asOf': '2026-09-21T02:00:00.000Z',
           'empty': true,
           'events': <Object?>[],
           'aspects': <Object?>[],
+          'cards': <Object?>[],
         },
       }),
       200,

@@ -45,12 +45,14 @@ import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
 import 'package:lifelight/presentation/nav_home/home_transit_orbit_screen.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_mock.dart';
+import 'package:lifelight/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 
 import '../test/support/conversation_repository_test_stubs.dart';
+import '../test/support/fake_transit_repository.dart';
 import '../test/support/notification_repository_test_stubs.dart';
 import '../test/support/test_auth_bloc.dart';
+import '../test/support/upcoming_transit_fixtures.dart';
 
 const _figmaUserMessage =
     "I'm feeling stagnant in my creative work. Is there a planetary blockage "
@@ -272,8 +274,7 @@ void main() {
     await tester.pumpWidget(_harness(router));
     await tester.pumpAndSettle();
 
-    final event =
-        HomeTransitOrbitMock.sections[HomeTransitOrbitMock.initialIndex];
+    final event = UpcomingTransitFixtures.transits.first;
     await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(event.id)));
     await tester.pumpAndSettle();
 
@@ -328,6 +329,68 @@ void main() {
     expect(find.byKey(ConversationComposeKey.quoteHeader), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  // The orbit's own "Ask about this transit" link and the detail's button
+  // start the same question.
+  for (final viaDetail in [true, false]) {
+    testWidgets('asks the Priest about a whole Home transit from '
+        '${viaDetail ? 'its detail' : 'the orbit'}, starting from its '
+        'suggested question', (tester) async {
+      final repository = _RealtimeConversationRepository();
+      final cache = _ConversationCache();
+      final router = _buildRouter(
+        repository,
+        cache,
+        initialLocation: Routes.home,
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(_harness(router));
+      await tester.pumpAndSettle();
+
+      final event = UpcomingTransitFixtures.transits.first;
+      if (viaDetail) {
+        await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(event.id)));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(HomeKey.transitOrbitDetailAsk));
+      } else {
+        await tester.tap(find.byKey(HomeKey.transitOrbitAsk(event.id)));
+      }
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(ConversationDetailKey.transitCard), findsOneWidget);
+      expect(find.byKey(ConversationComposeKey.quoteHeader), findsNothing);
+      // Pre-filled, not sent: the user still decides to ask.
+      expect(
+        tester
+            .widget<TextField>(find.byKey(ConversationComposeKey.questionField))
+            .controller
+            ?.text,
+        event.chatQuestion,
+      );
+      expect(repository.createdInputs, isEmpty);
+
+      await tester.tap(find.byKey(ConversationComposeKey.sendAction));
+      await _pumpUntil(tester, () => repository.createdInputs.isNotEmpty);
+
+      final input = repository.createdInputs.single;
+      expect(input.message, event.chatQuestion);
+      expect(input.quote, isNull);
+      expect(input.transit?.eventId, event.id);
+      expect(input.transit?.astroNote, event.astroNote);
+      expect(input.transit?.entryAt, event.entryAt);
+      expect(input.transit?.exitAt, event.exitAt);
+
+      await _pumpUntil(
+        tester,
+        () => find
+            .byKey(ConversationDetailKey.messageRow('user-message-1'))
+            .evaluate()
+            .isNotEmpty,
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
 }
 
 GoRouter _buildRouter(
@@ -355,6 +418,10 @@ GoRouter _buildRouter(
               BlocProvider<AuthBloc>(create: (_) => TestAuthBloc()),
               BlocProvider(
                 create: (_) => NotificationBadgeCubit(_NoNotifications()),
+              ),
+              BlocProvider(
+                create: (_) =>
+                    HomeUpcomingTransitsCubit(FakeTransitRepository())..load(),
               ),
             ],
             child: const Scaffold(body: HomeTransitOrbitScreen()),
@@ -405,7 +472,12 @@ GoRouter _buildRouter(
                   )..add(startEvent),
                 ),
               ],
-              child: const ConversationDetailScreen(),
+              child: ConversationDetailScreen(
+                initialMessage: switch (state.extra) {
+                  ConversationDraftArgs(:final question) => question,
+                  _ => null,
+                },
+              ),
             );
           },
         ),

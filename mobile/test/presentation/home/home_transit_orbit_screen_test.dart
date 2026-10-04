@@ -1,0 +1,305 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_transit.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
+import 'package:lifelight/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
+import 'package:lifelight/presentation/nav_home/home_transit_orbit_screen.dart';
+import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
+import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
+
+import '../../support/fake_transit_repository.dart';
+import '../../support/home_dependencies_fixture.dart';
+import '../../support/test_auth_bloc.dart';
+import '../../support/upcoming_transit_fixtures.dart';
+
+void main() {
+  final transits = UpcomingTransitFixtures.transits;
+  final soonest = transits.first;
+
+  late FakeTransitRepository repository;
+
+  setUp(() {
+    repository = FakeTransitRepository();
+  });
+
+  testWidgets('fills the orbit area with a progress indicator while loading', (
+    tester,
+  ) async {
+    final gate = Completer<void>();
+    repository.pendingUpcoming = gate.future;
+    await _pumpScreen(tester, repository);
+    await tester.pump();
+
+    expect(find.byKey(HomeKey.transitOrbitLoading), findsOneWidget);
+    expect(find.byKey(HomeKey.transitOrbit), findsNothing);
+    expect(
+      find.byKey(HomeKey.transitOrbitBackdrop),
+      findsOneWidget,
+      reason: 'the sky stays behind the header while the transits load',
+    );
+
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(find.byKey(HomeKey.transitOrbitLoading), findsNothing);
+    expect(find.byKey(HomeKey.transitOrbit), findsOneWidget);
+  });
+
+  testWidgets('opens the orbit on the soonest transit', (tester) async {
+    await _pumpScreen(tester, repository);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(HomeKey.transitOrbit), findsOneWidget);
+    expect(
+      find.byKey(HomeKey.transitOrbitViewDetail(soonest.id)),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(HomeKey.transitOrbitSectionTitle(soonest.id)),
+          )
+          .data,
+      soonest.title,
+    );
+    expect(
+      find.byKey(HomeKey.transitOrbitPlanet(soonest.planet.name)),
+      findsOneWidget,
+    );
+    expect(find.byKey(HomeKey.transitOrbitStatusMessage), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('says the next three months hold no transits', (tester) async {
+    repository.upcoming = const [];
+    await _pumpScreen(tester, repository);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(HomeKey.transitOrbit), findsNothing);
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitOrbitStatusMessage)).data,
+      'No major transits in the next 3 months.',
+    );
+    expect(find.byKey(HomeKey.transitOrbitRetryButton), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('says so in Vietnamese for a Vietnamese reader', (tester) async {
+    repository.upcoming = const [];
+    await _pumpScreen(tester, repository, locale: const Locale('vi'));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitOrbitStatusMessage)).data,
+      'Không có vận trình lớn nào trong 3 tháng tới.',
+    );
+  });
+
+  testWidgets('offers a retry after a failed load, which brings the orbit', (
+    tester,
+  ) async {
+    repository.upcomingFailure = const AppFailure(AppFailureReason.network);
+    await _pumpScreen(tester, repository);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(HomeKey.transitOrbit), findsNothing);
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitOrbitStatusMessage)).data,
+      "We couldn't load your upcoming transits. Please try again.",
+    );
+    expect(find.byKey(HomeKey.transitOrbitRetryButton), findsOneWidget);
+
+    repository.upcomingFailure = null;
+    await tester.tap(find.byKey(HomeKey.transitOrbitRetryButton));
+    await tester.pumpAndSettle();
+
+    expect(repository.upcomingCallCount, 2);
+    expect(find.byKey(HomeKey.transitOrbitStatusMessage), findsNothing);
+    expect(
+      find.byKey(HomeKey.transitOrbitViewDetail(soonest.id)),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a reload opens the orbit on the soonest transit again', (
+    tester,
+  ) async {
+    final cubit = await _pumpScreen(tester, repository);
+    await tester.pumpAndSettle();
+    final orbit = find.byKey(HomeKey.transitOrbit);
+    await tester.drag(orbit, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    await tester.drag(orbit, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(HomeKey.transitOrbitViewDetail(transits[2].id)),
+      findsOneWidget,
+    );
+
+    // As after an astrology-mode change: the same window, freshly worded.
+    repository.upcoming = transits.reversed.toList();
+    unawaited(cubit.load());
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(HomeKey.transitOrbitViewDetail(transits.last.id)),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  group('asking from a transit', () {
+    testWidgets('about the whole transit opens the draft on its suggested '
+        'question', (tester) async {
+      final drafts = <ConversationDraftArgs>[];
+      await _pumpScreen(tester, repository, drafts: drafts);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(soonest.id)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(HomeKey.transitOrbitDetailAsk));
+      await tester.pumpAndSettle();
+
+      final args = drafts.single;
+      expect(args.question, soonest.chatQuestion);
+      expect(args.quote, isNull);
+      final transit = args.transit!;
+      expect(transit.eventId, soonest.id);
+      expect(transit.title, soonest.title);
+      expect(transit.planet, soonest.planet);
+      expect(transit.occursAt, soonest.occursAt);
+      expect(transit.description, soonest.description);
+      expect(transit.astroNote, soonest.astroNote);
+      expect(transit.entryAt, soonest.entryAt);
+      expect(transit.exitAt, soonest.exitAt);
+    });
+
+    testWidgets('from the orbit\'s own link opens the draft on its suggested '
+        'question, without the detail', (tester) async {
+      final drafts = <ConversationDraftArgs>[];
+      await _pumpScreen(tester, repository, drafts: drafts);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(HomeKey.transitOrbitAsk(soonest.id)));
+      await tester.pumpAndSettle();
+
+      expect(drafts, hasLength(1));
+      expect(
+        find.byKey(HomeKey.transitOrbitDetail, skipOffstage: false),
+        findsNothing,
+        reason: 'the link asks straight away, as the detail\'s button does',
+      );
+      final args = drafts.single;
+      expect(args.question, soonest.chatQuestion);
+      expect(args.quote, isNull);
+      expect(
+        args.transit,
+        ConversationTransit(
+          eventId: soonest.id,
+          title: soonest.title!,
+          planet: soonest.planet,
+          occursAt: soonest.occursAt,
+          description: soonest.description,
+          astroNote: soonest.astroNote,
+          entryAt: soonest.entryAt,
+          exitAt: soonest.exitAt,
+        ),
+      );
+    });
+
+    testWidgets('about a selected passage quotes it without a suggested '
+        'question', (tester) async {
+      final drafts = <ConversationDraftArgs>[];
+      await _pumpScreen(tester, repository, drafts: drafts);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(soonest.id)));
+      await tester.pumpAndSettle();
+      await tester.longPressAt(
+        tester.getTopLeft(find.byKey(HomeKey.transitOrbitDetailDescription)) +
+            const Offset(12, 8),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(HomeKey.transitOrbitDetailSelectionAsk));
+      await tester.pumpAndSettle();
+
+      final args = drafts.single;
+      expect(args.quote, 'The');
+      expect(args.question, isNull);
+      expect(args.transit?.eventId, soonest.id);
+      expect(args.transit?.astroNote, soonest.astroNote);
+    });
+  });
+}
+
+const _draftKey = ValueKey<String>('test.conversationDraft');
+
+/// Mounts the Home orbit under a router that records each draft it is asked
+/// to open, with the transits read from [repository].
+Future<HomeUpcomingTransitsCubit> _pumpScreen(
+  WidgetTester tester,
+  FakeTransitRepository repository, {
+  List<ConversationDraftArgs>? drafts,
+  Locale locale = const Locale('en'),
+}) async {
+  tester.view
+    ..physicalSize = const Size(390, 844)
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+
+  final cubit = HomeUpcomingTransitsCubit(repository)..load();
+  addTearDown(cubit.close);
+  final router = GoRouter(
+    initialLocation: Routes.home,
+    routes: [
+      GoRoute(
+        path: Routes.home,
+        builder: (context, state) =>
+            const Scaffold(body: HomeTransitOrbitScreen()),
+      ),
+      GoRoute(
+        path: Routes.conversationDraft,
+        builder: (context, state) {
+          drafts?.add(state.extra! as ConversationDraftArgs);
+          return const Scaffold(key: _draftKey);
+        },
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
+
+  await tester.pumpWidget(
+    ScreenUtilPlusInit(
+      designSize: const Size(390, 844),
+      builder: (context, _) => MaterialApp.router(
+        theme: AppTheme.western,
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+        builder: (context, child) => MultiBlocProvider(
+          providers: [
+            BlocProvider<AuthBloc>(create: (_) => TestAuthBloc()),
+            BlocProvider<NotificationBadgeCubit>(
+              create: (_) =>
+                  NotificationBadgeCubit(InertNotificationRepository()),
+            ),
+            BlocProvider<HomeUpcomingTransitsCubit>.value(value: cubit),
+          ],
+          child: child ?? const SizedBox.shrink(),
+        ),
+      ),
+    ),
+  );
+  return cubit;
+}
