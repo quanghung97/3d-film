@@ -39,9 +39,11 @@ class JournalListContent extends StatelessWidget {
       child: ListView.separated(
         key: NavJournalKey.listScrollable,
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.symmetric(vertical: 12.h),
+        // Figma `2174:26499` spaces the entries, and the button after them,
+        // 24pt apart.
+        padding: EdgeInsets.only(bottom: 24.h),
         itemCount: entries.length + (footer == null ? 0 : 1),
-        separatorBuilder: (_, _) => SizedBox(height: 16.h),
+        separatorBuilder: (_, _) => SizedBox(height: 24.h),
         itemBuilder: (context, index) {
           if (index == entries.length) return footer!;
           final entry = entries[index];

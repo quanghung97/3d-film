@@ -37,6 +37,7 @@ class AppSegmentedTabs extends StatelessWidget {
     required this.onChanged,
     this.scrollable = false,
     this.isTransparent = false,
+    this.itemPadding,
     super.key,
   });
 
@@ -48,6 +49,9 @@ class AppSegmentedTabs extends StatelessWidget {
   final bool scrollable;
 
   final bool isTransparent;
+
+  /// Padding inside each tab; 16pt across and 8pt down when null.
+  final EdgeInsetsGeometry? itemPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -78,6 +82,7 @@ class AppSegmentedTabs extends StatelessWidget {
                       onTap: () => onChanged(index),
                       needPro: items[index].needPro,
                       isExpanded: items[index].isExpanded,
+                      padding: itemPadding,
                     ),
                     if (index < items.length - 1)
                       Container(
@@ -107,6 +112,7 @@ class AppSegmentedTabs extends StatelessWidget {
                       onTap: () => onChanged(index),
                       needPro: items[index].needPro,
                       isExpanded: items[index].isExpanded,
+                      padding: itemPadding,
                     ),
                   ),
                   if (index < items.length - 1)
@@ -136,9 +142,11 @@ class _AppSegmentedTab extends StatelessWidget {
     required this.onTap,
     required this.needPro,
     required this.isExpanded,
+    this.padding,
     super.key,
   });
 
+  final EdgeInsetsGeometry? padding;
   final String label;
   final bool isActive;
   final VoidCallback onTap;
@@ -166,7 +174,9 @@ class _AppSegmentedTab extends StatelessWidget {
                     : const SizedBox.shrink(),
               ),
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                padding:
+                    padding ??
+                    EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [

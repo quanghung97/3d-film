@@ -2,15 +2,54 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/common/widgets/app_calendar_month/widgets/app_calendar_day_cell.dart';
+import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 
 Widget _wrap(Widget child) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
-  builder: (context, _) =>
-      MaterialApp(theme: AppTheme.western, home: Scaffold(body: child)),
+  builder: (context, _) => MaterialApp(
+    theme: AppTheme.western,
+    home: Scaffold(body: child),
+  ),
 );
 
 void main() {
+  testWidgets('a picked day fills a 32pt circle with the cream gradient', (
+    tester,
+  ) async {
+    // Figma `calendar-type` selected (`363:12257`) on the Calendar tab.
+    tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _wrap(
+        const Center(
+          child: AppCalendarDayCell(
+            key: ValueKey('cell'),
+            day: 14,
+            isCurrentMonth: true,
+            isToday: false,
+            isSelected: true,
+            hasJournal: false,
+            journalSelectedItemKey: ValueKey('selected'),
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      tester.getSize(find.byKey(const ValueKey('cell'))),
+      const Size(32, 32),
+    );
+    final fill = tester.widget<Positioned>(
+      find.byKey(const ValueKey('selected')),
+    );
+    final decoration = (fill.child as DecoratedBox).decoration as BoxDecoration;
+    expect(decoration.shape, BoxShape.circle);
+    expect(decoration.gradient, AppGradients.subtleCardBorder);
+  });
+
   testWidgets('renders the day-of-month number', (tester) async {
     await tester.pumpWidget(
       _wrap(
@@ -46,9 +85,7 @@ void main() {
     expect(find.byKey(const ValueKey('star')), findsOneWidget);
   });
 
-  testWidgets('hides the star marker when hasJournal is false', (
-    tester,
-  ) async {
+  testWidgets('hides the star marker when hasJournal is false', (tester) async {
     await tester.pumpWidget(
       _wrap(
         const AppCalendarDayCell(

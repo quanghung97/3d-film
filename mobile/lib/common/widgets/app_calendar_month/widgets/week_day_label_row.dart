@@ -34,7 +34,7 @@ class WeekDayLabelRow extends StatelessWidget {
                 label,
                 textAlign: TextAlign.center,
                 style: context.textTheme.body.text5Intrinsic128.semibold
-                    .copyWith(color: colors.text.darkBlue.primary),
+                    .copyWith(color: colors.text.base.whiteSecondary),
               ),
             ),
           ),

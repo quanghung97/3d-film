@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
+import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 
@@ -57,72 +57,62 @@ class AppCalendarDayCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final textColor = isCurrentMonth
+    final textColor = isSelected
         ? colors.text.darkBlue.primary
-        : colors.text.darkBlue.primary.withValues(alpha: 0.5);
+        : isCurrentMonth
+        ? colors.text.base.white
+        : colors.text.base.whiteSecondary;
 
+    // Figma `calendar-type` (`363:12256`): a 32pt cell on the night sky.
+    // Today's ornate frame and the journal star overhang it on purpose.
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.lg),
+      customBorder: const CircleBorder(),
       child: SizedBox(
-        width: 40.w,
-        height: 40.w,
+        width: 32.r,
+        height: 32.r,
         child: Stack(
           alignment: Alignment.center,
           clipBehavior: Clip.none,
           children: [
             if (isSelected)
-              Positioned(
+              Positioned.fill(
                 key: journalSelectedItemKey,
-                top: -5.h,
-                left: -3.w,
-                right: -3.w,
-                bottom: hasJournal ? 0 : 10.h,
-                child: Container(
+                child: const DecoratedBox(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.blueGrey.withValues(alpha: 0.5),
+                    gradient: AppGradients.subtleCardBorder,
                   ),
                 ),
               ),
             if (isToday)
               Positioned(
                 key: todayMarkerKey,
-                top: -10.h,
-                left: -10.w,
-                right: -10.w,
-                bottom: hasJournal ? -8.h : 4.h,
+                left: -1.r,
+                top: -5.r,
+                width: 34.r,
+                height: 43.r,
                 child: Assets.icons.iconJournalCalendarToday.image(
                   fit: BoxFit.contain,
                 ),
               ),
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  '$day',
-                  style: context.textTheme.body.text4Normal140.fontNormal
-                      .copyWith(color: textColor),
-                ),
-                // The box always reserves the marker's space so day numbers
-                // stay aligned whether or not the day has an entry, but the
-                // KEY goes on the star itself: a key on the reserved box is
-                // present even on days with no journal, which makes
-                // "no marker" untestable and misreports the day's state to
-                // anything selecting by key.
-                SizedBox(
-                  width: 12.w,
-                  height: 12.w,
-                  child: hasJournal
-                      ? Assets.icons.iconJournalCalendarStar.image(
-                          key: journalMarkerKey,
-                          fit: BoxFit.contain,
-                          color: Colors.white,
-                        )
-                      : null,
-                ),
-              ],
+            Text(
+              '$day',
+              style: context.textTheme.body.text4Normal140.fontNormal.copyWith(
+                color: textColor,
+              ),
             ),
+            if (hasJournal)
+              Positioned(
+                left: 8.r,
+                top: 23.r,
+                width: 17.r,
+                height: 17.r,
+                child: Assets.icons.iconJournalCalendarStar.image(
+                  key: journalMarkerKey,
+                  fit: BoxFit.contain,
+                ),
+              ),
           ],
         ),
       ),

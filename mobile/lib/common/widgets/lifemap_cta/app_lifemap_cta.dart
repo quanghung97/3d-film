@@ -9,7 +9,6 @@ import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 
-
 /// The life-map / rectification call-to-action card (Figma `lifemap-cta-vedic`
 /// and `western-mode`).
 ///

@@ -13,7 +13,11 @@ import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 /// sending forever, since the send endpoint remains authoritative anyway.
 class EntitlementGate extends StatefulWidget {
   /// Creates a gate that refreshes entitlement when it is first shown.
-  const EntitlementGate({required this.builder, this.alsoWaitFor = true, super.key});
+  const EntitlementGate({
+    required this.builder,
+    this.alsoWaitFor = true,
+    super.key,
+  });
 
   /// Builds the gated subtree. `isReady` is false while entitlement loads.
   final Widget Function(BuildContext context, bool isReady) builder;

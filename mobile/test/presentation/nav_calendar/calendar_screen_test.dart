@@ -103,6 +103,8 @@ void main() {
       find.byKey(CalendarKey.personalizedView),
       const Offset(0, -200),
     );
+    await tester.ensureVisible(askPriest);
+    await tester.pumpAndSettle();
     await tester.tap(askPriest);
     await tester.pumpAndSettle();
 

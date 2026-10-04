@@ -82,7 +82,6 @@ class AppBarWrapper extends StatelessWidget {
                       padding: EdgeInsets.only(left: hasLeading ? 44.w : 0),
                       child: _buildTitle(colors),
                     ),
-                    
             ),
           if (trailing != null)
             Positioned(

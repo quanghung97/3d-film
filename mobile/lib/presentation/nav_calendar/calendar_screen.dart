@@ -91,6 +91,13 @@ class CalendarScreen extends StatelessWidget {
                               isExpanded: true,
                             ),
                           ],
+                          // Figma `view-selector` is 52pt tall with 10pt inside
+                          // each tab, so "Personalized Calendar" fits without
+                          // an ellipsis.
+                          itemPadding: EdgeInsets.symmetric(
+                            horizontal: 10.w,
+                            vertical: 12.h,
+                          ),
                           selectedIndex: view.tab.index,
                           onChanged: (index) => context
                               .read<CalendarViewCubit>()
