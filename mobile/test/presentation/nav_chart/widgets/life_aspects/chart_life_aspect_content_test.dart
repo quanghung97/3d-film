@@ -82,7 +82,7 @@ void main() {
     final style = markdown.styleSheet!;
     final bodyStyle = markdown.style!;
     final colors = AppTheme.western.extension<AppColors>()!;
-    expect(markdown.textAlign, TextAlign.center);
+    expect(markdown.textAlign, TextAlign.start);
     expect(bodyStyle.color, colors.text.base.whiteSecondary);
     final heading = style.heading!.levelTextStyles![2]!;
     expect(heading.fontSize, greaterThan(bodyStyle.fontSize!));

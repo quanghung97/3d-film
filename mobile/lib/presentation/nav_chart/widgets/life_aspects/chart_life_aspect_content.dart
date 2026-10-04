@@ -45,7 +45,6 @@ class ChartLifeAspectContent extends StatelessWidget {
                   context,
                 )!.conversationDetailChartGuidanceLabel,
                 indicatorColor: context.appColors.text.base.whiteSecondary,
-                textAlign: TextAlign.center,
                 bodyStyle: _markdownBodyStyle(context),
                 styleSheet: _markdownStyle(context),
               );
