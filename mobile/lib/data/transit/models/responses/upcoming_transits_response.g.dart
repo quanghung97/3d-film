@@ -107,6 +107,7 @@ _UpcomingTransitMilestonesResponse _$UpcomingTransitMilestonesResponseFromJson(
   Map<String, dynamic> json,
 ) => _UpcomingTransitMilestonesResponse(
   entryAtUtc: json['entryAtUtc'] as String?,
+  exactAtUtc: json['exactAtUtc'] as String?,
   exitAtUtc: json['exitAtUtc'] as String?,
 );
 
@@ -114,5 +115,6 @@ Map<String, dynamic> _$UpcomingTransitMilestonesResponseToJson(
   _UpcomingTransitMilestonesResponse instance,
 ) => <String, dynamic>{
   'entryAtUtc': instance.entryAtUtc,
+  'exactAtUtc': instance.exactAtUtc,
   'exitAtUtc': instance.exitAtUtc,
 };

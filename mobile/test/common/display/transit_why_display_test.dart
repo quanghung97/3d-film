@@ -17,6 +17,54 @@ void main() {
     occupiedHouse: 12,
   );
 
+  test('derives unique periods from matches when dashaPeriods is absent', () {
+    const direct = TransitWhyMatch(
+      tier: TransitDashaTier.maha,
+      lord: AstrologyPlanet.saturn,
+      relation: TransitMatchRelation.direct,
+      planet: AstrologyPlanet.saturn,
+      sign: ZodiacSign.pisces,
+      house: 12,
+      governedHouses: [10, 11],
+      occupiedHouse: 12,
+    );
+    final why = TransitWhy(
+      mode: AstrologyMode.western,
+      matches: [
+        direct,
+        direct.copyWith(planet: AstrologyPlanet.sun),
+        direct.copyWith(
+          tier: TransitDashaTier.antar,
+          lord: AstrologyPlanet.mercury,
+          governedHouses: [3, 6],
+        ),
+      ],
+    );
+
+    expect(why.periodsForDisplay, hasLength(2));
+    expect(why.periodsForDisplay.first, period);
+    expect(
+      why.periodsForDisplay.last.description(en, why.mode),
+      'Sub-period: Mercury · governs houses 3, 6 · natal placement: house 12',
+    );
+  });
+
+  test(
+    'keeps all supplied periods, including a minor period without a match',
+    () {
+      const minor = TransitDashaPeriod(
+        tier: TransitDashaTier.praty,
+        lord: AstrologyPlanet.rahu,
+        occupiedHouse: 5,
+      );
+      const why = TransitWhy(
+        mode: AstrologyMode.western,
+        dashaPeriods: [period, minor],
+      );
+      expect(why.periodsForDisplay, [period, minor]);
+    },
+  );
+
   test('renders the Western period and its natal houses', () {
     expect(
       period.description(en, AstrologyMode.western),

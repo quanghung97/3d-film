@@ -87,8 +87,7 @@ abstract class UpcomingTransitCardResponse with _$UpcomingTransitCardResponse {
       _$UpcomingTransitCardResponseFromJson(json);
 }
 
-/// Wire shape of a card's `milestones`; `exactAtUtc` and
-/// `earlierMilestoneMissing` are not modelled.
+/// Wire shape of a card's `milestones`; `earlierMilestoneMissing` is unused.
 @freezed
 abstract class UpcomingTransitMilestonesResponse
     with _$UpcomingTransitMilestonesResponse {
@@ -96,6 +95,10 @@ abstract class UpcomingTransitMilestonesResponse
     /// When the transit comes into range under `entryAtUtc`, as an ISO-8601
     /// UTC timestamp; null when the partner has no entry time.
     String? entryAtUtc,
+
+    /// When the transit is exact under `exactAtUtc`, as an ISO-8601 UTC
+    /// timestamp; null when the partner has no exact time.
+    String? exactAtUtc,
 
     /// When the transit leaves range under `exitAtUtc`, as an ISO-8601 UTC
     /// timestamp; null when the partner has no exit time.
@@ -138,6 +141,9 @@ extension UpcomingTransitCardResponseMapping on UpcomingTransitCardResponse {
     entryAt: milestones.entryAtUtc.isNullOrBlank
         ? null
         : DateTime.parse(milestones.entryAtUtc!).toLocal(),
+    exactAt: milestones.exactAtUtc.isNullOrBlank
+        ? null
+        : DateTime.parse(milestones.exactAtUtc!).toLocal(),
     exitAt: milestones.exitAtUtc.isNullOrBlank
         ? null
         : DateTime.parse(milestones.exitAtUtc!).toLocal(),

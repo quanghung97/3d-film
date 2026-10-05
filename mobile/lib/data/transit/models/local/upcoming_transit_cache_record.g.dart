@@ -43,6 +43,9 @@ _CachedUpcomingTransit _$CachedUpcomingTransitFromJson(
   entryAt: json['entryAt'] == null
       ? null
       : DateTime.parse(json['entryAt'] as String),
+  exactAt: json['exactAt'] == null
+      ? null
+      : DateTime.parse(json['exactAt'] as String),
   exitAt: json['exitAt'] == null
       ? null
       : DateTime.parse(json['exitAt'] as String),
@@ -63,6 +66,7 @@ Map<String, dynamic> _$CachedUpcomingTransitToJson(
   'why': instance.why,
   'chatQuestion': instance.chatQuestion,
   'entryAt': instance.entryAt?.toIso8601String(),
+  'exactAt': instance.exactAt?.toIso8601String(),
   'exitAt': instance.exitAt?.toIso8601String(),
 };
 

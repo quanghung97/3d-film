@@ -176,6 +176,30 @@ abstract class AppLocalizations {
   /// **'Ask about this transit'**
   String get homeTransitOrbitAsk;
 
+  /// Home transit detail house label
+  ///
+  /// In en, this message translates to:
+  /// **'House {house}'**
+  String homeTransitHouseLabel(int house);
+
+  /// Home transit detail milestone label
+  ///
+  /// In en, this message translates to:
+  /// **'ENTRY'**
+  String get homeTransitMilestoneEntry;
+
+  /// Home transit detail milestone label
+  ///
+  /// In en, this message translates to:
+  /// **'EXACT'**
+  String get homeTransitMilestoneExact;
+
+  /// Home transit detail milestone label
+  ///
+  /// In en, this message translates to:
+  /// **'EXIT'**
+  String get homeTransitMilestoneExit;
+
   /// Home transit detail structured chart connection: Header
   ///
   /// In en, this message translates to:

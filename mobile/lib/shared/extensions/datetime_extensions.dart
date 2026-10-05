@@ -45,6 +45,11 @@ extension DateTimeX on DateTime {
   String toLocalizedDateTime({required Locale locale}) =>
       DateFormat.MMMd(locale.toString()).add_jm().format(toLocal());
 
+  /// Full milestone date and time, including its year in the chosen locale.
+  String toLocalizedMilestone({required Locale locale}) =>
+      '${DateFormat.yMMMd(locale.toString()).format(toLocal())}, '
+      '${toLocalizedTime(locale: locale)}';
+
   /// Localized abbreviated month, capitalized because it stands alone as a
   /// line: `"Mar"` (`en`), `"Tháng 3"` (`vi`).
   String toShortMonthLabel(Locale locale) =>

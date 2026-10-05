@@ -63,6 +63,28 @@ void main() {
     expect((cards.single as Map<String, dynamic>)['why'], expectedWhy);
   });
 
+  test('retains the exact milestone supplied by the backend', () {
+    final card = FakeTransitApi.upcomingCardJson();
+    (card['milestones'] as Map<String, dynamic>)['exactAtUtc'] =
+        '2026-11-27T07:00:00.000Z';
+    final response = UpcomingTransitsResponse.fromJson({
+      'cards': [card],
+    });
+    final encoded =
+        jsonDecode(jsonEncode(response.toJson())) as Map<String, dynamic>;
+    final encodedCard =
+        (encoded['cards'] as List<dynamic>).single as Map<String, dynamic>;
+
+    expect(
+      (encodedCard['milestones'] as Map<String, dynamic>)['exactAtUtc'],
+      '2026-11-27T07:00:00.000Z',
+    );
+    expect(
+      response.toEntities().single.exactAt,
+      DateTime.utc(2026, 11, 27, 7).toLocal(),
+    );
+  });
+
   test('maps the new partner card without top-level planet or sign', () {
     final card =
         jsonDecode(
@@ -121,7 +143,11 @@ void main() {
       why['matches'] = <Object?>[];
       final periods = why['dashaPeriods'] as List<dynamic>;
       (periods.first as Map<String, dynamic>).remove('occupiedHouse');
-      card['milestones'] = {'entryAtUtc': '', 'exitAtUtc': ''};
+      card['milestones'] = {
+        'entryAtUtc': '',
+        'exactAtUtc': '',
+        'exitAtUtc': '',
+      };
 
       final event = map([card]).single;
 
@@ -129,6 +155,7 @@ void main() {
       expect(event.why!.primaryMatch, isNull);
       expect(event.why!.dashaPeriods.first.occupiedHouse, isNull);
       expect(event.entryAt, isNull);
+      expect(event.exactAt, isNull);
       expect(event.exitAt, isNull);
     },
   );

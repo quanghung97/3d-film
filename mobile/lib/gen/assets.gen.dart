@@ -745,6 +745,11 @@ class $AssetsImagesTransitOrbitGen {
   AssetGenImage get backgroundPlanet =>
       const AssetGenImage('assets/images/transit_orbit/background_planet.webp');
 
+  /// File path: assets/images/transit_orbit/image_transit_chart_star.png
+  AssetGenImage get imageTransitChartStar => const AssetGenImage(
+    'assets/images/transit_orbit/image_transit_chart_star.png',
+  );
+
   /// File path: assets/images/transit_orbit/planet_jupiter.webp
   AssetGenImage get planetJupiter =>
       const AssetGenImage('assets/images/transit_orbit/planet_jupiter.webp');
@@ -785,6 +790,7 @@ class $AssetsImagesTransitOrbitGen {
   List<AssetGenImage> get values => [
     backgroundMoon,
     backgroundPlanet,
+    imageTransitChartStar,
     planetJupiter,
     planetKetu,
     planetMars,

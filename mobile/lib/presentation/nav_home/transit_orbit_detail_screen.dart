@@ -8,7 +8,6 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/display/transit_event_display.dart';
 import 'package:lifelight/common/widgets/app_back_button.dart';
 import 'package:lifelight/common/widgets/app_selection_toolbar.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_theme_assets.dart';
@@ -18,8 +17,11 @@ import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_chart_connection.dart';
+import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_ask_section.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_date_label.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_hero.dart';
+import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_house_themes.dart';
+import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_milestones.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_planet_art.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 import 'package:lifelight_markdown/lifelight_markdown.dart';
@@ -41,7 +43,7 @@ class TransitOrbitDetailScreen extends StatelessWidget {
 
   final TransitEvent event;
 
-  /// Runs on "Ask about this transit"; null disables the button.
+  /// Runs on the suggested question; null disables its action.
   final VoidCallback? onAsk;
 
   /// Runs with the selected passage on the selection toolbar's "Ask the
@@ -52,18 +54,24 @@ class TransitOrbitDetailScreen extends StatelessWidget {
   final DateTime Function()? clock;
 
   /// A route that fades the detail in over the orbit, timed so the shared
-  /// elements land as it finishes.
+  /// elements land as it finishes. [eventUpdates] refreshes the opened card
+  /// when Home finishes revalidating its cached list.
   static Route<void> route(
     TransitEvent event, {
+    Stream<TransitEvent>? eventUpdates,
     VoidCallback? onAsk,
     ValueChanged<String>? onAskAboutSelection,
   }) => PageRouteBuilder<void>(
     transitionDuration: const Duration(milliseconds: 500),
     reverseTransitionDuration: const Duration(milliseconds: 400),
-    pageBuilder: (_, _, _) => TransitOrbitDetailScreen(
-      event: event,
-      onAsk: onAsk,
-      onAskAboutSelection: onAskAboutSelection,
+    pageBuilder: (_, _, _) => StreamBuilder<TransitEvent>(
+      stream: eventUpdates,
+      initialData: event,
+      builder: (context, snapshot) => TransitOrbitDetailScreen(
+        event: snapshot.data ?? event,
+        onAsk: onAsk,
+        onAskAboutSelection: onAskAboutSelection,
+      ),
     ),
     transitionsBuilder: (_, animation, _, child) => FadeTransition(
       opacity: CurvedAnimation(parent: animation, curve: Curves.easeInOut),
@@ -113,36 +121,36 @@ class TransitOrbitDetailScreen extends StatelessWidget {
                     ),
                   ),
                   Expanded(
-                    child: Padding(
+                    child: SingleChildScrollView(
+                      key: HomeKey.transitOrbitDetailScrollable,
                       padding: EdgeInsets.fromLTRB(24.r, 48.r, 24.r, 32.r),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           //* Date Section: when the transit happens, and a
                           //* countdown to it.
-                          _DateChip(event: event),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: _DateChip(event: event),
+                          ),
                           SizedBox(height: 12.r),
                           _Countdown(
                             occursAt: event.occursAt,
                             clock: clock ?? DateTime.now,
                           ),
-                          SizedBox(height: 12.r),
+                          SizedBox(height: 24.r),
                           //* Reading Section: the headline over the full
                           //* reading, selectable and scrolling when long.
-                          Expanded(
-                            child: _SelectableReading(
-                              event: event,
-                              onAskAboutSelection: onAskAboutSelection,
-                            ),
+                          _SelectableReading(
+                            event: event,
+                            onAskAboutSelection: onAskAboutSelection,
                           ),
-                          SizedBox(height: 12.r),
-                          //* Ask Section: start a conversation about this
-                          //* transit.
-                          AppButton(
-                            buttonKey: HomeKey.transitOrbitDetailAsk,
-                            label: l10n.homeTransitOrbitAsk,
-                            variant: AppButtonVariant.secondary,
-                            onPressed: onAsk,
+                          SizedBox(height: 24.r),
+                          TransitOrbitMilestones(event: event),
+                          SizedBox(height: 24.r),
+                          TransitOrbitAskSection(
+                            question: event.chatQuestion,
+                            onAsk: onAsk,
                           ),
                         ],
                       ),
@@ -163,8 +171,8 @@ class TransitOrbitDetailScreen extends StatelessWidget {
 class _DetailSky extends StatelessWidget {
   const _DetailSky();
 
-  static const _frame = Size(390, 1251);
-  static const _sky = Rect.fromLTWH(-124, 163, 638, 1104);
+  static const _frame = Size(390, 1607);
+  static const _sky = Rect.fromLTWH(-268, 0, 928, 1607);
 
   @override
   Widget build(BuildContext context) {
@@ -458,90 +466,82 @@ class _SelectableReadingState extends State<_SelectableReading> {
             style: body.text2Intrinsic.copyWith(color: colors.text.base.white),
           ),
         ),
-        SizedBox(height: 12.r),
-        Expanded(
-          child: SingleChildScrollView(
-            key: HomeKey.transitOrbitDetailScrollable,
-            child: description == null && !hasAstroNote && event.why == null
-                ? const SizedBox.shrink()
-                : Theme(
-                    // The selection handles and cursor take the app's yellow
-                    // (the selected bottom-nav label's colour) rather than
-                    // the seeded scheme's primary. A nested Theme reuses the
-                    // ancestor CupertinoTheme, so iOS handles are set on
-                    // their own CupertinoTheme.
-                    data: _selectionTheme(
-                      Theme.of(context),
-                      colors.action.primary,
-                    ),
-                    child: CupertinoTheme(
-                      data: CupertinoTheme.of(
-                        context,
-                      ).copyWith(selectionHandleColor: colors.action.primary),
-                      child: DefaultSelectionStyle(
-                        selectionColor: colors.input.disabledBackground,
-                        cursorColor: colors.action.primary,
-                        child: SelectionArea(
-                          onSelectionChanged: (content) =>
-                              _selection = content?.plainText ?? '',
-                          contextMenuBuilder: _buildMenu,
-                          child: CompositedTransformTarget(
-                            key: _readingKey,
-                            link: _readingLink,
-                            child: Hero(
-                              tag: TransitOrbitHero.description(event.id),
-                              flightShuttleBuilder:
-                                  TransitOrbitHero.morphShuttle,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  if (description != null)
-                                    LifelightMarkdown(
-                                      description,
-                                      key:
-                                          HomeKey.transitOrbitDetailDescription,
-                                      style: body.text4Normal140.copyWith(
-                                        color: colors.text.base.white,
-                                      ),
-                                    ),
-                                  if (hasAstroNote) ...[
-                                    if (description != null)
-                                      SizedBox(height: 12.r),
-                                    //* Astro Note Section: the personal reading's meaning.
-                                    Text(
-                                      l10n.homeTransitOrbitDetailAstroNoteTitle,
-                                      key: HomeKey
-                                          .transitOrbitDetailAstroNoteTitle,
-                                      style: body.text4Intrinsic.semibold
-                                          .copyWith(
-                                            color: colors.text.base.white,
-                                          ),
-                                    ),
-                                    SizedBox(height: 4.r),
-                                    LifelightMarkdown(
-                                      astroNote,
-                                      key: HomeKey.transitOrbitDetailAstroNote,
-                                      style: body.text4Normal140.italic
-                                          .copyWith(
-                                            color: colors.text.base.white,
-                                          ),
-                                    ),
-                                  ],
-                                  if (event.why case final why?) ...[
-                                    SizedBox(height: 12.r),
-                                    //* Chart Connection Section: structured links from why.
-                                    TransitOrbitChartConnection(why: why),
-                                  ],
-                                ],
+        SizedBox(height: 24.r),
+        if (description != null || hasAstroNote || event.why != null)
+          Theme(
+            // The selection handles and cursor take the app's yellow
+            // (the selected bottom-nav label's colour) rather than
+            // the seeded scheme's primary. A nested Theme reuses the
+            // ancestor CupertinoTheme, so iOS handles are set on
+            // their own CupertinoTheme.
+            data: _selectionTheme(Theme.of(context), colors.action.primary),
+            child: CupertinoTheme(
+              data: CupertinoTheme.of(
+                context,
+              ).copyWith(selectionHandleColor: colors.action.primary),
+              child: DefaultSelectionStyle(
+                selectionColor: colors.input.disabledBackground,
+                cursorColor: colors.action.primary,
+                child: SelectionArea(
+                  onSelectionChanged: (content) =>
+                      _selection = content?.plainText ?? '',
+                  contextMenuBuilder: _buildMenu,
+                  child: CompositedTransformTarget(
+                    key: _readingKey,
+                    link: _readingLink,
+                    child: Hero(
+                      tag: TransitOrbitHero.description(event.id),
+                      flightShuttleBuilder: TransitOrbitHero.morphShuttle,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (description != null)
+                            LifelightMarkdown(
+                              description,
+                              key: HomeKey.transitOrbitDetailDescription,
+                              style: body.text4Normal140.copyWith(
+                                color: colors.text.base.white,
                               ),
                             ),
-                          ),
-                        ),
+                          if (hasAstroNote) ...[
+                            if (description != null) SizedBox(height: 24.r),
+                            //* Astro Note Section: the personal reading's meaning.
+                            Text(
+                              l10n.homeTransitOrbitDetailAstroNoteTitle,
+                              key: HomeKey.transitOrbitDetailAstroNoteTitle,
+                              style: body.text4Intrinsic.semibold.copyWith(
+                                color: colors.text.base.white,
+                              ),
+                            ),
+                            SizedBox(height: 4.r),
+                            LifelightMarkdown(
+                              astroNote,
+                              key: HomeKey.transitOrbitDetailAstroNote,
+                              style: body.text4Normal140.italic.copyWith(
+                                color: colors.text.base.white,
+                              ),
+                            ),
+                          ],
+                          if (event.why case final why?) ...[
+                            SizedBox(height: 24.r),
+                            //* Chart Connection Section: structured links from why.
+                            TransitOrbitChartConnection(why: why),
+                            if (why.houseThemes.isNotEmpty) ...[
+                              SizedBox(height: 24.r),
+                              TransitOrbitHouseThemes(
+                                key: HomeKey.transitOrbitDetailChartHouseThemes,
+                                themes: why.houseThemes,
+                              ),
+                            ],
+                          ],
+                        ],
                       ),
                     ),
                   ),
+                ),
+              ),
+            ),
           ),
-        ),
       ],
     );
   }

@@ -54,6 +54,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTransitOrbitAsk => 'Ask about this transit';
 
   @override
+  String homeTransitHouseLabel(int house) {
+    return 'House $house';
+  }
+
+  @override
+  String get homeTransitMilestoneEntry => 'ENTRY';
+
+  @override
+  String get homeTransitMilestoneExact => 'EXACT';
+
+  @override
+  String get homeTransitMilestoneExit => 'EXIT';
+
+  @override
   String homeTransitChartHeader(String mode) {
     String _temp0 = intl.Intl.selectLogic(mode, {
       'vedic': 'Vedic chart',

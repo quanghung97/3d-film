@@ -79,12 +79,28 @@ class HomeTransitOrbitScreen extends StatelessWidget {
   /// Opens the transit's detail over the orbit, where the user can ask about
   /// the whole transit or about a passage selected in it.
   void _onViewDetail(BuildContext context, TransitEvent event) {
+    final cubit = context.read<HomeUpcomingTransitsCubit>();
+    TransitEvent current() => switch (cubit.state) {
+      HomeUpcomingTransitsSuccess(:final transits) => transits.firstWhere(
+        (transit) => transit.id == event.id,
+        orElse: () => event,
+      ),
+      _ => event,
+    };
     Navigator.of(context).push(
       TransitOrbitDetailScreen.route(
-        event,
-        onAsk: () => _ask(context, event),
+        current(),
+        eventUpdates: cubit.stream.expand(
+          (state) => switch (state) {
+            HomeUpcomingTransitsSuccess(:final transits) => transits.where(
+              (transit) => transit.id == event.id,
+            ),
+            _ => const <TransitEvent>[],
+          },
+        ),
+        onAsk: () => _ask(context, current()),
         onAskAboutSelection: (selection) =>
-            _ask(context, event, quote: selection),
+            _ask(context, current(), quote: selection),
       ),
     );
   }

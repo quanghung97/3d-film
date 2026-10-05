@@ -71,6 +71,10 @@ abstract class CachedUpcomingTransit with _$CachedUpcomingTransit {
     /// null when unknown.
     DateTime? entryAt,
 
+    /// When the transit is exact under `exactAt`, as ISO-8601 UTC; null
+    /// when unknown or absent from older records.
+    DateTime? exactAt,
+
     /// When the transit leaves range under `exitAt`, as ISO-8601 UTC; null
     /// when unknown.
     DateTime? exitAt,
@@ -95,6 +99,7 @@ extension TransitEventCacheMapping on TransitEvent {
     why: why?.toResponse(),
     chatQuestion: chatQuestion,
     entryAt: entryAt?.toUtc(),
+    exactAt: exactAt?.toUtc(),
     exitAt: exitAt?.toUtc(),
   );
 }
@@ -115,6 +120,7 @@ extension CachedUpcomingTransitMapping on CachedUpcomingTransit {
     why: why?.toEntity(),
     chatQuestion: chatQuestion,
     entryAt: entryAt?.toLocal(),
+    exactAt: exactAt?.toLocal(),
     exitAt: exitAt?.toLocal(),
   );
 }

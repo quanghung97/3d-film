@@ -106,6 +106,10 @@ abstract class TransitEvent with _$TransitEvent {
     /// the card has no entry milestone.
     DateTime? entryAt,
 
+    /// When the transit is exact, in device-local time; null when the card
+    /// has no exact milestone.
+    DateTime? exactAt,
+
     /// When the transit leaves range, in device-local time; null when the
     /// card has no exit milestone.
     DateTime? exitAt,

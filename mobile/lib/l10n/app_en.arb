@@ -57,6 +57,14 @@
   "@homeTransitOrbitAsk": {
     "description": "Underlined link under the focused transit on the Home orbit that starts a question about it"
   },
+  "homeTransitHouseLabel": "House {house}",
+  "@homeTransitHouseLabel": {"description": "Home transit detail house label", "placeholders": {"house": {"type": "int"}}},
+  "homeTransitMilestoneEntry": "ENTRY",
+  "@homeTransitMilestoneEntry": {"description": "Home transit detail milestone label"},
+  "homeTransitMilestoneExact": "EXACT",
+  "@homeTransitMilestoneExact": {"description": "Home transit detail milestone label"},
+  "homeTransitMilestoneExit": "EXIT",
+  "@homeTransitMilestoneExit": {"description": "Home transit detail milestone label"},
   "homeTransitChartHeader": "Chart connection · {mode, select, vedic {Vedic chart} other {Western chart}}",
   "@homeTransitChartHeader": {"description": "Home transit detail structured chart connection: Header", "placeholders": {"mode": {"type": "String"}}},
   "homeTransitChartFact": "{planet} in {sign}, linked to house {house} through {source, select, aspect {aspect} ingress {event} event {event} other {{source}}}.",

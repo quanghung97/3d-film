@@ -54,6 +54,20 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeTransitOrbitAsk => 'Hỏi về vận trình này';
 
   @override
+  String homeTransitHouseLabel(int house) {
+    return 'Nhà $house';
+  }
+
+  @override
+  String get homeTransitMilestoneEntry => 'BẮT ĐẦU';
+
+  @override
+  String get homeTransitMilestoneExact => 'CHÍNH XÁC';
+
+  @override
+  String get homeTransitMilestoneExit => 'KẾT THÚC';
+
+  @override
   String homeTransitChartHeader(String mode) {
     String _temp0 = intl.Intl.selectLogic(mode, {
       'vedic': 'Lá số Vệ Đà',

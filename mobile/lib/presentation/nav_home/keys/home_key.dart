@@ -235,7 +235,24 @@ abstract final class HomeKey {
     'home.transitOrbitDetailChartHouseThemes',
   );
 
-  /// The detail's "Ask about this transit" button.
+  /// The detail's entry, exact and exit milestone boxes.
+  static const transitOrbitDetailEntry = ValueKey<String>(
+    'home.transitOrbitDetailEntry',
+  );
+  static const transitOrbitDetailExact = ValueKey<String>(
+    'home.transitOrbitDetailExact',
+  );
+  static const transitOrbitDetailExit = ValueKey<String>(
+    'home.transitOrbitDetailExit',
+  );
+  static const transitOrbitDetailAskTitle = ValueKey<String>(
+    'home.transitOrbitDetailAskTitle',
+  );
+  static const transitOrbitDetailAskQuestion = ValueKey<String>(
+    'home.transitOrbitDetailAskQuestion',
+  );
+
+  /// The detail's suggested-question action.
   static const transitOrbitDetailAsk = ValueKey<String>(
     'home.transitOrbitDetailAsk',
   );

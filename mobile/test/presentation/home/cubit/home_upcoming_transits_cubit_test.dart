@@ -5,6 +5,7 @@ import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
+import 'package:lifelight/domain/transit/entities/transit_why.dart';
 import 'package:lifelight/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
 
 import '../../../support/fake_transit_repository.dart';
@@ -98,6 +99,28 @@ void main() {
   });
 
   group('with a cached list', () {
+    test('publishes chart connections added to the same cached card', () async {
+      final original = transits.first;
+      final updated = original.copyWith(
+        why: const TransitWhy(mode: AstrologyMode.western),
+      );
+      cacheFor(AstrologyMode.western, [original]);
+      repository.upcoming = [updated];
+      final cubit = build();
+      final states = record(cubit);
+
+      await load(cubit);
+
+      expect(states, [
+        HomeUpcomingTransitsState.success([original]),
+        HomeUpcomingTransitsState.success([updated]),
+      ]);
+      expect(
+        cache.entries[(_owner, AstrologyMode.western)]!.single.why,
+        updated.why,
+      );
+    });
+
     test('shows it at once, then the refreshed list', () async {
       cacheFor(AstrologyMode.western, cachedTransits);
       final gate = Completer<void>();

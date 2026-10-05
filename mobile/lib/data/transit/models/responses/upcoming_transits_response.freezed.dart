@@ -683,7 +683,9 @@ mixin _$UpcomingTransitMilestonesResponse {
 
 /// When the transit comes into range under `entryAtUtc`, as an ISO-8601
 /// UTC timestamp; null when the partner has no entry time.
- String? get entryAtUtc;/// When the transit leaves range under `exitAtUtc`, as an ISO-8601 UTC
+ String? get entryAtUtc;/// When the transit is exact under `exactAtUtc`, as an ISO-8601 UTC
+/// timestamp; null when the partner has no exact time.
+ String? get exactAtUtc;/// When the transit leaves range under `exitAtUtc`, as an ISO-8601 UTC
 /// timestamp; null when the partner has no exit time.
  String? get exitAtUtc;
 /// Create a copy of UpcomingTransitMilestonesResponse
@@ -699,20 +701,20 @@ $UpcomingTransitMilestonesResponseCopyWith<UpcomingTransitMilestonesResponse> ge
 @override
 bool operator ==(Object other) {
   final _this = this as UpcomingTransitMilestonesResponse;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpcomingTransitMilestonesResponse&&(identical(other.entryAtUtc, _this.entryAtUtc) || other.entryAtUtc == _this.entryAtUtc)&&(identical(other.exitAtUtc, _this.exitAtUtc) || other.exitAtUtc == _this.exitAtUtc));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpcomingTransitMilestonesResponse&&(identical(other.entryAtUtc, _this.entryAtUtc) || other.entryAtUtc == _this.entryAtUtc)&&(identical(other.exactAtUtc, _this.exactAtUtc) || other.exactAtUtc == _this.exactAtUtc)&&(identical(other.exitAtUtc, _this.exitAtUtc) || other.exitAtUtc == _this.exitAtUtc));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as UpcomingTransitMilestonesResponse;
-  return Object.hash(runtimeType,_this.entryAtUtc,_this.exitAtUtc);
+  return Object.hash(runtimeType,_this.entryAtUtc,_this.exactAtUtc,_this.exitAtUtc);
 }
 
 @override
 String toString() {
   final _this = this as UpcomingTransitMilestonesResponse;
-  return 'UpcomingTransitMilestonesResponse(entryAtUtc: ${_this.entryAtUtc}, exitAtUtc: ${_this.exitAtUtc})';
+  return 'UpcomingTransitMilestonesResponse(entryAtUtc: ${_this.entryAtUtc}, exactAtUtc: ${_this.exactAtUtc}, exitAtUtc: ${_this.exitAtUtc})';
 }
 
 
@@ -723,7 +725,7 @@ abstract mixin class $UpcomingTransitMilestonesResponseCopyWith<$Res>  {
   factory $UpcomingTransitMilestonesResponseCopyWith(UpcomingTransitMilestonesResponse value, $Res Function(UpcomingTransitMilestonesResponse) _then) = _$UpcomingTransitMilestonesResponseCopyWithImpl;
 @useResult
 $Res call({
- String? entryAtUtc, String? exitAtUtc
+ String? entryAtUtc, String? exactAtUtc, String? exitAtUtc
 });
 
 
@@ -740,9 +742,10 @@ class _$UpcomingTransitMilestonesResponseCopyWithImpl<$Res>
 
 /// Create a copy of UpcomingTransitMilestonesResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? entryAtUtc = freezed,Object? exitAtUtc = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? entryAtUtc = freezed,Object? exactAtUtc = freezed,Object? exitAtUtc = freezed,}) {
   return _then(UpcomingTransitMilestonesResponse(
 entryAtUtc: freezed == entryAtUtc ? _self.entryAtUtc : entryAtUtc // ignore: cast_nullable_to_non_nullable
+as String?,exactAtUtc: freezed == exactAtUtc ? _self.exactAtUtc : exactAtUtc // ignore: cast_nullable_to_non_nullable
 as String?,exitAtUtc: freezed == exitAtUtc ? _self.exitAtUtc : exitAtUtc // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
@@ -829,10 +832,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? entryAtUtc,  String? exitAtUtc)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? entryAtUtc,  String? exactAtUtc,  String? exitAtUtc)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UpcomingTransitMilestonesResponse() when $default != null:
-return $default(_that.entryAtUtc,_that.exitAtUtc);case _:
+return $default(_that.entryAtUtc,_that.exactAtUtc,_that.exitAtUtc);case _:
   return orElse();
 
 }
@@ -850,10 +853,10 @@ return $default(_that.entryAtUtc,_that.exitAtUtc);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? entryAtUtc,  String? exitAtUtc)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? entryAtUtc,  String? exactAtUtc,  String? exitAtUtc)  $default,) {final _that = this;
 switch (_that) {
 case _UpcomingTransitMilestonesResponse():
-return $default(_that.entryAtUtc,_that.exitAtUtc);case _:
+return $default(_that.entryAtUtc,_that.exactAtUtc,_that.exitAtUtc);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -870,10 +873,10 @@ return $default(_that.entryAtUtc,_that.exitAtUtc);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? entryAtUtc,  String? exitAtUtc)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? entryAtUtc,  String? exactAtUtc,  String? exitAtUtc)?  $default,) {final _that = this;
 switch (_that) {
 case _UpcomingTransitMilestonesResponse() when $default != null:
-return $default(_that.entryAtUtc,_that.exitAtUtc);case _:
+return $default(_that.entryAtUtc,_that.exactAtUtc,_that.exitAtUtc);case _:
   return null;
 
 }
@@ -885,12 +888,15 @@ return $default(_that.entryAtUtc,_that.exitAtUtc);case _:
 @JsonSerializable()
 
 class _UpcomingTransitMilestonesResponse implements UpcomingTransitMilestonesResponse {
-  const _UpcomingTransitMilestonesResponse({this.entryAtUtc, this.exitAtUtc});
+  const _UpcomingTransitMilestonesResponse({this.entryAtUtc, this.exactAtUtc, this.exitAtUtc});
   factory _UpcomingTransitMilestonesResponse.fromJson(Map<String, dynamic> json) => _$UpcomingTransitMilestonesResponseFromJson(json);
 
 /// When the transit comes into range under `entryAtUtc`, as an ISO-8601
 /// UTC timestamp; null when the partner has no entry time.
 @override final  String? entryAtUtc;
+/// When the transit is exact under `exactAtUtc`, as an ISO-8601 UTC
+/// timestamp; null when the partner has no exact time.
+@override final  String? exactAtUtc;
 /// When the transit leaves range under `exitAtUtc`, as an ISO-8601 UTC
 /// timestamp; null when the partner has no exit time.
 @override final  String? exitAtUtc;
@@ -908,18 +914,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpcomingTransitMilestonesResponse&&(identical(other.entryAtUtc, entryAtUtc) || other.entryAtUtc == entryAtUtc)&&(identical(other.exitAtUtc, exitAtUtc) || other.exitAtUtc == exitAtUtc));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpcomingTransitMilestonesResponse&&(identical(other.entryAtUtc, entryAtUtc) || other.entryAtUtc == entryAtUtc)&&(identical(other.exactAtUtc, exactAtUtc) || other.exactAtUtc == exactAtUtc)&&(identical(other.exitAtUtc, exitAtUtc) || other.exitAtUtc == exitAtUtc));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,entryAtUtc,exitAtUtc);
+    return Object.hash(runtimeType,entryAtUtc,exactAtUtc,exitAtUtc);
 }
 
 @override
 String toString() {
-    return 'UpcomingTransitMilestonesResponse(entryAtUtc: $entryAtUtc, exitAtUtc: $exitAtUtc)';
+    return 'UpcomingTransitMilestonesResponse(entryAtUtc: $entryAtUtc, exactAtUtc: $exactAtUtc, exitAtUtc: $exitAtUtc)';
 }
 
 
@@ -930,7 +936,7 @@ abstract mixin class _$UpcomingTransitMilestonesResponseCopyWith<$Res> implement
   factory _$UpcomingTransitMilestonesResponseCopyWith(_UpcomingTransitMilestonesResponse value, $Res Function(_UpcomingTransitMilestonesResponse) _then) = __$UpcomingTransitMilestonesResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String? entryAtUtc, String? exitAtUtc
+ String? entryAtUtc, String? exactAtUtc, String? exitAtUtc
 });
 
 
@@ -947,9 +953,10 @@ class __$UpcomingTransitMilestonesResponseCopyWithImpl<$Res>
 
 /// Create a copy of UpcomingTransitMilestonesResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? entryAtUtc = freezed,Object? exitAtUtc = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? entryAtUtc = freezed,Object? exactAtUtc = freezed,Object? exitAtUtc = freezed,}) {
   return _then(_UpcomingTransitMilestonesResponse(
 entryAtUtc: freezed == entryAtUtc ? _self.entryAtUtc : entryAtUtc // ignore: cast_nullable_to_non_nullable
+as String?,exactAtUtc: freezed == exactAtUtc ? _self.exactAtUtc : exactAtUtc // ignore: cast_nullable_to_non_nullable
 as String?,exitAtUtc: freezed == exitAtUtc ? _self.exitAtUtc : exitAtUtc // ignore: cast_nullable_to_non_nullable
 as String?,
   ));

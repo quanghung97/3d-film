@@ -201,6 +201,14 @@
   "@homeTransitOrbitAsk": {
     "description": "Liên kết gạch chân dưới vận trình đang được chọn trên quỹ đạo ở Trang chủ, bắt đầu đặt câu hỏi về vận trình đó"
   },
+  "homeTransitHouseLabel": "Nhà {house}",
+  "@homeTransitHouseLabel": {"description": "Home transit detail house label", "placeholders": {"house": {"type": "int"}}},
+  "homeTransitMilestoneEntry": "BẮT ĐẦU",
+  "@homeTransitMilestoneEntry": {"description": "Home transit detail milestone label"},
+  "homeTransitMilestoneExact": "CHÍNH XÁC",
+  "@homeTransitMilestoneExact": {"description": "Home transit detail milestone label"},
+  "homeTransitMilestoneExit": "KẾT THÚC",
+  "@homeTransitMilestoneExit": {"description": "Home transit detail milestone label"},
   "homeTransitChartHeader": "Liên kết lá số · {mode, select, vedic {Lá số Vệ Đà} other {Lá số phương Tây}}",
   "@homeTransitChartHeader": {"description": "Home transit detail structured chart connection: Header", "placeholders": {"mode": {"type": "String"}}},
   "homeTransitChartFact": "{planet} ở {sign}, liên kết với nhà {house} qua {source, select, aspect {góc hợp} ingress {sự kiện} event {sự kiện} other {{source}}}.",

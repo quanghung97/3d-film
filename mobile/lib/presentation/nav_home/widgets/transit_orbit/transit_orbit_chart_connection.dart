@@ -21,6 +21,7 @@ class TransitOrbitChartConnection extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colors = context.appColors;
     final body = context.textTheme.body;
+    final periods = why.periodsForDisplay;
     final factStyle = body.text4Normal140.copyWith(
       color: colors.text.base.white,
     );
@@ -29,13 +30,13 @@ class TransitOrbitChartConnection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Divider(height: 1.r, thickness: 1.r, color: colors.stroke.strokeColor3),
-        SizedBox(height: 12.r),
+        SizedBox(height: 24.r),
         //* Chart Header Section: vocabulary follows the card's calculation mode.
         Text(
           l10n.homeTransitChartHeader(why.mode.wireValue),
           key: HomeKey.transitOrbitDetailChartTitle,
           textAlign: TextAlign.center,
-          style: body.text4Intrinsic.semibold.copyWith(
+          style: body.text3Intrinsic.semibold.copyWith(
             color: colors.text.base.white,
           ),
         ),
@@ -63,14 +64,14 @@ class TransitOrbitChartConnection extends StatelessWidget {
             ],
           ),
         ],
-        if (why.dashaPeriods.isNotEmpty) ...[
+        if (periods.isNotEmpty) ...[
           SizedBox(height: 12.r),
           //* Periods Section: period lords, governed houses and natal placements.
           Column(
             key: HomeKey.transitOrbitDetailChartPeriods,
             spacing: 12.r,
             children: [
-              for (final period in why.dashaPeriods)
+              for (final period in periods)
                 _ConnectionRow(text: period.description(l10n, why.mode)),
             ],
           ),
@@ -84,23 +85,6 @@ class TransitOrbitChartConnection extends StatelessWidget {
             children: [
               for (final match in why.matches)
                 _ConnectionRow(text: match.description(l10n, why.mode)),
-            ],
-          ),
-        ],
-        if (why.houseThemes.isNotEmpty) ...[
-          SizedBox(height: 12.r),
-          //* House Themes Section: partner-authored meanings for affected houses.
-          Column(
-            key: HomeKey.transitOrbitDetailChartHouseThemes,
-            spacing: 12.r,
-            children: [
-              for (final theme in why.houseThemes)
-                _ConnectionRow(
-                  text: l10n.homeTransitChartHouseTheme(
-                    theme.house,
-                    theme.theme,
-                  ),
-                ),
             ],
           ),
         ],
@@ -118,7 +102,7 @@ class _ConnectionRow extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     children: [
       ExcludeSemantics(
-        child: Assets.images.synastry.imageSynastryOverviewSparkle.image(
+        child: Assets.images.transitOrbit.imageTransitChartStar.image(
           width: 24.r,
           height: 23.304.r,
           fit: BoxFit.contain,
@@ -129,7 +113,7 @@ class _ConnectionRow extends StatelessWidget {
         child: Text(
           text,
           style: context.textTheme.body.text4Normal140.copyWith(
-            color: context.appColors.text.base.whiteSecondary,
+            color: context.appColors.text.base.white,
           ),
         ),
       ),

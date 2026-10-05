@@ -97,5 +97,16 @@ void main() {
         matches(RegExp(r'^Mar 12,? 9:41\s?AM$')),
       );
     });
+
+    test('includes the year in a milestone timestamp', () {
+      expect(
+        event.toLocalizedMilestone(locale: const Locale('en')),
+        matches(RegExp(r'^Mar 12, 2026, 9:41\s?AM$')),
+      );
+      expect(
+        event.toLocalizedMilestone(locale: const Locale('vi')),
+        '12 thg 3, 2026, 9:41',
+      );
+    });
   });
 }

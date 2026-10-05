@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/storage/conversation_cache_cipher.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/data/transit/datasources/upcoming_transit_file_cache.dart';
+import 'package:lifelight/data/transit/models/local/upcoming_transit_cache_record.dart';
 import 'package:lifelight/data/transit/models/responses/upcoming_transits_response.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
@@ -41,6 +42,14 @@ void main() {
 
   final transits = UpcomingTransitFixtures.transits;
 
+  test('retains the exact milestone in a cached record', () {
+    final json = transits.first.toCacheRecord().toJson();
+    json['exactAt'] = '2026-09-28T06:15:00.000Z';
+    final record = CachedUpcomingTransit.fromJson(json);
+
+    expect(record.toJson()['exactAt'], '2026-09-28T06:15:00.000Z');
+  });
+
   test('reads back exactly what it wrote', () async {
     await cache.write(
       ownerUserId: 'user-1',
@@ -68,6 +77,8 @@ void main() {
                 ).readAsStringSync(),
               )
               as Map<String, dynamic>;
+      (card['milestones'] as Map<String, dynamic>)['exactAtUtc'] =
+          '2026-10-04T07:00:00.000Z';
       final event = UpcomingTransitsResponse.fromJson({
         'cards': [card],
       }).toEntities().single;
@@ -83,6 +94,7 @@ void main() {
       );
 
       expect(restored!.single.why, event.why);
+      expect(restored.single.exactAt, DateTime.utc(2026, 10, 4, 7).toLocal());
     },
   );
 
