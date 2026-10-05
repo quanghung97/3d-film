@@ -3,6 +3,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:intl/intl.dart';
 import 'package:lifelight/common/widgets/app_calendar_month/widgets/app_calendar_day_cell.dart';
 import 'package:lifelight/common/widgets/app_calendar_month/widgets/week_day_label_row.dart';
+import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
@@ -82,7 +83,10 @@ class AppCalendarMonth extends StatelessWidget {
     // Figma `calendar` (`2174:26658`): the month sits straight on the night
     // sky, 8pt in from the content column and 16pt above and below.
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 16.h),
+      padding: EdgeInsets.symmetric(
+        horizontal: 8.w,
+        vertical: 16.h,
+      ).copyWith(right: 0),
       child: Column(
         children: [
           //* Header Section: localized month/year with prev/next chevrons.
@@ -96,23 +100,29 @@ class AppCalendarMonth extends StatelessWidget {
           ),
           SizedBox(height: 16.h),
           //* Weekday Row Section.
-          WeekDayLabelRow(colors: colors),
+          Padding(
+            padding: EdgeInsets.only(right: 8.w),
+            child: WeekDayLabelRow(colors: colors),
+          ),
           SizedBox(height: 8.h),
           //* Day Grid Section: one row per week the month touches.
-          Column(
-            key: gridKey,
-            children: [
-              for (var row = 0; row < gridDays.length ~/ 7; row++) ...[
-                if (row > 0) SizedBox(height: 8.h),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    for (var col = 0; col < 7; col++)
-                      _dayCell(gridDays[row * 7 + col], todayDateOnly),
-                  ],
-                ),
+          Padding(
+            padding: EdgeInsets.only(right: 8.w),
+            child: Column(
+              key: gridKey,
+              children: [
+                for (var row = 0; row < gridDays.length ~/ 7; row++) ...[
+                  if (row > 0) SizedBox(height: 8.h),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      for (var col = 0; col < 7; col++)
+                        _dayCell(gridDays[row * 7 + col], todayDateOnly),
+                    ],
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ],
       ),
@@ -170,7 +180,6 @@ class _CalendarHeader extends StatelessWidget {
           ),
         ),
         _ChevronButton(key: prevMonthKey, onTap: onPrevMonth, turns: 0),
-        SizedBox(width: 12.w),
         _ChevronButton(key: nextMonthKey, onTap: onNextMonth, turns: 0.5),
       ],
     );
@@ -185,11 +194,15 @@ class _ChevronButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: RotatedBox(
+    return AppButton(
+      onPressed: onTap,
+      variant: .link,
+      trailing: RotatedBox(
         quarterTurns: (turns * 4).round(),
-        child: Assets.icons.chevronLeft.svg(height: 16.r, width: 16.r),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+          child: Assets.icons.chevronLeft.svg(height: 12.r, width: 12.r),
+        ),
       ),
     );
   }

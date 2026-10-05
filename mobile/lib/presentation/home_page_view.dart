@@ -483,6 +483,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                 return HomeScaffold(
                   key: HomeKey.screen,
                   body: PageView(
+                    physics: const ClampingScrollPhysics(),
                     key: HomeKey.content,
                     controller: _pageController,
                     onPageChanged: _onPageChanged,
