@@ -23,22 +23,28 @@ class CalendarPersonalizedView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
+    return ListView.builder(
       key: CalendarKey.personalizedView,
       padding: EdgeInsets.only(bottom: 24.h),
-      children: [
-        for (final window in windows) ...[
-          _TimeWindowRow(window: window),
-          // Figma spaces the windows 16pt apart.
-          SizedBox(height: 16.h),
-        ],
-        AppButton(
+      itemCount: windows.length + 1, // +1 for the Ask Priest button
+      itemBuilder: (context, index) {
+        if (index < windows.length) {
+          final window = windows[index];
+          return Column(
+            children: [
+              _TimeWindowRow(window: window),
+              // Figma spaces the windows 16pt apart.
+              SizedBox(height: 16.h),
+            ],
+          );
+        }
+        return AppButton(
           buttonKey: CalendarKey.askPriest,
           variant: AppButtonVariant.secondary,
           label: AppLocalizations.of(context)!.calendarAskPriest,
           onPressed: onAskPriest,
-        ),
-      ],
+        );
+      },
     );
   }
 }

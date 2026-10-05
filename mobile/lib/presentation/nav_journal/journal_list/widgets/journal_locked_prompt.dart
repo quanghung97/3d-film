@@ -92,14 +92,16 @@ class _PlaceholderEntries extends StatelessWidget {
         AppSpacing.lg,
         0,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (var row = 0; row < 4; row++) ...[
-            _PlaceholderCard(colors: colors, lines: row.isEven ? 3 : 2),
-            SizedBox(height: AppSpacing.md),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var row = 0; row < 6; row++) ...[
+              _PlaceholderCard(colors: colors, lines: row.isEven ? 3 : 2),
+              SizedBox(height: AppSpacing.md),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
