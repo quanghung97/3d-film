@@ -85,8 +85,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(RectificationKey.qaMessageList), findsOneWidget);
-    expect(find.byKey(RectificationKey.qaPriestName), findsOneWidget);
-    expect(find.byKey(RectificationKey.qaPriestSubtitle), findsOneWidget);
+    // The redesign (Figma `2174:25036`) dropped the standalone
+    // `center-profile` header: the opening assistant turn carries its own
+    // `The Priest` caption instead.
+    final openingMessageId = bloc.state.messages.single.id;
+    final authorLabel = find.byKey(
+      RectificationKey.qaMessageAuthorLabel(openingMessageId),
+    );
+    expect(authorLabel, findsOneWidget);
+    expect(tester.widget<Text>(authorLabel).data, 'The Priest');
 
     bloc.close();
   });

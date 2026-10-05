@@ -4,6 +4,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/date_picker/widgets/app_date_picker_wheel.dart';
 import 'package:lifelight/common/widgets/keys/app_time_picker_key.dart';
 import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart';
+import 'package:lifelight/common/widgets/time_picker/app_time_picker_tone.dart';
 import 'package:lifelight/common/widgets/time_picker/cubit/app_time_picker_cubit.dart';
 import 'package:lifelight/common/widgets/time_picker/widgets/app_time_picker_period_toggle.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
@@ -21,6 +22,7 @@ class AppTimePicker extends StatefulWidget {
     this.minuteSelectedValueKey,
     this.amKey,
     this.pmKey,
+    this.tone = AppTimePickerTone.light,
     super.key,
   });
 
@@ -33,6 +35,9 @@ class AppTimePicker extends StatefulWidget {
   final Key? minuteSelectedValueKey;
   final Key? amKey;
   final Key? pmKey;
+
+  /// Which surface this picker is drawn for; see [AppTimePickerTone].
+  final AppTimePickerTone tone;
 
   @override
   State<AppTimePicker> createState() => _AppTimePickerState();
@@ -102,6 +107,7 @@ class _AppTimePickerState extends State<AppTimePicker> {
                       controller: _hourController,
                       values: List<int>.generate(12, (index) => index + 1),
                       selectedIndex: _hourWheelIndex(state.selectedTime),
+                      tone: widget.tone,
                       selectedWidth: 43,
                       itemExtent: 42,
                       squeeze: 1,
@@ -120,7 +126,9 @@ class _AppTimePickerState extends State<AppTimePicker> {
                 Text(
                   ':',
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    color: context.appColors.text.onPrimary,
+                    color: widget.tone.selectedValueColor(
+                      context.appColors,
+                    ),
                     fontSize: 20.sp,
                   ),
                 ),
@@ -132,6 +140,7 @@ class _AppTimePickerState extends State<AppTimePicker> {
                       controller: _minuteController,
                       values: List<int>.generate(60, (index) => index),
                       selectedIndex: state.selectedTime.minute,
+                      tone: widget.tone,
                       selectedWidth: 49,
                       itemExtent: 42,
                       squeeze: 1,
@@ -152,6 +161,7 @@ class _AppTimePickerState extends State<AppTimePicker> {
                   onChanged: _cubit.selectPeriod,
                   amKey: widget.amKey,
                   pmKey: widget.pmKey,
+                  tone: widget.tone,
                 ),
               ],
             ),

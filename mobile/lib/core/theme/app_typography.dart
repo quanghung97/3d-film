@@ -263,6 +263,26 @@ final class AppBodyTypography {
     letterSpacing: 0,
   );
 
+  /// 14px/171.43% — the rectification assistant bubble's body copy (Figma
+  /// `2174:25039`, Lora 400/14, line height 24). The bubble sets a much
+  /// looser line than [text4Intrinsic] (128%) or [text4Normal140] (140%).
+  TextStyle get text4Bubble171 => _text.bodyMedium!.copyWith(
+    height: 24 / 14,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+
+  /// 10px/140%, the Manjari metric one size down from [text5Normal140] — used
+  /// through `.fontNormal` for the rectification message timestamps (Figma
+  /// `2174:25040` / `2174:25277`, Manjari 400/10, line height 14). [text6] is
+  /// the same size at 127.43% and already has consumers elsewhere.
+  TextStyle get text6Normal140 => _text.bodySmall!.copyWith(
+    fontSize: 10.sp,
+    height: 1.4,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+
   TextStyle get secondary => compact.copyWith(color: _secondary);
 }
 

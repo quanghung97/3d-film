@@ -130,9 +130,19 @@ class $AssetsIconsGen {
   SvgGenImage get iconNavStar =>
       const SvgGenImage('assets/icons/icon_nav_star.svg');
 
+  /// File path: assets/icons/icon_rectification_composer_sparkle.webp
+  AssetGenImage get iconRectificationComposerSparkle => const AssetGenImage(
+    'assets/icons/icon_rectification_composer_sparkle.webp',
+  );
+
   /// File path: assets/icons/icon_rectification_promo.svg
   SvgGenImage get iconRectificationPromo =>
       const SvgGenImage('assets/icons/icon_rectification_promo.svg');
+
+  /// File path: assets/icons/icon_rectification_swap_hourglass.webp
+  AssetGenImage get iconRectificationSwapHourglass => const AssetGenImage(
+    'assets/icons/icon_rectification_swap_hourglass.webp',
+  );
 
   /// File path: assets/icons/icon_rectify_again.svg
   SvgGenImage get iconRectifyAgain =>
@@ -207,7 +217,9 @@ class $AssetsIconsGen {
     iconNavJournal,
     iconNavProfile,
     iconNavStar,
+    iconRectificationComposerSparkle,
     iconRectificationPromo,
+    iconRectificationSwapHourglass,
     iconRectifyAgain,
     iconSearch,
     iconSend,

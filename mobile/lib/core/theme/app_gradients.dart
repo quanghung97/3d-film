@@ -30,6 +30,15 @@ abstract final class AppGradients {
     colors: [Color(0xFF101524), Color(0xFF1A2540)],
   );
 
+  /// Rectification swap-deck row fill, running top to bottom (Figma
+  /// `2174:24839` `selectable-time`). Shared by both the selected and
+  /// unselected states, which differ only in stroke and text colour.
+  static const selectableRowBackground = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFF363636), Color(0xFF161616)],
+  );
+
   /// Bottom navigation bar backdrop, running bottom (black) to top.
   static const navBackground = LinearGradient(
     colors: [Color(0xFF323232), Color(0xFF000000)],

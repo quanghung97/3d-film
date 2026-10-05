@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
@@ -11,8 +10,11 @@ import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
 import 'package:lifelight/shared/utils/app_utils.dart';
 
-/// Screen E8's free-swap-window promo box (Figma `321:1833`): a static
-/// label over the `G-05` day-only countdown value (Option B).
+/// Screen E8's free-swap-window promo row (Figma `2174:24832`): a static
+/// label beside the `G-05` day-only countdown value (Option B).
+///
+/// The redesign drops the bordered plate the earlier version drew; the row
+/// is now bare over the screen background.
 class RectificationSwapCountdown extends StatefulWidget {
   const RectificationSwapCountdown({required this.endTime, super.key});
 
@@ -62,36 +64,32 @@ class _RectificationSwapCountdownState
           return 42.verticalSpace;
         }
 
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            color: colors.surface.overlay,
-            borderRadius: BorderRadius.circular(AppRadius.xs),
-            border: Border.all(
-              color: colors.border.strong.withValues(alpha: 0.15),
+        return Row(
+          children: [
+            // Figma `2174:24833` is a 24x35 raster hourglass; the sparkle
+            // vector beside it (`2174:24834`) is explicitly hidden there.
+            Assets.icons.iconRectificationSwapHourglass.image(
+              width: 24.r,
+              height: 35.r,
+              fit: BoxFit.contain,
             ),
-          ),
-          child: Padding(
-            padding: EdgeInsets.all(AppSpacing.md),
-            child: Row(
-              children: [
-                Assets.icons.iconSwapCountdown.svg(width: 16.r, height: 16.r),
-                SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    l10n.rectificationSwapCountdownLabel,
-                    style: body.text4.medium.copyWith(
-                      color: colors.text.yellow.primary,
-                    ),
-                  ),
+            SizedBox(width: AppSpacing.xs),
+            Expanded(
+              child: Text(
+                l10n.rectificationSwapCountdownLabel,
+                style: body.text4Intrinsic.medium.copyWith(
+                  color: colors.text.yellow.primary,
                 ),
-                Text(
-                  AppUtils.formatFreeSwapRemaining(value, l10n),
-                  key: RectificationKey.swapCountdown,
-                  style: body.text5.copyWith(color: colors.text.yellow.primary),
-                ),
-              ],
+              ),
             ),
-          ),
+            Text(
+              AppUtils.formatFreeSwapRemaining(value, l10n),
+              key: RectificationKey.swapCountdown,
+              style: body.text5Intrinsic128.copyWith(
+                color: colors.text.yellow.primary,
+              ),
+            ),
+          ],
         );
       },
     );

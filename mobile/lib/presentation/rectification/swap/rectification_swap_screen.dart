@@ -22,7 +22,7 @@ import 'package:lifelight/presentation/rectification/keys/rectification_key.dart
 import 'package:lifelight/presentation/rectification/swap/widgets/rectification_swap_countdown.dart';
 import 'package:lifelight/presentation/rectification/swap/widgets/rectification_time_option.dart';
 
-/// Screen E8 of the rectification flow (Figma `319:1741`, đổi phương án):
+/// Screen E8 of the rectification flow (Figma `2174:24800`, đổi phương án):
 /// lists every proposal for the applied session, lets the user pick a new
 /// one, and commits it — free inside the free-swap window (`REQ-RECT-04`
 /// / `REQ-RECT-003`), rejected with a typed quota failure outside it. No
@@ -64,6 +64,10 @@ class RectificationSwapScreen extends StatelessWidget {
               paddingAll: EdgeInsets.zero,
               key: RectificationKey.swapScreen,
               title: l10n.rectificationScreenTitle,
+              // Figma `2174:24829` is Lora 500/20 at line height 25.6, not
+              // `AppScaffold`'s 24sp default.
+              titleTextStyle: context.textTheme.body.text2Intrinsic.medium
+                  .copyWith(color: context.appColors.text.base.white),
               paddingAppBar: EdgeInsets.symmetric(horizontal: AppSpacing.xl),
               onBack: () {
                 if (context.canPop()) {
@@ -120,26 +124,24 @@ class _SwapBody extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  32.verticalSpace,
-                  //* Countdown Section: the free-swap-window promo box
-                  //* (Figma `321:1833`), G-05 day-only (Option B).
+                  //* Countdown Section: the free-swap-window promo row
+                  //* (Figma `2174:24832`), G-05 day-only (Option B).
                   RectificationSwapCountdown(
                     endTime:
                         state.recommendation?.freeSwapUntil ?? DateTime.now(),
                   ),
                   SizedBox(height: AppSpacing.xl),
-                  //* Explanation Section (Figma `321:1808`).
+                  //* Explanation Section (Figma `2174:24837`).
                   Text(
                     l10n.rectificationSwapExplanation,
                     textAlign: TextAlign.center,
-                    style: body.text4.copyWith(
+                    style: body.text4Intrinsic.copyWith(
                       color: colors.text.base.white,
-                      height: 1.3.h,
                     ),
                   ),
-                  SizedBox(height: AppSpacing.lg),
+                  SizedBox(height: AppSpacing.xl),
                   //* Deck Section: one `RectificationTimeOption` per
-                  //* proposal (Figma `321:1809`), the locally selected one
+                  //* proposal (Figma `2174:24838`), the locally selected one
                   //* highlighted.
                   Column(
                     children: [
@@ -155,7 +157,7 @@ class _SwapBody extends StatelessWidget {
                           ),
                         ),
                         if (proposedTime != state.proposedTimes.last)
-                          SizedBox(height: AppSpacing.sm),
+                          SizedBox(height: 10.h),
                       ],
                     ],
                   ),
@@ -165,42 +167,47 @@ class _SwapBody extends StatelessWidget {
           ),
         ),
         //* Bottom CTA Section: primary Apply, then the Rectify-again link
-        //* (Figma `319:1778`).
-
-        Column(
-          children: [
-            AppButton(
-              buttonKey: RectificationKey.swapApplyNewOptionButton,
-              label: l10n.rectificationSwapApplyNewOptionButton,
-              size: AppButtonSize.l,
-              enabled: !state.isApplying && state.selectedTimeId != null,
-              onPressed: () =>
-                  bloc.add(const RectificationSwapEvent.applyRequested()),
-            ),
-            SizedBox(height: AppSpacing.md),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Flexible(
-                  child: Text(
-                    l10n.rectificationSwapRectifyAgainPrompt,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: body.text5.copyWith(color: colors.text.base.white),
+        //* (Figma `2174:24842`: 24px side padding around a 342-wide button,
+        //* which the screen's own `paddingAll: EdgeInsets.zero` removes).
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+          child: Column(
+            children: [
+              AppButton(
+                buttonKey: RectificationKey.swapApplyNewOptionButton,
+                label: l10n.rectificationSwapApplyNewOptionButton,
+                size: AppButtonSize.l,
+                enabled: !state.isApplying && state.selectedTimeId != null,
+                onPressed: () =>
+                    bloc.add(const RectificationSwapEvent.applyRequested()),
+              ),
+              SizedBox(height: AppSpacing.md),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Flexible(
+                    child: Text(
+                      l10n.rectificationSwapRectifyAgainPrompt,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: body.text5Intrinsic128.copyWith(
+                        color: colors.text.base.white,
+                      ),
+                    ),
                   ),
-                ),
-                SizedBox(width: AppSpacing.xs),
-                AppButton(
-                  buttonKey: RectificationKey.swapRectifyAgainLink,
-                  label: l10n.rectificationSwapRectifyAgainLink,
-                  variant: AppButtonVariant.link,
-                  size: AppButtonSize.s,
-                  onPressed: () =>
-                      context.pushReplacement(Routes.rectification),
-                ),
-              ],
-            ),
-          ],
+                  SizedBox(width: AppSpacing.xs),
+                  AppButton(
+                    buttonKey: RectificationKey.swapRectifyAgainLink,
+                    label: l10n.rectificationSwapRectifyAgainLink,
+                    variant: AppButtonVariant.link,
+                    size: AppButtonSize.s,
+                    onPressed: () =>
+                        context.pushReplacement(Routes.rectification),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ],
     );

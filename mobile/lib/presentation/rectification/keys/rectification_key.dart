@@ -101,13 +101,13 @@ abstract final class RectificationKey {
 
   static const qaScreen = ValueKey<String>('rectification.qaScreen');
   static const qaStepLabel = ValueKey<String>('rectification.qaStepLabel');
-  static const qaPriestAvatar = ValueKey<String>(
-    'rectification.qaPriestAvatar',
-  );
-  static const qaPriestName = ValueKey<String>('rectification.qaPriestName');
-  static const qaPriestSubtitle = ValueKey<String>(
-    'rectification.qaPriestSubtitle',
-  );
+
+  /// The per-row `The Priest` / `You` caption, by its message id (Figma
+  /// `2174:25038` / `2174:25275`). The redesign removed the standalone
+  /// `center-profile` header, so every row carries its own author label and
+  /// a static key would collide across rows.
+  static ValueKey<String> qaMessageAuthorLabel(String messageId) =>
+      ValueKey<String>('rectification.qaMessageAuthorLabel.$messageId');
   static const qaMessageList = ValueKey<String>('rectification.qaMessageList');
   static const qaComposerField = ValueKey<String>(
     'rectification.qaComposerField',
@@ -118,6 +118,7 @@ abstract final class RectificationKey {
   static const qaComposerSendButton = ValueKey<String>(
     'rectification.qaComposerSendButton',
   );
+
   /// The placeholder assistant bubble shown while a turn is streaming but
   /// has yielded no text yet — the dotted "reading your chart" state.
   static const qaPendingBubble = ValueKey<String>(

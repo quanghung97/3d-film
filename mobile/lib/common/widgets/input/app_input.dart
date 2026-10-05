@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/common/widgets/input/app_input_tone.dart';
 import 'package:lifelight/common/widgets/input/app_input_type.dart';
 import 'package:lifelight/common/widgets/input/widgets/app_input_counter.dart';
 import 'package:lifelight/common/widgets/keys/app_input_key.dart';
@@ -9,6 +10,7 @@ import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 
+export 'app_input_tone.dart';
 export 'app_input_type.dart';
 
 /// A form field matching Figma's `input` component set.
@@ -16,9 +18,16 @@ export 'app_input_type.dart';
 /// Figma renders **no border in any state** — default and focused share one
 /// fill and differ only in text color, and disabled swaps the fill. The state
 /// is therefore derived from [enabled] and focus rather than passed in.
+///
+/// [tone] selects the surface the field is drawn for. The default
+/// [AppInputTone.light] keeps the dark-on-light treatment every existing
+/// caller was built against; [AppInputTone.dark] is the rectification
+/// screening note's variant (Figma `2174:24902`), which sits directly on the
+/// app background.
 class AppInput extends StatefulWidget {
   const AppInput({
     this.type = AppInputType.text,
+    this.tone = AppInputTone.light,
     this.controller,
     this.initialValue,
     this.placeholder,
@@ -33,6 +42,10 @@ class AppInput extends StatefulWidget {
   });
 
   final AppInputType type;
+
+  /// The surface this field is drawn for. See the class doc.
+  final AppInputTone tone;
+
   final TextEditingController? controller;
   final String? initialValue;
   final String? placeholder;
@@ -102,7 +115,7 @@ class _AppInputState extends State<AppInput> {
                 : typography.body.compact)
             .copyWith(
               color: widget.enabled
-                  ? colors.text.onPrimary
+                  ? widget.tone.textColor(colors)
                   : colors.text.placeholder,
             );
     final trailing = widget.type.trailingAsset;
@@ -123,10 +136,12 @@ class _AppInputState extends State<AppInput> {
       style: textStyle,
       decoration: InputDecoration(
         hintText: widget.placeholder,
-        hintStyle: textStyle.copyWith(color: colors.text.placeholder),
+        hintStyle: textStyle.copyWith(
+          color: widget.tone.placeholderColor(colors),
+        ),
         filled: true,
         fillColor: widget.enabled
-            ? colors.input.background
+            ? widget.tone.fillColor(colors)
             : colors.input.disabledBackground,
         contentPadding: EdgeInsets.all(
           widget.type.isMultiline ? AppSpacing.md : 14.r,
@@ -166,6 +181,7 @@ class _AppInputState extends State<AppInput> {
           controller: _controller,
           maxLength: widget.maxLength!,
           textKey: widget.counterKey,
+          color: widget.tone.counterColor(colors),
         ),
       ],
     );

@@ -11,6 +11,7 @@ class AppInputCounter extends StatelessWidget {
     required this.controller,
     required this.maxLength,
     this.textKey,
+    this.color,
     super.key,
   });
 
@@ -20,6 +21,10 @@ class AppInputCounter extends StatelessWidget {
   /// Optional key for the rendered [Text], overriding the shared
   /// [AppInputKey.counter] when a screen mounts more than one textarea.
   final Key? textKey;
+
+  /// Overrides the default muted colour when the counter sits on a dark
+  /// surface (see [AppInputTone]).
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +39,7 @@ class AppInputCounter extends StatelessWidget {
         textAlign: TextAlign.right,
         style: typography.label.small.copyWith(
           fontFamily: AppTokenFontFamilies.normal,
-          color: colors.text.muted,
+          color: color ?? colors.text.muted,
         ),
       ),
     );

@@ -9,11 +9,11 @@ part of 'store_claim_request.dart';
 StoreClaimRequest _$StoreClaimRequestFromJson(Map<String, dynamic> json) =>
     StoreClaimRequest(
       provider: $enumDecode(_$StorePaymentProviderEnumMap, json['provider']),
+      receiptData: json['receiptData'] as String,
       productRef: $enumDecodeNullable(
         _$StoreProductIdEnumMap,
         json['productRef'],
       ),
-      receiptData: json['receiptData'] as String,
     );
 
 Map<String, dynamic> _$StoreClaimRequestToJson(StoreClaimRequest instance) =>

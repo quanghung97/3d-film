@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
+import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
 
-/// Screen E3's `bottom-input-bar` (Figma `304:1467`): the text field and
+/// Screen E4's `bottom-input-bar` (Figma `2174:25044`): the text field and
 /// send action for one Q&A answer turn.
 ///
 /// SRS `REQ-RECT-05`: [enabled] is `false` once the session's dynamic Q&A
@@ -27,6 +27,10 @@ class RectificationQaComposer extends StatelessWidget {
   final bool enabled;
   final bool isSending;
   final ValueChanged<String> onSend;
+
+  /// Figma `2174:25044`: the field and the send button are both 52 tall, the
+  /// field fully rounded at 26.
+  static const _controlSize = 52.0;
 
   bool _canSend(String text) {
     return enabled && !isSending && text.trim().isNotEmpty;
@@ -47,92 +51,94 @@ class RectificationQaComposer extends StatelessWidget {
     final colors = context.appColors;
     final body = context.textTheme.body;
 
-    final inactiveBorder = _inputBorder(color: Colors.transparent);
+    final hintStyle = body.text4Intrinsic.copyWith(
+      color: AppColors.rectificationComposerPlaceholder,
+    );
 
-    final focusedBorder = _inputBorder(color: colors.border.strong);
-
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.xs,
-      ).copyWith(bottom: AppSpacing.xs),
-      child: ClipRect(
-        child: Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.md,
-          ),
-          decoration: BoxDecoration(
-            border: Border.all(color: colors.border.strong, width: 1.r),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: ConstrainedBox(
-                  key: RectificationKey.qaComposerFieldWrapper,
-                  constraints: BoxConstraints(minHeight: 44.r),
-                  child: TextField(
-                    key: RectificationKey.qaComposerField,
-                    controller: controller,
-                    enabled: enabled,
-                    minLines: 1,
-                    maxLines: 4,
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: (_) => _submit(),
-                    onTapOutside: (_) {
-                      FocusScope.of(context).unfocus();
-                    },
-                    style: body.text4Medium.copyWith(
-                      color: colors.text.darkBlue.primary,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.rectificationComposerBarFill,
+        border: Border(top: BorderSide(color: colors.stroke.strokeColor3)),
+      ),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.md,
+          AppSpacing.xxl,
+          AppSpacing.md,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: ConstrainedBox(
+                key: RectificationKey.qaComposerFieldWrapper,
+                constraints: BoxConstraints(minHeight: _controlSize.r),
+                child: TextField(
+                  key: RectificationKey.qaComposerField,
+                  controller: controller,
+                  enabled: enabled,
+                  minLines: 1,
+                  maxLines: 4,
+                  textInputAction: TextInputAction.send,
+                  onSubmitted: (_) => _submit(),
+                  onTapOutside: (_) {
+                    FocusScope.of(context).unfocus();
+                  },
+                  style: body.text4Intrinsic.copyWith(
+                    color: colors.text.base.white,
+                  ),
+                  decoration: InputDecoration(
+                    isCollapsed: true,
+                    filled: true,
+                    fillColor: AppColors.rectificationComposerFieldFill,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: 17.r,
                     ),
-                    decoration: InputDecoration(
-                      isCollapsed: true,
-                      filled: true,
-                      fillColor: colors.input.background,
-                      contentPadding: EdgeInsets.fromLTRB(
-                        12.r,
-                        12.r,
-                        16.r,
-                        12.r,
-                      ),
-                      hintMaxLines: 1,
-                      hintText: l10n.rectificationQaComposerPlaceholder,
-                      hintStyle: body.text4Medium.copyWith(
-                        color: colors.text.placeholder,
-                      ),
-                      border: inactiveBorder,
-                      enabledBorder: inactiveBorder,
-                      disabledBorder: inactiveBorder,
-                      focusedBorder: focusedBorder,
+                    hintMaxLines: 1,
+                    hintText: l10n.rectificationQaComposerPlaceholder,
+                    hintStyle: hintStyle,
+                    prefixIcon: Padding(
+                      padding: EdgeInsets.only(left: AppSpacing.lg),
+                      child: Assets.icons.iconRectificationComposerSparkle
+                          .image(width: 24.r, height: 24.r),
                     ),
+                    prefixIconConstraints: BoxConstraints(
+                      minWidth: 24.r,
+                      minHeight: 24.r,
+                    ),
+                    border: _border(colors.border.faint),
+                    enabledBorder: _border(colors.border.faint),
+                    disabledBorder: _border(colors.border.faint),
+                    focusedBorder: _border(colors.border.strong),
                   ),
                 ),
               ),
-              SizedBox(width: AppSpacing.sm),
-              ValueListenableBuilder<TextEditingValue>(
-                valueListenable: controller,
-                builder: (_, value, _) {
-                  return _SendButton(
-                    enabled: _canSend(value.text),
-                    onPressed: _submit,
-                  );
-                },
-              ),
-            ],
-          ),
+            ),
+            SizedBox(width: AppSpacing.sm),
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: controller,
+              builder: (_, value, _) {
+                return _SendButton(
+                  enabled: _canSend(value.text),
+                  onPressed: _submit,
+                );
+              },
+            ),
+          ],
         ),
       ),
     );
   }
 
-  OutlineInputBorder _inputBorder({required Color color}) {
-    return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppRadius.xxs),
-      borderSide: BorderSide(color: color, width: 1.r),
-    );
-  }
+  OutlineInputBorder _border(Color color) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(_controlSize.r / 2),
+    borderSide: BorderSide(color: color),
+  );
 }
 
+/// The round gradient send affordance (Figma `2174:25044` `send-btn`).
 class _SendButton extends StatelessWidget {
   const _SendButton({required this.enabled, required this.onPressed});
 
@@ -146,22 +152,28 @@ class _SendButton extends StatelessWidget {
     return Opacity(
       opacity: enabled ? 1 : 0.5,
       child: SizedBox(
-        width: 44.r,
-        height: 44.r,
-        child: Material(
-          color: colors.action.primary,
-          borderRadius: BorderRadius.circular(AppRadius.xxs),
-          child: InkWell(
-            key: RectificationKey.qaComposerSendButton,
-            borderRadius: BorderRadius.circular(AppRadius.xxs),
-            onTap: enabled ? onPressed : null,
-            child: Center(
-              child: Assets.icons.iconSend.svg(
-                width: 24.r,
-                height: 24.r,
-                colorFilter: ColorFilter.mode(
-                  colors.text.darkBlue.primary,
-                  BlendMode.srcIn,
+        width: RectificationQaComposer._controlSize.r,
+        height: RectificationQaComposer._controlSize.r,
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: AppGradients.subtleCardBorder,
+          ),
+          child: Material(
+            color: Colors.transparent,
+            shape: const CircleBorder(),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              key: RectificationKey.qaComposerSendButton,
+              onTap: enabled ? onPressed : null,
+              child: Center(
+                child: Assets.icons.iconSend.svg(
+                  width: 24.r,
+                  height: 24.r,
+                  colorFilter: ColorFilter.mode(
+                    colors.text.darkBlue.primary,
+                    BlendMode.srcIn,
+                  ),
                 ),
               ),
             ),

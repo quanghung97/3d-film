@@ -7,7 +7,7 @@ import 'package:lifelight/presentation/rectification/keys/rectification_key.dart
 import 'package:lifelight/presentation/rectification/qa/widgets/rectification_qa_composer.dart';
 
 void main() {
-  testWidgets('centers the single-line field inside its 44-high wrapper', (
+  testWidgets('centers the single-line field inside its 52-high wrapper', (
     tester,
   ) async {
     _setFigmaViewport(tester);
@@ -31,8 +31,9 @@ void main() {
 
     expect(
       wrapper.height,
-      greaterThanOrEqualTo(44.0),
-      reason: "Figma `304:1467`'s 44 min height must survive the centering fix",
+      greaterThanOrEqualTo(52.0),
+      reason:
+          "Figma `2174:25044`'s 52 min height must survive the centering fix",
     );
     expect(
       line.center.dy,

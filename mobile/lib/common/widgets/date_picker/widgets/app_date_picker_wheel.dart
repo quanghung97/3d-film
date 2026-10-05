@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/common/widgets/time_picker/app_time_picker_tone.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -19,6 +20,7 @@ class AppDatePickerWheel extends StatelessWidget {
     this.itemExtent = 36,
     this.squeeze = 1.45,
     this.selectedValueContainerKey,
+    this.tone = AppTimePickerTone.light,
     super.key,
   });
 
@@ -58,6 +60,9 @@ class AppDatePickerWheel extends StatelessWidget {
   /// Vertical compression used by the native wheel perspective.
   final double squeeze;
 
+  /// Which surface this wheel is drawn for; see [AppTimePickerTone].
+  final AppTimePickerTone tone;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
@@ -77,7 +82,9 @@ class AppDatePickerWheel extends StatelessWidget {
       itemBuilder: (context, index) {
         final selected = index == selectedIndex;
         final textStyle = typography.body.compact.copyWith(
-          color: selected ? colors.text.onPrimary : colors.text.muted,
+          color: selected
+              ? tone.selectedValueColor(colors)
+              : tone.unselectedValueColor(colors),
           fontSize: (selected ? 20 : 14).sp,
           height: (selected ? 25.6 / 20 : 17.92 / 14),
         );

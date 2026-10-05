@@ -28,8 +28,8 @@ class RectificationQaPendingBubble extends StatelessWidget {
       children: [
         Text(
           l10n.conversationDetailPriestReadingLabel,
-          style: context.textTheme.body.text4Medium.copyWith(
-            color: context.appColors.text.darkBlue.primary,
+          style: context.textTheme.body.text4Intrinsic.medium.copyWith(
+            color: context.appColors.text.base.white,
           ),
         ),
 
@@ -37,14 +37,11 @@ class RectificationQaPendingBubble extends StatelessWidget {
         AppMessageBubble(
           key: RectificationKey.qaPendingBubble,
           alignment: AppMessageBubbleAlignment.assistant,
-          bubbleMode: MesageBubbleMode.light,
           child: AppStreamingMarkdownV2(
             text: '',
             isStreaming: true,
             waitingLabel: l10n.rectificationQaWaitingLabel,
-            // The assistant bubble is a light fill, so the indicator's default
-            // white-on-dark pair would be invisible inside it.
-            indicatorColor: context.appColors.text.darkBlue.primary,
+            indicatorColor: context.appColors.text.base.white,
           ),
         ),
       ],

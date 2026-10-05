@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
+import 'package:lifelight/common/widgets/message_bubble/app_message_bubble.dart';
+import 'package:lifelight/common/widgets/message_bubble/app_message_bubble_alignment.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
 
-/// Screen E3/E6's terminal `bubble-ai-special` (Figma `319:1705`): the
-/// preliminary result — [proposedTime] is the session's top (highest
-/// confidence) candidate — with Apply/Skip actions.
+/// Screen E6's terminal result (Figma `2174:25278`): the preliminary
+/// recommendation — [proposedTime] is the session's top (highest confidence)
+/// candidate — with Apply/Skip actions.
+///
+/// The redesign renders this as an ordinary assistant bubble with the same
+/// `The Priest` label and timestamp as every other turn, rather than the
+/// free-standing light card the earlier version drew.
 class RectificationResultCard extends StatelessWidget {
   const RectificationResultCard({
     required this.proposedTime,
@@ -30,82 +34,87 @@ class RectificationResultCard extends StatelessWidget {
     final colors = context.appColors;
     final body = context.textTheme.body;
 
-    return Container(
+    return Column(
       key: RectificationKey.qaResultCard,
-      padding: EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(AppRadius.xs),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0x00e5c185).withValues(alpha: 0.2),
-            blurRadius: 16.r,
-            offset: Offset(0, 4.r),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.rectificationQaPriestName,
+          style: body.text4Intrinsic.medium.copyWith(
+            color: colors.text.base.white,
           ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          //* Label Section: `Kết quả sơ bộ` (Figma `319:1706`/`319:1707`).
-          Text(
-            l10n.rectificationQaResultLabel,
-            style: body.text4.bold.copyWith(
-              color: colors.text.darkBlue.primary,
-            ),
-          ),
-          SizedBox(height: AppSpacing.md),
-          //* Time-Info Section: window/final time and the ascendant line
-          //* (Figma `319:1709`).
-          Text(
-            proposedTime.formattedTime,
-            style: body.text2.semibold.copyWith(
-              color: colors.text.darkBlue.primary,
-              height: 1.2,
-            ),
-          ),
-          SizedBox(height: AppSpacing.xs),
-          Text(
-            l10n.rectificationQaResultAscendantLabel(proposedTime.ascSign),
-            style: body.text4.copyWith(
-              color: colors.text.darkBlue.primary.withValues(alpha: 0.72),
-              height: 1.3,
-            ),
-          ),
-          SizedBox(height: AppSpacing.sm),
-          //* Rationale Section (Figma `319:1712`).
-          Text(
-            proposedTime.rationale,
-            style: body.text5.copyWith(
-              color: colors.text.secondary,
-              height: 1.3.h,
-            ),
-          ),
-          SizedBox(height: AppSpacing.md),
-          //* Actions Section: primary Apply / secondary Skip (Figma
-          //* `319:1715`).
-          Row(
+        ),
+        SizedBox(height: AppSpacing.xs),
+        AppMessageBubble(
+          alignment: AppMessageBubbleAlignment.assistant,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              AppButton(
-                buttonKey: RectificationKey.qaResultCardApplyButton,
-                label: l10n.rectificationQaResultApplyButton,
-                size: AppButtonSize.s,
-                onPressed: onApply,
+              //* Label Section: `Kết quả sơ bộ` (Figma `2174:25283`).
+              Text(
+                l10n.rectificationQaResultLabel,
+                style: body.text4Intrinsic.bold.copyWith(
+                  color: colors.text.base.white,
+                ),
               ),
-              SizedBox(width: AppSpacing.md),
-              AppButton(
-                buttonKey: RectificationKey.qaResultCardSkipButton,
-                label: l10n.rectificationQaResultSkipButton,
-                variant: AppButtonVariant.secondary,
-                textColor: colors.text.secondary,
-                size: AppButtonSize.s,
-                onPressed: onSkip,
+              SizedBox(height: AppSpacing.sm),
+              //* Time-Info Section: window/final time over the ascendant
+              //* line (Figma `2174:25285`).
+              Text(
+                proposedTime.formattedTime,
+                style: body.text2Intrinsic.semibold.copyWith(
+                  color: colors.text.base.white,
+                ),
+              ),
+              SizedBox(height: AppSpacing.xs),
+              Opacity(
+                // Figma `2174:25287` carries an 80% layer opacity over the
+                // opaque `tx-base-white` fill.
+                opacity: 0.8,
+                child: Text(
+                  l10n.rectificationQaResultAscendantLabel(
+                    proposedTime.ascSign,
+                  ),
+                  style: body.text4Intrinsic.copyWith(
+                    color: colors.text.base.white,
+                  ),
+                ),
+              ),
+              SizedBox(height: AppSpacing.sm),
+              //* Rationale Section (Figma `2174:25288`).
+              Text(
+                proposedTime.rationale,
+                style: body.text5Intrinsic128.copyWith(
+                  color: colors.text.base.whiteSecondary,
+                ),
+              ),
+              SizedBox(height: AppSpacing.sm),
+              //* Actions Section: primary Apply / secondary Skip (Figma
+              //* `2174:25289`).
+              Row(
+                children: [
+                  AppButton(
+                    buttonKey: RectificationKey.qaResultCardApplyButton,
+                    label: l10n.rectificationQaResultApplyButton,
+                    size: AppButtonSize.s,
+                    onPressed: onApply,
+                  ),
+                  SizedBox(width: AppSpacing.md),
+                  AppButton(
+                    buttonKey: RectificationKey.qaResultCardSkipButton,
+                    label: l10n.rectificationQaResultSkipButton,
+                    variant: AppButtonVariant.secondary,
+                    textColor: colors.text.base.white,
+                    size: AppButtonSize.s,
+                    onPressed: onSkip,
+                  ),
+                ],
               ),
             ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

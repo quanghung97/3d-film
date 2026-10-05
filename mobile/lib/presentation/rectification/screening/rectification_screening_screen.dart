@@ -18,7 +18,7 @@ import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 
 /// Screen E2 of the rectification flow: the SRS `V-01`/`V-03`/`V-05`
 /// screening question, rendered as one screen with two states (Figma
-/// `268:1356` collapsed / `736:9674` time-picker expanded — the only
+/// `2174:24850` collapsed / `2174:24925` time-picker expanded — the only
 /// difference is the inline `AppTimePicker` under case 1).
 class RectificationScreeningScreen extends StatelessWidget {
   const RectificationScreeningScreen({super.key});
@@ -34,11 +34,10 @@ class RectificationScreeningScreen extends StatelessWidget {
         return AppScaffold(
           key: RectificationKey.screeningScreen,
           title: '',
-          // Figma `268:1383` is 16px, not AppScaffold's default 24px — at 24
-          // the title runs under the step indicator (`297:1276`).
-          titleTextStyle: context.textTheme.body.text3.semibold.copyWith(
-            color: context.appColors.text.base.white,
-          ),
+          // Figma `2174:24876` is 16px, not AppScaffold's default 24px — at
+          // 24 the title runs under the step indicator (`2174:24877`).
+          titleTextStyle: context.textTheme.body.text3Intrinsic.semibold
+              .copyWith(color: context.appColors.text.base.white),
           trailing: RectificationScreeningStepIndicator(
             label: l10n.rectificationScreeningStepLabel,
           ),
@@ -58,7 +57,7 @@ class RectificationScreeningScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SizedBox(height: AppSpacing.lg),
+                      SizedBox(height: AppSpacing.xxl),
                       //* Screening Card Section: heading, case selection,
                       //* inline picker, and the period-chip section.
                       RectificationScreeningCard(
@@ -97,6 +96,7 @@ class RectificationScreeningScreen extends StatelessWidget {
                 child: AppButton(
                   buttonKey: RectificationKey.screeningContinueButton,
                   label: l10n.rectificationScreeningContinueButton,
+                  size: AppButtonSize.l,
                   enabled: state.canContinue,
                   onPressed: () => context.push(
                     Routes.rectificationQaStart,

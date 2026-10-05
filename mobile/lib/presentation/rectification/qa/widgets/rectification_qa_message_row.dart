@@ -33,12 +33,17 @@ class RectificationQaMessageRow extends StatelessWidget {
           ? CrossAxisAlignment.start
           : CrossAxisAlignment.end,
       children: [
+        //* Author Section: the per-row `The Priest` / `You` caption
+        //* (Figma `2174:25038` / `2174:25275`). The redesign moved this out
+        //* of the old standalone `center-profile` header and onto every
+        //* row, so the assistant rows carry `qaPriestName`.
         Text(
           isAssistant
               ? l10n.conversationDetailPriestLabel
               : l10n.conversationDetailYourLabel,
-          style: context.textTheme.body.text4Medium.copyWith(
-            color: context.appColors.text.darkBlue.primary,
+          key: RectificationKey.qaMessageAuthorLabel(message.id),
+          style: context.textTheme.body.text4Intrinsic.medium.copyWith(
+            color: context.appColors.text.base.white,
           ),
         ),
         SizedBox(height: 4.h),
@@ -52,7 +57,7 @@ class RectificationQaMessageRow extends StatelessWidget {
               ? _AssistantBubbleContent(message: message)
               : Text(
                   message.content,
-                  style: context.textTheme.body.text4.medium.copyWith(
+                  style: context.textTheme.body.text4Intrinsic.copyWith(
                     color: context.appColors.text.darkBlue.primary,
                   ),
                 ),
@@ -88,8 +93,8 @@ class _UserDeliveryStatus extends StatelessWidget {
 
       MessageDeliveryStatus.sending => Text(
         l10n.commonSending,
-        style: context.textTheme.body.text5.medium.copyWith(
-          color: context.appColors.text.placeholder,
+        style: context.textTheme.body.text5Intrinsic128.medium.copyWith(
+          color: context.appColors.text.base.whiteSecondary,
         ),
       ),
 
@@ -99,7 +104,7 @@ class _UserDeliveryStatus extends StatelessWidget {
           padding: EdgeInsets.symmetric(vertical: 2.h),
           child: Text(
             l10n.commonSendFailedRetry,
-            style: context.textTheme.body.text5.medium.copyWith(
+            style: context.textTheme.body.text5Intrinsic128.medium.copyWith(
               color: context.appColors.status.error,
             ),
           ),
@@ -133,7 +138,9 @@ class _AssistantBubbleContent extends StatelessWidget {
       );
     }
 
-    final dividerColor = context.appColors.border.strong.withValues(alpha: 0.3);
+    final dividerColor = context.appColors.action.primary.withValues(
+      alpha: 0.3,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -165,21 +172,21 @@ class _AssistantBubbleContent extends StatelessWidget {
   TextStyle _markdownBodyStyle(BuildContext context) {
     final colors = context.appColors;
     final typography = context.textTheme;
-    final textColor = colors.text.darkBlue.primary;
 
-    return typography.body.text4.medium.copyWith(color: textColor, height: 1.4);
+    // Figma `2174:25039` renders the assistant bubble's body in
+    // `tx-base-white` on the dark fill, at Lora 400/14 with a 171.43% line.
+    return typography.body.text4Bubble171.copyWith(
+      color: colors.text.base.white,
+    );
   }
 
   LifelightMarkdownStyleSheet _markdownStyle(BuildContext context) {
     final colors = context.appColors;
     final typography = context.textTheme;
-    final textColor = colors.text.darkBlue.primary;
+    final textColor = colors.text.base.white;
     final body = _markdownBodyStyle(context);
 
-    final strong = typography.body.text4.bold.copyWith(
-      color: textColor,
-      height: 1.4,
-    );
+    final strong = body.bold;
 
     return LifelightMarkdownStyleSheet(
       blockSpacing: AppSpacing.xs,
@@ -187,11 +194,8 @@ class _AssistantBubbleContent extends StatelessWidget {
       heading: HeadingStyle(
         showDivider: false,
         levelTextStyles: {
-          1: typography.body.text2.bold.copyWith(color: textColor, height: 1.3),
-          2: typography.body.text3.bold.copyWith(
-            color: textColor,
-            height: 1.35,
-          ),
+          1: typography.body.text2Intrinsic.bold.copyWith(color: textColor),
+          2: typography.body.text3Intrinsic.bold.copyWith(color: textColor),
           3: strong,
         },
         levelPaddings: {

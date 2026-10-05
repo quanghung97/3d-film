@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/keys/app_time_picker_key.dart';
 import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart';
+import 'package:lifelight/common/widgets/time_picker/app_time_picker_tone.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -14,6 +15,7 @@ class AppTimePickerPeriodToggle extends StatelessWidget {
     required this.onChanged,
     this.amKey,
     this.pmKey,
+    this.tone = AppTimePickerTone.light,
     super.key,
   });
 
@@ -21,6 +23,9 @@ class AppTimePickerPeriodToggle extends StatelessWidget {
   final ValueChanged<AppTimePickerPeriod> onChanged;
   final Key? amKey;
   final Key? pmKey;
+
+  /// Which surface this toggle is drawn for; see [AppTimePickerTone].
+  final AppTimePickerTone tone;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +45,7 @@ class AppTimePickerPeriodToggle extends StatelessWidget {
               optionKey: amKey ?? AppTimePickerKey.amOption,
               label: AppTimePickerPeriod.am.displayName(l10n),
               selected: selected == AppTimePickerPeriod.am,
+              tone: tone,
               width: 43,
               onTap: () => onChanged(AppTimePickerPeriod.am),
             ),
@@ -48,6 +54,7 @@ class AppTimePickerPeriodToggle extends StatelessWidget {
               optionKey: pmKey ?? AppTimePickerKey.pmOption,
               label: AppTimePickerPeriod.pm.displayName(l10n),
               selected: selected == AppTimePickerPeriod.pm,
+              tone: tone,
               width: 42,
               onTap: () => onChanged(AppTimePickerPeriod.pm),
             ),
@@ -63,6 +70,7 @@ class _PeriodOption extends StatelessWidget {
     required this.optionKey,
     required this.label,
     required this.selected,
+    required this.tone,
     required this.width,
     required this.onTap,
   });
@@ -70,6 +78,7 @@ class _PeriodOption extends StatelessWidget {
   final Key optionKey;
   final String label;
   final bool selected;
+  final AppTimePickerTone tone;
   final double width;
   final VoidCallback onTap;
 
@@ -78,6 +87,7 @@ class _PeriodOption extends StatelessWidget {
     final colors = context.appColors;
     final typography = AppTypography.of(context);
     final radius = BorderRadius.circular(AppRadius.xs);
+    final gradient = tone.selectedPeriodGradient();
 
     return Semantics(
       button: true,
@@ -95,9 +105,13 @@ class _PeriodOption extends StatelessWidget {
             width: width.r,
             height: 30.r,
             decoration: BoxDecoration(
-              color: selected
+              // A `Paint`'s alpha modulates its shader, so a transparent
+              // `color` beside the gradient erases the plate instead of
+              // leaving it unpainted. Keep the flat tint gradient-free.
+              color: selected && gradient == null
                   ? colors.action.secondaryTint.withValues(alpha: 0.2)
-                  : Colors.transparent,
+                  : null,
+              gradient: selected ? gradient : null,
               borderRadius: radius,
               border: selected
                   ? null
@@ -112,8 +126,8 @@ class _PeriodOption extends StatelessWidget {
                 label,
                 style: typography.body.compact.copyWith(
                   color: selected
-                      ? colors.text.onPrimary
-                      : colors.text.onPrimary,
+                      ? tone.selectedPeriodLabelColor(colors)
+                      : tone.unselectedPeriodLabelColor(colors),
                   fontSize: 14.sp,
                   height: 17.92 / 14,
                 ),

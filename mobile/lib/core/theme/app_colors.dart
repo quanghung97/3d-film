@@ -17,6 +17,32 @@ final class AppColors extends ThemeExtension<AppColors> {
   //* #C4C4C4 color
   static const colorC4C4C4 = Color(0xFFC4C4C4);
 
+  /// Rectification assistant bubble fill (Figma `2174:25039`, variable
+  /// `1402:12205`). The variable is absent from the generated token manifest
+  /// and `/variables/local` is outside this token's scopes, so it stays a
+  /// documented literal here rather than an invented accessor. Distinct from
+  /// `surface.assistantBubble` (`bg-chat-bubble`, `#27272B`), which the
+  /// conversation feature uses.
+  static const rectificationBubbleFill = Color(0xFF242428);
+
+  /// Rectification screening unselected option fill (Figma `2174:24895`,
+  /// variable `1926:19149`): `#393939` at 20%. Same manifest gap as
+  /// [rectificationBubbleFill].
+  static const rectificationOptionFill = Color(0x33393939);
+
+  /// Rectification Q&A composer field fill (Figma `2174:25044`
+  /// `text-field`). Carries no Figma variable binding at all.
+  static const rectificationComposerFieldFill = Color(0xFF1D1F20);
+
+  /// Rectification Q&A composer bar fill (Figma `2174:25044`). Unbound in
+  /// the design file, like [rectificationComposerFieldFill].
+  static const rectificationComposerBarFill = Color(0xFF131312);
+
+  /// Rectification Q&A composer placeholder (Figma `2174:25044`
+  /// `placeholder`). Unbound; `text.placeholder` resolves to a much darker
+  /// `#464A58@50%` that is unreadable on the dark composer.
+  static const rectificationComposerPlaceholder = Color(0xFF8E8E93);
+
   const AppColors({
     required this.bg,
     required this.text,

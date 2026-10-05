@@ -12,11 +12,17 @@ import 'package:lifelight/gen/assets.gen.dart';
 /// Shares [AppChip]'s selected/unselected color formula, but is a full-width
 /// row with a circular indicator rather than a pill — and unlike the chip it
 /// keeps a faint border in the unselected state.
+///
+/// [unselectedBackground] and [labelColor] let a caller on a dark surface
+/// (rectification screening, Figma `2174:24895`) override the two values that
+/// assume a light dialog card underneath. Everything else is shared.
 class AppCardSelectOption extends StatelessWidget {
   const AppCardSelectOption({
     required this.label,
     required this.selected,
     this.showTrailingIcon = false,
+    this.unselectedBackground,
+    this.labelColor,
     this.onTap,
     super.key,
   });
@@ -26,6 +32,12 @@ class AppCardSelectOption extends StatelessWidget {
 
   /// Figma gates the trailing glyph behind a per-instance boolean.
   final bool showTrailingIcon;
+
+  /// Fill while unselected. Defaults to the light-sheet tint.
+  final Color? unselectedBackground;
+
+  /// Label colour in both states. Defaults to the light-sheet dark blue.
+  final Color? labelColor;
 
   final VoidCallback? onTap;
 
@@ -45,7 +57,8 @@ class AppCardSelectOption extends StatelessWidget {
           decoration: BoxDecoration(
             color: selected
                 ? colors.chip.selectedBackground.withValues(alpha: 0.15)
-                : colors.chip.defaultBackground.withValues(alpha: 0.1),
+                : unselectedBackground ??
+                      colors.chip.defaultBackground.withValues(alpha: 0.1),
             border: Border.all(
               color: selected ? colors.border.strong : colors.border.faint,
             ),
@@ -62,7 +75,7 @@ class AppCardSelectOption extends StatelessWidget {
                     label,
                     key: AppCardSelectOptionKey.label,
                     style: AppTypography.of(context).body.compact.medium
-                        .copyWith(color: colors.text.onPrimary),
+                        .copyWith(color: labelColor ?? colors.text.onPrimary),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
