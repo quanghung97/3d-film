@@ -6,8 +6,8 @@ import 'package:lifelight/domain/transit/entities/transit_why.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 
 /// Separate house themes below the chart connections (`2289:18516`, `2289:18520`).
-class TransitOrbitHouseThemes extends StatelessWidget {
-  const TransitOrbitHouseThemes({required this.themes, super.key});
+class TransitDetailHouseThemes extends StatelessWidget {
+  const TransitDetailHouseThemes({required this.themes, super.key});
 
   final List<TransitHouseTheme> themes;
 

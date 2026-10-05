@@ -166,7 +166,8 @@ class _ResizableSvgFrame extends StatelessWidget {
 /// bounded space its parent gives it.
 class AppCardBg extends StatelessWidget {
   const AppCardBg({
-    required this.isActive,
+    this.isActive = true,
+    this.isDark = false,
     this.frameKey,
     this.shimmer = false,
     super.key,
@@ -183,9 +184,17 @@ class AppCardBg extends StatelessWidget {
   /// Requires an [AppShimmer] ancestor.
   final bool shimmer;
 
+  final bool isDark;
+
+  factory AppCardBg.dark({Key? key, bool isActive = true}) {
+    return AppCardBg(key: key, isActive: isActive, isDark: true);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final asset = isActive
+    final asset = isDark
+        ? Assets.images.chart.imageChartCardBg
+        : isActive
         ? Assets.images.cardBgActive
         : Assets.images.imageCardDeactive;
 

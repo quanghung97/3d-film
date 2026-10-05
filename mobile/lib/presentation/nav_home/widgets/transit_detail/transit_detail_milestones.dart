@@ -8,8 +8,8 @@ import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 
 /// Entry, exact and exit milestones from Figma `2274:17952`.
-class TransitOrbitMilestones extends StatelessWidget {
-  const TransitOrbitMilestones({required this.event, super.key});
+class TransitDetailMilestones extends StatelessWidget {
+  const TransitDetailMilestones({required this.event, super.key});
 
   final TransitEvent event;
 

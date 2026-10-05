@@ -103,6 +103,7 @@ class TransitOrbitSectionView extends StatelessWidget {
             opacity: TransitOrbitLayout.markerOpacity(offset),
             child: Hero(
               tag: TransitOrbitHero.date(section.id),
+              flightShuttleBuilder: TransitOrbitHero.morphShuttle,
               child: TransitOrbitDateLabel(
                 event: section,
                 monthKey: HomeKey.transitOrbitSectionMonth(section.id),

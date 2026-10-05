@@ -1,0 +1,41 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_radius.dart';
+import 'package:lifelight/domain/transit/entities/transit_event.dart';
+import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
+import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_hero.dart';
+import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_date_label.dart';
+
+/// The date in its chip (`Frame 1000004545`): `bg-unactive` fill and
+/// `stroke-color-4` border around the label the orbit draws, which flies
+/// in on its own.
+class TransitDetailDateChip extends StatelessWidget {
+  const TransitDetailDateChip({required this.event, super.key});
+
+  final TransitEvent event;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return Container(
+      key: HomeKey.transitOrbitDetailDate,
+      padding: EdgeInsets.all(6.r),
+      decoration: BoxDecoration(
+        color: colors.bg.unactive,
+        border: Border.all(color: colors.border.faint),
+        borderRadius: BorderRadius.circular(AppRadius.xxs),
+      ),
+      child: Hero(
+        tag: TransitOrbitHero.date(event.id),
+        flightShuttleBuilder: TransitOrbitHero.morphShuttle,
+        child: TransitOrbitDateLabel(
+          event: event,
+          monthKey: HomeKey.transitOrbitDetailMonth,
+          daysKey: HomeKey.transitOrbitDetailDays,
+          showWindow: true,
+        ),
+      ),
+    );
+  }
+}

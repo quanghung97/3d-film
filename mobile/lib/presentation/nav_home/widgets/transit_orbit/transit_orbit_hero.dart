@@ -7,6 +7,9 @@ abstract final class TransitOrbitHero {
 
   static Object date(String sectionId) => ('transitOrbit.date', sectionId);
 
+  static Object countdown(String sectionId) =>
+      ('transitOrbit.countdown', sectionId);
+
   static Object title(String sectionId) => ('transitOrbit.title', sectionId);
 
   static Object description(String sectionId) =>

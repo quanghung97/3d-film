@@ -11,8 +11,8 @@ import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight_markdown/lifelight_markdown.dart';
 
 /// Chart connections from the detail's Figma frames `2262:17914`–`2262:17940`.
-class TransitOrbitChartConnection extends StatelessWidget {
-  const TransitOrbitChartConnection({required this.why, super.key});
+class TransitDetailChartConnection extends StatelessWidget {
+  const TransitDetailChartConnection({required this.why, super.key});
 
   final TransitWhy why;
 

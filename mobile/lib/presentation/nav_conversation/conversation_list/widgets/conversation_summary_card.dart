@@ -55,7 +55,7 @@ class ConversationSummaryCard extends StatelessWidget {
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              const Positioned.fill(child: AppCardBg(isActive: true)),
+              Positioned.fill(child: AppCardBg.dark()),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 20.h),
                 child: Row(
@@ -77,7 +77,7 @@ class ConversationSummaryCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: context.textTheme.body.text3.semibold
-                                .copyWith(color: colors.text.onPrimary),
+                                .copyWith(color: colors.text.base.white),
                           ),
                           if (answer.isNotEmpty) ...[
                             SizedBox(height: 4.h),
@@ -87,12 +87,12 @@ class ConversationSummaryCard extends StatelessWidget {
                                 conversation.id,
                               ),
                               style: context.textTheme.body.text4.copyWith(
-                                color: colors.text.onPrimary.withValues(
+                                color: colors.text.base.white.withValues(
                                   alpha: 0.7,
                                 ),
                               ),
                               inlineCodeStyle: InlineCodeStyle(
-                                color: colors.text.onPrimary.withValues(
+                                color: colors.text.base.white.withValues(
                                   alpha: 0.7,
                                 ),
                               ),
@@ -103,23 +103,23 @@ class ConversationSummaryCard extends StatelessWidget {
                                 blockSpacing: 0,
                                 heading: HeadingStyle(
                                   textStyle: TextStyle(
-                                    color: colors.text.onPrimary.withValues(
+                                    color: colors.text.base.white.withValues(
                                       alpha: 0.7,
                                     ),
                                   ),
                                 ),
                                 strongStyle: TextStyle(
-                                  color: colors.text.onPrimary.withValues(
+                                  color: colors.text.base.white.withValues(
                                     alpha: 0.7,
                                   ),
                                 ),
                                 emphasisStyle: TextStyle(
-                                  color: colors.text.onPrimary.withValues(
+                                  color: colors.text.base.white.withValues(
                                     alpha: 0.7,
                                   ),
                                 ),
                                 link: LinkStyle(
-                                  color: colors.text.onPrimary.withValues(
+                                  color: colors.text.base.white.withValues(
                                     alpha: 0.7,
                                   ),
                                 ),
@@ -135,9 +135,7 @@ class ConversationSummaryCard extends StatelessWidget {
                         Localizations.localeOf(context).toString(),
                       ).format(conversation.createdAt.toLocal()),
                       style: context.textTheme.body.text4
-                          .copyWith(
-                            color: colors.text.onPrimary.withValues(alpha: 0.7),
-                          )
+                          .copyWith(color: colors.text.base.white)
                           .fontNormal,
                     ),
                   ],
