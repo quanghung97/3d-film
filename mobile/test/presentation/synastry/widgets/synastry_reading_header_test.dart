@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:intl/intl.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
@@ -11,6 +12,9 @@ import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_reading_header.dart';
+import 'package:lifelight/shared/extensions/datetime_extensions.dart';
+
+import '../support/synastry_auth_bloc.dart';
 
 /// F-07 header (Figma `454:8502` + `435:8310`): the Ashta Koota score badge
 /// over the pair identity row, rendered directly on the tab's dark ground.
@@ -65,7 +69,7 @@ void main() {
     );
     expect(
       tester.widget<Text>(find.byKey(SynastryKey.readingOwnBirthDate)).data,
-      DateFormat.yMMMMd('en').format(DateTime.parse('1992-04-18')),
+      DateTime.parse('1992-04-18').toDDMMYYYY,
       reason: 'must render partnerA\'s real resolved birth date',
     );
   });
@@ -80,7 +84,7 @@ void main() {
     );
     expect(
       tester.widget<Text>(find.byKey(SynastryKey.readingPartnerBirthDate)).data,
-      DateFormat.yMMMMd('en').format(DateTime.parse('1990-01-02')),
+      DateTime.parse('1990-01-02').toDDMMYYYY,
       reason: 'must render partnerB\'s real resolved birth date',
     );
   });
@@ -216,13 +220,19 @@ Future<void> _pump(
   await tester.pumpWidget(
     ScreenUtilPlusInit(
       designSize: const Size(390, 844),
-      builder: (_, _) => MaterialApp(
-        theme: AppTheme.western,
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: SynastryReadingHeader(result: result, partnerName: partnerName),
+      builder: (_, _) => BlocProvider<AuthBloc>(
+        create: (_) => SynastryAuthBloc(),
+        child: MaterialApp(
+          theme: AppTheme.western,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SynastryReadingHeader(
+              result: result,
+              partnerName: partnerName,
+            ),
+          ),
         ),
       ),
     ),

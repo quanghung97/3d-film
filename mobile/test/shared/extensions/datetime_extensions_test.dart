@@ -55,6 +55,28 @@ void main() {
       expect(event.toDayLabel, '12');
     });
 
+    test('formats the detail window without repeating the same day', () {
+      expect(
+        event.toDayRangeLabel(DateTime(2026, 3, 23), const Locale('en')),
+        '12–23',
+      );
+      expect(
+        event.toDayRangeLabel(DateTime(2026, 3, 12, 18), const Locale('en')),
+        '12',
+      );
+    });
+
+    test('keeps months and years visible when the window crosses them', () {
+      expect(
+        event.toDayRangeLabel(DateTime(2026, 4, 2), const Locale('en')),
+        'Mar 12–Apr 2',
+      );
+      expect(
+        event.toDayRangeLabel(DateTime(2027, 3, 2), const Locale('en')),
+        'Mar 12, 2026–Mar 2, 2027',
+      );
+    });
+
     test('counts calendar days to the date, ignoring the time of day', () {
       expect(event.calendarDaysFrom(DateTime(2026, 3, 7, 23, 59)), 5);
       expect(event.calendarDaysFrom(DateTime(2026, 3, 11, 23, 59)), 1);

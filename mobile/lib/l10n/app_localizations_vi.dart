@@ -54,7 +54,99 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeTransitOrbitAsk => 'Hỏi về vận trình này';
 
   @override
+  String homeTransitChartHeader(String mode) {
+    String _temp0 = intl.Intl.selectLogic(mode, {
+      'vedic': 'Lá số Vệ Đà',
+      'other': 'Lá số phương Tây',
+    });
+    return 'Liên kết lá số · $_temp0';
+  }
+
+  @override
+  String homeTransitChartFact(
+    String planet,
+    String sign,
+    int house,
+    String source,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'aspect': 'góc hợp',
+      'ingress': 'sự kiện',
+      'event': 'sự kiện',
+      'other': '$source',
+    });
+    return '$planet ở $sign, liên kết với nhà $house qua $_temp0.';
+  }
+
+  @override
+  String homeTransitChartTier(String mode, String tier) {
+    String _temp0 = intl.Intl.selectLogic(tier, {
+      'maha': 'Mahadasha',
+      'antar': 'Antardasha',
+      'praty': 'Pratyantardasha',
+      'other': 'Giai đoạn',
+    });
+    String _temp1 = intl.Intl.selectLogic(tier, {
+      'maha': 'Giai đoạn',
+      'antar': 'Giai đoạn phụ',
+      'praty': 'Giai đoạn nhỏ',
+      'other': 'Giai đoạn',
+    });
+    String _temp2 = intl.Intl.selectLogic(mode, {
+      'vedic': '$_temp0',
+      'other': '$_temp1',
+    });
+    return '$_temp2';
+  }
+
+  @override
+  String homeTransitChartPeriod(String tier, String lord) {
+    return '$tier: $lord';
+  }
+
+  @override
+  String homeTransitChartGovernedHouses(int count, String houses) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'cai quản nhà $houses',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeTransitChartNatalHouse(int house) {
+    return 'vị trí trên lá số gốc: nhà $house';
+  }
+
+  @override
+  String homeTransitChartMatch(
+    String relation,
+    String lord,
+    String tier,
+    String planet,
+    String sign,
+    int house,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(relation, {
+      'direct': 'trực tiếp',
+      'indirect': 'gián tiếp',
+      'other': 'lá số',
+    });
+    return 'Liên kết $_temp0 qua $lord ($tier) khi $planet đi qua $sign, nhà $house.';
+  }
+
+  @override
+  String homeTransitChartHouseTheme(int house, String theme) {
+    return 'Nhà $house: $theme';
+  }
+
+  @override
   String get homeTransitOrbitDetailPeriod => 'Giai đoạn';
+
+  @override
+  String get homeTransitOrbitDetailAstroNoteTitle =>
+      'Vì sao điều này quan trọng với bạn';
 
   @override
   String get copy => 'Sao chép';

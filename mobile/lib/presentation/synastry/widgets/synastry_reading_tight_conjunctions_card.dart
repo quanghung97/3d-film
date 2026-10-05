@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -12,8 +11,12 @@ import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/shared/extensions/num_extensions.dart';
 
-/// F-07a tight-conjunctions section (Figma `471:9967`, 358x278): one row per
-/// [SynastryTightConjunction] off [SynastryFacts.tightConjunctions].
+/// F-07a tight-conjunctions section (Figma `2174:29774`, 358x276): one row
+/// per [SynastryTightConjunction] off [SynastryFacts.tightConjunctions].
+///
+/// The section carries no fill or stroke of its own — it reads directly off
+/// the screen's dark ground rather than a card surface — so its text takes
+/// the light tokens rather than the dark ones a parchment card needs.
 ///
 /// The entity carries only `planetA`, `planetB`, `sign` and `orbDegrees` —
 /// there is no backing field for the strength phrase Figma's sample shows
@@ -42,41 +45,37 @@ class SynastryReadingTightConjunctionsCard extends StatelessWidget {
 
     return SizedBox(
       key: SynastryKey.readingTightConjunctionsCard,
-      // Figma fixes this card's height because its sample data is fixed; a
-      // real reading varies, so the card hugs its content. The explicit
-      // width is what makes the background stretch across the row rather
-      // than shrink to the text column.
+      // Figma fixes this section's height because its sample data is fixed;
+      // a real reading varies, so it hugs its content. The explicit width is
+      // what keeps the rows spanning the content column rather than shrinking
+      // to the text.
       width: double.infinity,
-      child: Stack(
-        children: [
-          const Positioned.fill(child: AppDialogBg()),
-          Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.xl,
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.xl,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              l10n.synastryReadingTightConjunctionsHeading,
+              key: SynastryKey.readingTightConjunctionsHeading,
+              textAlign: TextAlign.center,
+              // Figma `2174:29775`: 16pt on the dark ground, not the 18pt
+              // the parchment card's heading used.
+              style: typography.body.text3Intrinsic.copyWith(
+                color: colors.text.base.white,
+              ),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  l10n.synastryReadingTightConjunctionsHeading,
-                  key: SynastryKey.readingTightConjunctionsHeading,
-                  textAlign: TextAlign.center,
-                  style: typography.body.text3.semibold.copyWith(
-                    color: colors.text.darkBlue.primary,
-                    fontSize: 18.sp,
-                  ),
-                ),
-                SizedBox(height: AppSpacing.lg),
-                for (final conjunction in conjunctions) ...[
-                  _ConjunctionRow(conjunction: conjunction, mode: mode),
-                  if (conjunction != conjunctions.last)
-                    SizedBox(height: AppSpacing.sm),
-                ],
-              ],
-            ),
-          ),
-        ],
+            SizedBox(height: AppSpacing.md),
+            for (final conjunction in conjunctions) ...[
+              _ConjunctionRow(conjunction: conjunction, mode: mode),
+              if (conjunction != conjunctions.last)
+                SizedBox(height: AppSpacing.sm),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -110,7 +109,7 @@ class _ConjunctionRow extends StatelessWidget {
                   '${conjunction.planetB.displayName(l10n, mode: mode)}',
                   key: SynastryKey.readingTightConjunctionPair(pairId),
                   style: typography.body.text4Intrinsic.copyWith(
-                    color: colors.text.darkBlue.primary,
+                    color: colors.text.base.white,
                   ),
                 ),
                 SizedBox(height: 2.h),
@@ -119,7 +118,7 @@ class _ConjunctionRow extends StatelessWidget {
                   '(${conjunction.orbDegrees.toDegreesLabel})',
                   key: SynastryKey.readingTightConjunctionDetail(pairId),
                   style: typography.body.text5Intrinsic128.copyWith(
-                    color: colors.text.secondary,
+                    color: colors.text.base.whiteSecondary,
                   ),
                 ),
               ],
@@ -129,7 +128,7 @@ class _ConjunctionRow extends StatelessWidget {
             conjunction.strengthLabel(l10n),
             key: SynastryKey.readingTightConjunctionStrength(pairId),
             style: typography.body.text5Intrinsic128.copyWith(
-              color: colors.text.chipSelected,
+              color: colors.text.yellow.primary,
             ),
           ),
         ],

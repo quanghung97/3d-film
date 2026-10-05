@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/common/widgets/keys/app_dialog_bg_key.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
@@ -11,7 +13,7 @@ import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_reading_tight_conjunctions_card.dart';
 
 /// F-07a tight-conjunctions section (Figma `471:9967`): one row per
-/// [SynastryTightConjunction], rendered on [AppDialogBg].
+/// [SynastryTightConjunction], rendered directly on the tab's dark ground.
 void main() {
   testWidgets('renders the heading and the fixture\'s real conjunction '
       'pair/sign/orb, not a hardcoded sample', (tester) async {
@@ -84,10 +86,22 @@ void main() {
     );
   });
 
-  testWidgets('the heading, pair and detail text stay dark on the light '
-      'DialogBg surface', (tester) async {
+  testWidgets('sits directly on the tab ground, with no card surface', (
+    tester,
+  ) async {
     await _pump(tester, [_venusSaturn]);
 
+    // Figma `2174:29774` carries no fill or stroke of its own: the section
+    // reads straight off the dark screen ground rather than the parchment
+    // card it used to be mounted on.
+    expect(find.byKey(AppDialogBgKey.surface), findsNothing);
+  });
+
+  testWidgets('the heading, pair, detail and strength bind to the '
+      'dark-surface tokens', (tester) async {
+    await _pump(tester, [_venusSaturn]);
+
+    final colors = AppTheme.western.extension<AppColors>()!;
     final heading = tester.widget<Text>(
       find.byKey(SynastryKey.readingTightConjunctionsHeading),
     );
@@ -97,16 +111,15 @@ void main() {
     final detail = tester.widget<Text>(
       find.byKey(SynastryKey.readingTightConjunctionDetail('Venus-Saturn')),
     );
+    final strength = tester.widget<Text>(
+      find.byKey(SynastryKey.readingTightConjunctionStrength('Venus-Saturn')),
+    );
 
-    // AppDialogBg, like AppBtnBg, is a light card surface, so its text must
-    // stay dark rather than the light text used directly on the tab ground.
-    for (final text in [heading, pair, detail]) {
-      expect(
-        text.style!.color!.computeLuminance(),
-        lessThan(0.3),
-        reason: 'DialogBg is a light surface, so its text has to be dark',
-      );
-    }
+    // Figma `2174:29775`/`2174:29779`/`2174:29780`/`2174:29781`.
+    expect(heading.style!.color, colors.text.base.white);
+    expect(pair.style!.color, colors.text.base.white);
+    expect(detail.style!.color, colors.text.base.whiteSecondary);
+    expect(strength.style!.color, colors.text.yellow.primary);
   });
 
   testWidgets(

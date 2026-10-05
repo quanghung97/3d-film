@@ -1,9 +1,11 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/storage/conversation_cache_cipher.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/data/transit/datasources/upcoming_transit_file_cache.dart';
+import 'package:lifelight/data/transit/models/responses/upcoming_transits_response.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
 
@@ -55,6 +57,34 @@ void main() {
     expect(read!.first.astroNote, transits.first.astroNote);
     expect(read.first.entryAt, transits.first.entryAt);
   });
+
+  test(
+    'retains chart connections when restoring the orbit from cache',
+    () async {
+      final card =
+          jsonDecode(
+                File(
+                  'test/fixtures/transit/upcoming_transit_card.json',
+                ).readAsStringSync(),
+              )
+              as Map<String, dynamic>;
+      final event = UpcomingTransitsResponse.fromJson({
+        'cards': [card],
+      }).toEntities().single;
+      await cache.write(
+        ownerUserId: 'user-1',
+        mode: AstrologyMode.western,
+        transits: [event],
+      );
+
+      final restored = await cache.read(
+        ownerUserId: 'user-1',
+        mode: AstrologyMode.western,
+      );
+
+      expect(restored!.single.why, event.why);
+    },
+  );
 
   test('a fresh cache, or a cleared one, is a miss', () async {
     expect(

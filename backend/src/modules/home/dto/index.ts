@@ -8,4 +8,5 @@ export * from './life-map-chart-response.dto';
 export * from './transit-news-aspects-response.dto';
 export * from './transforms';
 export * from './upcoming-transit-card.dto';
+export * from './upcoming-transit-why.dto';
 export * from './upcoming-transits-response.dto';

@@ -16,6 +16,7 @@ class AppDialogBg extends StatelessWidget {
     this.isSynastry = false,
     this.isLighter = false,
     this.isDark = false,
+    this.isDarkSynastry = false,
     super.key,
   });
 
@@ -24,9 +25,16 @@ class AppDialogBg extends StatelessWidget {
   final bool isSynastry;
   final bool isDark;
 
+  /// Whether to render the dark Synastry variant (Figma `2174:29917`): the
+  /// `#363636 -> #161616` fill inside the same `#D2BFA1` notched border the
+  /// light [isSynastry] frame uses.
+  final bool isDarkSynastry;
+
   @override
   Widget build(BuildContext context) {
-    final asset = isDark
+    final asset = isDarkSynastry
+        ? Assets.images.dialogBgDarkSynastry
+        : isDark
         ? Assets.images.dialogBgDark
         : isSynastry
         ? Assets.images.dialogBgSynastry
@@ -37,7 +45,11 @@ class AppDialogBg extends StatelessWidget {
       key: AppDialogBgKey.surface,
       child: _ResizableSvgFrame(
         asset: asset,
-        sourceHeight: isLighter ? 307 : 392,
+        sourceHeight: isLighter
+            ? 307
+            : isDarkSynastry
+            ? 332
+            : 392,
       ),
     );
   }

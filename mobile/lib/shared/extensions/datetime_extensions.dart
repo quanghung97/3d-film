@@ -53,6 +53,17 @@ extension DateTimeX on DateTime {
   /// Two-digit day of the month, e.g. `"01"`.
   String get toDayLabel => day.toTwoDigits;
 
+  /// Compact day range within a month; includes months/years when they differ.
+  String toDayRangeLabel(DateTime end, Locale locale) {
+    if (year == end.year && month == end.month) {
+      return day == end.day ? toDayLabel : '$toDayLabel–${end.toDayLabel}';
+    }
+    final format = year == end.year
+        ? DateFormat.MMMd(locale.toString())
+        : DateFormat.yMMMd(locale.toString());
+    return '${format.format(this)}–${format.format(end)}';
+  }
+
   /// Calendar days from [now]'s date to this date, ignoring the time of day:
   /// `0` on the same day, negative once the date has passed.
   int calendarDaysFrom(DateTime now) {

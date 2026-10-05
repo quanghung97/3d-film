@@ -34,6 +34,11 @@ _CachedUpcomingTransit _$CachedUpcomingTransitFromJson(
   title: json['title'] as String?,
   description: json['description'] as String?,
   astroNote: json['astroNote'] as String?,
+  why: json['why'] == null
+      ? null
+      : UpcomingTransitWhyResponse.fromJson(
+          json['why'] as Map<String, dynamic>,
+        ),
   chatQuestion: json['chatQuestion'] as String?,
   entryAt: json['entryAt'] == null
       ? null
@@ -55,6 +60,7 @@ Map<String, dynamic> _$CachedUpcomingTransitToJson(
   'title': instance.title,
   'description': instance.description,
   'astroNote': instance.astroNote,
+  'why': instance.why,
   'chatQuestion': instance.chatQuestion,
   'entryAt': instance.entryAt?.toIso8601String(),
   'exitAt': instance.exitAt?.toIso8601String(),

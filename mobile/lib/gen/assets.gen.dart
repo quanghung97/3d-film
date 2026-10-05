@@ -270,6 +270,10 @@ class $AssetsImagesGen {
   SvgGenImage get dialogBgDark =>
       const SvgGenImage('assets/images/dialog_bg_dark.svg');
 
+  /// File path: assets/images/dialog_bg_dark_synastry.svg
+  SvgGenImage get dialogBgDarkSynastry =>
+      const SvgGenImage('assets/images/dialog_bg_dark_synastry.svg');
+
   /// File path: assets/images/dialog_bg_default.svg
   SvgGenImage get dialogBgDefault =>
       const SvgGenImage('assets/images/dialog_bg_default.svg');
@@ -281,6 +285,10 @@ class $AssetsImagesGen {
   /// File path: assets/images/image_btn_bg.svg
   SvgGenImage get imageBtnBg =>
       const SvgGenImage('assets/images/image_btn_bg.svg');
+
+  /// File path: assets/images/image_btn_bg_dark.svg
+  SvgGenImage get imageBtnBgDark =>
+      const SvgGenImage('assets/images/image_btn_bg_dark.svg');
 
   /// File path: assets/images/image_card_deactive.svg
   SvgGenImage get imageCardDeactive =>
@@ -442,9 +450,11 @@ class $AssetsImagesGen {
     conversationComposeEmpty,
     conversationListEmpty,
     dialogBgDark,
+    dialogBgDarkSynastry,
     dialogBgDefault,
     dialogBgSynastry,
     imageBtnBg,
+    imageBtnBgDark,
     imageCardDeactive,
     imageCardSelectLock,
     imageDialogBgLighter,

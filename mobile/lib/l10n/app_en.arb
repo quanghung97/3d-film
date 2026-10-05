@@ -57,7 +57,27 @@
   "@homeTransitOrbitAsk": {
     "description": "Underlined link under the focused transit on the Home orbit that starts a question about it"
   },
+  "homeTransitChartHeader": "Chart connection · {mode, select, vedic {Vedic chart} other {Western chart}}",
+  "@homeTransitChartHeader": {"description": "Home transit detail structured chart connection: Header", "placeholders": {"mode": {"type": "String"}}},
+  "homeTransitChartFact": "{planet} in {sign}, linked to house {house} through {source, select, aspect {aspect} ingress {event} event {event} other {{source}}}.",
+  "@homeTransitChartFact": {"description": "Home transit detail structured chart connection: Fact", "placeholders": {"planet": {"type": "String"}, "sign": {"type": "String"}, "house": {"type": "int"}, "source": {"type": "String"}}},
+  "homeTransitChartTier": "{mode, select, vedic {{tier, select, maha {Mahadasha} antar {Antardasha} praty {Pratyantardasha} other {Period}}} other {{tier, select, maha {Period} antar {Sub-period} praty {Minor period} other {Period}}}}",
+  "@homeTransitChartTier": {"description": "Home transit detail structured chart connection: Tier", "placeholders": {"mode": {"type": "String"}, "tier": {"type": "String"}}},
+  "homeTransitChartPeriod": "{tier}: {lord}",
+  "@homeTransitChartPeriod": {"description": "Home transit detail structured chart connection: Period", "placeholders": {"tier": {"type": "String"}, "lord": {"type": "String"}}},
+  "homeTransitChartGovernedHouses": "{count, plural, =1 {governs house {houses}} other {governs houses {houses}}}",
+  "@homeTransitChartGovernedHouses": {"description": "Home transit detail structured chart connection: GovernedHouses", "placeholders": {"count": {"type": "int"}, "houses": {"type": "String"}}},
+  "homeTransitChartNatalHouse": "natal placement: house {house}",
+  "@homeTransitChartNatalHouse": {"description": "Home transit detail structured chart connection: NatalHouse", "placeholders": {"house": {"type": "int"}}},
+  "homeTransitChartMatch": "{relation, select, direct {Direct} indirect {Indirect} other {Chart}} link through {lord} ({tier}) as {planet} moves through {sign}, house {house}.",
+  "@homeTransitChartMatch": {"description": "Home transit detail structured chart connection: Match", "placeholders": {"relation": {"type": "String"}, "lord": {"type": "String"}, "tier": {"type": "String"}, "planet": {"type": "String"}, "sign": {"type": "String"}, "house": {"type": "int"}}},
+  "homeTransitChartHouseTheme": "House {house}: {theme}",
+  "@homeTransitChartHouseTheme": {"description": "Home transit detail structured chart connection: HouseTheme", "placeholders": {"house": {"type": "int"}, "theme": {"type": "String"}}},
   "homeTransitOrbitDetailPeriod": "Period",
+  "homeTransitOrbitDetailAstroNoteTitle": "Why this matters to you",
+  "@homeTransitOrbitDetailAstroNoteTitle": {
+    "description": "Heading above the astrological note below the description in a Home transit's detail screen"
+  },
   "@homeTransitOrbitDetailPeriod": {
     "description": "Tag in the top bar of a Home transit's detail screen, marking the reading as one for a period of time"
   },

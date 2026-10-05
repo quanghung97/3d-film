@@ -55,7 +55,7 @@ class SynastryReadingNarrative extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final text = isStreaming ? (streamedText ?? '') : (resultText ?? '');
 
-    final styleSheet = _lightStyleSheet(context);
+    final styleSheet = _styleSheet(context);
 
     return AuthUserWrapper(
       builder: (context, user) {
@@ -66,7 +66,7 @@ class SynastryReadingNarrative extends StatelessWidget {
             key: SynastryKey.readingNarrative,
             text: text,
             textAlign: TextAlign.center,
-            bodyStyle: _lightBodyStyle(context),
+            bodyStyle: _bodyStyle(context),
             revealText: isStreaming,
             isStreaming: isStreaming,
             styleSheet: styleSheet,
@@ -86,7 +86,7 @@ class SynastryReadingNarrative extends StatelessWidget {
               key: SynastryKey.readingNarrative,
               text: parts.visible,
               textAlign: TextAlign.center,
-              bodyStyle: _lightBodyStyle(context),
+              bodyStyle: _bodyStyle(context),
               revealText: isStreaming && parts.blurred == null,
               isStreaming: isStreaming && parts.blurred == null,
               styleSheet: styleSheet,
@@ -103,12 +103,12 @@ class SynastryReadingNarrative extends StatelessWidget {
                         child: AppStreamingMarkdownV2(
                           text: blurred,
                           textAlign: TextAlign.center,
-                          bodyStyle: _lightBodyStyle(context),
+                          bodyStyle: _bodyStyle(context),
                           revealText: false,
                           isStreaming: isStreaming,
                           showStreamingIndicator: false,
                           indicatorColor: _indicatorColor(context),
-                          styleSheet: _lightStyleSheet(context),
+                          styleSheet: _styleSheet(context),
                         ),
                       ),
                     ),
@@ -142,13 +142,23 @@ class SynastryReadingNarrative extends StatelessWidget {
     };
   }
 
-  TextStyle _lightBodyStyle(BuildContext context) => AppTypography.of(context)
-      .body
-      .text4Intrinsic
-      .copyWith(color: context.appColors.text.darkBlue.primary, height: 1.4);
+  /// The body colour for this surface: `tx-base-white` on the tab's dark
+  /// ground (Figma `2174:29802`), and the dark-blue token on a parchment card.
+  Color _bodyColor(BuildContext context) {
+    final colors = context.appColors;
 
-  LifelightMarkdownStyleSheet _lightStyleSheet(BuildContext context) {
-    final body = _lightBodyStyle(context);
+    return switch (surface) {
+      SynastryNarrativeSurface.dark => colors.text.base.white,
+      SynastryNarrativeSurface.light => colors.text.darkBlue.primary,
+    };
+  }
+
+  TextStyle _bodyStyle(BuildContext context) => AppTypography.of(
+    context,
+  ).body.text4Intrinsic.copyWith(color: _bodyColor(context), height: 1.4);
+
+  LifelightMarkdownStyleSheet _styleSheet(BuildContext context) {
+    final body = _bodyStyle(context);
 
     final heading = body.copyWith(fontWeight: FontWeight.w600);
 

@@ -1,8 +1,13 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/transit/models/responses/upcoming_transits_response.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
+import 'package:lifelight/domain/transit/entities/transit_why.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 
 import '../../../support/fake_transit_api.dart';
 
@@ -33,6 +38,100 @@ void main() {
     expect(transit.entryAt, DateTime.utc(2026, 11, 20).toLocal());
     expect(transit.exitAt, DateTime.utc(2027, 1, 10, 12, 30).toLocal());
   });
+
+  test('retains the structured why supplied by the partner', () {
+    final card =
+        jsonDecode(
+              File(
+                'test/fixtures/transit/upcoming_transit_card.json',
+              ).readAsStringSync(),
+            )
+            as Map<String, dynamic>;
+    final response = UpcomingTransitsResponse.fromJson({
+      'cards': [
+        {...card, 'planet': 'Sun', 'sign': 'Virgo'},
+      ],
+    });
+    final encoded =
+        jsonDecode(jsonEncode(response.toJson())) as Map<String, dynamic>;
+
+    final expectedWhy = card['why'] as Map<String, dynamic>;
+    // Cached JSON uses the canonical node spelling; display uses why.mode.
+    final periods = expectedWhy['dashaPeriods'] as List<dynamic>;
+    (periods[2] as Map<String, dynamic>)['lord'] = 'Rahu';
+    final cards = encoded['cards'] as List<dynamic>;
+    expect((cards.single as Map<String, dynamic>)['why'], expectedWhy);
+  });
+
+  test('maps the new partner card without top-level planet or sign', () {
+    final card =
+        jsonDecode(
+              File(
+                'test/fixtures/transit/upcoming_transit_card.json',
+              ).readAsStringSync(),
+            )
+            as Map<String, dynamic>;
+    final event = map([card]).single;
+    final why = event.why!;
+
+    expect(event.planet, AstrologyPlanet.sun);
+    expect(event.sign, ZodiacSign.virgo);
+    expect(why.mode, AstrologyMode.western);
+    expect(why.transit.map((fact) => fact.planet), [
+      AstrologyPlanet.sun,
+      AstrologyPlanet.saturn,
+    ]);
+    expect(why.transit.map((fact) => fact.house), [6, 12]);
+    expect(why.transit.map((fact) => fact.source), ['aspect', 'aspect']);
+    expect(why.dashaPeriods.map((period) => period.tier), [
+      TransitDashaTier.maha,
+      TransitDashaTier.antar,
+      TransitDashaTier.praty,
+    ]);
+    expect(why.dashaPeriods.last.lord, AstrologyPlanet.rahu);
+    expect(why.dashaPeriods.last.governedHouses, isEmpty);
+    expect(why.dashaPeriods.last.occupiedHouse, 5);
+    expect(why.dashaPeriods.last.activatedHouses, [5]);
+    expect(why.matches.map((match) => match.relation), [
+      TransitMatchRelation.direct,
+      TransitMatchRelation.indirect,
+      TransitMatchRelation.indirect,
+    ]);
+    expect(why.primaryMatch, why.matches.first);
+    expect(why.houseThemes.map((theme) => theme.house), [6, 12]);
+    expect(why.houseThemes.last.theme, 'expenditure');
+  });
+
+  test('old backend cards keep working without why', () {
+    expect(map([FakeTransitApi.upcomingCardJson()]).single.why, isNull);
+  });
+
+  test(
+    'accepts missing matches, absent natal placement and empty milestones',
+    () {
+      final card =
+          jsonDecode(
+                File(
+                  'test/fixtures/transit/upcoming_transit_card.json',
+                ).readAsStringSync(),
+              )
+              as Map<String, dynamic>;
+      final why = card['why'] as Map<String, dynamic>;
+      why.remove('primaryMatch');
+      why['matches'] = <Object?>[];
+      final periods = why['dashaPeriods'] as List<dynamic>;
+      (periods.first as Map<String, dynamic>).remove('occupiedHouse');
+      card['milestones'] = {'entryAtUtc': '', 'exitAtUtc': ''};
+
+      final event = map([card]).single;
+
+      expect(event.why!.matches, isEmpty);
+      expect(event.why!.primaryMatch, isNull);
+      expect(event.why!.dashaPeriods.first.occupiedHouse, isNull);
+      expect(event.entryAt, isNull);
+      expect(event.exitAt, isNull);
+    },
+  );
 
   test('draws an aspect card as its first planet', () {
     final transit = map([

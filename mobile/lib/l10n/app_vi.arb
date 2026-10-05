@@ -201,7 +201,27 @@
   "@homeTransitOrbitAsk": {
     "description": "Liên kết gạch chân dưới vận trình đang được chọn trên quỹ đạo ở Trang chủ, bắt đầu đặt câu hỏi về vận trình đó"
   },
+  "homeTransitChartHeader": "Liên kết lá số · {mode, select, vedic {Lá số Vệ Đà} other {Lá số phương Tây}}",
+  "@homeTransitChartHeader": {"description": "Home transit detail structured chart connection: Header", "placeholders": {"mode": {"type": "String"}}},
+  "homeTransitChartFact": "{planet} ở {sign}, liên kết với nhà {house} qua {source, select, aspect {góc hợp} ingress {sự kiện} event {sự kiện} other {{source}}}.",
+  "@homeTransitChartFact": {"description": "Home transit detail structured chart connection: Fact", "placeholders": {"planet": {"type": "String"}, "sign": {"type": "String"}, "house": {"type": "int"}, "source": {"type": "String"}}},
+  "homeTransitChartTier": "{mode, select, vedic {{tier, select, maha {Mahadasha} antar {Antardasha} praty {Pratyantardasha} other {Giai đoạn}}} other {{tier, select, maha {Giai đoạn} antar {Giai đoạn phụ} praty {Giai đoạn nhỏ} other {Giai đoạn}}}}",
+  "@homeTransitChartTier": {"description": "Home transit detail structured chart connection: Tier", "placeholders": {"mode": {"type": "String"}, "tier": {"type": "String"}}},
+  "homeTransitChartPeriod": "{tier}: {lord}",
+  "@homeTransitChartPeriod": {"description": "Home transit detail structured chart connection: Period", "placeholders": {"tier": {"type": "String"}, "lord": {"type": "String"}}},
+  "homeTransitChartGovernedHouses": "{count, plural, other {cai quản nhà {houses}}}",
+  "@homeTransitChartGovernedHouses": {"description": "Home transit detail structured chart connection: GovernedHouses", "placeholders": {"count": {"type": "int"}, "houses": {"type": "String"}}},
+  "homeTransitChartNatalHouse": "vị trí trên lá số gốc: nhà {house}",
+  "@homeTransitChartNatalHouse": {"description": "Home transit detail structured chart connection: NatalHouse", "placeholders": {"house": {"type": "int"}}},
+  "homeTransitChartMatch": "Liên kết {relation, select, direct {trực tiếp} indirect {gián tiếp} other {lá số}} qua {lord} ({tier}) khi {planet} đi qua {sign}, nhà {house}.",
+  "@homeTransitChartMatch": {"description": "Home transit detail structured chart connection: Match", "placeholders": {"relation": {"type": "String"}, "lord": {"type": "String"}, "tier": {"type": "String"}, "planet": {"type": "String"}, "sign": {"type": "String"}, "house": {"type": "int"}}},
+  "homeTransitChartHouseTheme": "Nhà {house}: {theme}",
+  "@homeTransitChartHouseTheme": {"description": "Home transit detail structured chart connection: HouseTheme", "placeholders": {"house": {"type": "int"}, "theme": {"type": "String"}}},
   "homeTransitOrbitDetailPeriod": "Giai đoạn",
+  "homeTransitOrbitDetailAstroNoteTitle": "Vì sao điều này quan trọng với bạn",
+  "@homeTransitOrbitDetailAstroNoteTitle": {
+    "description": "Tiêu đề phần ghi chú chiêm tinh bên dưới mô tả ở màn chi tiết vận trình Trang chủ"
+  },
   "@homeTransitOrbitDetailPeriod": {
     "description": "Nhãn trên thanh đầu màn chi tiết vận trình ở Trang chủ, đánh dấu luận giải cho một giai đoạn"
   },

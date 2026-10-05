@@ -55,8 +55,9 @@ class SynastryFeaturePanel extends StatelessWidget {
                           Expanded(
                             child: Text(
                               bullet,
-                              style: typography.body.text5Intrinsic128
-                                  .copyWith(color: colors.text.darkBlue.primary),
+                              style: typography.body.text5Intrinsic128.copyWith(
+                                color: colors.text.darkBlue.primary,
+                              ),
                             ),
                           ),
                         ],

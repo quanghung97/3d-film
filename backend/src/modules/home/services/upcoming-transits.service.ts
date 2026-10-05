@@ -136,6 +136,7 @@ export class UpcomingTransitsService {
       chatQuestion: card.chatQuestion,
       highlighted: card.highlighted,
       resonance: card.resonance,
+      why: card.why,
       sortAtUtc: card.sortAtUtc,
       milestones: {
         entryAtUtc: card.milestones.entryAtUtc || null,

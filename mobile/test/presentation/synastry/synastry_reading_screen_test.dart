@@ -7,7 +7,6 @@ import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/keys/app_streaming_markdown_v2_key.dart';
 import 'package:lifelight/common/widgets/text_gradient.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
@@ -17,6 +16,7 @@ import 'package:lifelight/domain/synastry/entities/enums/koota_factor_enum.dart'
 import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/common/widgets/app_btn_bg.dart';
 import 'package:lifelight/common/widgets/keys/app_btn_bg_key.dart';
 import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
@@ -40,39 +40,30 @@ void main() {
 
     expect(
       find.descendant(
-        of: find.byKey(SynastryKey.readingKootaCard('Varna')),
+        of: find.byKey(SynastryKey.readingKootaCard('varna')),
         matching: find.byKey(AppBtnBgKey.background),
       ),
       findsOneWidget,
       reason: 'Figma frames these cards with BtnBg, not the card surface',
     );
 
-    // `AppBtnBg` paints a light parchment surface — measured (234,229,219)
-    // on device — and Figma `461:9388` fills this label with the gold
-    // gradient rather than a solid colour.
-    //
-    // Asserting on `Text.style.color` would be misleading here: `TextGradient`
-    // masks with `BlendMode.srcIn`, so the pixels come from the shader while
-    // `style.color` still reports whatever colour the Text carries. This
-    // checks the gradient that actually paints instead.
-    final gradient = tester.widget<TextGradient>(
-      find.ancestor(
-        of: find.byKey(SynastryKey.readingKootaLabel('Varna')),
-        matching: find.byType(TextGradient),
-      ),
+    // Figma `2174:29720` moves these cards onto the dark `#363636 ->
+    // #161616` BtnBg fill, where `2174:29718` binds the label to the flat
+    // `tx-yellow-primary` token instead of the gold gradient the light
+    // parchment surface used.
+    expect(
+      tester.widget<AppBtnBg>(find.byType(AppBtnBg).first).isDark,
+      isTrue,
+      reason: 'the Koota cards sit on the dark BtnBg fill',
     );
     expect(
-      gradient.gradient,
-      AppGradients.primaryBorder,
-      reason: 'the Koota label is the gold gradient, not a solid colour',
+      find.ancestor(
+        of: find.byKey(SynastryKey.readingKootaLabel('varna')),
+        matching: find.byType(TextGradient),
+      ),
+      findsNothing,
+      reason: 'the label is a flat token colour, not a gradient mask',
     );
-    for (final colour in (gradient.gradient as LinearGradient).colors) {
-      expect(
-        colour.computeLuminance(),
-        lessThan(0.5),
-        reason: 'BtnBg is a light surface, so its text has to stay darker',
-      );
-    }
   });
 
   testWidgets(
@@ -113,7 +104,7 @@ void main() {
       // The Overview tab (the default) shows the per-factor cards and the
       // ornament, per Figma `431:8136`.
       expect(find.byKey(SynastryKey.readingHighlightsHeading), findsOneWidget);
-      expect(find.byKey(SynastryKey.readingKootaCard('Varna')), findsOneWidget);
+      expect(find.byKey(SynastryKey.readingKootaCard('varna')), findsOneWidget);
       expect(find.byKey(SynastryKey.readingDividerOrnament), findsOneWidget);
 
       await tester.tap(find.byKey(SynastryKey.readingKootaTab));
@@ -123,14 +114,14 @@ void main() {
       // per-factor cards, per Figma `461:9427`.
       expect(find.byKey(SynastryKey.readingKootaHeading), findsOneWidget);
       expect(find.byKey(SynastryKey.readingKootaPanel), findsOneWidget);
-      expect(find.byKey(SynastryKey.readingKootaRow('Varna')), findsOneWidget);
+      expect(find.byKey(SynastryKey.readingKootaRow('varna')), findsOneWidget);
       expect(
         tester
-            .widget<Text>(find.byKey(SynastryKey.readingKootaRowScore('Varna')))
+            .widget<Text>(find.byKey(SynastryKey.readingKootaRowScore('varna')))
             .data,
         '1/1',
       );
-      expect(find.byKey(SynastryKey.readingKootaCard('Varna')), findsNothing);
+      expect(find.byKey(SynastryKey.readingKootaCard('varna')), findsNothing);
     },
   );
 
@@ -231,16 +222,19 @@ void main() {
               ),
             )
             .data,
-        'Capricorn (2.5°)',
-        reason: 'the orb degree must render as a one-decimal degree label',
+        'Makara (2.5°)',
+        reason:
+            'the fixture is Vedic, so the Rashi name renders with the orb '
+            'degree as a one-decimal label',
       );
 
       expect(find.byKey(SynastryKey.readingOverviewCard), findsOneWidget);
       final headline = tester
           .widget<Text>(find.byKey(SynastryKey.readingOverviewHeadline))
           .data;
-      expect(headline, contains('Leo'));
-      expect(headline, contains('Scorpio'));
+      // The fixture is Vedic, so the headline carries the Rashi names.
+      expect(headline, contains('Simha'));
+      expect(headline, contains('Vrishchika'));
       expect(headline, contains('Hoang'));
       expect(
         headline,

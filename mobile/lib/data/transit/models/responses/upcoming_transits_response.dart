@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:lifelight/data/transit/models/responses/upcoming_transit_why_response.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
@@ -29,7 +30,7 @@ abstract class UpcomingTransitsResponse with _$UpcomingTransitsResponse {
 
 /// Wire shape of one `UpcomingTransitCardDto`.
 ///
-/// Only what the orbit and the ask flow use is modelled; `kind`, `house`,
+/// Only what the orbit, detail and ask flow use is modelled; `kind`, `house`,
 /// `highlighted`, `resonance` and the other milestones are deliberately
 /// skipped. Text the partner has none of arrives as `''`.
 @freezed
@@ -39,21 +40,11 @@ abstract class UpcomingTransitCardResponse with _$UpcomingTransitCardResponse {
     /// `eventId`.
     required String id,
 
-    /// The card's first transiting planet under `planet` (`why.transit[0]`),
-    /// also for a two-planet aspect card. An unrecognised body decodes to
-    /// [AstrologyPlanet.unknown] rather than failing the whole list.
-    @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)
-    required AstrologyPlanet planet,
-
     /// The partner's event type under `eventType`, passed through by the
     /// backend unnarrowed. A value this build does not know, such as an
     /// aspect card's, maps to [TransitEventType.unknown].
     @JsonKey(unknownEnumValue: TransitEventType.unknown)
     required TransitEventType eventType,
-
-    /// The first planet's sign under `sign`; [ZodiacSign.unknown] when
-    /// unrecognised.
-    @JsonKey(unknownEnumValue: ZodiacSign.unknown) required ZodiacSign sign,
 
     /// The card's headline under `title`.
     required String title,
@@ -74,6 +65,22 @@ abstract class UpcomingTransitCardResponse with _$UpcomingTransitCardResponse {
 
     /// The transit's window under `milestones`.
     required UpcomingTransitMilestonesResponse milestones,
+
+    /// The card's first transiting planet under `planet` (`why.transit[0]`),
+    /// also for a two-planet aspect card. Absent in a direct partner response;
+    /// mapping then reads `why.transit[0].planet`. Unknown bodies stay safe.
+    @UpcomingTransitPlanetConverter()
+    @Default(AstrologyPlanet.unknown)
+    AstrologyPlanet planet,
+
+    /// The first planet's sign under `sign`; [ZodiacSign.unknown] when
+    /// unrecognised or absent; mapping then uses `why.transit[0].sign`.
+    @JsonKey(unknownEnumValue: ZodiacSign.unknown)
+    @Default(ZodiacSign.unknown)
+    ZodiacSign sign,
+
+    /// All chart connections under `why`; absent in older backend responses.
+    UpcomingTransitWhyResponse? why,
   }) = _UpcomingTransitCardResponse;
 
   factory UpcomingTransitCardResponse.fromJson(Map<String, dynamic> json) =>
@@ -105,28 +112,33 @@ extension UpcomingTransitsResponseMapping on UpcomingTransitsResponse {
   /// planet this build does not know is dropped: the orbit draws each
   /// transit as its planet and has nothing to draw for it.
   List<TransitEvent> toEntities() => cards
-      .where((card) => card.planet != AstrologyPlanet.unknown)
       .map((card) => card.toEntity())
+      .where((event) => event.planet != AstrologyPlanet.unknown)
       .toList(growable: false);
 }
 
 extension UpcomingTransitCardResponseMapping on UpcomingTransitCardResponse {
   TransitEvent toEntity() => TransitEvent(
     id: id,
-    planet: planet,
+    planet: planet == AstrologyPlanet.unknown
+        ? why?.transit.firstOrNull?.planet ?? AstrologyPlanet.unknown
+        : planet,
     type: eventType,
-    sign: sign,
+    sign: sign == ZodiacSign.unknown
+        ? why?.transit.firstOrNull?.sign ?? ZodiacSign.unknown
+        : sign,
     // An upcoming card names no nakshatra; its headline is the card title.
     nakshatra: '',
     occursAt: DateTime.parse(sortAtUtc).toLocal(),
     title: _present(title),
     description: _present(narrative),
     astroNote: _present(astroNote),
+    why: why?.toEntity(),
     chatQuestion: _present(chatQuestion),
-    entryAt: milestones.entryAtUtc == null
+    entryAt: milestones.entryAtUtc.isNullOrBlank
         ? null
         : DateTime.parse(milestones.entryAtUtc!).toLocal(),
-    exitAt: milestones.exitAtUtc == null
+    exitAt: milestones.exitAtUtc.isNullOrBlank
         ? null
         : DateTime.parse(milestones.exitAtUtc!).toLocal(),
   );

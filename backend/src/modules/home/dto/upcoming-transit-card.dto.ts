@@ -3,6 +3,7 @@ import type {
   UpcomingTransitKind,
   UpcomingTransitResonance,
 } from 'public-vedic-sdk';
+import { UpcomingTransitWhyDto } from './upcoming-transit-why.dto';
 
 /** A card's timing. The partner's `''` (no such milestone) is served as null. */
 export class UpcomingTransitMilestonesDto {
@@ -33,8 +34,8 @@ export class UpcomingTransitMilestonesDto {
 /**
  * One upcoming transit from the partner's `upcomingTransits` timeline.
  * `planet`/`sign`/`house` come from the card's first transit fact, so a
- * two-planet aspect card is drawn as its first planet. The partner's `why`
- * is not forwarded.
+ * two-planet aspect card is drawn as its first planet. `why` retains every
+ * transit fact and chart connection for the detail screen.
  */
 export class UpcomingTransitCardDto {
   @ApiProperty({
@@ -87,6 +88,9 @@ export class UpcomingTransitCardDto {
 
   @ApiProperty({ enum: ['none', 'indirect', 'direct'], example: 'direct' })
   resonance!: UpcomingTransitResonance;
+
+  @ApiProperty({ type: UpcomingTransitWhyDto })
+  why!: UpcomingTransitWhyDto;
 
   @ApiProperty({ example: '2026-10-05T03:12:00.000Z' })
   sortAtUtc!: string;

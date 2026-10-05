@@ -70,6 +70,7 @@ final class AppColors extends ThemeExtension<AppColors> {
       base: AppTextBaseColors(
         white: tokens.text.txBaseWhite,
         whiteSecondary: tokens.text.txBaseWhiteSecondary,
+        whiteFaint: tokens.text.txBaseWhite.withValues(alpha: 0.3),
       ),
       darkBlue: AppTextDarkBlueColors(primary: tokens.text.txDarkbluePrimary),
       yellow: AppTextYellowColors(primary: tokens.text.txYellowPrimary),
@@ -222,21 +223,36 @@ final class AppBgColors {
 
 @immutable
 final class AppTextBaseColors {
-  const AppTextBaseColors({required this.white, required this.whiteSecondary});
+  const AppTextBaseColors({
+    required this.white,
+    required this.whiteSecondary,
+    required this.whiteFaint,
+  });
 
   final Color white;
   final Color whiteSecondary;
 
-  AppTextBaseColors copyWith({Color? white, Color? whiteSecondary}) =>
-      AppTextBaseColors(
-        white: white ?? this.white,
-        whiteSecondary: whiteSecondary ?? this.whiteSecondary,
-      );
+  /// `tx-base-white` at 30% — the de-emphasised white Figma applies directly
+  /// to a node rather than through its own variable (e.g. the dasha
+  /// timeline's unselected year labels, `2174:29945`). Distinct from
+  /// [whiteSecondary] (80%), which is a bound token.
+  final Color whiteFaint;
+
+  AppTextBaseColors copyWith({
+    Color? white,
+    Color? whiteSecondary,
+    Color? whiteFaint,
+  }) => AppTextBaseColors(
+    white: white ?? this.white,
+    whiteSecondary: whiteSecondary ?? this.whiteSecondary,
+    whiteFaint: whiteFaint ?? this.whiteFaint,
+  );
 
   AppTextBaseColors lerp(AppTextBaseColors other, double t) =>
       AppTextBaseColors(
         white: Color.lerp(white, other.white, t)!,
         whiteSecondary: Color.lerp(whiteSecondary, other.whiteSecondary, t)!,
+        whiteFaint: Color.lerp(whiteFaint, other.whiteFaint, t)!,
       );
 }
 

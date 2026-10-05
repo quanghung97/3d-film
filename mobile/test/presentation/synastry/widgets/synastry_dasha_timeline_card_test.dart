@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/common/widgets/curved_ribbon_caption.dart';
+import 'package:lifelight/common/widgets/app_dialog_bg.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
@@ -10,8 +12,21 @@ import 'package:lifelight/presentation/synastry/widgets/synastry_dasha_timeline_
 
 /// F-07b "Lunar Mansions Path" dasha timeline (Figma `461:9505`): plots
 /// [SynastryDashaTimeline.points] across a 3-lane chart, rendered on
-/// `AppDialogBg`.
+/// `AppDialogBg` in its dark Synastry variant (Figma `2174:29917`).
 void main() {
+  testWidgets('is framed by AppDialogBg in its dark Synastry variant', (
+    tester,
+  ) async {
+    await _pump(tester, _threeTagTimeline());
+
+    // Figma `2174:29917`: the `#363636 -> #161616` fill inside the same
+    // `#D2BFA1` notched border, replacing the light parchment frame.
+    expect(
+      tester.widget<AppDialogBg>(find.byType(AppDialogBg)).isDarkSynastry,
+      isTrue,
+    );
+  });
+
   testWidgets(
     'renders one marker per year/tag group, on the lane matching its tag, using the '
     'asset for that tag',
@@ -97,11 +112,11 @@ void main() {
 
     expect(activeTick.data, '2027');
     expect(inactiveTick.data, '2025');
-    expect(
-      activeTick.style!.color,
-      isNot(inactiveTick.style!.color),
-      reason: 'the anchor year is styled differently from the others',
-    );
+    // Figma `2174:29951`/`2174:29945`: on the dark card the anchor year is
+    // full `tx-base-white` and the rest are the same white at 30%.
+    final colors = AppTheme.western.extension<AppColors>()!;
+    expect(activeTick.style!.color, colors.text.base.white);
+    expect(inactiveTick.style!.color, colors.text.base.whiteFaint);
     expect(
       find.descendant(
         of: find.byKey(SynastryKey.readingDashaAxisTick(2027)),

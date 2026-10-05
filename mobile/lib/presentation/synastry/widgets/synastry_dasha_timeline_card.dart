@@ -98,7 +98,7 @@ class SynastryDashaTimelineCard extends StatelessWidget {
       width: double.infinity,
       child: Stack(
         children: [
-          const Positioned.fill(child: AppDialogBg()),
+          const Positioned.fill(child: AppDialogBg(isDarkSynastry: true)),
           Padding(
             padding: EdgeInsets.symmetric(
               horizontal: AppSpacing.lg,
@@ -112,7 +112,7 @@ class SynastryDashaTimelineCard extends StatelessWidget {
                   key: SynastryKey.readingDashaTimelineHeading,
                   textAlign: TextAlign.center,
                   style: typography.body.text3Intrinsic.copyWith(
-                    color: colors.text.darkBlue.primary,
+                    color: colors.text.base.white,
                   ),
                 ),
                 SizedBox(height: AppSpacing.lg),
@@ -259,7 +259,7 @@ class _DashaChart extends StatelessWidget {
                     lineWidth: 1.r,
                     dashWidth: 4.r,
                     dashGap: 4.r,
-                    indicatorGradient: AppGradients.primaryBorder,
+                    indicatorGradient: AppGradients.subtleCardBorder,
                     indicatorX: indicatorX,
                     indicatorTop: _indicatorTop.r,
                     indicatorHeight: _indicatorHeight.r,
@@ -461,8 +461,8 @@ class _AxisTick extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: typography.body.text4Intrinsic.copyWith(
                   color: isActive
-                      ? colors.text.darkBlue.primary
-                      : colors.text.placeholder,
+                      ? colors.text.base.white
+                      : colors.text.base.whiteFaint,
                 ),
               ),
               SizedBox(height: 4.r),
@@ -472,7 +472,7 @@ class _AxisTick extends StatelessWidget {
                   height: 4.r,
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: AppGradients.primaryBorder,
+                    gradient: AppGradients.subtleCardBorder,
                   ),
                 )
               else
@@ -545,7 +545,7 @@ class _LegendItem extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: typography.body.text5Intrinsic128.copyWith(
-              color: colors.text.muted,
+              color: colors.text.base.whiteSecondary,
             ),
           ),
         ),

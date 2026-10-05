@@ -17,13 +17,14 @@ import 'package:lifelight/domain/transit/entities/transit_event.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
+import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_chart_connection.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_date_label.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_hero.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_planet_art.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 import 'package:lifelight_markdown/lifelight_markdown.dart';
 
-/// One transit's full reading (Figma `2174:28096`), opened from the orbit's
+/// One transit's full reading (Figma `2174:28058`), opened from the orbit's
 /// "View detail" link.
 ///
 /// Opens over Home with a cross-fade while its planet, date and headline fly
@@ -113,23 +114,17 @@ class TransitOrbitDetailScreen extends StatelessWidget {
                   ),
                   Expanded(
                     child: Padding(
-                      padding: EdgeInsets.fromLTRB(24.r, 100.r, 24.r, 32.r),
+                      padding: EdgeInsets.fromLTRB(24.r, 48.r, 24.r, 32.r),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           //* Date Section: when the transit happens, and a
                           //* countdown to it.
-                          Row(
-                            children: [
-                              _DateChip(event: event),
-                              SizedBox(width: 12.r),
-                              Expanded(
-                                child: _Countdown(
-                                  occursAt: event.occursAt,
-                                  clock: clock ?? DateTime.now,
-                                ),
-                              ),
-                            ],
+                          _DateChip(event: event),
+                          SizedBox(height: 12.r),
+                          _Countdown(
+                            occursAt: event.occursAt,
+                            clock: clock ?? DateTime.now,
                           ),
                           SizedBox(height: 12.r),
                           //* Reading Section: the headline over the full
@@ -163,14 +158,13 @@ class TransitOrbitDetailScreen extends StatelessWidget {
   }
 }
 
-/// The night sky behind the reading (`image 112`): the Moon frame's sky,
-/// 511 × 885 design px from (-61, -41), scaled with the screen width — or
-/// its height, on a screen taller than the frame's proportions.
+/// The night sky behind the reading (`2174:28059`), positioned below the
+/// planet and scaled to cover the detail frame's proportions.
 class _DetailSky extends StatelessWidget {
   const _DetailSky();
 
-  static const _frame = Size(390, 844);
-  static const _sky = Rect.fromLTWH(-61, -41, 511, 885);
+  static const _frame = Size(390, 1251);
+  static const _sky = Rect.fromLTWH(-124, 163, 638, 1104);
 
   @override
   Widget build(BuildContext context) {
@@ -307,6 +301,7 @@ class _DateChip extends StatelessWidget {
           event: event,
           monthKey: HomeKey.transitOrbitDetailMonth,
           daysKey: HomeKey.transitOrbitDetailDays,
+          showWindow: true,
         ),
       ),
     );
@@ -447,6 +442,8 @@ class _SelectableReadingState extends State<_SelectableReading> {
     final body = context.textTheme.body;
     final event = widget.event;
     final description = event.description;
+    final astroNote = event.astroNote?.trim();
+    final hasAstroNote = astroNote != null && astroNote.isNotEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -465,7 +462,7 @@ class _SelectableReadingState extends State<_SelectableReading> {
         Expanded(
           child: SingleChildScrollView(
             key: HomeKey.transitOrbitDetailScrollable,
-            child: description == null
+            child: description == null && !hasAstroNote && event.why == null
                 ? const SizedBox.shrink()
                 : Theme(
                     // The selection handles and cursor take the app's yellow
@@ -495,12 +492,47 @@ class _SelectableReadingState extends State<_SelectableReading> {
                               tag: TransitOrbitHero.description(event.id),
                               flightShuttleBuilder:
                                   TransitOrbitHero.morphShuttle,
-                              child: LifelightMarkdown(
-                                description,
-                                key: HomeKey.transitOrbitDetailDescription,
-                                style: body.text4Normal140.copyWith(
-                                  color: colors.text.base.white,
-                                ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (description != null)
+                                    LifelightMarkdown(
+                                      description,
+                                      key:
+                                          HomeKey.transitOrbitDetailDescription,
+                                      style: body.text4Normal140.copyWith(
+                                        color: colors.text.base.white,
+                                      ),
+                                    ),
+                                  if (hasAstroNote) ...[
+                                    if (description != null)
+                                      SizedBox(height: 12.r),
+                                    //* Astro Note Section: the personal reading's meaning.
+                                    Text(
+                                      l10n.homeTransitOrbitDetailAstroNoteTitle,
+                                      key: HomeKey
+                                          .transitOrbitDetailAstroNoteTitle,
+                                      style: body.text4Intrinsic.semibold
+                                          .copyWith(
+                                            color: colors.text.base.white,
+                                          ),
+                                    ),
+                                    SizedBox(height: 4.r),
+                                    LifelightMarkdown(
+                                      astroNote,
+                                      key: HomeKey.transitOrbitDetailAstroNote,
+                                      style: body.text4Normal140.italic
+                                          .copyWith(
+                                            color: colors.text.base.white,
+                                          ),
+                                    ),
+                                  ],
+                                  if (event.why case final why?) ...[
+                                    SizedBox(height: 12.r),
+                                    //* Chart Connection Section: structured links from why.
+                                    TransitOrbitChartConnection(why: why),
+                                  ],
+                                ],
                               ),
                             ),
                           ),

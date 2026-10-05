@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/app_segmented_tabs.dart';
 import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
@@ -112,6 +114,15 @@ class SynastryReadingFull extends StatelessWidget {
                   mode: result.mode,
                 ),
               ],
+              //* Overview Sparkle: the standalone centred ornament between
+              //* the conjunctions section and the overview (Figma
+              //* `2174:29797`, 52x104).
+              SizedBox(height: AppSpacing.xl),
+              Assets.images.synastry.imageSynastryOverviewSparkle.image(
+                key: SynastryKey.readingOverviewSparkle,
+                width: 52.w,
+                height: 104.h,
+              ),
               SizedBox(height: AppSpacing.xl),
               SynastryReadingOverviewCard(
                 lagnaComparison: result.synastry.lagnaComparison,
@@ -135,6 +146,7 @@ class SynastryReadingFull extends StatelessWidget {
               resultText: turn.resultText,
               streamedText: streamedText,
               isStreaming: isStreaming,
+              surface: SynastryNarrativeSurface.dark,
             ),
         ],
       ),

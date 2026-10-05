@@ -27,20 +27,10 @@ _UpcomingTransitCardResponse _$UpcomingTransitCardResponseFromJson(
   Map<String, dynamic> json,
 ) => _UpcomingTransitCardResponse(
   id: json['id'] as String,
-  planet: $enumDecode(
-    _$AstrologyPlanetEnumMap,
-    json['planet'],
-    unknownValue: AstrologyPlanet.unknown,
-  ),
   eventType: $enumDecode(
     _$TransitEventTypeEnumMap,
     json['eventType'],
     unknownValue: TransitEventType.unknown,
-  ),
-  sign: $enumDecode(
-    _$ZodiacSignEnumMap,
-    json['sign'],
-    unknownValue: ZodiacSign.unknown,
   ),
   title: json['title'] as String,
   narrative: json['narrative'] as String,
@@ -50,37 +40,39 @@ _UpcomingTransitCardResponse _$UpcomingTransitCardResponseFromJson(
   milestones: UpcomingTransitMilestonesResponse.fromJson(
     json['milestones'] as Map<String, dynamic>,
   ),
+  planet: json['planet'] == null
+      ? AstrologyPlanet.unknown
+      : const UpcomingTransitPlanetConverter().fromJson(
+          json['planet'] as String,
+        ),
+  sign:
+      $enumDecodeNullable(
+        _$ZodiacSignEnumMap,
+        json['sign'],
+        unknownValue: ZodiacSign.unknown,
+      ) ??
+      ZodiacSign.unknown,
+  why: json['why'] == null
+      ? null
+      : UpcomingTransitWhyResponse.fromJson(
+          json['why'] as Map<String, dynamic>,
+        ),
 );
 
 Map<String, dynamic> _$UpcomingTransitCardResponseToJson(
   _UpcomingTransitCardResponse instance,
 ) => <String, dynamic>{
   'id': instance.id,
-  'planet': _$AstrologyPlanetEnumMap[instance.planet]!,
   'eventType': _$TransitEventTypeEnumMap[instance.eventType]!,
-  'sign': _$ZodiacSignEnumMap[instance.sign]!,
   'title': instance.title,
   'narrative': instance.narrative,
   'astroNote': instance.astroNote,
   'chatQuestion': instance.chatQuestion,
   'sortAtUtc': instance.sortAtUtc,
   'milestones': instance.milestones,
-};
-
-const _$AstrologyPlanetEnumMap = {
-  AstrologyPlanet.sun: 'Sun',
-  AstrologyPlanet.moon: 'Moon',
-  AstrologyPlanet.mercury: 'Mercury',
-  AstrologyPlanet.venus: 'Venus',
-  AstrologyPlanet.mars: 'Mars',
-  AstrologyPlanet.jupiter: 'Jupiter',
-  AstrologyPlanet.saturn: 'Saturn',
-  AstrologyPlanet.rahu: 'Rahu',
-  AstrologyPlanet.ketu: 'Ketu',
-  AstrologyPlanet.uranus: 'Uranus',
-  AstrologyPlanet.neptune: 'Neptune',
-  AstrologyPlanet.pluto: 'Pluto',
-  AstrologyPlanet.unknown: 'unknown',
+  'planet': const UpcomingTransitPlanetConverter().toJson(instance.planet),
+  'sign': _$ZodiacSignEnumMap[instance.sign]!,
+  'why': instance.why,
 };
 
 const _$TransitEventTypeEnumMap = {

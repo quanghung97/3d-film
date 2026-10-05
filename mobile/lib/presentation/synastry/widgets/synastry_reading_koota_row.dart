@@ -13,12 +13,18 @@ import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/shared/extensions/num_extensions.dart';
 
 /// One compact Ashta Koota row inside `SynastryReadingKootaPanel` (Figma
-/// `461:9672`, 326x27): the factor name and `score/maxScore` over a 4pt
+/// `2174:29856`, 334x27): the factor name and `score/maxScore` over a 4pt
 /// progress bar, straight off [SynastryKootaScore].
 ///
-/// A full score (Figma `461:9693` Yoni 4/4, `461:9721` Nadi 8/8) uses the
-/// gold gradient for the score and bar fill and the chip-selected color for
-/// the name; every other score uses the muted palette.
+/// A full score (Figma `2174:29880` Yoni 4/4, `2174:29901` Nadi 8/8) paints
+/// both the name and the score in `tx-yellow-primary` over the subtle gold
+/// bar fill; every other score reads white on the row's dark ground, with
+/// its score at 80% and a flat `stroke-color 2` bar fill.
+///
+/// Figma binds those two nodes to `tx-chip-select` (#A5734A), which measures
+/// 4.74:1 against the dark ground — the tightest contrast on the screen, on
+/// the screen's smallest text. The yellow is the same gold family and reaches
+/// 14.8:1, so the full-score rows use it instead.
 class SynastryReadingKootaRow extends StatelessWidget {
   const SynastryReadingKootaRow({required this.score, super.key});
 
@@ -39,8 +45,8 @@ class SynastryReadingKootaRow extends StatelessWidget {
       style: typography.body.text4.copyWith(
         height: 1.3.h,
         color: isFullScore
-            ? colors.text.chipSelected
-            : colors.text.darkBlue.primary,
+            ? colors.text.yellow.primary
+            : colors.text.base.whiteSecondary,
       ),
     );
 
@@ -53,18 +59,25 @@ class SynastryReadingKootaRow extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            AuthUserWrapper(
-              builder: (context, user) => Text(
-                score.vedicFactor.displayName(
-                  l10n: l10n,
-                  mode: user.astrologyMode,
-                ),
-                key: SynastryKey.readingKootaRowName(score.vedicFactor.name),
-                style: typography.body.text4.copyWith(
-                  fontSize: 13.sp,
-                  color: isFullScore
-                      ? colors.text.chipSelected
-                      : colors.text.darkBlue.primary,
+            // Flexible, not a bare Text: the row has a hard width, and a
+            // long localized factor name would otherwise overflow it rather
+            // than shrink. The score keeps its intrinsic size.
+            Flexible(
+              child: AuthUserWrapper(
+                builder: (context, user) => Text(
+                  score.vedicFactor.displayName(
+                    l10n: l10n,
+                    mode: user.astrologyMode,
+                  ),
+                  key: SynastryKey.readingKootaRowName(score.vedicFactor.name),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: typography.body.text4.copyWith(
+                    fontSize: 13.sp,
+                    color: isFullScore
+                        ? colors.text.yellow.primary
+                        : colors.text.base.white,
+                  ),
                 ),
               ),
             ),
@@ -80,32 +93,35 @@ class SynastryReadingKootaRow extends StatelessWidget {
           height: 4.h,
           child: Stack(
             children: [
-              // Track
+              // Track — Figma `2174:29861` keeps the same `stroke-color 3`
+              // groove behind every row, full score or not.
               Positioned.fill(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: isFullScore ? null : colors.stroke.strokeColor3,
-                    gradient: isFullScore ? AppGradients.primaryBorder : null,
+                    color: colors.stroke.strokeColor3,
                     borderRadius: BorderRadius.circular(AppRadius.xxs),
                   ),
                 ),
               ),
 
-              // Progress
-              if (!isFullScore)
-                Positioned.fill(
-                  child: FractionallySizedBox(
-                    key: SynastryKey.readingKootaRowBar(score.vedicFactor.name),
-                    alignment: Alignment.centerLeft,
-                    widthFactor: fraction,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: isFullScore ? null : colors.stroke.strokeColor2,
-                        borderRadius: BorderRadius.circular(AppRadius.xxs),
-                      ),
+              // Progress — a full score (`2174:29886`) swaps the flat
+              // `stroke-color 2` fill for the subtle gold gradient.
+              Positioned.fill(
+                child: FractionallySizedBox(
+                  key: SynastryKey.readingKootaRowBar(score.vedicFactor.name),
+                  alignment: Alignment.centerLeft,
+                  widthFactor: fraction,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: isFullScore ? null : colors.stroke.strokeColor2,
+                      gradient: isFullScore
+                          ? AppGradients.subtleCardBorder
+                          : null,
+                      borderRadius: BorderRadius.circular(AppRadius.xxs),
                     ),
                   ),
                 ),
+              ),
             ],
           ),
         ),

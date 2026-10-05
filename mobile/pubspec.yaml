@@ -213,6 +213,9 @@ flutter:
           weight: 600
         - asset: assets/fonts/Lora-Variable.ttf
           weight: 700
+        - asset: assets/fonts/Lora-Italic-Variable.ttf
+          weight: 400
+          style: italic
     # Cormorant Garamond matches the Figma body copy for the interests step.
     - family: Cormorant Garamond
       fonts:

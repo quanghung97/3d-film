@@ -74,7 +74,9 @@ class SynastryLettersBloc
       while (true) {
         final result = await _repository.getTurns(page: page);
         if (emit.isDone || requestVersion != _requestVersion) return;
-        turns.addAll(result.turns.where((t) => _listedStatuses.contains(t.status)));
+        turns.addAll(
+          result.turns.where((t) => _listedStatuses.contains(t.status)),
+        );
         hasNextPage = result.hasNextPage;
         found = found || turns.any((t) => t.id == requestedTurnId);
         if (found || !hasNextPage || page >= _maxFocusSearchPages) break;

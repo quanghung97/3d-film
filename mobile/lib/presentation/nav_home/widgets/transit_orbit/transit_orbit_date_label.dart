@@ -10,19 +10,21 @@ import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 /// `tx-base-white`).
 ///
 /// Shared by the orbit and the transit detail, whose date chip draws the
-/// same label, so it flies between the two unchanged. A transit happens at
-/// one moment, so the day line names that day alone.
+/// same label, so it flies between the two. The detail can show the card's
+/// full entry/exit window with a larger day line through [showWindow].
 class TransitOrbitDateLabel extends StatelessWidget {
   const TransitOrbitDateLabel({
     required this.event,
     this.monthKey,
     this.daysKey,
+    this.showWindow = false,
     super.key,
   });
 
   final TransitEvent event;
   final Key? monthKey;
   final Key? daysKey;
+  final bool showWindow;
 
   /// Figma lays the label out 48px tall, so the day line sits this much
   /// lower than the two 128% lines alone (20.48 + 25.6) would place it.
@@ -32,7 +34,11 @@ class TransitOrbitDateLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final body = context.textTheme.body;
     final textColors = context.appColors.text.base;
-    final occursAt = event.occursAt;
+    final occursAt = showWindow
+        ? event.entryAt ?? event.occursAt
+        : event.occursAt;
+    final locale = Localizations.localeOf(context);
+    final exitAt = event.exitAt;
 
     // Read as one label, though laid out as two lines.
     return MergeSemantics(
@@ -41,7 +47,7 @@ class TransitOrbitDateLabel extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            occursAt.toShortMonthLabel(Localizations.localeOf(context)),
+            occursAt.toShortMonthLabel(locale),
             key: monthKey,
             style: body.text3Intrinsic.copyWith(
               color: textColors.whiteSecondary,
@@ -49,11 +55,13 @@ class TransitOrbitDateLabel extends StatelessWidget {
           ),
           SizedBox(height: _lineGap.r),
           Text(
-            occursAt.toDayLabel,
+            showWindow && exitAt != null
+                ? occursAt.toDayRangeLabel(exitAt, locale)
+                : occursAt.toDayLabel,
             key: daysKey,
-            style: body.text2Intrinsic.semibold.copyWith(
-              color: textColors.white,
-            ),
+            style: (showWindow ? body.text1Intrinsic : body.text2Intrinsic)
+                .semibold
+                .copyWith(color: textColors.white),
           ),
         ],
       ),

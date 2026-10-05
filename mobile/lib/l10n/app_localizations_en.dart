@@ -54,7 +54,99 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTransitOrbitAsk => 'Ask about this transit';
 
   @override
+  String homeTransitChartHeader(String mode) {
+    String _temp0 = intl.Intl.selectLogic(mode, {
+      'vedic': 'Vedic chart',
+      'other': 'Western chart',
+    });
+    return 'Chart connection · $_temp0';
+  }
+
+  @override
+  String homeTransitChartFact(
+    String planet,
+    String sign,
+    int house,
+    String source,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'aspect': 'aspect',
+      'ingress': 'event',
+      'event': 'event',
+      'other': '$source',
+    });
+    return '$planet in $sign, linked to house $house through $_temp0.';
+  }
+
+  @override
+  String homeTransitChartTier(String mode, String tier) {
+    String _temp0 = intl.Intl.selectLogic(tier, {
+      'maha': 'Mahadasha',
+      'antar': 'Antardasha',
+      'praty': 'Pratyantardasha',
+      'other': 'Period',
+    });
+    String _temp1 = intl.Intl.selectLogic(tier, {
+      'maha': 'Period',
+      'antar': 'Sub-period',
+      'praty': 'Minor period',
+      'other': 'Period',
+    });
+    String _temp2 = intl.Intl.selectLogic(mode, {
+      'vedic': '$_temp0',
+      'other': '$_temp1',
+    });
+    return '$_temp2';
+  }
+
+  @override
+  String homeTransitChartPeriod(String tier, String lord) {
+    return '$tier: $lord';
+  }
+
+  @override
+  String homeTransitChartGovernedHouses(int count, String houses) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'governs houses $houses',
+      one: 'governs house $houses',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeTransitChartNatalHouse(int house) {
+    return 'natal placement: house $house';
+  }
+
+  @override
+  String homeTransitChartMatch(
+    String relation,
+    String lord,
+    String tier,
+    String planet,
+    String sign,
+    int house,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(relation, {
+      'direct': 'Direct',
+      'indirect': 'Indirect',
+      'other': 'Chart',
+    });
+    return '$_temp0 link through $lord ($tier) as $planet moves through $sign, house $house.';
+  }
+
+  @override
+  String homeTransitChartHouseTheme(int house, String theme) {
+    return 'House $house: $theme';
+  }
+
+  @override
   String get homeTransitOrbitDetailPeriod => 'Period';
+
+  @override
+  String get homeTransitOrbitDetailAstroNoteTitle => 'Why this matters to you';
 
   @override
   String get copy => 'Copy';

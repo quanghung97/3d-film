@@ -293,6 +293,9 @@ final class AppLabelTypography {
 }
 
 extension TextStyleX on TextStyle {
+  /// Returns this token's metrics in the italic face.
+  TextStyle get italic => copyWith(fontStyle: FontStyle.italic);
+
   /// Returns a copy of this text style with the font weight set to bold.
   TextStyle get bold => copyWith(fontWeight: FontWeight.bold);
 

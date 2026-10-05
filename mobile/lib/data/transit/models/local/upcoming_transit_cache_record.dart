@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:lifelight/data/transit/models/responses/upcoming_transit_why_response.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
@@ -60,6 +61,9 @@ abstract class CachedUpcomingTransit with _$CachedUpcomingTransit {
     /// The technical note under `astroNote`; null when the card had none.
     String? astroNote,
 
+    /// Chart connections under `why`; null for existing version-1 records.
+    UpcomingTransitWhyResponse? why,
+
     /// The suggested first question under `chatQuestion`; null when none.
     String? chatQuestion,
 
@@ -88,6 +92,7 @@ extension TransitEventCacheMapping on TransitEvent {
     title: title,
     description: description,
     astroNote: astroNote,
+    why: why?.toResponse(),
     chatQuestion: chatQuestion,
     entryAt: entryAt?.toUtc(),
     exitAt: exitAt?.toUtc(),
@@ -107,6 +112,7 @@ extension CachedUpcomingTransitMapping on CachedUpcomingTransit {
     title: title,
     description: description,
     astroNote: astroNote,
+    why: why?.toEntity(),
     chatQuestion: chatQuestion,
     entryAt: entryAt?.toLocal(),
     exitAt: exitAt?.toLocal(),

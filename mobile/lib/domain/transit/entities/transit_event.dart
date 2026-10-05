@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
+import 'package:lifelight/domain/transit/entities/transit_why.dart';
 
 part 'transit_event.freezed.dart';
 
@@ -93,6 +94,9 @@ abstract class TransitEvent with _$TransitEvent {
     /// period lord), when an upcoming-transit card supplies one. Given to The
     /// Priest as context when the user asks about the transit.
     String? astroNote,
+
+    /// Structured chart connections for the detail; absent on older cards.
+    TransitWhy? why,
 
     /// The upcoming-transit card's suggested first question, offered in the
     /// composer when the user asks about the whole transit.

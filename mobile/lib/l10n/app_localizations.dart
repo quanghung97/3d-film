@@ -176,11 +176,77 @@ abstract class AppLocalizations {
   /// **'Ask about this transit'**
   String get homeTransitOrbitAsk;
 
+  /// Home transit detail structured chart connection: Header
+  ///
+  /// In en, this message translates to:
+  /// **'Chart connection · {mode, select, vedic {Vedic chart} other {Western chart}}'**
+  String homeTransitChartHeader(String mode);
+
+  /// Home transit detail structured chart connection: Fact
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} in {sign}, linked to house {house} through {source, select, aspect {aspect} ingress {event} event {event} other {{source}}}.'**
+  String homeTransitChartFact(
+    String planet,
+    String sign,
+    int house,
+    String source,
+  );
+
+  /// Home transit detail structured chart connection: Tier
+  ///
+  /// In en, this message translates to:
+  /// **'{mode, select, vedic {{tier, select, maha {Mahadasha} antar {Antardasha} praty {Pratyantardasha} other {Period}}} other {{tier, select, maha {Period} antar {Sub-period} praty {Minor period} other {Period}}}}'**
+  String homeTransitChartTier(String mode, String tier);
+
+  /// Home transit detail structured chart connection: Period
+  ///
+  /// In en, this message translates to:
+  /// **'{tier}: {lord}'**
+  String homeTransitChartPeriod(String tier, String lord);
+
+  /// Home transit detail structured chart connection: GovernedHouses
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {governs house {houses}} other {governs houses {houses}}}'**
+  String homeTransitChartGovernedHouses(int count, String houses);
+
+  /// Home transit detail structured chart connection: NatalHouse
+  ///
+  /// In en, this message translates to:
+  /// **'natal placement: house {house}'**
+  String homeTransitChartNatalHouse(int house);
+
+  /// Home transit detail structured chart connection: Match
+  ///
+  /// In en, this message translates to:
+  /// **'{relation, select, direct {Direct} indirect {Indirect} other {Chart}} link through {lord} ({tier}) as {planet} moves through {sign}, house {house}.'**
+  String homeTransitChartMatch(
+    String relation,
+    String lord,
+    String tier,
+    String planet,
+    String sign,
+    int house,
+  );
+
+  /// Home transit detail structured chart connection: HouseTheme
+  ///
+  /// In en, this message translates to:
+  /// **'House {house}: {theme}'**
+  String homeTransitChartHouseTheme(int house, String theme);
+
   /// Tag in the top bar of a Home transit's detail screen, marking the reading as one for a period of time
   ///
   /// In en, this message translates to:
   /// **'Period'**
   String get homeTransitOrbitDetailPeriod;
+
+  /// Heading above the astrological note below the description in a Home transit's detail screen
+  ///
+  /// In en, this message translates to:
+  /// **'Why this matters to you'**
+  String get homeTransitOrbitDetailAstroNoteTitle;
 
   /// Copies the selected text to the clipboard
   ///

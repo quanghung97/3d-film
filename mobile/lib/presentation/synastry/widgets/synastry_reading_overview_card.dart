@@ -1,28 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/common/display/astrology_display.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/reading/widgets/synastry_reading_narrative.dart';
 
-/// F-07a synastry overview section (Figma `431:8206`, 358x345): the Lagna
+/// F-07a synastry overview section (Figma `2174:29798`, 358x916): the Lagna
 /// (Ascendant) comparison headline and supporting line, bound to
 /// [SynastryLagnaComparison] and the resolved partner name — never Figma's
-/// sample names/signs — plus the streamed/settled narrative, which Figma
-/// hosts inside this parchment card rather than as a separate dark block.
-/// The decorative corner sparkle's size (Figma `431:8210`, 52x104). Its
-/// height doubles as the bottom inset the card's content reserves so the two
-/// never overlap.
-const double _sparkleWidth = 52;
-const double _sparkleHeight = 64;
-
+/// sample names/signs — plus the streamed/settled narrative.
+///
+/// The section carries no fill or stroke of its own: it reads directly off
+/// the screen's dark ground, so every line takes `tx-base-white` rather than
+/// the dark text the retired parchment card needed. The corner sparkle moved
+/// out with that card — in this layout it is a standalone centred ornament
+/// one level up (`2174:29797`), a sibling of this section.
 class SynastryReadingOverviewCard extends StatelessWidget {
   const SynastryReadingOverviewCard({
     required this.lagnaComparison,
@@ -64,85 +60,56 @@ class SynastryReadingOverviewCard extends StatelessWidget {
 
     return SizedBox(
       key: SynastryKey.readingOverviewCard,
-      // Figma fixes this card's height because its sample data is fixed; a
-      // real reading varies, so the card hugs its content. The explicit
-      // width is what makes the background stretch across the row rather
-      // than shrink to the text column.
+      // The explicit width is what keeps the block spanning the content
+      // column rather than shrinking to its text.
       width: double.infinity,
-      child: Stack(
-        children: [
-          const Positioned.fill(child: AppDialogBg()),
-          Positioned(
-            bottom: 0,
-            right: 0,
-            child: IgnorePointer(
-              child: Assets.images.synastry.imageSynastryOverviewSparkle.image(
-                key: SynastryKey.readingOverviewSparkle,
-                width: _sparkleWidth.w,
-                height: _sparkleHeight.h,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              l10n.synastryReadingOverviewLabel,
+              key: SynastryKey.readingOverviewLabel,
+              textAlign: TextAlign.center,
+              style: typography.body.text3Intrinsic.copyWith(
+                color: colors.text.base.white,
               ),
             ),
-          ),
-          Padding(
-            // Figma's sparkle hangs off the bottom of a card whose height is
-            // fixed to its sample data. This card grows with the narrative,
-            // and the sparkle is pinned to whatever the bottom becomes, so
-            // the content reserves its height instead of letting it drift up
-            // behind the streamed text. `home_life_map_domain_content.dart`
-            // reserves `bottom: 104.h` for the same reason.
-            padding: EdgeInsets.only(
-              top: 24.r,
-              right: AppSpacing.lg,
-              bottom: _sparkleHeight.h,
-              left: AppSpacing.lg,
+            SizedBox(height: AppSpacing.lg),
+            Text(
+              l10n.synastryReadingOverviewHeadline(
+                lagnaComparison.signA.displayName(l10n, mode: mode),
+                partnerName,
+                lagnaComparison.signB.displayName(l10n, mode: mode),
+              ),
+              key: SynastryKey.readingOverviewHeadline,
+              textAlign: TextAlign.center,
+              style: typography.body.text3Intrinsic.medium.copyWith(
+                color: colors.text.base.white,
+              ),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  l10n.synastryReadingOverviewLabel,
-                  key: SynastryKey.readingOverviewLabel,
-                  textAlign: TextAlign.center,
-                  style: typography.body.text2.semibold.copyWith(
-                    color: colors.text.darkBlue.primary,
-                    fontSize: 20.sp,
-                  ),
-                ),
-                SizedBox(height: AppSpacing.xl),
-                Text(
-                  l10n.synastryReadingOverviewHeadline(
-                    lagnaComparison.signA.displayName(l10n, mode: mode),
-                    partnerName,
-                    lagnaComparison.signB.displayName(l10n, mode: mode),
-                  ),
-                  key: SynastryKey.readingOverviewHeadline,
-                  textAlign: TextAlign.center,
-                  style: typography.body.text3Intrinsic.medium.copyWith(
-                    color: colors.text.darkBlue.primary,
-                  ),
-                ),
-                SizedBox(height: AppSpacing.lg),
-                Text(
-                  l10n.synastryReadingOverviewSupportingLine(
-                    partnerName,
-                    relationship,
-                  ),
-                  key: SynastryKey.readingOverviewSupportingLine,
-                  textAlign: TextAlign.center,
-                  style: typography.body.text4Intrinsic.copyWith(
-                    color: colors.text.darkBlue.primary,
-                  ),
-                ),
-                SizedBox(height: AppSpacing.lg),
-                SynastryReadingNarrative(
-                  resultText: resultText,
-                  streamedText: streamedText,
-                  isStreaming: isStreaming,
-                ),
-              ],
+            SizedBox(height: AppSpacing.lg),
+            Text(
+              l10n.synastryReadingOverviewSupportingLine(
+                partnerName,
+                relationship,
+              ),
+              key: SynastryKey.readingOverviewSupportingLine,
+              textAlign: TextAlign.center,
+              style: typography.body.text4Intrinsic.copyWith(
+                color: colors.text.base.white,
+              ),
             ),
-          ),
-        ],
+            SizedBox(height: AppSpacing.lg),
+            SynastryReadingNarrative(
+              resultText: resultText,
+              streamedText: streamedText,
+              isStreaming: isStreaming,
+              surface: SynastryNarrativeSurface.dark,
+            ),
+          ],
+        ),
       ),
     );
   }

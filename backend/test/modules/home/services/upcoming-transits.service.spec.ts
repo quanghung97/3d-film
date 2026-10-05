@@ -155,7 +155,7 @@ describe('UpcomingTransitsService.getUpcoming', () => {
     );
   });
 
-  it('maps a partner card to the contract card, without forwarding `why`', async () => {
+  it('maps a partner card to the contract card, including its chart connections', async () => {
     const { service } = await setup();
 
     const res = await service.getUpcoming('u1');
@@ -175,6 +175,7 @@ describe('UpcomingTransitsService.getUpcoming', () => {
           chatQuestion: 'How can I use this drive well?',
           highlighted: true,
           resonance: 'direct',
+          why: makeCard().why,
           sortAtUtc: '2026-10-05T03:12:00.000Z',
           milestones: {
             entryAtUtc: '2026-10-05T03:12:00.000Z',
@@ -187,6 +188,56 @@ describe('UpcomingTransitsService.getUpcoming', () => {
       asOf: AS_OF,
       empty: false,
     });
+  });
+
+  it('preserves all facts, periods, matches and house themes from the partner', async () => {
+    const match = {
+      tier: 'maha',
+      lord: 'Saturn',
+      relation: 'direct',
+      planet: 'Saturn',
+      sign: 'Pisces',
+      house: 12,
+      governedHouses: [10, 11],
+      occupiedHouse: 12,
+    };
+    const why = {
+      transit: [
+        { planet: 'Sun', sign: 'Virgo', house: 6, source: 'aspect' },
+        { planet: 'Saturn', sign: 'Pisces', house: 12, source: 'aspect' },
+      ],
+      dashaPeriods: [
+        {
+          tier: 'maha',
+          lord: 'Saturn',
+          governedHouses: [10, 11],
+          occupiedHouse: 12,
+          activatedHouses: [10, 11, 12],
+        },
+        {
+          tier: 'praty',
+          lord: 'North Node',
+          governedHouses: [],
+          occupiedHouse: 5,
+          activatedHouses: [5],
+        },
+      ],
+      matches: [match],
+      primaryMatch: match,
+      houseThemes: [
+        { house: 6, theme: 'illness and poor health' },
+        { house: 12, theme: 'expenditure' },
+      ],
+      mode: 'western',
+    };
+    const { service } = await setup({
+      upcomingTransits: jest.fn().mockResolvedValue(page([makeCard({ why })])),
+    });
+
+    const res = await service.getUpcoming('u1');
+
+    expect(res.cards[0].why).toEqual(why);
+    expect(res.cards[0].planet).toBe('Sun');
   });
 
   it("turns every '' milestone into null", async () => {

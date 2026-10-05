@@ -1,0 +1,142 @@
+{
+  "id": "card-sun-saturn-aspect",
+  "kind": "aspect",
+  "eventType": "aspect",
+  "sortAtUtc": "2026-10-05T11:03:00.000Z",
+  "sortAtLocal": "2026-10-05T18:03:00+07:00",
+  "title": "Your daily routine and your private life conflict",
+  "narrative": "From 3 Oct 2026 through 5 Oct 2026, your daily routine and your private life compete for the same hours you have. Part of you wants to let your daily routine settle, while another part is drawn into the deeper pull of your private life. Both ask for the same attention. You may feel pulled two ways, with too little time for both.",
+  "highlighted": true,
+  "resonance": "direct",
+  "why": {
+    "transit": [
+      {
+        "planet": "Sun",
+        "sign": "Virgo",
+        "house": 6,
+        "source": "aspect"
+      },
+      {
+        "planet": "Saturn",
+        "sign": "Pisces",
+        "house": 12,
+        "source": "aspect"
+      }
+    ],
+    "dashaPeriods": [
+      {
+        "tier": "maha",
+        "lord": "Saturn",
+        "governedHouses": [
+          10,
+          11
+        ],
+        "occupiedHouse": 12,
+        "activatedHouses": [
+          10,
+          11,
+          12
+        ]
+      },
+      {
+        "tier": "antar",
+        "lord": "Mercury",
+        "governedHouses": [
+          3,
+          6
+        ],
+        "occupiedHouse": 12,
+        "activatedHouses": [
+          3,
+          6,
+          12
+        ]
+      },
+      {
+        "tier": "praty",
+        "lord": "North Node",
+        "governedHouses": [],
+        "occupiedHouse": 5,
+        "activatedHouses": [
+          5
+        ]
+      }
+    ],
+    "matches": [
+      {
+        "tier": "maha",
+        "lord": "Saturn",
+        "relation": "direct",
+        "planet": "Saturn",
+        "sign": "Pisces",
+        "house": 12,
+        "governedHouses": [
+          10,
+          11
+        ],
+        "occupiedHouse": 12
+      },
+      {
+        "tier": "antar",
+        "lord": "Mercury",
+        "relation": "indirect",
+        "planet": "Sun",
+        "sign": "Virgo",
+        "house": 6,
+        "governedHouses": [
+          3,
+          6
+        ],
+        "occupiedHouse": 12
+      },
+      {
+        "tier": "antar",
+        "lord": "Mercury",
+        "relation": "indirect",
+        "planet": "Saturn",
+        "sign": "Pisces",
+        "house": 12,
+        "governedHouses": [
+          3,
+          6
+        ],
+        "occupiedHouse": 12
+      }
+    ],
+    "primaryMatch": {
+      "tier": "maha",
+      "lord": "Saturn",
+      "relation": "direct",
+      "planet": "Saturn",
+      "sign": "Pisces",
+      "house": 12,
+      "governedHouses": [
+        10,
+        11
+      ],
+      "occupiedHouse": 12
+    },
+    "houseThemes": [
+      {
+        "house": 6,
+        "theme": "illness and poor health"
+      },
+      {
+        "house": 12,
+        "theme": "expenditure"
+      }
+    ],
+    "mode": "western"
+  },
+  "milestones": {
+    "entryAtUtc": "2026-10-03T13:55:00.000Z",
+    "entryAtLocal": "2026-10-03T20:55:00+07:00",
+    "exactAtUtc": "",
+    "exactAtLocal": "",
+    "exitAtUtc": "2026-10-05T11:03:00.000Z",
+    "exitAtLocal": "2026-10-05T18:03:00+07:00",
+    "earlierMilestoneMissing": false
+  },
+  "chatQuestion": "What does each side of this pull want you to hear?",
+  "astroNote": "Astrologically, this grows out of Sun and Saturn meeting your health habits and your inner calm — the longer span belongs to Saturn, the nearer one to Mercury. See what the pressure of grinding through the details is asking of you. Let bright, confident energy set the week’s rhythm. Because Saturn, the area's ruling planet, sits in this ground natally, the transit moves through your inner calm, its own ground in your chart."
+}

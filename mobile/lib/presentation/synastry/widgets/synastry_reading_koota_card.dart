@@ -12,7 +12,7 @@ import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/shared/extensions/num_extensions.dart';
 
-/// One Ashta Koota factor card (Figma `461:9391`, 358x76): `factor: score/
+/// One Ashta Koota factor card (Figma `2174:29713`, 358x76): `factor: score/
 /// maxScore` over `detail`, straight off [SynastryKootaScore] — no inferred
 /// or Figma-sample values.
 ///
@@ -44,7 +44,7 @@ class SynastryReadingKootaCard extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          const Positioned.fill(child: AppBtnBg()),
+          const Positioned.fill(child: AppBtnBg(isDark: true)),
           Padding(
             padding: EdgeInsets.symmetric(
               horizontal: AppSpacing.xl,
@@ -64,7 +64,7 @@ class SynastryReadingKootaCard extends StatelessWidget {
                         score.vedicFactor.name,
                       ),
                       style: typography.body.text4Intrinsic.semibold.copyWith(
-                        color: colors.text.chipSelected,
+                        color: colors.text.yellow.primary,
                       ),
                     );
                   },
@@ -74,7 +74,7 @@ class SynastryReadingKootaCard extends StatelessWidget {
                   score.detail,
                   key: SynastryKey.readingKootaDetail(score.vedicFactor.name),
                   style: typography.body.text5Intrinsic128.copyWith(
-                    color: colors.text.darkBlue.primary,
+                    color: colors.text.base.whiteSecondary,
                   ),
                 ),
               ],

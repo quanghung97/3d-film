@@ -213,6 +213,27 @@ abstract final class HomeKey {
   static const transitOrbitDetailDescription = ValueKey<String>(
     'home.transitOrbitDetailDescription',
   );
+  static const transitOrbitDetailAstroNoteTitle = ValueKey<String>(
+    'home.transitOrbitDetailAstroNoteTitle',
+  );
+  static const transitOrbitDetailAstroNote = ValueKey<String>(
+    'home.transitOrbitDetailAstroNote',
+  );
+  static const transitOrbitDetailChartTitle = ValueKey<String>(
+    'home.transitOrbitDetailChartTitle',
+  );
+  static const transitOrbitDetailChartFacts = ValueKey<String>(
+    'home.transitOrbitDetailChartFacts',
+  );
+  static const transitOrbitDetailChartPeriods = ValueKey<String>(
+    'home.transitOrbitDetailChartPeriods',
+  );
+  static const transitOrbitDetailChartMatches = ValueKey<String>(
+    'home.transitOrbitDetailChartMatches',
+  );
+  static const transitOrbitDetailChartHouseThemes = ValueKey<String>(
+    'home.transitOrbitDetailChartHouseThemes',
+  );
 
   /// The detail's "Ask about this transit" button.
   static const transitOrbitDetailAsk = ValueKey<String>(
