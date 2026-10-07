@@ -108,17 +108,19 @@ void main() {
       await tester.tap(find.byKey(RectificationKey.introStartButton));
       await _settle(tester);
 
-      // --- E2 screening: case 2 ("chỉ biết khoảng giờ") + a period chip +
-      // a note ---------------------------------------------------------
+      // --- E2 screening: a 06:00-09:00 range + a note -------------------
       expect(find.byKey(RectificationKey.screeningScreen), findsOneWidget);
-      await tester.tap(
-        find.byKey(RectificationKey.screeningCaseOption('estimatedWindow')),
-      );
-      await tester.pump();
-      await tester.tap(
-        find.byKey(RectificationKey.screeningPeriodChip('morning')),
-      );
-      await tester.pump();
+      for (final field in [
+        RectificationKey.screeningRangeStartField,
+        RectificationKey.screeningRangeEndField,
+      ]) {
+        await tester.tap(find.byKey(field));
+        await _settle(tester);
+        await tester.tap(
+          find.byKey(RectificationKey.screeningTimeSheetSaveButton),
+        );
+        await _settle(tester);
+      }
       await tester.tap(find.byKey(RectificationKey.screeningNoteToggle));
       await tester.pump();
       await tester.enterText(
@@ -133,7 +135,7 @@ void main() {
       expect(
         continueButton.onTap,
         isNotNull,
-        reason: 'a resolved case + period must enable Continue (V-05)',
+        reason: 'a valid From/To range must enable Continue',
       );
       await tester.tap(find.byKey(RectificationKey.screeningContinueButton));
       await _settle(tester);

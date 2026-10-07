@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:lifelight/domain/transit/entities/upcoming_transit_timing.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -86,6 +89,50 @@ void main() {
     }
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'fetches ongoing focus, navigates manually and returns from detail',
+    (tester) async {
+      final sections = UpcomingTransitFixtures.transits;
+      final gate = Completer<void>();
+      final repository = FakeTransitRepository()
+        ..pendingUpcoming = gate.future
+        ..upcoming = [
+          sections[0].copyWith(timing: UpcomingTransitTiming.justHappened),
+          sections[1].copyWith(timing: UpcomingTransitTiming.ongoing),
+          sections[2].copyWith(timing: UpcomingTransitTiming.ongoing),
+        ];
+      await tester.pumpWidget(_harness(transitRepository: repository));
+      await tester.pump();
+      expect(find.byKey(HomeKey.transitOrbitLoading), findsOneWidget);
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(HomeKey.transitOrbitViewDetail(sections[1].id)),
+        findsOneWidget,
+      );
+      await tester.drag(
+        find.byKey(HomeKey.transitOrbit),
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(HomeKey.transitOrbitViewDetail(sections[2].id)),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<Text>(find.byKey(HomeKey.transitOrbitDetailTitle)).data,
+        sections[2].title,
+      );
+      await tester.tap(find.byKey(HomeKey.transitOrbitDetailBack));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(HomeKey.transitOrbitViewDetail(sections[2].id)),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('turns the transit orbit through every section and back', (
     tester,

@@ -10,6 +10,7 @@ import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/data/transit/models/responses/upcoming_transits_response.dart';
+import 'package:lifelight/domain/transit/entities/upcoming_transit_timing.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_transit.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
@@ -152,6 +153,147 @@ void main() {
     );
     expect(find.byKey(HomeKey.transitOrbitStatusMessage), findsNothing);
     expect(find.byKey(HomeKey.transitOrbitRetryButton), findsNothing);
+  });
+
+  testWidgets('focuses the first ongoing transit after a delayed fetch', (
+    tester,
+  ) async {
+    final gate = Completer<void>();
+    repository
+      ..pendingUpcoming = gate.future
+      ..upcoming = [
+        transits[0].copyWith(timing: UpcomingTransitTiming.justHappened),
+        transits[1].copyWith(timing: UpcomingTransitTiming.ongoing),
+        transits[2].copyWith(timing: UpcomingTransitTiming.ongoing),
+      ];
+    await _pumpScreen(tester, repository);
+    await tester.pump();
+    expect(find.byKey(HomeKey.transitOrbitLoading), findsOneWidget);
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(HomeKey.transitOrbitViewDetail(transits[1].id)),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(HomeKey.transitOrbitViewDetail(transits[0].id)),
+      findsNothing,
+    );
+  });
+
+  testWidgets('fresh timing corrects automatic cache focus', (tester) async {
+    final gate = Completer<void>();
+    repository
+      ..pendingUpcoming = gate.future
+      ..upcoming = [
+        transits[0],
+        transits[1].copyWith(timing: UpcomingTransitTiming.ongoing),
+        transits[2],
+      ];
+    await _pumpScreen(
+      tester,
+      repository,
+      cache: FakeUpcomingTransitCache({
+        (_owner, AstrologyMode.western): transits,
+      }),
+    );
+    await tester.pump();
+    expect(
+      find.byKey(HomeKey.transitOrbitViewDetail(transits[0].id)),
+      findsOneWidget,
+    );
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(HomeKey.transitOrbitViewDetail(transits[1].id)),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('cached ongoing focus appears before the fetch completes', (
+    tester,
+  ) async {
+    final gate = Completer<void>();
+    repository.pendingUpcoming = gate.future;
+    final cached = [
+      transits[0],
+      transits[1].copyWith(timing: UpcomingTransitTiming.ongoing),
+    ];
+    await _pumpScreen(
+      tester,
+      repository,
+      cache: FakeUpcomingTransitCache({
+        (_owner, AstrologyMode.western): cached,
+      }),
+    );
+    await tester.pump();
+    expect(
+      find.byKey(HomeKey.transitOrbitViewDetail(transits[1].id)),
+      findsOneWidget,
+    );
+    gate.complete();
+    await tester.pumpAndSettle();
+  });
+
+  for (final interaction in ['tap', 'drag']) {
+    testWidgets(
+      'manual $interaction wins over ongoing focus when fetch completes',
+      (tester) async {
+        final gate = Completer<void>();
+        repository
+          ..pendingUpcoming = gate.future
+          ..upcoming = [
+            transits[0].copyWith(timing: UpcomingTransitTiming.ongoing),
+            ...transits.skip(1),
+          ];
+        await _pumpScreen(
+          tester,
+          repository,
+          cache: FakeUpcomingTransitCache({
+            (_owner, AstrologyMode.western): transits,
+          }),
+        );
+        await tester.pump();
+        if (interaction == 'tap') {
+          await tester.tap(
+            find.byKey(HomeKey.transitOrbitSection(transits[1].id)),
+          );
+        } else {
+          await tester.drag(
+            find.byKey(HomeKey.transitOrbit),
+            const Offset(0, -300),
+          );
+        }
+        await tester.pumpAndSettle();
+        gate.complete();
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(HomeKey.transitOrbitViewDetail(transits[1].id)),
+          findsOneWidget,
+        );
+      },
+    );
+  }
+
+  testWidgets('focuses ongoing after filtering an unsupported planet', (
+    tester,
+  ) async {
+    repository.upcoming = UpcomingTransitsResponse.fromJson({
+      'cards': [
+        FakeTransitApi.upcomingCardJson(id: 'unsupported', planet: 'Chiron')
+          ..['timing'] = 'ongoing',
+        FakeTransitApi.upcomingCardJson(id: 'past', planet: 'Sun')
+          ..['timing'] = 'just_happened',
+        FakeTransitApi.upcomingCardJson(id: 'ongoing', planet: 'Mars')
+          ..['timing'] = 'ongoing',
+      ],
+    }).toEntities();
+    await _pumpScreen(tester, repository);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(HomeKey.transitOrbitViewDetail('ongoing')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('opens the orbit on the soonest transit', (tester) async {

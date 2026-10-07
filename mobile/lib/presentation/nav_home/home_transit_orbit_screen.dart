@@ -14,6 +14,7 @@ import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_transit.dart';
 import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
+import 'package:lifelight/domain/transit/entities/upcoming_transit_timing.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
 import 'package:lifelight/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
@@ -124,8 +125,17 @@ class HomeTransitOrbitScreen extends StatelessWidget {
           HomeUpcomingTransitsState
         >(
           builder: (context, transits) => HomeTransitOrbitScope(
-            // A refreshed list keeps the reader's transit in focus (see
-            // HomeTransitOrbitScope); the other states have no sections.
+            initialIndex: switch (transits) {
+              HomeUpcomingTransitsSuccess(:final transits) =>
+                transits
+                    .indexWhere(
+                      (event) => event.timing == UpcomingTransitTiming.ongoing,
+                    )
+                    .clamp(0, transits.length - 1),
+              _ => 0,
+            },
+            // The scope prefers ongoing until the reader turns the orbit;
+            // refreshed lists then preserve their choice by ID.
             sections: switch (transits) {
               HomeUpcomingTransitsSuccess(:final transits) => transits,
               _ => const <TransitEvent>[],

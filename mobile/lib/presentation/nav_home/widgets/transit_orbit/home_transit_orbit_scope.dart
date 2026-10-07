@@ -22,7 +22,7 @@ class HomeTransitOrbitScope extends StatefulWidget {
 
   final List<TransitEvent> sections;
 
-  /// The section focused when the orbit first appears.
+  /// Preferred section on arrival and refresh, until the reader turns the orbit.
   final int initialIndex;
   final Widget child;
 
@@ -57,6 +57,7 @@ class HomeTransitOrbitScopeState extends State<HomeTransitOrbitScope>
   /// either end is applied.
   double _dragTurn = 0;
   int? _precachedAround;
+  bool _hasManualFocus = false;
 
   /// Fractional section index the orbit is turned to.
   Animation<double> get position => _position;
@@ -73,9 +74,13 @@ class HomeTransitOrbitScopeState extends State<HomeTransitOrbitScope>
       forward ? focusedIndex < _lastIndex : focusedIndex > 0;
 
   /// Turns the orbit until [index] is in focus.
-  void focus(int index) => _settle(index.clamp(0, _lastIndex), velocity: 0);
+  void focus(int index) {
+    _hasManualFocus = true;
+    _settle(index.clamp(0, _lastIndex), velocity: 0);
+  }
 
   void dragStarted() {
+    _hasManualFocus = true;
     _position.stop();
     _dragOrigin = focusedIndex;
     _dragTurn = _position.value;
@@ -140,6 +145,10 @@ class HomeTransitOrbitScopeState extends State<HomeTransitOrbitScope>
   @override
   void didUpdateWidget(HomeTransitOrbitScope oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!_hasManualFocus && widget.sections.isNotEmpty) {
+      _position.value = widget.initialIndex.clamp(0, _lastIndex).toDouble();
+      return;
+    }
     final previous = oldWidget.sections;
     if (previous.isNotEmpty) {
       final focused = _position.value.round().clamp(0, previous.length - 1);

@@ -126,6 +126,7 @@ export class UpcomingTransitsService {
     return {
       id: card.id,
       kind: card.kind,
+      timing: card.timing,
       eventType: card.eventType,
       planet: fact.planet,
       sign: fact.sign,

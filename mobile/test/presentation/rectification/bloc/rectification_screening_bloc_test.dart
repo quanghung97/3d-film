@@ -1,49 +1,84 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/domain/rectification/entities/birth_period.dart';
-import 'package:lifelight/domain/rectification/entities/birth_time_knowledge_case.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_screening_bloc/rectification_screening_bloc.dart';
 
+RectificationScreeningState _range(TimeOfDay start, TimeOfDay end) =>
+    RectificationScreeningState(rangeStart: start, rangeEnd: end);
+
 void main() {
-  group('RectificationScreeningState derived getters', () {
-    test('nothing resolved by default: chips shown, picker hidden, cannot '
-        'continue', () {
+  group('RectificationScreeningState range validation', () {
+    test('nothing picked: cannot continue and no error is shown', () {
       const state = RectificationScreeningState();
 
-      expect(state.showsTimePicker, isFalse);
-      expect(state.showsPeriodChips, isTrue);
+      expect(state.canContinue, isFalse);
+      expect(state.hasInvalidRange, isFalse);
+    });
+
+    test('only one bound picked: cannot continue, no error yet', () {
+      const state = RectificationScreeningState(
+        rangeStart: TimeOfDay(hour: 6, minute: 0),
+      );
+
+      expect(state.canContinue, isFalse);
+      expect(state.hasInvalidRange, isFalse);
+    });
+
+    test('a range of up to 4 hours can continue, 4h exactly included', () {
+      final within = _range(
+        const TimeOfDay(hour: 6, minute: 0),
+        const TimeOfDay(hour: 9, minute: 30),
+      );
+      final exact = _range(
+        const TimeOfDay(hour: 6, minute: 0),
+        const TimeOfDay(hour: 10, minute: 0),
+      );
+
+      expect(within.canContinue, isTrue);
+      expect(exact.canContinue, isTrue);
+      expect(exact.hasInvalidRange, isFalse);
+    });
+
+    test('more than 4 hours is invalid and blocks Continue', () {
+      final state = _range(
+        const TimeOfDay(hour: 6, minute: 0),
+        const TimeOfDay(hour: 10, minute: 1),
+      );
+
+      expect(state.hasInvalidRange, isTrue);
       expect(state.canContinue, isFalse);
     });
 
-    test('knownTime shows the picker and hides period chips; needs a '
-        'picked time to continue', () {
-      const selected = RectificationScreeningState(
-        selectedCase: BirthTimeKnowledgeCase.knownTime,
+    test('equal bounds are an empty range and invalid', () {
+      final state = _range(
+        const TimeOfDay(hour: 6, minute: 0),
+        const TimeOfDay(hour: 6, minute: 0),
       );
-      expect(selected.showsTimePicker, isTrue);
-      expect(selected.showsPeriodChips, isFalse);
-      expect(selected.canContinue, isFalse);
 
-      final withTime = selected.copyWith(
-        pickedTime: const TimeOfDay(hour: 9, minute: 30),
-      );
-      expect(withTime.canContinue, isTrue);
+      expect(state.hasInvalidRange, isTrue);
+      expect(state.canContinue, isFalse);
     });
 
-    test('estimatedWindow and unknown keep chips visible and need a period '
-        'to continue', () {
-      for (final knowledge in [
-        BirthTimeKnowledgeCase.estimatedWindow,
-        BirthTimeKnowledgeCase.unknown,
-      ]) {
-        final state = RectificationScreeningState(selectedCase: knowledge);
-        expect(state.showsTimePicker, isFalse);
-        expect(state.showsPeriodChips, isTrue);
-        expect(state.canContinue, isFalse);
+    test('a range may wrap past midnight', () {
+      final valid = _range(
+        const TimeOfDay(hour: 22, minute: 0),
+        const TimeOfDay(hour: 1, minute: 0),
+      );
+      final tooLong = _range(
+        const TimeOfDay(hour: 22, minute: 0),
+        const TimeOfDay(hour: 3, minute: 0),
+      );
 
-        final withPeriod = state.copyWith(selectedPeriod: BirthPeriod.morning);
-        expect(withPeriod.canContinue, isTrue);
-      }
+      expect(valid.canContinue, isTrue);
+      expect(tooLong.hasInvalidRange, isTrue);
+    });
+
+    test('an end before the start wraps to a long range and is invalid', () {
+      final state = _range(
+        const TimeOfDay(hour: 12, minute: 0),
+        const TimeOfDay(hour: 6, minute: 0),
+      );
+
+      expect(state.hasInvalidRange, isTrue);
     });
   });
 
@@ -56,72 +91,40 @@ void main() {
 
     tearDown(() => bloc.close());
 
-    test('selecting a case clears the other case\'s stale selection', () async {
-      bloc
-        ..add(
-          const RectificationScreeningEvent.periodSelected(BirthPeriod.evening),
-        )
-        ..add(
-          const RectificationScreeningEvent.caseSelected(
-            BirthTimeKnowledgeCase.estimatedWindow,
-          ),
-        );
-      await pumpEventQueue();
-      expect(bloc.state.selectedPeriod, BirthPeriod.evening);
-
+    test('range bounds are stored independently', () async {
       bloc.add(
-        const RectificationScreeningEvent.caseSelected(
-          BirthTimeKnowledgeCase.knownTime,
+        const RectificationScreeningEvent.rangeStartChanged(
+          TimeOfDay(hour: 6, minute: 0),
         ),
       );
       await pumpEventQueue();
-      expect(bloc.state.selectedCase, BirthTimeKnowledgeCase.knownTime);
-      expect(
-        bloc.state.selectedPeriod,
-        isNull,
-        reason: 'switching to knownTime must drop the stale period pick',
-      );
+      expect(bloc.state.rangeStart, const TimeOfDay(hour: 6, minute: 0));
+      expect(bloc.state.rangeEnd, isNull);
 
       bloc.add(
-        const RectificationScreeningEvent.timeChanged(
-          TimeOfDay(hour: 8, minute: 0),
+        const RectificationScreeningEvent.rangeEndChanged(
+          TimeOfDay(hour: 9, minute: 0),
         ),
       );
       await pumpEventQueue();
-
-      bloc.add(
-        const RectificationScreeningEvent.caseSelected(
-          BirthTimeKnowledgeCase.unknown,
-        ),
-      );
-      await pumpEventQueue();
-      expect(
-        bloc.state.pickedTime,
-        isNull,
-        reason: 'switching away from knownTime must drop the stale time',
-      );
+      expect(bloc.state.rangeStart, const TimeOfDay(hour: 6, minute: 0));
+      expect(bloc.state.rangeEnd, const TimeOfDay(hour: 9, minute: 0));
+      expect(bloc.state.canContinue, isTrue);
     });
 
-    test('each note toggles independently', () async {
-      bloc.add(const RectificationScreeningEvent.caseNoteToggled());
+    test('the single note toggles and keeps its text', () async {
+      bloc.add(const RectificationScreeningEvent.noteToggled());
       await pumpEventQueue();
-      expect(bloc.state.caseNoteExpanded, isTrue);
-      expect(bloc.state.periodNoteExpanded, isFalse);
+      expect(bloc.state.noteExpanded, isTrue);
 
-      bloc.add(const RectificationScreeningEvent.periodNoteToggled());
+      bloc.add(const RectificationScreeningEvent.noteChanged('mom said noon'));
       await pumpEventQueue();
-      expect(bloc.state.caseNoteExpanded, isTrue);
-      expect(bloc.state.periodNoteExpanded, isTrue);
+      expect(bloc.state.note, 'mom said noon');
 
-      bloc.add(
-        const RectificationScreeningEvent.caseNoteChanged('mom said noon'),
-      );
-      bloc.add(
-        const RectificationScreeningEvent.periodNoteChanged('felt sunny'),
-      );
+      bloc.add(const RectificationScreeningEvent.noteToggled());
       await pumpEventQueue();
-      expect(bloc.state.caseNote, 'mom said noon');
-      expect(bloc.state.periodNote, 'felt sunny');
+      expect(bloc.state.noteExpanded, isFalse);
+      expect(bloc.state.note, 'mom said noon');
     });
   });
 }

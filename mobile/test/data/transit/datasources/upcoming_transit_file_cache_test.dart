@@ -9,6 +9,7 @@ import 'package:lifelight/data/transit/models/local/upcoming_transit_cache_recor
 import 'package:lifelight/data/transit/models/responses/upcoming_transits_response.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
+import 'package:lifelight/domain/transit/entities/upcoming_transit_timing.dart';
 
 import '../../../support/upcoming_transit_fixtures.dart';
 
@@ -48,6 +49,35 @@ void main() {
     final record = CachedUpcomingTransit.fromJson(json);
 
     expect(record.toJson()['exactAt'], '2026-09-28T06:15:00.000Z');
+  });
+
+  test('retains every timing through the encrypted cache', () async {
+    final events = [
+      for (final timing in UpcomingTransitTiming.values)
+        transits.first.copyWith(id: 'timing-${timing.name}', timing: timing),
+    ];
+    await cache.write(
+      ownerUserId: 'user-1',
+      mode: AstrologyMode.western,
+      transits: events,
+    );
+    expect(
+      await cache.read(ownerUserId: 'user-1', mode: AstrologyMode.western),
+      events,
+    );
+  });
+
+  test('reads version-2 records without timing as future', () {
+    final old = transits.first.toCacheRecord().toJson()..remove('timing');
+    final record = UpcomingTransitCacheRecord.fromJson({
+      'version': 2,
+      'transits': [old],
+    });
+    expect(record.version, UpcomingTransitCacheRecord.currentVersion);
+    expect(
+      record.transits.single.toEntity().timing,
+      UpcomingTransitTiming.future,
+    );
   });
 
   test('reads back exactly what it wrote', () async {

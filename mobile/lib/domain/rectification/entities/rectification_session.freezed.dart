@@ -19,8 +19,7 @@ mixin _$RectificationSession {
  String get id;/// Current state-machine status.
  RectificationStatus get status;/// Whether this is the user's first-ever rectification session.
  bool get isFirst;/// The outer range the search may not exceed, resolved from the
-/// screening answer (padded known time, or the chosen [BirthPeriod]
-/// window).
+/// screening answer (the declared window, or a padded known time).
  TimeWindow get timeRangeLimit;/// Number of follow-up turns forwarded to the engine so far, bounded by
 /// `MAX_QUESTIONS`.
  int get questionCount;/// Candidates proposed once the engine reaches a terminal result.
@@ -274,8 +273,7 @@ class _RectificationSession implements RectificationSession {
 /// Whether this is the user's first-ever rectification session.
 @override final  bool isFirst;
 /// The outer range the search may not exceed, resolved from the
-/// screening answer (padded known time, or the chosen [BirthPeriod]
-/// window).
+/// screening answer (the declared window, or a padded known time).
 @override final  TimeWindow timeRangeLimit;
 /// Number of follow-up turns forwarded to the engine so far, bounded by
 /// `MAX_QUESTIONS`.

@@ -31,6 +31,13 @@ _CachedUpcomingTransit _$CachedUpcomingTransitFromJson(
   sign: $enumDecode(_$ZodiacSignEnumMap, json['sign']),
   nakshatra: json['nakshatra'] as String,
   occursAt: DateTime.parse(json['occursAt'] as String),
+  timing:
+      $enumDecodeNullable(
+        _$UpcomingTransitTimingEnumMap,
+        json['timing'],
+        unknownValue: UpcomingTransitTiming.unknown,
+      ) ??
+      UpcomingTransitTiming.future,
   title: json['title'] as String?,
   description: json['description'] as String?,
   astroNote: json['astroNote'] as String?,
@@ -64,6 +71,7 @@ Map<String, dynamic> _$CachedUpcomingTransitToJson(
   'sign': _$ZodiacSignEnumMap[instance.sign]!,
   'nakshatra': instance.nakshatra,
   'occursAt': instance.occursAt.toIso8601String(),
+  'timing': _$UpcomingTransitTimingEnumMap[instance.timing]!,
   'title': instance.title,
   'description': instance.description,
   'astroNote': instance.astroNote,
@@ -116,4 +124,11 @@ const _$ZodiacSignEnumMap = {
   ZodiacSign.pisces: 'Pisces',
   ZodiacSign.purvaBhadrapadaNakshatra: 'Purva Bhadrapada Nakshatra',
   ZodiacSign.unknown: 'unknown',
+};
+
+const _$UpcomingTransitTimingEnumMap = {
+  UpcomingTransitTiming.justHappened: 'just_happened',
+  UpcomingTransitTiming.ongoing: 'ongoing',
+  UpcomingTransitTiming.future: 'future',
+  UpcomingTransitTiming.unknown: 'unknown',
 };

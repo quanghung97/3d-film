@@ -10,16 +10,15 @@ import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_screening_bloc/rectification_screening_bloc.dart';
 import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
+import 'package:lifelight/domain/rectification/entities/time_window.dart';
 import 'package:lifelight/presentation/rectification/qa/rectification_qa_start_args.dart';
-import 'package:lifelight/presentation/rectification/screening/rectification_screening_options.dart';
+import 'package:lifelight/presentation/rectification/screening/widgets/rectification_time_sheet.dart';
 import 'package:lifelight/presentation/rectification/screening/widgets/rectification_screening_card.dart';
 import 'package:lifelight/presentation/rectification/screening/widgets/rectification_screening_step_indicator.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 
-/// Screen E2 of the rectification flow: the SRS `V-01`/`V-03`/`V-05`
-/// screening question, rendered as one screen with two states (Figma
-/// `2174:24850` collapsed / `2174:24925` time-picker expanded — the only
-/// difference is the inline `AppTimePicker` under case 1).
+/// Screen E2 of the rectification flow: the screening question, answered as a
+/// From / To birth-time window of at most 4 hours plus an optional note.
 class RectificationScreeningScreen extends StatelessWidget {
   const RectificationScreeningScreen({super.key});
 
@@ -58,30 +57,34 @@ class RectificationScreeningScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SizedBox(height: AppSpacing.xxl),
-                      //* Screening Card Section: heading, case selection,
-                      //* inline picker, and the period-chip section.
+                      //* Screening Card Section: heading, From/To range and note.
                       RectificationScreeningCard(
                         state: state,
-                        onCaseSelected: (value) => bloc.add(
-                          RectificationScreeningEvent.caseSelected(value),
+                        onRangeStartTap: () => RectificationTimeSheet.show(
+                          context,
+                          title: l10n.rectificationScreeningRangeFromLabel,
+                          initial:
+                              state.rangeStart ??
+                              const TimeOfDay(hour: 6, minute: 0),
+                          onSaved: (time) => bloc.add(
+                            RectificationScreeningEvent.rangeStartChanged(time),
+                          ),
                         ),
-                        onTimeChanged: (value) => bloc.add(
-                          RectificationScreeningEvent.timeChanged(value),
+                        onRangeEndTap: () => RectificationTimeSheet.show(
+                          context,
+                          title: l10n.rectificationScreeningRangeToLabel,
+                          initial:
+                              state.rangeEnd ??
+                              const TimeOfDay(hour: 9, minute: 0),
+                          onSaved: (time) => bloc.add(
+                            RectificationScreeningEvent.rangeEndChanged(time),
+                          ),
                         ),
-                        onPeriodSelected: (value) => bloc.add(
-                          RectificationScreeningEvent.periodSelected(value),
+                        onNoteToggled: () => bloc.add(
+                          const RectificationScreeningEvent.noteToggled(),
                         ),
-                        onCaseNoteToggled: () => bloc.add(
-                          const RectificationScreeningEvent.caseNoteToggled(),
-                        ),
-                        onCaseNoteChanged: (value) => bloc.add(
-                          RectificationScreeningEvent.caseNoteChanged(value),
-                        ),
-                        onPeriodNoteToggled: () => bloc.add(
-                          const RectificationScreeningEvent.periodNoteToggled(),
-                        ),
-                        onPeriodNoteChanged: (value) => bloc.add(
-                          RectificationScreeningEvent.periodNoteChanged(value),
+                        onNoteChanged: (value) => bloc.add(
+                          RectificationScreeningEvent.noteChanged(value),
                         ),
                       ),
                     ],
@@ -89,7 +92,7 @@ class RectificationScreeningScreen extends StatelessWidget {
                 ),
               ),
               //* Bottom CTA Section: primary Continue button, disabled until
-              //* the active case has a resolved range (SRS `V-05`). Routing
+              //* the range is valid (From/To set, 0 < length <= 4h). Routing
               //* is synchronous — the session itself starts on Screen E3.
               Padding(
                 padding: EdgeInsets.only(top: AppSpacing.xl),
@@ -111,40 +114,26 @@ class RectificationScreeningScreen extends StatelessWidget {
     );
   }
 
-  /// Packs the resolved selection for Screen E3, composing the localized
-  /// recap here (this widget holds the `AppLocalizations` the `displayName`
-  /// extensions need; `RectificationQaBloc` has no `BuildContext`).
+  /// Packs the resolved range for Screen E3, composing the localized recap
+  /// here (this widget holds the `AppLocalizations`; `RectificationQaBloc`
+  /// has no `BuildContext`).
   ///
-  /// Only ever called behind `state.canContinue`, so the case and its range
-  /// are both resolved.
+  /// Only ever called behind `state.canContinue`, so both bounds are set.
   RectificationQaStartArgs _startArgs(
     RectificationScreeningState state,
     AppLocalizations l10n,
   ) {
-    final caseLabel = state.selectedCase!.displayName(l10n);
+    final start = state.rangeStart!.toHHMM();
+    final end = state.rangeEnd!.toHHMM();
 
-    if (state.selectedCase == BirthTimeKnowledgeCase.knownTime) {
-      final time = state.pickedTime!;
-      return RectificationQaStartArgs(
-        summary: l10n.rectificationQaScreeningSummaryKnownTime(
-          caseLabel,
-          time.toHHMM(),
-        ),
-        knownTime: time.toHHMM(),
-        caseNote: state.caseNote,
-        periodNote: state.periodNote,
-      );
-    }
-
-    final period = state.selectedPeriod!;
     return RectificationQaStartArgs(
-      summary: l10n.rectificationQaScreeningSummaryPeriod(
-        caseLabel,
-        period.displayName(l10n),
+      summary: l10n.rectificationQaScreeningSummaryRange(
+        l10n.rectificationScreeningRangeTitle,
+        start,
+        end,
       ),
-      estimatedWindow: period.window,
-      caseNote: state.caseNote,
-      periodNote: state.periodNote,
+      estimatedWindow: TimeWindow(start: start, end: end),
+      caseNote: state.note,
     );
   }
 }

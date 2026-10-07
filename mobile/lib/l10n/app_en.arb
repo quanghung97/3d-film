@@ -2471,17 +2471,21 @@
   "@rectificationScreeningSubtitle": {
     "description": "E2/E3 screening screen sub-heading"
   },
-  "rectificationScreeningOptionKnownExactly": "Only know approximate time",
-  "@rectificationScreeningOptionKnownExactly": {
-    "description": "Screening radio option 1 (expands the inline time picker). Copy deliberately diverges from SRS 0.1 \"Biết chính xác\" by product decision 2026-09-20; the key name is retained since the mapped case is still BirthTimeKnowledgeCase.knownTime"
+  "rectificationScreeningRangeTitle": "Only know a time range",
+  "@rectificationScreeningRangeTitle": {
+    "description": "Screening section label above the From/To birth-time range fields"
   },
-  "rectificationScreeningOptionApproximateWindow": "Only know approximate time",
-  "@rectificationScreeningOptionApproximateWindow": {
-    "description": "Screening radio option 2 (SRS 0.1 \"Chỉ biết khoảng giờ\"; Figma copy)"
+  "rectificationScreeningRangeFromLabel": "From",
+  "@rectificationScreeningRangeFromLabel": {
+    "description": "Label of the range-start time field"
   },
-  "rectificationScreeningOptionUnknown": "Don't know",
-  "@rectificationScreeningOptionUnknown": {
-    "description": "Screening radio option 3 (SRS 0.1 \"Không biết\"; Figma copy)"
+  "rectificationScreeningRangeToLabel": "To",
+  "@rectificationScreeningRangeToLabel": {
+    "description": "Label of the range-end time field"
+  },
+  "rectificationScreeningRangeError": "The range must be longer than 0 and at most 4 hours.",
+  "@rectificationScreeningRangeError": {
+    "description": "Inline error under the range fields when the window is empty or exceeds 4 hours"
   },
   "rectificationScreeningNoteAdd": "Add note",
   "@rectificationScreeningNoteAdd": {
@@ -2495,59 +2499,22 @@
   "@rectificationScreeningNotePlaceholder": {
     "description": "Placeholder text for the screening note textarea (Figma copy)"
   },
-  "rectificationScreeningTimeEstimateTitle": "What time of day were you born?",
-  "@rectificationScreeningTimeEstimateTitle": {
-    "description": "Birth-period chip section heading"
-  },
-  "rectificationPeriodDawn": "Dawn",
-  "@rectificationPeriodDawn": {
-    "description": "Birth-period chip (SRS 0.2; Figma copy)"
-  },
-  "rectificationPeriodMorning": "Morning",
-  "@rectificationPeriodMorning": {
-    "description": "Birth-period chip (SRS 0.2; Figma copy)"
-  },
-  "rectificationPeriodNoon": "Noon",
-  "@rectificationPeriodNoon": {
-    "description": "Birth-period chip (SRS 0.2; Figma copy)"
-  },
-  "rectificationPeriodAfternoon": "Afternoon",
-  "@rectificationPeriodAfternoon": {
-    "description": "Birth-period chip (SRS 0.2; Figma copy)"
-  },
-  "rectificationPeriodEvening": "Evening",
-  "@rectificationPeriodEvening": {
-    "description": "Birth-period chip (SRS 0.2; Figma copy)"
-  },
-  "rectificationPeriodLateNight": "Late night",
-  "@rectificationPeriodLateNight": {
-    "description": "Birth-period chip (SRS 0.2; Figma copy)"
-  },
   "rectificationScreeningContinueButton": "Continue",
   "@rectificationScreeningContinueButton": {
     "description": "E2/E3 screening screen primary CTA (Figma copy)"
   },
   "rectificationQaStepLabel": "STEP 2/2: INFORMATION",
-  "rectificationQaScreeningSummaryKnownTime": "{caseLabel} · {time}",
-  "@rectificationQaScreeningSummaryKnownTime": {
-    "description": "First user bubble on the Q&A screen, recapping a case-1 screening selection with the picked local HH:MM. No Figma source — the summary exists so the user sees their own message before the engine's first turn arrives",
+  "rectificationQaScreeningSummaryRange": "{caseLabel} · {start} – {end}",
+  "@rectificationQaScreeningSummaryRange": {
+    "description": "First user bubble on the Q&A screen, recapping the declared birth-time range in 24-hour HH:MM",
     "placeholders": {
       "caseLabel": {
         "type": "String"
       },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "rectificationQaScreeningSummaryPeriod": "{caseLabel} · {periodLabel}",
-  "@rectificationQaScreeningSummaryPeriod": {
-    "description": "First user bubble on the Q&A screen, recapping a case-2/3 screening selection with the chosen birth-period chip",
-    "placeholders": {
-      "caseLabel": {
+      "start": {
         "type": "String"
       },
-      "periodLabel": {
+      "end": {
         "type": "String"
       }
     }

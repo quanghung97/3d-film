@@ -3,6 +3,7 @@ import 'package:lifelight/data/transit/models/responses/upcoming_transit_why_res
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
+import 'package:lifelight/domain/transit/entities/upcoming_transit_timing.dart';
 import 'package:lifelight/shared/extensions/string_extensions.dart';
 
 part 'upcoming_transits_response.freezed.dart';
@@ -17,8 +18,8 @@ part 'upcoming_transits_response.g.dart';
 @freezed
 abstract class UpcomingTransitsResponse with _$UpcomingTransitsResponse {
   const factory UpcomingTransitsResponse({
-    /// The user's upcoming transit cards under `cards`: today to three months
-    /// out, at most 20, in the partner's `sortAtUtc` order (soonest first).
+    /// The user's transit cards under `cards`: a 90-day horizon plus the
+    /// partner's lookback window, at most 20, in returned `sortAtUtc` order.
     /// Empty when the user has no partner chart yet or the window is quiet.
     @Default(<UpcomingTransitCardResponse>[])
     List<UpcomingTransitCardResponse> cards,
@@ -62,6 +63,13 @@ abstract class UpcomingTransitCardResponse with _$UpcomingTransitCardResponse {
 
     /// The transit's window under `milestones`.
     required UpcomingTransitMilestonesResponse milestones,
+
+    /// Classification under `timing`: just_happened, ongoing or future,
+    /// relative to the partner's query anchor. Missing/null defaults to
+    /// future for older responses; unrecognised values stay unknown.
+    @JsonKey(unknownEnumValue: UpcomingTransitTiming.unknown)
+    @Default(UpcomingTransitTiming.future)
+    UpcomingTransitTiming timing,
 
     /// Suggested questions under `chatQuestions`, in partner order; empty
     /// when absent or when the partner has no suggestions.
@@ -128,6 +136,7 @@ extension UpcomingTransitCardResponseMapping on UpcomingTransitCardResponse {
         ? why?.transit.firstOrNull?.planet ?? AstrologyPlanet.unknown
         : planet,
     type: eventType,
+    timing: timing,
     sign: sign == ZodiacSign.unknown
         ? why?.transit.firstOrNull?.sign ?? ZodiacSign.unknown
         : sign,

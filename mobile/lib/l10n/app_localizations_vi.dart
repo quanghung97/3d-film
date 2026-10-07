@@ -2391,15 +2391,17 @@ class AppLocalizationsVi extends AppLocalizations {
       'Thông tin này giúp AI xác định hướng phân tích phù hợp.';
 
   @override
-  String get rectificationScreeningOptionKnownExactly =>
-      'Chỉ biết xấp xỉ thời gian';
+  String get rectificationScreeningRangeTitle => 'Chỉ biết khoảng thời gian';
 
   @override
-  String get rectificationScreeningOptionApproximateWindow =>
-      'Chỉ biết khoảng giờ';
+  String get rectificationScreeningRangeFromLabel => 'Từ giờ';
 
   @override
-  String get rectificationScreeningOptionUnknown => 'Không biết';
+  String get rectificationScreeningRangeToLabel => 'Đến giờ';
+
+  @override
+  String get rectificationScreeningRangeError =>
+      'Khoảng thời gian phải lớn hơn 0 và tối đa 4 tiếng.';
 
   @override
   String get rectificationScreeningNoteAdd => 'Thêm ghi chú';
@@ -2412,47 +2414,18 @@ class AppLocalizationsVi extends AppLocalizations {
       'Vd: Mẹ kể là sinh lúc chuẩn bị ăn cơm trưa, tầm khoảng 11h đến 1h chiều.';
 
   @override
-  String get rectificationScreeningTimeEstimateTitle =>
-      'Bạn sinh vào buổi nào?';
-
-  @override
-  String get rectificationPeriodDawn => 'Bình minh';
-
-  @override
-  String get rectificationPeriodMorning => 'Sáng';
-
-  @override
-  String get rectificationPeriodNoon => 'Trưa';
-
-  @override
-  String get rectificationPeriodAfternoon => 'Chiều';
-
-  @override
-  String get rectificationPeriodEvening => 'Tối';
-
-  @override
-  String get rectificationPeriodLateNight => 'Đêm khuya';
-
-  @override
   String get rectificationScreeningContinueButton => 'Tiếp tục';
 
   @override
   String get rectificationQaStepLabel => 'BƯỚC 2/2: THÔNG TIN';
 
   @override
-  String rectificationQaScreeningSummaryKnownTime(
+  String rectificationQaScreeningSummaryRange(
     String caseLabel,
-    String time,
+    String start,
+    String end,
   ) {
-    return '$caseLabel · $time';
-  }
-
-  @override
-  String rectificationQaScreeningSummaryPeriod(
-    String caseLabel,
-    String periodLabel,
-  ) {
-    return '$caseLabel · $periodLabel';
+    return '$caseLabel · $start – $end';
   }
 
   @override

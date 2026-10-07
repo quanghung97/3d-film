@@ -56,17 +56,14 @@ extension RectificationScreeningEventPatterns on RectificationScreeningEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( RectificationScreeningCaseSelected value)?  caseSelected,TResult Function( RectificationScreeningTimeChanged value)?  timeChanged,TResult Function( RectificationScreeningPeriodSelected value)?  periodSelected,TResult Function( RectificationScreeningCaseNoteToggled value)?  caseNoteToggled,TResult Function( RectificationScreeningCaseNoteChanged value)?  caseNoteChanged,TResult Function( RectificationScreeningPeriodNoteToggled value)?  periodNoteToggled,TResult Function( RectificationScreeningPeriodNoteChanged value)?  periodNoteChanged,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( RectificationScreeningRangeStartChanged value)?  rangeStartChanged,TResult Function( RectificationScreeningRangeEndChanged value)?  rangeEndChanged,TResult Function( RectificationScreeningNoteToggled value)?  noteToggled,TResult Function( RectificationScreeningNoteChanged value)?  noteChanged,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case RectificationScreeningCaseSelected() when caseSelected != null:
-return caseSelected(_that);case RectificationScreeningTimeChanged() when timeChanged != null:
-return timeChanged(_that);case RectificationScreeningPeriodSelected() when periodSelected != null:
-return periodSelected(_that);case RectificationScreeningCaseNoteToggled() when caseNoteToggled != null:
-return caseNoteToggled(_that);case RectificationScreeningCaseNoteChanged() when caseNoteChanged != null:
-return caseNoteChanged(_that);case RectificationScreeningPeriodNoteToggled() when periodNoteToggled != null:
-return periodNoteToggled(_that);case RectificationScreeningPeriodNoteChanged() when periodNoteChanged != null:
-return periodNoteChanged(_that);case _:
+case RectificationScreeningRangeStartChanged() when rangeStartChanged != null:
+return rangeStartChanged(_that);case RectificationScreeningRangeEndChanged() when rangeEndChanged != null:
+return rangeEndChanged(_that);case RectificationScreeningNoteToggled() when noteToggled != null:
+return noteToggled(_that);case RectificationScreeningNoteChanged() when noteChanged != null:
+return noteChanged(_that);case _:
   return orElse();
 
 }
@@ -84,17 +81,14 @@ return periodNoteChanged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( RectificationScreeningCaseSelected value)  caseSelected,required TResult Function( RectificationScreeningTimeChanged value)  timeChanged,required TResult Function( RectificationScreeningPeriodSelected value)  periodSelected,required TResult Function( RectificationScreeningCaseNoteToggled value)  caseNoteToggled,required TResult Function( RectificationScreeningCaseNoteChanged value)  caseNoteChanged,required TResult Function( RectificationScreeningPeriodNoteToggled value)  periodNoteToggled,required TResult Function( RectificationScreeningPeriodNoteChanged value)  periodNoteChanged,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( RectificationScreeningRangeStartChanged value)  rangeStartChanged,required TResult Function( RectificationScreeningRangeEndChanged value)  rangeEndChanged,required TResult Function( RectificationScreeningNoteToggled value)  noteToggled,required TResult Function( RectificationScreeningNoteChanged value)  noteChanged,}){
 final _that = this;
 switch (_that) {
-case RectificationScreeningCaseSelected():
-return caseSelected(_that);case RectificationScreeningTimeChanged():
-return timeChanged(_that);case RectificationScreeningPeriodSelected():
-return periodSelected(_that);case RectificationScreeningCaseNoteToggled():
-return caseNoteToggled(_that);case RectificationScreeningCaseNoteChanged():
-return caseNoteChanged(_that);case RectificationScreeningPeriodNoteToggled():
-return periodNoteToggled(_that);case RectificationScreeningPeriodNoteChanged():
-return periodNoteChanged(_that);}
+case RectificationScreeningRangeStartChanged():
+return rangeStartChanged(_that);case RectificationScreeningRangeEndChanged():
+return rangeEndChanged(_that);case RectificationScreeningNoteToggled():
+return noteToggled(_that);case RectificationScreeningNoteChanged():
+return noteChanged(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -108,17 +102,14 @@ return periodNoteChanged(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( RectificationScreeningCaseSelected value)?  caseSelected,TResult? Function( RectificationScreeningTimeChanged value)?  timeChanged,TResult? Function( RectificationScreeningPeriodSelected value)?  periodSelected,TResult? Function( RectificationScreeningCaseNoteToggled value)?  caseNoteToggled,TResult? Function( RectificationScreeningCaseNoteChanged value)?  caseNoteChanged,TResult? Function( RectificationScreeningPeriodNoteToggled value)?  periodNoteToggled,TResult? Function( RectificationScreeningPeriodNoteChanged value)?  periodNoteChanged,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( RectificationScreeningRangeStartChanged value)?  rangeStartChanged,TResult? Function( RectificationScreeningRangeEndChanged value)?  rangeEndChanged,TResult? Function( RectificationScreeningNoteToggled value)?  noteToggled,TResult? Function( RectificationScreeningNoteChanged value)?  noteChanged,}){
 final _that = this;
 switch (_that) {
-case RectificationScreeningCaseSelected() when caseSelected != null:
-return caseSelected(_that);case RectificationScreeningTimeChanged() when timeChanged != null:
-return timeChanged(_that);case RectificationScreeningPeriodSelected() when periodSelected != null:
-return periodSelected(_that);case RectificationScreeningCaseNoteToggled() when caseNoteToggled != null:
-return caseNoteToggled(_that);case RectificationScreeningCaseNoteChanged() when caseNoteChanged != null:
-return caseNoteChanged(_that);case RectificationScreeningPeriodNoteToggled() when periodNoteToggled != null:
-return periodNoteToggled(_that);case RectificationScreeningPeriodNoteChanged() when periodNoteChanged != null:
-return periodNoteChanged(_that);case _:
+case RectificationScreeningRangeStartChanged() when rangeStartChanged != null:
+return rangeStartChanged(_that);case RectificationScreeningRangeEndChanged() when rangeEndChanged != null:
+return rangeEndChanged(_that);case RectificationScreeningNoteToggled() when noteToggled != null:
+return noteToggled(_that);case RectificationScreeningNoteChanged() when noteChanged != null:
+return noteChanged(_that);case _:
   return null;
 
 }
@@ -135,16 +126,13 @@ return periodNoteChanged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( BirthTimeKnowledgeCase knowledgeCase)?  caseSelected,TResult Function( TimeOfDay time)?  timeChanged,TResult Function( BirthPeriod period)?  periodSelected,TResult Function()?  caseNoteToggled,TResult Function( String note)?  caseNoteChanged,TResult Function()?  periodNoteToggled,TResult Function( String note)?  periodNoteChanged,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( TimeOfDay time)?  rangeStartChanged,TResult Function( TimeOfDay time)?  rangeEndChanged,TResult Function()?  noteToggled,TResult Function( String note)?  noteChanged,required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case RectificationScreeningCaseSelected() when caseSelected != null:
-return caseSelected(_that.knowledgeCase);case RectificationScreeningTimeChanged() when timeChanged != null:
-return timeChanged(_that.time);case RectificationScreeningPeriodSelected() when periodSelected != null:
-return periodSelected(_that.period);case RectificationScreeningCaseNoteToggled() when caseNoteToggled != null:
-return caseNoteToggled();case RectificationScreeningCaseNoteChanged() when caseNoteChanged != null:
-return caseNoteChanged(_that.note);case RectificationScreeningPeriodNoteToggled() when periodNoteToggled != null:
-return periodNoteToggled();case RectificationScreeningPeriodNoteChanged() when periodNoteChanged != null:
-return periodNoteChanged(_that.note);case _:
+case RectificationScreeningRangeStartChanged() when rangeStartChanged != null:
+return rangeStartChanged(_that.time);case RectificationScreeningRangeEndChanged() when rangeEndChanged != null:
+return rangeEndChanged(_that.time);case RectificationScreeningNoteToggled() when noteToggled != null:
+return noteToggled();case RectificationScreeningNoteChanged() when noteChanged != null:
+return noteChanged(_that.note);case _:
   return orElse();
 
 }
@@ -162,16 +150,13 @@ return periodNoteChanged(_that.note);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( BirthTimeKnowledgeCase knowledgeCase)  caseSelected,required TResult Function( TimeOfDay time)  timeChanged,required TResult Function( BirthPeriod period)  periodSelected,required TResult Function()  caseNoteToggled,required TResult Function( String note)  caseNoteChanged,required TResult Function()  periodNoteToggled,required TResult Function( String note)  periodNoteChanged,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( TimeOfDay time)  rangeStartChanged,required TResult Function( TimeOfDay time)  rangeEndChanged,required TResult Function()  noteToggled,required TResult Function( String note)  noteChanged,}) {final _that = this;
 switch (_that) {
-case RectificationScreeningCaseSelected():
-return caseSelected(_that.knowledgeCase);case RectificationScreeningTimeChanged():
-return timeChanged(_that.time);case RectificationScreeningPeriodSelected():
-return periodSelected(_that.period);case RectificationScreeningCaseNoteToggled():
-return caseNoteToggled();case RectificationScreeningCaseNoteChanged():
-return caseNoteChanged(_that.note);case RectificationScreeningPeriodNoteToggled():
-return periodNoteToggled();case RectificationScreeningPeriodNoteChanged():
-return periodNoteChanged(_that.note);}
+case RectificationScreeningRangeStartChanged():
+return rangeStartChanged(_that.time);case RectificationScreeningRangeEndChanged():
+return rangeEndChanged(_that.time);case RectificationScreeningNoteToggled():
+return noteToggled();case RectificationScreeningNoteChanged():
+return noteChanged(_that.note);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -185,16 +170,13 @@ return periodNoteChanged(_that.note);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( BirthTimeKnowledgeCase knowledgeCase)?  caseSelected,TResult? Function( TimeOfDay time)?  timeChanged,TResult? Function( BirthPeriod period)?  periodSelected,TResult? Function()?  caseNoteToggled,TResult? Function( String note)?  caseNoteChanged,TResult? Function()?  periodNoteToggled,TResult? Function( String note)?  periodNoteChanged,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( TimeOfDay time)?  rangeStartChanged,TResult? Function( TimeOfDay time)?  rangeEndChanged,TResult? Function()?  noteToggled,TResult? Function( String note)?  noteChanged,}) {final _that = this;
 switch (_that) {
-case RectificationScreeningCaseSelected() when caseSelected != null:
-return caseSelected(_that.knowledgeCase);case RectificationScreeningTimeChanged() when timeChanged != null:
-return timeChanged(_that.time);case RectificationScreeningPeriodSelected() when periodSelected != null:
-return periodSelected(_that.period);case RectificationScreeningCaseNoteToggled() when caseNoteToggled != null:
-return caseNoteToggled();case RectificationScreeningCaseNoteChanged() when caseNoteChanged != null:
-return caseNoteChanged(_that.note);case RectificationScreeningPeriodNoteToggled() when periodNoteToggled != null:
-return periodNoteToggled();case RectificationScreeningPeriodNoteChanged() when periodNoteChanged != null:
-return periodNoteChanged(_that.note);case _:
+case RectificationScreeningRangeStartChanged() when rangeStartChanged != null:
+return rangeStartChanged(_that.time);case RectificationScreeningRangeEndChanged() when rangeEndChanged != null:
+return rangeEndChanged(_that.time);case RectificationScreeningNoteToggled() when noteToggled != null:
+return noteToggled();case RectificationScreeningNoteChanged() when noteChanged != null:
+return noteChanged(_that.note);case _:
   return null;
 
 }
@@ -205,76 +187,8 @@ return periodNoteChanged(_that.note);case _:
 /// @nodoc
 
 
-class RectificationScreeningCaseSelected implements RectificationScreeningEvent {
-  const RectificationScreeningCaseSelected(this.knowledgeCase);
-  
-
- final  BirthTimeKnowledgeCase knowledgeCase;
-
-/// Create a copy of RectificationScreeningEvent
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$RectificationScreeningCaseSelectedCopyWith<RectificationScreeningCaseSelected> get copyWith => _$RectificationScreeningCaseSelectedCopyWithImpl<RectificationScreeningCaseSelected>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningCaseSelected&&(identical(other.knowledgeCase, knowledgeCase) || other.knowledgeCase == knowledgeCase));
-}
-
-
-@override
-int get hashCode {
-    return Object.hash(runtimeType,knowledgeCase);
-}
-
-@override
-String toString() {
-    return 'RectificationScreeningEvent.caseSelected(knowledgeCase: $knowledgeCase)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $RectificationScreeningCaseSelectedCopyWith<$Res> implements $RectificationScreeningEventCopyWith<$Res> {
-  factory $RectificationScreeningCaseSelectedCopyWith(RectificationScreeningCaseSelected value, $Res Function(RectificationScreeningCaseSelected) _then) = _$RectificationScreeningCaseSelectedCopyWithImpl;
-@useResult
-$Res call({
- BirthTimeKnowledgeCase knowledgeCase
-});
-
-
-
-
-}
-/// @nodoc
-class _$RectificationScreeningCaseSelectedCopyWithImpl<$Res>
-    implements $RectificationScreeningCaseSelectedCopyWith<$Res> {
-  _$RectificationScreeningCaseSelectedCopyWithImpl(this._self, this._then);
-
-  final RectificationScreeningCaseSelected _self;
-  final $Res Function(RectificationScreeningCaseSelected) _then;
-
-/// Create a copy of RectificationScreeningEvent
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? knowledgeCase = null,}) {
-  return _then(RectificationScreeningCaseSelected(
-null == knowledgeCase ? _self.knowledgeCase : knowledgeCase // ignore: cast_nullable_to_non_nullable
-as BirthTimeKnowledgeCase,
-  ));
-}
-
-
-}
-
-/// @nodoc
-
-
-class RectificationScreeningTimeChanged implements RectificationScreeningEvent {
-  const RectificationScreeningTimeChanged(this.time);
+class RectificationScreeningRangeStartChanged implements RectificationScreeningEvent {
+  const RectificationScreeningRangeStartChanged(this.time);
   
 
  final  TimeOfDay time;
@@ -283,13 +197,13 @@ class RectificationScreeningTimeChanged implements RectificationScreeningEvent {
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$RectificationScreeningTimeChangedCopyWith<RectificationScreeningTimeChanged> get copyWith => _$RectificationScreeningTimeChangedCopyWithImpl<RectificationScreeningTimeChanged>(this, _$identity);
+$RectificationScreeningRangeStartChangedCopyWith<RectificationScreeningRangeStartChanged> get copyWith => _$RectificationScreeningRangeStartChangedCopyWithImpl<RectificationScreeningRangeStartChanged>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningTimeChanged&&(identical(other.time, time) || other.time == time));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningRangeStartChanged&&(identical(other.time, time) || other.time == time));
 }
 
 
@@ -300,15 +214,15 @@ int get hashCode {
 
 @override
 String toString() {
-    return 'RectificationScreeningEvent.timeChanged(time: $time)';
+    return 'RectificationScreeningEvent.rangeStartChanged(time: $time)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $RectificationScreeningTimeChangedCopyWith<$Res> implements $RectificationScreeningEventCopyWith<$Res> {
-  factory $RectificationScreeningTimeChangedCopyWith(RectificationScreeningTimeChanged value, $Res Function(RectificationScreeningTimeChanged) _then) = _$RectificationScreeningTimeChangedCopyWithImpl;
+abstract mixin class $RectificationScreeningRangeStartChangedCopyWith<$Res> implements $RectificationScreeningEventCopyWith<$Res> {
+  factory $RectificationScreeningRangeStartChangedCopyWith(RectificationScreeningRangeStartChanged value, $Res Function(RectificationScreeningRangeStartChanged) _then) = _$RectificationScreeningRangeStartChangedCopyWithImpl;
 @useResult
 $Res call({
  TimeOfDay time
@@ -319,17 +233,17 @@ $Res call({
 
 }
 /// @nodoc
-class _$RectificationScreeningTimeChangedCopyWithImpl<$Res>
-    implements $RectificationScreeningTimeChangedCopyWith<$Res> {
-  _$RectificationScreeningTimeChangedCopyWithImpl(this._self, this._then);
+class _$RectificationScreeningRangeStartChangedCopyWithImpl<$Res>
+    implements $RectificationScreeningRangeStartChangedCopyWith<$Res> {
+  _$RectificationScreeningRangeStartChangedCopyWithImpl(this._self, this._then);
 
-  final RectificationScreeningTimeChanged _self;
-  final $Res Function(RectificationScreeningTimeChanged) _then;
+  final RectificationScreeningRangeStartChanged _self;
+  final $Res Function(RectificationScreeningRangeStartChanged) _then;
 
 /// Create a copy of RectificationScreeningEvent
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? time = null,}) {
-  return _then(RectificationScreeningTimeChanged(
+  return _then(RectificationScreeningRangeStartChanged(
 null == time ? _self.time : time // ignore: cast_nullable_to_non_nullable
 as TimeOfDay,
   ));
@@ -341,45 +255,45 @@ as TimeOfDay,
 /// @nodoc
 
 
-class RectificationScreeningPeriodSelected implements RectificationScreeningEvent {
-  const RectificationScreeningPeriodSelected(this.period);
+class RectificationScreeningRangeEndChanged implements RectificationScreeningEvent {
+  const RectificationScreeningRangeEndChanged(this.time);
   
 
- final  BirthPeriod period;
+ final  TimeOfDay time;
 
 /// Create a copy of RectificationScreeningEvent
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$RectificationScreeningPeriodSelectedCopyWith<RectificationScreeningPeriodSelected> get copyWith => _$RectificationScreeningPeriodSelectedCopyWithImpl<RectificationScreeningPeriodSelected>(this, _$identity);
+$RectificationScreeningRangeEndChangedCopyWith<RectificationScreeningRangeEndChanged> get copyWith => _$RectificationScreeningRangeEndChangedCopyWithImpl<RectificationScreeningRangeEndChanged>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningPeriodSelected&&(identical(other.period, period) || other.period == period));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningRangeEndChanged&&(identical(other.time, time) || other.time == time));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,period);
+    return Object.hash(runtimeType,time);
 }
 
 @override
 String toString() {
-    return 'RectificationScreeningEvent.periodSelected(period: $period)';
+    return 'RectificationScreeningEvent.rangeEndChanged(time: $time)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $RectificationScreeningPeriodSelectedCopyWith<$Res> implements $RectificationScreeningEventCopyWith<$Res> {
-  factory $RectificationScreeningPeriodSelectedCopyWith(RectificationScreeningPeriodSelected value, $Res Function(RectificationScreeningPeriodSelected) _then) = _$RectificationScreeningPeriodSelectedCopyWithImpl;
+abstract mixin class $RectificationScreeningRangeEndChangedCopyWith<$Res> implements $RectificationScreeningEventCopyWith<$Res> {
+  factory $RectificationScreeningRangeEndChangedCopyWith(RectificationScreeningRangeEndChanged value, $Res Function(RectificationScreeningRangeEndChanged) _then) = _$RectificationScreeningRangeEndChangedCopyWithImpl;
 @useResult
 $Res call({
- BirthPeriod period
+ TimeOfDay time
 });
 
 
@@ -387,19 +301,19 @@ $Res call({
 
 }
 /// @nodoc
-class _$RectificationScreeningPeriodSelectedCopyWithImpl<$Res>
-    implements $RectificationScreeningPeriodSelectedCopyWith<$Res> {
-  _$RectificationScreeningPeriodSelectedCopyWithImpl(this._self, this._then);
+class _$RectificationScreeningRangeEndChangedCopyWithImpl<$Res>
+    implements $RectificationScreeningRangeEndChangedCopyWith<$Res> {
+  _$RectificationScreeningRangeEndChangedCopyWithImpl(this._self, this._then);
 
-  final RectificationScreeningPeriodSelected _self;
-  final $Res Function(RectificationScreeningPeriodSelected) _then;
+  final RectificationScreeningRangeEndChanged _self;
+  final $Res Function(RectificationScreeningRangeEndChanged) _then;
 
 /// Create a copy of RectificationScreeningEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? period = null,}) {
-  return _then(RectificationScreeningPeriodSelected(
-null == period ? _self.period : period // ignore: cast_nullable_to_non_nullable
-as BirthPeriod,
+@pragma('vm:prefer-inline') $Res call({Object? time = null,}) {
+  return _then(RectificationScreeningRangeEndChanged(
+null == time ? _self.time : time // ignore: cast_nullable_to_non_nullable
+as TimeOfDay,
   ));
 }
 
@@ -409,8 +323,8 @@ as BirthPeriod,
 /// @nodoc
 
 
-class RectificationScreeningCaseNoteToggled implements RectificationScreeningEvent {
-  const RectificationScreeningCaseNoteToggled();
+class RectificationScreeningNoteToggled implements RectificationScreeningEvent {
+  const RectificationScreeningNoteToggled();
   
 
 
@@ -420,7 +334,7 @@ class RectificationScreeningCaseNoteToggled implements RectificationScreeningEve
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningCaseNoteToggled);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningNoteToggled);
 }
 
 
@@ -429,7 +343,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-    return 'RectificationScreeningEvent.caseNoteToggled()';
+    return 'RectificationScreeningEvent.noteToggled()';
 }
 
 
@@ -441,8 +355,8 @@ String toString() {
 /// @nodoc
 
 
-class RectificationScreeningCaseNoteChanged implements RectificationScreeningEvent {
-  const RectificationScreeningCaseNoteChanged(this.note);
+class RectificationScreeningNoteChanged implements RectificationScreeningEvent {
+  const RectificationScreeningNoteChanged(this.note);
   
 
  final  String note;
@@ -451,13 +365,13 @@ class RectificationScreeningCaseNoteChanged implements RectificationScreeningEve
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$RectificationScreeningCaseNoteChangedCopyWith<RectificationScreeningCaseNoteChanged> get copyWith => _$RectificationScreeningCaseNoteChangedCopyWithImpl<RectificationScreeningCaseNoteChanged>(this, _$identity);
+$RectificationScreeningNoteChangedCopyWith<RectificationScreeningNoteChanged> get copyWith => _$RectificationScreeningNoteChangedCopyWithImpl<RectificationScreeningNoteChanged>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningCaseNoteChanged&&(identical(other.note, note) || other.note == note));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningNoteChanged&&(identical(other.note, note) || other.note == note));
 }
 
 
@@ -468,15 +382,15 @@ int get hashCode {
 
 @override
 String toString() {
-    return 'RectificationScreeningEvent.caseNoteChanged(note: $note)';
+    return 'RectificationScreeningEvent.noteChanged(note: $note)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $RectificationScreeningCaseNoteChangedCopyWith<$Res> implements $RectificationScreeningEventCopyWith<$Res> {
-  factory $RectificationScreeningCaseNoteChangedCopyWith(RectificationScreeningCaseNoteChanged value, $Res Function(RectificationScreeningCaseNoteChanged) _then) = _$RectificationScreeningCaseNoteChangedCopyWithImpl;
+abstract mixin class $RectificationScreeningNoteChangedCopyWith<$Res> implements $RectificationScreeningEventCopyWith<$Res> {
+  factory $RectificationScreeningNoteChangedCopyWith(RectificationScreeningNoteChanged value, $Res Function(RectificationScreeningNoteChanged) _then) = _$RectificationScreeningNoteChangedCopyWithImpl;
 @useResult
 $Res call({
  String note
@@ -487,117 +401,17 @@ $Res call({
 
 }
 /// @nodoc
-class _$RectificationScreeningCaseNoteChangedCopyWithImpl<$Res>
-    implements $RectificationScreeningCaseNoteChangedCopyWith<$Res> {
-  _$RectificationScreeningCaseNoteChangedCopyWithImpl(this._self, this._then);
+class _$RectificationScreeningNoteChangedCopyWithImpl<$Res>
+    implements $RectificationScreeningNoteChangedCopyWith<$Res> {
+  _$RectificationScreeningNoteChangedCopyWithImpl(this._self, this._then);
 
-  final RectificationScreeningCaseNoteChanged _self;
-  final $Res Function(RectificationScreeningCaseNoteChanged) _then;
-
-/// Create a copy of RectificationScreeningEvent
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? note = null,}) {
-  return _then(RectificationScreeningCaseNoteChanged(
-null == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
-as String,
-  ));
-}
-
-
-}
-
-/// @nodoc
-
-
-class RectificationScreeningPeriodNoteToggled implements RectificationScreeningEvent {
-  const RectificationScreeningPeriodNoteToggled();
-  
-
-
-
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningPeriodNoteToggled);
-}
-
-
-@override
-int get hashCode => runtimeType.hashCode;
-
-@override
-String toString() {
-    return 'RectificationScreeningEvent.periodNoteToggled()';
-}
-
-
-}
-
-
-
-
-/// @nodoc
-
-
-class RectificationScreeningPeriodNoteChanged implements RectificationScreeningEvent {
-  const RectificationScreeningPeriodNoteChanged(this.note);
-  
-
- final  String note;
-
-/// Create a copy of RectificationScreeningEvent
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$RectificationScreeningPeriodNoteChangedCopyWith<RectificationScreeningPeriodNoteChanged> get copyWith => _$RectificationScreeningPeriodNoteChangedCopyWithImpl<RectificationScreeningPeriodNoteChanged>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningPeriodNoteChanged&&(identical(other.note, note) || other.note == note));
-}
-
-
-@override
-int get hashCode {
-    return Object.hash(runtimeType,note);
-}
-
-@override
-String toString() {
-    return 'RectificationScreeningEvent.periodNoteChanged(note: $note)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $RectificationScreeningPeriodNoteChangedCopyWith<$Res> implements $RectificationScreeningEventCopyWith<$Res> {
-  factory $RectificationScreeningPeriodNoteChangedCopyWith(RectificationScreeningPeriodNoteChanged value, $Res Function(RectificationScreeningPeriodNoteChanged) _then) = _$RectificationScreeningPeriodNoteChangedCopyWithImpl;
-@useResult
-$Res call({
- String note
-});
-
-
-
-
-}
-/// @nodoc
-class _$RectificationScreeningPeriodNoteChangedCopyWithImpl<$Res>
-    implements $RectificationScreeningPeriodNoteChangedCopyWith<$Res> {
-  _$RectificationScreeningPeriodNoteChangedCopyWithImpl(this._self, this._then);
-
-  final RectificationScreeningPeriodNoteChanged _self;
-  final $Res Function(RectificationScreeningPeriodNoteChanged) _then;
+  final RectificationScreeningNoteChanged _self;
+  final $Res Function(RectificationScreeningNoteChanged) _then;
 
 /// Create a copy of RectificationScreeningEvent
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? note = null,}) {
-  return _then(RectificationScreeningPeriodNoteChanged(
+  return _then(RectificationScreeningNoteChanged(
 null == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String,
   ));
@@ -609,12 +423,10 @@ as String,
 /// @nodoc
 mixin _$RectificationScreeningState {
 
-/// SRS `V-05`'s unresolved-until-chosen screening case; `null` before the
-/// user picks one of the three radio options.
- BirthTimeKnowledgeCase? get selectedCase;/// Only meaningful once [selectedCase] is [BirthTimeKnowledgeCase.knownTime].
- TimeOfDay? get pickedTime;/// Only meaningful once [selectedCase] is [BirthTimeKnowledgeCase.estimatedWindow]
-/// or [BirthTimeKnowledgeCase.unknown].
- BirthPeriod? get selectedPeriod; bool get caseNoteExpanded; String get caseNote; bool get periodNoteExpanded; String get periodNote;
+/// Local start of the window the user believes they were born in; `null`
+/// until picked.
+ TimeOfDay? get rangeStart;/// Local end of that window; `null` until picked.
+ TimeOfDay? get rangeEnd; bool get noteExpanded; String get note;
 /// Create a copy of RectificationScreeningState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -626,20 +438,20 @@ $RectificationScreeningStateCopyWith<RectificationScreeningState> get copyWith =
 @override
 bool operator ==(Object other) {
   final _this = this as RectificationScreeningState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningState&&(identical(other.selectedCase, _this.selectedCase) || other.selectedCase == _this.selectedCase)&&(identical(other.pickedTime, _this.pickedTime) || other.pickedTime == _this.pickedTime)&&(identical(other.selectedPeriod, _this.selectedPeriod) || other.selectedPeriod == _this.selectedPeriod)&&(identical(other.caseNoteExpanded, _this.caseNoteExpanded) || other.caseNoteExpanded == _this.caseNoteExpanded)&&(identical(other.caseNote, _this.caseNote) || other.caseNote == _this.caseNote)&&(identical(other.periodNoteExpanded, _this.periodNoteExpanded) || other.periodNoteExpanded == _this.periodNoteExpanded)&&(identical(other.periodNote, _this.periodNote) || other.periodNote == _this.periodNote));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningState&&(identical(other.rangeStart, _this.rangeStart) || other.rangeStart == _this.rangeStart)&&(identical(other.rangeEnd, _this.rangeEnd) || other.rangeEnd == _this.rangeEnd)&&(identical(other.noteExpanded, _this.noteExpanded) || other.noteExpanded == _this.noteExpanded)&&(identical(other.note, _this.note) || other.note == _this.note));
 }
 
 
 @override
 int get hashCode {
   final _this = this as RectificationScreeningState;
-  return Object.hash(runtimeType,_this.selectedCase,_this.pickedTime,_this.selectedPeriod,_this.caseNoteExpanded,_this.caseNote,_this.periodNoteExpanded,_this.periodNote);
+  return Object.hash(runtimeType,_this.rangeStart,_this.rangeEnd,_this.noteExpanded,_this.note);
 }
 
 @override
 String toString() {
   final _this = this as RectificationScreeningState;
-  return 'RectificationScreeningState(selectedCase: ${_this.selectedCase}, pickedTime: ${_this.pickedTime}, selectedPeriod: ${_this.selectedPeriod}, caseNoteExpanded: ${_this.caseNoteExpanded}, caseNote: ${_this.caseNote}, periodNoteExpanded: ${_this.periodNoteExpanded}, periodNote: ${_this.periodNote})';
+  return 'RectificationScreeningState(rangeStart: ${_this.rangeStart}, rangeEnd: ${_this.rangeEnd}, noteExpanded: ${_this.noteExpanded}, note: ${_this.note})';
 }
 
 
@@ -650,7 +462,7 @@ abstract mixin class $RectificationScreeningStateCopyWith<$Res>  {
   factory $RectificationScreeningStateCopyWith(RectificationScreeningState value, $Res Function(RectificationScreeningState) _then) = _$RectificationScreeningStateCopyWithImpl;
 @useResult
 $Res call({
- BirthTimeKnowledgeCase? selectedCase, TimeOfDay? pickedTime, BirthPeriod? selectedPeriod, bool caseNoteExpanded, String caseNote, bool periodNoteExpanded, String periodNote
+ TimeOfDay? rangeStart, TimeOfDay? rangeEnd, bool noteExpanded, String note
 });
 
 
@@ -667,15 +479,12 @@ class _$RectificationScreeningStateCopyWithImpl<$Res>
 
 /// Create a copy of RectificationScreeningState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? selectedCase = freezed,Object? pickedTime = freezed,Object? selectedPeriod = freezed,Object? caseNoteExpanded = null,Object? caseNote = null,Object? periodNoteExpanded = null,Object? periodNote = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? rangeStart = freezed,Object? rangeEnd = freezed,Object? noteExpanded = null,Object? note = null,}) {
   return _then(RectificationScreeningState(
-selectedCase: freezed == selectedCase ? _self.selectedCase : selectedCase // ignore: cast_nullable_to_non_nullable
-as BirthTimeKnowledgeCase?,pickedTime: freezed == pickedTime ? _self.pickedTime : pickedTime // ignore: cast_nullable_to_non_nullable
-as TimeOfDay?,selectedPeriod: freezed == selectedPeriod ? _self.selectedPeriod : selectedPeriod // ignore: cast_nullable_to_non_nullable
-as BirthPeriod?,caseNoteExpanded: null == caseNoteExpanded ? _self.caseNoteExpanded : caseNoteExpanded // ignore: cast_nullable_to_non_nullable
-as bool,caseNote: null == caseNote ? _self.caseNote : caseNote // ignore: cast_nullable_to_non_nullable
-as String,periodNoteExpanded: null == periodNoteExpanded ? _self.periodNoteExpanded : periodNoteExpanded // ignore: cast_nullable_to_non_nullable
-as bool,periodNote: null == periodNote ? _self.periodNote : periodNote // ignore: cast_nullable_to_non_nullable
+rangeStart: freezed == rangeStart ? _self.rangeStart : rangeStart // ignore: cast_nullable_to_non_nullable
+as TimeOfDay?,rangeEnd: freezed == rangeEnd ? _self.rangeEnd : rangeEnd // ignore: cast_nullable_to_non_nullable
+as TimeOfDay?,noteExpanded: null == noteExpanded ? _self.noteExpanded : noteExpanded // ignore: cast_nullable_to_non_nullable
+as bool,note: null == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
@@ -761,10 +570,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( BirthTimeKnowledgeCase? selectedCase,  TimeOfDay? pickedTime,  BirthPeriod? selectedPeriod,  bool caseNoteExpanded,  String caseNote,  bool periodNoteExpanded,  String periodNote)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( TimeOfDay? rangeStart,  TimeOfDay? rangeEnd,  bool noteExpanded,  String note)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RectificationScreeningState() when $default != null:
-return $default(_that.selectedCase,_that.pickedTime,_that.selectedPeriod,_that.caseNoteExpanded,_that.caseNote,_that.periodNoteExpanded,_that.periodNote);case _:
+return $default(_that.rangeStart,_that.rangeEnd,_that.noteExpanded,_that.note);case _:
   return orElse();
 
 }
@@ -782,10 +591,10 @@ return $default(_that.selectedCase,_that.pickedTime,_that.selectedPeriod,_that.c
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( BirthTimeKnowledgeCase? selectedCase,  TimeOfDay? pickedTime,  BirthPeriod? selectedPeriod,  bool caseNoteExpanded,  String caseNote,  bool periodNoteExpanded,  String periodNote)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( TimeOfDay? rangeStart,  TimeOfDay? rangeEnd,  bool noteExpanded,  String note)  $default,) {final _that = this;
 switch (_that) {
 case _RectificationScreeningState():
-return $default(_that.selectedCase,_that.pickedTime,_that.selectedPeriod,_that.caseNoteExpanded,_that.caseNote,_that.periodNoteExpanded,_that.periodNote);case _:
+return $default(_that.rangeStart,_that.rangeEnd,_that.noteExpanded,_that.note);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -802,10 +611,10 @@ return $default(_that.selectedCase,_that.pickedTime,_that.selectedPeriod,_that.c
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( BirthTimeKnowledgeCase? selectedCase,  TimeOfDay? pickedTime,  BirthPeriod? selectedPeriod,  bool caseNoteExpanded,  String caseNote,  bool periodNoteExpanded,  String periodNote)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( TimeOfDay? rangeStart,  TimeOfDay? rangeEnd,  bool noteExpanded,  String note)?  $default,) {final _that = this;
 switch (_that) {
 case _RectificationScreeningState() when $default != null:
-return $default(_that.selectedCase,_that.pickedTime,_that.selectedPeriod,_that.caseNoteExpanded,_that.caseNote,_that.periodNoteExpanded,_that.periodNote);case _:
+return $default(_that.rangeStart,_that.rangeEnd,_that.noteExpanded,_that.note);case _:
   return null;
 
 }
@@ -817,21 +626,16 @@ return $default(_that.selectedCase,_that.pickedTime,_that.selectedPeriod,_that.c
 
 
 class _RectificationScreeningState implements RectificationScreeningState {
-  const _RectificationScreeningState({this.selectedCase, this.pickedTime, this.selectedPeriod, this.caseNoteExpanded = false, this.caseNote = '', this.periodNoteExpanded = false, this.periodNote = ''});
+  const _RectificationScreeningState({this.rangeStart, this.rangeEnd, this.noteExpanded = false, this.note = ''});
   
 
-/// SRS `V-05`'s unresolved-until-chosen screening case; `null` before the
-/// user picks one of the three radio options.
-@override final  BirthTimeKnowledgeCase? selectedCase;
-/// Only meaningful once [selectedCase] is [BirthTimeKnowledgeCase.knownTime].
-@override final  TimeOfDay? pickedTime;
-/// Only meaningful once [selectedCase] is [BirthTimeKnowledgeCase.estimatedWindow]
-/// or [BirthTimeKnowledgeCase.unknown].
-@override final  BirthPeriod? selectedPeriod;
-@override@JsonKey() final  bool caseNoteExpanded;
-@override@JsonKey() final  String caseNote;
-@override@JsonKey() final  bool periodNoteExpanded;
-@override@JsonKey() final  String periodNote;
+/// Local start of the window the user believes they were born in; `null`
+/// until picked.
+@override final  TimeOfDay? rangeStart;
+/// Local end of that window; `null` until picked.
+@override final  TimeOfDay? rangeEnd;
+@override@JsonKey() final  bool noteExpanded;
+@override@JsonKey() final  String note;
 
 /// Create a copy of RectificationScreeningState
 /// with the given fields replaced by the non-null parameter values.
@@ -843,18 +647,18 @@ _$RectificationScreeningStateCopyWith<_RectificationScreeningState> get copyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RectificationScreeningState&&(identical(other.selectedCase, selectedCase) || other.selectedCase == selectedCase)&&(identical(other.pickedTime, pickedTime) || other.pickedTime == pickedTime)&&(identical(other.selectedPeriod, selectedPeriod) || other.selectedPeriod == selectedPeriod)&&(identical(other.caseNoteExpanded, caseNoteExpanded) || other.caseNoteExpanded == caseNoteExpanded)&&(identical(other.caseNote, caseNote) || other.caseNote == caseNote)&&(identical(other.periodNoteExpanded, periodNoteExpanded) || other.periodNoteExpanded == periodNoteExpanded)&&(identical(other.periodNote, periodNote) || other.periodNote == periodNote));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RectificationScreeningState&&(identical(other.rangeStart, rangeStart) || other.rangeStart == rangeStart)&&(identical(other.rangeEnd, rangeEnd) || other.rangeEnd == rangeEnd)&&(identical(other.noteExpanded, noteExpanded) || other.noteExpanded == noteExpanded)&&(identical(other.note, note) || other.note == note));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,selectedCase,pickedTime,selectedPeriod,caseNoteExpanded,caseNote,periodNoteExpanded,periodNote);
+    return Object.hash(runtimeType,rangeStart,rangeEnd,noteExpanded,note);
 }
 
 @override
 String toString() {
-    return 'RectificationScreeningState(selectedCase: $selectedCase, pickedTime: $pickedTime, selectedPeriod: $selectedPeriod, caseNoteExpanded: $caseNoteExpanded, caseNote: $caseNote, periodNoteExpanded: $periodNoteExpanded, periodNote: $periodNote)';
+    return 'RectificationScreeningState(rangeStart: $rangeStart, rangeEnd: $rangeEnd, noteExpanded: $noteExpanded, note: $note)';
 }
 
 
@@ -865,7 +669,7 @@ abstract mixin class _$RectificationScreeningStateCopyWith<$Res> implements $Rec
   factory _$RectificationScreeningStateCopyWith(_RectificationScreeningState value, $Res Function(_RectificationScreeningState) _then) = __$RectificationScreeningStateCopyWithImpl;
 @override @useResult
 $Res call({
- BirthTimeKnowledgeCase? selectedCase, TimeOfDay? pickedTime, BirthPeriod? selectedPeriod, bool caseNoteExpanded, String caseNote, bool periodNoteExpanded, String periodNote
+ TimeOfDay? rangeStart, TimeOfDay? rangeEnd, bool noteExpanded, String note
 });
 
 
@@ -882,15 +686,12 @@ class __$RectificationScreeningStateCopyWithImpl<$Res>
 
 /// Create a copy of RectificationScreeningState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? selectedCase = freezed,Object? pickedTime = freezed,Object? selectedPeriod = freezed,Object? caseNoteExpanded = null,Object? caseNote = null,Object? periodNoteExpanded = null,Object? periodNote = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? rangeStart = freezed,Object? rangeEnd = freezed,Object? noteExpanded = null,Object? note = null,}) {
   return _then(_RectificationScreeningState(
-selectedCase: freezed == selectedCase ? _self.selectedCase : selectedCase // ignore: cast_nullable_to_non_nullable
-as BirthTimeKnowledgeCase?,pickedTime: freezed == pickedTime ? _self.pickedTime : pickedTime // ignore: cast_nullable_to_non_nullable
-as TimeOfDay?,selectedPeriod: freezed == selectedPeriod ? _self.selectedPeriod : selectedPeriod // ignore: cast_nullable_to_non_nullable
-as BirthPeriod?,caseNoteExpanded: null == caseNoteExpanded ? _self.caseNoteExpanded : caseNoteExpanded // ignore: cast_nullable_to_non_nullable
-as bool,caseNote: null == caseNote ? _self.caseNote : caseNote // ignore: cast_nullable_to_non_nullable
-as String,periodNoteExpanded: null == periodNoteExpanded ? _self.periodNoteExpanded : periodNoteExpanded // ignore: cast_nullable_to_non_nullable
-as bool,periodNote: null == periodNote ? _self.periodNote : periodNote // ignore: cast_nullable_to_non_nullable
+rangeStart: freezed == rangeStart ? _self.rangeStart : rangeStart // ignore: cast_nullable_to_non_nullable
+as TimeOfDay?,rangeEnd: freezed == rangeEnd ? _self.rangeEnd : rangeEnd // ignore: cast_nullable_to_non_nullable
+as TimeOfDay?,noteExpanded: null == noteExpanded ? _self.noteExpanded : noteExpanded // ignore: cast_nullable_to_non_nullable
+as bool,note: null == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

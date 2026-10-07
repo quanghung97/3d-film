@@ -2384,15 +2384,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'This information helps AI determine the right analysis direction.';
 
   @override
-  String get rectificationScreeningOptionKnownExactly =>
-      'Only know approximate time';
+  String get rectificationScreeningRangeTitle => 'Only know a time range';
 
   @override
-  String get rectificationScreeningOptionApproximateWindow =>
-      'Only know approximate time';
+  String get rectificationScreeningRangeFromLabel => 'From';
 
   @override
-  String get rectificationScreeningOptionUnknown => 'Don\'t know';
+  String get rectificationScreeningRangeToLabel => 'To';
+
+  @override
+  String get rectificationScreeningRangeError =>
+      'The range must be longer than 0 and at most 4 hours.';
 
   @override
   String get rectificationScreeningNoteAdd => 'Add note';
@@ -2405,47 +2407,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'E.x: My mom said I was born around lunchtime, approximately 11am to 1pm.';
 
   @override
-  String get rectificationScreeningTimeEstimateTitle =>
-      'What time of day were you born?';
-
-  @override
-  String get rectificationPeriodDawn => 'Dawn';
-
-  @override
-  String get rectificationPeriodMorning => 'Morning';
-
-  @override
-  String get rectificationPeriodNoon => 'Noon';
-
-  @override
-  String get rectificationPeriodAfternoon => 'Afternoon';
-
-  @override
-  String get rectificationPeriodEvening => 'Evening';
-
-  @override
-  String get rectificationPeriodLateNight => 'Late night';
-
-  @override
   String get rectificationScreeningContinueButton => 'Continue';
 
   @override
   String get rectificationQaStepLabel => 'STEP 2/2: INFORMATION';
 
   @override
-  String rectificationQaScreeningSummaryKnownTime(
+  String rectificationQaScreeningSummaryRange(
     String caseLabel,
-    String time,
+    String start,
+    String end,
   ) {
-    return '$caseLabel · $time';
-  }
-
-  @override
-  String rectificationQaScreeningSummaryPeriod(
-    String caseLabel,
-    String periodLabel,
-  ) {
-    return '$caseLabel · $periodLabel';
+    return '$caseLabel · $start – $end';
   }
 
   @override

@@ -2,6 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import type {
   UpcomingTransitKind,
   UpcomingTransitResonance,
+  UpcomingTransitTiming,
 } from 'public-vedic-sdk';
 import { UpcomingTransitWhyDto } from './upcoming-transit-why.dto';
 
@@ -46,6 +47,12 @@ export class UpcomingTransitCardDto {
 
   @ApiProperty({ enum: ['event', 'aspect'], example: 'event' })
   kind!: UpcomingTransitKind;
+
+  @ApiProperty({
+    enum: ['just_happened', 'ongoing', 'future'],
+    example: 'future',
+  })
+  timing!: UpcomingTransitTiming;
 
   @ApiProperty({
     example: 'Sign_Change',

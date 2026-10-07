@@ -15,11 +15,12 @@ import { User } from '@/modules/users/entities/user.entity';
 
 const AS_OF = '2026-10-04T00:00:00.000Z';
 
-/** A partner card as `public-vedic-sdk@0.2.0` maps it off the wire. */
+/** A partner card as `public-vedic-sdk@0.2.2` maps it off the wire. */
 function makeCard(overrides: Record<string, unknown> = {}) {
   return {
     id: 'card-mars-leo',
     kind: 'event',
+    timing: 'future',
     eventType: 'Sign_Change',
     sortAtUtc: '2026-10-05T03:12:00.000Z',
     sortAtLocal: '2026-10-05T10:12:00+07:00',
@@ -108,6 +109,21 @@ async function setup({
 }
 
 describe('UpcomingTransitsService.getUpcoming', () => {
+  it.each(['just_happened', 'ongoing', 'future'])(
+    'preserves the partner timing %s',
+    async (timing) => {
+      const { service } = await setup({
+        upcomingTransits: jest
+          .fn()
+          .mockResolvedValue(page([makeCard({ timing })])),
+      });
+
+      const res = await service.getUpcoming('u1');
+
+      expect(res.cards[0].timing).toBe(timing);
+    },
+  );
+
   it.each([
     {
       chatQuestions: [
@@ -192,6 +208,7 @@ describe('UpcomingTransitsService.getUpcoming', () => {
         {
           id: 'card-mars-leo',
           kind: 'event',
+          timing: 'future',
           eventType: 'Sign_Change',
           planet: 'Mars',
           sign: 'Leo',

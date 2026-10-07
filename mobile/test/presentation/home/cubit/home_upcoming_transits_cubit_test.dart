@@ -5,6 +5,7 @@ import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
+import 'package:lifelight/domain/transit/entities/upcoming_transit_timing.dart';
 import 'package:lifelight/domain/transit/entities/transit_why.dart';
 import 'package:lifelight/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
 
@@ -99,6 +100,22 @@ void main() {
   });
 
   group('with a cached list', () {
+    test('publishes and caches a timing-only refresh', () async {
+      final original = transits.first;
+      final updated = original.copyWith(timing: UpcomingTransitTiming.ongoing);
+      cacheFor(AstrologyMode.western, [original]);
+      repository.upcoming = [updated];
+      final cubit = build();
+      final states = record(cubit);
+      await load(cubit);
+      expect(states, [
+        HomeUpcomingTransitsState.success([original]),
+        HomeUpcomingTransitsState.success([updated]),
+      ]);
+      expect(cache.entries[(_owner, AstrologyMode.western)], [updated]);
+      expect(cache.writeCount, 1);
+    });
+
     test('publishes chart connections added to the same cached card', () async {
       final original = transits.first;
       final updated = original.copyWith(

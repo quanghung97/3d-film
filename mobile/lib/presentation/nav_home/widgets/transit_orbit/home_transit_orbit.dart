@@ -86,6 +86,7 @@ class HomeTransitOrbit extends StatelessWidget {
           final mode = context.appThemeAssets.mode;
           // Screen readers turn the orbit like a slider: swipe up or down.
           return Semantics(
+            key: HomeKey.transitOrbitSemantics,
             label: l10n.homeTransitOrbitLabel,
             value: sections.isEmpty
                 ? null

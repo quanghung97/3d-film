@@ -16,7 +16,6 @@ import 'package:lifelight/presentation/rectification/intro/rectification_intro_s
 import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
 import 'package:lifelight/presentation/rectification/qa/rectification_qa_screen.dart';
 import 'package:lifelight/presentation/rectification/qa/rectification_qa_start_args.dart';
-import 'package:lifelight/presentation/rectification/screening/rectification_screening_options.dart';
 import 'package:lifelight/presentation/rectification/screening/rectification_screening_screen.dart';
 import 'package:lifelight/presentation/rectification/swap/rectification_swap_screen.dart';
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
@@ -39,7 +38,7 @@ void main() {
     await tester.pump(hold);
   });
 
-  testWidgets('holds E2 screening and E3 with the picker open', (tester) async {
+  testWidgets('holds E2 screening with a range and note', (tester) async {
     final bloc = RectificationScreeningBloc();
     addTearDown(bloc.close);
 
@@ -51,24 +50,18 @@ void main() {
       ),
     );
 
-    bloc.add(
-      const RectificationScreeningEvent.caseSelected(
-        BirthTimeKnowledgeCase.estimatedWindow,
-      ),
-    );
-    bloc.add(
-      const RectificationScreeningEvent.periodSelected(BirthPeriod.morning),
-    );
-    bloc.add(const RectificationScreeningEvent.caseNoteToggled());
-    await tester.pumpAndSettle();
-    await tester.pump(hold);
-
-    // E3: case 1 swaps the chips for the inline time picker.
-    bloc.add(
-      const RectificationScreeningEvent.caseSelected(
-        BirthTimeKnowledgeCase.knownTime,
-      ),
-    );
+    bloc
+      ..add(
+        const RectificationScreeningEvent.rangeStartChanged(
+          TimeOfDay(hour: 6, minute: 0),
+        ),
+      )
+      ..add(
+        const RectificationScreeningEvent.rangeEndChanged(
+          TimeOfDay(hour: 9, minute: 0),
+        ),
+      )
+      ..add(const RectificationScreeningEvent.noteToggled());
     await tester.pumpAndSettle();
     await tester.pump(hold);
   });
@@ -158,6 +151,7 @@ Future<void> _startAppliedSession(
 Future<void> _pump(
   WidgetTester tester,
   Widget screen, {
+
   /// Run between mounting the tree and the first settle, for a screen whose
   /// initial frame holds an indefinite animation until an event resolves it.
   VoidCallback? afterMount,

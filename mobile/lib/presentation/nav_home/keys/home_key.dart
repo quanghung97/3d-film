@@ -94,6 +94,9 @@ abstract final class HomeKey {
 
   /// The transit orbit's swipe surface; vertical drags move between sections.
   static const transitOrbit = ValueKey<String>('home.transitOrbit');
+  static const transitOrbitSemantics = ValueKey<String>(
+    'home.transitOrbitSemantics',
+  );
 
   /// The skeleton filling the orbit area while the upcoming transits load
   /// for the first time.

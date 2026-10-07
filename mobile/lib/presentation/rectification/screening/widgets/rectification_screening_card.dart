@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_card_select_option.dart';
-import 'package:lifelight/common/widgets/app_chip.dart';
 import 'package:lifelight/common/widgets/input/app_input.dart';
-import 'package:lifelight/common/widgets/time_picker/app_time_picker.dart';
-import 'package:lifelight/common/widgets/time_picker/app_time_picker_tone.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -12,36 +8,28 @@ import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_screening_bloc/rectification_screening_bloc.dart';
 import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
-import 'package:lifelight/presentation/rectification/screening/rectification_screening_options.dart';
+import 'package:lifelight/presentation/rectification/screening/widgets/rectification_range_field.dart';
 
-/// Screen E2's screening question (Figma `2174:24886` `ContentSet`).
+/// Screen E2's screening question: the birth-time window the user remembers
+/// (From / To, at most 4 hours) plus one optional note.
 ///
-/// The redesign drops the light `AppDialogBg` frame the earlier version drew
-/// behind this content: `ContentSet` now sits directly on the dark app
-/// background, so every fill and label here is light-on-dark.
-///
-/// A dumb widget: all data flows in via [state] and callbacks.
+/// Sits directly on the dark app background, so every fill and label here is
+/// light-on-dark. A dumb widget: all data flows in via [state] and callbacks.
 class RectificationScreeningCard extends StatelessWidget {
   const RectificationScreeningCard({
     required this.state,
-    required this.onCaseSelected,
-    required this.onTimeChanged,
-    required this.onPeriodSelected,
-    required this.onCaseNoteToggled,
-    required this.onCaseNoteChanged,
-    required this.onPeriodNoteToggled,
-    required this.onPeriodNoteChanged,
+    required this.onRangeStartTap,
+    required this.onRangeEndTap,
+    required this.onNoteToggled,
+    required this.onNoteChanged,
     super.key,
   });
 
   final RectificationScreeningState state;
-  final ValueChanged<BirthTimeKnowledgeCase> onCaseSelected;
-  final ValueChanged<TimeOfDay> onTimeChanged;
-  final ValueChanged<BirthPeriod> onPeriodSelected;
-  final VoidCallback onCaseNoteToggled;
-  final ValueChanged<String> onCaseNoteChanged;
-  final VoidCallback onPeriodNoteToggled;
-  final ValueChanged<String> onPeriodNoteChanged;
+  final VoidCallback onRangeStartTap;
+  final VoidCallback onRangeEndTap;
+  final VoidCallback onNoteToggled;
+  final ValueChanged<String> onNoteChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -49,148 +37,90 @@ class RectificationScreeningCard extends StatelessWidget {
     final colors = context.appColors;
     final body = context.textTheme.body;
 
-    final sectionHeading = body.text3Intrinsic.semibold.copyWith(
-      color: colors.text.base.white,
-    );
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        //* Heading Section: the screen's question and its rationale
-        //* (Figma `2174:24887`).
-        Column(
-          children: [
-            Text(
-              l10n.rectificationScreeningTitle,
-              key: RectificationKey.screeningTitle,
-              textAlign: TextAlign.center,
-              style: body.text2Intrinsic.semibold.copyWith(
-                color: colors.text.base.white,
-              ),
-            ),
-            SizedBox(height: AppSpacing.xs),
-            Opacity(
-              // Figma `2174:24890` carries a 60% layer opacity on top of the
-              // already-translucent `tx-base-white secondary` fill.
-              opacity: 0.6,
-              child: Text(
-                l10n.rectificationScreeningSubtitle,
-                key: RectificationKey.screeningSubtitle,
-                textAlign: TextAlign.center,
-                style: body.text4Intrinsic.copyWith(
-                  color: colors.text.base.whiteSecondary,
-                ),
-              ),
-            ),
-          ],
+        //* Heading Section: the screen's question and its rationale.
+        Text(
+          l10n.rectificationScreeningTitle,
+          key: RectificationKey.screeningTitle,
+          textAlign: TextAlign.center,
+          style: body.text2Intrinsic.semibold.copyWith(
+            color: colors.text.base.white,
+          ),
+        ),
+        SizedBox(height: AppSpacing.xs),
+        // No extra layer opacity: `tx-base-white secondary` is already 80%
+        // white, and stacking 60% on it fell to ~4.7:1 on the darkest part of
+        // the sky and below 4.5:1 wherever the artwork is lighter.
+        Text(
+          l10n.rectificationScreeningSubtitle,
+          key: RectificationKey.screeningSubtitle,
+          textAlign: TextAlign.center,
+          style: body.text4Intrinsic.copyWith(
+            color: colors.text.base.whiteSecondary,
+          ),
         ),
         SizedBox(height: AppSpacing.lg),
-        //* Date Section: the three SRS `V-05` screening cases, the
-        //* inline picker (case 1 only), and this section's own note
-        //* (Figma `2174:24891`).
-        Column(
+        //* Range Section: title, From / To fields, and the inline error.
+        Text(
+          l10n.rectificationScreeningRangeTitle,
+          key: RectificationKey.screeningRangeTitle,
+          style: body.text3Intrinsic.semibold.copyWith(
+            color: colors.text.base.white,
+          ),
+        ),
+        SizedBox(height: 10.h),
+        Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.rectificationScreeningTitle, style: sectionHeading),
-            SizedBox(height: 10.h),
-            Column(
-              children: [
-                for (final knowledgeCase in BirthTimeKnowledgeCase.values) ...[
-                  if (knowledgeCase != BirthTimeKnowledgeCase.values.first)
-                    SizedBox(height: AppSpacing.sm),
-                  AppCardSelectOption(
-                    key: RectificationKey.screeningCaseOption(
-                      knowledgeCase.name,
-                    ),
-                    label: knowledgeCase.displayName(l10n),
-                    selected: state.selectedCase == knowledgeCase,
-                    showTrailingIcon:
-                        knowledgeCase != BirthTimeKnowledgeCase.unknown,
-                    unselectedBackground: AppColors.rectificationOptionFill,
-                    labelColor: colors.text.base.white,
-                    onTap: () => onCaseSelected(knowledgeCase),
-                  ),
-                  if (knowledgeCase == BirthTimeKnowledgeCase.knownTime &&
-                      state.showsTimePicker) ...[
-                    SizedBox(height: AppSpacing.sm),
-                    AppTimePicker(
-                      key: RectificationKey.screeningTimePicker,
-                      // The redesign moved this screen onto the dark app
-                      // background (Figma `2174:24970`), so the wheels and
-                      // the meridiem plate need the dark tone.
-                      tone: AppTimePickerTone.dark,
-                      initialTime:
-                          state.pickedTime ??
-                          const TimeOfDay(hour: 16, minute: 0),
-                      onChanged: onTimeChanged,
-                    ),
-                  ],
-                ],
-              ],
+            Expanded(
+              child: RectificationRangeField(
+                label: l10n.rectificationScreeningRangeFromLabel,
+                value: state.rangeStart,
+                fieldKey: RectificationKey.screeningRangeStartField,
+                onTap: onRangeStartTap,
+              ),
             ),
-            SizedBox(height: 10.h),
-            _ExpandableNote(
-              expanded: state.caseNoteExpanded,
-              note: state.caseNote,
-              toggleKey: RectificationKey.screeningNoteToggle,
-              iconKey: RectificationKey.screeningNoteIcon,
-              inputKey: RectificationKey.screeningNoteInput,
-              counterKey: RectificationKey.screeningNoteCounter,
-              onToggled: onCaseNoteToggled,
-              onChanged: onCaseNoteChanged,
+            SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: RectificationRangeField(
+                label: l10n.rectificationScreeningRangeToLabel,
+                value: state.rangeEnd,
+                fieldKey: RectificationKey.screeningRangeEndField,
+                onTap: onRangeEndTap,
+              ),
             ),
           ],
         ),
-        if (state.showsPeriodChips) ...[
-          SizedBox(height: AppSpacing.lg),
-          //* Time Estimate Section: the six birth-period chips and this
-          //* section's own note, hidden for case 1 (Figma `2174:24903`).
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.rectificationScreeningTimeEstimateTitle,
-                style: sectionHeading,
-              ),
-              SizedBox(height: AppSpacing.md),
-              Wrap(
-                key: RectificationKey.screeningPeriodChipsGrid,
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
-                children: [
-                  for (final period in BirthPeriod.values)
-                    AppChip(
-                      key: RectificationKey.screeningPeriodChip(period.name),
-                      label: period.displayName(l10n),
-                      selected: state.selectedPeriod == period,
-                      unselectedBackground: colors.bg.unactive,
-                      unselectedLabelColor: colors.text.base.white,
-                      selectedLabelColor: colors.text.yellow.primary,
-                      onTap: () => onPeriodSelected(period),
-                    ),
-                ],
-              ),
-              SizedBox(height: AppSpacing.md),
-              _ExpandableNote(
-                expanded: state.periodNoteExpanded,
-                note: state.periodNote,
-                toggleKey: RectificationKey.screeningPeriodNoteToggle,
-                iconKey: RectificationKey.screeningPeriodNoteIcon,
-                inputKey: RectificationKey.screeningPeriodNoteInput,
-                counterKey: RectificationKey.screeningPeriodNoteCounter,
-                onToggled: onPeriodNoteToggled,
-                onChanged: onPeriodNoteChanged,
-              ),
-            ],
+        if (state.hasInvalidRange) ...[
+          SizedBox(height: AppSpacing.sm),
+          Text(
+            l10n.rectificationScreeningRangeError,
+            key: RectificationKey.screeningRangeError,
+            style: body.text5Intrinsic128.medium.copyWith(
+              color: colors.status.error,
+            ),
           ),
         ],
+        SizedBox(height: AppSpacing.md),
+        //* Note Section: one optional note for the whole screening.
+        _ExpandableNote(
+          expanded: state.noteExpanded,
+          note: state.note,
+          toggleKey: RectificationKey.screeningNoteToggle,
+          iconKey: RectificationKey.screeningNoteIcon,
+          inputKey: RectificationKey.screeningNoteInput,
+          counterKey: RectificationKey.screeningNoteCounter,
+          onToggled: onNoteToggled,
+          onChanged: onNoteChanged,
+        ),
       ],
     );
   }
 }
 
-/// The `trigger-link` + textarea pattern repeated twice on this screen
-/// (Figma `2174:24897` / `2174:24912`) — identical shell, independent state.
+/// The `trigger-link` + textarea pattern (Figma `2174:24897`).
 class _ExpandableNote extends StatelessWidget {
   const _ExpandableNote({
     required this.expanded,

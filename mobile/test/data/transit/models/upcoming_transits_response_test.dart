@@ -13,6 +13,46 @@ import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import '../../../support/fake_transit_api.dart';
 
 void main() {
+  test('retains timing through the response, entity and cache', () {
+    for (final timing in ['just_happened', 'ongoing', 'future']) {
+      final response = UpcomingTransitsResponse.fromJson({
+        'cards': [FakeTransitApi.upcomingCardJson()..['timing'] = timing],
+      });
+      final encoded =
+          jsonDecode(jsonEncode(response.toJson())) as Map<String, dynamic>;
+      final encodedCard =
+          (encoded['cards'] as List<dynamic>).single as Map<String, dynamic>;
+      expect(encodedCard['timing'], timing);
+      final event = response.toEntities().single;
+      final cached = event.toCacheRecord();
+      expect(cached.toJson()['timing'], timing);
+      expect(CachedUpcomingTransit.fromJson(cached.toJson()).toEntity(), event);
+    }
+  });
+
+  test('missing or null timing defaults to future; unknown stays unknown', () {
+    for (final (wire, expected) in [
+      (null, 'future'),
+      ('new_timing', 'unknown'),
+    ]) {
+      final response = UpcomingTransitsResponse.fromJson({
+        'cards': [FakeTransitApi.upcomingCardJson()..['timing'] = wire],
+      });
+      expect(
+        response.toEntities().single.toCacheRecord().toJson()['timing'],
+        expected,
+      );
+    }
+    final event = UpcomingTransitsResponse.fromJson({
+      'cards': [FakeTransitApi.upcomingCardJson()],
+    }).toEntities().single;
+    final oldRecord = event.toCacheRecord().toJson()..remove('timing');
+    expect(
+      CachedUpcomingTransit.fromJson(oldRecord).toJson()['timing'],
+      'future',
+    );
+  });
+
   test('missing and empty question lists decode as no suggestions', () {
     for (final card in [
       FakeTransitApi.upcomingCardJson(chatQuestions: []),

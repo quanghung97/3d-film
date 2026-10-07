@@ -25,7 +25,7 @@ abstract final class RectificationKey {
   );
 
   // ---------------------------------------------------------------------
-  // E2/E3 — Screening (radio case + note + period chips + time picker)
+  // E2 — Screening (time range + note)
   // ---------------------------------------------------------------------
 
   static const screeningScreen = ValueKey<String>(
@@ -40,8 +40,28 @@ abstract final class RectificationKey {
   static const screeningSubtitle = ValueKey<String>(
     'rectification.screeningSubtitle',
   );
-  static const screeningTimePicker = ValueKey<String>(
-    'rectification.screeningTimePicker',
+  static const screeningRangeTitle = ValueKey<String>(
+    'rectification.screeningRangeTitle',
+  );
+
+  /// The read-only "From" field that opens the time sheet.
+  static const screeningRangeStartField = ValueKey<String>(
+    'rectification.screeningRangeStartField',
+  );
+
+  /// The read-only "To" field that opens the time sheet.
+  static const screeningRangeEndField = ValueKey<String>(
+    'rectification.screeningRangeEndField',
+  );
+
+  /// The inline message shown when the picked range is empty or over 4 hours.
+  static const screeningRangeError = ValueKey<String>(
+    'rectification.screeningRangeError',
+  );
+
+  /// Save action of the 24-hour time sheet the range fields open.
+  static const screeningTimeSheetSaveButton = ValueKey<String>(
+    'rectification.screeningTimeSheetSaveButton',
   );
   static const screeningNoteToggle = ValueKey<String>(
     'rectification.screeningNoteToggle',
@@ -52,48 +72,14 @@ abstract final class RectificationKey {
   static const screeningNoteCounter = ValueKey<String>(
     'rectification.screeningNoteCounter',
   );
-  static const screeningPeriodChipsGrid = ValueKey<String>(
-    'rectification.screeningPeriodChipsGrid',
-  );
   static const screeningContinueButton = ValueKey<String>(
     'rectification.screeningContinueButton',
   );
 
-  /// The pencil glyph on `section-date`'s note trigger (Figma `edit-3`,
-  /// `286:1087`).
+  /// The pencil glyph on the note trigger (Figma `edit-3`, `286:1087`).
   static const screeningNoteIcon = ValueKey<String>(
     'rectification.screeningNoteIcon',
   );
-
-  /// The `section-time-estimate`'s own independent note toggle (Figma
-  /// `286:1095`), distinct from [screeningNoteToggle] which belongs to
-  /// `section-date` (`286:1085`) — Figma renders two separate expandable
-  /// notes on this screen, each opening/closing independently.
-  static const screeningPeriodNoteToggle = ValueKey<String>(
-    'rectification.screeningPeriodNoteToggle',
-  );
-
-  /// The pencil glyph on `section-time-estimate`'s note trigger (Figma
-  /// `edit-3`, `286:1097`), distinct from [screeningNoteIcon] since both
-  /// notes can be expanded at once.
-  static const screeningPeriodNoteIcon = ValueKey<String>(
-    'rectification.screeningPeriodNoteIcon',
-  );
-  static const screeningPeriodNoteInput = ValueKey<String>(
-    'rectification.screeningPeriodNoteInput',
-  );
-  static const screeningPeriodNoteCounter = ValueKey<String>(
-    'rectification.screeningPeriodNoteCounter',
-  );
-
-  /// One of the three screening-case radio options
-  /// (`BirthTimeKnowledgeCase.name`).
-  static ValueKey<String> screeningCaseOption(String caseName) =>
-      ValueKey<String>('rectification.screeningCaseOption.$caseName');
-
-  /// One of the six birth-period chips (`BirthPeriod.name`).
-  static ValueKey<String> screeningPeriodChip(String periodName) =>
-      ValueKey<String>('rectification.screeningPeriodChip.$periodName');
 
   // ---------------------------------------------------------------------
   // E4/E5/E6 — Q&A with The Priest + terminal result card

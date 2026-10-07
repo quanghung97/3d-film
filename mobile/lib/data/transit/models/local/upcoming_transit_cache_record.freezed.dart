@@ -311,7 +311,9 @@ mixin _$CachedUpcomingTransit {
  TransitEventType get type;/// The first planet's sign under `sign`, in the feed's spelling.
  ZodiacSign get sign;/// The nakshatra under `nakshatra`; empty for an upcoming card.
  String get nakshatra;/// When the card sorts under `occursAt`, as an ISO-8601 UTC timestamp.
- DateTime get occursAt;/// The card's headline under `title`; null when the partner sent none.
+ DateTime get occursAt;/// Partner classification under `timing`, retained as received. Older
+/// version-2 records without it default to future; unknown stays unknown.
+@JsonKey(unknownEnumValue: UpcomingTransitTiming.unknown) UpcomingTransitTiming get timing;/// The card's headline under `title`; null when the partner sent none.
  String? get title;/// The card's reading under `description`; null when it had none.
  String? get description;/// The technical note under `astroNote`; null when the card had none.
  String? get astroNote;/// Chart connections under `why`; null for existing version-1 records.
@@ -337,20 +339,20 @@ $CachedUpcomingTransitCopyWith<CachedUpcomingTransit> get copyWith => _$CachedUp
 @override
 bool operator ==(Object other) {
   final _this = this as CachedUpcomingTransit;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CachedUpcomingTransit&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.planet, _this.planet) || other.planet == _this.planet)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.sign, _this.sign) || other.sign == _this.sign)&&(identical(other.nakshatra, _this.nakshatra) || other.nakshatra == _this.nakshatra)&&(identical(other.occursAt, _this.occursAt) || other.occursAt == _this.occursAt)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.astroNote, _this.astroNote) || other.astroNote == _this.astroNote)&&(identical(other.why, _this.why) || other.why == _this.why)&&const DeepCollectionEquality().equals(other.chatQuestions, _this.chatQuestions)&&(identical(other.entryAt, _this.entryAt) || other.entryAt == _this.entryAt)&&(identical(other.exactAt, _this.exactAt) || other.exactAt == _this.exactAt)&&(identical(other.exitAt, _this.exitAt) || other.exitAt == _this.exitAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CachedUpcomingTransit&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.planet, _this.planet) || other.planet == _this.planet)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.sign, _this.sign) || other.sign == _this.sign)&&(identical(other.nakshatra, _this.nakshatra) || other.nakshatra == _this.nakshatra)&&(identical(other.occursAt, _this.occursAt) || other.occursAt == _this.occursAt)&&(identical(other.timing, _this.timing) || other.timing == _this.timing)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.astroNote, _this.astroNote) || other.astroNote == _this.astroNote)&&(identical(other.why, _this.why) || other.why == _this.why)&&const DeepCollectionEquality().equals(other.chatQuestions, _this.chatQuestions)&&(identical(other.entryAt, _this.entryAt) || other.entryAt == _this.entryAt)&&(identical(other.exactAt, _this.exactAt) || other.exactAt == _this.exactAt)&&(identical(other.exitAt, _this.exitAt) || other.exitAt == _this.exitAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as CachedUpcomingTransit;
-  return Object.hash(runtimeType,_this.id,_this.planet,_this.type,_this.sign,_this.nakshatra,_this.occursAt,_this.title,_this.description,_this.astroNote,_this.why,const DeepCollectionEquality().hash(_this.chatQuestions),_this.entryAt,_this.exactAt,_this.exitAt);
+  return Object.hash(runtimeType,_this.id,_this.planet,_this.type,_this.sign,_this.nakshatra,_this.occursAt,_this.timing,_this.title,_this.description,_this.astroNote,_this.why,const DeepCollectionEquality().hash(_this.chatQuestions),_this.entryAt,_this.exactAt,_this.exitAt);
 }
 
 @override
 String toString() {
   final _this = this as CachedUpcomingTransit;
-  return 'CachedUpcomingTransit(id: ${_this.id}, planet: ${_this.planet}, type: ${_this.type}, sign: ${_this.sign}, nakshatra: ${_this.nakshatra}, occursAt: ${_this.occursAt}, title: ${_this.title}, description: ${_this.description}, astroNote: ${_this.astroNote}, why: ${_this.why}, chatQuestions: ${_this.chatQuestions}, entryAt: ${_this.entryAt}, exactAt: ${_this.exactAt}, exitAt: ${_this.exitAt})';
+  return 'CachedUpcomingTransit(id: ${_this.id}, planet: ${_this.planet}, type: ${_this.type}, sign: ${_this.sign}, nakshatra: ${_this.nakshatra}, occursAt: ${_this.occursAt}, timing: ${_this.timing}, title: ${_this.title}, description: ${_this.description}, astroNote: ${_this.astroNote}, why: ${_this.why}, chatQuestions: ${_this.chatQuestions}, entryAt: ${_this.entryAt}, exactAt: ${_this.exactAt}, exitAt: ${_this.exitAt})';
 }
 
 
@@ -361,7 +363,7 @@ abstract mixin class $CachedUpcomingTransitCopyWith<$Res>  {
   factory $CachedUpcomingTransitCopyWith(CachedUpcomingTransit value, $Res Function(CachedUpcomingTransit) _then) = _$CachedUpcomingTransitCopyWithImpl;
 @useResult
 $Res call({
- String id, AstrologyPlanet planet, TransitEventType type, ZodiacSign sign, String nakshatra, DateTime occursAt, String? title, String? description, String? astroNote, UpcomingTransitWhyResponse? why, List<String> chatQuestions, DateTime? entryAt, DateTime? exactAt, DateTime? exitAt
+ String id, AstrologyPlanet planet, TransitEventType type, ZodiacSign sign, String nakshatra, DateTime occursAt,@JsonKey(unknownEnumValue: UpcomingTransitTiming.unknown) UpcomingTransitTiming timing, String? title, String? description, String? astroNote, UpcomingTransitWhyResponse? why, List<String> chatQuestions, DateTime? entryAt, DateTime? exactAt, DateTime? exitAt
 });
 
 
@@ -378,7 +380,7 @@ class _$CachedUpcomingTransitCopyWithImpl<$Res>
 
 /// Create a copy of CachedUpcomingTransit
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? planet = null,Object? type = null,Object? sign = null,Object? nakshatra = null,Object? occursAt = null,Object? title = freezed,Object? description = freezed,Object? astroNote = freezed,Object? why = freezed,Object? chatQuestions = null,Object? entryAt = freezed,Object? exactAt = freezed,Object? exitAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? planet = null,Object? type = null,Object? sign = null,Object? nakshatra = null,Object? occursAt = null,Object? timing = null,Object? title = freezed,Object? description = freezed,Object? astroNote = freezed,Object? why = freezed,Object? chatQuestions = null,Object? entryAt = freezed,Object? exactAt = freezed,Object? exitAt = freezed,}) {
   return _then(CachedUpcomingTransit(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,planet: null == planet ? _self.planet : planet // ignore: cast_nullable_to_non_nullable
@@ -386,7 +388,8 @@ as AstrologyPlanet,type: null == type ? _self.type : type // ignore: cast_nullab
 as TransitEventType,sign: null == sign ? _self.sign : sign // ignore: cast_nullable_to_non_nullable
 as ZodiacSign,nakshatra: null == nakshatra ? _self.nakshatra : nakshatra // ignore: cast_nullable_to_non_nullable
 as String,occursAt: null == occursAt ? _self.occursAt : occursAt // ignore: cast_nullable_to_non_nullable
-as DateTime,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as DateTime,timing: null == timing ? _self.timing : timing // ignore: cast_nullable_to_non_nullable
+as UpcomingTransitTiming,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,astroNote: freezed == astroNote ? _self.astroNote : astroNote // ignore: cast_nullable_to_non_nullable
 as String?,why: freezed == why ? _self.why : why // ignore: cast_nullable_to_non_nullable
@@ -491,10 +494,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  AstrologyPlanet planet,  TransitEventType type,  ZodiacSign sign,  String nakshatra,  DateTime occursAt,  String? title,  String? description,  String? astroNote,  UpcomingTransitWhyResponse? why,  List<String> chatQuestions,  DateTime? entryAt,  DateTime? exactAt,  DateTime? exitAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  AstrologyPlanet planet,  TransitEventType type,  ZodiacSign sign,  String nakshatra,  DateTime occursAt, @JsonKey(unknownEnumValue: UpcomingTransitTiming.unknown)  UpcomingTransitTiming timing,  String? title,  String? description,  String? astroNote,  UpcomingTransitWhyResponse? why,  List<String> chatQuestions,  DateTime? entryAt,  DateTime? exactAt,  DateTime? exitAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CachedUpcomingTransit() when $default != null:
-return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_that.occursAt,_that.title,_that.description,_that.astroNote,_that.why,_that.chatQuestions,_that.entryAt,_that.exactAt,_that.exitAt);case _:
+return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_that.occursAt,_that.timing,_that.title,_that.description,_that.astroNote,_that.why,_that.chatQuestions,_that.entryAt,_that.exactAt,_that.exitAt);case _:
   return orElse();
 
 }
@@ -512,10 +515,10 @@ return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  AstrologyPlanet planet,  TransitEventType type,  ZodiacSign sign,  String nakshatra,  DateTime occursAt,  String? title,  String? description,  String? astroNote,  UpcomingTransitWhyResponse? why,  List<String> chatQuestions,  DateTime? entryAt,  DateTime? exactAt,  DateTime? exitAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  AstrologyPlanet planet,  TransitEventType type,  ZodiacSign sign,  String nakshatra,  DateTime occursAt, @JsonKey(unknownEnumValue: UpcomingTransitTiming.unknown)  UpcomingTransitTiming timing,  String? title,  String? description,  String? astroNote,  UpcomingTransitWhyResponse? why,  List<String> chatQuestions,  DateTime? entryAt,  DateTime? exactAt,  DateTime? exitAt)  $default,) {final _that = this;
 switch (_that) {
 case _CachedUpcomingTransit():
-return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_that.occursAt,_that.title,_that.description,_that.astroNote,_that.why,_that.chatQuestions,_that.entryAt,_that.exactAt,_that.exitAt);case _:
+return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_that.occursAt,_that.timing,_that.title,_that.description,_that.astroNote,_that.why,_that.chatQuestions,_that.entryAt,_that.exactAt,_that.exitAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -532,10 +535,10 @@ return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  AstrologyPlanet planet,  TransitEventType type,  ZodiacSign sign,  String nakshatra,  DateTime occursAt,  String? title,  String? description,  String? astroNote,  UpcomingTransitWhyResponse? why,  List<String> chatQuestions,  DateTime? entryAt,  DateTime? exactAt,  DateTime? exitAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  AstrologyPlanet planet,  TransitEventType type,  ZodiacSign sign,  String nakshatra,  DateTime occursAt, @JsonKey(unknownEnumValue: UpcomingTransitTiming.unknown)  UpcomingTransitTiming timing,  String? title,  String? description,  String? astroNote,  UpcomingTransitWhyResponse? why,  List<String> chatQuestions,  DateTime? entryAt,  DateTime? exactAt,  DateTime? exitAt)?  $default,) {final _that = this;
 switch (_that) {
 case _CachedUpcomingTransit() when $default != null:
-return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_that.occursAt,_that.title,_that.description,_that.astroNote,_that.why,_that.chatQuestions,_that.entryAt,_that.exactAt,_that.exitAt);case _:
+return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_that.occursAt,_that.timing,_that.title,_that.description,_that.astroNote,_that.why,_that.chatQuestions,_that.entryAt,_that.exactAt,_that.exitAt);case _:
   return null;
 
 }
@@ -547,7 +550,7 @@ return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_tha
 @JsonSerializable()
 
 class _CachedUpcomingTransit implements CachedUpcomingTransit {
-  const _CachedUpcomingTransit({required this.id, required this.planet, required this.type, required this.sign, required this.nakshatra, required this.occursAt, this.title, this.description, this.astroNote, this.why,  List<String> chatQuestions = const <String>[], this.entryAt, this.exactAt, this.exitAt}): _chatQuestions = chatQuestions;
+  const _CachedUpcomingTransit({required this.id, required this.planet, required this.type, required this.sign, required this.nakshatra, required this.occursAt, @JsonKey(unknownEnumValue: UpcomingTransitTiming.unknown) this.timing = UpcomingTransitTiming.future, this.title, this.description, this.astroNote, this.why,  List<String> chatQuestions = const <String>[], this.entryAt, this.exactAt, this.exitAt}): _chatQuestions = chatQuestions;
   factory _CachedUpcomingTransit.fromJson(Map<String, dynamic> json) => _$CachedUpcomingTransitFromJson(json);
 
 /// The card's opaque id under `id`.
@@ -562,6 +565,9 @@ class _CachedUpcomingTransit implements CachedUpcomingTransit {
 @override final  String nakshatra;
 /// When the card sorts under `occursAt`, as an ISO-8601 UTC timestamp.
 @override final  DateTime occursAt;
+/// Partner classification under `timing`, retained as received. Older
+/// version-2 records without it default to future; unknown stays unknown.
+@override@JsonKey(unknownEnumValue: UpcomingTransitTiming.unknown) final  UpcomingTransitTiming timing;
 /// The card's headline under `title`; null when the partner sent none.
 @override final  String? title;
 /// The card's reading under `description`; null when it had none.
@@ -604,18 +610,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CachedUpcomingTransit&&(identical(other.id, id) || other.id == id)&&(identical(other.planet, planet) || other.planet == planet)&&(identical(other.type, type) || other.type == type)&&(identical(other.sign, sign) || other.sign == sign)&&(identical(other.nakshatra, nakshatra) || other.nakshatra == nakshatra)&&(identical(other.occursAt, occursAt) || other.occursAt == occursAt)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.astroNote, astroNote) || other.astroNote == astroNote)&&(identical(other.why, why) || other.why == why)&&const DeepCollectionEquality().equals(other.chatQuestions, _chatQuestions)&&(identical(other.entryAt, entryAt) || other.entryAt == entryAt)&&(identical(other.exactAt, exactAt) || other.exactAt == exactAt)&&(identical(other.exitAt, exitAt) || other.exitAt == exitAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CachedUpcomingTransit&&(identical(other.id, id) || other.id == id)&&(identical(other.planet, planet) || other.planet == planet)&&(identical(other.type, type) || other.type == type)&&(identical(other.sign, sign) || other.sign == sign)&&(identical(other.nakshatra, nakshatra) || other.nakshatra == nakshatra)&&(identical(other.occursAt, occursAt) || other.occursAt == occursAt)&&(identical(other.timing, timing) || other.timing == timing)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.astroNote, astroNote) || other.astroNote == astroNote)&&(identical(other.why, why) || other.why == why)&&const DeepCollectionEquality().equals(other.chatQuestions, _chatQuestions)&&(identical(other.entryAt, entryAt) || other.entryAt == entryAt)&&(identical(other.exactAt, exactAt) || other.exactAt == exactAt)&&(identical(other.exitAt, exitAt) || other.exitAt == exitAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,planet,type,sign,nakshatra,occursAt,title,description,astroNote,why,const DeepCollectionEquality().hash(_chatQuestions),entryAt,exactAt,exitAt);
+    return Object.hash(runtimeType,id,planet,type,sign,nakshatra,occursAt,timing,title,description,astroNote,why,const DeepCollectionEquality().hash(_chatQuestions),entryAt,exactAt,exitAt);
 }
 
 @override
 String toString() {
-    return 'CachedUpcomingTransit(id: $id, planet: $planet, type: $type, sign: $sign, nakshatra: $nakshatra, occursAt: $occursAt, title: $title, description: $description, astroNote: $astroNote, why: $why, chatQuestions: $chatQuestions, entryAt: $entryAt, exactAt: $exactAt, exitAt: $exitAt)';
+    return 'CachedUpcomingTransit(id: $id, planet: $planet, type: $type, sign: $sign, nakshatra: $nakshatra, occursAt: $occursAt, timing: $timing, title: $title, description: $description, astroNote: $astroNote, why: $why, chatQuestions: $chatQuestions, entryAt: $entryAt, exactAt: $exactAt, exitAt: $exitAt)';
 }
 
 
@@ -626,7 +632,7 @@ abstract mixin class _$CachedUpcomingTransitCopyWith<$Res> implements $CachedUpc
   factory _$CachedUpcomingTransitCopyWith(_CachedUpcomingTransit value, $Res Function(_CachedUpcomingTransit) _then) = __$CachedUpcomingTransitCopyWithImpl;
 @override @useResult
 $Res call({
- String id, AstrologyPlanet planet, TransitEventType type, ZodiacSign sign, String nakshatra, DateTime occursAt, String? title, String? description, String? astroNote, UpcomingTransitWhyResponse? why, List<String> chatQuestions, DateTime? entryAt, DateTime? exactAt, DateTime? exitAt
+ String id, AstrologyPlanet planet, TransitEventType type, ZodiacSign sign, String nakshatra, DateTime occursAt,@JsonKey(unknownEnumValue: UpcomingTransitTiming.unknown) UpcomingTransitTiming timing, String? title, String? description, String? astroNote, UpcomingTransitWhyResponse? why, List<String> chatQuestions, DateTime? entryAt, DateTime? exactAt, DateTime? exitAt
 });
 
 
@@ -643,7 +649,7 @@ class __$CachedUpcomingTransitCopyWithImpl<$Res>
 
 /// Create a copy of CachedUpcomingTransit
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? planet = null,Object? type = null,Object? sign = null,Object? nakshatra = null,Object? occursAt = null,Object? title = freezed,Object? description = freezed,Object? astroNote = freezed,Object? why = freezed,Object? chatQuestions = null,Object? entryAt = freezed,Object? exactAt = freezed,Object? exitAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? planet = null,Object? type = null,Object? sign = null,Object? nakshatra = null,Object? occursAt = null,Object? timing = null,Object? title = freezed,Object? description = freezed,Object? astroNote = freezed,Object? why = freezed,Object? chatQuestions = null,Object? entryAt = freezed,Object? exactAt = freezed,Object? exitAt = freezed,}) {
   return _then(_CachedUpcomingTransit(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,planet: null == planet ? _self.planet : planet // ignore: cast_nullable_to_non_nullable
@@ -651,7 +657,8 @@ as AstrologyPlanet,type: null == type ? _self.type : type // ignore: cast_nullab
 as TransitEventType,sign: null == sign ? _self.sign : sign // ignore: cast_nullable_to_non_nullable
 as ZodiacSign,nakshatra: null == nakshatra ? _self.nakshatra : nakshatra // ignore: cast_nullable_to_non_nullable
 as String,occursAt: null == occursAt ? _self.occursAt : occursAt // ignore: cast_nullable_to_non_nullable
-as DateTime,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as DateTime,timing: null == timing ? _self.timing : timing // ignore: cast_nullable_to_non_nullable
+as UpcomingTransitTiming,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,astroNote: freezed == astroNote ? _self.astroNote : astroNote // ignore: cast_nullable_to_non_nullable
 as String?,why: freezed == why ? _self.why : why // ignore: cast_nullable_to_non_nullable

@@ -39,6 +39,13 @@ _UpcomingTransitCardResponse _$UpcomingTransitCardResponseFromJson(
   milestones: UpcomingTransitMilestonesResponse.fromJson(
     json['milestones'] as Map<String, dynamic>,
   ),
+  timing:
+      $enumDecodeNullable(
+        _$UpcomingTransitTimingEnumMap,
+        json['timing'],
+        unknownValue: UpcomingTransitTiming.unknown,
+      ) ??
+      UpcomingTransitTiming.future,
   chatQuestions:
       (json['chatQuestions'] as List<dynamic>?)
           ?.map((e) => e as String)
@@ -73,6 +80,7 @@ Map<String, dynamic> _$UpcomingTransitCardResponseToJson(
   'astroNote': instance.astroNote,
   'sortAtUtc': instance.sortAtUtc,
   'milestones': instance.milestones,
+  'timing': _$UpcomingTransitTimingEnumMap[instance.timing]!,
   'chatQuestions': instance.chatQuestions,
   'planet': const UpcomingTransitPlanetConverter().toJson(instance.planet),
   'sign': _$ZodiacSignEnumMap[instance.sign]!,
@@ -88,6 +96,13 @@ const _$TransitEventTypeEnumMap = {
   TransitEventType.retrograde: 'Retrograde',
   TransitEventType.direct: 'Direct',
   TransitEventType.unknown: 'unknown',
+};
+
+const _$UpcomingTransitTimingEnumMap = {
+  UpcomingTransitTiming.justHappened: 'just_happened',
+  UpcomingTransitTiming.ongoing: 'ongoing',
+  UpcomingTransitTiming.future: 'future',
+  UpcomingTransitTiming.unknown: 'unknown',
 };
 
 const _$ZodiacSignEnumMap = {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
@@ -21,6 +22,34 @@ void main() {
     DateTime(2026, 11, 27),
   );
   final sections = [sun, moon, mars, venus];
+
+  testWidgets('applies preferred focus when an empty scope receives sections', (
+    tester,
+  ) async {
+    await _pump(tester, sections: const []);
+    await _pump(tester, sections: sections, initialIndex: 2);
+    expect(find.byKey(HomeKey.transitOrbitViewDetail(mars.id)), findsOneWidget);
+  });
+
+  testWidgets('accessibility selection survives a new preferred index', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(tester, sections: sections);
+    final node = tester.getSemantics(find.byKey(HomeKey.transitOrbitSemantics));
+    tester.binding.performSemanticsAction(
+      SemanticsActionEvent(
+        viewId: tester.view.viewId,
+        nodeId: node.id,
+        type: SemanticsAction.increase,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(HomeKey.transitOrbitViewDetail(moon.id)), findsOneWidget);
+    await _pump(tester, sections: sections, initialIndex: 3);
+    expect(find.byKey(HomeKey.transitOrbitViewDetail(moon.id)), findsOneWidget);
+    semantics.dispose();
+  });
 
   testWidgets('focuses the initial section between its neighbours', (
     tester,

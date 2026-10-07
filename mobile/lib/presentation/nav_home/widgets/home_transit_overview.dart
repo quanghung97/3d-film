@@ -96,7 +96,9 @@ class HomeTransitOverview extends StatelessWidget {
                     event.positionIn(l10n, displayMode),
                   ),
                   subtitle: event.reading(l10n, displayMode),
-                  timing: event.timing(locale: Localizations.localeOf(context)),
+                  timing: event.occurrenceTime(
+                    locale: Localizations.localeOf(context),
+                  ),
                   onTap: () => AppBottomSheet.show<void>(
                     context: context,
                     constraints: const BoxConstraints(),
@@ -106,7 +108,7 @@ class HomeTransitOverview extends StatelessWidget {
                         event.planet.displayName(l10n, mode: displayMode),
                         event.positionIn(l10n, displayMode),
                       ),
-                      timing: event.timing(
+                      timing: event.occurrenceTime(
                         locale: Localizations.localeOf(context),
                       ),
                       onClose: () => Navigator.of(sheetContext).pop(),
@@ -236,7 +238,7 @@ extension on TransitEvent {
 
   /// Displays the event's occurrence time. The backend's `from`/`to` values
   /// are the old/new positions, so they cannot be used as a duration window.
-  String timing({required Locale locale}) =>
+  String occurrenceTime({required Locale locale}) =>
       occursAt.toLocalizedTime(locale: locale);
 }
 

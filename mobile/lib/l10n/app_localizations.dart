@@ -3911,23 +3911,29 @@ abstract class AppLocalizations {
   /// **'This information helps AI determine the right analysis direction.'**
   String get rectificationScreeningSubtitle;
 
-  /// Screening radio option 1 (expands the inline time picker). Copy deliberately diverges from SRS 0.1 "Biết chính xác" by product decision 2026-09-20; the key name is retained since the mapped case is still BirthTimeKnowledgeCase.knownTime
+  /// Screening section label above the From/To birth-time range fields
   ///
   /// In en, this message translates to:
-  /// **'Only know approximate time'**
-  String get rectificationScreeningOptionKnownExactly;
+  /// **'Only know a time range'**
+  String get rectificationScreeningRangeTitle;
 
-  /// Screening radio option 2 (SRS 0.1 "Chỉ biết khoảng giờ"; Figma copy)
+  /// Label of the range-start time field
   ///
   /// In en, this message translates to:
-  /// **'Only know approximate time'**
-  String get rectificationScreeningOptionApproximateWindow;
+  /// **'From'**
+  String get rectificationScreeningRangeFromLabel;
 
-  /// Screening radio option 3 (SRS 0.1 "Không biết"; Figma copy)
+  /// Label of the range-end time field
   ///
   /// In en, this message translates to:
-  /// **'Don\'t know'**
-  String get rectificationScreeningOptionUnknown;
+  /// **'To'**
+  String get rectificationScreeningRangeToLabel;
+
+  /// Inline error under the range fields when the window is empty or exceeds 4 hours
+  ///
+  /// In en, this message translates to:
+  /// **'The range must be longer than 0 and at most 4 hours.'**
+  String get rectificationScreeningRangeError;
 
   /// Expandable free-text note trigger, collapsed state (Figma copy)
   ///
@@ -3947,48 +3953,6 @@ abstract class AppLocalizations {
   /// **'E.x: My mom said I was born around lunchtime, approximately 11am to 1pm.'**
   String get rectificationScreeningNotePlaceholder;
 
-  /// Birth-period chip section heading
-  ///
-  /// In en, this message translates to:
-  /// **'What time of day were you born?'**
-  String get rectificationScreeningTimeEstimateTitle;
-
-  /// Birth-period chip (SRS 0.2; Figma copy)
-  ///
-  /// In en, this message translates to:
-  /// **'Dawn'**
-  String get rectificationPeriodDawn;
-
-  /// Birth-period chip (SRS 0.2; Figma copy)
-  ///
-  /// In en, this message translates to:
-  /// **'Morning'**
-  String get rectificationPeriodMorning;
-
-  /// Birth-period chip (SRS 0.2; Figma copy)
-  ///
-  /// In en, this message translates to:
-  /// **'Noon'**
-  String get rectificationPeriodNoon;
-
-  /// Birth-period chip (SRS 0.2; Figma copy)
-  ///
-  /// In en, this message translates to:
-  /// **'Afternoon'**
-  String get rectificationPeriodAfternoon;
-
-  /// Birth-period chip (SRS 0.2; Figma copy)
-  ///
-  /// In en, this message translates to:
-  /// **'Evening'**
-  String get rectificationPeriodEvening;
-
-  /// Birth-period chip (SRS 0.2; Figma copy)
-  ///
-  /// In en, this message translates to:
-  /// **'Late night'**
-  String get rectificationPeriodLateNight;
-
   /// E2/E3 screening screen primary CTA (Figma copy)
   ///
   /// In en, this message translates to:
@@ -4001,22 +3965,14 @@ abstract class AppLocalizations {
   /// **'STEP 2/2: INFORMATION'**
   String get rectificationQaStepLabel;
 
-  /// First user bubble on the Q&A screen, recapping a case-1 screening selection with the picked local HH:MM. No Figma source — the summary exists so the user sees their own message before the engine's first turn arrives
+  /// First user bubble on the Q&A screen, recapping the declared birth-time range in 24-hour HH:MM
   ///
   /// In en, this message translates to:
-  /// **'{caseLabel} · {time}'**
-  String rectificationQaScreeningSummaryKnownTime(
+  /// **'{caseLabel} · {start} – {end}'**
+  String rectificationQaScreeningSummaryRange(
     String caseLabel,
-    String time,
-  );
-
-  /// First user bubble on the Q&A screen, recapping a case-2/3 screening selection with the chosen birth-period chip
-  ///
-  /// In en, this message translates to:
-  /// **'{caseLabel} · {periodLabel}'**
-  String rectificationQaScreeningSummaryPeriod(
-    String caseLabel,
-    String periodLabel,
+    String start,
+    String end,
   );
 
   /// Q&A assistant persona name (Figma copy)

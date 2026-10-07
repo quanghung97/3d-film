@@ -3,6 +3,7 @@ import 'package:lifelight/data/transit/models/responses/upcoming_transit_why_res
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
+import 'package:lifelight/domain/transit/entities/upcoming_transit_timing.dart';
 
 part 'upcoming_transit_cache_record.freezed.dart';
 part 'upcoming_transit_cache_record.g.dart';
@@ -52,6 +53,12 @@ abstract class CachedUpcomingTransit with _$CachedUpcomingTransit {
     /// When the card sorts under `occursAt`, as an ISO-8601 UTC timestamp.
     required DateTime occursAt,
 
+    /// Partner classification under `timing`, retained as received. Older
+    /// version-2 records without it default to future; unknown stays unknown.
+    @JsonKey(unknownEnumValue: UpcomingTransitTiming.unknown)
+    @Default(UpcomingTransitTiming.future)
+    UpcomingTransitTiming timing,
+
     /// The card's headline under `title`; null when the partner sent none.
     String? title,
 
@@ -91,6 +98,7 @@ extension TransitEventCacheMapping on TransitEvent {
     id: id,
     planet: planet,
     type: type,
+    timing: timing,
     sign: sign,
     nakshatra: nakshatra,
     occursAt: occursAt.toUtc(),
@@ -112,6 +120,7 @@ extension CachedUpcomingTransitMapping on CachedUpcomingTransit {
     id: id,
     planet: planet,
     type: type,
+    timing: timing,
     sign: sign,
     nakshatra: nakshatra,
     occursAt: occursAt.toLocal(),
