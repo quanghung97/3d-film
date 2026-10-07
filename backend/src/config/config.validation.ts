@@ -10,7 +10,7 @@ import {
   validateSync,
 } from 'class-validator';
 
-import { Environment, PaymentEnvironment } from '@common/enums';
+import { Environment, Language, PaymentEnvironment } from '@common/enums';
 
 export class EnvironmentVariables {
   // App
@@ -37,6 +37,15 @@ export class EnvironmentVariables {
   @IsString()
   @IsOptional()
   APP_VERSION: string = '1.5.0';
+
+  @IsEnum(Language)
+  @IsOptional()
+  DEFAULT_LANGUAGE: Language = Language.EN;
+
+  @IsString()
+  @IsNotEmpty()
+  @IsOptional()
+  MIN_APP_VERSION: string = '1.0.0';
 
   // Database
   @IsString()

@@ -6,6 +6,7 @@ import { HashService } from './services/hash.service';
 import { TokenService } from './services/token.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { TierGuard } from './guards/tier.guard';
+import { JwtAuthGuard, AdminGuard } from './guards/jwt-auth.guard';
 
 @Global()
 @Module({
@@ -26,7 +27,22 @@ import { TierGuard } from './guards/tier.guard';
       inject: [ConfigService],
     }),
   ],
-  providers: [HashService, TokenService, JwtStrategy, TierGuard],
-  exports: [HashService, TokenService, JwtModule, PassportModule, TierGuard],
+  providers: [
+    HashService,
+    TokenService,
+    JwtStrategy,
+    TierGuard,
+    JwtAuthGuard,
+    AdminGuard,
+  ],
+  exports: [
+    HashService,
+    TokenService,
+    JwtModule,
+    PassportModule,
+    TierGuard,
+    JwtAuthGuard,
+    AdminGuard,
+  ],
 })
 export class SecurityModule {}

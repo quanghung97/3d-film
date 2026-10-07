@@ -15,6 +15,8 @@ describe('appConfigFactory', () => {
     expect(config.apiPrefix).toBe('/api/v1');
     expect(config.appName).toBe('life-light');
     expect(config.appVersion).toBe('1.5.0');
+    expect(config.defaultLanguage).toBe('en');
+    expect(config.minAppVersion).toBe('1.0.0');
     expect(config.database.host).toBe('localhost');
     expect(config.database.port).toBe(5432);
     expect(config.jwt.expiresIn).toBe(3600);
@@ -40,6 +42,8 @@ describe('appConfigFactory', () => {
       makeConfig({
         NODE_ENV: 'production',
         APP_PORT: 4000,
+        DEFAULT_LANGUAGE: 'vi',
+        MIN_APP_VERSION: '2.3.0',
         DATABASE_HOST: 'db.example.com',
         JWT_SECRET: 'my-secret',
         AWS_REGION: 'ap-southeast-1',
@@ -50,6 +54,8 @@ describe('appConfigFactory', () => {
 
     expect(config.nodeEnv).toBe('production');
     expect(config.port).toBe(4000);
+    expect(config.defaultLanguage).toBe('vi');
+    expect(config.minAppVersion).toBe('2.3.0');
     expect(config.database.host).toBe('db.example.com');
     expect(config.aws.region).toBe('ap-southeast-1');
     expect(config.payment.environment).toBe('production');

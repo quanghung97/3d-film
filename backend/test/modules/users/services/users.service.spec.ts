@@ -5,6 +5,7 @@ import { NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 
 import { UsersService } from '@/modules/users/services/users.service';
+import { appConfigFactory } from '@/config/app.config';
 import { User } from '@/modules/users/entities/user.entity';
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
 import { UserOnboarding } from '@/modules/onboarding/entities/user-onboarding.entity';
@@ -44,12 +45,14 @@ function buildEm(
 function buildService(
   em: unknown,
   entitlement = { isPremium: jest.fn().mockResolvedValue(false) },
+  config = appConfigFactory({ get: () => undefined }),
 ) {
   return Test.createTestingModule({
     providers: [
       UsersService,
       { provide: EntityManager, useValue: em },
       { provide: ENTITLEMENT_READER, useValue: entitlement },
+      { provide: 'APP_CONFIG', useValue: config },
       ...mockPinoLoggers('UsersService'),
     ],
   })
@@ -92,6 +95,21 @@ describe('UsersService.getAppConfig', () => {
       min_app_version: '1.0.0',
       feature_flags: {},
     });
+  });
+
+  it('advertises configured bootstrap values in the existing public response shape', async () => {
+    const { em } = buildEm();
+    const values = { DEFAULT_LANGUAGE: 'vi', MIN_APP_VERSION: '2.3.0' };
+    const config = appConfigFactory({ get: (key) => values[key] });
+    const service = await buildService(em, undefined, config);
+
+    expect(service.getAppConfig()).toEqual({
+      default_language: 'vi',
+      min_app_version: '2.3.0',
+      feature_flags: {},
+    });
+    expect(em.findOne).not.toHaveBeenCalled();
+    expect(em.find).not.toHaveBeenCalled();
   });
 });
 

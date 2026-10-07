@@ -7,6 +7,7 @@ import {
 import { EntityManager } from '@mikro-orm/postgresql';
 
 import { AppException } from '@common/exceptions';
+import type { AppConfig } from '@/config/app.config';
 import { ENTITLEMENT_READER } from '@common/security/entitlement-reader';
 import type { EntitlementReader } from '@common/security/entitlement-reader';
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
@@ -33,6 +34,7 @@ export class UsersService {
     private readonly em: EntityManager,
     @Inject(ENTITLEMENT_READER)
     private readonly entitlementReader: EntitlementReader,
+    @Inject('APP_CONFIG') private readonly config: AppConfig,
   ) {}
 
   /**
@@ -223,8 +225,8 @@ export class UsersService {
    */
   getAppConfig(): AppConfigResult {
     return {
-      default_language: 'en',
-      min_app_version: '1.0.0',
+      default_language: this.config.defaultLanguage,
+      min_app_version: this.config.minAppVersion,
       feature_flags: {},
     };
   }

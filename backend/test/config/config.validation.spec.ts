@@ -26,6 +26,44 @@ const fixtureWithout = (...keys: FixtureKey[]): Record<string, unknown> => {
   return fixture;
 };
 
+describe('config.validation - public bootstrap configuration', () => {
+  it('preserves the existing bootstrap defaults when the optional env vars are absent', () => {
+    const result = validate({ ...fullValidFixture });
+
+    expect(result.DEFAULT_LANGUAGE).toBe('en');
+    expect(result.MIN_APP_VERSION).toBe('1.0.0');
+  });
+
+  it.each(['en', 'vi'])(
+    'accepts the supported bootstrap language %s',
+    (language) => {
+      const result = validate({
+        ...fullValidFixture,
+        DEFAULT_LANGUAGE: language,
+        MIN_APP_VERSION: '2.3.0',
+      });
+
+      expect(result.DEFAULT_LANGUAGE).toBe(language);
+      expect(result.MIN_APP_VERSION).toBe('2.3.0');
+    },
+  );
+
+  it.each(['', 'fr'])(
+    'rejects the unsupported bootstrap language %j',
+    (language) => {
+      expect(() =>
+        validate({ ...fullValidFixture, DEFAULT_LANGUAGE: language }),
+      ).toThrow(/DEFAULT_LANGUAGE/);
+    },
+  );
+
+  it('rejects an empty minimum app version', () => {
+    expect(() =>
+      validate({ ...fullValidFixture, MIN_APP_VERSION: '' }),
+    ).toThrow(/MIN_APP_VERSION/);
+  });
+});
+
 describe('config.validation - validate()', () => {
   it('rejects missing or empty AWS_REGION', () => {
     expect(() => validate(fixtureWithout('AWS_REGION'))).toThrow(/AWS_REGION/);

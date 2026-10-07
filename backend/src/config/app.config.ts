@@ -1,6 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 
-import { PaymentEnvironment } from '@common/enums';
+import { Language, PaymentEnvironment } from '@common/enums';
 
 export interface AppConfig {
   nodeEnv: string;
@@ -9,6 +9,10 @@ export interface AppConfig {
   apiPrefix: string;
   appName: string;
   appVersion: string;
+  /** Default UI language served by the public bootstrap config. */
+  defaultLanguage: Language;
+  /** Minimum client app version advertised by the bootstrap config. */
+  minAppVersion: string;
 
   // Database
   database: {
@@ -176,6 +180,8 @@ export const appConfigFactory = (
     apiPrefix: getEnvVar(configService, 'API_PREFIX', '/api/v1'),
     appName: getEnvVar(configService, 'APP_NAME', 'life-light'),
     appVersion: getEnvVar(configService, 'APP_VERSION', '1.5.0'),
+    defaultLanguage: getEnvVar(configService, 'DEFAULT_LANGUAGE', Language.EN),
+    minAppVersion: getEnvVar(configService, 'MIN_APP_VERSION', '1.0.0'),
 
     database: {
       type: getEnvVar(configService, 'DATABASE_TYPE', 'postgres'),
