@@ -13,6 +13,7 @@ import 'package:lifelight/domain/synastry/entities/synastry_turn_page.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
 import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
 import 'package:lifelight/presentation/notification/notification_navigation_service.dart';
+import 'package:lifelight/presentation/synastry/synastry_reading_screen.dart';
 
 void main() {
   testWidgets('a sealed synastry push opens the sealed envelope', (
@@ -170,6 +171,68 @@ void main() {
     expect(find.byKey(_readingKey), findsOneWidget);
     expect(repository.openedIds, ['t1']);
   });
+
+  testWidgets(
+    'a turn whose envelope was opened can be followed again from its notice',
+    (tester) async {
+      final repository = _Repository(
+        currentTurn: _turn(SynastryTurnStatus.answeredSealed),
+      );
+      final router = _router();
+      addTearDown(router.dispose);
+      await tester.pumpWidget(_app(router));
+      await tester.pumpAndSettle();
+
+      final service = NotificationNavigationService(repository);
+      final notice = NotificationEntity(
+        id: 'n1',
+        type: NotificationType.synastryAnswered,
+        title: 'Synastry ready',
+        body: 'Open your reading',
+        createdAt: DateTime.utc(2026, 9, 25),
+        data: const {'turnId': 't1'},
+      );
+      unawaited(
+        service.followNotification(
+          tester.element(find.byKey(_homeKey)),
+          notice,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(_sealedKey), findsOneWidget);
+
+      // The envelope opens into the reading by replacing itself, as F-06
+      // does, and the reader then goes back home.
+      final opened = _turn(
+        SynastryTurnStatus.answeredOpened,
+        access: SynastryContentAccess.full,
+        resultText: 'full reading',
+      );
+      unawaited(
+        router.pushReplacement(
+          Routes.synastryReading,
+          extra: SynastryReadingArgs(turn: opened),
+        ),
+      );
+      await tester.pumpAndSettle();
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.byKey(_homeKey), findsOneWidget);
+
+      repository
+        ..currentTurn = opened
+        ..openedTurn = opened;
+      unawaited(
+        service.followNotification(
+          tester.element(find.byKey(_homeKey)),
+          notice,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(_readingKey), findsOneWidget);
+    },
+  );
 }
 
 const _homeKey = ValueKey<String>('test.home');
@@ -216,8 +279,8 @@ SynastryTurn _turn(
 final class _Repository implements ISynastryRepository {
   _Repository({required this.currentTurn, this.openedTurn});
 
-  final SynastryTurn currentTurn;
-  final SynastryTurn? openedTurn;
+  SynastryTurn currentTurn;
+  SynastryTurn? openedTurn;
   final openedIds = <String>[];
   int getTurnCalls = 0;
 

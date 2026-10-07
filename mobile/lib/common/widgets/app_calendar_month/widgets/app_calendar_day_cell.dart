@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
@@ -63,21 +65,43 @@ class AppCalendarDayCell extends StatelessWidget {
         ? colors.text.base.white
         : colors.text.base.whiteSecondary;
 
-    // Figma `calendar-type` (`363:12256`): a 32pt cell on the night sky.
-    // Today's ornate frame and the journal star overhang it on purpose.
+    // Figma `calendar-type` (`363:12256`): a 32pt cell on the night sky,
+    // the number's 20pt line box centred in it and the journal star 23pt from
+    // the cell's top (Figma `363:12249`). The grid lays out the 32pt cell only; what it shows
+    // — the number, plus the star on a journal day — is the content the
+    // selected circle and today's frame stretch to wrap and centre on, so a
+    // journal day does not leave its star hanging off a circle drawn around
+    // the number alone.
+    final cell = 32.r;
+    final numberHeight = 20.r;
+    final starSize = 17.r;
+    final contentTop = (cell - numberHeight) / 2;
+    final contentHeight = hasJournal
+        ? 23.r + starSize - contentTop
+        : numberHeight;
+    final contentCenterY = contentTop + contentHeight / 2;
+    final selectedSize = math.max(cell, contentHeight + 6.r);
+    // The frame artwork's oval opening is 50/86 of its height; it stays at the
+    // Figma 34x43 unless the content needs a taller opening.
+    final frameHeight = math.max(43.r, contentHeight / (50 / 86));
+    final frameWidth = frameHeight * 34 / 43;
+
     return InkWell(
       onTap: onTap,
       customBorder: const CircleBorder(),
       child: SizedBox(
-        width: 32.r,
-        height: 32.r,
+        width: cell,
+        height: cell,
         child: Stack(
-          alignment: Alignment.center,
           clipBehavior: Clip.none,
           children: [
             if (isSelected)
-              Positioned.fill(
+              Positioned(
                 key: journalSelectedItemKey,
+                left: (cell - selectedSize) / 2,
+                top: contentCenterY - selectedSize / 2,
+                width: selectedSize,
+                height: selectedSize,
                 child: const DecoratedBox(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
@@ -88,26 +112,33 @@ class AppCalendarDayCell extends StatelessWidget {
             if (isToday)
               Positioned(
                 key: todayMarkerKey,
-                left: -1.r,
-                top: -5.r,
-                width: 34.r,
-                height: 43.r,
+                left: (cell - frameWidth) / 2,
+                top: contentCenterY - frameHeight / 2,
+                width: frameWidth,
+                height: frameHeight,
                 child: Assets.icons.iconJournalCalendarToday.image(
-                  fit: BoxFit.contain,
+                  fit: BoxFit.fill,
                 ),
               ),
-            Text(
-              '$day',
-              style: context.textTheme.body.text4Normal140.fontNormal.copyWith(
-                color: textColor,
+            Positioned(
+              left: 0,
+              right: 0,
+              top: contentTop,
+              height: numberHeight,
+              child: Center(
+                child: Text(
+                  '$day',
+                  style: context.textTheme.body.text4Normal140.fontNormal
+                      .copyWith(color: textColor),
+                ),
               ),
             ),
             if (hasJournal)
               Positioned(
-                left: 8.r,
-                top: 23.r,
-                width: 17.r,
-                height: 17.r,
+                left: (cell - starSize) / 2,
+                top: contentTop + contentHeight - starSize,
+                width: starSize,
+                height: starSize,
                 child: Assets.icons.iconJournalCalendarStar.image(
                   key: journalMarkerKey,
                   fit: BoxFit.contain,

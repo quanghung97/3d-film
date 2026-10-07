@@ -41,7 +41,7 @@ class SynastryProfileCard extends StatelessWidget {
     final enabled = profile.status != SynastryProfileStatus.locked;
     final reading = turn;
     final metaStyle = typography.body.text5Intrinsic128.copyWith(
-      color: colors.text.muted,
+      color: colors.text.base.white.withValues(alpha: 0.8),
     );
 
     return InkWell(
@@ -49,7 +49,7 @@ class SynastryProfileCard extends StatelessWidget {
       onTap: enabled ? onSelect : null,
       child: Stack(
         children: [
-          const Positioned.fill(child: AppCardBg(isActive: true)),
+          Positioned.fill(child: AppCardBg.dark()),
           Padding(
             padding: EdgeInsets.all(AppSpacing.md),
             child: Row(
@@ -68,31 +68,31 @@ class SynastryProfileCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: typography.body.text4Intrinsic.semibold.copyWith(
-                          color: colors.text.darkBlue.primary,
+                          color: colors.text.base.white,
                         ),
                       ),
-                      if (reading != null)
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                '${_intentLabel(l10n, reading.relationshipIntent)} · ',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: metaStyle,
-                              ),
-                            ),
-                            Text(
-                              reading.status == SynastryTurnStatus.pending
-                                  ? l10n.synastryReadingPendingLabel
-                                  : reading.createdAt.toDDMMYYYY,
-                              key: SynastryKey.profileStatus(profile.id),
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              '${_intentLabel(l10n, reading?.relationshipIntent ?? SynastryRelationshipIntent.love)} · ',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: metaStyle,
                             ),
-                          ],
-                        ),
+                          ),
+                          Text(
+                            (reading?.status == SynastryTurnStatus.pending ||
+                                    reading?.createdAt.toDDMMYYYY == null)
+                                ? l10n.synastryReadingPendingLabel
+                                : reading!.createdAt.toDDMMYYYY,
+                            key: SynastryKey.profileStatus(profile.id),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: metaStyle,
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),

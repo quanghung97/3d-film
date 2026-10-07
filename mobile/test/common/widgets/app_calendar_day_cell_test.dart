@@ -148,4 +148,70 @@ void main() {
       expect(find.byKey(const ValueKey('today-frame')), findsOneWidget);
     },
   );
+
+  group('the selected circle and today frame wrap what the cell shows', () {
+    Future<Map<String, Rect>> pumpCell(
+      WidgetTester tester, {
+      required bool isToday,
+      required bool isSelected,
+      required bool hasJournal,
+    }) async {
+      tester.view
+        ..physicalSize = const Size(390, 844)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _wrap(
+          Center(
+            child: AppCalendarDayCell(
+              day: 14,
+              isCurrentMonth: true,
+              isToday: isToday,
+              isSelected: isSelected,
+              hasJournal: hasJournal,
+              journalMarkerKey: const ValueKey('star'),
+              todayMarkerKey: const ValueKey('today-frame'),
+              journalSelectedItemKey: const ValueKey('selected'),
+            ),
+          ),
+        ),
+      );
+      final number = tester.getRect(find.text('14'));
+      final star = find.byKey(const ValueKey('star'));
+      final decoration = find.byKey(
+        ValueKey(isToday ? 'today-frame' : 'selected'),
+      );
+      return {
+        'content': star.evaluate().isEmpty
+            ? number
+            : number.expandToInclude(tester.getRect(star)),
+        'decoration': tester.getRect(decoration),
+      };
+    }
+
+    for (final (label, isToday) in [('selected', false), ('today', true)]) {
+      for (final hasJournal in [false, true]) {
+        testWidgets('$label${hasJournal ? ' with a journal star' : ''}', (
+          tester,
+        ) async {
+          final rects = await pumpCell(
+            tester,
+            isToday: isToday,
+            isSelected: !isToday,
+            hasJournal: hasJournal,
+          );
+          final content = rects['content']!;
+          final decoration = rects['decoration']!;
+
+          expect(
+            (decoration.center - content.center).distance,
+            lessThanOrEqualTo(1),
+            reason: 'centred on the number${hasJournal ? ' and star' : ''}',
+          );
+          expect(decoration.height, greaterThanOrEqualTo(content.height));
+          expect(decoration.width, greaterThanOrEqualTo(content.width));
+        });
+      }
+    }
+  });
 }

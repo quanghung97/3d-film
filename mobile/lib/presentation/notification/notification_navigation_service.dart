@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:injectable/injectable.dart';
@@ -16,8 +18,8 @@ import 'notification_route_mapper.dart';
 /// A push contains only a Synastry turn identifier. The identifier is not
 /// enough to choose between the sealed envelope and the full reading, so this
 /// service reads the turn status before navigating. It also owns a short-lived
-/// in-flight guard: one notification event must create at most one route until
-/// that route is popped.
+/// in-flight guard: one notification event must create at most one route while
+/// its destination is being resolved.
 @lazySingleton
 class NotificationNavigationService {
   NotificationNavigationService(this._synastryRepository);
@@ -161,7 +163,11 @@ class NotificationNavigationService {
 
     final router = GoRouter.of(context);
     if (_isCurrentTarget(router, location, extra)) return;
-    await router.push(location, extra: extra);
+    // Not awaited: the push future completes only when that route is popped,
+    // and the envelope never is — opening it replaces it with the reading,
+    // which drops the future unresolved and would hold the turn's guard (and
+    // so block every later tap on its notice) for the rest of the session.
+    unawaited(router.push(location, extra: extra));
   }
 
   bool _isCurrentTarget(GoRouter router, String location, Object? extra) {
