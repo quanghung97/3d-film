@@ -185,7 +185,7 @@ void main() {
         tester,
         moon,
         now: DateTime(2026, 3, 7),
-        onAsk: () => asked++,
+        onAsk: (_) => asked++,
       );
 
       await tester.tap(find.byKey(HomeKey.transitOrbitDetailAsk));
@@ -631,7 +631,7 @@ Future<void> _pumpDetail(
   DateTime? now,
   DateTime Function()? clock,
   Locale locale = const Locale('en'),
-  VoidCallback? onAsk,
+  ValueChanged<String>? onAsk,
   ValueChanged<String>? onAskAboutSelection,
 }) async {
   _phone(tester);

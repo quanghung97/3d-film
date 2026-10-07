@@ -25,7 +25,7 @@ abstract class UpcomingTransitCacheRecord with _$UpcomingTransitCacheRecord {
       _$UpcomingTransitCacheRecordFromJson(json);
 
   /// The layout this build writes and reads.
-  static const currentVersion = 1;
+  static const currentVersion = 2;
 }
 
 /// One cached upcoming transit: the [TransitEvent] fields an upcoming card
@@ -64,8 +64,9 @@ abstract class CachedUpcomingTransit with _$CachedUpcomingTransit {
     /// Chart connections under `why`; null for existing version-1 records.
     UpcomingTransitWhyResponse? why,
 
-    /// The suggested first question under `chatQuestion`; null when none.
-    String? chatQuestion,
+    /// Suggested questions under `chatQuestions`, in partner order; empty
+    /// when none.
+    @Default(<String>[]) List<String> chatQuestions,
 
     /// When the transit comes into range under `entryAt`, as ISO-8601 UTC;
     /// null when unknown.
@@ -97,7 +98,7 @@ extension TransitEventCacheMapping on TransitEvent {
     description: description,
     astroNote: astroNote,
     why: why?.toResponse(),
-    chatQuestion: chatQuestion,
+    chatQuestions: chatQuestions,
     entryAt: entryAt?.toUtc(),
     exactAt: exactAt?.toUtc(),
     exitAt: exitAt?.toUtc(),
@@ -118,7 +119,7 @@ extension CachedUpcomingTransitMapping on CachedUpcomingTransit {
     description: description,
     astroNote: astroNote,
     why: why?.toEntity(),
-    chatQuestion: chatQuestion,
+    chatQuestions: chatQuestions,
     entryAt: entryAt?.toLocal(),
     exactAt: exactAt?.toLocal(),
     exitAt: exitAt?.toLocal(),

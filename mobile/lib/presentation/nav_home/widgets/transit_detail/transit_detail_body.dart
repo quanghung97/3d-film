@@ -21,7 +21,7 @@ class TransitDetailBody extends StatelessWidget {
 
   final TransitEvent event;
   final DateTime Function() clock;
-  final VoidCallback? onAsk;
+  final ValueChanged<String>? onAsk;
   final ValueChanged<String>? onAskAboutSelection;
 
   @override
@@ -49,7 +49,7 @@ class TransitDetailBody extends StatelessWidget {
         SizedBox(height: 24.r),
         TransitDetailMilestones(event: event),
         SizedBox(height: 24.r),
-        TransitDetailAskSection(question: event.chatQuestion, onAsk: onAsk),
+        TransitDetailAskSection(questions: event.chatQuestions, onAsk: onAsk),
       ],
     ),
   );

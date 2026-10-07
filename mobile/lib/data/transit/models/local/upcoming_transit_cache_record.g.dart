@@ -39,7 +39,11 @@ _CachedUpcomingTransit _$CachedUpcomingTransitFromJson(
       : UpcomingTransitWhyResponse.fromJson(
           json['why'] as Map<String, dynamic>,
         ),
-  chatQuestion: json['chatQuestion'] as String?,
+  chatQuestions:
+      (json['chatQuestions'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const <String>[],
   entryAt: json['entryAt'] == null
       ? null
       : DateTime.parse(json['entryAt'] as String),
@@ -64,7 +68,7 @@ Map<String, dynamic> _$CachedUpcomingTransitToJson(
   'description': instance.description,
   'astroNote': instance.astroNote,
   'why': instance.why,
-  'chatQuestion': instance.chatQuestion,
+  'chatQuestions': instance.chatQuestions,
   'entryAt': instance.entryAt?.toIso8601String(),
   'exactAt': instance.exactAt?.toIso8601String(),
   'exitAt': instance.exitAt?.toIso8601String(),

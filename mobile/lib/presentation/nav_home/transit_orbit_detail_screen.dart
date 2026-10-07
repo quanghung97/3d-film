@@ -28,7 +28,7 @@ class TransitOrbitDetailScreen extends StatelessWidget {
   final TransitEvent event;
 
   /// Runs on the suggested question; null disables its action.
-  final VoidCallback? onAsk;
+  final ValueChanged<String>? onAsk;
 
   /// Runs with the selected passage on the selection toolbar's "Ask the
   /// Priest".
@@ -43,7 +43,7 @@ class TransitOrbitDetailScreen extends StatelessWidget {
   static Route<void> route(
     TransitEvent event, {
     Stream<TransitEvent>? eventUpdates,
-    VoidCallback? onAsk,
+    ValueChanged<String>? onAsk,
     ValueChanged<String>? onAskAboutSelection,
   }) => PageRouteBuilder<void>(
     transitionDuration: const Duration(milliseconds: 500),

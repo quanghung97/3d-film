@@ -56,15 +56,16 @@ abstract class UpcomingTransitCardResponse with _$UpcomingTransitCardResponse {
     /// names, the numbered house and the period lord.
     required String astroNote,
 
-    /// The partner's suggested first question under `chatQuestion`.
-    required String chatQuestion,
-
     /// When the card sorts under `sortAtUtc`, as an ISO-8601 UTC timestamp;
     /// the date the orbit shows.
     required String sortAtUtc,
 
     /// The transit's window under `milestones`.
     required UpcomingTransitMilestonesResponse milestones,
+
+    /// Suggested questions under `chatQuestions`, in partner order; empty
+    /// when absent or when the partner has no suggestions.
+    @Default(<String>[]) List<String> chatQuestions,
 
     /// The card's first transiting planet under `planet` (`why.transit[0]`),
     /// also for a two-planet aspect card. Absent in a direct partner response;
@@ -137,7 +138,9 @@ extension UpcomingTransitCardResponseMapping on UpcomingTransitCardResponse {
     description: _present(narrative),
     astroNote: _present(astroNote),
     why: why?.toEntity(),
-    chatQuestion: _present(chatQuestion),
+    chatQuestions: chatQuestions
+        .where((question) => !question.isNullOrBlank)
+        .toList(growable: false),
     entryAt: milestones.entryAtUtc.isNullOrBlank
         ? null
         : DateTime.parse(milestones.entryAtUtc!).toLocal(),

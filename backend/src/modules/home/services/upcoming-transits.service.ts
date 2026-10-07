@@ -133,7 +133,7 @@ export class UpcomingTransitsService {
       title: card.title,
       narrative: card.narrative,
       astroNote: card.astroNote,
-      chatQuestion: card.chatQuestion,
+      chatQuestions: card.chatQuestions,
       highlighted: card.highlighted,
       resonance: card.resonance,
       why: card.why,

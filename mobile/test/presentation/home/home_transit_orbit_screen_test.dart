@@ -9,6 +9,7 @@ import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/data/transit/models/responses/upcoming_transits_response.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_transit.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
@@ -19,6 +20,7 @@ import 'package:lifelight/presentation/nav_home/home_transit_orbit_screen.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 
+import '../../support/fake_transit_api.dart';
 import '../../support/fake_transit_repository.dart';
 import '../../support/fake_upcoming_transit_cache.dart';
 import '../../support/home_dependencies_fixture.dart';
@@ -298,6 +300,51 @@ void main() {
   });
 
   group('asking from a transit', () {
+    testWidgets(
+      'offers every question and opens the draft with the selected one',
+      (tester) async {
+        final questions = ['What should I focus on?', 'How can I prepare?'];
+        final card = FakeTransitApi.upcomingCardJson()
+          ..['chatQuestions'] = questions;
+        repository.upcoming = UpcomingTransitsResponse.fromJson({
+          'cards': [card],
+        }).toEntities();
+        final drafts = <ConversationDraftArgs>[];
+        await _pumpScreen(tester, repository, drafts: drafts);
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(HomeKey.transitOrbitViewDetail(card['id'] as String)),
+        );
+        await tester.pumpAndSettle();
+        for (final question in questions) {
+          expect(
+            find.byKey(HomeKey.transitOrbitDetailSuggestion(question)),
+            findsOneWidget,
+          );
+          expect(
+            tester
+                .widget<Text>(
+                  find.byKey(
+                    HomeKey.transitOrbitDetailSuggestionText(question),
+                  ),
+                )
+                .data,
+            question,
+          );
+        }
+        await tester.ensureVisible(
+          find.byKey(HomeKey.transitOrbitDetailSuggestion(questions.last)),
+        );
+        await tester.tap(
+          find.byKey(HomeKey.transitOrbitDetailSuggestion(questions.last)),
+        );
+        await tester.pumpAndSettle();
+        expect(drafts.single.question, questions.last);
+        expect(drafts.single.transit!.eventId, card['id']);
+        expect(drafts.single.quote, isNull);
+      },
+    );
+
     testWidgets('about the whole transit opens the draft on its suggested '
         'question', (tester) async {
       final drafts = <ConversationDraftArgs>[];
@@ -306,11 +353,20 @@ void main() {
 
       await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(soonest.id)));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(HomeKey.transitOrbitDetailAsk));
+      await tester.ensureVisible(
+        find.byKey(
+          HomeKey.transitOrbitDetailSuggestion(soonest.chatQuestions.first),
+        ),
+      );
+      await tester.tap(
+        find.byKey(
+          HomeKey.transitOrbitDetailSuggestion(soonest.chatQuestions.first),
+        ),
+      );
       await tester.pumpAndSettle();
 
       final args = drafts.single;
-      expect(args.question, soonest.chatQuestion);
+      expect(args.question, soonest.chatQuestions.first);
       expect(args.quote, isNull);
       final transit = args.transit!;
       expect(transit.eventId, soonest.id);
@@ -339,7 +395,7 @@ void main() {
         reason: 'the link asks straight away, as the detail\'s button does',
       );
       final args = drafts.single;
-      expect(args.question, soonest.chatQuestion);
+      expect(args.question, soonest.chatQuestions.first);
       expect(args.quote, isNull);
       expect(
         args.transit,

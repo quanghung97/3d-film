@@ -7,7 +7,7 @@ import 'package:lifelight/domain/transit/entities/transit_event.dart';
 /// journey can turn the orbit through every planet's artwork.
 ///
 /// The soonest one carries everything an upcoming card can: a window, the
-/// technical note and the suggested question the composer opens with.
+/// technical note and the suggested questions the composer opens with.
 abstract final class UpcomingTransitFixtures {
   static final transits = <TransitEvent>[
     TransitEvent(
@@ -22,7 +22,10 @@ abstract final class UpcomingTransitFixtures {
       astroNote:
           'Sun transits your 6th house in Virgo during your Venus–Mercury '
           'period, which ends on 12 Jan 2027.',
-      chatQuestion: 'How can I make the most of this stretch at work?',
+      chatQuestions: [
+        'How can I make the most of this stretch at work?',
+        'What should I prioritize now?',
+      ],
       title: 'A brighter sense of purpose',
       description:
           'The Sun crosses the last degrees of Virgo, steadying your '

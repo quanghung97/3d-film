@@ -9,22 +9,25 @@ import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 
-/// The suggested question under “Ask about this transit” (`2278:18489`).
+/// The suggested questions under “Ask about this transit” (`2278:18489`).
 class TransitDetailAskSection extends StatelessWidget {
   const TransitDetailAskSection({
-    required this.question,
+    required this.questions,
     required this.onAsk,
     super.key,
   });
 
-  final String? question;
-  final VoidCallback? onAsk;
+  final List<String> questions;
+  final ValueChanged<String>? onAsk;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final body = context.textTheme.body;
-    final suggestion = question?.trim();
+    final suggestions = questions
+        .map((question) => question.trim())
+        .where((question) => question.isNotEmpty)
+        .toSet();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -44,7 +47,7 @@ class TransitDetailAskSection extends StatelessWidget {
             color: colors.text.base.white,
           ),
         ),
-        if (suggestion != null && suggestion.isNotEmpty) ...[
+        for (final suggestion in suggestions) ...[
           SizedBox(height: 24.r),
           Container(
             width: double.infinity,
@@ -58,8 +61,8 @@ class TransitDetailAskSection extends StatelessWidget {
                 Material(
                   color: Colors.transparent,
                   child: InkWell(
-                    key: HomeKey.transitOrbitDetailAsk,
-                    onTap: onAsk,
+                    key: HomeKey.transitOrbitDetailSuggestion(suggestion),
+                    onTap: onAsk == null ? null : () => onAsk!(suggestion),
                     child: Padding(
                       padding: EdgeInsets.symmetric(
                         horizontal: AppSpacing.md,
@@ -72,7 +75,9 @@ class TransitDetailAskSection extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 suggestion,
-                                key: HomeKey.transitOrbitDetailAskQuestion,
+                                key: HomeKey.transitOrbitDetailSuggestionText(
+                                  suggestion,
+                                ),
                                 style: body.text4Intrinsic.copyWith(
                                   color: colors.text.base.white,
                                 ),

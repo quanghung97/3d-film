@@ -35,11 +35,15 @@ _UpcomingTransitCardResponse _$UpcomingTransitCardResponseFromJson(
   title: json['title'] as String,
   narrative: json['narrative'] as String,
   astroNote: json['astroNote'] as String,
-  chatQuestion: json['chatQuestion'] as String,
   sortAtUtc: json['sortAtUtc'] as String,
   milestones: UpcomingTransitMilestonesResponse.fromJson(
     json['milestones'] as Map<String, dynamic>,
   ),
+  chatQuestions:
+      (json['chatQuestions'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const <String>[],
   planet: json['planet'] == null
       ? AstrologyPlanet.unknown
       : const UpcomingTransitPlanetConverter().fromJson(
@@ -67,9 +71,9 @@ Map<String, dynamic> _$UpcomingTransitCardResponseToJson(
   'title': instance.title,
   'narrative': instance.narrative,
   'astroNote': instance.astroNote,
-  'chatQuestion': instance.chatQuestion,
   'sortAtUtc': instance.sortAtUtc,
   'milestones': instance.milestones,
+  'chatQuestions': instance.chatQuestions,
   'planet': const UpcomingTransitPlanetConverter().toJson(instance.planet),
   'sign': _$ZodiacSignEnumMap[instance.sign]!,
   'why': instance.why,

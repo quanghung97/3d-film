@@ -78,10 +78,11 @@ export class UpcomingTransitCardDto {
   astroNote!: string;
 
   @ApiProperty({
-    example: 'How can I use this drive well?',
-    description: 'Suggested first question for the chat composer',
+    type: [String],
+    example: ['How can I use this drive well?', 'What should I focus on?'],
+    description: 'Suggested questions for the chat composer, in partner order',
   })
-  chatQuestion!: string;
+  chatQuestions!: string[];
 
   @ApiProperty({ example: true })
   highlighted!: boolean;

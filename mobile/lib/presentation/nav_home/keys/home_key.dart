@@ -252,6 +252,12 @@ abstract final class HomeKey {
     'home.transitOrbitDetailAskQuestion',
   );
 
+  static ValueKey<String> transitOrbitDetailSuggestion(String question) =>
+      ValueKey<String>('home.transitOrbitDetailSuggestion.$question');
+
+  static ValueKey<String> transitOrbitDetailSuggestionText(String question) =>
+      ValueKey<String>('home.transitOrbitDetailSuggestionText.$question');
+
   /// The detail's suggested-question action.
   static const transitOrbitDetailAsk = ValueKey<String>(
     'home.transitOrbitDetailAsk',

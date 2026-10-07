@@ -34,9 +34,9 @@ mixin _$TransitEvent {
 /// period lord), when an upcoming-transit card supplies one. Given to The
 /// Priest as context when the user asks about the transit.
  String? get astroNote;/// Structured chart connections for the detail; absent on older cards.
- TransitWhy? get why;/// The upcoming-transit card's suggested first question, offered in the
-/// composer when the user asks about the whole transit.
- String? get chatQuestion;/// When the transit comes into range, in device-local time; null when
+ TransitWhy? get why;/// Suggested questions in partner order; empty when none. The orbit's
+/// quick ask uses the first; the detail lets the user choose.
+ List<String> get chatQuestions;/// When the transit comes into range, in device-local time; null when
 /// the card has no entry milestone.
  DateTime? get entryAt;/// When the transit is exact, in device-local time; null when the card
 /// has no exact milestone.
@@ -54,20 +54,20 @@ $TransitEventCopyWith<TransitEvent> get copyWith => _$TransitEventCopyWithImpl<T
 @override
 bool operator ==(Object other) {
   final _this = this as TransitEvent;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TransitEvent&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.planet, _this.planet) || other.planet == _this.planet)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.sign, _this.sign) || other.sign == _this.sign)&&(identical(other.nakshatra, _this.nakshatra) || other.nakshatra == _this.nakshatra)&&(identical(other.occursAt, _this.occursAt) || other.occursAt == _this.occursAt)&&(identical(other.fromPosition, _this.fromPosition) || other.fromPosition == _this.fromPosition)&&(identical(other.toPosition, _this.toPosition) || other.toPosition == _this.toPosition)&&(identical(other.ruler, _this.ruler) || other.ruler == _this.ruler)&&(identical(other.division, _this.division) || other.division == _this.division)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.astroNote, _this.astroNote) || other.astroNote == _this.astroNote)&&(identical(other.why, _this.why) || other.why == _this.why)&&(identical(other.chatQuestion, _this.chatQuestion) || other.chatQuestion == _this.chatQuestion)&&(identical(other.entryAt, _this.entryAt) || other.entryAt == _this.entryAt)&&(identical(other.exactAt, _this.exactAt) || other.exactAt == _this.exactAt)&&(identical(other.exitAt, _this.exitAt) || other.exitAt == _this.exitAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TransitEvent&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.planet, _this.planet) || other.planet == _this.planet)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.sign, _this.sign) || other.sign == _this.sign)&&(identical(other.nakshatra, _this.nakshatra) || other.nakshatra == _this.nakshatra)&&(identical(other.occursAt, _this.occursAt) || other.occursAt == _this.occursAt)&&(identical(other.fromPosition, _this.fromPosition) || other.fromPosition == _this.fromPosition)&&(identical(other.toPosition, _this.toPosition) || other.toPosition == _this.toPosition)&&(identical(other.ruler, _this.ruler) || other.ruler == _this.ruler)&&(identical(other.division, _this.division) || other.division == _this.division)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.astroNote, _this.astroNote) || other.astroNote == _this.astroNote)&&(identical(other.why, _this.why) || other.why == _this.why)&&const DeepCollectionEquality().equals(other.chatQuestions, _this.chatQuestions)&&(identical(other.entryAt, _this.entryAt) || other.entryAt == _this.entryAt)&&(identical(other.exactAt, _this.exactAt) || other.exactAt == _this.exactAt)&&(identical(other.exitAt, _this.exitAt) || other.exitAt == _this.exitAt));
 }
 
 
 @override
 int get hashCode {
   final _this = this as TransitEvent;
-  return Object.hash(runtimeType,_this.id,_this.planet,_this.type,_this.sign,_this.nakshatra,_this.occursAt,_this.fromPosition,_this.toPosition,_this.ruler,_this.division,_this.title,_this.description,_this.astroNote,_this.why,_this.chatQuestion,_this.entryAt,_this.exactAt,_this.exitAt);
+  return Object.hash(runtimeType,_this.id,_this.planet,_this.type,_this.sign,_this.nakshatra,_this.occursAt,_this.fromPosition,_this.toPosition,_this.ruler,_this.division,_this.title,_this.description,_this.astroNote,_this.why,const DeepCollectionEquality().hash(_this.chatQuestions),_this.entryAt,_this.exactAt,_this.exitAt);
 }
 
 @override
 String toString() {
   final _this = this as TransitEvent;
-  return 'TransitEvent(id: ${_this.id}, planet: ${_this.planet}, type: ${_this.type}, sign: ${_this.sign}, nakshatra: ${_this.nakshatra}, occursAt: ${_this.occursAt}, fromPosition: ${_this.fromPosition}, toPosition: ${_this.toPosition}, ruler: ${_this.ruler}, division: ${_this.division}, title: ${_this.title}, description: ${_this.description}, astroNote: ${_this.astroNote}, why: ${_this.why}, chatQuestion: ${_this.chatQuestion}, entryAt: ${_this.entryAt}, exactAt: ${_this.exactAt}, exitAt: ${_this.exitAt})';
+  return 'TransitEvent(id: ${_this.id}, planet: ${_this.planet}, type: ${_this.type}, sign: ${_this.sign}, nakshatra: ${_this.nakshatra}, occursAt: ${_this.occursAt}, fromPosition: ${_this.fromPosition}, toPosition: ${_this.toPosition}, ruler: ${_this.ruler}, division: ${_this.division}, title: ${_this.title}, description: ${_this.description}, astroNote: ${_this.astroNote}, why: ${_this.why}, chatQuestions: ${_this.chatQuestions}, entryAt: ${_this.entryAt}, exactAt: ${_this.exactAt}, exitAt: ${_this.exitAt})';
 }
 
 
@@ -78,7 +78,7 @@ abstract mixin class $TransitEventCopyWith<$Res>  {
   factory $TransitEventCopyWith(TransitEvent value, $Res Function(TransitEvent) _then) = _$TransitEventCopyWithImpl;
 @useResult
 $Res call({
- String id, AstrologyPlanet planet, TransitEventType type, ZodiacSign sign, String nakshatra, DateTime occursAt, String? fromPosition, String? toPosition, AstrologyPlanet? ruler, int? division, String? title, String? description, String? astroNote, TransitWhy? why, String? chatQuestion, DateTime? entryAt, DateTime? exactAt, DateTime? exitAt
+ String id, AstrologyPlanet planet, TransitEventType type, ZodiacSign sign, String nakshatra, DateTime occursAt, String? fromPosition, String? toPosition, AstrologyPlanet? ruler, int? division, String? title, String? description, String? astroNote, TransitWhy? why, List<String> chatQuestions, DateTime? entryAt, DateTime? exactAt, DateTime? exitAt
 });
 
 
@@ -95,7 +95,7 @@ class _$TransitEventCopyWithImpl<$Res>
 
 /// Create a copy of TransitEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? planet = null,Object? type = null,Object? sign = null,Object? nakshatra = null,Object? occursAt = null,Object? fromPosition = freezed,Object? toPosition = freezed,Object? ruler = freezed,Object? division = freezed,Object? title = freezed,Object? description = freezed,Object? astroNote = freezed,Object? why = freezed,Object? chatQuestion = freezed,Object? entryAt = freezed,Object? exactAt = freezed,Object? exitAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? planet = null,Object? type = null,Object? sign = null,Object? nakshatra = null,Object? occursAt = null,Object? fromPosition = freezed,Object? toPosition = freezed,Object? ruler = freezed,Object? division = freezed,Object? title = freezed,Object? description = freezed,Object? astroNote = freezed,Object? why = freezed,Object? chatQuestions = null,Object? entryAt = freezed,Object? exactAt = freezed,Object? exitAt = freezed,}) {
   return _then(TransitEvent(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,planet: null == planet ? _self.planet : planet // ignore: cast_nullable_to_non_nullable
@@ -111,8 +111,8 @@ as int?,title: freezed == title ? _self.title : title // ignore: cast_nullable_t
 as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,astroNote: freezed == astroNote ? _self.astroNote : astroNote // ignore: cast_nullable_to_non_nullable
 as String?,why: freezed == why ? _self.why : why // ignore: cast_nullable_to_non_nullable
-as TransitWhy?,chatQuestion: freezed == chatQuestion ? _self.chatQuestion : chatQuestion // ignore: cast_nullable_to_non_nullable
-as String?,entryAt: freezed == entryAt ? _self.entryAt : entryAt // ignore: cast_nullable_to_non_nullable
+as TransitWhy?,chatQuestions: null == chatQuestions ? _self.chatQuestions : chatQuestions // ignore: cast_nullable_to_non_nullable
+as List<String>,entryAt: freezed == entryAt ? _self.entryAt : entryAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,exactAt: freezed == exactAt ? _self.exactAt : exactAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,exitAt: freezed == exitAt ? _self.exitAt : exitAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
@@ -212,10 +212,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  AstrologyPlanet planet,  TransitEventType type,  ZodiacSign sign,  String nakshatra,  DateTime occursAt,  String? fromPosition,  String? toPosition,  AstrologyPlanet? ruler,  int? division,  String? title,  String? description,  String? astroNote,  TransitWhy? why,  String? chatQuestion,  DateTime? entryAt,  DateTime? exactAt,  DateTime? exitAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  AstrologyPlanet planet,  TransitEventType type,  ZodiacSign sign,  String nakshatra,  DateTime occursAt,  String? fromPosition,  String? toPosition,  AstrologyPlanet? ruler,  int? division,  String? title,  String? description,  String? astroNote,  TransitWhy? why,  List<String> chatQuestions,  DateTime? entryAt,  DateTime? exactAt,  DateTime? exitAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TransitEvent() when $default != null:
-return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_that.occursAt,_that.fromPosition,_that.toPosition,_that.ruler,_that.division,_that.title,_that.description,_that.astroNote,_that.why,_that.chatQuestion,_that.entryAt,_that.exactAt,_that.exitAt);case _:
+return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_that.occursAt,_that.fromPosition,_that.toPosition,_that.ruler,_that.division,_that.title,_that.description,_that.astroNote,_that.why,_that.chatQuestions,_that.entryAt,_that.exactAt,_that.exitAt);case _:
   return orElse();
 
 }
@@ -233,10 +233,10 @@ return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  AstrologyPlanet planet,  TransitEventType type,  ZodiacSign sign,  String nakshatra,  DateTime occursAt,  String? fromPosition,  String? toPosition,  AstrologyPlanet? ruler,  int? division,  String? title,  String? description,  String? astroNote,  TransitWhy? why,  String? chatQuestion,  DateTime? entryAt,  DateTime? exactAt,  DateTime? exitAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  AstrologyPlanet planet,  TransitEventType type,  ZodiacSign sign,  String nakshatra,  DateTime occursAt,  String? fromPosition,  String? toPosition,  AstrologyPlanet? ruler,  int? division,  String? title,  String? description,  String? astroNote,  TransitWhy? why,  List<String> chatQuestions,  DateTime? entryAt,  DateTime? exactAt,  DateTime? exitAt)  $default,) {final _that = this;
 switch (_that) {
 case _TransitEvent():
-return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_that.occursAt,_that.fromPosition,_that.toPosition,_that.ruler,_that.division,_that.title,_that.description,_that.astroNote,_that.why,_that.chatQuestion,_that.entryAt,_that.exactAt,_that.exitAt);case _:
+return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_that.occursAt,_that.fromPosition,_that.toPosition,_that.ruler,_that.division,_that.title,_that.description,_that.astroNote,_that.why,_that.chatQuestions,_that.entryAt,_that.exactAt,_that.exitAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -253,10 +253,10 @@ return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  AstrologyPlanet planet,  TransitEventType type,  ZodiacSign sign,  String nakshatra,  DateTime occursAt,  String? fromPosition,  String? toPosition,  AstrologyPlanet? ruler,  int? division,  String? title,  String? description,  String? astroNote,  TransitWhy? why,  String? chatQuestion,  DateTime? entryAt,  DateTime? exactAt,  DateTime? exitAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  AstrologyPlanet planet,  TransitEventType type,  ZodiacSign sign,  String nakshatra,  DateTime occursAt,  String? fromPosition,  String? toPosition,  AstrologyPlanet? ruler,  int? division,  String? title,  String? description,  String? astroNote,  TransitWhy? why,  List<String> chatQuestions,  DateTime? entryAt,  DateTime? exactAt,  DateTime? exitAt)?  $default,) {final _that = this;
 switch (_that) {
 case _TransitEvent() when $default != null:
-return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_that.occursAt,_that.fromPosition,_that.toPosition,_that.ruler,_that.division,_that.title,_that.description,_that.astroNote,_that.why,_that.chatQuestion,_that.entryAt,_that.exactAt,_that.exitAt);case _:
+return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_that.occursAt,_that.fromPosition,_that.toPosition,_that.ruler,_that.division,_that.title,_that.description,_that.astroNote,_that.why,_that.chatQuestions,_that.entryAt,_that.exactAt,_that.exitAt);case _:
   return null;
 
 }
@@ -268,7 +268,7 @@ return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_tha
 
 
 class _TransitEvent implements TransitEvent {
-  const _TransitEvent({required this.id, required this.planet, required this.type, required this.sign, required this.nakshatra, required this.occursAt, this.fromPosition, this.toPosition, this.ruler, this.division, this.title, this.description, this.astroNote, this.why, this.chatQuestion, this.entryAt, this.exactAt, this.exitAt});
+  const _TransitEvent({required this.id, required this.planet, required this.type, required this.sign, required this.nakshatra, required this.occursAt, this.fromPosition, this.toPosition, this.ruler, this.division, this.title, this.description, this.astroNote, this.why,  List<String> chatQuestions = const <String>[], this.entryAt, this.exactAt, this.exitAt}): _chatQuestions = chatQuestions;
   
 
 /// Stable identifier for this event, used to address its row.
@@ -304,9 +304,17 @@ class _TransitEvent implements TransitEvent {
 @override final  String? astroNote;
 /// Structured chart connections for the detail; absent on older cards.
 @override final  TransitWhy? why;
-/// The upcoming-transit card's suggested first question, offered in the
-/// composer when the user asks about the whole transit.
-@override final  String? chatQuestion;
+/// Suggested questions in partner order; empty when none. The orbit's
+/// quick ask uses the first; the detail lets the user choose.
+ final  List<String> _chatQuestions;
+/// Suggested questions in partner order; empty when none. The orbit's
+/// quick ask uses the first; the detail lets the user choose.
+@override@JsonKey() List<String> get chatQuestions {
+  if (_chatQuestions is EqualUnmodifiableListView) return _chatQuestions;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_chatQuestions);
+}
+
 /// When the transit comes into range, in device-local time; null when
 /// the card has no entry milestone.
 @override final  DateTime? entryAt;
@@ -327,18 +335,18 @@ _$TransitEventCopyWith<_TransitEvent> get copyWith => __$TransitEventCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TransitEvent&&(identical(other.id, id) || other.id == id)&&(identical(other.planet, planet) || other.planet == planet)&&(identical(other.type, type) || other.type == type)&&(identical(other.sign, sign) || other.sign == sign)&&(identical(other.nakshatra, nakshatra) || other.nakshatra == nakshatra)&&(identical(other.occursAt, occursAt) || other.occursAt == occursAt)&&(identical(other.fromPosition, fromPosition) || other.fromPosition == fromPosition)&&(identical(other.toPosition, toPosition) || other.toPosition == toPosition)&&(identical(other.ruler, ruler) || other.ruler == ruler)&&(identical(other.division, division) || other.division == division)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.astroNote, astroNote) || other.astroNote == astroNote)&&(identical(other.why, why) || other.why == why)&&(identical(other.chatQuestion, chatQuestion) || other.chatQuestion == chatQuestion)&&(identical(other.entryAt, entryAt) || other.entryAt == entryAt)&&(identical(other.exactAt, exactAt) || other.exactAt == exactAt)&&(identical(other.exitAt, exitAt) || other.exitAt == exitAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TransitEvent&&(identical(other.id, id) || other.id == id)&&(identical(other.planet, planet) || other.planet == planet)&&(identical(other.type, type) || other.type == type)&&(identical(other.sign, sign) || other.sign == sign)&&(identical(other.nakshatra, nakshatra) || other.nakshatra == nakshatra)&&(identical(other.occursAt, occursAt) || other.occursAt == occursAt)&&(identical(other.fromPosition, fromPosition) || other.fromPosition == fromPosition)&&(identical(other.toPosition, toPosition) || other.toPosition == toPosition)&&(identical(other.ruler, ruler) || other.ruler == ruler)&&(identical(other.division, division) || other.division == division)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.astroNote, astroNote) || other.astroNote == astroNote)&&(identical(other.why, why) || other.why == why)&&const DeepCollectionEquality().equals(other.chatQuestions, _chatQuestions)&&(identical(other.entryAt, entryAt) || other.entryAt == entryAt)&&(identical(other.exactAt, exactAt) || other.exactAt == exactAt)&&(identical(other.exitAt, exitAt) || other.exitAt == exitAt));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,planet,type,sign,nakshatra,occursAt,fromPosition,toPosition,ruler,division,title,description,astroNote,why,chatQuestion,entryAt,exactAt,exitAt);
+    return Object.hash(runtimeType,id,planet,type,sign,nakshatra,occursAt,fromPosition,toPosition,ruler,division,title,description,astroNote,why,const DeepCollectionEquality().hash(_chatQuestions),entryAt,exactAt,exitAt);
 }
 
 @override
 String toString() {
-    return 'TransitEvent(id: $id, planet: $planet, type: $type, sign: $sign, nakshatra: $nakshatra, occursAt: $occursAt, fromPosition: $fromPosition, toPosition: $toPosition, ruler: $ruler, division: $division, title: $title, description: $description, astroNote: $astroNote, why: $why, chatQuestion: $chatQuestion, entryAt: $entryAt, exactAt: $exactAt, exitAt: $exitAt)';
+    return 'TransitEvent(id: $id, planet: $planet, type: $type, sign: $sign, nakshatra: $nakshatra, occursAt: $occursAt, fromPosition: $fromPosition, toPosition: $toPosition, ruler: $ruler, division: $division, title: $title, description: $description, astroNote: $astroNote, why: $why, chatQuestions: $chatQuestions, entryAt: $entryAt, exactAt: $exactAt, exitAt: $exitAt)';
 }
 
 
@@ -349,7 +357,7 @@ abstract mixin class _$TransitEventCopyWith<$Res> implements $TransitEventCopyWi
   factory _$TransitEventCopyWith(_TransitEvent value, $Res Function(_TransitEvent) _then) = __$TransitEventCopyWithImpl;
 @override @useResult
 $Res call({
- String id, AstrologyPlanet planet, TransitEventType type, ZodiacSign sign, String nakshatra, DateTime occursAt, String? fromPosition, String? toPosition, AstrologyPlanet? ruler, int? division, String? title, String? description, String? astroNote, TransitWhy? why, String? chatQuestion, DateTime? entryAt, DateTime? exactAt, DateTime? exitAt
+ String id, AstrologyPlanet planet, TransitEventType type, ZodiacSign sign, String nakshatra, DateTime occursAt, String? fromPosition, String? toPosition, AstrologyPlanet? ruler, int? division, String? title, String? description, String? astroNote, TransitWhy? why, List<String> chatQuestions, DateTime? entryAt, DateTime? exactAt, DateTime? exitAt
 });
 
 
@@ -366,7 +374,7 @@ class __$TransitEventCopyWithImpl<$Res>
 
 /// Create a copy of TransitEvent
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? planet = null,Object? type = null,Object? sign = null,Object? nakshatra = null,Object? occursAt = null,Object? fromPosition = freezed,Object? toPosition = freezed,Object? ruler = freezed,Object? division = freezed,Object? title = freezed,Object? description = freezed,Object? astroNote = freezed,Object? why = freezed,Object? chatQuestion = freezed,Object? entryAt = freezed,Object? exactAt = freezed,Object? exitAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? planet = null,Object? type = null,Object? sign = null,Object? nakshatra = null,Object? occursAt = null,Object? fromPosition = freezed,Object? toPosition = freezed,Object? ruler = freezed,Object? division = freezed,Object? title = freezed,Object? description = freezed,Object? astroNote = freezed,Object? why = freezed,Object? chatQuestions = null,Object? entryAt = freezed,Object? exactAt = freezed,Object? exitAt = freezed,}) {
   return _then(_TransitEvent(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,planet: null == planet ? _self.planet : planet // ignore: cast_nullable_to_non_nullable
@@ -382,8 +390,8 @@ as int?,title: freezed == title ? _self.title : title // ignore: cast_nullable_t
 as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,astroNote: freezed == astroNote ? _self.astroNote : astroNote // ignore: cast_nullable_to_non_nullable
 as String?,why: freezed == why ? _self.why : why // ignore: cast_nullable_to_non_nullable
-as TransitWhy?,chatQuestion: freezed == chatQuestion ? _self.chatQuestion : chatQuestion // ignore: cast_nullable_to_non_nullable
-as String?,entryAt: freezed == entryAt ? _self.entryAt : entryAt // ignore: cast_nullable_to_non_nullable
+as TransitWhy?,chatQuestions: null == chatQuestions ? _self._chatQuestions : chatQuestions // ignore: cast_nullable_to_non_nullable
+as List<String>,entryAt: freezed == entryAt ? _self.entryAt : entryAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,exactAt: freezed == exactAt ? _self.exactAt : exactAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,exitAt: freezed == exitAt ? _self.exitAt : exitAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,

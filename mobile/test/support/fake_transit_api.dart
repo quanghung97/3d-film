@@ -79,7 +79,7 @@ class FakeTransitApi implements TransitApi {
     String astroNote =
         'Saturn transits your 12th house in Pisces during your Moon–Saturn '
         'period.',
-    String chatQuestion = 'What should I let go of this season?',
+    List<String> chatQuestions = const ['What should I let go of this season?'],
     String sortAtUtc = '2026-11-27T07:00:00.000Z',
     String? entryAtUtc = '2026-11-20T00:00:00.000Z',
     String? exactAtUtc = '2026-11-27T07:00:00.000Z',
@@ -94,7 +94,7 @@ class FakeTransitApi implements TransitApi {
     'title': title,
     'narrative': narrative,
     'astroNote': astroNote,
-    'chatQuestion': chatQuestion,
+    'chatQuestions': chatQuestions,
     'highlighted': false,
     'resonance': 'indirect',
     'sortAtUtc': sortAtUtc,

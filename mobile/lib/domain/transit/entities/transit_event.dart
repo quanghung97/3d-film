@@ -98,9 +98,9 @@ abstract class TransitEvent with _$TransitEvent {
     /// Structured chart connections for the detail; absent on older cards.
     TransitWhy? why,
 
-    /// The upcoming-transit card's suggested first question, offered in the
-    /// composer when the user asks about the whole transit.
-    String? chatQuestion,
+    /// Suggested questions in partner order; empty when none. The orbit's
+    /// quick ask uses the first; the detail lets the user choose.
+    @Default(<String>[]) List<String> chatQuestions,
 
     /// When the transit comes into range, in device-local time; null when
     /// the card has no entry milestone.

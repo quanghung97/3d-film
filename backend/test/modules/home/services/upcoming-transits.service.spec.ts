@@ -15,7 +15,7 @@ import { User } from '@/modules/users/entities/user.entity';
 
 const AS_OF = '2026-10-04T00:00:00.000Z';
 
-/** A partner card as `public-vedic-sdk@0.1.3` maps it off the wire. */
+/** A partner card as `public-vedic-sdk@0.2.0` maps it off the wire. */
 function makeCard(overrides: Record<string, unknown> = {}) {
   return {
     id: 'card-mars-leo',
@@ -50,7 +50,10 @@ function makeCard(overrides: Record<string, unknown> = {}) {
       exitAtLocal: '2026-11-20T15:00:00+07:00',
       earlierMilestoneMissing: false,
     },
-    chatQuestion: 'How can I use this drive well?',
+    chatQuestions: [
+      'How can I use this drive well?',
+      'What should I focus on?',
+    ],
     astroNote: 'Mars transits your 5th house during your Mars period.',
     ...overrides,
   };
@@ -105,6 +108,30 @@ async function setup({
 }
 
 describe('UpcomingTransitsService.getUpcoming', () => {
+  it.each([
+    {
+      chatQuestions: [
+        'How can I use this drive well?',
+        'What should I focus on?',
+      ],
+    },
+    { chatQuestions: [] },
+  ])(
+    'preserves the partner question list $chatQuestions',
+    async ({ chatQuestions }) => {
+      const { service } = await setup({
+        upcomingTransits: jest
+          .fn()
+          .mockResolvedValue(page([makeCard({ chatQuestions })])),
+      });
+
+      const res = await service.getUpcoming('u1');
+
+      expect(res.cards[0].chatQuestions).toEqual(chatQuestions);
+      expect(res.cards[0]).not.toHaveProperty('chatQuestion');
+    },
+  );
+
   it('returns an empty result without calling the partner when the user has no birth data', async () => {
     const { service, vedic } = await setup({ birth: null });
 
@@ -172,7 +199,10 @@ describe('UpcomingTransitsService.getUpcoming', () => {
           title: 'Mars enters Leo',
           narrative: 'Drive gathers around your creative life.',
           astroNote: 'Mars transits your 5th house during your Mars period.',
-          chatQuestion: 'How can I use this drive well?',
+          chatQuestions: [
+            'How can I use this drive well?',
+            'What should I focus on?',
+          ],
           highlighted: true,
           resonance: 'direct',
           why: makeCard().why,

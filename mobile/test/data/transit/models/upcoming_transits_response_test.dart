@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/data/transit/models/local/upcoming_transit_cache_record.dart';
 import 'package:lifelight/data/transit/models/responses/upcoming_transits_response.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
@@ -12,6 +13,36 @@ import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import '../../../support/fake_transit_api.dart';
 
 void main() {
+  test('missing and empty question lists decode as no suggestions', () {
+    for (final card in [
+      FakeTransitApi.upcomingCardJson(chatQuestions: []),
+      FakeTransitApi.upcomingCardJson()..remove('chatQuestions'),
+    ]) {
+      final response = UpcomingTransitsResponse.fromJson({
+        'cards': [card],
+      });
+      expect(response.toEntities().single.chatQuestions, isEmpty);
+    }
+  });
+
+  test('retains every suggested question in the wire response and cache', () {
+    final questions = ['What should I focus on?', 'How can I prepare?'];
+    final card = FakeTransitApi.upcomingCardJson()
+      ..['chatQuestions'] = questions;
+    final response = UpcomingTransitsResponse.fromJson({
+      'cards': [card],
+    });
+    final encoded =
+        jsonDecode(jsonEncode(response.toJson())) as Map<String, dynamic>;
+    final encodedCard =
+        (encoded['cards'] as List<dynamic>).single as Map<String, dynamic>;
+    expect(encodedCard['chatQuestions'], questions);
+    expect(
+      response.toEntities().single.toCacheRecord().toJson()['chatQuestions'],
+      questions,
+    );
+  });
+
   List<TransitEvent> map(List<Map<String, dynamic>> cards) =>
       UpcomingTransitsResponse.fromJson(
         FakeTransitApi.upcomingTransitsPayload(cards: cards),
@@ -32,7 +63,7 @@ void main() {
       'Saturn transits your 12th house in Pisces during your Moon–Saturn '
       'period.',
     );
-    expect(transit.chatQuestion, 'What should I let go of this season?');
+    expect(transit.chatQuestions, ['What should I let go of this season?']);
     expect(transit.occursAt, DateTime.utc(2026, 11, 27, 7).toLocal());
     expect(transit.occursAt.isUtc, isFalse);
     expect(transit.entryAt, DateTime.utc(2026, 11, 20).toLocal());
@@ -216,11 +247,11 @@ void main() {
 
   test('treats text the partner has none of as absent', () {
     final transit = map([
-      FakeTransitApi.upcomingCardJson(astroNote: '', chatQuestion: '  '),
+      FakeTransitApi.upcomingCardJson(astroNote: '', chatQuestions: ['  ']),
     ]).single;
 
     expect(transit.astroNote, isNull);
-    expect(transit.chatQuestion, isNull);
+    expect(transit.chatQuestions, isEmpty);
   });
 
   test('an unrecognised sign decodes without failing the list', () {

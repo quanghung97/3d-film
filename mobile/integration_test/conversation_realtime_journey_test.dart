@@ -353,7 +353,16 @@ void main() {
       if (viaDetail) {
         await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(event.id)));
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(HomeKey.transitOrbitDetailAsk));
+        await tester.ensureVisible(
+          find.byKey(
+            HomeKey.transitOrbitDetailSuggestion(event.chatQuestions.last),
+          ),
+        );
+        await tester.tap(
+          find.byKey(
+            HomeKey.transitOrbitDetailSuggestion(event.chatQuestions.last),
+          ),
+        );
       } else {
         await tester.tap(find.byKey(HomeKey.transitOrbitAsk(event.id)));
       }
@@ -367,7 +376,7 @@ void main() {
             .widget<TextField>(find.byKey(ConversationComposeKey.questionField))
             .controller
             ?.text,
-        event.chatQuestion,
+        viaDetail ? event.chatQuestions.last : event.chatQuestions.first,
       );
       expect(repository.createdInputs, isEmpty);
 
@@ -375,7 +384,10 @@ void main() {
       await _pumpUntil(tester, () => repository.createdInputs.isNotEmpty);
 
       final input = repository.createdInputs.single;
-      expect(input.message, event.chatQuestion);
+      expect(
+        input.message,
+        viaDetail ? event.chatQuestions.last : event.chatQuestions.first,
+      );
       expect(input.quote, isNull);
       expect(input.transit?.eventId, event.id);
       expect(input.transit?.astroNote, event.astroNote);

@@ -67,7 +67,7 @@ once by an admin on the main backend, independent of lifelight's own end-user
 
 | Surface | Result | Notes |
 |---|---|---|
-| Dependency declared | ✅ | `public-vedic-sdk` pinned in [`package.json`](../package.json) to `git+ssh://…public-vedic-sdk.git#v0.1.0`, resolved to commit `1e56ca8c...c04e49` in `package-lock.json`. |
+| Dependency declared | ✅ | `public-vedic-sdk` pinned in [`package.json`](../package.json) to npm version `0.2.0`, with matching resolution and integrity in `package-lock.json`. Upcoming-transit cards expose `chatQuestions: string[]` instead of `chatQuestion`. |
 | Installed vs. source drift | ✅ up to date | `node_modules/public-vedic-sdk/{dist,proto}` diffed **byte-identical** against the current `core-vedic/sdk/{dist,proto}` HEAD. Only the README differs (package-name text, expected — see next row). |
 | **Import name mismatch** | ⚠️ must know | The SDK's own README (and every code example in it) imports from **`@hungtq/vedic-sdk`** — that's the source repo's internal name. The bitbucket mirror we depend on republishes it as **`public-vedic-sdk`**, which is also the key npm installs it under. **In lifelight/backend, always `import { JyotishClient } from 'public-vedic-sdk'`**, not `@hungtq/vedic-sdk` — copying an example verbatim from the SDK README will fail to resolve. |
 | Node.js | ✅ | SDK requires Node 18+; lifelight/backend runs Node 24. |

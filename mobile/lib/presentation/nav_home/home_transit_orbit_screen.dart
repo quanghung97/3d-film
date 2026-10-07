@@ -48,8 +48,13 @@ class HomeTransitOrbitScreen extends StatelessWidget {
   /// the user asks about a passage of it. Asking about the whole transit
   /// opens the composer on the card's suggested question; a quoted passage
   /// is itself the question's subject, so it opens blank.
-  void _ask(BuildContext context, TransitEvent event, {String? quote}) {
-    final suggestion = event.chatQuestion;
+  void _ask(
+    BuildContext context,
+    TransitEvent event, {
+    String? quote,
+    String? question,
+  }) {
+    final suggestion = question ?? event.chatQuestions.firstOrNull;
     context.push<void>(
       Routes.conversationDraft,
       extra: ConversationDraftArgs(
@@ -98,7 +103,7 @@ class HomeTransitOrbitScreen extends StatelessWidget {
             _ => const <TransitEvent>[],
           },
         ),
-        onAsk: () => _ask(context, current()),
+        onAsk: (question) => _ask(context, current(), question: question),
         onAskAboutSelection: (selection) =>
             _ask(context, current(), quote: selection),
       ),

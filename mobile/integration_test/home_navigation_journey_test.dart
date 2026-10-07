@@ -182,7 +182,20 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(HomeKey.transitOrbitDetailCountdown), findsOneWidget);
-    expect(find.byKey(HomeKey.transitOrbitDetailAsk), findsOneWidget);
+    for (final question in section.chatQuestions) {
+      expect(
+        find.byKey(HomeKey.transitOrbitDetailSuggestion(question)),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(HomeKey.transitOrbitDetailSuggestionText(question)),
+            )
+            .data,
+        question,
+      );
+    }
 
     // Selecting a word of the reading offers the transit's own toolbar.
     final reading = find.byKey(HomeKey.transitOrbitDetailDescription);
