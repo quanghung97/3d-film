@@ -182,6 +182,82 @@ describe('Life Map — interpretations (e2e, F05)', () => {
     expect(cached.body.data.content).toBe(res.body.data.content);
   });
 
+  it('unscoped REST/SSE appends expired readings and retains encrypted history', async () => {
+    entitlementMock.getTier.mockImplementation(() => Promise.resolve('pro'));
+    const em = orm.em.fork();
+    const expiredAt = new Date(Date.now() - 366 * 24 * 60 * 60 * 1000);
+    const old = em.create(
+      Interpretation,
+      {
+        userId: seededUserIds[0],
+        domain: 'summary',
+        timeScope: 'all_time',
+        scopeDate: new Date(expiredAt.toISOString().slice(0, 10)),
+        generatedAt: expiredAt,
+        mode: 'vedic',
+        interpretationStyle: 'beginner_friendly',
+        interpretationLength: 'brief',
+        personaId: 'digital-soulmate',
+        language: 'en',
+        content: 'retained old reading',
+        sourceCycle: null,
+      },
+      { partial: true },
+    );
+    em.persist(old);
+    await em.flush();
+    const oldId = old.id;
+    grpcMock.deepDive.mockReturnValue(
+      asyncGen([{ kind: 'text_delta', event: { content: 'renewed summary' } }]),
+    );
+    const callsBefore = grpcMock.deepDive.mock.calls.length;
+    const response = await request(app.getHttpServer())
+      .get('/api/v1/interpretations?domain=summary&personaId=digital-soulmate')
+      .set('Authorization', `Bearer ${tokens.main}`)
+      .expect(200);
+    expect(response.body.data.timeScope).toBe('all_time');
+    expect(response.body.data.content).toBe('renewed summary');
+
+    const stream = await request(app.getHttpServer())
+      .get(
+        '/api/v1/interpretations/stream?domain=summary&personaId=digital-soulmate',
+      )
+      .set('Authorization', `Bearer ${tokens.main}`)
+      .expect(200);
+    expect(stream.text).toContain('"kind":"done"');
+    expect(stream.text).toContain('"timeScope":"all_time"');
+    expect(stream.text).toContain('renewed summary');
+    expect(grpcMock.deepDive.mock.calls.length).toBe(callsBefore + 1);
+
+    const rows = await orm.em.fork().find(
+      Interpretation,
+      {
+        userId: seededUserIds[0],
+        domain: 'summary',
+        timeScope: 'all_time',
+      },
+      {
+        limit: 3,
+        orderBy: { scopeDate: 'DESC', generatedAt: 'DESC', id: 'DESC' },
+      },
+    );
+    expect(rows).toHaveLength(2);
+    expect(rows[0].id).not.toBe(oldId);
+    expect(rows[0].scopeDate.toISOString().slice(0, 10)).toBe(
+      rows[0].generatedAt.toISOString().slice(0, 10),
+    );
+    expect(rows[1].id).toBe(oldId);
+    expect(rows[1].content).toBe('retained old reading');
+    expect(rows[1].generatedAt).toEqual(expiredAt);
+    const history = await request(app.getHttpServer())
+      .get('/api/v1/interpretations/history?domain=summary')
+      .set('Authorization', `Bearer ${tokens.main}`)
+      .expect(200);
+    expect(history.body.data.map((row) => row.id)).toEqual(
+      expect.arrayContaining([oldId, rows[0].id]),
+    );
+  });
+
   it('GET /api/v1/interpretations (journal-mode user) -> 401 AUTH-003', async () => {
     entitlementMock.getTier.mockImplementation(() => Promise.resolve('pro'));
     const res = await request(app.getHttpServer())

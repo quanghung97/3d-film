@@ -56,9 +56,12 @@ describe('HomeController', () => {
       const expected = { cards: [], asOf: 't', empty: true };
       homeService.getUpcomingTransits.mockResolvedValue(expected);
 
-      const result = await controller.getUpcomingTransits('u1');
+      const result = await controller.getUpcomingTransits('u1', {});
 
-      expect(homeService.getUpcomingTransits).toHaveBeenCalledWith('u1');
+      expect(homeService.getUpcomingTransits).toHaveBeenCalledWith(
+        'u1',
+        undefined,
+      );
       expect(result).toBe(expected);
     });
   });

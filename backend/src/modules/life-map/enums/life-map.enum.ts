@@ -11,6 +11,8 @@ export enum InterpretationDomain {
 
 /** Time horizon a cached interpretation covers (REQ-INTP-003). */
 export enum TimeScope {
+  /** Internal unscoped reading; HTTP clients omit both scope and date. */
+  ALL_TIME = 'all_time',
   DAY = 'day',
   WEEK = 'week',
   MONTH = 'month',

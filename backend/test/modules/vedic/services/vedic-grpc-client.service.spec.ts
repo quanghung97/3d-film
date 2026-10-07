@@ -204,6 +204,7 @@ describe('VedicGrpcClient', () => {
       horizonDays: 90 as const,
       mode: 'western' as const,
       currentTimezone: 'Asia/Ho_Chi_Minh',
+      language: 'vi',
       cursor: 'cursor-1',
     };
     const out = await service.upcomingTransits(req);

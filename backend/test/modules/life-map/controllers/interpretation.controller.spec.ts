@@ -1,6 +1,8 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
+import { ValidationPipe } from '@nestjs/common';
+import request from 'supertest';
 
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import { InterpretationController } from '@/modules/life-map/controllers/interpretation.controller';
@@ -14,6 +16,7 @@ import {
 describe('InterpretationController', () => {
   let controller: InterpretationController;
   let service: any;
+  let moduleRef: any;
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -29,7 +32,7 @@ describe('InterpretationController', () => {
       }),
     };
 
-    const moduleRef = await Test.createTestingModule({
+    moduleRef = await Test.createTestingModule({
       controllers: [InterpretationController],
       providers: [{ provide: LifeMapService, useValue: service }],
     })
@@ -40,12 +43,12 @@ describe('InterpretationController', () => {
     controller = moduleRef.get(InterpretationController);
   });
 
-  it('resolves defaults (summary/week/today) when query is empty', async () => {
+  it('preserves scope/date omission for the all-time service default', async () => {
     const res = await controller.getInterpretation('u1', {});
     const args = service.getOrGenerate.mock.calls[0][1];
     expect(args.domain).toBe(InterpretationDomain.SUMMARY);
-    expect(args.scope).toBe(TimeScope.WEEK);
-    expect(args.date).toBeInstanceOf(Date);
+    expect(args.scope).toBeUndefined();
+    expect(args.date).toBeUndefined();
     expect(service.getOrGenerate).toHaveBeenCalledWith('u1', args);
     // DTO mapped from the entity.
     expect(res).toEqual({
@@ -70,6 +73,79 @@ describe('InterpretationController', () => {
     expect(args.scope).toBe(TimeScope.MONTH);
     expect(args.date.toISOString().slice(0, 10)).toBe('2026-08-22');
     expect(service.getOrGenerate).toHaveBeenCalledWith('u1', args);
+  });
+
+  describe('REST/SSE HTTP omission and scoped validation', () => {
+    let app: any;
+    beforeEach(async () => {
+      app = moduleRef.createNestApplication();
+      app.useGlobalPipes(
+        new ValidationPipe({
+          whitelist: true,
+          transform: true,
+          forbidNonWhitelisted: true,
+        }),
+      );
+      await app.init();
+    });
+    afterEach(async () => app.close());
+
+    it.each(['', '/stream'])(
+      'preserves omission over %s HTTP',
+      async (route) => {
+        await request(app.getHttpServer())
+          .get(
+            `/interpretations${route}?domain=health&personaId=digital-soulmate`,
+          )
+          .expect(200);
+        const args = service.getOrGenerate.mock.calls[0][1];
+        expect(args.domain).toBe(InterpretationDomain.HEALTH);
+        expect(args.scope).toBeUndefined();
+        expect(args.date).toBeUndefined();
+      },
+    );
+
+    it.each(['', '/stream'])(
+      'rejects internal all_time and malformed scoped inputs over %s',
+      async (route) => {
+        for (const query of [
+          'scope=all_time',
+          'scope=invalid',
+          'date=invalid',
+        ]) {
+          await request(app.getHttpServer())
+            .get(`/interpretations${route}?personaId=digital-soulmate&${query}`)
+            .expect(400);
+        }
+        expect(service.getOrGenerate).not.toHaveBeenCalled();
+      },
+    );
+
+    it.each(['', '/stream'])(
+      'passes partial and explicit legacy axes unchanged over %s',
+      async (route) => {
+        for (const query of [
+          'scope=day',
+          'date=2026-08-22',
+          'scope=month&date=2026-08-22',
+        ]) {
+          await request(app.getHttpServer())
+            .get(`/interpretations${route}?personaId=digital-soulmate&${query}`)
+            .expect(200);
+          const args = service.getOrGenerate.mock.calls.at(-1)[1];
+          expect(args.scope).toBe(
+            query.includes('scope=day')
+              ? 'day'
+              : query.includes('scope=month')
+                ? 'month'
+                : undefined,
+          );
+          expect(args.date).toEqual(
+            query.includes('date=') ? new Date('2026-08-22') : undefined,
+          );
+        }
+      },
+    );
   });
 
   it('streams text deltas before the terminal interpretation', async () => {

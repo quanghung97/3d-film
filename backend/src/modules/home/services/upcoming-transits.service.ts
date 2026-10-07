@@ -9,6 +9,7 @@ import type {
 } from 'public-vedic-sdk';
 
 import { AppException } from '@common/exceptions';
+import { Language } from '@common/enums';
 import { VedicGrpcClient } from '@/modules/vedic/services/vedic-grpc-client.service';
 import { ConversationMode } from '@/modules/conversation/enums';
 import { User } from '@/modules/users/entities/user.entity';
@@ -42,7 +43,10 @@ export class UpcomingTransitsService {
     private readonly logger: PinoLogger,
   ) {}
 
-  async getUpcoming(userId: string): Promise<UpcomingTransitsResponseDto> {
+  async getUpcoming(
+    userId: string,
+    language?: Language,
+  ): Promise<UpcomingTransitsResponseDto> {
     const birth = await this.em.findOne(
       BirthData,
       { ownerUserId: userId },
@@ -61,6 +65,9 @@ export class UpcomingTransitsService {
       horizonDays: UPCOMING_TRANSITS_HORIZON_DAYS,
       mode: user?.conversationMode ?? ConversationMode.WESTERN,
       currentTimezone: user?.timezone ?? 'UTC',
+      language:
+        language ??
+        (user?.language === Language.VI ? Language.VI : Language.EN),
     };
 
     let page = await this.readFirstPage(request);

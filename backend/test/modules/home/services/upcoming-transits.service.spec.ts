@@ -15,7 +15,7 @@ import { User } from '@/modules/users/entities/user.entity';
 
 const AS_OF = '2026-10-04T00:00:00.000Z';
 
-/** A partner card as `public-vedic-sdk@0.2.2` maps it off the wire. */
+/** A partner card as `public-vedic-sdk@0.2.3` maps it off the wire. */
 function makeCard(overrides: Record<string, unknown> = {}) {
   return {
     id: 'card-mars-leo',
@@ -109,6 +109,57 @@ async function setup({
 }
 
 describe('UpcomingTransitsService.getUpcoming', () => {
+  it.each([
+    ['vi', 'en', 'vi'],
+    ['en', 'vi', 'en'],
+    [undefined, 'vi', 'vi'],
+    [undefined, 'en', 'en'],
+    [undefined, undefined, 'en'],
+    [undefined, 'fr', 'en'],
+  ])(
+    'uses request language %s before profile language %s, resolving to %s',
+    async (language, profileLanguage, expected) => {
+      const { service, vedic } = await setup({
+        user: { id: 'u1', language: profileLanguage },
+      });
+
+      await service.getUpcoming('u1', language);
+
+      expect(vedic.upcomingTransits).toHaveBeenCalledWith(
+        expect.objectContaining({ language: expected }),
+      );
+    },
+  );
+
+  it('passes Vietnamese partner copy through without translating structured facts', async () => {
+    const copy = {
+      title: 'Sao Hỏa đi vào Sư Tử',
+      narrative: 'Động lực sáng tạo của bạn đang tăng lên.',
+      astroNote: 'Sao Hỏa đi qua nhà 5 của bạn.',
+      chatQuestions: [
+        'Tôi nên tập trung vào điều gì?',
+        'Làm sao dùng động lực này?',
+      ],
+    };
+    const card = makeCard(copy);
+    const { service } = await setup({
+      upcomingTransits: jest.fn().mockResolvedValue(page([card])),
+    });
+
+    const res = await service.getUpcoming('u1', 'vi');
+
+    expect(res.cards[0]).toEqual(
+      expect.objectContaining({
+        ...copy,
+        planet: 'Mars',
+        sign: 'Leo',
+        why: card.why,
+        timing: card.timing,
+        sortAtUtc: card.sortAtUtc,
+      }),
+    );
+  });
+
   it.each(['just_happened', 'ongoing', 'future'])(
     'preserves the partner timing %s',
     async (timing) => {
@@ -185,6 +236,7 @@ describe('UpcomingTransitsService.getUpcoming', () => {
       horizonDays: 90,
       mode: 'vedic',
       currentTimezone: 'Asia/Ho_Chi_Minh',
+      language: 'en',
     });
   });
 
@@ -383,13 +435,18 @@ describe('UpcomingTransitsService.getUpcoming', () => {
       .mockResolvedValueOnce(page(cardsNumbered(2, 4), ''));
     const { service } = await setup({ upcomingTransits });
 
-    const res = await service.getUpcoming('u1');
+    const res = await service.getUpcoming('u1', 'vi');
 
     expect(upcomingTransits).toHaveBeenCalledTimes(3);
     const [first, second, third] = upcomingTransits.mock.calls.map(
       ([request]) => request,
     );
+    expect(first.language).toBe('vi');
+    expect(second.language).toBe('vi');
+    expect(third.language).toBe('vi');
     expect(first.cursor).toBeUndefined();
+    expect(second).not.toBe(first);
+    expect(third).not.toBe(first);
     expect(second.cursor).toBe('cursor-2');
     expect(third.cursor).toBe('cursor-3');
     const bound = ({ cursor: _cursor, ...rest }) => rest;

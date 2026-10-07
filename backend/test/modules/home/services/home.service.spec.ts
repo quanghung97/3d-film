@@ -40,8 +40,16 @@ describe('HomeService.getHero', () => {
 
     const res = await service.getUpcomingTransits('u1');
 
-    expect(upcomingTransits.getUpcoming).toHaveBeenCalledWith('u1');
+    expect(upcomingTransits.getUpcoming).toHaveBeenCalledWith('u1', undefined);
     expect(res).toEqual({ cards: [], asOf: 't', empty: true });
+  });
+
+  it('forwards the explicit app language to the upcoming-transits reader', async () => {
+    await setup(makeUser({ language: 'en' }));
+
+    await service.getUpcomingTransits('u1', 'vi');
+
+    expect(upcomingTransits.getUpcoming).toHaveBeenCalledWith('u1', 'vi');
   });
 
   async function setup(user: any, entitlementTier = 'free') {

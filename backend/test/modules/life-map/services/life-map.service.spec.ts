@@ -764,7 +764,7 @@ describe('LifeMapService', () => {
   });
 
   describe('getOrGenerate — #19 scope-start cache-key normalization (MONTH/YEAR)', () => {
-    it('MONTH scope normalizes the cache key + prompt context to the first of the month', async () => {
+    it('MONTH scope normalizes the cache key to the first of the month without a prose prefix', async () => {
       entitlement.getTier.mockResolvedValue('pro');
       em.findOne.mockImplementation((entity: any) => {
         if (entity === User)
@@ -787,10 +787,10 @@ describe('LifeMapService', () => {
       });
 
       expect(res.scopeDate).toEqual(new Date('2026-08-01T00:00:00.000Z'));
-      expect(res.content).toContain('bắt đầu từ 2026-08-01');
+      expect(res.content).toBe('hi');
     });
 
-    it('YEAR scope normalizes the cache key + prompt context to the first of the year', async () => {
+    it('YEAR scope normalizes the cache key to the first of the year without a prose prefix', async () => {
       entitlement.getTier.mockResolvedValue('pro');
       em.findOne.mockImplementation((entity: any) => {
         if (entity === User)
@@ -813,7 +813,291 @@ describe('LifeMapService', () => {
       });
 
       expect(res.scopeDate).toEqual(new Date('2026-01-01T00:00:00.000Z'));
-      expect(res.content).toContain('bắt đầu từ 2026-01-01');
+      expect(res.content).toBe('hi');
+    });
+  });
+
+  describe('getOrGenerate — all-time annual cache', () => {
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    let rows: any[];
+    let profile: User;
+    const args = { domain: InterpretationDomain.SUMMARY };
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date('2026-12-31T23:30:00.000Z'));
+      entitlement.getTier.mockResolvedValue('pro');
+      rows = [];
+      profile = user({ timezone: 'America/Los_Angeles' });
+      em.findOne.mockImplementation((entity, where, options) => {
+        if (entity === User) return Promise.resolve(profile);
+        if (entity === UserOnboarding)
+          return Promise.resolve({
+            selectedInterest: InterpretationDomain.HEALTH,
+          });
+        if (entity !== Interpretation) return Promise.resolve(null);
+        const matches = rows.filter((row) =>
+          Object.entries(where).every(([key, value]) =>
+            value instanceof Date
+              ? row[key]?.getTime() === value.getTime()
+              : row[key] === value,
+          ),
+        );
+        if (options?.orderBy) {
+          matches.sort((a, b) => {
+            for (const [key, direction] of Object.entries(options.orderBy)) {
+              if (a[key] < b[key]) return direction === 'DESC' ? 1 : -1;
+              if (a[key] > b[key]) return direction === 'DESC' ? -1 : 1;
+            }
+            return 0;
+          });
+        }
+        return Promise.resolve(matches[0] ?? null);
+      });
+      em.persist.mockImplementation((row) => rows.push(row));
+      vedic.deepDive.mockImplementation(() =>
+        deepDiveStream([
+          { kind: 'text_delta', event: { content: 'new reading' } },
+        ]),
+      );
+    });
+
+    afterEach(() => jest.useRealTimers());
+
+    function stored(overrides = {}) {
+      return {
+        id: 'old-row',
+        userId: 'u1',
+        domain: InterpretationDomain.SUMMARY,
+        timeScope: 'all_time',
+        scopeDate: new Date('2025-12-31'),
+        generatedAt: new Date(Date.now() - 365 * DAY_MS),
+        mode: 'vedic',
+        interpretationStyle: 'beginner_friendly',
+        interpretationLength: 'brief',
+        personaId: 'digital-soulmate',
+        language: 'vi',
+        content: 'old reading',
+        ...overrides,
+      };
+    }
+
+    it('expires exactly at 365 days and inserts a new ID without changing the old row', async () => {
+      const old = stored();
+      const snapshot = { ...old };
+      rows.push(old);
+      // Explicit internal all_time also ignores any supplied date as a lookup axis.
+      const result = await service.getOrGenerate('u1', {
+        ...args,
+        scope: 'all_time',
+        date: new Date('2026-12-31'),
+      });
+      expect(result.id).not.toBe(old.id);
+      expect(result.timeScope).toBe('all_time');
+      expect(result.scopeDate).toEqual(new Date('2026-12-31'));
+      expect(result.generatedAt).toEqual(new Date());
+      expect(rows).toHaveLength(2);
+      expect(old).toEqual(snapshot);
+      expect(em.nativeDelete).not.toHaveBeenCalled();
+    });
+
+    it.each([InterpretationDomain.SUMMARY, InterpretationDomain.HEALTH])(
+      'omitted scope/date reuses %s across midnight and year changes',
+      async (domain) => {
+        const first = await service.getOrGenerate('u1', { domain });
+        jest.setSystemTime(new Date('2027-01-02T01:00:00Z'));
+        const second = await service.getOrGenerate('u1', { domain });
+        expect(first.timeScope).toBe('all_time');
+        expect(first.scopeDate).toEqual(new Date('2026-12-31'));
+        expect(second).toBe(first);
+        expect(rows).toHaveLength(1);
+        expect(vedic.deepDive).toHaveBeenCalledTimes(1);
+        expect(vedic.deepDive.mock.calls[0][0]).not.toHaveProperty('scope');
+        expect(vedic.deepDive.mock.calls[0][0]).not.toHaveProperty('date');
+      },
+    );
+
+    it('is fresh one millisecond before expiry and regenerates one millisecond after', async () => {
+      const old = stored();
+      rows.push(old);
+      jest.setSystemTime(
+        new Date(old.generatedAt.getTime() + 365 * DAY_MS - 1),
+      );
+      expect(await service.getOrGenerate('u1', args)).toBe(old);
+      jest.setSystemTime(
+        new Date(old.generatedAt.getTime() + 365 * DAY_MS + 1),
+      );
+      expect((await service.getOrGenerate('u1', args)).id).not.toBe(old.id);
+      expect(vedic.deepDive).toHaveBeenCalledTimes(1);
+    });
+
+    it('selects the latest non-date identity with deterministic descending order', async () => {
+      const older = stored({ generatedAt: new Date(Date.now() - DAY_MS) });
+      const latest = stored({
+        id: 'z',
+        scopeDate: new Date('2026-12-30'),
+        generatedAt: new Date(),
+      });
+      rows.push(older, { ...latest, id: 'a' }, latest, {
+        ...latest,
+        id: 'y',
+        generatedAt: new Date(Date.now() - 1),
+      });
+      expect(await service.getOrGenerate('u1', args)).toBe(latest);
+      expect(em.findOne).toHaveBeenCalledWith(
+        Interpretation,
+        {
+          userId: 'u1',
+          domain: InterpretationDomain.SUMMARY,
+          timeScope: 'all_time',
+          mode: 'vedic',
+          interpretationStyle: 'beginner_friendly',
+          interpretationLength: 'brief',
+          personaId: 'digital-soulmate',
+          language: 'vi',
+        },
+        { orderBy: { scopeDate: 'DESC', generatedAt: 'DESC', id: 'DESC' } },
+      );
+    });
+
+    it.each([
+      ['mode', { mode: 'western' }, {}],
+      ['persona', { personaId: 'warm-friend' }, {}],
+      ['language', { language: 'en' }, {}],
+      ['domain', { domain: InterpretationDomain.HEALTH }, {}],
+      ['style', {}, { preferredInterpretationStyle: 'technical' }],
+      ['length', {}, { preferredInterpretationLength: 'deep' }],
+    ])(
+      'isolates the %s identity axis',
+      async (_axis, overrides, preferences) => {
+        rows.push(stored({ generatedAt: new Date() }));
+        Object.assign(profile, preferences);
+        const result = await service.getOrGenerate('u1', {
+          ...args,
+          ...overrides,
+        });
+        expect(result.id).not.toBe('old-row');
+        expect(vedic.deepDive).toHaveBeenCalledTimes(1);
+      },
+    );
+
+    it('isolates users and scoped rows', async () => {
+      rows.push(
+        stored({ userId: 'u2', generatedAt: new Date() }),
+        stored({ timeScope: 'day', generatedAt: new Date() }),
+      );
+      expect((await service.getOrGenerate('u1', args)).id).not.toBe('old-row');
+      expect(vedic.deepDive).toHaveBeenCalledTimes(1);
+    });
+
+    it('applies the effective free length before looking up cached content', async () => {
+      entitlement.getTier.mockResolvedValue('free');
+      profile.preferredInterpretationLength = 'deep';
+      const brief = stored({ generatedAt: new Date() });
+      rows.push(
+        stored({ interpretationLength: 'deep', generatedAt: new Date() }),
+        brief,
+      );
+      expect(await service.getOrGenerate('u1', args)).toBe(brief);
+      expect(vedic.deepDive).not.toHaveBeenCalled();
+    });
+
+    it.each(['journal', 'disallowed free domain'])(
+      'gates %s before any cache read',
+      async (gate) => {
+        rows.push(stored({ generatedAt: new Date() }));
+        if (gate === 'journal') profile.accessMode = 'journal';
+        else entitlement.getTier.mockResolvedValue('free');
+        await expect(
+          service.getOrGenerate('u1', {
+            domain:
+              gate === 'journal'
+                ? InterpretationDomain.SUMMARY
+                : InterpretationDomain.FINANCE,
+          }),
+        ).rejects.toMatchObject({ code: 'AUTH-003' });
+        expect(
+          em.findOne.mock.calls.some(([entity]) => entity === Interpretation),
+        ).toBe(false);
+        expect(vedic.deepDive).not.toHaveBeenCalled();
+      },
+    );
+
+    it('failed regeneration retains the expired row without inserting', async () => {
+      const old = stored();
+      rows.push(old);
+      vedic.deepDive.mockImplementation(() => {
+        throw new Error('engine unavailable');
+      });
+      await expect(service.getOrGenerate('u1', args)).rejects.toMatchObject({
+        code: 'AI-001',
+      });
+      expect(rows).toEqual([old]);
+      expect(em.create).not.toHaveBeenCalled();
+      expect(em.persist).not.toHaveBeenCalled();
+    });
+
+    it.each([true, false])(
+      'conflict recovery returns a winner only when fresh=%s',
+      async (fresh) => {
+        const winner = stored({
+          generatedAt: fresh ? new Date() : new Date(Date.now() - 365 * DAY_MS),
+        });
+        let lookups = 0;
+        const original = em.findOne.getMockImplementation();
+        em.findOne.mockImplementation((entity, ...rest) => {
+          if (entity === Interpretation)
+            return Promise.resolve(++lookups === 1 ? null : winner);
+          return original(entity, ...rest);
+        });
+        const conflict = new UniqueConstraintViolationException('duplicate');
+        em.flush.mockRejectedValueOnce(conflict);
+        if (fresh) expect(await service.getOrGenerate('u1', args)).toBe(winner);
+        else
+          await expect(service.getOrGenerate('u1', args)).rejects.toBe(
+            conflict,
+          );
+        const queries = em.findOne.mock.calls.filter(
+          ([entity]) => entity === Interpretation,
+        );
+        expect(queries).toHaveLength(2);
+        expect(queries[1]).toEqual(queries[0]);
+      },
+    );
+
+    it.each([
+      [{ scope: TimeScope.DAY }, TimeScope.DAY, '2026-12-31'],
+      [
+        { date: new Date('2026-08-22T12:00:00Z') },
+        TimeScope.WEEK,
+        '2026-08-17',
+      ],
+    ])(
+      'retains legacy missing-axis defaults for %s',
+      async (partial, scope, date) => {
+        const result = await service.getOrGenerate('u1', {
+          ...args,
+          ...partial,
+        });
+        expect(result.timeScope).toBe(scope);
+        expect(result.scopeDate).toEqual(new Date(date));
+      },
+    );
+
+    it('scoped daily readings keep their existing cache behavior without annual expiry', async () => {
+      const old = stored({
+        timeScope: TimeScope.DAY,
+        scopeDate: new Date('2025-12-31'),
+      });
+      rows.push(old);
+      expect(
+        await service.getOrGenerate('u1', {
+          ...args,
+          scope: TimeScope.DAY,
+          date: new Date('2025-12-31T12:00:00Z'),
+        }),
+      ).toBe(old);
+      expect(vedic.deepDive).not.toHaveBeenCalled();
     });
   });
 

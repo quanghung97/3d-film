@@ -25,7 +25,7 @@ import { InterpretationQueryDto } from '../dto/interpretation-query.dto';
 import { InterpretationDto } from '../dto/interpretation.dto';
 import { InterpretationSummaryDto } from '../dto/interpretation-summary.dto';
 import { ListInterpretationsQueryDto } from '../dto/list-interpretations-query.dto';
-import { InterpretationDomain, TimeScope, LifeMapMode } from '../enums';
+import { InterpretationDomain, LifeMapMode } from '../enums';
 import type { InterpretationStreamEventDto } from '../dto';
 
 const SSE_HEADERS = {
@@ -51,7 +51,10 @@ export class InterpretationController {
 
   @Get('stream')
   @SkipApiEnvelope()
-  @ApiOperation({ summary: 'Stream a cached-or-generated interpretation' })
+  @ApiOperation({
+    summary:
+      'Stream a cached-or-generated interpretation; omit scope/date for an all-time reading cached for 365 days',
+  })
   @ApiResponse({ status: 200, description: 'text/event-stream' })
   async streamInterpretation(
     @CurrentUserId() userId: string,
@@ -99,8 +102,8 @@ export class InterpretationController {
         userId,
         {
           domain: query.domain ?? InterpretationDomain.SUMMARY,
-          scope: query.scope ?? TimeScope.WEEK,
-          date: query.date ? new Date(query.date) : new Date(),
+          scope: query.scope,
+          date: query.date ? new Date(query.date) : undefined,
           mode: query.mode ?? LifeMapMode.VEDIC,
           personaId: query.personaId,
           language: query.language,
@@ -135,7 +138,7 @@ export class InterpretationController {
   @Get()
   @ApiOperation({
     summary:
-      'Get a cached-or-generated life-map interpretation for a domain/scope/date',
+      'Get a cached-or-generated life-map interpretation; omit scope/date for an all-time reading cached for 365 days',
   })
   @ApiResponse({
     status: 200,
@@ -149,8 +152,8 @@ export class InterpretationController {
   ): Promise<InterpretationDto> {
     const interpretation = await this.lifeMapService.getOrGenerate(userId, {
       domain: query.domain ?? InterpretationDomain.SUMMARY,
-      scope: query.scope ?? TimeScope.WEEK,
-      date: query.date ? new Date(query.date) : new Date(),
+      scope: query.scope,
+      date: query.date ? new Date(query.date) : undefined,
       mode: query.mode ?? LifeMapMode.VEDIC,
       personaId: query.personaId,
       language: query.language,

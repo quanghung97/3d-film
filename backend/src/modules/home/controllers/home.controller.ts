@@ -18,6 +18,7 @@ import {
   TransitNewsLatestResponseDto,
   LifeMapChartResponseDto,
   UpcomingTransitsResponseDto,
+  UpcomingTransitsQueryDto,
 } from '../dto';
 
 /**
@@ -114,8 +115,9 @@ export class HomeController {
   @ApiResponse({ status: 503, description: 'AI-001 — engine unavailable' })
   getUpcomingTransits(
     @CurrentUserId() userId: string,
+    @Query() query: UpcomingTransitsQueryDto,
   ): Promise<UpcomingTransitsResponseDto> {
-    return this.homeService.getUpcomingTransits(userId);
+    return this.homeService.getUpcomingTransits(userId, query.language);
   }
 
   @Get('home/tabs')

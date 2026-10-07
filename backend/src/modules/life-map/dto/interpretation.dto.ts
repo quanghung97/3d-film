@@ -10,9 +10,11 @@ export class InterpretationDto {
   @ApiProperty({ example: 'health' })
   domain!: InterpretationDomain;
 
-  @ApiProperty({ example: 'week' })
+  /** all_time when both request axes are omitted; scoped values remain unchanged. */
+  @ApiProperty({ enum: TimeScope, example: 'all_time' })
   timeScope!: TimeScope;
 
+  /** All-time: generation day in UTC, not a horizon or cache lookup date. */
   @ApiProperty({ example: '2026-08-22' })
   scopeDate!: string;
 

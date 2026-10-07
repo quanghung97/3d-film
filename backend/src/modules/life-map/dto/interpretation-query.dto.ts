@@ -47,7 +47,7 @@ export const LLM_LANGUAGE_CODES: string[] = [
   'tr',
 ];
 
-/** Query for `GET /interpretations` — domain + scope + the scope date. */
+/** REST/SSE query. Omit both scope and date for an all-time reading (365-day cache). */
 export class InterpretationQueryDto {
   @ApiPropertyOptional({
     enum: InterpretationDomain,
@@ -58,16 +58,18 @@ export class InterpretationQueryDto {
   domain?: InterpretationDomain;
 
   @ApiPropertyOptional({
-    enum: TimeScope,
-    description: 'time horizon (day|week|month|year)',
+    enum: [TimeScope.DAY, TimeScope.WEEK, TimeScope.MONTH, TimeScope.YEAR],
+    description:
+      'Scoped horizon (day|week|month|year). Omit scope and date for all-time; date alone defaults scope to week.',
   })
-  @IsEnum(TimeScope)
+  @IsIn([TimeScope.DAY, TimeScope.WEEK, TimeScope.MONTH, TimeScope.YEAR])
   @IsOptional()
   scope?: TimeScope;
 
   @ApiPropertyOptional({
     example: '2026-08-22',
-    description: 'ISO date the interpretation applies to (local to user tz)',
+    description:
+      'ISO scoped date (local to user tz); scope alone defaults date to today. Omit both axes for all-time.',
   })
   @IsDateString()
   @IsOptional()

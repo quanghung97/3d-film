@@ -11,6 +11,7 @@ import {
   type EntitlementReader,
   type EntitlementTier,
 } from '@common/security/entitlement-reader';
+import { Language } from '@common/enums';
 import { User } from '@/modules/users/entities/user.entity';
 import { UserOnboarding } from '@/modules/onboarding/entities/user-onboarding.entity';
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
@@ -112,8 +113,11 @@ export class HomeService {
   }
 
   /** The user's upcoming transits for the Home orbit (empty is OK). */
-  getUpcomingTransits(userId: string): Promise<UpcomingTransitsResponseDto> {
-    return this.upcomingTransits.getUpcoming(userId);
+  getUpcomingTransits(
+    userId: string,
+    language?: Language,
+  ): Promise<UpcomingTransitsResponseDto> {
+    return this.upcomingTransits.getUpcoming(userId, language);
   }
 
   /**

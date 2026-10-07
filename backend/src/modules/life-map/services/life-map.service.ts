@@ -36,13 +36,18 @@ import { AhaMoment } from '../entities/aha-moment.entity';
 import { InterpretationDomain, TimeScope, LifeMapMode } from '../enums';
 import { InterpretationLength } from '@/modules/onboarding/enums';
 import { InterpretationSummaryDto, ListInterpretationsQueryDto } from '../dto';
-import { DOMAIN_TOPIC_MAP, LIFE_MAP_PERSONA_ID } from '../constants';
+import {
+  ALL_TIME_CACHE_TTL_MS,
+  DOMAIN_TOPIC_MAP,
+  LIFE_MAP_PERSONA_ID,
+} from '../constants';
 
 /** Arguments for a cached-or-generated interpretation lookup. */
 export interface GetInterpretationArgs {
   domain: InterpretationDomain;
-  scope: TimeScope;
-  date: Date;
+  /** Omit both axes for all-time; a single supplied axis keeps legacy defaults. */
+  scope?: TimeScope;
+  date?: Date;
   /** Astrology-system axis; defaults to VEDIC when omitted (backward compatible). */
   mode?: LifeMapMode;
   /** Personal-agent voice; defaults to LIFE_MAP_PERSONA_ID when omitted. */
@@ -171,38 +176,49 @@ export class LifeMapService {
     // omits it (backward compatible). Normalized up-front so the cache key and
     // the engine call agree on one concrete value per request.
     const language = args.language ?? user.language;
-    // HIGH-12 + #19: normalize to the start of the requested scope's PERIOD
-    // (day/week/month/year) in the user's local timezone before using it as
-    // the cache-key axis. The controller's implicit "today" default
-    // (`new Date()`) carries millisecond precision that never repeats across
-    // calls, so comparing `args.date` as-is means the cache-hit branch below
-    // never matches for "today" — every open of the tab re-generates. For
-    // week/month/year scopes, without also normalizing to the PERIOD start
-    // (not just the day), two requests for the same week/month/year on
-    // different days would each mint a fresh cache row instead of reusing
-    // one. An explicit `?date=2026-08-22` already parses to UTC midnight and
-    // is unaffected by the day part of this normalization.
-    const scopeDate = this.normalizeToScopeStart(
-      args.date,
-      args.scope,
-      user.timezone,
-    );
-
-    // Cache hit — deterministic unique key covers
-    // (user,domain,scope,date,mode,style,length,personaId,language).
-    const cached = await this.em.findOne(Interpretation, {
+    const scope =
+      args.scope ?? (args.date == null ? TimeScope.ALL_TIME : TimeScope.WEEK);
+    const allTime = scope === TimeScope.ALL_TIME;
+    // Scoped readings retain their local period key. All-time scopeDate is
+    // generation-day metadata only and never participates in the read filter.
+    const scopedDate = allTime
+      ? undefined
+      : this.normalizeToScopeStart(
+          args.date ?? new Date(),
+          scope,
+          user.timezone,
+        );
+    const cacheIdentity = {
       userId,
       domain: args.domain,
-      timeScope: args.scope,
-      scopeDate,
+      timeScope: scope,
+      ...(scopedDate ? { scopeDate: scopedDate } : {}),
       mode,
       interpretationStyle: style,
       interpretationLength: length,
       personaId,
       language,
-    });
-    if (cached) {
-      await this.stripLegacyScopeContext(cached, language, scopeDate);
+    };
+    // findOne bounds the latest lookup to one row. The existing
+    // (userId,domain,scopeDate) index supports the equality prefix/date sort.
+    const cacheOptions = allTime
+      ? {
+          orderBy: {
+            scopeDate: 'DESC',
+            generatedAt: 'DESC',
+            id: 'DESC',
+          } as const,
+        }
+      : undefined;
+    const cached = await this.em.findOne(
+      Interpretation,
+      cacheIdentity,
+      cacheOptions,
+    );
+    if (cached && (!allTime || this.isAllTimeFresh(cached))) {
+      if (!allTime) {
+        await this.stripLegacyScopeContext(cached, language, scopedDate!);
+      }
       return cached;
     }
 
@@ -223,12 +239,17 @@ export class LifeMapService {
     );
 
     const now = new Date();
+    const scopeDate = allTime
+      ? new Date(
+          Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+        )
+      : scopedDate!;
     const interpretation = this.em.create(
       Interpretation,
       {
         userId,
         domain: args.domain,
-        timeScope: args.scope,
+        timeScope: scope,
         scopeDate,
         mode,
         interpretationStyle: style,
@@ -252,18 +273,12 @@ export class LifeMapService {
         // row; the loser hits `interpretations_unique_cache_key`. Return the
         // winner's row instead of leaking the raw MikroORM exception (mirrors
         // `CustomerChartResolverService.bootstrap()`'s pattern).
-        const existing = await this.em.findOne(Interpretation, {
-          userId,
-          domain: args.domain,
-          timeScope: args.scope,
-          scopeDate,
-          mode,
-          interpretationStyle: style,
-          interpretationLength: length,
-          personaId,
-          language,
-        });
-        if (existing) {
+        const existing = await this.em.findOne(
+          Interpretation,
+          cacheIdentity,
+          cacheOptions,
+        );
+        if (existing && (!allTime || this.isAllTimeFresh(existing))) {
           return existing;
         }
       }
@@ -417,6 +432,12 @@ export class LifeMapService {
   }
 
   // --- helpers ---------------------------------------------------------------
+
+  private isAllTimeFresh(interpretation: Interpretation): boolean {
+    return (
+      Date.now() < interpretation.generatedAt.getTime() + ALL_TIME_CACHE_TTL_MS
+    );
+  }
 
   /** Resolve the tier through the optional entitlement reader (fails safe to 'free'). */
   private async resolveTier(userId: string): Promise<EntitlementTier> {
