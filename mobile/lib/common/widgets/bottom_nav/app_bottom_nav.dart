@@ -13,7 +13,7 @@ export 'app_bottom_nav_destination.dart';
 /// Presentational only — it reports taps and leaves destination behavior to the
 /// parent screen and router.
 ///
-/// Selection is expressed purely by opacity (1.0 selected, 0.3 otherwise);
+/// Selection is expressed purely by opacity (1.0 selected, 0.55 otherwise);
 /// Figma uses one tint for both states with no pill or color change.
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({

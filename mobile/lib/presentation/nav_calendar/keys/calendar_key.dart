@@ -36,6 +36,27 @@ abstract final class CalendarKey {
       ValueKey<String>('calendar.timeWindowBadge.$id');
   static const askPriest = ValueKey<String>('calendar.askPriest');
 
+  /// The scrolling row of muhurta purpose chips.
+  static const purposeChips = ValueKey<String>('calendar.purposeChips');
+
+  /// One purpose chip, addressed by its purpose name.
+  static ValueKey<String> purposeChip(String purpose) =>
+      ValueKey<String>('calendar.purposeChip.$purpose');
+
+  /// The shimmering rows standing in for the selected purpose's hours while
+  /// they load.
+  static const muhurtaLoading = ValueKey<String>('calendar.muhurtaLoading');
+
+  /// One placeholder row in [muhurtaLoading], by its position.
+  static ValueKey<String> timeWindowPlaceholder(int index) =>
+      ValueKey<String>('calendar.timeWindowPlaceholder.$index');
+
+  /// Why the selected purpose's hours could not be shown.
+  static const muhurtaMessage = ValueKey<String>('calendar.muhurtaMessage');
+
+  /// Reads the selected purpose's hours again.
+  static const muhurtaRetry = ValueKey<String>('calendar.muhurtaRetry');
+
   /// The body under the selector for each sub-tab.
   static const personalizedView = ValueKey<String>('calendar.personalizedView');
   static const journalView = ValueKey<String>('calendar.journalView');

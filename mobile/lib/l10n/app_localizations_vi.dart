@@ -1008,6 +1008,29 @@ class AppLocalizationsVi extends AppLocalizations {
   String get calendarAskPriest => 'Hỏi The Priest';
 
   @override
+  String get calendarPurposeContract => 'Hợp đồng';
+
+  @override
+  String get calendarPurposeConstruction => 'Xây dựng';
+
+  @override
+  String get calendarPurposeBusiness => 'Kinh doanh';
+
+  @override
+  String get calendarPurposeProperty => 'Bất động sản';
+
+  @override
+  String get calendarMuhurtaLoadFailed =>
+      'Không thể tải các khung giờ của ngày này. Vui lòng thử lại.';
+
+  @override
+  String get calendarMuhurtaNoLocation =>
+      'Hãy bật định vị để tính khung giờ theo nơi bạn đang ở.';
+
+  @override
+  String get calendarMuhurtaEmpty => 'Không có khung giờ nào cho ngày này.';
+
+  @override
   String get journalWriteCta => 'Viết nhật ký';
 
   @override

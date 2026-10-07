@@ -1,0 +1,106 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/data/calendar/models/requests/muhurta_request.dart';
+import 'package:lifelight/data/calendar/models/responses/muhurta_response.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/calendar/entities/calendar_time_window.dart';
+import 'package:lifelight/domain/calendar/entities/muhurta_purpose.dart';
+
+/// Trimmed from a real `POST /calendar/muhurta` answer (purpose `Contract`).
+Map<String, dynamic> _window({
+  String start = '00:00',
+  String end = '00:15',
+  String quality = 'HighlySuitable',
+}) => {
+  'startTime': start,
+  'endTime': end,
+  'quality': quality,
+  'supportiveReasons': ['Lunar Strength: house 1 from natal Moon (favorable)'],
+  'cautionReasons': ["Day's lunar-mansion lord Mars rules a dusthana house"],
+  'infoTags': ['The Midnight Hour'],
+};
+
+void main() {
+  final day = DateTime(2026, 10, 3);
+
+  test('serializes the request with the engine purpose key and wire mode', () {
+    final json = const MuhurtaRequest(
+      date: '2026-10-03',
+      purpose: MuhurtaPurpose.construction,
+      mode: AstrologyMode.western,
+      language: 'en',
+      currentLatitude: 20.95,
+      currentLongitude: 105.76,
+    ).toJson();
+
+    expect(json, {
+      'date': '2026-10-03',
+      'purpose': 'Construction',
+      'mode': 'western',
+      'language': 'en',
+      'currentLatitude': 20.95,
+      'currentLongitude': 105.76,
+    });
+  });
+
+  test('every purpose serializes to a key the engine recognises', () {
+    expect(
+      MuhurtaPurpose.values.map(
+        (purpose) => MuhurtaRequest(
+          date: '',
+          purpose: purpose,
+          mode: AstrologyMode.vedic,
+          language: 'vi',
+          currentLatitude: 0,
+          currentLongitude: 0,
+        ).toJson()['purpose'],
+      ),
+      ['Contract', 'Construction', 'Business', 'Property'],
+    );
+  });
+
+  test('maps a window onto the day with its reasons as the description', () {
+    final windows = MuhurtaResponse.fromJson({
+      'available': true,
+      'sunriseTime': '05:48',
+      'sunsetTime': '17:43',
+      'windows': [_window(start: '10:17', end: '13:02')],
+    }).toEntities(day);
+
+    expect(windows, hasLength(1));
+    final window = windows.single;
+    expect(window.id, '10:17-13:02');
+    expect(window.start, DateTime(2026, 10, 3, 10, 17));
+    expect(window.end, DateTime(2026, 10, 3, 13, 2));
+    expect(window.polarity, CalendarWindowPolarity.lucky);
+    expect(
+      window.description,
+      'The Midnight Hour\n'
+      'Lunar Strength: house 1 from natal Moon (favorable)\n'
+      "Day's lunar-mansion lord Mars rules a dusthana house",
+    );
+  });
+
+  test('only the suitable tiers read as lucky; mixed and unknown warn', () {
+    CalendarWindowPolarity polarityOf(String quality) =>
+        MuhurtaResponse.fromJson({
+          'available': true,
+          'windows': [_window(quality: quality)],
+        }).toEntities(day).single.polarity;
+
+    expect(polarityOf('HighlySuitable'), CalendarWindowPolarity.lucky);
+    expect(polarityOf('Suitable'), CalendarWindowPolarity.lucky);
+    expect(polarityOf('Mixed'), CalendarWindowPolarity.badLuck);
+    expect(polarityOf('Caution'), CalendarWindowPolarity.badLuck);
+    expect(polarityOf('NotRecommended'), CalendarWindowPolarity.badLuck);
+    expect(polarityOf('SomethingNew'), CalendarWindowPolarity.badLuck);
+  });
+
+  test('an unavailable day has no windows', () {
+    final windows = MuhurtaResponse.fromJson({
+      'available': false,
+      'windows': [_window()],
+    }).toEntities(day);
+
+    expect(windows, isEmpty);
+  });
+}

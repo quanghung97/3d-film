@@ -1450,6 +1450,48 @@ abstract class AppLocalizations {
   /// **'Ask Priest'**
   String get calendarAskPriest;
 
+  /// Muhurta purpose chip on the Personalized Calendar: hours for signing a contract
+  ///
+  /// In en, this message translates to:
+  /// **'Contract'**
+  String get calendarPurposeContract;
+
+  /// Muhurta purpose chip: hours for starting construction
+  ///
+  /// In en, this message translates to:
+  /// **'Construction'**
+  String get calendarPurposeConstruction;
+
+  /// Muhurta purpose chip: hours for business dealings
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get calendarPurposeBusiness;
+
+  /// Muhurta purpose chip: hours for property matters
+  ///
+  /// In en, this message translates to:
+  /// **'Property'**
+  String get calendarPurposeProperty;
+
+  /// Shown in place of the Personalized Calendar's hours when loading them fails; a retry button follows
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load your hours for this day. Please try again.'**
+  String get calendarMuhurtaLoadFailed;
+
+  /// Shown in place of the Personalized Calendar's hours when neither the device location nor the birthplace is known; a retry button follows
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location so we can work out your hours where you are.'**
+  String get calendarMuhurtaNoLocation;
+
+  /// Shown when the Personalized Calendar has no hours for the chosen day and purpose
+  ///
+  /// In en, this message translates to:
+  /// **'No hours to show for this day.'**
+  String get calendarMuhurtaEmpty;
+
   /// Button under the journal entries that opens a new entry
   ///
   /// In en, this message translates to:

@@ -664,7 +664,7 @@ void main() {
         tester
             .widget<Opacity>(find.byKey(AppBottomNavKey.tabOpacity(other.name)))
             .opacity,
-        0.3,
+        0.55,
       );
     }
     expect(

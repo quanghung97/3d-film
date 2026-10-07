@@ -23,6 +23,7 @@ class AppTimePicker extends StatefulWidget {
     this.amKey,
     this.pmKey,
     this.tone = AppTimePickerTone.light,
+    this.use24Hour = false,
     super.key,
   });
 
@@ -39,6 +40,9 @@ class AppTimePicker extends StatefulWidget {
   /// Which surface this picker is drawn for; see [AppTimePickerTone].
   final AppTimePickerTone tone;
 
+  /// Shows a 0–23 hour wheel and hides the AM/PM toggle.
+  final bool use24Hour;
+
   @override
   State<AppTimePicker> createState() => _AppTimePickerState();
 }
@@ -53,7 +57,10 @@ class _AppTimePickerState extends State<AppTimePicker> {
   @override
   void initState() {
     super.initState();
-    _cubit = AppTimePickerCubit(initialTime: widget.initialTime);
+    _cubit = AppTimePickerCubit(
+      initialTime: widget.initialTime,
+      use24Hour: widget.use24Hour,
+    );
     _hourController = FixedExtentScrollController(
       initialItem: _hourWheelIndex(_cubit.state.selectedTime),
     );
@@ -105,7 +112,9 @@ class _AppTimePickerState extends State<AppTimePicker> {
                     height: 102.r,
                     child: AppDatePickerWheel(
                       controller: _hourController,
-                      values: List<int>.generate(12, (index) => index + 1),
+                      values: widget.use24Hour
+                          ? List<int>.generate(24, (index) => index)
+                          : List<int>.generate(12, (index) => index + 1),
                       selectedIndex: _hourWheelIndex(state.selectedTime),
                       tone: widget.tone,
                       selectedWidth: 43,
@@ -126,9 +135,7 @@ class _AppTimePickerState extends State<AppTimePicker> {
                 Text(
                   ':',
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    color: widget.tone.selectedValueColor(
-                      context.appColors,
-                    ),
+                    color: widget.tone.selectedValueColor(context.appColors),
                     fontSize: 20.sp,
                   ),
                 ),
@@ -155,14 +162,16 @@ class _AppTimePickerState extends State<AppTimePicker> {
                     ),
                   ),
                 ),
-                SizedBox(width: 12.r),
-                AppTimePickerPeriodToggle(
-                  selected: state.period,
-                  onChanged: _cubit.selectPeriod,
-                  amKey: widget.amKey,
-                  pmKey: widget.pmKey,
-                  tone: widget.tone,
-                ),
+                if (!widget.use24Hour) ...[
+                  SizedBox(width: 12.r),
+                  AppTimePickerPeriodToggle(
+                    selected: state.period,
+                    onChanged: _cubit.selectPeriod,
+                    amKey: widget.amKey,
+                    pmKey: widget.pmKey,
+                    tone: widget.tone,
+                  ),
+                ],
               ],
             ),
           );
@@ -178,8 +187,9 @@ class _AppTimePickerState extends State<AppTimePicker> {
     _jumpToItemIfNeeded(_minuteController, selectedTime.minute);
   }
 
-  int _hourWheelIndex(TimeOfDay time) =>
-      AppTimePickerPeriod.displayHourFor(time.hour) - 1;
+  int _hourWheelIndex(TimeOfDay time) => widget.use24Hour
+      ? time.hour
+      : AppTimePickerPeriod.displayHourFor(time.hour) - 1;
 
   void _jumpToItemIfNeeded(FixedExtentScrollController controller, int item) {
     if (controller.hasClients && controller.selectedItem != item) {

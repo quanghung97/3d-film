@@ -1383,6 +1383,34 @@
   "@calendarAskPriest": {
     "description": "Button under the Personalized Calendar that asks The Priest about the shown day"
   },
+  "calendarPurposeContract": "Contract",
+  "@calendarPurposeContract": {
+    "description": "Muhurta purpose chip on the Personalized Calendar: hours for signing a contract"
+  },
+  "calendarPurposeConstruction": "Construction",
+  "@calendarPurposeConstruction": {
+    "description": "Muhurta purpose chip: hours for starting construction"
+  },
+  "calendarPurposeBusiness": "Business",
+  "@calendarPurposeBusiness": {
+    "description": "Muhurta purpose chip: hours for business dealings"
+  },
+  "calendarPurposeProperty": "Property",
+  "@calendarPurposeProperty": {
+    "description": "Muhurta purpose chip: hours for property matters"
+  },
+  "calendarMuhurtaLoadFailed": "We couldn't load your hours for this day. Please try again.",
+  "@calendarMuhurtaLoadFailed": {
+    "description": "Shown in place of the Personalized Calendar's hours when loading them fails; a retry button follows"
+  },
+  "calendarMuhurtaNoLocation": "Turn on location so we can work out your hours where you are.",
+  "@calendarMuhurtaNoLocation": {
+    "description": "Shown in place of the Personalized Calendar's hours when neither the device location nor the birthplace is known; a retry button follows"
+  },
+  "calendarMuhurtaEmpty": "No hours to show for this day.",
+  "@calendarMuhurtaEmpty": {
+    "description": "Shown when the Personalized Calendar has no hours for the chosen day and purpose"
+  },
   "journalWriteCta": "Write your journal",
   "@journalWriteCta": {
     "description": "Button under the journal entries that opens a new entry"

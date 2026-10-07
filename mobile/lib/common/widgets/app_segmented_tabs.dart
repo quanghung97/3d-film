@@ -170,6 +170,10 @@ class _AppSegmentedTab extends StatelessWidget {
                 child: isActive
                     ? Assets.images.imageJournalButtonOrnateBg.image(
                         fit: BoxFit.fill,
+                        // The gold artwork alone leaves the white label at
+                        // 2.2:1; a 35% black scrim lifts it to WCAG AA 4.5:1.
+                        color: Colors.black.withValues(alpha: 0.35),
+                        colorBlendMode: BlendMode.srcATop,
                       )
                     : const SizedBox.shrink(),
               ),

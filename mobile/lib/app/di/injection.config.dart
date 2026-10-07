@@ -40,6 +40,9 @@ import '../../data/auth/apis/auth_api.dart' as _i555;
 import '../../data/auth/auth_session_coordinator.dart' as _i86;
 import '../../data/auth/datasources/local_auth_session_store.dart' as _i541;
 import '../../data/auth/repositories/auth_repository_impl.dart' as _i388;
+import '../../data/calendar/apis/calendar_api.dart' as _i533;
+import '../../data/calendar/repositories/calendar_repository_impl.dart'
+    as _i1047;
 import '../../data/conversation/apis/conversation_api.dart' as _i668;
 import '../../data/conversation/datasources/conversation_stream_data_source.dart'
     as _i809;
@@ -84,6 +87,7 @@ import '../../data/user/repositories/interpretation_preferences_repository_impl.
 import '../../data/user/repositories/user_repository_iml.dart' as _i677;
 import '../../domain/astrology/i_life_map_chart_repository.dart' as _i1040;
 import '../../domain/auth/i_auth_repository.dart' as _i367;
+import '../../domain/calendar/i_calendar_repository.dart' as _i422;
 import '../../domain/conversation/i_conversation_cache.dart' as _i355;
 import '../../domain/conversation/i_conversation_repository.dart' as _i130;
 import '../../domain/interpretation/i_interpretation_repository.dart' as _i261;
@@ -104,6 +108,8 @@ import '../../domain/user/i_interpretation_preferences_repository.dart'
     as _i242;
 import '../../domain/user/i_user_repository.dart' as _i553;
 import '../../presentation/login/bloc/login_bloc/login_bloc.dart' as _i507;
+import '../../presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart'
+    as _i701;
 import '../../presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart'
     as _i699;
 import '../../presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart'
@@ -272,6 +278,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i555.AuthApi>(
       () => _i555.AuthApi(gh<_i361.Dio>(instanceName: 'dio.main')),
+    );
+    gh.factory<_i533.CalendarApi>(
+      () => _i533.CalendarApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
     gh.factory<_i668.ConversationApi>(
       () => _i668.ConversationApi(gh<_i361.Dio>(instanceName: 'dio.main')),
@@ -456,6 +465,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i742.AddressSearchBloc>(
       () => _i742.AddressSearchBloc(gh<_i669.IBirthPlaceRepository>()),
     );
+    gh.lazySingleton<_i422.ICalendarRepository>(
+      () => _i1047.CalendarRepositoryImpl(
+        gh<_i533.CalendarApi>(),
+        gh<_i741.AppLanguageManager>(),
+      ),
+    );
     gh.factory<_i95.JournalComposeBloc>(
       () => _i95.JournalComposeBloc(
         gh<_i794.IJournalRepository>(),
@@ -505,6 +520,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i130.IConversationRepository>(),
         gh<_i355.IConversationCache>(),
         _ownerUserId,
+      ),
+    );
+    gh.factory<_i701.CalendarMuhurtaCubit>(
+      () => _i701.CalendarMuhurtaCubit(
+        gh<_i422.ICalendarRepository>(),
+        gh<_i443.ILocationManager>(),
       ),
     );
     gh.factory<_i507.LoginBloc>(

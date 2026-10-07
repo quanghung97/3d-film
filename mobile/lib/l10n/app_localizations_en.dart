@@ -1008,6 +1008,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarAskPriest => 'Ask Priest';
 
   @override
+  String get calendarPurposeContract => 'Contract';
+
+  @override
+  String get calendarPurposeConstruction => 'Construction';
+
+  @override
+  String get calendarPurposeBusiness => 'Business';
+
+  @override
+  String get calendarPurposeProperty => 'Property';
+
+  @override
+  String get calendarMuhurtaLoadFailed =>
+      'We couldn\'t load your hours for this day. Please try again.';
+
+  @override
+  String get calendarMuhurtaNoLocation =>
+      'Turn on location so we can work out your hours where you are.';
+
+  @override
+  String get calendarMuhurtaEmpty => 'No hours to show for this day.';
+
+  @override
   String get journalWriteCta => 'Write your journal';
 
   @override

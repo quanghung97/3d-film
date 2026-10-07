@@ -22,6 +22,7 @@ final class AppTimePickerState {
 class AppTimePickerCubit extends Cubit<AppTimePickerState> {
   AppTimePickerCubit({
     TimeOfDay initialTime = const TimeOfDay(hour: 16, minute: 0),
+    this.use24Hour = false,
   }) : super(
          AppTimePickerState(
            selectedTime: initialTime,
@@ -29,13 +30,19 @@ class AppTimePickerCubit extends Cubit<AppTimePickerState> {
          ),
        );
 
-  /// Selects an hour from its zero-based 12-item wheel index.
+  /// Whether the hour wheel spans 0–23 instead of 1–12 with a period.
+  final bool use24Hour;
+
+  /// Selects an hour from its zero-based wheel index (12 or 24 items).
   void selectHour(int index) {
+    final count = use24Hour ? 24 : 12;
     assert(
-      index >= 0 && index < 12,
-      'hour wheel index must be between 0 and 11',
+      index >= 0 && index < count,
+      'hour wheel index must be between 0 and ${count - 1}',
     );
-    _updateTime(hour: state.period.canonicalHourFor(index + 1));
+    _updateTime(
+      hour: use24Hour ? index : state.period.canonicalHourFor(index + 1),
+    );
   }
 
   /// Selects a minute from its zero-based 60-item wheel index.

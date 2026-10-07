@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
+import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/calendar/entities/calendar_time_window.dart';
@@ -107,4 +108,70 @@ class _TimeWindowRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The day's hours while they load (no Figma): shimmering rows laid out like
+/// [_TimeWindowRow] — badge and range, then two lines of meaning — so the
+/// list keeps its place when the hours land.
+class CalendarPersonalizedPlaceholder extends StatelessWidget {
+  const CalendarPersonalizedPlaceholder({super.key});
+
+  static const _rows = 3;
+
+  @override
+  Widget build(BuildContext context) {
+    final white = context.appColors.text.base.white;
+    return AppShimmerV2(
+      key: CalendarKey.muhurtaLoading,
+      baseColor: white.withValues(alpha: 0.08),
+      highlightColor: white.withValues(alpha: 0.24),
+      child: ListView(
+        padding: EdgeInsets.only(bottom: 24.h),
+        physics: const NeverScrollableScrollPhysics(),
+        children: [
+          for (var index = 0; index < _rows; index++) ...[
+            Padding(
+              key: CalendarKey.timeWindowPlaceholder(index),
+              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      _Bar(width: 64.r, height: 32.r),
+                      SizedBox(width: 10.w),
+                      _Bar(width: 96.w, height: 14.h),
+                    ],
+                  ),
+                  SizedBox(height: 8.h),
+                  _Bar(height: 12.h),
+                  SizedBox(height: 6.h),
+                  _Bar(width: 200.w, height: 12.h),
+                ],
+              ),
+            ),
+            SizedBox(height: 16.h),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Bar extends StatelessWidget {
+  const _Bar({required this.height, this.width = double.infinity});
+
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: width,
+    height: height,
+    decoration: BoxDecoration(
+      // Any opaque fill: the shimmer paints over its shape.
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(3.r),
+    ),
+  );
 }

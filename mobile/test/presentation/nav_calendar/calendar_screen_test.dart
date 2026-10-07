@@ -4,20 +4,29 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
 import 'package:lifelight/common/widgets/keys/app_bar_wrapper_key.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/domain/calendar/entities/muhurta_purpose.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_calendar/calendar_screen.dart';
+import 'package:lifelight/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_view_cubit.dart';
 import 'package:lifelight/presentation/nav_calendar/keys/calendar_key.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
 import 'package:lifelight/presentation/nav_journal/cubit/journal_tab_cubit.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
+import 'package:lifelight/shared/extensions/datetime_extensions.dart';
+
+import '../../support/conversation_location_test_doubles.dart';
+import '../../support/test_auth_bloc.dart';
+import '../../support/fake_calendar_repository.dart';
 
 /// October 2026, with the 24th as today — the month Figma draws.
 final _now = DateTime(2026, 10, 24, 9, 41);
@@ -46,22 +55,31 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Personalized Calendar lists the day\'s lucky and unlucky hours '
-      'above Ask Priest', (tester) async {
+  testWidgets('Personalized Calendar reads today\'s Contract hours and lists '
+      'them above Ask Priest', (tester) async {
     _setViewport(tester);
-    await tester.pumpWidget(_Harness());
+    final harness = _Harness();
+    await tester.pumpWidget(harness);
+    await tester.pump();
     await tester.pump();
 
-    expect(find.byKey(CalendarKey.timeWindow('w1')), findsOneWidget);
     expect(
-      tester.widget<Text>(find.byKey(CalendarKey.timeWindowRange('w1'))).data,
+      harness.calendarRepository.calls.single.purpose,
+      MuhurtaPurpose.contract,
+    );
+    // With no day picked the Calendar shows the real today.
+    expect(harness.calendarRepository.calls.single.day, _today());
+    final id = _todayId(MuhurtaPurpose.contract);
+    expect(find.byKey(CalendarKey.timeWindow(id)), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(CalendarKey.timeWindowRange(id))).data,
       '10:55 – 11:55',
     );
     // The badge's text is baked into its artwork, so a screen reader reads
     // the window's polarity from the badge's label, as part of its row.
     expect(
-      tester.getSemantics(find.byKey(CalendarKey.timeWindow('w3'))).label,
-      startsWith('${en.calendarWindowBadLuck}\n13:40 – 14:55'),
+      tester.getSemantics(find.byKey(CalendarKey.timeWindow(id))).label,
+      startsWith('${en.calendarWindowLucky}\n10:55 – 11:55'),
     );
     final askPriest = find.byKey(CalendarKey.askPriest);
     await tester.dragUntilVisible(
@@ -71,6 +89,173 @@ void main() {
     );
     expect(askPriest, findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('purpose chips name each purpose, Contract selected first', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    await tester.pumpWidget(_Harness());
+    await tester.pump();
+
+    expect(find.byKey(CalendarKey.purposeChips), findsOneWidget);
+    final labels = {
+      MuhurtaPurpose.contract: en.calendarPurposeContract,
+      MuhurtaPurpose.construction: en.calendarPurposeConstruction,
+      MuhurtaPurpose.business: en.calendarPurposeBusiness,
+      MuhurtaPurpose.property: en.calendarPurposeProperty,
+    };
+    for (final MapEntry(key: purpose, value: label) in labels.entries) {
+      final chip = find.byKey(CalendarKey.purposeChip(purpose.name));
+      expect(chip, findsOneWidget);
+      expect(
+        tester.getSemantics(chip),
+        isSemantics(
+          label: label,
+          isButton: true,
+          hasTapAction: true,
+          isSelected: purpose == MuhurtaPurpose.contract,
+        ),
+      );
+    }
+  });
+
+  testWidgets('a chip shows its own hours, and coming back to one already '
+      'read that day does not read it again', (tester) async {
+    _setViewport(tester);
+    final harness = _Harness();
+    await tester.pumpWidget(harness);
+    await tester.pump();
+    await tester.pump();
+
+    // The row scrolls sideways; Property starts past the right edge.
+    final property = find.byKey(
+      CalendarKey.purposeChip(MuhurtaPurpose.property.name),
+    );
+    await tester.dragUntilVisible(
+      property,
+      find.byKey(CalendarKey.purposeChips),
+      const Offset(-120, 0),
+    );
+    await tester.tap(property);
+    await tester.pump();
+    await tester.pump();
+    expect(
+      find.byKey(CalendarKey.timeWindow(_todayId(MuhurtaPurpose.property))),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(CalendarKey.timeWindow(_todayId(MuhurtaPurpose.contract))),
+      findsNothing,
+    );
+
+    final contract = find.byKey(
+      CalendarKey.purposeChip(MuhurtaPurpose.contract.name),
+    );
+    await tester.dragUntilVisible(
+      contract,
+      find.byKey(CalendarKey.purposeChips),
+      const Offset(120, 0),
+    );
+    await tester.tap(contract);
+    await tester.pump();
+    expect(
+      find.byKey(CalendarKey.timeWindow(_todayId(MuhurtaPurpose.contract))),
+      findsOneWidget,
+    );
+    expect(harness.calendarRepository.calls.map((call) => call.purpose), [
+      MuhurtaPurpose.contract,
+      MuhurtaPurpose.property,
+    ]);
+  });
+
+  testWidgets('picking another day reads the selected chip for that day', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final harness = _Harness();
+    await tester.pumpWidget(harness);
+    await tester.pump();
+    await tester.pump();
+
+    await tester.tap(find.byKey(CalendarKey.day(DateTime(2026, 10, 14))));
+    await tester.pump();
+    await tester.pump();
+
+    expect(harness.calendarRepository.calls.last.day, DateTime(2026, 10, 14));
+    expect(
+      find.byKey(CalendarKey.timeWindow('contract-2026-10-14')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('shimmers placeholder rows until the hours arrive', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final harness = _Harness()..calendarRepository.hold = true;
+    await tester.pumpWidget(harness);
+    await tester.pump();
+    await tester.pump();
+
+    // A shimmer shaped like the hours, not a spinner, so the list keeps
+    // its place when they land.
+    final loading = find.byKey(CalendarKey.muhurtaLoading);
+    expect(loading, findsOneWidget);
+    expect(tester.widget(loading), isA<AppShimmerV2>());
+    for (var index = 0; index < 3; index++) {
+      expect(
+        find.byKey(CalendarKey.timeWindowPlaceholder(index)),
+        findsOneWidget,
+      );
+    }
+    expect(find.byKey(CalendarKey.askPriest), findsNothing);
+
+    harness.calendarRepository.release();
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(CalendarKey.muhurtaLoading), findsNothing);
+  });
+
+  testWidgets('a failed read explains itself and retries on tap', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final harness = _Harness()..calendarRepository.fail = true;
+    await tester.pumpWidget(harness);
+    await tester.pump();
+    await tester.pump();
+
+    expect(
+      tester.widget<Text>(find.byKey(CalendarKey.muhurtaMessage)).data,
+      en.calendarMuhurtaLoadFailed,
+    );
+    harness.calendarRepository.fail = false;
+    await tester.tap(find.byKey(CalendarKey.muhurtaRetry));
+    await tester.pump();
+    await tester.pump();
+
+    expect(harness.calendarRepository.calls, hasLength(2));
+    expect(
+      find.byKey(CalendarKey.timeWindow(_todayId(MuhurtaPurpose.contract))),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('without any location it asks for one instead of reading', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final harness = _Harness(location: FakeLocationManager());
+    await tester.pumpWidget(harness);
+    await tester.pump();
+    await tester.pump();
+
+    expect(harness.calendarRepository.calls, isEmpty);
+    expect(
+      tester.widget<Text>(find.byKey(CalendarKey.muhurtaMessage)).data,
+      en.calendarMuhurtaNoLocation,
+    );
   });
 
   testWidgets('Ask Priest opens a conversation draft quoting the shown day', (
@@ -97,6 +282,7 @@ void main() {
 
     await tester.tap(find.byKey(CalendarKey.day(DateTime(2026, 10, 14))));
     await tester.pump();
+    await tester.pump();
     final askPriest = find.byKey(CalendarKey.askPriest);
     await tester.dragUntilVisible(
       askPriest,
@@ -111,7 +297,7 @@ void main() {
     expect(find.byKey(_draftKey), findsOneWidget);
     final args = draftExtra! as ConversationDraftArgs;
     expect(args.transit, isNull);
-    expect(args.quote, startsWith('14/10/2026\n10:55 – 11:55'));
+    expect(args.quote, startsWith('14/10/2026\n10:55 – 11:55 · '));
   });
 
   testWidgets('switching to Journal builds nothing of the journal before the '
@@ -207,6 +393,15 @@ void main() {
 
 const _draftKey = ValueKey<String>('test.conversationDraft');
 
+DateTime _today() {
+  final now = DateTime.now();
+  return DateTime(now.year, now.month, now.day);
+}
+
+/// [FakeCalendarRepository]'s window id for [purpose] on the real today.
+String _todayId(MuhurtaPurpose purpose) =>
+    '${purpose.name}-${_today().toYYYYMMDD()}';
+
 /// [_Harness]'s app shell driven by a router, for the Ask Priest push.
 class _RoutedApp extends StatelessWidget {
   const _RoutedApp(this.router);
@@ -236,17 +431,27 @@ void _setViewport(WidgetTester tester) {
 /// The Calendar with the state the home shell would give it.
 // ignore: must_be_immutable
 class _Harness extends StatelessWidget {
-  _Harness({CalendarTab tab = CalendarTab.personalized, bool unlocked = false})
-    : calendar = CalendarViewCubit(initialTab: tab, now: _now),
-      gate = JournalTabCubit() {
+  _Harness({
+    CalendarTab tab = CalendarTab.personalized,
+    bool unlocked = false,
+    FakeLocationManager? location,
+  }) : calendar = CalendarViewCubit(initialTab: tab, now: _now),
+       gate = JournalTabCubit() {
     if (unlocked) gate.unlocked(gate.entered());
     journal = JournalListBloc(repository);
+    muhurta = CalendarMuhurtaCubit(
+      calendarRepository,
+      location ?? FakeLocationManager(testCoordinate()),
+    );
   }
 
   final repository = _JournalRepository();
+  final calendarRepository = FakeCalendarRepository();
+  final auth = TestAuthBloc();
   final CalendarViewCubit calendar;
   final JournalTabCubit gate;
   late final JournalListBloc journal;
+  late final CalendarMuhurtaCubit muhurta;
 
   /// The Calendar under the shell's providers, without an app around it.
   Widget get screen => MultiBlocProvider(
@@ -254,6 +459,8 @@ class _Harness extends StatelessWidget {
       BlocProvider.value(value: calendar),
       BlocProvider.value(value: gate),
       BlocProvider.value(value: journal),
+      BlocProvider<AuthBloc>.value(value: auth),
+      BlocProvider.value(value: muhurta),
     ],
     child: Scaffold(body: CalendarScreen(onJournalUnlock: () {})),
   );

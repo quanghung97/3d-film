@@ -14,6 +14,7 @@ import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/conversation_list_screen.dart';
 import 'package:lifelight/presentation/nav_calendar/calendar_screen.dart';
+import 'package:lifelight/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_view_cubit.dart';
 import 'package:lifelight/presentation/nav_chart/chart_screen.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
@@ -68,6 +69,9 @@ class HomePageView extends StatelessWidget {
         BlocProvider<JournalTabCubit>(create: (_) => JournalTabCubit()),
         BlocProvider<CalendarViewCubit>(
           create: (_) => CalendarViewCubit(initialTab: initialCalendarTab),
+        ),
+        BlocProvider<CalendarMuhurtaCubit>(
+          create: (_) => dependencies.createCalendarMuhurta(),
         ),
         BlocProvider<NotificationStatusCubit>(
           lazy: false,

@@ -8,6 +8,7 @@ import 'package:isar_community/isar.dart';
 import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/core/storage/installation_id.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
+import 'package:lifelight/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -61,6 +62,9 @@ void main() {
 
       expect(sl<InstallationId>(), isA<InstallationId>());
       expect(sl<IAuthRepository>(), isA<IAuthRepository>());
+      // The Calendar tab's hours are created from the container at the Home
+      // route; a missing registration crashes the tab on first build.
+      expect(sl.isRegistered<CalendarMuhurtaCubit>(), isTrue);
     },
   );
 }

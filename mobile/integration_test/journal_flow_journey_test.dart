@@ -27,6 +27,7 @@ import 'package:lifelight/domain/conversation/entities/create_conversation_input
 import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
+import 'package:lifelight/domain/calendar/entities/muhurta_purpose.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
@@ -46,6 +47,7 @@ import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/in
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_compose/bloc/journal_compose_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
+import 'package:lifelight/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
 import 'package:lifelight/presentation/nav_calendar/keys/calendar_key.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
@@ -54,9 +56,12 @@ import 'package:lifelight/presentation/nav_profile/widgets/settings/bloc/interpr
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
+import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 
+import '../test/support/conversation_location_test_doubles.dart';
 import '../test/support/conversation_repository_test_stubs.dart';
+import '../test/support/fake_calendar_repository.dart';
 import '../test/support/fake_rectification_repository.dart';
 import '../test/support/fake_transit_repository.dart';
 import '../test/support/fake_upcoming_transit_cache.dart';
@@ -76,6 +81,7 @@ void main() {
 
   late _JourneyJournalRepository repository;
   late _JourneyAuthBloc authBloc;
+  late FakeCalendarRepository calendarRepository;
 
   setUp(() async {
     repository = _JourneyJournalRepository();
@@ -121,6 +127,13 @@ void main() {
       () => HomeUpcomingTransitsCubit(
         FakeTransitRepository(),
         FakeUpcomingTransitCache(),
+      ),
+    );
+    calendarRepository = FakeCalendarRepository();
+    sl.registerFactory<CalendarMuhurtaCubit>(
+      () => CalendarMuhurtaCubit(
+        calendarRepository,
+        FakeLocationManager(testCoordinate()),
       ),
     );
     sl.registerFactoryParam<
@@ -174,6 +187,29 @@ void main() {
       );
       await _settle(tester);
       expect(find.byKey(NavJournalKey.pinScreen), findsNothing);
+
+      // --- Personalized Calendar: today's Contract hours, then Business;
+      // coming back to Contract shows it without reading it again ---------
+      final contractId = 'contract-${_today().toYYYYMMDD()}';
+      expect(find.byKey(CalendarKey.timeWindow(contractId)), findsOneWidget);
+      await tester.tap(
+        find.byKey(CalendarKey.purposeChip(MuhurtaPurpose.business.name)),
+      );
+      await _settle(tester);
+      expect(
+        find.byKey(CalendarKey.timeWindow('business-${_today().toYYYYMMDD()}')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(CalendarKey.purposeChip(MuhurtaPurpose.contract.name)),
+      );
+      await _settle(tester);
+      expect(find.byKey(CalendarKey.timeWindow(contractId)), findsOneWidget);
+      expect(calendarRepository.calls.map((call) => call.purpose), [
+        MuhurtaPurpose.contract,
+        MuhurtaPurpose.business,
+      ]);
+
       await tester.tap(find.byKey(CalendarKey.journalTab));
       await _settle(tester);
       expect(find.byKey(NavJournalKey.pinScreen), findsOneWidget);
@@ -262,6 +298,11 @@ void main() {
       expect(find.byKey(NavJournalKey.entryCard(entryId)), findsNothing);
     },
   );
+}
+
+DateTime _today() {
+  final now = DateTime.now();
+  return DateTime(now.year, now.month, now.day);
 }
 
 Future<void> _settle(WidgetTester tester) => tester.pumpAndSettle(

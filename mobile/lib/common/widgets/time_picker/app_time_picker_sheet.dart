@@ -51,6 +51,7 @@ class _AppTimePickerSheetState extends State<AppTimePickerSheet> {
                 builder: (context, value, child) {
                   return AppTimePicker(
                     initialTime: value,
+                    use24Hour: true,
                     onChanged: (time) {
                       _selectedTime.value = time;
                     },

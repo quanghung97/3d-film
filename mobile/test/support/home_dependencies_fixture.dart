@@ -32,6 +32,7 @@ import 'package:lifelight/domain/transit/i_upcoming_transit_cache.dart';
 import 'package:lifelight/domain/user/i_interpretation_preferences_repository.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/presentation/home_dependencies.dart';
+import 'package:lifelight/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
@@ -42,6 +43,8 @@ import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/addre
 import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 
+import 'conversation_location_test_doubles.dart';
+import 'fake_calendar_repository.dart';
 import 'fake_rectification_repository.dart';
 import 'fake_lifemap_chart_repository.dart';
 import 'fake_transit_repository.dart';
@@ -85,6 +88,10 @@ HomeDependencies homeDependenciesFixture({
     createUpcomingTransits: () => HomeUpcomingTransitsCubit(
       transits,
       upcomingTransitCache ?? FakeUpcomingTransitCache(),
+    ),
+    createCalendarMuhurta: () => CalendarMuhurtaCubit(
+      FakeCalendarRepository(),
+      FakeLocationManager(testCoordinate()),
     ),
     createDeepDive: (domain) => InterpretationDeepDiveBloc(
       interpretations,

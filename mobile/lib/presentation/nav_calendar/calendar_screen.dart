@@ -6,16 +6,20 @@ import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
 import 'package:lifelight/common/widgets/app_calendar_month/app_calendar_month.dart';
 import 'package:lifelight/common/widgets/app_segmented_tabs.dart';
+import 'package:lifelight/common/widgets/button/app_button.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/domain/calendar/entities/muhurta_purpose.dart';
 import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_view_cubit.dart';
 import 'package:lifelight/presentation/nav_calendar/extensions/calendar_time_window_display.dart';
 import 'package:lifelight/presentation/nav_calendar/keys/calendar_key.dart';
-import 'package:lifelight/presentation/nav_calendar/widgets/personalized/calendar_personalized_mock.dart';
 import 'package:lifelight/presentation/nav_calendar/widgets/personalized/calendar_personalized_view.dart';
+import 'package:lifelight/presentation/nav_calendar/widgets/personalized/calendar_purpose_chips.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
 import 'package:lifelight/presentation/nav_journal/cubit/journal_tab_cubit.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
@@ -103,6 +107,24 @@ class CalendarScreen extends StatelessWidget {
                               .read<CalendarViewCubit>()
                               .tabSelected(CalendarTab.values[index]),
                         ),
+                        //* Purpose Filter Section: the muhurta purpose chips,
+                        //* Personalized Calendar only.
+                        if (view.tab == CalendarTab.personalized) ...[
+                          SizedBox(height: 24.h),
+                          BlocSelector<
+                            CalendarMuhurtaCubit,
+                            CalendarMuhurtaState,
+                            MuhurtaPurpose
+                          >(
+                            selector: (state) => state.purpose,
+                            builder: (context, purpose) => CalendarPurposeChips(
+                              selected: purpose,
+                              onSelected: context
+                                  .read<CalendarMuhurtaCubit>()
+                                  .purposeSelected,
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -112,9 +134,8 @@ class CalendarScreen extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: 16.w),
                 child: switch (view.tab) {
                   //* Personalized Calendar Section.
-                  CalendarTab.personalized => _personalizedView(
-                    context,
-                    view.selectedDay ?? _today(),
+                  CalendarTab.personalized => _PersonalizedSection(
+                    day: view.selectedDay ?? _today(),
                   ),
                   //* Journal Section: PIN-gated entries.
                   CalendarTab.journal => KeyedSubtree(
@@ -147,20 +168,110 @@ DateTime _today() {
   return DateTime(now.year, now.month, now.day);
 }
 
-/// The [day]'s windows; Ask Priest opens a draft quoting them.
-Widget _personalizedView(BuildContext context, DateTime day) {
-  final windows = CalendarPersonalizedMock.windowsFor(day);
-  return CalendarPersonalizedView(
-    windows: windows,
-    onAskPriest: () => context.push<void>(
-      Routes.conversationDraft,
-      extra: ConversationDraftArgs(
-        quote: CreateConversationInput.quoteFromSelection(
-          windows.askPriestQuote(day: day, l10n: AppLocalizations.of(context)!),
-        ),
+/// The [day]'s hours for the selected purpose; Ask Priest opens a draft
+/// quoting them. Asks [CalendarMuhurtaCubit] for the day whenever it changes,
+/// which reads only what it has not already read for that day.
+class _PersonalizedSection extends StatefulWidget {
+  const _PersonalizedSection({required this.day});
+
+  final DateTime day;
+
+  @override
+  State<_PersonalizedSection> createState() => _PersonalizedSectionState();
+}
+
+class _PersonalizedSectionState extends State<_PersonalizedSection> {
+  @override
+  void initState() {
+    super.initState();
+    _show();
+  }
+
+  @override
+  void didUpdateWidget(_PersonalizedSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.day != widget.day) _show();
+  }
+
+  void _show() {
+    final user = context.read<AuthBloc>().state.user;
+    if (user == null) return;
+    context.read<CalendarMuhurtaCubit>().show(day: widget.day, user: user);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return BlocListener<AuthBloc, AuthState>(
+      // The engine answers in the reader's astrology mode.
+      listenWhen: (previous, current) =>
+          previous.user?.mode != current.user?.mode,
+      listener: (context, _) => _show(),
+      child: BlocBuilder<CalendarMuhurtaCubit, CalendarMuhurtaState>(
+        builder: (context, state) {
+          if (state.selectedFailure case final failure?) {
+            return _MuhurtaMessage(
+              message: switch (failure) {
+                CalendarMuhurtaFailure.noLocation =>
+                  l10n.calendarMuhurtaNoLocation,
+                CalendarMuhurtaFailure.loadFailed =>
+                  l10n.calendarMuhurtaLoadFailed,
+              },
+              onRetry: context.read<CalendarMuhurtaCubit>().retry,
+            );
+          }
+          final windows = state.selectedWindows;
+          if (windows == null) {
+            return const CalendarPersonalizedPlaceholder();
+          }
+          return CalendarPersonalizedView(
+            windows: windows,
+            onAskPriest: () => context.push<void>(
+              Routes.conversationDraft,
+              extra: ConversationDraftArgs(
+                quote: CreateConversationInput.quoteFromSelection(
+                  windows.askPriestQuote(day: widget.day, l10n: l10n),
+                ),
+              ),
+            ),
+          );
+        },
       ),
-    ),
-  );
+    );
+  }
+}
+
+/// Why the hours are missing, and the way to read them again.
+class _MuhurtaMessage extends StatelessWidget {
+  const _MuhurtaMessage({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return ListView(
+      padding: EdgeInsets.only(bottom: 24.h),
+      children: [
+        Text(
+          message,
+          key: CalendarKey.muhurtaMessage,
+          textAlign: TextAlign.center,
+          style: context.textTheme.body.text4Intrinsic.copyWith(
+            color: colors.text.base.whiteSecondary,
+          ),
+        ),
+        SizedBox(height: 16.h),
+        AppButton(
+          buttonKey: CalendarKey.muhurtaRetry,
+          variant: AppButtonVariant.secondary,
+          label: AppLocalizations.of(context)!.tryAgain,
+          onPressed: onRetry,
+        ),
+      ],
+    );
+  }
 }
 
 /// The month grid. Journal markers show only on the Journal sub-tab of an

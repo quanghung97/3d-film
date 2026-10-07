@@ -35,7 +35,9 @@ class AppBottomNavTab extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       child: Opacity(
         key: AppBottomNavKey.tabOpacity(destination.name),
-        opacity: selected ? 1.0 : 0.3,
+        // 0.55, not Figma's 0.3: at 0.3 an inactive label reads 2.4:1 on the
+        // bar, below WCAG AA's 4.5:1; 0.55 reaches 4.9:1.
+        opacity: selected ? 1.0 : 0.55,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 2.r),
           child: Column(

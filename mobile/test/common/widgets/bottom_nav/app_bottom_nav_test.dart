@@ -126,7 +126,7 @@ void main() {
       );
       expect(
         opacity.opacity,
-        index == selected ? 1.0 : 0.3,
+        index == selected ? 1.0 : 0.55,
         reason: 'tab $index opacity should reflect selection',
       );
     }

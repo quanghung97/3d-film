@@ -1,0 +1,196 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:injectable/injectable.dart';
+import 'package:lifelight/core/logging/app_talker.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/domain/calendar/entities/calendar_time_window.dart';
+import 'package:lifelight/domain/calendar/entities/muhurta_purpose.dart';
+import 'package:lifelight/domain/calendar/i_calendar_repository.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/location/i_location_manager.dart';
+
+/// Why a purpose's windows could not be shown.
+enum CalendarMuhurtaFailure {
+  /// Neither the device nor the reader's birthplace gave a position.
+  noLocation,
+
+  /// The read itself failed.
+  loadFailed,
+}
+
+@immutable
+class CalendarMuhurtaState {
+  const CalendarMuhurtaState({
+    required this.purpose,
+    this.day,
+    this.windows = const {},
+    this.failures = const {},
+  });
+
+  /// The selected chip.
+  final MuhurtaPurpose purpose;
+
+  /// The shown day at local midnight; null before the first [show].
+  final DateTime? day;
+
+  /// Every purpose already read for [day], so switching chips back shows
+  /// them at once instead of reading again.
+  final Map<MuhurtaPurpose, List<CalendarTimeWindow>> windows;
+
+  /// Purposes whose read for [day] failed, and why.
+  final Map<MuhurtaPurpose, CalendarMuhurtaFailure> failures;
+
+  /// The selected purpose's windows, or null while they load or after a failure.
+  List<CalendarTimeWindow>? get selectedWindows => windows[purpose];
+
+  /// Why the selected purpose failed, or null.
+  CalendarMuhurtaFailure? get selectedFailure => failures[purpose];
+
+  CalendarMuhurtaState copyWith({
+    MuhurtaPurpose? purpose,
+    DateTime? day,
+    Map<MuhurtaPurpose, List<CalendarTimeWindow>>? windows,
+    Map<MuhurtaPurpose, CalendarMuhurtaFailure>? failures,
+  }) => CalendarMuhurtaState(
+    purpose: purpose ?? this.purpose,
+    day: day ?? this.day,
+    windows: windows ?? this.windows,
+    failures: failures ?? this.failures,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is CalendarMuhurtaState &&
+      other.purpose == purpose &&
+      other.day == day &&
+      mapEquals(other.windows, windows) &&
+      mapEquals(other.failures, failures);
+
+  @override
+  int get hashCode => Object.hash(purpose, day, windows, failures);
+}
+
+/// Owns the Personalized Calendar's good and bad hours: the selected purpose
+/// chip, and every purpose read for the shown day.
+///
+/// Reads are lazy and kept per purpose for the day, so flipping between chips
+/// never reads twice; only a new day, or a new astrology mode, starts over.
+///
+/// `@injectable` (factory), resolved at the Home route composition boundary
+/// (`HomeDependencies.createCalendarMuhurta`) and provided by the shell, so
+/// the cache outlives tab switches.
+@injectable
+class CalendarMuhurtaCubit extends Cubit<CalendarMuhurtaState> {
+  CalendarMuhurtaCubit(this._repository, this._location)
+    : super(const CalendarMuhurtaState(purpose: MuhurtaPurpose.fallback));
+
+  final ICalendarRepository _repository;
+  final ILocationManager _location;
+
+  UserEntity? _user;
+
+  /// Bumped whenever the cache is dropped, so an answer for the old day or
+  /// mode can neither show nor be stored.
+  int _generation = 0;
+  final _inFlight = <MuhurtaPurpose>{};
+  ({double latitude, double longitude})? _place;
+
+  /// Shows [day] for [user]; keeps what is cached unless the day or the
+  /// astrology mode changed.
+  void show({required DateTime day, required UserEntity user}) {
+    final picked = DateTime(day.year, day.month, day.day);
+    final previousMode = _user?.astrologyMode;
+    _user = user;
+    if (picked != state.day || previousMode != user.astrologyMode) {
+      _generation++;
+      _inFlight.clear();
+      _place = null;
+      emit(CalendarMuhurtaState(purpose: state.purpose, day: picked));
+    }
+    _ensureLoaded(state.purpose);
+  }
+
+  void purposeSelected(MuhurtaPurpose purpose) {
+    if (purpose == state.purpose) return;
+    emit(state.copyWith(purpose: purpose));
+    _ensureLoaded(purpose);
+  }
+
+  /// Reads the selected purpose again after a failure.
+  void retry() {
+    final purpose = state.purpose;
+    if (!state.failures.containsKey(purpose)) return;
+    emit(state.copyWith(failures: Map.of(state.failures)..remove(purpose)));
+    _ensureLoaded(purpose);
+  }
+
+  void _ensureLoaded(MuhurtaPurpose purpose) {
+    final day = state.day;
+    final user = _user;
+    if (day == null || user == null) return;
+    if (state.windows.containsKey(purpose) ||
+        state.failures.containsKey(purpose) ||
+        !_inFlight.add(purpose)) {
+      return;
+    }
+    _load(purpose, day, user, _generation);
+  }
+
+  Future<void> _load(
+    MuhurtaPurpose purpose,
+    DateTime day,
+    UserEntity user,
+    int generation,
+  ) async {
+    CalendarMuhurtaFailure? failure;
+    List<CalendarTimeWindow>? windows;
+    final place = await _placeFor(user);
+    if (place == null) {
+      failure = CalendarMuhurtaFailure.noLocation;
+    } else {
+      try {
+        windows = await _repository.loadMuhurta(
+          day: day,
+          purpose: purpose,
+          mode: user.astrologyMode,
+          latitude: place.latitude,
+          longitude: place.longitude,
+        );
+      } on AppFailure catch (e) {
+        if (!e.isCancelled) appTalker.error(e.toString());
+        failure = CalendarMuhurtaFailure.loadFailed;
+      }
+    }
+    if (isClosed || generation != _generation) return;
+    _inFlight.remove(purpose);
+    emit(
+      windows != null
+          ? state.copyWith(windows: {...state.windows, purpose: windows})
+          : state.copyWith(failures: {...state.failures, purpose: failure!}),
+    );
+  }
+
+  /// Where the reader is now, else their birthplace; read once per day.
+  Future<({double latitude, double longitude})?> _placeFor(
+    UserEntity user,
+  ) async {
+    if (_place case final place?) return place;
+    try {
+      final current = await _location.getLocationForMessage(
+        ownerUserId: user.id,
+      );
+      if (current != null) {
+        return _place = (
+          latitude: current.latitude,
+          longitude: current.longitude,
+        );
+      }
+    } on Object catch (e) {
+      appTalker.warning('Calendar location lookup failed: ${e.runtimeType}');
+    }
+    final latitude = user.birthLatitude;
+    final longitude = user.birthLongitude;
+    if (latitude == null || longitude == null) return null;
+    return _place = (latitude: latitude, longitude: longitude);
+  }
+}
