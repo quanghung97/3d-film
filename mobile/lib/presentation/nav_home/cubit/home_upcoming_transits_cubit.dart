@@ -13,7 +13,7 @@ part 'home_upcoming_transits_cubit.freezed.dart';
 part 'home_upcoming_transits_state.dart';
 
 /// Owns the Home orbit's upcoming transits: the last list cached for the
-/// user and mode, shown at once, and the fresh read that replaces it.
+/// user, mode and language, shown at once, and the fresh read that replaces it.
 ///
 /// Stale-while-revalidate: a cached list shows without a loading state while
 /// the refresh runs; only a first load with nothing cached shows the
@@ -34,15 +34,26 @@ class HomeUpcomingTransitsCubit extends Cubit<HomeUpcomingTransitsState> {
   /// Identifies the latest load, so an answer to a superseded one — a retry
   /// or a mode-change reload overtook it — can neither show nor be stored.
   int _load = 0;
+  (String, AstrologyMode, String)? _identity;
 
   /// Shows what is cached for [ownerUserId] in [mode], if anything, then
   /// refreshes it. Also the retry, and the reload on a mode change.
   Future<void> load({
     required String ownerUserId,
     required AstrologyMode mode,
+    required String languageCode,
   }) async {
     final load = ++_load;
-    final cached = await _cache.read(ownerUserId: ownerUserId, mode: mode);
+    final identity = (ownerUserId, mode, languageCode);
+    if (_identity != null && _identity != identity) {
+      emit(const HomeUpcomingTransitsState.loading());
+    }
+    _identity = identity;
+    final cached = await _cache.read(
+      ownerUserId: ownerUserId,
+      mode: mode,
+      languageCode: languageCode,
+    );
     if (isClosed || load != _load) return;
     emit(
       cached == null
@@ -51,13 +62,16 @@ class HomeUpcomingTransitsCubit extends Cubit<HomeUpcomingTransitsState> {
     );
 
     try {
-      final transits = await _repository.loadUpcoming();
+      final transits = await _repository.loadUpcoming(
+        languageCode: languageCode,
+      );
       if (isClosed || load != _load) return;
       if (cached != null && listEquals(cached, transits)) return;
       emit(_stateOf(transits));
       await _cache.write(
         ownerUserId: ownerUserId,
         mode: mode,
+        languageCode: languageCode,
         transits: transits,
       );
     } on AppFailure catch (e) {

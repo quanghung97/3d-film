@@ -17,7 +17,7 @@ void main() {
         'message': 'OK',
         'data': {
           'domain': 'career',
-          'timeScope': 'day',
+          'timeScope': 'all_time',
           'scopeDate': '2026-09-22',
           'mode': 'vedic',
           'interpretationStyle': 'beginner_friendly',
@@ -43,14 +43,11 @@ void main() {
           hasCompletedOnboarding: true,
           language: '',
         ),
-        now: DateTime(2026, 9, 22),
       ),
     );
 
     expect(adapter.queryParameters, {
       'domain': 'career',
-      'scope': 'day',
-      'date': '2026-09-22',
       'personaId': 'beginner-friendly',
     });
     expect(response.data?.content, 'Career reading');

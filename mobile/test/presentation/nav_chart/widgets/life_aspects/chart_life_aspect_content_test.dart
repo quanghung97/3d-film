@@ -38,6 +38,7 @@ import '../../../../support/test_auth_bloc.dart';
 void main() {
   lifeMapTabSwitchTests();
   lifeMapStreamingIndicatorJourneyTests();
+  lifeMapAnnualCacheJourneyTests();
   testWidgets('sets the reading on the night sky in the Figma body style', (
     tester,
   ) async {
@@ -262,6 +263,8 @@ final class _SseAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     expectSync(options.path, '/interpretations/stream');
+    expectSync(options.queryParameters.containsKey('scope'), isFalse);
+    expectSync(options.queryParameters.containsKey('date'), isFalse);
     return ResponseBody(
       bytes,
       200,
@@ -335,6 +338,76 @@ final class _FakeInterpretationRepository implements IInterpretationRepository {
       ),
     );
   }
+}
+
+/// Shared cached-response journey through the real request and SSE adapters.
+void lifeMapAnnualCacheJourneyTests() {
+  testWidgets('Chart renders a cached domain reading without date filters', (
+    tester,
+  ) async {
+    final dio = Dio(BaseOptions(baseUrl: 'https://example.test/api/v1'))
+      ..httpClientAdapter = _SseAdapter(
+        Stream.value(
+          Uint8List.fromList(
+            utf8.encode(
+              'id: 1\ndata: {"sequence":1,"kind":"done","interpretation":{'
+              '"domain":"health","timeScope":"all_time","scopeDate":"2026-09-22",'
+              '"mode":"western","interpretationStyle":"beginner_friendly",'
+              '"interpretationLength":"brief","content":"Cached annual health reading",'
+              '"generatedAt":"2026-09-22T08:00:00Z"}}\n\n',
+            ),
+          ),
+        ),
+      );
+    final repository = InterpretationRepositoryImpl(
+      InterpretationApi(dio),
+      InterpretationStreamDataSource(dio),
+    );
+    final bloc = InterpretationDeepDiveBloc(
+      repository,
+      InterpretationDomain.health,
+      const NoopAnalyticsService(),
+    )..add(InterpretationDeepDiveEvent.started(user: UserEntity.empty()));
+    addTearDown(
+      () => tester.runAsync(() async {
+        dio.close(force: true);
+        await bloc.close().timeout(const Duration(seconds: 3));
+      }),
+    );
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (context, _) => MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: AppTheme.western,
+          home: Scaffold(
+            body: ChartLifeAspectContent(
+              interpretationDeepDiveBloc: bloc,
+              onRetry: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    for (
+      var frame = 0;
+      frame < 90 && bloc.state.interpretation == null;
+      frame++
+    ) {
+      await tester.pump(const Duration(milliseconds: 33));
+    }
+    await tester.pumpAndSettle();
+    expect(bloc.state.interpretation?.content, 'Cached annual health reading');
+    expect(
+      tester
+          .widget<LifelightMarkdown>(find.byKey(AppStreamingMarkdownV2Key.body))
+          .data,
+      'Cached annual health reading',
+    );
+    expect(find.byKey(AppStreamingMarkdownV2Key.caret), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }
 
 /// Shared active-to-finished Life Map streaming journey for widget and device execution.

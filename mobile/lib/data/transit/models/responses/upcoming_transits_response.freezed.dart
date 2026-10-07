@@ -16,8 +16,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$UpcomingTransitsResponse {
 
-/// The user's upcoming transit cards under `cards`: today to three months
-/// out, at most 20, in the partner's `sortAtUtc` order (soonest first).
+/// The user's transit cards under `cards`: a 90-day horizon plus the
+/// partner's lookback window, at most 20, in returned `sortAtUtc` order.
 /// Empty when the user has no partner chart yet or the window is quiet.
  List<UpcomingTransitCardResponse> get cards;
 /// Create a copy of UpcomingTransitsResponse
@@ -221,12 +221,12 @@ class _UpcomingTransitsResponse implements UpcomingTransitsResponse {
   const _UpcomingTransitsResponse({ List<UpcomingTransitCardResponse> cards = const <UpcomingTransitCardResponse>[]}): _cards = cards;
   factory _UpcomingTransitsResponse.fromJson(Map<String, dynamic> json) => _$UpcomingTransitsResponseFromJson(json);
 
-/// The user's upcoming transit cards under `cards`: today to three months
-/// out, at most 20, in the partner's `sortAtUtc` order (soonest first).
+/// The user's transit cards under `cards`: a 90-day horizon plus the
+/// partner's lookback window, at most 20, in returned `sortAtUtc` order.
 /// Empty when the user has no partner chart yet or the window is quiet.
  final  List<UpcomingTransitCardResponse> _cards;
-/// The user's upcoming transit cards under `cards`: today to three months
-/// out, at most 20, in the partner's `sortAtUtc` order (soonest first).
+/// The user's transit cards under `cards`: a 90-day horizon plus the
+/// partner's lookback window, at most 20, in returned `sortAtUtc` order.
 /// Empty when the user has no partner chart yet or the window is quiet.
 @override@JsonKey() List<UpcomingTransitCardResponse> get cards {
   if (_cards is EqualUnmodifiableListView) return _cards;

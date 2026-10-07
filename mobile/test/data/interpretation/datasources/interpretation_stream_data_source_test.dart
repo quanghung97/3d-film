@@ -24,7 +24,7 @@ void main() {
         Uint8List.fromList(
           utf8.encode(
             'id: 2\ndata: {"sequence":2,"kind":"done","interpretation":{'
-            '"domain":"summary","timeScope":"day","scopeDate":"2026-09-22",'
+            '"domain":"summary","timeScope":"all_time","scopeDate":"2026-09-22",'
             '"mode":"western","interpretationStyle":"beginner_friendly",'
             '"interpretationLength":"brief","content":"first","generatedAt":"2026-09-22T08:00:00Z"}}\n\n',
           ),
@@ -43,8 +43,6 @@ void main() {
     expect(events.last, isA<InterpretationDoneStreamEvent>());
     expect(adapter.request?.queryParameters, {
       'domain': 'summary',
-      'scope': 'day',
-      'date': '2026-09-22',
       'personaId': 'digital-soulmate',
       'mode': 'western',
     });
@@ -151,7 +149,6 @@ InterpretationDeepDiveRequest _request() =>
         hasCompletedOnboarding: true,
         language: '',
       ),
-      now: DateTime(2026, 9, 22),
     );
 
 Dio _dio(_StreamAdapter adapter) =>

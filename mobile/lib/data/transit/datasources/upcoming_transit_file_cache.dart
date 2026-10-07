@@ -8,7 +8,7 @@ import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
 import 'package:lifelight/domain/transit/i_upcoming_transit_cache.dart';
 
-/// Keeps the last upcoming transits as one small file per user and mode
+/// Keeps the last upcoming transits as one small file per user, mode and language
 /// under [_directory], each holding a JSON record sealed in the owner-scoped
 /// [ConversationCacheCipher] envelope (AES-GCM, key in the secure store).
 ///
@@ -29,10 +29,11 @@ final class UpcomingTransitFileCache implements IUpcomingTransitCache {
   Future<List<TransitEvent>?> read({
     required String ownerUserId,
     required AstrologyMode mode,
+    required String languageCode,
   }) async {
     File? file;
     try {
-      file = await _file(ownerUserId, mode);
+      file = await _file(ownerUserId, mode, languageCode);
       if (!file.existsSync()) return null;
       final json = await _cipher.decrypt(
         ownerUserId: ownerUserId,
@@ -59,10 +60,11 @@ final class UpcomingTransitFileCache implements IUpcomingTransitCache {
   Future<void> write({
     required String ownerUserId,
     required AstrologyMode mode,
+    required String languageCode,
     required List<TransitEvent> transits,
   }) async {
     try {
-      final file = await _file(ownerUserId, mode);
+      final file = await _file(ownerUserId, mode, languageCode);
       await file.parent.create(recursive: true);
       final record = UpcomingTransitCacheRecord(
         version: UpcomingTransitCacheRecord.currentVersion,
@@ -94,22 +96,34 @@ final class UpcomingTransitFileCache implements IUpcomingTransitCache {
       // The files below go anyway, and without the key they are unreadable.
     }
     for (final mode in AstrologyMode.values) {
-      try {
-        await _delete(await _file(ownerUserId, mode));
-      } on Object {
-        // Best effort: an undeletable file is sealed under a deleted key.
+      for (final languageCode in [..._supportedLanguages, null]) {
+        try {
+          await _delete(await _file(ownerUserId, mode, languageCode));
+        } on Object {
+          // Best effort: an undeletable file is sealed under a deleted key.
+        }
       }
     }
   }
 
-  /// The file for [ownerUserId] in [mode]; the id is encoded so any id makes
-  /// a safe file name.
-  Future<File> _file(String ownerUserId, AstrologyMode mode) async {
+  static const _supportedLanguages = ['en', 'vi'];
+
+  /// The id is encoded and language validated before constructing a path.
+  /// A null language is used only to remove legacy unlabeled files.
+  Future<File> _file(
+    String ownerUserId,
+    AstrologyMode mode,
+    String? languageCode,
+  ) async {
     final root = await _directory();
     final owner = base64Url
         .encode(utf8.encode(ownerUserId))
         .replaceAll('=', '');
-    return File('${root.path}/$_folder/${owner}_${mode.wireValue}.json');
+    final language = _supportedLanguages.contains(languageCode)
+        ? languageCode
+        : 'en';
+    final suffix = languageCode == null ? '' : '_$language';
+    return File('${root.path}/$_folder/${owner}_${mode.wireValue}$suffix.json');
   }
 
   Future<void> _delete(File file) async {

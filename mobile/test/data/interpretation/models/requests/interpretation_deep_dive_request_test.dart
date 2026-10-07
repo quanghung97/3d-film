@@ -4,9 +4,26 @@ import 'package:lifelight/data/interpretation/models/requests/interpretation_dee
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
+import 'package:lifelight/domain/interpretation/entities/interpretation_time_scope.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_persona.dart';
 
 void main() {
-  test('serializes the fixed day scope and local calendar date', () {
+  test('retains explicit legacy scoped query serialization', () {
+    const request = InterpretationDeepDiveRequest(
+      domain: InterpretationDomain.health,
+      personaId: ConversationPersona.digitalSoulmate,
+      scope: InterpretationTimeScope.month,
+      date: '2026-09-22',
+    );
+    expect(request.toJson(), {
+      'domain': 'health',
+      'personaId': 'digital-soulmate',
+      'scope': 'month',
+      'date': '2026-09-22',
+    });
+  });
+
+  test('omits scope and date for a domain reading', () {
     final request = InterpretationDeepDiveRequest.fromUser(
       InterpretationDomain.career,
       userEntity: const UserEntity(
@@ -17,13 +34,10 @@ void main() {
         hasCompletedOnboarding: true,
         language: '',
       ),
-      now: DateTime(2026, 9, 22, 23, 59),
     );
 
     expect(request.toJson(), {
       'domain': 'career',
-      'scope': 'day',
-      'date': '2026-09-22',
       'personaId': 'beginner-friendly',
     });
   });
@@ -40,13 +54,10 @@ void main() {
           hasCompletedOnboarding: true,
           language: '',
         ),
-        now: DateTime(2026, 9, 22),
       );
 
       expect(request.toJson(), {
         'domain': 'finance',
-        'scope': 'day',
-        'date': '2026-09-22',
         'mode': 'western',
         'personaId': 'digital-soulmate',
       });

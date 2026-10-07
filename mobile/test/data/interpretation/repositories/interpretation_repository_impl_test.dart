@@ -12,15 +12,11 @@ import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 
 void main() {
   test(
-    'builds a day request and maps the response to the domain entity',
+    'builds an unscoped request and maps the response to the domain entity',
     () async {
       final api = _FakeInterpretationApi();
       final streamDataSource = InterpretationStreamDataSource(Dio());
-      final repository = InterpretationRepositoryImpl.withClock(
-        api,
-        streamDataSource,
-        () => DateTime(2026, 9, 22),
-      );
+      final repository = InterpretationRepositoryImpl(api, streamDataSource);
 
       final interpretation = await repository.getDeepDive(
         domain: InterpretationDomain.health,
@@ -37,8 +33,6 @@ void main() {
       expect(api.requests, hasLength(1));
       expect(api.requests.single.toJson(), {
         'domain': 'health',
-        'scope': 'day',
-        'date': '2026-09-22',
         'personaId': 'beginner-friendly',
       });
       expect(interpretation.domain, InterpretationDomain.health);
@@ -61,7 +55,7 @@ final class _FakeInterpretationApi implements InterpretationApi {
       message: 'OK',
       data: InterpretationResponse.fromJson({
         'domain': 'health',
-        'timeScope': 'day',
+        'timeScope': 'all_time',
         'scopeDate': '2026-09-22',
         'mode': 'vedic',
         'interpretationStyle': 'beginner_friendly',

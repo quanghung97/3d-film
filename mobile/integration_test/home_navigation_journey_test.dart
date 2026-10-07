@@ -134,6 +134,41 @@ void main() {
     },
   );
 
+  testWidgets('changes Home upcoming content from English to Vietnamese', (
+    tester,
+  ) async {
+    final repository = FakeTransitRepository();
+    await tester.pumpWidget(_harness(transitRepository: repository));
+    await tester.pumpAndSettle();
+    expect(repository.upcomingLanguages, ['en']);
+    final vietnamese = UpcomingTransitFixtures.transits.first.copyWith(
+      title: 'Vận trình tiếng Việt',
+    );
+    repository.upcoming = [vietnamese];
+    await tester.pumpWidget(
+      _harness(transitRepository: repository, locale: const Locale('vi')),
+    );
+    await tester.pumpAndSettle();
+    expect(repository.upcomingLanguages, ['en', 'vi']);
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(HomeKey.transitOrbitSectionTitle(vietnamese.id)),
+          )
+          .data,
+      vietnamese.title,
+    );
+    await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(vietnamese.id)));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitOrbitDetailTitle)).data,
+      vietnamese.title,
+    );
+    await tester.tap(find.byKey(HomeKey.transitOrbitDetailBack));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('turns the transit orbit through every section and back', (
     tester,
   ) async {
@@ -415,7 +450,10 @@ Widget _routedHarness(GoRouter router) {
 
 /// Stands in for `app_router.dart`'s Home composition boundary: the journey
 /// resolves the shell's dependencies once, here, exactly as the route does.
-Widget _harness({FakeTransitRepository? transitRepository}) {
+Widget _harness({
+  FakeTransitRepository? transitRepository,
+  Locale locale = const Locale('en'),
+}) {
   final journalRepository = _EmptyJournalRepository();
   // `AuthBloc` and the language bloc sit ABOVE `MaterialApp`, as `app.dart`
   // places them: the profile sheets open on the root navigator, so a provider
@@ -434,7 +472,7 @@ Widget _harness({FakeTransitRepository? transitRepository}) {
       builder: (context, _) => MaterialApp(
         navigatorKey: rootNavigatorKey,
         theme: AppTheme.western,
-        locale: const Locale('en'),
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: MultiBlocProvider(

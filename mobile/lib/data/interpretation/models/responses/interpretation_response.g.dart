@@ -54,6 +54,7 @@ const _$InterpretationTimeScopeEnumMap = {
   InterpretationTimeScope.week: 'week',
   InterpretationTimeScope.month: 'month',
   InterpretationTimeScope.year: 'year',
+  InterpretationTimeScope.allTime: 'all_time',
 };
 
 const _$AstrologyModeEnumMap = {

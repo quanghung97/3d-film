@@ -185,6 +185,9 @@ class HomeTransitOrbitScreen extends StatelessWidget {
                               context.read<HomeUpcomingTransitsCubit>().load(
                                 ownerUserId: user.id,
                                 mode: user.astrologyMode,
+                                languageCode: Localizations.localeOf(
+                                  context,
+                                ).languageCode,
                               ),
                         ),
                         HomeUpcomingTransitsSuccess() => HomeTransitOrbit(

@@ -22,9 +22,10 @@ abstract class TransitApi {
     @Query('mode') String mode,
   );
 
-  /// The user's upcoming transits for the Home orbit. The server applies the
-  /// user's stored astrology mode and timezone, so the read takes no
-  /// parameters.
+  /// The user's upcoming transits in the selected app language. The server
+  /// applies the user's stored astrology mode and timezone.
   @GET('/home/upcoming-transits')
-  Future<ApiResponse<UpcomingTransitsResponse>> getUpcomingTransits();
+  Future<ApiResponse<UpcomingTransitsResponse>> getUpcomingTransits(
+    @Query('language') String languageCode,
+  );
 }

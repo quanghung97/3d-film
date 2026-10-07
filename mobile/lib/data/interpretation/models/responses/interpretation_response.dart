@@ -15,10 +15,13 @@ abstract class InterpretationResponse with _$InterpretationResponse {
     /// Returned topic under `domain`, such as `summary` or `career`.
     required InterpretationDomain domain,
 
-    /// Returned horizon under `timeScope` (`day`, `week`, `month`, `year`).
+    /// Returned horizon under `timeScope`: day/week/month/year for legacy
+    /// readings, or all_time for date-independent Chart readings.
     required InterpretationTimeScope timeScope,
 
-    /// Date-only cache key returned under `scopeDate` as `yyyy-MM-dd`.
+    /// Date-only metadata under `scopeDate` as `yyyy-MM-dd`: the scoped cache
+    /// key for legacy readings, generation UTC day for all_time history.
+    /// It is not an applicability date or filter for an all_time reading.
     required String scopeDate,
 
     /// Astrology system used to generate the content (`vedic` or `western`).

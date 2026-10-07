@@ -160,6 +160,45 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('reloads upcoming transits when the app locale changes', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final authBloc = TestAuthBloc(user: _lifeMapUser);
+    await tester.pumpWidget(
+      _harness(authBloc: authBloc, transitRepository: transitRepository),
+    );
+    await tester.pumpAndSettle();
+    expect(transitRepository.upcomingCallCount, 1);
+    transitRepository.upcoming = [
+      UpcomingTransitFixtures.transits.last.copyWith(
+        title: 'Vận trình tiếng Việt',
+      ),
+    ];
+    await tester.pumpWidget(
+      _harness(
+        authBloc: authBloc,
+        transitRepository: transitRepository,
+        locale: const Locale('vi'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(transitRepository.upcomingCallCount, 2);
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(
+              HomeKey.transitOrbitSectionTitle(
+                UpcomingTransitFixtures.transits.last.id,
+              ),
+            ),
+          )
+          .data,
+      'Vận trình tiếng Việt',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('reloads the upcoming transits when the astrology mode changes', (
     tester,
   ) async {
@@ -758,6 +797,7 @@ void _setViewport(WidgetTester tester) {
 /// reaches for the container and no test has to mutate it.
 Widget _harness({
   int initialIndex = 0,
+  Locale locale = const Locale('en'),
   CalendarTab initialCalendarTab = CalendarTab.personalized,
   int unreadCount = 0,
   UserEntity? user,
@@ -795,7 +835,7 @@ Widget _harness({
       // resolves off the root navigator's context.
       navigatorKey: rootNavigatorKey,
       theme: AppTheme.western,
-      locale: const Locale('en'),
+      locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: child,
@@ -912,6 +952,7 @@ Widget _routedHarness(
             )..load(
               ownerUserId: 'test-user',
               mode: AstrologyMode.western,
+              languageCode: 'en',
             ),
         child: BlocProvider<NotificationBadgeCubit>(
           create: (_) => NotificationBadgeCubit(

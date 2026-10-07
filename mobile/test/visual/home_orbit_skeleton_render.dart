@@ -65,10 +65,12 @@ void main() {
 
     final gate = Completer<void>();
     final repository = FakeTransitRepository()..pendingUpcoming = gate.future;
-    final cubit = HomeUpcomingTransitsCubit(
-      repository,
-      FakeUpcomingTransitCache(),
-    )..load(ownerUserId: 'test-user', mode: AstrologyMode.western);
+    final cubit =
+        HomeUpcomingTransitsCubit(repository, FakeUpcomingTransitCache())..load(
+          ownerUserId: 'test-user',
+          mode: AstrologyMode.western,
+          languageCode: 'en',
+        );
 
     await tester.pumpWidget(
       ScreenUtilPlusInit(

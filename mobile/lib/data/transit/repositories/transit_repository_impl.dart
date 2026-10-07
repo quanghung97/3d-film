@@ -16,16 +16,20 @@ class TransitRepositoryImpl implements ITransitRepository {
   final TransitApi _api;
 
   @override
-  Future<TransitFeed> loadLatest(AstrologyMode mode) async => guardFailure(() async {
-    final response = (await _api.getLatest(mode.wireValue)).requireData();
-    return TransitFeed(
-      events: response.toEntities(),
-      aspects: response.toAspects(),
-    );
-  });
+  Future<TransitFeed> loadLatest(AstrologyMode mode) async =>
+      guardFailure(() async {
+        final response = (await _api.getLatest(mode.wireValue)).requireData();
+        return TransitFeed(
+          events: response.toEntities(),
+          aspects: response.toAspects(),
+        );
+      });
 
   @override
-  Future<List<TransitEvent>> loadUpcoming() => guardFailure(
-    () async => (await _api.getUpcomingTransits()).requireData().toEntities(),
-  );
+  Future<List<TransitEvent>> loadUpcoming({required String languageCode}) =>
+      guardFailure(
+        () async => (await _api.getUpcomingTransits(
+          languageCode,
+        )).requireData().toEntities(),
+      );
 }

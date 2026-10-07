@@ -116,7 +116,7 @@ void main() {
       tester,
       repository,
       cache: FakeUpcomingTransitCache({
-        (_owner, AstrologyMode.western): transits,
+        (_owner, AstrologyMode.western, 'en'): transits,
       }),
     );
     expect(find.byKey(HomeKey.transitOrbitLoading), findsNothing);
@@ -142,7 +142,7 @@ void main() {
       tester,
       repository,
       cache: FakeUpcomingTransitCache({
-        (_owner, AstrologyMode.western): transits,
+        (_owner, AstrologyMode.western, 'en'): transits,
       }),
     );
     await tester.pumpAndSettle();
@@ -194,7 +194,7 @@ void main() {
       tester,
       repository,
       cache: FakeUpcomingTransitCache({
-        (_owner, AstrologyMode.western): transits,
+        (_owner, AstrologyMode.western, 'en'): transits,
       }),
     );
     await tester.pump();
@@ -223,7 +223,7 @@ void main() {
       tester,
       repository,
       cache: FakeUpcomingTransitCache({
-        (_owner, AstrologyMode.western): cached,
+        (_owner, AstrologyMode.western, 'en'): cached,
       }),
     );
     await tester.pump();
@@ -250,7 +250,7 @@ void main() {
           tester,
           repository,
           cache: FakeUpcomingTransitCache({
-            (_owner, AstrologyMode.western): transits,
+            (_owner, AstrologyMode.western, 'en'): transits,
           }),
         );
         await tester.pump();
@@ -372,6 +372,21 @@ void main() {
     );
   });
 
+  testWidgets('retry retains the rendered Vietnamese language', (tester) async {
+    repository.upcomingFailure = const AppFailure(AppFailureReason.network);
+    await _pumpScreen(tester, repository, locale: const Locale('vi'));
+    await tester.pumpAndSettle();
+    expect(repository.upcomingLanguages, ['vi']);
+    repository.upcomingFailure = null;
+    await tester.tap(find.byKey(HomeKey.transitOrbitRetryButton));
+    await tester.pumpAndSettle();
+    expect(repository.upcomingLanguages, ['vi', 'vi']);
+    expect(
+      find.byKey(HomeKey.transitOrbitViewDetail(soonest.id)),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a background refresh keeps the focused transit in view', (
     tester,
   ) async {
@@ -384,7 +399,7 @@ void main() {
       tester,
       repository,
       cache: FakeUpcomingTransitCache({
-        (_owner, AstrologyMode.western): transits,
+        (_owner, AstrologyMode.western, 'en'): transits,
       }),
     );
     await tester.pump();
@@ -420,7 +435,7 @@ void main() {
       tester,
       repository,
       cache: FakeUpcomingTransitCache({
-        (_owner, AstrologyMode.western): transits,
+        (_owner, AstrologyMode.western, 'en'): transits,
       }),
     );
     await tester.pump();
@@ -604,10 +619,13 @@ Future<HomeUpcomingTransitsCubit> _pumpScreen(
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
-  final cubit = HomeUpcomingTransitsCubit(
-    repository,
-    cache ?? FakeUpcomingTransitCache(),
-  )..load(ownerUserId: _owner, mode: AstrologyMode.western);
+  final cubit =
+      HomeUpcomingTransitsCubit(repository, cache ?? FakeUpcomingTransitCache())
+        ..load(
+          ownerUserId: _owner,
+          mode: AstrologyMode.western,
+          languageCode: locale.languageCode,
+        );
   addTearDown(cubit.close);
   final router = GoRouter(
     initialLocation: Routes.home,

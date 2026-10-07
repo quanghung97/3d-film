@@ -5,7 +5,6 @@ import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_persona.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation_time_scope.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
-import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 
 part 'interpretation_deep_dive_request.g.dart';
 
@@ -14,22 +13,19 @@ part 'interpretation_deep_dive_request.g.dart';
 final class InterpretationDeepDiveRequest {
   const InterpretationDeepDiveRequest({
     required this.domain,
-    required this.scope,
-    required this.date,
     required this.personaId,
+    this.scope,
+    this.date,
     this.mode,
   });
 
-  /// Creates the current Home request: the selected [domain], a fixed daily
-  /// scope, and the local device date serialized as `yyyy-MM-dd`.
+  /// Creates a date-independent Chart reading request for [domain]. The
+  /// backend reuses a persisted generation for 365 days.
   factory InterpretationDeepDiveRequest.fromUser(
     InterpretationDomain domain, {
     required UserEntity userEntity,
-    DateTime? now,
   }) => InterpretationDeepDiveRequest(
     domain: domain,
-    scope: InterpretationTimeScope.day,
-    date: (now ?? DateTime.now()).toYYYYMMDD(),
     mode: userEntity.mode,
     personaId: switch (userEntity.readingVoice) {
       ReadingVoiceEnum.digitalSoulmate ||
@@ -46,12 +42,15 @@ final class InterpretationDeepDiveRequest {
   /// Requested interpretation topic under the `domain` query key.
   final InterpretationDomain domain;
 
-  /// Fixed current Home horizon under the `scope` query key; always `day`.
-  final InterpretationTimeScope scope;
+  /// Optional legacy horizon under `scope`; omitted with date for an
+  /// unscoped reading cached by the backend for 365 days.
+  @JsonKey(includeIfNull: false)
+  final InterpretationTimeScope? scope;
 
-  /// Local device calendar date under the `date` query key, formatted as
-  /// `yyyy-MM-dd`.
-  final String date;
+  /// Optional legacy date under `date`, as `yyyy-MM-dd`. Chart requests omit
+  /// it so another device calendar day does not select another reading.
+  @JsonKey(includeIfNull: false)
+  final String? date;
 
   /// Engine voice sent under the `personaId` query key; defaults to the
   /// digital soulmate voice when the user has no saved reading preference.

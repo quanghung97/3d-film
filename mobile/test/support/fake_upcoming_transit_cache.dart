@@ -6,11 +6,11 @@ import 'package:lifelight/domain/transit/i_upcoming_transit_cache.dart';
 /// stores and clears.
 final class FakeUpcomingTransitCache implements IUpcomingTransitCache {
   FakeUpcomingTransitCache([
-    Map<(String, AstrologyMode), List<TransitEvent>>? entries,
+    Map<(String, AstrologyMode, String), List<TransitEvent>>? entries,
   ]) : entries = entries ?? {};
 
-  /// What is stored, by owner and mode.
-  final Map<(String, AstrologyMode), List<TransitEvent>> entries;
+  /// What is stored, by owner, mode and app language.
+  final Map<(String, AstrologyMode, String), List<TransitEvent>> entries;
 
   int writeCount = 0;
   final clearedOwners = <String>[];
@@ -19,16 +19,18 @@ final class FakeUpcomingTransitCache implements IUpcomingTransitCache {
   Future<List<TransitEvent>?> read({
     required String ownerUserId,
     required AstrologyMode mode,
-  }) async => entries[(ownerUserId, mode)];
+    required String languageCode,
+  }) async => entries[(ownerUserId, mode, languageCode)];
 
   @override
   Future<void> write({
     required String ownerUserId,
     required AstrologyMode mode,
+    required String languageCode,
     required List<TransitEvent> transits,
   }) async {
     writeCount++;
-    entries[(ownerUserId, mode)] = transits;
+    entries[(ownerUserId, mode, languageCode)] = transits;
   }
 
   @override

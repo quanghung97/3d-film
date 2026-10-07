@@ -256,7 +256,8 @@ class _AuditTransitRepository implements ITransitRepository {
   Future<TransitFeed> loadLatest(AstrologyMode mode) async => feed;
 
   @override
-  Future<List<TransitEvent>> loadUpcoming() async => const <TransitEvent>[];
+  Future<List<TransitEvent>> loadUpcoming({required String languageCode}) async =>
+      const <TransitEvent>[];
 }
 
 class _NotificationCardAuditPreview extends StatelessWidget {

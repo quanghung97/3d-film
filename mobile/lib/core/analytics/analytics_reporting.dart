@@ -88,12 +88,13 @@ extension InterpretationDomainAnalytics on InterpretationDomain {
 }
 
 extension InterpretationTimeScopeAnalytics on InterpretationTimeScope {
-  /// Sheet 1 #19's `period`: day / week / month / year.
+  /// Sheet 1 #19's `period`, including date-independent Chart readings.
   AnalyticsValue get analyticsValue => switch (this) {
     InterpretationTimeScope.day => const AnalyticsValue.text('day'),
     InterpretationTimeScope.week => const AnalyticsValue.text('week'),
     InterpretationTimeScope.month => const AnalyticsValue.text('month'),
     InterpretationTimeScope.year => const AnalyticsValue.text('year'),
+    InterpretationTimeScope.allTime => const AnalyticsValue.text('all_time'),
   };
 }
 

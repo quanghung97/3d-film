@@ -14,19 +14,10 @@ import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 /// Backend-backed implementation of the life-map interpretation contract.
 @LazySingleton(as: IInterpretationRepository)
 class InterpretationRepositoryImpl implements IInterpretationRepository {
-  InterpretationRepositoryImpl(this._api, this._streamDataSource)
-    : _now = DateTime.now;
-
-  /// Test-only construction hook for deterministic request-date assertions.
-  InterpretationRepositoryImpl.withClock(
-    this._api,
-    this._streamDataSource,
-    this._now,
-  );
+  InterpretationRepositoryImpl(this._api, this._streamDataSource);
 
   final InterpretationApi _api;
   final InterpretationStreamDataSource _streamDataSource;
-  final DateTime Function() _now;
 
   @override
   Future<Interpretation> getDeepDive({
@@ -36,7 +27,6 @@ class InterpretationRepositoryImpl implements IInterpretationRepository {
     final request = InterpretationDeepDiveRequest.fromUser(
       domain,
       userEntity: user,
-      now: _now(),
     );
     return (await _api.getInterpretation(request)).requireData().toEntity();
   });
@@ -46,10 +36,6 @@ class InterpretationRepositoryImpl implements IInterpretationRepository {
     required InterpretationDomain domain,
     required UserEntity user,
   }) => _streamDataSource.streamInterpretation(
-    InterpretationDeepDiveRequest.fromUser(
-      domain,
-      userEntity: user,
-      now: _now(),
-    ),
+    InterpretationDeepDiveRequest.fromUser(domain, userEntity: user),
   );
 }

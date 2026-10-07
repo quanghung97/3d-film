@@ -10,9 +10,9 @@ InterpretationDeepDiveRequest _$InterpretationDeepDiveRequestFromJson(
   Map<String, dynamic> json,
 ) => InterpretationDeepDiveRequest(
   domain: $enumDecode(_$InterpretationDomainEnumMap, json['domain']),
-  scope: $enumDecode(_$InterpretationTimeScopeEnumMap, json['scope']),
-  date: json['date'] as String,
   personaId: $enumDecode(_$ConversationPersonaEnumMap, json['personaId']),
+  scope: $enumDecodeNullable(_$InterpretationTimeScopeEnumMap, json['scope']),
+  date: json['date'] as String?,
   mode: $enumDecodeNullable(_$AstrologyModeEnumMap, json['mode']),
 );
 
@@ -20,8 +20,8 @@ Map<String, dynamic> _$InterpretationDeepDiveRequestToJson(
   InterpretationDeepDiveRequest instance,
 ) => <String, dynamic>{
   'domain': _$InterpretationDomainEnumMap[instance.domain]!,
-  'scope': _$InterpretationTimeScopeEnumMap[instance.scope]!,
-  'date': instance.date,
+  'scope': ?_$InterpretationTimeScopeEnumMap[instance.scope],
+  'date': ?instance.date,
   'personaId': _$ConversationPersonaEnumMap[instance.personaId]!,
   'mode': ?_$AstrologyModeEnumMap[instance.mode],
 };
@@ -35,13 +35,6 @@ const _$InterpretationDomainEnumMap = {
   InterpretationDomain.spiritual: 'spiritual',
 };
 
-const _$InterpretationTimeScopeEnumMap = {
-  InterpretationTimeScope.day: 'day',
-  InterpretationTimeScope.week: 'week',
-  InterpretationTimeScope.month: 'month',
-  InterpretationTimeScope.year: 'year',
-};
-
 const _$ConversationPersonaEnumMap = {
   ConversationPersona.digitalSoulmate: 'digital-soulmate',
   ConversationPersona.classicalJyotishi: 'classical-jyotishi',
@@ -50,6 +43,14 @@ const _$ConversationPersonaEnumMap = {
   ConversationPersona.warmFriend: 'warm-friend',
   ConversationPersona.beginnerFriendly: 'beginner-friendly',
   ConversationPersona.astroMentor: 'astro-mentor',
+};
+
+const _$InterpretationTimeScopeEnumMap = {
+  InterpretationTimeScope.day: 'day',
+  InterpretationTimeScope.week: 'week',
+  InterpretationTimeScope.month: 'month',
+  InterpretationTimeScope.year: 'year',
+  InterpretationTimeScope.allTime: 'all_time',
 };
 
 const _$AstrologyModeEnumMap = {

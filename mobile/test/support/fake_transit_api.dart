@@ -29,6 +29,7 @@ class FakeTransitApi implements TransitApi {
 
   int callCount = 0;
   String? lastRequestedMode;
+  final upcomingLanguages = <String>[];
 
   @override
   Future<ApiResponse<TransitNewsResponse>> getLatest(String mode) async {
@@ -44,7 +45,10 @@ class FakeTransitApi implements TransitApi {
   }
 
   @override
-  Future<ApiResponse<UpcomingTransitsResponse>> getUpcomingTransits() async {
+  Future<ApiResponse<UpcomingTransitsResponse>> getUpcomingTransits(
+    String languageCode,
+  ) async {
+    upcomingLanguages.add(languageCode);
     final error = this.error;
     if (error != null) throw error;
     return ApiResponse<UpcomingTransitsResponse>(

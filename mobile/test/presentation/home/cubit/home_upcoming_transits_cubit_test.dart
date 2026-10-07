@@ -45,13 +45,13 @@ void main() {
     HomeUpcomingTransitsCubit cubit, {
     AstrologyMode mode = AstrologyMode.western,
   }) async {
-    await cubit.load(ownerUserId: _owner, mode: mode);
+    await cubit.load(ownerUserId: _owner, mode: mode, languageCode: 'en');
     // The state stream delivers asynchronously.
     await Future<void>.delayed(Duration.zero);
   }
 
   void cacheFor(AstrologyMode mode, List<TransitEvent> stored) =>
-      cache.entries[(_owner, mode)] = stored;
+      cache.entries[(_owner, mode, 'en')] = stored;
 
   test('shows nothing until it knows whether a list is cached', () {
     expect(build().state, const HomeUpcomingTransitsState.initial());
@@ -68,7 +68,7 @@ void main() {
         const HomeUpcomingTransitsState.loading(),
         HomeUpcomingTransitsState.success(transits),
       ]);
-      expect(cache.entries[(_owner, AstrologyMode.western)], transits);
+      expect(cache.entries[(_owner, AstrologyMode.western, 'en')], transits);
     });
 
     test('shows and stores a quiet window', () async {
@@ -78,7 +78,7 @@ void main() {
       await load(cubit);
 
       expect(cubit.state, const HomeUpcomingTransitsState.empty());
-      expect(cache.entries[(_owner, AstrologyMode.western)], isEmpty);
+      expect(cache.entries[(_owner, AstrologyMode.western, 'en')], isEmpty);
     });
 
     test('reports a failed read, and a retry recovers', () async {
@@ -112,7 +112,7 @@ void main() {
         HomeUpcomingTransitsState.success([original]),
         HomeUpcomingTransitsState.success([updated]),
       ]);
-      expect(cache.entries[(_owner, AstrologyMode.western)], [updated]);
+      expect(cache.entries[(_owner, AstrologyMode.western, 'en')], [updated]);
       expect(cache.writeCount, 1);
     });
 
@@ -133,7 +133,7 @@ void main() {
         HomeUpcomingTransitsState.success([updated]),
       ]);
       expect(
-        cache.entries[(_owner, AstrologyMode.western)]!.single.why,
+        cache.entries[(_owner, AstrologyMode.western, 'en')]!.single.why,
         updated.why,
       );
     });
@@ -148,6 +148,7 @@ void main() {
       final loading = cubit.load(
         ownerUserId: _owner,
         mode: AstrologyMode.western,
+        languageCode: 'en',
       );
       await Future<void>.delayed(Duration.zero);
       expect(cubit.state, HomeUpcomingTransitsState.success(cachedTransits));
@@ -160,7 +161,7 @@ void main() {
         HomeUpcomingTransitsState.success(cachedTransits),
         HomeUpcomingTransitsState.success(transits),
       ], reason: 'no loading state while the cached list is up');
-      expect(cache.entries[(_owner, AstrologyMode.western)], transits);
+      expect(cache.entries[(_owner, AstrologyMode.western, 'en')], transits);
     });
 
     test('keeps it, unwritten, when the refresh is the same', () async {
@@ -183,7 +184,10 @@ void main() {
       await load(cubit);
 
       expect(states, [HomeUpcomingTransitsState.success(cachedTransits)]);
-      expect(cache.entries[(_owner, AstrologyMode.western)], cachedTransits);
+      expect(
+        cache.entries[(_owner, AstrologyMode.western, 'en')],
+        cachedTransits,
+      );
     });
 
     test('shows a cached quiet window as empty at once', () async {
@@ -196,6 +200,87 @@ void main() {
 
       expect(states, [const HomeUpcomingTransitsState.empty()]);
     });
+  });
+
+  group('on an app-language change', () {
+    test(
+      'clears English immediately and loads only Vietnamese cached content',
+      () async {
+        cache.entries[(_owner, AstrologyMode.western, 'en')] = transits;
+        final vietnamese = [
+          transits.last.copyWith(title: 'Vận trình tiếng Việt'),
+        ];
+        cache.entries[(_owner, AstrologyMode.western, 'vi')] = vietnamese;
+        final cubit = build();
+        await load(cubit);
+        final gate = Completer<void>();
+        repository
+          ..pendingUpcoming = gate.future
+          ..upcoming = vietnamese;
+        final loading = cubit.load(
+          ownerUserId: _owner,
+          mode: AstrologyMode.western,
+          languageCode: 'vi',
+        );
+        expect(cubit.state, const HomeUpcomingTransitsState.loading());
+        await Future<void>.delayed(Duration.zero);
+        expect(cubit.state, HomeUpcomingTransitsState.success(vietnamese));
+        gate.complete();
+        await loading;
+      },
+    );
+
+    test(
+      'a Vietnamese failure never keeps the English cache on screen',
+      () async {
+        cacheFor(AstrologyMode.western, transits);
+        final cubit = build();
+        await load(cubit);
+        repository.upcomingFailure = const AppFailure(AppFailureReason.network);
+        await cubit.load(
+          ownerUserId: _owner,
+          mode: AstrologyMode.western,
+          languageCode: 'vi',
+        );
+        expect(cubit.state, const HomeUpcomingTransitsState.failure());
+        expect(cache.entries[(_owner, AstrologyMode.western, 'vi')], isNull);
+      },
+    );
+
+    test(
+      'a late English response cannot replace or cache over Vietnamese',
+      () async {
+        final gate = Completer<void>();
+        repository.pendingUpcoming = gate.future;
+        final cubit = build();
+        final englishLoad = cubit.load(
+          ownerUserId: _owner,
+          mode: AstrologyMode.western,
+          languageCode: 'en',
+        );
+        await Future<void>.delayed(Duration.zero);
+        final vietnamese = [
+          transits.last.copyWith(title: 'Vận trình tiếng Việt'),
+        ];
+        repository
+          ..pendingUpcoming = null
+          ..upcoming = vietnamese;
+        await cubit.load(
+          ownerUserId: _owner,
+          mode: AstrologyMode.western,
+          languageCode: 'vi',
+        );
+        repository.upcoming = transits;
+        gate.complete();
+        await englishLoad;
+        expect(cubit.state, HomeUpcomingTransitsState.success(vietnamese));
+        expect(cache.entries[(_owner, AstrologyMode.western, 'en')], isNull);
+        expect(
+          cache.entries[(_owner, AstrologyMode.western, 'vi')],
+          vietnamese,
+        );
+      },
+    );
   });
 
   group('on an astrology-mode change', () {
@@ -214,13 +299,17 @@ void main() {
       final loading = cubit.load(
         ownerUserId: _owner,
         mode: AstrologyMode.vedic,
+        languageCode: 'en',
       );
       await Future<void>.delayed(Duration.zero);
       gate.complete();
       await loading;
       await Future<void>.delayed(Duration.zero);
 
-      expect(states, [HomeUpcomingTransitsState.success(vedic)]);
+      expect(states, [
+        const HomeUpcomingTransitsState.loading(),
+        HomeUpcomingTransitsState.success(vedic),
+      ]);
     });
 
     test('loads afresh when the new mode has nothing cached', () async {
@@ -235,9 +324,11 @@ void main() {
         const HomeUpcomingTransitsState.loading(),
         HomeUpcomingTransitsState.success([transits.last]),
       ]);
-      expect(cache.entries[(_owner, AstrologyMode.vedic)], [transits.last]);
+      expect(cache.entries[(_owner, AstrologyMode.vedic, 'en')], [
+        transits.last,
+      ]);
       expect(
-        cache.entries[(_owner, AstrologyMode.western)],
+        cache.entries[(_owner, AstrologyMode.western, 'en')],
         transits,
         reason: 'the other mode keeps its own list',
       );
@@ -249,7 +340,11 @@ void main() {
     repository.pendingUpcoming = first.future;
     final cubit = build();
 
-    final stale = cubit.load(ownerUserId: _owner, mode: AstrologyMode.western);
+    final stale = cubit.load(
+      ownerUserId: _owner,
+      mode: AstrologyMode.western,
+      languageCode: 'en',
+    );
     await Future<void>.delayed(Duration.zero);
     repository
       ..pendingUpcoming = null
@@ -264,7 +359,7 @@ void main() {
 
     expect(cubit.state, const HomeUpcomingTransitsState.empty());
     expect(
-      cache.entries[(_owner, AstrologyMode.western)],
+      cache.entries[(_owner, AstrologyMode.western, 'en')],
       isNull,
       reason: 'a superseded answer is not stored either',
     );
@@ -278,6 +373,7 @@ void main() {
     final loading = cubit.load(
       ownerUserId: _owner,
       mode: AstrologyMode.western,
+      languageCode: 'en',
     );
     await Future<void>.delayed(Duration.zero);
     await cubit.close();

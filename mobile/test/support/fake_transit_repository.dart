@@ -51,6 +51,7 @@ class FakeTransitRepository implements ITransitRepository {
   Future<void>? pendingUpcoming;
 
   int upcomingCallCount = 0;
+  final upcomingLanguages = <String>[];
 
   static final defaultEvents = <TransitEvent>[
     TransitEvent(
@@ -187,8 +188,11 @@ Thay vì cố ép mình phải phản ứng ngay, hãy cho bản thân thêm th�
   }
 
   @override
-  Future<List<TransitEvent>> loadUpcoming() async {
+  Future<List<TransitEvent>> loadUpcoming({
+    required String languageCode,
+  }) async {
     upcomingCallCount++;
+    upcomingLanguages.add(languageCode);
     if (pendingUpcoming != null) await pendingUpcoming;
     final failure = upcomingFailure;
     if (failure != null) throw failure;

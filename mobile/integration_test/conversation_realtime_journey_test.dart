@@ -440,6 +440,7 @@ GoRouter _buildRouter(
                     )..load(
                       ownerUserId: 'user-1',
                       mode: AstrologyMode.western,
+                      languageCode: 'en',
                     ),
               ),
             ],

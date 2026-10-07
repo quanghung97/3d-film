@@ -59,10 +59,15 @@ void main() {
     await cache.write(
       ownerUserId: 'user-1',
       mode: AstrologyMode.western,
+      languageCode: 'en',
       transits: events,
     );
     expect(
-      await cache.read(ownerUserId: 'user-1', mode: AstrologyMode.western),
+      await cache.read(
+        ownerUserId: 'user-1',
+        mode: AstrologyMode.western,
+        languageCode: 'en',
+      ),
       events,
     );
   });
@@ -84,12 +89,14 @@ void main() {
     await cache.write(
       ownerUserId: 'user-1',
       mode: AstrologyMode.vedic,
+      languageCode: 'en',
       transits: transits,
     );
 
     final read = await cache.read(
       ownerUserId: 'user-1',
       mode: AstrologyMode.vedic,
+      languageCode: 'en',
     );
 
     expect(read, transits);
@@ -115,12 +122,14 @@ void main() {
       await cache.write(
         ownerUserId: 'user-1',
         mode: AstrologyMode.western,
+        languageCode: 'en',
         transits: [event],
       );
 
       final restored = await cache.read(
         ownerUserId: 'user-1',
         mode: AstrologyMode.western,
+        languageCode: 'en',
       );
 
       expect(restored!.single.why, event.why);
@@ -128,9 +137,39 @@ void main() {
     },
   );
 
+  test('legacy files without a language label are cache misses', () async {
+    await cache.write(
+      ownerUserId: 'user-1',
+      mode: AstrologyMode.western,
+      languageCode: 'en',
+      transits: transits,
+    );
+    final owner = base64Url.encode(utf8.encode('user-1')).replaceAll('=', '');
+    final legacy = File(
+      '${directory.path}/upcoming_transits/${owner}_western.json',
+    );
+    final stored = storedFiles().single;
+    if (stored.path != legacy.path) await stored.rename(legacy.path);
+
+    for (final languageCode in ['en', 'vi']) {
+      expect(
+        await cache.read(
+          ownerUserId: 'user-1',
+          mode: AstrologyMode.western,
+          languageCode: languageCode,
+        ),
+        isNull,
+      );
+    }
+  });
+
   test('a fresh cache, or a cleared one, is a miss', () async {
     expect(
-      await cache.read(ownerUserId: 'user-1', mode: AstrologyMode.western),
+      await cache.read(
+        ownerUserId: 'user-1',
+        mode: AstrologyMode.western,
+        languageCode: 'en',
+      ),
       isNull,
     );
   });
@@ -139,11 +178,16 @@ void main() {
     await cache.write(
       ownerUserId: 'user-1',
       mode: AstrologyMode.western,
+      languageCode: 'en',
       transits: const [],
     );
 
     expect(
-      await cache.read(ownerUserId: 'user-1', mode: AstrologyMode.western),
+      await cache.read(
+        ownerUserId: 'user-1',
+        mode: AstrologyMode.western,
+        languageCode: 'en',
+      ),
       isEmpty,
     );
   });
@@ -155,34 +199,149 @@ void main() {
     await cache.write(
       ownerUserId: 'user-1',
       mode: AstrologyMode.western,
+      languageCode: 'en',
       transits: western,
     );
     await cache.write(
       ownerUserId: 'user-1',
       mode: AstrologyMode.vedic,
+      languageCode: 'en',
       transits: vedic,
     );
     await cache.write(
       ownerUserId: 'user-2',
       mode: AstrologyMode.western,
+      languageCode: 'en',
       transits: otherUser,
     );
 
     expect(
-      await cache.read(ownerUserId: 'user-1', mode: AstrologyMode.western),
+      await cache.read(
+        ownerUserId: 'user-1',
+        mode: AstrologyMode.western,
+        languageCode: 'en',
+      ),
       western,
     );
     expect(
-      await cache.read(ownerUserId: 'user-1', mode: AstrologyMode.vedic),
+      await cache.read(
+        ownerUserId: 'user-1',
+        mode: AstrologyMode.vedic,
+        languageCode: 'en',
+      ),
       vedic,
     );
     expect(
-      await cache.read(ownerUserId: 'user-2', mode: AstrologyMode.western),
+      await cache.read(
+        ownerUserId: 'user-2',
+        mode: AstrologyMode.western,
+        languageCode: 'en',
+      ),
       otherUser,
     );
     expect(
-      await cache.read(ownerUserId: 'user-2', mode: AstrologyMode.vedic),
+      await cache.read(
+        ownerUserId: 'user-2',
+        mode: AstrologyMode.vedic,
+        languageCode: 'en',
+      ),
       isNull,
+    );
+  });
+
+  test('keeps English and Vietnamese readings isolated in each mode', () async {
+    for (final mode in AstrologyMode.values) {
+      final english = [transits.first.copyWith(title: 'English ${mode.name}')];
+      final vietnamese = [
+        transits.first.copyWith(title: 'Tiếng Việt ${mode.name}'),
+      ];
+      await cache.write(
+        ownerUserId: 'user-1',
+        mode: mode,
+        languageCode: 'en',
+        transits: english,
+      );
+      expect(
+        await cache.read(ownerUserId: 'user-1', mode: mode, languageCode: 'vi'),
+        isNull,
+      );
+      await cache.write(
+        ownerUserId: 'user-1',
+        mode: mode,
+        languageCode: 'vi',
+        transits: vietnamese,
+      );
+      expect(
+        await cache.read(ownerUserId: 'user-1', mode: mode, languageCode: 'en'),
+        english,
+      );
+      expect(
+        await cache.read(ownerUserId: 'user-1', mode: mode, languageCode: 'vi'),
+        vietnamese,
+      );
+    }
+    final owner = base64Url.encode(utf8.encode('user-1')).replaceAll('=', '');
+    expect(
+      storedFiles().map((file) => file.uri.pathSegments.last),
+      unorderedEquals([
+        for (final mode in AstrologyMode.values)
+          for (final language in ['en', 'vi'])
+            '${owner}_${mode.wireValue}_$language.json',
+      ]),
+    );
+    expect(store.values.keys, ['${UpcomingTransitFileCache.keyPrefix}user-1']);
+  });
+
+  test('unsupported or unsafe languages use only the English path', () async {
+    await cache.write(
+      ownerUserId: 'user-1',
+      mode: AstrologyMode.western,
+      languageCode: 'vi',
+      transits: [transits.last],
+    );
+    for (final languageCode in [
+      'fr',
+      '../../outside',
+      '',
+      'vi/../../outside',
+    ]) {
+      await cache.write(
+        ownerUserId: 'user-1',
+        mode: AstrologyMode.western,
+        languageCode: languageCode,
+        transits: [transits.first],
+      );
+      expect(
+        await cache.read(
+          ownerUserId: 'user-1',
+          mode: AstrologyMode.western,
+          languageCode: languageCode,
+        ),
+        [transits.first],
+      );
+      expect(
+        await cache.read(
+          ownerUserId: 'user-1',
+          mode: AstrologyMode.western,
+          languageCode: 'en',
+        ),
+        [transits.first],
+      );
+      expect(
+        await cache.read(
+          ownerUserId: 'user-1',
+          mode: AstrologyMode.western,
+          languageCode: 'vi',
+        ),
+        [transits.last],
+      );
+    }
+    expect(storedFiles(), hasLength(2));
+    expect(
+      storedFiles().every(
+        (file) => file.parent.path == '${directory.path}/upcoming_transits',
+      ),
+      isTrue,
     );
   });
 
@@ -190,50 +349,89 @@ void main() {
     await cache.write(
       ownerUserId: 'user-1',
       mode: AstrologyMode.western,
+      languageCode: 'en',
       transits: transits,
     );
     await cache.write(
       ownerUserId: 'user-1',
       mode: AstrologyMode.western,
+      languageCode: 'en',
       transits: [transits.last],
     );
 
     expect(
-      await cache.read(ownerUserId: 'user-1', mode: AstrologyMode.western),
+      await cache.read(
+        ownerUserId: 'user-1',
+        mode: AstrologyMode.western,
+        languageCode: 'en',
+      ),
       [transits.last],
     );
   });
 
-  test('clearing an owner removes every mode, and only theirs', () async {
-    for (final mode in AstrologyMode.values) {
-      await cache.write(ownerUserId: 'user-1', mode: mode, transits: transits);
-    }
-    await cache.write(
-      ownerUserId: 'user-2',
-      mode: AstrologyMode.western,
-      transits: transits,
-    );
+  test(
+    'clearing an owner removes all modes, languages and legacy files',
+    () async {
+      final owner = base64Url.encode(utf8.encode('user-1')).replaceAll('=', '');
+      for (final mode in AstrologyMode.values) {
+        for (final languageCode in ['en', 'vi']) {
+          for (final ownerUserId in ['user-1', 'user-2']) {
+            await cache.write(
+              ownerUserId: ownerUserId,
+              mode: mode,
+              languageCode: languageCode,
+              transits: transits,
+            );
+          }
+        }
+        final prefix =
+            '${directory.path}/upcoming_transits/${owner}_${mode.wireValue}';
+        await File('${prefix}_en.json').copy('$prefix.json');
+      }
+      expect(storedFiles(), hasLength(10));
 
-    await cache.clearOwner(ownerUserId: 'user-1');
+      await cache.clearOwner(ownerUserId: 'user-1');
 
-    for (final mode in AstrologyMode.values) {
-      expect(await cache.read(ownerUserId: 'user-1', mode: mode), isNull);
-    }
-    expect(
-      await cache.read(ownerUserId: 'user-2', mode: AstrologyMode.western),
-      transits,
-    );
-    expect(
-      store.values.keys.where((key) => key.endsWith('user-1')),
-      isEmpty,
-      reason: 'the owner\'s key goes too, so no copy stays decryptable',
-    );
-  });
+      for (final mode in AstrologyMode.values) {
+        for (final languageCode in ['en', 'vi']) {
+          expect(
+            await cache.read(
+              ownerUserId: 'user-1',
+              mode: mode,
+              languageCode: languageCode,
+            ),
+            isNull,
+          );
+          expect(
+            await cache.read(
+              ownerUserId: 'user-2',
+              mode: mode,
+              languageCode: languageCode,
+            ),
+            transits,
+          );
+        }
+      }
+      expect(storedFiles(), hasLength(4));
+      expect(
+        storedFiles().any(
+          (file) => file.uri.pathSegments.last.startsWith('${owner}_'),
+        ),
+        isFalse,
+      );
+      expect(
+        store.values.keys.where((key) => key.endsWith('user-1')),
+        isEmpty,
+        reason: 'the owner\'s key goes too, so no copy stays decryptable',
+      );
+    },
+  );
 
   test('keeps the transits encrypted at rest', () async {
     await cache.write(
       ownerUserId: 'user-1',
       mode: AstrologyMode.western,
+      languageCode: 'en',
       transits: transits,
     );
 
@@ -250,6 +448,7 @@ void main() {
     await cache.write(
       ownerUserId: 'user-1',
       mode: AstrologyMode.western,
+      languageCode: 'en',
       transits: transits,
     );
     for (final file in storedFiles()) {
@@ -257,7 +456,11 @@ void main() {
     }
 
     expect(
-      await cache.read(ownerUserId: 'user-1', mode: AstrologyMode.western),
+      await cache.read(
+        ownerUserId: 'user-1',
+        mode: AstrologyMode.western,
+        languageCode: 'en',
+      ),
       isNull,
     );
     expect(storedFiles(), isEmpty);
@@ -267,14 +470,17 @@ void main() {
     await cache.write(
       ownerUserId: 'user-1',
       mode: AstrologyMode.western,
+      languageCode: 'en',
       transits: transits,
     );
     store.values.clear();
 
     expect(
-      await cacheOver(
-        store,
-      ).read(ownerUserId: 'user-1', mode: AstrologyMode.western),
+      await cacheOver(store).read(
+        ownerUserId: 'user-1',
+        mode: AstrologyMode.western,
+        languageCode: 'en',
+      ),
       isNull,
     );
   });
@@ -286,6 +492,7 @@ void main() {
     await cache.write(
       ownerUserId: 'user-1',
       mode: AstrologyMode.western,
+      languageCode: 'en',
       transits: transits,
     );
     await cache.clearOwner(ownerUserId: 'user-1');
@@ -309,12 +516,14 @@ void main() {
     await cache.write(
       ownerUserId: 'user-1',
       mode: AstrologyMode.western,
+      languageCode: 'en',
       transits: [transit],
     );
 
     final read = await cache.read(
       ownerUserId: 'user-1',
       mode: AstrologyMode.western,
+      languageCode: 'en',
     );
 
     expect(read, [transit]);

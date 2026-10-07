@@ -24,19 +24,21 @@ void main() {
     }
   });
 
-  test('reads the upcoming transits with no query parameters', () async {
+  test('reads the upcoming transits in the selected app language', () async {
     final adapter = _RecordingAdapter();
     final api = TransitApi(
       Dio(BaseOptions(baseUrl: 'https://api.example.test'))
         ..httpClientAdapter = adapter,
     );
 
-    final response = await api.getUpcomingTransits();
+    for (final languageCode in ['vi', 'en']) {
+      final response = await api.getUpcomingTransits(languageCode);
 
-    expect(adapter.request?.method, 'GET');
-    expect(adapter.request?.path, '/home/upcoming-transits');
-    expect(adapter.request?.queryParameters, isEmpty);
-    expect(response.data?.cards, isEmpty);
+      expect(adapter.request?.method, 'GET');
+      expect(adapter.request?.path, '/home/upcoming-transits');
+      expect(adapter.request?.queryParameters, {'language': languageCode});
+      expect(response.data?.cards, isEmpty);
+    }
   });
 }
 
