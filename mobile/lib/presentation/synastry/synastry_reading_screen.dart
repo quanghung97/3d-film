@@ -49,12 +49,15 @@ class _SynastryReadingScreenState extends State<SynastryReadingScreen> {
 
   @override
   void initState() {
-    context.read<SynastryReadingFlowBloc>().add(
-      SynastryReadingFlowEvent.openRequested(_turnId),
-    );
-
     super.initState();
-    // Any initialization logic for the reading screen can go here.
+    // Arriving from F-06 the shared bloc has already opened this turn and is
+    // streaming it, and re-requesting would re-emit the success the envelope
+    // is still listening for — which replaces this route with itself, over and
+    // over. Only an arrival that did not come through the envelope (a tapped
+    // notification pushes straight here) has an open left to make.
+    final flow = context.read<SynastryReadingFlowBloc>();
+    if (flow.state.turn?.id == _turnId) return;
+    flow.add(SynastryReadingFlowEvent.openRequested(_turnId));
   }
 
   Future<void> _handleUpgrade(BuildContext context) async {

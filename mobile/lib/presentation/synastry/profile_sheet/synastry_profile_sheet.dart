@@ -139,9 +139,12 @@ class SynastryProfileSheet extends StatelessWidget {
                   : screenSize.height * 0.5;
 
               // ModalBottomSheetRoute anchors its child to the full route
-              // height, so move the resized sheet above the keyboard inset.
-              return Transform.translate(
-                offset: Offset(0, -keyboardInset),
+              // height, so lift the resized sheet above the keyboard inset.
+              // Padding rather than a paint-only transform: a translated sheet
+              // would still hit-test at its unlifted position, so a tap on its
+              // visible top half would fall through to the barrier and close it.
+              return Padding(
+                padding: EdgeInsets.only(bottom: keyboardInset),
                 child: Container(
                   key: SynastryKey.profileSheet,
                   constraints: BoxConstraints(

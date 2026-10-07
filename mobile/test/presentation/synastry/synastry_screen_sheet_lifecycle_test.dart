@@ -107,6 +107,42 @@ void main() {
     // and its check runs before teardowns.
     bloc.add(const SynastryWorkflowEvent.submissionHandled());
   });
+
+  testWidgets(
+    'tapping the sheet above the keyboard keeps it open and dismisses only '
+    'the keyboard',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final bloc = SynastryWorkflowBloc(_SynastryRepository());
+      final search = AddressSearchBloc(_BirthPlaces());
+      addTearDown(() {
+        unawaited(bloc.close());
+        unawaited(search.close());
+      });
+
+      await tester.pumpWidget(_harness(bloc, search));
+      bloc.add(const SynastryWorkflowEvent.started());
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(SynastryKey.addProfile));
+      await tester.pumpAndSettle();
+
+      // Typing the name raises the keyboard, which lifts the sheet above it.
+      await tester.showKeyboard(find.byKey(SynastryKey.profileName));
+      tester.view.viewInsets = const FakeViewPadding(bottom: 336);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpAndSettle();
+
+      // A tap on the sheet's own surface, near its top edge, is a tap inside
+      // the sheet: it may dismiss the keyboard, never the sheet itself.
+      final sheet = tester.getRect(find.byKey(SynastryKey.profileSheet));
+      await tester.tapAt(Offset(sheet.center.dx, sheet.top + 20));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(SynastryKey.profileSheet), findsOneWidget);
+    },
+  );
 }
 
 Future<void> _openAndCompleteSheet(WidgetTester tester) async {
