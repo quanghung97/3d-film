@@ -90,6 +90,68 @@ void main() {
       expect(countdown.left, greaterThan(chip.right));
     });
 
+    for (final (name, entryAt, exactAt, exitAt, expected) in [
+      (
+        'entry before exact and exit',
+        DateTime(2026, 3, 12, 8, 15),
+        DateTime(2026, 3, 12, 10, 30),
+        DateTime(2026, 3, 12, 18, 45),
+        r'^Hiệu lực lúc 8:15$',
+      ),
+      (
+        'exact when entry is missing',
+        null,
+        DateTime(2026, 3, 12, 10, 30),
+        DateTime(2026, 3, 12, 18, 45),
+        r'^Hiệu lực lúc 10:30$',
+      ),
+      (
+        'exit when entry and exact are missing',
+        null,
+        null,
+        DateTime(2026, 3, 12, 18, 45),
+        r'^Hiệu lực lúc 18:45$',
+      ),
+      (
+        'occurrence when every milestone is missing',
+        null,
+        null,
+        null,
+        r'^Hiệu lực lúc 9:41$',
+      ),
+    ]) {
+      testWidgets('effective time uses $name', (tester) async {
+        await _pumpDetail(
+          tester,
+          moon.copyWith(entryAt: entryAt, exactAt: exactAt, exitAt: exitAt),
+          now: DateTime(2026, 3, 12, 6),
+          locale: const Locale('vi'),
+        );
+        expect(
+          _text(tester, HomeKey.transitOrbitDetailCountdown),
+          matches(RegExp(expected)),
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+      });
+    }
+
+    testWidgets(
+      'effective countdown counts days to entry rather than the sort date',
+      (tester) async {
+        await _pumpDetail(
+          tester,
+          moon.copyWith(entryAt: DateTime(2026, 3, 10, 8)),
+          now: DateTime(2026, 3, 7),
+          locale: const Locale('vi'),
+        );
+        expect(
+          _text(tester, HomeKey.transitOrbitDetailCountdown),
+          'Hiệu lực sau 3 ngày',
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+
     testWidgets('gives the time once the day has come, and the date after', (
       tester,
     ) async {

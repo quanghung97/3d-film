@@ -244,6 +244,32 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('effective time prioritizes entry before exact and exit', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    final section = UpcomingTransitFixtures.transits.first.copyWith(
+      occursAt: DateTime(now.year, now.month, now.day, 20),
+      entryAt: DateTime(now.year, now.month, now.day, 8, 15),
+      exactAt: DateTime(now.year, now.month, now.day, 10, 30),
+      exitAt: DateTime(now.year, now.month, now.day, 18, 45),
+    );
+    final repository = FakeTransitRepository()..upcoming = [section];
+    await tester.pumpWidget(
+      _harness(transitRepository: repository, locale: const Locale('vi')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(section.id)));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitOrbitDetailCountdown)).data,
+      'Hiệu lực lúc 8:15',
+    );
+    await tester.tap(find.byKey(HomeKey.transitOrbitDetailBack));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('opens a transit detail from the orbit and comes back', (
     tester,
   ) async {

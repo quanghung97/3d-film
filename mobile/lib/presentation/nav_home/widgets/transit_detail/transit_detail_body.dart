@@ -39,7 +39,14 @@ class TransitDetailBody extends StatelessWidget {
         Hero(
           tag: TransitOrbitHero.countdown(event.id),
           flightShuttleBuilder: TransitOrbitHero.morphShuttle,
-          child: TransitDetailCountdown(occursAt: event.occursAt, clock: clock),
+          child: TransitDetailCountdown(
+            occursAt:
+                event.entryAt ??
+                event.exactAt ??
+                event.exitAt ??
+                event.occursAt,
+            clock: clock,
+          ),
         ),
         SizedBox(height: 24.r),
         TransitDetailReading(
