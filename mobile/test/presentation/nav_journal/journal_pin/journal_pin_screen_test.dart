@@ -453,6 +453,12 @@ final class _UnusedUserRepository implements IUserRepository {
 
   @override
   Future<UserEntity> fetchMe() => throw UnimplementedError();
+
+  @override
+  Future<UserEntity> updateTimezone(
+    String timezone, {
+    bool Function()? isSessionCurrent,
+  }) => throw UnimplementedError();
 }
 
 final class _UnusedPaymentRepository implements IPaymentRepository {

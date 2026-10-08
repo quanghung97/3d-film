@@ -5,6 +5,7 @@ import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/analytics/event_tracking_manager.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/services/device_timezone_service.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
@@ -20,14 +21,22 @@ part 'login_bloc.freezed.dart';
 /// [UserEntity] to the app-scoped `AuthBloc`.
 @injectable
 class LoginBloc extends Bloc<LoginEvent, LoginState> {
-  LoginBloc(this._socialAuthService, this._authRepository, this._analytics)
-    : super(const LoginState()) {
+  LoginBloc(
+    this._socialAuthService,
+    this._authRepository,
+    this._analytics, {
+    DeviceTimezoneService? deviceTimezoneService,
+  }) : // Keep the public parameter name for Injectable.
+       // ignore: prefer_initializing_formals
+       _deviceTimezoneService = deviceTimezoneService,
+       super(const LoginState()) {
     on<LoginSocialRequested>(_onSocialRequested);
   }
 
   final ISocialAuthService _socialAuthService;
   final IAuthRepository _authRepository;
   final IAnalyticsService _analytics;
+  final DeviceTimezoneService? _deviceTimezoneService;
 
   Future<void> _onSocialRequested(
     LoginSocialRequested event,
@@ -36,11 +45,12 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     emit(state.copyWith(status: AppBlocStatus.loading, error: null));
     try {
       final result = await _socialAuthService.signIn(event.provider);
+      final timezone = await _deviceTimezoneService?.getCurrentTimezone();
       final user = await _authRepository.loginWithSocial(
         provider: event.provider,
         idToken: result.idToken,
         language: event.language,
-        timezone: event.timezone,
+        timezone: timezone ?? event.timezone,
         authorizationCode: result.authorizationCode,
         fullName: result.fullName,
       );

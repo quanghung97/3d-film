@@ -1220,6 +1220,12 @@ AppFailure _unauthorized(String code) => ApiException.error(
 ).toAppFailure();
 
 final class _ExpiredSessionUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> updateTimezone(
+    String timezone, {
+    bool Function()? isSessionCurrent,
+  }) => throw UnimplementedError();
+
   _ExpiredSessionUserRepository(this.error);
 
   final AppFailure error;
@@ -1346,12 +1352,24 @@ final class _UnusedAuthRepository implements IAuthRepository {
 
 final class _UnusedUserRepository implements IUserRepository {
   @override
+  Future<UserEntity> updateTimezone(
+    String timezone, {
+    bool Function()? isSessionCurrent,
+  }) => throw UnimplementedError();
+
+  @override
   Future<UserEntity> fetchMe() => throw UnimplementedError();
   @override
   Future<void> deleteAccount() => throw UnimplementedError();
 }
 
 final class _DeleteAccountUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> updateTimezone(
+    String timezone, {
+    bool Function()? isSessionCurrent,
+  }) => throw UnimplementedError();
+
   _DeleteAccountUserRepository({this.error, this.onDelete});
 
   final AppFailure? error;
@@ -1370,6 +1388,12 @@ final class _DeleteAccountUserRepository implements IUserRepository {
 }
 
 final class _PendingDeleteAccountUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> updateTimezone(
+    String timezone, {
+    bool Function()? isSessionCurrent,
+  }) => throw UnimplementedError();
+
   final started = Completer<void>();
   final completed = Completer<void>();
   int deleteCalls = 0;
@@ -1386,6 +1410,12 @@ final class _PendingDeleteAccountUserRepository implements IUserRepository {
 }
 
 final class _ThrowingUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> updateTimezone(
+    String timezone, {
+    bool Function()? isSessionCurrent,
+  }) => throw UnimplementedError();
+
   _ThrowingUserRepository(this.error);
 
   final Object error;
@@ -1400,6 +1430,12 @@ final class _ThrowingUserRepository implements IUserRepository {
 /// Throws a different error on each attempt, so a second failure can be shown
 /// not to inherit the first one's message.
 final class _SwitchableUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> updateTimezone(
+    String timezone, {
+    bool Function()? isSessionCurrent,
+  }) => throw UnimplementedError();
+
   _SwitchableUserRepository(this.error);
 
   Object error;
@@ -1412,6 +1448,12 @@ final class _SwitchableUserRepository implements IUserRepository {
 }
 
 final class _StartupUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> updateTimezone(
+    String timezone, {
+    bool Function()? isSessionCurrent,
+  }) => throw UnimplementedError();
+
   _StartupUserRepository(this.user);
 
   final UserEntity user;

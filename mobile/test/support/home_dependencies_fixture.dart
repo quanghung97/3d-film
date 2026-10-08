@@ -172,6 +172,12 @@ final class InertUserRepository implements IUserRepository {
   );
 
   @override
+  Future<UserEntity> updateTimezone(
+    String timezone, {
+    bool Function()? isSessionCurrent,
+  }) => throw UnimplementedError();
+
+  @override
   Future<void> deleteAccount() async {}
 }
 

@@ -4,6 +4,7 @@ import 'package:lifelight/core/network/dio_scope.dart';
 import 'package:lifelight/data/auth/models/responses/auth_user_response.dart';
 import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/data/user/models/update_interpretation_preferences_request.dart';
+import 'package:lifelight/data/user/models/update_user_timezone_request.dart';
 import 'package:retrofit/retrofit.dart';
 
 part 'user_api.g.dart';
@@ -17,6 +18,12 @@ abstract class UserApi {
 
   @GET('/user/me')
   Future<ApiResponse<AuthUserResponse>> fetchMe();
+
+  @PATCH('/user/me')
+  Future<ApiResponse<AuthUserResponse>> updateTimezone(
+    @Body() UpdateUserTimezoneRequest request, {
+    @Extras() Map<String, dynamic>? extras,
+  });
 
   /// Permanent, irreversible. [idempotencyKey] must be reused verbatim on
   /// every retry: sessions are revoked by the time a retry could be sent, so

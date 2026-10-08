@@ -882,6 +882,12 @@ final class _UnusedUserRepository implements IUserRepository {
 
   @override
   Future<UserEntity> fetchMe() => throw UnimplementedError();
+
+  @override
+  Future<UserEntity> updateTimezone(
+    String timezone, {
+    bool Function()? isSessionCurrent,
+  }) => throw UnimplementedError();
 }
 
 final class _UnusedPaymentRepository implements IPaymentRepository {
@@ -915,6 +921,12 @@ UserEntity _userFor(String userId, {bool? hasJournalPin}) => UserEntity(
 final class _RefreshingUserRepository implements IUserRepository {
   @override
   Future<UserEntity> fetchMe() async => _userFor('user-1', hasJournalPin: true);
+
+  @override
+  Future<UserEntity> updateTimezone(
+    String timezone, {
+    bool Function()? isSessionCurrent,
+  }) => throw UnimplementedError();
 
   @override
   Future<void> deleteAccount() => throw UnimplementedError();

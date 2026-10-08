@@ -9,6 +9,32 @@ import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 
 void main() {
   test(
+    'round-trips distinct device and birthplace timezones in cache JSON',
+    () {
+      final cached = UserLocal.fromJson({
+        'id': 'user-1',
+        'timezone': 'America/New_York',
+        'birth_timezone': 'Asia/Ho_Chi_Minh',
+      });
+      final roundTripped = UserLocal.fromEntity(cached.toEntity()).toJson();
+
+      expect(roundTripped['timezone'], 'America/New_York');
+      expect(roundTripped['birth_timezone'], 'Asia/Ho_Chi_Minh');
+    },
+  );
+
+  test('keeps old cache JSON device timezone unknown, not the birth zone', () {
+    final user = UserLocal.fromJson({
+      'id': 'user-1',
+      'birth_timezone': 'Asia/Ho_Chi_Minh',
+    }).toEntity();
+    final cached = UserLocal.fromEntity(user).toJson();
+
+    expect(cached['timezone'], isNull);
+    expect(user.birthTimezone, 'Asia/Ho_Chi_Minh');
+  });
+
+  test(
     'drops obsolete orientation from cached JSON and resumes the profile',
     () {
       final local = UserLocal.fromJson({
@@ -79,6 +105,7 @@ void main() {
     final json = local.toJson();
 
     for (final key in [
+      'timezone',
       'access_mode',
       'email',
       'name',
@@ -115,6 +142,8 @@ void main() {
       expect(user.toEntity().isNewUser, isFalse);
       expect(user.toEntity().hasCompletedOnboarding, isFalse);
       expect(user.toEntity().language, 'en');
+      expect(user.timezone, isNull);
+      expect(user.toEntity().timezone, isNull);
       expect(user.toEntity().accessMode, isNull);
       expect(user.toEntity().hasJournalPin, isNull);
     },

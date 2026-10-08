@@ -89,6 +89,7 @@ dependencies:
   # Pinned to exactly what flutter_localizations (from the Flutter SDK)
   # requires — the SDK forces this exact version regardless of a wider range.
   intl: ^0.20.2
+  flutter_timezone: ^5.1.1
 
   # ==========================================
   # 9. OPTIONAL LOCAL CONFIG (Google client id only; API URL uses --dart-define)

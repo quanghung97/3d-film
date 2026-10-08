@@ -561,6 +561,12 @@ final class _JourneyUserRepository implements IUserRepository {
   Future<UserEntity> fetchMe() async => _user.copyWith(hasJournalPin: true);
 
   @override
+  Future<UserEntity> updateTimezone(
+    String timezone, {
+    bool Function()? isSessionCurrent,
+  }) => throw UnimplementedError();
+
+  @override
   Future<void> deleteAccount() => throw UnimplementedError();
 }
 

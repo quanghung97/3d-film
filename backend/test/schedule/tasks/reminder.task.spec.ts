@@ -65,6 +65,82 @@ function makeNotificationService() {
 describe('ReminderTask', () => {
   beforeEach(() => jest.clearAllMocks());
 
+  it.each([
+    ['Asia/Ho_Chi_Minh', '07:00', '2026-10-08T00:00:00Z', '2026-10-08'],
+    ['Asia/Ho_Chi_Minh', '20:00', '2026-10-08T13:00:00Z', '2026-10-08'],
+    ['Asia/Kathmandu', '07:00', '2026-10-08T01:15:00Z', '2026-10-08'],
+    ['America/New_York', '07:00', '2026-01-08T12:00:00Z', '2026-01-08'],
+    ['America/New_York', '07:00', '2026-07-08T11:00:00Z', '2026-07-08'],
+    ['America/Los_Angeles', '20:00', '2026-01-09T04:00:00Z', '2026-01-08'],
+  ])('dispatches %s %s at %s using local-date %s', async (timezone, time, instant, localDate) => {
+    const userId = 'timezone-fixture';
+    const em = makeEm(
+      [{ userId, type: NotificationType.PRACTICE_REMINDER, time, enabled: true }],
+      [{ id: userId, timezone }],
+    );
+    const notificationService = makeNotificationService();
+    const task = new ReminderTask(pinoLoggerStub(), em as any, notificationService as any);
+
+    await task.tick(new Date(instant));
+
+    expect(notificationService.sendBatchToUsers).toHaveBeenCalledTimes(1);
+    expect(notificationService.sendBatchToUsers).toHaveBeenCalledWith([
+      expect.objectContaining({ userId, type: NotificationType.PRACTICE_REMINDER }),
+    ]);
+    expect(em.execute).toHaveBeenCalledWith(
+      expect.stringContaining('INSERT INTO reminder_sends'),
+      [userId, NotificationType.PRACTICE_REMINDER, localDate],
+      'all',
+    );
+  });
+
+  it.each([
+    ['Asia/Ho_Chi_Minh', '07:00', '2026-10-08T07:00:00Z'],
+    ['Asia/Ho_Chi_Minh', '20:00', '2026-10-08T20:00:00Z'],
+    ['Asia/Kathmandu', '07:00', '2026-10-08T01:00:00Z'],
+    ['America/New_York', '07:00', '2026-01-08T11:00:00Z'],
+    ['America/New_York', '07:00', '2026-07-08T12:00:00Z'],
+  ])('does not dispatch %s %s at the wrong UTC instant %s', async (timezone, time, instant) => {
+    const userId = 'wrong-instant';
+    const em = makeEm(
+      [{ userId, type: NotificationType.PRACTICE_REMINDER, time, enabled: true }],
+      [{ id: userId, timezone }],
+    );
+    const notificationService = makeNotificationService();
+    const task = new ReminderTask(pinoLoggerStub(), em as any, notificationService as any);
+
+    await task.tick(new Date(instant));
+
+    expect(notificationService.sendBatchToUsers).not.toHaveBeenCalled();
+    expect(em.transactional).not.toHaveBeenCalled();
+  });
+
+  it('preserves local-date dedup across ticks even when UTC is on the next date', async () => {
+    const userId = 'local-date-dedup';
+    const settings = [{ userId, type: NotificationType.PRACTICE_REMINDER, time: '20:00', enabled: true }];
+    const users = [{ id: userId, timezone: 'America/Los_Angeles' }];
+    const em = makeEm(settings, users);
+    const seen = new Set();
+    em.execute.mockImplementation(async (sql, params) => {
+      if (!sql.includes('INSERT INTO reminder_sends')) return undefined;
+      const key = params.join('|');
+      if (seen.has(key)) return [];
+      seen.add(key);
+      return [{ user_id: params[0], notification_type: params[1], scheduled_local_date: params[2] }];
+    });
+    const notificationService = makeNotificationService();
+    const task = new ReminderTask(pinoLoggerStub(), em as any, notificationService as any);
+    const sweep = () => em.find.mockResolvedValueOnce(settings).mockResolvedValueOnce(users).mockResolvedValueOnce([]);
+
+    sweep();
+    await task.tick(new Date('2026-01-09T04:00:00Z'));
+    sweep();
+    await task.tick(new Date('2026-01-09T04:03:00Z'));
+
+    expect(notificationService.sendBatchToUsers).toHaveBeenCalledTimes(1);
+    expect(seen).toEqual(new Set([`${userId}|practice_reminder|2026-01-08`]));
+  });
+
   it('fires reminder when user-local time matches setting.time', async () => {
     const userId = 'user-1';
     const settings = [

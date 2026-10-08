@@ -8,6 +8,24 @@ import 'package:lifelight/domain/auth/entities/user_entity.dart';
 
 void main() {
   test(
+    'session revision invalidates mutations before replacement writes begin',
+    () async {
+      final secureStore = _MemorySecureStore();
+      final store = LocalAuthSessionStore(secureStore);
+      final original = store.sessionRevision;
+      final save = _save(store, userName: 'Linh');
+      expect(store.sessionRevision, original + 1);
+      await save;
+      await store.updateCachedUser(_user(userName: 'Updated'));
+      await secureStore.write(TokenInterceptor.accessTokenKey, 'rotated-token');
+      expect(store.sessionRevision, original + 1);
+      final clear = store.clear();
+      expect(store.sessionRevision, original + 2);
+      await clear;
+    },
+  );
+
+  test(
     'save and read keep both token values with the canonical user',
     () async {
       final secureStore = _MemorySecureStore();

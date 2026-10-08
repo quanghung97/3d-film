@@ -33,6 +33,10 @@ class LocalAuthSessionStore {
 
   final SecureStore _secureStore;
 
+  /// Changes when credentials are replaced or cleared, not when tokens rotate.
+  int get sessionRevision => _sessionRevision;
+  int _sessionRevision = 0;
+
   static const _userKey = 'app.user';
 
   /// Reads the stored session, or `null` when no session was saved.
@@ -67,6 +71,7 @@ class LocalAuthSessionStore {
     required String refreshToken,
     required UserEntity user,
   }) async {
+    ++_sessionRevision;
     try {
       await _secureStore.write(TokenInterceptor.accessTokenKey, accessToken);
       await _secureStore.write(TokenInterceptor.refreshTokenKey, refreshToken);
@@ -106,6 +111,7 @@ class LocalAuthSessionStore {
 
   /// Clears the persisted session.
   Future<void> clear() async {
+    ++_sessionRevision;
     await _secureStore.delete(TokenInterceptor.accessTokenKey);
     await _secureStore.delete(TokenInterceptor.refreshTokenKey);
     await _secureStore.delete(_userKey);

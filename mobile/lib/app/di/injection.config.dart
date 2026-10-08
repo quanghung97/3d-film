@@ -31,6 +31,7 @@ import '../../core/iap/iap_module.dart' as _i41;
 import '../../core/identifiers/client_message_id_generator.dart' as _i396;
 import '../../core/network/journal_lease_interceptor.dart' as _i442;
 import '../../core/notifications/push_notification_service.dart' as _i393;
+import '../../core/services/device_timezone_service.dart' as _i287;
 import '../../core/storage/installation_id.dart' as _i191;
 import '../../core/storage/secure_store.dart' as _i571;
 import '../../data/astrology/apis/life_map_chart_api.dart' as _i1053;
@@ -201,6 +202,9 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i741.AppLanguageManager(),
     );
     gh.lazySingleton<_i525.IIapService>(() => iapModule.iapService());
+    gh.lazySingleton<_i287.DeviceTimezoneService>(
+      () => _i287.DeviceTimezoneService(),
+    );
     gh.lazySingleton<_i844.LocationPlatformAdapter>(
       () => _i1065.GeolocatorLocationAdapter(),
     );
@@ -450,18 +454,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i644.IAnalyticsService>(),
       ),
     );
-    gh.lazySingleton<_i138.AuthBloc>(
-      () => _i138.AuthBloc(
-        gh<_i367.IAuthRepository>(),
-        gh<_i541.LocalAuthSessionStore>(),
-        gh<_i553.IUserRepository>(),
-        gh<_i46.IPaymentRepository>(),
-        conversationCache: gh<_i355.IConversationCache>(),
-        upcomingTransitCache: gh<_i682.IUpcomingTransitCache>(),
-        socialAuthService: gh<_i791.ISocialAuthService>(),
-        pushNotificationService: gh<_i393.PushNotificationService>(),
-      ),
-    );
     gh.factory<_i742.AddressSearchBloc>(
       () => _i742.AddressSearchBloc(gh<_i669.IBirthPlaceRepository>()),
     );
@@ -497,6 +489,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i201.NotificationBadgeCubit>(
       () => _i201.NotificationBadgeCubit(gh<_i886.INotificationRepository>()),
     );
+    gh.factory<_i507.LoginBloc>(
+      () => _i507.LoginBloc(
+        gh<_i791.ISocialAuthService>(),
+        gh<_i367.IAuthRepository>(),
+        gh<_i644.IAnalyticsService>(),
+        deviceTimezoneService: gh<_i287.DeviceTimezoneService>(),
+      ),
+    );
     gh.factory<_i402.OnboardingBloc>(
       () => _i402.OnboardingBloc(
         gh<_i746.IOnboardingRepository>(),
@@ -528,19 +528,25 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i443.ILocationManager>(),
       ),
     );
-    gh.factory<_i507.LoginBloc>(
-      () => _i507.LoginBloc(
-        gh<_i791.ISocialAuthService>(),
-        gh<_i367.IAuthRepository>(),
-        gh<_i644.IAnalyticsService>(),
-      ),
-    );
     gh.factory<_i778.UserProfileBloc>(
       () => _i778.UserProfileBloc(gh<_i553.IUserRepository>()),
     );
     gh.lazySingleton<_i163.INotificationPermissionManager>(
       () => notificationPermissionModule.notificationPermissionManager(
         gh<_i393.PushNotificationService>(),
+      ),
+    );
+    gh.lazySingleton<_i138.AuthBloc>(
+      () => _i138.AuthBloc(
+        gh<_i367.IAuthRepository>(),
+        gh<_i541.LocalAuthSessionStore>(),
+        gh<_i553.IUserRepository>(),
+        gh<_i46.IPaymentRepository>(),
+        conversationCache: gh<_i355.IConversationCache>(),
+        upcomingTransitCache: gh<_i682.IUpcomingTransitCache>(),
+        socialAuthService: gh<_i791.ISocialAuthService>(),
+        pushNotificationService: gh<_i393.PushNotificationService>(),
+        deviceTimezoneService: gh<_i287.DeviceTimezoneService>(),
       ),
     );
     gh.factory<_i237.JournalGateBloc>(

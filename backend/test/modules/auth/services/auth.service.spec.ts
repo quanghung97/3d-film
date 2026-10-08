@@ -85,6 +85,7 @@ function canonicalSnapshot(
     is_new_user: false,
     has_completed_onboarding: false,
     language: 'vi',
+    timezone: 'Asia/Ho_Chi_Minh',
     email: 'a@example.com',
     name: null,
     name_source: null,
@@ -1219,6 +1220,8 @@ describe('AuthService.social', () => {
         sub: user.id,
       });
       expect(result.user).toEqual({ ...canonical, is_new_user: false });
+      expect(result.user.timezone).toBe('Asia/Ho_Chi_Minh');
+      expect(result.user.birth_timezone).toBeNull();
       expect(result.entitlement).toMatchObject({ plan: 'free' });
       // Consent grants full scope on the existing login; it is not a new login.
       expect(sessions.replaceForLogin).not.toHaveBeenCalled();

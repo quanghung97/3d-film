@@ -58,7 +58,8 @@ class LifelightApp extends StatefulWidget {
   State<LifelightApp> createState() => _LifelightAppState();
 }
 
-class _LifelightAppState extends State<LifelightApp> {
+class _LifelightAppState extends State<LifelightApp>
+    with WidgetsBindingObserver {
   // App-scoped @lazySingleton — its lifecycle is owned by DI, so it is
   // provided (not created/closed) here and lives for the whole app.
   late final AuthBloc _authBloc = widget.authBloc ?? sl<AuthBloc>()
@@ -84,6 +85,7 @@ class _LifelightAppState extends State<LifelightApp> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     if (_appLanguageBloc.state case AppLanguageReady(:final languageCode)) {
       _activeLanguage = languageCode;
       _appLanguageManager.updateLanguage(languageCode);
@@ -98,7 +100,15 @@ class _LifelightAppState extends State<LifelightApp> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _authBloc.add(const AuthEvent.timezoneRefreshRequested());
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _pushCoordinator?.dispose();
     super.dispose();
   }

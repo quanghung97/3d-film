@@ -18,6 +18,7 @@ class UserLocal {
     @JsonKey(defaultValue: false) this.isNewUser = false,
     @JsonKey(defaultValue: false) this.hasCompletedOnboarding = false,
     @JsonKey(defaultValue: 'en') this.language = 'en',
+    this.timezone,
     this.accessMode,
     this.email,
     this.name,
@@ -51,6 +52,7 @@ class UserLocal {
     isNewUser: entity.isNewUser,
     hasCompletedOnboarding: entity.hasCompletedOnboarding,
     language: entity.language,
+    timezone: entity.timezone,
     accessMode: entity.accessMode,
     email: entity.email,
     name: entity.name,
@@ -80,6 +82,10 @@ class UserLocal {
   final bool isNewUser;
   final bool hasCompletedOnboarding;
   final String language;
+
+  /// Cached account notification IANA zone; absent legacy values remain null
+  /// rather than borrowing the birthplace zone or fabricating UTC.
+  final String? timezone;
 
   /// Cached entry mode using the same `journal`/`life_map` wire values as the API.
   final AccessMode? accessMode;
@@ -113,6 +119,7 @@ class UserLocal {
     isNewUser: isNewUser,
     hasCompletedOnboarding: hasCompletedOnboarding,
     language: language,
+    timezone: timezone,
     accessMode: accessMode,
     email: email,
     name: name,

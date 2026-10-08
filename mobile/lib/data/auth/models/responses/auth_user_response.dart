@@ -27,6 +27,10 @@ abstract class AuthUserResponse with _$AuthUserResponse {
     /// Preferred language stored for the user.
     required String language,
 
+    /// Account notification IANA zone under `timezone`, independent of
+    /// `birth_timezone`; null/absence means an older snapshot has no device zone.
+    String? timezone,
+
     /// Identity email under the `email` key; null does not imply Profile completion.
     String? email,
 
@@ -129,6 +133,7 @@ extension AuthUserResponseMapping on AuthUserResponse {
       isNewUser: isNewUser,
       hasCompletedOnboarding: hasCompletedOnboarding,
       language: language,
+      timezone: timezone,
       accessMode: accessMode,
       email: email,
       name: name,

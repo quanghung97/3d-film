@@ -296,6 +296,12 @@ class _UserRepository implements IUserRepository {
 
   @override
   Future<UserEntity> fetchMe() async => user;
+
+  @override
+  Future<UserEntity> updateTimezone(
+    String timezone, {
+    bool Function()? isSessionCurrent,
+  }) => throw UnimplementedError();
 }
 
 class _PreferencesRepository implements IInterpretationPreferencesRepository {

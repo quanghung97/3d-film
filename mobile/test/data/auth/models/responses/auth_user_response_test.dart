@@ -1,5 +1,6 @@
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/data/auth/models/local/user_local.dart';
 import 'package:lifelight/data/auth/models/responses/auth_user_response.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/auth/entities/access_mode.dart';
@@ -7,6 +8,62 @@ import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 
 void main() {
+  test('preserves device timezone independently of the birthplace zone', () {
+    final user = AuthUserResponse.fromJson({
+      'user_id': 'user-1',
+      'is_new_user': false,
+      'has_completed_onboarding': false,
+      'language': 'vi',
+      'timezone': 'America/New_York',
+      'birth_timezone': 'Asia/Ho_Chi_Minh',
+    }).toEntity();
+    final cached = UserLocal.fromEntity(user).toJson();
+
+    expect(user.timezone, 'America/New_York');
+    expect(cached['timezone'], 'America/New_York');
+    expect(user.birthTimezone, 'Asia/Ho_Chi_Minh');
+  });
+
+  test(
+    'keeps absent and explicit-null device zones unknown in old responses',
+    () {
+      for (final field in [
+        <String, dynamic>{},
+        {'timezone': null},
+      ]) {
+        final response = AuthUserResponse.fromJson({
+          'user_id': 'user-1',
+          'is_new_user': false,
+          'has_completed_onboarding': false,
+          'language': 'vi',
+          'birth_timezone': 'Asia/Ho_Chi_Minh',
+          ...field,
+        });
+
+        expect(response.timezone, isNull);
+        expect(response.toEntity().timezone, isNull);
+        expect(response.toEntity().birthTimezone, 'Asia/Ho_Chi_Minh');
+      }
+    },
+  );
+
+  test('copying device timezone preserves the independent birthplace zone', () {
+    final user = AuthUserResponse.fromJson({
+      'user_id': 'user-1',
+      'is_new_user': false,
+      'has_completed_onboarding': false,
+      'language': 'vi',
+      'timezone': 'America/New_York',
+      'birth_timezone': 'Asia/Ho_Chi_Minh',
+    }).toEntity();
+    final updated = user.copyWith(timezone: 'Europe/Paris');
+
+    expect(updated.timezone, 'Europe/Paris');
+    expect(updated.birthTimezone, user.birthTimezone);
+    expect(updated.copyWith(timezone: null).timezone, isNull);
+    expect(user.timezone, 'America/New_York');
+  });
+
   test('ignores obsolete orientation while preserving gender validation', () {
     final user = AuthUserResponse.fromJson({
       'user_id': 'user-1',

@@ -2,11 +2,13 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:injectable/injectable.dart';
+import 'package:lifelight/core/network/token_interceptor.dart';
 import 'package:lifelight/data/core/failures/repository_failure_guard.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/data/core/api_response_extensions.dart';
 import 'package:lifelight/data/auth/models/responses/auth_user_response.dart';
 import 'package:lifelight/data/user/apis/user_api.dart';
+import 'package:lifelight/data/user/models/update_user_timezone_request.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
 
@@ -28,6 +30,19 @@ class UserRepositoryImpl implements IUserRepository {
   @override
   Future<UserEntity> fetchMe() async => guardFailure(() async {
     return (await _api.fetchMe()).requireData().toEntity();
+  });
+
+  @override
+  Future<UserEntity> updateTimezone(
+    String timezone, {
+    bool Function()? isSessionCurrent,
+  }) async => guardFailure(() async {
+    return (await _api.updateTimezone(
+      UpdateUserTimezoneRequest(timezone: timezone),
+      extras: isSessionCurrent == null
+          ? null
+          : {TokenInterceptor.requestCurrentKey: isSessionCurrent},
+    )).requireData().toEntity();
   });
 
   @override

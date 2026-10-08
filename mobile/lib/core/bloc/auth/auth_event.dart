@@ -13,6 +13,10 @@ sealed class AuthEvent with _$AuthEvent {
   /// edits) without re-running login or entitlement side effects.
   const factory AuthEvent.userUpdated({UserEntity? user}) = AuthUserUpdated;
 
+  /// Refreshes the device timezone after startup or a foreground transition.
+  const factory AuthEvent.timezoneRefreshRequested() =
+      AuthTimezoneRefreshRequested;
+
   /// Refetches the payment state for an already authenticated account.
   const factory AuthEvent.entitlementRefreshRequested() =
       AuthEntitlementRefreshRequested;

@@ -118,6 +118,7 @@ describe('UsersService.getMe', () => {
     const user = {
       id: USER_ID,
       language: 'vi',
+      timezone: 'America/New_York',
       email: 'linh@example.com',
       name: 'Nguyen Van A',
       nameSource: 'onboarding',
@@ -177,6 +178,7 @@ describe('UsersService.getMe', () => {
       is_new_user: false,
       has_completed_onboarding: true,
       language: 'vi',
+      timezone: 'America/New_York',
       email: 'linh@example.com',
       name: 'Nguyen Van A',
       name_source: 'onboarding',
@@ -252,6 +254,7 @@ describe('UsersService.getMe', () => {
       fields: [
         'id',
         'language',
+        'timezone',
         'email',
         'name',
         'nameSource',
@@ -732,6 +735,134 @@ describe('UsersService.getMe', () => {
     await expect(service.getMe(USER_ID)).rejects.toBeInstanceOf(
       UnauthorizedException,
     );
+  });
+});
+
+describe('UsersService.updateTimezone', () => {
+  function fixture(timezone = 'UTC', deletionState = 'active') {
+    const persisted = {
+      id: USER_ID,
+      language: 'en',
+      timezone,
+      deletionState,
+      name: 'Original profile',
+      onboardingCompleted: false,
+      journalPinHash: 'secret-pin',
+    };
+    // nativeUpdate deliberately leaves the managed copy stale, as MikroORM does.
+    const managed = { ...persisted };
+    const birthData = {
+      birthDate: '1990-01-01',
+      birthCity: 'Hanoi',
+      timezone: 'Asia/Tokyo',
+    };
+    const settings = { time: '07:00', enabled: true };
+    const { em } = buildEm();
+    em.findOne.mockImplementation(async (entity, where, options) => {
+      if (entity === BirthData) return birthData;
+      if (entity !== User || where.id !== USER_ID) return null;
+      if (where.deletionState && where.deletionState !== persisted.deletionState) {
+        return null;
+      }
+      if (options?.refresh) Object.assign(managed, persisted);
+      return managed;
+    });
+    em.nativeUpdate = jest.fn(async (_entity, where, data) => {
+      if (where.id !== USER_ID || where.deletionState !== persisted.deletionState) {
+        return 0;
+      }
+      // Simulate a concurrent profile write before the timezone-only UPDATE.
+      persisted.name = 'Concurrent profile';
+      Object.assign(persisted, data);
+      return 1;
+    });
+    return { em, persisted, managed, birthData, settings };
+  }
+
+  it('writes only the authenticated active user timezone and reads a fresh safe snapshot', async () => {
+    const { em, persisted, managed, birthData, settings } = fixture();
+    const originalBirth = { ...birthData };
+    const originalSettings = { ...settings };
+    const service = await buildService(em);
+
+    const result = await service.updateTimezone(USER_ID, { timezone: 'Asia/Ho_Chi_Minh' });
+
+    expect(em.nativeUpdate).toHaveBeenCalledTimes(1);
+    expect(em.nativeUpdate).toHaveBeenCalledWith(
+      User,
+      { id: USER_ID, deletionState: 'active' },
+      { timezone: 'Asia/Ho_Chi_Minh' },
+    );
+    expect(persisted.timezone).toBe('Asia/Ho_Chi_Minh');
+    expect(result).toMatchObject({
+      user_id: USER_ID,
+      timezone: 'Asia/Ho_Chi_Minh',
+      birth_timezone: 'Asia/Tokyo',
+      name: 'Concurrent profile',
+      next_required_checkpoint: 'profile',
+    });
+    expect(managed.timezone).toBe(result.timezone);
+    expect(result).not.toHaveProperty('journalPinHash');
+    expect(result).not.toHaveProperty('journal_pin_hash');
+    expect(birthData).toEqual(originalBirth);
+    expect(settings).toEqual(originalSettings);
+    expect(em.flush).not.toHaveBeenCalled();
+  });
+
+  it('skips writes when the persisted timezone already matches', async () => {
+    const { em } = fixture('Asia/Ho_Chi_Minh');
+    const service = await buildService(em);
+
+    await expect(service.updateTimezone(USER_ID, { timezone: 'Asia/Ho_Chi_Minh' }))
+      .resolves.toMatchObject({ timezone: 'Asia/Ho_Chi_Minh' });
+
+    expect(em.nativeUpdate).not.toHaveBeenCalled();
+    expect(em.flush).not.toHaveBeenCalled();
+  });
+
+  it('keeps GET read-only while separating device and birth timezones', async () => {
+    const { em } = fixture('America/New_York');
+    const service = await buildService(em);
+
+    await expect(service.getMe(USER_ID)).resolves.toMatchObject({
+      timezone: 'America/New_York',
+      birth_timezone: 'Asia/Tokyo',
+    });
+    expect(em.nativeUpdate).not.toHaveBeenCalled();
+    expect(em.flush).not.toHaveBeenCalled();
+  });
+
+  it.each(['deletion_pending', 'purging'])('rejects a %s account without writing', async (state) => {
+    const { em } = fixture('UTC', state);
+    const service = await buildService(em);
+
+    await expect(service.updateTimezone(USER_ID, { timezone: 'Asia/Ho_Chi_Minh' }))
+      .rejects.toMatchObject({ status: 401 });
+    expect(em.nativeUpdate).not.toHaveBeenCalled();
+    expect(em.flush).not.toHaveBeenCalled();
+  });
+
+  it('rejects a missing user without writing', async () => {
+    const { em } = fixture();
+    const service = await buildService(em);
+
+    await expect(service.updateTimezone('missing-user', { timezone: 'UTC' }))
+      .rejects.toMatchObject({ status: 401 });
+    expect(em.nativeUpdate).not.toHaveBeenCalled();
+  });
+
+  it('rejects an account that becomes inactive before the scoped update', async () => {
+    const { em, persisted } = fixture();
+    em.nativeUpdate.mockImplementation(async () => {
+      persisted.deletionState = 'deletion_pending';
+      return 0;
+    });
+    const service = await buildService(em);
+
+    await expect(service.updateTimezone(USER_ID, { timezone: 'Asia/Ho_Chi_Minh' }))
+      .rejects.toMatchObject({ status: 401 });
+    expect(persisted.timezone).toBe('UTC');
+    expect(em.flush).not.toHaveBeenCalled();
   });
 });
 

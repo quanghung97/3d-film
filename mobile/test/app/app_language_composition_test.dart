@@ -434,6 +434,12 @@ final class _UnusedUserRepository implements IUserRepository {
   Future<UserEntity> fetchMe() async => throw ApiException.customError();
 
   @override
+  Future<UserEntity> updateTimezone(
+    String timezone, {
+    bool Function()? isSessionCurrent,
+  }) => throw UnimplementedError();
+
+  @override
   Future<void> deleteAccount() async => throw ApiException.customError();
 }
 

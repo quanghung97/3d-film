@@ -24,6 +24,10 @@ abstract class UserEntity with _$UserEntity {
     /// Preferred language stored for the user.
     required String language,
 
+    /// Account notification IANA zone last confirmed by the server, independent
+    /// of [birthTimezone]; null means unknown in an older snapshot or cache.
+    String? timezone,
+
     /// Post-onboarding entry mode (`journal` or `life_map`); null beforehand.
     AccessMode? accessMode,
 

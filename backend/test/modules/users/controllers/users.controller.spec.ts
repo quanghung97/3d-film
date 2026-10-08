@@ -13,6 +13,7 @@ describe('UsersController', () => {
   const usersService = {
     deleteAccount: jest.fn(),
     getMe: jest.fn(),
+    updateTimezone: jest.fn(),
     updateInterpretationPreferences: jest.fn(),
   };
   const accountDeletion = { requestDeletion: jest.fn() };
@@ -65,6 +66,19 @@ describe('UsersController', () => {
         'user-1',
         dto,
       );
+      expect(result).toBe(expected);
+    });
+  });
+
+  describe('PATCH /user/me', () => {
+    it('delegates the current user ID and timezone DTO without remapping the snapshot', async () => {
+      const expected = { user_id: 'user-1', timezone: 'Asia/Ho_Chi_Minh' };
+      const dto = { timezone: 'Asia/Ho_Chi_Minh' };
+      usersService.updateTimezone.mockResolvedValue(expected);
+
+      const result = await userMeController.updateTimezone('user-1', dto);
+
+      expect(usersService.updateTimezone).toHaveBeenCalledWith('user-1', dto);
       expect(result).toBe(expected);
     });
   });

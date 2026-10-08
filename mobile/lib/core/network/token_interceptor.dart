@@ -55,6 +55,9 @@ class TokenInterceptor extends Interceptor {
   /// session, or the user can never get a new one.
   static const String skipAuthKey = 'skip_auth';
 
+  /// Optional synchronous ownership check for a session-scoped request.
+  static const String requestCurrentKey = 'request_session_current';
+
   static const String _retryKey = 'token_refresh_retried';
   static const String _skipRefreshKey = 'skip_token_refresh';
 
@@ -82,6 +85,11 @@ class TokenInterceptor extends Interceptor {
     }
 
     final token = await getAccessToken();
+
+    if (!_isRequestCurrent(options)) {
+      handler.reject(_staleRequest(options));
+      return;
+    }
 
     if (token.isNotEmpty) {
       // A token is available again, so a later outage may announce its own
@@ -117,6 +125,11 @@ class TokenInterceptor extends Interceptor {
     final statusCode = err.response?.statusCode;
     final request = err.requestOptions;
 
+    if (!_isRequestCurrent(request)) {
+      handler.next(_staleRequest(request));
+      return;
+    }
+
     if (statusCode != AppStatusCodeConstants.unauthorized) {
       handler.next(err);
       return;
@@ -142,6 +155,10 @@ class TokenInterceptor extends Interceptor {
     // freshly refreshed session. AUTH-010 (refresh reuse) is always terminal.
     if (errorCode == AppErrorCodeConstants.sessionRevoked) {
       final currentToken = await getAccessToken();
+      if (!_isRequestCurrent(request)) {
+        handler.next(_staleRequest(request));
+        return;
+      }
       final sentToken = request.headers['Authorization'];
       if (request.extra[_retryKey] != true &&
           currentToken.isNotEmpty &&
@@ -174,6 +191,11 @@ class TokenInterceptor extends Interceptor {
 
     final refreshed = await _refreshAccessToken();
 
+    if (!_isRequestCurrent(request)) {
+      handler.next(_staleRequest(request));
+      return;
+    }
+
     if (!refreshed) {
       await _forceLogout(errorCode);
       handler.next(err);
@@ -183,10 +205,19 @@ class TokenInterceptor extends Interceptor {
     try {
       final accessToken = await getAccessToken();
 
+      if (!_isRequestCurrent(request)) {
+        handler.next(_staleRequest(request));
+        return;
+      }
+
       final response = await _retryRequest(request, accessToken: accessToken);
 
       handler.resolve(response);
     } on DioException catch (retryError) {
+      if (!_isRequestCurrent(request)) {
+        handler.next(_staleRequest(request));
+        return;
+      }
       if (retryError.response?.statusCode ==
           AppStatusCodeConstants.unauthorized) {
         await _forceLogout(_businessCodeOf(retryError.response?.data));
@@ -194,10 +225,26 @@ class TokenInterceptor extends Interceptor {
 
       handler.next(retryError);
     } catch (_) {
+      if (!_isRequestCurrent(request)) {
+        handler.next(_staleRequest(request));
+        return;
+      }
       await _forceLogout(errorCode);
       handler.next(err);
     }
   }
+
+  static bool _isRequestCurrent(RequestOptions request) {
+    final isCurrent = request.extra[requestCurrentKey] as bool Function()?;
+    return isCurrent?.call() ?? true;
+  }
+
+  static DioException _staleRequest(RequestOptions request) =>
+      DioException.requestCancelled(
+        requestOptions: request,
+        reason: 'Request session replaced',
+        stackTrace: StackTrace.current,
+      );
 
   /// Reads the backend business code out of an error envelope, if present.
   ///
@@ -221,6 +268,9 @@ class TokenInterceptor extends Interceptor {
     RequestOptions request, {
     required String accessToken,
   }) {
+    if (!_isRequestCurrent(request)) {
+      return Future.error(_staleRequest(request));
+    }
     final headers = Map<String, dynamic>.from(request.headers);
 
     if (accessToken.isNotEmpty) {

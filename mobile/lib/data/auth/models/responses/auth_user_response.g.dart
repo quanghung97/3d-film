@@ -12,6 +12,7 @@ _AuthUserResponse _$AuthUserResponseFromJson(Map<String, dynamic> json) =>
       isNewUser: json['is_new_user'] as bool,
       hasCompletedOnboarding: json['has_completed_onboarding'] as bool,
       language: json['language'] as String,
+      timezone: json['timezone'] as String?,
       email: json['email'] as String?,
       name: json['name'] as String?,
       nameSource: $enumDecodeNullable(

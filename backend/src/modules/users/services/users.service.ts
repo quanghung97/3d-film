@@ -16,8 +16,12 @@ import { UserOnboarding } from '@/modules/onboarding/entities/user-onboarding.en
 import { InterpretationLength } from '@/modules/onboarding/enums';
 import { ConversationMode } from '@/modules/conversation/enums';
 import { User } from '@/modules/users/entities/user.entity';
+import { AccountDeletionState } from '@/modules/account-deletion/enums';
 import { UserActionStatus } from '../enums';
-import type { UpdateInterpretationPreferencesDto } from '../dto';
+import type {
+  UpdateInterpretationPreferencesDto,
+  UpdateUserTimezoneDto,
+} from '../dto';
 import type {
   AppConfigResult,
   CanonicalUserSnapshot,
@@ -44,18 +48,50 @@ export class UsersService {
     return this.getCanonicalSnapshot(userId);
   }
 
+  /** Update only the device timezone, never a stale copy of the user's profile. */
+  async updateTimezone(
+    userId: string,
+    dto: UpdateUserTimezoneDto,
+  ): Promise<CanonicalUserSnapshot> {
+    const where = { id: userId, deletionState: AccountDeletionState.ACTIVE };
+    const user = await this.em.findOne(User, where, {
+      fields: ['id', 'timezone'],
+      refresh: true,
+    });
+    if (!user) {
+      throw new AppException('AUTH-009', 401);
+    }
+
+    if (user.timezone !== dto.timezone) {
+      const updated = await this.em.nativeUpdate(User, where, {
+        timezone: dto.timezone,
+      });
+      if (!updated) {
+        throw new AppException('AUTH-009', 401);
+      }
+    }
+
+    return this.getCanonicalSnapshot(userId, true);
+  }
+
   /**
    * Build the authoritative current-user snapshot shared by user-me,
    * onboarding checkpoints, and final session issuance.
    */
-  async getCanonicalSnapshot(userId: string): Promise<CanonicalUserSnapshot> {
+  async getCanonicalSnapshot(
+    userId: string,
+    refresh = false,
+  ): Promise<CanonicalUserSnapshot> {
     const user = await this.em.findOne(
       User,
       { id: userId },
       {
+        // Only native timezone updates need to bypass the existing identity map.
+        ...(refresh ? { refresh: true } : {}),
         fields: [
           'id',
           'language',
+          'timezone',
           'email',
           'name',
           'nameSource',
@@ -104,6 +140,7 @@ export class UsersService {
       is_new_user: false,
       has_completed_onboarding: user.onboardingCompleted,
       language: user.language,
+      timezone: user.timezone,
       email: user.email ?? null,
       name: user.name ?? null,
       name_source: user.nameSource ?? null,

@@ -17,6 +17,8 @@ export interface CanonicalUserSnapshot {
   is_new_user: boolean;
   has_completed_onboarding: boolean;
   language: string;
+  /** Most recently synced device timezone, independent of birth_timezone. */
+  timezone: string;
   email: string | null;
   name: string | null;
   name_source: UserNameSource | null;

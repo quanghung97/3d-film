@@ -7,6 +7,7 @@ import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/notifications/push_notification_service.dart';
+import 'package:lifelight/core/services/device_timezone_service.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
@@ -44,6 +45,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     IUpcomingTransitCache? upcomingTransitCache,
     ISocialAuthService? socialAuthService,
     PushNotificationService? pushNotificationService,
+    DeviceTimezoneService? deviceTimezoneService,
   })
     // Keep the public parameter name for Injectable while keeping the field
     // private to the auth coordinator.
@@ -55,8 +57,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
        _socialAuthService = socialAuthService,
        // ignore: prefer_initializing_formals
        _pushNotificationService = pushNotificationService,
+       // ignore: prefer_initializing_formals
+       _deviceTimezoneService = deviceTimezoneService,
        super(const AuthState.initial()) {
     on<AuthStartupRequested>(_onStartupRequested);
+    on<AuthTimezoneRefreshRequested>(_onTimezoneRefreshRequested);
     on<AuthEntitlementRefreshRequested>(_onEntitlementRefreshRequested);
     on<AuthEntitlementSnapshotReceived>(_onEntitlementSnapshotReceived);
     on<AuthEntitlementSnapshotApplied>(_onEntitlementSnapshotApplied);
@@ -77,6 +82,98 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final IUpcomingTransitCache? _upcomingTransitCache;
   final ISocialAuthService? _socialAuthService;
   final PushNotificationService? _pushNotificationService;
+  final DeviceTimezoneService? _deviceTimezoneService;
+
+  int _timezoneSessionId = 0;
+  String? _confirmedTimezone;
+  bool _timezoneRefreshRunning = false;
+  bool _timezoneRefreshPending = false;
+
+  void _invalidateTimezoneSync() {
+    ++_timezoneSessionId;
+    _confirmedTimezone = null;
+    _timezoneRefreshPending = false;
+  }
+
+  bool _ownsTimezoneSync(int sessionId, String? userId) =>
+      !isClosed &&
+      !_accountDeletionInProgress &&
+      !_sessionTeardownInProgress &&
+      sessionId == _timezoneSessionId &&
+      state.user?.id == userId;
+
+  Future<void> _onTimezoneRefreshRequested(
+    AuthTimezoneRefreshRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    final detector = _deviceTimezoneService;
+    if (detector == null ||
+        _accountDeletionInProgress ||
+        _sessionTeardownInProgress) {
+      return;
+    }
+    _timezoneRefreshPending = true;
+    if (_timezoneRefreshRunning) return;
+    _timezoneRefreshRunning = true;
+    try {
+      while (_timezoneRefreshPending && !emit.isDone && !isClosed) {
+        _timezoneRefreshPending = false;
+        final sessionId = _timezoneSessionId;
+        final sessionRevision = _localAuthSession.sessionRevision;
+        final userId = state.user?.id;
+        bool isSessionCurrent() =>
+            _ownsTimezoneSync(sessionId, userId) &&
+            sessionRevision == _localAuthSession.sessionRevision;
+        final timezone = await detector.getCurrentTimezone();
+        if (emit.isDone || !isSessionCurrent()) continue;
+        if (userId == null ||
+            timezone == null ||
+            timezone == _confirmedTimezone) {
+          continue;
+        }
+        final hasSession = await _localAuthSession.hasSession();
+        if (!hasSession || emit.isDone || !isSessionCurrent()) {
+          continue;
+        }
+        try {
+          final snapshot = await _userRepository.updateTimezone(
+            timezone,
+            isSessionCurrent: isSessionCurrent,
+          );
+          if (emit.isDone || !isSessionCurrent()) continue;
+          final savedTimezone = snapshot.timezone;
+          if (snapshot.id != userId || savedTimezone == null) continue;
+          _confirmedTimezone = savedTimezone;
+          // A late response must not replace newer profile or entitlement data.
+          switch (state) {
+            case final AuthAuthenticated current:
+              emit(
+                current.copyWith(
+                  user: current.user.copyWith(timezone: savedTimezone),
+                ),
+              );
+            case final AuthOnboardingRequired current:
+              emit(
+                current.copyWith(
+                  user: current.user.copyWith(timezone: savedTimezone),
+                ),
+              );
+            default:
+              break;
+          }
+        } on AppFailure catch (failure) {
+          if (!isSessionCurrent()) continue;
+          if (failure.requiresSignOut) {
+            add(AuthEvent.sessionExpired(_reasonFor(failure)));
+          }
+          // Keep the previous acknowledgement; a future foreground trigger retries.
+        }
+      }
+    } finally {
+      _timezoneRefreshRunning = false;
+    }
+  }
+
   int _entitlementRequestId = 0;
 
   /// The user whose device token is already registered, so a re-emission of
@@ -98,6 +195,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     if (_accountDeletionInProgress) return;
 
+    _invalidateTimezoneSync();
     final previousOwnerId = state.user?.id;
     emit(const AuthState.loading());
 
@@ -108,6 +206,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     try {
       if (!(session?.accessToken ?? '').isNullOrEmpty) {
         user = await _userRepository.fetchMe();
+        _confirmedTimezone = user.timezone;
       } else {
         user = session?.cachedUser;
       }
@@ -126,11 +225,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       await _clearOwnerCachesIfAccountChanged(previousOwnerId, currentUser.id);
       _emitUserState(emit, currentUser, isColdStartSession: true);
       add(const AuthEvent.entitlementRefreshRequested());
+      add(const AuthEvent.timezoneRefreshRequested());
       return;
     }
 
     await _clearOwnerCaches(previousOwnerId);
     emit(const AuthState.unauthenticated());
+    add(const AuthEvent.timezoneRefreshRequested());
   }
 
   Future<void> _onEntitlementRefreshRequested(
@@ -265,8 +366,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     _sessionTeardownInProgress = false;
 
     ++_entitlementRequestId;
+    _invalidateTimezoneSync();
+    _confirmedTimezone = event.user.timezone;
     await _clearOwnerCachesIfAccountChanged(state.user?.id, event.user.id);
     _emitUserState(emit, event.user, isColdStartSession: false);
+    add(const AuthEvent.timezoneRefreshRequested());
   }
 
   Future<void> _onUserUpdated(
@@ -299,9 +403,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     _accountDeletionInProgress = false;
     _sessionTeardownInProgress = false;
 
+    _invalidateTimezoneSync();
     final user = event.user;
+    _confirmedTimezone = user.timezone;
     await _clearOwnerCachesIfAccountChanged(state.user?.id, user.id);
     _emitUserState(emit, user, isColdStartSession: false);
+    add(const AuthEvent.timezoneRefreshRequested());
   }
 
   Future<void> _onLoggedOut(
@@ -310,6 +417,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     if (_sessionTeardownInProgress || state is AuthUnauthenticated) return;
     _sessionTeardownInProgress = true;
+    _invalidateTimezoneSync();
 
     if (state is AuthAuthenticated) {
       emit(
@@ -354,6 +462,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       return;
     }
     _sessionTeardownInProgress = true;
+    _invalidateTimezoneSync();
 
     var ownerId = state.user?.id;
     if (ownerId == null) {
@@ -377,6 +486,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     if (_accountDeletionInProgress) return;
     _accountDeletionInProgress = true;
+    _invalidateTimezoneSync();
 
     if (state is AuthAuthenticated) {
       emit(
