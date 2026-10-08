@@ -1411,6 +1411,38 @@
   "@calendarPurposeProperty": {
     "description": "Muhurta purpose chip: hours for property matters"
   },
+  "calendarPurposeWeddings": "Weddings",
+  "@calendarPurposeWeddings": {
+    "description": "Muhurta purpose chip: hours for weddings"
+  },
+  "calendarPurposeGrandOpening": "Grand opening",
+  "@calendarPurposeGrandOpening": {
+    "description": "Muhurta purpose chip: hours for a grand opening"
+  },
+  "calendarPurposeLongTravel": "Long travel",
+  "@calendarPurposeLongTravel": {
+    "description": "Muhurta purpose chip: hours for a long journey"
+  },
+  "calendarPurposeLitigation": "Litigation",
+  "@calendarPurposeLitigation": {
+    "description": "Muhurta purpose chip: hours for legal proceedings"
+  },
+  "calendarPurposeMedicalTreatment": "Medical treatment",
+  "@calendarPurposeMedicalTreatment": {
+    "description": "Muhurta purpose chip: hours for medical treatment"
+  },
+  "calendarPurposeStudy": "Study",
+  "@calendarPurposeStudy": {
+    "description": "Muhurta purpose chip: hours for study"
+  },
+  "calendarPurposeFinance": "Finance",
+  "@calendarPurposeFinance": {
+    "description": "Muhurta purpose chip: hours for financial matters"
+  },
+  "calendarPurposeOther": "Other",
+  "@calendarPurposeOther": {
+    "description": "Muhurta purpose chip: hours for other activities"
+  },
   "calendarMuhurtaLoadFailed": "We couldn't load your hours for this day. Please try again.",
   "@calendarMuhurtaLoadFailed": {
     "description": "Shown in place of the Personalized Calendar's hours when loading them fails; a retry button follows"

@@ -33,6 +33,14 @@ const _$MuhurtaPurposeEnumMap = {
   MuhurtaPurpose.construction: 'Construction',
   MuhurtaPurpose.business: 'Business',
   MuhurtaPurpose.property: 'Property',
+  MuhurtaPurpose.weddings: 'Weddings',
+  MuhurtaPurpose.grandOpening: 'Grand opening',
+  MuhurtaPurpose.longTravel: 'Long travel',
+  MuhurtaPurpose.litigation: 'Litigation',
+  MuhurtaPurpose.medicalTreatment: 'Medical treatment',
+  MuhurtaPurpose.study: 'Study',
+  MuhurtaPurpose.finance: 'Finance',
+  MuhurtaPurpose.other: 'Other',
 };
 
 const _$AstrologyModeEnumMap = {

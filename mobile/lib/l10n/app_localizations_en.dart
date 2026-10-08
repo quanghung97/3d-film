@@ -1029,6 +1029,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarPurposeProperty => 'Property';
 
   @override
+  String get calendarPurposeWeddings => 'Weddings';
+
+  @override
+  String get calendarPurposeGrandOpening => 'Grand opening';
+
+  @override
+  String get calendarPurposeLongTravel => 'Long travel';
+
+  @override
+  String get calendarPurposeLitigation => 'Litigation';
+
+  @override
+  String get calendarPurposeMedicalTreatment => 'Medical treatment';
+
+  @override
+  String get calendarPurposeStudy => 'Study';
+
+  @override
+  String get calendarPurposeFinance => 'Finance';
+
+  @override
+  String get calendarPurposeOther => 'Other';
+
+  @override
   String get calendarMuhurtaLoadFailed =>
       'We couldn\'t load your hours for this day. Please try again.';
 

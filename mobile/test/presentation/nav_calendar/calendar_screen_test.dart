@@ -120,6 +120,76 @@ void main() {
     }
   });
 
+  for (final locale in ['en', 'vi']) {
+    testWidgets('all 12 SDK purpose chips are reachable in $locale', (
+      tester,
+    ) async {
+      _setViewport(tester);
+      final harness = _Harness(locale: Locale(locale));
+      await tester.pumpWidget(harness);
+      await tester.pump();
+      await tester.pump();
+
+      final labels = locale == 'en'
+          ? {
+              'contract': 'Contract',
+              'construction': 'Construction',
+              'business': 'Business',
+              'property': 'Property',
+              'weddings': 'Weddings',
+              'grandOpening': 'Grand opening',
+              'longTravel': 'Long travel',
+              'litigation': 'Litigation',
+              'medicalTreatment': 'Medical treatment',
+              'study': 'Study',
+              'finance': 'Finance',
+              'other': 'Other',
+            }
+          : {
+              'contract': 'Hợp đồng',
+              'construction': 'Xây dựng',
+              'business': 'Kinh doanh',
+              'property': 'Bất động sản',
+              'weddings': 'Cưới hỏi',
+              'grandOpening': 'Khai trương',
+              'longTravel': 'Đi xa',
+              'litigation': 'Kiện tụng',
+              'medicalTreatment': 'Điều trị y tế',
+              'study': 'Học tập',
+              'finance': 'Tài chính',
+              'other': 'Khác',
+            };
+      for (final MapEntry(key: name, value: label) in labels.entries) {
+        final chip = find.byKey(CalendarKey.purposeChip(name));
+        expect(chip, findsOneWidget);
+        await tester.dragUntilVisible(
+          chip,
+          find.byKey(CalendarKey.purposeChips),
+          const Offset(-120, 0),
+        );
+        await tester.tap(chip);
+        await tester.pump();
+        await tester.pump();
+        expect(
+          tester.getSemantics(chip),
+          isSemantics(
+            label: label,
+            isButton: true,
+            hasTapAction: true,
+            isSelected: true,
+          ),
+        );
+        expect(harness.calendarRepository.calls.last.purpose.name, name);
+        expect(
+          find.byKey(CalendarKey.timeWindow('$name-${_today().toYYYYMMDD()}')),
+          findsOneWidget,
+        );
+      }
+      expect(harness.calendarRepository.calls, hasLength(12));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('a chip shows its own hours, and coming back to one already '
       'read that day does not read it again', (tester) async {
     _setViewport(tester);
@@ -435,6 +505,7 @@ class _Harness extends StatelessWidget {
     CalendarTab tab = CalendarTab.personalized,
     bool unlocked = false,
     FakeLocationManager? location,
+    this.locale = const Locale('en'),
   }) : calendar = CalendarViewCubit(initialTab: tab, now: _now),
        gate = JournalTabCubit() {
     if (unlocked) gate.unlocked(gate.entered());
@@ -445,6 +516,7 @@ class _Harness extends StatelessWidget {
     );
   }
 
+  final Locale locale;
   final repository = _JournalRepository();
   final calendarRepository = FakeCalendarRepository();
   final auth = TestAuthBloc();
@@ -473,7 +545,7 @@ class _Harness extends StatelessWidget {
       designSize: const Size(390, 844),
       builder: (context, _) => MaterialApp(
         theme: AppTheme.western,
-        locale: const Locale('en'),
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: screen,

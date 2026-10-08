@@ -77,7 +77,7 @@ import '../test/core/analytics/fake_analytics_service.dart';
 /// `HomePageView._onPageChanged`) around the set-PIN, write, list, detail,
 /// and delete screens PR4-PR6 already built and unit-tested individually.
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   late _JourneyJournalRepository repository;
   late _JourneyAuthBloc authBloc;
@@ -168,6 +168,87 @@ void main() {
   });
 
   tearDown(sl.reset);
+
+  testWidgets('all 12 SDK calendar purposes show and reuse their own hours', (
+    tester,
+  ) async {
+    authBloc = _JourneyAuthBloc();
+    final router = buildAppRouter(authBloc);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+    router.go(Routes.home);
+    await tester.pumpWidget(_routerHarness(authBloc, router));
+    await _settle(tester);
+    await tester.tap(
+      find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.calendar.name)),
+    );
+    await _settle(tester);
+    if (const bool.fromEnvironment('CAPTURE_CALENDAR_UI')) {
+      const locale = String.fromEnvironment(
+        'CALENDAR_LOCALE',
+        defaultValue: 'en',
+      );
+      const stamp = String.fromEnvironment('UI_EVIDENCE_STAMP');
+      await binding.takeScreenshot(
+        'calendar--initial-contract-selected--iphone-14-pro-max--$locale'
+        '--western--$stamp',
+      );
+    }
+
+    // --- All SDK purposes are reachable and show their own hours;
+    // coming back to Contract uses the day's cached answer --------------
+    final contractId = 'contract-${_today().toYYYYMMDD()}';
+    expect(find.byKey(CalendarKey.timeWindow(contractId)), findsOneWidget);
+    expect(MuhurtaPurpose.values, hasLength(12));
+    for (final purpose in MuhurtaPurpose.values) {
+      final chip = find.byKey(CalendarKey.purposeChip(purpose.name));
+      await tester.dragUntilVisible(
+        chip,
+        find.byKey(CalendarKey.purposeChips),
+        const Offset(-120, 0),
+      );
+      await tester.tap(chip);
+      await _settle(tester);
+      expect(
+        find.byKey(
+          CalendarKey.timeWindow('${purpose.name}-${_today().toYYYYMMDD()}'),
+        ),
+        findsOneWidget,
+      );
+      if (const bool.fromEnvironment('CAPTURE_CALENDAR_UI') &&
+          {
+            MuhurtaPurpose.contract,
+            MuhurtaPurpose.grandOpening,
+            MuhurtaPurpose.medicalTreatment,
+            MuhurtaPurpose.other,
+          }.contains(purpose)) {
+        const locale = String.fromEnvironment(
+          'CALENDAR_LOCALE',
+          defaultValue: 'en',
+        );
+        const stamp = String.fromEnvironment('UI_EVIDENCE_STAMP');
+        await binding.takeScreenshot(
+          'calendar--${purpose.name}-selected--iphone-14-pro-max--$locale'
+          '--western--$stamp',
+        );
+      }
+    }
+    final contract = find.byKey(
+      CalendarKey.purposeChip(MuhurtaPurpose.contract.name),
+    );
+    await tester.dragUntilVisible(
+      contract,
+      find.byKey(CalendarKey.purposeChips),
+      const Offset(120, 0),
+    );
+    await tester.tap(contract);
+    await _settle(tester);
+    expect(find.byKey(CalendarKey.timeWindow(contractId)), findsOneWidget);
+    expect(
+      calendarRepository.calls.map((call) => call.purpose),
+      MuhurtaPurpose.values,
+    );
+  });
 
   testWidgets(
     'set-PIN, write an entry, see it in the list, open it, then delete it',
@@ -297,6 +378,7 @@ void main() {
       expect(find.byKey(NavJournalKey.emptyState), findsOneWidget);
       expect(find.byKey(NavJournalKey.entryCard(entryId)), findsNothing);
     },
+    skip: const bool.fromEnvironment('CAPTURE_CALENDAR_UI'),
   );
 }
 
@@ -317,7 +399,9 @@ Widget _routerHarness(AuthBloc authBloc, GoRouter router) => ScreenUtilPlusInit(
     value: authBloc,
     child: MaterialApp.router(
       theme: AppTheme.western,
-      locale: const Locale('en'),
+      locale: const Locale(
+        String.fromEnvironment('CALENDAR_LOCALE', defaultValue: 'en'),
+      ),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: router,

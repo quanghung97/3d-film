@@ -54,7 +54,20 @@ void main() {
           currentLongitude: 0,
         ).toJson()['purpose'],
       ),
-      ['Contract', 'Construction', 'Business', 'Property'],
+      unorderedEquals([
+        'Weddings',
+        'Construction',
+        'Grand opening',
+        'Long travel',
+        'Litigation',
+        'Medical treatment',
+        'Study',
+        'Business',
+        'Contract',
+        'Finance',
+        'Property',
+        'Other',
+      ]),
     );
   });
 

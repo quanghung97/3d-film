@@ -1492,6 +1492,54 @@ abstract class AppLocalizations {
   /// **'Property'**
   String get calendarPurposeProperty;
 
+  /// Muhurta purpose chip: hours for weddings
+  ///
+  /// In en, this message translates to:
+  /// **'Weddings'**
+  String get calendarPurposeWeddings;
+
+  /// Muhurta purpose chip: hours for a grand opening
+  ///
+  /// In en, this message translates to:
+  /// **'Grand opening'**
+  String get calendarPurposeGrandOpening;
+
+  /// Muhurta purpose chip: hours for a long journey
+  ///
+  /// In en, this message translates to:
+  /// **'Long travel'**
+  String get calendarPurposeLongTravel;
+
+  /// Muhurta purpose chip: hours for legal proceedings
+  ///
+  /// In en, this message translates to:
+  /// **'Litigation'**
+  String get calendarPurposeLitigation;
+
+  /// Muhurta purpose chip: hours for medical treatment
+  ///
+  /// In en, this message translates to:
+  /// **'Medical treatment'**
+  String get calendarPurposeMedicalTreatment;
+
+  /// Muhurta purpose chip: hours for study
+  ///
+  /// In en, this message translates to:
+  /// **'Study'**
+  String get calendarPurposeStudy;
+
+  /// Muhurta purpose chip: hours for financial matters
+  ///
+  /// In en, this message translates to:
+  /// **'Finance'**
+  String get calendarPurposeFinance;
+
+  /// Muhurta purpose chip: hours for other activities
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get calendarPurposeOther;
+
   /// Shown in place of the Personalized Calendar's hours when loading them fails; a retry button follows
   ///
   /// In en, this message translates to:

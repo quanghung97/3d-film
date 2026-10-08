@@ -2,9 +2,8 @@ import 'package:json_annotation/json_annotation.dart';
 
 /// What the reader wants a good hour for, the Personalized Calendar's chips.
 ///
-/// Each value is a key into the engine's `MUHURTA_PURPOSE_MATRIX`. Only keys
-/// the engine recognises are listed: an unknown key is not rejected, it quietly
-/// answers with the purpose-less default windows.
+/// Wire keys match the `muhurta` catalog in `public-vedic-sdk`'s README
+/// (0.2.3). Unknown keys quietly return purpose-less default windows.
 enum MuhurtaPurpose {
   @JsonValue('Contract')
   contract,
@@ -16,7 +15,31 @@ enum MuhurtaPurpose {
   business,
 
   @JsonValue('Property')
-  property;
+  property,
+
+  @JsonValue('Weddings')
+  weddings,
+
+  @JsonValue('Grand opening')
+  grandOpening,
+
+  @JsonValue('Long travel')
+  longTravel,
+
+  @JsonValue('Litigation')
+  litigation,
+
+  @JsonValue('Medical treatment')
+  medicalTreatment,
+
+  @JsonValue('Study')
+  study,
+
+  @JsonValue('Finance')
+  finance,
+
+  @JsonValue('Other')
+  other;
 
   /// The chip selected when the Calendar opens.
   static const fallback = MuhurtaPurpose.contract;

@@ -1029,6 +1029,30 @@ class AppLocalizationsVi extends AppLocalizations {
   String get calendarPurposeProperty => 'Bất động sản';
 
   @override
+  String get calendarPurposeWeddings => 'Cưới hỏi';
+
+  @override
+  String get calendarPurposeGrandOpening => 'Khai trương';
+
+  @override
+  String get calendarPurposeLongTravel => 'Đi xa';
+
+  @override
+  String get calendarPurposeLitigation => 'Kiện tụng';
+
+  @override
+  String get calendarPurposeMedicalTreatment => 'Điều trị y tế';
+
+  @override
+  String get calendarPurposeStudy => 'Học tập';
+
+  @override
+  String get calendarPurposeFinance => 'Tài chính';
+
+  @override
+  String get calendarPurposeOther => 'Khác';
+
+  @override
   String get calendarMuhurtaLoadFailed =>
       'Không thể tải các khung giờ của ngày này. Vui lòng thử lại.';
 
