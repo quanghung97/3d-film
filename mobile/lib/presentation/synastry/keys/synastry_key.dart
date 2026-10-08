@@ -27,6 +27,9 @@ abstract final class SynastryKey {
       ValueKey<String>('synastry.profileIntent.$intent');
   static const saveProfile = ValueKey<String>('synastry.saveProfile');
   static const addressResults = ValueKey<String>('synastry.addressResults');
+  static const addressResultList = ValueKey<String>(
+    'synastry.addressResultList',
+  );
   static const lettersButton = ValueKey<String>('synastry.lettersButton');
   static const letters = ValueKey<String>('synastry.letters');
   static const lettersList = ValueKey<String>('synastry.lettersList');

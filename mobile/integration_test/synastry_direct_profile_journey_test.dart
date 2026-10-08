@@ -88,18 +88,6 @@ void main() {
         const CreateSynastryProfileEvent.birthTimeChanged(
           TimeOfDay(hour: 7, minute: 30),
         ),
-      )
-      ..add(
-        const CreateSynastryProfileEvent.placeSelected(
-          BirthPlaceEntity(
-            placeId: 7,
-            displayName: 'Hanoi',
-            latitude: 21.0285,
-            longitude: 105.8542,
-            city: 'Hanoi',
-            timezone: 'Asia/Ho_Chi_Minh',
-          ),
-        ),
       );
     await tester.pump();
     for (final (time, label) in const [
@@ -167,6 +155,63 @@ void main() {
     await tester.ensureVisible(find.byKey(SynastryKey.intent('other')));
     await tester.tap(find.byKey(SynastryKey.intent('other')));
     await tester.pump();
+    final cityField = find.byKey(SynastryKey.profileBirthCity);
+    await tester.ensureVisible(cityField);
+    await tester.tap(cityField);
+    for (var frame = 0; frame < 20; frame++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      if (View.of(tester.element(cityField)).viewInsets.bottom > 0) break;
+    }
+    // Inject the edit without replacing the real native keyboard connection.
+    final cityInput = tester.widget<TextField>(cityField);
+    cityInput.controller!.text = 'Hanoi';
+    cityInput.onChanged!('Hanoi');
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    final sheetContext = tester.element(find.byKey(SynastryKey.profileSheet));
+    final view = View.of(sheetContext);
+    final keyboardInset = view.viewInsets.bottom / view.devicePixelRatio;
+    expect(
+      keyboardInset,
+      greaterThan(0),
+      reason: 'The software keyboard must be visible',
+    );
+    final keyboardTop = MediaQuery.sizeOf(sheetContext).height - keyboardInset;
+    if (const bool.fromEnvironment('CAPTURE_CITY_SEARCH_UI')) {
+      await _captureTime(
+        binding,
+        tester,
+        'synastry-city-search--${const String.fromEnvironment('CITY_SEARCH_STATE', defaultValue: 'after-results-keyboard-open')}',
+      );
+    }
+    expect(
+      tester.getRect(find.byKey(SynastryKey.addressResults)).bottom,
+      lessThanOrEqualTo(keyboardTop),
+    );
+    expect(
+      find.byKey(SynastryKey.addressResult(7)).hitTestable(),
+      findsOneWidget,
+    );
+    await tester.drag(
+      find.byKey(SynastryKey.addressResultList),
+      const Offset(0, -500),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(SynastryKey.addressResult(13)));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<TextField>(cityField).controller!.text,
+      'Hanoi, Vietnam',
+    );
+    expect(form.state.birthPlace?.placeId, 13);
+    expect(find.byKey(SynastryKey.addressResults), findsNothing);
+    if (const bool.fromEnvironment('CAPTURE_CITY_SEARCH_UI')) {
+      await _captureTime(
+        binding,
+        tester,
+        'synastry-city-search--after-city-selected',
+      );
+    }
     if (const bool.fromEnvironment('CAPTURE_ORIENTATION_UI')) {
       await tester.ensureVisible(find.byKey(SynastryKey.profileName));
       await tester.pumpAndSettle();
@@ -371,5 +416,16 @@ final SynastryProfile _profile = SynastryProfile(
 
 final class _BirthPlaces implements IBirthPlaceRepository {
   @override
-  Future<List<BirthPlaceEntity>> searchCities(String query) async => const [];
+  Future<List<BirthPlaceEntity>> searchCities(String query) async => [
+    for (var id = 7; id <= 13; id++)
+      BirthPlaceEntity(
+        placeId: id,
+        displayName: 'Hanoi, Vietnam',
+        latitude: 21.0285,
+        longitude: 105.8542,
+        city: 'Hanoi',
+        country: 'Vietnam',
+        timezone: 'Asia/Ho_Chi_Minh',
+      ),
+  ];
 }

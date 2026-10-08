@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -17,6 +19,72 @@ import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart
 import 'package:lifelight/presentation/synastry/profile_sheet/synastry_profile_sheet.dart';
 
 void main() {
+  for (final (size, keyboard, locale, textScale) in const [
+    (Size(390, 844), 300.0, Locale('en'), 1.0),
+    (Size(320, 720), 280.0, Locale('vi'), 1.3),
+    (Size(390, 640), 160.0, Locale('en'), 1.0),
+    (Size(768, 1024), 350.0, Locale('vi'), 1.3),
+  ]) {
+    testWidgets('reveals city search results above the keyboard at $size', (
+      tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final places = _DelayedBirthPlaces();
+      final search = AddressSearchBloc(places);
+      addTearDown(search.close);
+      await tester.pumpWidget(
+        _harness(search, (_, _, _) {}, locale: locale, textScale: textScale),
+      );
+      final field = find.byKey(SynastryKey.profileBirthCity);
+      await tester.ensureVisible(field);
+      await tester.enterText(field, 'Paris');
+      tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump();
+      final fieldTopBeforeResults = tester.getTopLeft(field).dy;
+
+      places.response.complete(_cityResults);
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump();
+
+      final panel = tester.getRect(find.byKey(SynastryKey.addressResults));
+      expect(
+        panel.bottom,
+        lessThanOrEqualTo(size.height - keyboard),
+        reason: 'Search data must be visible without manually scrolling',
+      );
+      expect(tester.getTopLeft(field).dy, lessThan(fieldTopBeforeResults));
+      expect(panel.top, greaterThanOrEqualTo(tester.getBottomLeft(field).dy));
+      expect(
+        find.byKey(SynastryKey.addressResult(7)).hitTestable(),
+        findsOneWidget,
+        reason: 'Panel $panel, field ${tester.getRect(field)}',
+      );
+      expect(
+        tester.widget<TextField>(field).focusNode!.hasFocus,
+        isTrue,
+        reason: 'Revealing results must not dismiss the keyboard',
+      );
+      await tester.drag(
+        find.byKey(SynastryKey.addressResultList),
+        const Offset(0, -500),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(SynastryKey.addressResult(13)));
+      await tester.pump();
+      expect(
+        tester.widget<TextField>(field).controller!.text,
+        'Paris 13, France',
+      );
+      expect(find.byKey(SynastryKey.addressResults), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   for (final locale in const [Locale('en'), Locale('vi')]) {
     testWidgets('birth-time fields always show AM/PM in $locale', (
       tester,
@@ -375,13 +443,17 @@ Widget _harness(
   )
   onSave, {
   Locale locale = const Locale('en'),
+  double textScale = 1,
 }) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (_, _) => MaterialApp(
     theme: AppTheme.western,
     locale: locale,
     builder: (context, child) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+      data: MediaQuery.of(context).copyWith(
+        alwaysUse24HourFormat: true,
+        textScaler: TextScaler.linear(textScale),
+      ),
       child: child!,
     ),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -403,6 +475,26 @@ Widget _harness(
     ),
   ),
 );
+
+final _cityResults = [
+  for (var id = 7; id <= 13; id++)
+    BirthPlaceEntity(
+      placeId: id,
+      displayName: 'Paris $id, France',
+      latitude: 48.8566,
+      longitude: 2.3522,
+      city: 'Paris $id',
+      country: 'France',
+      timezone: 'Europe/Paris',
+    ),
+];
+
+final class _DelayedBirthPlaces implements IBirthPlaceRepository {
+  final response = Completer<List<BirthPlaceEntity>>();
+
+  @override
+  Future<List<BirthPlaceEntity>> searchCities(String query) => response.future;
+}
 
 final class _BirthPlaces implements IBirthPlaceRepository {
   @override

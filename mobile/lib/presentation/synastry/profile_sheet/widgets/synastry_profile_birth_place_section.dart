@@ -34,75 +34,117 @@ class SynastryProfileBirthPlaceSection extends StatelessWidget {
 
     return SynastryProfileSheetField(
       label: l10n.onboardingAddressCityLabel,
-      child: BlocBuilder<AddressSearchBloc, AddressSearchState>(
+      child: BlocConsumer<AddressSearchBloc, AddressSearchState>(
         bloc: search,
+        listener: (context, state) {
+          if (state.status != AddressSearchStatus.success ||
+              state.query != query) {
+            return;
+          }
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!context.mounted ||
+                search.state.status != AddressSearchStatus.success ||
+                search.state.query != query) {
+              return;
+            }
+            Scrollable.ensureVisible(
+              context,
+              alignment: 1,
+              alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOut,
+            );
+          });
+        },
         builder: (context, searchState) => LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
+            final showResults =
+                searchState.status == AddressSearchStatus.success &&
+                searchState.query == query &&
+                query.trim().length >= 2;
+            final position = Scrollable.maybeOf(context)?.position;
+            final viewportHeight =
+                position != null && position.hasViewportDimension
+                ? position.viewportDimension
+                : MediaQuery.sizeOf(context).height -
+                      MediaQuery.viewInsetsOf(context).bottom;
+            final resultsHeight = min(
+              min(searchState.results.length * 40.h + 32.h, 3 * 40.h + 32.h),
+              max(0.0, viewportHeight - 54.h),
+            );
 
-            return AppSearchField(
-              initialValue: query,
-              fieldKey: SynastryKey.profileBirthCity,
-              hintText: l10n.onboardingAddressSearchHint,
-              style: context.textTheme.body.text4,
-              onChanged: (value) {
-                onQueryChanged(value);
-                search.add(AddressSearchEvent.queryChanged(value));
-              },
-              showDropdown:
-                  query.trim().length >= 2 &&
-                  searchState.status != AddressSearchStatus.idle &&
-                  searchState.query == query,
-              dropdownWidth: width,
-              dropdownBuilder: (close) => AppSearchDropdown(
-                dropdownKey: SynastryKey.addressResults,
+            return Column(
+              children: [
+                AppSearchField(
+                  initialValue: query,
+                  fieldKey: SynastryKey.profileBirthCity,
+                  hintText: l10n.onboardingAddressSearchHint,
+                  style: context.textTheme.body.text4,
+                  onChanged: (value) {
+                    onQueryChanged(value);
+                    search.add(AddressSearchEvent.queryChanged(value));
+                  },
+                  showDropdown:
+                      query.trim().length >= 2 &&
+                      searchState.status != AddressSearchStatus.idle &&
+                      searchState.query == query,
+                  dropdownWidth: width,
+                  dropdownBuilder: (close) => AppSearchDropdown(
+                    dropdownKey: SynastryKey.addressResults,
 
-                statusChild: switch (searchState.status) {
-                  AddressSearchStatus.loading =>
-                    const AppSearchDropdownLoading(),
-                  AddressSearchStatus.empty => AppSearchDropdownMessage(
-                    message: l10n.onboardingAddressSearchEmpty,
-                  ),
-                  AddressSearchStatus.failure => AppSearchDropdownMessage(
-                    message: l10n.onboardingAddressSearchError,
-                  ),
-                  AddressSearchStatus.idle => const SizedBox.shrink(),
-                  AddressSearchStatus.success => Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppRadius.xs),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.1),
+                    statusChild: switch (searchState.status) {
+                      AddressSearchStatus.loading =>
+                        const AppSearchDropdownLoading(),
+                      AddressSearchStatus.empty => AppSearchDropdownMessage(
+                        message: l10n.onboardingAddressSearchEmpty,
                       ),
-                    ),
-                    height: max(40.h, searchState.results.length * 40.h) + 32.h,
-                    child: ListView.builder(
-                      shrinkWrap: true,
-                      itemCount: searchState.results.length,
-                      padding: EdgeInsets.all(16.r),
-                      itemBuilder: (context, index) {
-                        final place = searchState.results[index];
-                        return InkWell(
-                          key: SynastryKey.addressResult(place.placeId),
-                          onTap: () {
-                            close();
-                            onPlaceSelected(place);
-                            search.add(const AddressSearchEvent.cleared());
-                          },
-                          child: Container(
-                            height: 40.h,
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              place.displayName,
-                              style: context.textTheme.body.text4,
-                            ),
+                      AddressSearchStatus.failure => AppSearchDropdownMessage(
+                        message: l10n.onboardingAddressSearchError,
+                      ),
+                      AddressSearchStatus.idle => const SizedBox.shrink(),
+                      AddressSearchStatus.success => Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(AppRadius.xs),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.1),
                           ),
-                        );
-                      },
-                    ),
+                        ),
+                        height: resultsHeight,
+                        child: ListView.builder(
+                          key: SynastryKey.addressResultList,
+                          primary: false,
+                          shrinkWrap: true,
+                          itemCount: searchState.results.length,
+                          padding: EdgeInsets.all(16.r),
+                          itemBuilder: (context, index) {
+                            final place = searchState.results[index];
+                            return InkWell(
+                              key: SynastryKey.addressResult(place.placeId),
+                              onTap: () {
+                                close();
+                                onPlaceSelected(place);
+                                search.add(const AddressSearchEvent.cleared());
+                              },
+                              child: Container(
+                                height: 40.h,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  place.displayName,
+                                  style: context.textTheme.body.text4,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    },
                   ),
-                },
-              ),
+                ),
+                // Reserve the overlay's height so the form can scroll it into view.
+                if (showResults) SizedBox(height: 8.h + resultsHeight),
+              ],
             );
           },
         ),
