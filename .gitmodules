@@ -1,4 +1,0 @@
-[submodule "docs"]
-	path = docs
-	url = ssh://git@bitbucket.kaopiz.com:7999/kso-prod/lifelight-documentation.git
-	fetchRecurseSubmodules = false
