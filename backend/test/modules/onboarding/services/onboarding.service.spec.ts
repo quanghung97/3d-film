@@ -175,7 +175,6 @@ function consentSnapshot(overrides: Record<string, unknown> = {}) {
     avatar_url: null,
     access_mode: null,
     gender: 'female',
-    sexual_orientation: null,
     birth_date: '1990-01-01',
     birth_city: 'Hanoi',
     birth_timezone: 'Asia/Ho_Chi_Minh',
@@ -254,15 +253,14 @@ describe('OnboardingService.update', () => {
       checkpoint: 'profile',
       name: ' Alice ',
       gender: 'female',
-      sexual_orientation: 'queer',
     });
 
     expect(user).toMatchObject({
       name: 'Alice',
       nameSource: 'onboarding',
       gender: 'female',
-      sexualOrientation: 'queer',
     });
+    expect(user).not.toHaveProperty('sexualOrientation');
     expect(
       created.find((entry) => entry.entity === UserOnboarding)?.data,
     ).toMatchObject({
@@ -275,7 +273,7 @@ describe('OnboardingService.update', () => {
     expect(auth.issueSession).not.toHaveBeenCalled();
   });
 
-  it('rejects a Profile checkpoint when gender or orientation is missing', async () => {
+  it('rejects a Profile checkpoint when gender is missing', async () => {
     const user: Record<string, unknown> = {
       id: USER_ID,
       onboardingCompleted: false,
@@ -300,7 +298,6 @@ describe('OnboardingService.update', () => {
         checkpoint: 'profile',
         name: 'Alice',
         gender: null,
-        sexual_orientation: null,
       }),
     ).rejects.toMatchObject({ code: 'VAL-001', status: 400 });
 
@@ -347,7 +344,6 @@ describe('OnboardingService.update', () => {
       checkpoint: 'profile',
       name: 'Alice Updated',
       gender: 'other',
-      sexual_orientation: 'other',
       birth_date: '2001-02-03',
       birth_city: 'Da Nang',
       timezone: 'UTC',
@@ -366,7 +362,7 @@ describe('OnboardingService.update', () => {
       name: 'Alice Updated',
       nameSource: 'onboarding',
       gender: 'other',
-      sexualOrientation: 'other',
+      sexualOrientation: 'queer',
       preferredInterpretationStyle: 'warm_friend',
       preferredInterpretationLength: 'brief',
     });
@@ -814,8 +810,10 @@ describe('OnboardingService.update', () => {
     const users = {
       getCanonicalSnapshot: jest
         .fn()
-        .mockResolvedValueOnce({ next_required_checkpoint: 'profile' })
-        .mockResolvedValueOnce(consentSnapshot()),
+        .mockResolvedValueOnce(consentSnapshot())
+        .mockResolvedValueOnce(
+          consentSnapshot({ next_required_checkpoint: null }),
+        ),
     };
     const session = {
       access_token: 'new-access-token',
@@ -930,7 +928,6 @@ describe('OnboardingService.update', () => {
         checkpoint: 'consent',
         name: 'Alice',
         gender: 'female',
-        sexual_orientation: 'queer',
         birth_date: '1990-01-01',
         birth_city: 'Hanoi',
         timezone: 'Asia/Ho_Chi_Minh',
@@ -946,12 +943,12 @@ describe('OnboardingService.update', () => {
     expect(user).toMatchObject({
       name: 'Alice',
       gender: 'female',
-      sexualOrientation: 'queer',
       preferredInterpretationStyle: 'warm_friend',
       preferredInterpretationLength: 'brief',
       onboardingCompleted: true,
       accessMode: 'journal',
     });
+    expect(user).not.toHaveProperty('sexualOrientation');
   });
 
   it('allows only one concurrent known-time consent completion to commit', async () => {

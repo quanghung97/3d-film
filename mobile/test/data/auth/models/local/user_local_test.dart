@@ -8,6 +8,25 @@ import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart'
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 
 void main() {
+  test(
+    'drops obsolete orientation from cached JSON and resumes the profile',
+    () {
+      final local = UserLocal.fromJson({
+        'id': 'user-1',
+        'name': 'Linh',
+        'gender': 'other',
+        'profile_submitted_at': '2026-10-08T00:00:00Z',
+        'sexual_orientation': 'retired-value',
+      });
+      expect(local.toJson(), isNot(contains('sexual_orientation')));
+      expect(local.toEntity().isCompleteProfileStep, isTrue);
+      expect(
+        local.toEntity().computedNextRequiredCheckpoint,
+        OnboardingCheckpoint.birthDate,
+      );
+    },
+  );
+
   test('losslessly round-trips every canonical onboarding resume field', () {
     final entity = UserEntity(
       id: 'user-1',
@@ -20,7 +39,6 @@ void main() {
       nameSource: UserNameSource.onboarding,
       avatarUrl: 'https://example.com/linh.png',
       gender: Gender.other,
-      sexualOrientation: SexualOrientation.queer,
       birthDate: DateTime.utc(1996, 7, 17),
       birthCity: 'Hanoi',
       birthTimezone: 'Asia/Ho_Chi_Minh',
@@ -67,7 +85,6 @@ void main() {
       'name_source',
       'avatar_url',
       'gender',
-      'sexual_orientation',
       'birth_date',
       'birth_city',
       'birth_timezone',

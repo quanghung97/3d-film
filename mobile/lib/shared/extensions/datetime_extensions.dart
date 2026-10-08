@@ -135,7 +135,15 @@ extension TimeOfDayX on TimeOfDay {
     return '$h$pattern$m';
   }
 
-  /// Converts a [TimeOfDay] to a [DateTime] on the current date.
+  /// Birth-time field display as `hh:mm AM/PM`, independent of locale and
+  /// device clock preferences. Keeps this wall-clock value without conversion.
+  String get toBirthTimeDisplay => DateTime(
+    2000,
+    1,
+    1,
+    hour,
+    minute,
+  ).toLocaleTimeWithPeriod(locale: const Locale('en'));
 }
 
 /// Inclusive last (month, day) of each sign's tropical span, in calendar order.

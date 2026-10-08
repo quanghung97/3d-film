@@ -19,7 +19,6 @@ import {
   InterpretationLength,
   InterpretationStyle,
   ProfileGender,
-  SexualOrientation,
 } from '../enums';
 import { MVP_ONBOARDING_INTERESTS } from '../constants';
 
@@ -50,16 +49,6 @@ export class UpdateOnboardingDto {
   )
   @IsEnum(ProfileGender)
   gender?: ProfileGender | null;
-
-  @ApiPropertyOptional({ enum: SexualOrientation })
-  @ValidateIf(
-    (dto: UpdateOnboardingDto) =>
-      dto.checkpoint === OnboardingCheckpoint.PROFILE ||
-      (dto.checkpoint === OnboardingCheckpoint.CONSENT &&
-        dto.sexual_orientation != null),
-  )
-  @IsEnum(SexualOrientation)
-  sexual_orientation?: SexualOrientation | null;
 
   @ApiPropertyOptional({ example: '1990-01-01' })
   @ValidateIf(

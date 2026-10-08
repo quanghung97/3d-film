@@ -28,9 +28,7 @@ mixin _$SynastryProfileResponse {
  SynastryProfileGender get gender;/// Lock status after Pro loss, or active/draft otherwise; unknown status
 /// values fail closed.
  SynastryProfileStatus get status;/// Backend creation timestamp in ISO-8601.
- DateTime get createdAt;/// Orientation, if supplied for gender `other`; unknown non-null values
-/// fail fast.
- SynastryProfileOrientation? get sexualOrientation;/// Engine system the partner was created under. Absent on a response
+ DateTime get createdAt;/// Engine system the partner was created under. Absent on a response
 /// from a backend that predates this field; the server itself treats
 /// that omission as `western`. Unknown non-null values fail fast.
  AstrologyMode? get astrologyMode;
@@ -47,20 +45,20 @@ $SynastryProfileResponseCopyWith<SynastryProfileResponse> get copyWith => _$Syna
 @override
 bool operator ==(Object other) {
   final _this = this as SynastryProfileResponse;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SynastryProfileResponse&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.birthDate, _this.birthDate) || other.birthDate == _this.birthDate)&&(identical(other.birthTime, _this.birthTime) || other.birthTime == _this.birthTime)&&(identical(other.birthCity, _this.birthCity) || other.birthCity == _this.birthCity)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.latitude, _this.latitude) || other.latitude == _this.latitude)&&(identical(other.longitude, _this.longitude) || other.longitude == _this.longitude)&&(identical(other.gender, _this.gender) || other.gender == _this.gender)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.sexualOrientation, _this.sexualOrientation) || other.sexualOrientation == _this.sexualOrientation)&&(identical(other.astrologyMode, _this.astrologyMode) || other.astrologyMode == _this.astrologyMode));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SynastryProfileResponse&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.birthDate, _this.birthDate) || other.birthDate == _this.birthDate)&&(identical(other.birthTime, _this.birthTime) || other.birthTime == _this.birthTime)&&(identical(other.birthCity, _this.birthCity) || other.birthCity == _this.birthCity)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.latitude, _this.latitude) || other.latitude == _this.latitude)&&(identical(other.longitude, _this.longitude) || other.longitude == _this.longitude)&&(identical(other.gender, _this.gender) || other.gender == _this.gender)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.astrologyMode, _this.astrologyMode) || other.astrologyMode == _this.astrologyMode));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SynastryProfileResponse;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.birthDate,_this.birthTime,_this.birthCity,_this.timezone,_this.latitude,_this.longitude,_this.gender,_this.status,_this.createdAt,_this.sexualOrientation,_this.astrologyMode);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.birthDate,_this.birthTime,_this.birthCity,_this.timezone,_this.latitude,_this.longitude,_this.gender,_this.status,_this.createdAt,_this.astrologyMode);
 }
 
 @override
 String toString() {
   final _this = this as SynastryProfileResponse;
-  return 'SynastryProfileResponse(id: ${_this.id}, name: ${_this.name}, birthDate: ${_this.birthDate}, birthTime: ${_this.birthTime}, birthCity: ${_this.birthCity}, timezone: ${_this.timezone}, latitude: ${_this.latitude}, longitude: ${_this.longitude}, gender: ${_this.gender}, status: ${_this.status}, createdAt: ${_this.createdAt}, sexualOrientation: ${_this.sexualOrientation}, astrologyMode: ${_this.astrologyMode})';
+  return 'SynastryProfileResponse(id: ${_this.id}, name: ${_this.name}, birthDate: ${_this.birthDate}, birthTime: ${_this.birthTime}, birthCity: ${_this.birthCity}, timezone: ${_this.timezone}, latitude: ${_this.latitude}, longitude: ${_this.longitude}, gender: ${_this.gender}, status: ${_this.status}, createdAt: ${_this.createdAt}, astrologyMode: ${_this.astrologyMode})';
 }
 
 
@@ -71,7 +69,7 @@ abstract mixin class $SynastryProfileResponseCopyWith<$Res>  {
   factory $SynastryProfileResponseCopyWith(SynastryProfileResponse value, $Res Function(SynastryProfileResponse) _then) = _$SynastryProfileResponseCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String birthDate, String birthTime, String birthCity, String timezone, double latitude, double longitude, SynastryProfileGender gender, SynastryProfileStatus status, DateTime createdAt, SynastryProfileOrientation? sexualOrientation, AstrologyMode? astrologyMode
+ String id, String name, String birthDate, String birthTime, String birthCity, String timezone, double latitude, double longitude, SynastryProfileGender gender, SynastryProfileStatus status, DateTime createdAt, AstrologyMode? astrologyMode
 });
 
 
@@ -88,7 +86,7 @@ class _$SynastryProfileResponseCopyWithImpl<$Res>
 
 /// Create a copy of SynastryProfileResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? birthDate = null,Object? birthTime = null,Object? birthCity = null,Object? timezone = null,Object? latitude = null,Object? longitude = null,Object? gender = null,Object? status = null,Object? createdAt = null,Object? sexualOrientation = freezed,Object? astrologyMode = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? birthDate = null,Object? birthTime = null,Object? birthCity = null,Object? timezone = null,Object? latitude = null,Object? longitude = null,Object? gender = null,Object? status = null,Object? createdAt = null,Object? astrologyMode = freezed,}) {
   return _then(SynastryProfileResponse(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -101,8 +99,7 @@ as double,longitude: null == longitude ? _self.longitude : longitude // ignore: 
 as double,gender: null == gender ? _self.gender : gender // ignore: cast_nullable_to_non_nullable
 as SynastryProfileGender,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as SynastryProfileStatus,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,sexualOrientation: freezed == sexualOrientation ? _self.sexualOrientation : sexualOrientation // ignore: cast_nullable_to_non_nullable
-as SynastryProfileOrientation?,astrologyMode: freezed == astrologyMode ? _self.astrologyMode : astrologyMode // ignore: cast_nullable_to_non_nullable
+as DateTime,astrologyMode: freezed == astrologyMode ? _self.astrologyMode : astrologyMode // ignore: cast_nullable_to_non_nullable
 as AstrologyMode?,
   ));
 }
@@ -188,10 +185,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String birthDate,  String birthTime,  String birthCity,  String timezone,  double latitude,  double longitude,  SynastryProfileGender gender,  SynastryProfileStatus status,  DateTime createdAt,  SynastryProfileOrientation? sexualOrientation,  AstrologyMode? astrologyMode)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String birthDate,  String birthTime,  String birthCity,  String timezone,  double latitude,  double longitude,  SynastryProfileGender gender,  SynastryProfileStatus status,  DateTime createdAt,  AstrologyMode? astrologyMode)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SynastryProfileResponse() when $default != null:
-return $default(_that.id,_that.name,_that.birthDate,_that.birthTime,_that.birthCity,_that.timezone,_that.latitude,_that.longitude,_that.gender,_that.status,_that.createdAt,_that.sexualOrientation,_that.astrologyMode);case _:
+return $default(_that.id,_that.name,_that.birthDate,_that.birthTime,_that.birthCity,_that.timezone,_that.latitude,_that.longitude,_that.gender,_that.status,_that.createdAt,_that.astrologyMode);case _:
   return orElse();
 
 }
@@ -209,10 +206,10 @@ return $default(_that.id,_that.name,_that.birthDate,_that.birthTime,_that.birthC
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String birthDate,  String birthTime,  String birthCity,  String timezone,  double latitude,  double longitude,  SynastryProfileGender gender,  SynastryProfileStatus status,  DateTime createdAt,  SynastryProfileOrientation? sexualOrientation,  AstrologyMode? astrologyMode)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String birthDate,  String birthTime,  String birthCity,  String timezone,  double latitude,  double longitude,  SynastryProfileGender gender,  SynastryProfileStatus status,  DateTime createdAt,  AstrologyMode? astrologyMode)  $default,) {final _that = this;
 switch (_that) {
 case _SynastryProfileResponse():
-return $default(_that.id,_that.name,_that.birthDate,_that.birthTime,_that.birthCity,_that.timezone,_that.latitude,_that.longitude,_that.gender,_that.status,_that.createdAt,_that.sexualOrientation,_that.astrologyMode);case _:
+return $default(_that.id,_that.name,_that.birthDate,_that.birthTime,_that.birthCity,_that.timezone,_that.latitude,_that.longitude,_that.gender,_that.status,_that.createdAt,_that.astrologyMode);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -229,10 +226,10 @@ return $default(_that.id,_that.name,_that.birthDate,_that.birthTime,_that.birthC
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String birthDate,  String birthTime,  String birthCity,  String timezone,  double latitude,  double longitude,  SynastryProfileGender gender,  SynastryProfileStatus status,  DateTime createdAt,  SynastryProfileOrientation? sexualOrientation,  AstrologyMode? astrologyMode)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String birthDate,  String birthTime,  String birthCity,  String timezone,  double latitude,  double longitude,  SynastryProfileGender gender,  SynastryProfileStatus status,  DateTime createdAt,  AstrologyMode? astrologyMode)?  $default,) {final _that = this;
 switch (_that) {
 case _SynastryProfileResponse() when $default != null:
-return $default(_that.id,_that.name,_that.birthDate,_that.birthTime,_that.birthCity,_that.timezone,_that.latitude,_that.longitude,_that.gender,_that.status,_that.createdAt,_that.sexualOrientation,_that.astrologyMode);case _:
+return $default(_that.id,_that.name,_that.birthDate,_that.birthTime,_that.birthCity,_that.timezone,_that.latitude,_that.longitude,_that.gender,_that.status,_that.createdAt,_that.astrologyMode);case _:
   return null;
 
 }
@@ -244,7 +241,7 @@ return $default(_that.id,_that.name,_that.birthDate,_that.birthTime,_that.birthC
 @JsonSerializable()
 
 class _SynastryProfileResponse implements SynastryProfileResponse {
-  const _SynastryProfileResponse({required this.id, required this.name, required this.birthDate, required this.birthTime, required this.birthCity, required this.timezone, required this.latitude, required this.longitude, required this.gender, required this.status, required this.createdAt, this.sexualOrientation, this.astrologyMode});
+  const _SynastryProfileResponse({required this.id, required this.name, required this.birthDate, required this.birthTime, required this.birthCity, required this.timezone, required this.latitude, required this.longitude, required this.gender, required this.status, required this.createdAt, this.astrologyMode});
   factory _SynastryProfileResponse.fromJson(Map<String, dynamic> json) => _$SynastryProfileResponseFromJson(json);
 
 /// Stable identifier assigned by the backend.
@@ -270,9 +267,6 @@ class _SynastryProfileResponse implements SynastryProfileResponse {
 @override final  SynastryProfileStatus status;
 /// Backend creation timestamp in ISO-8601.
 @override final  DateTime createdAt;
-/// Orientation, if supplied for gender `other`; unknown non-null values
-/// fail fast.
-@override final  SynastryProfileOrientation? sexualOrientation;
 /// Engine system the partner was created under. Absent on a response
 /// from a backend that predates this field; the server itself treats
 /// that omission as `western`. Unknown non-null values fail fast.
@@ -291,18 +285,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SynastryProfileResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&(identical(other.birthTime, birthTime) || other.birthTime == birthTime)&&(identical(other.birthCity, birthCity) || other.birthCity == birthCity)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.sexualOrientation, sexualOrientation) || other.sexualOrientation == sexualOrientation)&&(identical(other.astrologyMode, astrologyMode) || other.astrologyMode == astrologyMode));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SynastryProfileResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&(identical(other.birthTime, birthTime) || other.birthTime == birthTime)&&(identical(other.birthCity, birthCity) || other.birthCity == birthCity)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.astrologyMode, astrologyMode) || other.astrologyMode == astrologyMode));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,birthDate,birthTime,birthCity,timezone,latitude,longitude,gender,status,createdAt,sexualOrientation,astrologyMode);
+    return Object.hash(runtimeType,id,name,birthDate,birthTime,birthCity,timezone,latitude,longitude,gender,status,createdAt,astrologyMode);
 }
 
 @override
 String toString() {
-    return 'SynastryProfileResponse(id: $id, name: $name, birthDate: $birthDate, birthTime: $birthTime, birthCity: $birthCity, timezone: $timezone, latitude: $latitude, longitude: $longitude, gender: $gender, status: $status, createdAt: $createdAt, sexualOrientation: $sexualOrientation, astrologyMode: $astrologyMode)';
+    return 'SynastryProfileResponse(id: $id, name: $name, birthDate: $birthDate, birthTime: $birthTime, birthCity: $birthCity, timezone: $timezone, latitude: $latitude, longitude: $longitude, gender: $gender, status: $status, createdAt: $createdAt, astrologyMode: $astrologyMode)';
 }
 
 
@@ -313,7 +307,7 @@ abstract mixin class _$SynastryProfileResponseCopyWith<$Res> implements $Synastr
   factory _$SynastryProfileResponseCopyWith(_SynastryProfileResponse value, $Res Function(_SynastryProfileResponse) _then) = __$SynastryProfileResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String birthDate, String birthTime, String birthCity, String timezone, double latitude, double longitude, SynastryProfileGender gender, SynastryProfileStatus status, DateTime createdAt, SynastryProfileOrientation? sexualOrientation, AstrologyMode? astrologyMode
+ String id, String name, String birthDate, String birthTime, String birthCity, String timezone, double latitude, double longitude, SynastryProfileGender gender, SynastryProfileStatus status, DateTime createdAt, AstrologyMode? astrologyMode
 });
 
 
@@ -330,7 +324,7 @@ class __$SynastryProfileResponseCopyWithImpl<$Res>
 
 /// Create a copy of SynastryProfileResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? birthDate = null,Object? birthTime = null,Object? birthCity = null,Object? timezone = null,Object? latitude = null,Object? longitude = null,Object? gender = null,Object? status = null,Object? createdAt = null,Object? sexualOrientation = freezed,Object? astrologyMode = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? birthDate = null,Object? birthTime = null,Object? birthCity = null,Object? timezone = null,Object? latitude = null,Object? longitude = null,Object? gender = null,Object? status = null,Object? createdAt = null,Object? astrologyMode = freezed,}) {
   return _then(_SynastryProfileResponse(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -343,8 +337,7 @@ as double,longitude: null == longitude ? _self.longitude : longitude // ignore: 
 as double,gender: null == gender ? _self.gender : gender // ignore: cast_nullable_to_non_nullable
 as SynastryProfileGender,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as SynastryProfileStatus,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,sexualOrientation: freezed == sexualOrientation ? _self.sexualOrientation : sexualOrientation // ignore: cast_nullable_to_non_nullable
-as SynastryProfileOrientation?,astrologyMode: freezed == astrologyMode ? _self.astrologyMode : astrologyMode // ignore: cast_nullable_to_non_nullable
+as DateTime,astrologyMode: freezed == astrologyMode ? _self.astrologyMode : astrologyMode // ignore: cast_nullable_to_non_nullable
 as AstrologyMode?,
   ));
 }

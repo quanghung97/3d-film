@@ -14,7 +14,6 @@ import {
 import {
   SynastryAstrologyMode,
   SynastryProfileGender,
-  SynastryProfileOrientation,
 } from '../enums';
 
 /**
@@ -59,14 +58,6 @@ export class CreateProfileDto {
   })
   @IsEnum(SynastryProfileGender)
   gender!: SynastryProfileGender;
-
-  @ApiPropertyOptional({
-    enum: SynastryProfileOrientation,
-    example: SynastryProfileOrientation.OTHER,
-  })
-  @IsOptional()
-  @IsEnum(SynastryProfileOrientation)
-  sexualOrientation?: SynastryProfileOrientation;
 
   @ApiPropertyOptional({
     enum: SynastryAstrologyMode,

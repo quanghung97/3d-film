@@ -17,6 +17,7 @@ abstract final class SynastryKey {
   static const profileName = ValueKey<String>('synastry.profileName');
   static const profileBirthDate = ValueKey<String>('synastry.profileBirthDate');
   static const profileBirthTime = ValueKey<String>('synastry.profileBirthTime');
+  static const profileTimeSave = ValueKey<String>('synastry.profileTimeSave');
   static const profileBirthCity = ValueKey<String>('synastry.profileBirthCity');
   static const profileRange = ValueKey<String>('synastry.profileRange');
 

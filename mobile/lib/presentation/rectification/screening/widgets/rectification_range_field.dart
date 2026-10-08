@@ -25,9 +25,6 @@ class RectificationRangeField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final locale = Localizations.localeOf(context);
-    final time = value;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -44,15 +41,7 @@ class RectificationRangeField extends StatelessWidget {
           fieldKey: fieldKey,
           readOnly: true,
           placeholder: '--:--',
-          initialValue: time == null
-              ? ''
-              : DateTime(
-                  2000,
-                  1,
-                  1,
-                  time.hour,
-                  time.minute,
-                ).toLocaleTimeWithPeriod(locale: locale),
+          initialValue: value?.toBirthTimeDisplay ?? '',
           onTap: onTap,
         ),
       ],

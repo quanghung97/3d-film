@@ -8,8 +8,14 @@ import 'package:lifelight/core/theme/app_typography.dart';
 class AppTimePickerSheet extends StatefulWidget {
   final ValueChanged<TimeOfDay> onSaved;
   final TimeOfDay? initial;
+  final Key? saveButtonKey;
 
-  const AppTimePickerSheet({required this.onSaved, super.key, this.initial});
+  const AppTimePickerSheet({
+    required this.onSaved,
+    super.key,
+    this.initial,
+    this.saveButtonKey,
+  });
 
   @override
   State<AppTimePickerSheet> createState() => _AppTimePickerSheetState();
@@ -51,7 +57,6 @@ class _AppTimePickerSheetState extends State<AppTimePickerSheet> {
                 builder: (context, value, child) {
                   return AppTimePicker(
                     initialTime: value,
-                    use24Hour: true,
                     onChanged: (time) {
                       _selectedTime.value = time;
                     },
@@ -61,6 +66,7 @@ class _AppTimePickerSheetState extends State<AppTimePickerSheet> {
             ),
             40.verticalSpace,
             AppButton(
+              buttonKey: widget.saveButtonKey,
               label: l10n.journalComposeSave,
               onPressed: () {
                 widget.onSaved(_selectedTime.value);

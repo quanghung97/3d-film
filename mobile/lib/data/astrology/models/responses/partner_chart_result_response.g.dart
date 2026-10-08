@@ -94,10 +94,6 @@ _PartnerChartBirthInfoResponse _$PartnerChartBirthInfoResponseFromJson(
   longitude: (json['longitude'] as num?)?.toDouble(),
   timezone: json['timezone'] as String?,
   gender: $enumDecodeNullable(_$SynastryProfileGenderEnumMap, json['gender']),
-  sexualOrientation: $enumDecodeNullable(
-    _$SynastryProfileOrientationEnumMap,
-    json['sexualOrientation'],
-  ),
 );
 
 Map<String, dynamic> _$PartnerChartBirthInfoResponseToJson(
@@ -110,23 +106,12 @@ Map<String, dynamic> _$PartnerChartBirthInfoResponseToJson(
   'longitude': instance.longitude,
   'timezone': instance.timezone,
   'gender': _$SynastryProfileGenderEnumMap[instance.gender],
-  'sexualOrientation':
-      _$SynastryProfileOrientationEnumMap[instance.sexualOrientation],
 };
 
 const _$SynastryProfileGenderEnumMap = {
   SynastryProfileGender.male: 'male',
   SynastryProfileGender.female: 'female',
   SynastryProfileGender.other: 'other',
-};
-
-const _$SynastryProfileOrientationEnumMap = {
-  SynastryProfileOrientation.gay: 'gay',
-  SynastryProfileOrientation.lesbian: 'lesbian',
-  SynastryProfileOrientation.bisexual: 'bisexual',
-  SynastryProfileOrientation.pansexual: 'pansexual',
-  SynastryProfileOrientation.asexual: 'asexual',
-  SynastryProfileOrientation.other: 'other',
 };
 
 _PartnerChartAspectResponse _$PartnerChartAspectResponseFromJson(

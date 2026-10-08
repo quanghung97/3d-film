@@ -80,7 +80,6 @@ class _RectificationTimeSheetState extends State<RectificationTimeSheet> {
                 Center(
                   child: AppTimePicker(
                     initialTime: _selected,
-                    use24Hour: true,
                     tone: AppTimePickerTone.dark,
                     onChanged: (time) => _selected = time,
                   ),

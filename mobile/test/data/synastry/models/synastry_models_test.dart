@@ -56,7 +56,6 @@ void main() {
       latitude: 21.0285,
       longitude: 105.8542,
       gender: SynastryProfileGender.other,
-      sexualOrientation: SynastryProfileOrientation.other,
       astrologyMode: AstrologyMode.vedic,
     );
     expect(input.toRequest().toJson(), {
@@ -68,9 +67,27 @@ void main() {
       'latitude': 21.0285,
       'longitude': 105.8542,
       'gender': 'other',
-      'sexualOrientation': 'other',
       'astrologyMode': 'vedic',
     });
+  });
+
+  test('ignores obsolete response orientation and retains gender other', () {
+    final response = SynastryProfileResponse.fromJson({
+      'id': 'p1',
+      'name': 'Anjali',
+      'birthDate': '1992-04-18',
+      'birthTime': '07:30:00',
+      'birthCity': 'Hanoi',
+      'timezone': 'Asia/Ho_Chi_Minh',
+      'latitude': 21.0285,
+      'longitude': 105.8542,
+      'gender': 'other',
+      'status': 'active',
+      'createdAt': '2026-10-08T00:00:00Z',
+      'sexualOrientation': 'retired-value',
+    });
+    expect(response.toEntity().gender, SynastryProfileGender.other);
+    expect(response.toJson(), isNot(contains('sexualOrientation')));
   });
 
   test('defaults a profile created without an explicit mode to western', () {

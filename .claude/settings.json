@@ -50,6 +50,17 @@
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/scripts/codegraph-post-commit.sh\""
           }
         ]
+      },
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"$(git -C \"$CLAUDE_PROJECT_DIR\" rev-parse --show-toplevel)/.claude/scripts/ui-workspace-reminder.py\"",
+            "timeout": 5,
+            "statusMessage": "Check UI evidence workspace requirement"
+          }
+        ]
       }
     ],
     "Stop": [

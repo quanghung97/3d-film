@@ -359,7 +359,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 : const PageScrollPhysics(),
                             onPageChanged: _onPageChanged,
                             children: _visiblePages(state, [
-                              //* Profile Section: Collects identity and orientation details.
+                              //* Profile Section: Collects name and gender.
                               OnboardingProfile(
                                 step:
                                     AppConstants.onboardingSemanticStepForPhysicalPage(
@@ -369,7 +369,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 totalSteps: AppConstants.onboardingTotalSteps,
                                 name: state.name,
                                 gender: state.gender,
-                                sexualOrientation: state.sexualOrientation,
                                 onNameChanged: (name) {
                                   _onboardingBloc.add(
                                     OnboardingEvent.nameChanged(name),
@@ -378,13 +377,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 onGenderChanged: (gender) {
                                   _onboardingBloc.add(
                                     OnboardingEvent.genderChanged(gender),
-                                  );
-                                },
-                                onOrientationChanged: (orientation) {
-                                  _onboardingBloc.add(
-                                    OnboardingEvent.orientationChanged(
-                                      orientation,
-                                    ),
                                   );
                                 },
                               ),
@@ -455,13 +447,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 onTimeChanged: (birthTime) {
                                   _onboardingBloc.add(
                                     OnboardingEvent.birthTimeChanged(birthTime),
-                                  );
-                                },
-                                onPeriodChanged: (period) {
-                                  _onboardingBloc.add(
-                                    OnboardingEvent.birthTimePeriodChanged(
-                                      period,
-                                    ),
                                   );
                                 },
                                 onUnknownSelected: () {

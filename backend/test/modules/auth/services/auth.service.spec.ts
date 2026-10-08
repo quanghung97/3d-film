@@ -92,7 +92,6 @@ function canonicalSnapshot(
     mode: 'western',
     access_mode: null,
     gender: null,
-    sexual_orientation: null,
     birth_date: null,
     birth_city: null,
     birth_timezone: null,

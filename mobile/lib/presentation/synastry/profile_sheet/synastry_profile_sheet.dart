@@ -96,6 +96,7 @@ class SynastryProfileSheet extends StatelessWidget {
             builder: (context, state) {
               return AppTimePickerSheet(
                 initial: state.birthTime,
+                saveButtonKey: SynastryKey.profileTimeSave,
                 onSaved: (time) {
                   bloc.add(CreateSynastryProfileEvent.birthTimeChanged(time));
                 },
@@ -183,14 +184,8 @@ class SynastryProfileSheet extends StatelessWidget {
                                     //* Profile Sheet Gender Section
                                     SynastryProfileGenderSection(
                                       gender: state.gender,
-                                      orientation: state.orientation,
                                       onGenderSelected: (value) => form.add(
                                         CreateSynastryProfileEvent.genderChanged(
-                                          value,
-                                        ),
-                                      ),
-                                      onOrientationSelected: (value) => form.add(
-                                        CreateSynastryProfileEvent.orientationChanged(
                                           value,
                                         ),
                                       ),

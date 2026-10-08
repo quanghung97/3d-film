@@ -42,10 +42,6 @@ abstract class SynastryProfileResponse with _$SynastryProfileResponse {
     /// Backend creation timestamp in ISO-8601.
     required DateTime createdAt,
 
-    /// Orientation, if supplied for gender `other`; unknown non-null values
-    /// fail fast.
-    SynastryProfileOrientation? sexualOrientation,
-
     /// Engine system the partner was created under. Absent on a response
     /// from a backend that predates this field; the server itself treats
     /// that omission as `western`. Unknown non-null values fail fast.
@@ -67,7 +63,6 @@ extension SynastryProfileResponseMapping on SynastryProfileResponse {
     latitude: latitude,
     longitude: longitude,
     gender: gender,
-    sexualOrientation: sexualOrientation,
     status: status,
     createdAt: createdAt,
     // The server itself defaults an omitted mode to western; resolve that

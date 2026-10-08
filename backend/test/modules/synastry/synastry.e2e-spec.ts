@@ -107,6 +107,7 @@ describe('Synastry (e2e, F11)', () => {
           : {}),
       })
       .expect(201);
+    expect(res.body.data).not.toHaveProperty('sexualOrientation');
     return res.body.data.id as string;
   }
 
@@ -339,6 +340,7 @@ describe('Synastry (e2e, F11)', () => {
       .expect(200);
     expect(list.body.data).toHaveLength(1);
     expect(list.body.data[0].id).toBe(firstProfileId);
+    expect(list.body.data[0]).not.toHaveProperty('sexualOrientation');
 
     // Profiles two through five are allowed; the sixth exceeds the free cap.
     for (let i = 2; i <= 5; i += 1) {
@@ -417,6 +419,24 @@ describe('Synastry (e2e, F11)', () => {
     expect(filtered.body.data[0].astrologyMode).toBe(
       SynastryAstrologyMode.VEDIC,
     );
+  });
+
+  it('rejects removed orientation input for an other-gender profile', async () => {
+    await request(app.getHttpServer())
+      .post('/api/v1/synastry/profiles')
+      .set('Authorization', `Bearer ${tokens.refund}`)
+      .send({
+        name: 'Partner',
+        birthDate: '1992-04-18',
+        birthTime: '07:30:00',
+        birthCity: 'Hanoi',
+        timezone: 'Asia/Ho_Chi_Minh',
+        latitude: 21.0285,
+        longitude: 105.8542,
+        gender: SynastryProfileGender.OTHER,
+        sexualOrientation: 'other',
+      })
+      .expect(400);
   });
 
   it('requires relationshipIntent and validates profile birthTime', async () => {

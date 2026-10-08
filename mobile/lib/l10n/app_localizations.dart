@@ -164,6 +164,24 @@ abstract class AppLocalizations {
   /// **'Transit timeline'**
   String get homeTransitOrbitLabel;
 
+  /// Badge beside the date or upper-item title on the transit orbit when its entity timing is just_happened
+  ///
+  /// In en, this message translates to:
+  /// **'Past'**
+  String get homeTransitOrbitTimingPast;
+
+  /// Badge beside the date or upper-item title on the transit orbit when its entity timing is ongoing
+  ///
+  /// In en, this message translates to:
+  /// **'Ongoing'**
+  String get homeTransitOrbitTimingOngoing;
+
+  /// Badge beside the date or upper-item title on the transit orbit when its entity timing is future
+  ///
+  /// In en, this message translates to:
+  /// **'Future'**
+  String get homeTransitOrbitTimingFuture;
+
   /// Underlined link under the focused transit on the Home orbit that opens its detail
   ///
   /// In en, this message translates to:
@@ -1749,54 +1767,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Prefer not to say'**
   String get onboardingGenderPreferNotToSay;
-
-  /// No description provided for @onboardingSexualOrientation.
-  ///
-  /// In en, this message translates to:
-  /// **'Sexual Orientation *'**
-  String get onboardingSexualOrientation;
-
-  /// No description provided for @onboardingOrientationHeterosexuality.
-  ///
-  /// In en, this message translates to:
-  /// **'Heterosexuality'**
-  String get onboardingOrientationHeterosexuality;
-
-  /// No description provided for @onboardingOrientationHomosexuality.
-  ///
-  /// In en, this message translates to:
-  /// **'Homosexuality'**
-  String get onboardingOrientationHomosexuality;
-
-  /// No description provided for @onboardingOrientationBisexuality.
-  ///
-  /// In en, this message translates to:
-  /// **'Bisexuality'**
-  String get onboardingOrientationBisexuality;
-
-  /// No description provided for @onboardingOrientationQueer.
-  ///
-  /// In en, this message translates to:
-  /// **'Queer'**
-  String get onboardingOrientationQueer;
-
-  /// No description provided for @onboardingOrientationOther.
-  ///
-  /// In en, this message translates to:
-  /// **'Other'**
-  String get onboardingOrientationOther;
-
-  /// No description provided for @onboardingOrientationAsexuality.
-  ///
-  /// In en, this message translates to:
-  /// **'Asexuality'**
-  String get onboardingOrientationAsexuality;
-
-  /// No description provided for @onboardingOrientationPreferNotToSay.
-  ///
-  /// In en, this message translates to:
-  /// **'Prefer not to say'**
-  String get onboardingOrientationPreferNotToSay;
 
   /// No description provided for @onboardingContinue.
   ///

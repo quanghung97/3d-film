@@ -552,8 +552,7 @@ mixin _$PartnerChartBirthInfoResponse {
  double? get latitude;/// Birth longitude in decimal degrees.
  double? get longitude;/// IANA timezone at the birth place.
  String? get timezone;/// Profile gender under the backend's `male`/`female`/`other` values.
- SynastryProfileGender? get gender;/// Profile orientation when supplied by the backend.
- SynastryProfileOrientation? get sexualOrientation;
+ SynastryProfileGender? get gender;
 /// Create a copy of PartnerChartBirthInfoResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -567,20 +566,20 @@ $PartnerChartBirthInfoResponseCopyWith<PartnerChartBirthInfoResponse> get copyWi
 @override
 bool operator ==(Object other) {
   final _this = this as PartnerChartBirthInfoResponse;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PartnerChartBirthInfoResponse&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.time, _this.time) || other.time == _this.time)&&(identical(other.place, _this.place) || other.place == _this.place)&&(identical(other.latitude, _this.latitude) || other.latitude == _this.latitude)&&(identical(other.longitude, _this.longitude) || other.longitude == _this.longitude)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.gender, _this.gender) || other.gender == _this.gender)&&(identical(other.sexualOrientation, _this.sexualOrientation) || other.sexualOrientation == _this.sexualOrientation));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PartnerChartBirthInfoResponse&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.time, _this.time) || other.time == _this.time)&&(identical(other.place, _this.place) || other.place == _this.place)&&(identical(other.latitude, _this.latitude) || other.latitude == _this.latitude)&&(identical(other.longitude, _this.longitude) || other.longitude == _this.longitude)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.gender, _this.gender) || other.gender == _this.gender));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PartnerChartBirthInfoResponse;
-  return Object.hash(runtimeType,_this.date,_this.time,_this.place,_this.latitude,_this.longitude,_this.timezone,_this.gender,_this.sexualOrientation);
+  return Object.hash(runtimeType,_this.date,_this.time,_this.place,_this.latitude,_this.longitude,_this.timezone,_this.gender);
 }
 
 @override
 String toString() {
   final _this = this as PartnerChartBirthInfoResponse;
-  return 'PartnerChartBirthInfoResponse(date: ${_this.date}, time: ${_this.time}, place: ${_this.place}, latitude: ${_this.latitude}, longitude: ${_this.longitude}, timezone: ${_this.timezone}, gender: ${_this.gender}, sexualOrientation: ${_this.sexualOrientation})';
+  return 'PartnerChartBirthInfoResponse(date: ${_this.date}, time: ${_this.time}, place: ${_this.place}, latitude: ${_this.latitude}, longitude: ${_this.longitude}, timezone: ${_this.timezone}, gender: ${_this.gender})';
 }
 
 
@@ -591,7 +590,7 @@ abstract mixin class $PartnerChartBirthInfoResponseCopyWith<$Res>  {
   factory $PartnerChartBirthInfoResponseCopyWith(PartnerChartBirthInfoResponse value, $Res Function(PartnerChartBirthInfoResponse) _then) = _$PartnerChartBirthInfoResponseCopyWithImpl;
 @useResult
 $Res call({
- String? date, String? time, String? place, double? latitude, double? longitude, String? timezone, SynastryProfileGender? gender, SynastryProfileOrientation? sexualOrientation
+ String? date, String? time, String? place, double? latitude, double? longitude, String? timezone, SynastryProfileGender? gender
 });
 
 
@@ -608,7 +607,7 @@ class _$PartnerChartBirthInfoResponseCopyWithImpl<$Res>
 
 /// Create a copy of PartnerChartBirthInfoResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? date = freezed,Object? time = freezed,Object? place = freezed,Object? latitude = freezed,Object? longitude = freezed,Object? timezone = freezed,Object? gender = freezed,Object? sexualOrientation = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? date = freezed,Object? time = freezed,Object? place = freezed,Object? latitude = freezed,Object? longitude = freezed,Object? timezone = freezed,Object? gender = freezed,}) {
   return _then(PartnerChartBirthInfoResponse(
 date: freezed == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
 as String?,time: freezed == time ? _self.time : time // ignore: cast_nullable_to_non_nullable
@@ -617,8 +616,7 @@ as String?,latitude: freezed == latitude ? _self.latitude : latitude // ignore: 
 as double?,longitude: freezed == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
 as double?,timezone: freezed == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
 as String?,gender: freezed == gender ? _self.gender : gender // ignore: cast_nullable_to_non_nullable
-as SynastryProfileGender?,sexualOrientation: freezed == sexualOrientation ? _self.sexualOrientation : sexualOrientation // ignore: cast_nullable_to_non_nullable
-as SynastryProfileOrientation?,
+as SynastryProfileGender?,
   ));
 }
 
@@ -703,10 +701,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? date,  String? time,  String? place,  double? latitude,  double? longitude,  String? timezone,  SynastryProfileGender? gender,  SynastryProfileOrientation? sexualOrientation)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? date,  String? time,  String? place,  double? latitude,  double? longitude,  String? timezone,  SynastryProfileGender? gender)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PartnerChartBirthInfoResponse() when $default != null:
-return $default(_that.date,_that.time,_that.place,_that.latitude,_that.longitude,_that.timezone,_that.gender,_that.sexualOrientation);case _:
+return $default(_that.date,_that.time,_that.place,_that.latitude,_that.longitude,_that.timezone,_that.gender);case _:
   return orElse();
 
 }
@@ -724,10 +722,10 @@ return $default(_that.date,_that.time,_that.place,_that.latitude,_that.longitude
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? date,  String? time,  String? place,  double? latitude,  double? longitude,  String? timezone,  SynastryProfileGender? gender,  SynastryProfileOrientation? sexualOrientation)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? date,  String? time,  String? place,  double? latitude,  double? longitude,  String? timezone,  SynastryProfileGender? gender)  $default,) {final _that = this;
 switch (_that) {
 case _PartnerChartBirthInfoResponse():
-return $default(_that.date,_that.time,_that.place,_that.latitude,_that.longitude,_that.timezone,_that.gender,_that.sexualOrientation);case _:
+return $default(_that.date,_that.time,_that.place,_that.latitude,_that.longitude,_that.timezone,_that.gender);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -744,10 +742,10 @@ return $default(_that.date,_that.time,_that.place,_that.latitude,_that.longitude
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? date,  String? time,  String? place,  double? latitude,  double? longitude,  String? timezone,  SynastryProfileGender? gender,  SynastryProfileOrientation? sexualOrientation)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? date,  String? time,  String? place,  double? latitude,  double? longitude,  String? timezone,  SynastryProfileGender? gender)?  $default,) {final _that = this;
 switch (_that) {
 case _PartnerChartBirthInfoResponse() when $default != null:
-return $default(_that.date,_that.time,_that.place,_that.latitude,_that.longitude,_that.timezone,_that.gender,_that.sexualOrientation);case _:
+return $default(_that.date,_that.time,_that.place,_that.latitude,_that.longitude,_that.timezone,_that.gender);case _:
   return null;
 
 }
@@ -759,7 +757,7 @@ return $default(_that.date,_that.time,_that.place,_that.latitude,_that.longitude
 @JsonSerializable()
 
 class _PartnerChartBirthInfoResponse implements PartnerChartBirthInfoResponse {
-  const _PartnerChartBirthInfoResponse({this.date, this.time, this.place, this.latitude, this.longitude, this.timezone, this.gender, this.sexualOrientation});
+  const _PartnerChartBirthInfoResponse({this.date, this.time, this.place, this.latitude, this.longitude, this.timezone, this.gender});
   factory _PartnerChartBirthInfoResponse.fromJson(Map<String, dynamic> json) => _$PartnerChartBirthInfoResponseFromJson(json);
 
 /// Birth date in `YYYY-MM-DD` format.
@@ -776,8 +774,6 @@ class _PartnerChartBirthInfoResponse implements PartnerChartBirthInfoResponse {
 @override final  String? timezone;
 /// Profile gender under the backend's `male`/`female`/`other` values.
 @override final  SynastryProfileGender? gender;
-/// Profile orientation when supplied by the backend.
-@override final  SynastryProfileOrientation? sexualOrientation;
 
 /// Create a copy of PartnerChartBirthInfoResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -792,18 +788,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PartnerChartBirthInfoResponse&&(identical(other.date, date) || other.date == date)&&(identical(other.time, time) || other.time == time)&&(identical(other.place, place) || other.place == place)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.sexualOrientation, sexualOrientation) || other.sexualOrientation == sexualOrientation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PartnerChartBirthInfoResponse&&(identical(other.date, date) || other.date == date)&&(identical(other.time, time) || other.time == time)&&(identical(other.place, place) || other.place == place)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.gender, gender) || other.gender == gender));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,date,time,place,latitude,longitude,timezone,gender,sexualOrientation);
+    return Object.hash(runtimeType,date,time,place,latitude,longitude,timezone,gender);
 }
 
 @override
 String toString() {
-    return 'PartnerChartBirthInfoResponse(date: $date, time: $time, place: $place, latitude: $latitude, longitude: $longitude, timezone: $timezone, gender: $gender, sexualOrientation: $sexualOrientation)';
+    return 'PartnerChartBirthInfoResponse(date: $date, time: $time, place: $place, latitude: $latitude, longitude: $longitude, timezone: $timezone, gender: $gender)';
 }
 
 
@@ -814,7 +810,7 @@ abstract mixin class _$PartnerChartBirthInfoResponseCopyWith<$Res> implements $P
   factory _$PartnerChartBirthInfoResponseCopyWith(_PartnerChartBirthInfoResponse value, $Res Function(_PartnerChartBirthInfoResponse) _then) = __$PartnerChartBirthInfoResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String? date, String? time, String? place, double? latitude, double? longitude, String? timezone, SynastryProfileGender? gender, SynastryProfileOrientation? sexualOrientation
+ String? date, String? time, String? place, double? latitude, double? longitude, String? timezone, SynastryProfileGender? gender
 });
 
 
@@ -831,7 +827,7 @@ class __$PartnerChartBirthInfoResponseCopyWithImpl<$Res>
 
 /// Create a copy of PartnerChartBirthInfoResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? date = freezed,Object? time = freezed,Object? place = freezed,Object? latitude = freezed,Object? longitude = freezed,Object? timezone = freezed,Object? gender = freezed,Object? sexualOrientation = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? date = freezed,Object? time = freezed,Object? place = freezed,Object? latitude = freezed,Object? longitude = freezed,Object? timezone = freezed,Object? gender = freezed,}) {
   return _then(_PartnerChartBirthInfoResponse(
 date: freezed == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
 as String?,time: freezed == time ? _self.time : time // ignore: cast_nullable_to_non_nullable
@@ -840,8 +836,7 @@ as String?,latitude: freezed == latitude ? _self.latitude : latitude // ignore: 
 as double?,longitude: freezed == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
 as double?,timezone: freezed == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
 as String?,gender: freezed == gender ? _self.gender : gender // ignore: cast_nullable_to_non_nullable
-as SynastryProfileGender?,sexualOrientation: freezed == sexualOrientation ? _self.sexualOrientation : sexualOrientation // ignore: cast_nullable_to_non_nullable
-as SynastryProfileOrientation?,
+as SynastryProfileGender?,
   ));
 }
 

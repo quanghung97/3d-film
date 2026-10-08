@@ -48,6 +48,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeTransitOrbitLabel => 'Dòng thời gian vận trình';
 
   @override
+  String get homeTransitOrbitTimingPast => 'Đã xảy ra';
+
+  @override
+  String get homeTransitOrbitTimingOngoing => 'Đang xảy ra';
+
+  @override
+  String get homeTransitOrbitTimingFuture => 'Tương lai';
+
+  @override
   String get homeTransitOrbitViewDetail => 'Xem chi tiết';
 
   @override
@@ -1169,30 +1178,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingGenderPreferNotToSay => 'Không muốn nêu';
-
-  @override
-  String get onboardingSexualOrientation => 'Xu hướng tính dục *';
-
-  @override
-  String get onboardingOrientationHeterosexuality => 'Dị tính';
-
-  @override
-  String get onboardingOrientationHomosexuality => 'Đồng tính';
-
-  @override
-  String get onboardingOrientationBisexuality => 'Song tính';
-
-  @override
-  String get onboardingOrientationQueer => 'Queer';
-
-  @override
-  String get onboardingOrientationOther => 'Khác';
-
-  @override
-  String get onboardingOrientationAsexuality => 'Vô tính';
-
-  @override
-  String get onboardingOrientationPreferNotToSay => 'Không muốn nêu';
 
   @override
   String get onboardingContinue => 'Tiếp tục';

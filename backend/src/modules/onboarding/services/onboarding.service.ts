@@ -121,8 +121,7 @@ export class OnboardingService {
     userId: string,
     dto: UpdateOnboardingDto,
   ): Promise<void> {
-    const hasProfile =
-      dto.name != null && dto.gender != null && dto.sexual_orientation != null;
+    const hasProfile = dto.name != null && dto.gender != null;
     const hasBirthDate = dto.birth_date != null;
     const hasBirthPlace = dto.birth_city != null && dto.timezone != null;
     const hasBirthTimeKnowledge = dto.birth_time_knowledge != null;
@@ -162,7 +161,6 @@ export class OnboardingService {
         user.name = dto.name!.trim();
         user.nameSource = UserNameSource.ONBOARDING;
         user.gender = dto.gender!;
-        user.sexualOrientation = dto.sexual_orientation!;
         onboarding.profileSubmittedAt ??= new Date();
       }
 
@@ -256,7 +254,7 @@ export class OnboardingService {
       }
 
       const name = dto.name?.trim();
-      if (!name || !dto.gender || !dto.sexual_orientation) {
+      if (!name || !dto.gender) {
         throw new AppException('VAL-001', 400);
       }
 
@@ -270,9 +268,6 @@ export class OnboardingService {
       user.nameSource = UserNameSource.ONBOARDING;
       if (dto.gender !== undefined) {
         Object.assign(user, { gender: dto.gender });
-      }
-      if (dto.sexual_orientation !== undefined) {
-        Object.assign(user, { sexualOrientation: dto.sexual_orientation });
       }
       onboarding.profileSubmittedAt ??= new Date();
       onboarding.lastSubmittedCheckpoint = OnboardingCheckpoint.PROFILE;

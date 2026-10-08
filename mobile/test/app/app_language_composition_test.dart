@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lifelight/common/widgets/loading/app_loading_dialog.dart';
+import 'package:lifelight/app/router/app_router.dart';
+import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/app.dart';
@@ -58,6 +63,344 @@ void main() {
     expect(app.locale, const Locale('vi'));
     expect(manager.languageCode, 'vi');
   });
+
+  testWidgets('recreates Home and its shell state in the persisted language', (
+    tester,
+  ) async {
+    final harness = await _RestartHarness.create();
+    await tester.pumpWidget(harness.app);
+    await tester.pumpAndSettle();
+    final oldNavigator = rootNavigatorKey.currentState;
+    final user = harness.authBloc.state.user;
+    final startupCount = harness.authBloc.startupCount;
+
+    await tester.tap(find.byKey(HomeKey.transitRetryButton));
+    await tester.pump();
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitStatusMessage)).data,
+      'en:1',
+    );
+
+    harness.languageBloc.add(const AppLanguageEvent.languageChanged('vi'));
+    await tester.pumpAndSettle();
+
+    expect(harness.loadedLanguages, ['en', 'vi']);
+    expect(harness.closedControllers, hasLength(1));
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitStatusMessage)).data,
+      'vi:0',
+    );
+    expect(rootNavigatorKey.currentState, isNot(same(oldNavigator)));
+    expect(harness.router.routeInformationProvider.value.uri.path, Routes.home);
+    expect(harness.authBloc.state.user, same(user));
+    expect(harness.authBloc.startupCount, startupCount);
+    expect(harness.store.values[AppLanguageBloc.cacheKey], 'vi');
+    expect(harness.store.values['retained-data'], 'saved');
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('drops a pushed route and returns to a fresh Home', (
+    tester,
+  ) async {
+    final harness = await _RestartHarness.create();
+    await tester.pumpWidget(harness.app);
+    await tester.pumpAndSettle();
+    harness.router.push(Routes.notifications);
+    await tester.pumpAndSettle();
+    expect(harness.router.canPop(), isTrue);
+
+    harness.languageBloc.add(const AppLanguageEvent.languageChanged('vi'));
+    await tester.pumpAndSettle();
+
+    expect(harness.router.routeInformationProvider.value.uri.path, Routes.home);
+    expect(harness.router.canPop(), isFalse);
+    expect(find.byKey(HomeKey.screen), findsOneWidget);
+    expect(harness.loadedLanguages.last, 'vi');
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets(
+    'already restored language syncs requests without losing deep link',
+    (tester) async {
+      final harness = await _RestartHarness.create(
+        initialLocation: Routes.notifications,
+        syncManager: false,
+      );
+      await tester.pumpWidget(harness.app);
+      await tester.pumpAndSettle();
+
+      expect(harness.manager.languageCode, 'en');
+      expect(
+        harness.router.routeInformationProvider.value.uri.path,
+        Routes.notifications,
+      );
+      expect(harness.closedControllers, isEmpty);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets('same language and failed persistence leave the UI mounted', (
+    tester,
+  ) async {
+    final harness = await _RestartHarness.create();
+    await tester.pumpWidget(harness.app);
+    await tester.pumpAndSettle();
+    final oldNavigator = rootNavigatorKey.currentState;
+    harness.languageBloc.add(const AppLanguageEvent.languageChanged('en'));
+    await tester.pumpAndSettle();
+    harness.store.failWrites = true;
+    harness.languageBloc.add(const AppLanguageEvent.languageChanged('vi'));
+    await tester.pumpAndSettle();
+
+    expect(rootNavigatorKey.currentState, same(oldNavigator));
+    expect(harness.loadedLanguages, ['en']);
+    expect(harness.closedControllers, isEmpty);
+    expect(harness.languageBloc.state.languageCode, 'en');
+    expect(harness.store.values[AppLanguageBloc.cacheKey], 'en');
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('coalesces persisted locale changes before the new UI mounts', (
+    tester,
+  ) async {
+    final harness = await _RestartHarness.create();
+    await tester.pumpWidget(harness.app);
+    await tester.pumpAndSettle();
+    var ready = harness.languageBloc.stream.firstWhere(
+      (state) => state.languageCode == 'vi',
+    );
+    harness.languageBloc.add(const AppLanguageEvent.languageChanged('vi'));
+    await tester.runAsync(() => ready);
+    ready = harness.languageBloc.stream.firstWhere(
+      (state) => state.languageCode == 'en',
+    );
+    harness.languageBloc.add(const AppLanguageEvent.languageChanged('en'));
+    await tester.runAsync(() => ready);
+    await tester.pumpAndSettle();
+
+    expect(harness.loadedLanguages, ['en', 'en']);
+    expect(harness.closedControllers, hasLength(1));
+    expect(harness.manager.languageCode, 'en');
+    expect(harness.store.values[AppLanguageBloc.cacheKey], 'en');
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('clears an open loading dialog before recreating the navigator', (
+    tester,
+  ) async {
+    final harness = await _RestartHarness.create();
+    await tester.pumpWidget(harness.app);
+    await tester.pumpAndSettle();
+    AppLoadingDialog.show();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(AppLoadingDialog.isShowing, isTrue);
+    harness.languageBloc.add(const AppLanguageEvent.languageChanged('vi'));
+    for (var frame = 0; frame < 10; frame++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final staleDialog = AppLoadingDialog.isShowing;
+    AppLoadingDialog.dismiss();
+    expect(staleDialog, isFalse);
+    AppLoadingDialog.show();
+    await tester.pump();
+    expect(AppLoadingDialog.isShowing, isTrue);
+    AppLoadingDialog.dismiss();
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('unmounting during the restart gap does not navigate', (
+    tester,
+  ) async {
+    final harness = await _RestartHarness.create();
+    await tester.pumpWidget(harness.app);
+    await tester.pumpAndSettle();
+    harness.router.go(Routes.notifications);
+    await tester.pumpAndSettle();
+    final ready = harness.languageBloc.stream.firstWhere(
+      (state) => state.languageCode == 'vi',
+    );
+    harness.languageBloc.add(const AppLanguageEvent.languageChanged('vi'));
+    await tester.runAsync(() => ready);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+
+    expect(
+      harness.router.routeInformationProvider.value.uri.path,
+      Routes.notifications,
+    );
+    expect(tester.takeException(), isNull);
+  });
+}
+
+final class _RestartHarness {
+  _RestartHarness(this.store, this.languageBloc, this.authBloc, this.manager);
+
+  final _PersistentStore store;
+  final AppLanguageBloc languageBloc;
+  final _ReadyAuthBloc authBloc;
+  final AppLanguageManager manager;
+  final loadedLanguages = <String>[];
+  final closedControllers = <Cubit<int>>[];
+  late final GoRouter router;
+
+  LifelightApp get app => LifelightApp(
+    authBloc: authBloc,
+    appLanguageBloc: languageBloc,
+    appLanguageManager: manager,
+    routerConfig: router,
+  );
+
+  static Future<_RestartHarness> create({
+    String initialLocation = Routes.home,
+    bool syncManager = true,
+  }) async {
+    final store = _PersistentStore();
+    final languageBloc = AppLanguageBloc(store);
+    final authBloc = _ReadyAuthBloc();
+    final harness = _RestartHarness(
+      store,
+      languageBloc,
+      authBloc,
+      AppLanguageManager(),
+    );
+    final ready = languageBloc.stream.firstWhere(
+      (state) => state is AppLanguageReady,
+    );
+    languageBloc.add(const AppLanguageEvent.initialRequested());
+    await ready;
+    if (syncManager) harness.manager.updateLanguage('en');
+    harness.router = GoRouter(
+      navigatorKey: rootNavigatorKey,
+      initialLocation: initialLocation,
+      routes: [
+        ShellRoute(
+          builder: (context, state, child) => BlocProvider<_ReloadController>(
+            lazy: false,
+            create: (_) => _ReloadController(harness.closedControllers),
+            child: child,
+          ),
+          routes: [
+            GoRoute(
+              path: Routes.home,
+              builder: (context, state) => _ReloadHome(
+                key: HomeKey.screen,
+                onLoad: () {
+                  harness.loadedLanguages.add(harness.manager.languageCode);
+                  return harness.manager.languageCode;
+                },
+              ),
+            ),
+            GoRoute(
+              path: Routes.notifications,
+              builder: (_, _) => const Scaffold(body: SizedBox.shrink()),
+            ),
+          ],
+        ),
+      ],
+    );
+    addTearDown(harness.router.dispose);
+    addTearDown(languageBloc.close);
+    addTearDown(authBloc.close);
+    return harness;
+  }
+}
+
+final class _PersistentStore implements SecureStore {
+  final values = <String, String>{
+    AppLanguageBloc.cacheKey: 'en',
+    'retained-data': 'saved',
+  };
+  bool failWrites = false;
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> write(String key, String value) async {
+    if (failWrites) throw StateError('storage unavailable');
+    values[key] = value;
+  }
+
+  @override
+  Future<void> delete(String key) async => values.remove(key);
+}
+
+final class _ReadyAuthBloc extends AuthBloc {
+  _ReadyAuthBloc()
+    : super(
+        _UnusedAuthRepository(),
+        LocalAuthSessionStore(_InMemorySecureStore()),
+        _UnusedUserRepository(),
+        _UnusedPaymentRepository(),
+      ) {
+    emit(
+      const AuthState.authenticated(
+        UserEntity(
+          id: 'test-user',
+          isNewUser: false,
+          hasCompletedOnboarding: true,
+          language: 'en',
+        ),
+      ),
+    );
+  }
+
+  int startupCount = 0;
+
+  @override
+  void add(AuthEvent event) {
+    if (event is AuthStartupRequested) {
+      startupCount++;
+      return;
+    }
+    super.add(event);
+  }
+}
+
+final class _ReloadController extends Cubit<int> {
+  _ReloadController(this.closedControllers) : super(0);
+  final List<Cubit<int>> closedControllers;
+
+  @override
+  Future<void> close() {
+    closedControllers.add(this);
+    return super.close();
+  }
+}
+
+class _ReloadHome extends StatefulWidget {
+  const _ReloadHome({required this.onLoad, super.key});
+  final String Function() onLoad;
+
+  @override
+  State<_ReloadHome> createState() => _ReloadHomeState();
+}
+
+class _ReloadHomeState extends State<_ReloadHome> {
+  late final String language = widget.onLoad();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: BlocBuilder<_ReloadController, int>(
+      builder: (_, count) =>
+          Text('$language:$count', key: HomeKey.transitStatusMessage),
+    ),
+    floatingActionButton: FloatingActionButton(
+      key: HomeKey.transitRetryButton,
+      onPressed: () {
+        final controller = context.read<_ReloadController>();
+        controller.emit(controller.state + 1);
+      },
+    ),
+  );
 }
 
 final class _InMemorySecureStore implements SecureStore {

@@ -36,10 +36,6 @@ abstract class CreateSynastryProfileRequest
 
     /// Explicit engine system; the server defaults to western if omitted.
     required AstrologyMode astrologyMode,
-
-    /// Only included when [gender] is `other`.
-    @JsonKey(includeIfNull: false)
-    SynastryProfileOrientation? sexualOrientation,
   }) = _CreateSynastryProfileRequest;
 
   factory CreateSynastryProfileRequest.fromJson(Map<String, dynamic> json) =>
@@ -56,9 +52,6 @@ extension CreateSynastryProfileRequestMapping on CreateSynastryProfile {
     latitude: latitude,
     longitude: longitude,
     gender: gender,
-    sexualOrientation: gender == SynastryProfileGender.other
-        ? sexualOrientation
-        : null,
     astrologyMode: astrologyMode,
   );
 }

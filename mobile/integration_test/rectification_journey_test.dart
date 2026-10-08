@@ -1,4 +1,6 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:lifelight/common/widgets/keys/app_time_picker_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,7 +52,7 @@ import '../test/support/notification_repository_test_stubs.dart';
 /// the journey enters by pushing [Routes.rectification] directly, as the
 /// rectification-plan Task 7 brief calls out.
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   late FakeRectificationRepository repository;
 
@@ -116,10 +118,46 @@ void main() {
       ]) {
         await tester.tap(find.byKey(field));
         await _settle(tester);
+        final hourWheel = tester.widget<CupertinoPicker>(
+          find.byKey(AppTimePickerKey.hourWheel),
+        );
+        expect(
+          (hourWheel.childDelegate as ListWheelChildBuilderDelegate).childCount,
+          24,
+        );
+        expect(find.byKey(AppTimePickerKey.amOption), findsNothing);
+        expect(find.byKey(AppTimePickerKey.pmOption), findsNothing);
+        if (const bool.fromEnvironment('CAPTURE_TIME_UI') &&
+            field == RectificationKey.screeningRangeStartField) {
+          await _captureTime(
+            binding,
+            tester,
+            'rectification-time--after-24h-wheel',
+          );
+        }
         await tester.tap(
           find.byKey(RectificationKey.screeningTimeSheetSaveButton),
         );
         await _settle(tester);
+        expect(
+          tester.widget<TextField>(find.byKey(field)).controller!.text,
+          field == RectificationKey.screeningRangeStartField
+              ? '06:00 AM'
+              : '09:00 AM',
+        );
+      }
+      final screening = tester
+          .element(find.byKey(RectificationKey.screeningScreen))
+          .read<RectificationScreeningBloc>()
+          .state;
+      expect(screening.rangeStart, const TimeOfDay(hour: 6, minute: 0));
+      expect(screening.rangeEnd, const TimeOfDay(hour: 9, minute: 0));
+      if (const bool.fromEnvironment('CAPTURE_TIME_UI')) {
+        await _captureTime(
+          binding,
+          tester,
+          'rectification-screening--after-am-pm-range-fields',
+        );
       }
       await tester.tap(find.byKey(RectificationKey.screeningNoteToggle));
       await tester.pump();
@@ -224,6 +262,26 @@ void main() {
       expect(find.byKey(RectificationKey.swapScreen), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
+  );
+}
+
+Future<void> _captureTime(
+  IntegrationTestWidgetsFlutterBinding binding,
+  WidgetTester tester,
+  String state,
+) async {
+  final context = tester.element(find.byKey(RectificationKey.screeningScreen));
+  final viewport = MediaQuery.sizeOf(context);
+  final locale = Localizations.localeOf(context).languageCode;
+  final timestamp = DateTime.now()
+      .toUtc()
+      .toIso8601String()
+      .substring(0, 19)
+      .replaceAll('-', '')
+      .replaceAll(':', '')
+      .replaceAll('T', '-');
+  await binding.takeScreenshot(
+    '$state--${viewport.width.round()}x${viewport.height.round()}--$locale--western--$timestamp',
   );
 }
 

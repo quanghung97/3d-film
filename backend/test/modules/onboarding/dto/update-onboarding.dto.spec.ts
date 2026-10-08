@@ -3,6 +3,7 @@ import { validate } from 'class-validator';
 
 import { UpdateOnboardingDto } from '@/modules/onboarding/dto';
 import { OnboardingCheckpoint } from '@/modules/onboarding/enums';
+import { DECORATORS } from '@nestjs/swagger';
 
 async function errorsFor(dto: object): Promise<string[]> {
   const errors = await validate(dto);
@@ -10,6 +11,59 @@ async function errorsFor(dto: object): Promise<string[]> {
 }
 
 describe('UpdateOnboardingDto', () => {
+  it.each(['male', 'female', 'other'])(
+    'accepts name and %s gender without orientation',
+    async (gender) => {
+      const dto = Object.assign(new UpdateOnboardingDto(), {
+        checkpoint: OnboardingCheckpoint.PROFILE,
+        name: 'Alice',
+        gender,
+      });
+
+      expect(await errorsFor(dto)).toEqual([]);
+    },
+  );
+
+  it.each([undefined, null, 'unknown'])(
+    'still rejects missing or invalid gender %s',
+    async (gender) => {
+      const dto = Object.assign(new UpdateOnboardingDto(), {
+        checkpoint: OnboardingCheckpoint.PROFILE,
+        name: 'Alice',
+        gender,
+      });
+
+      expect(await errorsFor(dto)).toContain('isEnum');
+    },
+  );
+
+  it('omits orientation from the onboarding request schema and rejects it as unknown', async () => {
+    expect(
+      Reflect.getMetadata(
+        DECORATORS.API_MODEL_PROPERTIES_ARRAY,
+        UpdateOnboardingDto.prototype,
+      ),
+    ).not.toContain(':sexual_orientation');
+    const dto = Object.assign(new UpdateOnboardingDto(), {
+      checkpoint: OnboardingCheckpoint.PROFILE,
+      name: 'Alice',
+      gender: 'other',
+      sexual_orientation: 'queer',
+    });
+
+    const errors = await validate(dto, {
+      whitelist: true,
+      forbidNonWhitelisted: true,
+    });
+    expect(errors).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          property: 'sexual_orientation',
+          constraints: { whitelistValidation: expect.any(String) },
+        }),
+      ]),
+    );
+  });
   it('requires a strict ISO birth date only for the birthDate checkpoint', async () => {
     const valid = new UpdateOnboardingDto();
     valid.checkpoint = OnboardingCheckpoint.BIRTH_DATE;
@@ -29,7 +83,6 @@ describe('UpdateOnboardingDto', () => {
       {
         name: 'Alice',
         gender: 'female',
-        sexual_orientation: 'heterosexual',
       },
     ],
     [OnboardingCheckpoint.BIRTH_DATE, { birth_date: '1990-01-01' }],
@@ -64,7 +117,6 @@ describe('UpdateOnboardingDto', () => {
     profile.checkpoint = OnboardingCheckpoint.PROFILE;
     profile.name = 'Alice';
     profile.gender = 'other';
-    profile.sexual_orientation = 'queer';
 
     expect(await errorsFor(profile)).toEqual([]);
 
@@ -81,9 +133,8 @@ describe('UpdateOnboardingDto', () => {
     profile.checkpoint = OnboardingCheckpoint.PROFILE;
     profile.name = 'Alice';
     profile.gender = null;
-    profile.sexual_orientation = null;
 
-    expect(await errorsFor(profile)).toHaveLength(2);
+    expect(await errorsFor(profile)).toHaveLength(1);
   });
 
   it('ignores stale profile enum values outside the profile checkpoint', async () => {
@@ -91,7 +142,6 @@ describe('UpdateOnboardingDto', () => {
     dto.checkpoint = OnboardingCheckpoint.BIRTH_DATE;
     dto.birth_date = '1990-01-01';
     dto.gender = 'not-a-profile-gender' as any;
-    dto.sexual_orientation = 'not-a-sexual-orientation' as any;
 
     expect(await errorsFor(dto)).toEqual([]);
   });
@@ -101,7 +151,6 @@ describe('UpdateOnboardingDto', () => {
     profile.checkpoint = OnboardingCheckpoint.PROFILE;
     profile.name = 'Alice';
     profile.gender = 'not-a-profile-gender' as any;
-    profile.sexual_orientation = 'not-a-sexual-orientation' as any;
 
     expect(await errorsFor(profile)).toContain('isEnum');
   });

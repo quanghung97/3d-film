@@ -184,7 +184,6 @@ describe('UsersService.getMe', () => {
       mode: 'western',
       access_mode: 'journal',
       gender: 'male',
-      sexual_orientation: 'heterosexuality',
       birth_date: '1990-01-01',
       birth_city: 'Hanoi',
       birth_timezone: 'Asia/Ho_Chi_Minh',
@@ -260,7 +259,6 @@ describe('UsersService.getMe', () => {
         'conversationMode',
         'accessMode',
         'gender',
-        'sexualOrientation',
         'onboardingCompleted',
         'preferredInterpretationStyle',
         'preferredInterpretationLength',
@@ -382,7 +380,7 @@ describe('UsersService.getMe', () => {
       id: USER_ID,
       language: 'en',
       name: 'Alice',
-      gender: 'female',
+      gender: null,
       sexualOrientation: null,
       onboardingCompleted: false,
     };
@@ -586,7 +584,7 @@ describe('UsersService.getMe', () => {
         language: 'en',
         onboardingCompleted: false,
         gender: 'female',
-        sexualOrientation: 'heterosexual',
+        sexualOrientation: null,
         preferredInterpretationStyle: 'beginner_friendly',
         preferredInterpretationLength: 'brief',
       };
@@ -609,11 +607,12 @@ describe('UsersService.getMe', () => {
     },
   );
 
-  it('returns null next checkpoint after completion', async () => {
+  it('returns null next checkpoint after completion with null orientation', async () => {
     const user = {
       id: USER_ID,
       language: 'en',
       onboardingCompleted: true,
+      sexualOrientation: null,
       preferredInterpretationStyle: 'beginner_friendly',
       preferredInterpretationLength: 'brief',
     };

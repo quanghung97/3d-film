@@ -35,37 +35,30 @@ void main() {
     expect(wallet.tier, SynastryTier.pro);
   });
 
-  test(
-    'creates a complete one-step profile, omitting inapplicable orientation',
-    () async {
-      final api = _SynastryApi();
-      final repository = SynastryRepositoryImpl(
-        api,
-        _streamSource,
-        _sessionStore,
-      );
-      final profile = await repository.createProfile(
-        const CreateSynastryProfile(
-          name: 'Anjali',
-          birthDate: '1992-04-18',
-          birthTime: '07:30:00',
-          birthCity: 'Hanoi',
-          timezone: 'Asia/Ho_Chi_Minh',
-          latitude: 21.0285,
-          longitude: 105.8542,
-          gender: SynastryProfileGender.female,
-          sexualOrientation: SynastryProfileOrientation.other,
-          astrologyMode: AstrologyMode.vedic,
-        ),
-      );
-      expect(
-        api.createdProfile?.toJson(),
-        isNot(contains('sexualOrientation')),
-      );
-      expect(api.createdProfile?.astrologyMode, AstrologyMode.vedic);
-      expect(profile.id, 'p1');
-    },
-  );
+  test('creates a complete other-gender profile without orientation', () async {
+    final api = _SynastryApi();
+    final repository = SynastryRepositoryImpl(
+      api,
+      _streamSource,
+      _sessionStore,
+    );
+    final profile = await repository.createProfile(
+      const CreateSynastryProfile(
+        name: 'Anjali',
+        birthDate: '1992-04-18',
+        birthTime: '07:30:00',
+        birthCity: 'Hanoi',
+        timezone: 'Asia/Ho_Chi_Minh',
+        latitude: 21.0285,
+        longitude: 105.8542,
+        gender: SynastryProfileGender.other,
+        astrologyMode: AstrologyMode.vedic,
+      ),
+    );
+    expect(api.createdProfile?.toJson(), isNot(contains('sexualOrientation')));
+    expect(api.createdProfile?.astrologyMode, AstrologyMode.vedic);
+    expect(profile.id, 'p1');
+  });
 
   test(
     'lists every profile without an astrology mode query parameter',

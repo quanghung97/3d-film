@@ -1,7 +1,4 @@
-import type {
-  PartnerGender,
-  PartnerSexualOrientation,
-} from '../../vedic/interfaces';
+import type { PartnerGender } from '../../vedic/interfaces';
 
 /**
  * Input to `CustomerChartResolverService.bootstrap` — first-time customer +
@@ -19,7 +16,6 @@ export interface BootstrapBirthInput {
   gender: PartnerGender;
   /** Explicit chart system; never rely on the partner's Vedic default. */
   mode: 'vedic' | 'western';
-  sexualOrientation?: PartnerSexualOrientation;
   birthDate: string; // YYYY-MM-DD
   // Bootstrap always creates a chart, so a known time is required at this
   // layer — onboarding decides whether to call bootstrap at all when the

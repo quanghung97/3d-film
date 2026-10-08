@@ -8,10 +8,7 @@ import type { PaginationQueryDto } from '@common/dto';
 import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
 import type { CustomerChartRef } from '@/modules/identity/interfaces';
 import { VedicRestClient } from '@/modules/vedic/services/vedic-rest-client.service';
-import type {
-  PartnerGender,
-  PartnerSexualOrientation,
-} from '@/modules/vedic/interfaces/vedic-rest.interface';
+import type { PartnerGender } from '@/modules/vedic/interfaces/vedic-rest.interface';
 
 import { SynastryWalletService } from './synastry-wallet.service';
 import { SynastryProfile } from '../entities/synastry-profile.entity';
@@ -19,7 +16,6 @@ import { SynastryTurn } from '../entities/synastry-turn.entity';
 import {
   SynastryAstrologyMode,
   SynastryDashaWindowPreset,
-  SynastryProfileGender,
   SynastryTurnStatus,
 } from '../enums';
 import {
@@ -107,19 +103,6 @@ export class SynastryService {
     // Spend first (AUTH-003 / QUOTA-001 thrown here before any external call).
     const { wallet, paidTurn } = await this.wallet.spend(userId);
 
-    // core-vedic only accepts `sexualOrientation` when `gender === 'other'`
-    // (vedic-partner-rest-api.md §3 / SDK proto); forwarding it for any other
-    // gender makes the request fail with 400 "Invalid data".
-    const wantsOrientation =
-      (profile.gender as SynastryProfileGender) ===
-        SynastryProfileGender.OTHER && !!profile.sexualOrientation;
-    const orientation = wantsOrientation
-      ? {
-          sexualOrientation:
-            profile.sexualOrientation as PartnerSexualOrientation,
-        }
-      : {};
-
     let ref: CustomerChartRef;
     let compatibilityId: string;
     let result: unknown;
@@ -136,7 +119,6 @@ export class SynastryService {
           longitude: profile.longitude,
           timezone: profile.timezone,
           gender: profile.gender as PartnerGender,
-          ...orientation,
         },
         mode: astrologyMode,
       }));
@@ -163,7 +145,6 @@ export class SynastryService {
         longitude: profile.longitude,
         timezone: profile.timezone,
         gender: profile.gender as PartnerGender,
-        ...orientation,
         mode: astrologyMode,
       });
       dashaTimeline = await this.vedic.getDashaTimeline({
@@ -246,7 +227,6 @@ export class SynastryService {
         latitude: dto.latitude,
         longitude: dto.longitude,
         gender: dto.gender,
-        sexualOrientation: dto.sexualOrientation,
         astrologyMode: dto.astrologyMode ?? SynastryAstrologyMode.WESTERN,
       },
       { partial: true },

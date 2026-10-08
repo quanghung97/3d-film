@@ -2,15 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
+import 'package:lifelight/domain/transit/entities/upcoming_transit_timing.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_backdrop.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_scope.dart';
+import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_planet_art.dart';
 
 void main() {
   final sun = _section('sun-1', AstrologyPlanet.sun, DateTime(2026, 9, 20));
@@ -139,15 +142,230 @@ void main() {
     expect(find.byKey(HomeKey.transitOrbitPlanet('sun')), findsOne);
   });
 
-  testWidgets('tapping a neighbouring section focuses it', (tester) async {
+  for (final section in [sun, moon, mars]) {
+    testWidgets('tapping ${section.id} opens its detail directly', (
+      tester,
+    ) async {
+      final viewed = <TransitEvent>[];
+      await _pump(
+        tester,
+        sections: sections,
+        initialIndex: 1,
+        onViewDetail: viewed.add,
+      );
+
+      await tester.tap(find.byKey(HomeKey.transitOrbitSection(section.id)));
+      await tester.pumpAndSettle();
+
+      expect(viewed, [section]);
+      expect(find.byKey(HomeKey.transitOrbitViewDetail(moon.id)), findsOne);
+    });
+  }
+
+  testWidgets('still focuses a neighbour when no detail callback is supplied', (
+    tester,
+  ) async {
     await _pump(tester, sections: sections, initialIndex: 1);
-
-    await tester.tap(find.byKey(HomeKey.transitOrbitSection('mars-1')));
+    await tester.tap(find.byKey(HomeKey.transitOrbitSection(mars.id)));
     await tester.pumpAndSettle();
-
-    expect(find.byKey(HomeKey.transitOrbitViewDetail('mars-1')), findsOne);
-    expect(find.byKey(HomeKey.transitOrbitPlanet('mars')), findsOne);
+    expect(find.byKey(HomeKey.transitOrbitViewDetail(mars.id)), findsOne);
   });
+
+  for (final (locale, labels) in [
+    (const Locale('vi'), ['Đã xảy ra', 'Đang xảy ra', 'Tương lai']),
+    (const Locale('en'), ['Past', 'Ongoing', 'Future']),
+  ]) {
+    testWidgets(
+      'places $locale timing badges beside the date except above focus',
+      (tester) async {
+        final timed = [
+          sun.copyWith(timing: UpcomingTransitTiming.justHappened),
+          moon.copyWith(timing: UpcomingTransitTiming.ongoing),
+          mars.copyWith(timing: UpcomingTransitTiming.future),
+        ];
+        await _pump(tester, sections: timed, initialIndex: 1, locale: locale);
+
+        for (final (index, section) in timed.indexed) {
+          final badgeKey = HomeKey.transitOrbitSectionTiming(section.id);
+          expect(find.byKey(badgeKey), findsOneWidget);
+          expect(_text(tester, badgeKey), labels[index]);
+          final anchor = tester.getRect(
+            find.byKey(
+              index == 0
+                  ? HomeKey.transitOrbitSectionTitle(section.id)
+                  : HomeKey.transitOrbitSectionMonth(section.id),
+            ),
+          );
+          final badge = tester.getRect(find.byKey(badgeKey));
+          expect(badge.left, greaterThan(anchor.right));
+          expect(badge.top, lessThan(anchor.bottom));
+          expect(badge.bottom, greaterThan(anchor.top));
+          if (index != 0) {
+            final title = tester.getRect(
+              find.byKey(HomeKey.transitOrbitSectionTitle(section.id)),
+            );
+            expect(badge.bottom, lessThan(title.top));
+          }
+        }
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  testWidgets('keeps the upper ongoing badge on one line with a long title', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      sections: [
+        sun.copyWith(
+          timing: UpcomingTransitTiming.ongoing,
+          title: 'Một tiêu đề rất dài để kiểm tra phần chữ phía trên quỹ đạo',
+        ),
+        moon,
+      ],
+      initialIndex: 1,
+      locale: const Locale('vi'),
+      size: const Size(320, 568),
+      textScaler: const TextScaler.linear(1.5),
+    );
+    final badge = find.byKey(HomeKey.transitOrbitSectionTiming(sun.id));
+    expect(tester.widget<Text>(badge).maxLines, 1);
+    expect(tester.widget<Text>(badge).softWrap, isFalse);
+    final title = tester.widget<Text>(
+      find.byKey(HomeKey.transitOrbitSectionTitle(sun.id)),
+    );
+    expect(title.maxLines, 2);
+    expect(title.overflow, TextOverflow.ellipsis);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('uses each planet sky tint for its timing badge background', (
+    tester,
+  ) async {
+    final timed = [
+      sun.copyWith(timing: UpcomingTransitTiming.justHappened),
+      moon.copyWith(timing: UpcomingTransitTiming.ongoing),
+      mars.copyWith(timing: UpcomingTransitTiming.future),
+    ];
+    await _pump(tester, sections: timed, initialIndex: 1);
+    final colors = tester.element(find.byKey(HomeKey.transitOrbit)).appColors;
+    const weights = [0.5, 1.0, 0.75];
+    final backgrounds = <Color?>[];
+    for (final (index, section) in timed.indexed) {
+      final container = tester.widget<Container>(
+        find.byKey(HomeKey.transitOrbitSectionTimingBackground(section.id)),
+      );
+      final background = (container.decoration! as BoxDecoration).color;
+      backgrounds.add(background);
+      final art = section.planet.orbitArt!;
+      expect(
+        background,
+        Color.alphaBlend(
+          (art.tint ?? colors.text.base.whiteSecondary).withValues(
+            alpha: (art.tint == null ? 0.4 : art.tintOpacity) * weights[index],
+          ),
+          colors.bg.scaffold,
+        ),
+      );
+    }
+    expect(backgrounds.toSet(), hasLength(3));
+  });
+
+  testWidgets(
+    'distinguishes three statuses using shades of the same planet tint',
+    (tester) async {
+      final timed = [
+        sun.copyWith(
+          id: 'sun-past',
+          timing: UpcomingTransitTiming.justHappened,
+        ),
+        sun.copyWith(id: 'sun-ongoing', timing: UpcomingTransitTiming.ongoing),
+        sun.copyWith(id: 'sun-future', timing: UpcomingTransitTiming.future),
+      ];
+      await _pump(tester, sections: timed, initialIndex: 1);
+      final backgrounds = [
+        for (final section in timed)
+          (tester
+                      .widget<Container>(
+                        find.byKey(
+                          HomeKey.transitOrbitSectionTimingBackground(
+                            section.id,
+                          ),
+                        ),
+                      )
+                      .decoration!
+                  as BoxDecoration)
+              .color!,
+      ];
+      expect(backgrounds.toSet(), hasLength(3));
+      expect(
+        backgrounds[1].computeLuminance(),
+        greaterThan(backgrounds[2].computeLuminance()),
+      );
+      expect(
+        backgrounds[2].computeLuminance(),
+        greaterThan(backgrounds[0].computeLuminance()),
+      );
+    },
+  );
+
+  testWidgets('does not invent a timing badge for an unknown entity status', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      sections: [moon.copyWith(timing: UpcomingTransitTiming.unknown)],
+    );
+    expect(
+      find.byKey(HomeKey.transitOrbitSectionTiming(moon.id)),
+      findsNothing,
+    );
+  });
+
+  testWidgets('keeps badge keys unique while the orbit is turning', (
+    tester,
+  ) async {
+    await _pump(tester, sections: sections, initialIndex: 1);
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byKey(HomeKey.transitOrbit)),
+    );
+    await gesture.moveBy(const Offset(0, -30));
+    await gesture.moveBy(const Offset(0, -100));
+    await tester.pump();
+    for (final section in [moon, mars]) {
+      final badge = find.byKey(HomeKey.transitOrbitSectionTiming(section.id));
+      expect(badge, findsOne);
+      expect(tester.widget<Text>(badge).maxLines, 1);
+      expect(tester.widget<Text>(badge).softWrap, isFalse);
+    }
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final size in [
+    const Size(320, 568),
+    const Size(844, 390),
+    const Size(768, 1024),
+  ]) {
+    testWidgets('timing badges fit $size with large Vietnamese text', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        sections: [moon.copyWith(timing: UpcomingTransitTiming.ongoing)],
+        locale: const Locale('vi'),
+        size: size,
+        textScaler: const TextScaler.linear(1.5),
+      );
+      expect(
+        _text(tester, HomeKey.transitOrbitSectionTiming(moon.id)),
+        'Đang xảy ra',
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('leaves a swipe past the last section to the page scroll', (
     tester,
@@ -338,9 +556,11 @@ Future<void> _pump(
   ValueChanged<TransitEvent>? onViewDetail,
   ValueChanged<TransitEvent>? onAsk,
   bool inScrollingPage = true,
+  Size size = const Size(390, 844),
+  TextScaler textScaler = TextScaler.noScaling,
 }) async {
   tester.view
-    ..physicalSize = const Size(390 * 3, 844 * 3)
+    ..physicalSize = size * 3
     ..devicePixelRatio = 3;
   addTearDown(tester.view.reset);
 
@@ -353,6 +573,10 @@ Future<void> _pump(
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+          child: child!,
+        ),
         home: Scaffold(
           body: HomeTransitOrbitScope(
             sections: sections,

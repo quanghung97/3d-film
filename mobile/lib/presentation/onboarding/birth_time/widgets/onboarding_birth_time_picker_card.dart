@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/common/widgets/time_picker/app_time_picker.dart';
-import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time_options.dart';
@@ -14,7 +13,6 @@ class OnboardingBirthTimePickerCard extends StatelessWidget {
     required this.birthTime,
     required this.knowledge,
     required this.onTimeChanged,
-    required this.onPeriodChanged,
     required this.onUnknownSelected,
     super.key,
   });
@@ -22,7 +20,6 @@ class OnboardingBirthTimePickerCard extends StatelessWidget {
   final TimeOfDay birthTime;
   final BirthTimeKnowledge knowledge;
   final ValueChanged<TimeOfDay> onTimeChanged;
-  final ValueChanged<AppTimePickerPeriod> onPeriodChanged;
   final VoidCallback onUnknownSelected;
 
   @override
@@ -75,7 +72,7 @@ class OnboardingBirthTimePickerCard extends StatelessWidget {
                           child: ColoredBox(color: Color(0xFFD2BFA1)),
                         ),
                         SizedBox(height: 16.h),
-                        //* Exact Birth Time Section: Smooth hour/minute wheels and period toggle.
+                        //* Exact Birth Time Section: Smooth 24-hour hour/minute wheels.
                         AppTimePicker(
                           initialTime: birthTime,
                           hourWheelKey: OnboardingKey.birthTimePickerHourWheel,
@@ -85,10 +82,7 @@ class OnboardingBirthTimePickerCard extends StatelessWidget {
                               OnboardingKey.birthTimePickerHourValue,
                           minuteSelectedValueKey:
                               OnboardingKey.birthTimePickerMinuteValue,
-                          amKey: OnboardingKey.birthTimePickerAmOption,
-                          pmKey: OnboardingKey.birthTimePickerPmOption,
                           onChanged: onTimeChanged,
-                          onPeriodChanged: onPeriodChanged,
                         ),
                         SizedBox(height: 16.h),
                         //* Uncertain Birth Time Section: Allows the journal-mode branch.

@@ -21,10 +21,6 @@ _AuthUserResponse _$AuthUserResponseFromJson(Map<String, dynamic> json) =>
       avatarUrl: json['avatar_url'] as String?,
       accessMode: $enumDecodeNullable(_$AccessModeEnumMap, json['access_mode']),
       gender: $enumDecodeNullable(_$GenderEnumMap, json['gender']),
-      sexualOrientation: $enumDecodeNullable(
-        _$SexualOrientationEnumMap,
-        json['sexual_orientation'],
-      ),
       birthDate: json['birth_date'] == null
           ? null
           : DateTime.parse(json['birth_date'] as String),
@@ -82,15 +78,6 @@ const _$GenderEnumMap = {
   Gender.female: 'female',
   Gender.other: 'other',
   Gender.preferNotToSay: 'prefer_not_to_say',
-};
-
-const _$SexualOrientationEnumMap = {
-  SexualOrientation.heterosexual: 'heterosexual',
-  SexualOrientation.homosexual: 'homosexual',
-  SexualOrientation.bisexual: 'bisexual',
-  SexualOrientation.queer: 'queer',
-  SexualOrientation.other: 'other',
-  SexualOrientation.preferNotToSay: 'prefer_not_to_say',
 };
 
 const _$BirthTimeKnowledgeEnumMap = {

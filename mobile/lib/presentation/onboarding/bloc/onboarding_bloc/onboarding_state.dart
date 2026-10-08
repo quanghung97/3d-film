@@ -7,7 +7,6 @@ abstract class OnboardingState with _$OnboardingState {
     UserEntity? currentUser,
     @Default('') String name,
     Gender? gender,
-    SexualOrientation? sexualOrientation,
     DateTime? birthDate,
     BirthPlaceEntity? birthPlace,
     String? birthCity,
@@ -16,7 +15,6 @@ abstract class OnboardingState with _$OnboardingState {
     double? birthLongitude,
     @Default(BirthTimeKnowledge.known) BirthTimeKnowledge birthTimeKnowledge,
     TimeOfDay? birthTime,
-    @Default(AppTimePickerPeriod.am) AppTimePickerPeriod birthTimePeriod,
     @Default(false) bool skipBirthTimePicker,
     @Default(<InterpretationDomain>[InterpretationDomain.spiritual])
     List<InterpretationDomain> interests,
@@ -43,7 +41,7 @@ extension OnboardingStateContinue on OnboardingState {
 
     return switch (AppConstants.onboardingPhysicalPageForIndex(currentPage)) {
       AppConstants.onboardingProfilePhysicalPage =>
-        name.trim().isNotEmpty && gender != null && sexualOrientation != null,
+        name.trim().isNotEmpty && gender != null,
       AppConstants.onboardingBirthDatePhysicalPage => birthDate != null,
       AppConstants.onboardingAddressPhysicalPage =>
         birthCity?.trim().isNotEmpty == true &&

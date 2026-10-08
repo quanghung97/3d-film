@@ -50,9 +50,6 @@ abstract class AuthUserResponse with _$AuthUserResponse {
     /// Optional `gender` using the documented F02 profile values.
     Gender? gender,
 
-    /// Optional `sexual_orientation` using the documented F02 profile values.
-    @JsonKey(name: 'sexual_orientation') SexualOrientation? sexualOrientation,
-
     /// Nullable ISO `birth_date` calendar value from the canonical snapshot.
     @JsonKey(name: 'birth_date') DateTime? birthDate,
 
@@ -138,7 +135,6 @@ extension AuthUserResponseMapping on AuthUserResponse {
       nameSource: nameSource,
       avatarUrl: avatarUrl,
       gender: gender,
-      sexualOrientation: sexualOrientation,
       birthDate: birthDate,
       birthCity: birthCity,
       birthTimezone: birthTimezone,

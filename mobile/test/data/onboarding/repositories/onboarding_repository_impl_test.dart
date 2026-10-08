@@ -32,7 +32,6 @@ void main() {
         'checkpoint': 'profile',
         'name': 'Linh',
         'gender': 'female',
-        'sexual_orientation': 'bisexual',
       });
       expect(
         result.when(intermediate: (user) => user.id, finalSession: (_) => null),
@@ -70,9 +69,22 @@ void main() {
 
     expect(api.consentRequest?.toJson(), {
       'checkpoint': 'consent',
+      'name': 'Linh',
+      'gender': 'female',
+      'birth_date': '1996-07-17',
+      'birth_city': 'Hanoi',
+      'timezone': 'Asia/Ho_Chi_Minh',
+      'birth_latitude': 21.0285,
+      'birth_longitude': 105.8542,
+      'birth_time_knowledge': 'known',
+      'birth_time': '16:00:00',
+      'selected_interest': 'career',
+      'reading_voice': 'beginner_friendly',
+      'reading_length': 'brief',
       'tos_accepted': true,
       'finance_disclaimer_shown': true,
     });
+    expect(api.consentRequest?.toJson(), isNot(contains('sexual_orientation')));
     expect(
       result.when(intermediate: (_) => null, finalSession: (user) => user.id),
       'user-1',
@@ -168,7 +180,6 @@ OnboardingCheckpointSubmission _submission(OnboardingCheckpoint checkpoint) {
     checkpoint: checkpoint,
     name: 'Linh',
     gender: Gender.female,
-    sexualOrientation: SexualOrientation.bisexual,
     birthDate: DateTime(1996, 7, 17),
     birthCity: 'Hanoi',
     timezone: 'Asia/Ho_Chi_Minh',
@@ -235,7 +246,6 @@ Map<String, dynamic> _userJson() => {
   'avatar_url': null,
   'access_mode': null,
   'gender': 'female',
-  'sexual_orientation': 'bisexual',
   'is_pro': false,
   'consent_accepted': false,
 };

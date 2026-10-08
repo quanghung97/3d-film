@@ -16,7 +16,15 @@ class TransitDetailTopBar extends StatelessWidget {
     child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        const AppBackButton(key: HomeKey.transitOrbitDetailBack),
+        Semantics(
+          label: AppLocalizations.of(context)!.transitDetailClose,
+          button: true,
+          child: const RotatedBox(
+            key: HomeKey.transitOrbitDetailChevron,
+            quarterTurns: 3,
+            child: AppBackButton(key: HomeKey.transitOrbitDetailBack),
+          ),
+        ),
         _PeriodTag(
           label: AppLocalizations.of(context)!.homeTransitOrbitDetailPeriod,
         ),

@@ -64,14 +64,6 @@
   "onboardingGenderMale": "Nam",
   "onboardingGenderOther": "Khác",
   "onboardingGenderPreferNotToSay": "Không muốn nêu",
-  "onboardingSexualOrientation": "Xu hướng tính dục *",
-  "onboardingOrientationHeterosexuality": "Dị tính",
-  "onboardingOrientationHomosexuality": "Đồng tính",
-  "onboardingOrientationBisexuality": "Song tính",
-  "onboardingOrientationQueer": "Queer",
-  "onboardingOrientationOther": "Khác",
-  "onboardingOrientationAsexuality": "Vô tính",
-  "onboardingOrientationPreferNotToSay": "Không muốn nêu",
   "onboardingContinue": "Tiếp tục",
   "onboardingCompleteFailed": "Không thể hoàn tất hồ sơ của bạn. Vui lòng kiểm tra kết nối và thử lại.",
   "onboardingConsentTitle": "Trước khi bắt đầu",
@@ -199,6 +191,18 @@
   "homeTransitOrbitLabel": "Dòng thời gian vận trình",
   "@homeTransitOrbitLabel": {
     "description": "Nhãn trợ năng cho quỹ đạo vận trình ở Trang chủ; vuốt lên hoặc xuống để chuyển giữa các vận trình"
+  },
+  "homeTransitOrbitTimingPast": "Đã xảy ra",
+  "@homeTransitOrbitTimingPast": {
+    "description": "Nhãn cạnh thời gian hoặc tiêu đề item phía trên của vận trình có trạng thái just_happened"
+  },
+  "homeTransitOrbitTimingOngoing": "Đang xảy ra",
+  "@homeTransitOrbitTimingOngoing": {
+    "description": "Nhãn cạnh thời gian hoặc tiêu đề item phía trên của vận trình có trạng thái ongoing"
+  },
+  "homeTransitOrbitTimingFuture": "Tương lai",
+  "@homeTransitOrbitTimingFuture": {
+    "description": "Nhãn cạnh thời gian hoặc tiêu đề item phía trên của vận trình có trạng thái future"
   },
   "homeTransitOrbitViewDetail": "Xem chi tiết",
   "@homeTransitOrbitViewDetail": {

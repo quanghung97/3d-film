@@ -98,6 +98,48 @@ void main() {
     expect(find.byKey(_changePinRouteKey), findsNothing);
   });
 
+  testWidgets('language selection leaves auth startup to the app boundary', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (_, _) => MaterialApp(
+          navigatorKey: rootNavigatorKey,
+          theme: AppTheme.western,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(
+            body: _ProfileHarness(
+              user: UserEntity(
+                id: 'test-user',
+                isNewUser: false,
+                hasCompletedOnboarding: true,
+                language: 'en',
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final languageTile = find.byKey(NavProfileKey.languagePreferenceTile);
+    final authBloc =
+        tester.element(languageTile).read<AuthBloc>() as TestAuthBloc;
+    await tester.ensureVisible(languageTile);
+    await tester.tap(languageTile);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(NavProfileKey.languageOption('en')));
+    await tester.pumpAndSettle();
+    expect(
+      authBloc.dispatchedEvents.whereType<AuthStartupRequested>(),
+      isEmpty,
+    );
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('lays the settings out as the flat list of Figma 2174:30437', (
     tester,
   ) async {

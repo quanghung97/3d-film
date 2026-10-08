@@ -13,7 +13,6 @@ final class OnboardingCheckpointRequest {
     required this.checkpoint,
     this.name,
     this.gender,
-    this.sexualOrientation,
     this.birthDate,
     this.birthCity,
     this.timezone,
@@ -36,9 +35,6 @@ final class OnboardingCheckpointRequest {
 
   /// Required for `profile`; omitted by other checkpoints.
   final Gender? gender;
-
-  /// Required for `profile`; omitted by other checkpoints.
-  final SexualOrientation? sexualOrientation;
 
   /// `birth_date` is an ISO calendar value for the `birthDate` checkpoint.
   final String? birthDate;
@@ -83,7 +79,6 @@ final class OnboardingCheckpointRequest {
     checkpoint: submission.checkpoint,
     name: submission.name,
     gender: submission.gender,
-    sexualOrientation: submission.sexualOrientation,
     birthDate: submission.birthDate?.toYYYYMMDD(),
     birthCity: submission.birthCity,
     timezone: submission.timezone,
@@ -105,7 +100,6 @@ final class OnboardingCheckpointRequest {
       checkpoint: checkpoint,
       name: name,
       gender: gender,
-      sexualOrientation: sexualOrientation,
       birthDate: birthDate,
       birthCity: birthCity,
       timezone: timezone,
@@ -125,7 +119,6 @@ final class OnboardingCheckpointRequest {
         'checkpoint': wire['checkpoint'],
         'name': wire['name'],
         'gender': wire['gender'],
-        'sexual_orientation': wire['sexual_orientation'],
       },
       OnboardingCheckpoint.birthDate => {
         'checkpoint': wire['checkpoint'],
@@ -159,8 +152,6 @@ final class OnboardingCheckpointRequest {
         'checkpoint': wire['checkpoint'],
         if (wire['name'] != null) 'name': wire['name'],
         if (wire['gender'] != null) 'gender': wire['gender'],
-        if (wire['sexual_orientation'] != null)
-          'sexual_orientation': wire['sexual_orientation'],
         if (wire['birth_date'] != null) 'birth_date': wire['birth_date'],
         if (wire['birth_city'] != null) 'birth_city': wire['birth_city'],
         if (wire['timezone'] != null) 'timezone': wire['timezone'],
@@ -190,7 +181,6 @@ class _OnboardingCheckpointRequestWire {
     required this.checkpoint,
     this.name,
     this.gender,
-    this.sexualOrientation,
     this.birthDate,
     this.birthCity,
     this.timezone,
@@ -213,10 +203,6 @@ class _OnboardingCheckpointRequestWire {
 
   /// `gender` is required for `profile` and omitted by other checkpoints.
   final Gender? gender;
-
-  /// `sexual_orientation` is required for `profile` and otherwise omitted.
-  @JsonKey(name: 'sexual_orientation')
-  final SexualOrientation? sexualOrientation;
 
   /// ISO calendar date under `birth_date` for the `birthDate` checkpoint.
   @JsonKey(name: 'birth_date')

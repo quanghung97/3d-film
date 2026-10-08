@@ -87,6 +87,25 @@ describe('SynastryService', () => {
   });
 
   describe('sendTurn', () => {
+    it.each(['female', 'other'])(
+      'does not forward stored orientation for %s gender',
+      async (gender) => {
+        em.findOne.mockImplementation((entity) =>
+          Promise.resolve(
+            entity === SynastryProfile ? { ...PROFILE, gender } : null,
+          ),
+        );
+
+        await service.sendTurn('u1', { profileId: 'p1' });
+
+        expect(
+          vedic.createCompatibility.mock.calls[0][0].partnerB,
+        ).not.toHaveProperty('sexualOrientation');
+        expect(vedic.createChart.mock.calls[0][0]).not.toHaveProperty(
+          'sexualOrientation',
+        );
+      },
+    );
     beforeEach(() => {
       em.findOne.mockImplementation((e: any) =>
         e === SynastryProfile
@@ -393,6 +412,16 @@ describe('SynastryService', () => {
   });
 
   describe('createProfile', () => {
+    it('persists and returns an other-gender profile without orientation', async () => {
+      const { id, userId, sexualOrientation, ...dto } = PROFILE;
+      dto.gender = 'other';
+
+      const result = await service.createProfile('u1', dto);
+
+      expect(em.create.mock.calls[0][1]).not.toHaveProperty('sexualOrientation');
+      expect(result).not.toHaveProperty('sexualOrientation');
+      expect(result.gender).toBe('other');
+    });
     it('QUOTA-001 when the saved-profile cap is reached', async () => {
       wallet.reserveProfileSlot.mockRejectedValue(
         new AppException('QUOTA-001', 402),

@@ -103,9 +103,6 @@ abstract class PartnerChartBirthInfoResponse
 
     /// Profile gender under the backend's `male`/`female`/`other` values.
     SynastryProfileGender? gender,
-
-    /// Profile orientation when supplied by the backend.
-    SynastryProfileOrientation? sexualOrientation,
   }) = _PartnerChartBirthInfoResponse;
 
   factory PartnerChartBirthInfoResponse.fromJson(Map<String, dynamic> json) =>
@@ -512,7 +509,6 @@ extension PartnerChartBirthInfoResponseMapping
     longitude: longitude,
     timezone: timezone,
     gender: gender,
-    sexualOrientation: sexualOrientation,
   );
 }
 

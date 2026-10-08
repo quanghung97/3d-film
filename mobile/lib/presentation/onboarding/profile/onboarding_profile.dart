@@ -13,10 +13,8 @@ class OnboardingProfile extends StatelessWidget {
     required this.totalSteps,
     required this.name,
     required this.gender,
-    required this.sexualOrientation,
     required this.onNameChanged,
     required this.onGenderChanged,
-    required this.onOrientationChanged,
     super.key,
   });
 
@@ -24,10 +22,8 @@ class OnboardingProfile extends StatelessWidget {
   final int totalSteps;
   final String name;
   final Gender? gender;
-  final SexualOrientation? sexualOrientation;
   final ValueChanged<String> onNameChanged;
   final ValueChanged<Gender?> onGenderChanged;
-  final ValueChanged<SexualOrientation?> onOrientationChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -41,15 +37,20 @@ class OnboardingProfile extends StatelessWidget {
           title: l10n.onboardingProfileTitle,
         ),
         Expanded(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
-            child: OnboardingProfileCard(
-              name: name,
-              gender: gender,
-              sexualOrientation: sexualOrientation,
-              onNameChanged: onNameChanged,
-              onGenderChanged: onGenderChanged,
-              onOrientationChanged: onOrientationChanged,
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Center(
+                  child: OnboardingProfileCard(
+                    name: name,
+                    gender: gender,
+                    onNameChanged: onNameChanged,
+                    onGenderChanged: onGenderChanged,
+                  ),
+                ),
+              ),
             ),
           ),
         ),

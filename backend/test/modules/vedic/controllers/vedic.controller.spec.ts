@@ -1,6 +1,9 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
+import { validate } from 'class-validator';
+import { DECORATORS } from '@nestjs/swagger';
+import { CheckCuspDto } from '@/modules/vedic/dto';
 
 import { VedicController } from '@/modules/vedic/controllers/vedic.controller';
 import { VedicGrpcClient } from '@/modules/vedic/services/vedic-grpc-client.service';
@@ -34,6 +37,61 @@ describe('VedicController — personalized calendar / muhurta', () => {
       .useValue({ canActivate: () => true })
       .compile();
     controller = moduleRef.get(VedicController);
+  });
+
+  describe('POST vedic/check-cusp', () => {
+    const birth = {
+      date: '1990-01-01',
+      knownTime: '10:30:00',
+      place: 'Hanoi',
+      gender: 'other',
+    };
+
+    it('validates a request without orientation and keeps gender required', async () => {
+      const dto = Object.assign(new CheckCuspDto(), birth);
+      expect(await validate(dto)).toEqual([]);
+      delete dto.gender;
+      expect(await validate(dto)).toEqual(
+        expect.arrayContaining([expect.objectContaining({ property: 'gender' })]),
+      );
+    });
+
+    it('omits orientation from the request schema and rejects it as unknown', async () => {
+      expect(
+        Reflect.getMetadata(
+          DECORATORS.API_MODEL_PROPERTIES_ARRAY,
+          CheckCuspDto.prototype,
+        ),
+      ).not.toContain(':sexualOrientation');
+      const dto = Object.assign(new CheckCuspDto(), birth, {
+        sexualOrientation: 'other',
+      });
+      expect(
+        await validate(dto, { whitelist: true, forbidNonWhitelisted: true }),
+      ).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            property: 'sexualOrientation',
+            constraints: { whitelistValidation: expect.any(String) },
+          }),
+        ]),
+      );
+    });
+
+    it('forwards the birth probe without an orientation field', async () => {
+      const result = {
+        needsQa: false,
+        ascSign: 'Aries',
+        confidenceTier: 'Very High',
+      };
+      vedic.checkCusp.mockResolvedValue(result);
+
+      await expect(controller.checkCusp(birth)).resolves.toBe(result);
+      expect(vedic.checkCusp.mock.calls[0][0]).not.toHaveProperty(
+        'sexualOrientation',
+      );
+      expect(vedic.checkCusp).toHaveBeenCalledWith(expect.objectContaining(birth));
+    });
   });
 
   describe('POST vedic/personalized-calendar', () => {

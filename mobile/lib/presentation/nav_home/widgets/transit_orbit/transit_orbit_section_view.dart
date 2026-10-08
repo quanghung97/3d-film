@@ -3,16 +3,21 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/display/transit_event_display.dart';
+import 'package:lifelight/common/display/upcoming_transit_timing_display.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_radius.dart';
+import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_theme_assets.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
+import 'package:lifelight/domain/transit/entities/upcoming_transit_timing.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_date_label.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_hero.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_layout.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_link.dart';
+import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_planet_art.dart';
 
 /// One section's text on the orbit, drawn for its offset [offset] from the
 /// focus (see [TransitOrbitLayout]).
@@ -38,8 +43,7 @@ class TransitOrbitSectionView extends StatelessWidget {
   /// This section's offset from the focus.
   final double offset;
 
-  /// Turns the orbit to this section; used while it waits in a neighbouring
-  /// slot.
+  /// Turns the orbit to this section when no detail action is supplied.
   final VoidCallback onFocus;
   final ValueChanged<TransitEvent>? onViewDetail;
   final ValueChanged<TransitEvent>? onAsk;
@@ -95,19 +99,37 @@ class TransitOrbitSectionView extends StatelessWidget {
     return GestureDetector(
       key: HomeKey.transitOrbitSection(section.id),
       behavior: HitTestBehavior.opaque,
-      onTap: isFocused ? null : onFocus,
+      onTap: onViewDetail == null
+          ? (isFocused ? null : onFocus)
+          : () => onViewDetail!(section),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
           Opacity(
             opacity: TransitOrbitLayout.markerOpacity(offset),
-            child: Hero(
-              tag: TransitOrbitHero.date(section.id),
-              flightShuttleBuilder: TransitOrbitHero.morphShuttle,
-              child: TransitOrbitDateLabel(
-                event: section,
-                monthKey: HomeKey.transitOrbitSectionMonth(section.id),
-                daysKey: HomeKey.transitOrbitSectionDays(section.id),
+            child: SizedBox(
+              width: contentWidth * scale,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Flexible(
+                    child: Hero(
+                      tag: TransitOrbitHero.date(section.id),
+                      flightShuttleBuilder: TransitOrbitHero.morphShuttle,
+                      child: TransitOrbitDateLabel(
+                        event: section,
+                        monthKey: HomeKey.transitOrbitSectionMonth(section.id),
+                        daysKey: HomeKey.transitOrbitSectionDays(section.id),
+                      ),
+                    ),
+                  ),
+                  if (!isPrevious || focusDominant) ...[
+                    SizedBox(width: AppSpacing.sm),
+                    Flexible(
+                      child: _TimingBadge(section: section, keyed: true),
+                    ),
+                  ],
+                ],
               ),
             ),
           ),
@@ -225,19 +247,11 @@ class _FocusedLayout extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _OrbitHero(
-                tag: TransitOrbitHero.title(section.id),
-                enabled: keyed,
-                child: Text(
-                  section.headline(l10n, context.appThemeAssets.mode),
-                  key: keyed
-                      ? HomeKey.transitOrbitSectionTitle(section.id)
-                      : null,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: body.text3Normal140.semibold.copyWith(
-                    color: textColors.white,
-                  ),
+              _OrbitTitle(
+                section: section,
+                keyed: keyed,
+                style: body.text3Normal140.semibold.copyWith(
+                  color: textColors.white,
                 ),
               ),
               SizedBox(height: 8.r),
@@ -322,20 +336,14 @@ class _NeighbourLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     final body = context.textTheme.body;
     final textColors = context.appColors.text.base;
     final description = section.description;
-    final title = _OrbitHero(
-      tag: TransitOrbitHero.title(section.id),
-      enabled: keyed,
-      child: Text(
-        section.headline(l10n, context.appThemeAssets.mode),
-        key: keyed ? HomeKey.transitOrbitSectionTitle(section.id) : null,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: body.text4Normal140.semibold.copyWith(color: textColors.white),
-      ),
+    final title = _OrbitTitle(
+      section: section,
+      keyed: keyed,
+      showTiming: isPrevious,
+      style: body.text4Normal140.semibold.copyWith(color: textColors.white),
     );
 
     if (isPrevious) {
@@ -389,6 +397,104 @@ class _NeighbourLayout extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _OrbitTitle extends StatelessWidget {
+  const _OrbitTitle({
+    required this.section,
+    required this.keyed,
+    required this.style,
+    this.showTiming = false,
+  });
+
+  final TransitEvent section;
+  final bool keyed;
+  final TextStyle style;
+  final bool showTiming;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final title = _OrbitHero(
+      tag: TransitOrbitHero.title(section.id),
+      enabled: keyed,
+      child: Text(
+        section.headline(l10n, context.appThemeAssets.mode),
+        key: keyed ? HomeKey.transitOrbitSectionTitle(section.id) : null,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: style,
+      ),
+    );
+    if (!showTiming || section.timing == UpcomingTransitTiming.unknown) {
+      return title;
+    }
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: title),
+        SizedBox(width: AppSpacing.sm),
+        Flexible(
+          flex: 2,
+          child: _TimingBadge(section: section, keyed: keyed),
+        ),
+      ],
+    );
+  }
+}
+
+class _TimingBadge extends StatelessWidget {
+  const _TimingBadge({required this.section, required this.keyed});
+
+  final TransitEvent section;
+  final bool keyed;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = section.timing.displayName(AppLocalizations.of(context)!);
+    if (label == null) return const SizedBox.shrink();
+    final colors = context.appColors;
+    final art = section.planet.orbitArt;
+    final tint = art?.tint ?? colors.text.base.whiteSecondary;
+    final tintOpacity = art?.tint == null ? 0.4 : art!.tintOpacity;
+    final weight = switch (section.timing) {
+      UpcomingTransitTiming.justHappened => 0.5,
+      UpcomingTransitTiming.ongoing => 1.0,
+      UpcomingTransitTiming.future => 0.75,
+      UpcomingTransitTiming.unknown => 0.5,
+    };
+
+    return Container(
+      key: keyed
+          ? HomeKey.transitOrbitSectionTimingBackground(section.id)
+          : null,
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs,
+      ),
+      decoration: BoxDecoration(
+        color: Color.alphaBlend(
+          tint.withValues(alpha: tintOpacity * weight),
+          colors.bg.scaffold,
+        ),
+        borderRadius: BorderRadius.circular(AppRadius.xs),
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(
+          label,
+          key: keyed ? HomeKey.transitOrbitSectionTiming(section.id) : null,
+          maxLines: 1,
+          softWrap: false,
+          style: context.textTheme.body.text5Normal140.copyWith(
+            color: colors.text.base.white,
+          ),
+        ),
+      ),
     );
   }
 }

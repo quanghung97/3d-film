@@ -17,6 +17,94 @@ import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart
 import 'package:lifelight/presentation/synastry/profile_sheet/synastry_profile_sheet.dart';
 
 void main() {
+  for (final locale in const [Locale('en'), Locale('vi')]) {
+    testWidgets('birth-time fields always show AM/PM in $locale', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final search = AddressSearchBloc(_BirthPlaces());
+      addTearDown(search.close);
+      await tester.pumpWidget(_harness(search, (_, _, _) {}, locale: locale));
+      final form = tester
+          .element(find.byKey(SynastryKey.profileSheet))
+          .read<CreateSynastryProfileBloc>();
+      final field = find.byKey(SynastryKey.profileBirthTime);
+      expect(tester.widget<TextField>(field).controller!.text, isEmpty);
+
+      for (final (time, label) in const [
+        (TimeOfDay(hour: 0, minute: 0), '12:00 AM'),
+        (TimeOfDay(hour: 12, minute: 0), '12:00 PM'),
+        (TimeOfDay(hour: 13, minute: 5), '01:05 PM'),
+        (TimeOfDay(hour: 23, minute: 59), '11:59 PM'),
+      ]) {
+        form.add(CreateSynastryProfileEvent.birthTimeChanged(time));
+        await tester.pump();
+        expect(tester.widget<TextField>(field).controller!.text, label);
+        expect(form.state.birthTime, time);
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('gender other adds no section and saves without orientation', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    CreateSynastryProfile? saved;
+    final search = AddressSearchBloc(_BirthPlaces());
+    addTearDown(search.close);
+    await tester.pumpWidget(_harness(search, (value, _, _) => saved = value));
+    final form = tester
+        .element(find.byKey(SynastryKey.profileSheet))
+        .read<CreateSynastryProfileBloc>();
+    form
+      ..add(const CreateSynastryProfileEvent.nameChanged('Anjali'))
+      ..add(
+        const CreateSynastryProfileEvent.genderChanged(
+          SynastryProfileGender.male,
+        ),
+      )
+      ..add(CreateSynastryProfileEvent.birthDateChanged(DateTime(1994, 3, 2)))
+      ..add(
+        const CreateSynastryProfileEvent.birthTimeChanged(
+          TimeOfDay(hour: 7, minute: 30),
+        ),
+      )
+      ..add(
+        const CreateSynastryProfileEvent.placeSelected(
+          BirthPlaceEntity(
+            placeId: 7,
+            displayName: 'Paris, France',
+            latitude: 48.8566,
+            longitude: 2.3522,
+            city: 'Paris',
+            country: 'France',
+            timezone: 'Europe/Paris',
+          ),
+        ),
+      );
+    await tester.pump();
+    final dateTop = tester
+        .getTopLeft(find.byKey(SynastryKey.profileBirthDate))
+        .dy;
+    await tester.tap(find.byKey(SynastryKey.intent('other')));
+    await tester.pump();
+    expect(
+      tester.getTopLeft(find.byKey(SynastryKey.profileBirthDate)).dy,
+      dateTop,
+      reason: 'Selecting other must not reveal an orientation section',
+    );
+    await tester.ensureVisible(find.byKey(SynastryKey.saveProfile));
+    await tester.tap(find.byKey(SynastryKey.saveProfile));
+    expect(saved?.gender, SynastryProfileGender.other);
+    expect(saved?.name, 'Anjali');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('requires complete birthplace and time before saving a profile', (
     tester,
   ) async {
@@ -285,12 +373,17 @@ Widget _harness(
     SynastryRelationshipIntent,
     SynastryWindowPreset,
   )
-  onSave,
-) => ScreenUtilPlusInit(
+  onSave, {
+  Locale locale = const Locale('en'),
+}) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (_, _) => MaterialApp(
     theme: AppTheme.western,
-    locale: const Locale('en'),
+    locale: locale,
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+      child: child!,
+    ),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     // The sheet listens to `SynastryWorkflowBloc` for the save outcome, so it

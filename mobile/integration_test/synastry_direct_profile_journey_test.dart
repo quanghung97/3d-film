@@ -1,4 +1,6 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:lifelight/common/widgets/keys/app_time_picker_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,6 +24,9 @@ import 'package:lifelight/presentation/synastry/bloc/synastry_reading_flow_bloc.
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/synastry_screen.dart';
+import 'package:lifelight/presentation/synastry/profile_sheet/synastry_profile_sheet.dart';
+import 'package:lifelight/presentation/synastry/profile_sheet/bloc/create_synastry_profile_bloc.dart';
+import 'package:lifelight/data/synastry/models/requests/create_synastry_profile_request.dart';
 import 'package:lifelight/presentation/synastry/synastry_sealed_envelope_screen.dart';
 
 import '../test/presentation/synastry/support/synastry_auth_bloc.dart';
@@ -30,7 +35,180 @@ import '../test/presentation/synastry/support/synastry_auth_bloc.dart';
 /// of leaving the user on a pending screen that waits for a transition that
 /// already happened on the server.
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('partner gender other saves and submits without orientation', (
+    tester,
+  ) async {
+    final repository = _Repository();
+    final workflow = SynastryWorkflowBloc(repository);
+    final search = AddressSearchBloc(_BirthPlaces());
+    addTearDown(workflow.close);
+    addTearDown(search.close);
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (_, _) => MaterialApp(
+          theme: AppTheme.western,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: MultiBlocProvider(
+            providers: [
+              BlocProvider<SynastryWorkflowBloc>.value(value: workflow),
+              BlocProvider<AddressSearchBloc>.value(value: search),
+            ],
+            child: Scaffold(
+              body: SynastryProfileSheet(
+                autofillInDebug: false,
+                onSave: (input, intent, window) => workflow.add(
+                  SynastryWorkflowEvent.partnerSaved(
+                    input: input,
+                    intent: intent,
+                    windowPreset: window,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final form = tester
+        .element(find.byKey(SynastryKey.profileSheet))
+        .read<CreateSynastryProfileBloc>();
+    await tester.enterText(find.byKey(SynastryKey.profileName), 'Anjali');
+    FocusScope.of(
+      tester.element(find.byKey(SynastryKey.profileName)),
+    ).unfocus();
+    await tester.pumpAndSettle();
+    form
+      ..add(CreateSynastryProfileEvent.birthDateChanged(DateTime(1992, 4, 18)))
+      ..add(
+        const CreateSynastryProfileEvent.birthTimeChanged(
+          TimeOfDay(hour: 7, minute: 30),
+        ),
+      )
+      ..add(
+        const CreateSynastryProfileEvent.placeSelected(
+          BirthPlaceEntity(
+            placeId: 7,
+            displayName: 'Hanoi',
+            latitude: 21.0285,
+            longitude: 105.8542,
+            city: 'Hanoi',
+            timezone: 'Asia/Ho_Chi_Minh',
+          ),
+        ),
+      );
+    await tester.pump();
+    for (final (time, label) in const [
+      (TimeOfDay(hour: 0, minute: 0), '12:00 AM'),
+      (TimeOfDay(hour: 12, minute: 0), '12:00 PM'),
+      (TimeOfDay(hour: 23, minute: 59), '11:59 PM'),
+      (TimeOfDay(hour: 13, minute: 5), '01:05 PM'),
+    ]) {
+      form.add(CreateSynastryProfileEvent.birthTimeChanged(time));
+      await tester.pump();
+      await tester.ensureVisible(find.byKey(SynastryKey.profileBirthTime));
+      expect(
+        tester
+            .widget<TextField>(find.byKey(SynastryKey.profileBirthTime))
+            .controller!
+            .text,
+        label,
+      );
+    }
+    await tester.tap(find.byKey(SynastryKey.profileBirthTime));
+    await tester.pumpAndSettle();
+    final hourWheel = tester.widget<CupertinoPicker>(
+      find.byKey(AppTimePickerKey.hourWheel),
+    );
+    expect(
+      (hourWheel.childDelegate as ListWheelChildBuilderDelegate).childCount,
+      24,
+    );
+    expect(
+      tester.widget<Text>(find.byKey(AppTimePickerKey.selectedHour)).data,
+      '13',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(AppTimePickerKey.selectedMinute)).data,
+      '05',
+    );
+    expect(find.byKey(AppTimePickerKey.amOption), findsNothing);
+    expect(find.byKey(AppTimePickerKey.pmOption), findsNothing);
+    if (const bool.fromEnvironment('CAPTURE_TIME_UI')) {
+      await _captureTime(
+        binding,
+        tester,
+        'synastry-birth-time--after-24h-wheel-1305',
+      );
+    }
+    await tester.tap(find.byKey(SynastryKey.profileTimeSave));
+    await tester.pumpAndSettle();
+    expect(form.state.birthTime, const TimeOfDay(hour: 13, minute: 5));
+    expect(
+      tester
+          .widget<TextField>(find.byKey(SynastryKey.profileBirthTime))
+          .controller!
+          .text,
+      '01:05 PM',
+    );
+    if (const bool.fromEnvironment('CAPTURE_TIME_UI')) {
+      await tester.ensureVisible(find.byKey(SynastryKey.profileBirthTime));
+      await tester.pumpAndSettle();
+      await _captureTime(
+        binding,
+        tester,
+        'synastry-profile--after-am-pm-field-1305',
+      );
+    }
+    await tester.ensureVisible(find.byKey(SynastryKey.intent('other')));
+    await tester.tap(find.byKey(SynastryKey.intent('other')));
+    await tester.pump();
+    if (const bool.fromEnvironment('CAPTURE_ORIENTATION_UI')) {
+      await tester.ensureVisible(find.byKey(SynastryKey.profileName));
+      await tester.pumpAndSettle();
+      final viewport = MediaQuery.sizeOf(
+        tester.element(find.byKey(SynastryKey.profileSheet)),
+      );
+      final timestamp = DateTime.now()
+          .toUtc()
+          .toIso8601String()
+          .substring(0, 19)
+          .replaceAll('-', '')
+          .replaceAll(':', '')
+          .replaceAll('T', '-');
+      await binding.takeScreenshot(
+        'synastry-profile--after-gender-other--${viewport.width.round()}x${viewport.height.round()}--en--western--$timestamp',
+      );
+    }
+    await tester.ensureVisible(find.byKey(SynastryKey.saveProfile));
+    expect(
+      tester.widget<InkWell>(find.byKey(SynastryKey.saveProfile)).onTap,
+      isNotNull,
+    );
+    await tester.tap(find.byKey(SynastryKey.saveProfile));
+    for (
+      var frame = 0;
+      frame < 20 && workflow.state.pendingTurn == null;
+      frame++
+    ) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(workflow.state.pendingTurn?.profileId, 'p1');
+    expect(repository.createdProfile?.gender, SynastryProfileGender.other);
+    expect(repository.createdProfile?.birthTime, '13:05:00');
+    expect(
+      repository.createdProfile?.toRequest().toJson(),
+      isNot(contains('sexualOrientation')),
+    );
+    expect(repository.submitCount, 1);
+    expect(tester.takeException(), isNull);
+    workflow.add(const SynastryWorkflowEvent.submissionHandled());
+    await tester.pump();
+  });
 
   testWidgets('sealed profile response opens the envelope route', (
     tester,
@@ -98,8 +276,29 @@ void main() {
   });
 }
 
+Future<void> _captureTime(
+  IntegrationTestWidgetsFlutterBinding binding,
+  WidgetTester tester,
+  String state,
+) async {
+  final viewport = MediaQuery.sizeOf(
+    tester.element(find.byKey(SynastryKey.profileSheet)),
+  );
+  final timestamp = DateTime.now()
+      .toUtc()
+      .toIso8601String()
+      .substring(0, 19)
+      .replaceAll('-', '')
+      .replaceAll(':', '')
+      .replaceAll('T', '-');
+  await binding.takeScreenshot(
+    '$state--${viewport.width.round()}x${viewport.height.round()}--en--western--$timestamp',
+  );
+}
+
 final class _Repository implements ISynastryRepository {
   int submitCount = 0;
+  CreateSynastryProfile? createdProfile;
 
   @override
   Future<List<SynastryProfile>> getProfiles() async => [_profile];
@@ -140,8 +339,10 @@ final class _Repository implements ISynastryRepository {
   }
 
   @override
-  Future<SynastryProfile> createProfile(CreateSynastryProfile input) =>
-      throw UnimplementedError();
+  Future<SynastryProfile> createProfile(CreateSynastryProfile input) async {
+    createdProfile = input;
+    return _profile;
+  }
 
   @override
   Stream<SynastryStreamEvent> streamTurn(String turnId, {int after = 0}) =>

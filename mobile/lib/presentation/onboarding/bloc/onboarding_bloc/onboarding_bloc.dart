@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart';
 import 'package:lifelight/core/analytics/event_tracking_manager.dart';
 import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
@@ -40,12 +39,10 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     on<OnboardingPageChanged>(_onPageChanged);
     on<OnboardingNameChanged>(_onNameChanged);
     on<OnboardingGenderChanged>(_onGenderChanged);
-    on<OnboardingOrientationChanged>(_onOrientationChanged);
     on<OnboardingBirthDateChanged>(_onBirthDateChanged);
     on<OnboardingBirthPlaceChanged>(_onBirthPlaceChanged);
     on<OnboardingBirthTimeKnowledgeChanged>(_onBirthTimeKnowledgeChanged);
     on<OnboardingBirthTimeChanged>(_onBirthTimeChanged);
-    on<OnboardingBirthTimePeriodChanged>(_onBirthTimePeriodChanged);
     on<OnboardingInterestToggled>(_onInterestToggled);
     on<OnboardingReadingVoiceChanged>(_onReadingVoiceChanged);
     on<OnboardingReadingLengthChanged>(_onReadingLengthChanged);
@@ -104,10 +101,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
         nextState.birthTimeKnowledge == BirthTimeKnowledge.known &&
         nextState.birthTime == null) {
       const birthTime = AppConstants.onboardingDefaultBirthTime;
-      nextState = nextState.copyWith(
-        birthTime: birthTime,
-        birthTimePeriod: AppTimePickerPeriod.fromHour(birthTime.hour),
-      );
+      nextState = nextState.copyWith(birthTime: birthTime);
     }
 
     emit(nextState);
@@ -125,13 +119,6 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     Emitter<OnboardingState> emit,
   ) {
     emit(state.copyWith(gender: event.gender));
-  }
-
-  void _onOrientationChanged(
-    OnboardingOrientationChanged event,
-    Emitter<OnboardingState> emit,
-  ) {
-    emit(state.copyWith(sexualOrientation: event.orientation));
   }
 
   void _onBirthDateChanged(
@@ -193,37 +180,6 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     emit(
       state.copyWith(
         birthTime: event.birthTime,
-        birthTimePeriod: AppTimePickerPeriod.fromHour(event.birthTime.hour),
-        birthTimeKnowledge: BirthTimeKnowledge.known,
-        skipBirthTimePicker: false,
-      ),
-    );
-  }
-
-  void _onBirthTimePeriodChanged(
-    OnboardingBirthTimePeriodChanged event,
-    Emitter<OnboardingState> emit,
-  ) {
-    final birthTime = state.birthTime;
-    if (birthTime == null) {
-      emit(
-        state.copyWith(
-          birthTimePeriod: event.period,
-          birthTimeKnowledge: BirthTimeKnowledge.known,
-          skipBirthTimePicker: false,
-        ),
-      );
-      return;
-    }
-
-    final displayHour = AppTimePickerPeriod.displayHourFor(birthTime.hour);
-    emit(
-      state.copyWith(
-        birthTime: TimeOfDay(
-          hour: event.period.canonicalHourFor(displayHour),
-          minute: birthTime.minute,
-        ),
-        birthTimePeriod: event.period,
         birthTimeKnowledge: BirthTimeKnowledge.known,
         skipBirthTimePicker: false,
       ),
@@ -454,14 +410,11 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
 
     return switch (physicalPage) {
       AppConstants.onboardingProfilePhysicalPage
-          when state.name.trim().isNotEmpty &&
-              state.gender != null &&
-              state.sexualOrientation != null =>
+          when state.name.trim().isNotEmpty && state.gender != null =>
         OnboardingCheckpointSubmission(
           checkpoint: OnboardingCheckpoint.profile,
           name: state.name.trim(),
           gender: state.gender,
-          sexualOrientation: state.sexualOrientation,
         ),
       AppConstants.onboardingBirthDatePhysicalPage
           when state.birthDate != null =>
@@ -517,7 +470,6 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
           checkpoint: OnboardingCheckpoint.consent,
           name: state.name.trim(),
           gender: state.gender,
-          sexualOrientation: state.sexualOrientation,
           birthDate: state.birthDate,
           birthCity: city,
           timezone: state.birthTimezone,
@@ -546,8 +498,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     OnboardingCheckpoint.profile =>
       user.profileSubmittedAt != null &&
           user.name?.trim() == submission.name?.trim() &&
-          user.gender == submission.gender &&
-          user.sexualOrientation == submission.sexualOrientation,
+          user.gender == submission.gender,
     OnboardingCheckpoint.birthDate => _isSameCalendarDate(
       user.birthDate,
       submission.birthDate,
@@ -652,7 +603,6 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
       // not hydrate the submitted display name.
       name: user.name ?? state.name,
       gender: user.gender ?? state.gender,
-      sexualOrientation: user.sexualOrientation ?? state.sexualOrientation,
       birthDate: birthDate,
       // A canonical snapshot does not contain the geocoder identity needed by
       // BirthPlaceEntity. Keep its partial place fields separately instead.
@@ -663,9 +613,6 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
       birthLongitude: user.birthLongitude,
       birthTimeKnowledge: birthTimeKnowledge,
       birthTime: birthTime,
-      birthTimePeriod: birthTime == null
-          ? state.birthTimePeriod
-          : AppTimePickerPeriod.fromHour(birthTime.hour),
       skipBirthTimePicker: skipBirthTimePicker ?? state.skipBirthTimePicker,
       // The backend sends an empty list, not null, until `preferences` is
       // submitted, so an empty canonical list means "not answered yet" and

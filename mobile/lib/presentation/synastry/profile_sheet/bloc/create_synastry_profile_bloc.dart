@@ -18,7 +18,6 @@ class CreateSynastryProfileBloc
     on<CreateSynastryProfileMockProfile>(_onMockProfile);
     on<CreateSynastryProfileNameChanged>(_onNameChanged);
     on<CreateSynastryProfileGenderChanged>(_onGenderChanged);
-    on<CreateSynastryProfileOrientationChanged>(_onOrientationChanged);
     on<CreateSynastryProfileBirthDateChanged>(_onBirthDateChanged);
     on<CreateSynastryProfileBirthTimeChanged>(_onBirthTimeChanged);
     on<CreateSynastryProfileCityChanged>(_onCityChanged);
@@ -35,7 +34,6 @@ class CreateSynastryProfileBloc
       name: 'Debug Profile',
       birthCityQuery: 'Ho Chi Minh City, Vietnam',
       gender: SynastryProfileGender.female,
-      orientation: null,
       birthPlace: const BirthPlaceEntity(
         placeId: 1,
         displayName: 'Ho Chi Minh City, Vietnam',
@@ -60,19 +58,7 @@ class CreateSynastryProfileBloc
   void _onGenderChanged(
     CreateSynastryProfileGenderChanged event,
     Emitter<CreateSynastryProfileState> emit,
-  ) => emit(
-    state.copyWith(
-      gender: event.value,
-      orientation: event.value == SynastryProfileGender.other
-          ? state.orientation
-          : null,
-    ),
-  );
-
-  void _onOrientationChanged(
-    CreateSynastryProfileOrientationChanged event,
-    Emitter<CreateSynastryProfileState> emit,
-  ) => emit(state.copyWith(orientation: event.value));
+  ) => emit(state.copyWith(gender: event.value));
 
   void _onBirthDateChanged(
     CreateSynastryProfileBirthDateChanged event,

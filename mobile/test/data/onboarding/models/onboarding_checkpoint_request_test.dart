@@ -12,7 +12,6 @@ void main() {
         'checkpoint': 'profile',
         'name': 'Linh',
         'gender': 'other',
-        'sexual_orientation': 'queer',
       },
       OnboardingCheckpoint.birthDate: {
         'checkpoint': 'birthDate',
@@ -46,7 +45,6 @@ void main() {
         'checkpoint': 'consent',
         'name': 'Linh',
         'gender': 'other',
-        'sexual_orientation': 'queer',
         'birth_date': '1996-07-17',
         'birth_city': 'Ho Chi Minh City',
         'timezone': 'Asia/Ho_Chi_Minh',
@@ -71,6 +69,14 @@ void main() {
     }
   });
 
+  test('consent omits orientation rather than emitting null or a value', () {
+    final json = OnboardingCheckpointRequest.fromSubmission(
+      _submission(OnboardingCheckpoint.consent),
+    ).toJson();
+    expect(json, isNot(contains('sexual_orientation')));
+    expect(json['gender'], 'other');
+  });
+
   test('never exposes an independent interests checkpoint', () {
     expect(
       OnboardingCheckpoint.values.map((checkpoint) => checkpoint.name),
@@ -90,7 +96,7 @@ void main() {
     },
   );
 
-  test('emits null profile choices so the server can clear them', () {
+  test('emits null gender but never the removed orientation key', () {
     const submission = OnboardingCheckpointSubmission(
       checkpoint: OnboardingCheckpoint.profile,
       name: 'Linh',
@@ -100,7 +106,6 @@ void main() {
       'checkpoint': 'profile',
       'name': 'Linh',
       'gender': null,
-      'sexual_orientation': null,
     });
   });
 
@@ -122,7 +127,6 @@ OnboardingCheckpointSubmission _submission(OnboardingCheckpoint checkpoint) {
     checkpoint: checkpoint,
     name: 'Linh',
     gender: Gender.other,
-    sexualOrientation: SexualOrientation.queer,
     birthDate: DateTime(1996, 7, 17),
     birthCity: 'Ho Chi Minh City',
     timezone: 'Asia/Ho_Chi_Minh',

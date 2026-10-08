@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time_options.dart';
 import 'package:lifelight/presentation/onboarding/birth_time/widgets/onboarding_birth_time_picker_card.dart';
@@ -13,7 +12,6 @@ class OnboardingBirthTimePicker extends StatelessWidget {
     required this.birthTime,
     required this.knowledge,
     required this.onTimeChanged,
-    required this.onPeriodChanged,
     required this.onUnknownSelected,
     super.key,
   });
@@ -23,7 +21,6 @@ class OnboardingBirthTimePicker extends StatelessWidget {
   final TimeOfDay birthTime;
   final BirthTimeKnowledge knowledge;
   final ValueChanged<TimeOfDay> onTimeChanged;
-  final ValueChanged<AppTimePickerPeriod> onPeriodChanged;
   final VoidCallback onUnknownSelected;
 
   @override
@@ -50,7 +47,6 @@ class OnboardingBirthTimePicker extends StatelessWidget {
                       birthTime: birthTime,
                       knowledge: knowledge,
                       onTimeChanged: onTimeChanged,
-                      onPeriodChanged: onPeriodChanged,
                       onUnknownSelected: onUnknownSelected,
                     ),
                   ),

@@ -3,9 +3,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/auth/models/responses/auth_user_response.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/auth/entities/access_mode.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 
 void main() {
+  test('ignores obsolete orientation while preserving gender validation', () {
+    final user = AuthUserResponse.fromJson({
+      'user_id': 'user-1',
+      'is_new_user': false,
+      'has_completed_onboarding': false,
+      'language': 'en',
+      'name': 'Linh',
+      'gender': 'prefer_not_to_say',
+      'profile_submitted_at': '2026-10-08T00:00:00Z',
+      'sexual_orientation': 'retired-value',
+    }).toEntity();
+    expect(user.gender, Gender.preferNotToSay);
+    expect(user.isCompleteProfileStep, isTrue);
+  });
+
   test('maps every canonical resume field and preserves nulls', () {
     final response = AuthUserResponse.fromJson({
       'user_id': 'user-1',
@@ -61,7 +77,6 @@ void main() {
     expect(user.plan == PaymentPlan.pro, isTrue);
     expect(user.hasJournalPin, isTrue);
     expect(user.consentAccepted, isFalse);
-    expect(user.sexualOrientation, isNull);
     expect(user.avatarUrl, isNull);
     expect(user.mode, AstrologyMode.vedic);
   });
@@ -70,14 +85,6 @@ void main() {
     expect(Gender.values.map((value) => value.name), [
       'male',
       'female',
-      'other',
-      'preferNotToSay',
-    ]);
-    expect(SexualOrientation.values.map((value) => value.name), [
-      'heterosexual',
-      'homosexual',
-      'bisexual',
-      'queer',
       'other',
       'preferNotToSay',
     ]);
@@ -143,7 +150,6 @@ void main() {
       'name_source',
       'access_mode',
       'gender',
-      'sexual_orientation',
       'birth_time_knowledge',
       'interests',
       'reading_voice',

@@ -77,7 +77,6 @@ export class VedicController {
       longitude: dto.longitude,
       timezone: dto.timezone,
       gender: dto.gender,
-      sexualOrientation: dto.sexualOrientation,
       mode: dto.mode,
     });
   }

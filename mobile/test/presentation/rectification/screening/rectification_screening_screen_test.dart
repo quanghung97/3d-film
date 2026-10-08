@@ -26,6 +26,34 @@ void main() {
     });
   });
 
+  for (final locale in const [Locale('en'), Locale('vi')]) {
+    testWidgets('range fields always show AM/PM in $locale', (tester) async {
+      final bloc = RectificationScreeningBloc();
+      await tester.pumpWidget(_harness(bloc: bloc, locale: locale));
+      await tester.pumpAndSettle();
+      for (final (time, label) in const [
+        (TimeOfDay(hour: 0, minute: 0), '12:00 AM'),
+        (TimeOfDay(hour: 12, minute: 0), '12:00 PM'),
+        (TimeOfDay(hour: 13, minute: 5), '01:05 PM'),
+        (TimeOfDay(hour: 23, minute: 59), '11:59 PM'),
+      ]) {
+        bloc.add(RectificationScreeningEvent.rangeStartChanged(time));
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .widget<TextField>(
+                find.byKey(RectificationKey.screeningRangeStartField),
+              )
+              .controller!
+              .text,
+          label,
+        );
+        expect(bloc.state.rangeStart, time);
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('renders the range title, empty From/To fields and a disabled '
       'Continue', (tester) async {
     await tester.pumpWidget(_harness());
@@ -249,11 +277,18 @@ void main() {
   });
 }
 
-Widget _harness({RectificationScreeningBloc? bloc}) => ScreenUtilPlusInit(
+Widget _harness({
+  RectificationScreeningBloc? bloc,
+  Locale locale = const Locale('en'),
+}) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
     theme: AppTheme.western,
-    locale: const Locale('en'),
+    locale: locale,
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+      child: child!,
+    ),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: BlocProvider<RectificationScreeningBloc>(

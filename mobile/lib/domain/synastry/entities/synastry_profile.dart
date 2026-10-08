@@ -11,22 +11,6 @@ enum SynastryProfileGender {
   other,
 }
 
-/// Partner orientation is only sent when gender is [SynastryProfileGender.other].
-enum SynastryProfileOrientation {
-  @JsonValue('gay')
-  gay,
-  @JsonValue('lesbian')
-  lesbian,
-  @JsonValue('bisexual')
-  bisexual,
-  @JsonValue('pansexual')
-  pansexual,
-  @JsonValue('asexual')
-  asexual,
-  @JsonValue('other')
-  other,
-}
-
 enum SynastryProfileStatus {
   @JsonValue('draft')
   draft,
@@ -50,7 +34,6 @@ final class SynastryProfile {
     required this.gender,
     required this.status,
     required this.createdAt,
-    this.sexualOrientation,
     this.astrologyMode = AstrologyMode.western,
   });
 
@@ -63,7 +46,6 @@ final class SynastryProfile {
   final double latitude;
   final double longitude;
   final SynastryProfileGender gender;
-  final SynastryProfileOrientation? sexualOrientation;
   final SynastryProfileStatus status;
   final DateTime createdAt;
 
@@ -100,7 +82,6 @@ final class CreateSynastryProfile {
     required this.latitude,
     required this.longitude,
     required this.gender,
-    this.sexualOrientation,
     this.astrologyMode = AstrologyMode.western,
   });
 
@@ -112,7 +93,6 @@ final class CreateSynastryProfile {
   final double latitude;
   final double longitude;
   final SynastryProfileGender gender;
-  final SynastryProfileOrientation? sexualOrientation;
 
   /// Engine system the reading uses; matches the server's own default when
   /// the caller does not have a more specific choice to send.

@@ -4,7 +4,6 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/common/widgets/keys/app_time_picker_key.dart';
 import 'package:lifelight/common/widgets/time_picker/app_time_picker.dart';
-import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 
@@ -20,7 +19,9 @@ void main() {
     });
   });
 
-  testWidgets('renders smooth finite hour and minute wheels', (tester) async {
+  testWidgets('renders finite 24-hour and minute wheels without AM/PM', (
+    tester,
+  ) async {
     await tester.pumpWidget(_harness(const AppTimePicker()));
     await tester.pumpAndSettle();
 
@@ -36,7 +37,7 @@ void main() {
     expect(hourPicker.selectionOverlay, isNull);
     expect(
       (hourPicker.childDelegate as ListWheelChildBuilderDelegate).childCount,
-      12,
+      24,
     );
     expect(
       (minutePicker.childDelegate as ListWheelChildBuilderDelegate).childCount,
@@ -44,29 +45,51 @@ void main() {
     );
     expect(
       tester.widget<Text>(find.byKey(AppTimePickerKey.selectedHour)).data,
-      '04',
+      '16',
     );
     expect(
       tester.widget<Text>(find.byKey(AppTimePickerKey.selectedMinute)).data,
       '00',
     );
-    expect(
-      tester.widget<InkWell>(find.byKey(AppTimePickerKey.pmOption)).onTap,
-      isNotNull,
-    );
+    expect(find.byKey(AppTimePickerKey.amOption), findsNothing);
+    expect(find.byKey(AppTimePickerKey.pmOption), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('emits exact time and period when the user changes them', (
+  for (final time in const [
+    TimeOfDay(hour: 0, minute: 0),
+    TimeOfDay(hour: 12, minute: 0),
+    TimeOfDay(hour: 13, minute: 5),
+    TimeOfDay(hour: 23, minute: 59),
+  ]) {
+    testWidgets('renders canonical wheel values for $time', (tester) async {
+      await tester.pumpWidget(_harness(AppTimePicker(initialTime: time)));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<Text>(find.byKey(AppTimePickerKey.selectedHour)).data,
+        time.hour.toString().padLeft(2, '0'),
+      );
+      expect(
+        tester.widget<Text>(find.byKey(AppTimePickerKey.selectedMinute)).data,
+        time.minute.toString().padLeft(2, '0'),
+      );
+      final wheel = tester.widget<CupertinoPicker>(
+        find.byKey(AppTimePickerKey.hourWheel),
+      );
+      expect(wheel.scrollController!.selectedItem, time.hour);
+    });
+  }
+
+  testWidgets('scrolling across noon emits canonical hours without a toggle', (
     tester,
   ) async {
     TimeOfDay? changedTime;
-    AppTimePickerPeriod? changedPeriod;
     await tester.pumpWidget(
       _harness(
         AppTimePicker(
+          initialTime: const TimeOfDay(hour: 11, minute: 5),
           onChanged: (value) => changedTime = value,
-          onPeriodChanged: (value) => changedPeriod = value,
         ),
       ),
     );
@@ -77,23 +100,56 @@ void main() {
       const Offset(0, -36),
     );
     await tester.pumpAndSettle();
-    expect(changedTime?.hour, 17);
-
-    await tester.tap(find.byKey(AppTimePickerKey.amOption));
-    await tester.pump();
-    expect(changedTime, const TimeOfDay(hour: 5, minute: 0));
-    expect(changedPeriod, AppTimePickerPeriod.am);
-
+    expect(changedTime, const TimeOfDay(hour: 12, minute: 5));
+    await tester.drag(
+      find.byKey(AppTimePickerKey.hourWheel),
+      const Offset(0, -36),
+    );
+    await tester.pumpAndSettle();
+    expect(changedTime, const TimeOfDay(hour: 13, minute: 5));
     expect(tester.takeException(), isNull);
   });
+
+  for (final size in const [Size(320, 568), Size(844, 390), Size(1024, 768)]) {
+    testWidgets('24-hour picker fits $size with Vietnamese and large text', (
+      tester,
+    ) async {
+      tester.view.physicalSize = size;
+      await tester.pumpWidget(
+        _harness(
+          const AppTimePicker(initialTime: TimeOfDay(hour: 23, minute: 59)),
+          locale: const Locale('vi'),
+          textScale: 2,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<Text>(find.byKey(AppTimePickerKey.selectedHour)).data,
+        '23',
+      );
+      expect(find.byKey(AppTimePickerKey.amOption), findsNothing);
+      expect(find.byKey(AppTimePickerKey.pmOption), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }
 
-Widget _harness(Widget child) => ScreenUtilPlusInit(
+Widget _harness(
+  Widget child, {
+  Locale locale = const Locale('en'),
+  double textScale = 1,
+}) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
     theme: AppTheme.western,
+    locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: Scaffold(body: Center(child: child)),
+    home: MediaQuery(
+      data: MediaQuery.of(
+        context,
+      ).copyWith(textScaler: TextScaler.linear(textScale)),
+      child: Scaffold(body: Center(child: child)),
+    ),
   ),
 );

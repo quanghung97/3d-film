@@ -26,13 +26,23 @@ describe('SynastryProfileDto', () => {
       timezone: 'Asia/Ho_Chi_Minh',
       latitude: 21.0285,
       longitude: 105.8542,
-      gender: 'female',
-      sexualOrientation: undefined,
+      gender: 'other',
+      sexualOrientation: 'other',
       status: 'active',
       astrologyMode: 'vedic',
       createdAt: new Date(),
     });
 
     expect(dto.astrologyMode).toBe('vedic');
+    expect(dto).not.toHaveProperty('sexualOrientation');
+    expect(JSON.parse(JSON.stringify(dto))).not.toHaveProperty(
+      'sexualOrientation',
+    );
+    expect(
+      Reflect.getMetadata(
+        DECORATORS.API_MODEL_PROPERTIES_ARRAY,
+        SynastryProfileDto.prototype,
+      ),
+    ).not.toContain(':sexualOrientation');
   });
 });

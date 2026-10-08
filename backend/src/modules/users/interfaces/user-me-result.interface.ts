@@ -24,7 +24,6 @@ export interface CanonicalUserSnapshot {
   mode: ConversationMode;
   access_mode: string | null;
   gender: string | null;
-  sexual_orientation: string | null;
   birth_date: string | null;
   birth_city: string | null;
   birth_timezone: string | null;

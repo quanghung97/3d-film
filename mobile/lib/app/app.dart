@@ -8,6 +8,7 @@ import 'package:lifelight/app/notifications/push_notification_coordinator.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
+import 'package:lifelight/common/widgets/loading/app_loading_dialog.dart';
 import 'package:lifelight/common/failures/sign_out_reason_display.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc_wrapper.dart';
@@ -69,6 +70,9 @@ class _LifelightAppState extends State<LifelightApp> {
       widget.appLanguageManager ?? sl<AppLanguageManager>();
   late final GoRouter _router =
       widget.routerConfig ?? buildAppRouter(_authBloc);
+  String? _activeLanguage;
+  bool _restartingUi = false;
+  bool _restartScheduled = false;
 
   /// Owns what a push does to the UI — the transport only publishes events.
   ///
@@ -80,6 +84,10 @@ class _LifelightAppState extends State<LifelightApp> {
   @override
   void initState() {
     super.initState();
+    if (_appLanguageBloc.state case AppLanguageReady(:final languageCode)) {
+      _activeLanguage = languageCode;
+      _appLanguageManager.updateLanguage(languageCode);
+    }
     final pushService = widget.pushNotificationService;
     if (pushService == null) return;
     _pushCoordinator = PushNotificationCoordinator(
@@ -93,6 +101,32 @@ class _LifelightAppState extends State<LifelightApp> {
   void dispose() {
     _pushCoordinator?.dispose();
     super.dispose();
+  }
+
+  void _languageListener(BuildContext context, AppLanguageState state) {
+    if (state case AppLanguageReady(:final languageCode)) {
+      final previousLanguage = _activeLanguage;
+      _activeLanguage = languageCode;
+      _appLanguageManager.updateLanguage(languageCode);
+      if (previousLanguage == null || previousLanguage == languageCode) return;
+      AppLoadingDialog.dismiss();
+      setState(() => _restartingUi = true);
+    }
+  }
+
+  void _completeUiRestart() {
+    if (_restartScheduled) return;
+    _restartScheduled = true;
+    // A completed empty frame disposes even globally keyed navigators instead
+    // of reparenting their old screens and providers into the new locale.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _router.go(Routes.home);
+      setState(() {
+        _restartingUi = false;
+        _restartScheduled = false;
+      });
+    });
   }
 
   void _unAuthenticatedReasonListener(BuildContext context, AuthState state) {
@@ -128,11 +162,7 @@ class _LifelightAppState extends State<LifelightApp> {
           BlocListener<AppLanguageBloc, AppLanguageState>(
             listenWhen: (previous, current) =>
                 current is AppLanguageReady && current != previous,
-            listener: (context, state) {
-              if (state case AppLanguageReady(:final languageCode)) {
-                _appLanguageManager.updateLanguage(languageCode);
-              }
-            },
+            listener: _languageListener,
           ),
           BlocListener<AuthBloc, AuthState>(
             listenWhen: (previous, current) =>
@@ -147,6 +177,10 @@ class _LifelightAppState extends State<LifelightApp> {
           builder: (context, child) {
             return AppLanguageBlocWrapper(
               builder: (context, selectedLanguage) {
+                if (_restartingUi) {
+                  _completeUiRestart();
+                  return const SizedBox.shrink();
+                }
                 return MaterialApp.router(
                   key: AppLanguageKey.materialApp,
                   onGenerateTitle: (context) =>

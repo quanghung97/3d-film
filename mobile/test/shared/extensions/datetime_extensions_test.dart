@@ -4,6 +4,8 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 
 void main() {
+  setUpAll(() => initializeDateFormatting('en'));
+
   test('formats a date as YYYY-MM-DD by default', () {
     expect(DateTime(2026, 3, 5).toYYYYMMDD(), '2026-03-05');
   });
@@ -26,6 +28,18 @@ void main() {
   test('formats a time as HH:MM (no seconds)', () {
     expect(const TimeOfDay(hour: 9, minute: 7).toHHMM(), '09:07');
   });
+
+  for (final (time, display, wire) in const [
+    (TimeOfDay(hour: 0, minute: 0), '12:00 AM', '00:00:00'),
+    (TimeOfDay(hour: 12, minute: 0), '12:00 PM', '12:00:00'),
+    (TimeOfDay(hour: 13, minute: 5), '01:05 PM', '13:05:00'),
+    (TimeOfDay(hour: 23, minute: 59), '11:59 PM', '23:59:00'),
+  ]) {
+    test('birth-time display for $time leaves its wire value unchanged', () {
+      expect(time.toBirthTimeDisplay, display);
+      expect(time.toHHMMSS(), wire);
+    });
+  }
 
   test('formats a timestamp in the requested localized device time', () {
     expect(

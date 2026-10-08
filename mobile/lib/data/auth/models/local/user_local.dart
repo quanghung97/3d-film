@@ -24,7 +24,6 @@ class UserLocal {
     this.nameSource,
     this.avatarUrl,
     this.gender,
-    this.sexualOrientation,
     this.birthDate,
     this.birthCity,
     this.birthTimezone,
@@ -58,7 +57,6 @@ class UserLocal {
     nameSource: entity.nameSource,
     avatarUrl: entity.avatarUrl,
     gender: entity.gender,
-    sexualOrientation: entity.sexualOrientation,
     birthDate: entity.birthDate,
     birthCity: entity.birthCity,
     birthTimezone: entity.birthTimezone,
@@ -90,7 +88,6 @@ class UserLocal {
   final UserNameSource? nameSource;
   final String? avatarUrl;
   final Gender? gender;
-  final SexualOrientation? sexualOrientation;
   final DateTime? birthDate;
   final String? birthCity;
   final String? birthTimezone;
@@ -122,7 +119,6 @@ class UserLocal {
     nameSource: nameSource,
     avatarUrl: avatarUrl,
     gender: gender,
-    sexualOrientation: sexualOrientation,
     birthDate: birthDate,
     birthCity: birthCity,
     birthTimezone: birthTimezone,

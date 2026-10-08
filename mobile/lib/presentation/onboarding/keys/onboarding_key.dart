@@ -213,12 +213,6 @@ abstract final class OnboardingKey {
   static ValueKey<String> genderOptionSemantics(String value) =>
       ValueKey<String>('onboarding.genderOptionSemantics.$value');
 
-  static ValueKey<String> orientationOption(String value) =>
-      ValueKey<String>('onboarding.orientationOption.$value');
-
-  static ValueKey<String> orientationOptionSemantics(String value) =>
-      ValueKey<String>('onboarding.orientationOptionSemantics.$value');
-
   static ValueKey<String> addressResult(int placeId) =>
       ValueKey<String>('onboarding.addressResult.$placeId');
 }

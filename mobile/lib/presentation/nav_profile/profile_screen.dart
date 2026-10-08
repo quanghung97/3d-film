@@ -66,13 +66,6 @@ class ProfileScreen extends StatelessWidget {
     }
   }
 
-  void _onLanguageCodeChangeListener(
-    BuildContext context,
-    AppLanguageState state,
-  ) {
-    context.read<AuthBloc>().add(const AuthEvent.startupRequested());
-  }
-
   Future<void> _onRefresh(BuildContext context) async {
     final bloc = context.read<UserProfileBloc>();
     final completed = bloc.stream.firstWhere(
@@ -106,11 +99,6 @@ class ProfileScreen extends StatelessWidget {
           listenWhen: (previous, current) =>
               previous.user != current.user && current is AuthAuthenticated,
           listener: _authUserChangeListener,
-        ),
-        BlocListener<AppLanguageBloc, AppLanguageState>(
-          listenWhen: (previous, current) =>
-              previous.languageCode != current.languageCode,
-          listener: _onLanguageCodeChangeListener,
         ),
       ],
       child: Column(

@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -72,6 +73,26 @@ void main() {
         Assets.images.transitOrbit.planetMoon.path,
       );
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('shows a downward chevron on the dismiss control', (
+      tester,
+    ) async {
+      await _pumpDetail(tester, moon, now: DateTime(2026, 3, 7));
+      expect(
+        tester
+            .widget<RotatedBox>(find.byKey(HomeKey.transitOrbitDetailChevron))
+            .quarterTurns,
+        3,
+      );
+      final semantics = tester.ensureSemantics();
+      final dismiss = tester.getSemantics(
+        find.byKey(HomeKey.transitOrbitDetailBack),
+      );
+      expect(dismiss.label, 'Close transit detail');
+      expect(dismiss.flagsCollection.isButton, isTrue);
+      expect(dismiss.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      semantics.dispose();
     });
 
     testWidgets('puts the countdown on the date row, at its right edge', (
@@ -582,6 +603,23 @@ void main() {
   });
 
   group('opening from the orbit', () {
+    for (final section in [mars, moon]) {
+      testWidgets('opens ${section.id} by tapping the item and dismisses it', (
+        tester,
+      ) async {
+        await _pumpOrbit(tester, [mars, moon], initialIndex: 1);
+        await tester.tap(find.byKey(HomeKey.transitOrbitSection(section.id)));
+        await tester.pumpAndSettle();
+        expect(find.byKey(HomeKey.transitOrbitDetail), findsOne);
+        expect(_text(tester, HomeKey.transitOrbitDetailTitle), section.title);
+        await tester.tap(find.byKey(HomeKey.transitOrbitDetailBack));
+        await tester.pumpAndSettle();
+        expect(find.byKey(HomeKey.transitOrbitDetail), findsNothing);
+        expect(find.byKey(HomeKey.transitOrbitViewDetail(moon.id)), findsOne);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     testWidgets('flies the planet and headline from the orbit to the detail', (
       tester,
     ) async {

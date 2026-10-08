@@ -63,7 +63,6 @@ export class UsersService {
           'conversationMode',
           'accessMode',
           'gender',
-          'sexualOrientation',
           'onboardingCompleted',
           'preferredInterpretationStyle',
           'preferredInterpretationLength',
@@ -115,7 +114,6 @@ export class UsersService {
           : ConversationMode.WESTERN,
       access_mode: user.accessMode ?? null,
       gender: user.gender ?? null,
-      sexual_orientation: user.sexualOrientation ?? null,
       birth_date: birthData?.birthDate ?? null,
       birth_city: birthData?.birthCity ?? null,
       birth_timezone: birthData?.timezone ?? null,
@@ -259,10 +257,7 @@ export class UsersService {
   private getNextRequiredCheckpoint(
     user: Pick<
       User,
-      | 'onboardingCompleted'
-      | 'preferredInterpretationStyle'
-      | 'gender'
-      | 'sexualOrientation'
+      'onboardingCompleted' | 'preferredInterpretationStyle' | 'gender'
     >,
     onboarding: UserOnboarding | null,
     birthData: Pick<
@@ -274,11 +269,7 @@ export class UsersService {
       return null;
     }
 
-    if (
-      !onboarding?.profileSubmittedAt ||
-      !user.gender ||
-      !user.sexualOrientation
-    ) {
+    if (!onboarding?.profileSubmittedAt || !user.gender) {
       return 'profile';
     }
 

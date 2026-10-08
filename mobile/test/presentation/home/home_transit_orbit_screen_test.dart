@@ -236,43 +236,54 @@ void main() {
   });
 
   for (final interaction in ['tap', 'drag']) {
-    testWidgets(
-      'manual $interaction wins over ongoing focus when fetch completes',
-      (tester) async {
-        final gate = Completer<void>();
-        repository
-          ..pendingUpcoming = gate.future
-          ..upcoming = [
-            transits[0].copyWith(timing: UpcomingTransitTiming.ongoing),
-            ...transits.skip(1),
-          ];
-        await _pumpScreen(
-          tester,
-          repository,
-          cache: FakeUpcomingTransitCache({
-            (_owner, AstrologyMode.western, 'en'): transits,
-          }),
+    testWidgets('cached item $interaction survives the upcoming refresh', (
+      tester,
+    ) async {
+      final gate = Completer<void>();
+      repository
+        ..pendingUpcoming = gate.future
+        ..upcoming = [
+          transits[0].copyWith(timing: UpcomingTransitTiming.ongoing),
+          ...transits.skip(1),
+        ];
+      await _pumpScreen(
+        tester,
+        repository,
+        cache: FakeUpcomingTransitCache({
+          (_owner, AstrologyMode.western, 'en'): transits,
+        }),
+      );
+      await tester.pump();
+      if (interaction == 'tap') {
+        await tester.tap(
+          find.byKey(HomeKey.transitOrbitSection(transits[1].id)),
         );
-        await tester.pump();
-        if (interaction == 'tap') {
-          await tester.tap(
-            find.byKey(HomeKey.transitOrbitSection(transits[1].id)),
-          );
-        } else {
-          await tester.drag(
-            find.byKey(HomeKey.transitOrbit),
-            const Offset(0, -300),
-          );
-        }
-        await tester.pumpAndSettle();
-        gate.complete();
-        await tester.pumpAndSettle();
+      } else {
+        await tester.drag(
+          find.byKey(HomeKey.transitOrbit),
+          const Offset(0, -300),
+        );
+      }
+      await tester.pumpAndSettle();
+      gate.complete();
+      await tester.pumpAndSettle();
+      if (interaction == 'tap') {
         expect(
-          find.byKey(HomeKey.transitOrbitViewDetail(transits[1].id)),
-          findsOneWidget,
+          tester.widget<Text>(find.byKey(HomeKey.transitOrbitDetailTitle)).data,
+          transits[1].title,
         );
-      },
-    );
+        await tester.tap(find.byKey(HomeKey.transitOrbitDetailBack));
+        await tester.pumpAndSettle();
+      }
+      expect(
+        find.byKey(
+          HomeKey.transitOrbitViewDetail(
+            interaction == 'tap' ? transits[0].id : transits[1].id,
+          ),
+        ),
+        findsOneWidget,
+      );
+    });
   }
 
   testWidgets('focuses ongoing after filtering an unsupported planet', (

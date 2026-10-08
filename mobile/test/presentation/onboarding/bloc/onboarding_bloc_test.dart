@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart';
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
@@ -57,21 +57,41 @@ void main() {
     expect(OnboardingCheckpointPage.pageIndexFor(null), isNull);
   });
 
-  test('requires name, gender, and orientation before Continue', () {
+  test('requires only name and gender before Continue', () {
     const state = OnboardingState(name: 'Linh');
 
     expect(state.gender, isNull);
-    expect(state.sexualOrientation, isNull);
     expect(state.canContinue, isFalse);
-    expect(state.copyWith(gender: Gender.female).canContinue, isFalse);
+    for (final gender in Gender.values) {
+      expect(state.copyWith(gender: gender).canContinue, isTrue);
+      expect(state.copyWith(name: '   ', gender: gender).canContinue, isFalse);
+    }
+  });
+
+  test('resumes a submitted name and gender without orientation', () {
+    final user = UserEntity(
+      id: 'resumed-user',
+      isNewUser: false,
+      hasCompletedOnboarding: false,
+      language: 'en',
+      name: 'Linh',
+      gender: Gender.preferNotToSay,
+      profileSubmittedAt: DateTime.utc(2026, 10, 8),
+    );
+
+    expect(user.isCompleteProfileStep, isTrue);
+    expect(user.computedNextRequiredCheckpoint, OnboardingCheckpoint.birthDate);
     expect(
-      state
-          .copyWith(
-            gender: Gender.female,
-            sexualOrientation: SexualOrientation.queer,
-          )
-          .canContinue,
-      isTrue,
+      user.copyWith(gender: null).computedNextRequiredCheckpoint,
+      OnboardingCheckpoint.profile,
+    );
+    expect(
+      user.copyWith(name: ' ').computedNextRequiredCheckpoint,
+      OnboardingCheckpoint.profile,
+    );
+    expect(
+      user.copyWith(profileSubmittedAt: null).computedNextRequiredCheckpoint,
+      OnboardingCheckpoint.profile,
     );
   });
 
@@ -203,7 +223,6 @@ void main() {
       language: 'vi',
       name: 'Linh',
       gender: Gender.female,
-      sexualOrientation: SexualOrientation.queer,
       birthCity: 'Hanoi',
       birthTimezone: 'Asia/Ho_Chi_Minh',
       birthTimeKnowledge: BirthTimeKnowledge.unknown,
@@ -228,11 +247,6 @@ void main() {
         ..add(const OnboardingEvent.pageChanged(0))
         ..add(const OnboardingEvent.nameChanged('Linh'))
         ..add(const OnboardingEvent.genderChanged(Gender.male))
-        ..add(
-          const OnboardingEvent.orientationChanged(
-            SexualOrientation.heterosexual,
-          ),
-        )
         ..add(const OnboardingEvent.continueRequested());
       await _settleBloc();
 
@@ -250,7 +264,6 @@ void main() {
         next: OnboardingCheckpoint.profile,
         name: 'Linh',
         gender: Gender.male,
-        sexualOrientation: SexualOrientation.heterosexual,
       );
       final repository = _ScriptedOnboardingRepository(
         onSubmit: (_) async => OnboardingSubmitResult.intermediate(
@@ -274,6 +287,26 @@ void main() {
     },
   );
 
+  test('never submits a profile with missing gender or blank name', () async {
+    final repository = _ScriptedOnboardingRepository();
+    final bloc = _bloc(repository);
+    addTearDown(bloc.close);
+    bloc.add(const OnboardingEvent.nameChanged('Linh'));
+    await _settleBloc();
+    bloc.add(const OnboardingEvent.continueRequested());
+    await _settleBloc();
+    expect(repository.submissions, isEmpty);
+    expect(bloc.state.error?.reason, AppFailureReason.validationFailed);
+    bloc
+      ..add(const OnboardingEvent.genderChanged(Gender.other))
+      ..add(const OnboardingEvent.nameChanged('   '));
+    await _settleBloc();
+    bloc.add(const OnboardingEvent.continueRequested());
+    await _settleBloc();
+    expect(repository.submissions, isEmpty);
+    expect(bloc.state.error?.reason, AppFailureReason.validationFailed);
+  });
+
   test('submits only the active profile checkpoint', () async {
     final repository = _ScriptedOnboardingRepository(
       onSubmit: (_) async => OnboardingSubmitResult.intermediate(
@@ -286,8 +319,6 @@ void main() {
     await _settleBloc();
     bloc.add(const OnboardingEvent.genderChanged(Gender.female));
     await _settleBloc();
-    bloc.add(const OnboardingEvent.orientationChanged(SexualOrientation.queer));
-    await _settleBloc();
     bloc.add(const OnboardingEvent.continueRequested());
     await _settleBloc();
 
@@ -295,7 +326,6 @@ void main() {
     expect(submission.checkpoint, OnboardingCheckpoint.profile);
     expect(submission.name, 'Linh');
     expect(submission.gender, Gender.female);
-    expect(submission.sexualOrientation, SexualOrientation.queer);
     expect(submission.birthDate, isNull);
     expect(bloc.state.currentPage, 1);
 
@@ -806,7 +836,6 @@ void main() {
 
     expect(bloc.state.currentPage, 4);
     expect(bloc.state.birthTime, AppConstants.onboardingDefaultBirthTime);
-    expect(bloc.state.birthTimePeriod, AppTimePickerPeriod.pm);
 
     await bloc.close();
   });
@@ -936,8 +965,6 @@ Future<void> _completeProfileInputs(OnboardingBloc bloc) async {
   await _settleBloc();
   bloc.add(const OnboardingEvent.genderChanged(Gender.female));
   await _settleBloc();
-  bloc.add(const OnboardingEvent.orientationChanged(SexualOrientation.queer));
-  await _settleBloc();
 }
 
 UserEntity _user({
@@ -945,7 +972,6 @@ UserEntity _user({
   String? name,
   String? email,
   Gender? gender,
-  SexualOrientation? sexualOrientation,
   DateTime? birthDate,
   String? birthCity,
   String? birthTimezone,
@@ -991,9 +1017,6 @@ UserEntity _user({
     name: name ?? (profileCompleted ? 'Linh' : null),
     email: email,
     gender: gender ?? (profileCompleted ? Gender.male : null),
-    sexualOrientation:
-        sexualOrientation ??
-        (profileCompleted ? SexualOrientation.heterosexual : null),
     profileSubmittedAt: profileCompleted ? DateTime.utc(2026, 9, 11) : null,
     birthDate: birthDate ?? (birthDateCompleted ? DateTime.utc(1990) : null),
     birthCity: birthCity ?? (placeCompleted ? 'Hanoi' : null),

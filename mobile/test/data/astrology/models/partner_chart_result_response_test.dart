@@ -41,7 +41,7 @@ void main() {
     final planet = house.planets!.single;
 
     expect(entity.mode, AstrologyMode.western);
-    expect(birthInfo.sexualOrientation, SynastryProfileOrientation.bisexual);
+    expect(birthInfo.gender, SynastryProfileGender.female);
     expect(ascendant.mansionLord, AstrologyPlanet.moon);
     expect(planet.maturityStage, 'adult');
     expect(entity.period!.planetaryPeriods!.currentPeriod?['lord'], 'Moon');
@@ -66,6 +66,18 @@ void main() {
     expect(house.sign, ZodiacSign.unknown);
     expect(planet.planet, AstrologyPlanet.unknown);
   });
+
+  test(
+    'ignores obsolete birth-info orientation values without parsing them',
+    () {
+      final response = PartnerChartBirthInfoResponse.fromJson({
+        ..._birthInfo(gender: 'other'),
+        'sexualOrientation': 'retired-value',
+      });
+      expect(response.toEntity().gender, SynastryProfileGender.other);
+      expect(response.toJson(), isNot(contains('sexualOrientation')));
+    },
+  );
 
   test('keeps optional chart data nullable when the payload is sparse', () {
     final result = PartnerChartResultResponse.fromJson({'mode': 'vedic'});

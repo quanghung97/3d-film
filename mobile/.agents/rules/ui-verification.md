@@ -31,6 +31,16 @@ the component in its owning journey as required. Do not create a duplicate
 journey. Add/extend a regression test when the requested visual contract is not
 covered; loading fewer workflow skills does not waive existing test requirements.
 
+## Save visual evidence for every UI/layout change
+
+Follow the root `.agents/rules/ui-workspace-evidence.md`, including for non-Figma
+work and small visual edits. Save rendered screenshots under the parent workspace
+root's `.ui-workspace/<feature-kebab-case>/app_screenshots/`, not `/tmp` alone or a
+second workspace under `mobile/`. Use descriptive component/state/device/locale/mode/
+timestamp names, inspect bounded captures, save the verification note in `reports/`,
+and include the workspace path in the handoff. Missing or dialog-obscured captures
+remain blocked visual evidence, not a verified result.
+
 ## Work quickly without weakening evidence
 
 - Reuse a coherent cached Figma snapshot, resolved component/token mappings, and

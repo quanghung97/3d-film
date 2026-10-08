@@ -123,9 +123,20 @@ agent handoff comfortably below it; target at most 1 MB of returned text or data
   bare `cat`, or full test/build logs.
 - Treat generated directories such as `build/`, `.dart_tool/`, `node_modules/`,
   `Pods/`, `.codegraph/`, and `.ui-workspace/` as out of scope unless they are
-  explicitly relevant. Do not upload their contents into the conversation.
+  explicitly relevant. UI/layout work must save visual evidence in `.ui-workspace/`
+  per section 11; this is local storage, not permission to dump its contents into
+  the conversation.
 - Before sending an artifact or request body, check its size. If it may be large,
   send a path, checksum, summary, or small excerpts instead; split only the exact
   required source data into bounded batches.
 - If a request is rejected with HTTP 413, do not retry the same payload. Reduce it
   to the relevant files and excerpts before continuing.
+
+## 11. Save Evidence for Every UI/Layout Change
+
+- Any new or modified UI/layout, including small visual edits, must save rendered
+  screenshots to the workspace root's `.ui-workspace/<feature-kebab-case>/app_screenshots/`
+  before claiming completion. Follow `.agents/rules/ui-workspace-evidence.md` for
+  descriptive filenames, verification notes, inspected captures, and blocked evidence.
+- Include the evidence workspace path in the handoff. This applies with or without
+  Figma and supplements, rather than replaces, required tests.

@@ -48,6 +48,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTransitOrbitLabel => 'Transit timeline';
 
   @override
+  String get homeTransitOrbitTimingPast => 'Past';
+
+  @override
+  String get homeTransitOrbitTimingOngoing => 'Ongoing';
+
+  @override
+  String get homeTransitOrbitTimingFuture => 'Future';
+
+  @override
   String get homeTransitOrbitViewDetail => 'View detail';
 
   @override
@@ -1169,30 +1178,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingGenderPreferNotToSay => 'Prefer not to say';
-
-  @override
-  String get onboardingSexualOrientation => 'Sexual Orientation *';
-
-  @override
-  String get onboardingOrientationHeterosexuality => 'Heterosexuality';
-
-  @override
-  String get onboardingOrientationHomosexuality => 'Homosexuality';
-
-  @override
-  String get onboardingOrientationBisexuality => 'Bisexuality';
-
-  @override
-  String get onboardingOrientationQueer => 'Queer';
-
-  @override
-  String get onboardingOrientationOther => 'Other';
-
-  @override
-  String get onboardingOrientationAsexuality => 'Asexuality';
-
-  @override
-  String get onboardingOrientationPreferNotToSay => 'Prefer not to say';
 
   @override
   String get onboardingContinue => 'Continue';

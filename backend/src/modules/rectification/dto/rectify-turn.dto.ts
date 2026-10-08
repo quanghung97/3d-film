@@ -27,7 +27,7 @@ export class TimeWindowDto {
  * POST /rectification/sessions body — reused for every turn of the Q&A
  * conversation (see the module's design note). Absence of `sessionId` marks
  * the first turn; `message` is then required on every follow-up turn.
- * `date`/`place`/`timezone`/`gender`/`sexualOrientation`/`customerId` are
+ * `date`/`place`/`timezone`/`gender`/`customerId` are
  * NOT accepted from the client — the service resolves them from
  * `identity`/`users` (onboarding already collected them).
  *

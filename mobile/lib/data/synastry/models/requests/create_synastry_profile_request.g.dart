@@ -18,10 +18,6 @@ _CreateSynastryProfileRequest _$CreateSynastryProfileRequestFromJson(
   longitude: (json['longitude'] as num).toDouble(),
   gender: $enumDecode(_$SynastryProfileGenderEnumMap, json['gender']),
   astrologyMode: $enumDecode(_$AstrologyModeEnumMap, json['astrologyMode']),
-  sexualOrientation: $enumDecodeNullable(
-    _$SynastryProfileOrientationEnumMap,
-    json['sexualOrientation'],
-  ),
 );
 
 Map<String, dynamic> _$CreateSynastryProfileRequestToJson(
@@ -36,8 +32,6 @@ Map<String, dynamic> _$CreateSynastryProfileRequestToJson(
   'longitude': instance.longitude,
   'gender': _$SynastryProfileGenderEnumMap[instance.gender]!,
   'astrologyMode': _$AstrologyModeEnumMap[instance.astrologyMode]!,
-  'sexualOrientation':
-      ?_$SynastryProfileOrientationEnumMap[instance.sexualOrientation],
 };
 
 const _$SynastryProfileGenderEnumMap = {
@@ -49,13 +43,4 @@ const _$SynastryProfileGenderEnumMap = {
 const _$AstrologyModeEnumMap = {
   AstrologyMode.western: 'western',
   AstrologyMode.vedic: 'vedic',
-};
-
-const _$SynastryProfileOrientationEnumMap = {
-  SynastryProfileOrientation.gay: 'gay',
-  SynastryProfileOrientation.lesbian: 'lesbian',
-  SynastryProfileOrientation.bisexual: 'bisexual',
-  SynastryProfileOrientation.pansexual: 'pansexual',
-  SynastryProfileOrientation.asexual: 'asexual',
-  SynastryProfileOrientation.other: 'other',
 };

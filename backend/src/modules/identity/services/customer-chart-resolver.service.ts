@@ -59,11 +59,6 @@ export class CustomerChartResolverService {
   ): Promise<CustomerChartRef> {
     assertExactlyOneOwner(userId, undefined);
 
-    // NB: `sexualOrientation` is intentionally NOT forwarded to core-vedic —
-    // the partner API only accepts it when `gender === 'other'`, and our
-    // onboarding enum (heterosexual/homosexual/queer/…) has no lossless
-    // mapping onto its accepted set (gay/lesbian/bisexual/…). It is still
-    // persisted locally on the User row. See the onboarding checkpoint contract.
     const customerId = await this.vedic.findOrCreateCustomer({
       name: birth.name,
       gender: birth.gender,

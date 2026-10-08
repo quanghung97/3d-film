@@ -1,4 +1,4 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger';
 import { SynastryProfile } from '../entities/synastry-profile.entity';
 import { SynastryAstrologyMode, SynastryProfileStatus } from '../enums';
 
@@ -31,9 +31,6 @@ export class SynastryProfileDto {
   @ApiProperty()
   gender!: string;
 
-  @ApiPropertyOptional()
-  sexualOrientation?: string;
-
   @ApiProperty({
     enum: SynastryProfileStatus,
     description: 'Persisted profile lifecycle; clients reject unknown values.',
@@ -57,7 +54,6 @@ export class SynastryProfileDto {
     d.latitude = p.latitude!;
     d.longitude = p.longitude!;
     d.gender = p.gender;
-    d.sexualOrientation = p.sexualOrientation;
     d.status = p.status;
     d.astrologyMode = p.astrologyMode;
     d.createdAt = p.createdAt;

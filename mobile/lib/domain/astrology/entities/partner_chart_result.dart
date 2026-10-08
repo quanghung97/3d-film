@@ -91,7 +91,6 @@ final class PartnerChartBirthInfo {
     this.longitude,
     this.timezone,
     this.gender,
-    this.sexualOrientation,
   });
 
   final String? date;
@@ -101,7 +100,6 @@ final class PartnerChartBirthInfo {
   final double? longitude;
   final String? timezone;
   final SynastryProfileGender? gender;
-  final SynastryProfileOrientation? sexualOrientation;
 }
 
 /// Shared planetary position fields used by both chart systems.

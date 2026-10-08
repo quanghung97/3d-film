@@ -41,8 +41,6 @@ abstract class UserEntity with _$UserEntity {
     // -------------------------------------------------------------------------
     Gender? gender,
 
-    SexualOrientation? sexualOrientation,
-
     DateTime? birthDate,
 
     /// Partial birthplace city from the canonical server snapshot.
@@ -115,9 +113,7 @@ abstract class UserEntity with _$UserEntity {
 
 extension UserEntityDefaults on UserEntity {
   bool get isCompleteProfileStep =>
-      name?.trim().isNotEmpty == true &&
-      gender != null &&
-      sexualOrientation != null;
+      name?.trim().isNotEmpty == true && gender != null;
 
   bool get isCompleteBirthDateStep => birthDate != null;
 

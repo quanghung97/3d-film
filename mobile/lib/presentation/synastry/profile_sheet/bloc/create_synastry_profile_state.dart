@@ -6,7 +6,6 @@ abstract class CreateSynastryProfileState with _$CreateSynastryProfileState {
     @Default('') String name,
     @Default('') String birthCityQuery,
     SynastryProfileGender? gender,
-    SynastryProfileOrientation? orientation,
     BirthPlaceEntity? birthPlace,
     DateTime? birthDate,
     TimeOfDay? birthTime,
@@ -45,9 +44,6 @@ extension CreateSynastryProfileStateX on CreateSynastryProfileState {
       latitude: place.latitude,
       longitude: place.longitude,
       gender: selectedGender!,
-      sexualOrientation: selectedGender == SynastryProfileGender.other
-          ? orientation
-          : null,
       astrologyMode: mode,
     );
   }

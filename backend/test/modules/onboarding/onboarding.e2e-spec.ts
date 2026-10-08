@@ -24,7 +24,6 @@ const checkpointBodies = {
     checkpoint: 'profile',
     name: 'Alice',
     gender: 'female',
-    sexual_orientation: 'heterosexual',
   },
   birthDate: { checkpoint: 'birthDate', birth_date: '1990-01-01' },
   birthPlace: {
@@ -78,6 +77,7 @@ describe('Onboarding (e2e)', () => {
       success: true,
       data: { next_required_checkpoint: 'birthDate' },
     });
+    expect(profile.body.data).not.toHaveProperty('sexual_orientation');
     await submitCheckpoint(authToken, checkpointBodies.birthDate);
     await submitCheckpoint(authToken, checkpointBodies.birthPlace);
     await submitCheckpoint(authToken, {
@@ -187,6 +187,49 @@ describe('Onboarding (e2e)', () => {
       .expect(400);
   });
 
+  it('PATCH /api/v1/onboarding still requires gender', async () => {
+    await request(app.getHttpServer())
+      .patch('/api/v1/onboarding')
+      .set('Authorization', 'Bearer ' + token)
+      .send({ checkpoint: 'profile', name: 'Alice' })
+      .expect(400);
+  });
+
+  it('PATCH /api/v1/onboarding rejects removed orientation input', async () => {
+    await request(app.getHttpServer())
+      .patch('/api/v1/onboarding')
+      .set('Authorization', 'Bearer ' + token)
+      .send({ ...checkpointBodies.profile, sexual_orientation: 'queer' })
+      .expect(400);
+  });
+
+  it('PATCH /api/v1/onboarding hydrates a bundled consent payload without orientation', async () => {
+    const id = await createUser(orm.em.fork(), 'bundled-consent');
+    const session = await seedAuthSession(app, orm.em.fork(), {
+      userId: id,
+      email: `e2e-onboarding-bundled-consent-${STAMP}@example.com`,
+      label: 'e2e-onboarding-bundled-consent',
+    });
+    const res = await submitCheckpoint(session.token, {
+      ...checkpointBodies.profile,
+      ...checkpointBodies.birthDate,
+      ...checkpointBodies.birthPlace,
+      birth_time_knowledge: 'unknown',
+      ...checkpointBodies.preferences,
+      ...checkpointBodies.readingLength,
+      ...checkpointBodies.consent,
+    });
+
+    expect(res.body.data.user).toMatchObject({
+      name: 'Alice',
+      gender: 'female',
+      has_completed_onboarding: true,
+      next_required_checkpoint: null,
+      access_mode: 'journal',
+    });
+    expect(res.body.data.user).not.toHaveProperty('sexual_orientation');
+  });
+
   it('PATCH /api/v1/onboarding completes the known-time checkpoint flow and issues a full session', async () => {
     const res = await completeOnboarding(token, true);
 
@@ -200,6 +243,7 @@ describe('Onboarding (e2e)', () => {
         birth_minute: 30,
       },
     });
+    expect(res.body.data.user).not.toHaveProperty('sexual_orientation');
     expect(identityMock.bootstrap).toHaveBeenCalledWith(
       userId,
       expect.objectContaining({ birthDate: '1990-01-01', birthCity: 'Hanoi' }),

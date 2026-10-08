@@ -1,10 +1,11 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:lifelight/app/di/injection.dart';
+import 'package:lifelight/app/router/go_router_refresh_stream.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
@@ -32,9 +33,10 @@ import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboardin
 import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
 import 'package:lifelight/presentation/onboarding/onboarding_screen.dart';
 import 'package:lifelight/presentation/aha_moment/keys/aha_moment_key.dart';
+import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
 
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
     'submits an unknown exact-time picker choice only on Continue and reaches interests',
@@ -294,16 +296,43 @@ void main() {
         const NoopAnalyticsService(),
       );
       const birthPlaceRepository = _FakeBirthPlaceRepository([hanoi]);
-      await sl.reset();
-      sl.registerFactory<OnboardingBloc>(() => onboardingBloc);
-      sl.registerFactory<AddressSearchBloc>(
-        () => AddressSearchBloc(birthPlaceRepository),
+      final router = GoRouter(
+        navigatorKey: rootNavigatorKey,
+        initialLocation: Routes.onboarding,
+        refreshListenable: GoRouterRefreshStream(authBloc.stream),
+        redirect: (_, state) =>
+            authBloc.state.isAuthenticated &&
+                state.uri.path == Routes.onboarding
+            ? Routes.home
+            : null,
+        routes: [
+          GoRoute(
+            path: Routes.onboarding,
+            builder: (_, _) => MultiBlocProvider(
+              providers: [
+                BlocProvider<OnboardingBloc>.value(value: onboardingBloc),
+                BlocProvider<AddressSearchBloc>(
+                  create: (_) => AddressSearchBloc(birthPlaceRepository),
+                ),
+              ],
+              child: const OnboardingScreen(),
+            ),
+          ),
+          // The journey ends at authentication; Home's unrelated repositories
+          // are outside this onboarding fixture.
+          GoRoute(
+            path: Routes.home,
+            builder: (_, _) => const Scaffold(body: SizedBox.shrink()),
+          ),
+          GoRoute(
+            path: Routes.ahaMoment,
+            builder: (_, _) => const AhaMomentScreen(),
+          ),
+        ],
       );
-      final router = buildAppRouter(authBloc);
       addTearDown(() async {
         router.dispose();
         await onboardingBloc.close();
-        await sl.reset();
         await authBloc.close();
       });
 
@@ -316,8 +345,39 @@ void main() {
 
       await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
       await tester.tap(find.byKey(OnboardingKey.genderOption('female')));
-      await tester.tap(find.byKey(OnboardingKey.orientationOption('queer')));
       await tester.pump();
+      expect(
+        tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
+        isNotNull,
+        reason: 'Name and gender are the complete profile input',
+      );
+      if (const bool.fromEnvironment('CAPTURE_ORIENTATION_UI')) {
+        FocusScope.of(
+          tester.element(find.byKey(OnboardingKey.nameField)),
+        ).unfocus();
+        await tester.pumpAndSettle();
+        final viewport = MediaQuery.sizeOf(
+          tester.element(find.byKey(OnboardingKey.profileCard)),
+        );
+        final timestamp = DateTime.now()
+            .toUtc()
+            .toIso8601String()
+            .substring(0, 19)
+            .replaceAll('-', '')
+            .replaceAll(':', '')
+            .replaceAll('T', '-');
+        final titleRect = tester.getRect(find.byKey(OnboardingKey.title));
+        final cardRect = tester.getRect(find.byKey(OnboardingKey.profileCard));
+        expect(
+          cardRect.top - titleRect.bottom,
+          greaterThan(60),
+          reason:
+              'The compact card is centered in the body rather than stuck under the title',
+        );
+        await binding.takeScreenshot(
+          'onboarding-profile--after-centered-name-gender--${viewport.width.round()}x${viewport.height.round()}--en--western--$timestamp',
+        );
+      }
       await _continue(tester);
       expect(find.byKey(OnboardingKey.birthDateCard), findsOneWidget);
 
@@ -345,6 +405,38 @@ void main() {
       await tester.pump();
       await _continue(tester);
       expect(find.byKey(OnboardingKey.birthTimePickerCard), findsOneWidget);
+      final hourWheel = tester.widget<CupertinoPicker>(
+        find.byKey(OnboardingKey.birthTimePickerHourWheel),
+      );
+      expect(
+        (hourWheel.childDelegate as ListWheelChildBuilderDelegate).childCount,
+        24,
+      );
+      expect(find.byKey(OnboardingKey.birthTimePickerAmOption), findsNothing);
+      expect(find.byKey(OnboardingKey.birthTimePickerPmOption), findsNothing);
+      final selectedHour = tester.widget<Text>(
+        find.byKey(OnboardingKey.birthTimePickerHourValue),
+      );
+      expect(
+        int.parse(selectedHour.data!),
+        onboardingBloc.state.birthTime!.hour,
+      );
+      if (const bool.fromEnvironment('CAPTURE_TIME_UI')) {
+        await tester.pumpAndSettle();
+        final viewport = MediaQuery.sizeOf(
+          tester.element(find.byKey(OnboardingKey.birthTimePickerCard)),
+        );
+        final timestamp = DateTime.now()
+            .toUtc()
+            .toIso8601String()
+            .substring(0, 19)
+            .replaceAll('-', '')
+            .replaceAll(':', '')
+            .replaceAll('T', '-');
+        await binding.takeScreenshot(
+          'onboarding-birth-time--after-24h-wheel--${viewport.width.round()}x${viewport.height.round()}--en--western--$timestamp',
+        );
+      }
 
       await _continue(tester);
       expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
@@ -489,7 +581,6 @@ UserEntity _incompleteUser({
     language: 'en',
     name: name ?? (isProfile ? null : 'Linh'),
     gender: isProfile ? null : Gender.female,
-    sexualOrientation: isProfile ? null : SexualOrientation.queer,
     profileSubmittedAt: isProfile ? null : DateTime.utc(2026, 9, 14),
     birthDate: birthDate,
     birthCity: birthCity,

@@ -49,6 +49,18 @@
   "@homeTransitOrbitLabel": {
     "description": "Accessibility label for the Home transit orbit; swiping up or down moves between transits"
   },
+  "homeTransitOrbitTimingPast": "Past",
+  "@homeTransitOrbitTimingPast": {
+    "description": "Badge beside the date or upper-item title on the transit orbit when its entity timing is just_happened"
+  },
+  "homeTransitOrbitTimingOngoing": "Ongoing",
+  "@homeTransitOrbitTimingOngoing": {
+    "description": "Badge beside the date or upper-item title on the transit orbit when its entity timing is ongoing"
+  },
+  "homeTransitOrbitTimingFuture": "Future",
+  "@homeTransitOrbitTimingFuture": {
+    "description": "Badge beside the date or upper-item title on the transit orbit when its entity timing is future"
+  },
   "homeTransitOrbitViewDetail": "View detail",
   "@homeTransitOrbitViewDetail": {
     "description": "Underlined link under the focused transit on the Home orbit that opens its detail"
@@ -1580,14 +1592,6 @@
   "onboardingGenderMale": "Male",
   "onboardingGenderOther": "Other",
   "onboardingGenderPreferNotToSay": "Prefer not to say",
-  "onboardingSexualOrientation": "Sexual Orientation *",
-  "onboardingOrientationHeterosexuality": "Heterosexuality",
-  "onboardingOrientationHomosexuality": "Homosexuality",
-  "onboardingOrientationBisexuality": "Bisexuality",
-  "onboardingOrientationQueer": "Queer",
-  "onboardingOrientationOther": "Other",
-  "onboardingOrientationAsexuality": "Asexuality",
-  "onboardingOrientationPreferNotToSay": "Prefer not to say",
   "onboardingContinue": "Continue",
   "onboardingCompleteFailed": "We couldn't complete your profile. Please check your connection and try again.",
   "onboardingConsentTitle": "Before we begin",

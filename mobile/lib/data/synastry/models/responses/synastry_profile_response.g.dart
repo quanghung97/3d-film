@@ -20,10 +20,6 @@ _SynastryProfileResponse _$SynastryProfileResponseFromJson(
   gender: $enumDecode(_$SynastryProfileGenderEnumMap, json['gender']),
   status: $enumDecode(_$SynastryProfileStatusEnumMap, json['status']),
   createdAt: DateTime.parse(json['createdAt'] as String),
-  sexualOrientation: $enumDecodeNullable(
-    _$SynastryProfileOrientationEnumMap,
-    json['sexualOrientation'],
-  ),
   astrologyMode: $enumDecodeNullable(
     _$AstrologyModeEnumMap,
     json['astrologyMode'],
@@ -44,8 +40,6 @@ Map<String, dynamic> _$SynastryProfileResponseToJson(
   'gender': _$SynastryProfileGenderEnumMap[instance.gender]!,
   'status': _$SynastryProfileStatusEnumMap[instance.status]!,
   'createdAt': instance.createdAt.toIso8601String(),
-  'sexualOrientation':
-      _$SynastryProfileOrientationEnumMap[instance.sexualOrientation],
   'astrologyMode': _$AstrologyModeEnumMap[instance.astrologyMode],
 };
 
@@ -59,15 +53,6 @@ const _$SynastryProfileStatusEnumMap = {
   SynastryProfileStatus.draft: 'draft',
   SynastryProfileStatus.active: 'active',
   SynastryProfileStatus.locked: 'locked',
-};
-
-const _$SynastryProfileOrientationEnumMap = {
-  SynastryProfileOrientation.gay: 'gay',
-  SynastryProfileOrientation.lesbian: 'lesbian',
-  SynastryProfileOrientation.bisexual: 'bisexual',
-  SynastryProfileOrientation.pansexual: 'pansexual',
-  SynastryProfileOrientation.asexual: 'asexual',
-  SynastryProfileOrientation.other: 'other',
 };
 
 const _$AstrologyModeEnumMap = {

@@ -193,8 +193,6 @@ Future<void> _submitProfile(OnboardingBloc bloc) async {
   await _settle();
   bloc.add(const OnboardingEvent.genderChanged(Gender.female));
   await _settle();
-  bloc.add(const OnboardingEvent.orientationChanged(SexualOrientation.queer));
-  await _settle();
   bloc.add(const OnboardingEvent.continueRequested());
   await _settle();
 }
@@ -214,7 +212,6 @@ UserEntity _user({
   language: 'vi',
   name: 'Linh',
   gender: Gender.female,
-  sexualOrientation: SexualOrientation.queer,
   profileSubmittedAt: DateTime.utc(2026, 9, 11),
   birthDate: DateTime.utc(1990),
   birthCity: 'Hanoi',

@@ -146,8 +146,8 @@ abstract final class HomeKey {
   static ValueKey<String> transitOrbitPlanet(String planet) =>
       ValueKey<String>('home.transitOrbitPlanet.$planet');
 
-  /// One orbit section, addressed by its stable section id; tapping a
-  /// neighbouring section brings it into focus.
+  /// One orbit section, addressed by its stable section id; tapping opens
+  /// its detail directly.
   static ValueKey<String> transitOrbitSection(String id) =>
       ValueKey<String>('home.transitOrbitSection.$id');
 
@@ -162,6 +162,13 @@ abstract final class HomeKey {
   /// A section's headline.
   static ValueKey<String> transitOrbitSectionTitle(String id) =>
       ValueKey<String>('home.transitOrbitSectionTitle.$id');
+
+  /// A section's localized timing badge beside its date or previous title.
+  static ValueKey<String> transitOrbitSectionTiming(String id) =>
+      ValueKey<String>('home.transitOrbitSectionTiming.$id');
+
+  static ValueKey<String> transitOrbitSectionTimingBackground(String id) =>
+      ValueKey<String>('home.transitOrbitSectionTimingBackground.$id');
 
   /// A section's reading, hidden in the compact previous-section slot.
   static ValueKey<String> transitOrbitSectionDescription(String id) =>
@@ -179,6 +186,11 @@ abstract final class HomeKey {
   static const transitOrbitDetail = ValueKey<String>('home.transitOrbitDetail');
   static const transitOrbitDetailBack = ValueKey<String>(
     'home.transitOrbitDetailBack',
+  );
+
+  /// The detail dismiss control's chevron orientation.
+  static const transitOrbitDetailChevron = ValueKey<String>(
+    'home.transitOrbitDetailChevron',
   );
 
   /// The "Period" tag in the detail's top bar.

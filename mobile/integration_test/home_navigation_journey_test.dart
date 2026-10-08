@@ -134,6 +134,74 @@ void main() {
     },
   );
 
+  testWidgets('shows timing badges and opens any orbit item directly', (
+    tester,
+  ) async {
+    final sections = UpcomingTransitFixtures.transits.take(3).toList();
+    final repository = FakeTransitRepository()
+      ..upcoming = [
+        sections[0].copyWith(timing: UpcomingTransitTiming.justHappened),
+        sections[1].copyWith(timing: UpcomingTransitTiming.ongoing),
+        sections[2].copyWith(timing: UpcomingTransitTiming.future),
+      ];
+    await tester.pumpWidget(
+      _harness(transitRepository: repository, locale: const Locale('vi')),
+    );
+    await tester.pumpAndSettle();
+
+    const labels = ['Đã xảy ra', 'Đang xảy ra', 'Tương lai'];
+    for (final (index, section) in sections.indexed) {
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(HomeKey.transitOrbitSectionTiming(section.id)),
+            )
+            .data,
+        labels[index],
+      );
+      final badge = tester.getRect(
+        find.byKey(HomeKey.transitOrbitSectionTiming(section.id)),
+      );
+      final anchor = tester.getRect(
+        find.byKey(
+          index == 0
+              ? HomeKey.transitOrbitSectionTitle(section.id)
+              : HomeKey.transitOrbitSectionMonth(section.id),
+        ),
+      );
+      expect(badge.left, greaterThan(anchor.right));
+      expect(badge.top, lessThan(anchor.bottom));
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(HomeKey.transitOrbitSectionTiming(section.id)),
+            )
+            .maxLines,
+        1,
+      );
+      await tester.tap(find.byKey(HomeKey.transitOrbitSection(section.id)));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<Text>(find.byKey(HomeKey.transitOrbitDetailTitle)).data,
+        section.title,
+      );
+      expect(
+        tester
+            .widget<RotatedBox>(find.byKey(HomeKey.transitOrbitDetailChevron))
+            .quarterTurns,
+        3,
+      );
+      await tester.tap(find.byKey(HomeKey.transitOrbitDetailBack));
+      await tester.pumpAndSettle();
+      expect(find.byKey(HomeKey.transitOrbitDetail), findsNothing);
+      expect(
+        find.byKey(HomeKey.transitOrbitViewDetail(sections[1].id)),
+        findsOneWidget,
+      );
+    }
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('changes Home upcoming content from English to Vietnamese', (
     tester,
   ) async {

@@ -7,7 +7,6 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/app_router.dart';
-import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart';
 import 'package:lifelight/common/widgets/keys/app_loading_key.dart';
 import 'package:lifelight/common/widgets/keys/app_segmented_progress_key.dart';
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
@@ -130,7 +129,6 @@ void main() {
         language: 'en',
         name: 'Linh',
         gender: Gender.female,
-        sexualOrientation: SexualOrientation.queer,
       );
       final resumedUser = user.copyWith(
         profileSubmittedAt: DateTime.utc(2026, 9, 14),
@@ -173,7 +171,6 @@ void main() {
         language: 'en',
         name: 'Linh',
         gender: Gender.female,
-        sexualOrientation: SexualOrientation.queer,
         profileSubmittedAt: DateTime.utc(2026, 9, 14),
         birthDate: DateTime.utc(1996, 7, 17),
         birthCity: 'Hanoi',
@@ -209,7 +206,6 @@ void main() {
       language: 'en',
       name: 'Linh',
       gender: Gender.female,
-      sexualOrientation: SexualOrientation.queer,
       profileSubmittedAt: DateTime.utc(2026, 9, 14),
       birthCity: 'Hanoi',
       birthTimezone: 'Asia/Ho_Chi_Minh',
@@ -309,217 +305,87 @@ void main() {
     expect(authBloc.state, isA<AuthOnboardingRequired>());
   });
 
-  testWidgets('renders the profile step and updates selected options', (
+  testWidgets('name and any gender enable Continue without orientation', (
     tester,
   ) async {
-    final onboardingBloc = _newOnboardingBloc(_FakeOnboardingRepository());
-    addTearDown(onboardingBloc.close);
-    await tester.pumpWidget(_harness(onboardingBloc: onboardingBloc));
+    final repository = _FakeOnboardingRepository();
+    final bloc = _newOnboardingBloc(repository);
+    addTearDown(bloc.close);
+    await tester.pumpWidget(_harness(onboardingBloc: bloc));
     await tester.pumpAndSettle();
     await _skipCarousel(tester);
 
-    expect(find.byKey(OnboardingKey.screen), findsOneWidget);
-    expect(
-      tester.widget<Text>(find.byKey(OnboardingKey.title)).data,
-      'Tell us about yourself',
-    );
-    expect(
-      tester.widget<Text>(find.byKey(OnboardingKey.stepLabel)).data,
-      'Step 1 of ${AppConstants.onboardingTotalSteps}',
-    );
-    expect(find.byKey(OnboardingKey.profileCard), findsOneWidget);
-    expect(find.byKey(OnboardingKey.nameField), findsOneWidget);
-    expect(find.byKey(OnboardingKey.continueButton), findsOneWidget);
+    await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
+    await tester.pump();
     expect(
       tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
       isNull,
     );
-
-    final male = find.byKey(OnboardingKey.genderOption('male'));
-    final female = find.byKey(OnboardingKey.genderOption('female'));
-    final heterosexual = find.byKey(
-      OnboardingKey.orientationOption('heterosexual'),
-    );
-    final homosexual = find.byKey(
-      OnboardingKey.orientationOption('homosexual'),
-    );
-    final preferNotToSayGender = find.byKey(
-      OnboardingKey.genderOption('prefer_not_to_say'),
-    );
-    final genderOptions = [
-      male,
-      female,
-      find.byKey(OnboardingKey.genderOption('other')),
-      preferNotToSayGender,
-    ];
-    for (final option in [
-      ...genderOptions,
-      heterosexual,
-      homosexual,
-      find.byKey(OnboardingKey.orientationOption('bisexual')),
-      find.byKey(OnboardingKey.orientationOption('queer')),
-      find.byKey(OnboardingKey.orientationOption('other')),
-      find.byKey(OnboardingKey.orientationOption('prefer_not_to_say')),
-    ]) {
-      expect(option, findsOneWidget);
-    }
-    expect(tester.widget<InkWell>(male).onTap, isNotNull);
-    expect(
-      tester
-          .getSemantics(find.byKey(OnboardingKey.genderOptionSemantics('male')))
-          .flagsCollection
-          .isSelected,
-      Tristate.isFalse,
-    );
-    expect(
-      tester
-          .getSemantics(
-            find.byKey(OnboardingKey.genderOptionSemantics('female')),
-          )
-          .flagsCollection
-          .isSelected,
-      Tristate.isFalse,
-    );
-    expect(tester.widget<InkWell>(heterosexual).onTap, isNotNull);
-    expect(
-      tester
-          .getSemantics(
-            find.byKey(
-              OnboardingKey.orientationOptionSemantics('heterosexual'),
-            ),
-          )
-          .flagsCollection
-          .isSelected,
-      Tristate.isFalse,
-    );
-    expect(
-      tester
-          .getSemantics(
-            find.byKey(OnboardingKey.orientationOptionSemantics('homosexual')),
-          )
-          .flagsCollection
-          .isSelected,
-      Tristate.isFalse,
-    );
-
-    await tester.tap(female);
-    await tester.pump();
-
-    expect(onboardingBloc.state.gender, Gender.female);
-    expect(
-      tester
-          .getSemantics(
-            find.byKey(OnboardingKey.genderOptionSemantics('female')),
-          )
-          .flagsCollection
-          .isSelected,
-      Tristate.isTrue,
-    );
-    expect(
-      tester
-          .getSemantics(find.byKey(OnboardingKey.genderOptionSemantics('male')))
-          .flagsCollection
-          .isSelected,
-      Tristate.isFalse,
-    );
-
-    await tester.tap(homosexual);
-    await tester.pump();
-
-    expect(
-      onboardingBloc.state.sexualOrientation,
-      SexualOrientation.homosexual,
-    );
-    expect(
-      tester
-          .getSemantics(
-            find.byKey(OnboardingKey.orientationOptionSemantics('homosexual')),
-          )
-          .flagsCollection
-          .isSelected,
-      Tristate.isTrue,
-    );
-
-    for (final option in [
-      (
-        finder: preferNotToSayGender,
-        semantics: find.byKey(
-          OnboardingKey.genderOptionSemantics('prefer_not_to_say'),
-        ),
-        gender: Gender.preferNotToSay,
-      ),
-      (
-        finder: male,
-        semantics: find.byKey(OnboardingKey.genderOptionSemantics('male')),
-        gender: Gender.male,
-      ),
-    ]) {
-      await tester.tap(option.finder);
+    for (final gender in Gender.values) {
+      final option = find.byKey(OnboardingKey.genderOption(gender.optionKey));
+      await tester.tap(option);
       await tester.pump();
-
-      expect(onboardingBloc.state.gender, option.gender);
+      expect(bloc.state.gender, gender);
       expect(
-        tester.getSemantics(option.semantics).flagsCollection.isSelected,
-        Tristate.isTrue,
+        tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
+        isNotNull,
+      );
+      await tester.tap(option);
+      await tester.pump();
+      expect(bloc.state.gender, isNull);
+      expect(
+        tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
+        isNull,
       );
     }
-
-    for (final option in [
-      (
-        finder: find.byKey(OnboardingKey.orientationOption('bisexual')),
-        semantics: find.byKey(
-          OnboardingKey.orientationOptionSemantics('bisexual'),
-        ),
-        orientation: SexualOrientation.bisexual,
-      ),
-      (
-        finder: find.byKey(OnboardingKey.orientationOption('queer')),
-        semantics: find.byKey(
-          OnboardingKey.orientationOptionSemantics('queer'),
-        ),
-        orientation: SexualOrientation.queer,
-      ),
-      (
-        finder: find.byKey(
-          OnboardingKey.orientationOption('prefer_not_to_say'),
-        ),
-        semantics: find.byKey(
-          OnboardingKey.orientationOptionSemantics('prefer_not_to_say'),
-        ),
-        orientation: SexualOrientation.preferNotToSay,
-      ),
-      (
-        finder: heterosexual,
-        semantics: find.byKey(
-          OnboardingKey.orientationOptionSemantics('heterosexual'),
-        ),
-        orientation: SexualOrientation.heterosexual,
-      ),
-    ]) {
-      await tester.tap(option.finder);
-      await tester.pump();
-
-      expect(onboardingBloc.state.sexualOrientation, option.orientation);
-      expect(
-        tester.getSemantics(option.semantics).flagsCollection.isSelected,
-        Tristate.isTrue,
-      );
-    }
-
-    await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
-    expect(
-      tester
-          .widget<TextField>(find.byKey(OnboardingKey.nameField))
-          .controller
-          ?.text,
-      'Linh',
-    );
-    expect(onboardingBloc.state.name, 'Linh');
+    await tester.tap(find.byKey(OnboardingKey.genderOption('other')));
+    await tester.enterText(find.byKey(OnboardingKey.nameField), '   ');
     await tester.pump();
     expect(
       tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
-      isNotNull,
+      isNull,
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('profile card no longer reserves the removed section height', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+    await _skipCarousel(tester);
+    expect(
+      tester.getSize(find.byKey(OnboardingKey.profileCard)).height,
+      lessThan(400),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('renders and updates all retained gender choices', (
+    tester,
+  ) async {
+    final bloc = _newOnboardingBloc(_FakeOnboardingRepository());
+    addTearDown(bloc.close);
+    await tester.pumpWidget(_harness(onboardingBloc: bloc));
+    await tester.pumpAndSettle();
+    await _skipCarousel(tester);
+
+    for (final gender in Gender.values) {
+      final option = find.byKey(OnboardingKey.genderOption(gender.optionKey));
+      expect(option, findsOneWidget);
+      await tester.tap(option);
+      await tester.pump();
+      expect(bloc.state.gender, gender);
+      expect(
+        tester
+            .getSemantics(
+              find.byKey(OnboardingKey.genderOptionSemantics(gender.optionKey)),
+            )
+            .flagsCollection
+            .isSelected,
+        Tristate.isTrue,
+      );
+    }
     expect(tester.takeException(), isNull);
   });
 
@@ -536,7 +402,6 @@ void main() {
     await tester.tap(
       find.byKey(OnboardingKey.genderOption('prefer_not_to_say')),
     );
-    await tester.tap(find.byKey(OnboardingKey.orientationOption('queer')));
     await tester.pump();
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -557,22 +422,12 @@ void main() {
       isNotNull,
     );
     expect(onboardingBloc.state.gender, Gender.preferNotToSay);
-    expect(onboardingBloc.state.sexualOrientation, SexualOrientation.queer);
     expect(
       tester
           .getSemantics(
             find.byKey(
               OnboardingKey.genderOptionSemantics('prefer_not_to_say'),
             ),
-          )
-          .flagsCollection
-          .isSelected,
-      Tristate.isTrue,
-    );
-    expect(
-      tester
-          .getSemantics(
-            find.byKey(OnboardingKey.orientationOptionSemantics('queer')),
           )
           .flagsCollection
           .isSelected,
@@ -838,7 +693,7 @@ void main() {
       tester
           .widget<Text>(find.byKey(OnboardingKey.birthTimePickerHourValue))
           .data,
-      '04',
+      '16',
     );
     expect(
       tester
@@ -851,7 +706,21 @@ void main() {
         .read<OnboardingBloc>()
         .state;
     expect(onboardingState.birthTime, const TimeOfDay(hour: 16, minute: 0));
-    expect(onboardingState.birthTimePeriod, AppTimePickerPeriod.pm);
+    expect(find.byKey(OnboardingKey.birthTimePickerAmOption), findsNothing);
+    expect(find.byKey(OnboardingKey.birthTimePickerPmOption), findsNothing);
+    await tester.drag(
+      find.byKey(OnboardingKey.birthTimePickerHourWheel),
+      const Offset(0, -36),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .element(find.byKey(OnboardingKey.screen))
+          .read<OnboardingBloc>()
+          .state
+          .birthTime,
+      const TimeOfDay(hour: 17, minute: 0),
+    );
     expect(
       tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
       isNotNull,
@@ -994,7 +863,6 @@ void main() {
             _initialCanonicalUser.copyWith(
               name: 'Linh',
               gender: Gender.female,
-              sexualOrientation: SexualOrientation.heterosexual,
               profileSubmittedAt: DateTime.utc(2026, 9, 11),
               birthDate: DateTime.utc(1990),
               birthCity: 'Hanoi',
@@ -1434,7 +1302,6 @@ void main() {
 
       await _fillValidProfile(tester);
       final genderBeforeSubmit = onboardingBloc.state.gender;
-      final orientationBeforeSubmit = onboardingBloc.state.sexualOrientation;
       await tester.tap(find.byKey(OnboardingKey.continueButton));
       await tester.pump();
 
@@ -1443,14 +1310,9 @@ void main() {
         find.byKey(OnboardingKey.genderOption('female')),
         warnIfMissed: false,
       );
-      await tester.tap(
-        find.byKey(OnboardingKey.orientationOption('homosexual')),
-        warnIfMissed: false,
-      );
       await tester.pump();
 
       expect(onboardingBloc.state.gender, genderBeforeSubmit);
-      expect(onboardingBloc.state.sexualOrientation, orientationBeforeSubmit);
 
       onboardingRepository.complete(
         const OnboardingSubmitResult.intermediate(
@@ -1645,7 +1507,6 @@ Future<void> _skipCarousel(WidgetTester tester) async {
 Future<void> _fillValidProfile(WidgetTester tester) async {
   await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
   await tester.tap(find.byKey(OnboardingKey.genderOption('female')));
-  await tester.tap(find.byKey(OnboardingKey.orientationOption('heterosexual')));
   await tester.pump();
 }
 
@@ -1891,9 +1752,6 @@ OnboardingSubmitResult _resultFor(
           ? submission.name ?? previousUser.name
           : previousUser.name,
       gender: isProfile ? submission.gender : previousUser.gender,
-      sexualOrientation: isProfile
-          ? submission.sexualOrientation
-          : previousUser.sexualOrientation,
       birthDate: isBirthDate ? submission.birthDate : previousUser.birthDate,
       birthCity: isBirthPlace ? submission.birthCity : previousUser.birthCity,
       birthTimezone: isBirthPlace
