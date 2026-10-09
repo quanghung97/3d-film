@@ -31,9 +31,10 @@ abstract class MuhurtaRequest with _$MuhurtaRequest {
     /// Where the reader is now under `currentLongitude`, in decimal degrees.
     required double currentLongitude,
 
-    /// The reader's IANA timezone under `currentTimezone`; omitted so the
-    /// engine falls back to the birth timezone.
-    @JsonKey(includeIfNull: false) String? currentTimezone,
+    /// The reader's current IANA timezone under `currentTimezone`, e.g.
+    /// `"Asia/Ho_Chi_Minh"`; the window times come back local to it. Always
+    /// sent so the engine never silently falls back to the birth timezone.
+    required String currentTimezone,
   }) = _MuhurtaRequest;
 
   factory MuhurtaRequest.fromJson(Map<String, dynamic> json) =>

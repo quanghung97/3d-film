@@ -14,7 +14,7 @@ _MuhurtaRequest _$MuhurtaRequestFromJson(Map<String, dynamic> json) =>
       language: json['language'] as String,
       currentLatitude: (json['currentLatitude'] as num).toDouble(),
       currentLongitude: (json['currentLongitude'] as num).toDouble(),
-      currentTimezone: json['currentTimezone'] as String?,
+      currentTimezone: json['currentTimezone'] as String,
     );
 
 Map<String, dynamic> _$MuhurtaRequestToJson(_MuhurtaRequest instance) =>
@@ -25,7 +25,7 @@ Map<String, dynamic> _$MuhurtaRequestToJson(_MuhurtaRequest instance) =>
       'language': instance.language,
       'currentLatitude': instance.currentLatitude,
       'currentLongitude': instance.currentLongitude,
-      'currentTimezone': ?instance.currentTimezone,
+      'currentTimezone': instance.currentTimezone,
     };
 
 const _$MuhurtaPurposeEnumMap = {

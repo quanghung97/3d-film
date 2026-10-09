@@ -69,6 +69,10 @@ void main() {
     );
     // With no day picked the Calendar shows the real today.
     expect(harness.calendarRepository.calls.single.day, _today());
+    expect(
+      harness.calendarRepository.calls.single.timezone,
+      'Asia/Ho_Chi_Minh',
+    );
     final id = _todayId(MuhurtaPurpose.contract);
     expect(find.byKey(CalendarKey.timeWindow(id)), findsOneWidget);
     expect(

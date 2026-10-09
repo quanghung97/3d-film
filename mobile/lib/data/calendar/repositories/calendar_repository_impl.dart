@@ -25,6 +25,7 @@ class CalendarRepositoryImpl implements ICalendarRepository {
     required AstrologyMode mode,
     required double latitude,
     required double longitude,
+    required String timezone,
   }) => guardFailure(() async {
     final response = await _api.getMuhurta(
       MuhurtaRequest(
@@ -34,6 +35,7 @@ class CalendarRepositoryImpl implements ICalendarRepository {
         language: _language.languageCode,
         currentLatitude: latitude,
         currentLongitude: longitude,
+        currentTimezone: timezone,
       ),
     );
     return response.requireData().toEntities(day);

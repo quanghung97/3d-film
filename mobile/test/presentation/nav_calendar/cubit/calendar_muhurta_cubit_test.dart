@@ -13,6 +13,8 @@ const _user = UserEntity(
   hasCompletedOnboarding: true,
   language: 'en',
   mode: AstrologyMode.western,
+  timezone: 'Asia/Tokyo',
+  birthTimezone: 'Asia/Ho_Chi_Minh',
   birthLatitude: 18.66,
   birthLongitude: 105.8,
 );
@@ -43,7 +45,40 @@ void main() {
       mode: AstrologyMode.western,
       latitude: 21.0,
       longitude: 105.8,
+      timezone: 'Asia/Tokyo',
     ));
+  });
+
+  test('falls back to the birth timezone when the account has none', () async {
+    final repository = FakeCalendarRepository();
+    final cubit = CalendarMuhurtaCubit(
+      repository,
+      FakeLocationManager(testCoordinate()),
+    );
+    addTearDown(cubit.close);
+
+    cubit.show(day: day, user: _user.copyWith(timezone: null));
+    await settle();
+
+    expect(repository.calls.single.timezone, 'Asia/Ho_Chi_Minh');
+  });
+
+  test('without any timezone nothing is read and the chip says why', () async {
+    final repository = FakeCalendarRepository();
+    final cubit = CalendarMuhurtaCubit(
+      repository,
+      FakeLocationManager(testCoordinate()),
+    );
+    addTearDown(cubit.close);
+
+    cubit.show(
+      day: day,
+      user: _user.copyWith(timezone: null, birthTimezone: null),
+    );
+    await settle();
+
+    expect(repository.calls, isEmpty);
+    expect(cubit.state.selectedFailure, CalendarMuhurtaFailure.noLocation);
   });
 
   test(

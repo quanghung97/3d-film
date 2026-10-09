@@ -11,7 +11,8 @@ import 'package:lifelight/domain/location/i_location_manager.dart';
 
 /// Why a purpose's windows could not be shown.
 enum CalendarMuhurtaFailure {
-  /// Neither the device nor the reader's birthplace gave a position.
+  /// Neither the device nor the reader's birthplace gave a position, or the
+  /// reader has no known timezone.
   noLocation,
 
   /// The read itself failed.
@@ -145,7 +146,8 @@ class CalendarMuhurtaCubit extends Cubit<CalendarMuhurtaState> {
     CalendarMuhurtaFailure? failure;
     List<CalendarTimeWindow>? windows;
     final place = await _placeFor(user);
-    if (place == null) {
+    final timezone = _timezoneFor(user);
+    if (place == null || timezone == null) {
       failure = CalendarMuhurtaFailure.noLocation;
     } else {
       try {
@@ -155,6 +157,7 @@ class CalendarMuhurtaCubit extends Cubit<CalendarMuhurtaState> {
           mode: user.astrologyMode,
           latitude: place.latitude,
           longitude: place.longitude,
+          timezone: timezone,
         );
       } on AppFailure catch (e) {
         if (!e.isCancelled) appTalker.error(e.toString());
@@ -168,6 +171,15 @@ class CalendarMuhurtaCubit extends Cubit<CalendarMuhurtaState> {
           ? state.copyWith(windows: {...state.windows, purpose: windows})
           : state.copyWith(failures: {...state.failures, purpose: failure!}),
     );
+  }
+
+  /// The zone the reader lives in now, synced from the device into the
+  /// account, else their birthplace's.
+  String? _timezoneFor(UserEntity user) {
+    for (final zone in [user.timezone, user.birthTimezone]) {
+      if (zone != null && zone.trim().isNotEmpty) return zone;
+    }
+    return null;
   }
 
   /// Where the reader is now, else their birthplace; read once per day.

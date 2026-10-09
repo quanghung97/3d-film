@@ -24,9 +24,10 @@ mixin _$MuhurtaRequest {
  String get language;/// Where the reader is now, not their birthplace, under
 /// `currentLatitude`, in decimal degrees. Required by the engine.
  double get currentLatitude;/// Where the reader is now under `currentLongitude`, in decimal degrees.
- double get currentLongitude;/// The reader's IANA timezone under `currentTimezone`; omitted so the
-/// engine falls back to the birth timezone.
-@JsonKey(includeIfNull: false) String? get currentTimezone;
+ double get currentLongitude;/// The reader's current IANA timezone under `currentTimezone`, e.g.
+/// `"Asia/Ho_Chi_Minh"`; the window times come back local to it. Always
+/// sent so the engine never silently falls back to the birth timezone.
+ String get currentTimezone;
 /// Create a copy of MuhurtaRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -64,7 +65,7 @@ abstract mixin class $MuhurtaRequestCopyWith<$Res>  {
   factory $MuhurtaRequestCopyWith(MuhurtaRequest value, $Res Function(MuhurtaRequest) _then) = _$MuhurtaRequestCopyWithImpl;
 @useResult
 $Res call({
- String date, MuhurtaPurpose purpose, AstrologyMode mode, String language, double currentLatitude, double currentLongitude,@JsonKey(includeIfNull: false) String? currentTimezone
+ String date, MuhurtaPurpose purpose, AstrologyMode mode, String language, double currentLatitude, double currentLongitude, String currentTimezone
 });
 
 
@@ -81,7 +82,7 @@ class _$MuhurtaRequestCopyWithImpl<$Res>
 
 /// Create a copy of MuhurtaRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? date = null,Object? purpose = null,Object? mode = null,Object? language = null,Object? currentLatitude = null,Object? currentLongitude = null,Object? currentTimezone = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? date = null,Object? purpose = null,Object? mode = null,Object? language = null,Object? currentLatitude = null,Object? currentLongitude = null,Object? currentTimezone = null,}) {
   return _then(MuhurtaRequest(
 date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
 as String,purpose: null == purpose ? _self.purpose : purpose // ignore: cast_nullable_to_non_nullable
@@ -89,8 +90,8 @@ as MuhurtaPurpose,mode: null == mode ? _self.mode : mode // ignore: cast_nullabl
 as AstrologyMode,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
 as String,currentLatitude: null == currentLatitude ? _self.currentLatitude : currentLatitude // ignore: cast_nullable_to_non_nullable
 as double,currentLongitude: null == currentLongitude ? _self.currentLongitude : currentLongitude // ignore: cast_nullable_to_non_nullable
-as double,currentTimezone: freezed == currentTimezone ? _self.currentTimezone : currentTimezone // ignore: cast_nullable_to_non_nullable
-as String?,
+as double,currentTimezone: null == currentTimezone ? _self.currentTimezone : currentTimezone // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 
@@ -175,7 +176,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String date,  MuhurtaPurpose purpose,  AstrologyMode mode,  String language,  double currentLatitude,  double currentLongitude, @JsonKey(includeIfNull: false)  String? currentTimezone)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String date,  MuhurtaPurpose purpose,  AstrologyMode mode,  String language,  double currentLatitude,  double currentLongitude,  String currentTimezone)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MuhurtaRequest() when $default != null:
 return $default(_that.date,_that.purpose,_that.mode,_that.language,_that.currentLatitude,_that.currentLongitude,_that.currentTimezone);case _:
@@ -196,7 +197,7 @@ return $default(_that.date,_that.purpose,_that.mode,_that.language,_that.current
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String date,  MuhurtaPurpose purpose,  AstrologyMode mode,  String language,  double currentLatitude,  double currentLongitude, @JsonKey(includeIfNull: false)  String? currentTimezone)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String date,  MuhurtaPurpose purpose,  AstrologyMode mode,  String language,  double currentLatitude,  double currentLongitude,  String currentTimezone)  $default,) {final _that = this;
 switch (_that) {
 case _MuhurtaRequest():
 return $default(_that.date,_that.purpose,_that.mode,_that.language,_that.currentLatitude,_that.currentLongitude,_that.currentTimezone);case _:
@@ -216,7 +217,7 @@ return $default(_that.date,_that.purpose,_that.mode,_that.language,_that.current
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String date,  MuhurtaPurpose purpose,  AstrologyMode mode,  String language,  double currentLatitude,  double currentLongitude, @JsonKey(includeIfNull: false)  String? currentTimezone)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String date,  MuhurtaPurpose purpose,  AstrologyMode mode,  String language,  double currentLatitude,  double currentLongitude,  String currentTimezone)?  $default,) {final _that = this;
 switch (_that) {
 case _MuhurtaRequest() when $default != null:
 return $default(_that.date,_that.purpose,_that.mode,_that.language,_that.currentLatitude,_that.currentLongitude,_that.currentTimezone);case _:
@@ -231,7 +232,7 @@ return $default(_that.date,_that.purpose,_that.mode,_that.language,_that.current
 @JsonSerializable()
 
 class _MuhurtaRequest implements MuhurtaRequest {
-  const _MuhurtaRequest({required this.date, required this.purpose, required this.mode, required this.language, required this.currentLatitude, required this.currentLongitude, @JsonKey(includeIfNull: false) this.currentTimezone});
+  const _MuhurtaRequest({required this.date, required this.purpose, required this.mode, required this.language, required this.currentLatitude, required this.currentLongitude, required this.currentTimezone});
   factory _MuhurtaRequest.fromJson(Map<String, dynamic> json) => _$MuhurtaRequestFromJson(json);
 
 /// The day to plan under `date`, as `yyyy-MM-dd`.
@@ -248,9 +249,10 @@ class _MuhurtaRequest implements MuhurtaRequest {
 @override final  double currentLatitude;
 /// Where the reader is now under `currentLongitude`, in decimal degrees.
 @override final  double currentLongitude;
-/// The reader's IANA timezone under `currentTimezone`; omitted so the
-/// engine falls back to the birth timezone.
-@override@JsonKey(includeIfNull: false) final  String? currentTimezone;
+/// The reader's current IANA timezone under `currentTimezone`, e.g.
+/// `"Asia/Ho_Chi_Minh"`; the window times come back local to it. Always
+/// sent so the engine never silently falls back to the birth timezone.
+@override final  String currentTimezone;
 
 /// Create a copy of MuhurtaRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -287,7 +289,7 @@ abstract mixin class _$MuhurtaRequestCopyWith<$Res> implements $MuhurtaRequestCo
   factory _$MuhurtaRequestCopyWith(_MuhurtaRequest value, $Res Function(_MuhurtaRequest) _then) = __$MuhurtaRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String date, MuhurtaPurpose purpose, AstrologyMode mode, String language, double currentLatitude, double currentLongitude,@JsonKey(includeIfNull: false) String? currentTimezone
+ String date, MuhurtaPurpose purpose, AstrologyMode mode, String language, double currentLatitude, double currentLongitude, String currentTimezone
 });
 
 
@@ -304,7 +306,7 @@ class __$MuhurtaRequestCopyWithImpl<$Res>
 
 /// Create a copy of MuhurtaRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? date = null,Object? purpose = null,Object? mode = null,Object? language = null,Object? currentLatitude = null,Object? currentLongitude = null,Object? currentTimezone = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? date = null,Object? purpose = null,Object? mode = null,Object? language = null,Object? currentLatitude = null,Object? currentLongitude = null,Object? currentTimezone = null,}) {
   return _then(_MuhurtaRequest(
 date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
 as String,purpose: null == purpose ? _self.purpose : purpose // ignore: cast_nullable_to_non_nullable
@@ -312,8 +314,8 @@ as MuhurtaPurpose,mode: null == mode ? _self.mode : mode // ignore: cast_nullabl
 as AstrologyMode,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
 as String,currentLatitude: null == currentLatitude ? _self.currentLatitude : currentLatitude // ignore: cast_nullable_to_non_nullable
 as double,currentLongitude: null == currentLongitude ? _self.currentLongitude : currentLongitude // ignore: cast_nullable_to_non_nullable
-as double,currentTimezone: freezed == currentTimezone ? _self.currentTimezone : currentTimezone // ignore: cast_nullable_to_non_nullable
-as String?,
+as double,currentTimezone: null == currentTimezone ? _self.currentTimezone : currentTimezone // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 

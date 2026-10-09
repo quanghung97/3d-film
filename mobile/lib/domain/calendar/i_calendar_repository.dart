@@ -9,7 +9,8 @@ import 'package:lifelight/domain/calendar/entities/muhurta_purpose.dart';
 /// resolves the reader's chart from the session.
 abstract interface class ICalendarRepository {
   /// The [day]'s windows for [purpose], in [mode]'s vocabulary, worked out
-  /// for where the reader is now ([latitude], [longitude]).
+  /// for where the reader is now ([latitude], [longitude]) and told in the
+  /// IANA [timezone] they live in.
   ///
   /// An empty list is a valid answer: the engine has no windows for the day.
   Future<List<CalendarTimeWindow>> loadMuhurta({
@@ -18,5 +19,6 @@ abstract interface class ICalendarRepository {
     required AstrologyMode mode,
     required double latitude,
     required double longitude,
+    required String timezone,
   });
 }

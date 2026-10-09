@@ -14,6 +14,7 @@ typedef MuhurtaCall = ({
   AstrologyMode mode,
   double latitude,
   double longitude,
+  String timezone,
 });
 
 /// Answers one window per read, identified by its purpose and day.
@@ -40,6 +41,7 @@ final class FakeCalendarRepository implements ICalendarRepository {
     required AstrologyMode mode,
     required double latitude,
     required double longitude,
+    required String timezone,
   }) => guardFailure(() async {
     calls.add((
       day: day,
@@ -47,6 +49,7 @@ final class FakeCalendarRepository implements ICalendarRepository {
       mode: mode,
       latitude: latitude,
       longitude: longitude,
+      timezone: timezone,
     ));
     if (hold) {
       final released = Completer<void>();

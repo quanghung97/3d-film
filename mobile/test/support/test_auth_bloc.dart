@@ -52,6 +52,7 @@ const _user = UserEntity(
   isNewUser: false,
   hasCompletedOnboarding: true,
   language: 'en',
+  timezone: 'Asia/Ho_Chi_Minh',
 );
 
 /// Builds a language bloc backed by an empty store, for harnesses that mount a

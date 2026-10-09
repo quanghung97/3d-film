@@ -30,6 +30,7 @@ void main() {
       language: 'en',
       currentLatitude: 20.95,
       currentLongitude: 105.76,
+      currentTimezone: 'Asia/Ho_Chi_Minh',
     ).toJson();
 
     expect(json, {
@@ -39,6 +40,7 @@ void main() {
       'language': 'en',
       'currentLatitude': 20.95,
       'currentLongitude': 105.76,
+      'currentTimezone': 'Asia/Ho_Chi_Minh',
     });
   });
 
@@ -52,6 +54,7 @@ void main() {
           language: 'vi',
           currentLatitude: 0,
           currentLongitude: 0,
+          currentTimezone: 'UTC',
         ).toJson()['purpose'],
       ),
       unorderedEquals([

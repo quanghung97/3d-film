@@ -414,6 +414,7 @@ const _user = UserEntity(
   isNewUser: false,
   hasCompletedOnboarding: true,
   language: 'en',
+  timezone: 'Asia/Ho_Chi_Minh',
   hasJournalPin: false,
 );
 
