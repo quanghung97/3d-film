@@ -117,6 +117,32 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('clips the changing Home backdrop to its own page', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    tester.view
+      ..viewPadding = const FakeViewPadding(top: 44)
+      ..padding = const FakeViewPadding(top: 44);
+    await tester.pumpWidget(_harness(transitRepository: transitRepository));
+    await tester.pumpAndSettle();
+
+    final viewportSize = tester.getSize(find.byKey(HomeKey.content));
+    final backdropClip = find.byKey(HomeKey.transitOrbitBackdropClip);
+    expect(backdropClip, findsOneWidget);
+    expect(
+      tester.getRect(backdropClip),
+      Rect.fromLTWH(0, 0, viewportSize.width, 844),
+      reason: 'the Home sky reaches the status bar but ends at its page edges',
+    );
+    expect(
+      tester.getTopLeft(find.byKey(HomeKey.content)).dy,
+      44,
+      reason: 'the page viewport remains below the status bar',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the Chart tab shows a Life Map reader their chart houses', (
     tester,
   ) async {

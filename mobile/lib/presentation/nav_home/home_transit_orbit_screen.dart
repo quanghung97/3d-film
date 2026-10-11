@@ -151,7 +151,10 @@ class HomeTransitOrbitScreen extends StatelessWidget {
                   left: 0,
                   right: 0,
                   height: MediaQuery.sizeOf(context).height,
-                  child: const HomeTransitOrbitBackdrop(),
+                  child: const ClipRect(
+                    key: HomeKey.transitOrbitBackdropClip,
+                    child: HomeTransitOrbitBackdrop(),
+                  ),
                 ),
                 Column(
                   children: [

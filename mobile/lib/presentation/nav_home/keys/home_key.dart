@@ -11,6 +11,11 @@ abstract final class HomeKey {
   /// The page view containing the five home destinations.
   static const content = ValueKey<String>('home.content');
 
+  /// The clip that confines Home's changing backdrop to the Home page.
+  static const transitOrbitBackdropClip = ValueKey<String>(
+    'home.transitOrbitBackdropClip',
+  );
+
   /// The button that opens the notification center from the Home header.
   static const notificationButton = ValueKey<String>('home.notificationButton');
 

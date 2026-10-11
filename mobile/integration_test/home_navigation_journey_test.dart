@@ -42,6 +42,7 @@ import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_tran
 import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 import 'package:lifelight/presentation/nav_chart/chart_screen.dart';
 import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
+import 'package:lifelight/presentation/nav_calendar/keys/calendar_key.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/home_page_view.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
@@ -67,7 +68,7 @@ import '../test/support/notification_repository_test_stubs.dart';
 import '../test/core/analytics/fake_analytics_service.dart';
 
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   life_map.main();
 
   testWidgets('selects each Home tab through the PageView', (tester) async {
@@ -87,6 +88,29 @@ void main() {
         expect(find.byKey(NavProfileKey.notificationSwitch), findsOneWidget);
       }
     }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('swipes from Home to Calendar', (tester) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    final pages = find.byKey(HomeKey.content);
+    final pageWidth = tester.getSize(pages).width;
+    final controller = tester.widget<PageView>(pages).controller!;
+    controller.position.jumpTo(pageWidth * 0.49);
+    await tester.pump();
+    await binding.takeScreenshot('home-calendar-mid-transition');
+
+    await tester.drag(pages, Offset(-pageWidth * 0.2, 0));
+    await tester.pumpAndSettle();
+    await binding.takeScreenshot('home-calendar-after-swipe');
+
+    expect(
+      tester.widget<PageView>(pages).controller!.page,
+      closeTo(AppBottomNavDestination.calendar.index, 0.01),
+    );
+    expect(find.byKey(CalendarKey.screen), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
