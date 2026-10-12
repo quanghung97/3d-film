@@ -29,12 +29,13 @@ import '../test/support/fake_rectification_repository.dart';
 /// Every value is a fixed fixture: no network, no clock-dependent copy, and
 /// no animation left running when a state is held.
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   const hold = Duration(seconds: 4);
 
   testWidgets('holds E1 intro', (tester) async {
     await _pump(tester, const RectificationIntroScreen());
+    await _captureCta(binding, tester, 'rectification-intro');
     await tester.pump(hold);
   });
 
@@ -122,8 +123,35 @@ void main() {
       afterMount: () => bloc.add(const RectificationSwapEvent.started()),
     );
     expect(find.byKey(RectificationKey.swapCountdown), findsOneWidget);
+    await _captureCta(binding, tester, 'rectification-swap');
     await tester.pump(hold);
   });
+}
+
+Future<void> _captureCta(
+  IntegrationTestWidgetsFlutterBinding binding,
+  WidgetTester tester,
+  String screen,
+) async {
+  const phase = String.fromEnvironment('RECTIFICATION_CAPTURE_PHASE');
+  if (phase.isEmpty) return;
+  final context = tester.element(
+    find.byKey(
+      screen == 'rectification-intro'
+          ? RectificationKey.introScreen
+          : RectificationKey.swapScreen,
+    ),
+  );
+  final viewport = MediaQuery.sizeOf(context);
+  final timestamp = DateTime.now()
+      .toIso8601String()
+      .substring(0, 19)
+      .replaceAll('-', '')
+      .replaceAll(':', '')
+      .replaceAll('T', '-');
+  await binding.takeScreenshot(
+    '$screen--$phase-cta--iphone-14-pro-max-${viewport.width.round()}x${viewport.height.round()}--vi--western--$timestamp',
+  );
 }
 
 /// Drives the scripted fake to an applied session, so Screen E8 has a

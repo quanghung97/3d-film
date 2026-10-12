@@ -121,7 +121,7 @@ describe('VedicController — personalized calendar / muhurta', () => {
   });
 
   describe('POST vedic/muhurta', () => {
-    it('resolves customerId then delegates with the current location', async () => {
+    it('resolves customerId then delegates with the current location and defaults to western', async () => {
       identity.getOrHeal.mockResolvedValue({
         customerId: 'cust-2',
         chartId: 'ch-2',
@@ -148,7 +148,7 @@ describe('VedicController — personalized calendar / muhurta', () => {
         chartId: 'ch-2',
         date: '2026-08-15',
         purpose: 'marriage',
-        mode: 'vedic',
+        mode: 'western',
         language: 'vi',
         currentTimezone: undefined,
         currentLatitude: 21.0285,
@@ -156,5 +156,27 @@ describe('VedicController — personalized calendar / muhurta', () => {
       });
       expect(out).toBe(result);
     });
+
+    it.each(['vedic', 'western'])(
+      'forwards an explicit %s mode unchanged',
+      async (mode) => {
+        identity.getOrHeal.mockResolvedValue({
+          customerId: 'cust-2',
+          chartId: 'ch-2',
+        });
+
+        await controller.muhurta(USER_ID, {
+          date: '2026-08-15',
+          purpose: 'marriage',
+          mode,
+          currentLatitude: 21.0285,
+          currentLongitude: 105.8542,
+        });
+
+        expect(vedic.muhurta).toHaveBeenCalledWith(
+          expect.objectContaining({ mode }),
+        );
+      },
+    );
   });
 });

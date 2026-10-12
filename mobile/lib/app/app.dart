@@ -30,6 +30,13 @@ import 'package:lifelight/presentation/component_audit/keys/component_audit_key.
 /// GoRouter. The app-scoped [AuthBloc] is provided once here and reused
 /// across every route.
 class LifelightApp extends StatefulWidget {
+  /// Recreates route-owned UI at Home while retaining the app session.
+  static void restartUi(BuildContext context, {VoidCallback? onRestarted}) {
+    context.findAncestorStateOfType<_LifelightAppState>()!._restartUi(
+      onRestarted: onRestarted,
+    );
+  }
+
   const LifelightApp({
     super.key,
     this.authBloc,
@@ -74,6 +81,7 @@ class _LifelightAppState extends State<LifelightApp>
   String? _activeLanguage;
   bool _restartingUi = false;
   bool _restartScheduled = false;
+  VoidCallback? _onUiRestarted;
 
   /// Owns what a push does to the UI — the transport only publishes events.
   ///
@@ -119,23 +127,35 @@ class _LifelightAppState extends State<LifelightApp>
       _activeLanguage = languageCode;
       _appLanguageManager.updateLanguage(languageCode);
       if (previousLanguage == null || previousLanguage == languageCode) return;
-      AppLoadingDialog.dismiss();
-      setState(() => _restartingUi = true);
+      _restartUi();
     }
+  }
+
+  void _restartUi({VoidCallback? onRestarted}) {
+    AppLoadingDialog.dismiss();
+    _onUiRestarted = onRestarted ?? _onUiRestarted;
+    setState(() => _restartingUi = true);
   }
 
   void _completeUiRestart() {
     if (_restartScheduled) return;
     _restartScheduled = true;
     // A completed empty frame disposes even globally keyed navigators instead
-    // of reparenting their old screens and providers into the new locale.
+    // of reparenting their old screens and providers into the refreshed UI.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _router.go(Routes.home);
+      final onRestarted = _onUiRestarted;
+      _onUiRestarted = null;
       setState(() {
         _restartingUi = false;
         _restartScheduled = false;
       });
+      if (onRestarted != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) onRestarted();
+        });
+      }
     });
   }
 

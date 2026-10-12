@@ -34,6 +34,24 @@ void main() {
     expect(find.text('Birth Time Rectification'), findsOneWidget);
   });
 
+  testWidgets('Start uses the same 32dp screen inset as the swap CTA', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    for (final width in [320.0, 390.0, 430.0]) {
+      tester.view.physicalSize = Size(width, 844);
+      await tester.pumpAndSettle();
+      final button = tester.getRect(
+        find.byKey(RectificationKey.introStartButton),
+      );
+      expect(button.left, closeTo(32.r, 0.01));
+      expect(button.width, closeTo(width - 64.r, 0.01));
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('paragraph 1 renders "Life map" as a distinctly styled run', (
     tester,
   ) async {

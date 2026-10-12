@@ -95,6 +95,32 @@ void main() {
     bloc.close();
   });
 
+  testWidgets('Apply new option uses the same screen inset as the intro CTA', (
+    tester,
+  ) async {
+    final repository = FakeRectificationRepository();
+    await startAppliedSession(repository);
+    final bloc = RectificationSwapBloc(
+      repository,
+      const NoopAnalyticsService(),
+    );
+    addTearDown(bloc.close);
+    await tester.pumpWidget(_harness(bloc: bloc));
+    bloc.add(const RectificationSwapEvent.started());
+    await tester.pumpAndSettle();
+
+    for (final width in [320.0, 390.0, 430.0]) {
+      tester.view.physicalSize = Size(width, 844);
+      await tester.pumpAndSettle();
+      final button = tester.getRect(
+        find.byKey(RectificationKey.swapApplyNewOptionButton),
+      );
+      expect(button.left, closeTo(32.r, 0.01));
+      expect(button.width, closeTo(width - 64.r, 0.01));
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('tapping a row changes the local selection', (tester) async {
     final repository = FakeRectificationRepository();
     await startAppliedSession(repository);

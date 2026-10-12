@@ -129,7 +129,7 @@ export class VedicController {
       chartId,
       date: dto.date,
       purpose: dto.purpose,
-      mode: dto.mode ?? 'vedic',
+      mode: dto.mode ?? 'western',
       language: dto.language ?? 'vi',
       currentTimezone: dto.currentTimezone,
       currentLatitude: dto.currentLatitude,

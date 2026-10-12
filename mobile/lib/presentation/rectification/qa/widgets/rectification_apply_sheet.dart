@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/app/app.dart';
 import 'package:lifelight/common/failures/app_failure_display.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
@@ -140,8 +139,8 @@ class RectificationApplySheet extends StatelessWidget {
     );
   }
 
-  /// Success closes the sheet, surfaces `N-RECT-02`, and routes to the
-  /// recommendation/swap screen. Failure surfaces the error without closing
+  /// Success reloads the app at Home and surfaces `N-RECT-02` in its fresh
+  /// overlay. Failure surfaces the error without closing
   /// the sheet, so the user can retry.
   void _handleApplyStatus(
     BuildContext context,
@@ -152,9 +151,11 @@ class RectificationApplySheet extends StatelessWidget {
       context: context,
       status: state.applyStatus,
       onSuccess: () {
-        AppToast.show(message: l10n.updateSuccess);
         context.read<AuthBloc>().add(const AuthEvent.userUpdated());
-        context.pushReplacement(Routes.rectificationSwap);
+        LifelightApp.restartUi(
+          context,
+          onRestarted: () => AppToast.show(message: l10n.updateSuccess),
+        );
       },
       onFailure: () =>
           AppToast.error(message: state.error.displayMessageOrGeneric(l10n)),

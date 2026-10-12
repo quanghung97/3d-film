@@ -59,12 +59,17 @@ class RectificationIntroScreen extends StatelessWidget {
                   padding: EdgeInsets.only(top: AppSpacing.xl),
                   child: Column(
                     children: [
-                      AppButton(
-                        buttonKey: RectificationKey.introStartButton,
-                        label: l10n.rectificationIntroStartButton,
-                        size: AppButtonSize.l,
-                        onPressed: () => context.pushReplacement(
-                          Routes.rectificationScreening,
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: AppSpacing.lg,
+                        ),
+                        child: AppButton(
+                          buttonKey: RectificationKey.introStartButton,
+                          label: l10n.rectificationIntroStartButton,
+                          size: AppButtonSize.l,
+                          onPressed: () => context.pushReplacement(
+                            Routes.rectificationScreening,
+                          ),
                         ),
                       ),
                       SizedBox(height: AppSpacing.md),

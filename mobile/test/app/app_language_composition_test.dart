@@ -22,6 +22,37 @@ import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/presentation/app_language/keys/app_language_key.dart';
 
 void main() {
+  testWidgets(
+    'explicit reload recreates Home without changing locale or auth',
+    (tester) async {
+      final harness = await _RestartHarness.create();
+      await tester.pumpWidget(harness.app);
+      await tester.pumpAndSettle();
+      final navigator = rootNavigatorKey.currentState;
+      final user = harness.authBloc.state.user;
+      final startupCount = harness.authBloc.startupCount;
+      await tester.tap(find.byKey(HomeKey.transitRetryButton));
+      await tester.pump();
+
+      LifelightApp.restartUi(tester.element(find.byKey(HomeKey.screen)));
+      await tester.pumpAndSettle();
+
+      expect(rootNavigatorKey.currentState, isNot(same(navigator)));
+      expect(harness.closedControllers, hasLength(1));
+      expect(harness.closedControllers.single.isClosed, isTrue);
+      expect(harness.loadedLanguages, ['en', 'en']);
+      expect(
+        tester.widget<Text>(find.byKey(HomeKey.transitStatusMessage)).data,
+        'en:0',
+      );
+      expect(harness.authBloc.state.user, same(user));
+      expect(harness.authBloc.startupCount, startupCount);
+      expect(harness.router.canPop(), isFalse);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
   testWidgets('waits for restoration then syncs the selected language', (
     tester,
   ) async {

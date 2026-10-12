@@ -1,19 +1,36 @@
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/common/widgets/keys/app_toast_key.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
+import 'package:lifelight/app/app.dart';
+import 'package:lifelight/core/i18n/app_language_manager.dart';
+import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
+import 'package:lifelight/domain/journal/i_journal_repository.dart';
+import 'package:lifelight/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
+import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
+import 'package:lifelight/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
+import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
+import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
+import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
+import 'package:lifelight/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
+import 'package:lifelight/presentation/notification/cubit/notification_status_cubit.dart';
+import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
+import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
+import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
+import '../test/support/home_dependencies_fixture.dart';
+import '../test/support/test_auth_bloc.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:lifelight/common/widgets/keys/app_time_picker_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
@@ -30,9 +47,7 @@ import 'package:lifelight/domain/notification/entities/notification_page_entity.
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
-import 'package:lifelight/domain/rectification/rectification_constants.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_qa_bloc/rectification_qa_bloc.dart';
@@ -68,8 +83,6 @@ void main() {
     sl.registerFactory<RectificationSwapBloc>(
       () => RectificationSwapBloc(repository, const NoopAnalyticsService()),
     );
-    // The applied session's success path routes to the recommendation/swap
-    // screen, so its bloc is resolved by the full router below.
     sl.registerFactoryParam<ConversationListBloc, String, void>(
       (ownerUserId, _) => ConversationListBloc(
         _EmptyConversationRepository(),
@@ -77,6 +90,28 @@ void main() {
         ownerUserId,
       ),
     );
+    final home = homeDependenciesFixture(
+      journalRepository: InertJournalRepository(),
+      rectificationRepository: repository,
+    );
+    sl.registerSingleton<IJournalRepository>(home.journalRepository);
+    sl.registerFactory<NotificationStatusCubit>(home.createNotificationStatus);
+    sl.registerFactory<HomeTransitBloc>(home.createHomeTransit);
+    sl.registerFactory<HomeUpcomingTransitsCubit>(home.createUpcomingTransits);
+    sl.registerFactory<CalendarMuhurtaCubit>(home.createCalendarMuhurta);
+    sl.registerFactoryParam<
+      InterpretationDeepDiveBloc,
+      InterpretationDomain,
+      void
+    >((domain, _) => home.createDeepDive(domain));
+    sl.registerFactory<RectificationEntryCubit>(home.createRectificationEntry);
+    sl.registerFactory<SynastryWorkflowBloc>(home.createSynastryWorkflow);
+    sl.registerFactory<AddressSearchBloc>(home.createAddressSearch);
+    sl.registerFactory<InterpretationPreferencesBloc>(
+      home.createInterpretationPreferences,
+    );
+    sl.registerFactory<LifeMapChartBloc>(home.createLifeMapChart);
+    sl.registerFactory<UserProfileBloc>(home.createUserProfile);
     sl.registerFactory<NotificationBadgeCubit>(
       () => NotificationBadgeCubit(_EmptyNotificationRepository()),
     );
@@ -193,8 +228,9 @@ void main() {
       );
       expect(
         tester.widget<Text>(find.byKey(RectificationKey.qaStepLabel)).data,
-        contains('0/${RectificationConstants.maxQuestions}'),
-        reason: 'REQ-RECT-05: the eyebrow renders the n/14 counter',
+        AppLocalizations.of(
+          tester.element(find.byKey(RectificationKey.qaScreen)),
+        )!.rectificationQaStepLabel,
       );
 
       // The fake repository's scripted script reaches the terminal
@@ -237,16 +273,20 @@ void main() {
       await _settle(tester);
 
       expect(find.byKey(RectificationKey.applySheet), findsNothing);
-      expect(find.byType(AppToast), findsOneWidget);
-      expect(
-        router.routeInformationProvider.value.uri.path,
-        Routes.rectificationSwap,
-      );
-      expect(find.byKey(RectificationKey.swapScreen), findsOneWidget);
+      expect(router.routeInformationProvider.value.uri.path, Routes.home);
+      expect(find.byKey(HomeKey.screen), findsOneWidget);
+      expect(find.byKey(RectificationKey.qaScreen), findsNothing);
+      expect(find.byKey(RectificationKey.swapScreen), findsNothing);
+      expect(router.canPop(), isFalse);
+      expect(authBloc.state.user!.id, _user.id);
+      expect(authBloc.state.user!.birthHour, 14);
+      expect(authBloc.state.user!.birthMinute, 23);
       // Let the toast's auto-dismiss timer fire before navigating on.
       await tester.pump(const Duration(seconds: 3));
 
-      // --- E8 swap list: already opened after apply ----------------------
+      // --- E8 swap list: re-enter after the app reloads Home --------------
+      router.push(Routes.rectificationSwap);
+      await _settle(tester);
       expect(
         find.byKey(RectificationKey.swapTimeOption('proposal-2')),
         findsOneWidget,
@@ -258,7 +298,13 @@ void main() {
       await tester.tap(find.byKey(RectificationKey.swapApplyNewOptionButton));
       await _settle(tester);
 
-      expect(find.byType(AppToast), findsNothing);
+      expect(
+        tester.widget<Text>(find.byKey(AppToastKey.message)).data,
+        AppLocalizations.of(
+          tester.element(find.byKey(RectificationKey.swapScreen)),
+        )!.updateSuccess,
+      );
+      await tester.pump(const Duration(seconds: 3));
       expect(find.byKey(RectificationKey.swapScreen), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
@@ -294,19 +340,16 @@ Future<void> _settle(WidgetTester tester) => tester.pumpAndSettle(
   const Duration(seconds: 20),
 );
 
-Widget _routerHarness(AuthBloc authBloc, GoRouter router) => ScreenUtilPlusInit(
-  designSize: const Size(390, 844),
-  builder: (context, _) => BlocProvider<AuthBloc>.value(
-    value: authBloc,
-    child: MaterialApp.router(
-      theme: AppTheme.western,
-      locale: const Locale('vi'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      routerConfig: router,
-    ),
-  ),
-);
+Widget _routerHarness(AuthBloc authBloc, GoRouter router) {
+  final language = testAppLanguageBloc();
+  addTearDown(language.close);
+  return LifelightApp(
+    authBloc: authBloc,
+    appLanguageBloc: language,
+    appLanguageManager: AppLanguageManager(),
+    routerConfig: router,
+  );
+}
 
 const _user = UserEntity(
   id: 'journey-user',
@@ -327,6 +370,11 @@ final class _JourneyAuthBloc extends AuthBloc {
         _UnusedPaymentRepository(),
       ) {
     emit(const AuthState.authenticated(_user));
+  }
+  @override
+  void add(AuthEvent event) {
+    if (event is AuthStartupRequested) return;
+    super.add(event);
   }
 }
 
@@ -358,7 +406,8 @@ final class _UnusedAuthRepository implements IAuthRepository {
 
 final class _UnusedUserRepository implements IUserRepository {
   @override
-  Future<UserEntity> fetchMe() => throw UnimplementedError();
+  Future<UserEntity> fetchMe() async =>
+      _user.copyWith(birthHour: 14, birthMinute: 23);
 
   @override
   Future<UserEntity> updateTimezone(

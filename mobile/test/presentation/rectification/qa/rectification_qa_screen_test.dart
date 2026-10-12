@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/app/router/app_router.dart';
+import 'package:lifelight/app/app.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/keys/app_streaming_markdown_v2_key.dart';
 import 'package:lifelight/common/widgets/keys/app_toast_key.dart';
@@ -16,6 +17,8 @@ import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/i18n/app_language_manager.dart';
+import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_message.dart';
@@ -389,8 +392,8 @@ void main() {
   });
 
   testWidgets(
-    'Confirm applies the proposal, shows the success toast, and routes to '
-    'the recommended options screen (REQ-RECT-02)',
+    'Confirm applies the proposal, refreshes the user, and reloads Home '
+    'without the previous chat (REQ-RECT-02)',
     (tester) async {
       final repository = FakeRectificationRepository();
       final sessionId = await startFakeSession(repository);
@@ -398,7 +401,7 @@ void main() {
         repository,
         const NoopAnalyticsService(),
       );
-      final authBloc = TestAuthBloc();
+      final authBloc = TestAuthBloc(ignoreStartup: true);
       await tester.pumpWidget(_routerHarness(bloc: bloc, authBloc: authBloc));
       bloc.add(RectificationQaEvent.started(sessionId));
       await tester.pumpAndSettle();
@@ -412,8 +415,15 @@ void main() {
 
       expect(bloc.state.applyStatus, AppBlocStatus.success);
       expect(find.byKey(RectificationKey.applySheet), findsNothing);
-      expect(find.byKey(RectificationKey.swapScreen), findsOneWidget);
-      expect(find.byType(AppToast), findsOneWidget);
+      expect(find.byKey(HomeKey.screen), findsOneWidget);
+      expect(find.byKey(RectificationKey.qaScreen), findsNothing);
+      expect(find.byKey(RectificationKey.swapScreen), findsNothing);
+      expect(
+        tester.widget<Text>(find.byKey(AppToastKey.message)).data,
+        AppLocalizations.of(
+          tester.element(find.byKey(HomeKey.screen)),
+        )!.updateSuccess,
+      );
       expect(
         authBloc.dispatchedEvents,
         contains(const AuthEvent.userUpdated()),
@@ -794,44 +804,41 @@ Widget _harness({required RectificationQaBloc bloc}) => ScreenUtilPlusInit(
 /// A minimal `GoRouter` proving the apply-success real navigation to Home,
 /// without depending on the full app router's DI/auth wiring — mirrors
 /// `rectification_screening_screen_test.dart`'s `_routerHarness`.
-Widget _routerHarness({
-  required RectificationQaBloc bloc,
-  AuthBloc? authBloc,
-}) => ScreenUtilPlusInit(
-  designSize: const Size(390, 844),
-  builder: (context, _) => MaterialApp.router(
-    theme: AppTheme.western,
-    locale: const Locale('en'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    routerConfig: GoRouter(
-      navigatorKey: rootNavigatorKey,
-      initialLocation: Routes.rectificationQaPath('session-1'),
-      routes: [
-        GoRoute(
-          path: Routes.rectificationQa,
-          builder: (context, state) => BlocProvider<RectificationQaBloc>.value(
-            value: bloc,
-            child: const RectificationQaScreen(),
-          ),
+Widget _routerHarness({required RectificationQaBloc bloc, AuthBloc? authBloc}) {
+  final languageBloc = testAppLanguageBloc();
+  final session = authBloc ?? TestAuthBloc(ignoreStartup: true);
+  addTearDown(languageBloc.close);
+  addTearDown(session.close);
+  final router = GoRouter(
+    navigatorKey: rootNavigatorKey,
+    initialLocation: Routes.rectificationQaPath('session-1'),
+    routes: [
+      GoRoute(
+        path: Routes.rectificationQa,
+        builder: (context, state) => BlocProvider<RectificationQaBloc>.value(
+          value: bloc,
+          child: const RectificationQaScreen(),
         ),
-        GoRoute(
-          path: Routes.home,
-          builder: (context, state) => const Text('home'),
-        ),
-        GoRoute(
-          path: Routes.rectificationSwap,
-          builder: (context, state) =>
-              const SizedBox(key: RectificationKey.swapScreen),
-        ),
-      ],
-    ),
-    builder: (context, child) => BlocProvider<AuthBloc>(
-      create: (_) => authBloc ?? TestAuthBloc(),
-      child: child ?? const SizedBox.shrink(),
-    ),
-  ),
-);
+      ),
+      GoRoute(
+        path: Routes.home,
+        builder: (context, state) => const Text('home', key: HomeKey.screen),
+      ),
+      GoRoute(
+        path: Routes.rectificationSwap,
+        builder: (context, state) =>
+            const SizedBox(key: RectificationKey.swapScreen),
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
+  return LifelightApp(
+    authBloc: session,
+    appLanguageBloc: languageBloc,
+    appLanguageManager: AppLanguageManager(),
+    routerConfig: router,
+  );
+}
 
 /// Delays [IRectificationRepository.loadCurrentSession] until [gate]
 /// completes, so the widget test can observe the loading-first-turn state.

@@ -13,6 +13,7 @@ final class TestAuthBloc extends AuthBloc {
   TestAuthBloc({
     UserEntity user = _user,
     PaymentStateSnapshotEntity? paymentState,
+    this.ignoreStartup = false,
   }) : super(
          _UnusedAuthRepository(),
          LocalAuthSessionStore(_InMemorySecureStore()),
@@ -40,9 +41,12 @@ final class TestAuthBloc extends AuthBloc {
   /// transitions through this bloc keep working.
   final dispatchedEvents = <AuthEvent>[];
 
+  final bool ignoreStartup;
+
   @override
   void add(AuthEvent event) {
     dispatchedEvents.add(event);
+    if (ignoreStartup && event is AuthStartupRequested) return;
     super.add(event);
   }
 }

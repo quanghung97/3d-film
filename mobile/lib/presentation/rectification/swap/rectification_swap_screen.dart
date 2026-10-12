@@ -167,47 +167,43 @@ class _SwapBody extends StatelessWidget {
           ),
         ),
         //* Bottom CTA Section: primary Apply, then the Rectify-again link
-        //* (Figma `2174:24842`: 24px side padding around a 342-wide button,
-        //* which the screen's own `paddingAll: EdgeInsets.zero` removes).
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-          child: Column(
-            children: [
-              AppButton(
-                buttonKey: RectificationKey.swapApplyNewOptionButton,
-                label: l10n.rectificationSwapApplyNewOptionButton,
-                size: AppButtonSize.l,
-                enabled: !state.isApplying && state.selectedTimeId != null,
-                onPressed: () =>
-                    bloc.add(const RectificationSwapEvent.applyRequested()),
-              ),
-              SizedBox(height: AppSpacing.md),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Flexible(
-                    child: Text(
-                      l10n.rectificationSwapRectifyAgainPrompt,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: body.text5Intrinsic128.copyWith(
-                        color: colors.text.base.white,
-                      ),
+        //* Uses the screen's 32dp inset, matching the intro CTA.
+        Column(
+          children: [
+            AppButton(
+              buttonKey: RectificationKey.swapApplyNewOptionButton,
+              label: l10n.rectificationSwapApplyNewOptionButton,
+              size: AppButtonSize.l,
+              enabled: !state.isApplying && state.selectedTimeId != null,
+              onPressed: () =>
+                  bloc.add(const RectificationSwapEvent.applyRequested()),
+            ),
+            SizedBox(height: AppSpacing.md),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Flexible(
+                  child: Text(
+                    l10n.rectificationSwapRectifyAgainPrompt,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: body.text5Intrinsic128.copyWith(
+                      color: colors.text.base.white,
                     ),
                   ),
-                  SizedBox(width: AppSpacing.xs),
-                  AppButton(
-                    buttonKey: RectificationKey.swapRectifyAgainLink,
-                    label: l10n.rectificationSwapRectifyAgainLink,
-                    variant: AppButtonVariant.link,
-                    size: AppButtonSize.s,
-                    onPressed: () =>
-                        context.pushReplacement(Routes.rectification),
-                  ),
-                ],
-              ),
-            ],
-          ),
+                ),
+                SizedBox(width: AppSpacing.xs),
+                AppButton(
+                  buttonKey: RectificationKey.swapRectifyAgainLink,
+                  label: l10n.rectificationSwapRectifyAgainLink,
+                  variant: AppButtonVariant.link,
+                  size: AppButtonSize.s,
+                  onPressed: () =>
+                      context.pushReplacement(Routes.rectification),
+                ),
+              ],
+            ),
+          ],
         ),
       ],
     );
