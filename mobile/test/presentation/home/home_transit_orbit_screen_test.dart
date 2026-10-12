@@ -500,6 +500,31 @@ void main() {
             question,
           );
         }
+        final description = tester.getRect(
+          find.byKey(HomeKey.transitOrbitDetailDescription),
+        );
+        final askTitle = tester.getRect(
+          find.byKey(HomeKey.transitOrbitDetailAskTitle),
+        );
+        final lastQuestion = tester.getRect(
+          find.byKey(HomeKey.transitOrbitDetailSuggestion(questions.last)),
+        );
+        final astroNoteTitle = tester.getRect(
+          find.byKey(HomeKey.transitOrbitDetailAstroNoteTitle),
+        );
+        final astroNote = tester.getRect(
+          find.byKey(HomeKey.transitOrbitDetailAstroNote),
+        );
+        final milestones = tester.getRect(
+          find.byKey(HomeKey.transitOrbitDetailEntry),
+        );
+        final ornament = tester.getRect(
+          find.byKey(HomeKey.transitOrbitDetailAskOrnament),
+        );
+        expect(askTitle.top, greaterThan(description.bottom));
+        expect(ornament.top, greaterThan(lastQuestion.bottom));
+        expect(astroNoteTitle.top, greaterThan(ornament.bottom));
+        expect(milestones.top, greaterThan(astroNote.bottom));
         await tester.ensureVisible(
           find.byKey(HomeKey.transitOrbitDetailSuggestion(questions.last)),
         );

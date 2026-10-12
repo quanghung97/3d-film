@@ -397,8 +397,64 @@ void main() {
       );
     }
 
-    // Selecting a word of the reading offers the transit's own toolbar.
+    final lastQuestion = find.byKey(
+      HomeKey.transitOrbitDetailSuggestion(section.chatQuestions.last),
+    );
+    expect(
+      tester.getTopLeft(find.byKey(HomeKey.transitOrbitDetailAskTitle)).dy,
+      greaterThan(
+        tester
+            .getBottomLeft(find.byKey(HomeKey.transitOrbitDetailDescription))
+            .dy,
+      ),
+    );
+    final ornament = find.byKey(HomeKey.transitOrbitDetailAskOrnament);
+    expect(
+      tester.getTopLeft(ornament).dy,
+      greaterThan(tester.getBottomLeft(lastQuestion).dy),
+    );
+    expect(
+      tester
+          .getTopLeft(find.byKey(HomeKey.transitOrbitDetailAstroNoteTitle))
+          .dy,
+      greaterThan(tester.getBottomLeft(ornament).dy),
+    );
+    expect(
+      tester.getTopLeft(find.byKey(HomeKey.transitOrbitDetailEntry)).dy,
+      greaterThan(
+        tester
+            .getBottomLeft(find.byKey(HomeKey.transitOrbitDetailAstroNote))
+            .dy,
+      ),
+    );
+
     final reading = find.byKey(HomeKey.transitOrbitDetailDescription);
+    final capturedAt = DateTime.now().toIso8601String().replaceAll(
+      RegExp(r'[^0-9]'),
+      '',
+    );
+    const capturePrefix = String.fromEnvironment(
+      'TRANSIT_DETAIL_CAPTURE_PREFIX',
+    );
+    if (capturePrefix.isNotEmpty) {
+      await binding.takeScreenshot(
+        '$capturePrefix--reading--iphone-14-pro-max--en--western--$capturedAt',
+      );
+      await tester.ensureVisible(lastQuestion);
+      await tester.pumpAndSettle();
+      await binding.takeScreenshot(
+        '$capturePrefix--questions-before-astrology--iphone-14-pro-max--en--western--$capturedAt',
+      );
+      await tester.ensureVisible(find.byKey(HomeKey.transitOrbitDetailEntry));
+      await tester.pumpAndSettle();
+      await binding.takeScreenshot(
+        '$capturePrefix--astrology-and-milestones--iphone-14-pro-max--en--western--$capturedAt',
+      );
+      Scrollable.of(tester.element(reading)).position.jumpTo(0);
+      await tester.pumpAndSettle();
+    }
+
+    // Selecting a word of the reading offers the transit's own toolbar.
     await tester.longPressAt(tester.getTopLeft(reading) + const Offset(12, 8));
     await tester.pumpAndSettle();
     expect(

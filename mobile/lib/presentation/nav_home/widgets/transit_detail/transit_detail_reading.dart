@@ -12,6 +12,7 @@ import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_hero.dart';
 import 'package:lifelight_markdown/lifelight_markdown.dart';
 
+import 'transit_detail_ask_section.dart';
 import 'transit_detail_chart_connection.dart';
 import 'transit_detail_house_themes.dart';
 import 'transit_detail_selection_menu.dart';
@@ -22,11 +23,13 @@ import 'transit_detail_selection_menu.dart';
 class TransitDetailReading extends StatefulWidget {
   const TransitDetailReading({
     required this.event,
+    required this.onAsk,
     required this.onAskAboutSelection,
     super.key,
   });
 
   final TransitEvent event;
+  final ValueChanged<String>? onAsk;
   final ValueChanged<String>? onAskAboutSelection;
 
   @override
@@ -108,81 +111,87 @@ class _TransitDetailReadingState extends State<TransitDetailReading> {
           ),
         ),
         SizedBox(height: 24.r),
-        if (description != null || hasAstroNote || event.why != null)
-          Theme(
-            // The selection handles and cursor take the app's yellow
-            // (the selected bottom-nav label's colour) rather than
-            // the seeded scheme's primary. A nested Theme reuses the
-            // ancestor CupertinoTheme, so iOS handles are set on
-            // their own CupertinoTheme.
-            data: _selectionTheme(Theme.of(context), colors.action.primary),
-            child: CupertinoTheme(
-              data: CupertinoTheme.of(
-                context,
-              ).copyWith(selectionHandleColor: colors.action.primary),
-              child: DefaultSelectionStyle(
-                selectionColor: colors.input.disabledBackground,
-                cursorColor: colors.action.primary,
-                child: SelectionArea(
-                  onSelectionChanged: (content) =>
-                      _selection = content?.plainText ?? '',
-                  contextMenuBuilder: _buildMenu,
-                  child: CompositedTransformTarget(
-                    key: _readingKey,
-                    link: _readingLink,
-                    child: Hero(
-                      tag: TransitOrbitHero.description(event.id),
-                      flightShuttleBuilder: TransitOrbitHero.morphShuttle,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (description != null)
-                            LifelightMarkdown(
-                              description,
-                              key: HomeKey.transitOrbitDetailDescription,
-                              style: body.text4Normal140.copyWith(
-                                color: colors.text.base.white,
-                              ),
+        Theme(
+          // The selection handles and cursor take the app's yellow
+          // (the selected bottom-nav label's colour) rather than
+          // the seeded scheme's primary. A nested Theme reuses the
+          // ancestor CupertinoTheme, so iOS handles are set on
+          // their own CupertinoTheme.
+          data: _selectionTheme(Theme.of(context), colors.action.primary),
+          child: CupertinoTheme(
+            data: CupertinoTheme.of(
+              context,
+            ).copyWith(selectionHandleColor: colors.action.primary),
+            child: DefaultSelectionStyle(
+              selectionColor: colors.input.disabledBackground,
+              cursorColor: colors.action.primary,
+              child: SelectionArea(
+                onSelectionChanged: (content) =>
+                    _selection = content?.plainText ?? '',
+                contextMenuBuilder: _buildMenu,
+                child: CompositedTransformTarget(
+                  key: _readingKey,
+                  link: _readingLink,
+                  child: Hero(
+                    tag: TransitOrbitHero.description(event.id),
+                    flightShuttleBuilder: TransitOrbitHero.morphShuttle,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (description != null)
+                          LifelightMarkdown(
+                            description,
+                            key: HomeKey.transitOrbitDetailDescription,
+                            style: body.text4Normal140.copyWith(
+                              color: colors.text.base.white,
                             ),
-                          if (hasAstroNote) ...[
-                            if (description != null) SizedBox(height: 24.r),
-                            //* Astro Note Section: the personal reading's meaning.
-                            Text(
-                              l10n.homeTransitOrbitDetailAstroNoteTitle,
-                              key: HomeKey.transitOrbitDetailAstroNoteTitle,
-                              style: body.text4Intrinsic.semibold.copyWith(
-                                color: colors.text.base.white,
-                              ),
+                          ),
+                        if (description != null) SizedBox(height: 24.r),
+                        SelectionContainer.disabled(
+                          child: TransitDetailAskSection(
+                            questions: event.chatQuestions,
+                            onAsk: widget.onAsk,
+                          ),
+                        ),
+                        if (hasAstroNote) ...[
+                          SizedBox(height: 24.r),
+                          //* Astro Note Section: the personal reading's meaning.
+                          Text(
+                            l10n.homeTransitOrbitDetailAstroNoteTitle,
+                            key: HomeKey.transitOrbitDetailAstroNoteTitle,
+                            style: body.text4Intrinsic.semibold.copyWith(
+                              color: colors.text.base.white,
                             ),
-                            SizedBox(height: 4.r),
-                            LifelightMarkdown(
-                              astroNote,
-                              key: HomeKey.transitOrbitDetailAstroNote,
-                              style: body.text4Normal140.italic.copyWith(
-                                color: colors.text.base.white,
-                              ),
+                          ),
+                          SizedBox(height: 4.r),
+                          LifelightMarkdown(
+                            astroNote,
+                            key: HomeKey.transitOrbitDetailAstroNote,
+                            style: body.text4Normal140.italic.copyWith(
+                              color: colors.text.base.white,
                             ),
-                          ],
-                          if (event.why case final why?) ...[
+                          ),
+                        ],
+                        if (event.why case final why?) ...[
+                          SizedBox(height: 24.r),
+                          //* Chart Connection Section: structured links from why.
+                          TransitDetailChartConnection(why: why),
+                          if (why.houseThemes.isNotEmpty) ...[
                             SizedBox(height: 24.r),
-                            //* Chart Connection Section: structured links from why.
-                            TransitDetailChartConnection(why: why),
-                            if (why.houseThemes.isNotEmpty) ...[
-                              SizedBox(height: 24.r),
-                              TransitDetailHouseThemes(
-                                key: HomeKey.transitOrbitDetailChartHouseThemes,
-                                themes: why.houseThemes,
-                              ),
-                            ],
+                            TransitDetailHouseThemes(
+                              key: HomeKey.transitOrbitDetailChartHouseThemes,
+                              themes: why.houseThemes,
+                            ),
                           ],
                         ],
-                      ),
+                      ],
                     ),
                   ),
                 ),
               ),
             ),
           ),
+        ),
       ],
     );
   }

@@ -31,14 +31,6 @@ class TransitDetailAskSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
-          child: Assets.images.chart.imageChartOrnament.image(
-            width: 165.r,
-            height: 50.r,
-            excludeFromSemantics: true,
-          ),
-        ),
-        SizedBox(height: 24.r),
         Text(
           AppLocalizations.of(context)!.homeTransitOrbitAsk,
           key: HomeKey.transitOrbitDetailAskTitle,
@@ -48,7 +40,7 @@ class TransitDetailAskSection extends StatelessWidget {
           ),
         ),
         for (final suggestion in suggestions) ...[
-          SizedBox(height: 24.r),
+          SizedBox(height: 16.r),
           Container(
             width: double.infinity,
             clipBehavior: Clip.antiAlias,
@@ -106,6 +98,15 @@ class TransitDetailAskSection extends StatelessWidget {
             ),
           ),
         ],
+        SizedBox(height: 24.r),
+        Center(
+          child: Assets.images.chart.imageChartOrnament.image(
+            key: HomeKey.transitOrbitDetailAskOrnament,
+            width: 165.r,
+            height: 50.r,
+            excludeFromSemantics: true,
+          ),
+        ),
       ],
     );
   }

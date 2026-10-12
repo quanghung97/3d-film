@@ -3,7 +3,6 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_hero.dart';
-import 'transit_detail_ask_section.dart';
 import 'transit_detail_countdown.dart';
 import 'transit_detail_date_chip.dart';
 import 'transit_detail_milestones.dart';
@@ -51,12 +50,11 @@ class TransitDetailBody extends StatelessWidget {
         SizedBox(height: 24.r),
         TransitDetailReading(
           event: event,
+          onAsk: onAsk,
           onAskAboutSelection: onAskAboutSelection,
         ),
         SizedBox(height: 24.r),
         TransitDetailMilestones(event: event),
-        SizedBox(height: 24.r),
-        TransitDetailAskSection(questions: event.chatQuestions, onAsk: onAsk),
       ],
     ),
   );

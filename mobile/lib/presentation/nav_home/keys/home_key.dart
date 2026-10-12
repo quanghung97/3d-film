@@ -268,6 +268,9 @@ abstract final class HomeKey {
   static const transitOrbitDetailAskTitle = ValueKey<String>(
     'home.transitOrbitDetailAskTitle',
   );
+  static const transitOrbitDetailAskOrnament = ValueKey<String>(
+    'home.transitOrbitDetailAskOrnament',
+  );
   static const transitOrbitDetailAskQuestion = ValueKey<String>(
     'home.transitOrbitDetailAskQuestion',
   );
