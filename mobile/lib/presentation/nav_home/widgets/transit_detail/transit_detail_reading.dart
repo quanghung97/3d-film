@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/display/transit_event_display.dart';
 import 'package:lifelight/common/widgets/app_selection_toolbar.dart';
+import 'package:lifelight/common/widgets/markdown/app_reading_markdown_style.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme_assets.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -92,6 +93,8 @@ class _TransitDetailReadingState extends State<TransitDetailReading> {
     final l10n = AppLocalizations.of(context)!;
     final colors = context.appColors;
     final body = context.textTheme.body;
+    final readingStyle = AppReadingMarkdownStyle.body(context);
+    final markdownStyle = AppReadingMarkdownStyle.styleSheet(context);
     final event = widget.event;
     final description = event.description;
     final astroNote = event.astroNote?.trim();
@@ -142,9 +145,8 @@ class _TransitDetailReadingState extends State<TransitDetailReading> {
                           LifelightMarkdown(
                             description,
                             key: HomeKey.transitOrbitDetailDescription,
-                            style: body.text4Normal140.copyWith(
-                              color: colors.text.base.white,
-                            ),
+                            style: readingStyle,
+                            styleSheet: markdownStyle,
                           ),
                         if (description != null) SizedBox(height: 24.r),
                         SelectionContainer.disabled(
@@ -167,9 +169,8 @@ class _TransitDetailReadingState extends State<TransitDetailReading> {
                           LifelightMarkdown(
                             astroNote,
                             key: HomeKey.transitOrbitDetailAstroNote,
-                            style: body.text4Normal140.italic.copyWith(
-                              color: colors.text.base.white,
-                            ),
+                            style: readingStyle,
+                            styleSheet: markdownStyle,
                           ),
                         ],
                         if (event.why case final why?) ...[

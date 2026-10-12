@@ -16,6 +16,7 @@ import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/i18n/app_language_manager.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
@@ -54,6 +55,7 @@ import 'package:lifelight/presentation/rectification/keys/rectification_key.dart
 import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 import 'package:lifelight/presentation/nav_profile/keys/nav_profile_key.dart';
+import 'package:lifelight_markdown/lifelight_markdown.dart';
 
 import '../test/presentation/nav_chart/widgets/life_aspects/chart_life_aspect_content_test.dart'
     as life_map;
@@ -365,10 +367,24 @@ void main() {
   testWidgets('opens a transit detail from the orbit and comes back', (
     tester,
   ) async {
-    await tester.pumpWidget(_harness());
+    final section = UpcomingTransitFixtures.transits.first.copyWith(
+      description:
+          'A **brighter** sense of purpose.\n\n'
+          '## Small steps\n\n'
+          '- Keep a steady rhythm\n\n'
+          '| Focus | Practice |\n| --- | --- |\n| Work | Take a pause |',
+      astroNote:
+          '### Your chart\n\n'
+          'The **Sun** highlights your daily routines.\n\n'
+          '> Make room for rest.\n\n'
+          '| House | Theme |\n| --- | --- |\n| Sixth | Daily effort |',
+    );
+    await tester.pumpWidget(
+      _harness(
+        transitRepository: FakeTransitRepository()..upcoming = [section],
+      ),
+    );
     await tester.pumpAndSettle();
-
-    final section = UpcomingTransitFixtures.transits.first;
     await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(section.id)));
     await tester.pumpAndSettle();
 
@@ -394,6 +410,22 @@ void main() {
             )
             .data,
         question,
+      );
+    }
+
+    for (final (key, content) in [
+      (HomeKey.transitOrbitDetailDescription, section.description),
+      (HomeKey.transitOrbitDetailAstroNote, section.astroNote),
+    ]) {
+      final finder = find.byKey(key);
+      final markdown = tester.widget<LifelightMarkdown>(finder);
+      final colors = tester.element(finder).appColors;
+      expect(markdown.data, content);
+      expect(markdown.style!.color, colors.text.base.whiteSecondary);
+      expect(markdown.styleSheet!.heading!.showDivider, isFalse);
+      expect(
+        markdown.styleSheet!.table!.headerBackground,
+        colors.surface.assistantBubble,
       );
     }
 

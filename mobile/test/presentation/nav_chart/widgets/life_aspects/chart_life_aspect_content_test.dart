@@ -90,6 +90,15 @@ void main() {
     expect(heading.fontSize, lessThan(bodyStyle.fontSize! * 1.1));
     expect(heading.fontWeight, FontWeight.w600);
     expect(style.blockQuote!.backgroundColor, isNull);
+    expect(style.table!.headerBackground, colors.surface.assistantBubble);
+    expect(style.table!.borderColor, colors.border.secondary);
+    final foreground = style.table!.headerTextStyle!.color!;
+    final background = style.table!.headerBackground!;
+    expect(
+      (foreground.computeLuminance() + 0.05) /
+          (background.computeLuminance() + 0.05),
+      greaterThanOrEqualTo(4.5),
+    );
     expect(tester.takeException(), isNull);
   });
   testWidgets('grows with long Markdown inside the tab scroll view', (

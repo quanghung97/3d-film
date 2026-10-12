@@ -75,6 +75,114 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('reading Markdown uses the Life Map palette and hierarchy', (
+      tester,
+    ) async {
+      const content =
+          '## A clearer rhythm\n\n'
+          '**Focus** on _one thing_.\n\n'
+          '- Take a pause\n\n'
+          '> Keep your own pace.\n\n'
+          '| Focus | Practice |\n| --- | --- |\n| Work | Rest |';
+      await _pumpDetail(
+        tester,
+        moon.copyWith(description: content, astroNote: content),
+        now: DateTime(2026, 3, 7),
+      );
+
+      for (final key in [
+        HomeKey.transitOrbitDetailDescription,
+        HomeKey.transitOrbitDetailAstroNote,
+      ]) {
+        final finder = find.byKey(key);
+        final markdown = tester.widget<LifelightMarkdown>(finder);
+        final context = tester.element(finder);
+        final colors = context.appColors;
+        final style = markdown.styleSheet;
+        expect(markdown.data, content);
+        expect(markdown.style!.color, colors.text.base.whiteSecondary);
+        expect(markdown.style!.fontStyle, isNot(FontStyle.italic));
+        expect(style, isNotNull);
+        expect(style!.heading!.showDivider, isFalse);
+        expect(style.heading!.levelTextStyles![2]!.fontWeight, FontWeight.w600);
+        expect(style.strongStyle!.fontWeight, FontWeight.w600);
+        expect(style.list!.bulletColor, colors.text.base.whiteSecondary);
+        expect(style.table!.headerBackground, colors.surface.assistantBubble);
+        expect(style.table!.borderColor, colors.border.secondary);
+        final foreground = style.table!.headerTextStyle!.color!;
+        final background = style.table!.headerBackground!;
+        final contrast =
+            (foreground.computeLuminance() + 0.05) /
+            (background.computeLuminance() + 0.05);
+        expect(contrast, greaterThanOrEqualTo(4.5));
+      }
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    for (final (name, size, scale, locale, western) in [
+      ('narrow', const Size(320, 700), 1.0, const Locale('vi'), false),
+      ('large text', const Size(390, 844), 1.8, const Locale('en'), true),
+      ('wide', const Size(768, 1024), 1.0, const Locale('en'), true),
+    ]) {
+      testWidgets('reading Markdown fits $name constraints', (tester) async {
+        tester.view
+          ..physicalSize = size * 2
+          ..devicePixelRatio = 2;
+        addTearDown(tester.view.reset);
+        const content =
+            '## A steadier rhythm\n\n'
+            '**One small step** with time for _rest_.\n\n'
+            '- Keep your own pace\n\n'
+            '| House | Theme |\n| --- | --- |\n| Sixth | Daily effort |';
+        await tester.pumpWidget(
+          ScreenUtilPlusInit(
+            designSize: const Size(390, 844),
+            builder: (context, _) => MaterialApp(
+              theme: western ? AppTheme.western : AppTheme.vedic,
+              locale: locale,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: TextScaler.linear(scale)),
+                child: child!,
+              ),
+              home: TransitOrbitDetailScreen(
+                event: moon.copyWith(description: content, astroNote: content),
+                clock: () => DateTime(2026, 3, 7),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final reading = find.byKey(HomeKey.transitOrbitDetailDescription);
+        expect(tester.widget<LifelightMarkdown>(reading).data, content);
+        expect(tester.getRect(reading).left, greaterThanOrEqualTo(0));
+        expect(tester.getRect(reading).right, lessThanOrEqualTo(size.width));
+        final note = find.byKey(HomeKey.transitOrbitDetailAstroNote);
+        await tester.ensureVisible(note);
+        await tester.pumpAndSettle();
+        expect(tester.widget<LifelightMarkdown>(note).data, content);
+        final markdown = tester.widget<LifelightMarkdown>(note);
+        final header = markdown.styleSheet!.table!;
+        final background = header.headerBackground!;
+        final foreground = Color.alphaBlend(
+          header.headerTextStyle!.color!,
+          background,
+        );
+        expect(
+          (foreground.computeLuminance() + 0.05) /
+              (background.computeLuminance() + 0.05),
+          greaterThanOrEqualTo(4.5),
+        );
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox.shrink());
+      });
+    }
+
     testWidgets('shows a downward chevron on the dismiss control', (
       tester,
     ) async {
