@@ -9,6 +9,7 @@ import {
 } from './services/vedic-grpc-client.service';
 import { VedicRestClient } from './services/vedic-rest-client.service';
 import { VedicController } from './controllers/vedic.controller';
+import { VedicDashaController } from './controllers/vedic-dasha.controller';
 
 /**
  * @Global — 5 of 6 Wave-1 feature modules (all but `journal`) inject
@@ -36,6 +37,6 @@ import { VedicController } from './controllers/vedic.controller';
     VedicRestClient,
   ],
   exports: [VedicGrpcClient, VedicRestClient],
-  controllers: [VedicController],
+  controllers: [VedicController, VedicDashaController],
 })
 export class VedicModule {}

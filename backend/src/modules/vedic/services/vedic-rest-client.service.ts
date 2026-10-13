@@ -3,6 +3,8 @@ import type { AppConfig } from '../../../config/app.config';
 import type {
   CreateChartDto,
   CreateChartResult,
+  ComputePratyantardashaInput,
+  PratyantardashaResult,
   CreateCompatibilityDto,
   CreateCompatibilityResult,
   FindOrCreateCustomerDto,
@@ -71,6 +73,16 @@ export class VedicRestClient {
   /** POST /partner/charts → { id, result } — birth data + a persisted customerId. */
   async createChart(dto: CreateChartDto): Promise<CreateChartResult> {
     return this.post<CreateChartResult>('/partner/charts', dto);
+  }
+
+  /** Compute tier-3 periods on demand using an Antardasha from a saved chart. */
+  async computePratyantardasha(
+    dto: ComputePratyantardashaInput,
+  ): Promise<PratyantardashaResult> {
+    return this.post<PratyantardashaResult>(
+      '/partner/dasha/pratyantardasha',
+      dto,
+    );
   }
 
   /** POST /partner/compatibility → { id, result } — two persisted chart ids. */

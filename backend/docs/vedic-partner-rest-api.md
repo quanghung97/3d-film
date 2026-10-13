@@ -170,6 +170,59 @@ involved, just a time-range + timezone query. Paginated (`page` from 1,
 Only read/query routes are partner-exposed — triggering a precompute scan is
 admin/developer-only, not on this surface.
 
+### 4.7 Pratyantardasha — `/partner/dasha/pratyantardasha`
+
+`POST` computes the nine sub minor periods inside a known Antardasha window.
+Authentication and per-key rate limiting follow §1. This calculation is
+stateless and returns `201`; it does not need a customer ID or chart ID.
+
+```json
+{
+  "antarPlanet": "Mercury",
+  "antarStartDate": "2026-05-09",
+  "antarEndDate": "2028-08-14",
+  "mode": "western"
+}
+```
+
+- `antarPlanet`, `antarStartDate`, and `antarEndDate` are required. Take them
+  from the parent period's `planet`, `startDate`, and `endDate` fields.
+- Planets: Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, Ketu,
+  North Node, South Node. Both node aliases are accepted in either mode.
+- Dates accept `YYYY-MM-DD` or ISO datetimes. The end must be strictly after
+  the start. Invalid/missing/unknown fields return `400` / `VAL-001`.
+- `mode` is optional: `vedic` by default; `western` returns North Node /
+  South Node. Date boundaries remain unchanged by mode.
+
+Response type:
+
+```typescript
+interface PratyantardashaResult {
+  pratyantardasas: Array<{
+    planet: string;
+    startDate: string; // YYYY-MM-DD
+    endDate: string;   // YYYY-MM-DD
+  }>;
+}
+```
+
+The array contains nine chronologically contiguous entries in the existing
+Dasha order, starting with the parent planet and ending at its end date.
+Date precision follows the existing engine's calendar-day output.
+
+Lifelight calls this with `VedicRestClient.computePratyantardasha()` and
+exposes `POST /api/v1/vedic/pratyantardasha` to authenticated users. That
+first-party route accepts the same body, uses the server's partner key, and
+returns `200` with periods at `data.pratyantardasas` in the normal API
+envelope. Partner validation/quota failures retain HTTP `400`/`429`; timeouts
+return `504`, and other upstream failures return `502`.
+
+An existing chart supplies the parent at
+`dasha.vimshottariDasha.mahadashas[].antardasas[]` (Vedic) or
+`period.planetaryPeriods.majorPeriods[].subPeriods[]` (Western). Tier 3 is
+obtained on demand, so existing chart snapshots can use this endpoint without
+being recreated. Deploy the core route before the Lifelight consumer.
+
 ## 5. Keeping this in sync
 
 There is no generated OpenAPI client or contract test lifelight can run
