@@ -89,6 +89,61 @@ describe('VedicRestClient', () => {
     );
   });
 
+  it('computePratyantardasha() POSTs the Antardasha window and mode with the partner key', async () => {
+    const body = {
+      antarPlanet: 'North Node',
+      antarStartDate: '2026-05-09',
+      antarEndDate: '2028-08-14',
+      mode: 'western',
+    };
+    const result = {
+      pratyantardasas: [
+        {
+          planet: 'North Node',
+          startDate: '2026-05-09',
+          endDate: '2026-09-10',
+        },
+      ],
+    };
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      json: async () => result,
+    });
+
+    await expect(service.computePratyantardasha(body)).resolves.toEqual(result);
+    expect(global.fetch).toHaveBeenCalledWith(
+      'http://localhost:3000/api/v1/partner/dasha/pratyantardasha',
+      expect.objectContaining({
+        method: 'POST',
+        headers: expect.objectContaining({
+          Authorization: 'Bearer sk_test_key',
+        }),
+        body: JSON.stringify(body),
+        signal: expect.any(AbortSignal),
+      }),
+    );
+  });
+
+  it('computePratyantardasha() preserves partner errors for the caller', async () => {
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ok: false,
+      status: 400,
+      text: async () =>
+        JSON.stringify({ error: 'Invalid data', code: 'VAL-001' }),
+    });
+    await expect(
+      service.computePratyantardasha({
+        antarPlanet: 'Mercury',
+        antarStartDate: '2026-05-09',
+        antarEndDate: '2025-01-01',
+      }),
+    ).rejects.toMatchObject({
+      name: 'VedicRestError',
+      status: 400,
+      code: 'VAL-001',
+    });
+  });
+
   it('createCompatibility() POSTs /partner/compatibility with Bearer <PARTNER_API_KEY>', async () => {
     (global.fetch as jest.Mock).mockResolvedValue({
       ok: true,

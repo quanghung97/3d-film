@@ -278,6 +278,22 @@ changes under you.
 
 ---
 
+### 4.3 Pratyantardasha on demand
+
+`VedicRestClient.computePratyantardasha()` calls
+`POST /partner/dasha/pratyantardasha` with the server's partner API key.
+`VedicDashaController` exposes the calculation at
+`POST /api/v1/vedic/pratyantardasha`, guarded by the user's JWT. Send
+`antarPlanet`, `antarStartDate`, `antarEndDate`, and optional `mode` using
+an Antardasha already present in the user's cached chart result.
+
+The core calculator returns nine tier-3 periods; Lifelight returns them in
+the normal envelope at `data.pratyantardasas`. This uses the REST client
+and its configured timeout. No chart recreation, database migration, or
+gRPC/SDK contract change is required. See
+[the endpoint contract](vedic-partner-rest-api.md#47-pratyantardasha--partnerdashapratyantardasha)
+and [the runtime flow](../../docs/architecture/partner-pratyantardasha.md).
+
 ## 5. Identity bootstrap (`customerId` / `chartId`)
 
 `chat`, `deepDive`, `dailyGuidance`, `personalizedCalendar`, `upcomingTransits`, and `muhurta` use a
