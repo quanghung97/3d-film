@@ -24,8 +24,14 @@ import { seedAuthSession } from '../../support/auth-session.helper';
 
 const STAMP = Date.now();
 
-async function* asyncGen(events: unknown[]) {
+async function* asyncGen(events: any[], complete = true) {
   for (const e of events) yield e;
+  if (
+    complete &&
+    !events.some((event) => event.kind === 'done' || event.kind === 'error')
+  ) {
+    yield { kind: 'done', event: { sessionId: 'engine-e2e', tokenUsage: {} } };
+  }
 }
 
 describe('Life Map — interpretations (e2e, F05)', () => {
@@ -180,6 +186,73 @@ describe('Life Map — interpretations (e2e, F05)', () => {
       .set('Authorization', `Bearer ${tokens.main}`)
       .expect(200);
     expect(cached.body.data.content).toBe(res.body.data.content);
+  });
+
+  it('returns an SSE error for a failed new voice and repairs a poisoned cache on retry', async () => {
+    const preference = await request(app.getHttpServer())
+      .patch('/api/v1/users/me/interpretation-preferences')
+      .set('Authorization', `Bearer ${tokens.main}`)
+      .send({ reading_voice: 'poetic_storyteller' })
+      .expect(200);
+    expect(preference.body.data.reading_voice).toBe('poetic_storyteller');
+    const path =
+      '/api/v1/interpretations/stream?domain=career&personaId=poetic-storyteller';
+    grpcMock.deepDive.mockReturnValue(
+      asyncGen(
+        [{ kind: 'error', event: { code: 'MODEL_FAILED', message: 'failed' } }],
+        false,
+      ),
+    );
+    const failed = await request(app.getHttpServer())
+      .get(path)
+      .set('Authorization', `Bearer ${tokens.main}`)
+      .expect(200);
+    expect(failed.text).toContain('"kind":"error"');
+    expect(failed.text).not.toContain('"kind":"done"');
+    const em = orm.em.fork();
+    const key = {
+      userId: seededUserIds[0],
+      domain: 'career',
+      timeScope: 'all_time',
+      mode: 'vedic',
+      interpretationStyle: 'poetic_storyteller',
+      interpretationLength: 'brief',
+      personaId: 'poetic-storyteller',
+      language: 'en',
+    };
+    expect(await em.count(Interpretation, key)).toBe(0);
+    const poisoned = em.create(
+      Interpretation,
+      {
+        ...key,
+        content: '',
+        scopeDate: new Date(new Date().toISOString().slice(0, 10)),
+        generatedAt: new Date(),
+        sourceCycle: null,
+      },
+      { partial: true },
+    );
+    em.persist(poisoned);
+    await em.flush();
+    grpcMock.deepDive.mockReturnValue(
+      asyncGen([
+        { kind: 'text_delta', event: { content: 'Recovered career reading' } },
+      ]),
+    );
+    const repaired = await request(app.getHttpServer())
+      .get(path)
+      .set('Authorization', `Bearer ${tokens.main}`)
+      .expect(200);
+    expect(repaired.text).toContain('"kind":"done"');
+    expect(repaired.text).toContain('Recovered career reading');
+    const cached = await orm.em.fork().findOneOrFail(Interpretation, key);
+    expect(cached.id).toBe(poisoned.id);
+    expect(cached.content).toBe('Recovered career reading');
+    await request(app.getHttpServer())
+      .patch('/api/v1/users/me/interpretation-preferences')
+      .set('Authorization', `Bearer ${tokens.main}`)
+      .send({ reading_voice: 'beginner_friendly' })
+      .expect(200);
   });
 
   it('unscoped REST/SSE appends expired readings and retains encrypted history', async () => {

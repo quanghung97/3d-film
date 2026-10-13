@@ -25,8 +25,13 @@ import { seedAuthSession } from '../../support/auth-session.helper';
 
 const STAMP = Date.now();
 
-async function* asyncGen(events: unknown[]) {
+async function* asyncGen(events: any[]) {
   for (const e of events) yield e;
+  if (
+    !events.some((event) => event.kind === 'done' || event.kind === 'error')
+  ) {
+    yield { kind: 'done', event: { sessionId: 'engine-e2e', tokenUsage: {} } };
+  }
 }
 
 describe('Home (e2e, F10)', () => {

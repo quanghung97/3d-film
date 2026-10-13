@@ -14,10 +14,16 @@ import { InterpretationDomain, TimeScope } from '@/modules/life-map/enums';
 import { DOMAIN_TOPIC_MAP } from '@/modules/life-map/constants';
 import { VedicRestError } from '@/modules/vedic/services/vedic-rest-client.service';
 
-/** Build an async iterable yielding the given DeepDiveEvents. */
-function deepDiveStream(events: any[]): AsyncIterable<any> {
+/** Build an engine stream; successful fixtures include the required terminal event. */
+function deepDiveStream(events: any[], complete = true): AsyncIterable<any> {
   return (async function* () {
     for (const ev of events) yield ev;
+    if (
+      complete &&
+      !events.some((event) => event.kind === 'done' || event.kind === 'error')
+    ) {
+      yield { kind: 'done', event: { sessionId: 'engine-1', tokenUsage: {} } };
+    }
   })();
 }
 
@@ -198,6 +204,61 @@ describe('LifeMapService', () => {
   });
 
   describe('getOrGenerate — cache + generation', () => {
+    describe('failed or empty engine streams', () => {
+      beforeEach(() => {
+        entitlement.getTier.mockResolvedValue('pro');
+        em.findOne.mockImplementation(async (entity: any) =>
+          entity === User
+            ? user({ preferredInterpretationStyle: 'poetic_storyteller' })
+            : null,
+        );
+      });
+
+      it.each([
+        [
+          'engine error',
+          [
+            {
+              kind: 'error',
+              event: { code: 'MODEL_FAILED', message: 'failed' },
+            },
+          ],
+        ],
+        [
+          'empty done',
+          [{ kind: 'done', event: { sessionId: 'engine-1', tokenUsage: {} } }],
+        ],
+        [
+          'whitespace done',
+          [
+            { kind: 'text_delta', event: { content: '  \n' } },
+            { kind: 'done', event: { sessionId: 'engine-1', tokenUsage: {} } },
+          ],
+        ],
+        [
+          'premature EOF',
+          [{ kind: 'text_delta', event: { content: 'Partial answer' } }],
+        ],
+        [
+          'partial then error',
+          [
+            { kind: 'text_delta', event: { content: 'Partial answer' } },
+            {
+              kind: 'error',
+              event: { code: 'MODEL_FAILED', message: 'failed' },
+            },
+          ],
+        ],
+      ])('does not cache %s as a successful reading', async (_name, events) => {
+        vedic.deepDive.mockReturnValue(deepDiveStream(events, false));
+        await expect(
+          service.getOrGenerate('u1', { domain: InterpretationDomain.SUMMARY }),
+        ).rejects.toMatchObject({ code: 'AI-001', status: 503 });
+        expect(em.persist).not.toHaveBeenCalled();
+        expect(em.flush).not.toHaveBeenCalled();
+      });
+    });
+
     it('forwards each generated text delta to the streaming caller', async () => {
       entitlement.getTier.mockResolvedValue('pro');
       em.findOne.mockImplementation((entity: any) => {
@@ -836,6 +897,10 @@ describe('LifeMapService', () => {
             selectedInterest: InterpretationDomain.HEALTH,
           });
         if (entity !== Interpretation) return Promise.resolve(null);
+        if (where.id)
+          return Promise.resolve(
+            rows.find((row) => row.id === where.id) ?? null,
+          );
         const matches = rows.filter((row) =>
           Object.entries(where).every(([key, value]) =>
             value instanceof Date
@@ -881,6 +946,82 @@ describe('LifeMapService', () => {
         ...overrides,
       };
     }
+
+    it.each(['', '  \n'])(
+      'regenerates an empty cached reading after changing the voice',
+      async (content) => {
+        profile.preferredInterpretationStyle = 'poetic_storyteller';
+        const poisoned = stored({
+          interpretationStyle: 'poetic_storyteller',
+          content,
+          generatedAt: new Date(),
+          scopeDate: new Date('2026-12-31'),
+        });
+        rows.push(poisoned);
+        const result = await service.getOrGenerate('u1', args);
+        expect(result.content).toBe('new reading');
+        expect(result.id).toBe(poisoned.id);
+        expect(rows).toHaveLength(1);
+        expect(vedic.deepDive).toHaveBeenCalledTimes(1);
+      },
+    );
+
+    it('repairs a blank scoped row without inserting a duplicate key', async () => {
+      const poisoned = stored({
+        content: '',
+        timeScope: TimeScope.DAY,
+        scopeDate: new Date('2026-12-31'),
+        generatedAt: new Date(),
+      });
+      rows.push(poisoned);
+      const result = await service.getOrGenerate('u1', {
+        ...args,
+        scope: TimeScope.DAY,
+        date: new Date('2026-12-31T12:00:00Z'),
+      });
+      expect(result.id).toBe(poisoned.id);
+      expect(result.content).toBe('new reading');
+      expect(rows).toHaveLength(1);
+      expect(em.transactional).toHaveBeenCalledTimes(1);
+      expect(em.create).not.toHaveBeenCalled();
+    });
+
+    it('does not overwrite a concurrent completed repair of an empty cached row', async () => {
+      const poisoned = stored({ content: '', generatedAt: new Date() });
+      rows.push(poisoned);
+      let flushes = 0;
+      em.flush.mockImplementation(async () => {
+        flushes++;
+      });
+      vedic.deepDive.mockImplementation(() => {
+        poisoned.content = 'concurrent completed answer';
+        return deepDiveStream([
+          { kind: 'text_delta', event: { content: 'our generated answer' } },
+        ]);
+      });
+      const result = await service.getOrGenerate('u1', args);
+      expect(result.content).toBe('concurrent completed answer');
+      expect(rows).toHaveLength(1);
+      expect(flushes).toBe(0);
+      expect(em.create).not.toHaveBeenCalled();
+    });
+
+    it('keeps an empty cache unchanged if regeneration fails', async () => {
+      const poisoned = stored({ content: '', generatedAt: new Date() });
+      rows.push(poisoned);
+      vedic.deepDive.mockReturnValue(
+        deepDiveStream(
+          [{ kind: 'error', event: { code: 'MODEL_FAILED' } }],
+          false,
+        ),
+      );
+      await expect(service.getOrGenerate('u1', args)).rejects.toMatchObject({
+        code: 'AI-001',
+      });
+      expect(poisoned.content).toBe('');
+      expect(rows).toEqual([poisoned]);
+      expect(em.flush).not.toHaveBeenCalled();
+    });
 
     it('expires exactly at 365 days and inserts a new ID without changing the old row', async () => {
       const old = stored();

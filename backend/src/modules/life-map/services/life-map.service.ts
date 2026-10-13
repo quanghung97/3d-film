@@ -4,7 +4,7 @@ import {
   Optional,
   NotFoundException,
 } from '@nestjs/common';
-import { EntityManager } from '@mikro-orm/postgresql';
+import { EntityManager, LockMode } from '@mikro-orm/postgresql';
 import { UniqueConstraintViolationException } from '@mikro-orm/core';
 import { I18nService } from 'nestjs-i18n';
 import type {
@@ -215,7 +215,12 @@ export class LifeMapService {
       cacheIdentity,
       cacheOptions,
     );
-    if (cached && (!allTime || this.isAllTimeFresh(cached))) {
+    const repairEmptyCache = cached != null && !cached.content?.trim();
+    if (
+      !repairEmptyCache &&
+      cached &&
+      (!allTime || this.isAllTimeFresh(cached))
+    ) {
       if (!allTime) {
         await this.stripLegacyScopeContext(cached, language, scopedDate!);
       }
@@ -239,6 +244,27 @@ export class LifeMapService {
     );
 
     const now = new Date();
+    // Repair an invalid cached row in place so its unique key cannot keep
+    // winning retries with an empty answer. Valid history remains append-only.
+    if (repairEmptyCache && cached) {
+      const repaired = await this.em.transactional(async (tx) => {
+        const current = await tx.findOne(
+          Interpretation,
+          { id: cached.id },
+          {
+            lockMode: LockMode.PESSIMISTIC_WRITE,
+            refresh: true,
+          },
+        );
+        if (!current) return null;
+        if (current.content?.trim()) return current;
+        current.content = content;
+        current.generatedAt = now;
+        await tx.flush();
+        return current;
+      });
+      if (repaired) return repaired;
+    }
     const scopeDate = allTime
       ? new Date(
           Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
@@ -278,7 +304,10 @@ export class LifeMapService {
           cacheIdentity,
           cacheOptions,
         );
-        if (existing && (!allTime || this.isAllTimeFresh(existing))) {
+        if (
+          existing?.content?.trim() &&
+          (!allTime || this.isAllTimeFresh(existing))
+        ) {
           return existing;
         }
       }
@@ -625,14 +654,21 @@ export class LifeMapService {
     };
 
     let fullText = '';
+    let completed = false;
     try {
       const stream: AsyncIterable<DeepDiveEvent> = this.vedic.deepDive(request);
       for await (const ev of stream) {
+        if (ev.kind === 'error') throw new AppException('AI-001', 503);
         if (ev.kind === 'text_delta') {
           fullText += ev.event.content;
           if (onTextDelta) await onTextDelta(ev.event.content);
         }
+        if (ev.kind === 'done') {
+          completed = true;
+          break;
+        }
       }
+      if (!completed || !fullText.trim()) throw new AppException('AI-001', 503);
     } catch {
       // grpc-error-thrown — engine transport/auth failure. Map to AI-001 and
       // leave the caller to surface it (no row written).
