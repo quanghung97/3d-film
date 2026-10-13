@@ -18,7 +18,7 @@ describe('NotificationService', () => {
   let findAndCount: jest.Mock;
   let count: jest.Mock;
   // sendToUser writes inside em.transactional(cb => cb(tx)); create/persist/flush
-  // live on that tx. After commit it dispatches to SQS + nativeUpdates status.
+  // live on that tx. After commit it publishes the identifier once to SQS.
   // listFeed/markRead use the ambient em directly.
   let create: jest.Mock;
   let persist: jest.Mock;
@@ -92,7 +92,7 @@ describe('NotificationService', () => {
       data: { action: { version: 1, type: 'home' } },
     };
 
-    it('commits the snapshot and retry state, then queues an identifier only', async () => {
+    it('commits the snapshot without a retry deadline, then queues an identifier only', async () => {
       create.mockReturnValue({ id: 'notif-1', userId: 'user-1' });
       await service.sendToUser(payload);
       expect(create).toHaveBeenCalledWith(
@@ -101,7 +101,7 @@ describe('NotificationService', () => {
           userId: 'user-1',
           status: NotificationStatus.SENT,
           dueAt: expect.any(Date),
-          nextDispatchAt: expect.any(Date),
+          nextDispatchAt: null,
           data: expect.objectContaining({
             titleKey: payload.titleKey,
             args: payload.args,
@@ -134,10 +134,13 @@ describe('NotificationService', () => {
       expect(dispatch.mock.calls[0][1]).toEqual({ notificationId: 'notif-1' });
     });
 
-    it('logs dispatch rejection and retains the persisted retry state', async () => {
+    it('logs dispatch rejection without failing the caller or scheduling another publish', async () => {
       create.mockReturnValue({ id: 'notif-1', userId: 'user-1' });
       dispatch.mockRejectedValue(new Error('SQS offline'));
-      await service.sendToUser(payload);
+      await expect(service.sendToUser(payload)).resolves.toBeUndefined();
+      expect(dispatch).toHaveBeenCalledTimes(1);
+      expect(create.mock.calls[0][1].status).toBe(NotificationStatus.SENT);
+      expect(create.mock.calls[0][1].nextDispatchAt).toBeNull();
       expect(logger.error).toHaveBeenCalledWith(
         expect.objectContaining({
           notificationId: 'notif-1',

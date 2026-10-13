@@ -4,7 +4,7 @@ import { RequestContext } from '@mikro-orm/core';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { NotificationService } from '../services/notification.service';
 
-/** Repairs durable notification dispatch after commit or transient delivery failures. */
+/** Releases due pending notifications for their first SQS publication. */
 @Injectable()
 export class NotificationDispatchTask {
   constructor(

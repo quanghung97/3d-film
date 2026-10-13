@@ -52,7 +52,7 @@ describe('durable notification intents', () => {
         userId: 'u1',
         dedupKey: intent.dedupKey,
         dueAt: future,
-        nextDispatchAt: future,
+        nextDispatchAt: null,
         status: NotificationStatus.PENDING,
         data: expect.objectContaining({
           action: payload.data.action,
@@ -210,40 +210,50 @@ describe('durable notification intents', () => {
     expect(em.find).toHaveBeenCalledWith(
       Notification,
       expect.objectContaining({
+        status: NotificationStatus.PENDING,
         dueAt: { $lte: expect.any(Date) },
         pushDispatchedAt: null,
-        nextDispatchAt: { $lte: expect.any(Date) },
       }),
       expect.objectContaining({ limit: 100 }),
     );
   });
 
-  it('retains a retry deadline when SQS rejects without losing the intent', async () => {
+  it('keeps the feed item and never republishes after SQS rejects', async () => {
     const { service, em, dispatch, logger } = harness();
     const row = {
       id: 'n1',
       userId: 'u1',
       status: NotificationStatus.PENDING,
       dueAt: past,
+      nextDispatchAt: past,
     };
-    em.find.mockImplementation(async (entity) =>
-      entity === Notification
-        ? [row]
-        : entity === User
-          ? [
-              {
-                id: 'u1',
-                timezone: 'UTC',
-                language: 'en',
-                conversationMode: 'western',
-              },
-            ]
-          : [],
-    );
+    em.find.mockImplementation(async (entity, where) => {
+      if (entity === Notification) {
+        const statuses = Array.isArray(where.status?.$in)
+          ? where.status.$in
+          : [where.status];
+        return statuses.includes(row.status) &&
+          (!where.nextDispatchAt ||
+            row.nextDispatchAt <= where.nextDispatchAt.$lte)
+          ? [row]
+          : [];
+      }
+      return entity === User ? [{ id: 'u1' }] : [];
+    });
     dispatch.mockRejectedValue(new Error('SQS unavailable'));
-    await service.dispatchPending();
+    jest.useFakeTimers({ now: new Date('2026-10-13T10:00:00Z') });
+    try {
+      await expect(service.dispatchPending()).resolves.toBeUndefined();
+      expect(row.status).toBe(NotificationStatus.SENT);
+      expect(row.sentAt).toBeInstanceOf(Date);
+      jest.setSystemTime(new Date('2026-10-13T10:06:00Z'));
+      await service.dispatchPending();
+      expect(dispatch).toHaveBeenCalledTimes(1);
+      expect(row.nextDispatchAt).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
     expect(row.pushDispatchedAt).toBeUndefined();
-    expect(row.nextDispatchAt).toBeInstanceOf(Date);
     expect(logger.error).toHaveBeenCalled();
   });
 
@@ -269,7 +279,8 @@ describe('durable notification intents', () => {
         ? all
             .filter(
               (row) =>
-                row.nextDispatchAt <= new Date() &&
+                row.status === NotificationStatus.PENDING &&
+                row.dueAt <= new Date() &&
                 (!where.id || where.id.$in.includes(row.id)),
             )
             .slice(0, options.limit)
@@ -289,7 +300,7 @@ describe('durable notification intents', () => {
     ).toBe(true);
   });
 
-  it('drains all due pages in one tick while leasing each page before queue publication', async () => {
+  it('drains all due pages in one tick and commits each release before publication', async () => {
     const { service, em, dispatch } = harness();
     const due = Array.from({ length: 201 }, (_, index) => ({
       id: `due-${index}`,
@@ -301,7 +312,11 @@ describe('durable notification intents', () => {
     em.find.mockImplementation(async (entity, _where, options) =>
       entity === Notification
         ? due
-            .filter((row) => row.nextDispatchAt <= new Date())
+            .filter(
+              (row) =>
+                row.status === NotificationStatus.PENDING &&
+                row.dueAt <= new Date(),
+            )
             .slice(0, options.limit)
         : entity === User
           ? [{ id: 'u1' }]
@@ -315,8 +330,7 @@ describe('durable notification intents', () => {
     expect(
       due.every(
         (row) =>
-          row.status === NotificationStatus.SENT &&
-          row.nextDispatchAt > new Date(),
+          row.status === NotificationStatus.SENT && row.nextDispatchAt === null,
       ),
     ).toBe(true);
     expect(em.transactional).toHaveBeenCalledTimes(3);

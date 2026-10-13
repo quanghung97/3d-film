@@ -241,7 +241,7 @@ describeDatabase('Notification intents on PostgreSQL', () => {
     expect(rows.find((row) => row.id === historicalId).status).toBe('sent');
   });
 
-  it('claims a due notification once across scheduler replicas and retries after the lease', async () => {
+  it('releases a due notification once across scheduler replicas without waiting for the worker', async () => {
     const id = await orm.em
       .fork()
       .transactional((tx) =>
@@ -258,16 +258,66 @@ describeDatabase('Notification intents on PostgreSQL', () => {
     const row = await em.findOne(Notification, { id });
     expect(row.status).toBe('sent');
     expect(row.pushDispatchedAt).toBeNull();
+    expect(row.nextDispatchAt).toBeNull();
     await em.nativeUpdate(Notification, { id }, { nextDispatchAt: past });
     await service.dispatchPending();
-    expect(dispatch).toHaveBeenCalledTimes(2);
+    expect(dispatch).toHaveBeenCalledTimes(1);
     await em.nativeUpdate(
       Notification,
       { id },
       { pushDispatchedAt: new Date() },
     );
     await service.dispatchPending();
-    expect(dispatch).toHaveBeenCalledTimes(2);
+    expect(dispatch).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps a failed publication visible and never retries it across later sweeps', async () => {
+    const id = await orm.em
+      .fork()
+      .transactional((tx) =>
+        service.recordIntent(tx, userId, intent('sqs-rejected', past)),
+      );
+    dispatch.mockRejectedValueOnce(new Error('SQS unavailable'));
+    await expect(service.dispatchPending([id])).resolves.toBeUndefined();
+    const row = await orm.em.fork().findOne(Notification, { id });
+    expect(row.status).toBe('sent');
+    expect(row.sentAt).toBeInstanceOf(Date);
+    expect(row.pushDispatchedAt).toBeNull();
+    await orm.em
+      .fork()
+      .nativeUpdate(Notification, { id }, { nextDispatchAt: past });
+    await Promise.all([
+      service.dispatchPending(),
+      service.dispatchPending([id]),
+    ]);
+    expect(dispatch).toHaveBeenCalledTimes(1);
+    const feed = await service.listFeed(userId, { page: 1, limit: 100 });
+    expect(feed.data.some((item) => item.id === id)).toBe(true);
+  });
+
+  it('releases due pending intents with no retry metadata and leaves future intents hidden', async () => {
+    const em = orm.em.fork();
+    const dueId = await em.transactional((tx) =>
+      service.recordIntent(tx, userId, intent('due-without-lease', past)),
+    );
+    const futureId = await em.transactional((tx) =>
+      service.recordIntent(tx, userId, intent('future-without-lease')),
+    );
+    await em.nativeUpdate(
+      Notification,
+      { id: { $in: [dueId, futureId] } },
+      { nextDispatchAt: null },
+    );
+    await service.dispatchPending([dueId, futureId]);
+    expect(dispatch).toHaveBeenCalledTimes(1);
+    expect(dispatch).toHaveBeenCalledWith(
+      'notification',
+      { notificationId: dueId },
+      { lane: 'normal' },
+    );
+    const feed = await service.listFeed(userId, { page: 1, limit: 100 });
+    expect(feed.data.some((item) => item.id === dueId)).toBe(true);
+    expect(feed.data.some((item) => item.id === futureId)).toBe(false);
   });
 
   it('publishes a completion ahead of a due backlog and drains all scheduled pages in one tick', async () => {

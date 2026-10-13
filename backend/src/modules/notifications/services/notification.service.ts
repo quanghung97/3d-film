@@ -40,7 +40,7 @@ export class NotificationService {
     private readonly logger: PinoLogger,
   ) {}
 
-  /** Immediate notices use the same persisted retry state as scheduled intents. */
+  /** Persist feed items before one best-effort SQS publication. */
   async sendBatchToUsers(payloads: NotifyUserPayload[]): Promise<void> {
     if (payloads.length === 0) return;
     const now = new Date();
@@ -57,7 +57,7 @@ export class NotificationService {
             status: NotificationStatus.SENT,
             sentAt: now,
             dueAt: now,
-            nextDispatchAt: this.retryAt(now),
+            nextDispatchAt: null,
           },
           { partial: true },
         ),
@@ -181,7 +181,7 @@ export class NotificationService {
     });
   }
 
-  /** Leased pages recover commit→SQS crashes; completions can target their own IDs. */
+  /** Commit each due release once; completions can target their own IDs. */
   async dispatchPending(notificationIds?: string[]): Promise<void> {
     if (notificationIds?.length === 0) return;
     const cutoff = new Date();
@@ -193,11 +193,8 @@ export class NotificationService {
           Notification,
           {
             ...(notificationIds ? { id: { $in: notificationIds } } : {}),
-            status: {
-              $in: [NotificationStatus.PENDING, NotificationStatus.SENT],
-            },
+            status: NotificationStatus.PENDING,
             dueAt: { $lte: cutoff },
-            nextDispatchAt: { $lte: cutoff },
             pushDispatchedAt: null,
           },
           {
@@ -277,7 +274,7 @@ export class NotificationService {
           }
           row.status = NotificationStatus.SENT;
           row.sentAt ??= now;
-          row.nextDispatchAt = this.retryAt(now);
+          row.nextDispatchAt = null;
           ready.push(row);
         }
         await tx.flush();
@@ -312,7 +309,7 @@ export class NotificationService {
       type: input.payload.type,
       dedupKey: input.dedupKey,
       dueAt: input.dueAt,
-      nextDispatchAt: input.dueAt,
+      nextDispatchAt: null,
       title: input.payload.titleKey,
       body: input.payload.bodyKey,
       data,
@@ -334,10 +331,6 @@ export class NotificationService {
       bodyKey: payload.bodyKey,
       args: payload.args ?? {},
     };
-  }
-
-  private retryAt(now: Date): Date {
-    return new Date(now.getTime() + 5 * 60 * 1000);
   }
 
   private async publish(
