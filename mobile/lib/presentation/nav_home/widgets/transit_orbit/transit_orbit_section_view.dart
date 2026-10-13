@@ -119,6 +119,7 @@ class TransitOrbitSectionView extends StatelessWidget {
                   Flexible(
                     child: Hero(
                       tag: TransitOrbitHero.date(section.id),
+                      transitionOnUserGestures: true,
                       flightShuttleBuilder: TransitOrbitHero.morphShuttle,
                       child: TransitOrbitDateLabel(
                         event: section,
@@ -572,6 +573,7 @@ class _OrbitHero extends StatelessWidget {
   Widget build(BuildContext context) => enabled
       ? Hero(
           tag: tag,
+          transitionOnUserGestures: true,
           flightShuttleBuilder: TransitOrbitHero.morphShuttle,
           child: child,
         )

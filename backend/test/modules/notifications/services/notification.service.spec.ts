@@ -16,6 +16,7 @@ describe('NotificationService', () => {
   let service: NotificationService;
   let findOne: jest.Mock;
   let findAndCount: jest.Mock;
+  let find: jest.Mock;
   let count: jest.Mock;
   // sendToUser writes inside em.transactional(cb => cb(tx)); create/persist/flush
   // live on that tx. After commit it publishes the identifier once to SQS.
@@ -34,6 +35,7 @@ describe('NotificationService', () => {
   beforeEach(async () => {
     findOne = jest.fn();
     findAndCount = jest.fn();
+    find = jest.fn().mockResolvedValue([]);
     count = jest.fn();
     create = jest.fn();
     persist = jest.fn();
@@ -55,6 +57,7 @@ describe('NotificationService', () => {
       flush,
       findOne,
       findAndCount,
+      find,
       count,
       fork: jest.fn(),
     };
@@ -446,6 +449,124 @@ describe('NotificationService', () => {
         expect(result.data[0].title).toBe('stored fallback');
         expect(result.data[0].body).toBe('stored body');
       });
+    });
+  });
+
+  describe('current synastry status', () => {
+    const T1 = '11111111-1111-4111-8111-111111111111';
+    const T2 = '22222222-2222-4222-8222-222222222222';
+    const row = (id: string, type: NotificationType, data: object) =>
+      ({
+        id,
+        userId: 'u1',
+        type,
+        title: 't',
+        body: 'b',
+        data: { titleKey: 'tx', bodyKey: 'bx', ...data },
+        readAt: null,
+        sentAt: null,
+        createdAt: new Date(),
+      }) as Notification;
+
+    it('batches one owner-scoped projected lookup and overrides stale status', async () => {
+      findAndCount.mockResolvedValue([
+        [
+          row('n1', NotificationType.SYNASTRY_ANSWERED, {
+            action: { version: 1, type: 'synastry_letters', turnId: T1 },
+            status: 'pending',
+            args: { narrative: 'secret' },
+          }),
+          row('n2', NotificationType.SYNASTRY_ANSWERED, {
+            args: { turnId: T2 },
+          }),
+          row('n3', NotificationType.SYNASTRY_ANSWERED, {
+            turnId: T1,
+          }),
+        ],
+        3,
+      ]);
+      find.mockResolvedValue([
+        { id: T1, status: 'answered_opened' },
+        { id: T2, status: 'failed' },
+      ]);
+
+      const result = await service.listFeed('u1', { page: 1, limit: 20 });
+
+      expect(find).toHaveBeenCalledTimes(1);
+      expect(find).toHaveBeenCalledWith(
+        expect.anything(),
+        { id: { $in: [T1, T2] }, userId: 'u1' },
+        { fields: ['id', 'status'] },
+      );
+      expect(result.data[0].data).toEqual({
+        action: { version: 1, type: 'synastry_letters', turnId: T1 },
+        status: 'answered_opened',
+      });
+      expect(result.data[1].data).toEqual({ turnId: T2, status: 'failed' });
+      expect(result.data[2].data).toEqual({
+        turnId: T1,
+        status: 'answered_opened',
+      });
+      expect(JSON.stringify(result)).not.toContain('secret');
+      expect(result.data[0].read_at).toBeNull();
+    });
+
+    it('omits stale status when the turn is missing, foreign, or malformed', async () => {
+      findAndCount.mockResolvedValue([
+        [
+          row('n1', NotificationType.SYNASTRY_ANSWERED, {
+            action: { turnId: T1 },
+            status: 'answered_sealed',
+          }),
+          row('n2', NotificationType.SYNASTRY_ANSWERED, {
+            action: { turnId: 'not-a-uuid' },
+            status: 'answered_sealed',
+          }),
+        ],
+        2,
+      ]);
+      find.mockResolvedValue([]);
+
+      const result = await service.listFeed('u1', { page: 1, limit: 20 });
+
+      expect(find.mock.calls[0][1]).toEqual({
+        id: { $in: [T1] },
+        userId: 'u1',
+      });
+      expect(result.data[0].data).toEqual({ action: { turnId: T1 } });
+      expect(result.data[1].data).toEqual({ action: { turnId: 'not-a-uuid' } });
+    });
+
+    it('skips the lookup for non-answered notifications, including synastry-failed', async () => {
+      findAndCount.mockResolvedValue([
+        [
+          row('n1', NotificationType.PRACTICE_REMINDER, { status: 'keep' }),
+          row('n2', NotificationType.SYNASTRY_FAILED, {
+            args: { turnId: T1 },
+          }),
+        ],
+        2,
+      ]);
+
+      const result = await service.listFeed('u1', { page: 1, limit: 20 });
+
+      expect(find).not.toHaveBeenCalled();
+      expect(result.data[0].data).toEqual({ status: 'keep' });
+      expect(result.data[1].data).toEqual({ turnId: T1 });
+    });
+
+    it('getById applies the current status without changing readAt', async () => {
+      findOne.mockResolvedValue(
+        row('n1', NotificationType.SYNASTRY_ANSWERED, {
+          action: { turnId: T1 },
+        }),
+      );
+      find.mockResolvedValue([{ id: T1, status: 'failed' }]);
+
+      const dto = await service.getById('u1', 'n1');
+
+      expect(dto.data).toEqual({ action: { turnId: T1 }, status: 'failed' });
+      expect(dto.read_at).toBeNull();
     });
   });
 

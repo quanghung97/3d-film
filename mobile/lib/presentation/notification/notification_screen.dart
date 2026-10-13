@@ -112,6 +112,10 @@ class NotificationScreen extends StatelessWidget {
     if (notification.action != null ||
         NotificationRouteMapper.locationFor(notification) != null) {
       await _followNotification(context, notification);
+      if (notification.type == NotificationType.synastryAnswered &&
+          context.mounted) {
+        bloc.add(const NotificationListEvent.refreshed());
+      }
       return;
     }
 
@@ -129,7 +133,7 @@ class NotificationScreen extends StatelessWidget {
     if (!context.mounted) return;
     final service = navigationService;
     if (service == null) {
-      NotificationRouteMapper.follow(context, notification);
+      await NotificationRouteMapper.follow(context, notification);
     } else {
       await service.followNotification(context, notification);
     }

@@ -39,6 +39,23 @@ enum SynastryTurnStatus {
 }
 
 extension SynastryTurnStatusX on SynastryTurnStatus {
+  String get wireValue => switch (this) {
+    SynastryTurnStatus.pending => 'pending',
+    SynastryTurnStatus.answeredSealed => 'answered_sealed',
+    SynastryTurnStatus.answeredOpened => 'answered_opened',
+    SynastryTurnStatus.answeredLocked => 'answered_locked',
+    SynastryTurnStatus.failed => 'failed',
+  };
+
+  static SynastryTurnStatus? fromWireValue(String? value) => switch (value) {
+    'pending' => SynastryTurnStatus.pending,
+    'answered_sealed' => SynastryTurnStatus.answeredSealed,
+    'answered_opened' => SynastryTurnStatus.answeredOpened,
+    'answered_locked' => SynastryTurnStatus.answeredLocked,
+    'failed' => SynastryTurnStatus.failed,
+    _ => null,
+  };
+
   bool get isAnswered =>
       this == SynastryTurnStatus.answeredSealed ||
       this == SynastryTurnStatus.answeredOpened ||

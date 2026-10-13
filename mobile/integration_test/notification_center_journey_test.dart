@@ -99,10 +99,10 @@ void main() {
           ),
         ),
         GoRoute(
-          path: Routes.synastryLetters,
+          path: Routes.synastryResult,
           builder: (context, state) => Scaffold(
             body: Text(
-              state.uri.queryParameters['turnId'] ?? '',
+              state.pathParameters['turnId'] ?? '',
               key: _synastryTurnKey,
             ),
           ),

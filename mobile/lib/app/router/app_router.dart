@@ -387,6 +387,21 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
               );
             },
           ),
+          GoRoute(
+            path: Routes.synastryReadingLaunch,
+            name: Routes.synastryReadingLaunch,
+            builder: (context, state) {
+              final turnId = state.pathParameters['turnId'];
+              if (turnId == null || turnId.trim().isEmpty) {
+                return _PlaceholderScreen(
+                  AppLocalizations.of(
+                    context,
+                  )!.routeNotFound(state.uri.toString()),
+                );
+              }
+              return SynastryReadingLaunchScreen(turnId: turnId);
+            },
+          ),
           // F-07: the opened reading, replacing F-06 above. The opened
           // `SynastryTurn` arrives only through `extra` (never re-fetched, see
           // `SynastryReadingScreen`'s doc comment); an arrival without it — a

@@ -30,6 +30,7 @@ import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn_page.dart';
 import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
@@ -45,6 +46,10 @@ import 'package:lifelight/presentation/notification/notification_navigation_serv
 import 'package:lifelight/presentation/notification/bloc/notification_list_bloc.dart';
 import 'package:lifelight/presentation/notification/notification_screen.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_letters_bloc.dart';
+import 'package:lifelight/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
+import 'package:lifelight/presentation/synastry/cubit/synastry_reading_tab_cubit.dart';
+import 'package:lifelight/presentation/synastry/synastry_reading_screen.dart';
+import 'package:lifelight/presentation/synastry/synastry_sealed_envelope_screen.dart';
 import 'package:lifelight/presentation/synastry/synastry_letters_screen.dart';
 
 import 'conversation_location_test_doubles.dart';
@@ -130,12 +135,17 @@ Future<NotificationActionJourneyHarness> pumpNotificationActionJourney(
   Key? captureKey,
   bool lookupFailure = false,
   bool showFeed = false,
+  SynastryTurnStatus? synastryStatus,
+  bool synastryOpenFailure = false,
 }) async {
   tester.view
     ..physicalSize = const Size(430, 932)
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final original = notificationActionFixture(type, locale, mode);
+  var original = notificationActionFixture(type, locale, mode);
+  if (synastryStatus != null) {
+    original = original.copyWith(data: {'status': synastryStatus.wireValue});
+  }
   final now = DateTime.now();
   final notice = showFeed
       ? original.copyWith(
@@ -150,7 +160,9 @@ Future<NotificationActionJourneyHarness> pumpNotificationActionJourney(
       : original;
   final notifications = _Notifications(notice, lookupFailure: lookupFailure);
   final conversations = JourneyConversations();
-  final synastry = JourneySynastry(mode);
+  final synastry = JourneySynastry(mode)
+    ..openFailure = synastryOpenFailure
+    ..status = synastryStatus ?? SynastryTurnStatus.answeredSealed;
   final cache = _Cache();
   final auth = TestAuthBloc(
     user: UserEntity(
@@ -232,6 +244,39 @@ Future<NotificationActionJourneyHarness> pumpNotificationActionJourney(
               );
             },
           ),
+          ShellRoute(
+            builder: (_, _, child) => BlocProvider(
+              create: (_) => SynastryReadingFlowBloc(synastry),
+              child: child,
+            ),
+            routes: [
+              GoRoute(
+                path: Routes.synastryResult,
+                builder: (context, state) => SynastrySealedEnvelopeScreen(
+                  turnId: state.pathParameters['turnId']!,
+                  onOpened: (turn) => context.pushReplacement(
+                    Routes.synastryReading,
+                    extra: SynastryReadingArgs(turn: turn),
+                  ),
+                ),
+              ),
+              GoRoute(
+                path: Routes.synastryReadingLaunch,
+                builder: (_, state) => SynastryReadingLaunchScreen(
+                  turnId: state.pathParameters['turnId']!,
+                ),
+              ),
+              GoRoute(
+                path: Routes.synastryReading,
+                builder: (_, state) => BlocProvider(
+                  create: (_) => SynastryReadingTabCubit(),
+                  child: SynastryReadingScreen(
+                    turn: (state.extra! as SynastryReadingArgs).turn,
+                  ),
+                ),
+              ),
+            ],
+          ),
           GoRoute(
             path: Routes.synastryLetters,
             builder: (_, state) => BlocProvider(
@@ -273,12 +318,15 @@ Future<NotificationActionJourneyHarness> pumpNotificationActionJourney(
   );
   await tester.pumpAndSettle();
   final navigation = NotificationNavigationService(notifications);
+  final returned = Completer<void>();
   if (!showFeed) {
-    final following = navigation.followPushData(
-      tester.element(find.byKey(HomeKey.screen)),
-      {'type': type.wireValue, 'notificationId': notice.id},
-    );
-    if (lookupFailure) {
+    final following = navigation
+        .followPushData(tester.element(find.byKey(HomeKey.screen)), {
+          'type': type.wireValue,
+          'notificationId': notice.id,
+        })
+        .whenComplete(returned.complete);
+    if (lookupFailure || type == NotificationType.synastryAnswered) {
       unawaited(following);
     } else {
       await following;
@@ -292,6 +340,7 @@ Future<NotificationActionJourneyHarness> pumpNotificationActionJourney(
     conversations,
     synastry,
     auth,
+    returned,
   );
 }
 
@@ -303,6 +352,7 @@ final class NotificationActionJourneyHarness {
     this.conversations,
     this.synastry,
     this.auth,
+    this.returned,
   );
   final GoRouter router;
   final NotificationNavigationService navigation;
@@ -310,6 +360,7 @@ final class NotificationActionJourneyHarness {
   final JourneyConversations conversations;
   final JourneySynastry synastry;
   final TestAuthBloc auth;
+  final Completer<void> returned;
 }
 
 final class _Notifications implements INotificationRepository {
@@ -379,6 +430,8 @@ final class JourneySynastry implements ISynastryRepository {
   JourneySynastry(this.mode);
   final AstrologyMode mode;
   int opens = 0;
+  bool openFailure = false;
+  SynastryTurnStatus status = SynastryTurnStatus.answeredSealed;
   @override
   Future<List<SynastryProfile>> getProfiles() async => [];
   @override
@@ -398,10 +451,29 @@ final class JourneySynastry implements ISynastryRepository {
         hasNextPage: false,
       );
   @override
-  Future<SynastryTurn> openTurn(String turnId) {
+  Future<SynastryTurn> openTurn(String turnId) async {
     opens++;
-    throw UnimplementedError();
+    if (openFailure) throw const AppFailure(AppFailureReason.network);
+    return SynastryTurn(
+      id: turnId,
+      profileId: 'fixture-pair',
+      relationshipIntent: SynastryRelationshipIntent.love,
+      astrologyMode: mode,
+      dashaWindowPreset: SynastryWindowPreset.threeYears,
+      status: status,
+      createdAt: DateTime.utc(2026, 10, 13),
+      contentAccess: status == SynastryTurnStatus.answeredLocked
+          ? SynastryContentAccess.locked
+          : SynastryContentAccess.full,
+      resultText: status == SynastryTurnStatus.answeredLocked
+          ? null
+          : 'A controlled reading that was already opened.',
+    );
   }
+
+  @override
+  Stream<SynastryStreamEvent> streamTurn(String turnId, {int after = 0}) =>
+      Stream.value(SynastryDoneStreamEvent(sequence: 1, turnId: turnId));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();

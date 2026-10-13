@@ -75,6 +75,12 @@ abstract final class Routes {
   /// [journalDetail] uses for its entry.
   static const String synastryReading = '/synastry/reading';
 
+  /// Opens an already-opened Synastry turn directly from its notification id.
+  static const String synastryReadingLaunch = '/synastry/reading/open/:turnId';
+
+  static String synastryReadingLaunchPath(String turnId) =>
+      '/synastry/reading/open/${Uri.encodeComponent(turnId)}';
+
   static const String paywall = '/paywall';
 
   static const String restorePurchaseConfirm = '/restore-purchase-confirm';

@@ -802,6 +802,67 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    for (final direction in [-1.0, 1.0]) {
+      testWidgets('horizontal swipe $direction dismisses back to the orbit', (
+        tester,
+      ) async {
+        await _pumpOrbit(tester, [mars, moon], initialIndex: 1);
+        await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail('moon-1')));
+        await tester.pumpAndSettle();
+        await tester.timedDrag(
+          find.byKey(HomeKey.transitOrbitDetailDate),
+          Offset(240 * direction, 0),
+          const Duration(milliseconds: 600),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(HomeKey.transitOrbitDetail), findsNothing);
+        expect(find.byKey(HomeKey.transitOrbitViewDetail('moon-1')), findsOne);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('shared elements follow a horizontal drag over the orbit', (
+      tester,
+    ) async {
+      await _pumpOrbit(tester, [mars, moon], initialIndex: 1);
+      await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail('moon-1')));
+      await tester.pumpAndSettle();
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byKey(HomeKey.transitOrbitDetailDate)),
+      );
+      for (var i = 0; i < 6; i++) {
+        await gesture.moveBy(const Offset(25, 0));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await tester.pump(const Duration(milliseconds: 50));
+
+      // The Hero is in flight: the detail's planet has left its place for the
+      // overlay, and the orbit behind is mounted instead of a black backdrop.
+      expect(
+        find.byKey(HomeKey.transitOrbitDetailPlanet('moon')),
+        findsNothing,
+      );
+      expect(find.byKey(HomeKey.transitOrbitViewDetail('moon-1')), findsOne);
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('short horizontal drag cancels without closing detail', (
+      tester,
+    ) async {
+      await _pumpOrbit(tester, [mars, moon], initialIndex: 1);
+      await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail('moon-1')));
+      await tester.pumpAndSettle();
+      await tester.timedDrag(
+        find.byKey(HomeKey.transitOrbitDetailDate),
+        const Offset(65, 0),
+        const Duration(seconds: 1),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(HomeKey.transitOrbitDetail), findsOne);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('back returns to the same focused section', (tester) async {
       await _pumpOrbit(tester, [mars, moon], initialIndex: 1);
 

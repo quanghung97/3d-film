@@ -105,6 +105,7 @@ class _TransitDetailReadingState extends State<TransitDetailReading> {
       children: [
         Hero(
           tag: TransitOrbitHero.title(event.id),
+          transitionOnUserGestures: true,
           flightShuttleBuilder: TransitOrbitHero.morphShuttle,
           child: Text(
             event.headline(l10n, context.appThemeAssets.mode),
@@ -137,6 +138,7 @@ class _TransitDetailReadingState extends State<TransitDetailReading> {
                   link: _readingLink,
                   child: Hero(
                     tag: TransitOrbitHero.description(event.id),
+                    transitionOnUserGestures: true,
                     flightShuttleBuilder: TransitOrbitHero.morphShuttle,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,

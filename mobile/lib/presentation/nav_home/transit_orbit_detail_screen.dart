@@ -48,35 +48,39 @@ class TransitOrbitDetailScreen extends StatelessWidget {
     AstrologyMode? mode,
     ValueChanged<String>? onAsk,
     ValueChanged<String>? onAskAboutSelection,
-  }) => PageRouteBuilder<void>(
-    transitionDuration: const Duration(milliseconds: 500),
-    reverseTransitionDuration: const Duration(milliseconds: 400),
-    pageBuilder: (context, _, _) => Theme(
-      data: mode == null
-          ? Theme.of(context)
-          : Theme.of(context).copyWith(
-              extensions: [
-                ...Theme.of(context).extensions.values.where(
-                  (extension) => extension is! AppThemeAssets,
+  }) {
+    final popGesture = _TransitOrbitPopGesture();
+    late final _TransitOrbitDetailRoute route;
+    // ignore: join_return_with_assignment
+    route = _TransitOrbitDetailRoute(
+      popGesture: popGesture,
+      pageBuilder: (context, _, _) => _TransitOrbitInteractivePop(
+        route: route,
+        child: Theme(
+          data: mode == null
+              ? Theme.of(context)
+              : Theme.of(context).copyWith(
+                  extensions: [
+                    ...Theme.of(context).extensions.values.where(
+                      (extension) => extension is! AppThemeAssets,
+                    ),
+                    AppThemeAssets.forMode(mode),
+                  ],
                 ),
-                AppThemeAssets.forMode(mode),
-              ],
+          child: StreamBuilder<TransitEvent>(
+            stream: eventUpdates,
+            initialData: event,
+            builder: (context, snapshot) => TransitOrbitDetailScreen(
+              event: snapshot.data ?? event,
+              onAsk: onAsk,
+              onAskAboutSelection: onAskAboutSelection,
             ),
-      child: StreamBuilder<TransitEvent>(
-        stream: eventUpdates,
-        initialData: event,
-        builder: (context, snapshot) => TransitOrbitDetailScreen(
-          event: snapshot.data ?? event,
-          onAsk: onAsk,
-          onAskAboutSelection: onAskAboutSelection,
+          ),
         ),
       ),
-    ),
-    transitionsBuilder: (_, animation, _, child) => FadeTransition(
-      opacity: CurvedAnimation(parent: animation, curve: Curves.easeInOut),
-      child: child,
-    ),
-  );
+    );
+    return route;
+  }
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
@@ -112,5 +116,185 @@ class TransitOrbitDetailScreen extends StatelessWidget {
         ],
       ),
     ),
+  );
+}
+
+class _TransitOrbitDetailRoute extends PageRouteBuilder<void> {
+  _TransitOrbitDetailRoute({
+    required this.popGesture,
+    required super.pageBuilder,
+  }) : super(
+         opaque: false,
+         transitionDuration: const Duration(milliseconds: 500),
+         reverseTransitionDuration: const Duration(milliseconds: 400),
+         transitionsBuilder: popGesture.buildTransitions,
+       );
+
+  final _TransitOrbitPopGesture popGesture;
+
+  AnimationController? get transitionController => controller;
+
+  @override
+  void dispose() {
+    popGesture.dispose();
+    super.dispose();
+  }
+}
+
+class _TransitOrbitPopGesture {
+  final ValueNotifier<bool> _isActive = ValueNotifier(false);
+  final ValueNotifier<double> _direction = ValueNotifier(0);
+
+  void start() => _isActive.value = true;
+
+  void updateDirection(double direction) => _direction.value = direction;
+
+  void finish() {
+    _direction.value = 0;
+    _isActive.value = false;
+  }
+
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => AnimatedBuilder(
+    animation: Listenable.merge([animation, _isActive, _direction]),
+    child: child,
+    builder: (context, child) {
+      final progress = _isActive.value ? 1 - animation.value : 0.0;
+      final opacity = _isActive.value
+          ? 1.0
+          : Curves.easeInOut.transform(animation.value);
+
+      return Opacity(
+        opacity: opacity,
+        child: Transform.translate(
+          offset: Offset(
+            MediaQuery.sizeOf(context).width * progress * _direction.value,
+            0,
+          ),
+          child: child,
+        ),
+      );
+    },
+  );
+
+  void dispose() {
+    _isActive.dispose();
+    _direction.dispose();
+  }
+}
+
+class _TransitOrbitInteractivePop extends StatefulWidget {
+  const _TransitOrbitInteractivePop({required this.route, required this.child});
+
+  final _TransitOrbitDetailRoute route;
+  final Widget child;
+
+  @override
+  State<_TransitOrbitInteractivePop> createState() =>
+      _TransitOrbitInteractivePopState();
+}
+
+class _TransitOrbitInteractivePopState
+    extends State<_TransitOrbitInteractivePop> {
+  static const _dismissDistance = 0.35;
+  static const _dismissVelocity = 700.0;
+  static const _cancelDuration = Duration(milliseconds: 250);
+
+  bool _isDragging = false;
+  double _dragDistance = 0;
+
+  void _onDragStart(DragStartDetails details) {
+    final route = widget.route;
+    final navigator = route.navigator;
+    if (!route.popGestureEnabled || navigator == null) return;
+
+    _dragDistance = 0;
+    _isDragging = true;
+    route.popGesture.start();
+    navigator.didStartUserGesture();
+  }
+
+  void _onDragUpdate(DragUpdateDetails details) {
+    if (!_isDragging) return;
+
+    final route = widget.route;
+    final controller = route.transitionController;
+    if (controller == null) return;
+
+    _dragDistance += details.delta.dx;
+    final width = MediaQuery.sizeOf(context).width;
+    final progress = (_dragDistance.abs() / width).clamp(0.0, 0.99);
+    route.popGesture.updateDirection(_dragDistance.sign);
+    controller.value = 1 - progress;
+  }
+
+  void _onDragEnd(DragEndDetails details) {
+    if (!_isDragging) return;
+    _isDragging = false;
+
+    final velocity = details.primaryVelocity ?? 0;
+    final direction = _dragDistance.sign;
+    final isFlingingOut =
+        velocity.abs() >= _dismissVelocity &&
+        (direction == 0 || velocity.sign == direction);
+    final shouldPop =
+        _dragDistance.abs() >=
+            MediaQuery.sizeOf(context).width * _dismissDistance ||
+        isFlingingOut;
+
+    _settleGesture(shouldPop: shouldPop);
+  }
+
+  void _onDragCancel() {
+    if (!_isDragging) return;
+    _isDragging = false;
+    _settleGesture(shouldPop: false);
+  }
+
+  void _settleGesture({required bool shouldPop}) {
+    final route = widget.route;
+    final navigator = route.navigator;
+    final controller = route.transitionController;
+    if (navigator == null || controller == null) return;
+
+    if (shouldPop) {
+      navigator.pop();
+    } else {
+      controller.animateTo(
+        1,
+        duration: _cancelDuration,
+        curve: Curves.easeOutCubic,
+      );
+    }
+
+    void stopGesture(AnimationStatus status) {
+      if (status != AnimationStatus.completed &&
+          status != AnimationStatus.dismissed) {
+        return;
+      }
+      controller.removeStatusListener(stopGesture);
+      if (!shouldPop) route.popGesture.finish();
+      navigator.didStopUserGesture();
+    }
+
+    if (controller.isAnimating) {
+      controller.addStatusListener(stopGesture);
+    } else {
+      if (!shouldPop) route.popGesture.finish();
+      navigator.didStopUserGesture();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onHorizontalDragStart: _onDragStart,
+    onHorizontalDragUpdate: _onDragUpdate,
+    onHorizontalDragEnd: _onDragEnd,
+    onHorizontalDragCancel: _onDragCancel,
+    child: widget.child,
   );
 }

@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/scaffold/app_scaffold.dart';
+import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
+import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
@@ -12,6 +14,7 @@ import 'package:lifelight/presentation/synastry/cubit/synastry_reading_tab_cubit
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/reading/widgets/synastry_reading_full.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_reading_locked_state.dart';
+import 'package:lifelight/presentation/synastry/widgets/synastry_sealed_error_state.dart';
 
 /// F-07 (`431:8136` overview / `461:9427` Koota detail): the opened Synastry
 /// reading, replacing F-06's envelope once it opens (see [SynastryReadingArgs]
@@ -133,4 +136,62 @@ class SynastryReadingArgs {
 
   final SynastryTurn turn;
   final String? partnerName;
+}
+
+/// Loads an already-opened turn by ID and renders its reading on this route.
+class SynastryReadingLaunchScreen extends StatefulWidget {
+  const SynastryReadingLaunchScreen({required this.turnId, super.key});
+
+  final String turnId;
+
+  @override
+  State<SynastryReadingLaunchScreen> createState() =>
+      _SynastryReadingLaunchScreenState();
+}
+
+class _SynastryReadingLaunchScreenState
+    extends State<SynastryReadingLaunchScreen> {
+  @override
+  void initState() {
+    super.initState();
+    _open();
+  }
+
+  void _open() {
+    context.read<SynastryReadingFlowBloc>().add(
+      SynastryReadingFlowEvent.openRequested(widget.turnId),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return BlocBuilder<SynastryReadingFlowBloc, SynastryReadingFlowState>(
+      builder: (context, state) {
+        final turn = state.turn;
+        if (state.status == AppBlocStatus.success &&
+            turn?.id == widget.turnId) {
+          return BlocProvider(
+            create: (_) => SynastryReadingTabCubit(),
+            child: SynastryReadingScreen(turn: turn!),
+          );
+        }
+        return AppScaffold(
+          title: l10n.synastryReadingScreenTitle,
+          body: Padding(
+            padding: EdgeInsets.all(AppSpacing.lg),
+            child: state.status == AppBlocStatus.failure
+                ? SynastrySealedErrorState(
+                    title: l10n.synastryResultOpenErrorTitle,
+                    description: l10n.synastryLettersErrorDescription,
+                    retryLabel: l10n.synastryLettersRetry,
+                    onRetry: _open,
+                  )
+                : const Center(child: AppCircularProgress()),
+          ),
+        );
+      },
+    );
+  }
 }

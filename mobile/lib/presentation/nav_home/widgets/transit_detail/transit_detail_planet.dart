@@ -38,6 +38,7 @@ class TransitDetailPlanet extends StatelessWidget {
       child: IgnorePointer(
         child: Hero(
           tag: TransitOrbitHero.planet(event.id),
+          transitionOnUserGestures: true,
           child: art.image.image(
             key: HomeKey.transitOrbitDetailPlanet(event.planet.name),
             fit: BoxFit.fill,

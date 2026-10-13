@@ -4,6 +4,7 @@ import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/domain/notification/entities/notification_entity.dart';
 import 'package:lifelight/domain/notification/entities/notification_action.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 
 /// Resolves a notification's deep-link destination.
 ///
@@ -20,6 +21,9 @@ class NotificationRouteMapper {
   /// The FCM `data` key naming the notification's type.
   static const typeKey = 'type';
 
+  /// The current Synastry turn lifecycle in an answered notification.
+  static const statusKey = 'status';
+
   /// Returns the route location for [notification], or `null` when its type
   /// has no reachable destination.
   static String? locationFor(NotificationEntity notification) {
@@ -30,9 +34,13 @@ class NotificationRouteMapper {
     if (action.version != 1) return null;
     return switch (action.type) {
       NotificationActionType.letters => Routes.conversationList,
-      NotificationActionType.synastryLetters => _synastryLocation(
-        action.turnId,
-      ),
+      NotificationActionType.synastryLetters =>
+        notification.type == NotificationType.synastryAnswered
+            ? _synastryAnsweredLocation({
+                ...?notification.data,
+                turnIdKey: action.turnId,
+              })
+            : _synastryLocation(action.turnId),
       NotificationActionType.paywall => Routes.paywall,
       NotificationActionType.home => Routes.home,
       NotificationActionType.askPrefill => Routes.conversationDraft,
@@ -61,8 +69,6 @@ class NotificationRouteMapper {
   }
 
   /// Returns a validated turn identifier from Synastry notification data.
-  ///
-  /// It focuses the list's sealed letter without opening the turn.
   static String? synastryTurnIdFor(Map<String, dynamic>? data) {
     final turnId = data?[turnIdKey];
     if (turnId is! String || !RegExp(r'^[A-Za-z0-9_-]+$').hasMatch(turnId)) {
@@ -92,10 +98,9 @@ class NotificationRouteMapper {
         case NotificationType.practiceReminder:
           return Routes.journalTab;
         case NotificationType.synastryAnswered:
+          return _synastryAnsweredLocation(data);
         case NotificationType.synastryFailed:
-          final turnId = synastryTurnIdFor(data);
-          if (turnId == null) return null;
-          return Routes.synastryLettersPath(turnId);
+          return _synastryLocation(synastryTurnIdFor(data));
         // Inspiration and career digests have no detail screen;
         // the notification sheet is the whole interaction for these types.
         case NotificationType.inspirational:
@@ -111,12 +116,33 @@ class NotificationRouteMapper {
     }
   }
 
+  static String? _synastryAnsweredLocation(Map<String, dynamic>? data) {
+    final turnId = synastryTurnIdFor(data);
+    if (turnId == null) return null;
+
+    final rawStatus = data?[statusKey];
+    final status = SynastryTurnStatusX.fromWireValue(
+      rawStatus is String ? rawStatus : null,
+    );
+    return switch (status) {
+      SynastryTurnStatus.answeredOpened || SynastryTurnStatus.answeredLocked =>
+        Routes.synastryReadingLaunchPath(turnId),
+      SynastryTurnStatus.pending ||
+      SynastryTurnStatus.failed ||
+      SynastryTurnStatus.answeredSealed ||
+      null => Routes.synastryResultPath(turnId),
+    };
+  }
+
   /// Navigates to [notification]'s destination when it has one.
-  static void follow(BuildContext context, NotificationEntity notification) {
+  static Future<void> follow(
+    BuildContext context,
+    NotificationEntity notification,
+  ) async {
     try {
       final location = locationFor(notification);
       if (location == null) return;
-      context.push(location);
+      await context.push<void>(location);
     } catch (e) {
       appTalker.error('Failed to follow notification', e);
     }

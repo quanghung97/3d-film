@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 import { EntityManager, LockMode, QueryOrder } from '@mikro-orm/postgresql';
 import { I18nService } from 'nestjs-i18n';
+import { isUUID } from 'class-validator';
 
 /**
  * How many notifications to dispatch concurrently per batch. Mirrors
@@ -29,6 +30,7 @@ import type {
 } from '../interfaces';
 import { NotificationType } from '@common/enums';
 import { NotificationBadgeDto, NotificationDto } from '../dto';
+import { SynastryTurn } from '@/modules/synastry/entities/synastry-turn.entity';
 
 @Injectable()
 export class NotificationService {
@@ -372,7 +374,10 @@ export class NotificationService {
       status: NotificationStatus.SENT,
     });
     if (!row) throw new NotFoundException();
-    return this.toNotificationDto(row, lang);
+    const [dto] = await this.withCurrentSynastryStatus(userId, [
+      this.toNotificationDto(row, lang),
+    ]);
+    return dto;
   }
 
   /**
@@ -404,10 +409,70 @@ export class NotificationService {
       },
     );
 
-    return new PaginatedResponseDto<NotificationDto>(
+    const notifications = await this.withCurrentSynastryStatus(
+      userId,
       rows.map((n) => this.toNotificationDto(n, lang)),
+    );
+
+    return new PaginatedResponseDto<NotificationDto>(
+      notifications,
       new PaginationMeta(query.page, query.limit, total),
     );
+  }
+
+  /**
+   * Adds the current, owner-scoped Synastry lifecycle to synastry-answered notices.
+   * The id is read from `data.action.turnId`, falling back to the legacy
+   * `data.turnId` (also where `args.turnId` is merged). Any stored status is
+   * dropped; it is only re-added from a SynastryTurn owned by the caller.
+   */
+  private async withCurrentSynastryStatus(
+    userId: string,
+    notifications: NotificationDto[],
+  ): Promise<NotificationDto[]> {
+    const turnIdOf = (n: NotificationDto): string | undefined => {
+      if (!this.isSynastryNotice(n)) return undefined;
+      const action = n.data?.action;
+      const fromAction =
+        action && typeof action === 'object'
+          ? (action as { turnId?: unknown }).turnId
+          : undefined;
+      for (const id of [fromAction, n.data?.turnId]) {
+        if (typeof id === 'string' && isUUID(id)) return id.toLowerCase();
+      }
+      return undefined;
+    };
+    const turnIds = [
+      ...new Set(
+        notifications
+          .map(turnIdOf)
+          .filter((id): id is string => id !== undefined),
+      ),
+    ];
+    const statusByTurnId = new Map<string, string>();
+    if (turnIds.length > 0) {
+      const turns = await this.em.find(
+        SynastryTurn,
+        { id: { $in: turnIds }, userId },
+        { fields: ['id', 'status'] },
+      );
+      for (const turn of turns) statusByTurnId.set(turn.id, turn.status);
+    }
+
+    return notifications.map((notification) => {
+      if (!this.isSynastryNotice(notification)) return notification;
+      const data = { ...(notification.data ?? {}) };
+      delete data.status;
+      const turnId = turnIdOf(notification);
+      const status = turnId ? statusByTurnId.get(turnId) : undefined;
+      if (status != null) data.status = status;
+      notification.data = Object.keys(data).length > 0 ? data : undefined;
+      return notification;
+    });
+  }
+
+  private isSynastryNotice(notification: NotificationDto): boolean {
+    return notification.type === NotificationType.SYNASTRY_ANSWERED;
   }
 
   async getUnreadCount(userId: string): Promise<NotificationBadgeDto> {

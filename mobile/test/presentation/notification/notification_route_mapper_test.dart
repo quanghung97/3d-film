@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/domain/notification/entities/notification_entity.dart';
+import 'package:lifelight/domain/notification/entities/notification_action.dart';
 import 'package:lifelight/presentation/notification/notification_route_mapper.dart';
 
 void main() {
@@ -68,7 +69,7 @@ void main() {
           data: const {NotificationRouteMapper.turnIdKey: 'turn-7'},
         ),
       ),
-      '/synastry/letters?turnId=turn-7',
+      Routes.synastryResultPath('turn-7'),
     );
     expect(
       NotificationRouteMapper.locationFor(
@@ -79,6 +80,69 @@ void main() {
       ),
       '/synastry/letters?turnId=turn-8',
     );
+  });
+
+  group('answered Synastry lifecycle', () {
+    for (final status in <String?>[
+      null,
+      'pending',
+      'answered_sealed',
+      'failed',
+      'future_status',
+      'answered_opened',
+      'answered_locked',
+    ]) {
+      final isOpened =
+          status == 'answered_opened' || status == 'answered_locked';
+      final expected = isOpened
+          ? Routes.synastryReadingLaunchPath('turn-7')
+          : Routes.synastryResultPath('turn-7');
+
+      test(
+        '$status preserves unread flow and only opens readings already read',
+        () {
+          final data = <String, dynamic>{
+            NotificationRouteMapper.turnIdKey: 'turn-7',
+            NotificationRouteMapper.statusKey: ?status,
+          };
+          final notification = _notification(
+            NotificationType.synastryAnswered,
+            data: data,
+          );
+          expect(NotificationRouteMapper.locationFor(notification), expected);
+          expect(
+            NotificationRouteMapper.locationForPushData({
+              NotificationRouteMapper.typeKey: 'synastry-answered',
+              ...data,
+            }),
+            expected,
+          );
+          expect(
+            NotificationRouteMapper.locationFor(
+              notification.copyWith(
+                action: const NotificationAction(
+                  version: 1,
+                  type: NotificationActionType.synastryLetters,
+                  turnId: 'turn-7',
+                ),
+              ),
+            ),
+            expected,
+          );
+        },
+      );
+    }
+
+    test('notification readAt alone does not mean its letter was opened', () {
+      final notification = _notification(
+        NotificationType.synastryAnswered,
+        data: const {NotificationRouteMapper.turnIdKey: 'turn-7'},
+      ).copyWith(readAt: DateTime.utc(2026, 10, 13));
+      expect(
+        NotificationRouteMapper.locationFor(notification),
+        Routes.synastryResultPath('turn-7'),
+      );
+    });
   });
 
   test('encodes an opaque turn id without letting it alter route query', () {
@@ -129,7 +193,7 @@ void main() {
           NotificationRouteMapper.typeKey: 'synastry-answered',
           NotificationRouteMapper.turnIdKey: 'turn-7',
         }),
-        '/synastry/letters?turnId=turn-7',
+        Routes.synastryResultPath('turn-7'),
       );
     });
     test('routes a tapped aha push to the aha screen', () {

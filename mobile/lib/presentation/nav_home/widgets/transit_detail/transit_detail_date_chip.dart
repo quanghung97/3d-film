@@ -28,6 +28,7 @@ class TransitDetailDateChip extends StatelessWidget {
       ),
       child: Hero(
         tag: TransitOrbitHero.date(event.id),
+        transitionOnUserGestures: true,
         flightShuttleBuilder: TransitOrbitHero.morphShuttle,
         child: TransitOrbitDateLabel(
           event: event,

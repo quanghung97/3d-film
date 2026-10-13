@@ -263,6 +263,7 @@ class _PlanetLayer extends StatelessWidget {
             // Recorded once; turning and fading only recomposite it.
             child: Hero(
               tag: TransitOrbitHero.planet(sectionId),
+              transitionOnUserGestures: true,
               child: RepaintBoundary(
                 child: art.image.image(
                   key: HomeKey.transitOrbitPlanet(planet.name),

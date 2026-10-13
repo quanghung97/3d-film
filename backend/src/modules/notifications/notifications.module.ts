@@ -9,6 +9,7 @@ import { I18nModule } from '@/i18n/i18n.module';
 // import { OutboxModule } from '@common/outbox';
 import { userSchema } from '@/modules/users/entities/user.entity';
 import { birthDataSchema } from '@/modules/identity/entities/birth-data.entity';
+import { synastryTurnSchema } from '@/modules/synastry/entities/synastry-turn.entity';
 import { deviceTokenSchema } from './entities/device-token.entity';
 import { notificationSchema } from './entities/notification.entity';
 import { reminderSendSchema } from './entities/reminder-send.entity';
@@ -27,6 +28,7 @@ import { NotificationsController } from './controllers/notifications.controller'
       userSchema,
       birthDataSchema,
       reminderSendSchema,
+      synastryTurnSchema,
     ]),
     SecurityModule,
     // NotificationService.listFeed localizes the stored i18n keys at read time.

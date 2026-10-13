@@ -48,7 +48,8 @@ class NotificationNavigationService {
     Map<String, dynamic> data,
   ) async {
     final id = data['notificationId'];
-    // Old installed pushes carry only type/turnId. Keep their list-first routes.
+    // Older pushes carry only type/turnId, so resolve their destination from
+    // the payload itself.
     if (id == null) {
       final location = NotificationRouteMapper.locationForPushData(data);
       _navigate(context, location);
@@ -94,6 +95,18 @@ class NotificationNavigationService {
   ) async {
     if (!context.mounted) return;
     final action = notification.action;
+    if (notification.type == NotificationType.synastryAnswered &&
+        (action == null ||
+            action.type == NotificationActionType.synastryLetters)) {
+      final location = NotificationRouteMapper.locationFor(notification);
+      if (location == null) return;
+      if (location.startsWith('${Routes.synastryReading}/open/')) {
+        await context.push<void>(location);
+      } else {
+        _navigate(context, location);
+      }
+      return;
+    }
     if (action != null) {
       if (action.version != 1) return;
       switch (action.type) {
@@ -168,6 +181,18 @@ class NotificationNavigationService {
                   extra.mode) {
         return;
       }
+    }
+    if (location == Routes.home) {
+      router.go(location);
+      return;
+    }
+    if (router.state.uri.path == Routes.notifications &&
+        (location == Routes.journalTab ||
+            Routes.isConversationDetailPath(location))) {
+      // Notifications is outside the shell; push would add a second ShellRoute
+      // page with the same key.
+      router.go(location, extra: extra);
+      return;
     }
     unawaited(router.push(location, extra: extra));
   }

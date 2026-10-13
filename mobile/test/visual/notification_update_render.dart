@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/notification/entities/notification_entity.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 
 import '../support/notification_action_journey_harness.dart';
 
@@ -37,13 +38,27 @@ void main() {
     ),
     (
       NotificationType.synastryAnswered,
-      'synastry-letters',
-      'sealed-focused',
+      'synastry-envelope',
+      'sealed-unopened',
       'vi',
       AstrologyMode.western,
       false,
       false,
     ),
+    for (final (screen, state) in [
+      ('synastry-reading', 'already-opened'),
+      ('synastry-locked', 'already-opened-locked'),
+      ('synastry-reading', 'open-error-retry'),
+    ])
+      (
+        NotificationType.synastryAnswered,
+        screen,
+        state,
+        'vi',
+        AstrologyMode.western,
+        false,
+        false,
+      ),
     for (final locale in ['en', 'vi'])
       for (final mode in AstrologyMode.values) ...[
         (
@@ -102,6 +117,12 @@ void main() {
         captureKey: boundaryKey,
         lookupFailure: lookupFailure,
         showFeed: showFeed,
+        synastryStatus: screen == 'synastry-reading'
+            ? SynastryTurnStatus.answeredOpened
+            : screen == 'synastry-locked'
+            ? SynastryTurnStatus.answeredLocked
+            : null,
+        synastryOpenFailure: state == 'open-error-retry',
       );
       await tester.runAsync(() async {
         await Future<void>.delayed(const Duration(milliseconds: 350));

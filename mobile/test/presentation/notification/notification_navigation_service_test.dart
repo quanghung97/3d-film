@@ -11,6 +11,8 @@ import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/notification/entities/notification_entity.dart';
+import 'package:lifelight/domain/notification/entities/notification_action.dart';
+import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
@@ -21,7 +23,7 @@ import 'package:lifelight/presentation/notification/notification_navigation_serv
 import '../../support/fake_transit_api.dart';
 
 void main() {
-  testWidgets('legacy sealed Synastry notice focuses Letters without opening', (
+  testWidgets('legacy sealed Synastry notice shows its envelope without opening', (
     tester,
   ) async {
     final repository = _Repository();
@@ -32,10 +34,53 @@ void main() {
       'turnId': 't1',
     });
     await tester.pumpAndSettle();
-    expect(find.byKey(_lettersKey), findsOneWidget);
-    expect(router.state.uri.queryParameters['turnId'], 't1');
+    expect(find.byKey(SynastryKey.sealedScreen), findsOneWidget);
+    expect(find.byKey(_lettersKey), findsNothing);
+    expect(router.state.pathParameters['turnId'], 't1');
     expect(repository.requestedIds, isEmpty);
   });
+
+  for (final withAction in [false, true]) {
+    testWidgets('opened Synastry awaits reading return (action: $withAction)', (
+      tester,
+    ) async {
+      final repository = _Repository();
+      final router = await _pump(tester);
+      final service = NotificationNavigationService(repository);
+      var returned = false;
+      final following = service
+          .followNotification(
+            tester.element(find.byKey(_homeKey)),
+            NotificationEntity(
+              id: 'opened-notice',
+              type: NotificationType.synastryAnswered,
+              title: 'Opened reading',
+              body: 'Controlled fixture',
+              createdAt: DateTime.utc(2026, 10, 13),
+              data: const {'turnId': 't1', 'status': 'answered_opened'},
+              action: withAction
+                  ? const NotificationAction(
+                      version: 1,
+                      type: NotificationActionType.synastryLetters,
+                      turnId: 't1',
+                    )
+                  : null,
+            ),
+          )
+          .then((_) => returned = true);
+      await tester.pumpAndSettle();
+      expect(find.byKey(SynastryKey.readingScreen), findsOneWidget);
+      expect(find.byKey(_lettersKey), findsNothing);
+      expect(returned, isFalse);
+      expect(repository.requestedIds, isEmpty);
+      expect(repository.readIds, isEmpty);
+      router.pop();
+      await tester.pumpAndSettle();
+      await following;
+      expect(returned, isTrue);
+      expect(find.byKey(_homeKey), findsOneWidget);
+    });
+  }
 
   testWidgets('owned push uses the resource action and leaves letters unread', (
     tester,
@@ -103,7 +148,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(repository.requestedIds, ['n1']);
-    expect(find.byKey(_lettersKey), findsOneWidget);
+    expect(find.byKey(SynastryKey.sealedScreen), findsOneWidget);
     router.pop();
     await tester.pumpAndSettle();
     expect(find.byKey(_homeKey), findsOneWidget);
@@ -305,6 +350,14 @@ Future<GoRouter> _pump(
       GoRoute(
         path: Routes.synastryLetters,
         builder: (_, _) => const Scaffold(key: _lettersKey),
+      ),
+      GoRoute(
+        path: Routes.synastryResult,
+        builder: (_, _) => const Scaffold(key: SynastryKey.sealedScreen),
+      ),
+      GoRoute(
+        path: Routes.synastryReadingLaunch,
+        builder: (_, _) => const Scaffold(key: SynastryKey.readingScreen),
       ),
       GoRoute(
         path: Routes.conversationDetail,
