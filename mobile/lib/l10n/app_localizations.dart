@@ -1384,6 +1384,102 @@ abstract class AppLocalizations {
   /// **'House {number}'**
   String lifeMapHouseNumber(int number);
 
+  /// No description provided for @chartLifeCyclesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Life cycles'**
+  String get chartLifeCyclesTitle;
+
+  /// Cycle vocabulary follows the chart calculation mode, not the app language.
+  ///
+  /// In en, this message translates to:
+  /// **'{mode, select, vedic {{tier, select, maha {Mahadasha} antar {Antardasha} other {Pratyantardasha}}} other {{tier, select, maha {Period} antar {Sub-Period} other {Minor-Period}}}}'**
+  String chartCycleLevel(String mode, String tier);
+
+  /// No description provided for @chartCyclesUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No life cycle data is available yet.'**
+  String get chartCyclesUnavailable;
+
+  /// No description provided for @chartCycleLevelUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No data is available for this cycle level.'**
+  String get chartCycleLevelUnavailable;
+
+  /// No description provided for @chartCycleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} {level}'**
+  String chartCycleTitle(String planet, String level);
+
+  /// No description provided for @chartCycleRemainingDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day remaining} other{{count} days remaining}}'**
+  String chartCycleRemainingDays(int count);
+
+  /// No description provided for @chartCycleStartsInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Starts in 1 day} other{Starts in {count} days}}'**
+  String chartCycleStartsInDays(int count);
+
+  /// No description provided for @chartCycleEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get chartCycleEnded;
+
+  /// No description provided for @chartCycleElapsedPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Elapsed {percent}%'**
+  String chartCycleElapsedPercent(int percent);
+
+  /// No description provided for @chartCycleRemainingPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining {percent}%'**
+  String chartCycleRemainingPercent(int percent);
+
+  /// No description provided for @chartLifeMapHousesTab.
+  ///
+  /// In en, this message translates to:
+  /// **'12 houses'**
+  String get chartLifeMapHousesTab;
+
+  /// No description provided for @chartLifeMapPlanetsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'9 planets'**
+  String get chartLifeMapPlanetsTab;
+
+  /// No description provided for @chartLifeMapPlanetPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'{sign}  {degree} · {house}'**
+  String chartLifeMapPlanetPosition(String sign, String degree, String house);
+
+  /// No description provided for @chartLifeMapNakshatra.
+  ///
+  /// In en, this message translates to:
+  /// **'Nakshatra: {name} (Pada {pada})'**
+  String chartLifeMapNakshatra(String name, String pada);
+
+  /// No description provided for @chartLifeMapLunarMansion.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunar mansion: {name} (Quarter {quarter})'**
+  String chartLifeMapLunarMansion(String name, String quarter);
+
+  /// No description provided for @chartLifeMapPlanetsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No planetary placements are available yet.'**
+  String get chartLifeMapPlanetsEmpty;
+
   /// No description provided for @lifeMapChartEmpty.
   ///
   /// In en, this message translates to:
@@ -1579,7 +1675,7 @@ abstract class AppLocalizations {
   /// Chart tab top-bar subtitle
   ///
   /// In en, this message translates to:
-  /// **'Explore Your Life Chart'**
+  /// **'Explore your natal chart and life cycles'**
   String get chartSubtitle;
 
   /// Line above the Rectification card for a reader who already has a Life Map

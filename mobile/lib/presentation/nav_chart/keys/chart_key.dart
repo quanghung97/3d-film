@@ -37,6 +37,66 @@ abstract final class ChartKey {
   /// The gilded ornament under the cards.
   static const ornament = ValueKey<String>('chart.ornament');
 
+  static const lifeMapAction = ValueKey<String>('chart.lifeMap.action');
+  static const headerTitle = ValueKey<String>('chart.header.title');
+  static const headerSubtitle = ValueKey<String>('chart.header.subtitle');
+  static const lifeMapScreen = ValueKey<String>('chart.lifeMap.screen');
+  static const lifeMapTitle = ValueKey<String>('chart.lifeMap.title');
+  static const lifeMapBack = ValueKey<String>('chart.lifeMap.back');
+  static const lifeMapHousesTab = ValueKey<String>('chart.lifeMap.housesTab');
+  static const lifeMapPlanetsTab = ValueKey<String>('chart.lifeMap.planetsTab');
+  static const lifeMapScroll = ValueKey<String>('chart.lifeMap.scroll');
+  static const lifeMapPlanetEmpty = ValueKey<String>(
+    'chart.lifeMap.planetEmpty',
+  );
+  static ValueKey<String> lifeMapPlanet(String planet) =>
+      ValueKey<String>('chart.lifeMap.planet.$planet');
+  static ValueKey<String> lifeMapPlanetName(String planet) =>
+      ValueKey<String>('chart.lifeMap.planetName.$planet');
+  static ValueKey<String> lifeMapPlanetPosition(String planet) =>
+      ValueKey<String>('chart.lifeMap.planetPosition.$planet');
+  static ValueKey<String> lifeMapPlanetMansion(String planet) =>
+      ValueKey<String>('chart.lifeMap.planetMansion.$planet');
+  static ValueKey<String> lifeMapHouseZodiac(int number) =>
+      ValueKey<String>('chart.lifeMap.houseZodiac.$number');
+
+  static const cyclesSection = ValueKey<String>('chart.cycles.section');
+  static const cyclesTitle = ValueKey<String>('chart.cycles.title');
+  static const cyclesTabs = ValueKey<String>('chart.cycles.tabs');
+  static const lifeMapTabs = ValueKey<String>('chart.lifeMap.tabs');
+  static const cyclesLoading = ValueKey<String>('chart.cycles.loading');
+  static const cyclesStatus = ValueKey<String>('chart.cycles.status');
+  static const cyclesRetry = ValueKey<String>('chart.cycles.retry');
+  static const cyclesTimeline = ValueKey<String>('chart.cycles.timeline');
+  static const cyclesConnector = ValueKey<String>('chart.cycles.connector');
+  static ValueKey<String> cycleTab(String tier) =>
+      ValueKey<String>('chart.cycles.tab.$tier');
+  static ValueKey<String> cycleItem(String id) =>
+      ValueKey<String>('chart.cycles.item.$id');
+  static ValueKey<String> cycleName(String id) =>
+      ValueKey<String>('chart.cycles.name.$id');
+  static ValueKey<String> cycleYears(String id) =>
+      ValueKey<String>('chart.cycles.years.$id');
+  static ValueKey<String> cycleArt(String id) =>
+      ValueKey<String>('chart.cycles.art.$id');
+  static ValueKey<String> cycleRing(String id) =>
+      ValueKey<String>('chart.cycles.ring.$id');
+  static ValueKey<String> cycleJoinLeft(String id) =>
+      ValueKey<String>('chart.cycles.joinLeft.$id');
+  static ValueKey<String> cycleJoinRight(String id) =>
+      ValueKey<String>('chart.cycles.joinRight.$id');
+  static const cycleSummary = ValueKey<String>('chart.cycles.summary');
+  static const cycleSummaryTitle = ValueKey<String>(
+    'chart.cycles.summaryTitle',
+  );
+  static const cycleSummaryDates = ValueKey<String>(
+    'chart.cycles.summaryDates',
+  );
+  static const cycleCountdown = ValueKey<String>('chart.cycles.countdown');
+  static const cycleProgress = ValueKey<String>('chart.cycles.progress');
+  static const cycleElapsed = ValueKey<String>('chart.cycles.elapsed');
+  static const cycleRemaining = ValueKey<String>('chart.cycles.remaining');
+
   //* Life Map section keys.
   static const lifeMapSection = ValueKey<String>('chart.lifeMap.section');
   static const lifeMapBanner = ValueKey<String>('chart.lifeMap.banner');

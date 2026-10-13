@@ -56,12 +56,13 @@ extension LifeMapChartEventPatterns on LifeMapChartEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( LifeMapChartStarted value)?  started,TResult Function( LifeMapChartRefreshed value)?  refreshed,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( LifeMapChartStarted value)?  started,TResult Function( LifeMapChartRefreshed value)?  refreshed,TResult Function( LifeMapMinorPeriodsRequested value)?  minorPeriodsRequested,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case LifeMapChartStarted() when started != null:
 return started(_that);case LifeMapChartRefreshed() when refreshed != null:
-return refreshed(_that);case _:
+return refreshed(_that);case LifeMapMinorPeriodsRequested() when minorPeriodsRequested != null:
+return minorPeriodsRequested(_that);case _:
   return orElse();
 
 }
@@ -79,12 +80,13 @@ return refreshed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( LifeMapChartStarted value)  started,required TResult Function( LifeMapChartRefreshed value)  refreshed,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( LifeMapChartStarted value)  started,required TResult Function( LifeMapChartRefreshed value)  refreshed,required TResult Function( LifeMapMinorPeriodsRequested value)  minorPeriodsRequested,}){
 final _that = this;
 switch (_that) {
 case LifeMapChartStarted():
 return started(_that);case LifeMapChartRefreshed():
-return refreshed(_that);}
+return refreshed(_that);case LifeMapMinorPeriodsRequested():
+return minorPeriodsRequested(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -98,12 +100,13 @@ return refreshed(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( LifeMapChartStarted value)?  started,TResult? Function( LifeMapChartRefreshed value)?  refreshed,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( LifeMapChartStarted value)?  started,TResult? Function( LifeMapChartRefreshed value)?  refreshed,TResult? Function( LifeMapMinorPeriodsRequested value)?  minorPeriodsRequested,}){
 final _that = this;
 switch (_that) {
 case LifeMapChartStarted() when started != null:
 return started(_that);case LifeMapChartRefreshed() when refreshed != null:
-return refreshed(_that);case _:
+return refreshed(_that);case LifeMapMinorPeriodsRequested() when minorPeriodsRequested != null:
+return minorPeriodsRequested(_that);case _:
   return null;
 
 }
@@ -120,11 +123,12 @@ return refreshed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  refreshed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  refreshed,TResult Function( ChartLifePeriod parent,  AstrologyMode mode,  bool force)?  minorPeriodsRequested,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case LifeMapChartStarted() when started != null:
 return started();case LifeMapChartRefreshed() when refreshed != null:
-return refreshed();case _:
+return refreshed();case LifeMapMinorPeriodsRequested() when minorPeriodsRequested != null:
+return minorPeriodsRequested(_that.parent,_that.mode,_that.force);case _:
   return orElse();
 
 }
@@ -142,11 +146,12 @@ return refreshed();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  refreshed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  refreshed,required TResult Function( ChartLifePeriod parent,  AstrologyMode mode,  bool force)  minorPeriodsRequested,}) {final _that = this;
 switch (_that) {
 case LifeMapChartStarted():
 return started();case LifeMapChartRefreshed():
-return refreshed();}
+return refreshed();case LifeMapMinorPeriodsRequested():
+return minorPeriodsRequested(_that.parent,_that.mode,_that.force);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -160,11 +165,12 @@ return refreshed();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  refreshed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  refreshed,TResult? Function( ChartLifePeriod parent,  AstrologyMode mode,  bool force)?  minorPeriodsRequested,}) {final _that = this;
 switch (_that) {
 case LifeMapChartStarted() when started != null:
 return started();case LifeMapChartRefreshed() when refreshed != null:
-return refreshed();case _:
+return refreshed();case LifeMapMinorPeriodsRequested() when minorPeriodsRequested != null:
+return minorPeriodsRequested(_that.parent,_that.mode,_that.force);case _:
   return null;
 
 }
@@ -237,9 +243,81 @@ String toString() {
 
 
 /// @nodoc
+
+
+class LifeMapMinorPeriodsRequested implements LifeMapChartEvent {
+  const LifeMapMinorPeriodsRequested({required this.parent, required this.mode, this.force = false});
+  
+
+ final  ChartLifePeriod parent;
+ final  AstrologyMode mode;
+@JsonKey() final  bool force;
+
+/// Create a copy of LifeMapChartEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$LifeMapMinorPeriodsRequestedCopyWith<LifeMapMinorPeriodsRequested> get copyWith => _$LifeMapMinorPeriodsRequestedCopyWithImpl<LifeMapMinorPeriodsRequested>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is LifeMapMinorPeriodsRequested&&(identical(other.parent, parent) || other.parent == parent)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.force, force) || other.force == force));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,parent,mode,force);
+}
+
+@override
+String toString() {
+    return 'LifeMapChartEvent.minorPeriodsRequested(parent: $parent, mode: $mode, force: $force)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $LifeMapMinorPeriodsRequestedCopyWith<$Res> implements $LifeMapChartEventCopyWith<$Res> {
+  factory $LifeMapMinorPeriodsRequestedCopyWith(LifeMapMinorPeriodsRequested value, $Res Function(LifeMapMinorPeriodsRequested) _then) = _$LifeMapMinorPeriodsRequestedCopyWithImpl;
+@useResult
+$Res call({
+ ChartLifePeriod parent, AstrologyMode mode, bool force
+});
+
+
+
+
+}
+/// @nodoc
+class _$LifeMapMinorPeriodsRequestedCopyWithImpl<$Res>
+    implements $LifeMapMinorPeriodsRequestedCopyWith<$Res> {
+  _$LifeMapMinorPeriodsRequestedCopyWithImpl(this._self, this._then);
+
+  final LifeMapMinorPeriodsRequested _self;
+  final $Res Function(LifeMapMinorPeriodsRequested) _then;
+
+/// Create a copy of LifeMapChartEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? parent = null,Object? mode = null,Object? force = null,}) {
+  return _then(LifeMapMinorPeriodsRequested(
+parent: null == parent ? _self.parent : parent // ignore: cast_nullable_to_non_nullable
+as ChartLifePeriod,mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
+as AstrologyMode,force: null == force ? _self.force : force // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
+
+/// @nodoc
 mixin _$LifeMapChartState {
 
- AppBlocStatus get status; PartnerChartResult? get chart;
+ AppBlocStatus get status; PartnerChartResult? get chart; Map<String, List<ChartLifePeriod>> get minorPeriods; Map<String, AppBlocStatus> get minorStatuses;
 /// Create a copy of LifeMapChartState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -251,20 +329,20 @@ $LifeMapChartStateCopyWith<LifeMapChartState> get copyWith => _$LifeMapChartStat
 @override
 bool operator ==(Object other) {
   final _this = this as LifeMapChartState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LifeMapChartState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.chart, _this.chart) || other.chart == _this.chart));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LifeMapChartState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.chart, _this.chart) || other.chart == _this.chart)&&const DeepCollectionEquality().equals(other.minorPeriods, _this.minorPeriods)&&const DeepCollectionEquality().equals(other.minorStatuses, _this.minorStatuses));
 }
 
 
 @override
 int get hashCode {
   final _this = this as LifeMapChartState;
-  return Object.hash(runtimeType,_this.status,_this.chart);
+  return Object.hash(runtimeType,_this.status,_this.chart,const DeepCollectionEquality().hash(_this.minorPeriods),const DeepCollectionEquality().hash(_this.minorStatuses));
 }
 
 @override
 String toString() {
   final _this = this as LifeMapChartState;
-  return 'LifeMapChartState(status: ${_this.status}, chart: ${_this.chart})';
+  return 'LifeMapChartState(status: ${_this.status}, chart: ${_this.chart}, minorPeriods: ${_this.minorPeriods}, minorStatuses: ${_this.minorStatuses})';
 }
 
 
@@ -275,7 +353,7 @@ abstract mixin class $LifeMapChartStateCopyWith<$Res>  {
   factory $LifeMapChartStateCopyWith(LifeMapChartState value, $Res Function(LifeMapChartState) _then) = _$LifeMapChartStateCopyWithImpl;
 @useResult
 $Res call({
- AppBlocStatus status, PartnerChartResult? chart
+ AppBlocStatus status, PartnerChartResult? chart, Map<String, List<ChartLifePeriod>> minorPeriods, Map<String, AppBlocStatus> minorStatuses
 });
 
 
@@ -292,11 +370,13 @@ class _$LifeMapChartStateCopyWithImpl<$Res>
 
 /// Create a copy of LifeMapChartState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? chart = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? chart = freezed,Object? minorPeriods = null,Object? minorStatuses = null,}) {
   return _then(LifeMapChartState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,chart: freezed == chart ? _self.chart : chart // ignore: cast_nullable_to_non_nullable
-as PartnerChartResult?,
+as PartnerChartResult?,minorPeriods: null == minorPeriods ? _self.minorPeriods : minorPeriods // ignore: cast_nullable_to_non_nullable
+as Map<String, List<ChartLifePeriod>>,minorStatuses: null == minorStatuses ? _self.minorStatuses : minorStatuses // ignore: cast_nullable_to_non_nullable
+as Map<String, AppBlocStatus>,
   ));
 }
 
@@ -381,10 +461,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  PartnerChartResult? chart)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  PartnerChartResult? chart,  Map<String, List<ChartLifePeriod>> minorPeriods,  Map<String, AppBlocStatus> minorStatuses)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LifeMapChartState() when $default != null:
-return $default(_that.status,_that.chart);case _:
+return $default(_that.status,_that.chart,_that.minorPeriods,_that.minorStatuses);case _:
   return orElse();
 
 }
@@ -402,10 +482,10 @@ return $default(_that.status,_that.chart);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  PartnerChartResult? chart)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  PartnerChartResult? chart,  Map<String, List<ChartLifePeriod>> minorPeriods,  Map<String, AppBlocStatus> minorStatuses)  $default,) {final _that = this;
 switch (_that) {
 case _LifeMapChartState():
-return $default(_that.status,_that.chart);case _:
+return $default(_that.status,_that.chart,_that.minorPeriods,_that.minorStatuses);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -422,10 +502,10 @@ return $default(_that.status,_that.chart);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  PartnerChartResult? chart)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  PartnerChartResult? chart,  Map<String, List<ChartLifePeriod>> minorPeriods,  Map<String, AppBlocStatus> minorStatuses)?  $default,) {final _that = this;
 switch (_that) {
 case _LifeMapChartState() when $default != null:
-return $default(_that.status,_that.chart);case _:
+return $default(_that.status,_that.chart,_that.minorPeriods,_that.minorStatuses);case _:
   return null;
 
 }
@@ -437,11 +517,25 @@ return $default(_that.status,_that.chart);case _:
 
 
 class _LifeMapChartState implements LifeMapChartState {
-  const _LifeMapChartState({this.status = AppBlocStatus.initial, this.chart});
+  const _LifeMapChartState({this.status = AppBlocStatus.initial, this.chart,  Map<String, List<ChartLifePeriod>> minorPeriods = const <String, List<ChartLifePeriod>>{},  Map<String, AppBlocStatus> minorStatuses = const <String, AppBlocStatus>{}}): _minorPeriods = minorPeriods,_minorStatuses = minorStatuses;
   
 
 @override@JsonKey() final  AppBlocStatus status;
 @override final  PartnerChartResult? chart;
+ final  Map<String, List<ChartLifePeriod>> _minorPeriods;
+@override@JsonKey() Map<String, List<ChartLifePeriod>> get minorPeriods {
+  if (_minorPeriods is EqualUnmodifiableMapView) return _minorPeriods;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_minorPeriods);
+}
+
+ final  Map<String, AppBlocStatus> _minorStatuses;
+@override@JsonKey() Map<String, AppBlocStatus> get minorStatuses {
+  if (_minorStatuses is EqualUnmodifiableMapView) return _minorStatuses;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_minorStatuses);
+}
+
 
 /// Create a copy of LifeMapChartState
 /// with the given fields replaced by the non-null parameter values.
@@ -453,18 +547,18 @@ _$LifeMapChartStateCopyWith<_LifeMapChartState> get copyWith => __$LifeMapChartS
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LifeMapChartState&&(identical(other.status, status) || other.status == status)&&(identical(other.chart, chart) || other.chart == chart));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LifeMapChartState&&(identical(other.status, status) || other.status == status)&&(identical(other.chart, chart) || other.chart == chart)&&const DeepCollectionEquality().equals(other.minorPeriods, _minorPeriods)&&const DeepCollectionEquality().equals(other.minorStatuses, _minorStatuses));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,status,chart);
+    return Object.hash(runtimeType,status,chart,const DeepCollectionEquality().hash(_minorPeriods),const DeepCollectionEquality().hash(_minorStatuses));
 }
 
 @override
 String toString() {
-    return 'LifeMapChartState(status: $status, chart: $chart)';
+    return 'LifeMapChartState(status: $status, chart: $chart, minorPeriods: $minorPeriods, minorStatuses: $minorStatuses)';
 }
 
 
@@ -475,7 +569,7 @@ abstract mixin class _$LifeMapChartStateCopyWith<$Res> implements $LifeMapChartS
   factory _$LifeMapChartStateCopyWith(_LifeMapChartState value, $Res Function(_LifeMapChartState) _then) = __$LifeMapChartStateCopyWithImpl;
 @override @useResult
 $Res call({
- AppBlocStatus status, PartnerChartResult? chart
+ AppBlocStatus status, PartnerChartResult? chart, Map<String, List<ChartLifePeriod>> minorPeriods, Map<String, AppBlocStatus> minorStatuses
 });
 
 
@@ -492,11 +586,13 @@ class __$LifeMapChartStateCopyWithImpl<$Res>
 
 /// Create a copy of LifeMapChartState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? chart = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? chart = freezed,Object? minorPeriods = null,Object? minorStatuses = null,}) {
   return _then(_LifeMapChartState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,chart: freezed == chart ? _self.chart : chart // ignore: cast_nullable_to_non_nullable
-as PartnerChartResult?,
+as PartnerChartResult?,minorPeriods: null == minorPeriods ? _self._minorPeriods : minorPeriods // ignore: cast_nullable_to_non_nullable
+as Map<String, List<ChartLifePeriod>>,minorStatuses: null == minorStatuses ? _self._minorStatuses : minorStatuses // ignore: cast_nullable_to_non_nullable
+as Map<String, AppBlocStatus>,
   ));
 }
 

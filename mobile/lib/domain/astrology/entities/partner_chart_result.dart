@@ -1,5 +1,6 @@
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
+import 'package:lifelight/domain/astrology/entities/chart_life_period.dart';
 import 'package:lifelight/domain/astrology/entities/partner_chart_options.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
@@ -10,6 +11,7 @@ sealed class PartnerChartResult {
     this.isEnrichment,
     this.birthInfo,
     this.moonLongitude,
+    this.lifePeriods = const [],
   });
 
   /// Whether the engine produced an enrichment chart rather than a full chart.
@@ -21,6 +23,10 @@ sealed class PartnerChartResult {
   /// Ecliptic moon longitude in degrees, when the engine provides it.
   final double? moonLongitude;
 
+  /// Typed major periods parsed from the opaque dasha/period records; empty
+  /// when the engine supplied none that could be read.
+  final List<ChartLifePeriod> lifePeriods;
+
   /// Calculation system used for the chart.
   AstrologyMode get mode;
 }
@@ -31,6 +37,7 @@ final class VedicPartnerChartResult extends PartnerChartResult {
     super.isEnrichment,
     super.birthInfo,
     super.moonLongitude,
+    super.lifePeriods,
     this.ascendant,
     this.houses,
     this.dasha,
@@ -59,6 +66,7 @@ final class WesternPartnerChartResult extends PartnerChartResult {
     super.isEnrichment,
     super.birthInfo,
     super.moonLongitude,
+    super.lifePeriods,
     this.ascendant,
     this.houses,
     this.period,

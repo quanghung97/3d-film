@@ -48,6 +48,23 @@ void main() {
     expect(entity.harmonicCharts?['H1']?['Sun']?['sign'], 'Aries');
   });
 
+  test(
+    'maps Western North Node and South Node without losing their identity',
+    () {
+      for (final entry in {
+        'North Node': AstrologyPlanet.rahu,
+        'South Node': AstrologyPlanet.ketu,
+      }.entries) {
+        final response = WesternPartnerChartPlanetResponse.fromJson({
+          'planet': entry.key,
+          'sign': 'Leo',
+          'degree': '14°26′',
+        });
+        expect(response.toEntity().planet, entry.value);
+      }
+    },
+  );
+
   test('uses safe unknown fallbacks for additive planet and sign values', () {
     final json = _vedicJson();
     final houses = json['houses'] as List<dynamic>;

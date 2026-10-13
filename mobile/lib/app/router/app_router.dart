@@ -13,6 +13,7 @@ import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/presentation/home_dependencies.dart';
 import 'package:lifelight/presentation/home_page_view.dart';
+import 'package:lifelight/presentation/nav_chart/life_map_screen.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_view_cubit.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
@@ -96,6 +97,7 @@ const Set<String> _unauthenticatedPaths = {
 
 const Set<String> _authenticatedReachable = {
   Routes.home,
+  Routes.lifeMap,
   Routes.conversationList,
   Routes.notifications,
   Routes.synastryLetters,
@@ -163,6 +165,15 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
                 ? Routes.paywall
                 : null,
           ),
+        ),
+      ),
+      GoRoute(
+        path: Routes.lifeMap,
+        name: Routes.lifeMap,
+        builder: (context, state) => BlocProvider<LifeMapChartBloc>(
+          create: (_) =>
+              sl<LifeMapChartBloc>()..add(const LifeMapChartEvent.started()),
+          child: const LifeMapScreen(),
         ),
       ),
       // Home, the Conversation list, and the detail route share one

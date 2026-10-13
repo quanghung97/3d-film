@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/widgets/keys/app_bar_wrapper_key.dart';
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
@@ -37,53 +36,56 @@ void main() {
   });
 
   group('Life Map access', () {
-    testWidgets('shows the header, house table, cards and Life Aspects', (
-      tester,
-    ) async {
-      _setViewport(tester);
-      await tester.pumpWidget(_harness(user: _lifeMapUser));
-      await tester.pump();
+    testWidgets(
+      'shows life cycles and the life-map action instead of the house table',
+      (tester) async {
+        _setViewport(tester);
+        await tester.pumpWidget(_harness(user: _lifeMapUser));
+        await tester.pump();
 
-      expect(
-        tester.widget<Text>(find.byKey(AppBarWrapperKey.title)).data,
-        en.chartTitle,
-      );
-      expect(
-        tester.widget<Text>(find.byKey(AppBarWrapperKey.description)).data,
-        en.chartSubtitle,
-      );
-      expect(find.byKey(ChartKey.lifeMapBanner), findsOneWidget);
-      expect(find.byKey(ChartKey.lifeMapHouse(1)), findsOneWidget);
-      expect(
-        tester.widget<Text>(find.byKey(ChartKey.rectificationHint)).data,
-        en.chartRectificationHint,
-      );
+        expect(
+          tester.widget<Text>(find.byKey(ChartKey.headerTitle)).data,
+          en.chartTitle,
+        );
+        expect(
+          tester.widget<Text>(find.byKey(ChartKey.headerSubtitle)).data,
+          en.chartSubtitle,
+        );
+        expect(find.byKey(ChartKey.lifeMapAction), findsOneWidget);
+        expect(find.byKey(ChartKey.cyclesSection), findsOneWidget);
+        expect(find.byKey(ChartKey.lifeMapTable), findsNothing);
+        expect(find.byKey(ChartKey.lifeMapHouse(1)), findsNothing);
+        expect(
+          tester.widget<Text>(find.byKey(ChartKey.rectificationHint)).data,
+          en.chartRectificationHint,
+        );
 
-      await _scrollTo(tester, ChartKey.lifeAspectsTitle);
-      expect(
-        tester.widget<Text>(find.byKey(ChartKey.rectificationCardTitle)).data,
-        en.homeRectificationCtaTitle,
-      );
-      expect(
-        tester.widget<Text>(find.byKey(ChartKey.synastryCardTitle)).data,
-        en.chartSynastryTitle,
-      );
-      expect(
-        tester.widget<Text>(find.byKey(ChartKey.synastryCardSubtitle)).data,
-        en.chartSynastrySubtitle,
-      );
-      expect(find.byKey(ChartKey.ornament), findsOneWidget);
-      expect(
-        tester.widget<Text>(find.byKey(ChartKey.lifeAspectsTitle)).data,
-        en.chartLifeAspectsTitle,
-      );
-      expect(
-        find.byKey(ChartKey.lifeAspectTab(InterpretationDomain.summary.name)),
-        findsOneWidget,
-      );
-      expect(find.byKey(ChartKey.lifeAspectContent), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
+        await _scrollTo(tester, ChartKey.lifeAspectsTitle);
+        expect(
+          tester.widget<Text>(find.byKey(ChartKey.rectificationCardTitle)).data,
+          en.homeRectificationCtaTitle,
+        );
+        expect(
+          tester.widget<Text>(find.byKey(ChartKey.synastryCardTitle)).data,
+          en.chartSynastryTitle,
+        );
+        expect(
+          tester.widget<Text>(find.byKey(ChartKey.synastryCardSubtitle)).data,
+          en.chartSynastrySubtitle,
+        );
+        expect(find.byKey(ChartKey.ornament), findsOneWidget);
+        expect(
+          tester.widget<Text>(find.byKey(ChartKey.lifeAspectsTitle)).data,
+          en.chartLifeAspectsTitle,
+        );
+        expect(
+          find.byKey(ChartKey.lifeAspectTab(InterpretationDomain.summary.name)),
+          findsOneWidget,
+        );
+        expect(find.byKey(ChartKey.lifeAspectContent), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 
   group('Journal access', () {
@@ -104,7 +106,7 @@ void main() {
       expect(find.byKey(ChartKey.rectificationCard), findsOneWidget);
       expect(find.byKey(ChartKey.synastryCard), findsOneWidget);
       expect(find.byKey(ChartKey.ornament), findsOneWidget);
-      expect(find.byKey(ChartKey.lifeMapSection), findsNothing);
+      expect(find.byKey(ChartKey.cyclesSection), findsNothing);
       expect(find.byKey(ChartKey.lifeAspectsTitle), findsNothing);
       expect(find.byKey(ChartKey.lifeAspectContent), findsNothing);
       expect(
@@ -114,6 +116,45 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     });
+  });
+
+  testWidgets('reloads the cycles when mode or birth inputs change', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final repository = FakeLifeMapChartRepository();
+    final auth = TestAuthBloc(user: _lifeMapUser);
+    addTearDown(auth.close);
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (_, _) => MaterialApp(
+          theme: AppTheme.western,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: BlocProvider<AuthBloc>.value(
+            value: auth,
+            child: Scaffold(body: _chartScreen(chartRepository: repository)),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(repository.loadCallCount, 1);
+    auth.emit(
+      AuthState.authenticated(_lifeMapUser.copyWith(mode: AstrologyMode.vedic)),
+    );
+    await tester.pumpAndSettle();
+    expect(repository.loadCallCount, 2);
+    auth.emit(
+      AuthState.authenticated(
+        _lifeMapUser.copyWith(mode: AstrologyMode.vedic, birthHour: 8),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(repository.loadCallCount, 3);
+    expect(find.byKey(ChartKey.cyclesSection), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 
   testWidgets('the Synastry card asks the shell to open Synastry', (

@@ -2,6 +2,10 @@ import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter/material.dart';
+import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
+
+import '../../support/fake_lifemap_chart_repository.dart';
+import '../../support/chart_life_period_fixtures.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -78,6 +82,8 @@ import '../../support/notification_repository_test_stubs.dart';
 import '../../core/analytics/fake_analytics_service.dart';
 
 void main() {
+  chartTabJourneyTests();
+
   /// The transit overview reads its feed through a bloc Home pulls from the
   /// container, the same way the rectification CTA does.
   late FakeTransitRepository transitRepository;
@@ -143,7 +149,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the Chart tab shows a Life Map reader their chart houses', (
+  testWidgets('the Chart tab shows a Life Map reader their life cycles', (
     tester,
   ) async {
     _setViewport(tester);
@@ -156,8 +162,9 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.byKey(ChartKey.lifeMapBanner), findsOneWidget);
-    expect(find.byKey(ChartKey.lifeMapHouse(1)), findsOneWidget);
+    expect(find.byKey(ChartKey.cyclesSection), findsOneWidget);
+    expect(find.byKey(ChartKey.lifeMapAction), findsOneWidget);
+    expect(find.byKey(ChartKey.lifeMapTable), findsNothing);
     expect(find.byKey(ChartKey.rectificationCard), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -740,10 +747,10 @@ void main() {
   });
 }
 
-/// Device journey for the Chart tab: a Life Map reader's houses, then
+/// Device journey for the Chart tab: a Life Map reader's cycles, then
 /// Synastry opened from its card and closed again.
 void chartTabJourneyTests() {
-  testWidgets('shows the chart houses and opens Synastry from Chart', (
+  testWidgets('shows life cycles and opens Synastry from Chart', (
     tester,
   ) async {
     // The Life Aspects reading keeps a waiting animation running while its
@@ -756,14 +763,38 @@ void chartTabJourneyTests() {
     }
 
     _setViewport(tester);
-    await tester.pumpWidget(_harness(user: _lifeMapUser));
+    final chartRepository = FakeLifeMapChartRepository(
+      chart: WesternPartnerChartResult(lifePeriods: sampleLifePeriods()),
+    )..minorPeriods = manyLifePeriods(9);
+    await tester.pumpWidget(
+      _harness(user: _lifeMapUser, lifeMapChartRepository: chartRepository),
+    );
     await pumpFor(const Duration(milliseconds: 500));
 
     await tester.tap(
       find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.chart.name)),
     );
     await pumpFor(const Duration(milliseconds: 800));
-    expect(find.byKey(ChartKey.lifeMapHouse(1)), findsOneWidget);
+    expect(find.byKey(ChartKey.cyclesSection), findsOneWidget);
+    await tester.tap(find.byKey(ChartKey.cycleTab('maha')));
+    await pumpFor(const Duration(milliseconds: 400));
+    final selectedTitle = tester
+        .widget<Text>(find.byKey(ChartKey.cycleSummaryTitle))
+        .data;
+    await tester.tap(
+      find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.home.name)),
+    );
+    await pumpFor(const Duration(milliseconds: 800));
+    await tester.tap(
+      find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.chart.name)),
+    );
+    await pumpFor(const Duration(milliseconds: 800));
+    expect(
+      tester.widget<Text>(find.byKey(ChartKey.cycleSummaryTitle)).data,
+      selectedTitle,
+    );
+    expect(chartRepository.loadCallCount, 1);
+    expect(chartRepository.minorRequests, hasLength(1));
 
     final card = find.byKey(ChartKey.synastryCard);
     await tester.ensureVisible(card);
@@ -835,6 +866,7 @@ Widget _harness({
   IRectificationRepository? rectificationRepository,
   ITransitRepository? transitRepository,
   ISynastryRepository? synastryRepository,
+  FakeLifeMapChartRepository? lifeMapChartRepository,
 }) {
   final resolvedAuthBloc =
       authBloc ?? (user == null ? TestAuthBloc() : TestAuthBloc(user: user));
@@ -851,6 +883,7 @@ Widget _harness({
       rectificationRepository: rectificationRepository,
       transitRepository: transitRepository,
       synastryRepository: synastryRepository,
+      lifeMapChartRepository: lifeMapChartRepository,
     ),
   );
 

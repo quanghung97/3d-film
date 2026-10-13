@@ -2,6 +2,7 @@ import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/gen/assets.gen.dart';
 
 /// Localized names for the astrology value sets.
 ///
@@ -39,6 +40,23 @@ extension AstrologyPlanetX on AstrologyPlanet {
 }
 
 extension ZodiacSignX on ZodiacSign {
+  /// Shared artwork for the twelve signs; unknown values have no glyph.
+  SvgGenImage? get iconAsset => switch (this) {
+    ZodiacSign.aries => Assets.icons.zodiac.aries,
+    ZodiacSign.taurus => Assets.icons.zodiac.taurus,
+    ZodiacSign.gemini => Assets.icons.zodiac.gemini,
+    ZodiacSign.cancer => Assets.icons.zodiac.cancer,
+    ZodiacSign.leo => Assets.icons.zodiac.leo,
+    ZodiacSign.virgo => Assets.icons.zodiac.virgo,
+    ZodiacSign.libra => Assets.icons.zodiac.libra,
+    ZodiacSign.scorpio => Assets.icons.zodiac.scorpio,
+    ZodiacSign.sagittarius => Assets.icons.zodiac.sagittarius,
+    ZodiacSign.capricorn => Assets.icons.zodiac.capricorn,
+    ZodiacSign.aquarius => Assets.icons.zodiac.aquarius,
+    ZodiacSign.pisces => Assets.icons.zodiac.pisces,
+    ZodiacSign.unknown || ZodiacSign.purvaBhadrapadaNakshatra => null,
+  };
+
   /// This sign's name in the caller's locale.
   String displayName(AppLocalizations l10n, {required AstrologyMode mode}) =>
       switch (mode) {

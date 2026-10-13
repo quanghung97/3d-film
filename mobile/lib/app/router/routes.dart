@@ -13,6 +13,9 @@ abstract final class Routes {
   /// Post-auth landing screen.
   static const String home = '/home';
 
+  /// The chart's house and planetary-placement glossary.
+  static const String lifeMap = '/life-map';
+
   static const String conversationList = '/conversations';
 
   /// Id segment that opens the detail route as an unsent draft.

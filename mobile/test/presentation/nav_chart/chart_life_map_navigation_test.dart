@@ -1,0 +1,136 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/core/analytics/noop_analytics_service.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/auth/entities/access_mode.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/domain/interpretation/entities/interpretation.dart';
+import 'package:lifelight/domain/interpretation/entities/interpretation_stream_event.dart';
+import 'package:lifelight/domain/interpretation/i_interpretation_repository.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/nav_chart/chart_screen.dart';
+import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
+import 'package:lifelight/presentation/nav_chart/life_map_screen.dart';
+import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
+import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
+import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
+
+import '../../support/fake_lifemap_chart_repository.dart';
+import '../../support/fake_rectification_repository.dart';
+import '../../support/test_auth_bloc.dart';
+
+void main() {
+  testWidgets(
+    'Chart opens Life Map, switches to planets, and returns to cycles',
+    (tester) async {
+      final repository = FakeLifeMapChartRepository();
+      final readers = <LifeMapChartBloc>[];
+      final notifier = ValueNotifier(InterpretationDomain.summary);
+      final auth = TestAuthBloc(
+        user: const UserEntity(
+          id: 'chart-fixture',
+          isNewUser: false,
+          hasCompletedOnboarding: true,
+          language: 'vi',
+          accessMode: AccessMode.lifeMap,
+        ),
+      );
+      addTearDown(auth.close);
+      addTearDown(notifier.dispose);
+      final deepDive = {
+        for (final domain in InterpretationDomain.values)
+          domain: InterpretationDeepDiveBloc(
+            _NoReadingRepository(),
+            domain,
+            const NoopAnalyticsService(),
+          ),
+      };
+      for (final bloc in deepDive.values) {
+        addTearDown(bloc.close);
+      }
+      LifeMapChartBloc createReader() {
+        final reader = LifeMapChartBloc(repository);
+        readers.add(reader);
+        return reader;
+      }
+
+      final router = GoRouter(
+        initialLocation: '/chart-fixture',
+        routes: [
+          GoRoute(
+            path: '/chart-fixture',
+            builder: (_, _) => Scaffold(
+              body: ChartScreen(
+                deepDiveBlocs: deepDive,
+                currentDomainNotifier: notifier,
+                createRectificationEntry: () =>
+                    RectificationEntryCubit(FakeRectificationRepository()),
+                createLifeMapChart: createReader,
+                onSynastryTap: () {},
+              ),
+            ),
+          ),
+          GoRoute(
+            path: Routes.lifeMap,
+            builder: (_, _) => BlocProvider(
+              create: (_) =>
+                  createReader()..add(const LifeMapChartEvent.started()),
+              child: const LifeMapScreen(),
+            ),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        ScreenUtilPlusInit(
+          designSize: const Size(390, 844),
+          builder: (_, _) => BlocProvider<AuthBloc>.value(
+            value: auth,
+            child: MaterialApp.router(
+              theme: AppTheme.western,
+              locale: const Locale('vi'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              routerConfig: router,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(ChartKey.cyclesSection), findsOneWidget);
+      await tester.tap(find.byKey(ChartKey.lifeMapAction));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, Routes.lifeMap);
+      expect(find.byKey(ChartKey.lifeMapScreen), findsOneWidget);
+      expect(find.byKey(ChartKey.lifeMapHouse(1)), findsOneWidget);
+      await tester.tap(find.byKey(ChartKey.lifeMapPlanetsTab));
+      await tester.pumpAndSettle();
+      expect(find.byKey(ChartKey.lifeMapPlanetEmpty), findsOneWidget);
+      await tester.tap(find.byKey(ChartKey.lifeMapBack));
+      await tester.pumpAndSettle();
+      expect(find.byKey(ChartKey.cyclesSection), findsOneWidget);
+      expect(readers.last.isClosed, isTrue);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      router.dispose();
+    },
+  );
+}
+
+final class _NoReadingRepository implements IInterpretationRepository {
+  @override
+  Future<Interpretation> getDeepDive({
+    required InterpretationDomain domain,
+    required UserEntity user,
+  }) => throw UnimplementedError();
+  @override
+  Stream<InterpretationStreamEvent> streamDeepDive({
+    required InterpretationDomain domain,
+    required UserEntity user,
+  }) => const Stream.empty();
+}

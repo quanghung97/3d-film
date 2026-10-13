@@ -85,6 +85,24 @@ import '../../support/conversation_repository_test_stubs.dart';
 import '../../support/notification_repository_test_stubs.dart';
 
 void main() {
+  testWidgets('Life Map is registered and reachable only when authenticated', (
+    tester,
+  ) async {
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    final context = await _buildContext(tester);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+    authBloc.setState(const AuthState.authenticated(_user));
+    expect(await _redirectFor(router, context, Routes.lifeMap), isNull);
+    final route = router.configuration.routes.whereType<GoRoute>().where(
+      (route) => route.path == Routes.lifeMap,
+    );
+    expect(route, hasLength(1));
+    authBloc.setState(const AuthState.unauthenticated());
+    expect(await _redirectFor(router, context, Routes.lifeMap), Routes.login);
+  });
+
   testWidgets('Synastry letters route is reachable only when authenticated', (
     tester,
   ) async {

@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
+import 'package:lifelight/data/astrology/models/responses/chart_life_period_mapping.dart';
 import 'package:lifelight/domain/astrology/entities/partner_chart_options.dart';
 import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
@@ -242,7 +243,12 @@ abstract class WesternPartnerChartPlanetResponse
 
   factory WesternPartnerChartPlanetResponse.fromJson(
     Map<String, dynamic> json,
-  ) => _$WesternPartnerChartPlanetResponseFromJson(json);
+  ) => _$WesternPartnerChartPlanetResponseFromJson({
+    ...json,
+    'planet': _canonicalWesternNode(json['planet']),
+    if (json.containsKey('mansionLord'))
+      'mansionLord': _canonicalWesternNode(json['mansionLord']),
+  });
 }
 
 /// Vedic ascendant transport object.
@@ -478,6 +484,9 @@ extension PartnerChartResultResponseMapping on PartnerChartResultResponse {
       isEnrichment: value.isEnrichment,
       birthInfo: value.birthInfo?.toEntity(),
       moonLongitude: value.moonLongitude,
+      lifePeriods: vedicLifePeriodsFromJson(
+        value.dasha?.vimshottariDasha?.mahadashas,
+      ),
       ascendant: value.ascendant?.toEntity(),
       houses: value.houses
           ?.map((house) => house.toEntity())
@@ -489,6 +498,9 @@ extension PartnerChartResultResponseMapping on PartnerChartResultResponse {
       isEnrichment: value.isEnrichment,
       birthInfo: value.birthInfo?.toEntity(),
       moonLongitude: value.moonLongitude,
+      lifePeriods: westernLifePeriodsFromJson({
+        'majorPeriods': value.period?.planetaryPeriods?.majorPeriods,
+      }),
       ascendant: value.ascendant?.toEntity(),
       houses: value.houses
           ?.map((house) => house.toEntity())
@@ -687,6 +699,12 @@ Map<String, Map<String, Map<String, Object?>>>? _mapHarmonicCharts(
     ),
   ),
 );
+
+Object? _canonicalWesternNode(Object? value) => switch (value) {
+  'North Node' => 'Rahu',
+  'South Node' => 'Ketu',
+  _ => value,
+};
 
 Map<String, Object?>? _copyObjectMap(Map<String, dynamic>? value) =>
     value == null ? null : Map<String, Object?>.from(value);

@@ -90,6 +90,8 @@ class ChartLifeMapTable extends StatelessWidget {
           name: rows[index].title ?? placeholder,
           meaning: rows[index].meaning ?? placeholder,
           isFirst: index == 0,
+          sign: rows[index].sign,
+          signLabel: rows[index].signLabel,
         ),
       ],
     ];

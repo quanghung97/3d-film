@@ -3,6 +3,8 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
+import 'package:lifelight/common/display/astrology_display.dart';
 import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
 
 /// One row in the Life Map house table (Figma `Row` `2174:27254`).
@@ -13,6 +15,8 @@ class LifeMapHouseRow extends StatelessWidget {
     required this.name,
     required this.meaning,
     required this.isFirst,
+    this.sign,
+    this.signLabel,
     super.key,
   });
 
@@ -30,6 +34,12 @@ class LifeMapHouseRow extends StatelessWidget {
 
   /// Whether this is the first row, which Figma draws without a top rule.
   final bool isFirst;
+
+  /// The house's real zodiac sign; null (or unknown) draws no glyph.
+  final ZodiacSign? sign;
+
+  /// Localized sign name announced for the glyph.
+  final String? signLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +59,14 @@ class LifeMapHouseRow extends StatelessWidget {
       // 24pt trailing padding, so only the column width wraps it; the
       // fixed-width themes text does respect that padding.
       house: Text(label, style: primaryStyle),
+      zodiac:
+          sign?.iconAsset?.svg(
+            key: ChartKey.lifeMapHouseZodiac(number),
+            width: 24.r,
+            height: 24.r,
+            semanticsLabel: signLabel,
+          ) ??
+          const SizedBox.shrink(),
       name: Text(
         name,
         key: ChartKey.lifeMapHouseName(number),
@@ -85,6 +103,7 @@ class LifeMapHouseRowPlaceholder extends StatelessWidget {
         child: cells,
       ),
       house: const _LineBar(width: 44),
+      zodiac: const SizedBox.shrink(),
       name: const _LineBar(width: 72),
       meaning: const Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -101,6 +120,7 @@ class _HouseRowFrame extends StatelessWidget {
   const _HouseRowFrame({
     required this.isFirst,
     required this.house,
+    required this.zodiac,
     required this.name,
     required this.meaning,
     this.wrapCells,
@@ -109,6 +129,9 @@ class _HouseRowFrame extends StatelessWidget {
 
   final bool isFirst;
   final Widget house;
+
+  /// The fixed-width glyph slot, kept empty when the sign is unknown.
+  final Widget zodiac;
   final Widget name;
   final Widget meaning;
 
@@ -121,6 +144,10 @@ class _HouseRowFrame extends StatelessWidget {
     final cells = Row(
       children: [
         Expanded(flex: 20, child: house),
+        SizedBox(
+          width: 40.r,
+          child: Align(alignment: Alignment.centerLeft, child: zodiac),
+        ),
         Expanded(flex: 35, child: name),
         Expanded(
           flex: 45,

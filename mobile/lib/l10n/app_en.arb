@@ -1345,6 +1345,31 @@
       }
     }
   },
+  "chartLifeCyclesTitle": "Life cycles",
+  "chartCycleLevel": "{mode, select, vedic {{tier, select, maha {Mahadasha} antar {Antardasha} other {Pratyantardasha}}} other {{tier, select, maha {Period} antar {Sub-Period} other {Minor-Period}}}}",
+  "@chartCycleLevel": {"description": "Cycle vocabulary follows the chart calculation mode, not the app language.", "placeholders": {"mode": {"type": "String"}, "tier": {"type": "String"}}},
+  "chartCyclesUnavailable": "No life cycle data is available yet.",
+  "chartCycleLevelUnavailable": "No data is available for this cycle level.",
+  "chartCycleTitle": "{planet} {level}",
+  "@chartCycleTitle": {"placeholders": {"planet": {"type": "String"}, "level": {"type": "String"}}},
+  "chartCycleRemainingDays": "{count, plural, =1{1 day remaining} other{{count} days remaining}}",
+  "@chartCycleRemainingDays": {"placeholders": {"count": {"type": "int"}}},
+  "chartCycleStartsInDays": "{count, plural, =1{Starts in 1 day} other{Starts in {count} days}}",
+  "@chartCycleStartsInDays": {"placeholders": {"count": {"type": "int"}}},
+  "chartCycleEnded": "Ended",
+  "chartCycleElapsedPercent": "Elapsed {percent}%",
+  "@chartCycleElapsedPercent": {"placeholders": {"percent": {"type": "int"}}},
+  "chartCycleRemainingPercent": "Remaining {percent}%",
+  "@chartCycleRemainingPercent": {"placeholders": {"percent": {"type": "int"}}},
+  "chartLifeMapHousesTab": "12 houses",
+  "chartLifeMapPlanetsTab": "9 planets",
+  "chartLifeMapPlanetPosition": "{sign}  {degree} · {house}",
+  "@chartLifeMapPlanetPosition": {"placeholders": {"sign": {"type": "String"}, "degree": {"type": "String"}, "house": {"type": "String"}}},
+  "chartLifeMapNakshatra": "Nakshatra: {name} (Pada {pada})",
+  "@chartLifeMapNakshatra": {"placeholders": {"name": {"type": "String"}, "pada": {"type": "String"}}},
+  "chartLifeMapLunarMansion": "Lunar mansion: {name} (Quarter {quarter})",
+  "@chartLifeMapLunarMansion": {"placeholders": {"name": {"type": "String"}, "quarter": {"type": "String"}}},
+  "chartLifeMapPlanetsEmpty": "No planetary placements are available yet.",
   "lifeMapChartEmpty": "No chart details are available yet.",
   "lifeMapChartFailure": "We couldn't load your chart details.",
   "lifeMapChartValueUnavailable": "—",
@@ -1467,7 +1492,7 @@
   "@chartTitle": {
     "description": "Chart tab top-bar title"
   },
-  "chartSubtitle": "Explore Your Life Chart",
+  "chartSubtitle": "Explore your natal chart and life cycles",
   "@chartSubtitle": {
     "description": "Chart tab top-bar subtitle"
   },

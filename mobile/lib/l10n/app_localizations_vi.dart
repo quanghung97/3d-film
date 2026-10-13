@@ -975,6 +975,77 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get chartLifeCyclesTitle => 'Chu kỳ cuộc đời';
+
+  @override
+  String chartCycleLevel(String mode, String tier) {
+    String _temp0 = intl.Intl.selectLogic(tier, {
+      'maha': 'Đại vận',
+      'antar': 'Tiểu vận',
+      'other': 'Tiểu tiểu vận',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get chartCyclesUnavailable => 'Chưa có dữ liệu chu kỳ cuộc đời.';
+
+  @override
+  String get chartCycleLevelUnavailable => 'Chưa có dữ liệu cho cấp vận này.';
+
+  @override
+  String chartCycleTitle(String planet, String level) {
+    return '$planet $level';
+  }
+
+  @override
+  String chartCycleRemainingDays(int count) {
+    return 'Còn $count ngày';
+  }
+
+  @override
+  String chartCycleStartsInDays(int count) {
+    return 'Bắt đầu sau $count ngày';
+  }
+
+  @override
+  String get chartCycleEnded => 'Đã kết thúc';
+
+  @override
+  String chartCycleElapsedPercent(int percent) {
+    return 'Đã qua $percent%';
+  }
+
+  @override
+  String chartCycleRemainingPercent(int percent) {
+    return 'Còn $percent%';
+  }
+
+  @override
+  String get chartLifeMapHousesTab => '12 nhà';
+
+  @override
+  String get chartLifeMapPlanetsTab => '9 hành tinh';
+
+  @override
+  String chartLifeMapPlanetPosition(String sign, String degree, String house) {
+    return '$sign  $degree · $house';
+  }
+
+  @override
+  String chartLifeMapNakshatra(String name, String pada) {
+    return 'Nakshatra: $name (Pada $pada)';
+  }
+
+  @override
+  String chartLifeMapLunarMansion(String name, String quarter) {
+    return 'Lunar mansion: $name (Quarter $quarter)';
+  }
+
+  @override
+  String get chartLifeMapPlanetsEmpty => 'Chưa có dữ liệu vị trí hành tinh.';
+
+  @override
   String get lifeMapChartEmpty => 'Chưa có dữ liệu chi tiết lá số.';
 
   @override
@@ -1073,7 +1144,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chartTitle => 'Biểu đồ';
 
   @override
-  String get chartSubtitle => 'Khám phá biểu đồ cuộc đời bạn';
+  String get chartSubtitle => 'Khám phá lá số và chu kỳ cuộc đời của bạn';
 
   @override
   String get chartRectificationHint =>

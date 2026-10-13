@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/auth/entities/access_mode.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
@@ -15,18 +17,17 @@ import 'package:lifelight/presentation/nav_chart/widgets/chart_feature_card.dart
 import 'package:lifelight/presentation/nav_chart/widgets/chart_rectification_card.dart';
 import 'package:lifelight/presentation/nav_chart/widgets/life_aspects/chart_life_aspect_content.dart';
 import 'package:lifelight/presentation/nav_chart/widgets/life_aspects/chart_life_aspect_tabs.dart';
-import 'package:lifelight/presentation/nav_chart/widgets/life_map/chart_life_map_section.dart';
+import 'package:lifelight/presentation/nav_chart/widgets/life_cycles/chart_life_cycles_section.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
 
-/// The Chart tab (Figma `2174:27215` for Life Map access, `2174:27439` for
-/// Journal access): the reader's chart houses and Life Aspects readings, and
-/// the entry points into Rectification and Synastry.
+/// The Chart tab: planetary life cycles and Life Aspects readings, with
+/// entry points into the Life Map, Rectification and Synastry.
 ///
 /// A reader without a birth time has no chart yet, so only the entry cards
 /// show, under a line asking for one.
-class ChartScreen extends StatelessWidget {
+class ChartScreen extends StatefulWidget {
   const ChartScreen({
     required this.deepDiveBlocs,
     required this.currentDomainNotifier,
@@ -47,11 +48,20 @@ class ChartScreen extends StatelessWidget {
   /// composition boundary.
   final RectificationEntryCubit Function() createRectificationEntry;
 
-  /// Builds the chart reader owned by the Life Map section.
+  /// Builds the chart reader owned by the Life Cycles section.
   final LifeMapChartBloc Function() createLifeMapChart;
 
   /// Opens Synastry; the shell owns the workflow it runs on.
   final VoidCallback onSynastryTap;
+
+  @override
+  State<ChartScreen> createState() => _ChartScreenState();
+}
+
+class _ChartScreenState extends State<ChartScreen>
+    with AutomaticKeepAliveClientMixin<ChartScreen> {
+  @override
+  bool get wantKeepAlive => true;
 
   void _onLifeAspectChanged(
     BuildContext context,
@@ -65,42 +75,33 @@ class ChartScreen extends StatelessWidget {
       );
       return;
     }
-    deepDiveBlocs[domain]!.add(
+    widget.deepDiveBlocs[domain]!.add(
       InterpretationDeepDiveEvent.started(user: user, isRetry: isRetry),
     );
-    currentDomainNotifier.value = domain;
+    widget.currentDomainNotifier.value = domain;
   }
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final l10n = AppLocalizations.of(context)!;
     final colors = context.appColors;
     final body = context.textTheme.body;
-
     return Column(
       children: [
-        //* Header Section: the tab's title and subtitle.
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 24.w),
-          child: AppBarWrapper(
-            key: ChartKey.header,
-            hasLeading: false,
-            // Figma `top-bar` `2174:27236`: 16pt above and below the title.
-            padding: EdgeInsets.symmetric(vertical: 16.h),
-            title: l10n.chartTitle,
-            description: l10n.chartSubtitle,
-            titleStyle: body.text1Intrinsic.medium.copyWith(
-              color: colors.text.base.white,
-            ),
-            descriptionStyle: body.text4Normal140.fontNormal.copyWith(
-              color: colors.text.base.white,
-            ),
-          ),
-        ),
+        const _ChartHeader(),
         Expanded(
           child: BlocBuilder<AuthBloc, AuthState>(
             buildWhen: (previous, current) =>
-                previous.user?.accessMode != current.user?.accessMode,
+                previous.user?.accessMode != current.user?.accessMode ||
+                previous.user?.astrologyMode != current.user?.astrologyMode ||
+                previous.user?.birthDate != current.user?.birthDate ||
+                previous.user?.birthCity != current.user?.birthCity ||
+                previous.user?.birthTimezone != current.user?.birthTimezone ||
+                previous.user?.birthLatitude != current.user?.birthLatitude ||
+                previous.user?.birthLongitude != current.user?.birthLongitude ||
+                previous.user?.birthHour != current.user?.birthHour ||
+                previous.user?.birthMinute != current.user?.birthMinute,
             builder: (context, state) {
               final hasLifeMap =
                   (state.user?.accessMode ?? AccessMode.journal).isLifeMap;
@@ -110,14 +111,28 @@ class ChartScreen extends StatelessWidget {
                 padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 56.h),
                 child: Column(
                   children: [
-                    //* Life Map Section: ribbon and the twelve chart houses.
                     if (hasLifeMap)
-                      ChartLifeMapSection(createChartBloc: createLifeMapChart),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 24),
+                        child: ChartLifeCyclesSection(
+                          key: ValueKey((
+                            state.user?.astrologyMode,
+                            state.user?.birthDate,
+                            state.user?.birthCity,
+                            state.user?.birthTimezone,
+                            state.user?.birthLatitude,
+                            state.user?.birthLongitude,
+                            state.user?.birthHour,
+                            state.user?.birthMinute,
+                          )),
+                          createChartBloc: widget.createLifeMapChart,
+                        ),
+                      ),
                     //* Entry Cards Section: Rectification and Synastry.
                     _EntryCards(
                       hasLifeMap: hasLifeMap,
-                      createRectificationEntry: createRectificationEntry,
-                      onSynastryTap: onSynastryTap,
+                      createRectificationEntry: widget.createRectificationEntry,
+                      onSynastryTap: widget.onSynastryTap,
                     ),
                     Assets.images.chart.imageChartOrnament.image(
                       key: ChartKey.ornament,
@@ -141,7 +156,7 @@ class ChartScreen extends StatelessWidget {
                       Padding(
                         padding: EdgeInsets.symmetric(vertical: 16.h),
                         child: ValueListenableBuilder(
-                          valueListenable: currentDomainNotifier,
+                          valueListenable: widget.currentDomainNotifier,
                           builder: (context, domain, _) => ChartLifeAspectTabs(
                             currentDomain: domain,
                             onTabChanged: (domain) =>
@@ -150,9 +165,10 @@ class ChartScreen extends StatelessWidget {
                         ),
                       ),
                       ValueListenableBuilder(
-                        valueListenable: currentDomainNotifier,
+                        valueListenable: widget.currentDomainNotifier,
                         builder: (context, domain, _) => ChartLifeAspectContent(
-                          interpretationDeepDiveBloc: deepDiveBlocs[domain]!,
+                          interpretationDeepDiveBloc:
+                              widget.deepDiveBlocs[domain]!,
                           onRetry: () => _onLifeAspectChanged(
                             context,
                             domain,
@@ -168,6 +184,64 @@ class ChartScreen extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _ChartHeader extends StatelessWidget {
+  const _ChartHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = context.appColors;
+    final body = context.textTheme.body;
+
+    return Padding(
+      key: ChartKey.header,
+      padding: const EdgeInsets.fromLTRB(24, 16, 16, 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.chartTitle,
+                  key: ChartKey.headerTitle,
+                  style: body.text0Intrinsic.copyWith(
+                    color: colors.text.base.white,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.chartSubtitle,
+                  key: ChartKey.headerSubtitle,
+                  style: body.text4Normal140.fontNormal.copyWith(
+                    color: colors.text.base.whiteSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          IconButton(
+            key: ChartKey.lifeMapAction,
+            tooltip: l10n.lifeMap,
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            onPressed: () => context.push(Routes.lifeMap),
+            icon: Assets.icons.iconNavJournal.svg(
+              width: 24,
+              height: 24,
+              colorFilter: ColorFilter.mode(
+                colors.text.base.white,
+                BlendMode.srcIn,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -975,6 +975,100 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get chartLifeCyclesTitle => 'Life cycles';
+
+  @override
+  String chartCycleLevel(String mode, String tier) {
+    String _temp0 = intl.Intl.selectLogic(tier, {
+      'maha': 'Mahadasha',
+      'antar': 'Antardasha',
+      'other': 'Pratyantardasha',
+    });
+    String _temp1 = intl.Intl.selectLogic(tier, {
+      'maha': 'Period',
+      'antar': 'Sub-Period',
+      'other': 'Minor-Period',
+    });
+    String _temp2 = intl.Intl.selectLogic(mode, {
+      'vedic': '$_temp0',
+      'other': '$_temp1',
+    });
+    return '$_temp2';
+  }
+
+  @override
+  String get chartCyclesUnavailable => 'No life cycle data is available yet.';
+
+  @override
+  String get chartCycleLevelUnavailable =>
+      'No data is available for this cycle level.';
+
+  @override
+  String chartCycleTitle(String planet, String level) {
+    return '$planet $level';
+  }
+
+  @override
+  String chartCycleRemainingDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days remaining',
+      one: '1 day remaining',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chartCycleStartsInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Starts in $count days',
+      one: 'Starts in 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chartCycleEnded => 'Ended';
+
+  @override
+  String chartCycleElapsedPercent(int percent) {
+    return 'Elapsed $percent%';
+  }
+
+  @override
+  String chartCycleRemainingPercent(int percent) {
+    return 'Remaining $percent%';
+  }
+
+  @override
+  String get chartLifeMapHousesTab => '12 houses';
+
+  @override
+  String get chartLifeMapPlanetsTab => '9 planets';
+
+  @override
+  String chartLifeMapPlanetPosition(String sign, String degree, String house) {
+    return '$sign  $degree · $house';
+  }
+
+  @override
+  String chartLifeMapNakshatra(String name, String pada) {
+    return 'Nakshatra: $name (Pada $pada)';
+  }
+
+  @override
+  String chartLifeMapLunarMansion(String name, String quarter) {
+    return 'Lunar mansion: $name (Quarter $quarter)';
+  }
+
+  @override
+  String get chartLifeMapPlanetsEmpty =>
+      'No planetary placements are available yet.';
+
+  @override
   String get lifeMapChartEmpty => 'No chart details are available yet.';
 
   @override
@@ -1073,7 +1167,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chartTitle => 'Chart';
 
   @override
-  String get chartSubtitle => 'Explore Your Life Chart';
+  String get chartSubtitle => 'Explore your natal chart and life cycles';
 
   @override
   String get chartRectificationHint =>
