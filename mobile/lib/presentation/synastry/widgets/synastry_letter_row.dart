@@ -76,7 +76,7 @@ class SynastryLetterRow extends StatelessWidget {
         ),
         child: Stack(
           children: [
-            const Positioned.fill(child: AppCardBg(isActive: true)),
+            const Positioned.fill(child: AppCardBg()),
             Padding(
               padding: EdgeInsets.all(AppSpacing.md),
               child: Column(

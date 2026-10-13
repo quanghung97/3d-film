@@ -36,7 +36,7 @@ class SynastryFeaturePanel extends StatelessWidget {
         SizedBox(height: AppSpacing.lg),
         Stack(
           children: [
-            const Positioned.fill(child: AppCardBg(isActive: true)),
+            const Positioned.fill(child: AppCardBg()),
             Padding(
               padding: EdgeInsets.all(AppSpacing.lg),
               child: Column(

@@ -58,7 +58,7 @@ class HomeTransitCard extends StatelessWidget {
       onTap: onTap,
       child: Stack(
         children: [
-          const Positioned.fill(child: AppCardBg(isActive: true)),
+          const Positioned.fill(child: AppCardBg()),
           Padding(
             padding: EdgeInsets.symmetric(
               horizontal: AppSpacing.lg,

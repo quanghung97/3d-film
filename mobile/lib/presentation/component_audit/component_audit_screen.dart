@@ -514,7 +514,7 @@ final List<_AuditEntry> _auditEntries = [
       _AuditState(
         label: 'Active',
         build: (context) =>
-            const SizedBox(height: 80, child: AppCardBg(isActive: true)),
+            const SizedBox(height: 80, child: AppCardBg()),
       ),
       _AuditState(
         label: 'Deactive',

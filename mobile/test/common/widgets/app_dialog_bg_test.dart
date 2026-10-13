@@ -157,7 +157,7 @@ void main() {
         const SizedBox(
           width: 358,
           height: 80,
-          child: AppCardBg(isActive: true),
+          child: AppCardBg(),
         ),
       ),
     );

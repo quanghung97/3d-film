@@ -16,7 +16,7 @@ class HomeTransitCardPlaceholder extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        const Positioned.fill(child: AppCardBg(isActive: true)),
+        const Positioned.fill(child: AppCardBg()),
         Padding(
           padding: EdgeInsets.symmetric(
             horizontal: AppSpacing.lg,
