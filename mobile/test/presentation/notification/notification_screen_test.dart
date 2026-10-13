@@ -13,7 +13,6 @@ import 'package:lifelight/presentation/notification/bloc/notification_list_bloc.
 import 'package:lifelight/presentation/notification/keys/notification_key.dart';
 import 'package:lifelight/presentation/notification/notification_navigation_service.dart';
 import 'package:lifelight/presentation/notification/notification_screen.dart';
-import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
 import '../../support/notification_repository_test_stubs.dart';
 
 void main() {
@@ -174,10 +173,8 @@ void main() {
     expect(find.byKey(NotificationKey.screen), findsOneWidget);
   });
 
-  group('deep link after the detail sheet closes', () {
-    testWidgets('follows the link when the close button is used', (
-      tester,
-    ) async {
+  group('actionable notice tap', () {
+    testWidgets('follows the link immediately without a sheet', (tester) async {
       _setFigmaViewport(tester);
       final router = _routerHarness(
         _Repository(
@@ -192,9 +189,7 @@ void main() {
 
       await tester.tap(find.byKey(NotificationKey.turnItem('a')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(NotificationKey.detailCloseButton));
-      await tester.pumpAndSettle();
-
+      expect(find.byKey(NotificationKey.detailSheet), findsNothing);
       expect(find.byKey(_ahaKey), findsOneWidget);
     });
 
@@ -205,7 +200,7 @@ void main() {
       final router = _routerHarness(
         _Repository(
           pages: [
-            _page(['a'], type: NotificationType.ahaMomentReady),
+            _page(['a']),
           ],
         ),
       );
@@ -222,7 +217,7 @@ void main() {
       await tester.tapAt(closeOffset);
       await tester.pumpAndSettle();
 
-      expect(find.byKey(_ahaKey), findsOneWidget);
+      expect(find.byKey(NotificationKey.screen), findsOneWidget);
     });
 
     testWidgets(
@@ -235,7 +230,7 @@ void main() {
         final router = _routerHarness(
           _Repository(
             pages: [
-              _page(['a'], type: NotificationType.ahaMomentReady),
+              _page(['a']),
             ],
           ),
         );
@@ -337,7 +332,7 @@ final class _Repository
 }
 
 final class _RecordingNavigationService extends NotificationNavigationService {
-  _RecordingNavigationService() : super(_NoopSynastryRepository());
+  _RecordingNavigationService() : super(_Repository(pages: []));
 
   NotificationEntity? followed;
 
@@ -348,11 +343,6 @@ final class _RecordingNavigationService extends NotificationNavigationService {
   ) async {
     followed = notification;
   }
-}
-
-final class _NoopSynastryRepository implements ISynastryRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
 Widget _harness(INotificationRepository repository) => ScreenUtilPlusInit(

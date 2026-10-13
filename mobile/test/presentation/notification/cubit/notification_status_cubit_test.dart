@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/notification/entities/notification_entity.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/domain/notification/entities/notification_permission_state.dart';
 import 'package:lifelight/domain/notification/entities/device_platform.dart';
@@ -178,6 +179,10 @@ final class _FakeNotificationPermissionManager
 }
 
 final class _FakeNotificationRepository implements INotificationRepository {
+  @override
+  Future<NotificationEntity> getNotification(String notificationId) =>
+      throw UnimplementedError();
+
   _FakeNotificationRepository({required this.enabled});
 
   bool enabled;

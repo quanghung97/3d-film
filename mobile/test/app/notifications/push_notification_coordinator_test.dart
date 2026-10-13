@@ -11,6 +11,8 @@ import 'package:lifelight/common/widgets/keys/app_toast_key.dart';
 import 'package:lifelight/core/notifications/push_message.dart';
 import 'package:lifelight/core/notifications/push_notification_service.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/notification/notification_navigation_service.dart';
 
@@ -94,7 +96,7 @@ void main() {
       expect(find.byKey(_ahaKey), findsNothing);
     });
 
-    testWidgets('drops the link instead of crashing when no navigator exists', (
+    testWidgets('holds the link without crashing when no navigator exists', (
       tester,
     ) async {
       // A terminated-app launch resolves the tap before the navigator mounts;
@@ -111,6 +113,143 @@ void main() {
 
       expect(tester.takeException(), isNull);
     });
+  });
+
+  testWidgets('replays once when a navigator becomes ready after the tap', (
+    tester,
+  ) async {
+    final harness = await _pump(tester);
+    harness.coordinator.dispose();
+    var ready = false;
+    final navigation = _SlowNavigationService();
+    addTearDown(navigation.release);
+    final coordinator = PushNotificationCoordinator(
+      service: harness.service,
+      resolveContext: () => ready ? rootNavigatorKey.currentContext : null,
+      navigationService: navigation,
+    )..start();
+    addTearDown(coordinator.dispose);
+    harness.tap(
+      const PushMessage(
+        data: {'type': 'dasha-upcoming', 'notificationId': 'n1'},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(navigation.followedPayloads, isEmpty);
+    ready = true;
+    coordinator.navigationReady();
+    await tester.pumpAndSettle();
+    expect(navigation.followedPayloads, hasLength(1));
+    coordinator.navigationReady();
+    await tester.pumpAndSettle();
+    expect(navigation.followedPayloads, hasLength(1));
+  });
+
+  testWidgets(
+    'suppresses repeated resource delivery after resolution completes',
+    (tester) async {
+      final navigation = _SlowNavigationService();
+      final harness = await _pump(tester, navigationService: navigation);
+      harness.tap(
+        const PushMessage(
+          messageId: 'fcm-first',
+          data: {'type': 'dasha-upcoming', 'notificationId': 'n1'},
+        ),
+      );
+      await tester.pumpAndSettle();
+      navigation.release();
+      await tester.pumpAndSettle();
+      harness.tap(
+        const PushMessage(
+          messageId: 'fcm-repeated',
+          data: {'type': 'dasha-upcoming', 'notificationId': 'n1'},
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(navigation.followedPayloads, hasLength(1));
+    },
+  );
+
+  testWidgets('async actions bypass the static mapper gate', (tester) async {
+    final navigation = _SlowNavigationService();
+    addTearDown(navigation.release);
+    final harness = await _pump(tester, navigationService: navigation);
+    harness.tap(
+      const PushMessage(
+        data: {'type': 'dasha-upcoming', 'notificationId': 'n1'},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(navigation.followedPayloads, hasLength(1));
+  });
+
+  testWidgets(
+    'one tap survives loading login and onboarding then executes once',
+    (tester) async {
+      var state = const AuthState.loading();
+      final states = StreamController<AuthState>.broadcast();
+      addTearDown(states.close);
+      final navigation = _SlowNavigationService();
+      addTearDown(navigation.release);
+      final harness = await _pump(
+        tester,
+        navigationService: navigation,
+        readAuthState: () => state,
+        authChanges: states.stream,
+      );
+      const tap = PushMessage(
+        data: {'type': 'dasha-upcoming', 'notificationId': 'n1'},
+      );
+      harness
+        ..tap(tap)
+        ..tap(tap);
+      await tester.pumpAndSettle();
+      expect(navigation.followedPayloads, isEmpty);
+      state = const AuthState.unauthenticated();
+      states.add(state);
+      await tester.pumpAndSettle();
+      state = AuthState.onboardingRequired(_user('a'));
+      states.add(state);
+      await tester.pumpAndSettle();
+      expect(navigation.followedPayloads, isEmpty);
+      state = AuthState.authenticated(_user('a'));
+      states.add(state);
+      await tester.pumpAndSettle();
+      expect(navigation.followedPayloads, hasLength(1));
+      states.add(state);
+      await tester.pumpAndSettle();
+      expect(navigation.followedPayloads, hasLength(1));
+    },
+  );
+
+  testWidgets('logout and account switch clear a pending intent', (
+    tester,
+  ) async {
+    var state = AuthState.onboardingRequired(_user('a'));
+    final states = StreamController<AuthState>.broadcast();
+    addTearDown(states.close);
+    final navigation = _SlowNavigationService();
+    addTearDown(navigation.release);
+    final harness = await _pump(
+      tester,
+      navigationService: navigation,
+      readAuthState: () => state,
+      authChanges: states.stream,
+    );
+    harness.tap(
+      const PushMessage(
+        data: {'type': 'upcoming-event', 'notificationId': 'n1'},
+      ),
+    );
+    await tester.pumpAndSettle();
+    state = const AuthState.unauthenticated();
+    states.add(state);
+    await tester.pumpAndSettle();
+    state = AuthState.authenticated(_user('b'));
+    states.add(state);
+    await tester.pumpAndSettle();
+    expect(navigation.followedPayloads, isEmpty);
+    expect(navigation.resets, 1);
   });
 
   group('a foregrounded push', () {
@@ -212,6 +351,8 @@ final class _Harness {
 Future<_Harness> _pump(
   WidgetTester tester, {
   NotificationNavigationService? navigationService,
+  AuthState Function()? readAuthState,
+  Stream<AuthState>? authChanges,
 }) async {
   final router = GoRouter(
     // The real app router owns this key, and `AppToast` inserts its overlay
@@ -240,6 +381,8 @@ Future<_Harness> _pump(
     // rather than the transport holding a static context.
     resolveContext: () => rootNavigatorKey.currentContext,
     navigationService: navigationService,
+    readAuthState: readAuthState,
+    authChanges: authChanges,
   )..start();
   addTearDown(coordinator.dispose);
 
@@ -276,7 +419,17 @@ Future<void> _dismissToast(WidgetTester tester) =>
 /// A navigation service whose resolution stays in flight until the test
 /// releases it, so a missing guard shows up as two concurrent resolutions
 /// rather than being hidden by the router's own same-location check.
+UserEntity _user(String id) => UserEntity(
+  id: id,
+  isNewUser: false,
+  hasCompletedOnboarding: true,
+  language: 'en',
+);
+
 final class _SlowNavigationService implements NotificationNavigationService {
+  int resets = 0;
+  @override
+  void resetSession() => resets++;
   final followedPayloads = <Map<String, dynamic>>[];
   final _inFlight = Completer<void>();
 

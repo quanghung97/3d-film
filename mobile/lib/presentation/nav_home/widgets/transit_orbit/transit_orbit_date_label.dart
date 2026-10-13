@@ -35,10 +35,14 @@ class TransitOrbitDateLabel extends StatelessWidget {
     final body = context.textTheme.body;
     final textColors = context.appColors.text.base;
     final occursAt = showWindow
-        ? event.entryAt ?? event.occursAt
+        ? event.narrativeWindow == null
+              ? event.entryAt ?? event.occursAt
+              : event.occursAt
         : event.occursAt;
     final locale = Localizations.localeOf(context);
-    final exitAt = event.exitAt;
+    final exitAt = event.narrativeWindow == null
+        ? event.exitAt
+        : event.narrativeWindow?.endAtUtc?.toLocal();
 
     // Read as one label, though laid out as two lines.
     return MergeSemantics(

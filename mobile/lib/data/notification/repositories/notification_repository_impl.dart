@@ -9,6 +9,7 @@ import 'package:lifelight/data/notification/models/responses/notification_respon
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/domain/notification/entities/device_platform.dart';
 import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
+import 'package:lifelight/domain/notification/entities/notification_entity.dart';
 
 @LazySingleton(as: INotificationRepository)
 class NotificationRepositoryImpl implements INotificationRepository {
@@ -20,6 +21,14 @@ class NotificationRepositoryImpl implements INotificationRepository {
   Future<int> getUnreadCount() async => guardFailure(() async {
     return (await _api.getBadge()).requireData().unreadCount;
   });
+
+  @override
+  Future<NotificationEntity> getNotification(String notificationId) async =>
+      guardFailure(
+        () async => (await _api.getNotification(
+          notificationId,
+        )).requireData().toEntity(),
+      );
 
   @override
   Future<NotificationPageEntity> getFeed({

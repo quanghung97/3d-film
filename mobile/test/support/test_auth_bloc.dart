@@ -13,12 +13,13 @@ final class TestAuthBloc extends AuthBloc {
   TestAuthBloc({
     UserEntity user = _user,
     PaymentStateSnapshotEntity? paymentState,
+    IPaymentRepository? paymentRepository,
     this.ignoreStartup = false,
   }) : super(
          _UnusedAuthRepository(),
          LocalAuthSessionStore(_InMemorySecureStore()),
          _UnusedUserRepository(user),
-         _UnusedPaymentRepository(),
+         paymentRepository ?? _UnusedPaymentRepository(),
        ) {
     emit(AuthState.authenticated(user, paymentState: paymentState));
   }

@@ -48,6 +48,14 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
       { canReceivePush } as any as NotificationPreferenceService,
       { translate } as any as I18nService,
       logger,
+      {
+        fork: () => ({
+          findOne: jest
+            .fn()
+            .mockResolvedValue({ id: 'user-1', deletionState: 'active' }),
+        }),
+      },
+      { getTier: jest.fn().mockResolvedValue('free') },
     );
   });
 

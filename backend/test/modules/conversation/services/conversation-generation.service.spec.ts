@@ -114,6 +114,10 @@ function makeHarness(events) {
   em.fork.mockReturnValue(em);
   const vedic = { chat: jest.fn(() => chatEvents(events)) };
   const quota = { refund: jest.fn().mockResolvedValue(undefined) };
+  const notifications = {
+    recordIntent: jest.fn().mockResolvedValue('notification-1'),
+    dispatchPending: jest.fn().mockResolvedValue(undefined),
+  };
   return {
     assistant,
     conversation,
@@ -123,10 +127,74 @@ function makeHarness(events) {
     em,
     vedic,
     quota,
+    notifications,
   };
 }
 
 describe('ConversationGenerationService', () => {
+  it('records an Ask completion intent with the assistant transaction and publishes after commit', async () => {
+    const harness = makeHarness(ANSWERED);
+    const order = [];
+    harness.em.transactional.mockImplementation(async (work) => {
+      const result = await work(harness.em);
+      order.push('commit');
+      return result;
+    });
+    harness.notifications.recordIntent.mockImplementation(async () => {
+      order.push('intent');
+      return 'n1';
+    });
+    harness.notifications.dispatchPending.mockImplementation(async () => {
+      order.push('dispatch');
+    });
+    const service = new ConversationGenerationService(
+      harness.em,
+      harness.vedic,
+      harness.quota,
+      harness.notifications,
+    );
+    await service.generate(harness.assistant.id);
+    expect(harness.notifications.recordIntent).toHaveBeenCalledWith(
+      harness.em,
+      'user-1',
+      expect.objectContaining({
+        dedupKey: 'ask-answered:assistant-message',
+        dueAt: expect.any(Date),
+        payload: expect.objectContaining({
+          type: 'ask-answered',
+          data: {
+            action: {
+              version: 1,
+              type: 'letters',
+              conversationId: 'conversation-1',
+            },
+          },
+        }),
+      }),
+    );
+    expect(order.indexOf('dispatch')).toBeGreaterThan(order.indexOf('intent'));
+    expect(order[order.indexOf('dispatch') - 1]).toBe('commit');
+    expect(harness.notifications.dispatchPending).toHaveBeenCalledWith(['n1']);
+    await service.generate(harness.assistant.id);
+    expect(harness.notifications.recordIntent).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps a completed Ask and consumed quota when post-commit notification dispatch fails', async () => {
+    const harness = makeHarness(ANSWERED);
+    harness.notifications.dispatchPending.mockRejectedValue(
+      new Error('SQS offline'),
+    );
+    const service = new ConversationGenerationService(
+      harness.em,
+      harness.vedic,
+      harness.quota,
+      harness.notifications,
+    );
+    await service.generate(harness.assistant.id);
+    expect(harness.assistant.status).toBe(MessageStatus.COMPLETED);
+    expect(harness.userMessage.quotaState).toBe(MessageQuotaState.CONSUMED);
+    expect(harness.quota.refund).not.toHaveBeenCalled();
+  });
   it('persists engine session, text deltas, and a terminal done event while consuming quota', async () => {
     const harness = makeHarness([
       { kind: 'session_started', event: { sessionId: 'engine-1' } },
@@ -139,6 +207,7 @@ describe('ConversationGenerationService', () => {
       harness.em as never,
       harness.vedic as never,
       harness.quota as never,
+      harness.notifications as never,
       undefined,
     );
 
@@ -194,6 +263,7 @@ describe('ConversationGenerationService', () => {
       harness.em as never,
       harness.vedic as never,
       harness.quota as never,
+      harness.notifications as never,
       undefined,
     );
 
@@ -217,6 +287,7 @@ describe('ConversationGenerationService', () => {
       harness.em as never,
       harness.vedic as never,
       harness.quota as never,
+      harness.notifications as never,
       undefined,
     );
 
@@ -252,6 +323,7 @@ describe('ConversationGenerationService', () => {
       harness.em as never,
       harness.vedic as never,
       harness.quota as never,
+      harness.notifications as never,
       undefined,
     );
 
@@ -274,6 +346,7 @@ describe('ConversationGenerationService', () => {
       harness.em as never,
       harness.vedic as never,
       harness.quota as never,
+      harness.notifications as never,
       undefined,
     );
 
@@ -304,6 +377,7 @@ describe('ConversationGenerationService', () => {
       harness.em as never,
       harness.vedic as never,
       harness.quota as never,
+      harness.notifications as never,
       undefined,
     );
 
@@ -334,6 +408,7 @@ describe('ConversationGenerationService', () => {
       harness.em as never,
       harness.vedic as never,
       harness.quota as never,
+      harness.notifications as never,
       undefined,
     );
 
@@ -353,6 +428,7 @@ describe('ConversationGenerationService', () => {
         harness.em as never,
         harness.vedic as never,
         harness.quota as never,
+        harness.notifications as never,
         undefined,
       );
     }
@@ -404,6 +480,7 @@ describe('ConversationGenerationService', () => {
         harness.em as never,
         harness.vedic as never,
         harness.quota as never,
+        harness.notifications as never,
         undefined,
       );
     }
@@ -606,6 +683,7 @@ describe('ConversationGenerationService', () => {
       harness.em as never,
       harness.vedic as never,
       harness.quota as never,
+      harness.notifications as never,
       undefined,
     );
 
@@ -650,6 +728,7 @@ describe('ConversationGenerationService', () => {
         harness.em as never,
         harness.vedic as never,
         harness.quota as never,
+        harness.notifications as never,
         undefined,
       );
       return harness;

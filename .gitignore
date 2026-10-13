@@ -33,3 +33,4 @@ tmp
 
 # FVM Version Cache
 .fvm/
+.ui-workspace/

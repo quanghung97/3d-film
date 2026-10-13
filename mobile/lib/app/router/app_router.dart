@@ -36,6 +36,7 @@ import 'package:lifelight/presentation/nav_profile/widgets/settings/setting_read
 import 'package:lifelight/presentation/notification/bloc/notification_list_bloc.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 import 'package:lifelight/presentation/notification/notification_navigation_service.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/conversation_list_arrival.dart';
 import 'package:lifelight/presentation/notification/notification_screen.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
 import 'package:lifelight/presentation/login/login_screen.dart';
@@ -207,9 +208,14 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
           GoRoute(
             path: Routes.conversationList,
             name: Routes.conversationList,
-            builder: (context, state) => _homeRoute(
-              initialIndex: AppBottomNavDestination.ask.index,
-              user: authBloc.state.user,
+            builder: (context, state) => RefreshConversationListOnArrival(
+              arrival: state.extra is ConversationListArrival
+                  ? state.extra! as ConversationListArrival
+                  : null,
+              child: _homeRoute(
+                initialIndex: AppBottomNavDestination.ask.index,
+                user: authBloc.state.user,
+              ),
             ),
           ),
           GoRoute(
@@ -243,10 +249,15 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
               // Home transit's card when it was asked from one.
               final startEvent = conversationId == Routes.draftConversationId
                   ? switch (state.extra) {
-                      ConversationDraftArgs(:final transit, :final quote) =>
+                      ConversationDraftArgs(
+                        :final transit,
+                        :final quote,
+                        :final mode,
+                      ) =>
                         ConversationDetailEvent.draftStarted(
                           transit: transit,
                           quote: quote,
+                          mode: mode,
                         ),
                       _ => const ConversationDetailEvent.draftStarted(),
                     }

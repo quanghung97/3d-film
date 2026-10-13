@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/domain/notification/entities/notification_entity.dart';
+import 'package:lifelight/domain/notification/entities/notification_action.dart';
 
 /// Resolves a notification's deep-link destination.
 ///
@@ -21,8 +22,29 @@ class NotificationRouteMapper {
 
   /// Returns the route location for [notification], or `null` when its type
   /// has no reachable destination.
-  static String? locationFor(NotificationEntity notification) =>
-      _locationFor(notification.type, notification.data);
+  static String? locationFor(NotificationEntity notification) {
+    final action = notification.action;
+    if (action == null) {
+      return _locationFor(notification.type, notification.data);
+    }
+    if (action.version != 1) return null;
+    return switch (action.type) {
+      NotificationActionType.letters => Routes.conversationList,
+      NotificationActionType.synastryLetters => _synastryLocation(
+        action.turnId,
+      ),
+      NotificationActionType.paywall => Routes.paywall,
+      NotificationActionType.home => Routes.home,
+      NotificationActionType.askPrefill => Routes.conversationDraft,
+      NotificationActionType.transitDetail ||
+      NotificationActionType.unknown => null,
+    };
+  }
+
+  static String? _synastryLocation(String? turnId) {
+    final validId = synastryTurnIdFor({turnIdKey: turnId});
+    return validId == null ? null : Routes.synastryLettersPath(validId);
+  }
 
   /// Returns the route location for a tapped FCM push, from its `data` bag.
   ///
@@ -40,9 +62,7 @@ class NotificationRouteMapper {
 
   /// Returns a validated turn identifier from Synastry notification data.
   ///
-  /// The identifier is the only Synastry-specific value a push is allowed to
-  /// carry. The current turn status must still be read from the API before a
-  /// destination screen can be chosen.
+  /// It focuses the list's sealed letter without opening the turn.
   static String? synastryTurnIdFor(Map<String, dynamic>? data) {
     final turnId = data?[turnIdKey];
     if (turnId is! String || !RegExp(r'^[A-Za-z0-9_-]+$').hasMatch(turnId)) {
@@ -58,18 +78,14 @@ class NotificationRouteMapper {
     try {
       switch (type) {
         case NotificationType.askAnswered:
-          final turnId = data?[turnIdKey];
-          if (turnId is! String || turnId.isEmpty) return null;
-          return Routes.conversationDetail.replaceFirst(
-            ':conversationId',
-            turnId,
-          );
         case NotificationType.askFailed:
           return Routes.conversationList;
         case NotificationType.ahaMomentReady:
           return Routes.ahaMoment;
         case NotificationType.proUpsell:
           return Routes.paywall;
+        case NotificationType.vedicTip:
+          return Routes.home;
         // A practice reminder is a nudge to write, so it opens Home on the
         // Journal tab. The gate (`Routes.journalPin`) handles the PIN from
         // there if the session needs unlocking — it is not the destination.
@@ -80,11 +96,12 @@ class NotificationRouteMapper {
           final turnId = synastryTurnIdFor(data);
           if (turnId == null) return null;
           return Routes.synastryLettersPath(turnId);
-        // Inspiration, the weekly tip and career digest have no detail screen;
+        // Inspiration and career digests have no detail screen;
         // the notification sheet is the whole interaction for these types.
         case NotificationType.inspirational:
-        case NotificationType.vedicTip:
         case NotificationType.careerUpdate:
+        case NotificationType.dashaUpcoming:
+        case NotificationType.upcomingEvent:
         case NotificationType.unknown:
           return null;
       }

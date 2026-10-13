@@ -4,19 +4,15 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/common/display/transit_event_display.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_theme_assets.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_transit.dart';
-import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
 import 'package:lifelight/domain/transit/entities/upcoming_transit_timing.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
+import 'package:lifelight/presentation/nav_home/transit_conversation_navigation.dart';
 import 'package:lifelight/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/transit_orbit_detail_screen.dart';
@@ -54,33 +50,12 @@ class HomeTransitOrbitScreen extends StatelessWidget {
     TransitEvent event, {
     String? quote,
     String? question,
-  }) {
-    final suggestion = question ?? event.chatQuestions.firstOrNull;
-    context.push<void>(
-      Routes.conversationDraft,
-      extra: ConversationDraftArgs(
-        transit: ConversationTransit(
-          eventId: event.id,
-          title: event.headline(
-            AppLocalizations.of(context)!,
-            context.appThemeAssets.mode,
-          ),
-          planet: event.planet,
-          occursAt: event.occursAt,
-          description: event.description,
-          astroNote: event.astroNote,
-          entryAt: event.entryAt,
-          exitAt: event.exitAt,
-        ),
-        quote: quote == null
-            ? null
-            : CreateConversationInput.quoteFromSelection(quote),
-        question: quote == null && suggestion != null
-            ? CreateConversationInput.messageFromSuggestion(suggestion)
-            : null,
-      ),
-    );
-  }
+  }) => openTransitConversationDraft(
+    context,
+    event,
+    quote: quote,
+    question: question,
+  );
 
   /// Opens the transit's detail over the orbit, where the user can ask about
   /// the whole transit or about a passage selected in it.

@@ -13,6 +13,56 @@ import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import '../../../support/fake_transit_api.dart';
 
 void main() {
+  test('narrative start drives event dates while source order is retained', () {
+    final first = FakeTransitApi.upcomingCardJson()
+      ..['narrativeWindow'] = {
+        'startAtUtc': '2026-12-02T00:00:00.000Z',
+        'startAtLocal': '2026-12-02T07:00:00+07:00',
+        'endAtUtc': '2026-12-09T00:00:00.000Z',
+        'endAtLocal': '2026-12-09T07:00:00+07:00',
+        'precision': 'computed-transition',
+        'role': 'transition',
+      };
+    final second = FakeTransitApi.upcomingCardJson()..['id'] = 'second';
+    final events = UpcomingTransitsResponse.fromJson({
+      'cards': [first, second],
+    }).toEntities();
+    expect(events.map((event) => event.id), ['card-saturn', 'second']);
+    expect(events.first.occursAt, DateTime.utc(2026, 12, 2).toLocal());
+    expect(events.last.occursAt, DateTime.utc(2026, 11, 27, 7).toLocal());
+    final cached = events.first.toCacheRecord();
+    final encoded =
+        jsonDecode(jsonEncode(cached.toJson())) as Map<String, dynamic>;
+    expect(CachedUpcomingTransit.fromJson(encoded).toEntity(), events.first);
+    expect(
+      events.first.narrativeWindow!.startAtLocal,
+      '2026-12-02T07:00:00+07:00',
+    );
+    expect(events.first.narrativeWindow!.endAtUtc, DateTime.utc(2026, 12, 9));
+  });
+
+  test('incomplete windows keep sort time and preserve open metadata', () {
+    for (final start in <String?>[null, '', 'not-a-date']) {
+      final card = FakeTransitApi.upcomingCardJson()
+        ..['narrativeWindow'] = {
+          'startAtUtc': start,
+          'startAtLocal': '',
+          'endAtUtc': '',
+          'endAtLocal': '',
+          'precision': 'future-precision',
+          'role': 'future-role',
+        };
+      final event = UpcomingTransitsResponse.fromJson({
+        'cards': [card],
+      }).toEntities().single;
+      expect(event.occursAt, DateTime.utc(2026, 11, 27, 7).toLocal());
+      expect(event.narrativeWindow!.startAtUtc, isNull);
+      expect(event.narrativeWindow!.endAtUtc, isNull);
+      expect(event.narrativeWindow!.precision, 'future-precision');
+      expect(event.narrativeWindow!.role, 'future-role');
+    }
+  });
+
   test('retains timing through the response, entity and cache', () {
     for (final timing in ['just_happened', 'ongoing', 'future']) {
       final response = UpcomingTransitsResponse.fromJson({

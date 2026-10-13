@@ -573,6 +573,50 @@ void main() {
     );
   });
 
+  testWidgets('opens a prepared draft with its stored mode for explicit send', (
+    tester,
+  ) async {
+    await sl.reset();
+    _registerNotificationBadgeCubit();
+    _registerConversationListBloc();
+    final repository = _EmptyConversationRepository();
+    _registerConversationDetailBloc(repository: repository);
+    addTearDown(sl.reset);
+
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(_routerHarness(router, authBloc));
+    authBloc.setState(const AuthState.authenticated(_user));
+    await tester.pumpAndSettle();
+
+    unawaited(
+      router.push(
+        Routes.conversationDraft,
+        extra: const ConversationDraftArgs(
+          question: 'How can I prepare for my Guru period?',
+          mode: AstrologyMode.vedic,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(repository.createdInputs, isEmpty);
+    final bloc = tester
+        .element(find.byKey(ConversationDetailKey.screen))
+        .read<ConversationDetailBloc>();
+    bloc.add(
+      const ConversationDetailEvent.messageSubmitted(
+        'How can I prepare for my Guru period?',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(repository.createdInputs.single.mode, AstrologyMode.vedic);
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets(
     'the settings routes compose the preferences bloc, one owned instance '
     'per route',
@@ -808,10 +852,10 @@ void _registerConversationListBloc() {
   );
 }
 
-void _registerConversationDetailBloc() {
+void _registerConversationDetailBloc({IConversationRepository? repository}) {
   sl.registerFactoryParam<ConversationDetailBloc, String, void>(
     (ownerUserId, _) => ConversationDetailBloc(
-      _EmptyConversationRepository(),
+      repository ?? _EmptyConversationRepository(),
       _EmptyConversationCache(),
       FakeLocationManager(),
       testLanguageManager(),
@@ -825,6 +869,8 @@ void _registerConversationDetailBloc() {
 final class _EmptyConversationRepository
     with ConversationRepositoryTestStubs
     implements IConversationRepository {
+  final createdInputs = <CreateConversationInput>[];
+
   @override
   Future<ConversationPage> getConversations({
     String? after,
@@ -836,8 +882,10 @@ final class _EmptyConversationRepository
   );
 
   @override
-  Future<SendMessageResult> createConversation(CreateConversationInput input) =>
-      throw UnimplementedError();
+  Future<SendMessageResult> createConversation(CreateConversationInput input) {
+    createdInputs.add(input);
+    throw UnimplementedError();
+  }
 
   @override
   Future<ConversationDetail> getConversation(

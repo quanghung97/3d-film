@@ -74,6 +74,29 @@ void main() {
     );
   });
 
+  testWidgets(
+    'scheduled notices display time since release rather than planning',
+    (tester) async {
+      _setFigmaViewport(tester);
+      final now = DateTime.now().toUtc();
+      await tester.pumpWidget(
+        _harness(
+          _openedTurn(now).copyWith(
+            createdAt: now.subtract(const Duration(days: 7)),
+            sentAt: now.subtract(const Duration(hours: 1)),
+          ),
+        ),
+      );
+      await tester.pump();
+      final metadata = find.byKey(NotificationKey.turnMetadata('opened-turn'));
+      final l10n = AppLocalizations.of(tester.element(metadata))!;
+      expect(
+        tester.widget<Text>(metadata).data,
+        l10n.notificationElapsedHours(1),
+      );
+    },
+  );
+
   testWidgets('uses a distinct envelope image per read state', (tester) async {
     // Regression: the previous single asset had the unread dot baked in, so a
     // read notice still showed a dot and an unread one showed two.

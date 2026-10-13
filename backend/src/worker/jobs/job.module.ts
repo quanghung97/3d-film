@@ -20,6 +20,7 @@ import { ConversationGenerationService } from '@/modules/conversation/services/c
 import { SynastryReplyJob } from './handlers/synastry-reply.job';
 import { SynastryReplyFailedJob } from './handlers/synastry-reply-failed.job';
 import { SynastryWalletModule } from '@/modules/synastry/synastry-wallet.module';
+import { PaymentEntitlementModule } from '@/modules/payment/payment-entitlement.module';
 
 /**
  * Consolidated module for all SQS worker job handlers (@SqsJob).
@@ -50,6 +51,7 @@ import { SynastryWalletModule } from '@/modules/synastry/synastry-wallet.module'
     OutboxModule,
     // DeviceTokenService — for FCM push delivery
     NotificationsModule,
+    PaymentEntitlementModule,
     // I18nService — for localizing notification titles/bodies
     I18nModule,
     // SynastryWalletService — refund a pool turn on reply failure

@@ -104,6 +104,8 @@ class _LifelightAppState extends State<LifelightApp>
       service: pushService,
       resolveContext: () => _router.routerDelegate.navigatorKey.currentContext,
       navigationService: widget.notificationNavigationService,
+      readAuthState: () => _authBloc.state,
+      authChanges: _authBloc.stream,
     )..start();
   }
 
@@ -211,6 +213,10 @@ class _LifelightAppState extends State<LifelightApp>
                   _completeUiRestart();
                   return const SizedBox.shrink();
                 }
+                // Locale restoration and UI restarts can mount the navigator
+                // after initState's first frame. The coordinator drains after
+                // this MaterialApp has built its actual router context.
+                _pushCoordinator?.navigationReady();
                 return MaterialApp.router(
                   key: AppLanguageKey.materialApp,
                   onGenerateTitle: (context) =>

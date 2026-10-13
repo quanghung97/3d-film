@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -103,18 +105,29 @@ void main() {
     );
   });
 
-  testWidgets('reports a close request when the close button is tapped', (
+  testWidgets('close dismisses the sheet with no navigation intent', (
     tester,
   ) async {
     _setFigmaViewport(tester);
-    var closed = 0;
-    await tester.pumpWidget(_harness(_notification(), onClose: () => closed++));
-    await tester.pump();
-
+    await tester.pumpWidget(
+      _harness(
+        _notification(),
+        home: const Scaffold(key: NotificationKey.screen),
+      ),
+    );
+    Object? result = 'waiting';
+    unawaited(
+      showModalBottomSheet<Object?>(
+        context: tester.element(find.byKey(NotificationKey.screen)),
+        builder: (_) => NotificationDetailSheet(notification: _notification()),
+      ).then((value) => result = value),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(NotificationKey.detailCloseButton));
-    await tester.pump();
-
-    expect(closed, 1);
+    await tester.pumpAndSettle();
+    expect(find.byKey(NotificationKey.detailSheet), findsNothing);
+    expect(find.byKey(NotificationKey.screen), findsOneWidget);
+    expect(result, isNull);
   });
 }
 
@@ -139,7 +152,7 @@ NotificationEntity _notification({String? body}) => NotificationEntity(
 
 Widget _harness(
   NotificationEntity notification, {
-  VoidCallback? onClose,
+  Widget? home,
   Locale locale = const Locale('en'),
 }) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
@@ -148,7 +161,9 @@ Widget _harness(
     locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: Scaffold(body: NotificationDetailSheet(notification: notification)),
+    home:
+        home ??
+        Scaffold(body: NotificationDetailSheet(notification: notification)),
   ),
 );
 

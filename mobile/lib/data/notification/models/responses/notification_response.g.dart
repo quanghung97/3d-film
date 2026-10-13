@@ -51,5 +51,7 @@ const _$NotificationTypeEnumMap = {
   NotificationType.proUpsell: 'pro-upsell',
   NotificationType.vedicTip: 'vedic-tip',
   NotificationType.careerUpdate: 'career-update',
+  NotificationType.dashaUpcoming: 'dasha-upcoming',
+  NotificationType.upcomingEvent: 'upcoming-event',
   NotificationType.unknown: 'unknown',
 };

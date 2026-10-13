@@ -2,6 +2,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/shared/extensions/string_extensions.dart';
 
 void main() {
+  test('nullable dates accept empty or malformed optional endpoints', () {
+    for (final value in <String?>[null, '', ' ', 'not-a-date']) {
+      expect(value.toDateTimeOrNull, isNull);
+    }
+    expect(
+      '2026-12-02T07:00:00+07:00'.toDateTimeOrNull,
+      DateTime.utc(2026, 12, 2),
+    );
+  });
+
   group('String.toEndOfLocalDayFromYMD', () {
     test('parses a YYYY-MM-DD date into the last instant of that day, '
         'device-local', () {
@@ -11,7 +21,10 @@ void main() {
     });
 
     test('throws FormatException for a malformed date', () {
-      expect(() => 'not-a-date'.toEndOfLocalDayFromYMD(), throwsFormatException);
+      expect(
+        () => 'not-a-date'.toEndOfLocalDayFromYMD(),
+        throwsFormatException,
+      );
     });
   });
 

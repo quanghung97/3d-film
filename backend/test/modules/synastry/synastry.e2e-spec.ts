@@ -50,7 +50,7 @@ describe('Synastry (e2e, F11)', () => {
     getPanchangaAspects: jest.Mock;
   };
   let identityMock: { getOrHeal: jest.Mock };
-  let notifMock: { sendToUser: jest.Mock };
+  let notifMock: { recordIntent: jest.Mock; dispatchPending: jest.Mock };
   let entitlementMock: EntitlementReader;
   let outboxStub: { enqueue: jest.Mock };
   let replyJob: SynastryReplyJob;
@@ -212,7 +212,10 @@ describe('Synastry (e2e, F11)', () => {
         Promise.resolve({ customerId: 'cust-e2e-1', chartId: 'chart-e2e-1' }),
       ),
     };
-    notifMock = { sendToUser: jest.fn(() => Promise.resolve()) };
+    notifMock = {
+      recordIntent: jest.fn(() => Promise.resolve('notification-e2e')),
+      dispatchPending: jest.fn(() => Promise.resolve()),
+    };
     outboxStub = { enqueue: jest.fn(() => Promise.resolve()) };
     entitlementMock = {
       getTier: jest.fn((uid: string) =>

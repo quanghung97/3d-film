@@ -8,16 +8,16 @@
     "body": "Đã đến giờ luyện tập hằng ngày của bạn."
   },
   "ask-answered": {
-    "title": "Câu trả lời từ Vedas",
-    "body": "Người tư vấn đã trả lời câu hỏi của bạn."
+    "title": "✉️ Lời nhắn từ người tư vấn",
+    "body": "Câu trả lời đã sẵn sàng trong Thư. Chạm để xem các cuộc trò chuyện của bạn."
   },
   "ask-failed": {
     "title": "Không thể trả lời câu hỏi của bạn",
     "body": "Lần này chúng tôi chưa tạo được câu trả lời cho \"{{preview}}\". Hạn mức Ask hằng ngày của bạn đã được hoàn lại."
   },
   "synastry-answered": {
-    "title": "Bài xem bói Cung hoàng đạo",
-    "body": "Bài xem tương hợp của bạn đã sẵn sàng. Mở lá thư để xem nội dung."
+    "title": "✉️ Lá thư Synastry đã sẵn sàng",
+    "body": "Một lá thư tương hợp mới đang chờ bạn trong Thư."
   },
   "synastry-failed": {
     "title": "Không thể tạo bài xem bói Cung hoàng đạo",
@@ -28,11 +28,23 @@
     "body": "Luận giải riêng cho bạn đã sẵn sàng. Khám phá ngay."
   },
   "pro-upsell": {
-    "title": "Mở khóa toàn bộ luận giải",
-    "body": "Đi sâu hơn vào bản đồ sao của bạn với Pro. Xem những gì bạn nhận được."
+    "title": "Khám phá thêm cùng LifeLight Pro",
+    "body": "Khám phá toàn bộ luận giải với Pro chỉ 4,99 USD/tháng. Chạm để xem quyền lợi."
   },
   "career-update": {
     "title": "Sự nghiệp & Tài chính của bạn",
     "body": "Có chuyển động mới đáng đọc trong bản đồ sự nghiệp và tài chính của bạn."
+  },
+  "vedic-tip": {
+    "title": "🔭 Bạn có biết?",
+    "body": "🔭 Bạn có biết: {tip}"
+  },
+  "dasha-upcoming": {
+    "title": "Một {tier} mới sắp bắt đầu",
+    "body": "Giai đoạn {planet} của bạn bắt đầu sau 3 ngày. Chạm để khám phá chương mới này."
+  },
+  "upcoming-event": {
+    "title": "{eventTitle} diễn ra vào ngày mai",
+    "body": "Khám phá ý nghĩa của chuyển động này với bạn. Chạm để đọc thêm."
   }
 }

@@ -324,7 +324,8 @@ mixin _$UpcomingTransitCardResponse {
 @UpcomingTransitPlanetConverter() AstrologyPlanet get planet;/// The first planet's sign under `sign`; [ZodiacSign.unknown] when
 /// unrecognised or absent; mapping then uses `why.transit[0].sign`.
 @JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign get sign;/// All chart connections under `why`; absent in older backend responses.
- UpcomingTransitWhyResponse? get why;
+ UpcomingTransitWhyResponse? get why;/// Optional reading period under `narrativeWindow`, distinct from sort order.
+ TransitNarrativeWindowResponse? get narrativeWindow;
 /// Create a copy of UpcomingTransitCardResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -338,20 +339,20 @@ $UpcomingTransitCardResponseCopyWith<UpcomingTransitCardResponse> get copyWith =
 @override
 bool operator ==(Object other) {
   final _this = this as UpcomingTransitCardResponse;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpcomingTransitCardResponse&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.eventType, _this.eventType) || other.eventType == _this.eventType)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.narrative, _this.narrative) || other.narrative == _this.narrative)&&(identical(other.astroNote, _this.astroNote) || other.astroNote == _this.astroNote)&&(identical(other.sortAtUtc, _this.sortAtUtc) || other.sortAtUtc == _this.sortAtUtc)&&(identical(other.milestones, _this.milestones) || other.milestones == _this.milestones)&&(identical(other.timing, _this.timing) || other.timing == _this.timing)&&const DeepCollectionEquality().equals(other.chatQuestions, _this.chatQuestions)&&(identical(other.planet, _this.planet) || other.planet == _this.planet)&&(identical(other.sign, _this.sign) || other.sign == _this.sign)&&(identical(other.why, _this.why) || other.why == _this.why));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpcomingTransitCardResponse&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.eventType, _this.eventType) || other.eventType == _this.eventType)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.narrative, _this.narrative) || other.narrative == _this.narrative)&&(identical(other.astroNote, _this.astroNote) || other.astroNote == _this.astroNote)&&(identical(other.sortAtUtc, _this.sortAtUtc) || other.sortAtUtc == _this.sortAtUtc)&&(identical(other.milestones, _this.milestones) || other.milestones == _this.milestones)&&(identical(other.timing, _this.timing) || other.timing == _this.timing)&&const DeepCollectionEquality().equals(other.chatQuestions, _this.chatQuestions)&&(identical(other.planet, _this.planet) || other.planet == _this.planet)&&(identical(other.sign, _this.sign) || other.sign == _this.sign)&&(identical(other.why, _this.why) || other.why == _this.why)&&(identical(other.narrativeWindow, _this.narrativeWindow) || other.narrativeWindow == _this.narrativeWindow));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as UpcomingTransitCardResponse;
-  return Object.hash(runtimeType,_this.id,_this.eventType,_this.title,_this.narrative,_this.astroNote,_this.sortAtUtc,_this.milestones,_this.timing,const DeepCollectionEquality().hash(_this.chatQuestions),_this.planet,_this.sign,_this.why);
+  return Object.hash(runtimeType,_this.id,_this.eventType,_this.title,_this.narrative,_this.astroNote,_this.sortAtUtc,_this.milestones,_this.timing,const DeepCollectionEquality().hash(_this.chatQuestions),_this.planet,_this.sign,_this.why,_this.narrativeWindow);
 }
 
 @override
 String toString() {
   final _this = this as UpcomingTransitCardResponse;
-  return 'UpcomingTransitCardResponse(id: ${_this.id}, eventType: ${_this.eventType}, title: ${_this.title}, narrative: ${_this.narrative}, astroNote: ${_this.astroNote}, sortAtUtc: ${_this.sortAtUtc}, milestones: ${_this.milestones}, timing: ${_this.timing}, chatQuestions: ${_this.chatQuestions}, planet: ${_this.planet}, sign: ${_this.sign}, why: ${_this.why})';
+  return 'UpcomingTransitCardResponse(id: ${_this.id}, eventType: ${_this.eventType}, title: ${_this.title}, narrative: ${_this.narrative}, astroNote: ${_this.astroNote}, sortAtUtc: ${_this.sortAtUtc}, milestones: ${_this.milestones}, timing: ${_this.timing}, chatQuestions: ${_this.chatQuestions}, planet: ${_this.planet}, sign: ${_this.sign}, why: ${_this.why}, narrativeWindow: ${_this.narrativeWindow})';
 }
 
 
@@ -362,11 +363,11 @@ abstract mixin class $UpcomingTransitCardResponseCopyWith<$Res>  {
   factory $UpcomingTransitCardResponseCopyWith(UpcomingTransitCardResponse value, $Res Function(UpcomingTransitCardResponse) _then) = _$UpcomingTransitCardResponseCopyWithImpl;
 @useResult
 $Res call({
- String id,@JsonKey(unknownEnumValue: TransitEventType.unknown) TransitEventType eventType, String title, String narrative, String astroNote, String sortAtUtc, UpcomingTransitMilestonesResponse milestones,@JsonKey(unknownEnumValue: UpcomingTransitTiming.unknown) UpcomingTransitTiming timing, List<String> chatQuestions,@UpcomingTransitPlanetConverter() AstrologyPlanet planet,@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign sign, UpcomingTransitWhyResponse? why
+ String id,@JsonKey(unknownEnumValue: TransitEventType.unknown) TransitEventType eventType, String title, String narrative, String astroNote, String sortAtUtc, UpcomingTransitMilestonesResponse milestones,@JsonKey(unknownEnumValue: UpcomingTransitTiming.unknown) UpcomingTransitTiming timing, List<String> chatQuestions,@UpcomingTransitPlanetConverter() AstrologyPlanet planet,@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign sign, UpcomingTransitWhyResponse? why, TransitNarrativeWindowResponse? narrativeWindow
 });
 
 
-$UpcomingTransitMilestonesResponseCopyWith<$Res> get milestones;$UpcomingTransitWhyResponseCopyWith<$Res>? get why;
+$UpcomingTransitMilestonesResponseCopyWith<$Res> get milestones;$UpcomingTransitWhyResponseCopyWith<$Res>? get why;$TransitNarrativeWindowResponseCopyWith<$Res>? get narrativeWindow;
 
 }
 /// @nodoc
@@ -379,7 +380,7 @@ class _$UpcomingTransitCardResponseCopyWithImpl<$Res>
 
 /// Create a copy of UpcomingTransitCardResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? eventType = null,Object? title = null,Object? narrative = null,Object? astroNote = null,Object? sortAtUtc = null,Object? milestones = null,Object? timing = null,Object? chatQuestions = null,Object? planet = null,Object? sign = null,Object? why = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? eventType = null,Object? title = null,Object? narrative = null,Object? astroNote = null,Object? sortAtUtc = null,Object? milestones = null,Object? timing = null,Object? chatQuestions = null,Object? planet = null,Object? sign = null,Object? why = freezed,Object? narrativeWindow = freezed,}) {
   return _then(UpcomingTransitCardResponse(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,eventType: null == eventType ? _self.eventType : eventType // ignore: cast_nullable_to_non_nullable
@@ -393,7 +394,8 @@ as UpcomingTransitTiming,chatQuestions: null == chatQuestions ? _self.chatQuesti
 as List<String>,planet: null == planet ? _self.planet : planet // ignore: cast_nullable_to_non_nullable
 as AstrologyPlanet,sign: null == sign ? _self.sign : sign // ignore: cast_nullable_to_non_nullable
 as ZodiacSign,why: freezed == why ? _self.why : why // ignore: cast_nullable_to_non_nullable
-as UpcomingTransitWhyResponse?,
+as UpcomingTransitWhyResponse?,narrativeWindow: freezed == narrativeWindow ? _self.narrativeWindow : narrativeWindow // ignore: cast_nullable_to_non_nullable
+as TransitNarrativeWindowResponse?,
   ));
 }
 /// Create a copy of UpcomingTransitCardResponse
@@ -416,6 +418,18 @@ $UpcomingTransitWhyResponseCopyWith<$Res>? get why {
 
   return $UpcomingTransitWhyResponseCopyWith<$Res>(_self.why!, (value) {
     return _then(_self.copyWith(why: value));
+  });
+}/// Create a copy of UpcomingTransitCardResponse
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$TransitNarrativeWindowResponseCopyWith<$Res>? get narrativeWindow {
+    if (_self.narrativeWindow == null) {
+    return null;
+  }
+
+  return $TransitNarrativeWindowResponseCopyWith<$Res>(_self.narrativeWindow!, (value) {
+    return _then(_self.copyWith(narrativeWindow: value));
   });
 }
 }
@@ -499,10 +513,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(unknownEnumValue: TransitEventType.unknown)  TransitEventType eventType,  String title,  String narrative,  String astroNote,  String sortAtUtc,  UpcomingTransitMilestonesResponse milestones, @JsonKey(unknownEnumValue: UpcomingTransitTiming.unknown)  UpcomingTransitTiming timing,  List<String> chatQuestions, @UpcomingTransitPlanetConverter()  AstrologyPlanet planet, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign sign,  UpcomingTransitWhyResponse? why)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(unknownEnumValue: TransitEventType.unknown)  TransitEventType eventType,  String title,  String narrative,  String astroNote,  String sortAtUtc,  UpcomingTransitMilestonesResponse milestones, @JsonKey(unknownEnumValue: UpcomingTransitTiming.unknown)  UpcomingTransitTiming timing,  List<String> chatQuestions, @UpcomingTransitPlanetConverter()  AstrologyPlanet planet, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign sign,  UpcomingTransitWhyResponse? why,  TransitNarrativeWindowResponse? narrativeWindow)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UpcomingTransitCardResponse() when $default != null:
-return $default(_that.id,_that.eventType,_that.title,_that.narrative,_that.astroNote,_that.sortAtUtc,_that.milestones,_that.timing,_that.chatQuestions,_that.planet,_that.sign,_that.why);case _:
+return $default(_that.id,_that.eventType,_that.title,_that.narrative,_that.astroNote,_that.sortAtUtc,_that.milestones,_that.timing,_that.chatQuestions,_that.planet,_that.sign,_that.why,_that.narrativeWindow);case _:
   return orElse();
 
 }
@@ -520,10 +534,10 @@ return $default(_that.id,_that.eventType,_that.title,_that.narrative,_that.astro
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(unknownEnumValue: TransitEventType.unknown)  TransitEventType eventType,  String title,  String narrative,  String astroNote,  String sortAtUtc,  UpcomingTransitMilestonesResponse milestones, @JsonKey(unknownEnumValue: UpcomingTransitTiming.unknown)  UpcomingTransitTiming timing,  List<String> chatQuestions, @UpcomingTransitPlanetConverter()  AstrologyPlanet planet, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign sign,  UpcomingTransitWhyResponse? why)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(unknownEnumValue: TransitEventType.unknown)  TransitEventType eventType,  String title,  String narrative,  String astroNote,  String sortAtUtc,  UpcomingTransitMilestonesResponse milestones, @JsonKey(unknownEnumValue: UpcomingTransitTiming.unknown)  UpcomingTransitTiming timing,  List<String> chatQuestions, @UpcomingTransitPlanetConverter()  AstrologyPlanet planet, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign sign,  UpcomingTransitWhyResponse? why,  TransitNarrativeWindowResponse? narrativeWindow)  $default,) {final _that = this;
 switch (_that) {
 case _UpcomingTransitCardResponse():
-return $default(_that.id,_that.eventType,_that.title,_that.narrative,_that.astroNote,_that.sortAtUtc,_that.milestones,_that.timing,_that.chatQuestions,_that.planet,_that.sign,_that.why);case _:
+return $default(_that.id,_that.eventType,_that.title,_that.narrative,_that.astroNote,_that.sortAtUtc,_that.milestones,_that.timing,_that.chatQuestions,_that.planet,_that.sign,_that.why,_that.narrativeWindow);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -540,10 +554,10 @@ return $default(_that.id,_that.eventType,_that.title,_that.narrative,_that.astro
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(unknownEnumValue: TransitEventType.unknown)  TransitEventType eventType,  String title,  String narrative,  String astroNote,  String sortAtUtc,  UpcomingTransitMilestonesResponse milestones, @JsonKey(unknownEnumValue: UpcomingTransitTiming.unknown)  UpcomingTransitTiming timing,  List<String> chatQuestions, @UpcomingTransitPlanetConverter()  AstrologyPlanet planet, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign sign,  UpcomingTransitWhyResponse? why)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(unknownEnumValue: TransitEventType.unknown)  TransitEventType eventType,  String title,  String narrative,  String astroNote,  String sortAtUtc,  UpcomingTransitMilestonesResponse milestones, @JsonKey(unknownEnumValue: UpcomingTransitTiming.unknown)  UpcomingTransitTiming timing,  List<String> chatQuestions, @UpcomingTransitPlanetConverter()  AstrologyPlanet planet, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign sign,  UpcomingTransitWhyResponse? why,  TransitNarrativeWindowResponse? narrativeWindow)?  $default,) {final _that = this;
 switch (_that) {
 case _UpcomingTransitCardResponse() when $default != null:
-return $default(_that.id,_that.eventType,_that.title,_that.narrative,_that.astroNote,_that.sortAtUtc,_that.milestones,_that.timing,_that.chatQuestions,_that.planet,_that.sign,_that.why);case _:
+return $default(_that.id,_that.eventType,_that.title,_that.narrative,_that.astroNote,_that.sortAtUtc,_that.milestones,_that.timing,_that.chatQuestions,_that.planet,_that.sign,_that.why,_that.narrativeWindow);case _:
   return null;
 
 }
@@ -555,7 +569,7 @@ return $default(_that.id,_that.eventType,_that.title,_that.narrative,_that.astro
 @JsonSerializable()
 
 class _UpcomingTransitCardResponse implements UpcomingTransitCardResponse {
-  const _UpcomingTransitCardResponse({required this.id, @JsonKey(unknownEnumValue: TransitEventType.unknown) required this.eventType, required this.title, required this.narrative, required this.astroNote, required this.sortAtUtc, required this.milestones, @JsonKey(unknownEnumValue: UpcomingTransitTiming.unknown) this.timing = UpcomingTransitTiming.future,  List<String> chatQuestions = const <String>[], @UpcomingTransitPlanetConverter() this.planet = AstrologyPlanet.unknown, @JsonKey(unknownEnumValue: ZodiacSign.unknown) this.sign = ZodiacSign.unknown, this.why}): _chatQuestions = chatQuestions;
+  const _UpcomingTransitCardResponse({required this.id, @JsonKey(unknownEnumValue: TransitEventType.unknown) required this.eventType, required this.title, required this.narrative, required this.astroNote, required this.sortAtUtc, required this.milestones, @JsonKey(unknownEnumValue: UpcomingTransitTiming.unknown) this.timing = UpcomingTransitTiming.future,  List<String> chatQuestions = const <String>[], @UpcomingTransitPlanetConverter() this.planet = AstrologyPlanet.unknown, @JsonKey(unknownEnumValue: ZodiacSign.unknown) this.sign = ZodiacSign.unknown, this.why, this.narrativeWindow}): _chatQuestions = chatQuestions;
   factory _UpcomingTransitCardResponse.fromJson(Map<String, dynamic> json) => _$UpcomingTransitCardResponseFromJson(json);
 
 /// Opaque card identifier under `id`; also the conversation snapshot's
@@ -601,6 +615,8 @@ class _UpcomingTransitCardResponse implements UpcomingTransitCardResponse {
 @override@JsonKey(unknownEnumValue: ZodiacSign.unknown) final  ZodiacSign sign;
 /// All chart connections under `why`; absent in older backend responses.
 @override final  UpcomingTransitWhyResponse? why;
+/// Optional reading period under `narrativeWindow`, distinct from sort order.
+@override final  TransitNarrativeWindowResponse? narrativeWindow;
 
 /// Create a copy of UpcomingTransitCardResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -615,18 +631,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpcomingTransitCardResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.eventType, eventType) || other.eventType == eventType)&&(identical(other.title, title) || other.title == title)&&(identical(other.narrative, narrative) || other.narrative == narrative)&&(identical(other.astroNote, astroNote) || other.astroNote == astroNote)&&(identical(other.sortAtUtc, sortAtUtc) || other.sortAtUtc == sortAtUtc)&&(identical(other.milestones, milestones) || other.milestones == milestones)&&(identical(other.timing, timing) || other.timing == timing)&&const DeepCollectionEquality().equals(other.chatQuestions, _chatQuestions)&&(identical(other.planet, planet) || other.planet == planet)&&(identical(other.sign, sign) || other.sign == sign)&&(identical(other.why, why) || other.why == why));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpcomingTransitCardResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.eventType, eventType) || other.eventType == eventType)&&(identical(other.title, title) || other.title == title)&&(identical(other.narrative, narrative) || other.narrative == narrative)&&(identical(other.astroNote, astroNote) || other.astroNote == astroNote)&&(identical(other.sortAtUtc, sortAtUtc) || other.sortAtUtc == sortAtUtc)&&(identical(other.milestones, milestones) || other.milestones == milestones)&&(identical(other.timing, timing) || other.timing == timing)&&const DeepCollectionEquality().equals(other.chatQuestions, _chatQuestions)&&(identical(other.planet, planet) || other.planet == planet)&&(identical(other.sign, sign) || other.sign == sign)&&(identical(other.why, why) || other.why == why)&&(identical(other.narrativeWindow, narrativeWindow) || other.narrativeWindow == narrativeWindow));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,eventType,title,narrative,astroNote,sortAtUtc,milestones,timing,const DeepCollectionEquality().hash(_chatQuestions),planet,sign,why);
+    return Object.hash(runtimeType,id,eventType,title,narrative,astroNote,sortAtUtc,milestones,timing,const DeepCollectionEquality().hash(_chatQuestions),planet,sign,why,narrativeWindow);
 }
 
 @override
 String toString() {
-    return 'UpcomingTransitCardResponse(id: $id, eventType: $eventType, title: $title, narrative: $narrative, astroNote: $astroNote, sortAtUtc: $sortAtUtc, milestones: $milestones, timing: $timing, chatQuestions: $chatQuestions, planet: $planet, sign: $sign, why: $why)';
+    return 'UpcomingTransitCardResponse(id: $id, eventType: $eventType, title: $title, narrative: $narrative, astroNote: $astroNote, sortAtUtc: $sortAtUtc, milestones: $milestones, timing: $timing, chatQuestions: $chatQuestions, planet: $planet, sign: $sign, why: $why, narrativeWindow: $narrativeWindow)';
 }
 
 
@@ -637,11 +653,11 @@ abstract mixin class _$UpcomingTransitCardResponseCopyWith<$Res> implements $Upc
   factory _$UpcomingTransitCardResponseCopyWith(_UpcomingTransitCardResponse value, $Res Function(_UpcomingTransitCardResponse) _then) = __$UpcomingTransitCardResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String id,@JsonKey(unknownEnumValue: TransitEventType.unknown) TransitEventType eventType, String title, String narrative, String astroNote, String sortAtUtc, UpcomingTransitMilestonesResponse milestones,@JsonKey(unknownEnumValue: UpcomingTransitTiming.unknown) UpcomingTransitTiming timing, List<String> chatQuestions,@UpcomingTransitPlanetConverter() AstrologyPlanet planet,@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign sign, UpcomingTransitWhyResponse? why
+ String id,@JsonKey(unknownEnumValue: TransitEventType.unknown) TransitEventType eventType, String title, String narrative, String astroNote, String sortAtUtc, UpcomingTransitMilestonesResponse milestones,@JsonKey(unknownEnumValue: UpcomingTransitTiming.unknown) UpcomingTransitTiming timing, List<String> chatQuestions,@UpcomingTransitPlanetConverter() AstrologyPlanet planet,@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign sign, UpcomingTransitWhyResponse? why, TransitNarrativeWindowResponse? narrativeWindow
 });
 
 
-@override $UpcomingTransitMilestonesResponseCopyWith<$Res> get milestones;@override $UpcomingTransitWhyResponseCopyWith<$Res>? get why;
+@override $UpcomingTransitMilestonesResponseCopyWith<$Res> get milestones;@override $UpcomingTransitWhyResponseCopyWith<$Res>? get why;@override $TransitNarrativeWindowResponseCopyWith<$Res>? get narrativeWindow;
 
 }
 /// @nodoc
@@ -654,7 +670,7 @@ class __$UpcomingTransitCardResponseCopyWithImpl<$Res>
 
 /// Create a copy of UpcomingTransitCardResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? eventType = null,Object? title = null,Object? narrative = null,Object? astroNote = null,Object? sortAtUtc = null,Object? milestones = null,Object? timing = null,Object? chatQuestions = null,Object? planet = null,Object? sign = null,Object? why = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? eventType = null,Object? title = null,Object? narrative = null,Object? astroNote = null,Object? sortAtUtc = null,Object? milestones = null,Object? timing = null,Object? chatQuestions = null,Object? planet = null,Object? sign = null,Object? why = freezed,Object? narrativeWindow = freezed,}) {
   return _then(_UpcomingTransitCardResponse(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,eventType: null == eventType ? _self.eventType : eventType // ignore: cast_nullable_to_non_nullable
@@ -668,7 +684,8 @@ as UpcomingTransitTiming,chatQuestions: null == chatQuestions ? _self._chatQuest
 as List<String>,planet: null == planet ? _self.planet : planet // ignore: cast_nullable_to_non_nullable
 as AstrologyPlanet,sign: null == sign ? _self.sign : sign // ignore: cast_nullable_to_non_nullable
 as ZodiacSign,why: freezed == why ? _self.why : why // ignore: cast_nullable_to_non_nullable
-as UpcomingTransitWhyResponse?,
+as UpcomingTransitWhyResponse?,narrativeWindow: freezed == narrativeWindow ? _self.narrativeWindow : narrativeWindow // ignore: cast_nullable_to_non_nullable
+as TransitNarrativeWindowResponse?,
   ));
 }
 
@@ -692,6 +709,18 @@ $UpcomingTransitWhyResponseCopyWith<$Res>? get why {
 
   return $UpcomingTransitWhyResponseCopyWith<$Res>(_self.why!, (value) {
     return _then(_self.copyWith(why: value));
+  });
+}/// Create a copy of UpcomingTransitCardResponse
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$TransitNarrativeWindowResponseCopyWith<$Res>? get narrativeWindow {
+    if (_self.narrativeWindow == null) {
+    return null;
+  }
+
+  return $TransitNarrativeWindowResponseCopyWith<$Res>(_self.narrativeWindow!, (value) {
+    return _then(_self.copyWith(narrativeWindow: value));
   });
 }
 }

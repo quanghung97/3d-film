@@ -1,4 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:lifelight/data/notification/models/responses/notification_action_response.dart';
+import 'package:lifelight/domain/notification/entities/notification_action.dart';
 import 'package:lifelight/domain/notification/entities/notification_entity.dart';
 
 part 'notification_response.freezed.dart';
@@ -49,8 +51,37 @@ extension NotificationResponseMapping on NotificationResponse {
     title: title,
     body: body,
     data: data,
+    action: _actionFromData(data),
     readAt: readAt,
     sentAt: sentAt,
     createdAt: createdAt,
+  );
+}
+
+NotificationAction? _actionFromData(Map<String, dynamic>? data) {
+  if (data == null || !data.containsKey('action')) return null;
+  try {
+    final action = data['action'];
+    if (action is Map<String, dynamic>) {
+      return NotificationActionResponse.fromJson(action).toEntity();
+    }
+  } on Object {
+    // Preserve a known destination whose snapshot failed to decode, so its
+    // resolver can show the retry surface without falling back to Home.
+    final action = data['action'];
+    if (action is Map<String, dynamic>) {
+      try {
+        return NotificationActionResponse.fromJson({
+          ...action,
+          'transitSnapshot': null,
+        }).toEntity();
+      } on Object {
+        // Malformed/new actions must not break the feed or open legacy targets.
+      }
+    }
+  }
+  return const NotificationAction(
+    version: 1,
+    type: NotificationActionType.unknown,
   );
 }

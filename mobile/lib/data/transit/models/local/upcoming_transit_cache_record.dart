@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lifelight/data/transit/models/responses/upcoming_transit_why_response.dart';
+import 'package:lifelight/data/transit/models/responses/transit_narrative_window_response.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
@@ -53,6 +54,9 @@ abstract class CachedUpcomingTransit with _$CachedUpcomingTransit {
     /// When the card sorts under `occursAt`, as an ISO-8601 UTC timestamp.
     required DateTime occursAt,
 
+    /// Optional reading window, retained when Home restores an older snapshot.
+    TransitNarrativeWindowResponse? narrativeWindow,
+
     /// Partner classification under `timing`, retained as received. Older
     /// version-2 records without it default to future; unknown stays unknown.
     @JsonKey(unknownEnumValue: UpcomingTransitTiming.unknown)
@@ -102,6 +106,7 @@ extension TransitEventCacheMapping on TransitEvent {
     sign: sign,
     nakshatra: nakshatra,
     occursAt: occursAt.toUtc(),
+    narrativeWindow: narrativeWindow?.toResponse(),
     title: title,
     description: description,
     astroNote: astroNote,
@@ -124,6 +129,7 @@ extension CachedUpcomingTransitMapping on CachedUpcomingTransit {
     sign: sign,
     nakshatra: nakshatra,
     occursAt: occursAt.toLocal(),
+    narrativeWindow: narrativeWindow?.toEntity(),
     title: title,
     description: description,
     astroNote: astroNote,

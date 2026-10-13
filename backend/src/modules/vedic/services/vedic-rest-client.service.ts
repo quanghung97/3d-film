@@ -14,6 +14,7 @@ import type {
   PanchangaAspectsQuery,
   PanchangaEvent,
   PanchangaEventsQuery,
+  VedicTip,
 } from '../interfaces';
 
 /**
@@ -83,6 +84,16 @@ export class VedicRestClient {
       '/partner/dasha/pratyantardasha',
       dto,
     );
+  }
+
+  /** Curated partner catalog, shared across the weekly notification audience. */
+  async getVedicTips(language: string): Promise<VedicTip[]> {
+    const catalog = await this.get<{ tips: VedicTip[] }>(
+      '/partner/vedic-tips',
+      {},
+      language,
+    );
+    return catalog.tips;
   }
 
   /** POST /partner/compatibility → { id, result } — two persisted chart ids. */
@@ -186,6 +197,7 @@ export class VedicRestClient {
   private async get<T>(
     path: string,
     query: Record<string, string | number | undefined>,
+    language?: string,
   ): Promise<T> {
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(query)) {
@@ -194,9 +206,12 @@ export class VedicRestClient {
       }
     }
     const res = await this.doFetch(
-      `${this.baseUrl}${path}?${params.toString()}`,
+      `${this.baseUrl}${path}${params.size ? `?${params.toString()}` : ''}`,
       {
-        headers: { Authorization: `Bearer ${this.apiKey}` },
+        headers: {
+          Authorization: `Bearer ${this.apiKey}`,
+          ...(language ? { 'Accept-Language': language } : {}),
+        },
       },
     );
     if (!res.ok) {

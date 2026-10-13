@@ -65,6 +65,7 @@ export class UsersService {
     if (user.timezone !== dto.timezone) {
       const updated = await this.em.nativeUpdate(User, where, {
         timezone: dto.timezone,
+        updatedAt: new Date(),
       });
       if (!updated) {
         throw new AppException('AUTH-009', 401);

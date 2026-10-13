@@ -15,6 +15,20 @@ import 'package:lifelight/domain/notification/entities/device_platform.dart';
 import 'package:lifelight/domain/notification/entities/notification_entity.dart';
 
 void main() {
+  test(
+    'resolves one owned notification envelope without marking it read',
+    () async {
+      final api = _NotificationApi();
+      final notice = await NotificationRepositoryImpl(
+        api,
+      ).getNotification('notif-1');
+      expect(api.requestedId, 'notif-1');
+      expect(notice.id, 'notif-1');
+      expect(notice.action, isNotNull);
+      expect(api.markedReadId, isNull);
+    },
+  );
+
   test('maps the unread notification count from the badge envelope', () async {
     final repository = NotificationRepositoryImpl(_NotificationApi());
 
@@ -84,12 +98,32 @@ void main() {
 }
 
 final class _NotificationApi implements NotificationApi {
+  String? requestedId;
   int? requestedPage;
   int? requestedLimit;
   String? markedReadId;
   String? registeredToken;
   DevicePlatform? registeredPlatform;
   String? unregisteredToken;
+
+  @override
+  Future<ApiResponse<NotificationResponse>> getNotification(String id) async {
+    requestedId = id;
+    return ApiResponse(
+      success: true,
+      message: 'Owned notice',
+      data: NotificationResponse(
+        id: id,
+        type: NotificationType.askAnswered,
+        title: 'Reply',
+        body: 'Letters',
+        createdAt: DateTime.utc(2026, 10, 13),
+        data: const {
+          'action': {'version': 1, 'type': 'letters'},
+        },
+      ),
+    );
+  }
 
   @override
   Future<void> registerDeviceToken(RegisterDeviceTokenRequest request) async {

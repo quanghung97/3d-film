@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/notification/entities/notification_entity.dart';
 import 'dart:async';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -376,6 +377,10 @@ final class _FakeMessaging implements FirebaseMessaging {
 }
 
 final class _RecordingRepository implements INotificationRepository {
+  @override
+  Future<NotificationEntity> getNotification(String notificationId) =>
+      throw UnimplementedError();
+
   final registered = <String>[];
   final unregistered = <String>[];
 

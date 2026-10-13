@@ -109,6 +109,73 @@ async function setup({
 }
 
 describe('UpcomingTransitsService.getUpcoming', () => {
+  it('preserves the narrative window separately from the sorting instant', async () => {
+    const narrativeWindow = {
+      startAtUtc: '2026-10-06T00:00:00.000Z',
+      startAtLocal: '',
+      endAtUtc: '',
+      endAtLocal: '',
+      precision: 'computed-transition',
+      role: 'transition',
+    };
+    const { service } = await setup({
+      upcomingTransits: jest
+        .fn()
+        .mockResolvedValue(page([makeCard({ narrativeWindow })])),
+    });
+    expect((await service.getUpcoming('u1')).cards[0]).toEqual(
+      expect.objectContaining({
+        narrativeWindow,
+        sortAtUtc: '2026-10-05T03:12:00.000Z',
+      }),
+    );
+  });
+
+  it('reads all notification pages beyond the Home card cap and retains snapshots', async () => {
+    const { service, vedic } = await setup({
+      upcomingTransits: jest
+        .fn()
+        .mockResolvedValueOnce(page(cardsNumbered(20), 'cursor-1'))
+        .mockResolvedValueOnce(page(cardsNumbered(20, 20), 'cursor-2'))
+        .mockResolvedValueOnce(page(cardsNumbered(1, 40))),
+    });
+    const cards = await service.getForPlanning(
+      {
+        id: 'u1',
+        timezone: 'UTC',
+        conversationMode: 'western',
+        language: 'en',
+      },
+      { customerId: 'cust-1', chartId: 'chart-1' },
+    );
+    expect(cards).toHaveLength(41);
+    expect(cards[40].id).toBe('card-40');
+    expect(vedic.upcomingTransits).toHaveBeenCalledTimes(3);
+    expect(vedic.upcomingTransits).toHaveBeenLastCalledWith(
+      expect.objectContaining({ cursor: 'cursor-2', mode: 'western' }),
+    );
+  });
+
+  it('fails planning on a partial read so previously planned intents survive an outage', async () => {
+    const { service } = await setup({
+      upcomingTransits: jest
+        .fn()
+        .mockResolvedValueOnce(page(cardsNumbered(20), 'cursor-1'))
+        .mockRejectedValueOnce(new Error('continuation unavailable')),
+    });
+    await expect(
+      service.getForPlanning(
+        {
+          id: 'u1',
+          timezone: 'UTC',
+          conversationMode: 'vedic',
+          language: 'vi',
+        },
+        { customerId: 'cust-1', chartId: 'chart-1' },
+      ),
+    ).rejects.toThrow('continuation unavailable');
+  });
+
   it.each([
     ['vi', 'en', 'vi'],
     ['en', 'vi', 'en'],

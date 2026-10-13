@@ -6,6 +6,7 @@ import { ConfigService } from '@nestjs/config';
 
 import { loggerConfigFactory } from './config/logger.config';
 import { GlobalConfigModule } from './config/global-config.module';
+import { I18nModule } from './i18n/i18n.module';
 import mikroOrmConfig from './config/mikro-orm.config';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { userSchema } from '@/modules/users/entities/user.entity';
@@ -15,6 +16,10 @@ import { reminderSendSchema } from '@/modules/notifications/entities/reminder-se
 
 import { ReminderTask } from './modules/notifications/schedules/reminder.task';
 import { EngagementPushTask } from './modules/notifications/schedules/engagement-push.task';
+import { NotificationDispatchTask } from './modules/notifications/schedules/notification-dispatch.task';
+import { ScheduledNotificationPlannerTask } from './modules/notifications/schedules/scheduled-notification-planner.task';
+import { EventNotificationPlannerService } from './modules/notifications/services/event-notification-planner.service';
+import { UpcomingTransitsService } from './modules/home/services/upcoming-transits.service';
 import { TransitNewsService } from './modules/home/services/transit-news.service';
 import { StoreReconciliationTask } from './modules/payment/schedules/store-reconciliation.task';
 import { WebhookCleanupTask } from './modules/payment/schedules/webhook-cleanup.task';
@@ -98,6 +103,7 @@ import { StreamEventCleanupTask } from './modules/conversation/schedules/stream-
       lifeEventSchema,
     ]),
     NotificationsModule,
+    I18nModule,
     PaymentModule,
     // Conversation generation is a worker-owned service, but the scheduler needs its
     // short reconciliation/refund methods. Import only its concrete partner
@@ -111,6 +117,10 @@ import { StreamEventCleanupTask } from './modules/conversation/schedules/stream-
   providers: [
     ReminderTask,
     EngagementPushTask,
+    NotificationDispatchTask,
+    ScheduledNotificationPlannerTask,
+    EventNotificationPlannerService,
+    UpcomingTransitsService,
     // EngagementPushTask's collaborator for the career/finance audience check.
     // HomeModule does not export it and the scheduler has no use for the rest
     // of HomeModule, so provide it directly (same shape as

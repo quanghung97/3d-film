@@ -6,6 +6,8 @@ abstract final class NotificationKey {
   static const scrollable = ValueKey<String>('notification.scrollable');
   static const emptyMessage = ValueKey<String>('notification.emptyMessage');
   static const loading = ValueKey<String>('notification.loading');
+  static const actionError = ValueKey<String>('notification.actionError');
+  static const actionRetry = ValueKey<String>('notification.actionRetry');
 
   static ValueKey<String> turnItem(String turnId) =>
       ValueKey<String>('notification.turnItem.$turnId');

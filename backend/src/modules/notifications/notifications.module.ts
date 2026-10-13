@@ -8,6 +8,7 @@ import { I18nModule } from '@/i18n/i18n.module';
 // uncommenting this import + the OutboxModule entry below.
 // import { OutboxModule } from '@common/outbox';
 import { userSchema } from '@/modules/users/entities/user.entity';
+import { birthDataSchema } from '@/modules/identity/entities/birth-data.entity';
 import { deviceTokenSchema } from './entities/device-token.entity';
 import { notificationSchema } from './entities/notification.entity';
 import { reminderSendSchema } from './entities/reminder-send.entity';
@@ -18,13 +19,13 @@ import { NotificationsController } from './controllers/notifications.controller'
 
 @Module({
   imports: [
-    // NotificationService.sendToUser reads User.language directly; that schema
-    // otherwise only gets registered via AuthModule/UsersModule, which
-    // WorkerModule doesn't import.
+    // Intent upserts lock the account row to serialize deduplication across
+    // completion producers and the standalone schedule process.
     MikroOrmModule.forFeature([
       deviceTokenSchema,
       notificationSchema,
       userSchema,
+      birthDataSchema,
       reminderSendSchema,
     ]),
     SecurityModule,

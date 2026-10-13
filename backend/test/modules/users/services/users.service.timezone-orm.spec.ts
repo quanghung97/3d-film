@@ -65,7 +65,7 @@ describe('UsersService timezone with MikroORM identity map (no database)', () =>
     expect(update.mock.calls[0][1]).toEqual({
       $and: [{ deletedAt: null }, { id: userId, deletionState: 'active' }],
     });
-    expect(update.mock.calls[0][2]).toEqual({ timezone: 'Asia/Ho_Chi_Minh' });
+    expect(update.mock.calls[0][2]).toEqual({ timezone: 'Asia/Ho_Chi_Minh', updatedAt: expect.any(Date) });
     expect(flush).not.toHaveBeenCalled();
     expect(birth.timezone).toBe('Asia/Tokyo');
 

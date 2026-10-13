@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lifelight/common/widgets/loading/app_loading_dialog.dart';
@@ -11,6 +13,8 @@ import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/core/notifications/push_message.dart';
+import 'package:lifelight/core/notifications/push_notification_service.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
@@ -20,6 +24,7 @@ import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/presentation/app_language/keys/app_language_key.dart';
+import 'package:lifelight/presentation/notification/notification_navigation_service.dart';
 
 void main() {
   testWidgets(
@@ -94,6 +99,63 @@ void main() {
     expect(app.locale, const Locale('vi'));
     expect(manager.languageCode, 'vi');
   });
+
+  for (final authFirst in [true, false]) {
+    testWidgets(
+      'replays a pending push once after delayed auth and language (${authFirst ? 'auth' : 'language'} first)',
+      (tester) async {
+        final restoration = Completer<String?>();
+        final harness = await _RestartHarness.create(
+          languageRestoration: restoration,
+          authenticated: false,
+        );
+        final push = _PushService();
+        final navigation = _NavigationRecorder();
+        addTearDown(push.close);
+        await tester.pumpWidget(
+          LifelightApp(
+            authBloc: harness.authBloc,
+            appLanguageBloc: harness.languageBloc,
+            appLanguageManager: harness.manager,
+            routerConfig: harness.router,
+            pushNotificationService: push,
+            notificationNavigationService: navigation,
+          ),
+        );
+        const message = PushMessage(
+          data: {'type': 'dasha-upcoming', 'notificationId': 'delayed-notice'},
+        );
+        push.opened.add(message);
+        await tester.pumpAndSettle();
+        expect(navigation.followedPayloads, isEmpty);
+        expect(find.byKey(AppLanguageKey.materialApp), findsNothing);
+
+        if (authFirst) {
+          harness.authBloc.completeAuthentication();
+        } else {
+          restoration.complete('en');
+        }
+        await tester.pumpAndSettle();
+        expect(navigation.followedPayloads, isEmpty);
+
+        if (authFirst) {
+          restoration.complete('en');
+        } else {
+          harness.authBloc.completeAuthentication();
+        }
+        await tester.pumpAndSettle();
+        expect(find.byKey(AppLanguageKey.materialApp), findsOneWidget);
+        expect(navigation.followedPayloads, [message.data]);
+        expect(navigation.routerLocations, [Routes.home]);
+
+        push.opened.add(message);
+        await tester.pumpAndSettle();
+        expect(navigation.followedPayloads, hasLength(1));
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+  }
 
   testWidgets('recreates Home and its shell state in the persisted language', (
     tester,
@@ -292,21 +354,25 @@ final class _RestartHarness {
   static Future<_RestartHarness> create({
     String initialLocation = Routes.home,
     bool syncManager = true,
+    Completer<String?>? languageRestoration,
+    bool authenticated = true,
   }) async {
-    final store = _PersistentStore();
+    final store = _PersistentStore(languageRestoration: languageRestoration);
     final languageBloc = AppLanguageBloc(store);
-    final authBloc = _ReadyAuthBloc();
+    final authBloc = _ReadyAuthBloc(authenticated: authenticated);
     final harness = _RestartHarness(
       store,
       languageBloc,
       authBloc,
       AppLanguageManager(),
     );
-    final ready = languageBloc.stream.firstWhere(
-      (state) => state is AppLanguageReady,
-    );
-    languageBloc.add(const AppLanguageEvent.initialRequested());
-    await ready;
+    if (languageRestoration == null) {
+      final ready = languageBloc.stream.firstWhere(
+        (state) => state is AppLanguageReady,
+      );
+      languageBloc.add(const AppLanguageEvent.initialRequested());
+      await ready;
+    }
     if (syncManager) harness.manager.updateLanguage('en');
     harness.router = GoRouter(
       navigatorKey: rootNavigatorKey,
@@ -345,6 +411,9 @@ final class _RestartHarness {
 }
 
 final class _PersistentStore implements SecureStore {
+  _PersistentStore({this.languageRestoration});
+
+  final Completer<String?>? languageRestoration;
   final values = <String, String>{
     AppLanguageBloc.cacheKey: 'en',
     'retained-data': 'saved',
@@ -352,7 +421,10 @@ final class _PersistentStore implements SecureStore {
   bool failWrites = false;
 
   @override
-  Future<String?> read(String key) async => values[key];
+  Future<String?> read(String key) async =>
+      key == AppLanguageBloc.cacheKey && languageRestoration != null
+      ? languageRestoration!.future
+      : values[key];
 
   @override
   Future<void> write(String key, String value) async {
@@ -365,13 +437,21 @@ final class _PersistentStore implements SecureStore {
 }
 
 final class _ReadyAuthBloc extends AuthBloc {
-  _ReadyAuthBloc()
+  _ReadyAuthBloc({bool authenticated = true})
     : super(
         _UnusedAuthRepository(),
         LocalAuthSessionStore(_InMemorySecureStore()),
         _UnusedUserRepository(),
         _UnusedPaymentRepository(),
       ) {
+    if (authenticated) {
+      completeAuthentication();
+    } else {
+      emit(const AuthState.loading());
+    }
+  }
+
+  void completeAuthentication() {
     emit(
       const AuthState.authenticated(
         UserEntity(
@@ -394,6 +474,40 @@ final class _ReadyAuthBloc extends AuthBloc {
     }
     super.add(event);
   }
+}
+
+final class _PushService implements PushNotificationService {
+  final opened = StreamController<PushMessage>.broadcast();
+
+  @override
+  Stream<PushMessage> get openedMessages => opened.stream;
+
+  @override
+  Stream<PushMessage> get foregroundMessages => const Stream.empty();
+
+  Future<void> close() => opened.close();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError(invocation.memberName.toString());
+}
+
+final class _NavigationRecorder implements NotificationNavigationService {
+  final followedPayloads = <Map<String, dynamic>>[];
+  final routerLocations = <String>[];
+
+  @override
+  Future<void> followPushData(
+    BuildContext context,
+    Map<String, dynamic> data,
+  ) async {
+    routerLocations.add(GoRouter.of(context).state.uri.path);
+    followedPayloads.add(data);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError(invocation.memberName.toString());
 }
 
 final class _ReloadController extends Cubit<int> {
