@@ -194,15 +194,31 @@ class ConversationDetailBloc
     final routeSeed = acceptedSeed?.conversationId == conversationId
         ? acceptedSeed
         : null;
-    final cachedEntry = await _readCache(conversationId);
+    final currentDetail = state.conversation?.id == conversationId
+        ? state.conversation
+        : null;
+    final cachedEntry = currentDetail == null
+        ? await _readCache(conversationId)
+        : null;
     if (emit.isDone || requestVersion != _requestVersion) return;
 
     final cachedDetail = cachedEntry == null
         ? null
         : _detailFromCache(cachedEntry);
     final cachedSeed =
-        routeSeed ?? (cachedDetail == null ? cachedEntry?.acceptedSeed : null);
-    if (cachedDetail != null) {
+        routeSeed ??
+        state.acceptedSeed ??
+        (cachedDetail == null ? cachedEntry?.acceptedSeed : null);
+    if (currentDetail != null) {
+      emit(
+        state.copyWith(
+          isRefreshing: true,
+          pageError: null,
+          nonBlockingError: null,
+          acceptedSeed: cachedSeed,
+        ),
+      );
+    } else if (cachedDetail != null) {
       final cachedState = _stateFromSnapshot(
         cachedDetail,
         source: ConversationSnapshotSource.cache,
@@ -248,7 +264,7 @@ class ConversationDetailBloc
     final outcome = await _loadNetworkSnapshot(
       emit,
       requestVersion: requestVersion,
-      retainCacheOnFailure: cachedDetail != null,
+      retainCacheOnFailure: currentDetail != null || cachedDetail != null,
     );
     if (outcome == _SnapshotOutcome.offlineWithActiveGeneration) {
       _scheduleReconnect();
@@ -348,6 +364,7 @@ class ConversationDetailBloc
     if (conversationId == null ||
         cursor == null ||
         !state.hasOlderMessages ||
+        state.isRefreshing ||
         state.isLoadingOlder) {
       return;
     }
@@ -393,7 +410,7 @@ class ConversationDetailBloc
     final conversationId = _conversationId;
     final message = event.message.trim();
 
-    if (message.isEmpty || !state.canSubmit) return;
+    if (message.isEmpty || !state.canSubmit || state.isRefreshing) return;
     // A draft route has no Conversation yet: the first submit creates one.
     if (conversationId == null && !state.isDraft) return;
 
@@ -548,13 +565,28 @@ class ConversationDetailBloc
     emit(state.copyWith(isSubmitting: true, nonBlockingError: null));
 
     try {
-      await _repository.retryGeneration(conversationId, event.userMessageId);
+      final result = await _repository.retryGeneration(
+        conversationId,
+        event.userMessageId,
+      );
       if (emit.isDone || conversationId != _conversationId) return;
-      emit(state.copyWith(isSubmitting: false, nonBlockingError: null));
-      // No accepted seed: the revived assistant row leaves FAILED, so the
-      // authoritative snapshot carries it again and the normal reconcile path
-      // owns both rendering and SSE resubscription.
-      add(const ConversationDetailEvent.reconcileRequested());
+      final question = state.conversation?.messages.messages
+          .where((message) => message.id == event.userMessageId)
+          .firstOrNull;
+      final seed = ConversationAcceptedSeed.fromResult(
+        result: result,
+        clientMessageId: question?.clientMessageId ?? event.userMessageId,
+        userMessage: question?.content ?? '',
+        userQuote: question?.quote,
+      );
+      emit(
+        state.copyWith(
+          isSubmitting: false,
+          nonBlockingError: null,
+          acceptedSeed: seed,
+        ),
+      );
+      add(ConversationDetailEvent.reconcileRequested(acceptedSeed: seed));
     } on Object catch (error) {
       if (emit.isDone || conversationId != _conversationId) return;
       final failure = _asFailure(error);

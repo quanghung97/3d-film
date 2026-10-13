@@ -1,4 +1,11 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:ui' show ImageByteFormat;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
+import 'package:flutter/services.dart' show FontLoader;
+import 'package:lifelight/common/widgets/keys/refresh_wrapper_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,7 +29,138 @@ import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/c
 
 import '../../support/conversation_repository_test_stubs.dart';
 
+const _captureListEvidence = bool.fromEnvironment(
+  'CAPTURE_CONVERSATION_EVIDENCE',
+);
+const _listCaptureKey = ValueKey<String>('conversationList.evidence');
+
 void main() {
+  setUpAll(() async {
+    if (!_captureListEvidence) return;
+    for (final font in {
+      'Lora': 'Lora-Variable.ttf',
+      'Cormorant Garamond': 'CormorantGaramond-Variable.ttf',
+      'Manjari': 'Manjari-Regular.ttf',
+    }.entries) {
+      final loader = FontLoader(font.key)
+        ..addFont(
+          File(
+            'assets/fonts/${font.value}',
+          ).readAsBytes().then((bytes) => bytes.buffer.asByteData()),
+        );
+      await loader.load();
+    }
+  });
+
+  for (final startsWithError in [false, true]) {
+    testWidgets(
+      'pull refresh reloads the ${startsWithError ? 'failed' : 'empty'} conversation list',
+      (tester) async {
+        _setFigmaViewport(tester);
+        final repository = _RefreshConversationRepository(
+          startsWithError: startsWithError,
+        );
+        final bloc = ConversationListBloc(
+          repository,
+          _ConversationListCache(),
+          'user-1',
+        )..add(const ConversationListEvent.started());
+        addTearDown(bloc.close);
+        final router = _listRouter(bloc);
+        addTearDown(router.dispose);
+        await tester.pumpWidget(_harness(router));
+        await _pumpFrames(tester);
+        expect(
+          find.byKey(
+            startsWithError
+                ? ConversationListKey.errorState
+                : ConversationListKey.emptyState,
+          ),
+          findsOneWidget,
+        );
+        expect(find.byKey(ConversationListKey.scrollable), findsOneWidget);
+        await tester.drag(
+          find.byKey(ConversationListKey.scrollable),
+          const Offset(0, 400),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 250));
+        await _pumpFrames(tester);
+        expect(repository.requestCount, 2);
+        expect(find.byKey(RefreshWrapperKey.indicator), findsOneWidget);
+        await tester.runAsync(
+          () => _captureList(
+            tester,
+            startsWithError ? 'error-refreshing' : 'empty-refreshing',
+          ),
+        );
+        repository.pending.complete(
+          const ConversationPage(
+            conversations: [],
+            endCursor: null,
+            hasNextPage: false,
+          ),
+        );
+        await _pumpFrames(tester);
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.byKey(RefreshWrapperKey.indicator), findsNothing);
+        expect(find.byKey(ConversationListKey.emptyState), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  testWidgets(
+    'populated list refresh indicator waits for the network after cached rows emit',
+    (tester) async {
+      _setFigmaViewport(tester);
+      final repository = _RefreshConversationRepository(populated: true);
+      final cache = _ConversationListCache();
+      final bloc = ConversationListBloc(repository, cache, 'user-1')
+        ..add(const ConversationListEvent.started());
+      addTearDown(bloc.close);
+      final router = _listRouter(bloc);
+      addTearDown(router.dispose);
+      await tester.pumpWidget(_harness(router));
+      await _pumpFrames(tester);
+      final summary = bloc.state.conversations.single;
+      cache.cachedEntries = [
+        ConversationCacheEntry(
+          conversationId: summary.id,
+          updatedAt: summary.lastMessageAt,
+          summary: summary,
+        ),
+      ];
+      await tester.drag(
+        find.byKey(ConversationListKey.scrollable),
+        const Offset(0, 400),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+      await _pumpFrames(tester);
+      expect(repository.requestCount, 2);
+      expect(find.byKey(RefreshWrapperKey.indicator), findsOneWidget);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byKey(RefreshWrapperKey.indicator), findsOneWidget);
+      expect(
+        find.byKey(ConversationListKey.openedItem(summary.id)),
+        findsOneWidget,
+      );
+      await tester.runAsync(() => _captureList(tester, 'loaded-refreshing'));
+      repository.pending.complete(
+        ConversationPage(
+          conversations: [summary],
+          endCursor: null,
+          hasNextPage: false,
+        ),
+      );
+      await _pumpFrames(tester);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byKey(RefreshWrapperKey.indicator), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('opens the composer from the empty conversation list', (
     tester,
   ) async {
@@ -223,6 +361,81 @@ void main() {
     );
     expect(find.text('conversation-1'), findsOneWidget);
   });
+}
+
+GoRouter _listRouter(ConversationListBloc bloc) => GoRouter(
+  initialLocation: '/conversations',
+  routes: [
+    GoRoute(
+      path: '/conversations',
+      builder: (context, state) => BlocProvider.value(
+        value: bloc,
+        child: const Scaffold(
+          body: RepaintBoundary(
+            key: _listCaptureKey,
+            child: ConversationListScreen(),
+          ),
+        ),
+      ),
+    ),
+  ],
+);
+
+Future<void> _pumpFrames(WidgetTester tester) async {
+  for (var frame = 0; frame < 8; frame++) {
+    await tester.pump();
+  }
+}
+
+Future<void> _captureList(WidgetTester tester, String state) async {
+  if (!_captureListEvidence) return;
+  final boundary = tester.renderObject<RenderRepaintBoundary>(
+    find.byKey(_listCaptureKey),
+  );
+  final image = boundary.toImageSync();
+  final bytes = await image.toByteData(format: ImageByteFormat.png);
+  image.dispose();
+  final timestamp = DateTime.now()
+      .toIso8601String()
+      .replaceAll(RegExp(r'[-:.]'), '')
+      .substring(0, 15);
+  final file = File(
+    '../.ui-workspace/conversation-list-refresh/app_screenshots/'
+    'conversation-list--$state--390x844--en--vedic--$timestamp.png',
+  )..parent.createSync(recursive: true);
+  file.writeAsBytesSync(bytes!.buffer.asUint8List());
+}
+
+final class _RefreshConversationRepository
+    with ConversationRepositoryTestStubs
+    implements IConversationRepository {
+  _RefreshConversationRepository({
+    this.startsWithError = false,
+    this.populated = false,
+  });
+  final bool startsWithError;
+  final bool populated;
+  int requestCount = 0;
+  final pending = Completer<ConversationPage>();
+  @override
+  Future<ConversationPage> getConversations({
+    String? after,
+    int limit = 20,
+  }) async {
+    requestCount++;
+    if (requestCount > 1) return pending.future;
+    if (startsWithError) throw const AppFailure(AppFailureReason.network);
+    if (populated) return _LoadedConversationRepository().getConversations();
+    return const ConversationPage(
+      conversations: [],
+      endCursor: null,
+      hasNextPage: false,
+    );
+  }
+
+  @override
+  Future<SendMessageResult> createConversation(CreateConversationInput input) =>
+      throw UnimplementedError();
 }
 
 void _setFigmaViewport(WidgetTester tester) {

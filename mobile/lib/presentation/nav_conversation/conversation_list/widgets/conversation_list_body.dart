@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
+import 'package:lifelight/common/widgets/refresh_wrapper.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
@@ -37,14 +39,18 @@ class ConversationListBody extends StatelessWidget {
           return ConversationListContent(
             conversations: state.conversations,
             isLoadingMore: state.isLoadingMore,
-            canLoadMore: state.hasNextPage && !state.status.isLoading,
+            canLoadMore:
+                state.hasNextPage &&
+                !state.status.isLoading &&
+                !state.status.isRefreshing,
             onOpenConversation: onOpenConversation,
             onRefresh: onRefresh,
             onLoadMore: onLoadMore,
           );
         }
-        if (state.status.isSuccess) {
-          return ConversationListEmptyState(
+        Widget? placeholder;
+        if (state.status.isSuccess || state.status.isRefreshing) {
+          placeholder = ConversationListEmptyState(
             illustration: Assets.images.conversationListEmpty.image(
               fit: BoxFit.contain,
               excludeFromSemantics: true,
@@ -56,14 +62,28 @@ class ConversationListBody extends StatelessWidget {
           );
         }
         if (state.status.isFailure) {
-          return ConversationListErrorState(
+          placeholder = ConversationListErrorState(
             title: l10n.conversationListErrorTitle,
             description: l10n.conversationListErrorDescription,
             retryLabel: l10n.conversationListRetry,
             onRetry: onRefresh,
           );
         }
-        return const SizedBox.shrink();
+        if (placeholder == null) return const SizedBox.shrink();
+        return LayoutBuilder(
+          builder: (context, constraints) => RefreshWrapper(
+            onRefresh: onRefresh,
+            child: SingleChildScrollView(
+              key: ConversationListKey.scrollable,
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: SizedBox(
+                width: constraints.maxWidth,
+                height: constraints.maxHeight,
+                child: placeholder,
+              ),
+            ),
+          ),
+        );
       },
     );
   }

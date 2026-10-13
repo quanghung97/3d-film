@@ -84,6 +84,19 @@ void main() {
       await _pumpFrames(tester);
 
       expect(find.byKey(ConversationListKey.emptyState), findsOneWidget);
+      final listRequestsBeforeRefresh = repository.listRequestCount;
+      await tester.drag(
+        find.byKey(ConversationListKey.scrollable),
+        const Offset(0, 400),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+      await _pumpUntil(
+        tester,
+        () => repository.listRequestCount > listRequestsBeforeRefresh,
+      );
+      expect(repository.listRequestCount, listRequestsBeforeRefresh + 1);
+      await _pumpFrames(tester);
       await tester.tap(find.byKey(ConversationListKey.startAskingButton));
       await _pumpFrames(tester);
       // The draft opens the detail route itself: the empty state and the
@@ -102,6 +115,17 @@ void main() {
       expect(repository.createdInputs, hasLength(1));
       expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
       expect(repository.streamAfter, [1]);
+      final sharedList = tester
+          .element(find.byKey(ConversationDetailKey.screen))
+          .read<ConversationListBloc>();
+      expect(
+        sharedList.state.conversations.single.latestMessagePreview,
+        _figmaUserMessage,
+      );
+      expect(
+        sharedList.state.conversations.single.latestGenerationStatus,
+        ConversationGenerationStatus.queued,
+      );
 
       repository.emit(
         const ConversationStatusStreamEvent(
@@ -132,15 +156,47 @@ void main() {
       );
       expect(repository.latestAssistant?.isComplete, isTrue);
 
+      await _pumpUntil(
+        tester,
+        () =>
+            tester
+                .element(find.byKey(ConversationDetailKey.screen))
+                .read<ConversationDetailBloc>()
+                .state
+                .canSubmit &&
+            find.byKey(ConversationComposeKey.sendLoading).evaluate().isEmpty,
+      );
+      await tester.tap(find.byKey(ConversationComposeKey.questionField));
+      await _pumpFrames(tester);
       await tester.enterText(
         find.byKey(ConversationComposeKey.questionField),
         'Can you explain that further?',
       );
-      await tester.pump();
-      await tester.tap(find.byKey(ConversationComposeKey.sendAction));
-      await _pumpFrames(tester);
+      await _pumpUntil(
+        tester,
+        () =>
+            tester
+                .widget<TextField>(
+                  find.byKey(ConversationComposeKey.questionField),
+                )
+                .controller!
+                .text ==
+            'Can you explain that further?',
+      );
+      final composerField = tester.widget<TextField>(
+        find.byKey(ConversationComposeKey.questionField),
+      );
+      expect(composerField.enabled, isTrue);
+      expect(composerField.controller!.text, 'Can you explain that further?');
+      await tester.testTextInput.receiveAction(TextInputAction.send);
+      await _pumpUntil(tester, () => repository.sentInputs.isNotEmpty);
       expect(repository.sentInputs, hasLength(1));
+      await _pumpUntil(tester, () => repository.streamAfter.length == 2);
       expect(repository.streamAfter, [1, 1]);
+      expect(
+        sharedList.state.conversations.single.latestMessagePreview,
+        'Can you explain that further?',
+      );
 
       repository.emit(
         const ConversationStatusStreamEvent(
@@ -189,6 +245,15 @@ void main() {
       final detailState = detailContext.read<ConversationDetailBloc>().state;
       expect(detailState.hasOlderMessages, isTrue);
       expect(detailState.olderCursor, 'older-1');
+      final alreadyLoadedOlder = detailState.conversation!.messages.messages
+          .any((message) => message.id == 'older-user-1');
+      if (!alreadyLoadedOlder) {
+        await tester.drag(
+          find.byKey(ConversationDetailKey.scrollable),
+          const Offset(0, -500),
+        );
+        await _pumpFrames(tester);
+      }
       final olderRequestCountBeforeScroll = repository.detailRequests
           .where((cursor) => cursor == 'older-1')
           .length;
@@ -196,6 +261,7 @@ void main() {
       for (
         var attempt = 0;
         attempt < 8 &&
+            !alreadyLoadedOlder &&
             repository.detailRequests
                     .where((cursor) => cursor == 'older-1')
                     .length <=
@@ -209,9 +275,17 @@ void main() {
         await _pumpFrames(tester);
       }
 
+      if (!alreadyLoadedOlder) {
+        expect(
+          repository.detailRequests
+              .where((cursor) => cursor == 'older-1')
+              .length,
+          greaterThan(olderRequestCountBeforeScroll),
+        );
+      }
       expect(
-        repository.detailRequests.where((cursor) => cursor == 'older-1').length,
-        greaterThan(olderRequestCountBeforeScroll),
+        repository.detailRequests.where((cursor) => cursor == 'older-1'),
+        isNotEmpty,
       );
       await _pumpUntil(
         tester,
@@ -564,6 +638,7 @@ final class _RealtimeConversationRepository
   ConversationDetail _detail;
   var _conversationCreated = false;
   int streamCancelCount = 0;
+  int listRequestCount = 0;
 
   ConversationMessage? get latestAssistant =>
       _detail.messages.messages.lastWhere(
@@ -574,25 +649,28 @@ final class _RealtimeConversationRepository
   Future<ConversationPage> getConversations({
     String? after,
     int limit = 20,
-  }) async => ConversationPage(
-    conversations: !_conversationCreated
-        ? const []
-        : [
-            ConversationSummary(
-              id: _detail.id,
-              title: _detail.title,
-              latestMessagePreview: latestAssistant?.content ?? _detail.title,
-              latestGenerationStatus: _generationStatus(
-                latestAssistant!.status,
+  }) async {
+    listRequestCount++;
+    return ConversationPage(
+      conversations: !_conversationCreated
+          ? const []
+          : [
+              ConversationSummary(
+                id: _detail.id,
+                title: _detail.title,
+                latestMessagePreview: latestAssistant?.content ?? _detail.title,
+                latestGenerationStatus: _generationStatus(
+                  latestAssistant!.status,
+                ),
+                hasUnreadReply: false,
+                lastMessageAt: _detail.lastMessageAt,
+                createdAt: _detail.createdAt,
               ),
-              hasUnreadReply: false,
-              lastMessageAt: _detail.lastMessageAt,
-              createdAt: _detail.createdAt,
-            ),
-          ],
-    endCursor: null,
-    hasNextPage: false,
-  );
+            ],
+      endCursor: null,
+      hasNextPage: false,
+    );
+  }
 
   @override
   Future<ConversationDetail> getConversation(

@@ -1,9 +1,13 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:ui' show ImageByteFormat;
 import '../../support/conversation_location_test_doubles.dart';
 import '../../support/conversation_repository_test_stubs.dart';
 import '../../support/test_auth_bloc.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
+import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -41,8 +45,112 @@ import 'package:lifelight/presentation/nav_conversation/conversation_detail/conv
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_message_list.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/widgets/conversation_list_content.dart';
+
+const _captureEvidence = bool.fromEnvironment('CAPTURE_CONVERSATION_EVIDENCE');
+const _captureKey = ValueKey<String>('conversationDetail.evidence');
 
 void main() {
+  setUpAll(() async {
+    if (!_captureEvidence) return;
+    for (final font in {
+      'Lora': 'Lora-Variable.ttf',
+      'Cormorant Garamond': 'CormorantGaramond-Variable.ttf',
+      'Manjari': 'Manjari-Regular.ttf',
+    }.entries) {
+      final loader = FontLoader(font.key)
+        ..addFont(
+          File(
+            'assets/fonts/${font.value}',
+          ).readAsBytes().then((bytes) => bytes.buffer.asByteData()),
+        );
+      await loader.load();
+    }
+  });
+
+  testWidgets(
+    'updates the shared list immediately after an accepted follow-up',
+    (tester) async {
+      _setViewport(tester);
+      final repository = _Repository(
+        _detail(
+          messages: [_message('assistant-old', content: 'Earlier answer')],
+        ),
+      )..pendingSend = Completer<SendMessageResult>();
+      final bloc = _bloc(repository);
+      final listRepository = _ListRepository();
+      final listBloc = ConversationListBloc(listRepository, _Cache(), 'user-1');
+      addTearDown(bloc.close);
+      addTearDown(listBloc.close);
+
+      await tester.pumpWidget(_harness(bloc, listBloc: listBloc));
+      bloc.add(const ConversationDetailEvent.started('conversation-1'));
+      await _settle(tester);
+      repository.pendingDetail = Completer<ConversationDetail>();
+      await tester.enterText(
+        find.byKey(ConversationComposeKey.questionField),
+        'A new question before the answer',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(ConversationComposeKey.sendAction));
+      await _settle(tester);
+      expect(listBloc.state.conversations, isEmpty);
+      repository.pendingSend!.complete(
+        const SendMessageResult(
+          conversationId: 'conversation-1',
+          userMessageId: 'user-new',
+          assistantMessageId: 'assistant-new',
+          generationStatus: ConversationGenerationStatus.queued,
+          latestEventSequence: 1,
+        ),
+      );
+      await _settle(tester);
+
+      expect(listBloc.state.conversations, hasLength(1));
+      expect(
+        listBloc.state.conversations.single.latestMessagePreview,
+        'A new question before the answer',
+      );
+      expect(
+        listBloc.state.conversations.single.latestGenerationStatus,
+        ConversationGenerationStatus.queued,
+      );
+      expect(listRepository.requestCount, 0);
+      if (_captureEvidence) {
+        await tester.pumpWidget(
+          ScreenUtilPlusInit(
+            designSize: const Size(390, 844),
+            builder: (context, _) => MaterialApp(
+              theme: AppTheme.vedic,
+              locale: const Locale('en'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Scaffold(
+                body: RepaintBoundary(
+                  key: _captureKey,
+                  child: ConversationListContent(
+                    conversations: listBloc.state.conversations,
+                    onOpenConversation: (_) {},
+                    onRefresh: () async {},
+                    onLoadMore: () {},
+                    isLoadingMore: false,
+                    canLoadMore: false,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await _settle(tester);
+        await tester.runAsync(
+          () => _capture(tester, 'conversation-list--after-accepted-send'),
+        );
+      }
+      repository.pendingDetail!.complete(repository.detail);
+      await _settle(tester);
+    },
+  );
+
   testWidgets('renders distinct user and assistant chat bubbles', (
     tester,
   ) async {
@@ -849,10 +957,17 @@ Widget _harness(
   ConversationDetailBloc bloc, {
   ConversationListBloc? listBloc,
   String? initialMessage,
+  double textScale = 1,
 }) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
     navigatorKey: rootNavigatorKey,
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(
+        context,
+      ).copyWith(textScaler: TextScaler.linear(textScale)),
+      child: child!,
+    ),
     theme: AppTheme.vedic,
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -876,7 +991,10 @@ Widget _harness(
                 ConversationListBloc(_ListRepository(), _Cache(), 'user-1'),
           ),
       ],
-      child: ConversationDetailScreen(initialMessage: initialMessage),
+      child: RepaintBoundary(
+        key: _captureKey,
+        child: ConversationDetailScreen(initialMessage: initialMessage),
+      ),
     ),
   ),
 );
@@ -961,12 +1079,18 @@ final class _Repository implements IConversationRepository {
   _Repository(this.detail);
 
   final ConversationDetail detail;
-  final streamController = StreamController<ConversationStreamEvent>();
+  final streamController = StreamController<ConversationStreamEvent>(
+    onCancel: () {},
+  );
+  final streamControllers = <StreamController<ConversationStreamEvent>>[];
+  int streamRequests = 0;
 
   /// Thrown by [sendMessage] to exercise follow-up failure surfaces.
   ApiException? sendError;
 
   Completer<SendMessageResult>? pendingSend;
+  Completer<ConversationDetail>? pendingDetail;
+  int detailRequests = 0;
 
   @override
   Future<ConversationPage> getConversations({String? after, int limit = 20}) =>
@@ -977,7 +1101,10 @@ final class _Repository implements IConversationRepository {
     String conversationId, {
     String? after,
     int limit = 20,
-  }) async => detail;
+  }) async {
+    detailRequests++;
+    return pendingDetail?.future ?? detail;
+  }
 
   /// Inputs recorded by the draft's create request.
   final createdInputs = <CreateConversationInput>[];
@@ -1018,7 +1145,13 @@ final class _Repository implements IConversationRepository {
   Stream<ConversationStreamEvent> streamMessage(
     String assistantMessageId, {
     required int after,
-  }) => streamController.stream;
+  }) {
+    final controller = streamRequests++ == 0
+        ? streamController
+        : StreamController<ConversationStreamEvent>();
+    streamControllers.add(controller);
+    return controller.stream;
+  }
 
   @override
   Future<void> markConversationRead(String conversationId) async {}
@@ -1085,6 +1218,26 @@ final class _Cache implements IConversationCache {
 final class _Ids implements IClientMessageIdGenerator {
   @override
   String generate() => '550e8400-e29b-41d4-a716-446655440000';
+}
+
+Future<void> _capture(WidgetTester tester, String state) async {
+  if (!_captureEvidence) return;
+  final boundary = tester.renderObject<RenderRepaintBoundary>(
+    find.byKey(_captureKey),
+  );
+  final image = boundary.toImageSync();
+  final bytes = await image.toByteData(format: ImageByteFormat.png);
+  image.dispose();
+  final timestamp = DateTime.now()
+      .toIso8601String()
+      .replaceAll(RegExp(r'[-:.]'), '')
+      .substring(0, 15);
+  final size = tester.view.physicalSize;
+  final path =
+      '../.ui-workspace/conversation-recovery-refresh/app_screenshots/'
+      '$state--${size.width.toInt()}x${size.height.toInt()}--en--vedic--$timestamp.png';
+  final file = File(path)..parent.createSync(recursive: true);
+  file.writeAsBytesSync(bytes!.buffer.asUint8List());
 }
 
 String? _text(WidgetTester tester, Key key) {

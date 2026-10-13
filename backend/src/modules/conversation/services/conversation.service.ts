@@ -519,6 +519,8 @@ export class ConversationService {
       // UNIQUE (assistant_message_id, sequence), and the client resubscribes
       // with this value as its `after` watermark.
       assistant.status = MessageStatus.QUEUED;
+      // Drop the failed attempt's partial text so the new answer is not appended to it.
+      assistant.content = '';
       assistant.attemptCount = 0;
       assistant.failureCode = undefined;
       assistant.failedAt = undefined;

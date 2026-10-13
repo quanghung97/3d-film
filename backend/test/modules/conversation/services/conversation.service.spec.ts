@@ -1033,6 +1033,45 @@ describe('ConversationService realtime conversations', () => {
     expect(result.latestEventSequence).toBe(3);
   });
 
+  it('clears the failed partial reply on retry while keeping ids and the event watermark', async () => {
+    const assistant = {
+      id: 'assistant-1',
+      conversationId: 'conversation-1',
+      role: MessageRole.ASSISTANT,
+      status: MessageStatus.FAILED,
+      replyToMessageId: 'user-1',
+      content: 'failed partial',
+      attemptCount: 1,
+      latestEventSequence: 7,
+    };
+    em.tx.findOne.mockImplementation((entity: unknown, where: any) => {
+      if (entity === Message) {
+        return Promise.resolve(
+          where?.replyToMessageId
+            ? assistant
+            : { id: 'user-1', quotaState: MessageQuotaState.CONSUMED },
+        );
+      }
+      if (entity === Conversation) {
+        return Promise.resolve({ id: 'conversation-1', userId: USER.id });
+      }
+      if (entity === User) return Promise.resolve(USER);
+      return Promise.resolve(null);
+    });
+
+    const result = await service.retryGeneration(
+      USER.id,
+      'conversation-1',
+      'user-1',
+    );
+
+    expect(assistant.content).toBe('');
+    expect(assistant.id).toBe('assistant-1');
+    expect(assistant.latestEventSequence).toBe(7);
+    expect(result.assistantMessageId).toBe('assistant-1');
+    expect(result.latestEventSequence).toBe(7);
+  });
+
   it('rejects retrying a turn whose assistant reply is not failed', async () => {
     em.tx.findOne.mockImplementation((entity: unknown, where: any) => {
       if (entity === Message) {

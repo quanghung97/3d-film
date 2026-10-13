@@ -1,5 +1,10 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
+import {
+  JyotishError,
+  JyotishInternalError,
+  JyotishSessionNotFoundError,
+} from 'public-vedic-sdk';
 
 import { ConversationGenerationService } from '@/modules/conversation/services/conversation-generation.service';
 import {
@@ -612,5 +617,233 @@ describe('ConversationGenerationService', () => {
     expect(harness.assistant.failureCode).toBe('AI-001');
     expect(harness.userMessage.quotaState).toBe(MessageQuotaState.RESERVED);
     expect(harness.quota.refund).not.toHaveBeenCalled();
+  });
+  describe('stale engine session recovery', () => {
+    const NOT_FOUND = {
+      kind: 'error',
+      event: { code: 'SESSION_NOT_FOUND', message: 'session gone' },
+    };
+    const FRESH = [
+      { kind: 'session_started', event: { sessionId: 'engine-2' } },
+      { kind: 'text_delta', event: { content: 'Recovered' } },
+      { kind: 'done', event: { sessionId: 'engine-2', tokenUsage: {} } },
+    ];
+
+    function staleHarness(...streams) {
+      const harness = makeHarness([]);
+      harness.conversation.engineSessionId = 'engine-stale';
+      harness.conversation.transitContext = TRANSIT;
+      harness.userMessage.quote = QUOTE;
+      harness.em.find.mockImplementation(async (entity) => {
+        if (entity === Message) {
+          return [
+            { role: MessageRole.USER, content: 'Old Q', ordinal: 1 },
+            { role: MessageRole.ASSISTANT, content: 'Old A', ordinal: 2 },
+          ];
+        }
+        return [];
+      });
+      harness.vedic.chat
+        .mockReset()
+        .mockImplementation(() => chatEvents(streams.shift() ?? []));
+      harness.service = new ConversationGenerationService(
+        harness.em as never,
+        harness.vedic as never,
+        harness.quota as never,
+        undefined,
+      );
+      return harness;
+    }
+
+    it('clears the stale session and retries once as a first turn in the same claim', async () => {
+      const harness = staleHarness([NOT_FOUND], FRESH);
+
+      await harness.service.generate(harness.assistant.id);
+
+      expect(harness.vedic.chat).toHaveBeenCalledTimes(2);
+      const [first, second] = harness.vedic.chat.mock.calls.map((c) => c[0]);
+      expect(first.sessionId).toBe('engine-stale');
+      expect(second.sessionId).toBeUndefined();
+      expect(second).toMatchObject({
+        customerId: 'customer-1',
+        chartId: 'chart-1',
+        currentTimezone: 'UTC',
+        currentLatitude: 10,
+        currentLongitude: 106,
+      });
+      expect(second.message).toContain('Mars enters Leo');
+      expect(second.message).toContain('Old A');
+      expect(second.message).toContain(QUOTE);
+      expect(harness.conversation.engineSessionId).toBe('engine-2');
+      expect(harness.assistant.content).toBe('Recovered');
+      expect(harness.assistant.status).toBe(MessageStatus.COMPLETED);
+      expect(harness.assistant.attemptCount).toBe(1);
+      expect(harness.assistant.leaseUntil).toBeNull();
+      expect(harness.userMessage.quotaState).toBe(MessageQuotaState.CONSUMED);
+      expect(harness.quota.refund).not.toHaveBeenCalled();
+    });
+
+    it('retries only once and refunds exactly once when the session error repeats', async () => {
+      const harness = staleHarness([NOT_FOUND], [NOT_FOUND], FRESH);
+
+      await harness.service.generate(harness.assistant.id);
+
+      expect(harness.vedic.chat).toHaveBeenCalledTimes(2);
+      expect(harness.assistant.status).toBe(MessageStatus.FAILED);
+      expect(harness.quota.refund).toHaveBeenCalledTimes(1);
+      expect(harness.userMessage.quotaState).toBe(MessageQuotaState.REFUNDED);
+    });
+
+    it('does not recover after reply text was streamed', async () => {
+      const harness = staleHarness([
+        { kind: 'text_delta', event: { content: 'Partial' } },
+        NOT_FOUND,
+      ]);
+
+      await harness.service.generate(harness.assistant.id);
+
+      expect(harness.vedic.chat).toHaveBeenCalledTimes(1);
+      expect(harness.assistant.status).toBe(MessageStatus.FAILED);
+      expect(harness.assistant.content).toBe('Partial');
+      expect(harness.quota.refund).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not recover when content was already persisted before the claim', async () => {
+      const harness = staleHarness([NOT_FOUND], FRESH);
+      harness.assistant.content = 'old partial';
+
+      await harness.service.generate(harness.assistant.id);
+
+      expect(harness.vedic.chat).toHaveBeenCalledTimes(1);
+      expect(harness.assistant.status).toBe(MessageStatus.FAILED);
+    });
+
+    it('does not recover from a generic error, a message-only match, or a first-turn error', async () => {
+      const generic = staleHarness([
+        {
+          kind: 'error',
+          event: { code: 'UNAVAILABLE', message: 'session not found' },
+        },
+      ]);
+      await generic.service.generate(generic.assistant.id);
+      expect(generic.vedic.chat).toHaveBeenCalledTimes(1);
+      expect(generic.assistant.status).toBe(MessageStatus.FAILED);
+
+      const firstTurn = staleHarness([NOT_FOUND], FRESH);
+      firstTurn.conversation.engineSessionId = null;
+      await firstTurn.service.generate(firstTurn.assistant.id);
+      expect(firstTurn.vedic.chat).toHaveBeenCalledTimes(1);
+      expect(firstTurn.assistant.status).toBe(MessageStatus.FAILED);
+      expect(firstTurn.quota.refund).toHaveBeenCalledTimes(1);
+    });
+
+    it('stops without clearing the session or retrying when the attempt fence is lost', async () => {
+      const harness = staleHarness([NOT_FOUND], FRESH);
+      harness.vedic.chat.mockImplementationOnce(async function* () {
+        harness.assistant.attemptCount = 2;
+        yield NOT_FOUND;
+      });
+
+      await harness.service.generate(harness.assistant.id);
+
+      expect(harness.vedic.chat).toHaveBeenCalledTimes(1);
+      expect(harness.conversation.engineSessionId).toBe('engine-stale');
+      expect(harness.assistant.status).toBe(MessageStatus.GENERATING);
+      expect(harness.userMessage.quotaState).toBe(MessageQuotaState.RESERVED);
+      expect(harness.quota.refund).not.toHaveBeenCalled();
+    });
+
+    it('does not retry, refund, or clobber a newer session id stored during the stream', async () => {
+      const harness = staleHarness([
+        { kind: 'session_started', event: { sessionId: 'engine-newer' } },
+        NOT_FOUND,
+      ]);
+
+      await harness.service.generate(harness.assistant.id);
+
+      expect(harness.vedic.chat).toHaveBeenCalledTimes(1);
+      expect(harness.conversation.engineSessionId).toBe('engine-newer');
+      expect(harness.assistant.status).toBe(MessageStatus.GENERATING);
+      expect(harness.userMessage.quotaState).toBe(MessageQuotaState.RESERVED);
+      expect(harness.quota.refund).not.toHaveBeenCalled();
+    });
+
+    function throwingStream(error) {
+      return {
+        [Symbol.asyncIterator]: () => ({
+          next: async () => {
+            throw error;
+          },
+        }),
+      };
+    }
+
+    it('recovers once when the SDK transport throws JyotishSessionNotFoundError', async () => {
+      const harness = staleHarness();
+      harness.vedic.chat
+        .mockReset()
+        .mockImplementationOnce(() =>
+          throwingStream(new JyotishSessionNotFoundError(5, 'gone')),
+        )
+        .mockImplementationOnce(() => chatEvents(FRESH));
+
+      await harness.service.generate(harness.assistant.id);
+
+      expect(harness.vedic.chat).toHaveBeenCalledTimes(2);
+      expect(harness.vedic.chat.mock.calls[1][0].sessionId).toBeUndefined();
+      expect(harness.vedic.chat.mock.calls[1][0].customerId).toBe('customer-1');
+      expect(harness.conversation.engineSessionId).toBe('engine-2');
+      expect(harness.assistant.status).toBe(MessageStatus.COMPLETED);
+      expect(harness.quota.refund).not.toHaveBeenCalled();
+    });
+
+    it('does not recover from other SDK errors, even with numeric code 5', async () => {
+      for (const error of [
+        new JyotishError(5, 'session not found'),
+        new JyotishInternalError(5, 'session not found'),
+        Object.assign(new Error('session not found'), { code: 5 }),
+      ]) {
+        const harness = staleHarness();
+        harness.vedic.chat
+          .mockReset()
+          .mockImplementation(() => throwingStream(error));
+
+        await harness.service.generate(harness.assistant.id);
+
+        expect(harness.vedic.chat).toHaveBeenCalledTimes(1);
+        expect(harness.assistant.status).toBe(MessageStatus.FAILED);
+        expect(harness.quota.refund).toHaveBeenCalledTimes(1);
+      }
+    });
+
+    it('does not recover from a transport session-not-found after text was streamed', async () => {
+      const harness = staleHarness();
+      harness.vedic.chat.mockReset().mockImplementation(() =>
+        (async function* () {
+          yield { kind: 'text_delta', event: { content: 'Partial' } };
+          throw new JyotishSessionNotFoundError(5, 'gone');
+        })(),
+      );
+
+      await harness.service.generate(harness.assistant.id);
+
+      expect(harness.vedic.chat).toHaveBeenCalledTimes(1);
+      expect(harness.assistant.status).toBe(MessageStatus.FAILED);
+      expect(harness.quota.refund).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps a null session with completed history as a first-turn request', async () => {
+      const harness = staleHarness(FRESH);
+      harness.conversation.engineSessionId = null;
+
+      await harness.service.generate(harness.assistant.id);
+
+      const request = harness.vedic.chat.mock.calls[0][0];
+      expect(request.sessionId).toBeUndefined();
+      expect(request.customerId).toBe('customer-1');
+      expect(request.message).toContain('Old A');
+      expect(harness.vedic.chat).toHaveBeenCalledTimes(1);
+      expect(harness.assistant.status).toBe(MessageStatus.COMPLETED);
+    });
   });
 });

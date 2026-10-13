@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -5,7 +7,6 @@ import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/failures/app_failure_display.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
@@ -79,10 +80,8 @@ class _ConversationListActions {
 
   Future<void> refresh() async {
     final bloc = _context.read<ConversationListBloc>();
-    final completed = bloc.stream.firstWhere(
-      (state) => !state.status.isLoading,
-    );
-    bloc.add(const ConversationListEvent.refreshed());
-    await completed;
+    final completion = Completer<void>();
+    bloc.add(ConversationListEvent.refreshed(completion: completion));
+    await completion.future;
   }
 }

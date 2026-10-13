@@ -11,6 +11,7 @@ import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_compose/widgets/conversation_compose_input_bar.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
@@ -121,14 +122,42 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
   /// Newest assistant message that just settled, used to de-duplicate the
   /// list refresh across redelivered frames and rebuilds.
   String? _terminalAssistantId(ConversationDetailState state) {
+    if (state.isRefreshing || state.acceptedSeed != null) return null;
     final messages = state.conversation?.messages.messages;
-    if (messages == null) return null;
-    for (final message in messages.reversed) {
-      if (message.role == ConversationMessageRole.assistant) {
-        return message.id;
-      }
+    if (messages == null || messages.isEmpty) return null;
+    final latest = messages.last;
+    if (latest.status.isActive) return null;
+    if (latest.role == ConversationMessageRole.user) {
+      return 'unanswered:${latest.id}';
     }
-    return null;
+    return '${latest.id}:${latest.latestEventSequence}:${latest.status.name}';
+  }
+
+  void _applyAcceptedSummary(
+    BuildContext context,
+    ConversationDetailState state,
+  ) {
+    final seed = state.acceptedSeed;
+    if (seed == null) return;
+    final list = context.read<ConversationListBloc>();
+    final existing = list.state.conversations
+        .where((summary) => summary.id == seed.conversationId)
+        .firstOrNull;
+    final detail = state.conversation;
+    final now = DateTime.now().toUtc();
+    list.add(
+      ConversationListEvent.summaryUpdated(
+        ConversationSummary(
+          id: seed.conversationId,
+          title: existing?.title ?? detail?.title ?? seed.userMessage,
+          latestMessagePreview: seed.userMessage,
+          latestGenerationStatus: seed.generationStatus,
+          hasUnreadReply: false,
+          lastMessageAt: now,
+          createdAt: existing?.createdAt ?? detail?.createdAt ?? now,
+        ),
+      ),
+    );
   }
 
   void _scrollToBottom() {
@@ -148,6 +177,12 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
     final l10n = AppLocalizations.of(context)!;
     return MultiBlocListener(
       listeners: [
+        BlocListener<ConversationDetailBloc, ConversationDetailState>(
+          listenWhen: (previous, current) =>
+              current.acceptedSeed != null &&
+              previous.acceptedSeed != current.acceptedSeed,
+          listener: _applyAcceptedSummary,
+        ),
         BlocListener<ConversationDetailBloc, ConversationDetailState>(
           listenWhen: (previous, current) =>
               previous.nonBlockingError != current.nonBlockingError,
@@ -182,9 +217,38 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
           // Failure counts too: otherwise the list keeps showing "generating"
           // for a reply that will never arrive.
           listenWhen: (previous, current) =>
-              previous.hasActiveGeneration && !current.hasActiveGeneration,
+              previous.hasActiveGeneration &&
+              !current.hasActiveGeneration &&
+              _terminalAssistantId(current) != null &&
+              (current.conversation?.messages.messages.lastOrNull?.role ==
+                      ConversationMessageRole.user ||
+                  current.conversation?.messages.messages.lastOrNull?.id ==
+                      (previous.activeAssistantMessageId ??
+                          previous.acceptedSeed?.assistantMessageId)),
           listener: (context, state) {
             final assistantId = _terminalAssistantId(state);
+            final detail = state.conversation;
+            if (detail != null && assistantId != null) {
+              final latest = detail.messages.messages.last;
+              final failed =
+                  latest.role == ConversationMessageRole.user ||
+                  latest.status == ConversationMessageStatus.failed;
+              context.read<ConversationListBloc>().add(
+                ConversationListEvent.summaryUpdated(
+                  ConversationSummary(
+                    id: detail.id,
+                    title: detail.title,
+                    latestMessagePreview: latest.content,
+                    latestGenerationStatus: failed
+                        ? ConversationGenerationStatus.failed
+                        : ConversationGenerationStatus.completed,
+                    hasUnreadReply: false,
+                    lastMessageAt: detail.lastMessageAt,
+                    createdAt: detail.createdAt,
+                  ),
+                ),
+              );
+            }
             if (assistantId == null ||
                 assistantId == _listRefreshedForAssistantId) {
               return;
@@ -243,6 +307,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
                     controller: _messageController,
                     placeholder: l10n.conversationComposePlaceholder,
                     isSending: state.isSubmitting || state.hasActiveGeneration,
+                    enabled: !state.isRefreshing,
                     isLoading: !isReady,
                     quote: state.draftQuote,
                     onQuoteDismissed: () => context

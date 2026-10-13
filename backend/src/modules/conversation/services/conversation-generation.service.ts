@@ -1,6 +1,7 @@
 import { Injectable, Optional } from '@nestjs/common';
 import { EntityManager, LockMode } from '@mikro-orm/postgresql';
-import type { ChatEvent, ChatRequest } from 'public-vedic-sdk';
+import { JyotishSessionNotFoundError } from 'public-vedic-sdk';
+import type { ChatErrorCode, ChatEvent, ChatRequest } from 'public-vedic-sdk';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 
 import { QuotaService } from '@common/quota';
@@ -56,6 +57,7 @@ const EVENT_TEXT_DELTA = StreamEventKind.TEXT_DELTA;
 const EVENT_DONE = StreamEventKind.DONE;
 const EVENT_ERROR = StreamEventKind.ERROR;
 const AI_FAILURE_CODE = 'AI-001';
+const ENGINE_SESSION_NOT_FOUND: ChatErrorCode = 'SESSION_NOT_FOUND';
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 type MessageRecord = {
@@ -111,7 +113,10 @@ type GenerationContext = {
 
 /** Internal marker for an expected partner/account failure. */
 class ConversationGenerationFailure extends Error {
-  constructor(message: string) {
+  constructor(
+    message: string,
+    readonly code?: ChatErrorCode,
+  ) {
     super(message);
     this.name = 'ConversationGenerationFailure';
   }
@@ -156,69 +161,103 @@ export class ConversationGenerationService {
       return;
     }
 
-    let stream: AsyncIterable<ChatEvent>;
-    try {
-      stream = this.vedic.chat(context.request);
-    } catch (error) {
-      await this.finalizeFailure(assistantMessageId, error, claim.attemptCount);
-      return;
-    }
-
-    try {
-      let terminal = false;
-      for await (const event of stream) {
-        if (event.kind === 'session_started') {
-          const owned = await this.storeEngineSession(
-            context.conversation.id,
-            assistantMessageId,
-            event.event.sessionId,
-            claim.attemptCount,
-          );
-          if (!owned) return;
-          continue;
-        }
-
-        // Reasoning is model-internal metadata. It is intentionally ignored;
-        // no database row, stream event, log line, or push payload contains it.
-        if (event.kind === 'reasoning_delta') continue;
-
-        if (event.kind === 'text_delta') {
-          if (!event.event.content) continue;
-          const owned = await this.appendTextDelta(
-            assistantMessageId,
-            event.event.content,
-            claim.attemptCount,
-          );
-          if (!owned) return;
-          continue;
-        }
-
-        if (event.kind === 'error') {
-          throw new ConversationGenerationFailure(
-            event.event.message || `core-vedic returned ${event.event.code}`,
-          );
-        }
-
-        if (event.kind === 'done') {
-          terminal = true;
-          const completed = await this.complete(
-            assistantMessageId,
-            claim.attemptCount,
-          );
-          if (!completed) return;
-          break;
-        }
-      }
-
-      // A stream that closes without a done event, or a done event with no
-      // persisted text, is a provider failure and must be refunded.
-      if (!terminal) {
-        throw new ConversationGenerationFailure(
-          'core-vedic stream ended without done',
+    // A stale engine session is recovered at most once per claimed generation.
+    let recovered = false;
+    for (;;) {
+      try {
+        const stream: AsyncIterable<ChatEvent> = this.vedic.chat(
+          context.request,
         );
+        let terminal = false;
+        for await (const event of stream) {
+          if (event.kind === 'session_started') {
+            const owned = await this.storeEngineSession(
+              context.conversation.id,
+              assistantMessageId,
+              event.event.sessionId,
+              claim.attemptCount,
+            );
+            if (!owned) return;
+            continue;
+          }
+
+          // Reasoning is model-internal metadata. It is intentionally ignored;
+          // no database row, stream event, log line, or push payload contains it.
+          if (event.kind === 'reasoning_delta') continue;
+
+          if (event.kind === 'text_delta') {
+            if (!event.event.content) continue;
+            const owned = await this.appendTextDelta(
+              assistantMessageId,
+              event.event.content,
+              claim.attemptCount,
+            );
+            if (!owned) return;
+            continue;
+          }
+
+          if (event.kind === 'error') {
+            throw new ConversationGenerationFailure(
+              event.event.message || `core-vedic returned ${event.event.code}`,
+              event.event.code,
+            );
+          }
+
+          if (event.kind === 'done') {
+            terminal = true;
+            const completed = await this.complete(
+              assistantMessageId,
+              claim.attemptCount,
+            );
+            if (!completed) return;
+            break;
+          }
+        }
+
+        // A stream that closes without a done event, or a done event with no
+        // persisted text, is a provider failure and must be refunded.
+        if (!terminal) {
+          throw new ConversationGenerationFailure(
+            'core-vedic stream ended without done',
+          );
+        }
+        return;
+      } catch (caught) {
+        let error: unknown = caught;
+        if (
+          !recovered &&
+          context.request.sessionId &&
+          // Only the typed event code or the SDK's specific mapped class; never
+          // a bare numeric NOT_FOUND or message text.
+          ((error instanceof ConversationGenerationFailure &&
+            error.code === ENGINE_SESSION_NOT_FOUND) ||
+            error instanceof JyotishSessionNotFoundError)
+        ) {
+          recovered = true;
+          const outcome = await this.clearStaleEngineSession(
+            claim,
+            context.request.sessionId,
+          );
+          if (outcome === 'lost') return;
+          if (outcome === 'cleared') {
+            try {
+              context = await this.resolveContext(claim);
+              continue;
+            } catch (resolveError) {
+              if (!(resolveError instanceof ConversationGenerationFailure)) {
+                throw resolveError;
+              }
+              error = resolveError;
+            }
+          }
+        }
+        await this.finalizeFailure(
+          assistantMessageId,
+          error,
+          claim.attemptCount,
+        );
+        return;
       }
-    } catch (error) {
-      await this.finalizeFailure(assistantMessageId, error, claim.attemptCount);
     }
   }
 
@@ -534,6 +573,47 @@ export class ConversationGenerationService {
     return blocks.length
       ? `Context from the last ${CONVERSATION_MEMORY_WINDOW_DAYS} days:\n${blocks.join('\n\n')}`
       : undefined;
+  }
+
+  /**
+   * Compare-and-clear the stale engine session under the current attempt
+   * fence. Refuses once reply text exists (a replay would duplicate it).
+   */
+  private async clearStaleEngineSession(
+    claim: GenerationClaim,
+    staleSessionId: string,
+  ): Promise<'cleared' | 'lost' | 'skipped'> {
+    const em = this.contextEm();
+    return em.transactional(async (tx) => {
+      const assistant = (await tx.findOne(
+        Message,
+        { id: claim.assistantMessageId },
+        { lockMode: LockMode.PESSIMISTIC_WRITE },
+      )) as unknown as MessageRecord | null;
+      if (
+        !assistant ||
+        assistant.status !== STATUS_GENERATING ||
+        assistant.attemptCount !== claim.attemptCount
+      ) {
+        return 'lost' as const;
+      }
+      if (assistant.content) return 'skipped' as const;
+      const conversation = (await tx.findOne(Conversation, {
+        id: claim.conversationId,
+      })) as unknown as ConversationRecord | null;
+      if (!conversation) return 'skipped' as const;
+      // Strict compare-and-clear: any other id (newer or already null) is not
+      // the stale one, so a first-turn retry is not guaranteed safe.
+      if (conversation.engineSessionId !== staleSessionId) {
+        return 'lost' as const;
+      }
+      conversation.engineSessionId = null;
+      assistant.leaseUntil = new Date(
+        Date.now() + CONVERSATION_GENERATION_LEASE_MS,
+      );
+      await tx.flush();
+      return 'cleared' as const;
+    });
   }
 
   private async storeEngineSession(
