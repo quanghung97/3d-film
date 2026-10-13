@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/notifications/push_message.dart';
 import 'package:lifelight/core/notifications/push_notification_service.dart';
 import 'package:lifelight/presentation/notification/notification_navigation_service.dart';
@@ -22,6 +23,8 @@ class PushNotificationCoordinator {
     required this.service,
     required this.resolveContext,
     this.navigationService,
+    this.readAuthState,
+    this.authChanges,
   });
 
   /// The FCM transport whose events this coordinator interprets.
@@ -35,11 +38,19 @@ class PushNotificationCoordinator {
   /// static route mapping is needed.
   final NotificationNavigationService? navigationService;
 
-  /// Deep links already being navigated, so one push creates at most one route.
-  ///
-  /// A key is released once its navigation completes (i.e. once the route it
-  /// opened is popped), after which a later deliberate tap may navigate again.
+  /// App-owned auth boundary; absent in isolated static-route harnesses.
+  final AuthState Function()? readAuthState;
+  final Stream<AuthState>? authChanges;
+  StreamSubscription<AuthState>? _authSub;
+  PushMessage? _pendingMessage;
+  String? _sessionUserId;
+  bool _drainScheduled = false;
+  bool _disposed = false;
+
+  /// In-flight keys avoid concurrent resolution; handled keys suppress repeated
+  /// delivery of the same push for the current signed-in session.
   final Set<String> _activeMessageKeys = <String>{};
+  final Set<String> _handledMessageKeys = <String>{};
 
   StreamSubscription<PushMessage>? _foregroundSub;
   StreamSubscription<PushMessage>? _openedSub;
@@ -50,6 +61,9 @@ class PushNotificationCoordinator {
   /// Subscribes to the transport. A repeat call is a no-op, so the coordinator
   /// never ends up handling one push twice.
   void start() {
+    _disposed = false;
+    _sessionUserId = readAuthState?.call().user?.id;
+    _authSub ??= authChanges?.listen(_onAuthChanged);
     _foregroundSub ??= service.foregroundMessages.listen(_onForegroundMessage);
     _openedSub ??= service.openedMessages.listen(_onOpenedMessage);
   }
@@ -65,6 +79,11 @@ class PushNotificationCoordinator {
     _foregroundSub = null;
     _openedSub = null;
     _activeMessageKeys.clear();
+    _handledMessageKeys.clear();
+    unawaited(_authSub?.cancel());
+    _authSub = null;
+    _pendingMessage = null;
+    _disposed = true;
   }
 
   void _onForegroundMessage(PushMessage message) {
@@ -82,29 +101,53 @@ class PushNotificationCoordinator {
   /// was the whole message.
   void _onOpenedMessage(PushMessage message) {
     final location = NotificationRouteMapper.locationForPushData(message.data);
-    _debugLog(
-      () =>
-          '[Push] tapped/launched: data=${message.data} '
-          'title=${message.title} id=${message.messageId} '
-          '-> ${location ?? "no destination for this type"}',
-    );
-    if (location == null) return;
-
+    if (navigationService == null && location == null) return;
     final messageKey = _messageKey(message);
-    if (!_activeMessageKeys.add(messageKey)) return;
+    if (_handledMessageKeys.contains(messageKey) ||
+        _activeMessageKeys.contains(messageKey) ||
+        _pendingMessage != null &&
+            _messageKey(_pendingMessage!) == messageKey) {
+      return;
+    }
+    // One pending intent survives startup, login and onboarding. The newest
+    // deliberate tap replaces any earlier intent that has not run.
+    _pendingMessage = message;
+    navigationReady();
+  }
 
+  void _onAuthChanged(AuthState state) {
+    final userId = state.user?.id;
+    if (_sessionUserId != null && userId != _sessionUserId) {
+      _pendingMessage = null;
+      _activeMessageKeys.clear();
+      _handledMessageKeys.clear();
+      navigationService?.resetSession();
+    }
+    _sessionUserId = userId;
+    navigationReady();
+  }
+
+  /// Called after the app navigator mounts and whenever auth becomes ready.
+  void navigationReady() {
+    if (_disposed || _drainScheduled || _pendingMessage == null) return;
+    if (readAuthState != null && readAuthState!() is! AuthAuthenticated) return;
+    _drainScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final context = resolveContext();
-      if (context == null) {
-        _activeMessageKeys.remove(messageKey);
-        appTalker.error(
-          'Dropped a push deep link to $location: no navigator mounted',
-        );
+      _drainScheduled = false;
+      if (_disposed ||
+          readAuthState != null && readAuthState!() is! AuthAuthenticated) {
         return;
       }
+      final context = resolveContext();
+      final message = _pendingMessage;
+      if (context == null || message == null) return;
+      _pendingMessage = null;
+      final messageKey = _messageKey(message);
+      if (!_activeMessageKeys.add(messageKey)) return;
+      _handledMessageKeys.add(messageKey);
       final resolver = navigationService;
       if (resolver != null) {
-        _debugLog(() => '[Push] resolving stateful destination from $location');
+        _debugLog(() => '[Push] resolving owned notification');
         unawaited(
           resolver
               .followPushData(context, message.data)
@@ -112,8 +155,13 @@ class PushNotificationCoordinator {
         );
         return;
       }
-
-      _debugLog(() => '[Push] navigating to $location');
+      final location = NotificationRouteMapper.locationForPushData(
+        message.data,
+      );
+      if (location == null) {
+        _activeMessageKeys.remove(messageKey);
+        return;
+      }
       final router = GoRouter.of(context);
       if (router.state.uri.toString() == location) {
         _activeMessageKeys.remove(messageKey);
@@ -125,20 +173,16 @@ class PushNotificationCoordinator {
             .whenComplete(() => _activeMessageKeys.remove(messageKey)),
       );
     });
-    // A post-frame callback only runs once a frame is actually produced, and
-    // a tap arriving on an idle app schedules none — without this the
-    // navigation would wait for the next unrelated repaint.
     WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   String _messageKey(PushMessage message) {
-    final messageId = message.messageId;
-    if (messageId != null && messageId.isNotEmpty) return 'message:$messageId';
-
     final notificationId = message.data['notificationId'];
     if (notificationId is String && notificationId.isNotEmpty) {
       return 'notification:$notificationId';
     }
+    final messageId = message.messageId;
+    if (messageId != null && messageId.isNotEmpty) return 'message:$messageId';
 
     final type = message.data[NotificationRouteMapper.typeKey];
     final turnId = message.data[NotificationRouteMapper.turnIdKey];

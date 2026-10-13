@@ -1,5 +1,9 @@
 /// Common `String?`/`String` helpers shared across the app.
 extension NullableStringX on String? {
+  /// Parses an optional wire timestamp, including empty protobuf defaults.
+  DateTime? get toDateTimeOrNull =>
+      this == null ? null : DateTime.tryParse(this!);
+
   /// True when this is `null` or an empty string (no trim — use
   /// [isNullOrBlank] when whitespace-only should also count as empty).
   bool get isNullOrEmpty => this == null || this!.isEmpty;

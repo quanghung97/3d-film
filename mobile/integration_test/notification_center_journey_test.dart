@@ -22,9 +22,12 @@ import 'package:lifelight/presentation/notification/keys/notification_key.dart';
 import 'package:lifelight/presentation/notification/notification_route_mapper.dart';
 import 'package:lifelight/presentation/notification/notification_screen.dart';
 import '../test/support/notification_repository_test_stubs.dart';
+import '../test/presentation/notification/notification_action_journey_test.dart'
+    as action_journeys;
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  action_journeys.main();
 
   testWidgets('reads a notice from the notification center', (tester) async {
     final repository = _NotificationRepository();
@@ -80,9 +83,7 @@ void main() {
     expect(find.byKey(NotificationKey.turnUnreadDot('n-1')), findsNothing);
   });
 
-  testWidgets('follows a notice deep link after its sheet closes', (
-    tester,
-  ) async {
+  testWidgets('follows actionable notices directly to Letters', (tester) async {
     final repository = _NotificationRepository();
     final router = GoRouter(
       navigatorKey: rootNavigatorKey,
@@ -140,10 +141,7 @@ void main() {
     // n-2 is an `ask-failed` notice, which routes to the ask list.
     await tester.tap(find.byKey(NotificationKey.turnItem('n-2')));
     await tester.pumpAndSettle();
-    expect(find.byKey(NotificationKey.detailSheet), findsOneWidget);
-
-    await tester.tap(find.byKey(NotificationKey.detailCloseButton));
-    await tester.pumpAndSettle();
+    expect(find.byKey(NotificationKey.detailSheet), findsNothing);
 
     expect(find.byKey(_askListKey), findsOneWidget);
 
@@ -153,26 +151,17 @@ void main() {
 
     await tester.tap(find.byKey(NotificationKey.turnItem('n-3')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(NotificationKey.detailCloseButton));
-    await tester.pumpAndSettle();
+    expect(find.byKey(NotificationKey.detailSheet), findsNothing);
 
-    final conversation = find.byKey(_conversationKey);
+    final conversation = find.byKey(_askListKey);
     expect(conversation, findsOneWidget);
-    expect(
-      tester
-          .widget<Text>(
-            find.descendant(of: conversation, matching: find.byType(Text)),
-          )
-          .data,
-      'turn-42',
-    );
+    expect(router.state.uri.path, Routes.conversationList);
 
     router.go(Routes.notifications);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(NotificationKey.turnItem('n-4')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(NotificationKey.detailCloseButton));
-    await tester.pumpAndSettle();
+    expect(find.byKey(NotificationKey.detailSheet), findsNothing);
 
     expect(tester.widget<Text>(find.byKey(_synastryTurnKey)).data, 'syn-42');
   });

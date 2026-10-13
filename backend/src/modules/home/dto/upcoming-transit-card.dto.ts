@@ -1,10 +1,24 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import type {
   UpcomingTransitKind,
   UpcomingTransitResonance,
   UpcomingTransitTiming,
+  UpcomingTransitNarrativeWindow,
 } from 'public-vedic-sdk';
 import { UpcomingTransitWhyDto } from './upcoming-transit-why.dto';
+
+export class UpcomingTransitNarrativeWindowDto implements UpcomingTransitNarrativeWindow {
+  @ApiProperty() startAtUtc!: string;
+  @ApiProperty() startAtLocal!: string;
+  @ApiProperty() endAtUtc!: string;
+  @ApiProperty() endAtLocal!: string;
+  @ApiProperty({
+    description: 'computed-transition | projected-snapshot | incomplete',
+  })
+  precision!: UpcomingTransitNarrativeWindow['precision'];
+  @ApiProperty({ description: 'transition | trigger | background' })
+  role!: UpcomingTransitNarrativeWindow['role'];
+}
 
 /** A card's timing. The partner's `''` (no such milestone) is served as null. */
 export class UpcomingTransitMilestonesDto {
@@ -105,4 +119,7 @@ export class UpcomingTransitCardDto {
 
   @ApiProperty({ type: UpcomingTransitMilestonesDto })
   milestones!: UpcomingTransitMilestonesDto;
+
+  @ApiPropertyOptional({ type: UpcomingTransitNarrativeWindowDto })
+  narrativeWindow?: UpcomingTransitNarrativeWindowDto;
 }

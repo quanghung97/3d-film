@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:lifelight/domain/notification/entities/notification_action.dart';
 
 part 'notification_entity.freezed.dart';
 
@@ -27,6 +28,10 @@ enum NotificationType {
   vedicTip,
   @JsonValue('career-update')
   careerUpdate,
+  @JsonValue('dasha-upcoming')
+  dashaUpcoming,
+  @JsonValue('upcoming-event')
+  upcomingEvent,
   unknown;
 
   /// Decodes a wire `type` value, falling back to [unknown] for anything the
@@ -53,6 +58,8 @@ enum NotificationType {
     NotificationType.proUpsell => 'pro-upsell',
     NotificationType.vedicTip => 'vedic-tip',
     NotificationType.careerUpdate => 'career-update',
+    NotificationType.dashaUpcoming => 'dasha-upcoming',
+    NotificationType.upcomingEvent => 'upcoming-event',
     NotificationType.unknown => null,
   };
 }
@@ -66,6 +73,7 @@ abstract class NotificationEntity with _$NotificationEntity {
     required String body,
     required DateTime createdAt,
     Map<String, dynamic>? data,
+    NotificationAction? action,
     DateTime? readAt,
     DateTime? sentAt,
   }) = _NotificationEntity;

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { EntityManager } from '@mikro-orm/postgresql';
+import { EntityManager, LockMode } from '@mikro-orm/postgresql';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 import type { PersonaId } from 'public-vedic-sdk';
 
@@ -206,28 +206,49 @@ export class SynastryReplyJob implements SqsJobHandler {
       return;
     }
 
-    // Success — persist the sealed (encrypted at rest) answer.
-    turn.resultText = answer;
-    // HIGH-11 mirror (see life-map.service.ts `getOrGenerate`): don't trust
-    // the persisted length preference at face value — re-check the tier HERE,
-    // at generate-time, so a Pro user who chose 'balanced'/'deep' and later
-    // downgraded doesn't keep recording non-brief length off a stale value.
-    // core-vedic's `CompatibilityNarrativeRequest` has no length/verbosity
-    // field, so this is recorded on the turn but never sent upstream.
+    // Seal the answer and record the owed notification in the same short commit.
     const isPremium = await this.wallet.isPremiumTier(turn.userId);
-    turn.interpretationLength =
-      user?.preferredInterpretationLength !== InterpretationLength.BRIEF &&
-      !isPremium
-        ? InterpretationLength.BRIEF
-        : user?.preferredInterpretationLength;
-    // Only an entitlement loss recorded by the wallet locks a newly completed
-    // turn. Re-read the wallet after streaming so a pending turn is sealed if
-    // a downgrade committed while the narrative was being generated.
-    const wallet = await em.findOne(SynastryWallet, { id: turn.walletId });
-    turn.contentLocked = turn.contentLocked || !!wallet?.contentLocked;
-    turn.status = SynastryTurnStatus.ANSWERED_SEALED;
-    turn.answeredAt = now;
-    await em.flush();
+    const notificationId = await em.transactional(async (tx) => {
+      const current = await tx.findOne(
+        SynastryTurn,
+        { id: turn.id },
+        {
+          lockMode: LockMode.PESSIMISTIC_WRITE,
+        },
+      );
+      if (!current || current.status !== SynastryTurnStatus.PENDING)
+        return null;
+      const wallet = await tx.findOne(SynastryWallet, { id: current.walletId });
+      current.resultText = answer;
+      current.interpretationLength =
+        user?.preferredInterpretationLength !== InterpretationLength.BRIEF &&
+        !isPremium
+          ? InterpretationLength.BRIEF
+          : user?.preferredInterpretationLength;
+      current.contentLocked = current.contentLocked || !!wallet?.contentLocked;
+      current.status = SynastryTurnStatus.ANSWERED_SEALED;
+      current.answeredAt = now;
+      const id = await this.notifications.recordIntent(tx, current.userId, {
+        dedupKey: `synastry-answered:${current.id}`,
+        dueAt: new Date(),
+        payload: {
+          userId: current.userId,
+          type: NotificationType.SYNASTRY_ANSWERED,
+          titleKey: 'notifications.synastry-answered.title',
+          bodyKey: 'notifications.synastry-answered.body',
+          data: {
+            action: {
+              version: 1,
+              type: 'synastry_letters',
+              turnId: current.id,
+            },
+          },
+        },
+      });
+      await tx.flush();
+      return id;
+    });
+    if (!notificationId) return;
 
     // Terminal frame — lets a reader that was tailing this turn stop cleanly
     // instead of polling until the turn's status changes.
@@ -240,15 +261,7 @@ export class SynastryReplyJob implements SqsJobHandler {
     }
 
     try {
-      await this.notifications.sendToUser({
-        userId: turn.userId,
-        type: NotificationType.SYNASTRY_ANSWERED,
-        titleKey: 'notifications.synastry-answered.title',
-        bodyKey: 'notifications.synastry-answered.body',
-        // IDENTIFIER ONLY — sealed reading content must never be sent in a
-        // push, whether the recipient has Free or Pro access.
-        args: { turnId: turn.id },
-      });
+      await this.notifications.dispatchPending([notificationId]);
     } catch (err) {
       this.logger.warn(
         `synastry-reply: notification for turn ${turn.id} failed: ${

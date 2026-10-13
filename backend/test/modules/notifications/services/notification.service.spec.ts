@@ -10,7 +10,6 @@ import { JobDispatcher } from '@common/sqs/services';
 import { Notification } from '@/modules/notifications/entities/notification.entity';
 import { NotificationStatus } from '@/modules/notifications/enums';
 import { NotificationType } from '@common/enums';
-import { User } from '@/modules/users/entities/user.entity';
 import { getLoggerToken } from 'nestjs-pino';
 
 describe('NotificationService', () => {
@@ -83,214 +82,83 @@ describe('NotificationService', () => {
     service = moduleRef.get(NotificationService);
   });
 
-  describe('sendToUser (fire-and-forget)', () => {
+  describe('immediate notification persistence', () => {
     const payload = {
       userId: 'user-1',
       type: NotificationType.PRACTICE_REMINDER,
-      titleKey: 'notification.practice.title',
-      bodyKey: 'notification.practice.body',
-      args: { count: 3 },
-      data: { deepLink: '/practice' },
+      titleKey: 'notifications.practice_reminder.title',
+      bodyKey: 'notifications.practice_reminder.body',
+      args: { tip: 'Stored interpolation' },
+      data: { action: { version: 1, type: 'home' } },
     };
 
-    it('works with no data and no args (nullish branches)', async () => {
-      const fakeNotification = { id: 'notif-noargs' };
-      create.mockReturnValue(fakeNotification);
-
-      await service.sendToUser({
-        userId: 'user-1',
-        type: NotificationType.INSPIRATIONAL,
-        titleKey: 'notification.test.title',
-        bodyKey: 'notification.test.body',
-      });
-
-      const createdData = create.mock.calls[0][1].data;
-      expect(createdData.titleKey).toBe('notification.test.title');
-      expect(createdData.args).toEqual({});
-      expect(createdData).not.toHaveProperty('deepLink');
-    });
-
-    it('persists SENT in a tx and dispatches the command (fire-and-forget)', async () => {
-      const fakeNotification = { id: 'notif-1' };
-      create.mockReturnValue(fakeNotification);
-      findOne.mockResolvedValue({ id: 'user-1', language: 'vi' }); // User read for lang
-
+    it('commits the snapshot and retry state, then queues an identifier only', async () => {
+      create.mockReturnValue({ id: 'notif-1', userId: 'user-1' });
       await service.sendToUser(payload);
-
-      // SENT row created inside the transaction.
-      expect(transactional).toHaveBeenCalledTimes(1);
       expect(create).toHaveBeenCalledWith(
         Notification,
         expect.objectContaining({
           userId: 'user-1',
-          type: NotificationType.PRACTICE_REMINDER,
-          title: payload.titleKey,
-          body: payload.bodyKey,
           status: NotificationStatus.SENT,
+          dueAt: expect.any(Date),
+          nextDispatchAt: expect.any(Date),
           data: expect.objectContaining({
             titleKey: payload.titleKey,
-            bodyKey: payload.bodyKey,
             args: payload.args,
+            action: payload.data.action,
           }),
         }),
         { partial: true },
       );
-      expect(flush).toHaveBeenCalled();
-
-      // Lang resolved from the User row, then the command (full data, not just the id)
-      // is dispatched on the normal lane AFTER the tx commits.
-      expect(findOne).toHaveBeenCalledWith(User, { id: 'user-1' });
-      expect(dispatch).toHaveBeenCalledTimes(1);
       expect(dispatch).toHaveBeenCalledWith(
         'notification',
-        expect.objectContaining({
-          notificationId: 'notif-1',
-          userId: 'user-1',
-          lang: 'vi',
-          titleKey: payload.titleKey,
-          bodyKey: payload.bodyKey,
-          args: payload.args,
-        }),
+        { notificationId: 'notif-1' },
         { lane: 'normal' },
       );
+      expect(findOne).not.toHaveBeenCalled();
     });
 
-    it('logs settled dispatch rejections with notification identifiers and continues', async () => {
-      create
-        .mockReturnValueOnce({ id: 'notif-1' })
-        .mockReturnValueOnce({ id: 'notif-2' });
-      dispatch.mockRejectedValueOnce(new Error('SQS unavailable'));
+    it('stores no-argument snapshots and protects their i18n keys from caller overrides', async () => {
+      create.mockReturnValue({ id: 'notif-1' });
+      await service.sendToUser({
+        ...payload,
+        args: undefined,
+        data: { titleKey: 'invalid', secret: 'stored only' },
+      });
+      expect(create.mock.calls[0][1].data).toEqual({
+        titleKey: payload.titleKey,
+        bodyKey: payload.bodyKey,
+        args: {},
+        secret: 'stored only',
+      });
+      expect(dispatch.mock.calls[0][1]).toEqual({ notificationId: 'notif-1' });
+    });
 
-      await expect(
-        service.sendBatchToUsers([
-          {
-            userId: 'user-1',
-            type: NotificationType.INSPIRATIONAL,
-            titleKey: 't1',
-            bodyKey: 'b1',
-          },
-          {
-            userId: 'user-2',
-            type: NotificationType.INSPIRATIONAL,
-            titleKey: 't2',
-            bodyKey: 'b2',
-          },
-        ]),
-      ).resolves.toBeUndefined();
-
+    it('logs dispatch rejection and retains the persisted retry state', async () => {
+      create.mockReturnValue({ id: 'notif-1', userId: 'user-1' });
+      dispatch.mockRejectedValue(new Error('SQS offline'));
+      await service.sendToUser(payload);
       expect(logger.error).toHaveBeenCalledWith(
         expect.objectContaining({
-          err: expect.any(Error),
           notificationId: 'notif-1',
           userId: 'user-1',
+          err: expect.any(Error),
         }),
         'Notification dispatch rejected',
       );
-      expect(dispatch).toHaveBeenCalledTimes(2);
     });
 
-    it('dispatches after the notification is flushed (id available)', async () => {
-      const callOrder: string[] = [];
-      const fakeNotification = { id: 'notif-1' };
-      create.mockReturnValue(fakeNotification);
-      flush.mockImplementation(async () => {
-        callOrder.push('flush');
-      });
-      dispatch.mockImplementation(async () => {
-        callOrder.push('dispatch');
-      });
-
-      await service.sendToUser(payload);
-      expect(callOrder).toEqual(['flush', 'dispatch']);
-    });
-
-    it('does not dispatch when the transaction flush fails', async () => {
-      const fakeNotification = { id: 'notif-1' };
-      create.mockReturnValue(fakeNotification);
+    it('does not publish when the transaction rolls back', async () => {
+      create.mockReturnValue({ id: 'notif-1' });
       flush.mockRejectedValue(new Error('DB error'));
-
       await expect(service.sendToUser(payload)).rejects.toThrow('DB error');
       expect(dispatch).not.toHaveBeenCalled();
     });
 
-    it('dispatches a push data bag the client can route on', async () => {
-      create.mockReturnValue({ id: 'notif-1' });
-
-      await service.sendToUser({
-        userId: 'user-1',
-        type: NotificationType.AHA_MOMENT_READY,
-        titleKey: 'notifications.aha-moment-ready.title',
-        bodyKey: 'notifications.aha-moment-ready.body',
-      });
-
-      expect(dispatch).toHaveBeenCalledWith(
-        'notification',
-        expect.objectContaining({
-          data: {
-            type: NotificationType.AHA_MOMENT_READY,
-            notificationId: 'notif-1',
-          },
-        }),
-        { lane: 'normal' },
-      );
-    });
-
-    it('forwards a deep-link turnId from args into the push data', async () => {
-      create.mockReturnValue({ id: 'notif-2' });
-
-      await service.sendToUser({
-        userId: 'user-1',
-        type: NotificationType.SYNASTRY_ANSWERED,
-        titleKey: 'notifications.synastry-answered.title',
-        bodyKey: 'notifications.synastry-answered.body',
-        args: { turnId: 'turn-9' },
-      });
-
-      expect(dispatch).toHaveBeenCalledWith(
-        'notification',
-        expect.objectContaining({
-          data: {
-            type: NotificationType.SYNASTRY_ANSWERED,
-            notificationId: 'notif-2',
-            turnId: 'turn-9',
-          },
-          args: { turnId: 'turn-9' },
-        }),
-        { lane: 'normal' },
-      );
-    });
-
-    it('keeps non-identifier caller data out of the durable push payload', async () => {
-      // The command lands verbatim in worker_failed_jobs.payload (unencrypted)
-      // on terminal failure, so only recognized identifiers may travel.
-      create.mockReturnValue({ id: 'notif-3' });
-
-      await service.sendToUser({
-        userId: 'user-1',
-        type: NotificationType.INSPIRATIONAL,
-        titleKey: 'notifications.inspirational.title',
-        bodyKey: 'notifications.inspirational.body',
-        data: { secretNarrative: 'AI-generated content' },
-      });
-
-      const { data } = dispatch.mock.calls[0][1];
-      expect(data).not.toHaveProperty('secretNarrative');
-      expect(Object.keys(data).sort()).toEqual(['notificationId', 'type']);
-    });
-
-    it('caller data cannot clobber the i18n snapshot keys', async () => {
-      const fakeNotification = { id: 'notif-1' };
-      create.mockReturnValue(fakeNotification);
-
-      await service.sendToUser({
-        ...payload,
-        data: { titleKey: 'EVIL', foo: 'bar' },
-      });
-
-      const createdData = create.mock.calls[0][1].data;
-      expect(createdData.titleKey).toBe(payload.titleKey);
-      expect(createdData.titleKey).not.toBe('EVIL');
-      expect(createdData.foo).toBe('bar');
+    it('does no work for an empty batch', async () => {
+      await service.sendBatchToUsers([]);
+      expect(transactional).not.toHaveBeenCalled();
+      expect(dispatch).not.toHaveBeenCalled();
     });
   });
 
@@ -330,7 +198,7 @@ describe('NotificationService', () => {
         {
           limit: 20,
           offset: undefined,
-          orderBy: { createdAt: 'DESC', id: 'ASC' },
+          orderBy: { sentAt: 'DESC NULLS LAST', createdAt: 'DESC', id: 'ASC' },
         },
       );
       expect(result.data).toHaveLength(2);

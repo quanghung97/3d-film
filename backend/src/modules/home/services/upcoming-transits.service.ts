@@ -99,6 +99,37 @@ export class UpcomingTransitsService {
     return { cards: kept, asOf, empty: kept.length === 0 };
   }
 
+  /** Full source pagination for scheduling; a partial read must not cancel valid intents. */
+  async getForPlanning(
+    user: User,
+    birth: BirthData,
+  ): Promise<UpcomingTransitCardDto[]> {
+    if (!birth.customerId || !birth.chartId) return [];
+    const request: UpcomingTransitsRequest = {
+      customerId: birth.customerId,
+      chartId: birth.chartId,
+      horizonDays: UPCOMING_TRANSITS_HORIZON_DAYS,
+      mode: user.conversationMode ?? ConversationMode.WESTERN,
+      currentTimezone: user.timezone ?? 'UTC',
+      language: user.language === Language.VI ? Language.VI : Language.EN,
+    };
+    const cards: UpcomingTransitCardDto[] = [];
+    const cursors = new Set<string>();
+    let cursor: string | undefined;
+    do {
+      const page = await this.vedic.upcomingTransits({
+        ...request,
+        ...(cursor ? { cursor } : {}),
+      });
+      cards.push(...this.toCardDtos(page.cards));
+      cursor = page.nextCursor || undefined;
+      if (cursor && cursors.has(cursor))
+        throw new AppException('AI-001', HttpStatus.SERVICE_UNAVAILABLE);
+      if (cursor) cursors.add(cursor);
+    } while (cursor);
+    return cards;
+  }
+
   /**
    * The first partner page. A gRPC failure or unary timeout here becomes the
    * catalog's `AI-001` (503), as the transit-news reads do — left alone, the
@@ -146,6 +177,9 @@ export class UpcomingTransitsService {
       resonance: card.resonance,
       why: card.why,
       sortAtUtc: card.sortAtUtc,
+      ...(card.narrativeWindow
+        ? { narrativeWindow: card.narrativeWindow }
+        : {}),
       milestones: {
         entryAtUtc: card.milestones.entryAtUtc || null,
         exactAtUtc: card.milestones.exactAtUtc || null,

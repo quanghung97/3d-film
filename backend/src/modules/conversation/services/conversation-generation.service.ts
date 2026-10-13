@@ -5,6 +5,8 @@ import type { ChatErrorCode, ChatEvent, ChatRequest } from 'public-vedic-sdk';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 
 import { QuotaService } from '@common/quota';
+import { NotificationType } from '@common/enums';
+import { NotificationService } from '@/modules/notifications/services/notification.service';
 
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
 import { LifeEvent } from '@/modules/rectification/entities/life-event.entity';
@@ -136,6 +138,7 @@ export class ConversationGenerationService {
     private readonly em: EntityManager,
     private readonly vedic: VedicGrpcClient,
     private readonly quota: QuotaService,
+    private readonly notifications: NotificationService,
     @Optional()
     @InjectPinoLogger(ConversationGenerationService.name)
     private readonly logger?: PinoLogger,
@@ -696,7 +699,8 @@ export class ConversationGenerationService {
     attemptCount: number,
   ): Promise<boolean> {
     const em = this.contextEm();
-    return em.transactional(async (tx) => {
+    let notificationId: string | null = null;
+    const completed = await em.transactional(async (tx) => {
       const assistant = (await tx.findOne(
         Message,
         {
@@ -731,10 +735,45 @@ export class ConversationGenerationService {
       const conversation = (await tx.findOne(Conversation, {
         id: assistant.conversationId,
       })) as unknown as ConversationRecord | null;
-      if (conversation) conversation.lastMessageAt = now;
+      if (conversation) {
+        conversation.lastMessageAt = now;
+        notificationId = await this.notifications.recordIntent(
+          tx,
+          conversation.userId,
+          {
+            dedupKey: `ask-answered:${assistantMessageId}`,
+            dueAt: now,
+            payload: {
+              userId: conversation.userId,
+              type: NotificationType.ASK_ANSWERED,
+              titleKey: 'notifications.ask-answered.title',
+              bodyKey: 'notifications.ask-answered.body',
+              data: {
+                action: {
+                  version: 1,
+                  type: 'letters',
+                  conversationId: conversation.id,
+                },
+              },
+            },
+          },
+        );
+      }
       await tx.flush();
       return true;
     });
+    if (notificationId) {
+      try {
+        await this.notifications.dispatchPending([notificationId]);
+      } catch (error) {
+        // The completed reply and its intent already committed; the sweep retries.
+        this.logger?.warn?.(
+          { err: error, notificationId },
+          'Ask notification dispatch failed',
+        );
+      }
+    }
+    return completed;
   }
 
   private async finalizeFailure(

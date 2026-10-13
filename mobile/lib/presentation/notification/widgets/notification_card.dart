@@ -31,7 +31,7 @@ class NotificationCard extends StatelessWidget {
     final metadata = unread
         ? l10n.notificationNew
         : NotificationTurnTimestampMapper.fromTimestamp(
-            notification.createdAt,
+            notification.sentAt ?? notification.createdAt,
             l10n,
           );
     final textColors = context.appColors.text;

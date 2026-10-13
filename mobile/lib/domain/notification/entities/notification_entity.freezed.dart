@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$NotificationEntity {
 
- String get id; NotificationType get type; String get title; String get body; DateTime get createdAt; Map<String, dynamic>? get data; DateTime? get readAt; DateTime? get sentAt;
+ String get id; NotificationType get type; String get title; String get body; DateTime get createdAt; Map<String, dynamic>? get data; NotificationAction? get action; DateTime? get readAt; DateTime? get sentAt;
 /// Create a copy of NotificationEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $NotificationEntityCopyWith<NotificationEntity> get copyWith => _$NotificationEn
 @override
 bool operator ==(Object other) {
   final _this = this as NotificationEntity;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationEntity&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.body, _this.body) || other.body == _this.body)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&const DeepCollectionEquality().equals(other.data, _this.data)&&(identical(other.readAt, _this.readAt) || other.readAt == _this.readAt)&&(identical(other.sentAt, _this.sentAt) || other.sentAt == _this.sentAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationEntity&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.body, _this.body) || other.body == _this.body)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&const DeepCollectionEquality().equals(other.data, _this.data)&&(identical(other.action, _this.action) || other.action == _this.action)&&(identical(other.readAt, _this.readAt) || other.readAt == _this.readAt)&&(identical(other.sentAt, _this.sentAt) || other.sentAt == _this.sentAt));
 }
 
 
 @override
 int get hashCode {
   final _this = this as NotificationEntity;
-  return Object.hash(runtimeType,_this.id,_this.type,_this.title,_this.body,_this.createdAt,const DeepCollectionEquality().hash(_this.data),_this.readAt,_this.sentAt);
+  return Object.hash(runtimeType,_this.id,_this.type,_this.title,_this.body,_this.createdAt,const DeepCollectionEquality().hash(_this.data),_this.action,_this.readAt,_this.sentAt);
 }
 
 @override
 String toString() {
   final _this = this as NotificationEntity;
-  return 'NotificationEntity(id: ${_this.id}, type: ${_this.type}, title: ${_this.title}, body: ${_this.body}, createdAt: ${_this.createdAt}, data: ${_this.data}, readAt: ${_this.readAt}, sentAt: ${_this.sentAt})';
+  return 'NotificationEntity(id: ${_this.id}, type: ${_this.type}, title: ${_this.title}, body: ${_this.body}, createdAt: ${_this.createdAt}, data: ${_this.data}, action: ${_this.action}, readAt: ${_this.readAt}, sentAt: ${_this.sentAt})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $NotificationEntityCopyWith<$Res>  {
   factory $NotificationEntityCopyWith(NotificationEntity value, $Res Function(NotificationEntity) _then) = _$NotificationEntityCopyWithImpl;
 @useResult
 $Res call({
- String id, NotificationType type, String title, String body, DateTime createdAt, Map<String, dynamic>? data, DateTime? readAt, DateTime? sentAt
+ String id, NotificationType type, String title, String body, DateTime createdAt, Map<String, dynamic>? data, NotificationAction? action, DateTime? readAt, DateTime? sentAt
 });
 
 
@@ -68,7 +68,7 @@ class _$NotificationEntityCopyWithImpl<$Res>
 
 /// Create a copy of NotificationEntity
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? type = null,Object? title = null,Object? body = null,Object? createdAt = null,Object? data = freezed,Object? readAt = freezed,Object? sentAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? type = null,Object? title = null,Object? body = null,Object? createdAt = null,Object? data = freezed,Object? action = freezed,Object? readAt = freezed,Object? sentAt = freezed,}) {
   return _then(NotificationEntity(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
@@ -76,7 +76,8 @@ as NotificationType,title: null == title ? _self.title : title // ignore: cast_n
 as String,body: null == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
 as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,data: freezed == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
-as Map<String, dynamic>?,readAt: freezed == readAt ? _self.readAt : readAt // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>?,action: freezed == action ? _self.action : action // ignore: cast_nullable_to_non_nullable
+as NotificationAction?,readAt: freezed == readAt ? _self.readAt : readAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,sentAt: freezed == sentAt ? _self.sentAt : sentAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
@@ -163,10 +164,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  NotificationType type,  String title,  String body,  DateTime createdAt,  Map<String, dynamic>? data,  DateTime? readAt,  DateTime? sentAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  NotificationType type,  String title,  String body,  DateTime createdAt,  Map<String, dynamic>? data,  NotificationAction? action,  DateTime? readAt,  DateTime? sentAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _NotificationEntity() when $default != null:
-return $default(_that.id,_that.type,_that.title,_that.body,_that.createdAt,_that.data,_that.readAt,_that.sentAt);case _:
+return $default(_that.id,_that.type,_that.title,_that.body,_that.createdAt,_that.data,_that.action,_that.readAt,_that.sentAt);case _:
   return orElse();
 
 }
@@ -184,10 +185,10 @@ return $default(_that.id,_that.type,_that.title,_that.body,_that.createdAt,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  NotificationType type,  String title,  String body,  DateTime createdAt,  Map<String, dynamic>? data,  DateTime? readAt,  DateTime? sentAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  NotificationType type,  String title,  String body,  DateTime createdAt,  Map<String, dynamic>? data,  NotificationAction? action,  DateTime? readAt,  DateTime? sentAt)  $default,) {final _that = this;
 switch (_that) {
 case _NotificationEntity():
-return $default(_that.id,_that.type,_that.title,_that.body,_that.createdAt,_that.data,_that.readAt,_that.sentAt);case _:
+return $default(_that.id,_that.type,_that.title,_that.body,_that.createdAt,_that.data,_that.action,_that.readAt,_that.sentAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -204,10 +205,10 @@ return $default(_that.id,_that.type,_that.title,_that.body,_that.createdAt,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  NotificationType type,  String title,  String body,  DateTime createdAt,  Map<String, dynamic>? data,  DateTime? readAt,  DateTime? sentAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  NotificationType type,  String title,  String body,  DateTime createdAt,  Map<String, dynamic>? data,  NotificationAction? action,  DateTime? readAt,  DateTime? sentAt)?  $default,) {final _that = this;
 switch (_that) {
 case _NotificationEntity() when $default != null:
-return $default(_that.id,_that.type,_that.title,_that.body,_that.createdAt,_that.data,_that.readAt,_that.sentAt);case _:
+return $default(_that.id,_that.type,_that.title,_that.body,_that.createdAt,_that.data,_that.action,_that.readAt,_that.sentAt);case _:
   return null;
 
 }
@@ -219,7 +220,7 @@ return $default(_that.id,_that.type,_that.title,_that.body,_that.createdAt,_that
 
 
 class _NotificationEntity implements NotificationEntity {
-  const _NotificationEntity({required this.id, required this.type, required this.title, required this.body, required this.createdAt,  Map<String, dynamic>? data, this.readAt, this.sentAt}): _data = data;
+  const _NotificationEntity({required this.id, required this.type, required this.title, required this.body, required this.createdAt,  Map<String, dynamic>? data, this.action, this.readAt, this.sentAt}): _data = data;
   
 
 @override final  String id;
@@ -236,6 +237,7 @@ class _NotificationEntity implements NotificationEntity {
   return EqualUnmodifiableMapView(value);
 }
 
+@override final  NotificationAction? action;
 @override final  DateTime? readAt;
 @override final  DateTime? sentAt;
 
@@ -249,18 +251,18 @@ _$NotificationEntityCopyWith<_NotificationEntity> get copyWith => __$Notificatio
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotificationEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&const DeepCollectionEquality().equals(other.data, _data)&&(identical(other.readAt, readAt) || other.readAt == readAt)&&(identical(other.sentAt, sentAt) || other.sentAt == sentAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotificationEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&const DeepCollectionEquality().equals(other.data, _data)&&(identical(other.action, action) || other.action == action)&&(identical(other.readAt, readAt) || other.readAt == readAt)&&(identical(other.sentAt, sentAt) || other.sentAt == sentAt));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,type,title,body,createdAt,const DeepCollectionEquality().hash(_data),readAt,sentAt);
+    return Object.hash(runtimeType,id,type,title,body,createdAt,const DeepCollectionEquality().hash(_data),action,readAt,sentAt);
 }
 
 @override
 String toString() {
-    return 'NotificationEntity(id: $id, type: $type, title: $title, body: $body, createdAt: $createdAt, data: $data, readAt: $readAt, sentAt: $sentAt)';
+    return 'NotificationEntity(id: $id, type: $type, title: $title, body: $body, createdAt: $createdAt, data: $data, action: $action, readAt: $readAt, sentAt: $sentAt)';
 }
 
 
@@ -271,7 +273,7 @@ abstract mixin class _$NotificationEntityCopyWith<$Res> implements $Notification
   factory _$NotificationEntityCopyWith(_NotificationEntity value, $Res Function(_NotificationEntity) _then) = __$NotificationEntityCopyWithImpl;
 @override @useResult
 $Res call({
- String id, NotificationType type, String title, String body, DateTime createdAt, Map<String, dynamic>? data, DateTime? readAt, DateTime? sentAt
+ String id, NotificationType type, String title, String body, DateTime createdAt, Map<String, dynamic>? data, NotificationAction? action, DateTime? readAt, DateTime? sentAt
 });
 
 
@@ -288,7 +290,7 @@ class __$NotificationEntityCopyWithImpl<$Res>
 
 /// Create a copy of NotificationEntity
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? type = null,Object? title = null,Object? body = null,Object? createdAt = null,Object? data = freezed,Object? readAt = freezed,Object? sentAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? type = null,Object? title = null,Object? body = null,Object? createdAt = null,Object? data = freezed,Object? action = freezed,Object? readAt = freezed,Object? sentAt = freezed,}) {
   return _then(_NotificationEntity(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
@@ -296,7 +298,8 @@ as NotificationType,title: null == title ? _self.title : title // ignore: cast_n
 as String,body: null == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
 as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,data: freezed == data ? _self._data : data // ignore: cast_nullable_to_non_nullable
-as Map<String, dynamic>?,readAt: freezed == readAt ? _self.readAt : readAt // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>?,action: freezed == action ? _self.action : action // ignore: cast_nullable_to_non_nullable
+as NotificationAction?,readAt: freezed == readAt ? _self.readAt : readAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,sentAt: freezed == sentAt ? _self.sentAt : sentAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));

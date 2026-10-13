@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lifelight/data/transit/models/responses/upcoming_transit_why_response.dart';
+import 'package:lifelight/data/transit/models/responses/transit_narrative_window_response.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
@@ -90,6 +91,9 @@ abstract class UpcomingTransitCardResponse with _$UpcomingTransitCardResponse {
 
     /// All chart connections under `why`; absent in older backend responses.
     UpcomingTransitWhyResponse? why,
+
+    /// Optional reading period under `narrativeWindow`, distinct from sort order.
+    TransitNarrativeWindowResponse? narrativeWindow,
   }) = _UpcomingTransitCardResponse;
 
   factory UpcomingTransitCardResponse.fromJson(Map<String, dynamic> json) =>
@@ -142,7 +146,11 @@ extension UpcomingTransitCardResponseMapping on UpcomingTransitCardResponse {
         : sign,
     // An upcoming card names no nakshatra; its headline is the card title.
     nakshatra: '',
-    occursAt: DateTime.parse(sortAtUtc).toLocal(),
+    occursAt:
+        (narrativeWindow?.startAtUtc.toDateTimeOrNull ??
+                DateTime.parse(sortAtUtc))
+            .toLocal(),
+    narrativeWindow: narrativeWindow?.toEntity(),
     title: _present(title),
     description: _present(narrative),
     astroNote: _present(astroNote),

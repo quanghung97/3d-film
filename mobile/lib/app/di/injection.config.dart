@@ -401,9 +401,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i682.IUpcomingTransitCache>(),
       ),
     );
-    gh.lazySingleton<_i162.NotificationNavigationService>(
-      () => _i162.NotificationNavigationService(gh<_i63.ISynastryRepository>()),
-    );
     gh.factory<_i751.HomeTransitBloc>(
       () => _i751.HomeTransitBloc(gh<_i8.ITransitRepository>()),
     );
@@ -485,6 +482,11 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i886.INotificationRepository>(),
       ),
       dispose: (i) => i.dispose(),
+    );
+    gh.lazySingleton<_i162.NotificationNavigationService>(
+      () => _i162.NotificationNavigationService(
+        gh<_i886.INotificationRepository>(),
+      ),
     );
     gh.factory<_i201.NotificationBadgeCubit>(
       () => _i201.NotificationBadgeCubit(gh<_i886.INotificationRepository>()),

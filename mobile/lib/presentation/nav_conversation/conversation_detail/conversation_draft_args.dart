@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_transit.dart';
 
 /// What a new conversation is asked about, carried as the draft route's
@@ -9,7 +10,12 @@ import 'package:lifelight/domain/conversation/entities/conversation_transit.dart
 /// route opens a plain draft.
 @immutable
 final class ConversationDraftArgs {
-  const ConversationDraftArgs({this.transit, this.quote, this.question});
+  const ConversationDraftArgs({
+    this.transit,
+    this.quote,
+    this.question,
+    this.mode,
+  });
 
   final ConversationTransit? transit;
   final String? quote;
@@ -18,4 +24,8 @@ final class ConversationDraftArgs {
   /// sent on its own: a Home transit's suggested question when the whole
   /// transit is asked about.
   final String? question;
+
+  /// The mode a prepared notification question was written for. This draft
+  /// keeps that mode when sent without changing the user's preference.
+  final AstrologyMode? mode;
 }

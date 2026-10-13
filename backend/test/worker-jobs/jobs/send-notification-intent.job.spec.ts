@@ -1,0 +1,235 @@
+// @ts-nocheck
+import { jest } from '@jest/globals';
+import { SendNotificationJob } from '@/worker/jobs/handlers/send-notification.job';
+import { Notification } from '@/modules/notifications/entities/notification.entity';
+import { NotificationType } from '@common/enums';
+import { User } from '@/modules/users/entities/user.entity';
+import { BirthData } from '@/modules/identity/entities/birth-data.entity';
+import { getSqsJobMetadata } from '@common/sqs/decorators';
+
+function harness(overrides = {}) {
+  const row = {
+    id: 'n1',
+    userId: 'u1',
+    type: NotificationType.ASK_ANSWERED,
+    status: 'sent',
+    dueAt: new Date('2020-01-01Z'),
+    title: 'notifications.ask-answered.title',
+    body: 'notifications.ask-answered.body',
+    data: {
+      titleKey: 'notifications.ask-answered.title',
+      bodyKey: 'notifications.ask-answered.body',
+      args: {},
+      action: { version: 1, type: 'letters', conversationId: 'c1' },
+    },
+    ...overrides,
+  };
+  const user = {
+    id: 'u1',
+    language: 'vi',
+    timezone: 'Asia/Ho_Chi_Minh',
+    conversationMode: 'western',
+  };
+  const em = {
+    fork: jest.fn(),
+    findOne: jest.fn(async (entity) =>
+      entity === Notification
+        ? row
+        : entity === User
+          ? user
+          : entity === BirthData
+            ? { chartId: 'chart1' }
+            : null,
+    ),
+    nativeUpdate: jest.fn().mockResolvedValue(1),
+    flush: jest.fn().mockResolvedValue(undefined),
+  };
+  em.fork.mockReturnValue(em);
+  const sendEach = jest
+    .fn()
+    .mockResolvedValue({ responses: [{ success: true }] });
+  const canReceivePush = jest.fn().mockResolvedValue(true);
+  const findByUser = jest.fn().mockResolvedValue([{ token: 'tok' }]);
+  const getTier = jest.fn().mockResolvedValue('free');
+  const translate = jest.fn(
+    (key: string, opts: { lang: string }) => `${opts.lang}:${key}`,
+  );
+  const job = new SendNotificationJob(
+    { messaging: () => ({ sendEach }) },
+    { findByUser, removeDeadTokens: jest.fn() },
+    { canReceivePush },
+    { translate },
+    { warn: jest.fn() },
+    em,
+    { getTier },
+  );
+  return {
+    job,
+    row,
+    user,
+    em,
+    sendEach,
+    canReceivePush,
+    findByUser,
+    getTier,
+    translate,
+  };
+}
+
+describe('notification-id delivery commands', () => {
+  it('accepts identifier-only commands and rejects accidental content in the new schema', () => {
+    const schema = getSqsJobMetadata(SendNotificationJob).payloadSchema;
+    expect(schema.safeParse({ notificationId: 'n1' })).toEqual({
+      success: true,
+      data: { notificationId: 'n1' },
+    });
+    expect(
+      schema.safeParse({ notificationId: 'n1', question: 'private question' })
+        .success,
+    ).toBe(false);
+  });
+
+  it('resolves content from storage, follows current language and sends identifier-only FCM data', async () => {
+    const { job, row, sendEach, translate, em } = harness();
+    row.data.action.question = 'private question';
+    row.data.secret = 'private narrative';
+    await job.handle({ notificationId: 'n1' });
+    expect(translate).toHaveBeenCalledWith(row.title, { lang: 'vi', args: {} });
+    expect(sendEach).toHaveBeenCalledWith([
+      expect.objectContaining({
+        data: {
+          type: NotificationType.ASK_ANSWERED,
+          notificationId: 'n1',
+          conversationId: 'c1',
+        },
+      }),
+    ]);
+    expect(JSON.stringify(sendEach.mock.calls)).not.toContain('private');
+    expect(em.nativeUpdate).toHaveBeenCalledWith(
+      Notification,
+      { id: 'n1' },
+      expect.objectContaining({ pushDispatchedAt: expect.any(Date) }),
+    );
+  });
+
+  it.each([NotificationType.ASK_ANSWERED, NotificationType.SYNASTRY_ANSWERED])(
+    'delivers completion %s while ordinary account push is disabled',
+    async (type) => {
+      const { job, canReceivePush, sendEach } = harness({ type });
+      canReceivePush.mockResolvedValue(false);
+      await job.handle({ notificationId: 'n1' });
+      expect(sendEach).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it('applies ordinary opt-out before tip delivery', async () => {
+    const { job, canReceivePush, sendEach } = harness({
+      type: NotificationType.VEDIC_TIP,
+    });
+    canReceivePush.mockResolvedValue(false);
+    await job.handle({ notificationId: 'n1' });
+    expect(sendEach).not.toHaveBeenCalled();
+  });
+
+  it.each([true, false])(
+    'suppresses a queued Free upsell after upgrade when push preference is %s',
+    async (receivesPush) => {
+      const { job, getTier, canReceivePush, sendEach, em } = harness({
+        type: NotificationType.PRO_UPSELL,
+      });
+      getTier.mockResolvedValue('pro');
+      canReceivePush.mockResolvedValue(receivesPush);
+      await job.handle({ notificationId: 'n1' });
+      expect(getTier).toHaveBeenCalledWith('u1');
+      expect(sendEach).not.toHaveBeenCalled();
+      expect(em.nativeUpdate).toHaveBeenCalledWith(
+        Notification,
+        { id: 'n1' },
+        expect.objectContaining({ status: 'cancelled' }),
+      );
+    },
+  );
+
+  it('still delivers the upsell to a Free account after a fresh canonical check', async () => {
+    const { job, getTier, sendEach } = harness({
+      type: NotificationType.PRO_UPSELL,
+    });
+    await job.handle({ notificationId: 'n1' });
+    expect(getTier).toHaveBeenCalledWith('u1');
+    expect(sendEach).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    { status: 'cancelled' },
+    { status: 'pending', dueAt: new Date('2099-01-01Z') },
+    { pushDispatchedAt: new Date() },
+    { data: { delivery: { expiresAt: '2020-01-01T00:00:00Z' } } },
+  ])(
+    'does not deliver cancelled, early, expired or already completed work (%j)',
+    async (overrides) => {
+      const { job, sendEach } = harness(overrides);
+      await job.handle({ notificationId: 'n1' });
+      expect(sendEach).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    { timezone: 'UTC' },
+    { chartId: 'old-chart' },
+    { mode: 'vedic' },
+    { language: 'en' },
+  ])(
+    'cancels a queued scheduled snapshot whose context became stale (%j)',
+    async (changed) => {
+      const context = {
+        chartId: 'chart1',
+        timezone: 'Asia/Ho_Chi_Minh',
+        mode: 'western',
+        language: 'vi',
+        ...changed,
+      };
+      const { job, sendEach, em } = harness({
+        type: NotificationType.UPCOMING_EVENT,
+        data: { delivery: { context } },
+      });
+      await job.handle({ notificationId: 'n1' });
+      expect(sendEach).not.toHaveBeenCalled();
+      expect(em.nativeUpdate).toHaveBeenCalledWith(
+        Notification,
+        { id: 'n1' },
+        expect.objectContaining({ status: 'cancelled' }),
+      );
+    },
+  );
+
+  it('leaves delivery retryable when FCM fails transiently', async () => {
+    const { job, sendEach, em } = harness();
+    sendEach.mockRejectedValue(new Error('FCM timeout'));
+    await expect(job.handle({ notificationId: 'n1' })).rejects.toThrow(
+      'FCM timeout',
+    );
+    expect(em.nativeUpdate).not.toHaveBeenCalled();
+  });
+
+  it('does not deliver a completion notification to an account pending deletion', async () => {
+    const { job, user, sendEach } = harness();
+    user.deletionState = 'deletion_pending';
+    await job.handle({ notificationId: 'n1' });
+    expect(sendEach).not.toHaveBeenCalled();
+  });
+
+  it('normalizes missing account presentation preferences to the planner defaults', async () => {
+    const { job, user, sendEach } = harness({
+      data: {
+        delivery: {
+          context: { timezone: 'UTC', mode: 'western', language: 'en' },
+        },
+      },
+    });
+    delete user.timezone;
+    delete user.conversationMode;
+    delete user.language;
+    await job.handle({ notificationId: 'n1' });
+    expect(sendEach).toHaveBeenCalledTimes(1);
+  });
+});

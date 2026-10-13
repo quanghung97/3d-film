@@ -98,12 +98,8 @@ class NotificationScreen extends StatelessWidget {
     await completed;
   }
 
-  /// Opens one notice and marks it read. Synastry notifications go directly to
-  /// their state-aware destination; other notices show the detail sheet first.
-  ///
-  /// Dismissing by tapping the barrier or dragging down means "I'm done
-  /// reading", not "take me there", so those paths resolve the sheet with no
-  /// result and navigate nowhere. Only the close button pops `true`.
+  /// Actionable notices follow their intent immediately; informational notices
+  /// show a dismissible sheet. Reading notice metadata never opens a letter.
   Future<void> _open(BuildContext context, String notificationId) async {
     final bloc = context.read<NotificationListBloc>();
     final notification = bloc.state.notifications
@@ -113,7 +109,8 @@ class NotificationScreen extends StatelessWidget {
 
     bloc.add(NotificationListEvent.readRequested(notificationId));
 
-    if (_isSynastryNotification(notification)) {
+    if (notification.action != null ||
+        NotificationRouteMapper.locationFor(notification) != null) {
       await _followNotification(context, notification);
       return;
     }
@@ -124,10 +121,6 @@ class NotificationScreen extends StatelessWidget {
           NotificationDetailSheet(notification: notification),
     );
   }
-
-  bool _isSynastryNotification(NotificationEntity notification) =>
-      notification.type == NotificationType.synastryAnswered ||
-      notification.type == NotificationType.synastryFailed;
 
   Future<void> _followNotification(
     BuildContext context,

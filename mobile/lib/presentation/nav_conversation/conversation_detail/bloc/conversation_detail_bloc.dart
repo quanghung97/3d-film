@@ -13,6 +13,7 @@ import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
@@ -88,6 +89,7 @@ class ConversationDetailBloc
   Timer? _reconnectTimer;
   Timer? _cacheWriteTimer;
   String? _conversationId;
+  AstrologyMode? _draftMode;
   String? _retryableMessage;
   String? _retryableClientMessageId;
 
@@ -126,6 +128,7 @@ class ConversationDetailBloc
     Emitter<ConversationDetailState> emit,
   ) {
     // No Conversation exists yet: the first submit creates it in place.
+    _draftMode = event.mode;
     emit(
       state.copyWith(
         isDraft: true,
@@ -464,6 +467,7 @@ class ConversationDetailBloc
                 clientMessageId: clientMessageId,
                 message: message,
                 language: _languageManager.languageCode,
+                mode: _draftMode ?? AstrologyMode.western,
                 readingVoice:
                     user?.readingVoice ?? ReadingVoiceEnum.beginnerFriendly,
                 readingLength: user?.readingLength ?? ReadingDepthEnum.brief,

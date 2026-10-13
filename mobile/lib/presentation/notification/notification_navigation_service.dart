@@ -1,202 +1,206 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/core/logging/app_talker.dart';
+import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
+import 'package:lifelight/common/widgets/markdown/streaming_error.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
+import 'package:lifelight/domain/notification/entities/notification_action.dart';
 import 'package:lifelight/domain/notification/entities/notification_entity.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
-import 'package:lifelight/presentation/synastry/synastry_reading_screen.dart';
-import 'package:lifelight/presentation/synastry/synastry_sealed_envelope_screen.dart';
+import 'package:lifelight/domain/notification/i_notification_repository.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/conversation_list_arrival.dart';
+import 'package:lifelight/presentation/nav_home/transit_conversation_navigation.dart';
+import 'package:lifelight/presentation/nav_home/transit_orbit_detail_screen.dart';
+import 'package:lifelight/presentation/notification/keys/notification_key.dart';
 
 import 'notification_route_mapper.dart';
 
-/// Resolves notification destinations that depend on server-side state.
-///
-/// A push contains only a Synastry turn identifier. The identifier is not
-/// enough to choose between the sealed envelope and the full reading, so this
-/// service reads the turn status before navigating. It also owns a short-lived
-/// in-flight guard: one notification event must create at most one route while
-/// its destination is being resolved.
+/// One resolver for owned push resources and the actions already in the feed.
 @lazySingleton
 class NotificationNavigationService {
-  NotificationNavigationService(this._synastryRepository);
+  NotificationNavigationService(this._notificationRepository);
 
-  final ISynastryRepository _synastryRepository;
+  final INotificationRepository _notificationRepository;
   final Set<String> _activeKeys = <String>{};
+  int _sessionVersion = 0;
+  String? _detailEventId;
 
-  /// Follows an in-app notification after its detail sheet is closed.
+  /// Invalidates pending resource lookups after logout or an account switch.
+  void resetSession() {
+    _sessionVersion++;
+    _activeKeys.clear();
+    _detailEventId = null;
+  }
+
   Future<void> followNotification(
     BuildContext context,
     NotificationEntity notification,
-  ) => _follow(
-    context,
-    type: notification.type,
-    data: notification.data,
-    key:
-        _turnKey(notification.type, notification.data) ??
-        'notification:${notification.id}',
-    fallbackLocation: NotificationRouteMapper.locationFor(notification),
-  );
+  ) => _resolve(context, notification.id, initial: notification);
 
-  /// Follows a tapped FCM payload after the app navigator is mounted.
-  Future<void> followPushData(BuildContext context, Map<String, dynamic> data) {
-    final rawType = data[NotificationRouteMapper.typeKey];
-    final type = NotificationType.fromWireValue(
-      rawType is String ? rawType : null,
-    );
-    return _follow(
-      context,
-      type: type,
-      data: data,
-      key: _turnKey(type, data) ?? _pushKey(data, type),
-      fallbackLocation: NotificationRouteMapper.locationForPushData(data),
-    );
+  Future<void> followPushData(
+    BuildContext context,
+    Map<String, dynamic> data,
+  ) async {
+    final id = data['notificationId'];
+    // Old installed pushes carry only type/turnId. Keep their list-first routes.
+    if (id == null) {
+      final location = NotificationRouteMapper.locationForPushData(data);
+      _navigate(context, location);
+      return;
+    }
+    if (id is! String || id.trim().isEmpty) return;
+    await _resolve(context, id);
+  }
+
+  Future<void> _resolve(
+    BuildContext context,
+    String id, {
+    NotificationEntity? initial,
+  }) async {
+    final key = 'notification:$id';
+    if (!_activeKeys.add(key)) return;
+    final sessionVersion = _sessionVersion;
+    var notification = initial;
+    try {
+      while (context.mounted && sessionVersion == _sessionVersion) {
+        try {
+          notification ??= await _notificationRepository.getNotification(id);
+          if (!context.mounted || sessionVersion != _sessionVersion) return;
+          if (notification.id != id) {
+            throw const AppFailure(AppFailureReason.resourceNotFound);
+          }
+          await _follow(context, notification);
+          return;
+        } on Exception {
+          if (!context.mounted || sessionVersion != _sessionVersion) return;
+          if (!await _showRetry(context)) return;
+          notification = null;
+        }
+      }
+    } finally {
+      if (sessionVersion == _sessionVersion) _activeKeys.remove(key);
+    }
   }
 
   Future<void> _follow(
-    BuildContext context, {
-    required NotificationType type,
-    required Map<String, dynamic>? data,
-    required String key,
-    required String? fallbackLocation,
-  }) async {
-    if (!_activeKeys.add(key)) return;
-
-    try {
-      if (type == NotificationType.synastryAnswered) {
-        final turnId = NotificationRouteMapper.synastryTurnIdFor(data);
-        if (turnId == null) return;
-
-        final turn = await _getTurn(turnId);
-        if (!context.mounted) return;
-        if (turn == null) {
-          await _push(context, fallbackLocation);
+    BuildContext context,
+    NotificationEntity notification,
+  ) async {
+    if (!context.mounted) return;
+    final action = notification.action;
+    if (action != null) {
+      if (action.version != 1) return;
+      switch (action.type) {
+        case NotificationActionType.askPrefill:
+          final question = action.question;
+          if (question == null || question.trim().isEmpty) return;
+          _navigate(
+            context,
+            Routes.conversationDraft,
+            extra: ConversationDraftArgs(question: question, mode: action.mode),
+          );
           return;
-        }
+        case NotificationActionType.transitDetail:
+          final event = action.transitSnapshot;
+          if (event == null || event.planet == AstrologyPlanet.unknown) {
+            throw const AppFailure(AppFailureReason.resourceNotFound);
+          }
+          if (_detailEventId == event.id) return;
+          _detailEventId = event.id;
+          unawaited(
+            Navigator.of(context)
+                .push(
+                  TransitOrbitDetailScreen.route(
+                    event,
+                    mode: action.mode,
+                    onAsk: (question) => openTransitConversationDraft(
+                      context,
+                      event,
+                      question: question,
+                      mode: action.mode,
+                    ),
+                    onAskAboutSelection: (selection) =>
+                        openTransitConversationDraft(
+                          context,
+                          event,
+                          quote: selection,
+                          mode: action.mode,
+                        ),
+                  ),
+                )
+                .whenComplete(() {
+                  if (_detailEventId == event.id) _detailEventId = null;
+                }),
+          );
+          return;
+        case NotificationActionType.letters:
+        case NotificationActionType.synastryLetters:
+        case NotificationActionType.paywall:
+        case NotificationActionType.home:
+        case NotificationActionType.unknown:
+          break;
+      }
+    }
+    _navigate(context, NotificationRouteMapper.locationFor(notification));
+  }
 
-        switch (turn.status) {
-          case SynastryTurnStatus.answeredSealed:
-            await _push(
-              context,
-              Routes.synastryResultPath(turn.id),
-              extra: SynastrySealedEnvelopeArgs(
-                relationshipIntent: turn.relationshipIntent,
-              ),
-            );
-          case SynastryTurnStatus.answeredOpened:
-            final opened = await _openTurn(turn.id);
-            if (!context.mounted) return;
-            if (opened == null) {
-              await _push(context, fallbackLocation);
-            } else if (opened.status == SynastryTurnStatus.answeredSealed) {
-              await _push(
-                context,
-                Routes.synastryResultPath(opened.id),
-                extra: SynastrySealedEnvelopeArgs(
-                  relationshipIntent: opened.relationshipIntent,
-                ),
-              );
-            } else if (opened.status == SynastryTurnStatus.answeredOpened ||
-                opened.status == SynastryTurnStatus.answeredLocked) {
-              await _push(
-                context,
-                Routes.synastryReading,
-                extra: SynastryReadingArgs(turn: opened),
-              );
-            } else {
-              await _push(context, fallbackLocation);
-            }
-          case SynastryTurnStatus.answeredLocked:
-            await _push(
-              context,
-              Routes.synastryReading,
-              extra: SynastryReadingArgs(turn: turn),
-            );
-          case SynastryTurnStatus.pending:
-          case SynastryTurnStatus.failed:
-            await _push(context, fallbackLocation);
-        }
+  void _navigate(BuildContext context, String? location, {Object? extra}) {
+    if (!context.mounted || location == null) return;
+    final router = GoRouter.of(context);
+    if (location == Routes.conversationList) {
+      // go retains the session's shell/list BLoC, including when already on Ask.
+      router.go(location, extra: ConversationListArrival());
+      return;
+    }
+    if (router.state.uri.toString() == location) {
+      if (location != Routes.conversationDraft ||
+          router.state.extra is ConversationDraftArgs &&
+              extra is ConversationDraftArgs &&
+              (router.state.extra! as ConversationDraftArgs).question ==
+                  extra.question &&
+              (router.state.extra! as ConversationDraftArgs).mode ==
+                  extra.mode) {
         return;
       }
-
-      await _push(context, fallbackLocation);
-    } finally {
-      _activeKeys.remove(key);
     }
-  }
-
-  Future<SynastryTurn?> _getTurn(String turnId) async {
-    try {
-      return await _synastryRepository.getTurn(turnId);
-    } on Exception catch (error, stackTrace) {
-      appTalker.error(
-        'Failed to resolve Synastry notification destination',
-        error,
-        stackTrace,
-      );
-      return null;
-    }
-  }
-
-  Future<SynastryTurn?> _openTurn(String turnId) async {
-    try {
-      return await _synastryRepository.openTurn(turnId);
-    } on Exception catch (error, stackTrace) {
-      appTalker.error(
-        'Failed to load opened Synastry reading',
-        error,
-        stackTrace,
-      );
-      return null;
-    }
-  }
-
-  Future<void> _push(
-    BuildContext context,
-    String? location, {
-    Object? extra,
-  }) async {
-    if (location == null || !context.mounted) return;
-
-    final router = GoRouter.of(context);
-    if (_isCurrentTarget(router, location, extra)) return;
-    // Not awaited: the push future completes only when that route is popped,
-    // and the envelope never is — opening it replaces it with the reading,
-    // which drops the future unresolved and would hold the turn's guard (and
-    // so block every later tap on its notice) for the rest of the session.
     unawaited(router.push(location, extra: extra));
   }
 
-  bool _isCurrentTarget(GoRouter router, String location, Object? extra) {
-    if (router.state.uri.toString() != location) return false;
-    if (location != Routes.synastryReading) return true;
-
-    final currentExtra = router.state.extra;
-    return currentExtra is SynastryReadingArgs &&
-        extra is SynastryReadingArgs &&
-        currentExtra.turn.id == extra.turn.id;
-  }
-
-  String? _turnKey(NotificationType type, Map<String, dynamic>? data) {
-    if (type != NotificationType.synastryAnswered &&
-        type != NotificationType.synastryFailed) {
-      return null;
-    }
-    final turnId = NotificationRouteMapper.synastryTurnIdFor(data);
-    return turnId == null ? null : 'synastry:$turnId';
-  }
-
-  String _pushKey(Map<String, dynamic> data, NotificationType type) {
-    final notificationId = data['notificationId'];
-    if (notificationId is String && notificationId.isNotEmpty) {
-      return 'notification:$notificationId';
-    }
-
-    final turnId = NotificationRouteMapper.synastryTurnIdFor(data);
-    if (turnId != null) return 'push:${type.wireValue}:$turnId';
-    return 'push:${type.wireValue ?? type.name}';
-  }
+  Future<bool> _showRetry(BuildContext context) async =>
+      await AppBottomSheet.show<bool>(
+        context: context,
+        builder: (sheetContext) {
+          final colors = sheetContext.appColors;
+          return Theme(
+            data: Theme.of(sheetContext).copyWith(
+              extensions: [
+                ...Theme.of(sheetContext).extensions.values,
+                colors.copyWith(
+                  text: colors.text.copyWith(onPrimary: colors.text.primary),
+                ),
+              ],
+            ),
+            child: Material(
+              child: SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: StreamingErrorWidget(
+                    surface: StreamingErrorSurface.light,
+                    errorKey: NotificationKey.actionError,
+                    retryKey: NotificationKey.actionRetry,
+                    onRetry: () => Navigator.of(sheetContext).pop(true),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ) ??
+      false;
 }

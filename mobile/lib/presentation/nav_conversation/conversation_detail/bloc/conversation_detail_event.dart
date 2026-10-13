@@ -15,6 +15,7 @@ sealed class ConversationDetailEvent {
   const factory ConversationDetailEvent.draftStarted({
     ConversationTransit? transit,
     String? quote,
+    AstrologyMode? mode,
   }) = ConversationDetailDraftStarted;
 
   /// Drops the quoted passage waiting in the draft's composer.
@@ -98,13 +99,16 @@ final class ConversationDetailStarted extends ConversationDetailEvent {
 /// Opens the route as an unsent draft with no server-side Conversation yet.
 final class ConversationDetailDraftStarted extends ConversationDetailEvent {
   /// Creates a draft start event.
-  const ConversationDetailDraftStarted({this.transit, this.quote});
+  const ConversationDetailDraftStarted({this.transit, this.quote, this.mode});
 
   /// The Home transit the draft is asked from, if any.
   final ConversationTransit? transit;
 
   /// The passage of that transit's reading the question will quote, if any.
   final String? quote;
+
+  /// Optional mode retained with a prepared notification question.
+  final AstrologyMode? mode;
 }
 
 /// Drops the quoted passage waiting in the draft's composer.

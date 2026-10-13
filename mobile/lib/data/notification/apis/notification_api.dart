@@ -35,6 +35,11 @@ abstract class NotificationApi {
     @Query('limit') required int limit,
   });
 
+  @GET('/notifications/{id}')
+  Future<ApiResponse<NotificationResponse>> getNotification(
+    @Path('id') String id,
+  );
+
   @PATCH('/notifications/{id}/read')
   Future<void> markRead(@Path('id') String id);
 

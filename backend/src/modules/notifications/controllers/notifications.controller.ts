@@ -31,6 +31,7 @@ import { NotificationService } from '../services/notification.service';
 import { NotificationPreferenceService } from '../services/notification-preference.service';
 import {
   NotificationDto,
+  NotificationIdParamDto,
   NotificationBadgeDto,
   NotificationPreferencesDto,
   RegisterDeviceTokenDto,
@@ -124,6 +125,30 @@ export class NotificationsController {
   @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
   badge(@CurrentUserId() userId: string): Promise<NotificationBadgeDto> {
     return this.notificationService.getUnreadCount(userId);
+  }
+
+  @Get(':id')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Get one sent notification and its routing action' })
+  @ApiResponse({
+    status: 200,
+    description: 'Localized notification, without marking it read',
+  })
+  @ApiResponse({ status: 400, description: 'Invalid notification identifier' })
+  @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
+  @ApiResponse({
+    status: 404,
+    description: 'Notification not found or not owned by user',
+  })
+  getById(
+    @CurrentUser() user: { userId: string; language?: string },
+    @Param() params: NotificationIdParamDto,
+  ): Promise<NotificationDto> {
+    return this.notificationService.getById(
+      user.userId,
+      params.id,
+      user.language,
+    );
   }
 
   @Patch(':id/read')

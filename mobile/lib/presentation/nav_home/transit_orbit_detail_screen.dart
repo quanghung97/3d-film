@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lifelight/core/theme/app_theme_assets.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_hero.dart';
@@ -43,18 +45,31 @@ class TransitOrbitDetailScreen extends StatelessWidget {
   static Route<void> route(
     TransitEvent event, {
     Stream<TransitEvent>? eventUpdates,
+    AstrologyMode? mode,
     ValueChanged<String>? onAsk,
     ValueChanged<String>? onAskAboutSelection,
   }) => PageRouteBuilder<void>(
     transitionDuration: const Duration(milliseconds: 500),
     reverseTransitionDuration: const Duration(milliseconds: 400),
-    pageBuilder: (_, _, _) => StreamBuilder<TransitEvent>(
-      stream: eventUpdates,
-      initialData: event,
-      builder: (context, snapshot) => TransitOrbitDetailScreen(
-        event: snapshot.data ?? event,
-        onAsk: onAsk,
-        onAskAboutSelection: onAskAboutSelection,
+    pageBuilder: (context, _, _) => Theme(
+      data: mode == null
+          ? Theme.of(context)
+          : Theme.of(context).copyWith(
+              extensions: [
+                ...Theme.of(context).extensions.values.where(
+                  (extension) => extension is! AppThemeAssets,
+                ),
+                AppThemeAssets.forMode(mode),
+              ],
+            ),
+      child: StreamBuilder<TransitEvent>(
+        stream: eventUpdates,
+        initialData: event,
+        builder: (context, snapshot) => TransitOrbitDetailScreen(
+          event: snapshot.data ?? event,
+          onAsk: onAsk,
+          onAskAboutSelection: onAskAboutSelection,
+        ),
       ),
     ),
     transitionsBuilder: (_, animation, _, child) => FadeTransition(

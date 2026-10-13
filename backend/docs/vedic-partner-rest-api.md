@@ -223,6 +223,29 @@ An existing chart supplies the parent at
 obtained on demand, so existing chart snapshots can use this endpoint without
 being recreated. Deploy the core route before the Lifelight consumer.
 
+### 4.8 Vedic tips — `/partner/vedic-tips`
+
+`GET` returns the shared editorial catalog, authenticated and throttled as in
+§1. Send `Accept-Language: vi` or `en`; the existing Core locale resolver falls
+back to English. There is no customer/chart parameter or persistence mutation.
+
+```typescript
+interface VedicTipsResponse {
+  tips: Array<{ id: string; text: string }>;
+}
+```
+
+The catalog contains twelve tips with stable IDs and order shared by VI/EN.
+Core's partner contract records the source references. LifeLight calls
+`VedicRestClient.getVedicTips(language)`, shares a catalog fetch per locale in
+the weekly batch, and rotates deterministically by local calendar week. A
+failed/invalid catalog does not consume the user's weekly marker; retry remains
+possible until that scheduled local day ends. Tapping the tip opens Home.
+
+Deploy this Core route before enabling the LifeLight catalog consumer. REST
+continues to use `REST_TARGET_BASE_URL` and `PARTNER_API_KEY`; the gRPC SDK does
+not provide this endpoint.
+
 ## 5. Keeping this in sync
 
 There is no generated OpenAPI client or contract test lifelight can run

@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/notification/entities/notification_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -338,6 +339,10 @@ class _GrantedNotificationPermissionManager
 }
 
 class _NotificationRepository implements INotificationRepository {
+  @override
+  Future<NotificationEntity> getNotification(String notificationId) =>
+      throw UnimplementedError();
+
   const _NotificationRepository();
 
   @override

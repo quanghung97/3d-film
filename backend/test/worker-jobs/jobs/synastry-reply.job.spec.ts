@@ -37,6 +37,7 @@ function makeEm(turn: any, user: any, synastryWallet: any = null) {
     remove: jest.fn(),
   };
   em.fork = jest.fn().mockReturnValue(em);
+  em.transactional = jest.fn(async (work) => work(em));
   return em;
 }
 
@@ -52,7 +53,10 @@ describe('SynastryReplyJob', () => {
       refund: jest.fn().mockResolvedValue(undefined),
       isPremiumTier: jest.fn().mockResolvedValue(true),
     };
-    notifications = { sendToUser: jest.fn().mockResolvedValue(undefined) };
+    notifications = {
+      recordIntent: jest.fn().mockResolvedValue('n1'),
+      dispatchPending: jest.fn().mockResolvedValue(undefined),
+    };
     outbox = { enqueue: jest.fn() };
     logger = { warn: jest.fn(), error: jest.fn() };
   });
@@ -109,16 +113,25 @@ describe('SynastryReplyJob', () => {
     expect(outbox.enqueue).not.toHaveBeenCalled();
     // The sealed narrative never rides in the SQS payload or the push body;
     // only the turn identifier is passed for in-app navigation.
-    expect(notifications.sendToUser).toHaveBeenCalledWith(
+    expect(notifications.recordIntent).toHaveBeenCalledWith(
+      em,
+      'u1',
       expect.objectContaining({
-        userId: 'u1',
-        type: NotificationType.SYNASTRY_ANSWERED,
-        args: { turnId: 't1' },
+        dedupKey: 'synastry-answered:t1',
+        dueAt: expect.any(Date),
+        payload: expect.objectContaining({
+          userId: 'u1',
+          type: NotificationType.SYNASTRY_ANSWERED,
+          data: {
+            action: { version: 1, type: 'synastry_letters', turnId: 't1' },
+          },
+        }),
       }),
     );
     expect(
-      JSON.stringify(notifications.sendToUser.mock.calls[0][0]),
+      JSON.stringify(notifications.recordIntent.mock.calls[0][2]),
     ).not.toContain('Hello world');
+    expect(notifications.dispatchPending).toHaveBeenCalledWith(['n1']);
   });
 
   it("sends personaId mapped from the user's interpretation style, mode/language unchanged", async () => {
@@ -377,7 +390,7 @@ describe('SynastryReplyJob', () => {
     const [, typeArg, payloadArg] = outbox.enqueue.mock.calls[0];
     expect(typeArg).toBe('synastry-reply-failed');
     expect(payloadArg).toEqual({ turnId: 't1', userId: 'u1' });
-    expect(notifications.sendToUser).not.toHaveBeenCalled();
+    expect(notifications.recordIntent).not.toHaveBeenCalled();
   });
 
   it('idempotent: a non-pending turn is skipped (no narrative, no notify, no refund)', async () => {
@@ -394,7 +407,7 @@ describe('SynastryReplyJob', () => {
     await build(em, vedic).handle({ turnId: 't1' });
 
     expect(vedic.compatibilityNarrative).not.toHaveBeenCalled();
-    expect(notifications.sendToUser).not.toHaveBeenCalled();
+    expect(notifications.recordIntent).not.toHaveBeenCalled();
     expect(wallet.refund).not.toHaveBeenCalled();
   });
 

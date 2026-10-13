@@ -15,6 +15,7 @@ describe('NotificationsController', () => {
     getUnreadCount: jest.fn(),
     listFeed: jest.fn(),
     markRead: jest.fn(),
+    getById: jest.fn(),
   };
   const notificationPreferenceService = {
     get: jest.fn(),
@@ -126,6 +127,23 @@ describe('NotificationsController', () => {
       await expect(controller.badge('user-1')).resolves.toBe(expected);
       expect(notificationService.getUnreadCount).toHaveBeenCalledWith('user-1');
     });
+  });
+
+  it('fetches one notification for the authenticated owner without marking read', async () => {
+    const expected = {
+      id: 'n1',
+      data: { action: { version: 1, type: 'letters' } },
+    };
+    notificationService.getById.mockResolvedValue(expected);
+    await expect(
+      controller.getById({ userId: 'user-1', language: 'vi' }, { id: 'n1' }),
+    ).resolves.toBe(expected);
+    expect(notificationService.getById).toHaveBeenCalledWith(
+      'user-1',
+      'n1',
+      'vi',
+    );
+    expect(notificationService.markRead).not.toHaveBeenCalled();
   });
 
   describe('PATCH /notifications/:id/read', () => {

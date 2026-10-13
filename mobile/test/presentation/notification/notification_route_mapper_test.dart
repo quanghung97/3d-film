@@ -4,16 +4,19 @@ import 'package:lifelight/domain/notification/entities/notification_entity.dart'
 import 'package:lifelight/presentation/notification/notification_route_mapper.dart';
 
 void main() {
-  test('routes an answered ask to its conversation when an id is sent', () {
-    final location = NotificationRouteMapper.locationFor(
-      _notification(
-        NotificationType.askAnswered,
-        data: const {NotificationRouteMapper.turnIdKey: 'turn-7'},
-      ),
-    );
+  test(
+    'routes an answered ask to Letters without opening its conversation',
+    () {
+      final location = NotificationRouteMapper.locationFor(
+        _notification(
+          NotificationType.askAnswered,
+          data: const {NotificationRouteMapper.turnIdKey: 'turn-7'},
+        ),
+      );
 
-    expect(location, '/conversations/turn-7');
-  });
+      expect(location, Routes.conversationList);
+    },
+  );
 
   test('routes a failed ask to the ask list', () {
     expect(
@@ -33,13 +36,13 @@ void main() {
     );
   });
 
-  test('has no destination for an answered ask missing its turn id', () {
+  test('routes a legacy answered ask to Letters without a turn id', () {
     // The backend strips `args` before serialising, so the id is absent today.
     expect(
       NotificationRouteMapper.locationFor(
         _notification(NotificationType.askAnswered),
       ),
-      isNull,
+      Routes.conversationList,
     );
   });
 
@@ -139,13 +142,13 @@ void main() {
       );
     });
 
-    test('routes a tapped ask push to its conversation via turnId', () {
+    test('routes a tapped ask push to Letters', () {
       expect(
         NotificationRouteMapper.locationForPushData(const {
           NotificationRouteMapper.typeKey: 'ask-answered',
           NotificationRouteMapper.turnIdKey: 'turn-7',
         }),
-        '/conversations/turn-7',
+        Routes.conversationList,
       );
     });
 
@@ -173,12 +176,18 @@ void main() {
     });
   });
 
-  group('engagement types have no destination screen yet', () {
+  test('routes a weekly tip to Home', () {
+    expect(
+      NotificationRouteMapper.locationFor(
+        _notification(NotificationType.vedicTip),
+      ),
+      Routes.home,
+    );
+  });
+
+  group('engagement destinations', () {
     test('a weekly tip and a career digest do not navigate', () {
-      for (final type in [
-        NotificationType.vedicTip,
-        NotificationType.careerUpdate,
-      ]) {
+      for (final type in [NotificationType.careerUpdate]) {
         expect(
           NotificationRouteMapper.locationFor(_notification(type)),
           isNull,

@@ -1,324 +1,352 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/data/notification/models/responses/notification_response.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/notification/entities/notification_entity.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn_page.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
-import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
+import 'package:lifelight/domain/notification/i_notification_repository.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
+import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
+import 'package:lifelight/presentation/notification/keys/notification_key.dart';
 import 'package:lifelight/presentation/notification/notification_navigation_service.dart';
-import 'package:lifelight/presentation/synastry/synastry_reading_screen.dart';
+
+import '../../support/fake_transit_api.dart';
 
 void main() {
-  testWidgets('a sealed synastry push opens the sealed envelope', (
+  testWidgets('legacy sealed Synastry notice focuses Letters without opening', (
     tester,
   ) async {
-    final repository = _Repository(
-      currentTurn: _turn(SynastryTurnStatus.answeredSealed),
-    );
-    final router = _router();
-    addTearDown(router.dispose);
-    await tester.pumpWidget(_app(router));
-    await tester.pumpAndSettle();
-
+    final repository = _Repository();
+    final router = await _pump(tester);
     final service = NotificationNavigationService(repository);
-    unawaited(
-      service.followPushData(tester.element(find.byKey(_homeKey)), {
-        'type': 'synastry-answered',
-        'turnId': 't1',
-        'notificationId': 'n1',
-      }),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(_sealedKey), findsOneWidget);
-    expect(repository.openedIds, isEmpty);
-  });
-
-  testWidgets('an opened synastry push opens the full reading', (tester) async {
-    final repository = _Repository(
-      currentTurn: _turn(SynastryTurnStatus.answeredOpened),
-      openedTurn: _turn(
-        SynastryTurnStatus.answeredOpened,
-        access: SynastryContentAccess.full,
-        resultText: 'full reading',
-      ),
-    );
-    final router = _router();
-    addTearDown(router.dispose);
-    await tester.pumpWidget(_app(router));
-    await tester.pumpAndSettle();
-
-    final service = NotificationNavigationService(repository);
-    unawaited(
-      service.followPushData(tester.element(find.byKey(_homeKey)), {
-        'type': 'synastry-answered',
-        'turnId': 't1',
-        'notificationId': 'n1',
-      }),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(_readingKey), findsOneWidget);
-    expect(repository.openedIds, ['t1']);
-  });
-
-  testWidgets('duplicate delivery does not stack the same synastry route', (
-    tester,
-  ) async {
-    final repository = _Repository(
-      currentTurn: _turn(SynastryTurnStatus.answeredSealed),
-    );
-    final router = _router();
-    addTearDown(router.dispose);
-    await tester.pumpWidget(_app(router));
-    await tester.pumpAndSettle();
-
-    final service = NotificationNavigationService(repository);
-    final context = tester.element(find.byKey(_homeKey));
-    const data = {
+    await service.followPushData(tester.element(find.byKey(_homeKey)), {
       'type': 'synastry-answered',
       'turnId': 't1',
-      'notificationId': 'n1',
-    };
-    unawaited(service.followPushData(context, data));
-    unawaited(service.followPushData(context, data));
+    });
     await tester.pumpAndSettle();
-
-    expect(find.byKey(_sealedKey), findsOneWidget);
-    expect(repository.getTurnCalls, 1);
+    expect(find.byKey(_lettersKey), findsOneWidget);
+    expect(router.state.uri.queryParameters['turnId'], 't1');
+    expect(repository.requestedIds, isEmpty);
   });
 
-  testWidgets('same turn from a push and in-app entry opens one destination', (
+  testWidgets('owned push uses the resource action and leaves letters unread', (
     tester,
   ) async {
     final repository = _Repository(
-      currentTurn: _turn(SynastryTurnStatus.answeredSealed),
-    );
-    final router = _router();
-    addTearDown(router.dispose);
-    await tester.pumpWidget(_app(router));
-    await tester.pumpAndSettle();
-
-    final service = NotificationNavigationService(repository);
-    final context = tester.element(find.byKey(_homeKey));
-    unawaited(
-      service.followPushData(context, const {
-        'type': 'synastry-answered',
-        'turnId': 't1',
-        'notificationId': 'n-push',
+      notification: _notice('ask-answered', {
+        'type': 'letters',
+        'conversationId': 'c1',
       }),
     );
-    unawaited(
-      service.followNotification(
-        context,
-        NotificationEntity(
-          id: 'n-feed',
-          type: NotificationType.synastryAnswered,
-          title: 'Synastry ready',
-          body: 'Open your reading',
-          createdAt: DateTime.utc(2026, 9, 25),
-          data: const {'turnId': 't1'},
-        ),
-      ),
+    final router = await _pump(tester);
+    await NotificationNavigationService(repository).followPushData(
+      tester.element(find.byKey(_homeKey)),
+      {'type': 'ask-answered', 'notificationId': 'n1', 'turnId': 'untrusted'},
     );
     await tester.pumpAndSettle();
-
-    expect(find.byKey(_sealedKey), findsOneWidget);
-    expect(repository.getTurnCalls, 1);
-    expect(router.routerDelegate.currentConfiguration.matches.length, 2);
-  }, timeout: const Timeout(Duration(seconds: 10)));
-
-  testWidgets('an in-app synastry notification uses the same status routing', (
-    tester,
-  ) async {
-    final repository = _Repository(
-      currentTurn: _turn(SynastryTurnStatus.answeredOpened),
-      openedTurn: _turn(
-        SynastryTurnStatus.answeredOpened,
-        access: SynastryContentAccess.full,
-        resultText: 'full reading',
-      ),
-    );
-    final router = _router();
-    addTearDown(router.dispose);
-    await tester.pumpWidget(_app(router));
-    await tester.pumpAndSettle();
-
-    final service = NotificationNavigationService(repository);
-    final context = tester.element(find.byKey(_homeKey));
-    unawaited(
-      service.followNotification(
-        context,
-        NotificationEntity(
-          id: 'n1',
-          type: NotificationType.synastryAnswered,
-          title: 'Synastry ready',
-          body: 'Open your reading',
-          createdAt: DateTime.utc(2026, 9, 25),
-          data: const {'turnId': 't1'},
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(_readingKey), findsOneWidget);
-    expect(repository.openedIds, ['t1']);
+    expect(find.byKey(_askKey), findsOneWidget);
+    expect(router.state.uri.path, Routes.conversationList);
+    expect(repository.requestedIds, ['n1']);
+    expect(repository.readIds, isEmpty);
   });
 
   testWidgets(
-    'a turn whose envelope was opened can be followed again from its notice',
+    'ownership failure stays put and retry resolves the same owned id',
     (tester) async {
-      final repository = _Repository(
-        currentTurn: _turn(SynastryTurnStatus.answeredSealed),
-      );
-      final router = _router();
-      addTearDown(router.dispose);
-      await tester.pumpWidget(_app(router));
-      await tester.pumpAndSettle();
-
+      final repository = _Repository()
+        ..failure = const AppFailure(AppFailureReason.resourceNotFound);
+      final router = await _pump(tester);
       final service = NotificationNavigationService(repository);
-      final notice = NotificationEntity(
-        id: 'n1',
-        type: NotificationType.synastryAnswered,
-        title: 'Synastry ready',
-        body: 'Open your reading',
-        createdAt: DateTime.utc(2026, 9, 25),
-        data: const {'turnId': 't1'},
-      );
       unawaited(
-        service.followNotification(
-          tester.element(find.byKey(_homeKey)),
-          notice,
-        ),
+        service.followPushData(tester.element(find.byKey(_homeKey)), {
+          'type': 'ask-answered',
+          'notificationId': 'n1',
+        }),
       );
       await tester.pumpAndSettle();
-      expect(find.byKey(_sealedKey), findsOneWidget);
-
-      // The envelope opens into the reading by replacing itself, as F-06
-      // does, and the reader then goes back home.
-      final opened = _turn(
-        SynastryTurnStatus.answeredOpened,
-        access: SynastryContentAccess.full,
-        resultText: 'full reading',
-      );
-      unawaited(
-        router.pushReplacement(
-          Routes.synastryReading,
-          extra: SynastryReadingArgs(turn: opened),
-        ),
-      );
-      await tester.pumpAndSettle();
-      router.pop();
-      await tester.pumpAndSettle();
-      expect(find.byKey(_homeKey), findsOneWidget);
-
+      expect(find.byKey(NotificationKey.actionError), findsOneWidget);
+      expect(find.byKey(_askKey), findsNothing);
       repository
-        ..currentTurn = opened
-        ..openedTurn = opened;
-      unawaited(
-        service.followNotification(
-          tester.element(find.byKey(_homeKey)),
-          notice,
-        ),
-      );
+        ..failure = null
+        ..notification = _notice('ask-answered', {'type': 'letters'});
+      await tester.tap(find.byKey(NotificationKey.actionRetry));
       await tester.pumpAndSettle();
-
-      expect(find.byKey(_readingKey), findsOneWidget);
+      expect(router.state.uri.path, Routes.conversationList);
+      expect(repository.requestedIds, ['n1', 'n1']);
     },
   );
+
+  testWidgets('duplicate delivery does not stack or fetch twice', (
+    tester,
+  ) async {
+    final pending = Completer<NotificationEntity>();
+    final repository = _Repository()..pending = pending;
+    final router = await _pump(tester);
+    final service = NotificationNavigationService(repository);
+    final context = tester.element(find.byKey(_homeKey));
+    const data = {'type': 'synastry-answered', 'notificationId': 'n1'};
+    unawaited(service.followPushData(context, data));
+    unawaited(service.followPushData(context, data));
+    pending.complete(
+      _notice('synastry-answered', {
+        'type': 'synastry_letters',
+        'turnId': 't1',
+      }),
+    );
+    await tester.pumpAndSettle();
+    expect(repository.requestedIds, ['n1']);
+    expect(find.byKey(_lettersKey), findsOneWidget);
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.byKey(_homeKey), findsOneWidget);
+  });
+
+  for (final snapshot in <Object?>[
+    null,
+    {'id': 'broken'},
+    {'planet': 'Unknown'},
+  ]) {
+    testWidgets(
+      'missing or malformed snapshot offers retry without opening another card: $snapshot',
+      (tester) async {
+        final repository = _Repository(
+          notification: _notice('upcoming-event', {
+            'type': 'transit_detail',
+            'transitSnapshot': snapshot,
+          }),
+        );
+        final router = await _pump(tester);
+        final navigation = NotificationNavigationService(repository);
+        unawaited(
+          navigation.followPushData(tester.element(find.byKey(_homeKey)), {
+            'notificationId': 'n1',
+            'type': 'upcoming-event',
+          }),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(NotificationKey.actionError), findsOneWidget);
+        expect(find.byKey(HomeKey.transitOrbitDetail), findsNothing);
+        expect(router.state.uri.path, Routes.home);
+        router.pop();
+        await tester.pumpAndSettle();
+      },
+    );
+  }
+
+  testWidgets('logout invalidates a resource lookup before it navigates', (
+    tester,
+  ) async {
+    final pending = Completer<NotificationEntity>();
+    final repository = _Repository()..pending = pending;
+    await _pump(tester);
+    final service = NotificationNavigationService(repository);
+    unawaited(
+      service.followPushData(tester.element(find.byKey(_homeKey)), {
+        'type': 'ask-answered',
+        'notificationId': 'n1',
+      }),
+    );
+    service.resetSession();
+    pending.complete(_notice('ask-answered', {'type': 'letters'}));
+    await tester.pumpAndSettle();
+    expect(find.byKey(_homeKey), findsOneWidget);
+    expect(find.byKey(_askKey), findsNothing);
+  });
+
+  for (final locale in ['en', 'vi']) {
+    for (final mode in AstrologyMode.values) {
+      final question = locale == 'vi'
+          ? 'Tôi nên chuẩn bị gì cho giai đoạn Mộc Tinh?'
+          : 'How can I prepare for my Jupiter period?';
+      testWidgets(
+        '$locale ${mode.name} Dasha opens an editable prepared draft',
+        (tester) async {
+          final repository = _Repository();
+          final router = await _pump(tester, locale: locale, mode: mode);
+          final notification = _notice('dasha-upcoming', {
+            'type': 'ask_prefill',
+            'question': question,
+            'mode': mode.wireValue,
+          });
+          await NotificationNavigationService(repository).followNotification(
+            tester.element(find.byKey(_homeKey)),
+            notification,
+          );
+          await tester.pumpAndSettle();
+          expect(find.byKey(_draftKey), findsOneWidget);
+          expect(
+            (router.state.extra! as ConversationDraftArgs).question,
+            question,
+          );
+          expect((router.state.extra! as ConversationDraftArgs).mode, mode);
+          expect(repository.readIds, isEmpty);
+          expect(repository.requestedIds, isEmpty);
+        },
+      );
+
+      testWidgets(
+        '$locale ${mode.name} snapshot detail keeps its dates and suggested Ask',
+        (tester) async {
+          final repository = _Repository();
+          final router = await _pump(tester, locale: locale, mode: mode);
+          final card = FakeTransitApi.upcomingCardJson()
+            ..['chatQuestions'] = [question]
+            ..['narrativeWindow'] = {
+              'startAtUtc': '2026-12-02T00:00:00Z',
+              'startAtLocal': '2026-12-02T07:00:00+07:00',
+              'endAtUtc': '2026-12-09T00:00:00Z',
+              'endAtLocal': '2026-12-09T07:00:00+07:00',
+              'precision': 'computed-transition',
+              'role': 'transition',
+            };
+          final notice = _notice('upcoming-event', {
+            'type': 'transit_detail',
+            'mode': mode.wireValue,
+            'transitSnapshot': card,
+          });
+          final service = NotificationNavigationService(repository);
+          await service.followNotification(
+            tester.element(find.byKey(_homeKey)),
+            notice,
+          );
+          await tester.pumpAndSettle();
+          expect(find.byKey(HomeKey.transitOrbitDetail), findsOneWidget);
+          expect(
+            tester
+                .widget<Text>(find.byKey(HomeKey.transitOrbitDetailDays))
+                .data,
+            contains('2'),
+          );
+          final suggestion = find.byKey(
+            HomeKey.transitOrbitDetailSuggestion(question),
+          );
+          await tester.ensureVisible(suggestion);
+          await tester.tap(suggestion);
+          await tester.pumpAndSettle();
+          expect(find.byKey(_draftKey), findsOneWidget);
+          final args = router.state.extra! as ConversationDraftArgs;
+          expect(args.question, question);
+          expect(args.mode, mode);
+          expect(args.transit?.eventId, 'card-saturn');
+          expect(args.transit?.occursAt, DateTime.utc(2026, 12, 2).toLocal());
+          expect(args.transit?.exitAt, DateTime.utc(2026, 12, 9).toLocal());
+          expect(repository.requestedIds, isEmpty);
+        },
+      );
+    }
+  }
+
+  testWidgets('unknown action versions and types safely do nothing', (
+    tester,
+  ) async {
+    await _pump(tester);
+    final context = tester.element(find.byKey(_homeKey));
+    final service = NotificationNavigationService(_Repository());
+    for (final action in [
+      {'version': 2, 'type': 'letters'},
+      {'type': 'future_action'},
+    ]) {
+      await service.followNotification(
+        context,
+        _notice('ask-answered', action),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(_homeKey), findsOneWidget);
+      expect(find.byKey(_askKey), findsNothing);
+    }
+  });
 }
 
+NotificationEntity _notice(String type, Map<String, dynamic> action) =>
+    NotificationResponse.fromJson({
+      'id': 'n1',
+      'type': type,
+      'title': 'Prepared notice',
+      'body': 'Controlled fixture',
+      'created_at': '2026-10-13T00:00:00Z',
+      'data': {
+        'action': {'version': 1, ...action},
+      },
+    }).toEntity();
+
 const _homeKey = ValueKey<String>('test.home');
-const _sealedKey = ValueKey<String>('test.synastry.sealed');
-const _readingKey = ValueKey<String>('test.synastry.reading');
+const _askKey = ValueKey<String>('test.ask');
+const _lettersKey = ValueKey<String>('test.synastry.letters');
+const _draftKey = ValueKey<String>('test.draft');
 
-GoRouter _router() => GoRouter(
-  initialLocation: Routes.home,
-  routes: [
-    GoRoute(
-      path: Routes.home,
-      builder: (_, _) => const Scaffold(key: _homeKey),
+Future<GoRouter> _pump(
+  WidgetTester tester, {
+  String locale = 'en',
+  AstrologyMode mode = AstrologyMode.vedic,
+}) async {
+  tester.view
+    ..physicalSize = const Size(430, 932)
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final router = GoRouter(
+    initialLocation: Routes.home,
+    routes: [
+      GoRoute(
+        path: Routes.home,
+        builder: (_, _) => const Scaffold(key: _homeKey),
+      ),
+      GoRoute(
+        path: Routes.conversationList,
+        builder: (_, _) => const Scaffold(key: _askKey),
+      ),
+      GoRoute(
+        path: Routes.synastryLetters,
+        builder: (_, _) => const Scaffold(key: _lettersKey),
+      ),
+      GoRoute(
+        path: Routes.conversationDetail,
+        builder: (_, _) => const Scaffold(key: _draftKey),
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    ScreenUtilPlusInit(
+      designSize: const Size(390, 844),
+      builder: (_, _) => MaterialApp.router(
+        theme: mode == AstrologyMode.vedic ? AppTheme.vedic : AppTheme.western,
+        locale: Locale(locale),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
     ),
-    GoRoute(path: Routes.synastryLetters, builder: (_, _) => const Scaffold()),
-    GoRoute(
-      path: Routes.synastryResult,
-      builder: (_, _) => const Scaffold(key: _sealedKey),
-    ),
-    GoRoute(
-      path: Routes.synastryReading,
-      builder: (_, _) => const Scaffold(key: _readingKey),
-    ),
-  ],
-);
+  );
+  await tester.pumpAndSettle();
+  return router;
+}
 
-Widget _app(GoRouter router) => MaterialApp.router(routerConfig: router);
-
-SynastryTurn _turn(
-  SynastryTurnStatus status, {
-  SynastryContentAccess? access,
-  String? resultText,
-}) => SynastryTurn(
-  id: 't1',
-  profileId: 'p1',
-  relationshipIntent: SynastryRelationshipIntent.love,
-  astrologyMode: AstrologyMode.western,
-  dashaWindowPreset: SynastryWindowPreset.threeYears,
-  status: status,
-  createdAt: DateTime.utc(2026, 9, 25),
-  contentAccess: access,
-  resultText: resultText,
-);
-
-final class _Repository implements ISynastryRepository {
-  _Repository({required this.currentTurn, this.openedTurn});
-
-  SynastryTurn currentTurn;
-  SynastryTurn? openedTurn;
-  final openedIds = <String>[];
-  int getTurnCalls = 0;
-
+final class _Repository implements INotificationRepository {
+  _Repository({this.notification});
+  NotificationEntity? notification;
+  Completer<NotificationEntity>? pending;
+  Exception? failure;
+  final requestedIds = <String>[];
+  final readIds = <String>[];
   @override
-  Future<SynastryTurn> getTurn(String turnId) async {
-    getTurnCalls++;
-    return currentTurn;
+  Future<NotificationEntity> getNotification(String notificationId) async {
+    requestedIds.add(notificationId);
+    if (failure case final error?) throw error;
+    if (pending case final completer?) return completer.future;
+    return notification!;
   }
 
   @override
-  Future<SynastryTurn> openTurn(String turnId) async {
-    openedIds.add(turnId);
-    return openedTurn ?? currentTurn;
-  }
-
+  Future<void> markRead(String notificationId) async =>
+      readIds.add(notificationId);
   @override
-  Future<List<SynastryProfile>> getProfiles() => throw UnimplementedError();
-
-  @override
-  Future<SynastryProfile> createProfile(CreateSynastryProfile input) =>
-      throw UnimplementedError();
-
-  @override
-  Future<SynastryWallet> getWallet() => throw UnimplementedError();
-
-  @override
-  Future<SynastryTurnPage> getTurns({int page = 1, int limit = 20}) =>
-      throw UnimplementedError();
-
-  @override
-  Future<SynastryTurn> submitTurn({
-    required String profileId,
-    required SynastryRelationshipIntent relationshipIntent,
-    AstrologyMode astrologyMode = AstrologyMode.western,
-    SynastryWindowPreset windowPreset = SynastryWindowPreset.threeYears,
-  }) => throw UnimplementedError();
-
-  @override
-  Stream<SynastryStreamEvent> streamTurn(String turnId, {int after = 0}) =>
-      const Stream.empty();
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }

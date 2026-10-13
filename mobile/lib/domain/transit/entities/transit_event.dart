@@ -3,6 +3,7 @@ import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import 'package:lifelight/domain/transit/entities/transit_why.dart';
 import 'package:lifelight/domain/transit/entities/upcoming_transit_timing.dart';
+import 'package:lifelight/domain/transit/entities/transit_narrative_window.dart';
 
 part 'transit_event.freezed.dart';
 
@@ -72,6 +73,9 @@ abstract class TransitEvent with _$TransitEvent {
     /// When the event occurs, converted from the wire's UTC timestamp to the
     /// device-local time used for display.
     required DateTime occursAt,
+
+    /// The reading's optional period; its start drives display/context dates.
+    TransitNarrativeWindow? narrativeWindow,
 
     /// Upcoming-card timing relative to the partner's query anchor; older
     /// cards and the panchanga feed default to future.

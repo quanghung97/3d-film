@@ -68,6 +68,11 @@ _UpcomingTransitCardResponse _$UpcomingTransitCardResponseFromJson(
       : UpcomingTransitWhyResponse.fromJson(
           json['why'] as Map<String, dynamic>,
         ),
+  narrativeWindow: json['narrativeWindow'] == null
+      ? null
+      : TransitNarrativeWindowResponse.fromJson(
+          json['narrativeWindow'] as Map<String, dynamic>,
+        ),
 );
 
 Map<String, dynamic> _$UpcomingTransitCardResponseToJson(
@@ -85,6 +90,7 @@ Map<String, dynamic> _$UpcomingTransitCardResponseToJson(
   'planet': const UpcomingTransitPlanetConverter().toJson(instance.planet),
   'sign': _$ZodiacSignEnumMap[instance.sign]!,
   'why': instance.why,
+  'narrativeWindow': instance.narrativeWindow,
 };
 
 const _$TransitEventTypeEnumMap = {

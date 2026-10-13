@@ -23,4 +23,6 @@ export enum NotificationType {
   VEDIC_TIP = 'vedic-tip',
   /** N-CAREER-01 — weekly career/finance transit digest. */
   CAREER_UPDATE = 'career-update',
+  DASHA_UPCOMING = 'dasha-upcoming',
+  UPCOMING_EVENT = 'upcoming-event',
 }

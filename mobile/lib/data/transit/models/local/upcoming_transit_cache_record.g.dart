@@ -31,6 +31,11 @@ _CachedUpcomingTransit _$CachedUpcomingTransitFromJson(
   sign: $enumDecode(_$ZodiacSignEnumMap, json['sign']),
   nakshatra: json['nakshatra'] as String,
   occursAt: DateTime.parse(json['occursAt'] as String),
+  narrativeWindow: json['narrativeWindow'] == null
+      ? null
+      : TransitNarrativeWindowResponse.fromJson(
+          json['narrativeWindow'] as Map<String, dynamic>,
+        ),
   timing:
       $enumDecodeNullable(
         _$UpcomingTransitTimingEnumMap,
@@ -71,6 +76,7 @@ Map<String, dynamic> _$CachedUpcomingTransitToJson(
   'sign': _$ZodiacSignEnumMap[instance.sign]!,
   'nakshatra': instance.nakshatra,
   'occursAt': instance.occursAt.toIso8601String(),
+  'narrativeWindow': instance.narrativeWindow,
   'timing': _$UpcomingTransitTimingEnumMap[instance.timing]!,
   'title': instance.title,
   'description': instance.description,

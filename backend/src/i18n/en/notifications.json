@@ -8,16 +8,16 @@
     "body": "Time for your daily practice."
   },
   "ask-answered": {
-    "title": "Your Ask Answer",
-    "body": "Your advisor has answered your question."
+    "title": "✉️ A note from your advisor",
+    "body": "Your answer is ready in Letters. Tap to see your conversations."
   },
   "ask-failed": {
     "title": "Your Ask Couldn't Be Answered",
     "body": "We couldn't generate an answer for \"{{preview}}\" this time. Your daily Ask quota has been returned."
   },
   "synastry-answered": {
-    "title": "Your Synastry Reading",
-    "body": "Your compatibility reading is ready. Open your letter to see it."
+    "title": "✉️ Your Synastry letter is ready",
+    "body": "A new compatibility letter is waiting in Letters."
   },
   "synastry-failed": {
     "title": "Your Synastry Reading Couldn't Be Generated",
@@ -28,11 +28,23 @@
     "body": "A reading written just for you is waiting. Open it now."
   },
   "pro-upsell": {
-    "title": "Unlock the Full Reading",
-    "body": "Go deeper into your chart with Pro. See what's included."
+    "title": "Discover more with LifeLight Pro",
+    "body": "Explore your full reading with Pro for $4.99/month. Tap to see what is included."
   },
   "career-update": {
     "title": "Your Career & Finance Outlook",
     "body": "There's a new movement worth reading in your career and finance chart."
+  },
+  "vedic-tip": {
+    "title": "🔭 Did you know?",
+    "body": "🔭 Did you know: {tip}"
+  },
+  "dasha-upcoming": {
+    "title": "A new {tier} is approaching",
+    "body": "Your {planet} period begins in 3 days. Tap to explore this new chapter."
+  },
+  "upcoming-event": {
+    "title": "{eventTitle} is coming tomorrow",
+    "body": "Explore what this transit may mean for you. Tap to read more."
   }
 }

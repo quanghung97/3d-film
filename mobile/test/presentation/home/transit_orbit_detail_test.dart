@@ -5,12 +5,12 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/keys/app_button_key.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
+import 'package:lifelight/domain/transit/entities/transit_narrative_window.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
@@ -67,7 +67,10 @@ void main() {
             .data,
         moon.description,
       );
-      expect(_text(tester, AppButtonKey.label), 'Ask about this transit');
+      expect(
+        _text(tester, HomeKey.transitOrbitDetailAskTitle),
+        'Ask about this transit',
+      );
       expect(
         _assetName(tester, HomeKey.transitOrbitDetailPlanet('moon')),
         Assets.images.transitOrbit.planetMoon.path,
@@ -203,7 +206,7 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('puts the countdown on the date row, at its right edge', (
+    testWidgets('puts the countdown below the date and before the reading', (
       tester,
     ) async {
       await _pumpDetail(tester, moon, now: DateTime(2026, 3, 7));
@@ -214,10 +217,41 @@ void main() {
       );
       final title = tester.getRect(find.byKey(HomeKey.transitOrbitDetailTitle));
 
-      expect(countdown.center.dy, closeTo(chip.center.dy, 1));
-      expect(countdown.right, closeTo(title.right, 1));
-      expect(countdown.left, greaterThan(chip.right));
+      expect(countdown.top, greaterThan(chip.bottom));
+      expect(countdown.bottom, lessThan(title.top));
+      expect(countdown.left, closeTo(title.left, 1));
     });
+
+    for (final end in <DateTime?>[DateTime.utc(2026, 3, 17), null]) {
+      testWidgets(
+        'narrative window ${end == null ? 'point' : 'range'} drives date and countdown',
+        (tester) async {
+          await _pumpDetail(
+            tester,
+            moon.copyWith(
+              occursAt: DateTime(2026, 3, 15),
+              entryAt: DateTime(2026, 3),
+              exitAt: DateTime(2026, 3, 30),
+              narrativeWindow: TransitNarrativeWindow(
+                startAtUtc: DateTime.utc(2026, 3, 15),
+                endAtUtc: end,
+                precision: 'projected-snapshot',
+                role: 'background',
+              ),
+            ),
+            now: DateTime(2026, 3, 7),
+          );
+          expect(
+            _text(tester, HomeKey.transitOrbitDetailDays),
+            end == null ? '15' : '15–17',
+          );
+          expect(
+            _text(tester, HomeKey.transitOrbitDetailCountdown),
+            'Active next 8 days',
+          );
+        },
+      );
+    }
 
     for (final (name, entryAt, exactAt, exitAt, expected) in [
       (
@@ -333,7 +367,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('scrolls a long reading above the pinned Ask button', (
+    testWidgets('scrolls a long reading to its suggested Ask question', (
       tester,
     ) async {
       final long = TransitEvent(
@@ -345,44 +379,42 @@ void main() {
         occursAt: moon.occursAt,
         title: moon.title,
         description: List.filled(80, 'Khi Sao Hỏa tiến vào Sư Tử.').join(' '),
+        chatQuestions: const ['How can I prepare?'],
       );
       await _pumpDetail(tester, long, now: DateTime(2026, 3, 7));
 
-      final askTop = tester.getTopLeft(
-        find.byKey(HomeKey.transitOrbitDetailAsk),
+      final suggestion = find.byKey(
+        HomeKey.transitOrbitDetailSuggestion('How can I prepare?'),
       );
-      await tester.drag(
-        find.byKey(HomeKey.transitOrbitDetailScrollable),
-        const Offset(0, -2000),
-      );
+      await tester.ensureVisible(suggestion);
       await tester.pumpAndSettle();
-
-      expect(
-        tester.getTopLeft(find.byKey(HomeKey.transitOrbitDetailAsk)),
-        askTop,
-      );
+      expect(suggestion.hitTestable(), findsOne);
       expect(
         tester
             .getBottomLeft(find.byKey(HomeKey.transitOrbitDetailDescription))
             .dy,
-        lessThanOrEqualTo(askTop.dy),
+        lessThanOrEqualTo(tester.getTopLeft(suggestion).dy),
       );
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('reports Ask about this transit taps', (tester) async {
-      var asked = 0;
+    testWidgets('reports the selected suggested Ask question', (tester) async {
+      final asked = <String>[];
       await _pumpDetail(
         tester,
-        moon,
+        moon.copyWith(chatQuestions: ['How can I prepare?']),
         now: DateTime(2026, 3, 7),
-        onAsk: (_) => asked++,
+        onAsk: asked.add,
       );
 
-      await tester.tap(find.byKey(HomeKey.transitOrbitDetailAsk));
+      final suggestion = find.byKey(
+        HomeKey.transitOrbitDetailSuggestion('How can I prepare?'),
+      );
+      await tester.ensureVisible(suggestion);
+      await tester.tap(suggestion);
       await tester.pump();
 
-      expect(asked, 1);
+      expect(asked, ['How can I prepare?']);
     });
 
     testWidgets('localizes its labels', (tester) async {
@@ -399,7 +431,10 @@ void main() {
         _text(tester, HomeKey.transitOrbitDetailCountdown),
         'Hiệu lực sau 5 ngày',
       );
-      expect(_text(tester, AppButtonKey.label), 'Hỏi về vận trình này');
+      expect(
+        _text(tester, HomeKey.transitOrbitDetailAskTitle),
+        'Hỏi về vận trình này',
+      );
     });
 
     testWidgets('draws the transit planet in the corner', (tester) async {

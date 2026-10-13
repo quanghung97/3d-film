@@ -791,7 +791,7 @@ describe('UsersService.updateTimezone', () => {
     expect(em.nativeUpdate).toHaveBeenCalledWith(
       User,
       { id: USER_ID, deletionState: 'active' },
-      { timezone: 'Asia/Ho_Chi_Minh' },
+      { timezone: 'Asia/Ho_Chi_Minh', updatedAt: expect.any(Date) },
     );
     expect(persisted.timezone).toBe('Asia/Ho_Chi_Minh');
     expect(result).toMatchObject({
