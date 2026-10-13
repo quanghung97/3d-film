@@ -208,6 +208,7 @@ class _PersonalizedSectionState extends State<_PersonalizedSection> {
           previous.user?.mode != current.user?.mode,
       listener: (context, _) => _show(),
       child: BlocBuilder<CalendarMuhurtaCubit, CalendarMuhurtaState>(
+        buildWhen: (p, c) => p != c,
         builder: (context, state) {
           if (state.selectedFailure case final failure?) {
             return _MuhurtaMessage(

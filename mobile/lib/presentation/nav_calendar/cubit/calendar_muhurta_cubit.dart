@@ -166,16 +166,13 @@ class CalendarMuhurtaCubit extends Cubit<CalendarMuhurtaState> {
     }
     if (isClosed || generation != _generation) return;
     _inFlight.remove(purpose);
+    // Lucky before bad luck, then by time of day.
     final orderedWindows = windows == null
         ? null
-        : [
-            ...windows.where(
-              (window) => window.polarity == CalendarWindowPolarity.lucky,
-            ),
-            ...windows.where(
-              (window) => window.polarity == CalendarWindowPolarity.badLuck,
-            ),
-          ];
+        : ([...windows]..sort((a, b) {
+            final byLuck = a.polarity.index.compareTo(b.polarity.index);
+            return byLuck != 0 ? byLuck : a.start.compareTo(b.start);
+          }));
     emit(
       orderedWindows != null
           ? state.copyWith(
