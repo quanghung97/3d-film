@@ -48,6 +48,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeTransitOrbitLabel => 'Dòng thời gian vận trình';
 
   @override
+  String get homeTransitOrbitToday => 'Hôm nay';
+
+  @override
   String get homeTransitOrbitTimingPast => 'Đã xảy ra';
 
   @override
@@ -997,6 +1000,41 @@ class AppLocalizationsVi extends AppLocalizations {
   String chartCycleTitle(String planet, String level) {
     return '$planet $level';
   }
+
+  @override
+  String chartCycleRemainingDuration(String duration) {
+    return 'Còn $duration';
+  }
+
+  @override
+  String chartCycleStartsInDuration(String duration) {
+    return 'Bắt đầu sau $duration';
+  }
+
+  @override
+  String chartCycleYears(int count) {
+    return '$count năm';
+  }
+
+  @override
+  String chartCycleMonths(int count) {
+    return '$count tháng';
+  }
+
+  @override
+  String chartCycleDays(int count) {
+    return '$count ngày';
+  }
+
+  @override
+  String get chartCycleAskPriest => 'Hỏi The Priest';
+
+  @override
+  String get chartCycleAskPriestDescription =>
+      'Đặt câu hỏi về chu kỳ này và nhận lời giải đáp từ The Priest.';
+
+  @override
+  String get chartCycleAskPriestQuestion => 'Chu kỳ này có ý nghĩa gì với tôi?';
 
   @override
   String chartCycleRemainingDays(int count) {

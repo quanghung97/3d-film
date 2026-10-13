@@ -79,6 +79,36 @@ extension DateTimeX on DateTime {
     return dayNumber(this) - dayNumber(now);
   }
 
+  /// Calendar years, months and days from this date to [end], by date only.
+  ///
+  /// Whole years first, then months, then leftover days. A month step that
+  /// lands past the target month's end clamps to its last day. Zeros when
+  /// [end] is not after this date.
+  ({int years, int months, int days}) calendarSpanUntil(DateTime end) {
+    // UTC dates, so a daylight-saving shift cannot shorten a day.
+    final start = DateTime.utc(year, month, day);
+    final target = DateTime.utc(end.year, end.month, end.day);
+    if (!target.isAfter(start)) return (years: 0, months: 0, days: 0);
+
+    DateTime plusMonths(int count) {
+      final index = start.month - 1 + count;
+      final y = start.year + index ~/ 12;
+      final m = index % 12 + 1;
+      final lastDay = DateTime.utc(y, m + 1, 0).day;
+      return DateTime.utc(y, m, start.day < lastDay ? start.day : lastDay);
+    }
+
+    var months = (target.year - start.year) * 12 + target.month - start.month;
+    while (plusMonths(months).isAfter(target)) {
+      months--;
+    }
+    return (
+      years: months ~/ 12,
+      months: months % 12,
+      days: target.difference(plusMonths(months)).inDays,
+    );
+  }
+
   // Format with pattern date format
   String toStringWithPattern({
     required Locale locale,

@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
+import 'package:lifelight/gen/assets.gen.dart';
 
 import '../test/visual/life_cycles_capture_app.dart';
 import '../test/support/chart_life_period_fixtures.dart';
@@ -20,6 +22,18 @@ void main() {
     (tester) async {
       await tester.pumpWidget(const LifeCyclesCaptureApp());
       await tester.pumpAndSettle();
+      final context = tester.element(find.byKey(ChartKey.cyclesSection));
+      await tester.runAsync(
+        () => Future.wait([
+          for (final asset in Assets.images.transitOrbit.values)
+            precacheImage(asset.provider(), context),
+          precacheImage(
+            Assets.images.conversationComposeEmpty.provider(),
+            context,
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
       final timestamp = DateTime.now()
           .toIso8601String()
           .replaceAll(RegExp('[^0-9]'), '')
@@ -31,6 +45,29 @@ void main() {
       }
 
       expect(find.byKey(ChartKey.cycleSummary), findsOneWidget);
+      expect(find.byKey(ChartKey.cycleAskPriest), findsOneWidget);
+      expect(find.byKey(ChartKey.cyclePriestArt), findsOneWidget);
+      expect(
+        tester.getSize(find.byKey(ChartKey.cyclePriestArt)).width,
+        closeTo(160.w, 0.5),
+      );
+      expect(
+        tester.widget<Icon>(find.byKey(ChartKey.cyclePriestChevron)).size,
+        closeTo(22.r, 0.5),
+      );
+      expect(
+        tester.getSize(find.byKey(ChartKey.cyclePriestArt)).height,
+        greaterThanOrEqualTo(
+          tester.getSize(find.byKey(ChartKey.cyclePriestCrop)).height * 2.5,
+        ),
+      );
+      expect(
+        tester.getTopLeft(find.byKey(ChartKey.cyclePriestTitle)).dx,
+        closeTo(
+          tester.getTopLeft(find.byKey(ChartKey.cyclePriestCrop)).dx,
+          0.5,
+        ),
+      );
       expect(
         tester.getCenter(find.byKey(ChartKey.cycleTab('maha'))).dx,
         lessThan(tester.getCenter(find.byKey(ChartKey.cycleTab('antar'))).dx),
@@ -104,6 +141,12 @@ void main() {
         await tester.pump(const Duration(milliseconds: 50));
       }
       expect(find.byKey(ChartKey.cyclesLoading), findsOneWidget);
+      expect(find.byKey(ChartKey.cycleSkeletonTimeline), findsOneWidget);
+      expect(find.byKey(ChartKey.cycleSkeletonSummary), findsOneWidget);
+      expect(
+        tester.getSize(find.byKey(ChartKey.cycleSkeletonArt)),
+        Size.square(68.r),
+      );
       await capture('chart-life-cycles', 'minor-loading');
       gate.complete();
       await tester.pumpAndSettle();

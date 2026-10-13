@@ -166,9 +166,21 @@ class CalendarMuhurtaCubit extends Cubit<CalendarMuhurtaState> {
     }
     if (isClosed || generation != _generation) return;
     _inFlight.remove(purpose);
+    final orderedWindows = windows == null
+        ? null
+        : [
+            ...windows.where(
+              (window) => window.polarity == CalendarWindowPolarity.lucky,
+            ),
+            ...windows.where(
+              (window) => window.polarity == CalendarWindowPolarity.badLuck,
+            ),
+          ];
     emit(
-      windows != null
-          ? state.copyWith(windows: {...state.windows, purpose: windows})
+      orderedWindows != null
+          ? state.copyWith(
+              windows: {...state.windows, purpose: orderedWindows},
+            )
           : state.copyWith(failures: {...state.failures, purpose: failure!}),
     );
   }

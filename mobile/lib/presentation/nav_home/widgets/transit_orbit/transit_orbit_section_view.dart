@@ -18,6 +18,7 @@ import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_or
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_layout.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_link.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_planet_art.dart';
+import 'package:lifelight_markdown/lifelight_markdown.dart';
 
 /// One section's text on the orbit, drawn for its offset [offset] from the
 /// focus (see [TransitOrbitLayout]).
@@ -110,7 +111,10 @@ class TransitOrbitSectionView extends StatelessWidget {
             child: SizedBox(
               width: contentWidth * scale,
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment:
+                    section.timing == UpcomingTransitTiming.ongoing
+                    ? CrossAxisAlignment.center
+                    : CrossAxisAlignment.start,
                 children: [
                   Flexible(
                     child: Hero(
@@ -120,6 +124,7 @@ class TransitOrbitSectionView extends StatelessWidget {
                         event: section,
                         monthKey: HomeKey.transitOrbitSectionMonth(section.id),
                         daysKey: HomeKey.transitOrbitSectionDays(section.id),
+                        showTodayForOngoing: true,
                       ),
                     ),
                   ),
@@ -206,7 +211,7 @@ class _DateSpace extends StatelessWidget {
     maintainState: true,
     maintainAnimation: true,
     maintainSize: true,
-    child: TransitOrbitDateLabel(event: section),
+    child: TransitOrbitDateLabel(event: section, showTodayForOngoing: true),
   );
 }
 
@@ -234,6 +239,9 @@ class _FocusedLayout extends StatelessWidget {
     final body = context.textTheme.body;
     final textColors = context.appColors.text.base;
     final description = section.description;
+    final descriptionStyle = body.text4Normal140.copyWith(
+      color: textColors.whiteSecondary,
+    );
     final onViewDetail = this.onViewDetail;
     final onAsk = this.onAsk;
 
@@ -259,16 +267,18 @@ class _FocusedLayout extends StatelessWidget {
                 _OrbitHero(
                   tag: TransitOrbitHero.description(section.id),
                   enabled: keyed,
-                  child: Text(
+                  child: LifelightMarkdown(
                     description,
                     key: keyed
                         ? HomeKey.transitOrbitSectionDescription(section.id)
                         : null,
+                    style: descriptionStyle,
+                    styleSheet: _orbitDescriptionStyleSheet(
+                      context,
+                      descriptionStyle,
+                    ),
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
-                    style: body.text4Normal140.copyWith(
-                      color: textColors.whiteSecondary,
-                    ),
                   ),
                 ),
                 SizedBox(height: 8.r),
@@ -339,6 +349,9 @@ class _NeighbourLayout extends StatelessWidget {
     final body = context.textTheme.body;
     final textColors = context.appColors.text.base;
     final description = section.description;
+    final descriptionStyle = body.text5Normal140.copyWith(
+      color: textColors.whiteSecondary,
+    );
     final title = _OrbitTitle(
       section: section,
       keyed: keyed,
@@ -379,16 +392,18 @@ class _NeighbourLayout extends StatelessWidget {
                   _OrbitHero(
                     tag: TransitOrbitHero.description(section.id),
                     enabled: keyed,
-                    child: Text(
+                    child: LifelightMarkdown(
                       description,
                       key: keyed
                           ? HomeKey.transitOrbitSectionDescription(section.id)
                           : null,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: body.text5Normal140.copyWith(
-                        color: textColors.whiteSecondary,
+                      style: descriptionStyle,
+                      styleSheet: _orbitDescriptionStyleSheet(
+                        context,
+                        descriptionStyle,
                       ),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],
@@ -399,6 +414,46 @@ class _NeighbourLayout extends StatelessWidget {
       ],
     );
   }
+}
+
+LifelightMarkdownStyleSheet _orbitDescriptionStyleSheet(
+  BuildContext context,
+  TextStyle body,
+) {
+  final colors = context.appColors;
+  return LifelightMarkdownStyleSheet(
+    blockSpacing: 0,
+    strongStyle: body.bold,
+    emphasisStyle: body.italic,
+    heading: HeadingStyle(textStyle: body.semibold, showDivider: false),
+    blockQuote: BlockQuoteStyle(
+      barColor: colors.border.secondary,
+      barWidth: 2.r,
+      padding: EdgeInsets.only(left: AppSpacing.sm),
+      margin: EdgeInsets.zero,
+      textStyle: body.italic,
+    ),
+    list: ListStyle(
+      bulletColor: body.color,
+      markerTextStyle: body,
+      indent: AppSpacing.lg,
+      gapAfterMarker: AppSpacing.sm,
+    ),
+    table: TableStyle(
+      borderColor: colors.border.secondary,
+      headerBackground: colors.surface.assistantBubble,
+      headerTextStyle: body.semibold,
+    ),
+    inlineCode: InlineCodeStyle(
+      color: body.color,
+      backgroundColor: colors.surface.assistantBubble,
+      borderColor: colors.border.secondary,
+    ),
+    link: LinkStyle(
+      color: colors.text.base.white,
+      decoration: TextDecoration.underline,
+    ),
+  );
 }
 
 class _OrbitTitle extends StatelessWidget {

@@ -49,6 +49,10 @@
   "@homeTransitOrbitLabel": {
     "description": "Accessibility label for the Home transit orbit; swiping up or down moves between transits"
   },
+  "homeTransitOrbitToday": "Today",
+  "@homeTransitOrbitToday": {
+    "description": "Date label shown for an ongoing transit in the Home orbit"
+  },
   "homeTransitOrbitTimingPast": "Past",
   "@homeTransitOrbitTimingPast": {
     "description": "Badge beside the date or upper-item title on the transit orbit when its entity timing is just_happened"
@@ -1352,6 +1356,22 @@
   "chartCycleLevelUnavailable": "No data is available for this cycle level.",
   "chartCycleTitle": "{planet} {level}",
   "@chartCycleTitle": {"placeholders": {"planet": {"type": "String"}, "level": {"type": "String"}}},
+  "chartCycleRemainingDuration": "{duration} remaining",
+  "@chartCycleRemainingDuration": {"description": "Calendar duration for the selected cycle; omit zero units.", "placeholders": {"duration": {"type": "String"}}},
+  "chartCycleStartsInDuration": "Starts in {duration}",
+  "@chartCycleStartsInDuration": {"description": "Calendar duration for the selected cycle; omit zero units.", "placeholders": {"duration": {"type": "String"}}},
+  "chartCycleYears": "{count, plural, =1{1 year} other{{count} years}}",
+  "@chartCycleYears": {"placeholders": {"count": {"type": "int"}}},
+  "chartCycleMonths": "{count, plural, =1{1 month} other{{count} months}}",
+  "@chartCycleMonths": {"placeholders": {"count": {"type": "int"}}},
+  "chartCycleDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@chartCycleDays": {"placeholders": {"count": {"type": "int"}}},
+  "chartCycleAskPriest": "Ask The Priest",
+  "@chartCycleAskPriest": {"description": "Life-cycle card action and editable chat draft copy."},
+  "chartCycleAskPriestDescription": "Ask about this life cycle and receive guidance from The Priest.",
+  "@chartCycleAskPriestDescription": {"description": "Life-cycle card action and editable chat draft copy."},
+  "chartCycleAskPriestQuestion": "What does this life cycle mean for me?",
+  "@chartCycleAskPriestQuestion": {"description": "Life-cycle card action and editable chat draft copy."},
   "chartCycleRemainingDays": "{count, plural, =1{1 day remaining} other{{count} days remaining}}",
   "@chartCycleRemainingDays": {"placeholders": {"count": {"type": "int"}}},
   "chartCycleStartsInDays": "{count, plural, =1{Starts in 1 day} other{Starts in {count} days}}",

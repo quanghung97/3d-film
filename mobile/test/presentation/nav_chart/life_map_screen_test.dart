@@ -43,9 +43,15 @@ void main() {
     expect(find.byKey(ChartKey.lifeMapPlanetsTab), findsOneWidget);
     expect(find.byKey(ChartKey.lifeMapScroll), findsOneWidget);
     expect(
-      tester.widget(find.byKey(ChartKey.lifeMapTabs)),
-      isA<AppSegmentedTabs>(),
+      tester
+          .widget<AppSegmentedTabs>(find.byKey(ChartKey.lifeMapTabs))
+          .isTransparent,
+      isFalse,
     );
+    final gap =
+        tester.getTopLeft(find.byKey(ChartKey.lifeMapScroll)).dy -
+        tester.getBottomLeft(find.byKey(ChartKey.lifeMapTabs)).dy;
+    expect(gap, greaterThanOrEqualTo(24));
   });
 
   testWidgets('each Life Map tab restores its own scroll position', (

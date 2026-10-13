@@ -63,9 +63,7 @@ void main() {
     expect(find.byKey(SynastryKey.submit), findsNothing);
   });
 
-  testWidgets('tapping a saved partner sends their reading and opens pending', (
-    tester,
-  ) async {
+  testWidgets('returning from a reading keeps Add available', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -90,7 +88,17 @@ void main() {
     expect(repository.lastIntent, SynastryRelationshipIntent.love);
 
     bloc.add(const SynastryWorkflowEvent.submissionHandled());
-    await tester.pump();
+    await tester.pumpAndSettle();
+    expect(find.byKey(SynastryKey.screen), findsOneWidget);
+    await tester.drag(find.byKey(SynastryKey.screen), const Offset(0, 600));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(SynastryKey.addProfile), findsOneWidget);
+    expect(find.byKey(SynastryKey.partnerChart), findsNothing);
+    await tester.tap(find.byKey(SynastryKey.addProfile));
+    await tester.pumpAndSettle();
+    expect(find.byKey(SynastryKey.profileSheet), findsOneWidget);
+    expect(repository.submitCount, 1);
   });
 
   testWidgets('a locked saved profile cannot be opened', (tester) async {

@@ -58,7 +58,7 @@ class TransitDetailChartConnection extends StatelessWidget {
                   ),
                   style: factStyle,
                   styleSheet: LifelightMarkdownStyleSheet(
-                    strongStyle: factStyle.semibold,
+                    strongStyle: factStyle.bold,
                   ),
                 ),
             ],

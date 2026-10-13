@@ -14,6 +14,7 @@ import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_trans
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_backdrop.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_scope.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_planet_art.dart';
+import 'package:lifelight_markdown/lifelight_markdown.dart';
 
 void main() {
   final sun = _section('sun-1', AstrologyPlanet.sun, DateTime(2026, 9, 20));
@@ -62,7 +63,11 @@ void main() {
     expect(find.byKey(HomeKey.transitOrbit), findsOneWidget);
     expect(_text(tester, HomeKey.transitOrbitSectionTitle('moon-1')), 'moon-1');
     expect(
-      _text(tester, HomeKey.transitOrbitSectionDescription('moon-1')),
+      tester
+          .widget<LifelightMarkdown>(
+            find.byKey(HomeKey.transitOrbitSectionDescription('moon-1')),
+          )
+          .data,
       'moon-1 reading',
     );
     expect(find.byKey(HomeKey.transitOrbitViewDetail('moon-1')), findsOne);
@@ -200,6 +205,9 @@ void main() {
           expect(badge.left, greaterThan(anchor.right));
           expect(badge.top, lessThan(anchor.bottom));
           expect(badge.bottom, greaterThan(anchor.top));
+          if (section.timing == UpcomingTransitTiming.ongoing) {
+            expect(badge.center.dy, closeTo(anchor.center.dy, 0.5));
+          }
           if (index != 0) {
             final title = tester.getRect(
               find.byKey(HomeKey.transitOrbitSectionTitle(section.id)),
@@ -456,10 +464,15 @@ void main() {
     expect(asked, ['moon-1']);
   });
 
-  testWidgets('localizes the links and the month', (tester) async {
+  testWidgets('localizes the links and ongoing date label', (tester) async {
     await _pump(
       tester,
-      sections: sections,
+      sections: [
+        sun,
+        moon.copyWith(timing: UpcomingTransitTiming.ongoing),
+        mars,
+        venus,
+      ],
       initialIndex: 1,
       locale: const Locale('vi'),
     );
@@ -474,7 +487,7 @@ void main() {
     );
     expect(
       _text(tester, HomeKey.transitOrbitSectionMonth('moon-1')),
-      'Tháng 10',
+      'Hôm nay',
     );
   });
 

@@ -234,7 +234,8 @@ class SynastryScreen extends StatelessWidget {
                   const SynastryOverviewHeader(),
                   SizedBox(height: AppSpacing.xl),
                   SynastryChartPair(
-                    partner: _selectedProfile(state),
+                    // Saved partners open from the list; this slot keeps Add.
+                    partner: null,
                     onAddPartner: () => _addProfile(context, wallet: wallet),
                   ),
                   SizedBox(height: AppSpacing.xl),

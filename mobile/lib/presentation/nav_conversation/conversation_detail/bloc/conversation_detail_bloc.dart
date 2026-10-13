@@ -13,6 +13,10 @@ import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
+<<<<<<< HEAD
+=======
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
+>>>>>>> 3fc48db2 (feat: update chart life system)
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
@@ -467,7 +471,7 @@ class ConversationDetailBloc
                 clientMessageId: clientMessageId,
                 message: message,
                 language: _languageManager.languageCode,
-                mode: _draftMode ?? AstrologyMode.western,
+                mode: _draftMode ?? user?.astrologyMode ?? AstrologyMode.western,
                 readingVoice:
                     user?.readingVoice ?? ReadingVoiceEnum.beginnerFriendly,
                 readingLength: user?.readingLength ?? ReadingDepthEnum.brief,

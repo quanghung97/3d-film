@@ -164,6 +164,12 @@ abstract class AppLocalizations {
   /// **'Transit timeline'**
   String get homeTransitOrbitLabel;
 
+  /// Date label shown for an ongoing transit in the Home orbit
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get homeTransitOrbitToday;
+
   /// Badge beside the date or upper-item title on the transit orbit when its entity timing is just_happened
   ///
   /// In en, this message translates to:
@@ -1413,6 +1419,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{planet} {level}'**
   String chartCycleTitle(String planet, String level);
+
+  /// Calendar duration for the selected cycle; omit zero units.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} remaining'**
+  String chartCycleRemainingDuration(String duration);
+
+  /// Calendar duration for the selected cycle; omit zero units.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts in {duration}'**
+  String chartCycleStartsInDuration(String duration);
+
+  /// No description provided for @chartCycleYears.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 year} other{{count} years}}'**
+  String chartCycleYears(int count);
+
+  /// No description provided for @chartCycleMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month} other{{count} months}}'**
+  String chartCycleMonths(int count);
+
+  /// No description provided for @chartCycleDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String chartCycleDays(int count);
+
+  /// Life-cycle card action and editable chat draft copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask The Priest'**
+  String get chartCycleAskPriest;
+
+  /// Life-cycle card action and editable chat draft copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about this life cycle and receive guidance from The Priest.'**
+  String get chartCycleAskPriestDescription;
+
+  /// Life-cycle card action and editable chat draft copy.
+  ///
+  /// In en, this message translates to:
+  /// **'What does this life cycle mean for me?'**
+  String get chartCycleAskPriestQuestion;
 
   /// No description provided for @chartCycleRemainingDays.
   ///

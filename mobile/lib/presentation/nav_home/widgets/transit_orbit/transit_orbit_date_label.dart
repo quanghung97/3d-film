@@ -3,11 +3,12 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
+import 'package:lifelight/domain/transit/entities/upcoming_transit_timing.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 
-/// Two-line date: the month over the day (`Mar 12`: Lora 400/16 at
-/// 128% in `tx-base-white-secondary`, then Lora 600/20 at 128% in
-/// `tx-base-white`).
+/// The orbit's ongoing item can show a localized "Today" label; otherwise
+/// this is the two-line month over day date (`Mar 12`).
 ///
 /// Shared by the orbit and the transit detail, whose date chip draws the
 /// same label, so it flies between the two. The detail can show the card's
@@ -17,6 +18,7 @@ class TransitOrbitDateLabel extends StatelessWidget {
     required this.event,
     this.monthKey,
     this.daysKey,
+    this.showTodayForOngoing = false,
     this.showWindow = false,
     super.key,
   });
@@ -24,6 +26,7 @@ class TransitOrbitDateLabel extends StatelessWidget {
   final TransitEvent event;
   final Key? monthKey;
   final Key? daysKey;
+  final bool showTodayForOngoing;
   final bool showWindow;
 
   /// Figma lays the label out 48px tall, so the day line sits this much
@@ -34,6 +37,29 @@ class TransitOrbitDateLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final body = context.textTheme.body;
     final textColors = context.appColors.text.base;
+    if (showTodayForOngoing &&
+        !showWindow &&
+        event.timing == UpcomingTransitTiming.ongoing) {
+      return MergeSemantics(
+        child: SizedBox(
+          key: daysKey,
+          height: 48.r,
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              AppLocalizations.of(context)!.homeTransitOrbitToday,
+              key: monthKey,
+              maxLines: 1,
+              softWrap: false,
+              style: body.text3Intrinsic.semibold.copyWith(
+                color: textColors.white,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     final occursAt = showWindow
         ? event.narrativeWindow == null
               ? event.entryAt ?? event.occursAt

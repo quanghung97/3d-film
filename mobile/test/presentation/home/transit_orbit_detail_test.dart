@@ -108,7 +108,7 @@ void main() {
         expect(style, isNotNull);
         expect(style!.heading!.showDivider, isFalse);
         expect(style.heading!.levelTextStyles![2]!.fontWeight, FontWeight.w600);
-        expect(style.strongStyle!.fontWeight, FontWeight.w600);
+        expect(style.strongStyle!.fontWeight, FontWeight.bold);
         expect(style.list!.bulletColor, colors.text.base.whiteSecondary);
         expect(style.table!.headerBackground, colors.surface.assistantBubble);
         expect(style.table!.borderColor, colors.border.secondary);

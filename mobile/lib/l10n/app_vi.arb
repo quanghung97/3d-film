@@ -200,6 +200,10 @@
   "@homeTransitOrbitLabel": {
     "description": "Nhãn trợ năng cho quỹ đạo vận trình ở Trang chủ; vuốt lên hoặc xuống để chuyển giữa các vận trình"
   },
+  "homeTransitOrbitToday": "Hôm nay",
+  "@homeTransitOrbitToday": {
+    "description": "Nhãn ngày hiển thị cho vận trình đang diễn ra trên quỹ đạo ở Trang chủ"
+  },
   "homeTransitOrbitTimingPast": "Đã xảy ra",
   "@homeTransitOrbitTimingPast": {
     "description": "Nhãn cạnh thời gian hoặc tiêu đề item phía trên của vận trình có trạng thái just_happened"
@@ -1190,6 +1194,22 @@
   "chartCycleLevelUnavailable": "Chưa có dữ liệu cho cấp vận này.",
   "chartCycleTitle": "{planet} {level}",
   "@chartCycleTitle": {"placeholders": {"planet": {"type": "String"}, "level": {"type": "String"}}},
+  "chartCycleRemainingDuration": "Còn {duration}",
+  "@chartCycleRemainingDuration": {"description": "Calendar duration for the selected cycle; omit zero units.", "placeholders": {"duration": {"type": "String"}}},
+  "chartCycleStartsInDuration": "Bắt đầu sau {duration}",
+  "@chartCycleStartsInDuration": {"description": "Calendar duration for the selected cycle; omit zero units.", "placeholders": {"duration": {"type": "String"}}},
+  "chartCycleYears": "{count} năm",
+  "@chartCycleYears": {"placeholders": {"count": {"type": "int"}}},
+  "chartCycleMonths": "{count} tháng",
+  "@chartCycleMonths": {"placeholders": {"count": {"type": "int"}}},
+  "chartCycleDays": "{count} ngày",
+  "@chartCycleDays": {"placeholders": {"count": {"type": "int"}}},
+  "chartCycleAskPriest": "Hỏi The Priest",
+  "@chartCycleAskPriest": {"description": "Life-cycle card action and editable chat draft copy."},
+  "chartCycleAskPriestDescription": "Đặt câu hỏi về chu kỳ này và nhận lời giải đáp từ The Priest.",
+  "@chartCycleAskPriestDescription": {"description": "Life-cycle card action and editable chat draft copy."},
+  "chartCycleAskPriestQuestion": "Chu kỳ này có ý nghĩa gì với tôi?",
+  "@chartCycleAskPriestQuestion": {"description": "Life-cycle card action and editable chat draft copy."},
   "chartCycleRemainingDays": "Còn {count} ngày",
   "@chartCycleRemainingDays": {"placeholders": {"count": {"type": "int"}}},
   "chartCycleStartsInDays": "Bắt đầu sau {count} ngày",

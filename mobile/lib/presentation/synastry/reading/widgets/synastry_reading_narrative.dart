@@ -166,7 +166,7 @@ class SynastryReadingNarrative extends StatelessWidget {
         EdgeInsets.only(top: top, bottom: AppSpacing.xs);
 
     return LifelightMarkdownStyleSheet(
-      strongStyle: body.copyWith(fontWeight: FontWeight.w600),
+      strongStyle: body.bold,
       emphasisStyle: body.copyWith(fontStyle: FontStyle.italic),
       heading: HeadingStyle(
         showDivider: false,

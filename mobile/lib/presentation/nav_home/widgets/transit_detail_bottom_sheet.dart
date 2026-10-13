@@ -74,9 +74,7 @@ class TransitDetailBottomSheet extends StatelessWidget {
                 style: descriptionStyle,
                 styleSheet: LifelightMarkdownStyleSheet(
                   blockSpacing: AppSpacing.md,
-                  strongStyle: body.text4Intrinsic.semibold.copyWith(
-                    color: colors.text.darkBlue.primary,
-                  ),
+                  strongStyle: descriptionStyle.bold,
                   emphasisStyle: descriptionStyle.copyWith(
                     fontStyle: FontStyle.italic,
                   ),

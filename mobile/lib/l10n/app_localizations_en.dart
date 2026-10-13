@@ -48,6 +48,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTransitOrbitLabel => 'Transit timeline';
 
   @override
+  String get homeTransitOrbitToday => 'Today';
+
+  @override
   String get homeTransitOrbitTimingPast => 'Past';
 
   @override
@@ -1007,6 +1010,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String chartCycleTitle(String planet, String level) {
     return '$planet $level';
   }
+
+  @override
+  String chartCycleRemainingDuration(String duration) {
+    return '$duration remaining';
+  }
+
+  @override
+  String chartCycleStartsInDuration(String duration) {
+    return 'Starts in $duration';
+  }
+
+  @override
+  String chartCycleYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years',
+      one: '1 year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chartCycleMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chartCycleDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chartCycleAskPriest => 'Ask The Priest';
+
+  @override
+  String get chartCycleAskPriestDescription =>
+      'Ask about this life cycle and receive guidance from The Priest.';
+
+  @override
+  String get chartCycleAskPriestQuestion =>
+      'What does this life cycle mean for me?';
 
   @override
   String chartCycleRemainingDays(int count) {

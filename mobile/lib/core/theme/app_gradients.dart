@@ -25,6 +25,19 @@ abstract final class AppGradients {
     colors: [Color(0xFFEFE1BB), Color(0xFFEDD4AE)],
   );
 
+  /// Gold-to-white accent for life-cycle borders and progress.
+  static const lifeCycleGoldWhite = LinearGradient(
+    colors: [Color(0xFFE0B177), Color(0xFFFFF7E0)],
+  );
+
+  /// Life-cycle card fill: CSS 0deg, #363636 at 7.49% to #161616.
+  static const lifeCycleBackground = LinearGradient(
+    begin: Alignment.bottomCenter,
+    end: Alignment.topCenter,
+    colors: [Color(0xFF363636), Color(0xFF161616)],
+    stops: [0.0749, 1.0],
+  );
+
   /// Life-map / rectification CTA card fill.
   static const ctaCardBackground = LinearGradient(
     colors: [Color(0xFF101524), Color(0xFF1A2540)],

@@ -123,4 +123,103 @@ void main() {
       );
     });
   });
+
+  group('calendarSpanUntil', () {
+    ({int years, int months, int days}) span(int y, int m, int d, DateTime e) =>
+        DateTime(y, m, d).calendarSpanUntil(e);
+
+    test('ignores time of day and is zero on the same day', () {
+      final start = DateTime(2026, 3, 12, 23, 59);
+      expect(start.calendarSpanUntil(DateTime(2026, 3, 12, 0, 1)), (
+        years: 0,
+        months: 0,
+        days: 0,
+      ));
+      expect(start.calendarSpanUntil(DateTime(2026, 3, 13, 0, 1)), (
+        years: 0,
+        months: 0,
+        days: 1,
+      ));
+    });
+
+    test('counts partial months as leftover days', () {
+      expect(span(2026, 3, 12, DateTime(2026, 4, 11)), (
+        years: 0,
+        months: 0,
+        days: 30,
+      ));
+      expect(span(2026, 3, 12, DateTime(2026, 5, 20)), (
+        years: 0,
+        months: 2,
+        days: 8,
+      ));
+    });
+
+    test('clamps the day to the target month end', () {
+      expect(span(2026, 1, 31, DateTime(2026, 2, 28)), (
+        years: 0,
+        months: 1,
+        days: 0,
+      ));
+    });
+
+    test('handles leap years', () {
+      expect(span(2024, 2, 29, DateTime(2025, 2, 28)), (
+        years: 1,
+        months: 0,
+        days: 0,
+      ));
+      expect(span(2024, 2, 28, DateTime(2024, 3)), (
+        years: 0,
+        months: 0,
+        days: 2,
+      ));
+    });
+
+    test('anchors months on the original start day across leap years', () {
+      expect(span(2024, 2, 29, DateTime(2028, 2, 28)), (
+        years: 3,
+        months: 11,
+        days: 30,
+      ));
+      expect(span(2024, 2, 29, DateTime(2028, 2, 29)), (
+        years: 4,
+        months: 0,
+        days: 0,
+      ));
+    });
+
+    test('splits years, months and days', () {
+      expect(span(2026, 6, 15, DateTime(2030)), (
+        years: 3,
+        months: 6,
+        days: 17,
+      ));
+    });
+
+    test('returns zeros when the end is before the start', () {
+      expect(span(2026, 6, 15, DateTime(2026, 6, 14)), (
+        years: 0,
+        months: 0,
+        days: 0,
+      ));
+    });
+
+    test('is not shifted by daylight saving or UTC inputs', () {
+      expect(
+        DateTime.utc(
+          2026,
+          3,
+          7,
+          23,
+        ).calendarSpanUntil(DateTime.utc(2026, 3, 9, 1)),
+        (years: 0, months: 0, days: 2),
+      );
+      expect(span(2026, 3, 1, DateTime(2026, 4)), (
+        years: 0,
+        months: 1,
+        days: 0,
+      ));
+    });
+  });
 }

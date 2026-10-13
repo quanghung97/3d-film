@@ -81,7 +81,6 @@ class _LifeMapScreenState extends State<LifeMapScreen> {
           ),
           AppSegmentedTabs(
             key: ChartKey.lifeMapTabs,
-            isTransparent: true,
             items: [
               AppSegmentedTabItem(
                 label: l10n.chartLifeMapHousesTab,
@@ -97,7 +96,7 @@ class _LifeMapScreenState extends State<LifeMapScreen> {
             selectedIndex: _selectedTab,
             onChanged: (index) => setState(() => _selectedTab = index),
           ),
-          SizedBox(height: AppSpacing.md),
+          SizedBox(height: AppSpacing.xl),
           Expanded(
             child: KeyedSubtree(
               key: PageStorageKey('life-map-tab-$_selectedTab'),

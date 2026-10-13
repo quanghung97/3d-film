@@ -587,6 +587,7 @@ void main() {
             isNewUser: false,
             hasCompletedOnboarding: true,
             language: 'en',
+            mode: AstrologyMode.vedic,
             readingVoice: ReadingVoiceEnum.warmFriend,
             readingLength: ReadingDepthEnum.deep,
           ),
@@ -610,7 +611,7 @@ void main() {
         await _settle();
 
         final input = repository.createdInputs.single;
-        expect(input.mode, AstrologyMode.western);
+        expect(input.mode, AstrologyMode.vedic);
         expect(input.readingVoice, ReadingVoiceEnum.warmFriend);
         expect(input.readingLength, ReadingDepthEnum.deep);
       },

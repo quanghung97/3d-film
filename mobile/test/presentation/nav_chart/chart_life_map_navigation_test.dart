@@ -7,6 +7,9 @@ import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
+import '../../support/chart_life_period_fixtures.dart';
 import 'package:lifelight/domain/auth/entities/access_mode.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation.dart';
@@ -29,7 +32,13 @@ void main() {
   testWidgets(
     'Chart opens Life Map, switches to planets, and returns to cycles',
     (tester) async {
-      final repository = FakeLifeMapChartRepository();
+      final repository = FakeLifeMapChartRepository(
+        chart: WesternPartnerChartResult(
+          lifePeriods: sampleLifePeriods(),
+          houses: const [WesternPartnerChartHouse(house: 1)],
+        ),
+      )..minorPeriods = manyLifePeriods(9);
+      ConversationDraftArgs? draft;
       final readers = <LifeMapChartBloc>[];
       final notifier = ValueNotifier(InterpretationDomain.summary);
       final auth = TestAuthBloc(
@@ -77,6 +86,13 @@ void main() {
             ),
           ),
           GoRoute(
+            path: Routes.conversationDraft,
+            builder: (_, state) {
+              draft = state.extra! as ConversationDraftArgs;
+              return const Scaffold();
+            },
+          ),
+          GoRoute(
             path: Routes.lifeMap,
             builder: (_, _) => BlocProvider(
               create: (_) =>
@@ -103,6 +119,25 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byKey(ChartKey.cyclesSection), findsOneWidget);
+      await tester.dragUntilVisible(
+        find.byKey(ChartKey.cycleAskPriest),
+        find.byKey(ChartKey.screen),
+        const Offset(0, -200),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ChartKey.cycleAskPriest));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, Routes.conversationDraft);
+      expect(
+        draft!.transit,
+        isNull,
+        reason: 'life cycles must not pretend to be a transit',
+      );
+      expect(draft!.quote, contains('Tiểu tiểu vận'));
+      expect(draft!.quote, contains('2020'));
+      expect(draft!.question, isNotEmpty);
+      router.pop();
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(ChartKey.lifeMapAction));
       await tester.pumpAndSettle();
       expect(router.state.uri.path, Routes.lifeMap);

@@ -11,6 +11,7 @@ import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
 import 'package:lifelight/common/widgets/app_segmented_tabs.dart';
 import 'package:lifelight/presentation/nav_chart/widgets/life_cycles/chart_life_cycle_summary.dart';
+import 'package:lifelight/presentation/nav_chart/widgets/life_cycles/chart_life_cycles_skeleton.dart';
 import 'package:lifelight/presentation/nav_chart/widgets/life_cycles/chart_life_cycle_timeline.dart';
 import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 
@@ -117,11 +118,7 @@ class _ChartLifeCyclesViewState extends State<ChartLifeCyclesView> {
         );
       }
       if (state.isBusy) {
-        return SizedBox(
-          key: ChartKey.cyclesLoading,
-          height: 160.h,
-          child: const Center(child: CircularProgressIndicator.adaptive()),
-        );
+        return const ChartLifeCyclesSkeleton(key: ChartKey.cyclesLoading);
       }
       return _Status(message: l10n.chartCyclesUnavailable);
     }
@@ -151,7 +148,6 @@ class _ChartLifeCyclesViewState extends State<ChartLifeCyclesView> {
       children: [
         AppSegmentedTabs(
           key: ChartKey.cyclesTabs,
-          isTransparent: true,
           itemPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
           items: [
             for (final tier in _tiers)
@@ -174,11 +170,7 @@ class _ChartLifeCyclesViewState extends State<ChartLifeCyclesView> {
         if (_tier == TransitDashaTier.praty &&
             parent != null &&
             (minorStatus == null || minorStatus == AppBlocStatus.loading))
-          SizedBox(
-            key: ChartKey.cyclesLoading,
-            height: 160.h,
-            child: const Center(child: CircularProgressIndicator.adaptive()),
-          )
+          const ChartLifeCyclesSkeleton(key: ChartKey.cyclesLoading)
         else if (_tier == TransitDashaTier.praty &&
             minorStatus == AppBlocStatus.failure)
           _Status(

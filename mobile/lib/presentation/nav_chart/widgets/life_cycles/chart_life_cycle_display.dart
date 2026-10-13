@@ -17,6 +17,24 @@ extension ChartLifeCycleDisplay on ChartLifePeriod {
     l10n.chartCycleLevel(mode.wireValue, tier.wireValue),
   );
 
+  /// Calendar countdown, omitting zero units without approximating month lengths.
+  String countdown(AppLocalizations l10n, DateTime now) {
+    final phase = phaseAt(now);
+    if (phase == ChartLifePeriodPhase.past) return l10n.chartCycleEnded;
+    final span = now.calendarSpanUntil(
+      phase == ChartLifePeriodPhase.current ? end : start,
+    );
+    final duration = [
+      if (span.years > 0) l10n.chartCycleYears(span.years),
+      if (span.months > 0) l10n.chartCycleMonths(span.months),
+      if (span.days > 0 || (span.years == 0 && span.months == 0))
+        l10n.chartCycleDays(span.days),
+    ].join(' ');
+    return phase == ChartLifePeriodPhase.current
+        ? l10n.chartCycleRemainingDuration(duration)
+        : l10n.chartCycleStartsInDuration(duration);
+  }
+
   /// Compact year span shown under a timeline item.
   String yearsLabel() =>
       start.year == end.year ? '${start.year}' : '${start.year}–${end.year}';

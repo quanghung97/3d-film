@@ -255,7 +255,7 @@ void main() {
     await tester.pump();
   });
 
-  testWidgets('sealed profile response opens the envelope route', (
+  testWidgets('returning from a sealed reading keeps Their chart ready to Add', (
     tester,
   ) async {
     final repository = _Repository();
@@ -296,6 +296,7 @@ void main() {
       ScreenUtilPlusInit(
         designSize: const Size(390, 844),
         builder: (_, _) => MaterialApp.router(
+          debugShowCheckedModeBanner: false,
           theme: AppTheme.western,
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -315,6 +316,34 @@ void main() {
     expect(find.byKey(SynastryKey.sealedScreen), findsOneWidget);
     expect(find.byKey(SynastryKey.pendingScreen), findsNothing);
     expect(repository.submitCount, 1);
+
+    router.pop();
+    await tester.pumpAndSettle();
+    await tester.drag(find.byKey(SynastryKey.screen), const Offset(0, 600));
+    await tester.pumpAndSettle();
+    expect(find.byKey(SynastryKey.partnerChart), findsNothing);
+    expect(find.byKey(SynastryKey.addProfile), findsOneWidget);
+    expect(
+      tester.widget<InkWell>(find.byKey(SynastryKey.addProfile)).onTap,
+      isNotNull,
+    );
+    if (const bool.fromEnvironment('CAPTURE_SYNASTRY_ADD_UI')) {
+      final viewport = MediaQuery.sizeOf(
+        tester.element(find.byKey(SynastryKey.screen)),
+      );
+      final timestamp = DateTime.now()
+          .toUtc()
+          .add(const Duration(hours: 7))
+          .toIso8601String()
+          .substring(0, 19)
+          .replaceAll('-', '')
+          .replaceAll(':', '')
+          .replaceAll('T', '-');
+      await binding.takeScreenshot(
+        'synastry-overview--after-reading-return-add--'
+        '${viewport.width.round()}x${viewport.height.round()}--en--western--$timestamp',
+      );
+    }
 
     workflow.add(const SynastryWorkflowEvent.submissionHandled());
     await tester.pump();

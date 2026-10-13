@@ -65,6 +65,26 @@ abstract final class ChartKey {
   static const cyclesTabs = ValueKey<String>('chart.cycles.tabs');
   static const lifeMapTabs = ValueKey<String>('chart.lifeMap.tabs');
   static const cyclesLoading = ValueKey<String>('chart.cycles.loading');
+  static const cycleSkeletonTimeline = ValueKey<String>(
+    'chart.cycles.skeletonTimeline',
+  );
+  static const cycleSkeletonSummary = ValueKey<String>(
+    'chart.cycles.skeletonSummary',
+  );
+  static const cycleSkeletonArt = ValueKey<String>('chart.cycles.skeletonArt');
+  static const cycleSummarySurface = ValueKey<String>(
+    'chart.cycles.summarySurface',
+  );
+  static const cycleProgressFill = ValueKey<String>(
+    'chart.cycles.progressFill',
+  );
+  static const cycleAskPriest = ValueKey<String>('chart.cycles.askPriest');
+  static const cyclePriestArt = ValueKey<String>('chart.cycles.priestArt');
+  static const cyclePriestCrop = ValueKey<String>('chart.cycles.priestCrop');
+  static const cyclePriestTitle = ValueKey<String>('chart.cycles.priestTitle');
+  static const cyclePriestChevron = ValueKey<String>(
+    'chart.cycles.priestChevron',
+  );
   static const cyclesStatus = ValueKey<String>('chart.cycles.status');
   static const cyclesRetry = ValueKey<String>('chart.cycles.retry');
   static const cyclesTimeline = ValueKey<String>('chart.cycles.timeline');
@@ -86,6 +106,9 @@ abstract final class ChartKey {
   static ValueKey<String> cycleJoinRight(String id) =>
       ValueKey<String>('chart.cycles.joinRight.$id');
   static const cycleSummary = ValueKey<String>('chart.cycles.summary');
+  static const cycleSummaryHeader = ValueKey<String>(
+    'chart.cycles.summaryHeader',
+  );
   static const cycleSummaryTitle = ValueKey<String>(
     'chart.cycles.summaryTitle',
   );

@@ -191,6 +191,7 @@ class _AssistantBubbleContent extends StatelessWidget {
     return LifelightMarkdownStyleSheet(
       blockSpacing: AppSpacing.xs,
       strongStyle: strong,
+      emphasisStyle: body.copyWith(fontStyle: FontStyle.italic),
       heading: HeadingStyle(
         showDivider: false,
         levelTextStyles: {
@@ -225,6 +226,7 @@ class _AssistantBubbleContent extends StatelessWidget {
         headerTextStyle: strong,
       ),
       hr: HrStyle(color: colors.border.strong.withValues(alpha: 0.3)),
+      link: LinkStyle(color: textColor, decoration: TextDecoration.underline),
     );
   }
 }

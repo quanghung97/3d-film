@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/common/widgets/app_segmented_tabs.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
@@ -69,6 +70,109 @@ void main() {
     },
   );
 
+  testWidgets(
+    'cycle summary uses gradient border, dark fill and a Priest action',
+    (tester) async {
+      _viewport(tester);
+      await tester.pumpWidget(_harness(_repo(_western())));
+      await tester.pump();
+      await tester.tap(find.byKey(ChartKey.cycleTab('antar')));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<AppSegmentedTabs>(find.byKey(ChartKey.cyclesTabs))
+            .isTransparent,
+        isFalse,
+      );
+      final border =
+          tester
+                  .widget<Container>(find.byKey(ChartKey.cycleSummary))
+                  .decoration!
+              as BoxDecoration;
+      expect(border.gradient, isA<LinearGradient>());
+      final fill =
+          tester
+                  .widget<Container>(find.byKey(ChartKey.cycleSummarySurface))
+                  .decoration!
+              as BoxDecoration;
+      final background = fill.gradient! as LinearGradient;
+      expect(background.begin, Alignment.bottomCenter);
+      expect(background.end, Alignment.topCenter);
+      expect(background.colors, const [Color(0xFF363636), Color(0xFF161616)]);
+      expect(background.stops, const [0.0749, 1.0]);
+      expect(background, AppGradients.lifeCycleBackground);
+      final progress =
+          tester
+                  .widget<Container>(find.byKey(ChartKey.cycleProgressFill))
+                  .decoration!
+              as BoxDecoration;
+      expect(progress.gradient, isA<LinearGradient>());
+      expect(find.byKey(ChartKey.cycleAskPriest), findsOneWidget);
+      expect(find.byKey(ChartKey.cyclePriestArt), findsOneWidget);
+      final crop = tester.getRect(find.byKey(ChartKey.cyclePriestCrop));
+      final art = tester.getRect(find.byKey(ChartKey.cyclePriestArt));
+      expect(
+        crop.top -
+            tester.getBottomLeft(find.byKey(ChartKey.cycleSummaryHeader)).dy,
+        closeTo(8, 0.5),
+      );
+      expect(art.height, greaterThanOrEqualTo(crop.height * 2.5));
+      expect(art.center.dx, greaterThan(crop.center.dx));
+      expect(art.right, closeTo(crop.right, 0.5));
+      expect(art.top, lessThanOrEqualTo(crop.top));
+      expect(find.byKey(ChartKey.cyclePriestTitle), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byKey(ChartKey.cyclePriestTitle)).dx,
+        closeTo(crop.left, 0.5),
+        reason:
+            'the Priest copy shares the card inset without its own line or padding',
+      );
+    },
+  );
+
+  for (final size in [const Size(320, 640), const Size(430, 932)]) {
+    testWidgets('Priest dimensions adapt with ScreenUtil at ${size.width}', (
+      tester,
+    ) async {
+      _viewport(tester, size: size);
+      await tester.pumpWidget(_harness(_repo(_western())));
+      await tester.pump();
+      await tester.tap(find.byKey(ChartKey.cycleTab('antar')));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getSize(find.byKey(ChartKey.cyclePriestArt)).width,
+        closeTo(160.w, 0.5),
+      );
+      expect(
+        tester.widget<Icon>(find.byKey(ChartKey.cyclePriestChevron)).size,
+        closeTo(22.r, 0.5),
+      );
+      expect(
+        tester.getSize(find.byKey(ChartKey.cyclePriestCrop)).height,
+        greaterThanOrEqualTo(80.h),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('shimmer dimensions adapt with ScreenUtil at ${size.width}', (
+      tester,
+    ) async {
+      _viewport(tester, size: size);
+      final gate = Completer<void>();
+      final repository = _repo(_western())..pendingMinorLoad = gate.future;
+      await tester.pumpWidget(_harness(repository));
+      await tester.pump();
+      await tester.pump();
+      expect(
+        tester.getSize(find.byKey(ChartKey.cycleSkeletonArt)),
+        Size.square(68.r),
+      );
+      expect(tester.takeException(), isNull);
+      gate.complete();
+      await tester.pumpAndSettle();
+    });
+  }
+
   testWidgets('minor loading, failure and retry retain the parent window', (
     tester,
   ) async {
@@ -81,6 +185,9 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(find.byKey(ChartKey.cyclesLoading), findsOneWidget);
+    expect(find.byKey(ChartKey.cycleSkeletonTimeline), findsOneWidget);
+    expect(find.byKey(ChartKey.cycleSkeletonSummary), findsOneWidget);
+    expect(find.byKey(ChartKey.cycleAskPriest), findsNothing);
     gate.complete();
     await tester.pumpAndSettle();
     expect(find.byKey(ChartKey.cyclesRetry), findsOneWidget);
@@ -170,7 +277,7 @@ void main() {
       expect(_text(tester, ChartKey.cycleSummaryTitle), 'Moon Sub-Period');
       expect(
         _text(tester, ChartKey.cycleCountdown),
-        '${moon.remainingDaysAt(_now)} days remaining',
+        '3 years 6 months 17 days remaining',
       );
       expect(
         _text(tester, ChartKey.cycleElapsed),
@@ -199,7 +306,7 @@ void main() {
     expect(_text(tester, ChartKey.cycleSummaryTitle), 'Sun Period');
     expect(
       _text(tester, ChartKey.cycleCountdown),
-      'Starts in ${sun2030.daysUntilStartAt(_now)} days',
+      'Starts in 3 years 6 months 17 days',
     );
     expect(find.byKey(ChartKey.cycleElapsed), findsNothing);
     expect(find.byKey(ChartKey.cycleRemaining), findsNothing);
@@ -271,6 +378,9 @@ void main() {
     await tester.pumpWidget(_harness(repo));
     await tester.pump();
     expect(find.byKey(ChartKey.cyclesLoading), findsOneWidget);
+    expect(find.byKey(ChartKey.cycleSkeletonTimeline), findsOneWidget);
+    expect(find.byKey(ChartKey.cycleSkeletonSummary), findsOneWidget);
+    expect(find.byKey(ChartKey.cycleAskPriest), findsNothing);
     gate.complete();
     await tester.pump();
     expect(find.byKey(ChartKey.cyclesLoading), findsNothing);

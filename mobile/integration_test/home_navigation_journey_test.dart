@@ -197,6 +197,17 @@ void main() {
       );
       expect(badge.left, greaterThan(anchor.right));
       expect(badge.top, lessThan(anchor.bottom));
+      if (index == 1) {
+        expect(
+          tester
+              .widget<Text>(
+                find.byKey(HomeKey.transitOrbitSectionMonth(section.id)),
+              )
+              .data,
+          'Hôm nay',
+        );
+        expect(badge.center.dy, closeTo(anchor.center.dy, 0.5));
+      }
       expect(
         tester
             .widget<Text>(
@@ -223,6 +234,17 @@ void main() {
       expect(
         find.byKey(HomeKey.transitOrbitViewDetail(sections[1].id)),
         findsOneWidget,
+      );
+    }
+    if (const bool.fromEnvironment('CAPTURE_ORBIT_LABEL_ALIGNMENT_UI')) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(seconds: 1)),
+      );
+      final stamp = DateTime.now().toIso8601String().replaceAll(':', '-');
+      final size = tester.view.physicalSize / tester.view.devicePixelRatio;
+      await binding.takeScreenshot(
+        'home-transit-orbit--ongoing-labels-aligned--'
+        '${size.width.round()}x${size.height.round()}--vi--western--$stamp',
       );
     }
     expect(tester.takeException(), isNull);

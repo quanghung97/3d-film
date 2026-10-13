@@ -23,7 +23,7 @@ abstract final class AppReadingMarkdownStyle {
 
     return LifelightMarkdownStyleSheet(
       blockSpacing: AppSpacing.sm,
-      strongStyle: text.semibold,
+      strongStyle: text.bold,
       emphasisStyle: text.italic,
       heading: HeadingStyle(
         showDivider: false,

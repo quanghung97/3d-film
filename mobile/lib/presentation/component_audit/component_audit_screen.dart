@@ -256,8 +256,9 @@ class _AuditTransitRepository implements ITransitRepository {
   Future<TransitFeed> loadLatest(AstrologyMode mode) async => feed;
 
   @override
-  Future<List<TransitEvent>> loadUpcoming({required String languageCode}) async =>
-      const <TransitEvent>[];
+  Future<List<TransitEvent>> loadUpcoming({
+    required String languageCode,
+  }) async => const <TransitEvent>[];
 }
 
 class _NotificationCardAuditPreview extends StatelessWidget {
@@ -513,8 +514,7 @@ final List<_AuditEntry> _auditEntries = [
     states: [
       _AuditState(
         label: 'Active',
-        build: (context) =>
-            const SizedBox(height: 80, child: AppCardBg()),
+        build: (context) => const SizedBox(height: 80, child: AppCardBg()),
       ),
       _AuditState(
         label: 'Deactive',
@@ -820,11 +820,14 @@ final List<_AuditEntry> _auditEntries = [
       ),
       _AuditState(
         label: 'Custom assistant styles',
-        build: (context) => AppStreamingMarkdownV2(
-          text: _markdownAuditStructuredSample,
-          revealText: false,
-          bodyStyle: _markdownAuditBodyStyle(context),
-          styleSheet: _lifelightMarkdownAuditStyle(context),
+        build: (context) => AppMessageBubble(
+          alignment: AppMessageBubbleAlignment.assistant,
+          child: AppStreamingMarkdownV2(
+            text: _markdownAuditStructuredSample,
+            revealText: false,
+            bodyStyle: _markdownAuditBodyStyle(context),
+            styleSheet: _lifelightMarkdownAuditStyle(context),
+          ),
         ),
       ),
       _AuditState(
