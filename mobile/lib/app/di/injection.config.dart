@@ -47,7 +47,7 @@ import '../../data/auth/repositories/auth_repository_impl.dart' as _i388;
 import '../../data/calendar/apis/calendar_api.dart' as _i533;
 import '../../data/calendar/repositories/calendar_repository_impl.dart'
     as _i1047;
-import '../../data/conversation/apis/conversation_api.dart' as _i668;
+import '../../data/conversation/apis/conversation_api.dart' as _i669;
 import '../../data/conversation/datasources/conversation_stream_data_source.dart'
     as _i809;
 import '../../data/conversation/repositories/conversation_repository_impl.dart'
@@ -102,7 +102,7 @@ import '../../domain/notification/i_notification_permission_manager.dart'
     as _i163;
 import '../../domain/notification/i_notification_repository.dart' as _i886;
 import '../../domain/onboarding/entities/onboarding_options.dart' as _i734;
-import '../../domain/onboarding/i_birth_place_repository.dart' as _i669;
+import '../../domain/onboarding/i_birth_place_repository.dart' as _i668;
 import '../../domain/onboarding/i_onboarding_repository.dart' as _i746;
 import '../../domain/payment/i_payment_repository.dart' as _i46;
 import '../../domain/rectification/i_rectification_repository.dart' as _i605;
@@ -229,6 +229,10 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i419.EventTrackingManager>(
       () => _i419.EventTrackingManager(gh<_i644.IAnalyticsService>()),
     );
+    gh.lazySingleton<_i361.Dio>(
+      () => networkModule.photonDio,
+      instanceName: 'dio.photon',
+    );
     gh.lazySingleton<_i313.AppLanguageBloc>(
       () => _i313.AppLanguageBloc(gh<_i571.SecureStore>()),
     );
@@ -239,6 +243,12 @@ extension GetItInjectableX on _i174.GetIt {
       () => upcomingTransitCacheModule.upcomingTransitCache(
         gh<_i571.SecureStore>(),
       ),
+    );
+    gh.factory<_i779.BirthPlaceApi>(
+      () => _i779.BirthPlaceApi(gh<_i361.Dio>(instanceName: 'dio.photon')),
+    );
+    gh.lazySingleton<_i668.IBirthPlaceRepository>(
+      () => _i1003.BirthPlaceRepositoryImpl(gh<_i779.BirthPlaceApi>()),
     );
     gh.lazySingleton<_i361.Dio>(
       () => networkModule.mainDio(
@@ -283,6 +293,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i361.Dio>(instanceName: 'dio.main'),
       ),
     );
+    gh.factory<_i742.AddressSearchBloc>(
+      () => _i742.AddressSearchBloc(gh<_i668.IBirthPlaceRepository>()),
+    );
     gh.factory<_i97.LifeMapBasicInfoApi>(
       () => _i97.LifeMapBasicInfoApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
@@ -295,8 +308,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i533.CalendarApi>(
       () => _i533.CalendarApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
-    gh.factory<_i668.ConversationApi>(
-      () => _i668.ConversationApi(gh<_i361.Dio>(instanceName: 'dio.main')),
+    gh.factory<_i669.ConversationApi>(
+      () => _i669.ConversationApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
     gh.factory<_i816.InterpretationApi>(
       () => _i816.InterpretationApi(gh<_i361.Dio>(instanceName: 'dio.main')),
@@ -306,9 +319,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i810.NotificationApi>(
       () => _i810.NotificationApi(gh<_i361.Dio>(instanceName: 'dio.main')),
-    );
-    gh.factory<_i779.BirthPlaceApi>(
-      () => _i779.BirthPlaceApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
     gh.factory<_i435.OnboardingApi>(
       () => _i435.OnboardingApi(gh<_i361.Dio>(instanceName: 'dio.main')),
@@ -359,9 +369,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i435.OnboardingApi>(),
         gh<_i86.AuthSessionCoordinator>(),
       ),
-    );
-    gh.lazySingleton<_i669.IBirthPlaceRepository>(
-      () => _i1003.BirthPlaceRepositoryImpl(gh<_i779.BirthPlaceApi>()),
     );
     gh.lazySingleton<_i242.IInterpretationPreferencesRepository>(
       () => _i156.InterpretationPreferencesRepository(gh<_i802.UserApi>()),
@@ -418,7 +425,7 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i130.IConversationRepository>(
       () => _i111.ConversationRepositoryImpl(
-        gh<_i668.ConversationApi>(),
+        gh<_i669.ConversationApi>(),
         gh<_i809.ConversationStreamDataSource>(),
       ),
     );
@@ -462,9 +469,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i46.IPaymentRepository>(),
         gh<_i644.IAnalyticsService>(),
       ),
-    );
-    gh.factory<_i742.AddressSearchBloc>(
-      () => _i742.AddressSearchBloc(gh<_i669.IBirthPlaceRepository>()),
     );
     gh.lazySingleton<_i422.ICalendarRepository>(
       () => _i1047.CalendarRepositoryImpl(

@@ -64,7 +64,6 @@ export interface AppConfig {
   // Quota subject identity (permanent account deletion, Task 3/3c)
   quota: {
     aliasHmacSecret: string;
-    subjectKeysEnabled: boolean;
     mergeLedgerDays: number;
   };
 
@@ -235,11 +234,6 @@ export const appConfigFactory = (
 
     quota: {
       aliasHmacSecret: getEnvVar(configService, 'QUOTA_ALIAS_HMAC_SECRET', ''),
-      subjectKeysEnabled: getEnvVar(
-        configService,
-        'QUOTA_SUBJECT_KEYS_ENABLED',
-        false,
-      ),
       mergeLedgerDays: getEnvVar(configService, 'QUOTA_MERGE_LEDGER_DAYS', 35),
     },
 

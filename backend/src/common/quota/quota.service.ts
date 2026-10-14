@@ -233,10 +233,6 @@ export class QuotaService implements QuotaReader {
       : this.secondsUntilEndOfDay(now, tz);
   }
 
-  private subjectKeysEnabled(): boolean {
-    return Boolean(this.config?.quota?.subjectKeysEnabled);
-  }
-
   /**
    * The user's `quota_subject_id`, or null. Raw SQL, not the ORM: `common/
    * quota` must not import the `users` module's entity (would invert the
@@ -333,14 +329,10 @@ export class QuotaService implements QuotaReader {
    * The key a WRITE (incr/decr) targets.
    *
    * Entitlement-scoped task types (`QUOTA_OWNER`) resolve the owned lineage
-   * first, UNCONDITIONALLY — independent of `QUOTA_SUBJECT_KEYS_ENABLED`.
-   * That flag governs only the pre-existing user-subject migration path
-   * (legacy `userId` key -> `quota_subject_id` key); entitlement keying is a
-   * new, correct-by-construction path, not a migration of those keys, so it
-   * does not need the flag (design doc §"Implementation order", the
-   * recommended option). When the caller owns no lineage (a Free user
-   * consuming a Free allowance), it falls through to that existing
-   * user-subject behavior unchanged.
+   * first. When the caller owns no lineage (a Free user consuming a Free
+   * allowance), the key is the user's quota subject — which survives
+   * delete -> re-register through the same provider — falling back to the
+   * legacy `userId` key only while no subject has been resolved yet.
    */
   private async writeKey(
     userId: string,
@@ -356,8 +348,6 @@ export class QuotaService implements QuotaReader {
       );
       if (lineageId) return this.periodKey(lineageId, taskType, now, tz);
     }
-    if (!this.subjectKeysEnabled())
-      return this.periodKey(userId, taskType, now, tz);
     const subjectId = await this.lookupSubjectId(userId, transaction);
     return this.periodKey(subjectId ?? userId, taskType, now, tz);
   }
@@ -519,18 +509,14 @@ export class QuotaService implements QuotaReader {
       }
     }
 
-    if (this.subjectKeysEnabled()) {
-      // Dual-read (database reference M2): the subject key first, falling
-      // back to the legacy user key — writes only ever go to the subject
-      // key, so pre-migration usage can still live under the legacy key.
-      const subjectId = await this.lookupSubjectId(user.userId);
-      used = subjectId
-        ? await this.store.get(this.periodKey(subjectId, taskType, now, tz))
-        : 0;
-      if (used === 0) used = await this.store.get(legacyKey);
-    } else {
-      used = await this.store.get(legacyKey);
-    }
+    // Dual-read (database reference M2): the subject key first, falling
+    // back to the legacy user key — writes only ever go to the subject
+    // key, so pre-migration usage can still live under the legacy key.
+    const subjectId = await this.lookupSubjectId(user.userId);
+    used = subjectId
+      ? await this.store.get(this.periodKey(subjectId, taskType, now, tz))
+      : 0;
+    if (used === 0) used = await this.store.get(legacyKey);
 
     return { remaining: Math.max(0, limit - used), limit };
   }

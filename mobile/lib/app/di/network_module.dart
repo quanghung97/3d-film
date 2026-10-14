@@ -16,9 +16,7 @@ import 'package:lifelight/core/network/token_interceptor.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:talker_dio_logger/talker_dio_logger.dart';
 
-/// Injectable module providing the shared singletons every feature API
-/// depends on: the raw secure storage and the configured [Dio] for
-/// [DioScope.main].
+/// Injectable module providing storage and separate backend/public API clients.
 @module
 abstract class NetworkModule {
   @lazySingleton
@@ -26,6 +24,25 @@ abstract class NetworkModule {
 
   @lazySingleton
   JournalLeaseStore get journalLeaseStore => JournalLeaseStore();
+
+  @Named(DioScope.photon)
+  @lazySingleton
+  Dio get photonDio {
+    final dio = Dio(
+      BaseOptions(
+        baseUrl: 'https://photon.komoot.io',
+        connectTimeout: const Duration(seconds: 5),
+        receiveTimeout: const Duration(seconds: 5),
+        headers: {
+          Headers.acceptHeader: Headers.jsonContentType,
+          // Photon rejects the default Dart user agent with nginx 403.
+          'User-Agent': 'LifeLightMobile/1.0',
+        },
+      ),
+    );
+    if (debugDiagnosticsEnabled) dio.interceptors.add(_logger());
+    return dio;
+  }
 
   @Named(DioScope.main)
   @lazySingleton

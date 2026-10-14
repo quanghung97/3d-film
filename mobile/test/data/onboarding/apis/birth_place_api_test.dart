@@ -6,36 +6,44 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/onboarding/apis/birth_place_api.dart';
 
 void main() {
-  test('gets birthplace candidates from the backend search route', () async {
+  test('gets birthplace candidates directly from Photon', () async {
     final adapter = _RecordingAdapter(
       responseBody: {
-        'success': true,
-        'message': 'OK',
-        'data': [
+        'features': [
           {
-            'placeId': 19446790,
-            'displayName': 'Tiên Điền, Hà Tĩnh, Việt Nam',
-            'latitude': 18.6591211,
-            'longitude': 105.7951974,
-            'timezone': 'Asia/Ho_Chi_Minh',
-            'city': 'Tiên Điền',
-            'country': 'Việt Nam',
+            'properties': {
+              'osm_id': 19446790,
+              'osm_key': 'place',
+              'osm_value': 'town',
+              'name': 'Tiên Điền',
+              'city': 'Tiên Điền',
+              'state': 'Hà Tĩnh',
+              'country': 'Việt Nam',
+            },
+            'geometry': {
+              'type': 'Point',
+              'coordinates': [105.7951974, 18.6591211],
+            },
           },
         ],
       },
     );
     final api = BirthPlaceApi(
-      Dio(BaseOptions(baseUrl: 'https://api.example.test'))
+      Dio(BaseOptions(baseUrl: 'https://photon.komoot.io'))
         ..httpClientAdapter = adapter,
     );
 
     final response = await api.search(query: 'Tiên Điền');
 
     expect(adapter.request?.method, 'GET');
-    expect(adapter.request?.path, '/onboarding/birth-places/search');
-    expect(adapter.request?.queryParameters, {'q': 'Tiên Điền'});
-    expect(response.data?.single.city, 'Tiên Điền');
-    expect(response.data?.single.timezone, 'Asia/Ho_Chi_Minh');
+    expect(adapter.request?.path, '/api/');
+    expect(adapter.request?.queryParameters, {
+      'q': 'Tiên Điền',
+      'limit': 7,
+      'lang': 'default',
+    });
+    expect(response.features.single.city, 'Tiên Điền');
+    expect(response.features.single.timezone, 'Asia/Ho_Chi_Minh');
   });
 }
 

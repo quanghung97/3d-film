@@ -322,6 +322,7 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
                     ConversationDraftArgs(:final question) => question,
                     _ => null,
                   },
+                  isDraft: conversationId == Routes.draftConversationId,
                   autoSubmitInitialMessage: switch (state.extra) {
                     ConversationDraftArgs(:final submitImmediately) =>
                       submitImmediately,

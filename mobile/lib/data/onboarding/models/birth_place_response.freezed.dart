@@ -20,7 +20,7 @@ mixin _$BirthPlaceResponse {
  int get placeId;/// Human-readable place and region label returned as `displayName`.
  String get displayName;/// Latitude in decimal degrees used for chart calculation.
  double get latitude;/// Longitude in decimal degrees used for chart calculation.
- double get longitude;/// IANA timezone derived from coordinates; omitted by older backends.
+ double get longitude;/// IANA timezone derived locally from the candidate's coordinates.
  String? get timezone;/// Normalized city/town/village name when available.
  String? get city;/// Country name when available.
  String? get country;
@@ -239,7 +239,7 @@ class _BirthPlaceResponse implements BirthPlaceResponse {
 @override final  double latitude;
 /// Longitude in decimal degrees used for chart calculation.
 @override final  double longitude;
-/// IANA timezone derived from coordinates; omitted by older backends.
+/// IANA timezone derived locally from the candidate's coordinates.
 @override final  String? timezone;
 /// Normalized city/town/village name when available.
 @override final  String? city;

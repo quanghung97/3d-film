@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
-import 'package:lifelight/common/widgets/search/app_search_dropdown.dart';
 import 'package:lifelight/common/widgets/search/app_search_field.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
 
-/// Displays the notched birthplace card and its anchored search suggestions.
+/// Displays the birthplace card with scrollable suggestions below the field.
 class OnboardingAddressCard extends StatelessWidget {
   const OnboardingAddressCard({
     required this.controller,
@@ -25,8 +25,7 @@ class OnboardingAddressCard extends StatelessWidget {
   final FocusNode focusNode;
   final AddressSearchState searchState;
   final ValueChanged<String> onQueryChanged;
-  final void Function(BirthPlaceEntity place, VoidCallback closeDropdown)
-  onBirthPlaceSelected;
+  final ValueChanged<BirthPlaceEntity> onBirthPlaceSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -42,40 +41,44 @@ class OnboardingAddressCard extends StatelessWidget {
           const Positioned.fill(child: AppDialogBg()),
           Positioned.fill(
             child: Padding(
-              padding: EdgeInsets.only(top: 32.h, left: 24.w, right: 24.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  //* Address Label Section: Identifies the birthplace field.
-                  Text(
-                    l10n.onboardingAddressCityLabel,
-                    key: OnboardingKey.addressLabel,
-                    style: typography.body.compact.semibold.copyWith(
-                      color: context.appColors.text.onPrimary,
-                      fontSize: 12.sp,
-                      height: 16 / 12,
+              padding: EdgeInsets.only(
+                top: 32.h,
+                left: 24.w,
+                right: 24.w,
+                bottom: 24.h,
+              ),
+              child: ValueListenableBuilder<TextEditingValue>(
+                valueListenable: controller,
+                builder: (context, value, child) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    //* Address Label Section: Identifies the birthplace field.
+                    Text(
+                      l10n.onboardingAddressCityLabel,
+                      key: OnboardingKey.addressLabel,
+                      style: typography.body.compact.semibold.copyWith(
+                        color: context.appColors.text.onPrimary,
+                        fontSize: 12.sp,
+                        height: 16 / 12,
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 6.h),
-                  //* Address Search Section: Captures the city query.
-                  ValueListenableBuilder<TextEditingValue>(
-                    valueListenable: controller,
-                    builder: (context, value, child) => AppSearchField(
+                    SizedBox(height: 6.h),
+                    //* Address Search Section: Captures the city query.
+                    AppSearchField(
                       controller: controller,
                       focusNode: focusNode,
                       fieldKey: OnboardingKey.addressSearchField,
                       hintText: l10n.onboardingAddressSearchHint,
                       onChanged: onQueryChanged,
-                      showDropdown:
-                          value.text.trim().length >= 2 &&
-                          searchState.status != AddressSearchStatus.idle &&
-                          searchState.query == controller.text,
-                      dropdownWidth: 310.w,
-                      dropdownBuilder: (closeDropdown) =>
-                          _buildDropdown(context, closeDropdown),
                     ),
-                  ),
-                ],
+                    if (value.text.trim().length >= 2 &&
+                        searchState.status != AddressSearchStatus.idle &&
+                        searchState.query == value.text) ...[
+                      SizedBox(height: 8.h),
+                      Expanded(child: _buildSearchContent(context)),
+                    ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -84,85 +87,80 @@ class OnboardingAddressCard extends StatelessWidget {
     );
   }
 
-  Widget _buildDropdown(BuildContext context, VoidCallback closeDropdown) {
+  Widget _buildSearchContent(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return SizedBox(
-      width: 310.w,
-      child: AppSearchDropdown(
-        dropdownKey: searchState.status == AddressSearchStatus.success
-            ? OnboardingKey.addressResults
-            : null,
-        statusChild: switch (searchState.status) {
-          AddressSearchStatus.loading => const AppSearchDropdownLoading(
-            loadingKey: OnboardingKey.addressSearchLoading,
-          ),
-          AddressSearchStatus.empty => AppSearchDropdownMessage(
-            message: l10n.onboardingAddressSearchEmpty,
-            messageKey: OnboardingKey.addressSearchEmpty,
-          ),
-          AddressSearchStatus.failure => AppSearchDropdownMessage(
-            message: l10n.onboardingAddressSearchError,
-            messageKey: OnboardingKey.addressSearchError,
-          ),
-          AddressSearchStatus.success => _buildResults(context, closeDropdown),
-          AddressSearchStatus.idle => const SizedBox.shrink(),
-        },
-      ),
-    );
-  }
-
-  Widget _buildResults(BuildContext context, VoidCallback closeDropdown) =>
-      ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: 189.h),
-        child: Scrollable(
-          key: OnboardingKey.addressResultsList,
-          viewportBuilder: (context, offset) => ShrinkWrappingViewport(
-            offset: offset,
-            slivers: [
-              SliverList.separated(
-                itemCount: searchState.results.length,
-                itemBuilder: (context, index) => _AddressResultRow(
-                  key: OnboardingKey.addressResult(
-                    searchState.results[index].placeId,
-                  ),
-                  place: searchState.results[index],
-                  selected: index == 0,
-                  selectLabel: index == 0
-                      ? AppLocalizations.of(context)!
-                            .onboardingAddressSelect
-                      : null,
-                  onTap: () => onBirthPlaceSelected(
-                    searchState.results[index],
-                    closeDropdown,
-                  ),
-                ),
-                separatorBuilder: (context, index) => const SizedBox(height: 1),
-              ),
-            ],
+    final messageStyle = AppTypography.of(
+      context,
+    ).body.compact.copyWith(color: context.appColors.text.primary);
+    return switch (searchState.status) {
+      AddressSearchStatus.loading => Padding(
+        padding: EdgeInsets.only(top: 16.h),
+        child: const Align(
+          alignment: Alignment.topCenter,
+          child: CircularProgressIndicator(
+            key: OnboardingKey.addressSearchLoading,
+            strokeWidth: 2,
           ),
         ),
-      );
+      ),
+      AddressSearchStatus.empty => Text(
+        l10n.onboardingAddressSearchEmpty,
+        key: OnboardingKey.addressSearchEmpty,
+        textAlign: TextAlign.center,
+        style: messageStyle,
+      ),
+      AddressSearchStatus.failure => Text(
+        l10n.onboardingAddressSearchError,
+        key: OnboardingKey.addressSearchError,
+        textAlign: TextAlign.center,
+        style: messageStyle,
+      ),
+      AddressSearchStatus.success => _buildResults(context),
+      AddressSearchStatus.idle => const SizedBox.shrink(),
+    };
+  }
+
+  Widget _buildResults(BuildContext context) => Container(
+    key: OnboardingKey.addressResults,
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: 0.5),
+      borderRadius: BorderRadius.circular(AppRadius.xs),
+      border: Border.all(
+        color: context.appColors.text.primary.withValues(alpha: 0.15),
+      ),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: ListView.separated(
+      key: OnboardingKey.addressResultsList,
+      primary: false,
+      padding: EdgeInsets.zero,
+      itemCount: searchState.results.length,
+      itemBuilder: (context, index) => _AddressResultRow(
+        key: OnboardingKey.addressResult(searchState.results[index].placeId),
+        place: searchState.results[index],
+        selectLabel: AppLocalizations.of(context)!.onboardingAddressSelect,
+        onTap: () => onBirthPlaceSelected(searchState.results[index]),
+      ),
+      separatorBuilder: (context, index) => const SizedBox(height: 1),
+    ),
+  );
 }
 
 class _AddressResultRow extends StatelessWidget {
   const _AddressResultRow({
     required this.place,
-    required this.selected,
     required this.selectLabel,
     required this.onTap,
     super.key,
   });
 
   final BirthPlaceEntity place;
-  final bool selected;
-  final String? selectLabel;
+  final String selectLabel;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Material(
-    color: selected
-        ? const Color(0xFFEAE5DA)
-        : Colors.white.withValues(alpha: 0.04),
+    color: Colors.transparent,
     child: InkWell(
       onTap: onTap,
       child: SizedBox(
@@ -177,28 +175,21 @@ class _AddressResultRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.of(context).body.compact.copyWith(
-                    color: selected
-                        ? context.appColors.text.primary
-                        : context.appColors.text.primary.withValues(
-                            alpha: 0.65,
-                          ),
+                    color: context.appColors.text.primary,
                     fontSize: 14.sp,
                     height: 20 / 14,
                   ),
                 ),
               ),
-              if (selectLabel != null) ...[
-                SizedBox(width: 8.w),
-                Text(
-                  selectLabel!,
-                  style: AppTypography.of(context).body.compact.semibold
-                      .copyWith(
-                        color: const Color(0xFFB47745),
-                        fontSize: 14.sp,
-                        height: 20 / 14,
-                      ),
+              SizedBox(width: 8.w),
+              Text(
+                selectLabel,
+                style: AppTypography.of(context).body.compact.semibold.copyWith(
+                  color: const Color(0xFFB47745),
+                  fontSize: 14.sp,
+                  height: 20 / 14,
                 ),
-              ],
+              ),
             ],
           ),
         ),

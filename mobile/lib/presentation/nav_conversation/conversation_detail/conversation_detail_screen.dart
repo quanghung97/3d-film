@@ -24,6 +24,7 @@ class ConversationDetailScreen extends StatefulWidget {
   const ConversationDetailScreen({
     this.initialMessage,
     this.autoSubmitInitialMessage = false,
+    this.isDraft = false,
     super.key,
   });
 
@@ -35,6 +36,9 @@ class ConversationDetailScreen extends StatefulWidget {
   /// Whether to submit [initialMessage] when the draft and its entitlement are
   /// ready.
   final bool autoSubmitInitialMessage;
+
+  /// Whether this route is a new draft with no server-side Conversation yet.
+  final bool isDraft;
 
   @override
   State<ConversationDetailScreen> createState() =>
@@ -360,10 +364,11 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
                 left: 0,
                 right: 0,
                 child: EntitlementGate(
-                  // The composer also needs a thread to send into, so both the quota
-                  // and the conversation must have landed. A draft creates its own
-                  // thread on send, so it waits for the quota alone.
+                  refreshOnEntry: !widget.isDraft,
+                  // The composer waits for the conversation on existing chats.
+                  // Drafts rely on the create endpoint to enforce quota.
                   alsoWaitFor:
+                      widget.isDraft ||
                       state.isDraft ||
                       state.conversation != null ||
                       state.acceptedSeed != null,

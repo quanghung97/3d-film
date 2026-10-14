@@ -235,16 +235,6 @@ export class EnvironmentVariables {
   AUTH_SESSION_ENFORCEMENT_ENABLED: boolean = true;
 
   /**
-   * Gate for the `quota:{quotaSubjectId}:...` key format (database
-   * reference, migration M2: expand → dual-read → copy → contract). Off
-   * until the identity backfill has run — flipping it is the migration's
-   * rollback lever.
-   */
-  @IsBoolean()
-  @IsOptional()
-  QUOTA_SUBJECT_KEYS_ENABLED: boolean = false;
-
-  /**
    * `quota_subject_merges` retention, in days. Default = longest monthly
    * quota window (31) + the outbox/DLQ redelivery margin (database
    * reference, "Merge ledger lifecycle").

@@ -513,13 +513,10 @@ describe('QuotaService', () => {
   });
 
   // Task 3 — `quota:{quotaSubjectId}:...` key format (database reference M2).
-  describe('subject-keyed counters (QUOTA_SUBJECT_KEYS_ENABLED)', () => {
+  describe('subject-keyed counters', () => {
     const SUBJECT_ID = '11111111-1111-1111-1111-111111111111';
 
-    const makeSubjectService = (
-      subjectId: string | null,
-      overrides: { subjectKeysEnabled?: boolean } = {},
-    ) => {
+    const makeSubjectService = (subjectId: string | null) => {
       const store = makeStore();
       const entitlement: jest.Mocked<EntitlementReader> = {
         isPremium: jest.fn().mockResolvedValue(true),
@@ -528,15 +525,10 @@ describe('QuotaService', () => {
       };
       const execute = jest.fn(async () => [{ quota_subject_id: subjectId }]);
       const em = { getConnection: () => ({ execute }) };
-      const config = {
-        quota: {
-          subjectKeysEnabled: overrides.subjectKeysEnabled ?? true,
-        },
-      };
       return {
         store,
         execute,
-        service: new QuotaService(store, entitlement, em, config),
+        service: new QuotaService(store, entitlement, em, {}),
       };
     };
 
@@ -555,25 +547,23 @@ describe('QuotaService', () => {
       expect(key.split(':')).toHaveLength(4);
     });
 
-    it('gated off (QUOTA_SUBJECT_KEYS_ENABLED=false) — reserve writes the legacy quota:{userId}:... key unchanged', async () => {
-      const { store, service, execute } = makeSubjectService(SUBJECT_ID, {
-        subjectKeysEnabled: false,
-      });
-
+    it('delete → re-register — a new userId sharing the old quota subject sees the usage already spent', async () => {
+      const { service } = makeSubjectService(SUBJECT_ID);
       const now = new Date('2026-06-16T00:00:00Z');
-      await service.checkAndReserve({ userId: 'u1' }, 'story', now, 'UTC');
 
-      // 'story' is entitlement-scoped (QUOTA_OWNER), so the ONE call here is
-      // the lineage probe, which is deliberately independent of
-      // QUOTA_SUBJECT_KEYS_ENABLED (see the design-doc comment on
-      // `writeKey`). This mock's row has no lineage to resolve, so the flag
-      // still fully governs the LEGACY user-subject dual-read: it is never
-      // consulted a second time, and the write lands on the legacy key.
-      expect(execute).toHaveBeenCalledTimes(1);
-      expect(store.incr).toHaveBeenCalledWith('quota:u1:story:20260616');
+      await service.checkAndReserve({ userId: 'u-old' }, 'story', now, 'UTC');
+
+      // Re-registering mints a new userId, but linkAccount hands it the SAME
+      // quota subject — so the counter must not start over.
+      await expect(
+        service.remaining({ userId: 'u-new' }, 'story', now, 'UTC'),
+      ).resolves.toEqual({ remaining: 0, limit: 1 });
+      await expect(
+        service.checkAndReserve({ userId: 'u-new' }, 'story', now, 'UTC'),
+      ).rejects.toMatchObject({ code: 'QUOTA-002' });
     });
 
-    it('gated on — reserve writes to the subject key, not the legacy user key', async () => {
+    it('reserve writes to the subject key, not the legacy user key', async () => {
       const { store, service } = makeSubjectService(SUBJECT_ID);
       const now = new Date('2026-06-16T00:00:00Z');
       // Caller-owned transaction (e.g. conversation.service.ts) — the lookup
@@ -597,7 +587,7 @@ describe('QuotaService', () => {
       expect(store.incr).toHaveBeenCalledWith(key, tx);
     });
 
-    it('gated on but the user has no resolved subject yet — falls back to the legacy key', async () => {
+    it('the user has no resolved subject yet — falls back to the legacy key', async () => {
       const { store, service } = makeSubjectService(null);
       const now = new Date('2026-06-16T00:00:00Z');
       const tx = {
@@ -689,7 +679,6 @@ describe('QuotaService', () => {
       opts: {
         lineageId?: string | null;
         legacySubjectId?: string | null;
-        subjectKeysEnabled?: boolean;
       } = {},
     ) => {
       const store = makeStore();
@@ -706,13 +695,10 @@ describe('QuotaService', () => {
         return [{ quota_subject_id: opts.legacySubjectId ?? null }];
       });
       const em = { getConnection: () => ({ execute }) };
-      const config = {
-        quota: { subjectKeysEnabled: opts.subjectKeysEnabled ?? false },
-      };
       return {
         store,
         execute,
-        service: new QuotaService(store, entitlement, em, config),
+        service: new QuotaService(store, entitlement, em, {}),
       };
     };
 
@@ -751,7 +737,6 @@ describe('QuotaService', () => {
     it('a user owning no lineage falls back to the user-subject/legacy key (Free path still works)', async () => {
       const { store, service } = makeEntitlementService({
         lineageId: null,
-        subjectKeysEnabled: false,
       });
       const now = new Date('2026-06-16T00:00:00Z');
 

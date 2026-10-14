@@ -124,8 +124,7 @@ class _OnboardingAddressState extends State<OnboardingAddress> {
                                   AddressSearchEvent.queryChanged(query),
                                 );
                               },
-                              onBirthPlaceSelected: (place, closeDropdown) {
-                                closeDropdown();
+                              onBirthPlaceSelected: (place) {
                                 _controller.value = TextEditingValue(
                                   text: place.displayName,
                                   selection: TextSelection.collapsed(

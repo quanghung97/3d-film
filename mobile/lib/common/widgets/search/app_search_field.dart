@@ -4,12 +4,12 @@ import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 
-/// A text field with an anchored follower area for search suggestions.
+/// A text field with an optional anchored area for search suggestions.
 class AppSearchField extends StatefulWidget {
   const AppSearchField({
     required this.hintText,
     required this.onChanged,
-    required this.dropdownBuilder,
+    this.dropdownBuilder,
     this.showDropdown = false,
     this.initialValue,
     this.controller,
@@ -31,7 +31,7 @@ class AppSearchField extends StatefulWidget {
   final ValueChanged<String> onChanged;
   final bool showDropdown;
   final double? dropdownWidth;
-  final Widget Function(VoidCallback closeDropdown) dropdownBuilder;
+  final Widget Function(VoidCallback closeDropdown)? dropdownBuilder;
 
   @override
   State<AppSearchField> createState() => _AppSearchFieldState();
@@ -90,6 +90,7 @@ class _AppSearchFieldState extends State<AppSearchField> {
   }
 
   void _showDropdown() {
+    if (widget.dropdownBuilder == null) return;
     if (_overlayEntry != null) {
       _overlayEntry!.markNeedsBuild();
       return;
@@ -110,7 +111,9 @@ class _AppSearchFieldState extends State<AppSearchField> {
               color: Colors.transparent,
               child: SizedBox(
                 width: widget.dropdownWidth ?? 310.w,
-                child: widget.dropdownBuilder(_hideDropdown),
+                child:
+                    widget.dropdownBuilder?.call(_hideDropdown) ??
+                    const SizedBox.shrink(),
               ),
             ),
           ),

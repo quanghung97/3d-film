@@ -2,20 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 
-/// Refreshes the payment entitlement on entry and reports when it is ready.
+/// Optionally refreshes the payment entitlement and reports when it is ready.
 ///
-/// Ask surfaces wrap their composer in this so the send action stays disabled
-/// until the server-authoritative quota has landed — submitting against a stale
-/// or unknown quota is what let an exhausted account still see an ask.
+/// Ask surfaces use this to wait for a server-authoritative quota and any
+/// screen-specific data. Routes that rely on the send endpoint's quota check
+/// can skip the entry refresh.
 ///
 /// [builder] receives false while the refresh is in flight and true once it
-/// settles, whether it succeeded or failed: a failed refresh must not disable
-/// sending forever, since the send endpoint remains authoritative anyway.
+/// settles, whether it succeeded or failed.
 class EntitlementGate extends StatefulWidget {
-  /// Creates a gate that refreshes entitlement when it is first shown.
+  /// Creates a gate that can refresh entitlement when it is first shown.
   const EntitlementGate({
     required this.builder,
     this.alsoWaitFor = true,
+    this.refreshOnEntry = true,
     super.key,
   });
 
@@ -28,6 +28,9 @@ class EntitlementGate extends StatefulWidget {
   /// is not enabled before there is a thread to send into.
   final bool alsoWaitFor;
 
+  /// Whether to fetch the latest quota when this gate is first shown.
+  final bool refreshOnEntry;
+
   @override
   State<EntitlementGate> createState() => _EntitlementGateState();
 }
@@ -39,7 +42,7 @@ class _EntitlementGateState extends State<EntitlementGate> {
     // After the first frame so the enclosing route is mounted before the BLoC
     // emits into it.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      if (!mounted || !widget.refreshOnEntry) return;
       context.read<AuthBloc>().add(
         const AuthEvent.entitlementRefreshRequested(),
       );
@@ -57,7 +60,8 @@ class _EntitlementGateState extends State<EntitlementGate> {
 
     return widget.builder(
       context,
-      widget.alsoWaitFor && hasQuota && !isRefreshing,
+      widget.alsoWaitFor &&
+          (!widget.refreshOnEntry || (hasQuota && !isRefreshing)),
     );
   }
 }
