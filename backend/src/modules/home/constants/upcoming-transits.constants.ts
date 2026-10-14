@@ -1,8 +1,8 @@
 /**
- * How far ahead `GET /home/upcoming-transits` reads: today → +3 months in the
+ * How far ahead `GET /home/upcoming-transits` reads: today → +30 days in the
  * user's timezone. One of the partner's accepted horizons (30/60/90/180).
  */
-export const UPCOMING_TRANSITS_HORIZON_DAYS = 90;
+export const UPCOMING_TRANSITS_HORIZON_DAYS = 30;
 
 /** Notification planning reads the smallest supported Core window. */
 export const UPCOMING_TRANSITS_PLANNING_HORIZON_DAYS = 30;

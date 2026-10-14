@@ -3,12 +3,33 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/widgets/conversation_summary_card.dart';
 import 'package:lifelight_markdown/lifelight_markdown.dart';
 
 void main() {
   group('ConversationSummaryCard preview', () {
+    testWidgets('uses the Vietnamese day period for its timestamp', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _harness(
+          _card('A read answer.', createdAt: DateTime(2026, 9, 17, 13, 5)),
+          locale: const Locale('vi'),
+        ),
+      );
+
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(ConversationListKey.conversationTime('c1')),
+            )
+            .data,
+        '01:05 CH',
+      );
+    });
+
     testWidgets('renders the sealed letter as the unread action', (
       tester,
     ) async {
@@ -142,14 +163,15 @@ List<TextStyle?> _flatten(TextSpan span, [TextStyle? inherited]) {
   ];
 }
 
-Widget _card(String preview) => ConversationSummaryCard(
-  conversation: _conversation(preview: preview),
+Widget _card(String preview, {DateTime? createdAt}) => ConversationSummaryCard(
+  conversation: _conversation(preview: preview, createdAt: createdAt),
   onTap: () {},
 );
 
 ConversationSummary _conversation({
   required String preview,
   bool hasUnreadReply = false,
+  DateTime? createdAt,
 }) => ConversationSummary(
   id: 'c1',
   title: 'Tonight',
@@ -157,13 +179,17 @@ ConversationSummary _conversation({
   latestGenerationStatus: ConversationGenerationStatus.completed,
   hasUnreadReply: hasUnreadReply,
   lastMessageAt: DateTime.utc(2026, 9, 17),
-  createdAt: DateTime.utc(2026, 9, 17),
+  createdAt: createdAt ?? DateTime.utc(2026, 9, 17),
 );
 
-Widget _harness(Widget child) => ScreenUtilPlusInit(
-  designSize: const Size(390, 844),
-  builder: (context, _) => MaterialApp(
-    theme: AppTheme.vedic,
-    home: Scaffold(body: child),
-  ),
-);
+Widget _harness(Widget child, {Locale locale = const Locale('en')}) =>
+    ScreenUtilPlusInit(
+      designSize: const Size(390, 844),
+      builder: (context, _) => MaterialApp(
+        theme: AppTheme.vedic,
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: child),
+      ),
+    );

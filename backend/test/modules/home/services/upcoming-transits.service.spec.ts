@@ -326,7 +326,7 @@ describe('UpcomingTransitsService.getUpcoming', () => {
     }
   });
 
-  it("asks for the user's 90-day window in their mode and timezone, without a cursor on the first page", async () => {
+  it("asks for the user's 30-day window in their mode and timezone, without a cursor on the first page", async () => {
     const { service, vedic } = await setup();
 
     await service.getUpcoming('u1');
@@ -335,7 +335,7 @@ describe('UpcomingTransitsService.getUpcoming', () => {
     expect(vedic.upcomingTransits).toHaveBeenCalledWith({
       customerId: 'cust-1',
       chartId: 'chart-1',
-      horizonDays: 90,
+      horizonDays: 30,
       mode: 'vedic',
       currentTimezone: 'Asia/Ho_Chi_Minh',
       language: 'en',

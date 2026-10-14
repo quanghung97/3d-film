@@ -47,6 +47,7 @@ import 'package:lifelight/presentation/nav_home/home_transit_orbit_screen.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
+import 'package:lifelight_markdown/lifelight_markdown.dart';
 
 import '../test/support/conversation_repository_test_stubs.dart';
 import '../test/support/fake_transit_repository.dart';
@@ -367,6 +368,10 @@ void main() {
           .data,
       event.title,
     );
+    final transitDescription = tester.widget<LifelightMarkdown>(
+      find.byKey(ConversationDetailKey.transitCardDescription),
+    );
+    expect(transitDescription.data, event.description);
     final firstWord = event.description!.split(' ').first;
     expect(
       tester.widget<Text>(find.byKey(ConversationComposeKey.quoteText)).data,

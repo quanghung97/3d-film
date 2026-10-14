@@ -6,6 +6,7 @@ import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_transit.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
+import 'package:lifelight_markdown/lifelight_markdown.dart';
 
 /// The Home transit a conversation was asked from (Figma `2174:28296`): its
 /// date beside its headline and a one-line excerpt of its reading, on the
@@ -22,6 +23,9 @@ class ConversationTransitCard extends StatelessWidget {
     final textColors = colors.text.base;
     final occursAt = transit.occursAt.toLocal();
     final description = transit.description;
+    final descriptionStyle = body.text5Intrinsic128.copyWith(
+      color: textColors.whiteSecondary,
+    );
 
     return Container(
       key: ConversationDetailKey.transitCard,
@@ -72,13 +76,16 @@ class ConversationTransitCard extends StatelessWidget {
                 ),
                 if (description != null) ...[
                   SizedBox(height: 8.r),
-                  Text(
+                  LifelightMarkdown(
                     description,
                     key: ConversationDetailKey.transitCardDescription,
+                    style: descriptionStyle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: body.text5Intrinsic128.copyWith(
-                      color: textColors.whiteSecondary,
+                    styleSheet: LifelightMarkdownStyleSheet(
+                      blockSpacing: 0,
+                      strongStyle: descriptionStyle.bold,
+                      emphasisStyle: descriptionStyle.italic,
                     ),
                   ),
                 ],

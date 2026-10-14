@@ -86,7 +86,7 @@ void main() {
   }
 
   for (final locale in const [Locale('en'), Locale('vi')]) {
-    testWidgets('birth-time fields always show AM/PM in $locale', (
+    testWidgets('birth-time fields use the locale day period in $locale', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(390, 844);
@@ -101,12 +101,17 @@ void main() {
       final field = find.byKey(SynastryKey.profileBirthTime);
       expect(tester.widget<TextField>(field).controller!.text, isEmpty);
 
-      for (final (time, label) in const [
-        (TimeOfDay(hour: 0, minute: 0), '12:00 AM'),
-        (TimeOfDay(hour: 12, minute: 0), '12:00 PM'),
-        (TimeOfDay(hour: 13, minute: 5), '01:05 PM'),
-        (TimeOfDay(hour: 23, minute: 59), '11:59 PM'),
-      ]) {
+      final dayPeriods = locale.languageCode == 'vi'
+          ? const ['12:00 SA', '12:00 CH', '01:05 CH', '11:59 CH']
+          : const ['12:00 AM', '12:00 PM', '01:05 PM', '11:59 PM'];
+      const times = [
+        TimeOfDay(hour: 0, minute: 0),
+        TimeOfDay(hour: 12, minute: 0),
+        TimeOfDay(hour: 13, minute: 5),
+        TimeOfDay(hour: 23, minute: 59),
+      ];
+      for (final (index, time) in times.indexed) {
+        final label = dayPeriods[index];
         form.add(CreateSynastryProfileEvent.birthTimeChanged(time));
         await tester.pump();
         expect(tester.widget<TextField>(field).controller!.text, label);

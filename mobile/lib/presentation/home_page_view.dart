@@ -81,7 +81,13 @@ class HomePageView extends StatelessWidget {
         ),
         BlocProvider<NotificationStatusCubit>(
           lazy: false,
-          create: (_) => dependencies.createNotificationStatus()..load(),
+          create: (_) {
+            final cubit = dependencies.createNotificationStatus();
+            if (initialIndex == AppBottomNavDestination.profile.index) {
+              unawaited(cubit.load());
+            }
+            return cubit;
+          },
         ),
       ],
       child: _HomeScreenView(
@@ -257,6 +263,9 @@ class _HomeScreenViewState extends State<_HomeScreenView>
   void _onPageChanged(int index) {
     final previous = context.read<HomePageControllerCubit>().state.page;
     context.read<HomePageControllerCubit>().pageChanged(index);
+    if (previous != index && index == AppBottomNavDestination.profile.index) {
+      unawaited(context.read<NotificationStatusCubit>().load());
+    }
     final tab = _calendarView.state.tab;
     final wasOnJournal = _showsJournal(previous, tab);
     final nowOnJournal = _showsJournal(index, tab);
@@ -394,7 +403,10 @@ class _HomeScreenViewState extends State<_HomeScreenView>
       // A push may have arrived while backgrounded; the header's badge only
       // ever loaded once, at Home's own composition.
       context.read<NotificationBadgeCubit>().load();
-      context.read<NotificationStatusCubit>().refresh();
+      if (context.read<HomePageControllerCubit>().state.page ==
+          AppBottomNavDestination.profile.index) {
+        context.read<NotificationStatusCubit>().refresh();
+      }
       if (_onJournal && !_pinOpen) unawaited(_resumeJournal());
     } else if (state == AppLifecycleState.inactive ||
         state == AppLifecycleState.paused ||
@@ -411,6 +423,10 @@ class _HomeScreenViewState extends State<_HomeScreenView>
   void _onNavigationTap(int index) {
     final pages = context.read<HomePageControllerCubit>();
     if (pages.state.page == index) return;
+    if (index == AppBottomNavDestination.profile.index) {
+      // The page cubit changes before PageView fires onPageChanged.
+      unawaited(context.read<NotificationStatusCubit>().load());
+    }
     final tab = _calendarView.state.tab;
     if (_showsJournal(pages.state.page, tab)) _concealJournal();
     if (_showsJournal(index, tab)) _enterJournal();

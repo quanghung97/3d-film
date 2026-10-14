@@ -309,28 +309,28 @@ void main() {
         DateTime(2026, 3, 12, 8, 15),
         DateTime(2026, 3, 12, 10, 30),
         DateTime(2026, 3, 12, 18, 45),
-        r'^Hiệu lực lúc 8:15$',
+        r'^Hiệu lực lúc 08:15 SA$',
       ),
       (
         'exact when entry is missing',
         null,
         DateTime(2026, 3, 12, 10, 30),
         DateTime(2026, 3, 12, 18, 45),
-        r'^Hiệu lực lúc 10:30$',
+        r'^Hiệu lực lúc 10:30 SA$',
       ),
       (
         'exit when entry and exact are missing',
         null,
         null,
         DateTime(2026, 3, 12, 18, 45),
-        r'^Hiệu lực lúc 18:45$',
+        r'^Hiệu lực lúc 06:45 CH$',
       ),
       (
         'occurrence when every milestone is missing',
         null,
         null,
         null,
-        r'^Hiệu lực lúc 9:41$',
+        r'^Hiệu lực lúc 09:41 SA$',
       ),
     ]) {
       testWidgets('effective time uses $name', (tester) async {
@@ -371,13 +371,13 @@ void main() {
       await _pumpDetail(tester, moon, now: DateTime(2026, 3, 12, 6));
       expect(
         _text(tester, HomeKey.transitOrbitDetailCountdown),
-        matches(RegExp(r'^Active at 9:41\sAM$')),
+        matches(RegExp(r'^Active at 0?9:41\sAM$')),
       );
 
       await _pumpDetail(tester, moon, now: DateTime(2026, 3, 14));
       expect(
         _text(tester, HomeKey.transitOrbitDetailCountdown),
-        matches(RegExp(r'^Active at Mar 12,? 9:41\sAM$')),
+        matches(RegExp(r'^Active at Mar 12,? 0?9:41\sAM$')),
       );
     });
 
@@ -396,7 +396,7 @@ void main() {
 
       expect(
         _text(tester, HomeKey.transitOrbitDetailCountdown),
-        matches(RegExp(r'^Active at 9:41\sAM$')),
+        matches(RegExp(r'^Active at 0?9:41\sAM$')),
       );
     });
 

@@ -256,7 +256,37 @@ void main() {
       tester
           .widget<Text>(find.byKey(HomeKey.transitCardTiming('evt-soon')))
           .data,
-      '1:42\u202fPM',
+      '01:42 PM',
+    );
+  });
+
+  testWidgets('renders Vietnamese occurrence time with its day period', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final repository = FakeTransitRepository(
+      events: [
+        TransitEvent(
+          id: 'evt-vietnamese-time',
+          planet: AstrologyPlanet.mercury,
+          type: TransitEventType.direct,
+          sign: ZodiacSign.leo,
+          nakshatra: 'Magha',
+          occursAt: DateTime(2026, 9, 21, 13, 42),
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(_harness(repository, locale: const Locale('vi')));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(HomeKey.transitCardTiming('evt-vietnamese-time')),
+          )
+          .data,
+      '01:42 CH',
     );
   });
 
@@ -424,7 +454,7 @@ void main() {
             find.byKey(HomeKey.transitAspectCardTiming(oppositionId)),
           )
           .data;
-      expect(timing, 'Peak at 9:50 AM');
+      expect(timing, 'Peak at 09:50 AM');
       expect(timing, isNot(contains('Exact')));
     });
 
@@ -467,7 +497,7 @@ void main() {
               find.byKey(HomeKey.transitAspectCardTiming(oppositionId)),
             )
             .data,
-        'Exact at 9:50 AM',
+        'Exact at 09:50 AM',
       );
     });
 

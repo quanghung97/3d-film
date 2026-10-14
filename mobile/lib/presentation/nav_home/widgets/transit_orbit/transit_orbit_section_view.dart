@@ -433,11 +433,10 @@ LifelightMarkdownStyleSheet _orbitDescriptionStyleSheet(
     emphasisStyle: body.italic,
     heading: HeadingStyle(textStyle: body.semibold, showDivider: false),
     blockQuote: BlockQuoteStyle(
-      barColor: colors.border.secondary,
-      barWidth: 2.r,
-      padding: EdgeInsets.only(left: AppSpacing.sm),
+      barWidth: 0,
+      padding: EdgeInsets.zero,
       margin: EdgeInsets.zero,
-      textStyle: body.italic,
+      textStyle: body,
     ),
     list: ListStyle(
       bulletColor: body.color,

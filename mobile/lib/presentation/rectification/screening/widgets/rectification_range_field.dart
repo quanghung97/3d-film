@@ -7,8 +7,8 @@ import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 
 /// One labelled, read-only time field of the screening range.
 ///
-/// The value reads as 12-hour `hh:mm AM|PM` (like the synastry profile's
-/// birth-time field) while the sheet it opens works in 24 hours.
+/// The value uses a localized 12-hour day period while the sheet it opens
+/// works in 24 hours.
 class RectificationRangeField extends StatelessWidget {
   const RectificationRangeField({
     required this.label,
@@ -41,7 +41,11 @@ class RectificationRangeField extends StatelessWidget {
           fieldKey: fieldKey,
           readOnly: true,
           placeholder: '--:--',
-          initialValue: value?.toBirthTimeDisplay ?? '',
+          initialValue:
+              value?.toBirthTimeDisplay(
+                locale: Localizations.localeOf(context),
+              ) ??
+              '',
           onTap: onTap,
         ),
       ],

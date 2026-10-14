@@ -28,7 +28,7 @@ import { UpcomingTransitCardDto, UpcomingTransitsResponseDto } from '../dto';
  * partner's LLM-free, cursor-paginated `upcomingTransits` gRPC call, read on
  * every view (no table, no cache).
  *
- * The window and vocabulary are fixed server-side: 90 days in the user's
+ * The window and vocabulary are fixed server-side: 30 days in the user's
  * timezone, in their `conversationMode`. Pages are read until the result holds
  * `UPCOMING_TRANSITS_MAX_CARDS` cards, the timeline ends, or
  * `UPCOMING_TRANSITS_MAX_PAGES` pages have been read. A user with no partner

@@ -26,7 +26,7 @@ import {
  *
  *   GET /home                 → hero (summary on 1st visit, transit-news after)
  *   GET /transit-news/latest  → panchanga news (same shape for all users; empty OK)
- *   GET /home/upcoming-transits → the user's next 90 days of transits (empty OK)
+ *   GET /home/upcoming-transits → the user's next 30 days of transits (empty OK)
  *   GET /home/tabs            → 6 tab gating flags for the user's tier
  */
 @ApiTags('Home')
@@ -103,7 +103,7 @@ export class HomeController {
   @Get('home/upcoming-transits')
   @ApiOperation({
     summary:
-      "The user's upcoming transits for the next 3 months (at most 20, LLM-free)",
+      "The user's upcoming transits for the next 30 days (at most 20, LLM-free)",
   })
   @ApiResponse({
     status: 200,
