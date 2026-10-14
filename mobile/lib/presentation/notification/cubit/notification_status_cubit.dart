@@ -14,30 +14,42 @@ class NotificationStatusCubit extends Cubit<NotificationStatusState> {
   final INotificationRepository _notificationRepository;
   int _operation = 0;
 
-  Future<void> load() => refresh();
+  /// Loads the native permission and account preference when Profile opens.
+  Future<void> load() => _readStatus(readAppPreference: true);
 
-  /// Re-reads the permission and the account preference, e.g. on app resume.
+  /// Re-reads native permission after returning from system Settings.
   ///
   /// A background read: it never shows a checking state, and it emits only
-  /// when a value actually changed. Finishing also releases a toggle it
-  /// superseded.
-  Future<void> refresh() async {
+  /// when a value actually changed. The account preference is loaded on
+  /// Profile entry and does not need another request on resume.
+  Future<void> refresh() => state.hasLoaded
+      ? _readStatus(readAppPreference: false)
+      : Future<void>.value();
+
+  Future<void> _readStatus({required bool readAppPreference}) async {
     final operation = ++_operation;
     if (state.showSettingsPrompt) {
       emit(state.copyWith(showSettingsPrompt: false));
     }
     try {
-      final values = await Future.wait<Object?>([
-        _permissionManager.getNotificationPermission(),
-        _notificationRepository.getPushNotificationsEnabled(),
-      ]);
-      final status = values[0]! as NotificationPermissionState;
-      final appEnabled = values[1]! as bool;
+      final permissionFuture = _permissionManager.getNotificationPermission();
+      late final NotificationPermissionState status;
+      bool? appEnabled;
+      if (readAppPreference) {
+        final values = await Future.wait<Object?>([
+          permissionFuture,
+          _notificationRepository.getPushNotificationsEnabled(),
+        ]);
+        status = values[0]! as NotificationPermissionState;
+        appEnabled = values[1]! as bool;
+      } else {
+        status = await permissionFuture;
+      }
       if (isClosed || operation != _operation) return;
       emit(
         state.copyWith(
           status: status,
-          appEnabled: appEnabled,
+          appEnabled: appEnabled ?? state.appEnabled,
           isLoading: false,
           hasLoaded: true,
         ),
@@ -47,7 +59,7 @@ class NotificationStatusCubit extends Cubit<NotificationStatusState> {
       emit(
         state.copyWith(
           status: NotificationPermissionState.unableToDetermine,
-          appEnabled: false,
+          appEnabled: !readAppPreference && state.appEnabled,
           isLoading: false,
           hasLoaded: true,
         ),

@@ -69,6 +69,10 @@ abstract final class ConversationListKey {
   static ValueKey<String> conversationPreview(String conversationId) =>
       ValueKey<String>('conversationList.conversationPreview.$conversationId');
 
+  /// The local time shown beside a conversation preview.
+  static ValueKey<String> conversationTime(String conversationId) =>
+      ValueKey<String>('conversationList.conversationTime.$conversationId');
+
   /// Date group heading keyed by the local date.
   static ValueKey<String> dateGroup(DateTime date) =>
       ValueKey<String>('conversationList.dateGroup.${date.toIso8601String()}');

@@ -27,16 +27,23 @@ void main() {
   });
 
   for (final locale in const [Locale('en'), Locale('vi')]) {
-    testWidgets('range fields always show AM/PM in $locale', (tester) async {
+    testWidgets('range fields use the locale day period in $locale', (
+      tester,
+    ) async {
       final bloc = RectificationScreeningBloc();
       await tester.pumpWidget(_harness(bloc: bloc, locale: locale));
       await tester.pumpAndSettle();
-      for (final (time, label) in const [
-        (TimeOfDay(hour: 0, minute: 0), '12:00 AM'),
-        (TimeOfDay(hour: 12, minute: 0), '12:00 PM'),
-        (TimeOfDay(hour: 13, minute: 5), '01:05 PM'),
-        (TimeOfDay(hour: 23, minute: 59), '11:59 PM'),
-      ]) {
+      const times = [
+        TimeOfDay(hour: 0, minute: 0),
+        TimeOfDay(hour: 12, minute: 0),
+        TimeOfDay(hour: 13, minute: 5),
+        TimeOfDay(hour: 23, minute: 59),
+      ];
+      final dayPeriods = locale.languageCode == 'vi'
+          ? const ['12:00 SA', '12:00 CH', '01:05 CH', '11:59 CH']
+          : const ['12:00 AM', '12:00 PM', '01:05 PM', '11:59 PM'];
+      for (final (index, time) in times.indexed) {
+        final label = dayPeriods[index];
         bloc.add(RectificationScreeningEvent.rangeStartChanged(time));
         await tester.pumpAndSettle();
         expect(

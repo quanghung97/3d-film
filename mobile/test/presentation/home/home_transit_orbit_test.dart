@@ -93,6 +93,31 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('renders orbit blockquotes without quote styling', (
+    tester,
+  ) async {
+    final quotedMoon = moon.copyWith(
+      description: '> **Keep** enough light for your own purpose.',
+    );
+    await _pump(
+      tester,
+      sections: [sun, quotedMoon, mars, venus],
+      initialIndex: 1,
+    );
+
+    final description = tester.widget<LifelightMarkdown>(
+      find.byKey(HomeKey.transitOrbitSectionDescription(quotedMoon.id)),
+    );
+    expect(description.data, quotedMoon.description);
+    expect(description.styleSheet!.blockQuote!.barWidth, 0);
+    expect(description.styleSheet!.blockQuote!.padding, EdgeInsets.zero);
+    expect(description.styleSheet!.blockQuote!.margin, EdgeInsets.zero);
+    expect(
+      description.styleSheet!.blockQuote!.textStyle!.fontStyle,
+      isNot(FontStyle.italic),
+    );
+  });
+
   testWidgets('labels each section with the month and day it happens', (
     tester,
   ) async {

@@ -392,7 +392,7 @@ void main() {
   ) async {
     final section = UpcomingTransitFixtures.transits.first.copyWith(
       description:
-          'A **brighter** sense of purpose.\n\n'
+          '> A **brighter** sense of purpose.\n\n'
           '## Small steps\n\n'
           '- Keep a steady rhythm\n\n'
           '| Focus | Practice |\n| --- | --- |\n| Work | Take a pause |',
@@ -408,6 +408,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    final orbitDescription = tester.widget<LifelightMarkdown>(
+      find.byKey(HomeKey.transitOrbitSectionDescription(section.id)),
+    );
+    expect(orbitDescription.data, section.description);
+    expect(orbitDescription.styleSheet!.blockQuote!.barWidth, 0);
     final sourceDateHero = tester.widget<Hero>(
       find.byKey(HomeKey.transitOrbitSectionDateHero(section.id)),
     );
@@ -547,6 +552,32 @@ void main() {
     expect(
       find.byKey(HomeKey.transitOrbitViewDetail(section.id)),
       findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('shows Vietnamese day periods in transit detail time', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    final timeToday = DateTime(now.year, now.month, now.day, 13, 42);
+    final event = UpcomingTransitFixtures.transits.first.copyWith(
+      occursAt: timeToday,
+      entryAt: timeToday,
+    );
+    await tester.pumpWidget(
+      _harness(
+        transitRepository: FakeTransitRepository()..upcoming = [event],
+        locale: const Locale('vi'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(event.id)));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitOrbitDetailCountdown)).data,
+      'Hiệu lực lúc 01:42 CH',
     );
     expect(tester.takeException(), isNull);
   });

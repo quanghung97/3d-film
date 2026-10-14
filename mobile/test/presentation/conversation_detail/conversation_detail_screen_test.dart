@@ -46,6 +46,7 @@ import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_message_list.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/widgets/conversation_list_content.dart';
+import 'package:lifelight_markdown/lifelight_markdown.dart';
 
 const _captureEvidence = bool.fromEnvironment('CAPTURE_CONVERSATION_EVIDENCE');
 const _captureKey = ValueKey<String>('conversationDetail.evidence');
@@ -479,7 +480,8 @@ void main() {
       title: 'A changing rhythm around marriage',
       planet: AstrologyPlanet.mars,
       occursAt: DateTime(2026, 3, 12, 9, 41),
-      description: 'North Node moves into another quarter of its mansion.',
+      description:
+          '> **North Node** moves into another quarter of its mansion.',
     );
     const quote = 'Năng lượng của Sao Hỏa thúc đẩy chúng ta hành động';
 
@@ -501,10 +503,12 @@ void main() {
         _text(tester, ConversationDetailKey.transitCardTitle),
         transit.title,
       );
-      expect(
-        _text(tester, ConversationDetailKey.transitCardDescription),
-        transit.description,
+      final excerpt = tester.widget<LifelightMarkdown>(
+        find.byKey(ConversationDetailKey.transitCardDescription),
       );
+      expect(excerpt.data, transit.description);
+      expect(excerpt.maxLines, 1);
+      expect(excerpt.overflow, TextOverflow.ellipsis);
       expect(find.byKey(ConversationComposeKey.content), findsNothing);
       expect(find.byKey(ConversationComposeKey.quoteHeader), findsNothing);
     });

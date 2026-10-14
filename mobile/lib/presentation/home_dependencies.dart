@@ -37,7 +37,7 @@ class HomeDependencies {
     required this.journalRepository,
   });
 
-  /// Shell-owned: the header's permission/enabled state, loaded once.
+  /// Shell-owned: Profile's notification setting state, loaded on entry.
   final NotificationStatusCubit Function() createNotificationStatus;
 
   /// Shell-owned: today's transit feed, started with the user's mode.

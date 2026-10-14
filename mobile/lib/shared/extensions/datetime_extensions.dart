@@ -39,11 +39,14 @@ extension DateTimeX on DateTime {
 
   /// Localized device-local time for message metadata.
   String toLocalizedTime({required Locale locale}) =>
-      DateFormat.jm(locale.toString()).format(toLocal());
+      toLocaleTimeWithPeriod(locale: locale);
 
-  /// Localized device-local date and time, e.g. `"Mar 12 9:41 AM"` in `en`.
-  String toLocalizedDateTime({required Locale locale}) =>
-      DateFormat.MMMd(locale.toString()).add_jm().format(toLocal());
+  /// Localized device-local date and time, e.g. `"Mar 12 09:41 AM"` in `en`.
+  String toLocalizedDateTime({required Locale locale}) {
+    final local = toLocal();
+    final date = DateFormat.MMMd(locale.toString()).format(local);
+    return '$date ${local.toLocalizedTime(locale: locale)}';
+  }
 
   /// Full milestone date and time, including its year in the chosen locale.
   String toLocalizedMilestone({required Locale locale}) =>
@@ -165,15 +168,10 @@ extension TimeOfDayX on TimeOfDay {
     return '$h$pattern$m';
   }
 
-  /// Birth-time field display as `hh:mm AM/PM`, independent of locale and
-  /// device clock preferences. Keeps this wall-clock value without conversion.
-  String get toBirthTimeDisplay => DateTime(
-    2000,
-    1,
-    1,
-    hour,
-    minute,
-  ).toLocaleTimeWithPeriod(locale: const Locale('en'));
+  /// Birth-time field display with the selected locale's day-period label.
+  /// Keeps this wall-clock value without timezone conversion.
+  String toBirthTimeDisplay({required Locale locale}) =>
+      DateTime(2000, 1, 1, hour, minute).toLocaleTimeWithPeriod(locale: locale);
 }
 
 /// Inclusive last (month, day) of each sign's tropical span, in calendar order.

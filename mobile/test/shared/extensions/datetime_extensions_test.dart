@@ -4,7 +4,10 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 
 void main() {
-  setUpAll(() => initializeDateFormatting('en'));
+  setUpAll(() async {
+    await initializeDateFormatting('en');
+    await initializeDateFormatting('vi');
+  });
 
   test('formats a date as YYYY-MM-DD by default', () {
     expect(DateTime(2026, 3, 5).toYYYYMMDD(), '2026-03-05');
@@ -29,16 +32,20 @@ void main() {
     expect(const TimeOfDay(hour: 9, minute: 7).toHHMM(), '09:07');
   });
 
-  for (final (time, display, wire) in const [
-    (TimeOfDay(hour: 0, minute: 0), '12:00 AM', '00:00:00'),
-    (TimeOfDay(hour: 12, minute: 0), '12:00 PM', '12:00:00'),
-    (TimeOfDay(hour: 13, minute: 5), '01:05 PM', '13:05:00'),
-    (TimeOfDay(hour: 23, minute: 59), '11:59 PM', '23:59:00'),
+  for (final (time, enDisplay, viDisplay, wire) in const [
+    (TimeOfDay(hour: 0, minute: 0), '12:00 AM', '12:00 SA', '00:00:00'),
+    (TimeOfDay(hour: 12, minute: 0), '12:00 PM', '12:00 CH', '12:00:00'),
+    (TimeOfDay(hour: 13, minute: 5), '01:05 PM', '01:05 CH', '13:05:00'),
+    (TimeOfDay(hour: 23, minute: 59), '11:59 PM', '11:59 CH', '23:59:00'),
   ]) {
-    test('birth-time display for $time leaves its wire value unchanged', () {
-      expect(time.toBirthTimeDisplay, display);
-      expect(time.toHHMMSS(), wire);
-    });
+    test(
+      'localized birth-time display for $time leaves wire value unchanged',
+      () {
+        expect(time.toBirthTimeDisplay(locale: const Locale('en')), enDisplay);
+        expect(time.toBirthTimeDisplay(locale: const Locale('vi')), viDisplay);
+        expect(time.toHHMMSS(), wire);
+      },
+    );
   }
 
   test('formats a timestamp in the requested localized device time', () {
@@ -50,14 +57,57 @@ void main() {
         9,
         7,
       ).toLocalizedTime(locale: const Locale('en', 'US')),
-      matches(RegExp(r'9:07\s?(AM|am)')),
+      matches(RegExp(r'0?9:07\s?(AM|am)')),
     );
   });
 
   group('transit moment labels', () {
-    setUpAll(() => initializeDateFormatting('vi'));
-
     final event = DateTime(2026, 3, 12, 9, 41);
+
+    test('uses Vietnamese SA and CH for localized time-of-day labels', () {
+      expect(
+        event.toLocaleTimeWithPeriod(locale: const Locale('vi')),
+        '09:41 SA',
+      );
+      expect(
+        DateTime(
+          2026,
+          3,
+          12,
+          13,
+          41,
+        ).toLocaleTimeWithPeriod(locale: const Locale('vi')),
+        '01:41 CH',
+      );
+      expect(event.toLocalizedTime(locale: const Locale('vi')), '09:41 SA');
+      expect(
+        DateTime(
+          2026,
+          3,
+          12,
+          13,
+          41,
+        ).toLocalizedTime(locale: const Locale('vi')),
+        '01:41 CH',
+      );
+    });
+
+    test('uses Vietnamese day periods in localized date-time labels', () {
+      expect(
+        event.toLocalizedDateTime(locale: const Locale('vi')),
+        endsWith('09:41 SA'),
+      );
+      expect(
+        DateTime(
+          2026,
+          3,
+          12,
+          13,
+          41,
+        ).toLocalizedDateTime(locale: const Locale('vi')),
+        endsWith('01:41 CH'),
+      );
+    });
 
     test('names the month on its own, capitalized', () {
       expect(event.toShortMonthLabel(const Locale('en')), 'Mar');
@@ -108,18 +158,18 @@ void main() {
     test('formats a localized date with its time', () {
       expect(
         event.toLocalizedDateTime(locale: const Locale('en', 'US')),
-        matches(RegExp(r'^Mar 12,? 9:41\s?AM$')),
+        matches(RegExp(r'^Mar 12,? 0?9:41\s?AM$')),
       );
     });
 
     test('includes the year in a milestone timestamp', () {
       expect(
         event.toLocalizedMilestone(locale: const Locale('en')),
-        matches(RegExp(r'^Mar 12, 2026, 9:41\s?AM$')),
+        matches(RegExp(r'^Mar 12, 2026, 0?9:41\s?AM$')),
       );
       expect(
         event.toLocalizedMilestone(locale: const Locale('vi')),
-        '12 thg 3, 2026, 9:41',
+        '12 thg 3, 2026, 09:41 SA',
       );
     });
   });
