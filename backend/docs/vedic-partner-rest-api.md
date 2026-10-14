@@ -246,6 +246,130 @@ Deploy this Core route before enabling the LifeLight catalog consumer. REST
 continues to use `REST_TARGET_BASE_URL` and `PARTNER_API_KEY`; the gRPC SDK does
 not provide this endpoint.
 
+### 4.9 Basic info — `/partner/basic-info/*`
+
+Four independent introductory catalogs are available for both `vedic` and
+`western` modes in English and Vietnamese. These endpoints read no
+customer/chart and return no enrichment or generated interpretation.
+
+| GET core route (prefix `/api/v1`) | GET LifeLight route (prefix `/api/v1`) | IDs and complete count | REST client method |
+| --- | --- | --- | --- |
+| `/partner/basic-info/houses` | `/vedic/basic-info/houses` | Integers 1–12; 12 houses | `getBasicHouses` |
+| `/partner/basic-info/signs` | `/vedic/basic-info/signs` | Integers 1–12, Aries → Pisces; 12 signs | `getBasicSigns` |
+| `/partner/basic-info/planets` | `/vedic/basic-info/planets` | `sun`, `moon`, `mars`, `mercury`, `jupiter`, `venus`, `saturn`, `rahu`, `ketu`; 9 planets | `getBasicPlanets` |
+| `/partner/basic-info/mansions` | `/vedic/basic-info/mansions` | Integers 1–27, Ashwini → Revati; 27 mansions | `getBasicMansions` |
+
+All four require `mode=vedic|western`. Omit `ids` for the whole catalog, or
+send CSV (`ids=4,1,4`), repeated keys (`ids=4&ids=1&ids=4`), or a mixture.
+The response removes duplicate IDs and preserves first appearance order, so
+these examples return `[4,1]`. A selected mansion always includes all four
+segments in order 1–4. No pagination is needed for these finite catalogs.
+Empty filters, invalid tokens/types, fractional/scientific numeric tokens,
+unknown/out-of-range IDs, missing/invalid/repeated mode and unknown query
+fields return `400`; no invalid ID is silently skipped. ID whitespace is trimmed.
+
+Core accepts the partner Bearer key and `Accept-Language`; English is the
+fallback, with `vi`/`vi-VN` resolving to Vietnamese. LifeLight requires an
+end-user JWT, validates before calling core, and selects a valid stored user
+language first (`en`/`vi`), then the resolved request language, then `en`.
+`VedicRestClient` serializes ID arrays as CSV and sends the selected locale
+in `Accept-Language`, using the existing server-owned partner key and timeout.
+
+```typescript
+interface BasicInfoCatalog<T extends BasicInfoItem = BasicInfoItem> {
+  mode: 'vedic' | 'western';
+  language: 'en' | 'vi';
+  items: T[];
+}
+interface BasicInfoItem {
+  id: number | string;
+  name: string;
+  meaning: string;
+}
+interface BasicInfoMansion extends BasicInfoItem {
+  id: number;
+  segments: Array<{ number: 1 | 2 | 3 | 4; meaning: string }>;
+}
+```
+
+Core returns the catalog directly with `200`. LifeLight's existing interceptor
+wraps it exactly once in `{ success: true, message: 'OK', data: catalog }`.
+Each item contains only the fields above; ID types remain numeric for houses,
+signs and mansions, and strings for planets. IDs are stable across modes and
+languages. Western names for `rahu`/`ketu` are North Node/South Node, translated
+as Nút Bắc/Nút Nam. Western mansion 1 is The Pioneer, sharing ID 1 with Ashwini.
+
+Example core call for Western node meanings:
+
+```sh
+curl -G "$REST_TARGET_BASE_URL/partner/basic-info/planets" \
+  -H "Authorization: Bearer $PARTNER_API_KEY" \
+  -H 'Accept-Language: en' \
+  --data-urlencode 'mode=western' \
+  --data-urlencode 'ids=rahu,ketu,rahu'
+```
+
+Example app call and observed response (user language unset or Vietnamese):
+
+```sh
+curl -G "$LIFELIGHT_BASE_URL/api/v1/vedic/basic-info/mansions" \
+  -H "Authorization: Bearer $USER_JWT" \
+  -H 'Accept-Language: vi' \
+  --data-urlencode 'mode=vedic' \
+  --data-urlencode 'ids=1'
+```
+
+```json
+{
+  "success": true,
+  "message": "OK",
+  "data": {
+    "mode": "vedic",
+    "language": "vi",
+    "items": [
+      {
+        "id": 1,
+        "name": "Ashwini",
+        "meaning": "Ashwini tượng trưng cho khởi đầu nhanh, sự ứng biến và mong muốn khôi phục sức sống. Chủ đề cơ bản là chủ động giúp ích mà vẫn giữ sự chú tâm, tránh quá vội vàng.",
+        "segments": [
+          {
+            "number": 1,
+            "meaning": "Pada 1: Sự chủ động nhanh tạo đà cho khởi đầu mới. Lắng nghe trước khi hành động giúp nhiệt huyết trở thành hỗ trợ hữu ích."
+          },
+          {
+            "number": 2,
+            "meaning": "Pada 2: Nhịp độ vững vàng tạo nền đáng tin cậy cho nỗ lực mới. Sự kiên nhẫn giúp khởi đầu nhiều hứa hẹn phát triển thành giá trị thực tế."
+          },
+          {
+            "number": 3,
+            "meaning": "Pada 3: Sự tò mò giúp tìm ra cách tiếp cận hữu ích. Giao tiếp rõ ràng biến ý tưởng nhanh thành các bước người khác có thể cùng thực hiện."
+          },
+          {
+            "number": 4,
+            "meaning": "Pada 4: Sự quan tâm khiến khởi đầu mới trở nên an tâm hơn. Nhận biết cảm xúc giúp tinh thần chủ động đáp ứng nhu cầu của những người liên quan."
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+LifeLight's global filter preserves its error envelope
+`{ success: false, message, data: null, error: { code, fields: {} } }` and
+does not expose core's private error text. Local/core validation is
+`400`/`VAL-001`; core quota is `429`/`QUOTA-001`; a client deadline or core
+`504` is `504`/`SRV-001`. Partner-key auth failures, network failures and all
+other upstream errors become `502`/`SRV-001`. Missing/invalid app JWT is
+`401`/`AUTH-001`; an unexpected internal error reaches the global `500` filter.
+
+Content is managed exclusively in core's new
+`basic-info-vedic`/`basic-info-western` VI/EN namespaces: 60 main meanings and
+108 segment meanings per mode/locale. This API does not read the old
+`knowledge`/`knowledge-western` prose at runtime. Deploy core before LifeLight;
+existing REST configuration is reused and no DB migration is needed.
+See [Basic info runtime flow](../../docs/architecture/partner-basic-info.md).
+
 ## 5. Keeping this in sync
 
 There is no generated OpenAPI client or contract test lifelight can run

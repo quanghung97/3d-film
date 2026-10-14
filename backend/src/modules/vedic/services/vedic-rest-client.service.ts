@@ -15,6 +15,12 @@ import type {
   PanchangaEvent,
   PanchangaEventsQuery,
   VedicTip,
+  BasicInfoCatalog,
+  BasicInfoItem,
+  BasicInfoLanguage,
+  BasicInfoMansion,
+  BasicInfoPlanetId,
+  BasicInfoQuery,
 } from '../interfaces';
 
 /**
@@ -94,6 +100,50 @@ export class VedicRestClient {
       language,
     );
     return catalog.tips;
+  }
+
+  async getBasicHouses(
+    query: BasicInfoQuery<number>,
+    language: BasicInfoLanguage,
+  ): Promise<BasicInfoCatalog<BasicInfoItem<number>>> {
+    return this.get(
+      '/partner/basic-info/houses',
+      { mode: query.mode, ids: query.ids?.join(',') },
+      language,
+    );
+  }
+
+  async getBasicSigns(
+    query: BasicInfoQuery<number>,
+    language: BasicInfoLanguage,
+  ): Promise<BasicInfoCatalog<BasicInfoItem<number>>> {
+    return this.get(
+      '/partner/basic-info/signs',
+      { mode: query.mode, ids: query.ids?.join(',') },
+      language,
+    );
+  }
+
+  async getBasicPlanets(
+    query: BasicInfoQuery<BasicInfoPlanetId>,
+    language: BasicInfoLanguage,
+  ): Promise<BasicInfoCatalog<BasicInfoItem<BasicInfoPlanetId>>> {
+    return this.get(
+      '/partner/basic-info/planets',
+      { mode: query.mode, ids: query.ids?.join(',') },
+      language,
+    );
+  }
+
+  async getBasicMansions(
+    query: BasicInfoQuery<number>,
+    language: BasicInfoLanguage,
+  ): Promise<BasicInfoCatalog<BasicInfoMansion>> {
+    return this.get(
+      '/partner/basic-info/mansions',
+      { mode: query.mode, ids: query.ids?.join(',') },
+      language,
+    );
   }
 
   /** POST /partner/compatibility → { id, result } — two persisted chart ids. */
