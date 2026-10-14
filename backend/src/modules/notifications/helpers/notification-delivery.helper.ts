@@ -3,7 +3,7 @@ import type { User } from '@/modules/users/entities/user.entity';
 /** Both release and delivery check the same immutable snapshot context. */
 export function notificationDeliveryIsStale(
   data: Record<string, unknown> | undefined,
-  user: Pick<User, 'timezone' | 'language' | 'conversationMode'>,
+  user: Pick<User, 'timezone' | 'language' | 'conversationMode' | 'notificationPlanVersion'>,
   chartId?: string,
   now = Date.now(),
 ): boolean {
@@ -20,6 +20,8 @@ export function notificationDeliveryIsStale(
     (context.timezone && context.timezone !== (user.timezone ?? 'UTC')) ||
     (context.mode && context.mode !== (user.conversationMode ?? 'western')) ||
     (context.language && context.language !== (user.language ?? 'en')) ||
-    (context.chartId && context.chartId !== chartId),
+    (context.chartId && context.chartId !== chartId) ||
+    (context.planningVersion !== undefined &&
+      context.planningVersion !== (user.notificationPlanVersion ?? 0)),
   );
 }

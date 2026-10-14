@@ -19,6 +19,7 @@ import type {
   BasicInfoItem,
   BasicInfoLanguage,
   BasicInfoMansion,
+  BasicInfoMode,
   BasicInfoPlanetId,
   BasicInfoQuery,
 } from '../interfaces';
@@ -92,11 +93,14 @@ export class VedicRestClient {
     );
   }
 
-  /** Curated partner catalog, shared across the weekly notification audience. */
-  async getVedicTips(language: string): Promise<VedicTip[]> {
+  /** Mode-specific partner catalog; omitted mode preserves the legacy Vedic call. */
+  async getVedicTips(
+    language: string,
+    mode?: BasicInfoMode,
+  ): Promise<VedicTip[]> {
     const catalog = await this.get<{ tips: VedicTip[] }>(
       '/partner/vedic-tips',
-      {},
+      { mode },
       language,
     );
     return catalog.tips;

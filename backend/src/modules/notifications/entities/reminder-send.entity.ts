@@ -2,9 +2,9 @@ import { EntitySchema } from '@mikro-orm/core';
 import { NotificationType } from '@common/enums';
 
 /**
- * REMINDER_SEND — idempotency log for the per-user notification reminder sweep.
+ * REMINDER_SEND — idempotency log for the per-user engagement notification sweep.
  *
- * The Scheduler `ReminderTask` may run concurrently on more than one replica
+ * The Scheduler `EngagementPushTask` may run concurrently on more than one replica
  * (rolling deploy, scale-out, clock skew) and retries after a crash. The
  * advisory lock it takes (`pg_advisory_xact_lock`) serialises two *live* replicas,
  * but cannot cover a replica that crashed mid-send and released the lock, then

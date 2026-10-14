@@ -1,12 +1,8 @@
 /**
- * Timezone helpers shared by the notification sweeps (ReminderTask,
- * EngagementPushTask). Every sweep fires on a fixed wall-clock time in the
+ * Timezone helpers for notification sweeps. Each sweep fires on a fixed wall-clock time in the
  * USER's own timezone, so each needs the same three primitives: the local
  * HH:mm, the widened match window, and the local calendar date used as the
  * idempotency key's day component.
- *
- * Extracted verbatim from ReminderTask when the engagement sweep needed the
- * same logic — behavior is unchanged.
  */
 
 /**

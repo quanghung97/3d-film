@@ -1,5 +1,6 @@
 import { Migrator } from '@mikro-orm/migrations';
 import { defineConfig } from '@mikro-orm/postgresql';
+import { NotificationPlanningSubscriber } from '@/modules/notifications/subscribers/notification-planning.subscriber';
 
 export default defineConfig({
   host: process.env.DATABASE_HOST ?? 'localhost',
@@ -22,6 +23,7 @@ export default defineConfig({
     max: Number(process.env.DATABASE_POOL_MAX ?? 10),
   },
   extensions: [Migrator],
+  subscribers: [NotificationPlanningSubscriber],
   migrations: { path: 'dist/migrations', pathTs: 'src/migrations' },
   // softDelete filter is declared on baseEntitySchema (src/common/entities/base.entity.ts) so it travels with every entity that extends it
   debug: process.env.NODE_ENV === 'development',

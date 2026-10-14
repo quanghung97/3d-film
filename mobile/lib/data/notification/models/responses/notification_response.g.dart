@@ -41,8 +41,6 @@ Map<String, dynamic> _$NotificationResponseToJson(
 };
 
 const _$NotificationTypeEnumMap = {
-  NotificationType.inspirational: 'inspirational',
-  NotificationType.practiceReminder: 'practice_reminder',
   NotificationType.askAnswered: 'ask-answered',
   NotificationType.askFailed: 'ask-failed',
   NotificationType.ahaMomentReady: 'aha-moment-ready',

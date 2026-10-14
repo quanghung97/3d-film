@@ -5,7 +5,6 @@ import ms from 'ms';
 
 import { TokenService } from '@common/security/services/token.service';
 import { AppException } from '@common/exceptions';
-import { NotificationType } from '@common/enums';
 import { advisoryLockKeys } from '@common/sqs/helpers';
 import {
   ENTITLEMENT_READER,
@@ -16,7 +15,6 @@ import { User } from '@/modules/users/entities/user.entity';
 import { UsersService } from '@/modules/users/services/users.service';
 import { UserNameSource } from '@/modules/users/enums';
 import { UserOAuthIdentity } from '@/modules/users/entities/user-oauth-identity.entity';
-import { NotificationSetting } from '@/modules/users/entities/notification-setting.entity';
 import { UserOnboarding } from '@/modules/onboarding/entities/user-onboarding.entity';
 import { UserRole } from '@/modules/users/enums/user-role.enum';
 import { AccountDeletionState } from '@/modules/account-deletion/enums';
@@ -52,8 +50,8 @@ type IdentitySnapshot = Pick<
 
 /**
  * Mobile social sign-in. Verifies the provider token server-side, then
- * create-or-loads the USER atomically (new user also gets 2 NOTIFICATION_SETTING
- * rows). Returns the auth.md envelope with an issued JWT.
+ * create-or-loads the USER atomically. Returns the auth.md envelope with an
+ * issued JWT.
  */
 @Injectable()
 export class AuthService {
@@ -350,7 +348,7 @@ export class AuthService {
         );
 
         // Flush the USER first so the DB-generated uuid PK is populated before the
-        // NOTIFICATION_SETTING/UserOAuthIdentity FKs reference it. Still one
+        // UserOAuthIdentity FK references it. Still one
         // transaction → atomic.
         tx.persist(created);
         await tx.flush();
@@ -367,21 +365,6 @@ export class AuthService {
           );
         }
 
-        // MED/perf: NOTIFICATION_SETTING rows and the identity row both only
-        // need `created.id` (already in memory after the flush above) — no
-        // later insert needs a DB-generated value from the other, so they
-        // persist + flush together as a single second write instead of two.
-        const settings = [
-          { type: NotificationType.INSPIRATIONAL, time: '07:00' },
-          { type: NotificationType.PRACTICE_REMINDER, time: '20:00' },
-        ].map((s) =>
-          tx.create(
-            NotificationSetting,
-            { userId: created.id, type: s.type, time: s.time, enabled: true },
-            { partial: true },
-          ),
-        );
-
         const identityRow = tx.create(
           UserOAuthIdentity,
           {
@@ -394,7 +377,7 @@ export class AuthService {
           { partial: true },
         );
 
-        tx.persist([...settings, identityRow]);
+        tx.persist(identityRow);
         await tx.flush();
 
         return { user: created, isNewUser: true };

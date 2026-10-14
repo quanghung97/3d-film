@@ -17,6 +17,7 @@ import { BirthData } from '@/modules/identity/entities/birth-data.entity';
 
 import {
   UPCOMING_TRANSITS_HORIZON_DAYS,
+  UPCOMING_TRANSITS_PLANNING_HORIZON_DAYS,
   UPCOMING_TRANSITS_MAX_CARDS,
   UPCOMING_TRANSITS_MAX_PAGES,
 } from '../constants';
@@ -108,7 +109,7 @@ export class UpcomingTransitsService {
     const request: UpcomingTransitsRequest = {
       customerId: birth.customerId,
       chartId: birth.chartId,
-      horizonDays: UPCOMING_TRANSITS_HORIZON_DAYS,
+      horizonDays: UPCOMING_TRANSITS_PLANNING_HORIZON_DAYS,
       mode: user.conversationMode ?? ConversationMode.WESTERN,
       currentTimezone: user.timezone ?? 'UTC',
       language: user.language === Language.VI ? Language.VI : Language.EN,

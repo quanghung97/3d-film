@@ -153,7 +153,13 @@ describe('User me timezone HTTP contract (no database)', () => {
     } });
     expect(response.body.data).not.toHaveProperty('journalPinHash');
     expect(em.nativeUpdate).toHaveBeenCalledWith(
-      User, { id: userId, deletionState: 'active' }, { timezone: 'Asia/Ho_Chi_Minh' },
+      User, { id: userId, deletionState: 'active' }, expect.objectContaining({
+        timezone: 'Asia/Ho_Chi_Minh',
+        notificationNextPlanAt: expect.any(Date),
+        notificationPlanLeaseToken: null,
+        notificationPlanLeaseUntil: null,
+        notificationPlanStartedAt: null,
+      }),
     );
     expect(users.get(otherId).timezone).toBe('UTC');
     expect(birth).toEqual(originalBirth);

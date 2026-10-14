@@ -27,6 +27,7 @@ import type {
   NotifyUserPayload,
   NotificationIntentInput,
   NotificationScheduleContext,
+  NotificationPlanningCommand,
 } from '../interfaces';
 import { NotificationType } from '@common/enums';
 import { NotificationBadgeDto, NotificationDto } from '../dto';
@@ -107,19 +108,41 @@ export class NotificationService {
     types: NotificationType[],
     intents: NotificationIntentInput[],
     expectedContext?: NotificationScheduleContext,
-  ): Promise<void> {
-    if (types.length === 0) return;
-    await this.em.fork().transactional(async (tx) => {
+    lease?: NotificationPlanningCommand,
+  ): Promise<boolean> {
+    if (types.length === 0) return true;
+    return this.em.fork().transactional(async (tx) => {
       const user = await tx.findOne(
         User,
         { id: userId },
         {
           lockMode: LockMode.PESSIMISTIC_WRITE,
-          fields: ['id', 'timezone', 'language', 'conversationMode'],
+          fields: [
+            'id',
+            'timezone',
+            'language',
+            'conversationMode',
+            'deletionState',
+            'notificationPlanVersion',
+            'notificationPlanLeaseToken',
+            'notificationPlanLeaseUntil',
+            'notificationPlanStartedAt',
+          ],
           refresh: true,
         },
       );
-      if (!user) return;
+      if (!user || user.deletionState !== AccountDeletionState.ACTIVE)
+        return false;
+      if (
+        lease &&
+        (lease.userId !== userId ||
+          user.notificationPlanVersion !== lease.version ||
+          user.notificationPlanLeaseToken !== lease.leaseToken ||
+          !user.notificationPlanStartedAt ||
+          !user.notificationPlanLeaseUntil ||
+          user.notificationPlanLeaseUntil.getTime() <= Date.now())
+      )
+        return false;
       if (expectedContext) {
         const birth = await tx.findOne(
           BirthData,
@@ -135,13 +158,14 @@ export class NotificationService {
                   timezone: expectedContext.timezone,
                   mode: expectedContext.mode,
                   language: expectedContext.language,
+                  planningVersion: expectedContext.planningVersion,
                 },
               },
             },
             user,
           )
         )
-          return;
+          return false;
       }
       const desired = intents.filter((input) =>
         types.includes(input.payload.type),
@@ -180,6 +204,7 @@ export class NotificationService {
         if (row) byKey.set(input.dedupKey, row);
       }
       await tx.flush();
+      return true;
     });
   }
 
@@ -225,6 +250,7 @@ export class NotificationService {
               'language',
               'conversationMode',
               'deletionState',
+              'notificationPlanVersion',
             ],
             limit: userIds.length,
           },
@@ -397,7 +423,10 @@ export class NotificationService {
   ): Promise<PaginatedResponseDto<NotificationDto>> {
     const [rows, total] = await this.em.findAndCount(
       Notification,
-      { userId, status: NotificationStatus.SENT },
+      {
+        userId,
+        status: NotificationStatus.SENT,
+      },
       {
         limit: query.limit,
         offset: query.offset,

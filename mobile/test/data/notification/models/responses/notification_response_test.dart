@@ -30,8 +30,8 @@ void main() {
   test('treats an unread notification with absent optional fields as unread', () {
     final response = NotificationResponse.fromJson({
       'id': 'notif-2',
-      'type': 'inspirational',
-      'title': 'Daily inspiration',
+      'type': 'vedic-tip',
+      'title': 'Weekly learning tip',
       'body': 'A short reflection for today.',
       'read_at': null,
       'sent_at': null,

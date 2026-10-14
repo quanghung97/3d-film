@@ -88,9 +88,9 @@ describe('NotificationService', () => {
   describe('immediate notification persistence', () => {
     const payload = {
       userId: 'user-1',
-      type: NotificationType.PRACTICE_REMINDER,
-      titleKey: 'notifications.practice_reminder.title',
-      bodyKey: 'notifications.practice_reminder.body',
+      type: NotificationType.VEDIC_TIP,
+      titleKey: 'notifications.vedic-tip.title',
+      bodyKey: 'notifications.vedic-tip.body',
       args: { tip: 'Stored interpolation' },
       data: { action: { version: 1, type: 'home' } },
     };
@@ -166,6 +166,22 @@ describe('NotificationService', () => {
       expect(transactional).not.toHaveBeenCalled();
       expect(dispatch).not.toHaveBeenCalled();
     });
+
+    it('persists and publishes notifications for every recipient in a batch', async () => {
+      create.mockImplementation((_entity, data) => ({
+        id: `notif-${data.userId}`,
+        ...data,
+      }));
+      await service.sendBatchToUsers([
+        payload,
+        { ...payload, userId: 'user-2' },
+      ]);
+      expect(create).toHaveBeenCalledTimes(2);
+      expect(dispatch.mock.calls).toEqual([
+        ['notification', { notificationId: 'notif-user-1' }, { lane: 'normal' }],
+        ['notification', { notificationId: 'notif-user-2' }, { lane: 'normal' }],
+      ]);
+    });
   });
 
   describe('listFeed', () => {
@@ -174,7 +190,7 @@ describe('NotificationService', () => {
         {
           id: 'n1',
           userId: 'u1',
-          type: NotificationType.PRACTICE_REMINDER,
+          type: NotificationType.VEDIC_TIP,
           title: 'title',
           body: 'body',
           data: null,
@@ -185,7 +201,7 @@ describe('NotificationService', () => {
         {
           id: 'n2',
           userId: 'u1',
-          type: NotificationType.INSPIRATIONAL,
+          type: NotificationType.AHA_MOMENT_READY,
           title: 'title2',
           body: 'body2',
           data: { deepLink: '/x' },
@@ -200,7 +216,10 @@ describe('NotificationService', () => {
 
       expect(findAndCount).toHaveBeenCalledWith(
         Notification,
-        { userId: 'u1', status: NotificationStatus.SENT },
+        {
+          userId: 'u1',
+          status: NotificationStatus.SENT,
+        },
         {
           limit: 20,
           offset: undefined,
@@ -217,7 +236,7 @@ describe('NotificationService', () => {
         {
           id: 'n1',
           userId: 'u1',
-          type: NotificationType.PRACTICE_REMINDER,
+          type: NotificationType.VEDIC_TIP,
           title: 'title',
           body: 'body',
           data: { titleKey: 'tx', bodyKey: 'bx', args: {} },
@@ -238,7 +257,7 @@ describe('NotificationService', () => {
         {
           id: 'n1',
           userId: 'u1',
-          type: NotificationType.PRACTICE_REMINDER,
+          type: NotificationType.VEDIC_TIP,
           title: 'title',
           body: 'body',
           data: {
@@ -264,7 +283,7 @@ describe('NotificationService', () => {
         {
           id: 'n1',
           userId: 'u1',
-          type: NotificationType.PRACTICE_REMINDER,
+          type: NotificationType.VEDIC_TIP,
           title: 'title',
           body: 'body',
           data: {
@@ -289,7 +308,7 @@ describe('NotificationService', () => {
         {
           id: 'n1',
           userId: 'u1',
-          type: NotificationType.PRACTICE_REMINDER,
+          type: NotificationType.VEDIC_TIP,
           title: 'title',
           body: 'body',
           data: {
@@ -315,7 +334,7 @@ describe('NotificationService', () => {
         {
           id: 'n1',
           userId: 'u1',
-          type: NotificationType.PRACTICE_REMINDER,
+          type: NotificationType.VEDIC_TIP,
           title: 'title',
           body: 'body',
           data: { titleKey: 'tx', bodyKey: 'bx', args: { turnId: 123 } },
@@ -326,7 +345,7 @@ describe('NotificationService', () => {
         {
           id: 'n2',
           userId: 'u1',
-          type: NotificationType.PRACTICE_REMINDER,
+          type: NotificationType.VEDIC_TIP,
           title: 'title',
           body: 'body',
           data: { titleKey: 'tx', bodyKey: 'bx', args: { turnId: '' } },
@@ -349,14 +368,14 @@ describe('NotificationService', () => {
           {
             id: 'n1',
             userId: 'u1',
-            type: NotificationType.INSPIRATIONAL,
+            type: NotificationType.AHA_MOMENT_READY,
             // Rows written by sendBatchToUsers persist the KEY, not the text —
             // this is exactly the shape that used to leak to the client.
-            title: 'notifications.inspirational.title',
-            body: 'notifications.inspirational.body',
+            title: 'notifications.aha-moment-ready.title',
+            body: 'notifications.aha-moment-ready.body',
             data: {
-              titleKey: 'notifications.inspirational.title',
-              bodyKey: 'notifications.inspirational.body',
+              titleKey: 'notifications.aha-moment-ready.title',
+              bodyKey: 'notifications.aha-moment-ready.body',
               args: {},
             },
             readAt: null,
@@ -388,7 +407,7 @@ describe('NotificationService', () => {
         await service.listFeed('u1', { page: 1, limit: 20 }, 'vi');
 
         expect(translate).toHaveBeenCalledWith(
-          'notifications.inspirational.title',
+          'notifications.aha-moment-ready.title',
           expect.objectContaining({ lang: 'vi' }),
         );
       });
@@ -540,7 +559,7 @@ describe('NotificationService', () => {
     it('skips the lookup for non-answered notifications, including synastry-failed', async () => {
       findAndCount.mockResolvedValue([
         [
-          row('n1', NotificationType.PRACTICE_REMINDER, { status: 'keep' }),
+          row('n1', NotificationType.VEDIC_TIP, { status: 'keep' }),
           row('n2', NotificationType.SYNASTRY_FAILED, {
             args: { turnId: T1 },
           }),

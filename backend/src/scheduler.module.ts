@@ -9,17 +9,14 @@ import { GlobalConfigModule } from './config/global-config.module';
 import { I18nModule } from './i18n/i18n.module';
 import mikroOrmConfig from './config/mikro-orm.config';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { NotificationPlanningModule } from './modules/notifications/notification-planning.module';
 import { userSchema } from '@/modules/users/entities/user.entity';
-import { notificationSettingSchema } from '@/modules/users/entities/notification-setting.entity';
 import { subscriptionSchema } from '@/modules/payment/entities/subscription.entity';
 import { reminderSendSchema } from '@/modules/notifications/entities/reminder-send.entity';
 
-import { ReminderTask } from './modules/notifications/schedules/reminder.task';
 import { EngagementPushTask } from './modules/notifications/schedules/engagement-push.task';
 import { NotificationDispatchTask } from './modules/notifications/schedules/notification-dispatch.task';
 import { ScheduledNotificationPlannerTask } from './modules/notifications/schedules/scheduled-notification-planner.task';
-import { EventNotificationPlannerService } from './modules/notifications/services/event-notification-planner.service';
-import { UpcomingTransitsService } from './modules/home/services/upcoming-transits.service';
 import { TransitNewsService } from './modules/home/services/transit-news.service';
 import { StoreReconciliationTask } from './modules/payment/schedules/store-reconciliation.task';
 import { WebhookCleanupTask } from './modules/payment/schedules/webhook-cleanup.task';
@@ -53,7 +50,6 @@ import { StreamEventCleanupTask } from './modules/conversation/schedules/stream-
  *
  * Booted by `schedule.ts`. Centralises the periodic sweeps that previously lived
  * as uninstantiated classes under each feature module's `schedules/` folder:
- *   - ReminderTask             — per-minute notification reminder sweep
  *   - EngagementPushTask       — weekly engagement pushes (Pro upsell, tip, career digest)
  *   - StoreReconciliationTask  — 6h Store-refetch lifecycle reconciliation
  *   - WebhookCleanupTask       — daily webhook/throttle/quota cleanup
@@ -70,7 +66,7 @@ import { StreamEventCleanupTask } from './modules/conversation/schedules/stream-
  *                           (JobDispatcher, SqsFailedJobService, SqsQueueUrlResolver, SQS_CLIENT)
  *   - MikroOrmModule      — EntityManager; entity schemas needed by tasks are
  *                           registered via forFeature (autoLoadEntities is on)
- *   - NotificationsModule — exports NotificationService (ReminderTask dep)
+ *   - NotificationsModule — exports NotificationService for notification sweeps
  *   - ScheduleModule      — @Cron discovery/registration
  */
 @Module({
@@ -90,7 +86,6 @@ import { StreamEventCleanupTask } from './modules/conversation/schedules/stream-
     // autoLoadEntities is on, but forFeature makes the intent explicit here.
     MikroOrmModule.forFeature([
       userSchema,
-      notificationSettingSchema,
       subscriptionSchema,
       planSchema,
       outboxMessageSchema,
@@ -103,6 +98,7 @@ import { StreamEventCleanupTask } from './modules/conversation/schedules/stream-
       lifeEventSchema,
     ]),
     NotificationsModule,
+    NotificationPlanningModule,
     I18nModule,
     PaymentModule,
     // Conversation generation is a worker-owned service, but the scheduler needs its
@@ -115,12 +111,9 @@ import { StreamEventCleanupTask } from './modules/conversation/schedules/stream-
     ScheduleModule.forRoot(),
   ],
   providers: [
-    ReminderTask,
     EngagementPushTask,
     NotificationDispatchTask,
     ScheduledNotificationPlannerTask,
-    EventNotificationPlannerService,
-    UpcomingTransitsService,
     // EngagementPushTask's collaborator for the career/finance audience check.
     // HomeModule does not export it and the scheduler has no use for the rest
     // of HomeModule, so provide it directly (same shape as

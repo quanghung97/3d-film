@@ -152,7 +152,11 @@ describe('UpcomingTransitsService.getUpcoming', () => {
     expect(cards[40].id).toBe('card-40');
     expect(vedic.upcomingTransits).toHaveBeenCalledTimes(3);
     expect(vedic.upcomingTransits).toHaveBeenLastCalledWith(
-      expect.objectContaining({ cursor: 'cursor-2', mode: 'western' }),
+      expect.objectContaining({
+        cursor: 'cursor-2',
+        mode: 'western',
+        horizonDays: 30,
+      }),
     );
   });
 
@@ -175,6 +179,37 @@ describe('UpcomingTransitsService.getUpcoming', () => {
       ),
     ).rejects.toThrow('continuation unavailable');
   });
+
+  it('rejects repeated planning cursors instead of returning an incomplete timeline', async () => {
+    const { service, vedic } = await setup({
+      upcomingTransits: jest
+        .fn()
+        .mockResolvedValue(page([makeCard()], 'same-cursor')),
+    });
+    await expect(
+      service.getForPlanning(
+        { id: 'u1' },
+        { customerId: 'cust-1', chartId: 'chart-1' },
+      ),
+    ).rejects.toMatchObject({ code: 'AI-001' });
+    expect(vedic.upcomingTransits).toHaveBeenCalledTimes(2);
+    expect(vedic.upcomingTransits).toHaveBeenCalledWith(
+      expect.objectContaining({
+        horizonDays: 30,
+        mode: 'western',
+        currentTimezone: 'UTC',
+      }),
+    );
+  });
+
+  it.each([{ customerId: 'cust-1' }, { chartId: 'chart-1' }])(
+    'does not plan an incomplete partner identity (%j)',
+    async (birth) => {
+      const { service, vedic } = await setup();
+      expect(await service.getForPlanning({ id: 'u1' }, birth)).toEqual([]);
+      expect(vedic.upcomingTransits).not.toHaveBeenCalled();
+    },
+  );
 
   it.each([
     ['vi', 'en', 'vi'],

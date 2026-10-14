@@ -77,6 +77,92 @@ function harness(overrides = {}) {
 }
 
 describe('notification-id delivery commands', () => {
+  it.each([null, 'n1', [], {}, { notificationId: 1 }, { notificationId: '' }])(
+    'rejects malformed delivery payloads before any worker side effects (%j)',
+    (payload) => {
+      const schema = getSqsJobMetadata(SendNotificationJob).payloadSchema;
+      expect(schema.safeParse(payload).success).toBe(false);
+    },
+  );
+
+  it.each([null, { id: 'u1', deletionState: 'deletion_pending' }])(
+    'suppresses active legacy event commands when the account is unavailable (%j)',
+    async (user) => {
+      const ctx = harness();
+      ctx.em.findOne.mockResolvedValue(user);
+      await ctx.job.handle({
+        notificationId: 'legacy-event',
+        userId: 'u1',
+        lang: 'en',
+        titleKey: 'notifications.upcoming-event.title',
+        bodyKey: 'notifications.upcoming-event.body',
+        args: {},
+        data: { type: NotificationType.UPCOMING_EVENT },
+      });
+      expect(ctx.sendEach).not.toHaveBeenCalled();
+      expect(ctx.findByUser).not.toHaveBeenCalled();
+    },
+  );
+
+  it('cancels stored event delivery when the account no longer exists', async () => {
+    const ctx = harness({ type: NotificationType.UPCOMING_EVENT });
+    ctx.em.findOne.mockResolvedValueOnce(ctx.row).mockResolvedValueOnce(null);
+    await ctx.job.handle({ notificationId: 'n1' });
+    expect(ctx.sendEach).not.toHaveBeenCalled();
+    expect(ctx.em.nativeUpdate).toHaveBeenCalledWith(
+      Notification,
+      { id: 'n1' },
+      expect.objectContaining({ status: 'cancelled' }),
+    );
+  });
+
+  it('can deliver older stored event rows without snapshot metadata', async () => {
+    const ctx = harness({
+      type: NotificationType.UPCOMING_EVENT,
+      data: undefined,
+    });
+    await ctx.job.handle({ notificationId: 'n1' });
+    expect(ctx.translate).toHaveBeenCalledWith(ctx.row.title, {
+      lang: 'vi',
+      args: {},
+    });
+    expect(ctx.sendEach).toHaveBeenCalledWith([
+      expect.objectContaining({
+        data: { type: NotificationType.UPCOMING_EVENT, notificationId: 'n1' },
+      }),
+    ]);
+  });
+
+  it('acknowledges a legacy upsell after upgrade without requiring a stored row', async () => {
+    const ctx = harness();
+    ctx.getTier.mockResolvedValue('pro');
+    await ctx.job.handle({
+      notificationId: 'legacy-upsell',
+      userId: 'u1',
+      lang: 'en',
+      titleKey: 'notifications.pro-upsell.title',
+      bodyKey: 'notifications.pro-upsell.body',
+      args: {},
+      data: { type: NotificationType.PRO_UPSELL },
+    });
+    expect(ctx.sendEach).not.toHaveBeenCalled();
+    expect(ctx.em.nativeUpdate).not.toHaveBeenCalled();
+  });
+
+  it.each([{ code: 'messaging/server-unavailable' }, undefined])(
+    'keeps stored upcoming delivery retryable for a failed FCM response (%j)',
+    async (error) => {
+      const ctx = harness({ type: NotificationType.UPCOMING_EVENT });
+      ctx.sendEach.mockResolvedValue({
+        responses: [{ success: false, error }],
+      });
+      await expect(ctx.job.handle({ notificationId: 'n1' })).rejects.toThrow(
+        'FCM notification delivery failed',
+      );
+      expect(ctx.em.nativeUpdate).not.toHaveBeenCalled();
+    },
+  );
+
   it('accepts identifier-only commands and rejects accidental content in the new schema', () => {
     const schema = getSqsJobMetadata(SendNotificationJob).payloadSchema;
     expect(schema.safeParse({ notificationId: 'n1' })).toEqual({

@@ -223,7 +223,7 @@ describe('AuthService.social', () => {
   });
 
   describe('social()', () => {
-    it('creates a USER, its first identity row, + 2 NOTIFICATION_SETTING rows for a new user and returns is_new_user=true', async () => {
+    it('creates a USER and its first identity and returns is_new_user=true', async () => {
       const { em, txEm, created } = buildEm(() => null);
       const service = await buildService(em);
 
@@ -250,11 +250,7 @@ describe('AuthService.social', () => {
         providerUserId: 'g-123',
       });
       const settings = created.filter((c) => c.entity === NotificationSetting);
-      expect(settings).toHaveLength(2);
-      const types = settings
-        .map((s) => (s.data as { type: string }).type)
-        .sort();
-      expect(types).toEqual(['inspirational', 'practice_reminder']);
+      expect(settings).toHaveLength(0);
 
       expect(txEm.persist).toHaveBeenCalled();
       expect(tokenService.generateToken).toHaveBeenCalledWith(

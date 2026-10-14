@@ -9,6 +9,7 @@ import {
   type EntitlementReader,
 } from '@common/security/entitlement-reader';
 import { User } from '@/modules/users/entities/user.entity';
+import { ConversationMode } from '@/modules/conversation/enums/conversation-mode.enum';
 import { TransitNewsService } from '@/modules/home/services/transit-news.service';
 import { VedicRestClient } from '@/modules/vedic/services/vedic-rest-client.service';
 import type { VedicTip } from '@/modules/vedic/interfaces';
@@ -50,14 +51,14 @@ export class EngagementPushTask {
   }
 
   private async sweep(em: EntityManager, now: Date): Promise<void> {
-    // One successful/failing fetch per locale per batch; no per-user catalog calls.
+    // One successful/failing fetch per mode/locale per batch; no per-user catalog calls.
     const catalogs = new Map<string, Promise<VedicTip[]>>();
     const windowCache = new Map<string, Set<string>>();
     let cursor: string | undefined;
     while (true) {
       const where: FilterQuery<User> = cursor ? { id: { $gt: cursor } } : {};
       const users = await em.find(User, where, {
-        fields: ['id', 'timezone', 'language'],
+        fields: ['id', 'timezone', 'language', 'conversationMode'],
         limit: 200,
         orderBy: { id: 'ASC' },
       });
@@ -82,6 +83,7 @@ export class EngagementPushTask {
             scheduledLocalDate: localDateString(now, timezone),
             timezone,
             lang: user.language === 'vi' ? 'vi' : 'en',
+            mode: user.conversationMode ?? ConversationMode.WESTERN,
           };
           try {
             if (!(await this.isInAudience(candidate))) continue;
@@ -140,7 +142,11 @@ export class EngagementPushTask {
                       },
                       ...(tip ? { tipId: tip.id } : {}),
                       delivery: {
-                        context: { timezone, language: candidate.lang },
+                        context: {
+                          timezone,
+                          language: candidate.lang,
+                          ...(tip ? { mode: candidate.mode } : {}),
+                        },
                       },
                     },
                   },
@@ -165,10 +171,11 @@ export class EngagementPushTask {
     candidate: EngagementCandidate,
     catalogs: Map<string, Promise<VedicTip[]>>,
   ): Promise<VedicTip> {
-    let catalog = catalogs.get(candidate.lang);
+    const key = `${candidate.mode}:${candidate.lang}`;
+    let catalog = catalogs.get(key);
     if (!catalog) {
-      catalog = this.vedic!.getVedicTips(candidate.lang);
-      catalogs.set(candidate.lang, catalog);
+      catalog = this.vedic!.getVedicTips(candidate.lang, candidate.mode);
+      catalogs.set(key, catalog);
     }
     const tips = await catalog;
     if (
@@ -176,7 +183,7 @@ export class EngagementPushTask {
       tips.some((tip) => !tip.id || !tip.text) ||
       new Set(tips.map((tip) => tip.id)).size !== tips.length
     )
-      throw new Error('Invalid Vedic tips catalog');
+      throw new Error('Invalid astrology tips catalog');
     const week = Math.floor(
       Date.parse(candidate.scheduledLocalDate) / (7 * 86_400_000),
     );

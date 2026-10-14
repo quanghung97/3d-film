@@ -233,7 +233,7 @@ void main() {
 
 NotificationEntity _unreadTurn(DateTime now) => NotificationEntity(
   id: 'unread-turn',
-  type: NotificationType.inspirational,
+  type: NotificationType.unknown,
   title: 'Tử vi hôm nay: Sư Tử',
   body:
       'Năng lượng sáng tạo dồi dào sẽ giúp bạn hoàn thành tốt các mục tiêu tài chính mới trong ...',
@@ -242,7 +242,7 @@ NotificationEntity _unreadTurn(DateTime now) => NotificationEntity(
 
 NotificationEntity _openedTurn(DateTime now) => NotificationEntity(
   id: 'opened-turn',
-  type: NotificationType.inspirational,
+  type: NotificationType.unknown,
   title: 'Trăng tròn tại cung Cự Giải',
   body:
       'Đêm nay Trăng tròn soi sáng các vấn đề về gia đình. Hãy dành thời gian để chăm sóc ngôi nhà và kết nối cảm xúc.',

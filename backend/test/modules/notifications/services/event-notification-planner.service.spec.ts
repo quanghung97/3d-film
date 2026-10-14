@@ -64,7 +64,7 @@ function setup(
   };
   const upcoming = { getForPlanning: jest.fn().mockResolvedValue([]) };
   const notifications = {
-    reconcileScheduled: jest.fn().mockResolvedValue(undefined),
+    reconcileScheduled: jest.fn().mockResolvedValue(true),
   };
   const i18n = {
     translate: jest.fn((key, { lang, args = {} }) => {
@@ -104,6 +104,112 @@ function intents(ctx, type) {
 }
 
 describe('EventNotificationPlannerService', () => {
+  afterEach(() => jest.useRealTimers());
+
+  it('uses the current clock and UTC defaults for cached upcoming cards without a saved hierarchy', async () => {
+    jest.useFakeTimers().setSystemTime(now);
+    const ctx = setup('western', 'en');
+    delete ctx.user.timezone;
+    ctx.birth.chartResult = { mode: 'western' };
+    const card = {
+      id: 'cached-event',
+      timing: 'future',
+      title: 'Mars enters Leo',
+      narrativeWindow: { startAtUtc: '2026-10-18T02:00:00Z' },
+    };
+    ctx.upcoming.getForPlanning.mockResolvedValue([card]);
+    expect(await ctx.service.planUser(ctx.user, ctx.birth)).toBe(true);
+    expect(ctx.vedic.computePratyantardasha).not.toHaveBeenCalled();
+    expect(intents(ctx, NotificationType.DASHA_UPCOMING)).toEqual([]);
+    expect(intents(ctx, NotificationType.UPCOMING_EVENT)[0]).toEqual(
+      expect.objectContaining({
+        dueAt: new Date('2026-10-17T16:00:00Z'),
+        expiresAt: new Date('2026-10-18T02:00:00Z'),
+      }),
+    );
+  });
+
+  it('reports an incomplete source read so the worker schedules a retry', async () => {
+    const ctx = setup();
+    ctx.upcoming.getForPlanning.mockRejectedValueOnce(
+      new Error('Core unavailable'),
+    );
+    expect(await ctx.service.planUser(ctx.user, ctx.birth, now)).toBe(false);
+    expect(ctx.notifications.reconcileScheduled).toHaveBeenCalledTimes(1);
+  });
+
+  it('stops further Core work after reconciliation rejects an obsolete lease', async () => {
+    const ctx = setup();
+    const lease = { userId: ctx.user.id, version: 4, leaseToken: 'old-lease' };
+    ctx.user.notificationPlanVersion = 4;
+    ctx.notifications.reconcileScheduled.mockResolvedValueOnce(false);
+    expect(await ctx.service.planUser(ctx.user, ctx.birth, now, lease)).toBe(
+      false,
+    );
+    expect(ctx.upcoming.getForPlanning).not.toHaveBeenCalled();
+    expect(
+      ctx.notifications.reconcileScheduled.mock.calls[0][3].planningVersion,
+    ).toBe(4);
+    expect(ctx.notifications.reconcileScheduled.mock.calls[0][4]).toBe(lease);
+  });
+
+  it('reports a rejected upcoming replacement as incomplete', async () => {
+    const ctx = setup();
+    ctx.notifications.reconcileScheduled
+      .mockResolvedValueOnce(true)
+      .mockResolvedValueOnce(false);
+    expect(await ctx.service.planUser(ctx.user, ctx.birth, now)).toBe(false);
+  });
+
+  it('uses UTC, English and Western presentation for unset account preferences', async () => {
+    const ctx = setup();
+    delete ctx.user.timezone;
+    delete ctx.user.language;
+    delete ctx.user.conversationMode;
+    expect(await ctx.service.planUser(ctx.user, ctx.birth, now)).toBe(true);
+    const scheduled = intents(ctx, NotificationType.DASHA_UPCOMING);
+    expect(scheduled[0].dueAt.toISOString()).toBe('2026-10-15T16:00:00.000Z');
+    expect(scheduled[0].payload.lang).toBe('en');
+    expect(scheduled[0].payload.data.action.mode).toBe('western');
+  });
+
+  it('does not call the tier-three source until a saved hierarchy is available', async () => {
+    const ctx = setup();
+    delete ctx.birth.chartResult;
+    expect(await ctx.service.planUser(ctx.user, ctx.birth, now)).toBe(true);
+    expect(ctx.vedic.computePratyantardasha).not.toHaveBeenCalled();
+    expect(intents(ctx, NotificationType.DASHA_UPCOMING)).toEqual([]);
+  });
+
+  it('skips invalid hierarchy records and requests only parents overlapping the planning window', async () => {
+    const ctx = setup();
+    const major = ctx.birth.chartResult.dasha.vimshottariDasha.mahadashas[0];
+    ctx.birth.chartResult.dasha.vimshottariDasha.mahadashas = [
+      { planet: '', startDate: '2026-01-01', endDate: '2027-01-01' },
+      { planet: 'Mars', startDate: 'invalid', endDate: '2027-01-01' },
+      {
+        ...major,
+        antardasas: [
+          { planet: 'Mars', startDate: 'invalid', endDate: '2027-01-01' },
+          { planet: 'Mars', startDate: '2025-01-01', endDate: '2026-10-10' },
+          { planet: 'Mars', startDate: '2027-01-01', endDate: '2028-01-01' },
+          ctx.source.sub,
+        ],
+      },
+      { planet: 'Venus', startDate: '2026-11-01', endDate: '2027-01-01' },
+    ];
+    ctx.vedic.computePratyantardasha.mockResolvedValue({
+      pratyantardasas: [
+        { planet: 'Mercury', startDate: 'invalid', endDate: '2027-01-01' },
+        ctx.source.minor,
+        { planet: 'Venus', startDate: '2026-11-01', endDate: '2027-01-01' },
+      ],
+    });
+    await ctx.service.planUser(ctx.user, ctx.birth, now);
+    expect(ctx.vedic.computePratyantardasha).toHaveBeenCalledTimes(1);
+    expect(intents(ctx, NotificationType.DASHA_UPCOMING)).toHaveLength(1);
+  });
+
   it.each(
     ['vedic', 'western'].flatMap((mode) =>
       ['vi', 'en'].flatMap((language) =>
@@ -215,6 +321,21 @@ describe('EventNotificationPlannerService', () => {
       { ...snapshot, id: 'event-2' },
       { ...snapshot, id: 'ongoing', timing: 'ongoing' },
       { ...snapshot, id: 'invalid', narrativeWindow: undefined },
+      {
+        ...snapshot,
+        id: 'past-from-cache',
+        narrativeWindow: { startAtUtc: '2026-10-12T02:00:00Z' },
+      },
+      {
+        ...snapshot,
+        id: 'bad-date',
+        narrativeWindow: { startAtUtc: 'invalid' },
+      },
+      {
+        ...snapshot,
+        id: 'beyond-notification-window',
+        narrativeWindow: { startAtUtc: '2026-11-01T02:00:00Z' },
+      },
     ]);
     await ctx.service.planUser(ctx.user, ctx.birth, now);
     const scheduled = intents(ctx, NotificationType.UPCOMING_EVENT);
@@ -235,7 +356,9 @@ describe('EventNotificationPlannerService', () => {
         timezone: 'Asia/Ho_Chi_Minh',
         mode: 'vedic',
         language: 'vi',
+        planningVersion: 0,
       },
+      undefined,
     );
   });
 
@@ -257,7 +380,9 @@ describe('EventNotificationPlannerService', () => {
         timezone: 'Asia/Ho_Chi_Minh',
         mode: 'vedic',
         language: 'vi',
+        planningVersion: 0,
       },
+      undefined,
     );
   });
 });

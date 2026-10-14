@@ -54,6 +54,28 @@ describe('VedicRestClient', () => {
     );
   });
 
+  it.each(['western', 'vedic'])(
+    'passes the requested %s tips mode without changing the locale or partner authentication',
+    async (mode) => {
+      const catalog = {
+        tips: [{ id: `${mode}-tip`, text: 'A learning tip.' }],
+      };
+      global.fetch.mockResolvedValue({ ok: true, json: async () => catalog });
+      await expect(service.getVedicTips('vi', mode)).resolves.toEqual(
+        catalog.tips,
+      );
+      expect(global.fetch).toHaveBeenCalledWith(
+        `http://localhost:3000/api/v1/partner/vedic-tips?mode=${mode}`,
+        expect.objectContaining({
+          headers: {
+            Authorization: 'Bearer sk_test_key',
+            'Accept-Language': 'vi',
+          },
+        }),
+      );
+    },
+  );
+
   it('findOrCreateCustomer() POSTs /partner/customers with Bearer <PARTNER_API_KEY>', async () => {
     (global.fetch as jest.Mock).mockResolvedValue({
       ok: true,
@@ -160,6 +182,39 @@ describe('VedicRestClient', () => {
       name: 'VedicRestError',
       status: 400,
       code: 'VAL-001',
+    });
+  });
+
+  it('preserves the Core status when a period error envelope omits its message', async () => {
+    global.fetch.mockResolvedValue({
+      ok: false,
+      status: 503,
+      text: async () => JSON.stringify({ code: 'CORE_UNAVAILABLE' }),
+    });
+    await expect(
+      service.computePratyantardasha({
+        antarPlanet: 'Mercury',
+        antarStartDate: '2026-01-01',
+        antarEndDate: '2027-01-01',
+      }),
+    ).rejects.toMatchObject({
+      status: 503,
+      code: 'CORE_UNAVAILABLE',
+      message: '503 {"code":"CORE_UNAVAILABLE"}',
+    });
+  });
+
+  it('normalizes non-Error period transport failures so planning can defer them', async () => {
+    global.fetch.mockRejectedValue('Core connection closed');
+    await expect(
+      service.computePratyantardasha({
+        antarPlanet: 'Mercury',
+        antarStartDate: '2026-01-01',
+        antarEndDate: '2027-01-01',
+      }),
+    ).rejects.toMatchObject({
+      status: 503,
+      message: expect.stringContaining('Core connection closed'),
     });
   });
 

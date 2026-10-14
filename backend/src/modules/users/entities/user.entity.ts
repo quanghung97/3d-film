@@ -87,6 +87,12 @@ export class User extends BaseEntity {
   // Backfilled by Task 3's M2 migration; indexed for the retention sweep's
   // ownership guard and the single-active-owner partial unique index below.
   quotaSubjectId?: string;
+  /** Private durable notification planning state; excluded from profile DTOs. */
+  notificationNextPlanAt?: Date;
+  notificationPlanVersion: number = 0;
+  notificationPlanLeaseToken?: string;
+  notificationPlanLeaseUntil?: Date;
+  notificationPlanStartedAt?: Date;
 }
 
 export const userSchema = new EntitySchema<User, BaseEntity>({
@@ -103,6 +109,11 @@ export const userSchema = new EntitySchema<User, BaseEntity>({
     { properties: ['email'] },
     { properties: ['deletedAt'], name: 'users_deleted_at_index' },
     { properties: ['quotaSubjectId'], name: 'users_quota_subject_id_index' },
+    {
+      name: 'users_notification_next_plan_at_id_index',
+      properties: ['notificationNextPlanAt', 'id'],
+      where: `"notification_next_plan_at" is not null and "deleted_at" is null and "deletion_state" = 'active'`,
+    },
     // Partial — almost every row is 'active', so the index stays tiny.
     {
       name: 'users_deletion_state_index',
@@ -231,6 +242,32 @@ export const userSchema = new EntitySchema<User, BaseEntity>({
     quotaSubjectId: {
       type: 'uuid',
       fieldName: 'quota_subject_id',
+      nullable: true,
+    },
+    notificationNextPlanAt: {
+      type: 'timestamptz',
+      fieldName: 'notification_next_plan_at',
+      nullable: true,
+      defaultRaw: 'now()',
+    },
+    notificationPlanVersion: {
+      type: 'integer',
+      fieldName: 'notification_plan_version',
+      default: 0,
+    },
+    notificationPlanLeaseToken: {
+      type: 'uuid',
+      fieldName: 'notification_plan_lease_token',
+      nullable: true,
+    },
+    notificationPlanLeaseUntil: {
+      type: 'timestamptz',
+      fieldName: 'notification_plan_lease_until',
+      nullable: true,
+    },
+    notificationPlanStartedAt: {
+      type: 'timestamptz',
+      fieldName: 'notification_plan_started_at',
       nullable: true,
     },
   },

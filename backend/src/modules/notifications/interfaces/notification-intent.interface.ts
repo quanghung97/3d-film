@@ -14,4 +14,5 @@ export interface NotificationScheduleContext {
   timezone: string;
   mode: 'vedic' | 'western';
   language: string;
+  planningVersion?: number;
 }

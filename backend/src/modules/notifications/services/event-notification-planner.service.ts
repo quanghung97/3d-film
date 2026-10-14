@@ -1,11 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { I18nService } from 'nestjs-i18n';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
-import { VedicRestClient } from '@/modules/vedic/services/vedic-rest-client.service';
-import { UpcomingTransitsService } from '@/modules/home/services/upcoming-transits.service';
+import { NotificationUpcomingCacheService } from './notification-upcoming-cache.service';
 import { User } from '@/modules/users/entities/user.entity';
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
 import { NotificationService } from './notification.service';
+import { NotificationPeriodCacheService } from './notification-period-cache.service';
+import type { NotificationPlanningCommand } from '../interfaces';
 import { NotificationType } from '@common/enums';
 import { ConversationMode } from '@/modules/conversation/enums';
 import type {
@@ -25,8 +26,8 @@ import { periodBoundary } from '../helpers/period-normalization.helper';
 @Injectable()
 export class EventNotificationPlannerService {
   constructor(
-    private readonly vedic: VedicRestClient,
-    private readonly upcoming: UpcomingTransitsService,
+    private readonly periods: NotificationPeriodCacheService,
+    private readonly upcoming: NotificationUpcomingCacheService,
     private readonly notifications: NotificationService,
     private readonly i18n: I18nService,
     @InjectPinoLogger(EventNotificationPlannerService.name)
@@ -37,28 +38,33 @@ export class EventNotificationPlannerService {
     user: User,
     birth: BirthData | null,
     now = new Date(),
-  ): Promise<void> {
+    lease?: NotificationPlanningCommand,
+  ): Promise<boolean> {
     const expectedContext = this.deliveryContext(user, birth);
     if (!birth?.chartId) {
-      await this.notifications.reconcileScheduled(
+      return this.notifications.reconcileScheduled(
         user.id,
         [NotificationType.DASHA_UPCOMING, NotificationType.UPCOMING_EVENT],
         [],
         expectedContext,
+        lease,
       );
-      return;
     }
+    let complete = true;
     // Reconcile each source only after a complete successful read. A partner
     // outage leaves its previous durable schedule available for the next tick.
     try {
       const periods = await this.periodIntents(user, birth, now);
-      await this.notifications.reconcileScheduled(
+      const accepted = await this.notifications.reconcileScheduled(
         user.id,
         [NotificationType.DASHA_UPCOMING],
         periods,
         expectedContext,
+        lease,
       );
+      if (!accepted) return false;
     } catch (error) {
+      complete = false;
       this.logger.warn(
         { err: error, userId: user.id },
         'period notification planning deferred',
@@ -101,18 +107,22 @@ export class EventNotificationPlannerService {
           },
         });
       }
-      await this.notifications.reconcileScheduled(
+      const accepted = await this.notifications.reconcileScheduled(
         user.id,
         [NotificationType.UPCOMING_EVENT],
         intents,
         expectedContext,
+        lease,
       );
+      if (!accepted) return false;
     } catch (error) {
+      complete = false;
       this.logger.warn(
         { err: error, userId: user.id },
         'upcoming notification planning deferred',
       );
     }
+    return complete;
   }
 
   private async periodIntents(
@@ -146,7 +156,7 @@ export class EventNotificationPlannerService {
           Date.parse(sub.startDate) > sourceEnd
         )
           continue;
-        const result = await this.vedic.computePratyantardasha({
+        const result = await this.periods.computePratyantardasha({
           antarPlanet:
             mode === ConversationMode.WESTERN
               ? this.westernPlanet(sub.planet)
@@ -284,6 +294,7 @@ export class EventNotificationPlannerService {
       timezone: user.timezone ?? 'UTC',
       mode: this.mode(user),
       language: this.language(user),
+      planningVersion: user.notificationPlanVersion ?? 0,
     };
   }
 }

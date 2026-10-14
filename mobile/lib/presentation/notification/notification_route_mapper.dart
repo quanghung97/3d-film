@@ -92,18 +92,12 @@ class NotificationRouteMapper {
           return Routes.paywall;
         case NotificationType.vedicTip:
           return null;
-        // A practice reminder is a nudge to write, so it opens Home on the
-        // Journal tab. The gate (`Routes.journalPin`) handles the PIN from
-        // there if the session needs unlocking — it is not the destination.
-        case NotificationType.practiceReminder:
-          return Routes.journalTab;
         case NotificationType.synastryAnswered:
           return _synastryAnsweredLocation(data);
         case NotificationType.synastryFailed:
           return _synastryLocation(synastryTurnIdFor(data));
-        // Inspiration and career digests have no detail screen;
+        // Career digests have no detail screen;
         // the notification sheet is the whole interaction for these types.
-        case NotificationType.inspirational:
         case NotificationType.careerUpdate:
         case NotificationType.dashaUpcoming:
         case NotificationType.upcomingEvent:

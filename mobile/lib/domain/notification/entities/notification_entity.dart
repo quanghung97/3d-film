@@ -8,10 +8,6 @@ part 'notification_entity.freezed.dart';
 /// [unknown] is a client-side fallback for any wire value not listed here,
 /// so an unrecognised server type never crashes the client.
 enum NotificationType {
-  @JsonValue('inspirational')
-  inspirational,
-  @JsonValue('practice_reminder')
-  practiceReminder,
   @JsonValue('ask-answered')
   askAnswered,
   @JsonValue('ask-failed')
@@ -48,8 +44,6 @@ enum NotificationType {
   /// The value the backend sends for this type, or `null` for [unknown],
   /// which exists only client-side.
   String? get wireValue => switch (this) {
-    NotificationType.inspirational => 'inspirational',
-    NotificationType.practiceReminder => 'practice_reminder',
     NotificationType.askAnswered => 'ask-answered',
     NotificationType.askFailed => 'ask-failed',
     NotificationType.ahaMomentReady => 'aha-moment-ready',

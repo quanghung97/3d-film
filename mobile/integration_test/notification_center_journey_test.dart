@@ -288,7 +288,7 @@ final class _NotificationRepository
     notifications: [
       NotificationEntity(
         id: 'n-1',
-        type: NotificationType.inspirational,
+        type: NotificationType.unknown,
         title: 'Tử vi hôm nay: Sư Tử',
         body:
             'Hôm nay, vũ trụ mở ra một cánh cổng năng lượng vô cùng dồi dào '

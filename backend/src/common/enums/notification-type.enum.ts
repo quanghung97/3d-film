@@ -2,16 +2,12 @@
  * Notification category, shared by the `notification.type` column and the
  * `notifications.<value>.{title,body}` i18n keys derived from it.
  *
- * The first two values also seed NOTIFICATION_SETTING rows per user at social
- * register (auth), remapped by onboarding reminder_time (users). Every value is
- * stored as its lowercase string form.
+ * Every value is stored as its lowercase string form.
  *
  * Adding a value requires matching copy in EVERY locale file under
  * `src/i18n/<lang>/notifications.json` — see `backend-i18n-conventions`.
  */
 export enum NotificationType {
-  INSPIRATIONAL = 'inspirational',
-  PRACTICE_REMINDER = 'practice_reminder',
   ASK_ANSWERED = 'ask-answered',
   ASK_FAILED = 'ask-failed',
   AHA_MOMENT_READY = 'aha-moment-ready',

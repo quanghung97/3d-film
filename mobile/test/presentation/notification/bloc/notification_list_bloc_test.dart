@@ -105,7 +105,7 @@ NotificationPageEntity _page(
     for (final id in ids)
       NotificationEntity(
         id: id,
-        type: NotificationType.inspirational,
+        type: NotificationType.unknown,
         title: 'Title $id',
         body: 'Body $id',
         createdAt: DateTime.utc(2026, 9, 19),

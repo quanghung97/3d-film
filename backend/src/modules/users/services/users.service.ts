@@ -17,6 +17,7 @@ import { InterpretationLength } from '@/modules/onboarding/enums';
 import { ConversationMode } from '@/modules/conversation/enums';
 import { User } from '@/modules/users/entities/user.entity';
 import { AccountDeletionState } from '@/modules/account-deletion/enums';
+import { notificationPlanInvalidation } from '@/modules/notifications/helpers/notification-planning.helper';
 import { UserActionStatus } from '../enums';
 import type {
   UpdateInterpretationPreferencesDto,
@@ -66,6 +67,7 @@ export class UsersService {
       const updated = await this.em.nativeUpdate(User, where, {
         timezone: dto.timezone,
         updatedAt: new Date(),
+        ...notificationPlanInvalidation(),
       });
       if (!updated) {
         throw new AppException('AUTH-009', 401);

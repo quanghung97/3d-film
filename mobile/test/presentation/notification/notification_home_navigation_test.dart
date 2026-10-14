@@ -37,7 +37,6 @@ import 'package:lifelight/presentation/nav_home/cubit/home_page_controller_cubit
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
-import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 import 'package:lifelight/presentation/notification/bloc/notification_list_bloc.dart';
 import 'package:lifelight/presentation/notification/keys/notification_key.dart';
 import 'package:lifelight/presentation/notification/notification_navigation_service.dart';
@@ -137,40 +136,6 @@ void notificationHomeNavigationJourneyTests() {
       expect(harness.conversations.listCalls, refreshed + 1);
     });
   }
-
-  testWidgets(
-    'Journal selects retained Calendar and gates every locked arrival',
-    (tester) async {
-      final harness = await _pump(tester);
-      harness.router.push<void>(Routes.notifications);
-      await _frames(tester);
-      await tester.tap(find.byKey(NotificationKey.turnItem('journal-notice')));
-      await _frames(tester);
-      _expectRetainedHome(tester, harness, AppBottomNavDestination.calendar);
-      expect(harness.calendar.state.tab, CalendarTab.journal);
-      expect(find.byKey(NavJournalKey.pinScreen), findsOneWidget);
-      expect(find.byKey(NavJournalKey.listScreen), findsNothing);
-
-      unawaited(
-        harness.navigation.followPushData(rootNavigatorKey.currentContext!, {
-          'type': 'practice_reminder',
-        }),
-      );
-      await _frames(tester);
-      _expectRetainedHome(tester, harness, AppBottomNavDestination.calendar);
-      expect(find.byKey(NavJournalKey.pinScreen), findsOneWidget);
-
-      unawaited(
-        harness.navigation.followPushData(rootNavigatorKey.currentContext!, {
-          'type': 'ask-answered',
-        }),
-      );
-      await _frames(tester);
-      _expectRetainedHome(tester, harness, AppBottomNavDestination.ask);
-      expect(find.byKey(NavJournalKey.pinScreen), findsNothing);
-      expect(tester.takeException(), isNull);
-    },
-  );
 
   testWidgets('Letters reveals Home under nested and root overlays', (
     tester,
@@ -419,19 +384,12 @@ final class _Notifications
       body: 'Controlled fixture',
       createdAt: DateTime.now(),
     ),
-    NotificationEntity(
-      id: 'journal-notice',
-      type: NotificationType.practiceReminder,
-      title: 'Journal notice',
-      body: 'Controlled fixture',
-      createdAt: DateTime.now(),
-    ),
   ];
   @override
   Future<NotificationEntity> getNotification(String notificationId) async =>
       notices.singleWhere((notice) => notice.id == notificationId);
   @override
-  Future<int> getUnreadCount() async => 3;
+  Future<int> getUnreadCount() async => notices.length;
   @override
   Future<NotificationPageEntity> getFeed({
     int page = 1,

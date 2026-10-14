@@ -4,6 +4,7 @@ import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { OutboxModule } from '@common/outbox';
 import { I18nModule } from '@/i18n/i18n.module';
 import { NotificationsModule } from '@/modules/notifications/notifications.module';
+import { NotificationPlanningModule } from '@/modules/notifications/notification-planning.module';
 import { userSchema } from '@/modules/users/entities/user.entity';
 import { birthDataSchema } from '@/modules/identity/entities/birth-data.entity';
 import { journalEntrySchema } from '@/modules/journal/entities/journal-entry.entity';
@@ -13,6 +14,7 @@ import { messageSchema } from '@/modules/conversation/entities/message.entity';
 import { streamEventSchema } from '@/modules/conversation/entities/stream-event.entity';
 
 import { SendNotificationJob } from './handlers/send-notification.job';
+import { PlanUserNotificationsJob } from './handlers/plan-user-notifications.job';
 import { ConversationGenerateReplyJob } from './handlers/conversation-generate-reply.job';
 import { AccountPurgeJob } from './handlers/account-purge.job';
 import { AccountDeletionModule } from '@/modules/account-deletion/account-deletion.module';
@@ -51,6 +53,7 @@ import { PaymentEntitlementModule } from '@/modules/payment/payment-entitlement.
     OutboxModule,
     // DeviceTokenService — for FCM push delivery
     NotificationsModule,
+    NotificationPlanningModule,
     PaymentEntitlementModule,
     // I18nService — for localizing notification titles/bodies
     I18nModule,
@@ -61,6 +64,7 @@ import { PaymentEntitlementModule } from '@/modules/payment/payment-entitlement.
   ],
   providers: [
     SendNotificationJob,
+    PlanUserNotificationsJob,
     ConversationGenerationService,
     ConversationGenerateReplyJob,
     SynastryReplyJob,

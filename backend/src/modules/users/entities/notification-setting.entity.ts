@@ -3,9 +3,7 @@ import { BaseEntity, baseEntitySchema } from '@common/entities';
 import { NotificationType } from '@common/enums';
 
 /**
- * NOTIFICATION_SETTING — 2 rows seeded per new user on social register
- * (07:00 inspirational, 20:00 practice_reminder). `time` is stored as a 'HH:mm'
- * string for simple per-user scheduling.
+ * Notification schedule storage. `time` stores a 'HH:mm' string.
  */
 export class NotificationSetting extends BaseEntity {
   userId!: string;

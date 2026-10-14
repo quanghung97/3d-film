@@ -40,28 +40,28 @@ const _weekly =
 List<NotificationEntity> _figmaRows(DateTime now) => [
   NotificationEntity(
     id: 'priest-1',
-    type: NotificationType.inspirational,
+    type: NotificationType.unknown,
     title: 'Thư từ The Priest đã tới',
     body: 'Hãy vào và kiểm tra ngay',
     createdAt: now.subtract(const Duration(minutes: 30)),
   ),
   NotificationEntity(
     id: 'priest-2',
-    type: NotificationType.inspirational,
+    type: NotificationType.unknown,
     title: 'Thư từ The Priest đã tới',
     body: 'Hãy vào và kiểm tra ngay',
     createdAt: now.subtract(const Duration(minutes: 30)),
   ),
   NotificationEntity(
     id: 'questions-low',
-    type: NotificationType.inspirational,
+    type: NotificationType.unknown,
     title: 'Your Questions Are Running Low',
     body: 'You have 2 questions left today. Make them count.',
     createdAt: now.subtract(const Duration(hours: 1)),
   ),
   NotificationEntity(
     id: 'sun-sagittarius',
-    type: NotificationType.inspirational,
+    type: NotificationType.unknown,
     title: 'Mặt Trời đi vào Nhân Mã',
     body:
         'Khát vọng tự do và tri thức mới đang vẫy gọi bạn. Chu kỳ mới mang '
@@ -72,7 +72,7 @@ List<NotificationEntity> _figmaRows(DateTime now) => [
   for (final id in ['weekly-1', 'weekly-2'])
     NotificationEntity(
       id: id,
-      type: NotificationType.inspirational,
+      type: NotificationType.unknown,
       title: 'Dự báo tuần mới của bạn',
       body: _weekly,
       createdAt: now.subtract(const Duration(days: 3)),

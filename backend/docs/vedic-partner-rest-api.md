@@ -223,11 +223,14 @@ An existing chart supplies the parent at
 obtained on demand, so existing chart snapshots can use this endpoint without
 being recreated. Deploy the core route before the Lifelight consumer.
 
-### 4.8 Vedic tips — `/partner/vedic-tips`
+### 4.8 Vedic tips with mode-specific terminology — `/partner/vedic-tips`
 
 `GET` returns the shared editorial catalog, authenticated and throttled as in
 §1. Send `Accept-Language: vi` or `en`; the existing Core locale resolver falls
-back to English. There is no customer/chart parameter or persistence mutation.
+back to English. Optional query `mode=vedic|western` selects the terminology;
+omitting it preserves the Vedic catalog for existing callers. Invalid or repeated
+modes return `400` / `VAL-001`. There is no customer/chart parameter or persistence
+mutation.
 
 ```typescript
 interface VedicTipsResponse {
@@ -235,14 +238,22 @@ interface VedicTipsResponse {
 }
 ```
 
-The catalog contains twelve tips with stable IDs and order shared by VI/EN.
+Both modes contain the same twelve Vedic facts, stable IDs and order shared by
+VI/EN. Western wording translates Sanskrit terms into accessible meanings while
+preserving the sidereal zodiac, lunar mansions and life-period system; it does
+not use an independent Western knowledge set.
 Core's partner contract records the source references. LifeLight calls
-`VedicRestClient.getVedicTips(language)`, shares a catalog fetch per locale in
+`VedicRestClient.getVedicTips(language, mode)` using the user's saved
+`conversationMode` (default `western`), shares a catalog fetch per mode/locale in
 the weekly batch, and rotates deterministically by local calendar week. A
 failed/invalid catalog does not consume the user's weekly marker; retry remains
-possible until that scheduled local day ends. Tapping the tip opens Home.
+possible until that scheduled local day ends, and a failed Western catalog does
+not block Vedic recipients. The intent captures the mode in its delivery context;
+dispatch and the worker cancel a stale tip after the profile mode changes.
+The existing `vedic-tip` notification type and Home tap action remain compatible.
 
-Deploy this Core route before enabling the LifeLight catalog consumer. REST
+Deploy the mode-aware Core route before this LifeLight scheduler change: older
+Core releases ignore the new query and only serve Sanskrit terminology. REST
 continues to use `REST_TARGET_BASE_URL` and `PARTNER_API_KEY`; the gRPC SDK does
 not provide this endpoint.
 

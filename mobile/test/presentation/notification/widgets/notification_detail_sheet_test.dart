@@ -143,7 +143,7 @@ const _longBody =
 
 NotificationEntity _notification({String? body}) => NotificationEntity(
   id: 'notification-1',
-  type: NotificationType.inspirational,
+  type: NotificationType.unknown,
   title: 'Tử vi hôm nay: Sư Tử',
   body:
       body ?? 'Hôm nay, vũ trụ mở ra một cánh cổng năng lượng vô cùng dồi dào.',

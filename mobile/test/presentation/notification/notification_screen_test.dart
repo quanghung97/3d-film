@@ -290,7 +290,7 @@ Widget _routedApp(GoRouter router) => ScreenUtilPlusInit(
 NotificationPageEntity _page(
   List<String> ids, {
   bool unread = false,
-  NotificationType type = NotificationType.inspirational,
+  NotificationType type = NotificationType.unknown,
   Map<String, dynamic>? data,
 }) => NotificationPageEntity(
   notifications: [

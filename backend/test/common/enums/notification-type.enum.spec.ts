@@ -46,6 +46,9 @@ describe('NotificationType (Wave-2 additions)', () => {
 
     it.each(LOCALES)('%s has a title and body for every type', (lang) => {
       const copy = load(lang);
+      expect(Object.keys(copy).sort()).toEqual(
+        Object.values(NotificationType).sort(),
+      );
 
       for (const type of Object.values(NotificationType)) {
         expect(copy[type]?.title).toEqual(expect.any(String));

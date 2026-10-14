@@ -12,7 +12,7 @@ function harness() {
   const em = {
     fork: jest.fn(),
     transactional: jest.fn(async (work) => work(em)),
-    findOne: jest.fn(async (entity) => (entity === User ? { id: 'u1' } : null)),
+    findOne: jest.fn(async (entity) => (entity === User ? { id: 'u1', deletionState: 'active' } : null)),
     find: jest.fn().mockResolvedValue([]),
     create: jest.fn((entity, data) => ({ id: 'n1', ...data })),
     persist: jest.fn(),
@@ -43,6 +43,40 @@ const payload = {
 const intent = { dedupKey: 'weekly:2026-10-13', dueAt: future, payload };
 
 describe('durable notification intents', () => {
+  it('does not record an intent for a missing account', async () => {
+    const ctx = harness();
+    ctx.em.findOne.mockResolvedValue(null);
+    expect(await ctx.service.recordIntent(ctx.em, 'u1', intent)).toBeNull();
+    expect(ctx.em.create).not.toHaveBeenCalled();
+  });
+
+  it('accepts an empty reconciliation without querying the account', async () => {
+    const ctx = harness();
+    expect(await ctx.service.reconcileScheduled('u1', [], [])).toBe(true);
+    expect(ctx.em.findOne).not.toHaveBeenCalled();
+  });
+
+  it.each([null, { id: 'u1', deletionState: 'deletion_pending' }])('rejects reconciliation for an unavailable account (%j)', async (user) => {
+    const ctx = harness();
+    ctx.em.findOne.mockResolvedValue(user);
+    expect(await ctx.service.reconcileScheduled('u1', [NotificationType.UPCOMING_EVENT], [])).toBe(false);
+    expect(ctx.em.nativeUpdate).not.toHaveBeenCalled();
+  });
+
+  it('persists expiry alongside an existing context and supports intents with no action data', async () => {
+    const ctx = harness();
+    await ctx.service.recordIntent(ctx.em, 'u1', { ...intent, expiresAt: future, payload: { ...payload, data: { delivery: { context: { planningVersion: 4 } } } } });
+    expect(ctx.em.create.mock.calls[0][1].data.delivery).toEqual({ context: { planningVersion: 4 }, expiresAt: future.toISOString() });
+    await ctx.service.recordIntent(ctx.em, 'u1', { ...intent, expiresAt: future, payload: { ...payload, data: undefined } });
+    expect(ctx.em.create.mock.calls[1][1].data.delivery).toEqual({ expiresAt: future.toISOString() });
+  });
+
+  it('accepts a current chartless replacement and leaves delivered identities unchanged', async () => {
+    const ctx = harness();
+    ctx.em.find.mockResolvedValue([{ id: 'sent', dedupKey: intent.dedupKey, status: 'sent' }]);
+    expect(await ctx.service.reconcileScheduled('u1', [NotificationType.PRO_UPSELL], [intent], { chartId: null, timezone: 'UTC', mode: 'western', language: 'en' })).toBe(true);
+    expect(ctx.em.create).not.toHaveBeenCalled();
+  });
   it('records a hidden intent in the caller transaction without publishing', async () => {
     const { service, em, dispatch } = harness();
     await expect(service.recordIntent(em, 'u1', intent)).resolves.toBe('n1');
@@ -112,7 +146,7 @@ describe('durable notification intents', () => {
     };
     em.find.mockResolvedValue([kept]);
     em.findOne.mockImplementation(async (entity) =>
-      entity === User ? { id: 'u1' } : kept,
+      entity === User ? { id: 'u1', deletionState: 'active' } : kept,
     );
     await service.reconcileScheduled(
       'u1',
@@ -152,6 +186,7 @@ describe('durable notification intents', () => {
               timezone: 'UTC',
               conversationMode: 'western',
               language: 'en',
+              deletionState: 'active',
             }
           : entity === BirthData
             ? { chartId: 'current-chart' }

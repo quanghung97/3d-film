@@ -2,6 +2,7 @@
 import { jest } from '@jest/globals';
 import { RequestContext } from '@mikro-orm/core';
 import { EngagementPushTask } from '@/modules/notifications/schedules/engagement-push.task';
+import { notificationDeliveryIsStale } from '@/modules/notifications/helpers/notification-delivery.helper';
 
 const TUESDAY = new Date('2026-06-30T07:00:00Z');
 const THURSDAY = new Date('2026-07-02T02:00:00Z');
@@ -116,6 +117,79 @@ describe('EngagementPushTask durable weekly schedule', () => {
     expect(
       ctx.notifications.recordIntent.mock.calls[2][2].payload.args.tip,
     ).not.toBe(first.payload.args.tip);
+  });
+  it('selects the profile mode and caches catalogs by both mode and language', async () => {
+    const users = [
+      { ...user, id: 'w1', conversationMode: 'western' },
+      { ...user, id: 'v1', conversationMode: 'vedic' },
+      { ...user, id: 'w2', conversationMode: 'western' },
+      { ...user, id: 'v2', conversationMode: 'vedic', language: 'en' },
+      { ...user, id: 'w3', conversationMode: 'western', language: 'en' },
+      { ...user, id: 'v3', conversationMode: 'vedic' },
+    ];
+    const ctx = setup(users);
+    ctx.catalog.getVedicTips.mockImplementation(
+      async (language: string, mode: string) => [
+        { id: 'sidereal-zodiac', text: `${mode} wording in ${language}` },
+      ],
+    );
+    await ctx.task.tick(THURSDAY);
+    expect(ctx.em.find.mock.calls[0][2].fields).toContain('conversationMode');
+    expect(ctx.catalog.getVedicTips).toHaveBeenCalledTimes(4);
+    for (const recipient of users) {
+      expect(ctx.catalog.getVedicTips).toHaveBeenCalledWith(
+        recipient.language,
+        recipient.conversationMode,
+      );
+      const intent = ctx.notifications.recordIntent.mock.calls.find(
+        (call) => call[1] === recipient.id,
+      )[2];
+      expect(intent.payload.args.tip).toBe(
+        `${recipient.conversationMode} wording in ${recipient.language}`,
+      );
+      expect(intent.payload.data.tipId).toBe('sidereal-zodiac');
+      expect(intent.payload.data.delivery.context.mode).toBe(
+        recipient.conversationMode,
+      );
+      expect(intent.dedupKey).toBe('weekly:vedic-tip:2026-07-02');
+      expect(intent.payload.data.action).toEqual({ version: 1, type: 'home' });
+    }
+  });
+  it('defaults an unset profile mode to Western and invalidates the tip after a mode change', async () => {
+    const ctx = setup();
+    await ctx.task.tick(THURSDAY);
+    expect(ctx.catalog.getVedicTips).toHaveBeenCalledWith('vi', 'western');
+    const data = ctx.notifications.recordIntent.mock.calls[0][2].payload.data;
+    expect(notificationDeliveryIsStale(data, user)).toBe(false);
+    expect(
+      notificationDeliveryIsStale(data, { ...user, conversationMode: 'vedic' }),
+    ).toBe(true);
+  });
+  it('isolates a failed mode catalog and leaves its audience retryable', async () => {
+    const users = [
+      { ...user, id: 'w1', conversationMode: 'western' },
+      { ...user, id: 'v1', conversationMode: 'vedic' },
+      { ...user, id: 'w2', conversationMode: 'western' },
+    ];
+    const ctx = setup(users);
+    ctx.catalog.getVedicTips.mockImplementation(async (_language, mode) => {
+      if (mode === 'western') throw new Error('Western catalog unavailable');
+      return [{ id: 'vedic-tip', text: 'Vedic fact' }];
+    });
+    await ctx.task.tick(THURSDAY);
+    expect(ctx.catalog.getVedicTips).toHaveBeenCalledTimes(2);
+    expect(ctx.tx.execute).toHaveBeenCalledTimes(1);
+    expect(ctx.notifications.recordIntent).toHaveBeenCalledTimes(1);
+    expect(ctx.notifications.recordIntent.mock.calls[0][1]).toBe('v1');
+    ctx.em.find
+      .mockReset()
+      .mockResolvedValueOnce([users[0]])
+      .mockResolvedValue([]);
+    ctx.catalog.getVedicTips.mockResolvedValue([
+      { id: 'western-tip', text: 'Western fact' },
+    ]);
+    await ctx.task.tick(new Date('2026-07-02T03:00:00Z'));
+    expect(ctx.notifications.recordIntent.mock.calls[1][1]).toBe('w1');
   });
   it('catalog failure leaves the slot available later that Thursday', async () => {
     const ctx = setup();

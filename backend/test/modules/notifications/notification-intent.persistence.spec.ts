@@ -56,10 +56,18 @@ describeDatabase('Notification intents on PostgreSQL', () => {
     },
   });
   const migrate = (script) =>
-    execFileAsync('npm', ['run', script], {
-      cwd: process.cwd(),
-      env: process.env,
-    });
+    execFileAsync(
+      'npm',
+      [
+        'run',
+        script,
+        ...(script === 'db:migration:up' ? ['--', '--to', feedMigration] : []),
+      ],
+      {
+        cwd: process.cwd(),
+        env: process.env,
+      },
+    );
 
   beforeAll(async () => {
     client = new Client({
@@ -79,7 +87,7 @@ describeDatabase('Notification intents on PostgreSQL', () => {
       [
         historicalId,
         userId,
-        'inspirational',
+        'vedic-tip',
         'historical title',
         'historical body',
         'sent',
@@ -500,7 +508,7 @@ describeDatabase('Notification intents on PostgreSQL', () => {
         newlySentId,
         '2020-01-01T00:00:00Z',
         userId,
-        'inspirational',
+        'vedic-tip',
         't',
         'b',
         'sent',
