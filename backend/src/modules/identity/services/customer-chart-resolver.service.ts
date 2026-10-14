@@ -4,6 +4,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
+import { LockMode } from '@mikro-orm/core';
+import { AppException } from '@common/exceptions';
 
 import { VedicRestClient } from '../../vedic/services/vedic-rest-client.service';
 import { BirthData } from '../entities/birth-data.entity';
@@ -118,6 +120,79 @@ export class CustomerChartResolverService {
     await this.em.flush();
 
     return { customerId, chartId: birthData.chartId };
+  }
+
+  /** Refresh the owned chart snapshot, including Core's bilingual signatures. */
+  async syncChart(userId: string): Promise<Required<CustomerChartRef>> {
+    const birthData = await this.em.findOne(
+      BirthData,
+      { ownerUserId: userId },
+      {
+        fields: [
+          'customerId',
+          'chartId',
+          'birthDate',
+          'birthTime',
+          'birthCity',
+          'timezone',
+          'latitude',
+          'longitude',
+        ],
+      },
+    );
+    if (!birthData?.customerId || !birthData.chartId) {
+      throw new AppException('RES-001', 404);
+    }
+    const { customerId, chartId } = birthData;
+    let chart = await this.vedic.getChart(chartId);
+
+    // An explicit sync upgrades legacy charts through Core's creation flow.
+    if (!chart.result.signatures?.length) {
+      if (
+        !birthData.birthDate ||
+        !birthData.birthTime ||
+        !birthData.birthCity ||
+        !birthData.timezone ||
+        birthData.latitude == null ||
+        birthData.longitude == null
+      ) {
+        throw new AppException('VAL-001', 400);
+      }
+      chart = await this.vedic.createChart({
+        customerId,
+        date: birthData.birthDate,
+        time: birthData.birthTime,
+        place: birthData.birthCity,
+        latitude: birthData.latitude,
+        longitude: birthData.longitude,
+        timezone: birthData.timezone,
+        gender: chart.result.birthInfo.gender,
+        sexualOrientation: chart.result.birthInfo.sexualOrientation,
+        mode: chart.result.mode,
+      });
+    }
+    const count = chart.result.signatures?.length ?? 0;
+    if (count < 2 || count > 5) {
+      throw new AppException('AI-001', 503);
+    }
+
+    // Keep network calls outside the lock, then prevent a late response from
+    // replacing a chart reference changed by rectification or another sync.
+    await this.em.transactional(async (tx) => {
+      const current = await tx.findOne(
+        BirthData,
+        { ownerUserId: userId },
+        { lockMode: LockMode.PESSIMISTIC_WRITE, refresh: true },
+      );
+      if (!current) throw new AppException('RES-001', 404);
+      if (current.chartId !== chartId || current.customerId !== customerId) {
+        throw new AppException('RES-002', 409);
+      }
+      current.chartId = chart.id;
+      current.chartResult = chart.result;
+      await tx.flush();
+    });
+    return { customerId, chartId: chart.id, chartResult: chart.result };
   }
 
   /**

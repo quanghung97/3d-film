@@ -7,20 +7,27 @@ import {
   METHOD_METADATA,
   PATH_METADATA,
 } from '@nestjs/common/constants';
-import { DECORATORS } from '@nestjs/swagger';
+import { DECORATORS, DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import { HomeController } from '@/modules/home/controllers/home.controller';
 import { HomeService } from '@/modules/home/services/home.service';
-import { UpcomingTransitsResponseDto } from '@/modules/home/dto';
+import {
+  LifeMapChartResponseDto,
+  UpcomingTransitsResponseDto,
+} from '@/modules/home/dto';
 
 describe('HomeController', () => {
   let controller: HomeController;
-  const homeService = { getUpcomingTransits: jest.fn() };
+  let moduleRef;
+  const homeService = {
+    getUpcomingTransits: jest.fn(),
+    syncLifeMapChart: jest.fn(),
+  };
 
   beforeEach(async () => {
     jest.clearAllMocks();
-    const moduleRef = await Test.createTestingModule({
+    moduleRef = await Test.createTestingModule({
       controllers: [HomeController],
       providers: [{ provide: HomeService, useValue: homeService }],
     })
@@ -28,6 +35,48 @@ describe('HomeController', () => {
       .useValue({ canActivate: () => true })
       .compile();
     controller = moduleRef.get(HomeController);
+  });
+
+  it('publishes the Core minimum-two fallback kind in the LifeMap OpenAPI contract', async () => {
+    const app = moduleRef.createNestApplication();
+    try {
+      const document = SwaggerModule.createDocument(
+        app,
+        new DocumentBuilder().build(),
+      );
+      const response =
+        document.paths['/home/lifemap/chart'].get.responses['200'];
+      expect(response.content['application/json'].schema.$ref).toBe(
+        '#/components/schemas/LifeMapChartResponseDto',
+      );
+      const schema = document.components.schemas[LifeMapChartResponseDto.name];
+      expect(
+        document.paths['/home/lifemap/chart/sync'].post.responses['200']
+          .content['application/json'].schema.$ref,
+      ).toBe('#/components/schemas/LifeMapChartResponseDto');
+      expect(schema.properties.signatures.items.properties.kind.enum).toEqual(
+        expect.arrayContaining(['house_influence', 'ascendant_segment']),
+      );
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('exposes chart sync as an authenticated POST and delegates only the signed-in user id', async () => {
+    const handler = HomeController.prototype.syncLifeMapChart;
+    expect(Reflect.getMetadata(PATH_METADATA, handler)).toBe(
+      'home/lifemap/chart/sync',
+    );
+    expect(Reflect.getMetadata(METHOD_METADATA, handler)).toBe(
+      RequestMethod.POST,
+    );
+    expect(Reflect.getMetadata(GUARDS_METADATA, HomeController)).toContain(
+      JwtAuthGuard,
+    );
+    const expected = { chartResult: { mode: 'vedic' }, signatures: [] };
+    homeService.syncLifeMapChart.mockResolvedValue(expected);
+    await expect(controller.syncLifeMapChart('u1')).resolves.toBe(expected);
+    expect(homeService.syncLifeMapChart).toHaveBeenCalledWith('u1');
   });
 
   describe('GET home/upcoming-transits', () => {

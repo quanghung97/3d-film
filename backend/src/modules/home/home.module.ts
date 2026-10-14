@@ -7,6 +7,7 @@ import { PaymentModule } from '@/modules/payment/payment.module';
 import { userSchema } from '@/modules/users/entities/user.entity';
 import { userOnboardingSchema } from '@/modules/onboarding/entities/user-onboarding.entity';
 import { birthDataSchema } from '@/modules/identity/entities/birth-data.entity';
+import { IdentityModule } from '@/modules/identity/identity.module';
 
 import { HomeService } from './services/home.service';
 import { TransitNewsService } from './services/transit-news.service';
@@ -28,6 +29,7 @@ import { HomeController } from './controllers/home.controller';
       birthDataSchema,
     ]),
     LifeMapModule,
+    IdentityModule,
     VedicModule,
     PaymentModule,
   ],

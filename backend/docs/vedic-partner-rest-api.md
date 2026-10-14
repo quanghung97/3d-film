@@ -108,6 +108,71 @@ explicitly returns list/summary data — treat them as absent unless present.
 | `dashaBefore` / `dashaAfter` | integer ≥ 0 | optional | Dasha periods to include before/after birth. |
 | `varga` | comma-separated `VargaKey[]` | optional | Defaults to D9 only. |
 
+New chart results contain `result.signatures`: **2–5** ordered, Core-owned natal
+insights with matching Priest questions. Each item has `id`, `kind`
+(`house_cluster`, `ascendant`, `ascendant_segment`, `relationship_pattern`, or
+`house_influence`),
+`evidence`, and `content.en` / `content.vi`, each containing `{ insight, question }`.
+Evidence records the actual house/sign, chart bodies, controlling planets and
+their conditions. Fresh identity cards combine ascendant, mansion and pada;
+`ascendant_segment` remains accepted for older cards. Optional `energyCount`
+and `specialAspects: [{ planet, fromHouse, houseCount, strength }]` preserve
+Core's house-energy evidence. `planets` always contains literal occupants.
+The mirrored contract is
+[`PartnerChartSignature`](../src/modules/vedic/interfaces/chart-signature.interface.ts).
+
+Core adds one energy unit per distinct influencing planet for exactly Mars 8,
+Saturn 10, Jupiter 9, and Rahu / North Node -9 (backward). If any house reaches
+three units, concentrations use that tier; otherwise they use two occupants or
+one occupant plus a selected aspect. It combines personality evidence into one
+identity card, keeps one work card across houses 6/10 and one partner card for
+house 7, and selects at most four distinct house topics plus identity. If only
+identity survives, a `house_influence` card uses an actual identity-controller
+placement outside house 1 or a computed special influence to maintain two.
+If all selected aspects converge on house 1, the second topic uses an influencing
+planet's actual external placement, with truthful evidence for that source house.
+Questions quote the lead and first distinct influence sentence within 500
+characters. Lifelight preserves all selection, copy, kinds and evidence verbatim.
+
+Core generates both languages when computing the chart and retains signatures
+in partner output and saved results. Lifelight stores the complete result in
+`birth_data.chart_result` as one JSONB snapshot, including both languages and
+signature evidence. Onboarding commits this snapshot with consent; rectification
+and explicit sync replace it atomically. It selects Core's copy verbatim for the account language
+(`vi`, otherwise `en`) and exposes an app-facing item as
+`{ id, kind, evidence, insight, question }`:
+
+| Lifelight surface | Response addition |
+|---|---|
+| `PATCH /onboarding`, `checkpoint: "consent"` | The existing raw auth session gains `signatures`. Known birth time produces the new chart's localized cards; journal onboarding returns `[]`. |
+| `GET /home/lifemap/chart` | `{ chartResult, signatures }`; cards use the user's current stored language. Missing charts return `{ chartResult: null, signatures: [] }`. |
+| `POST /home/lifemap/chart/sync` | JWT-protected, no body or client chart ID required; HTTP 200 returns the saved `{ chartResult, signatures }` after refreshing Core's snapshot. |
+
+Legacy results without `signatures` yield `[]` on ordinary reads. Explicit sync
+uses `GET /partner/charts/:id` with the user's saved chart ID. When Core's saved
+result has no signatures, Lifelight requests a new chart through the existing
+`POST /partner/charts`, using the canonical stored birth input and the saved
+chart's mode/gender. This legacy upgrade saves the new chart ID and complete
+result together; current charts keep their existing ID. No bulk backfill runs.
+
+Core calls finish before the database lock is acquired. A transaction then locks
+the user's birth row and checks that its chart/customer references still match;
+changed references return `409 / RES-002` without overwriting a newer chart.
+Missing references return `404 / RES-001`; incomplete legacy birth input returns
+`400 / VAL-001`. Upstream errors or a result outside the 2–5-signature contract
+preserve the previous snapshot (`503 / AI-001` for unsupported signature output).
+Future backend features can reuse `BirthData.chartResult.signatures` directly;
+there is no second signature column or locale-specific stored duplicate.
+
+For future mobile integration, send a selected signature's `question` as
+`message` to the existing `POST /conversations` endpoint, together with its
+required `clientMessageId`, `mode`, `readingVoice`, and `language`. Questions fit
+the existing 500-character limit. First-turn generation resolves the signed-in
+user's saved customer/chart IDs; no client-provided chart ID or signature route
+is needed. This change supplies the backend payload; displaying and tapping the
+cards remains a later mobile task. See
+[Chart signatures flow](../../docs/architecture/chart-signatures.md).
+
 ### 4.3 Compatibility — `/partner/compatibility`
 
 | Method | Path | Body / Query | Notes |

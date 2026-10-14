@@ -2,6 +2,7 @@ import type {
   PartnerGender,
   PartnerSexualOrientation,
 } from './vedic-rest.interface';
+import type { PartnerChartSignature } from './chart-signature.interface';
 
 interface PartnerChartBirthInfo {
   date: string;
@@ -34,6 +35,8 @@ interface PartnerChartPlanet {
 }
 
 interface PartnerChartBase {
+  /** Core generates these with the chart; legacy results may omit this field. */
+  signatures?: PartnerChartSignature[];
   isEnrichment: boolean;
   birthInfo: PartnerChartBirthInfo;
   moonLongitude: number | null;

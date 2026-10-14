@@ -832,7 +832,7 @@ describe('OnboardingService.update', () => {
       finance_disclaimer_shown: true,
     });
 
-    expect(result).toBe(session);
+    expect(result).toEqual({ ...session, signatures: [] });
     expect(user).toMatchObject({
       onboardingCompleted: true,
       accessMode: 'journal',
@@ -905,7 +905,7 @@ describe('OnboardingService.update', () => {
         tos_accepted: true,
         finance_disclaimer_shown: true,
       }),
-    ).resolves.toBe(session);
+    ).resolves.toEqual({ ...session, signatures: [] });
 
     expect(user).toMatchObject({
       onboardingCompleted: true,
@@ -938,7 +938,7 @@ describe('OnboardingService.update', () => {
         tos_accepted: true,
         finance_disclaimer_shown: true,
       }),
-    ).resolves.toBe(session);
+    ).resolves.toEqual({ ...session, signatures: [] });
 
     expect(user).toMatchObject({
       name: 'Alice',
@@ -1299,7 +1299,31 @@ describe('OnboardingService.update', () => {
       entitlement: { plan: 'free' },
     };
     const auth = { issueSession: jest.fn(() => Promise.resolve(session)) };
-    const chartResult = { planets: ['Sun', 'Moon'] };
+    const chartResult = {
+      planets: ['Sun', 'Moon'],
+      signatures: [
+        {
+          id: 'house-cluster:10',
+          kind: 'house_cluster',
+          evidence: {
+            house: 10,
+            sign: 'Capricorn',
+            planets: ['Sun', 'Mars', 'Saturn'],
+            rulers: [],
+          },
+          content: {
+            en: {
+              insight: 'You may become a workaholic.',
+              question: 'Why might I become a workaholic?',
+            },
+            vi: {
+              insight: 'Bạn có thể là người cuồng công việc.',
+              question: 'Vì sao tôi có thể cuồng công việc?',
+            },
+          },
+        },
+      ],
+    };
     const identity = {
       bootstrap: jest.fn(() =>
         Promise.resolve({
@@ -1323,7 +1347,17 @@ describe('OnboardingService.update', () => {
       finance_disclaimer_shown: true,
     });
 
-    expect(result).toBe(session);
+    expect(result).toEqual({
+      ...session,
+      signatures: [
+        {
+          id: 'house-cluster:10',
+          kind: 'house_cluster',
+          evidence: chartResult.signatures[0].evidence,
+          ...chartResult.signatures[0].content.vi,
+        },
+      ],
+    });
     expect(identity.bootstrap).toHaveBeenCalledWith(
       USER_ID,
       expect.objectContaining({

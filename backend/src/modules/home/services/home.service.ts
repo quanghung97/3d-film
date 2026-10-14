@@ -15,6 +15,7 @@ import { Language } from '@common/enums';
 import { User } from '@/modules/users/entities/user.entity';
 import { UserOnboarding } from '@/modules/onboarding/entities/user-onboarding.entity';
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
+import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
 import { LifeMapService } from '@/modules/life-map/services/life-map.service';
 import { TransitNewsService } from './transit-news.service';
 import { UpcomingTransitsService } from './upcoming-transits.service';
@@ -26,6 +27,7 @@ import {
 } from '../dto';
 import { InterpretationDomain, TimeScope } from '@/modules/life-map/enums';
 import { ConversationMode } from '@/modules/conversation/enums';
+import { localizeChartSignatures } from '@/modules/vedic/helpers/chart-signatures.helper';
 
 export type HeroKind = 'summary' | 'transit-news';
 
@@ -55,6 +57,7 @@ export class HomeService {
     private readonly lifeMap: LifeMapService,
     private readonly transitNews: TransitNewsService,
     private readonly upcomingTransits: UpcomingTransitsService,
+    private readonly identity: CustomerChartResolverService,
     @Optional()
     @Inject(ENTITLEMENT_READER)
     private readonly entitlement: EntitlementReader | null,
@@ -151,13 +154,39 @@ export class HomeService {
 
   /** Reads the chart persisted by identity for the Life Map detail sheet. */
   async getLifeMapChart(userId: string): Promise<LifeMapChartResponseDto> {
-    const birthData = await this.em.findOne(
-      BirthData,
-      { ownerUserId: userId },
-      { fields: ['chartResult'] },
-    );
+    const [birthData, user] = await Promise.all([
+      this.em.findOne(
+        BirthData,
+        { ownerUserId: userId },
+        { fields: ['chartResult'] },
+      ),
+      this.em.findOne(User, { id: userId }, { fields: ['language'] }),
+    ]);
+    const chartResult = birthData?.chartResult ?? null;
+    return {
+      chartResult,
+      signatures: localizeChartSignatures(
+        chartResult?.signatures,
+        user?.language,
+      ),
+    };
+  }
 
-    return { chartResult: birthData?.chartResult ?? null };
+  /** Explicitly refresh Core's chart before returning the localized saved cards. */
+  async syncLifeMapChart(userId: string): Promise<LifeMapChartResponseDto> {
+    const { chartResult } = await this.identity.syncChart(userId);
+    const user = await this.em.findOne(
+      User,
+      { id: userId },
+      { fields: ['language'] },
+    );
+    return {
+      chartResult,
+      signatures: localizeChartSignatures(
+        chartResult.signatures,
+        user?.language,
+      ),
+    };
   }
 
   /** Resolve the tier through the entitlement reader; fails safe to 'free' when

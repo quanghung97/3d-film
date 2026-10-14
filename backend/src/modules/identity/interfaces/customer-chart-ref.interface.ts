@@ -1,7 +1,7 @@
 import type { PartnerChartResult } from '../../vedic/interfaces';
 
 /** Resolved core-vedic identity for the caller's own chart — returned by
- *  CustomerChartResolverService.bootstrap/getOrHeal/updateBirthTime. */
+ *  CustomerChartResolverService.bootstrap/getOrHeal/syncChart/updateBirthTime. */
 export interface CustomerChartRef {
   customerId: string;
   chartId: string;

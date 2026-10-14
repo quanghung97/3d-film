@@ -1,4 +1,11 @@
-import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  HttpCode,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -138,12 +145,42 @@ export class HomeController {
     status: 200,
     type: LifeMapChartResponseDto,
     description:
-      '{ chartResult } — chartResult is null when no stored chart is available',
+      '{ chartResult, signatures } — localized insight/question pairs; null chart and empty signatures when unavailable',
   })
   @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
   getLifeMapChart(
     @CurrentUserId() userId: string,
   ): Promise<LifeMapChartResponseDto> {
     return this.homeService.getLifeMapChart(userId);
+  }
+
+  @Post('home/lifemap/chart/sync')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: "Sync the authenticated user's chart and signatures from Core",
+  })
+  @ApiResponse({
+    status: 200,
+    type: LifeMapChartResponseDto,
+    description: 'The saved complete chart and localized signatures',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'VAL-001 — incomplete birth data for legacy chart recreation',
+  })
+  @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
+  @ApiResponse({ status: 404, description: 'RES-001 — no bootstrapped chart' })
+  @ApiResponse({
+    status: 409,
+    description: 'RES-002 — chart reference changed during sync; retry',
+  })
+  @ApiResponse({
+    status: 503,
+    description: 'AI-001 — Core unavailable or signatures not yet supported',
+  })
+  syncLifeMapChart(
+    @CurrentUserId() userId: string,
+  ): Promise<LifeMapChartResponseDto> {
+    return this.homeService.syncLifeMapChart(userId);
   }
 }

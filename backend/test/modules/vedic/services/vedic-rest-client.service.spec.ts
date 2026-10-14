@@ -130,6 +130,68 @@ describe('VedicRestClient', () => {
     );
   });
 
+  it('getChart() preserves the complete bilingual chart through the authenticated Core read', async () => {
+    const chart = {
+      id: 'chart-1',
+      result: {
+        mode: 'vedic',
+        houses: [],
+        signatures: [
+          {
+            content: {
+              en: { insight: 'English', question: 'Why?' },
+              vi: { insight: 'Tiếng Việt', question: 'Vì sao?' },
+            },
+            evidence: {
+              energyCount: 3,
+              specialAspects: [
+                {
+                  planet: 'Mars',
+                  fromHouse: 3,
+                  houseCount: 8,
+                  strength: 'STRONG',
+                },
+              ],
+            },
+          },
+        ],
+      },
+    };
+    global.fetch.mockResolvedValue({ ok: true, json: async () => chart });
+    await expect(service.getChart('chart-1')).resolves.toEqual(chart);
+    expect(global.fetch).toHaveBeenCalledWith(
+      'http://localhost:3000/api/v1/partner/charts/chart-1',
+      expect.objectContaining({
+        headers: { Authorization: 'Bearer sk_test_key' },
+        signal: expect.any(AbortSignal),
+      }),
+    );
+  });
+
+  it('encodes the stored chart id as one URL path component', async () => {
+    global.fetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({ id: 'chart/1?#', result: {} }),
+    });
+    await service.getChart('chart/1?#');
+    expect(global.fetch.mock.calls[0][0]).toBe(
+      'http://localhost:3000/api/v1/partner/charts/chart%2F1%3F%23',
+    );
+  });
+
+  it('propagates Core chart-read failures without substituting an empty snapshot', async () => {
+    global.fetch.mockResolvedValue({
+      ok: false,
+      status: 404,
+      text: async () =>
+        JSON.stringify({ error: 'Chart missing', code: 'RES-001' }),
+    });
+    await expect(service.getChart('missing')).rejects.toMatchObject({
+      status: 404,
+      code: 'RES-001',
+    });
+  });
+
   it('computePratyantardasha() POSTs the Antardasha window and mode with the partner key', async () => {
     const body = {
       antarPlanet: 'North Node',

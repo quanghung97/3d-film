@@ -18,11 +18,11 @@ import { UsersService } from '@/modules/users/services/users.service';
 import { UserNameSource } from '@/modules/users/enums';
 import type { CanonicalUserSnapshot } from '@/modules/users/interfaces';
 import { AuthService } from '@/modules/auth/services/auth.service';
-import type { SocialAuthResult } from '@/modules/auth/interfaces';
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
 import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
 import type { BootstrapBirthInput } from '@/modules/identity/interfaces';
 import type { PartnerGender } from '@/modules/vedic/interfaces';
+import { localizeChartSignatures } from '@/modules/vedic/helpers/chart-signatures.helper';
 import { UserOnboarding } from '../entities/user-onboarding.entity';
 import { Interest } from '../entities/interest.entity';
 import { Consent } from '../entities/consent.entity';
@@ -38,7 +38,10 @@ import type {
   UpdateOnboardingDto,
   UpdatePreferencesDto,
 } from '../dto';
-import type { OnboardingCheckpointResult } from '../interfaces';
+import type {
+  OnboardingCheckpointResult,
+  OnboardingCompletionResult,
+} from '../interfaces';
 
 /**
  * `USER.gender` (`male|female|prefer_not_to_say`) → the partner API's
@@ -71,7 +74,7 @@ export class OnboardingService {
   async update(
     userId: string,
     dto: UpdateOnboardingDto,
-  ): Promise<OnboardingCheckpointResult | SocialAuthResult> {
+  ): Promise<OnboardingCheckpointResult | OnboardingCompletionResult> {
     if (dto.checkpoint === OnboardingCheckpoint.CONSENT) {
       await this.hydrateConsentSnapshot(userId, dto);
       const hydrated = await this.users.getCanonicalSnapshot(userId);
@@ -528,7 +531,7 @@ export class OnboardingService {
     userId: string,
     dto: UpdateOnboardingDto,
     snapshot: CanonicalUserSnapshot,
-  ): Promise<SocialAuthResult> {
+  ): Promise<OnboardingCompletionResult> {
     this.assertConsentPrerequisites(snapshot, dto);
 
     // The partner calls may take seconds. Keep them outside the final database
@@ -649,7 +652,14 @@ export class OnboardingService {
       );
     });
 
-    return this.auth.issueSession(userId);
+    const session = await this.auth.issueSession(userId);
+    return {
+      ...session,
+      signatures: localizeChartSignatures(
+        chartRef?.chartResult?.signatures,
+        snapshot.language,
+      ),
+    };
   }
 
   private assertConsentPrerequisites(

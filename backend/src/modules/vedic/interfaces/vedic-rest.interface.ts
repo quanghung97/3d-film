@@ -35,7 +35,7 @@ export interface CreateChartDto {
   mode: 'vedic' | 'western';
 }
 
-/** POST /partner/charts response. */
+/** POST /partner/charts and GET /partner/charts/:id response. */
 export interface CreateChartResult {
   id: string;
   result: PartnerChartResult;

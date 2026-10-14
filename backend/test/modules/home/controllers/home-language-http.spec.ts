@@ -15,17 +15,20 @@ import { TransitNewsService } from '@/modules/home/services/transit-news.service
 import { LifeMapService } from '@/modules/life-map/services/life-map.service';
 import { VedicGrpcClient } from '@/modules/vedic/services/vedic-grpc-client.service';
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
+import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
 
 describe('Home upcoming-transits language HTTP contract', () => {
   let app;
   let user;
   const upcomingTransits = jest.fn();
+  const syncChart = jest.fn();
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       controllers: [HomeController],
       providers: [
         HomeService,
+        { provide: CustomerChartResolverService, useValue: { syncChart } },
         UpcomingTransitsService,
         {
           provide: EntityManager,
@@ -58,7 +61,7 @@ describe('Home upcoming-transits language HTTP contract', () => {
       .overrideGuard(JwtAuthGuard)
       .useValue({
         canActivate: (context) => {
-          context.switchToHttp().getRequest().user = { id: 'u1' };
+          context.switchToHttp().getRequest().user = { userId: 'u1' };
           return true;
         },
       })
@@ -70,6 +73,7 @@ describe('Home upcoming-transits language HTTP contract', () => {
 
   beforeEach(() => {
     user = { id: 'u1', language: 'en' };
+    syncChart.mockReset();
     upcomingTransits.mockReset().mockResolvedValue({
       cards: [],
       nextCursor: '',
@@ -79,6 +83,40 @@ describe('Home upcoming-transits language HTTP contract', () => {
 
   afterAll(async () => {
     await app.close();
+  });
+
+  it('syncs the signed-in user chart, returns HTTP 200, and ignores another user id in the body', async () => {
+    const signature = {
+      id: 'ascendant:Leo',
+      kind: 'ascendant',
+      evidence: { house: 1 },
+      content: {
+        en: { insight: 'Core text', question: 'Why?' },
+        vi: { insight: 'Nội dung Core', question: 'Vì sao?' },
+      },
+    };
+    const chartResult = { mode: 'vedic', signatures: [signature] };
+    syncChart.mockResolvedValue({
+      customerId: 'cust-1',
+      chartId: 'chart-1',
+      chartResult,
+    });
+    const response = await request(app.getHttpServer())
+      .post('/api/v1/home/lifemap/chart/sync')
+      .send({ userId: 'another-user' })
+      .expect(200);
+    expect(syncChart).toHaveBeenCalledWith('u1');
+    expect(response.body).toEqual({
+      chartResult,
+      signatures: [
+        {
+          id: signature.id,
+          kind: signature.kind,
+          evidence: signature.evidence,
+          ...signature.content.en,
+        },
+      ],
+    });
   });
 
   it.each([

@@ -83,6 +83,14 @@ export class VedicRestClient {
     return this.post<CreateChartResult>('/partner/charts', dto);
   }
 
+  /** GET /partner/charts/:id → the complete saved partner chart and signatures. */
+  async getChart(chartId: string): Promise<CreateChartResult> {
+    return this.get<CreateChartResult>(
+      `/partner/charts/${encodeURIComponent(chartId)}`,
+      {},
+    );
+  }
+
   /** Compute tier-3 periods on demand using an Antardasha from a saved chart. */
   async computePratyantardasha(
     dto: ComputePratyantardashaInput,

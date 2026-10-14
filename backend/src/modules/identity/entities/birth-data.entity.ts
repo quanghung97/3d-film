@@ -33,8 +33,9 @@ export class BirthData extends BaseEntity {
   customerId?: string;
   chartId?: string;
   /**
-   * The full native chart the partner REST `createChart` returns alongside
-   * `chartId`. Persisted verbatim (mirrors `SynastryTurn.result`). NOT a secret
+   * The complete partner chart, including bilingual signatures and evidence,
+   * returned by creation or explicit sync. Persisted as one JSONB snapshot
+   * (mirrors `SynastryTurn.result`). NOT a secret
    * — unlike the sealed narrative text — but a large blob, so it's only read
    * back when an endpoint explicitly chooses to surface it.
    */

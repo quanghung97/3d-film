@@ -27,8 +27,10 @@ import {
   UpdatePreferencesDto,
 } from '../dto';
 import { BirthPlaceSearchService } from '../services/birth-place-search.service';
-import type { OnboardingCheckpointResult } from '../interfaces';
-import type { SocialAuthResult } from '@/modules/auth/interfaces';
+import type {
+  OnboardingCheckpointResult,
+  OnboardingCompletionResult,
+} from '../interfaces';
 
 /**
  * F02 routes: `GET /onboarding/birth-places/search`, `PATCH /onboarding`,
@@ -76,7 +78,8 @@ export class OnboardingController {
   })
   @ApiResponse({
     status: 200,
-    description: 'consent: raw full auth session',
+    description:
+      'consent: raw full auth session with localized chart signatures and Priest questions (empty without a chart)',
   })
   @ApiResponse({
     status: 400,
@@ -90,7 +93,7 @@ export class OnboardingController {
   update(
     @CurrentUserId() userId: string,
     @Body() dto: UpdateOnboardingDto,
-  ): Promise<OnboardingCheckpointResult | SocialAuthResult> {
+  ): Promise<OnboardingCheckpointResult | OnboardingCompletionResult> {
     return this.onboardingService.update(userId, dto);
   }
 

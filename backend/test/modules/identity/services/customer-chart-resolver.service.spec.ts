@@ -3,6 +3,7 @@ import { jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
+import { AppException } from '@common/exceptions';
 
 import {
   CustomerChartResolverService,
@@ -20,6 +21,8 @@ describe('CustomerChartResolverService', () => {
   let findOrCreateCustomer: jest.Mock;
   let createChart: jest.Mock;
   let customerExists: jest.Mock;
+  let getChart: jest.Mock;
+  let transactional: jest.Mock;
 
   beforeEach(async () => {
     findOne = jest.fn();
@@ -29,17 +32,24 @@ describe('CustomerChartResolverService', () => {
     findOrCreateCustomer = jest.fn();
     createChart = jest.fn();
     customerExists = jest.fn();
+    getChart = jest.fn();
+    transactional = jest.fn((callback) => callback({ findOne, flush }));
 
     const moduleRef = await Test.createTestingModule({
       providers: [
         CustomerChartResolverService,
         {
           provide: EntityManager,
-          useValue: { findOne, create, persist, flush },
+          useValue: { findOne, create, persist, flush, transactional },
         },
         {
           provide: VedicRestClient,
-          useValue: { findOrCreateCustomer, createChart, customerExists },
+          useValue: {
+            findOrCreateCustomer,
+            createChart,
+            customerExists,
+            getChart,
+          },
         },
       ],
     }).compile();
@@ -186,6 +196,203 @@ describe('CustomerChartResolverService', () => {
         chartId: 'chart-1',
         chartResult: { planets: ['Sun', 'Moon'] },
       });
+    });
+  });
+
+  describe('syncChart', () => {
+    const signature = {
+      id: 'ascendant:Leo',
+      kind: 'ascendant',
+      evidence: {
+        house: 1,
+        sign: 'Leo',
+        planets: ['Sun'],
+        rulers: [],
+        energyCount: 1,
+        specialAspects: [],
+      },
+      content: {
+        en: {
+          insight: 'You like to take the lead.',
+          question: 'Why do I like to take the lead?',
+        },
+        vi: {
+          insight: 'Bạn thích chủ động.',
+          question: 'Vì sao tôi thích chủ động?',
+        },
+      },
+    };
+    const result = {
+      mode: 'western',
+      birthInfo: { gender: 'female', sexualOrientation: 'heterosexual' },
+      houses: [{ house: 1, planets: ['Sun'], aspectedBy: [] }],
+      signatures: [
+        signature,
+        { ...signature, id: 'house-cluster:10', kind: 'house_cluster' },
+      ],
+      extraCoreField: { preserve: true },
+    };
+    let birthData;
+
+    beforeEach(() => {
+      birthData = {
+        ownerUserId: 'u1',
+        customerId: 'cust-1',
+        chartId: 'chart-1',
+        birthDate: '1990-01-01',
+        birthTime: '10:00:00',
+        birthCity: 'Hanoi',
+        timezone: 'Asia/Ho_Chi_Minh',
+        latitude: 21.0278,
+        longitude: 105.8342,
+        chartResult: { old: true },
+        timeVerified: true,
+      };
+      findOne.mockResolvedValue(birthData);
+      getChart.mockResolvedValue({ id: 'chart-1', result });
+    });
+
+    it('stores the complete bilingual Core snapshot atomically and preserves the existing chart id', async () => {
+      await expect(service.syncChart('u1')).resolves.toEqual({
+        customerId: 'cust-1',
+        chartId: 'chart-1',
+        chartResult: result,
+      });
+      expect(getChart).toHaveBeenCalledWith('chart-1');
+      expect(createChart).not.toHaveBeenCalled();
+      expect(transactional).toHaveBeenCalledTimes(1);
+      expect(birthData.chartResult).toEqual(result);
+      expect(birthData.chartResult.signatures[0].content).toEqual(
+        signature.content,
+      );
+      expect(flush).toHaveBeenCalledTimes(1);
+      expect(
+        findOne.mock.calls.every((call) => call[1].ownerUserId === 'u1'),
+      ).toBe(true);
+    });
+
+    it.each([undefined, []])(
+      'recreates a legacy chart missing signatures (%s) using canonical stored birth data',
+      async (signatures) => {
+        getChart.mockResolvedValue({
+          id: 'chart-1',
+          result: { ...result, signatures },
+        });
+        createChart.mockResolvedValue({ id: 'chart-new', result });
+        await expect(service.syncChart('u1')).resolves.toEqual({
+          customerId: 'cust-1',
+          chartId: 'chart-new',
+          chartResult: result,
+        });
+        expect(createChart).toHaveBeenCalledWith({
+          customerId: 'cust-1',
+          date: '1990-01-01',
+          time: '10:00:00',
+          place: 'Hanoi',
+          latitude: 21.0278,
+          longitude: 105.8342,
+          timezone: 'Asia/Ho_Chi_Minh',
+          gender: 'female',
+          sexualOrientation: 'heterosexual',
+          mode: 'western',
+        });
+        expect(birthData.chartId).toBe('chart-new');
+        expect(birthData.chartResult).toEqual(result);
+        expect(birthData.birthTime).toBe('10:00:00');
+      },
+    );
+
+    it.each([null, { ownerUserId: 'u1' }])(
+      'does not create a chart for an unbootstrapped user',
+      async (row) => {
+        findOne.mockResolvedValue(row);
+        await expect(service.syncChart('u1')).rejects.toBeInstanceOf(
+          AppException,
+        );
+        expect(getChart).not.toHaveBeenCalled();
+        expect(createChart).not.toHaveBeenCalled();
+        expect(flush).not.toHaveBeenCalled();
+      },
+    );
+
+    it('keeps the previous snapshot when Core cannot be reached', async () => {
+      const failure = new Error('Core unavailable');
+      getChart.mockRejectedValue(failure);
+      await expect(service.syncChart('u1')).rejects.toBe(failure);
+      expect(birthData.chartResult).toEqual({ old: true });
+      expect(transactional).not.toHaveBeenCalled();
+      expect(flush).not.toHaveBeenCalled();
+    });
+
+    it('keeps the previous snapshot if legacy chart creation fails', async () => {
+      getChart.mockResolvedValue({
+        id: 'chart-1',
+        result: { ...result, signatures: undefined },
+      });
+      const failure = new Error('Core chart creation failed');
+      createChart.mockRejectedValue(failure);
+      await expect(service.syncChart('u1')).rejects.toBe(failure);
+      expect(birthData.chartResult).toEqual({ old: true });
+      expect(birthData.chartId).toBe('chart-1');
+      expect(flush).not.toHaveBeenCalled();
+    });
+
+    it('rejects an incomplete birth record before recreating a legacy chart', async () => {
+      birthData.latitude = undefined;
+      getChart.mockResolvedValue({
+        id: 'chart-1',
+        result: { ...result, signatures: undefined },
+      });
+      await expect(service.syncChart('u1')).rejects.toBeInstanceOf(
+        AppException,
+      );
+      expect(createChart).not.toHaveBeenCalled();
+      expect(flush).not.toHaveBeenCalled();
+    });
+
+    it.each([0, 1, 6])(
+      'does not persist a Core response with %s signatures',
+      async (count) => {
+        const malformed = {
+          ...result,
+          signatures: Array.from({ length: count }, () => signature),
+        };
+        getChart.mockResolvedValue({ id: 'chart-1', result: malformed });
+        createChart.mockResolvedValue({ id: 'chart-new', result: malformed });
+        await expect(service.syncChart('u1')).rejects.toBeInstanceOf(
+          AppException,
+        );
+        expect(birthData.chartResult).toEqual({ old: true });
+        expect(flush).not.toHaveBeenCalled();
+      },
+    );
+
+    it.each([
+      { chartId: 'rectified-chart' },
+      { customerId: 'healed-customer' },
+    ])(
+      'does not overwrite a reference changed while Core was responding',
+      async (change) => {
+        const newer = {
+          ...birthData,
+          ...change,
+          chartResult: { rectified: true },
+        };
+        findOne.mockResolvedValueOnce(birthData).mockResolvedValueOnce(newer);
+        await expect(service.syncChart('u1')).rejects.toBeInstanceOf(
+          AppException,
+        );
+        expect(newer.chartResult).toEqual({ rectified: true });
+        expect(flush).not.toHaveBeenCalled();
+      },
+    );
+
+    it('does not restore a birth record deleted while Core was responding', async () => {
+      findOne.mockResolvedValueOnce(birthData).mockResolvedValueOnce(null);
+      await expect(service.syncChart('u1')).rejects.toBeInstanceOf(
+        AppException,
+      );
+      expect(flush).not.toHaveBeenCalled();
     });
   });
 

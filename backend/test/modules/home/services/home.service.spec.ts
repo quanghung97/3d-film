@@ -10,6 +10,9 @@ import { LifeMapService } from '@/modules/life-map/services/life-map.service';
 import { TransitNewsService } from '@/modules/home/services/transit-news.service';
 import { UpcomingTransitsService } from '@/modules/home/services/upcoming-transits.service';
 import { InterpretationDomain } from '@/modules/life-map/enums';
+import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
+
+const chartResolver = { syncChart: jest.fn() };
 
 function makeUser(overrides: Record<string, unknown> = {}) {
   return {
@@ -84,6 +87,7 @@ describe('HomeService.getHero', () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         HomeService,
+        { provide: CustomerChartResolverService, useValue: chartResolver },
         { provide: EntityManager, useValue: em },
         { provide: LifeMapService, useValue: lifeMap },
         { provide: TransitNewsService, useValue: transitNews },
@@ -167,6 +171,7 @@ describe('HomeService.getTabs', () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         HomeService,
+        { provide: CustomerChartResolverService, useValue: chartResolver },
         { provide: EntityManager, useValue: em },
         { provide: LifeMapService, useValue: lifeMap },
         { provide: TransitNewsService, useValue: transitNews },
@@ -213,12 +218,14 @@ describe('HomeService.getLifeMapChart', () => {
   let em: any;
 
   beforeEach(async () => {
+    chartResolver.syncChart.mockReset();
     em = {
       findOne: jest.fn(),
     };
     const moduleRef = await Test.createTestingModule({
       providers: [
         HomeService,
+        { provide: CustomerChartResolverService, useValue: chartResolver },
         { provide: EntityManager, useValue: em },
         { provide: LifeMapService, useValue: {} },
         { provide: TransitNewsService, useValue: {} },
@@ -230,6 +237,48 @@ describe('HomeService.getLifeMapChart', () => {
       ],
     }).compile();
     service = moduleRef.get(HomeService);
+  });
+
+  it.each(['vi', 'en'])(
+    'returns the persisted sync snapshot in the current user language (%s)',
+    async (language) => {
+      const content = {
+        en: { insight: 'Core English', question: 'Why?' },
+        vi: { insight: 'Core tiếng Việt', question: 'Vì sao?' },
+      };
+      const card = {
+        id: 'ascendant:Leo',
+        kind: 'ascendant',
+        evidence: { house: 1, specialAspects: [] },
+        content,
+      };
+      const chartResult = { mode: 'vedic', signatures: [card], houses: [] };
+      chartResolver.syncChart.mockResolvedValue({
+        customerId: 'cust-1',
+        chartId: 'chart-1',
+        chartResult,
+      });
+      em.findOne.mockResolvedValue({ language });
+      await expect(service.syncLifeMapChart('u1')).resolves.toEqual({
+        chartResult,
+        signatures: [
+          {
+            id: card.id,
+            kind: card.kind,
+            evidence: card.evidence,
+            ...content[language],
+          },
+        ],
+      });
+      expect(chartResolver.syncChart).toHaveBeenCalledWith('u1');
+    },
+  );
+
+  it('does not return success when snapshot synchronization fails', async () => {
+    const failure = new Error('Core unavailable');
+    chartResolver.syncChart.mockRejectedValue(failure);
+    await expect(service.syncLifeMapChart('u1')).rejects.toBe(failure);
+    expect(em.findOne).not.toHaveBeenCalled();
   });
 
   it('returns the stored chart result without changing meaning strings', async () => {
@@ -251,6 +300,7 @@ describe('HomeService.getLifeMapChart', () => {
 
     await expect(service.getLifeMapChart('u1')).resolves.toEqual({
       chartResult,
+      signatures: [],
     });
   });
 
@@ -259,6 +309,46 @@ describe('HomeService.getLifeMapChart', () => {
 
     await expect(service.getLifeMapChart('u1')).resolves.toEqual({
       chartResult: null,
+      signatures: [],
     });
   });
+
+  it.each(['vi', 'en'])(
+    'reads the saved signatures in the current user language (%s)',
+    async (language) => {
+      const signature = {
+        id: 'relationship-pattern:7',
+        kind: 'relationship_pattern',
+        evidence: { house: 7, sign: 'Libra', planets: ['Rahu'], rulers: [] },
+        content: {
+          vi: {
+            insight: 'Bạn có thể bị thu hút bởi người khác thường.',
+            question: 'Vì sao tôi bị thu hút bởi người khác thường?',
+          },
+          en: {
+            insight: 'You may be drawn to an unconventional partner.',
+            question: 'Why might I be drawn to an unconventional partner?',
+          },
+        },
+      };
+      const chartResult = { mode: 'vedic', signatures: [signature] };
+      em.findOne.mockImplementation((entity) =>
+        Promise.resolve(
+          entity.name === 'User' ? { language } : { chartResult },
+        ),
+      );
+
+      await expect(service.getLifeMapChart('u1')).resolves.toEqual({
+        chartResult,
+        signatures: [
+          {
+            id: signature.id,
+            kind: signature.kind,
+            evidence: signature.evidence,
+            ...signature.content[language],
+          },
+        ],
+      });
+    },
+  );
 });
