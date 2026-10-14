@@ -6,6 +6,7 @@ import { LoggerModule } from 'nestjs-pino';
 import { AllExceptionsFilter } from './common/filters';
 import {
   LoggingInterceptor,
+  RequestLogContextInterceptor,
   TransformInterceptor,
 } from './common/interceptors';
 import { loggerConfigFactory } from './config/logger.config';
@@ -89,6 +90,8 @@ import mikroOrmConfig from './config/mikro-orm.config';
   controllers: [],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
+    // Attach the authenticated caller before handler and response logs run.
+    { provide: APP_INTERCEPTOR, useClass: RequestLogContextInterceptor },
     // Registered before TransformInterceptor so it logs the final
     // client-facing envelope (see LoggingInterceptor's doc comment).
     { provide: APP_INTERCEPTOR, useClass: LoggingInterceptor },
