@@ -6,6 +6,12 @@ import 'package:lifelight/domain/calendar/entities/muhurta_purpose.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_calendar/keys/calendar_key.dart';
 
+const _priorityPurposes = <MuhurtaPurpose>[
+  MuhurtaPurpose.finance,
+  MuhurtaPurpose.weddings,
+  MuhurtaPurpose.contract,
+];
+
 /// The Personalized Calendar's purpose filter (Figma `chips-grid-time`
 /// `2312:17982`): one chip per muhurta purpose, scrolling sideways.
 class CalendarPurposeChips extends StatelessWidget {
@@ -22,13 +28,19 @@ class CalendarPurposeChips extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = context.appColors;
+    final purposes = [
+      ..._priorityPurposes,
+      ...MuhurtaPurpose.values.where(
+        (purpose) => !_priorityPurposes.contains(purpose),
+      ),
+    ];
 
     return SingleChildScrollView(
       key: CalendarKey.purposeChips,
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          for (final (index, purpose) in MuhurtaPurpose.values.indexed) ...[
+          for (final (index, purpose) in purposes.indexed) ...[
             if (index > 0) SizedBox(width: 8.w),
             Semantics(
               key: CalendarKey.purposeChip(purpose.name),

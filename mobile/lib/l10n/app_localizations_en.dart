@@ -1135,6 +1135,141 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lifeMapChartValueUnavailable => '—';
 
   @override
+  String get lifeMapBasicInfoFailure =>
+      'We couldn\'t load this explanation. Please try again.';
+
+  @override
+  String get houseDetailZodiacLabel => 'Zodiac sign';
+
+  @override
+  String get houseDetailPlanets => 'Planets in this house';
+
+  @override
+  String houseDetailAskPriestDescription(String house) {
+    return 'Ask about $house in your chart and receive guidance from The Priest.';
+  }
+
+  @override
+  String houseDetailKeywords(String house) {
+    String _temp0 = intl.Intl.selectLogic(house, {
+      '1': 'Identity · Appearance · Personality',
+      '2': 'Values · Resources · Security',
+      '3': 'Communication · Learning · Connections',
+      '4': 'Roots · Home · Belonging',
+      '5': 'Creativity · Romance · Joy',
+      '6': 'Routines · Work · Wellbeing',
+      '7': 'Partnerships · Cooperation · Commitment',
+      '8': 'Transformation · Intimacy · Shared resources',
+      '9': 'Beliefs · Exploration · Higher learning',
+      '10': 'Direction · Career · Responsibility',
+      '11': 'Friendships · Community · Aspirations',
+      '12': 'Inner life · Solitude · Letting go',
+      'other': 'Your personal birth chart',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get houseDetailPlanetsEmpty => 'There are no planets in this house.';
+
+  @override
+  String get houseDetailPlanetsUnavailable =>
+      'Planet data for this house is not available yet.';
+
+  @override
+  String get houseDetailUnknownHouse => 'House details';
+
+  @override
+  String get houseDetailDirect => 'Direct';
+
+  @override
+  String get houseDetailRetrograde => 'Retrograde';
+
+  @override
+  String houseDetailSubtitle(String house) {
+    String _temp0 = intl.Intl.selectLogic(house, {
+      '1': 'Identity and how you meet the world',
+      '2': 'Values and the resources you build',
+      '3': 'Communication and everyday connections',
+      '4': 'Roots and your inner home',
+      '5': 'Creativity and what brings you joy',
+      '6': 'Daily rhythms and caring for yourself',
+      '7': 'Partnerships and meaningful connection',
+      '8': 'Transformation and what lies beneath',
+      '9': 'Beliefs and expanding your horizons',
+      '10': 'Direction and your place in the world',
+      '11': 'Community and hopes for the future',
+      '12': 'Inner life and letting go',
+      'other': 'A closer look at your birth chart',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String houseDetailMockMeaning(String house) {
+    String _temp0 = intl.Intl.selectLogic(house, {
+      '1':
+          'The first house explores identity, presence and the way you begin. It invites you to notice how you express yourself and approach new experiences.',
+      '2':
+          'The second house concerns personal resources, values and a sense of security. It offers a way to reflect on what you build, keep and consider worthwhile.',
+      '3':
+          'The third house relates to learning, communication and nearby connections. It draws attention to how you exchange ideas and find your voice in daily life.',
+      '4':
+          'The fourth house concerns home, roots and emotional foundations. It invites reflection on belonging and the private space in which you feel supported.',
+      '5':
+          'The fifth house explores creativity, affection and enjoyment. It offers a lens on how you express yourself, play and connect with what feels meaningful.',
+      '6':
+          'The sixth house concerns daily routines, work and care. It invites you to notice how small habits support your wellbeing and responsibilities.',
+      '7':
+          'The seventh house explores close partnerships and cooperation. It draws attention to how you meet others, make agreements and balance different needs.',
+      '8':
+          'The eighth house concerns deep change, shared resources and what is hidden. It offers a space to reflect on trust, intimacy and the ways you grow through transition.',
+      '9':
+          'The ninth house explores beliefs, higher learning and broader horizons. It invites you to consider how experience shapes your outlook and sense of meaning.',
+      '10':
+          'The tenth house concerns direction, responsibility and public life. It offers a lens on what you contribute and the path you choose to develop over time.',
+      '11':
+          'The eleventh house explores friendships, community and shared aspirations. It invites reflection on the people and hopes that connect you to a wider world.',
+      '12':
+          'The twelfth house concerns solitude, inner life and letting go. It offers a quiet space to reflect on rest, unfinished feelings and patterns beneath awareness.',
+      'other': '—',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String houseDetailMockZodiacMeaning(String sign) {
+    String _temp0 = intl.Intl.selectLogic(sign, {
+      'aries':
+          'This sign brings themes of initiative, courage and direct expression. In this house, it invites reflection on how you begin and act on what matters.',
+      'taurus':
+          'This sign brings themes of steadiness, patience and tangible values. In this house, it invites reflection on what helps you feel grounded.',
+      'gemini':
+          'This sign brings themes of curiosity, exchange and adaptability. In this house, it invites reflection on the ideas and conversations you explore.',
+      'cancer':
+          'This sign brings themes of care, belonging and emotional memory. In this house, it invites reflection on how you create safety and connection.',
+      'leo':
+          'This sign brings themes of creativity, warmth and self-expression. In this house, it invites reflection on what you share with confidence and heart.',
+      'virgo':
+          'This sign brings themes of discernment, practical care and improvement. In this house, it invites reflection on the details and habits that support you.',
+      'libra':
+          'This sign brings themes of balance, cooperation and fairness. In this house, it invites reflection on how you make room for different perspectives.',
+      'scorpio':
+          'This sign brings themes of depth, trust and transformation. In this house, it invites reflection on what you are ready to understand more honestly.',
+      'sagittarius':
+          'This sign brings themes of exploration, belief and a wider perspective. In this house, it invites reflection on what helps you grow beyond familiar limits.',
+      'capricorn':
+          'This sign brings themes of responsibility, structure and patient growth. In this house, it invites reflection on how you build lasting foundations without losing touch with your needs.',
+      'aquarius':
+          'This sign brings themes of independence, community and fresh perspectives. In this house, it invites reflection on how your individuality connects with a larger whole.',
+      'pisces':
+          'This sign brings themes of imagination, sensitivity and compassion. In this house, it invites reflection on how you listen to subtle feelings while keeping healthy boundaries.',
+      'other': '—',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get overview => 'Overview';
 
   @override
@@ -1218,10 +1353,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get journalWriteCta => 'Write your journal';
 
   @override
-  String get bottomNavChart => 'Chart';
+  String get bottomNavChart => 'Cycles';
 
   @override
-  String get chartTitle => 'Chart';
+  String get chartTitle => 'Cycles';
 
   @override
   String get chartSubtitle => 'Explore your natal chart and life cycles';

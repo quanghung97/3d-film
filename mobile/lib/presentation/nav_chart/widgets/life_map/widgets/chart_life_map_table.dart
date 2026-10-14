@@ -6,6 +6,7 @@ import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/domain/astrology/entities/life_map_house_detail.dart';
 import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
 import 'package:lifelight/presentation/nav_chart/widgets/life_map/extensions/partner_chart_result_life_map.dart';
@@ -20,6 +21,7 @@ class ChartLifeMapTable extends StatelessWidget {
   const ChartLifeMapTable({
     required this.chartState,
     required this.onRetry,
+    this.onHouseSelected,
     super.key,
   });
 
@@ -28,6 +30,9 @@ class ChartLifeMapTable extends StatelessWidget {
 
   /// Reloads the chart after a failed request.
   final VoidCallback onRetry;
+
+  /// Opens a loaded house from the row's original source facts, when supplied.
+  final ValueChanged<LifeMapHouseDetail>? onHouseSelected;
 
   /// A chart has twelve houses, so the loading table shows twelve rows.
   static const _houseCount = 12;
@@ -80,18 +85,31 @@ class ChartLifeMapTable extends StatelessWidget {
     }
 
     final placeholder = l10n.lifeMapChartValueUnavailable;
+    final numberCounts = <int, int>{};
+    for (final row in rows) {
+      final number = row.number;
+      if (number != null) {
+        numberCounts.update(number, (count) => count + 1, ifAbsent: () => 1);
+      }
+    }
     return [
       for (var index = 0; index < rows.length; index++) ...[
         // Figma's table body spaces its rows 2pt apart.
         if (index > 0) SizedBox(height: 2.h),
         LifeMapHouseRow(
-          number: rows[index].number ?? index + 1,
+          number: rows[index].number,
+          sourceIndex: numberCounts[rows[index].number] == 1
+              ? null
+              : rows[index].sourceIndex,
           label: l10n.lifeMapHouseNumber(rows[index].number ?? index + 1),
           name: rows[index].title ?? placeholder,
           meaning: rows[index].meaning ?? placeholder,
           isFirst: index == 0,
           sign: rows[index].sign,
           signLabel: rows[index].signLabel,
+          onTap: onHouseSelected == null
+              ? null
+              : () => onHouseSelected!(rows[index].detail),
         ),
       ],
     ];

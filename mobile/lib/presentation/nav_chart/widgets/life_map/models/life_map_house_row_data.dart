@@ -1,14 +1,20 @@
+import 'package:lifelight/domain/astrology/entities/life_map_house_detail.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 
 /// Presentation data needed to render one Life Map house row.
 final class LifeMapHouseRowData {
   const LifeMapHouseRowData({
+    required this.sourceIndex,
+    required this.detail,
     this.number,
     this.title,
     this.meaning,
     this.sign,
     this.signLabel,
   });
+
+  /// Original position in the source houses, retained when rows are sorted.
+  final int sourceIndex;
 
   /// The backend house number, when supplied by the chart engine.
   final int? number;
@@ -25,4 +31,7 @@ final class LifeMapHouseRowData {
   /// The sign's localized name in the chart's vocabulary, for the glyph's
   /// accessibility label.
   final String? signLabel;
+
+  /// Original house facts captured before the display rows are sorted.
+  final LifeMapHouseDetail detail;
 }

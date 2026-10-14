@@ -21,6 +21,10 @@ import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_chart/chart_screen.dart';
 import 'package:lifelight/presentation/nav_chart/life_map_screen.dart';
+import 'package:lifelight/presentation/nav_chart/cubit/life_map_basic_info_cubit.dart';
+import '../support/fake_life_map_basic_info_repository.dart';
+import 'package:lifelight/presentation/nav_chart/life_map_house_detail_screen.dart';
+import 'package:lifelight/domain/astrology/entities/life_map_house_detail.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
@@ -45,6 +49,7 @@ class _LifeCyclesCaptureAppState extends State<LifeCyclesCaptureApp> {
   late final TestAuthBloc _auth;
   late final Map<InterpretationDomain, InterpretationDeepDiveBloc> _readings;
   late final GoRouter _router;
+  final _basicInfo = LifeMapBasicInfoCubit(FakeLifeMapBasicInfoRepository());
   final _selectedDomain = ValueNotifier(InterpretationDomain.summary);
   late final _repository =
       widget.repository ??
@@ -138,8 +143,17 @@ class _LifeCyclesCaptureAppState extends State<LifeCyclesCaptureApp> {
           ),
         ),
         GoRoute(
+          path: Routes.lifeMapHouseDetail,
+          builder: (_, state) => BlocProvider.value(
+            value: _basicInfo,
+            child: LifeMapHouseDetailScreen(
+              detail: state.extra! as LifeMapHouseDetail,
+            ),
+          ),
+        ),
+        GoRoute(
           path: Routes.lifeMap,
-          builder: (_, _) => BlocProvider(
+          builder: (_, _) => BlocProvider<LifeMapChartBloc>(
             create: (_) =>
                 LifeMapChartBloc(_repository)
                   ..add(const LifeMapChartEvent.started()),
@@ -153,6 +167,7 @@ class _LifeCyclesCaptureAppState extends State<LifeCyclesCaptureApp> {
   @override
   void dispose() {
     _router.dispose();
+    _basicInfo.close();
     _auth.close();
     _selectedDomain.dispose();
     for (final reader in _readings.values) {

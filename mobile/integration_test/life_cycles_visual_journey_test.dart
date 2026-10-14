@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:lifelight/common/widgets/keys/app_bar_wrapper_key.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
@@ -102,7 +103,7 @@ void main() {
 
       await tester.tap(find.byKey(ChartKey.lifeMapAction));
       await tester.pumpAndSettle();
-      expect(find.byKey(ChartKey.lifeMapHouseZodiac(1)), findsOneWidget);
+      expect(find.byKey(ChartKey.lifeMapHouse(1)), findsOneWidget);
       await capture('life-map', 'twelve-houses');
       await tester.drag(
         find.byKey(ChartKey.lifeMapScroll),
@@ -122,7 +123,7 @@ void main() {
         tester.getTopLeft(find.byKey(ChartKey.lifeMapHouse(1))).dy,
         closeTo(houseTop, 0.5),
       );
-      await tester.tap(find.byKey(ChartKey.lifeMapBack));
+      await tester.tap(find.byKey(AppBarWrapperKey.backButton));
       await tester.pumpAndSettle();
       expect(find.byKey(ChartKey.cyclesSection), findsOneWidget);
       expect(tester.takeException(), isNull);

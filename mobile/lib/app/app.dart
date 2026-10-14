@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
@@ -16,12 +15,9 @@ import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/core/notifications/push_notification_service.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/app_language/keys/app_language_key.dart';
 import 'package:lifelight/presentation/notification/notification_navigation_service.dart';
-import 'package:lifelight/presentation/component_audit/keys/component_audit_key.dart';
 
 /// Root widget of the app.
 ///
@@ -231,12 +227,6 @@ class _LifelightAppState extends State<LifelightApp>
                   theme: AppTheme.western,
                   locale: Locale(selectedLanguage),
                   routerConfig: _router,
-                  builder: kDebugMode
-                      ? (context, child) => _ComponentAuditLauncher(
-                          onTap: () => _router.push(Routes.componentAudit),
-                          child: child ?? const SizedBox.shrink(),
-                        )
-                      : null,
                   localizationsDelegates:
                       AppLocalizations.localizationsDelegates,
                   supportedLocales: AppLocalizations.supportedLocales,
@@ -246,82 +236,6 @@ class _LifelightAppState extends State<LifelightApp>
           },
         ),
       ),
-    );
-  }
-}
-
-/// Debug-only shortcut above the router, retained across route changes.
-class _ComponentAuditLauncher extends StatefulWidget {
-  const _ComponentAuditLauncher({required this.child, required this.onTap});
-
-  final Widget child;
-  final VoidCallback onTap;
-
-  @override
-  State<_ComponentAuditLauncher> createState() =>
-      _ComponentAuditLauncherState();
-}
-
-class _ComponentAuditLauncherState extends State<_ComponentAuditLauncher> {
-  static const _diameter = 56.0;
-  Offset? _position;
-
-  @override
-  Widget build(BuildContext context) {
-    final padding = MediaQuery.paddingOf(context);
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final maxX = (constraints.maxWidth - _diameter).clamp(
-          0.0,
-          double.infinity,
-        );
-        final minY = padding.top.clamp(0.0, constraints.maxHeight);
-        final maxY = (constraints.maxHeight - padding.bottom - _diameter).clamp(
-          minY,
-          double.infinity,
-        );
-        final position = Offset(
-          (_position?.dx ?? maxX - 16).clamp(0.0, maxX),
-          (_position?.dy ?? maxY - 100.h).clamp(minY, maxY),
-        );
-
-        return Stack(
-          children: [
-            widget.child,
-            Positioned(
-              left: position.dx,
-              top: position.dy,
-              child: GestureDetector(
-                key: ComponentAuditKey.launcher,
-                onTap: widget.onTap,
-                onPanUpdate: (details) => setState(() {
-                  _position = Offset(
-                    (position.dx + details.delta.dx).clamp(0.0, maxX),
-                    (position.dy + details.delta.dy).clamp(minY, maxY),
-                  );
-                }),
-                child: Material(
-                  color: context.appColors.action.primary,
-                  elevation: 6,
-                  shape: const CircleBorder(),
-                  child: SizedBox.square(
-                    dimension: _diameter,
-                    child: Center(
-                      child: Text(
-                        'TEST',
-                        style: context.textTheme.body.compact.semibold
-                            .copyWith(color: context.appColors.text.onPrimary)
-                            .fontNormal,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        );
-      },
     );
   }
 }

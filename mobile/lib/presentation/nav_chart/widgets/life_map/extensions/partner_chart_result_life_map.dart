@@ -1,5 +1,8 @@
 import 'package:lifelight/common/display/astrology_display.dart';
+import 'package:lifelight/common/display/astrology_house_display.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_house.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
+import 'package:lifelight/domain/astrology/entities/life_map_house_detail.dart';
 import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_chart/widgets/life_map/models/life_map_house_row_data.dart';
@@ -10,34 +13,50 @@ extension PartnerChartResultLifeMapX on PartnerChartResult {
   List<LifeMapHouseRowData> lifeMapHouseRows(AppLocalizations l10n) {
     final mode = this.mode;
     final rows = switch (this) {
-      VedicPartnerChartResult(:final houses) =>
-        houses
-                ?.map(
-                  (house) => LifeMapHouseRowData(
-                    number: house.house,
-                    title:
-                        house.sanskrit ??
-                        house.sign.displayNameOrNull(l10n, mode: mode),
-                    meaning: house.meaning,
-                    sign: house.sign,
-                    signLabel: house.sign.displayNameOrNull(l10n, mode: mode),
-                  ),
-                )
-                .toList() ??
-            <LifeMapHouseRowData>[],
-      WesternPartnerChartResult(:final houses) =>
-        houses
-                ?.map(
-                  (house) => LifeMapHouseRowData(
-                    number: house.house,
-                    title: house.sign.displayNameOrNull(l10n, mode: mode),
-                    meaning: house.meaning,
-                    sign: house.sign,
-                    signLabel: house.sign.displayNameOrNull(l10n, mode: mode),
-                  ),
-                )
-                .toList() ??
-            <LifeMapHouseRowData>[],
+      VedicPartnerChartResult(:final houses) => [
+        for (final (sourceIndex, house)
+            in (houses ?? const <VedicPartnerChartHouse>[]).indexed)
+          LifeMapHouseRowData(
+            sourceIndex: sourceIndex,
+            number: house.house,
+            title:
+                house.sanskrit ??
+                house.sign.displayNameOrNull(l10n, mode: mode),
+            meaning: AstrologyHouse.fromNumber(house.house).displayName(l10n),
+            sign: house.sign,
+            signLabel: house.sign.displayNameOrNull(l10n, mode: mode),
+            detail: LifeMapHouseDetail(
+              mode: mode,
+              number: house.house,
+              sign: house.sign,
+              meaning: house.meaning,
+              planets: house.planets == null
+                  ? null
+                  : List<PartnerChartPlanet>.unmodifiable(house.planets!),
+            ),
+          ),
+      ],
+      WesternPartnerChartResult(:final houses) => [
+        for (final (sourceIndex, house)
+            in (houses ?? const <WesternPartnerChartHouse>[]).indexed)
+          LifeMapHouseRowData(
+            sourceIndex: sourceIndex,
+            number: house.house,
+            title: house.sign.displayNameOrNull(l10n, mode: mode),
+            meaning: AstrologyHouse.fromNumber(house.house).displayName(l10n),
+            sign: house.sign,
+            signLabel: house.sign.displayNameOrNull(l10n, mode: mode),
+            detail: LifeMapHouseDetail(
+              mode: mode,
+              number: house.house,
+              sign: house.sign,
+              meaning: house.meaning,
+              planets: house.planets == null
+                  ? null
+                  : List<PartnerChartPlanet>.unmodifiable(house.planets!),
+            ),
+          ),
+      ],
     };
 
     rows.sort((left, right) => (left.number ?? 0).compareTo(right.number ?? 0));

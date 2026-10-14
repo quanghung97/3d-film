@@ -22,6 +22,13 @@ import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/astrology/entities/life_map_house_detail.dart';
+import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
+import 'package:lifelight/presentation/nav_chart/cubit/life_map_basic_info_cubit.dart';
+import '../../support/fake_life_map_basic_info_repository.dart';
+import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
+import 'package:lifelight/presentation/nav_home/cubit/home_page_controller_cubit.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
@@ -95,12 +102,86 @@ void main() {
     addTearDown(router.dispose);
     authBloc.setState(const AuthState.authenticated(_user));
     expect(await _redirectFor(router, context, Routes.lifeMap), isNull);
-    final route = router.configuration.routes.whereType<GoRoute>().where(
-      (route) => route.path == Routes.lifeMap,
-    );
+    final route = router.configuration.routes
+        .expand((route) => route is ShellRoute ? route.routes : [route])
+        .expand((route) => route is ShellRoute ? route.routes : [route])
+        .whereType<GoRoute>()
+        .where((route) => route.path == Routes.lifeMap);
     expect(route, hasLength(1));
     authBloc.setState(const AuthState.unauthenticated());
     expect(await _redirectFor(router, context, Routes.lifeMap), Routes.login);
+  });
+
+  testWidgets('house detail route validates snapshot and requires auth', (
+    tester,
+  ) async {
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    final context = await _buildContext(tester);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+    authBloc.setState(const AuthState.authenticated(_user));
+    expect(
+      await _redirectFor(router, context, Routes.lifeMapHouseDetail),
+      isNull,
+    );
+    final route = router.configuration.routes
+        .expand((route) => route is ShellRoute ? route.routes : [route])
+        .expand((route) => route is ShellRoute ? route.routes : [route])
+        .whereType<GoRoute>()
+        .singleWhere((route) => route.path == Routes.lifeMapHouseDetail);
+    expect(route.builder, isNotNull);
+    authBloc.setState(const AuthState.unauthenticated());
+    expect(
+      await _redirectFor(router, context, Routes.lifeMapHouseDetail),
+      Routes.login,
+    );
+  });
+
+  testWidgets('house detail returns to the actual Home Ask tab', (
+    tester,
+  ) async {
+    await sl.reset();
+    _registerNotificationBadgeCubit();
+    _registerConversationListBloc();
+    final repository = _EmptyConversationRepository();
+    _registerConversationDetailBloc(repository: repository);
+    sl.registerFactory<LifeMapBasicInfoCubit>(
+      () => LifeMapBasicInfoCubit(FakeLifeMapBasicInfoRepository()),
+    );
+    addTearDown(sl.reset);
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(_routerHarness(router, authBloc));
+    authBloc.setState(const AuthState.authenticated(_user));
+    await tester.pumpAndSettle();
+    unawaited(router.push(Routes.lifeMapHouseDetail));
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, Routes.lifeMapHouseDetail);
+    expect(find.byKey(ChartKey.houseDetail), findsNothing);
+    expect(tester.takeException(), isNull);
+    router.pop();
+    await tester.pumpAndSettle();
+    unawaited(
+      router.push(
+        Routes.lifeMapHouseDetail,
+        extra: const LifeMapHouseDetail(mode: AstrologyMode.vedic, number: 8),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(ChartKey.houseDetail), findsOneWidget);
+    await tester.ensureVisible(find.byKey(ChartKey.houseAskPriest));
+    await tester.tap(find.byKey(ChartKey.houseAskPriest));
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, Routes.conversationList);
+    expect(find.byKey(ConversationListKey.screen), findsOneWidget);
+    final askContext = tester.element(find.byKey(AppBottomNavKey.tab('ask')));
+    expect(askContext.read<HomePageControllerCubit>().state.page, 2);
+    expect(find.byKey(ConversationDetailKey.screen), findsNothing);
+    expect(repository.createdInputs, isEmpty);
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 
   testWidgets('Synastry letters route is reachable only when authenticated', (

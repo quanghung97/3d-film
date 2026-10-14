@@ -4,6 +4,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/common/widgets/keys/app_bar_wrapper_key.dart';
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
@@ -20,6 +21,11 @@ import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_chart/chart_screen.dart';
 import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
 import 'package:lifelight/presentation/nav_chart/life_map_screen.dart';
+import 'package:lifelight/presentation/nav_chart/life_map_house_detail_screen.dart';
+import 'package:lifelight/presentation/nav_chart/cubit/life_map_basic_info_cubit.dart';
+import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
+import '../../support/fake_life_map_basic_info_repository.dart';
+import 'package:lifelight/domain/astrology/entities/life_map_house_detail.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
@@ -35,9 +41,18 @@ void main() {
       final repository = FakeLifeMapChartRepository(
         chart: WesternPartnerChartResult(
           lifePeriods: sampleLifePeriods(),
-          houses: const [WesternPartnerChartHouse(house: 1)],
+          houses: const [
+            WesternPartnerChartHouse(
+              house: 1,
+              sign: ZodiacSign.capricorn,
+              meaning: 'Legacy keyword should not be prose',
+            ),
+          ],
         ),
       )..minorPeriods = manyLifePeriods(9);
+      final basicRepository = FakeLifeMapBasicInfoRepository();
+      final basicInfo = LifeMapBasicInfoCubit(basicRepository);
+      addTearDown(basicInfo.close);
       ConversationDraftArgs? draft;
       final readers = <LifeMapChartBloc>[];
       final notifier = ValueNotifier(InterpretationDomain.summary);
@@ -86,6 +101,10 @@ void main() {
             ),
           ),
           GoRoute(
+            path: Routes.conversationList,
+            builder: (_, _) => const Scaffold(),
+          ),
+          GoRoute(
             path: Routes.conversationDraft,
             builder: (_, state) {
               draft = state.extra! as ConversationDraftArgs;
@@ -93,11 +112,23 @@ void main() {
             },
           ),
           GoRoute(
+            path: Routes.lifeMapHouseDetail,
+            builder: (_, state) => BlocProvider.value(
+              value: basicInfo,
+              child: LifeMapHouseDetailScreen(
+                detail: state.extra! as LifeMapHouseDetail,
+              ),
+            ),
+          ),
+          GoRoute(
             path: Routes.lifeMap,
-            builder: (_, _) => BlocProvider(
-              create: (_) =>
-                  createReader()..add(const LifeMapChartEvent.started()),
-              child: const LifeMapScreen(),
+            builder: (_, _) => BlocProvider.value(
+              value: basicInfo,
+              child: BlocProvider<LifeMapChartBloc>(
+                create: (_) =>
+                    createReader()..add(const LifeMapChartEvent.started()),
+                child: const LifeMapScreen(),
+              ),
             ),
           ),
         ],
@@ -143,12 +174,52 @@ void main() {
       expect(router.state.uri.path, Routes.lifeMap);
       expect(find.byKey(ChartKey.lifeMapScreen), findsOneWidget);
       expect(find.byKey(ChartKey.lifeMapHouse(1)), findsOneWidget);
+      await tester.tap(find.byKey(ChartKey.lifeMapHouse(1)));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, Routes.lifeMapHouseDetail);
+      expect(find.byKey(ChartKey.houseDetail), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(AppBarWrapperKey.title)).data,
+        'Nhà 1',
+      );
+      expect(find.byKey(ChartKey.housePriestArt), findsOneWidget);
+      expect(find.byKey(ChartKey.houseDetailPlanets), findsNothing);
+      expect(
+        tester.widget<Text>(find.byKey(ChartKey.houseMeaning)).data,
+        'API house description 1 (vi).',
+      );
+      expect(
+        tester.widget<Text>(find.byKey(ChartKey.zodiacMeaning)).data,
+        'API sign description capricorn (vi).',
+      );
+      expect(basicRepository.houseCalls, hasLength(1));
+      expect(basicRepository.signCalls, hasLength(1));
+      expect(
+        readers,
+        hasLength(2),
+        reason: 'Cycles and Life Map each own their chart reader',
+      );
+      await tester.tap(find.byKey(AppBarWrapperKey.backButton));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, Routes.lifeMap);
+      expect(readers.last.isClosed, isFalse);
       await tester.tap(find.byKey(ChartKey.lifeMapPlanetsTab));
       await tester.pumpAndSettle();
       expect(find.byKey(ChartKey.lifeMapPlanetEmpty), findsOneWidget);
-      await tester.tap(find.byKey(ChartKey.lifeMapBack));
+      expect(basicRepository.planetCalls, isEmpty);
+      await tester.tap(find.byKey(AppBarWrapperKey.backButton));
       await tester.pumpAndSettle();
       expect(find.byKey(ChartKey.cyclesSection), findsOneWidget);
+      expect(readers.last.isClosed, isTrue);
+      await tester.tap(find.byKey(ChartKey.lifeMapAction));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ChartKey.lifeMapHouse(1)));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(ChartKey.houseAskPriest));
+      await tester.tap(find.byKey(ChartKey.houseAskPriest));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, Routes.conversationList);
+      expect(find.byKey(ChartKey.houseDetail), findsNothing);
       expect(readers.last.isClosed, isTrue);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());

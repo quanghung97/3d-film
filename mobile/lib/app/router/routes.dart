@@ -16,6 +16,8 @@ abstract final class Routes {
   /// The chart's house and planetary-placement glossary.
   static const String lifeMap = '/life-map';
 
+  static const String lifeMapHouseDetail = '/life-map/house-detail';
+
   static const String conversationList = '/conversations';
 
   /// Id segment that opens the detail route as an unsent draft.

@@ -42,5 +42,5 @@ enum MuhurtaPurpose {
   other;
 
   /// The chip selected when the Calendar opens.
-  static const fallback = MuhurtaPurpose.contract;
+  static const fallback = MuhurtaPurpose.finance;
 }

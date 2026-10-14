@@ -3,9 +3,6 @@ import 'package:flutter/foundation.dart';
 /// Test keys for the component audit gallery
 /// (`lib/presentation/component_audit/component_audit_screen.dart`).
 abstract final class ComponentAuditKey {
-  /// Draggable debug shortcut above the app's routed content.
-  static const launcher = ValueKey<String>('componentAudit.launcher');
-
   /// The scrollable list of component entries on the index screen.
   static const list = ValueKey<String>('componentAudit.list');
 

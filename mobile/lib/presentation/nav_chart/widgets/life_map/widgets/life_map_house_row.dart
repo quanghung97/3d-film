@@ -17,11 +17,19 @@ class LifeMapHouseRow extends StatelessWidget {
     required this.isFirst,
     this.sign,
     this.signLabel,
+    this.sourceIndex,
+    this.onTap,
     super.key,
   });
 
-  /// Stable house number used for the row and its test keys.
-  final int number;
+  /// Original house number, used for normal rows' test keys.
+  final int? number;
+
+  /// Original source position disambiguating missing or duplicate house numbers.
+  final int? sourceIndex;
+
+  /// Selects this house when its owner supplies an action.
+  final VoidCallback? onTap;
 
   /// Localized house-number label.
   final String label;
@@ -49,11 +57,12 @@ class LifeMapHouseRow extends StatelessWidget {
       color: colors.text.base.white,
     );
     final secondaryStyle = body.text5Intrinsic128.copyWith(
-      color: colors.text.base.whiteSecondary,
+      color: colors.text.base.white,
     );
 
-    return _HouseRowFrame(
-      frameKey: ChartKey.lifeMapHouse(number),
+    final rowKey = ChartKey.lifeMapHouse(number, sourceIndex: sourceIndex);
+    final row = _HouseRowFrame(
+      frameKey: onTap == null ? rowKey : null,
       isFirst: isFirst,
       // Figma's house and name text is auto-width and runs into its cell's
       // 24pt trailing padding, so only the column width wraps it; the
@@ -61,21 +70,32 @@ class LifeMapHouseRow extends StatelessWidget {
       house: Text(label, style: primaryStyle),
       zodiac:
           sign?.iconAsset?.svg(
-            key: ChartKey.lifeMapHouseZodiac(number),
-            width: 24.r,
-            height: 24.r,
+            key: ChartKey.lifeMapHouseZodiac(number, sourceIndex: sourceIndex),
+            width: 40.r,
+            height: 40.r,
             semanticsLabel: signLabel,
           ) ??
           const SizedBox.shrink(),
       name: Text(
         name,
-        key: ChartKey.lifeMapHouseName(number),
+        key: ChartKey.lifeMapHouseName(number, sourceIndex: sourceIndex),
         style: primaryStyle,
       ),
       meaning: Text(
         meaning,
-        key: ChartKey.lifeMapHouseThemes(number),
+        key: ChartKey.lifeMapHouseThemes(number, sourceIndex: sourceIndex),
         style: secondaryStyle,
+      ),
+    );
+    if (onTap == null) return row;
+
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        key: rowKey,
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: row,
       ),
     );
   }
@@ -145,10 +165,16 @@ class _HouseRowFrame extends StatelessWidget {
       children: [
         Expanded(flex: 20, child: house),
         SizedBox(
-          width: 40.r,
+          width: 50.r,
           child: Align(alignment: Alignment.centerLeft, child: zodiac),
         ),
-        Expanded(flex: 35, child: name),
+        Expanded(
+          flex: 35,
+          child: Padding(
+            padding: .only(top: 4.h),
+            child: name,
+          ),
+        ),
         Expanded(
           flex: 45,
           child: Padding(

@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 /// Test keys for the Chart tab.
 abstract final class ChartKey {
@@ -40,12 +40,95 @@ abstract final class ChartKey {
   static const lifeMapAction = ValueKey<String>('chart.lifeMap.action');
   static const headerTitle = ValueKey<String>('chart.header.title');
   static const headerSubtitle = ValueKey<String>('chart.header.subtitle');
+  static const houseOverviewBorder = ValueKey<String>(
+    'chart.houseDetail.overviewBorder',
+  );
+  static const houseOverviewSurface = ValueKey<String>(
+    'chart.houseDetail.overviewSurface',
+  );
+  static const housePlanetsBorder = ValueKey<String>(
+    'chart.houseDetail.planetsBorder',
+  );
+  static const housePlanetsSurface = ValueKey<String>(
+    'chart.houseDetail.planetsSurface',
+  );
+  static const houseDetail = ValueKey<String>('chart.houseDetail.screen');
+  static const houseDetailScroll = ValueKey<String>('chart.houseDetail.scroll');
+  static const houseDetailBack = ValueKey<String>('chart.houseDetail.back');
+  static const houseDetailTitle = ValueKey<String>('chart.houseDetail.title');
+  static const houseDetailZodiac = ValueKey<String>('chart.houseDetail.zodiac');
+  static const houseDetailSign = ValueKey<String>('chart.houseDetail.sign');
+  static const houseDetailSubtitle = ValueKey<String>(
+    'chart.houseDetail.subtitle',
+  );
+  static const houseDetailNumber = ValueKey<String>('chart.houseDetail.number');
+  static const houseDetailPlanets = ValueKey<String>(
+    'chart.houseDetail.planets',
+  );
+  static const houseOverviewKeywords = ValueKey<String>(
+    'chart.houseDetail.keywords',
+  );
+  static const houseOverviewDivider = ValueKey<String>(
+    'chart.houseDetail.divider',
+  );
+  static const housePriestDescription = ValueKey<String>(
+    'chart.houseDetail.priestDescription',
+  );
+  static const housePriestArt = ValueKey<String>('chart.houseDetail.priestArt');
+  static const housePriestFrame = ValueKey<String>(
+    'chart.houseDetail.priestFrame',
+  );
+  static const houseMeaningLabel = ValueKey<String>(
+    'chart.houseDetail.houseMeaningLabel',
+  );
+  static const zodiacMeaningLabel = ValueKey<String>(
+    'chart.houseDetail.zodiacMeaningLabel',
+  );
+  static const houseMeaning = ValueKey<String>(
+    'chart.houseDetail.houseMeaning',
+  );
+  static const zodiacMeaning = ValueKey<String>(
+    'chart.houseDetail.zodiacMeaning',
+  );
+  static const housePlanetStatus = ValueKey<String>(
+    'chart.houseDetail.planetStatus',
+  );
+  static const houseAskPriest = ValueKey<String>('chart.houseDetail.askPriest');
+  static ValueKey<String> basicInfoStatus(String kind) =>
+      ValueKey<String>('chart.basicInfo.status.$kind');
+  static ValueKey<String> basicInfoRetry(String kind) =>
+      ValueKey<String>('chart.basicInfo.retry.$kind');
+  static ValueKey<String> basicInfoLoading(String kind) =>
+      ValueKey<String>('chart.basicInfo.loading.$kind');
+  static ValueKey<String> lifeMapPlanetMeaning(String planet) =>
+      ValueKey<String>('chart.lifeMap.planetMeaning.$planet');
+  static ValueKey<String> housePlanet(String id) =>
+      ValueKey<String>('chart.houseDetail.planet.$id');
+  static ValueKey<String> housePlanetArt(String id) =>
+      ValueKey<String>('chart.houseDetail.planetArt.$id');
+  static ValueKey<String> housePlanetName(String id) =>
+      ValueKey<String>('chart.houseDetail.planetName.$id');
+  static ValueKey<String> housePlanetDegree(String id) =>
+      ValueKey<String>('chart.houseDetail.planetDegree.$id');
+  static ValueKey<String> housePlanetSign(String id) =>
+      ValueKey<String>('chart.houseDetail.planetSign.$id');
+  static ValueKey<String> housePlanetMotion(String id) =>
+      ValueKey<String>('chart.houseDetail.planetMotion.$id');
+  static ValueKey<String> housePlanetDot(String id, String role) =>
+      ValueKey<String>('chart.houseDetail.planetDot.$id.$role');
+
   static const lifeMapScreen = ValueKey<String>('chart.lifeMap.screen');
   static const lifeMapTitle = ValueKey<String>('chart.lifeMap.title');
   static const lifeMapBack = ValueKey<String>('chart.lifeMap.back');
   static const lifeMapHousesTab = ValueKey<String>('chart.lifeMap.housesTab');
   static const lifeMapPlanetsTab = ValueKey<String>('chart.lifeMap.planetsTab');
   static const lifeMapScroll = ValueKey<String>('chart.lifeMap.scroll');
+  static const lifeMapHouseCatalogScroll = PageStorageKey<String>(
+    'chart.lifeMap.housesScroll',
+  );
+  static const lifeMapPlanetCatalogScroll = PageStorageKey<String>(
+    'chart.lifeMap.planetsScroll',
+  );
   static const lifeMapPlanetEmpty = ValueKey<String>(
     'chart.lifeMap.planetEmpty',
   );
@@ -57,8 +140,8 @@ abstract final class ChartKey {
       ValueKey<String>('chart.lifeMap.planetPosition.$planet');
   static ValueKey<String> lifeMapPlanetMansion(String planet) =>
       ValueKey<String>('chart.lifeMap.planetMansion.$planet');
-  static ValueKey<String> lifeMapHouseZodiac(int number) =>
-      ValueKey<String>('chart.lifeMap.houseZodiac.$number');
+  static ValueKey<String> lifeMapHouseZodiac(int? number, {int? sourceIndex}) =>
+      _lifeMapHouseKey('houseZodiac', number, sourceIndex);
 
   static const cyclesSection = ValueKey<String>('chart.cycles.section');
   static const cyclesTitle = ValueKey<String>('chart.cycles.title');
@@ -137,12 +220,22 @@ abstract final class ChartKey {
     'chart.lifeMap.chartStatusMessage',
   );
   static const lifeMapChartRetry = ValueKey<String>('chart.lifeMap.chartRetry');
-  static ValueKey<String> lifeMapHouse(int number) =>
-      ValueKey<String>('chart.lifeMap.house.$number');
-  static ValueKey<String> lifeMapHouseName(int number) =>
-      ValueKey<String>('chart.lifeMap.houseName.$number');
-  static ValueKey<String> lifeMapHouseThemes(int number) =>
-      ValueKey<String>('chart.lifeMap.houseThemes.$number');
+  static ValueKey<String> lifeMapHouse(int? number, {int? sourceIndex}) =>
+      _lifeMapHouseKey('house', number, sourceIndex);
+  static ValueKey<String> lifeMapHouseName(int? number, {int? sourceIndex}) =>
+      _lifeMapHouseKey('houseName', number, sourceIndex);
+  static ValueKey<String> lifeMapHouseThemes(int? number, {int? sourceIndex}) =>
+      _lifeMapHouseKey('houseThemes', number, sourceIndex);
+
+  static ValueKey<String> _lifeMapHouseKey(
+    String role,
+    int? number,
+    int? sourceIndex,
+  ) => ValueKey<String>(
+    sourceIndex == null
+        ? 'chart.lifeMap.$role.$number'
+        : 'chart.lifeMap.$role.source.$sourceIndex',
+  );
 
   //* Life Aspects section keys.
   static const lifeAspectsTitle = ValueKey<String>('chart.lifeAspects.title');

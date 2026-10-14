@@ -34,7 +34,10 @@ import '../../core/notifications/push_notification_service.dart' as _i393;
 import '../../core/services/device_timezone_service.dart' as _i287;
 import '../../core/storage/installation_id.dart' as _i191;
 import '../../core/storage/secure_store.dart' as _i571;
+import '../../data/astrology/apis/life_map_basic_info_api.dart' as _i97;
 import '../../data/astrology/apis/life_map_chart_api.dart' as _i1053;
+import '../../data/astrology/repositories/life_map_basic_info_repository_impl.dart'
+    as _i55;
 import '../../data/astrology/repositories/life_map_chart_repository_impl.dart'
     as _i338;
 import '../../data/auth/apis/auth_api.dart' as _i555;
@@ -86,6 +89,7 @@ import '../../data/user/apis/user_api.dart' as _i802;
 import '../../data/user/repositories/interpretation_preferences_repository_impl.dart'
     as _i156;
 import '../../data/user/repositories/user_repository_iml.dart' as _i677;
+import '../../domain/astrology/i_life_map_basic_info_repository.dart' as _i940;
 import '../../domain/astrology/i_life_map_chart_repository.dart' as _i1040;
 import '../../domain/auth/i_auth_repository.dart' as _i367;
 import '../../domain/calendar/i_calendar_repository.dart' as _i422;
@@ -111,6 +115,8 @@ import '../../domain/user/i_user_repository.dart' as _i553;
 import '../../presentation/login/bloc/login_bloc/login_bloc.dart' as _i507;
 import '../../presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart'
     as _i701;
+import '../../presentation/nav_chart/cubit/life_map_basic_info_cubit.dart'
+    as _i277;
 import '../../presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart'
     as _i699;
 import '../../presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart'
@@ -277,6 +283,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i361.Dio>(instanceName: 'dio.main'),
       ),
     );
+    gh.factory<_i97.LifeMapBasicInfoApi>(
+      () => _i97.LifeMapBasicInfoApi(gh<_i361.Dio>(instanceName: 'dio.main')),
+    );
     gh.factory<_i1053.LifeMapChartApi>(
       () => _i1053.LifeMapChartApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
@@ -392,6 +401,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i644.IAnalyticsService>(),
       ),
     );
+    gh.lazySingleton<_i940.ILifeMapBasicInfoRepository>(
+      () => _i55.LifeMapBasicInfoRepositoryImpl(gh<_i97.LifeMapBasicInfoApi>()),
+    );
     gh.factory<_i454.NotificationListBloc>(
       () => _i454.NotificationListBloc(gh<_i886.INotificationRepository>()),
     );
@@ -459,6 +471,10 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i533.CalendarApi>(),
         gh<_i741.AppLanguageManager>(),
       ),
+    );
+    gh.factory<_i277.LifeMapBasicInfoCubit>(
+      () =>
+          _i277.LifeMapBasicInfoCubit(gh<_i940.ILifeMapBasicInfoRepository>()),
     );
     gh.factory<_i95.JournalComposeBloc>(
       () => _i95.JournalComposeBloc(

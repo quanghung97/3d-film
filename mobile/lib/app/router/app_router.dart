@@ -14,6 +14,9 @@ import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/presentation/home_dependencies.dart';
 import 'package:lifelight/presentation/home_page_view.dart';
 import 'package:lifelight/presentation/nav_chart/life_map_screen.dart';
+import 'package:lifelight/presentation/nav_chart/cubit/life_map_basic_info_cubit.dart';
+import 'package:lifelight/presentation/nav_chart/life_map_house_detail_screen.dart';
+import 'package:lifelight/domain/astrology/entities/life_map_house_detail.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_view_cubit.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
@@ -99,6 +102,7 @@ const Set<String> _unauthenticatedPaths = {
 const Set<String> _authenticatedReachable = {
   Routes.home,
   Routes.lifeMap,
+  Routes.lifeMapHouseDetail,
   Routes.conversationList,
   Routes.notifications,
   Routes.synastryLetters,
@@ -168,15 +172,6 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
           ),
         ),
       ),
-      GoRoute(
-        path: Routes.lifeMap,
-        name: Routes.lifeMap,
-        builder: (context, state) => BlocProvider<LifeMapChartBloc>(
-          create: (_) =>
-              sl<LifeMapChartBloc>()..add(const LifeMapChartEvent.started()),
-          child: const LifeMapScreen(),
-        ),
-      ),
       // Home, the Conversation list, and the detail route share one
       // `ConversationListBloc`, so the detail can refresh the list as soon as a
       // generation completes instead of only when the user navigates back.
@@ -200,6 +195,39 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
           child: child,
         ),
         routes: <RouteBase>[
+          ShellRoute(
+            builder: (_, state, child) => BlocProvider(
+              create: (_) => sl<LifeMapBasicInfoCubit>(),
+              child: child,
+            ),
+            routes: [
+              GoRoute(
+                path: Routes.lifeMap,
+                name: Routes.lifeMap,
+                builder: (context, state) => BlocProvider<LifeMapChartBloc>(
+                  create: (_) =>
+                      sl<LifeMapChartBloc>()
+                        ..add(const LifeMapChartEvent.started()),
+                  child: const LifeMapScreen(),
+                ),
+              ),
+              GoRoute(
+                path: Routes.lifeMapHouseDetail,
+                name: Routes.lifeMapHouseDetail,
+                builder: (context, state) {
+                  final detail = state.extra;
+                  if (detail is! LifeMapHouseDetail) {
+                    return _PlaceholderScreen(
+                      AppLocalizations.of(
+                        context,
+                      )!.routeNotFound(state.uri.toString()),
+                    );
+                  }
+                  return LifeMapHouseDetailScreen(detail: detail);
+                },
+              ),
+            ],
+          ),
           GoRoute(
             path: Routes.home,
             name: Routes.home,
