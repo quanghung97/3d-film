@@ -30,12 +30,24 @@ class NotificationNavigationService {
   final Set<String> _activeKeys = <String>{};
   int _sessionVersion = 0;
   String? _detailEventId;
+  Future<bool> Function(String, bool Function())? _homeNavigation;
+
+  /// Home owns its tab controllers; notification callers only send a destination.
+  VoidCallback bindHomeNavigation(
+    Future<bool> Function(String, bool Function()) navigate,
+  ) {
+    _homeNavigation = navigate;
+    return () {
+      if (identical(_homeNavigation, navigate)) _homeNavigation = null;
+    };
+  }
 
   /// Invalidates pending resource lookups after logout or an account switch.
   void resetSession() {
     _sessionVersion++;
     _activeKeys.clear();
     _detailEventId = null;
+    _homeNavigation = null;
   }
 
   Future<void> followNotification(
@@ -52,7 +64,7 @@ class NotificationNavigationService {
     // the payload itself.
     if (id == null) {
       final location = NotificationRouteMapper.locationForPushData(data);
-      _navigate(context, location);
+      await _navigate(context, location);
       return;
     }
     if (id is! String || id.trim().isEmpty) return;
@@ -103,7 +115,7 @@ class NotificationNavigationService {
       if (location.startsWith('${Routes.synastryReading}/open/')) {
         await context.push<void>(location);
       } else {
-        _navigate(context, location);
+        await _navigate(context, location);
       }
       return;
     }
@@ -113,7 +125,7 @@ class NotificationNavigationService {
         case NotificationActionType.askPrefill:
           final question = action.question;
           if (question == null || question.trim().isEmpty) return;
-          _navigate(
+          await _navigate(
             context,
             Routes.conversationDraft,
             extra: ConversationDraftArgs(question: question, mode: action.mode),
@@ -160,11 +172,28 @@ class NotificationNavigationService {
           break;
       }
     }
-    _navigate(context, NotificationRouteMapper.locationFor(notification));
+    if (!context.mounted) return;
+    await _navigate(context, NotificationRouteMapper.locationFor(notification));
   }
 
-  void _navigate(BuildContext context, String? location, {Object? extra}) {
-    if (!context.mounted || location == null) return;
+  Future<void> _navigate(
+    BuildContext context,
+    String? location, {
+    Object? extra,
+  }) async {
+    if (!context.mounted || location == null || location == Routes.home) return;
+    final sessionVersion = _sessionVersion;
+    final homeNavigation = _homeNavigation;
+    if ((location == Routes.conversationList ||
+            location == Routes.journalTab) &&
+        homeNavigation != null &&
+        await homeNavigation(
+          location,
+          () => sessionVersion == _sessionVersion,
+        )) {
+      return;
+    }
+    if (!context.mounted || sessionVersion != _sessionVersion) return;
     final router = GoRouter.of(context);
     if (location == Routes.conversationList) {
       // go retains the session's shell/list BLoC, including when already on Ask.
@@ -181,10 +210,6 @@ class NotificationNavigationService {
                   extra.mode) {
         return;
       }
-    }
-    if (location == Routes.home) {
-      router.go(location);
-      return;
     }
     if (router.state.uri.path == Routes.notifications &&
         (location == Routes.journalTab ||

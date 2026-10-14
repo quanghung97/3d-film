@@ -42,7 +42,7 @@ class NotificationRouteMapper {
               })
             : _synastryLocation(action.turnId),
       NotificationActionType.paywall => Routes.paywall,
-      NotificationActionType.home => Routes.home,
+      NotificationActionType.home => null,
       NotificationActionType.askPrefill => Routes.conversationDraft,
       NotificationActionType.transitDetail ||
       NotificationActionType.unknown => null,
@@ -91,7 +91,7 @@ class NotificationRouteMapper {
         case NotificationType.proUpsell:
           return Routes.paywall;
         case NotificationType.vedicTip:
-          return Routes.home;
+          return null;
         // A practice reminder is a nudge to write, so it opens Home on the
         // Journal tab. The gate (`Routes.journalPin`) handles the PIN from
         // there if the session needs unlocking — it is not the destination.

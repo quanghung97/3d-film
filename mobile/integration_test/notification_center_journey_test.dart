@@ -24,10 +24,13 @@ import 'package:lifelight/presentation/notification/notification_screen.dart';
 import '../test/support/notification_repository_test_stubs.dart';
 import '../test/presentation/notification/notification_action_journey_test.dart'
     as action_journeys;
+import '../test/presentation/notification/notification_home_navigation_test.dart'
+    as home_navigation;
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   action_journeys.main();
+  home_navigation.notificationHomeNavigationJourneyTests();
 
   testWidgets('reads a notice from the notification center', (tester) async {
     final repository = _NotificationRepository();

@@ -620,6 +620,9 @@ Widget _homeRoute({
   UserEntity? user,
 }) => HomePageView(
   dependencies: _homeDependencies(),
+  notificationNavigation: sl.isRegistered<NotificationNavigationService>()
+      ? sl<NotificationNavigationService>()
+      : null,
   initialIndex: initialIndex,
   initialCalendarTab: initialCalendarTab,
   user: user,

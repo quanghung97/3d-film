@@ -240,12 +240,27 @@ void main() {
     });
   });
 
-  test('routes a weekly tip to Home', () {
+  test('Home actions and legacy weekly tips have no navigation', () {
+    expect(
+      NotificationRouteMapper.locationFor(
+        _notification(NotificationType.askAnswered).copyWith(
+          action: const NotificationAction(
+            version: 1,
+            type: NotificationActionType.home,
+          ),
+        ),
+      ),
+      isNull,
+    );
     expect(
       NotificationRouteMapper.locationFor(
         _notification(NotificationType.vedicTip),
       ),
-      Routes.home,
+      isNull,
+    );
+    expect(
+      NotificationRouteMapper.locationForPushData(const {'type': 'vedic-tip'}),
+      isNull,
     );
   });
 

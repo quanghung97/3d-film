@@ -2,6 +2,9 @@ import 'dart:async';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/presentation/notification/notification_navigation_service.dart';
 import 'package:lifelight/common/scaffold/home_scaffold.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
@@ -42,6 +45,7 @@ class HomePageView extends StatelessWidget {
     this.initialIndex = 0,
     this.initialCalendarTab = CalendarTab.personalized,
     this.user,
+    this.notificationNavigation,
     super.key,
   });
 
@@ -58,6 +62,8 @@ class HomePageView extends StatelessWidget {
 
   /// Current authenticated profile, supplied by the route composition boundary.
   final UserEntity? user;
+
+  final NotificationNavigationService? notificationNavigation;
 
   @override
   Widget build(BuildContext context) {
@@ -78,16 +84,25 @@ class HomePageView extends StatelessWidget {
           create: (_) => dependencies.createNotificationStatus()..load(),
         ),
       ],
-      child: _HomeScreenView(dependencies: dependencies, user: user),
+      child: _HomeScreenView(
+        dependencies: dependencies,
+        user: user,
+        notificationNavigation: notificationNavigation,
+      ),
     );
   }
 }
 
 class _HomeScreenView extends StatefulWidget {
-  const _HomeScreenView({required this.dependencies, this.user});
+  const _HomeScreenView({
+    required this.dependencies,
+    this.user,
+    this.notificationNavigation,
+  });
 
   final HomeDependencies dependencies;
   final UserEntity? user;
+  final NotificationNavigationService? notificationNavigation;
 
   @override
   State<_HomeScreenView> createState() => _HomeScreenViewState();
@@ -102,6 +117,8 @@ class _HomeScreenViewState extends State<_HomeScreenView>
   bool _pinOpen = false;
   bool _journalEntryPending = false;
   Timer? _journalKeepalive;
+  VoidCallback? _unbindNotificationNavigation;
+  bool _skipNotificationAskRefresh = false;
 
   IJournalRepository get _journal => widget.dependencies.journalRepository;
   JournalTabCubit get _journalTab => context.read<JournalTabCubit>();
@@ -154,7 +171,76 @@ class _HomeScreenViewState extends State<_HomeScreenView>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _unbindNotificationNavigation?.call();
+    final navigation = widget.notificationNavigation;
+    if (navigation == null) return;
+    final homeRoute = ModalRoute.of(context);
+    final navigator = Navigator.of(context);
+    final shellRoute = ModalRoute.of(navigator.context);
+    final router = GoRouter.of(context);
+    if (homeRoute == null) return;
+    _unbindNotificationNavigation = navigation.bindHomeNavigation((
+      location,
+      isSessionCurrent,
+    ) async {
+      bool isActive() {
+        if (!mounted || !homeRoute.isActive) return false;
+        bool containsHome(List<RouteMatchBase> matches) => matches.any(
+          (match) =>
+              match.pageKey == (homeRoute.settings as Page).key ||
+              match is ShellRouteMatch && containsHome(match.matches),
+        );
+        return containsHome(router.routerDelegate.currentConfiguration.matches);
+      }
+
+      if (!isActive()) return false;
+      // Home lives in the shell navigator; Notifications and the PIN popup
+      // cover the shell on the root navigator. Reveal both before selecting.
+      while (isSessionCurrent() &&
+          isActive() &&
+          (!homeRoute.isCurrent ||
+              shellRoute != null && !shellRoute.isCurrent)) {
+        final coveringNavigator = shellRoute != null && !shellRoute.isCurrent
+            ? shellRoute.navigator!
+            : navigator;
+        Route<dynamic>? coveringRoute;
+        coveringNavigator.popUntil((route) {
+          coveringRoute = route;
+          return true;
+        });
+        if (!await coveringNavigator.maybePop()) return true;
+        await WidgetsBinding.instance.endOfFrame;
+        if (coveringRoute?.isActive ?? true) return true;
+      }
+      if (!mounted || !isSessionCurrent() || !isActive()) return true;
+      if (location == Routes.conversationList) {
+        _skipNotificationAskRefresh =
+            context.read<HomePageControllerCubit>().state.page !=
+            AppBottomNavDestination.ask.index;
+        context.read<ConversationListBloc>().add(
+          const ConversationListEvent.refreshed(),
+        );
+        _onNavigationTap(AppBottomNavDestination.ask.index);
+      } else {
+        _onNavigationTap(AppBottomNavDestination.calendar.index);
+        // Finish the page change before the sub-tab listener enters Journal.
+        await WidgetsBinding.instance.endOfFrame;
+        if (!mounted || !isSessionCurrent() || !isActive()) return true;
+        if (_calendarView.state.tab != CalendarTab.journal) {
+          _calendarView.tabSelected(CalendarTab.journal);
+        } else if (!_journalTab.state.authorized && !_pinOpen) {
+          _enterJournal();
+        }
+      }
+      return true;
+    });
+  }
+
+  @override
   void dispose() {
+    _unbindNotificationNavigation?.call();
     WidgetsBinding.instance.removeObserver(this);
     _journalKeepalive?.cancel();
     _pageController.dispose();
@@ -181,12 +267,13 @@ class _HomeScreenViewState extends State<_HomeScreenView>
     }
 
     if (index == AppBottomNavDestination.ask.index) {
-      if (!isFirstBuild) {
+      if (!isFirstBuild && !_skipNotificationAskRefresh) {
         context.read<ConversationListBloc>().add(
           const ConversationListEvent.refreshed(),
         );
       }
       isFirstBuild = false;
+      _skipNotificationAskRefresh = false;
     }
   }
 
