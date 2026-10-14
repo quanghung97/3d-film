@@ -32,7 +32,7 @@ abstract class NetworkModule {
       BaseOptions(
         baseUrl: 'https://photon.komoot.io',
         connectTimeout: const Duration(seconds: 5),
-        receiveTimeout: const Duration(seconds: 5),
+        receiveTimeout: const Duration(seconds: 30),
         headers: {
           Headers.acceptHeader: Headers.jsonContentType,
           // Photon rejects the default Dart user agent with nginx 403.
