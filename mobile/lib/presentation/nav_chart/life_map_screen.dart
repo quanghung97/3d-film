@@ -63,7 +63,14 @@ class _LifeMapScreenState extends State<LifeMapScreen> {
                     key: ChartKey.lifeMapScroll,
                     padding: EdgeInsets.only(bottom: AppSpacing.xl),
                     child: _selectedTab == _planetsTab
-                        ? LifeMapPlanetRows(chartState: state, onRetry: retry)
+                        ? LifeMapPlanetRows(
+                            chartState: state,
+                            onRetry: retry,
+                            onPlanetSelected: (detail) => context.push<void>(
+                              Routes.lifeMapPlanetDetail,
+                              extra: detail,
+                            ),
+                          )
                         : ChartLifeMapTable(
                             chartState: state,
                             onRetry: retry,

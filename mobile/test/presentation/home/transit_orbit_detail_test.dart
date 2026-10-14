@@ -11,12 +11,14 @@ import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
 import 'package:lifelight/domain/transit/entities/transit_narrative_window.dart';
+import 'package:lifelight/domain/transit/entities/upcoming_transit_timing.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/transit_orbit_detail_screen.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_scope.dart';
+import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_hero.dart';
 import 'package:lifelight_markdown/lifelight_markdown.dart';
 
 void main() {
@@ -220,6 +222,54 @@ void main() {
       expect(countdown.top, greaterThan(chip.bottom));
       expect(countdown.bottom, lessThan(title.top));
       expect(countdown.left, closeTo(title.left, 1));
+    });
+
+    testWidgets('the date chip frame shares its hero with the orbit date', (
+      tester,
+    ) async {
+      final section = moon.copyWith(timing: UpcomingTransitTiming.ongoing);
+      await _pumpOrbit(tester, [section], initialIndex: 0);
+
+      final sourceFinder = find.byKey(
+        HomeKey.transitOrbitSectionDateHero(section.id),
+      );
+      expect(sourceFinder, findsOneWidget);
+      final source = tester.widget<Hero>(sourceFinder);
+      expect(source.tag, TransitOrbitHero.date(section.id));
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _pumpDetail(tester, section, now: DateTime(2026, 3, 7));
+
+      final detailFinder = find.byKey(HomeKey.transitOrbitDetailDateHero);
+      expect(detailFinder, findsOneWidget);
+      final destination = tester.widget<Hero>(detailFinder);
+      expect(destination.tag, source.tag);
+      final frame = destination.child as Container;
+      expect(frame.key, HomeKey.transitOrbitDetailDate);
+      expect(frame.decoration, isA<BoxDecoration>());
+      expect((frame.decoration! as BoxDecoration).border, isNotNull);
+    });
+
+    testWidgets('shares the orbit timing badge with the detail countdown', (
+      tester,
+    ) async {
+      final section = moon.copyWith(timing: UpcomingTransitTiming.ongoing);
+      await _pumpOrbit(tester, [section], initialIndex: 0);
+
+      final sourceFinder = find.byKey(
+        HomeKey.transitOrbitSectionCountdownHero(section.id),
+      );
+      expect(sourceFinder, findsOneWidget);
+      final source = tester.widget<Hero>(sourceFinder);
+      expect(source.tag, TransitOrbitHero.countdown(section.id));
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _pumpDetail(tester, section, now: DateTime(2026, 3, 7));
+
+      final detailFinder = find.byKey(HomeKey.transitOrbitDetailCountdownHero);
+      expect(detailFinder, findsOneWidget);
+      final destination = tester.widget<Hero>(detailFinder);
+      expect(destination.tag, source.tag);
     });
 
     for (final end in <DateTime?>[DateTime.utc(2026, 3, 17), null]) {

@@ -18,14 +18,23 @@ import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_transcript.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 
-/// Route-level composition for a populated realtime Conversation.
+/// Route-level composition for a Conversation detail or draft.
 class ConversationDetailScreen extends StatefulWidget {
   /// Creates the detail screen.
-  const ConversationDetailScreen({this.initialMessage, super.key});
+  const ConversationDetailScreen({
+    this.initialMessage,
+    this.autoSubmitInitialMessage = false,
+    super.key,
+  });
 
-  /// What the composer opens with, for the user to edit or send: a draft's
-  /// suggested question. Null opens it empty.
+  /// Prefilled text for the composer. Null opens it empty; when
+  /// [autoSubmitInitialMessage] is true, this text is sent once the draft is
+  /// ready.
   final String? initialMessage;
+
+  /// Whether to submit [initialMessage] when the draft and its entitlement are
+  /// ready.
+  final bool autoSubmitInitialMessage;
 
   @override
   State<ConversationDetailScreen> createState() =>
@@ -38,6 +47,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
     text: widget.initialMessage,
   );
   AppFailure? _lastToastedError;
+  var _autoSubmitScheduled = false;
+  var _autoSubmitCompleted = false;
 
   /// Assistant message whose completion already refreshed the list. SSE can
   /// redeliver a terminal frame, and that must not spend another request.
@@ -172,6 +183,46 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
     });
   }
 
+  void _submitInitialMessageWhenReady(BuildContext context) {
+    final bloc = context.read<ConversationDetailBloc>();
+    final state = bloc.state;
+    final auth = context.read<AuthBloc>().state;
+    if (!widget.autoSubmitInitialMessage ||
+        _autoSubmitScheduled ||
+        _autoSubmitCompleted ||
+        !state.isDraft ||
+        !state.canSubmit ||
+        state.isRefreshing ||
+        auth.paymentState == null ||
+        auth.isRefreshingEntitlement ||
+        _messageController.text.trim().isEmpty) {
+      return;
+    }
+
+    _autoSubmitScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _autoSubmitScheduled = false;
+      if (!mounted || _autoSubmitCompleted) return;
+
+      final current = bloc.state;
+      final currentAuth = context.read<AuthBloc>().state;
+      if (!current.isDraft ||
+          !current.canSubmit ||
+          current.isRefreshing ||
+          currentAuth.paymentState == null ||
+          currentAuth.isRefreshingEntitlement) {
+        return;
+      }
+
+      final message = _messageController.text;
+      if (message.trim().isEmpty) return;
+      _autoSubmitCompleted = true;
+      _messageController.clear();
+      bloc.add(ConversationDetailEvent.messageSubmitted(message));
+      _scrollToBottom();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -182,6 +233,19 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
               current.acceptedSeed != null &&
               previous.acceptedSeed != current.acceptedSeed,
           listener: _applyAcceptedSummary,
+        ),
+        BlocListener<ConversationDetailBloc, ConversationDetailState>(
+          listenWhen: (previous, current) =>
+              !previous.isDraft && current.isDraft,
+          listener: (context, _) => _submitInitialMessageWhenReady(context),
+        ),
+        BlocListener<AuthBloc, AuthState>(
+          listenWhen: (previous, current) =>
+              current.paymentState != null &&
+              !current.isRefreshingEntitlement &&
+              (previous.paymentState == null ||
+                  previous.isRefreshingEntitlement),
+          listener: (context, _) => _submitInitialMessageWhenReady(context),
         ),
         BlocListener<ConversationDetailBloc, ConversationDetailState>(
           listenWhen: (previous, current) =>

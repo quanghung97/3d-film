@@ -1062,8 +1062,60 @@ class AppLocalizationsEn extends AppLocalizations {
       'Ask about this life cycle and receive guidance from The Priest.';
 
   @override
-  String get chartCycleAskPriestQuestion =>
-      'What does this life cycle mean for me?';
+  String chartCycleQuestionLevel(String mode, String tier) {
+    String _temp0 = intl.Intl.selectLogic(tier, {
+      'maha': 'mahadasha',
+      'antar': 'antardasha',
+      'other': 'pratyantardasha',
+    });
+    String _temp1 = intl.Intl.selectLogic(tier, {
+      'maha': 'Period',
+      'antar': 'Sub-Period',
+      'other': 'Minor-Period',
+    });
+    String _temp2 = intl.Intl.selectLogic(mode, {
+      'vedic': '$_temp0',
+      'other': '$_temp1',
+    });
+    return '$_temp2';
+  }
+
+  @override
+  String chartCycleQuestionPeriodName(
+    String mode,
+    String planet,
+    String level,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(mode, {
+      'vedic': '$planet $level',
+      'other': '$planet $level',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String chartCycleQuestionMajor(String period, String dateRange) {
+    return 'How does $period from $dateRange affect me?';
+  }
+
+  @override
+  String chartCycleQuestionSub(
+    String period,
+    String dateRange,
+    String majorPeriod,
+  ) {
+    return 'How does $period from $dateRange in $majorPeriod affect me?';
+  }
+
+  @override
+  String chartCycleQuestionMinor(
+    String period,
+    String dateRange,
+    String subPeriod,
+    String majorPeriod,
+  ) {
+    return 'How does $period from $dateRange in $subPeriod, in $majorPeriod affect me?';
+  }
 
   @override
   String chartCycleRemainingDays(int count) {
@@ -1267,6 +1319,63 @@ class AppLocalizationsEn extends AppLocalizations {
       'other': '—',
     });
     return '$_temp0';
+  }
+
+  @override
+  String planetDetailKeywords(String planet) {
+    String _temp0 = intl.Intl.selectLogic(planet, {
+      'sun': 'Vitality • Identity • Purpose',
+      'moon': 'Emotions • Instinct • Nurture',
+      'mercury': 'Mind • Communication • Learning',
+      'venus': 'Harmony • Love • Values',
+      'mars': 'Drive • Courage • Action',
+      'jupiter': 'Growth • Wisdom • Abundance',
+      'saturn': 'Discipline • Structure • Responsibility',
+      'rahu': 'Desire • Ambition • New paths',
+      'ketu': 'Release • Insight • Past lessons',
+      'uranus': 'Change • Originality • Awakening',
+      'neptune': 'Imagination • Intuition • Dreams',
+      'pluto': 'Transformation • Power • Rebirth',
+      'other': 'Your personal birth chart',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String planetDetailAbout(String planet) {
+    return 'About $planet';
+  }
+
+  @override
+  String get planetDetailPlacements => 'Your placement';
+
+  @override
+  String get planetDetailSign => 'Zodiac sign';
+
+  @override
+  String get planetDetailDegree => 'Degree';
+
+  @override
+  String get planetDetailHouse => 'House';
+
+  @override
+  String get planetDetailNakshatra => 'Nakshatra';
+
+  @override
+  String get planetDetailPada => 'Pada';
+
+  @override
+  String get planetDetailLunarMansion => 'Lunar mansion';
+
+  @override
+  String get planetDetailQuarter => 'Quarter';
+
+  @override
+  String get planetDetailStatus => 'Status';
+
+  @override
+  String planetDetailAskPriestDescription(String planet) {
+    return 'Ask about $planet in your chart and receive guidance from The Priest.';
   }
 
   @override

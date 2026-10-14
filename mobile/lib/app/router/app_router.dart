@@ -17,6 +17,8 @@ import 'package:lifelight/presentation/nav_chart/life_map_screen.dart';
 import 'package:lifelight/presentation/nav_chart/cubit/life_map_basic_info_cubit.dart';
 import 'package:lifelight/presentation/nav_chart/life_map_house_detail_screen.dart';
 import 'package:lifelight/domain/astrology/entities/life_map_house_detail.dart';
+import 'package:lifelight/domain/astrology/entities/life_map_planet_detail.dart';
+import 'package:lifelight/presentation/nav_chart/life_map_planet_detail/life_map_planet_detail_screen.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_view_cubit.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
@@ -103,6 +105,7 @@ const Set<String> _authenticatedReachable = {
   Routes.home,
   Routes.lifeMap,
   Routes.lifeMapHouseDetail,
+  Routes.lifeMapPlanetDetail,
   Routes.conversationList,
   Routes.notifications,
   Routes.synastryLetters,
@@ -226,6 +229,21 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
                   return LifeMapHouseDetailScreen(detail: detail);
                 },
               ),
+              GoRoute(
+                path: Routes.lifeMapPlanetDetail,
+                name: Routes.lifeMapPlanetDetail,
+                builder: (context, state) {
+                  final detail = state.extra;
+                  if (detail is! LifeMapPlanetDetail) {
+                    return _PlaceholderScreen(
+                      AppLocalizations.of(
+                        context,
+                      )!.routeNotFound(state.uri.toString()),
+                    );
+                  }
+                  return LifeMapPlanetDetailScreen(detail: detail);
+                },
+              ),
             ],
           ),
           GoRoute(
@@ -272,9 +290,8 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
               final acceptedSeed = state.extra is ConversationAcceptedSeed
                   ? state.extra! as ConversationAcceptedSeed
                   : null;
-              // The draft id has no server-side Conversation to load: the
-              // screen opens empty and creates one on its first send — on a
-              // Home transit's card when it was asked from one.
+              // The draft id has no server-side Conversation to load: it
+              // creates one on the first send, with optional prefilled text.
               final startEvent = conversationId == Routes.draftConversationId
                   ? switch (state.extra) {
                       ConversationDraftArgs(
@@ -298,12 +315,17 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
                   param1: authBloc.state.user?.id ?? '',
                   param2: authBloc,
                 )..add(startEvent),
-                // A draft asked about a whole Home transit opens on the
-                // transit's suggested question.
+                // Draft routes can prefill a suggested question; selected
+                // life-cycle questions opt into automatic submission.
                 child: ConversationDetailScreen(
                   initialMessage: switch (state.extra) {
                     ConversationDraftArgs(:final question) => question,
                     _ => null,
+                  },
+                  autoSubmitInitialMessage: switch (state.extra) {
+                    ConversationDraftArgs(:final submitImmediately) =>
+                      submitImmediately,
+                    _ => false,
                   },
                 ),
               );

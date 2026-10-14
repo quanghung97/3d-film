@@ -1462,11 +1462,44 @@ abstract class AppLocalizations {
   /// **'Ask about this life cycle and receive guidance from The Priest.'**
   String get chartCycleAskPriestDescription;
 
-  /// Life-cycle card action and editable chat draft copy.
+  /// Astrology-mode vocabulary used in the question sent from the life-cycle card.
   ///
   /// In en, this message translates to:
-  /// **'What does this life cycle mean for me?'**
-  String get chartCycleAskPriestQuestion;
+  /// **'{mode, select, vedic {{tier, select, maha {mahadasha} antar {antardasha} other {pratyantardasha}}} other {{tier, select, maha {Period} antar {Sub-Period} other {Minor-Period}}}}'**
+  String chartCycleQuestionLevel(String mode, String tier);
+
+  /// Localized planet and life-cycle level phrase used in an automatically sent question.
+  ///
+  /// In en, this message translates to:
+  /// **'{mode, select, vedic {{planet} {level}} other {{planet} {level}}}'**
+  String chartCycleQuestionPeriodName(String mode, String planet, String level);
+
+  /// Question automatically sent when asking The Priest about a major life-cycle period.
+  ///
+  /// In en, this message translates to:
+  /// **'How does {period} from {dateRange} affect me?'**
+  String chartCycleQuestionMajor(String period, String dateRange);
+
+  /// Question automatically sent when asking The Priest about a sub-period within its major period.
+  ///
+  /// In en, this message translates to:
+  /// **'How does {period} from {dateRange} in {majorPeriod} affect me?'**
+  String chartCycleQuestionSub(
+    String period,
+    String dateRange,
+    String majorPeriod,
+  );
+
+  /// Question automatically sent when asking The Priest about a minor period within its sub-period and major period.
+  ///
+  /// In en, this message translates to:
+  /// **'How does {period} from {dateRange} in {subPeriod}, in {majorPeriod} affect me?'**
+  String chartCycleQuestionMinor(
+    String period,
+    String dateRange,
+    String subPeriod,
+    String majorPeriod,
+  );
 
   /// No description provided for @chartCycleRemainingDays.
   ///
@@ -1629,6 +1662,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{sign, select, aries {This sign brings themes of initiative, courage and direct expression. In this house, it invites reflection on how you begin and act on what matters.} taurus {This sign brings themes of steadiness, patience and tangible values. In this house, it invites reflection on what helps you feel grounded.} gemini {This sign brings themes of curiosity, exchange and adaptability. In this house, it invites reflection on the ideas and conversations you explore.} cancer {This sign brings themes of care, belonging and emotional memory. In this house, it invites reflection on how you create safety and connection.} leo {This sign brings themes of creativity, warmth and self-expression. In this house, it invites reflection on what you share with confidence and heart.} virgo {This sign brings themes of discernment, practical care and improvement. In this house, it invites reflection on the details and habits that support you.} libra {This sign brings themes of balance, cooperation and fairness. In this house, it invites reflection on how you make room for different perspectives.} scorpio {This sign brings themes of depth, trust and transformation. In this house, it invites reflection on what you are ready to understand more honestly.} sagittarius {This sign brings themes of exploration, belief and a wider perspective. In this house, it invites reflection on what helps you grow beyond familiar limits.} capricorn {This sign brings themes of responsibility, structure and patient growth. In this house, it invites reflection on how you build lasting foundations without losing touch with your needs.} aquarius {This sign brings themes of independence, community and fresh perspectives. In this house, it invites reflection on how your individuality connects with a larger whole.} pisces {This sign brings themes of imagination, sensitivity and compassion. In this house, it invites reflection on how you listen to subtle feelings while keeping healthy boundaries.} other {—}}'**
   String houseDetailMockZodiacMeaning(String sign);
+
+  /// General themes of the selected planet shown under the Life Map planet detail title; not an interpretation of its sign or house.
+  ///
+  /// In en, this message translates to:
+  /// **'{planet, select, sun {Vitality • Identity • Purpose} moon {Emotions • Instinct • Nurture} mercury {Mind • Communication • Learning} venus {Harmony • Love • Values} mars {Drive • Courage • Action} jupiter {Growth • Wisdom • Abundance} saturn {Discipline • Structure • Responsibility} rahu {Desire • Ambition • New paths} ketu {Release • Insight • Past lessons} uranus {Change • Originality • Awakening} neptune {Imagination • Intuition • Dreams} pluto {Transformation • Power • Rebirth} other {Your personal birth chart}}'**
+  String planetDetailKeywords(String planet);
+
+  /// Heading of the card holding the basic-info API description of the selected planet.
+  ///
+  /// In en, this message translates to:
+  /// **'About {planet}'**
+  String planetDetailAbout(String planet);
+
+  /// Heading of the card listing the selected planet's chart facts.
+  ///
+  /// In en, this message translates to:
+  /// **'Your placement'**
+  String get planetDetailPlacements;
+
+  /// No description provided for @planetDetailSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Zodiac sign'**
+  String get planetDetailSign;
+
+  /// No description provided for @planetDetailDegree.
+  ///
+  /// In en, this message translates to:
+  /// **'Degree'**
+  String get planetDetailDegree;
+
+  /// No description provided for @planetDetailHouse.
+  ///
+  /// In en, this message translates to:
+  /// **'House'**
+  String get planetDetailHouse;
+
+  /// No description provided for @planetDetailNakshatra.
+  ///
+  /// In en, this message translates to:
+  /// **'Nakshatra'**
+  String get planetDetailNakshatra;
+
+  /// No description provided for @planetDetailPada.
+  ///
+  /// In en, this message translates to:
+  /// **'Pada'**
+  String get planetDetailPada;
+
+  /// No description provided for @planetDetailLunarMansion.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunar mansion'**
+  String get planetDetailLunarMansion;
+
+  /// No description provided for @planetDetailQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'Quarter'**
+  String get planetDetailQuarter;
+
+  /// Label for the provider-authored planet status shown verbatim in Life Map planet detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get planetDetailStatus;
+
+  /// Consultation card for the selected Life Map planet; planet is its localized name.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about {planet} in your chart and receive guidance from The Priest.'**
+  String planetDetailAskPriestDescription(String planet);
 
   /// Overview tab of the Life Map
   ///

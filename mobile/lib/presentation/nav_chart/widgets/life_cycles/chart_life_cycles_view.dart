@@ -206,6 +206,14 @@ class _ChartLifeCyclesViewState extends State<ChartLifeCyclesView> {
             mode: chart.mode,
             tier: _tier,
             now: now,
+            majorPeriod: _tier == TransitDashaTier.maha
+                ? selected
+                : contextMajor,
+            subPeriod: switch (_tier) {
+              TransitDashaTier.antar => selected,
+              TransitDashaTier.praty => parent,
+              _ => null,
+            },
           ),
         ],
       ],

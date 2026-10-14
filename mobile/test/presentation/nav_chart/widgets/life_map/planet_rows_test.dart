@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
+import 'package:lifelight/domain/astrology/entities/life_map_planet_detail.dart';
 import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
@@ -97,6 +100,25 @@ void main() {
         en.chartLifeMapPlanetPosition('Leo', '3°', en.lifeMapHouseNumber(2)),
       );
       expect(row.mansion, en.chartLifeMapLunarMansion('Al-Zubana', '3'));
+      expect(row.detail.mode, AstrologyMode.western);
+      expect(row.detail.house, 2);
+      expect(
+        identical(row.detail.planet, chart.houses!.single.planets!.single),
+        isTrue,
+      );
+    });
+
+    test('snapshots the original placement and its source house', () {
+      final chart = _vedicChart() as VedicPartnerChartResult;
+      final sun = chart.lifeMapPlanetRows(en).first;
+      final source = chart.houses!
+          .singleWhere((house) => house.house == 9)
+          .planets!
+          .single;
+
+      expect(sun.detail.mode, AstrologyMode.vedic);
+      expect(sun.detail.house, 9);
+      expect(identical(sun.detail.planet, source), isTrue);
     });
   });
 
@@ -139,6 +161,62 @@ void main() {
       final empty = find.byKey(ChartKey.lifeMapPlanetEmpty);
       expect(empty, findsOneWidget);
       expect(tester.widget<Text>(empty).data, en.chartLifeMapPlanetsEmpty);
+    });
+
+    testWidgets('rows are inert without a selection callback', (tester) async {
+      _viewport(tester);
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        _harness(
+          LifeMapChartState(
+            status: AppBlocStatus.success,
+            chart: _vedicChart(),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final sun = find.byKey(ChartKey.lifeMapPlanet('sun'));
+      expect(
+        tester
+            .getSemantics(sun)
+            .getSemanticsData()
+            .hasAction(SemanticsAction.tap),
+        isFalse,
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('a whole row is an accessible button selecting its snapshot', (
+      tester,
+    ) async {
+      _viewport(tester);
+      final semantics = tester.ensureSemantics();
+      final selected = <LifeMapPlanetDetail>[];
+      await tester.pumpWidget(
+        _harness(
+          LifeMapChartState(
+            status: AppBlocStatus.success,
+            chart: _vedicChart(),
+          ),
+          onPlanetSelected: selected.add,
+        ),
+      );
+      await tester.pump();
+
+      final saturn = find.byKey(ChartKey.lifeMapPlanet('saturn'));
+      final data = tester.getSemantics(saturn).getSemanticsData();
+      expect(data.hasAction(SemanticsAction.tap), isTrue);
+      expect(data.flagsCollection.isButton, isTrue);
+      expect(data.label, contains('Saturn'));
+      expect(tester.getSize(saturn).height, greaterThanOrEqualTo(48));
+      await tester.tapAt(tester.getTopRight(saturn) + const Offset(-4, 4));
+      await tester.pump();
+
+      expect(selected.single.planet.planet, AstrologyPlanet.saturn);
+      expect(selected.single.house, 8);
+      expect(selected.single.mode, AstrologyMode.vedic);
+      semantics.dispose();
     });
   });
 }
@@ -195,7 +273,10 @@ const _placements = {
   AstrologyPlanet.rahu: 12,
 };
 
-Widget _harness(LifeMapChartState state) => ScreenUtilPlusInit(
+Widget _harness(
+  LifeMapChartState state, {
+  ValueChanged<LifeMapPlanetDetail>? onPlanetSelected,
+}) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
     theme: AppTheme.western,
@@ -204,7 +285,11 @@ Widget _harness(LifeMapChartState state) => ScreenUtilPlusInit(
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
       body: SingleChildScrollView(
-        child: LifeMapPlanetRows(chartState: state, onRetry: () {}),
+        child: LifeMapPlanetRows(
+          chartState: state,
+          onRetry: () {},
+          onPlanetSelected: onPlanetSelected,
+        ),
       ),
     ),
   ),

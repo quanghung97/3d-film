@@ -96,20 +96,39 @@ void main() {
     );
   });
 
-  test('only the suitable tiers read as lucky; mixed and unknown warn', () {
-    CalendarWindowPolarity polarityOf(String quality) =>
-        MuhurtaResponse.fromJson({
-          'available': true,
-          'windows': [_window(quality: quality)],
-        }).toEntities(day).single.polarity;
+  test('omits mixed windows while retaining lucky and warning windows', () {
+    final windows = MuhurtaResponse.fromJson({
+      'available': true,
+      'windows': [
+        _window(start: '12:00', quality: 'Caution'),
+        _window(start: '09:00', quality: 'Mixed'),
+        _window(start: '07:00', quality: 'Suitable'),
+      ],
+    }).toEntities(day);
 
-    expect(polarityOf('HighlySuitable'), CalendarWindowPolarity.lucky);
-    expect(polarityOf('Suitable'), CalendarWindowPolarity.lucky);
-    expect(polarityOf('Mixed'), CalendarWindowPolarity.badLuck);
-    expect(polarityOf('Caution'), CalendarWindowPolarity.badLuck);
-    expect(polarityOf('NotRecommended'), CalendarWindowPolarity.badLuck);
-    expect(polarityOf('SomethingNew'), CalendarWindowPolarity.badLuck);
+    expect(windows.map((window) => window.id), ['12:00-00:15', '07:00-00:15']);
+    expect(windows.map((window) => window.polarity), [
+      CalendarWindowPolarity.badLuck,
+      CalendarWindowPolarity.lucky,
+    ]);
   });
+
+  test(
+    'only the suitable tiers read as lucky; warning tiers remain bad luck',
+    () {
+      CalendarWindowPolarity polarityOf(String quality) =>
+          MuhurtaResponse.fromJson({
+            'available': true,
+            'windows': [_window(quality: quality)],
+          }).toEntities(day).single.polarity;
+
+      expect(polarityOf('HighlySuitable'), CalendarWindowPolarity.lucky);
+      expect(polarityOf('Suitable'), CalendarWindowPolarity.lucky);
+      expect(polarityOf('Caution'), CalendarWindowPolarity.badLuck);
+      expect(polarityOf('NotRecommended'), CalendarWindowPolarity.badLuck);
+      expect(polarityOf('SomethingNew'), CalendarWindowPolarity.badLuck);
+    },
+  );
 
   test('an unavailable day has no windows', () {
     final windows = MuhurtaResponse.fromJson({

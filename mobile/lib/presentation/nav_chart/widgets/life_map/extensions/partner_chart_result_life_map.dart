@@ -3,6 +3,7 @@ import 'package:lifelight/common/display/astrology_house_display.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_house.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/life_map_house_detail.dart';
+import 'package:lifelight/domain/astrology/entities/life_map_planet_detail.dart';
 import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_chart/widgets/life_map/models/life_map_house_row_data.dart';
@@ -117,6 +118,11 @@ extension PartnerChartResultLifeMapX on PartnerChartResult {
               house == null ? unavailable : l10n.lifeMapHouseNumber(house),
             ),
             mansion: mansion(planet),
+            detail: LifeMapPlanetDetail(
+              mode: mode,
+              house: house,
+              planet: planet,
+            ),
           ),
         );
         break;

@@ -24,6 +24,8 @@ class ChartLifeCycleSummary extends StatelessWidget {
     required this.mode,
     required this.tier,
     required this.now,
+    this.majorPeriod,
+    this.subPeriod,
     super.key,
   });
 
@@ -31,6 +33,8 @@ class ChartLifeCycleSummary extends StatelessWidget {
   final AstrologyMode mode;
   final TransitDashaTier tier;
   final DateTime now;
+  final ChartLifePeriod? majorPeriod;
+  final ChartLifePeriod? subPeriod;
 
   @override
   Widget build(BuildContext context) {
@@ -98,7 +102,13 @@ class ChartLifeCycleSummary extends StatelessWidget {
                 ),
               ),
               SizedBox(height: AppSpacing.sm),
-              ChartLifeCyclePriestCard(period: period, mode: mode, tier: tier),
+              ChartLifeCyclePriestCard(
+                period: period,
+                mode: mode,
+                tier: tier,
+                majorPeriod: majorPeriod,
+                subPeriod: subPeriod,
+              ),
               if (phase == ChartLifePeriodPhase.current) ...[
                 SizedBox(height: AppSpacing.lg),
                 _Progress(period: period, now: now),

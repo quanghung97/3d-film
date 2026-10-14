@@ -36,6 +36,7 @@ class TransitDetailBody extends StatelessWidget {
         ),
         SizedBox(height: 12.r),
         Hero(
+          key: HomeKey.transitOrbitDetailCountdownHero,
           tag: TransitOrbitHero.countdown(event.id),
           transitionOnUserGestures: true,
           flightShuttleBuilder: TransitOrbitHero.morphShuttle,

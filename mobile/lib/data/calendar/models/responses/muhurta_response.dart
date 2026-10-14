@@ -75,15 +75,17 @@ abstract class MuhurtaWindowResponse with _$MuhurtaWindowResponse {
 }
 
 extension MuhurtaResponseMapping on MuhurtaResponse {
-  /// The windows of [day], or none when the engine could not plan it.
+  /// Displayable windows of [day], omitting mixed ratings and unavailable days.
   List<CalendarTimeWindow> toEntities(DateTime day) => available
-      ? windows.map((window) => window.toEntity(day)).toList(growable: false)
+      ? windows
+            .where((window) => window.quality != MuhurtaQuality.mixed)
+            .map((window) => window.toEntity(day))
+            .toList(growable: false)
       : const [];
 }
 
 extension MuhurtaWindowResponseMapping on MuhurtaWindowResponse {
-  /// Only the two suitable tiers read as lucky; a mixed window still carries
-  /// a caution, so it is shown as one.
+  /// Only the two suitable tiers read as lucky; other mapped tiers warn.
   CalendarTimeWindow toEntity(DateTime day) => CalendarTimeWindow(
     id: '$startTime-$endTime',
     start: _at(day, startTime),

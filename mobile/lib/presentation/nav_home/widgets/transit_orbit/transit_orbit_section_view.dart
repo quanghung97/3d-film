@@ -118,6 +118,7 @@ class TransitOrbitSectionView extends StatelessWidget {
                 children: [
                   Flexible(
                     child: Hero(
+                      key: HomeKey.transitOrbitSectionDateHero(section.id),
                       tag: TransitOrbitHero.date(section.id),
                       transitionOnUserGestures: true,
                       flightShuttleBuilder: TransitOrbitHero.morphShuttle,
@@ -132,7 +133,11 @@ class TransitOrbitSectionView extends StatelessWidget {
                   if (!isPrevious || focusDominant) ...[
                     SizedBox(width: AppSpacing.sm),
                     Flexible(
-                      child: _TimingBadge(section: section, keyed: true),
+                      child: _TimingBadge(
+                        section: section,
+                        keyed: true,
+                        heroCountdown: true,
+                      ),
                     ),
                   ],
                 ],
@@ -503,10 +508,15 @@ class _OrbitTitle extends StatelessWidget {
 }
 
 class _TimingBadge extends StatelessWidget {
-  const _TimingBadge({required this.section, required this.keyed});
+  const _TimingBadge({
+    required this.section,
+    required this.keyed,
+    this.heroCountdown = false,
+  });
 
   final TransitEvent section;
   final bool keyed;
+  final bool heroCountdown;
 
   @override
   Widget build(BuildContext context) {
@@ -523,7 +533,7 @@ class _TimingBadge extends StatelessWidget {
       UpcomingTransitTiming.unknown => 0.5,
     };
 
-    return Container(
+    final badge = Container(
       key: keyed
           ? HomeKey.transitOrbitSectionTimingBackground(section.id)
           : null,
@@ -552,6 +562,18 @@ class _TimingBadge extends StatelessWidget {
         ),
       ),
     );
+
+    return heroCountdown
+        ? Hero(
+            key: keyed
+                ? HomeKey.transitOrbitSectionCountdownHero(section.id)
+                : null,
+            tag: TransitOrbitHero.countdown(section.id),
+            transitionOnUserGestures: true,
+            flightShuttleBuilder: TransitOrbitHero.morphShuttle,
+            child: badge,
+          )
+        : badge;
   }
 }
 

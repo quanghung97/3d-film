@@ -15,18 +15,22 @@ import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
 import 'package:lifelight/presentation/nav_chart/widgets/life_cycles/chart_life_cycle_display.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
 
-/// Opens an editable question with the selected cycle as its quoted context.
+/// Opens a question about the selected cycle and its containing periods.
 class ChartLifeCyclePriestCard extends StatelessWidget {
   const ChartLifeCyclePriestCard({
     required this.period,
     required this.mode,
     required this.tier,
+    this.majorPeriod,
+    this.subPeriod,
     super.key,
   });
 
   final ChartLifePeriod period;
   final AstrologyMode mode;
   final TransitDashaTier tier;
+  final ChartLifePeriod? majorPeriod;
+  final ChartLifePeriod? subPeriod;
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +50,16 @@ class ChartLifeCyclePriestCard extends StatelessWidget {
               '${period.title(l10n, mode: mode, tier: tier)}\n'
               '${period.dateRange(Localizations.localeOf(context))}',
             ),
-            question: l10n.chartCycleAskPriestQuestion,
+            question: period.askPriestQuestion(
+              l10n,
+              Localizations.localeOf(context),
+              mode: mode,
+              tier: tier,
+              majorPeriod: majorPeriod,
+              subPeriod: subPeriod,
+            ),
+            mode: mode,
+            submitImmediately: true,
           ),
         ),
         child: ClipRect(

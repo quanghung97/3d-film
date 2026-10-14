@@ -15,15 +15,19 @@ final class ConversationDraftArgs {
     this.quote,
     this.question,
     this.mode,
+    this.submitImmediately = false,
   });
 
   final ConversationTransit? transit;
   final String? quote;
 
-  /// What the composer opens with, for the user to edit or send — never
-  /// sent on its own: a Home transit's suggested question when the whole
-  /// transit is asked about.
+  /// Optional prefilled question. It stays editable unless
+  /// [submitImmediately] opts the source into sending it as soon as the draft
+  /// route and entitlement are ready.
   final String? question;
+
+  /// Whether [question] should be submitted as soon as its draft is ready.
+  final bool submitImmediately;
 
   /// The mode a prepared notification question was written for. This draft
   /// keeps that mode when sent without changing the user's preference.

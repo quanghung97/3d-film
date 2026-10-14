@@ -164,6 +164,10 @@ abstract final class HomeKey {
   static ValueKey<String> transitOrbitSectionDays(String id) =>
       ValueKey<String>('home.transitOrbitSectionDays.$id');
 
+  /// The date label and its frame, shared with the detail date chip.
+  static ValueKey<String> transitOrbitSectionDateHero(String id) =>
+      ValueKey<String>('home.transitOrbitSectionDateHero.$id');
+
   /// A section's headline.
   static ValueKey<String> transitOrbitSectionTitle(String id) =>
       ValueKey<String>('home.transitOrbitSectionTitle.$id');
@@ -174,6 +178,10 @@ abstract final class HomeKey {
 
   static ValueKey<String> transitOrbitSectionTimingBackground(String id) =>
       ValueKey<String>('home.transitOrbitSectionTimingBackground.$id');
+
+  /// The timing badge shared with a transit's detail countdown.
+  static ValueKey<String> transitOrbitSectionCountdownHero(String id) =>
+      ValueKey<String>('home.transitOrbitSectionCountdownHero.$id');
 
   /// A section's reading, hidden in the compact previous-section slot.
   static ValueKey<String> transitOrbitSectionDescription(String id) =>
@@ -212,6 +220,9 @@ abstract final class HomeKey {
   static const transitOrbitDetailDate = ValueKey<String>(
     'home.transitOrbitDetailDate',
   );
+  static const transitOrbitDetailDateHero = ValueKey<String>(
+    'home.transitOrbitDetailDateHero',
+  );
   static const transitOrbitDetailMonth = ValueKey<String>(
     'home.transitOrbitDetailMonth',
   );
@@ -223,6 +234,9 @@ abstract final class HomeKey {
   /// time once the day has come.
   static const transitOrbitDetailCountdown = ValueKey<String>(
     'home.transitOrbitDetailCountdown',
+  );
+  static const transitOrbitDetailCountdownHero = ValueKey<String>(
+    'home.transitOrbitDetailCountdownHero',
   );
   static const transitOrbitDetailTitle = ValueKey<String>(
     'home.transitOrbitDetailTitle',

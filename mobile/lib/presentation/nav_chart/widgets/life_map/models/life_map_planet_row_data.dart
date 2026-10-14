@@ -1,4 +1,5 @@
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
+import 'package:lifelight/domain/astrology/entities/life_map_planet_detail.dart';
 
 /// Presentation data needed to render one Life Map planet row.
 final class LifeMapPlanetRowData {
@@ -7,6 +8,7 @@ final class LifeMapPlanetRowData {
     required this.name,
     required this.position,
     required this.mansion,
+    required this.detail,
   });
 
   /// The body this row describes; selects its artwork and test keys.
@@ -20,4 +22,7 @@ final class LifeMapPlanetRowData {
 
   /// Localized Nakshatra (Vedic) or lunar-mansion (Western) line.
   final String mansion;
+
+  /// Original chart facts opened when this row is selected.
+  final LifeMapPlanetDetail detail;
 }

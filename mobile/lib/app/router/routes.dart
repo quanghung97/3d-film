@@ -18,6 +18,8 @@ abstract final class Routes {
 
   static const String lifeMapHouseDetail = '/life-map/house-detail';
 
+  static const String lifeMapPlanetDetail = '/life-map/planet-detail';
+
   static const String conversationList = '/conversations';
 
   /// Id segment that opens the detail route as an unsent draft.

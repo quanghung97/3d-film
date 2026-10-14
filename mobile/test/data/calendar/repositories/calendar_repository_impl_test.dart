@@ -76,7 +76,7 @@ final class _FakeCalendarApi implements CalendarApi {
       data: MuhurtaResponse.fromJson({
         'available': true,
         'windows': [
-          {'startTime': '07:47', 'endTime': '08:32', 'quality': 'Mixed'},
+          {'startTime': '07:47', 'endTime': '08:32', 'quality': 'Suitable'},
         ],
       }),
     );

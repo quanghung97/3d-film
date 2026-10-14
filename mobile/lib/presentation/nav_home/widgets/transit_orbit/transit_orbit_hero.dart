@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 /// Shared elements that fly between a section on the Home orbit and its
-/// detail screen: the planet, the date, the headline and the reading.
+/// detail screen: the planet, date chip, timing badge/countdown, headline and
+/// reading.
 abstract final class TransitOrbitHero {
   static Object planet(String sectionId) => ('transitOrbit.planet', sectionId);
 
@@ -15,9 +16,9 @@ abstract final class TransitOrbitHero {
   static Object description(String sectionId) =>
       ('transitOrbit.description', sectionId);
 
-  /// Morphs text that is styled and wrapped differently at each end:
-  /// both ends are laid out at their own size, scaled into the flying
-  /// rect and cross-faded, so the text never reflows mid-flight.
+  /// Morphs shared content that is styled or wrapped differently at each end:
+  /// each end is scaled into the flying rect and cross-faded, so text and
+  /// decoration move together without reflowing mid-flight.
   static Widget morphShuttle(
     BuildContext flightContext,
     Animation<double> animation,

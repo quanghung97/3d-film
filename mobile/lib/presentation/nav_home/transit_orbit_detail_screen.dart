@@ -15,9 +15,9 @@ import 'package:lifelight/presentation/nav_home/widgets/transit_detail/transit_d
 /// One transit's full reading (Figma `2174:28058`), opened from the orbit's
 /// "View detail" link.
 ///
-/// Opens over Home with a cross-fade while its planet, date and headline fly
-/// from the orbit into place (see [TransitOrbitHero]). The reading can be
-/// selected, offering to ask The Priest about the passage or to copy it.
+/// Opens over Home with a cross-fade while its planet, date chip, timing and
+/// headline fly from the orbit into place (see [TransitOrbitHero]). The reading
+/// can be selected, offering to ask The Priest about the passage or to copy it.
 class TransitOrbitDetailScreen extends StatelessWidget {
   const TransitOrbitDetailScreen({
     required this.event,

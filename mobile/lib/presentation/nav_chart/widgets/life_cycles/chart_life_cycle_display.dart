@@ -17,6 +17,64 @@ extension ChartLifeCycleDisplay on ChartLifePeriod {
     l10n.chartCycleLevel(mode.wireValue, tier.wireValue),
   );
 
+  /// Title used in The Priest question, keeping the cycle vocabulary tied to
+  /// the chart mode even when the app language is Vietnamese.
+  String questionTitle(
+    AppLocalizations l10n, {
+    required AstrologyMode mode,
+    required TransitDashaTier tier,
+  }) => l10n.chartCycleQuestionPeriodName(
+    mode.wireValue,
+    planet.displayName(l10n, mode: mode),
+    l10n.chartCycleQuestionLevel(mode.wireValue, tier.wireValue),
+  );
+
+  /// Localized question for the selected tier and its containing periods.
+  String askPriestQuestion(
+    AppLocalizations l10n,
+    Locale locale, {
+    required AstrologyMode mode,
+    required TransitDashaTier tier,
+    ChartLifePeriod? majorPeriod,
+    ChartLifePeriod? subPeriod,
+  }) {
+    final selectedTitle = questionTitle(l10n, mode: mode, tier: tier);
+    final selectedDates = questionDateRange(locale);
+
+    return switch (tier) {
+      TransitDashaTier.maha => l10n.chartCycleQuestionMajor(
+        selectedTitle,
+        selectedDates,
+      ),
+      TransitDashaTier.antar when majorPeriod != null =>
+        l10n.chartCycleQuestionSub(
+          selectedTitle,
+          selectedDates,
+          majorPeriod.questionTitle(
+            l10n,
+            mode: mode,
+            tier: TransitDashaTier.maha,
+          ),
+        ),
+      TransitDashaTier.praty when majorPeriod != null && subPeriod != null =>
+        l10n.chartCycleQuestionMinor(
+          selectedTitle,
+          selectedDates,
+          subPeriod.questionTitle(
+            l10n,
+            mode: mode,
+            tier: TransitDashaTier.antar,
+          ),
+          majorPeriod.questionTitle(
+            l10n,
+            mode: mode,
+            tier: TransitDashaTier.maha,
+          ),
+        ),
+      _ => l10n.chartCycleQuestionMajor(selectedTitle, selectedDates),
+    };
+  }
+
   /// Calendar countdown, omitting zero units without approximating month lengths.
   String countdown(AppLocalizations l10n, DateTime now) {
     final phase = phaseAt(now);
@@ -40,7 +98,13 @@ extension ChartLifeCycleDisplay on ChartLifePeriod {
       start.year == end.year ? '${start.year}' : '${start.year}–${end.year}';
 
   /// Full date range of the period in the caller's locale.
-  String dateRange(Locale locale) =>
-      '${start.toStringWithPattern(locale: locale, patterns: 'dd/MM/yyyy')} – '
+  String dateRange(Locale locale) => _formattedDateRange(locale, '–');
+
+  /// Date range as written in a Priest question.
+  String questionDateRange(Locale locale) => _formattedDateRange(locale, '-');
+
+  String _formattedDateRange(Locale locale, String separator) =>
+      '${start.toStringWithPattern(locale: locale, patterns: 'dd/MM/yyyy')} '
+      '$separator '
       '${end.toStringWithPattern(locale: locale, patterns: 'dd/MM/yyyy')}';
 }

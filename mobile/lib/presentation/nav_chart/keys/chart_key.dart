@@ -93,6 +93,39 @@ abstract final class ChartKey {
   static const housePlanetStatus = ValueKey<String>(
     'chart.houseDetail.planetStatus',
   );
+  static const planetDetail = ValueKey<String>('chart.planetDetail.screen');
+  static const planetDetailScroll = ValueKey<String>(
+    'chart.planetDetail.scroll',
+  );
+  static const planetDetailSubtitle = ValueKey<String>(
+    'chart.planetDetail.subtitle',
+  );
+  static const planetDetailArt = ValueKey<String>('chart.planetDetail.art');
+  static const planetAbout = ValueKey<String>('chart.planetDetail.about');
+  static const planetAboutSurface = ValueKey<String>(
+    'chart.planetDetail.aboutSurface',
+  );
+  static const planetMeaning = ValueKey<String>('chart.planetDetail.meaning');
+  static const planetPlacements = ValueKey<String>(
+    'chart.planetDetail.placements',
+  );
+  static const planetPlacementsTitle = ValueKey<String>(
+    'chart.planetDetail.placementsTitle',
+  );
+  static const planetAskPriest = ValueKey<String>(
+    'chart.planetDetail.askPriest',
+  );
+  static const planetPriestArt = ValueKey<String>(
+    'chart.planetDetail.priestArt',
+  );
+  static const planetPriestDescription = ValueKey<String>(
+    'chart.planetDetail.priestDescription',
+  );
+  static ValueKey<String> planetPlacement(String role) =>
+      ValueKey<String>('chart.planetDetail.placement.$role');
+  static ValueKey<String> planetPlacementLabel(String role) =>
+      ValueKey<String>('chart.planetDetail.placementLabel.$role');
+
   static const houseAskPriest = ValueKey<String>('chart.houseDetail.askPriest');
   static ValueKey<String> basicInfoStatus(String kind) =>
       ValueKey<String>('chart.basicInfo.status.$kind');

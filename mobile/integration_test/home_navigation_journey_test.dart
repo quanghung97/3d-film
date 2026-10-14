@@ -49,6 +49,7 @@ import 'package:lifelight/presentation/home_page_view.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
+import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_hero.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:lifelight/presentation/rectification/intro/rectification_intro_screen.dart';
 import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
@@ -407,6 +408,14 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    final sourceDateHero = tester.widget<Hero>(
+      find.byKey(HomeKey.transitOrbitSectionDateHero(section.id)),
+    );
+    expect(sourceDateHero.tag, TransitOrbitHero.date(section.id));
+    final sourceCountdownHero = tester.widget<Hero>(
+      find.byKey(HomeKey.transitOrbitSectionCountdownHero(section.id)),
+    );
+    expect(sourceCountdownHero.tag, TransitOrbitHero.countdown(section.id));
     await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(section.id)));
     await tester.pumpAndSettle();
 
@@ -420,6 +429,14 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(HomeKey.transitOrbitDetailCountdown), findsOneWidget);
+    final detailDateHero = tester.widget<Hero>(
+      find.byKey(HomeKey.transitOrbitDetailDateHero),
+    );
+    expect(detailDateHero.tag, sourceDateHero.tag);
+    final detailCountdownHero = tester.widget<Hero>(
+      find.byKey(HomeKey.transitOrbitDetailCountdownHero),
+    );
+    expect(detailCountdownHero.tag, sourceCountdownHero.tag);
     for (final question in section.chatQuestions) {
       expect(
         find.byKey(HomeKey.transitOrbitDetailSuggestion(question)),

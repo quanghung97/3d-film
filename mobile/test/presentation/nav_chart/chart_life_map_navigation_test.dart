@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,6 +27,10 @@ import 'package:lifelight/presentation/nav_chart/cubit/life_map_basic_info_cubit
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import '../../support/fake_life_map_basic_info_repository.dart';
 import 'package:lifelight/domain/astrology/entities/life_map_house_detail.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
+import 'package:lifelight/domain/astrology/entities/life_map_planet_detail.dart';
+import 'package:lifelight/presentation/nav_chart/life_map_planet_detail/life_map_planet_detail_screen.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
@@ -224,6 +229,159 @@ void main() {
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       router.dispose();
+    },
+  );
+
+  testWidgets(
+    'Life Map planet row opens its detail snapshot, returns, and asks Priest',
+    (tester) async {
+      const sun = VedicPartnerChartPlanet(
+        planet: AstrologyPlanet.sun,
+        sign: ZodiacSign.leo,
+        degree: '12°10′',
+        nakshatra: 'Magha',
+        pada: 2,
+        status: 'own_sign',
+      );
+      final repository = FakeLifeMapChartRepository(
+        chart: const VedicPartnerChartResult(
+          houses: [
+            VedicPartnerChartHouse(
+              house: 4,
+              planets: [
+                VedicPartnerChartPlanet(
+                  planet: AstrologyPlanet.moon,
+                  sign: ZodiacSign.scorpio,
+                ),
+              ],
+            ),
+            VedicPartnerChartHouse(house: 9, planets: [sun]),
+          ],
+        ),
+      );
+      final basicRepository = FakeLifeMapBasicInfoRepository();
+      final basicInfo = LifeMapBasicInfoCubit(basicRepository);
+      addTearDown(basicInfo.close);
+      final auth = TestAuthBloc(
+        user: const UserEntity(
+          id: 'planet-fixture',
+          isNewUser: false,
+          hasCompletedOnboarding: true,
+          language: 'vi',
+          accessMode: AccessMode.lifeMap,
+        ),
+      );
+      addTearDown(auth.close);
+      final opened = <Object?>[];
+      final router = GoRouter(
+        initialLocation: Routes.lifeMap,
+        routes: [
+          GoRoute(
+            path: Routes.conversationList,
+            builder: (_, _) => const Scaffold(),
+          ),
+          GoRoute(
+            path: Routes.lifeMapPlanetDetail,
+            builder: (_, state) {
+              opened.add(state.extra);
+              return BlocProvider.value(
+                value: basicInfo,
+                child: LifeMapPlanetDetailScreen(
+                  detail: state.extra! as LifeMapPlanetDetail,
+                ),
+              );
+            },
+          ),
+          GoRoute(
+            path: Routes.lifeMap,
+            builder: (_, _) => BlocProvider.value(
+              value: basicInfo,
+              child: BlocProvider<LifeMapChartBloc>(
+                create: (_) =>
+                    LifeMapChartBloc(repository)
+                      ..add(const LifeMapChartEvent.started()),
+                child: const LifeMapScreen(),
+              ),
+            ),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        ScreenUtilPlusInit(
+          designSize: const Size(390, 844),
+          builder: (_, _) => BlocProvider<AuthBloc>.value(
+            value: auth,
+            child: MaterialApp.router(
+              theme: AppTheme.western,
+              locale: const Locale('vi'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              routerConfig: router,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ChartKey.lifeMapPlanetsTab));
+      await tester.pumpAndSettle();
+      expect(basicRepository.planetCalls, isEmpty);
+
+      final semantics = tester.ensureSemantics();
+      final sunRow = find.byKey(ChartKey.lifeMapPlanet('sun'));
+      expect(
+        tester
+            .getSemantics(sunRow)
+            .getSemanticsData()
+            .hasAction(SemanticsAction.tap),
+        isTrue,
+      );
+      semantics.dispose();
+      await tester.tap(sunRow);
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, Routes.lifeMapPlanetDetail);
+      final detail = opened.single! as LifeMapPlanetDetail;
+      expect(detail.mode, AstrologyMode.vedic);
+      expect(detail.house, 9);
+      expect(identical(detail.planet, sun), isTrue);
+      expect(find.byKey(ChartKey.planetDetail), findsOneWidget);
+      expect(find.byKey(ChartKey.lifeMapTabs), findsNothing);
+      expect(
+        tester.widget<Text>(find.byKey(AppBarWrapperKey.title)).data,
+        'Mặt Trời',
+      );
+      expect(
+        tester.widget<Text>(find.byKey(ChartKey.planetMeaning)).data,
+        'API planet description sun (vi).',
+      );
+      expect(
+        tester
+            .widget<Text>(find.byKey(ChartKey.planetPlacement('nakshatra')))
+            .data,
+        'Magha',
+      );
+      expect(
+        tester.widget<Text>(find.byKey(ChartKey.planetPlacement('house'))).data,
+        '9',
+      );
+      expect(basicRepository.planetCalls, [AstrologyMode.vedic]);
+
+      await tester.tap(find.byKey(AppBarWrapperKey.backButton));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, Routes.lifeMap);
+      expect(find.byKey(ChartKey.lifeMapPlanet('moon')), findsOneWidget);
+
+      await tester.tap(find.byKey(ChartKey.lifeMapPlanet('moon')));
+      await tester.pumpAndSettle();
+      expect((opened.last! as LifeMapPlanetDetail).house, 4);
+      expect(basicRepository.planetCalls, hasLength(1));
+      await tester.ensureVisible(find.byKey(ChartKey.planetAskPriest));
+      await tester.tap(find.byKey(ChartKey.planetAskPriest));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, Routes.conversationList);
+      expect(find.byKey(ChartKey.planetDetail), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
     },
   );
 }

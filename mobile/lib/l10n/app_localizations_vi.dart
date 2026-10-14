@@ -1034,7 +1034,60 @@ class AppLocalizationsVi extends AppLocalizations {
       'Đặt câu hỏi về chu kỳ này và nhận lời giải đáp từ The Priest.';
 
   @override
-  String get chartCycleAskPriestQuestion => 'Chu kỳ này có ý nghĩa gì với tôi?';
+  String chartCycleQuestionLevel(String mode, String tier) {
+    String _temp0 = intl.Intl.selectLogic(tier, {
+      'maha': 'mahadasha',
+      'antar': 'antardasha',
+      'other': 'pratyantardasha',
+    });
+    String _temp1 = intl.Intl.selectLogic(tier, {
+      'maha': 'Đại vận',
+      'antar': 'Tiểu vận',
+      'other': 'Tiểu tiểu vận',
+    });
+    String _temp2 = intl.Intl.selectLogic(mode, {
+      'vedic': '$_temp0',
+      'other': '$_temp1',
+    });
+    return '$_temp2';
+  }
+
+  @override
+  String chartCycleQuestionPeriodName(
+    String mode,
+    String planet,
+    String level,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(mode, {
+      'vedic': '$planet $level',
+      'other': '$level $planet',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String chartCycleQuestionMajor(String period, String dateRange) {
+    return '$period từ $dateRange ảnh hưởng tới tôi thế nào?';
+  }
+
+  @override
+  String chartCycleQuestionSub(
+    String period,
+    String dateRange,
+    String majorPeriod,
+  ) {
+    return '$period từ $dateRange trong $majorPeriod ảnh hưởng tới tôi thế nào?';
+  }
+
+  @override
+  String chartCycleQuestionMinor(
+    String period,
+    String dateRange,
+    String subPeriod,
+    String majorPeriod,
+  ) {
+    return '$period từ $dateRange trong $subPeriod, trong $majorPeriod ảnh hưởng tới tôi thế nào?';
+  }
 
   @override
   String chartCycleRemainingDays(int count) {
@@ -1225,6 +1278,63 @@ class AppLocalizationsVi extends AppLocalizations {
       'other': '—',
     });
     return '$_temp0';
+  }
+
+  @override
+  String planetDetailKeywords(String planet) {
+    String _temp0 = intl.Intl.selectLogic(planet, {
+      'sun': 'Sinh lực • Bản ngã • Mục đích',
+      'moon': 'Cảm xúc • Bản năng • Nuôi dưỡng',
+      'mercury': 'Tư duy • Giao tiếp • Học hỏi',
+      'venus': 'Sự hài hòa • Tình yêu • Giá trị',
+      'mars': 'Động lực • Can đảm • Hành động',
+      'jupiter': 'Phát triển • Trí tuệ • Sung túc',
+      'saturn': 'Kỷ luật • Cấu trúc • Trách nhiệm',
+      'rahu': 'Khát khao • Tham vọng • Hướng đi mới',
+      'ketu': 'Buông bỏ • Thấu suốt • Bài học quá khứ',
+      'uranus': 'Đổi mới • Độc đáo • Thức tỉnh',
+      'neptune': 'Tưởng tượng • Trực giác • Mộng mơ',
+      'pluto': 'Chuyển hóa • Sức mạnh • Tái sinh',
+      'other': 'Lá số cá nhân của bạn',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String planetDetailAbout(String planet) {
+    return 'Về $planet';
+  }
+
+  @override
+  String get planetDetailPlacements => 'Vị trí của bạn';
+
+  @override
+  String get planetDetailSign => 'Cung hoàng đạo';
+
+  @override
+  String get planetDetailDegree => 'Độ số';
+
+  @override
+  String get planetDetailHouse => 'Nhà';
+
+  @override
+  String get planetDetailNakshatra => 'Nakshatra';
+
+  @override
+  String get planetDetailPada => 'Pada';
+
+  @override
+  String get planetDetailLunarMansion => 'Lunar mansion';
+
+  @override
+  String get planetDetailQuarter => 'Quarter';
+
+  @override
+  String get planetDetailStatus => 'Trạng thái';
+
+  @override
+  String planetDetailAskPriestDescription(String planet) {
+    return 'Đặt câu hỏi về $planet trong lá số của bạn và nhận lời giải đáp từ The Priest.';
   }
 
   @override

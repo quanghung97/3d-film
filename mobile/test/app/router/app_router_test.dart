@@ -23,6 +23,8 @@ import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/astrology/entities/life_map_house_detail.dart';
+import 'package:lifelight/domain/astrology/entities/life_map_planet_detail.dart';
+import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
 import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
 import 'package:lifelight/presentation/nav_chart/cubit/life_map_basic_info_cubit.dart';
 import '../../support/fake_life_map_basic_info_repository.dart';
@@ -136,6 +138,91 @@ void main() {
       await _redirectFor(router, context, Routes.lifeMapHouseDetail),
       Routes.login,
     );
+  });
+
+  testWidgets('planet detail route is nested with basic info and needs auth', (
+    tester,
+  ) async {
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    final context = await _buildContext(tester);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+    authBloc.setState(const AuthState.authenticated(_user));
+    expect(
+      await _redirectFor(router, context, Routes.lifeMapPlanetDetail),
+      isNull,
+    );
+    final basicInfoShell = router.configuration.routes
+        .whereType<ShellRoute>()
+        .expand((route) => route.routes)
+        .whereType<ShellRoute>()
+        .singleWhere(
+          (shell) => shell.routes.whereType<GoRoute>().any(
+            (route) => route.path == Routes.lifeMapHouseDetail,
+          ),
+        );
+    final route = basicInfoShell.routes.whereType<GoRoute>().singleWhere(
+      (route) => route.path == Routes.lifeMapPlanetDetail,
+    );
+    expect(route.builder, isNotNull);
+    authBloc.setState(const AuthState.unauthenticated());
+    expect(
+      await _redirectFor(router, context, Routes.lifeMapPlanetDetail),
+      Routes.login,
+    );
+  });
+
+  testWidgets('planet detail validates its snapshot and asks the Priest', (
+    tester,
+  ) async {
+    await sl.reset();
+    _registerNotificationBadgeCubit();
+    _registerConversationListBloc();
+    final repository = _EmptyConversationRepository();
+    _registerConversationDetailBloc(repository: repository);
+    final basicInfo = FakeLifeMapBasicInfoRepository();
+    sl.registerFactory<LifeMapBasicInfoCubit>(
+      () => LifeMapBasicInfoCubit(basicInfo),
+    );
+    addTearDown(sl.reset);
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(_routerHarness(router, authBloc));
+    authBloc.setState(const AuthState.authenticated(_user));
+    await tester.pumpAndSettle();
+    unawaited(router.push(Routes.lifeMapPlanetDetail));
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, Routes.lifeMapPlanetDetail);
+    expect(find.byKey(ChartKey.planetDetail), findsNothing);
+    expect(basicInfo.planetCalls, isEmpty);
+    expect(tester.takeException(), isNull);
+    router.pop();
+    await tester.pumpAndSettle();
+    unawaited(
+      router.push(
+        Routes.lifeMapPlanetDetail,
+        extra: const LifeMapPlanetDetail(
+          mode: AstrologyMode.western,
+          house: 3,
+          planet: WesternPartnerChartPlanet(planet: AstrologyPlanet.venus),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(ChartKey.planetDetail), findsOneWidget);
+    expect(basicInfo.planetCalls, [AstrologyMode.western]);
+    await tester.ensureVisible(find.byKey(ChartKey.planetAskPriest));
+    await tester.tap(find.byKey(ChartKey.planetAskPriest));
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, Routes.conversationList);
+    expect(find.byKey(ConversationListKey.screen), findsOneWidget);
+    final askContext = tester.element(find.byKey(AppBottomNavKey.tab('ask')));
+    expect(askContext.read<HomePageControllerCubit>().state.page, 2);
+    expect(repository.createdInputs, isEmpty);
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 
   testWidgets('house detail returns to the actual Home Ask tab', (

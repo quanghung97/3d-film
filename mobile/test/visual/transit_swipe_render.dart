@@ -55,7 +55,7 @@ void main() {
           builder: (context, _) => MaterialApp(
             debugShowCheckedModeBanner: false,
             theme: AppTheme.vedic,
-            locale: const Locale('en'),
+            locale: const Locale('vi'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
@@ -78,8 +78,6 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 500));
     });
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail('moon-1')));
-    await tester.pumpAndSettle();
 
     Future<void> capture(String state) async {
       final boundary = tester.renderObject<RenderRepaintBoundary>(
@@ -91,23 +89,30 @@ void main() {
         image.dispose();
         return data;
       });
-      final stamp = DateTime.now()
-          .toIso8601String()
-          .replaceAll(RegExp(r'[-:.]'), '')
-          .substring(0, 15);
+      final now = DateTime.now();
+      String twoDigits(int value) => value.toString().padLeft(2, '0');
+      final stamp =
+          '${now.year}${twoDigits(now.month)}${twoDigits(now.day)}-'
+          '${twoDigits(now.hour)}${twoDigits(now.minute)}${twoDigits(now.second)}';
       File(
-          '../.ui-workspace/transit-detail-swipe/app_screenshots/'
-          'transit-detail--$state--390x844--en--vedic--$stamp.png',
+          '../.ui-workspace/transit-detail-hero/app_screenshots/'
+          'transit-orbit-detail--$state--390x844--vi--vedic--$stamp.png',
         )
         ..parent.createSync(recursive: true)
         ..writeAsBytesSync(bytes!.buffer.asUint8List());
     }
 
+    await capture('orbit-source');
+    await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail('moon-1')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+    await capture('hero-flight');
+    await tester.pumpAndSettle();
     await tester.runAsync(() async {
       await Future<void>.delayed(const Duration(milliseconds: 500));
     });
     await tester.pump();
-    await capture('settled');
+    await capture('detail-settled');
     final gesture = await tester.startGesture(
       tester.getCenter(find.byKey(HomeKey.transitOrbitDetailDate)),
     );
