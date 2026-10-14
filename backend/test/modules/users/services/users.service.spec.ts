@@ -761,14 +761,20 @@ describe('UsersService.updateTimezone', () => {
     em.findOne.mockImplementation(async (entity, where, options) => {
       if (entity === BirthData) return birthData;
       if (entity !== User || where.id !== USER_ID) return null;
-      if (where.deletionState && where.deletionState !== persisted.deletionState) {
+      if (
+        where.deletionState &&
+        where.deletionState !== persisted.deletionState
+      ) {
         return null;
       }
       if (options?.refresh) Object.assign(managed, persisted);
       return managed;
     });
     em.nativeUpdate = jest.fn(async (_entity, where, data) => {
-      if (where.id !== USER_ID || where.deletionState !== persisted.deletionState) {
+      if (
+        where.id !== USER_ID ||
+        where.deletionState !== persisted.deletionState
+      ) {
         return 0;
       }
       // Simulate a concurrent profile write before the timezone-only UPDATE.
@@ -785,16 +791,21 @@ describe('UsersService.updateTimezone', () => {
     const originalSettings = { ...settings };
     const service = await buildService(em);
 
-    const result = await service.updateTimezone(USER_ID, { timezone: 'Asia/Ho_Chi_Minh' });
+    const result = await service.updateTimezone(USER_ID, {
+      timezone: 'Asia/Ho_Chi_Minh',
+    });
 
     expect(em.nativeUpdate).toHaveBeenCalledTimes(1);
     expect(em.nativeUpdate).toHaveBeenCalledWith(
       User,
       { id: USER_ID, deletionState: 'active' },
       {
-        timezone: 'Asia/Ho_Chi_Minh', updatedAt: expect.any(Date),
+        timezone: 'Asia/Ho_Chi_Minh',
+        updatedAt: expect.any(Date),
         notificationNextPlanAt: expect.any(Date),
-        notificationPlanVersion: expect.objectContaining({ sql: 'notification_plan_version + 1' }),
+        notificationPlanVersion: expect.objectContaining({
+          sql: 'notification_plan_version + 1',
+        }),
         notificationPlanLeaseToken: null,
         notificationPlanLeaseUntil: null,
         notificationPlanStartedAt: null,
@@ -820,8 +831,9 @@ describe('UsersService.updateTimezone', () => {
     const { em } = fixture('Asia/Ho_Chi_Minh');
     const service = await buildService(em);
 
-    await expect(service.updateTimezone(USER_ID, { timezone: 'Asia/Ho_Chi_Minh' }))
-      .resolves.toMatchObject({ timezone: 'Asia/Ho_Chi_Minh' });
+    await expect(
+      service.updateTimezone(USER_ID, { timezone: 'Asia/Ho_Chi_Minh' }),
+    ).resolves.toMatchObject({ timezone: 'Asia/Ho_Chi_Minh' });
 
     expect(em.nativeUpdate).not.toHaveBeenCalled();
     expect(em.flush).not.toHaveBeenCalled();
@@ -839,22 +851,27 @@ describe('UsersService.updateTimezone', () => {
     expect(em.flush).not.toHaveBeenCalled();
   });
 
-  it.each(['deletion_pending', 'purging'])('rejects a %s account without writing', async (state) => {
-    const { em } = fixture('UTC', state);
-    const service = await buildService(em);
+  it.each(['deletion_pending', 'purging'])(
+    'rejects a %s account without writing',
+    async (state) => {
+      const { em } = fixture('UTC', state);
+      const service = await buildService(em);
 
-    await expect(service.updateTimezone(USER_ID, { timezone: 'Asia/Ho_Chi_Minh' }))
-      .rejects.toMatchObject({ status: 401 });
-    expect(em.nativeUpdate).not.toHaveBeenCalled();
-    expect(em.flush).not.toHaveBeenCalled();
-  });
+      await expect(
+        service.updateTimezone(USER_ID, { timezone: 'Asia/Ho_Chi_Minh' }),
+      ).rejects.toMatchObject({ status: 401 });
+      expect(em.nativeUpdate).not.toHaveBeenCalled();
+      expect(em.flush).not.toHaveBeenCalled();
+    },
+  );
 
   it('rejects a missing user without writing', async () => {
     const { em } = fixture();
     const service = await buildService(em);
 
-    await expect(service.updateTimezone('missing-user', { timezone: 'UTC' }))
-      .rejects.toMatchObject({ status: 401 });
+    await expect(
+      service.updateTimezone('missing-user', { timezone: 'UTC' }),
+    ).rejects.toMatchObject({ status: 401 });
     expect(em.nativeUpdate).not.toHaveBeenCalled();
   });
 
@@ -866,8 +883,9 @@ describe('UsersService.updateTimezone', () => {
     });
     const service = await buildService(em);
 
-    await expect(service.updateTimezone(USER_ID, { timezone: 'Asia/Ho_Chi_Minh' }))
-      .rejects.toMatchObject({ status: 401 });
+    await expect(
+      service.updateTimezone(USER_ID, { timezone: 'Asia/Ho_Chi_Minh' }),
+    ).rejects.toMatchObject({ status: 401 });
     expect(persisted.timezone).toBe('UTC');
     expect(em.flush).not.toHaveBeenCalled();
   });

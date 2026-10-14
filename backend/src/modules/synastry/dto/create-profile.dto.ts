@@ -11,10 +11,7 @@ import {
   Matches,
   MaxLength,
 } from 'class-validator';
-import {
-  SynastryAstrologyMode,
-  SynastryProfileGender,
-} from '../enums';
+import { SynastryAstrologyMode, SynastryProfileGender } from '../enums';
 
 /**
  * Create a saved partner profile (SYNASTRY_PROFILE). Birth fields are strings in

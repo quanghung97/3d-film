@@ -52,7 +52,9 @@ describe('VedicController — personalized calendar / muhurta', () => {
       expect(await validate(dto)).toEqual([]);
       delete dto.gender;
       expect(await validate(dto)).toEqual(
-        expect.arrayContaining([expect.objectContaining({ property: 'gender' })]),
+        expect.arrayContaining([
+          expect.objectContaining({ property: 'gender' }),
+        ]),
       );
     });
 
@@ -90,7 +92,9 @@ describe('VedicController — personalized calendar / muhurta', () => {
       expect(vedic.checkCusp.mock.calls[0][0]).not.toHaveProperty(
         'sexualOrientation',
       );
-      expect(vedic.checkCusp).toHaveBeenCalledWith(expect.objectContaining(birth));
+      expect(vedic.checkCusp).toHaveBeenCalledWith(
+        expect.objectContaining(birth),
+      );
     });
   });
 

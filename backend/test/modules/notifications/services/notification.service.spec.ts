@@ -178,8 +178,16 @@ describe('NotificationService', () => {
       ]);
       expect(create).toHaveBeenCalledTimes(2);
       expect(dispatch.mock.calls).toEqual([
-        ['notification', { notificationId: 'notif-user-1' }, { lane: 'normal' }],
-        ['notification', { notificationId: 'notif-user-2' }, { lane: 'normal' }],
+        [
+          'notification',
+          { notificationId: 'notif-user-1' },
+          { lane: 'normal' },
+        ],
+        [
+          'notification',
+          { notificationId: 'notif-user-2' },
+          { lane: 'normal' },
+        ],
       ]);
     });
   });

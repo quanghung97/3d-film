@@ -317,7 +317,8 @@ export const DATA_DISPOSITION_REGISTRY: readonly DataDispositionEntry[] = [
     disposition: DataDisposition.DELETE,
     locatedBy: { kind: LocatedByKind.DIRECT_COLUMN, detail: 'user_id' },
     phase: PurgePhase.PROFILE_SETTINGS,
-    notes: 'Owned Core event snapshots; delete before certifying account erasure.',
+    notes:
+      'Owned Core event snapshots; delete before certifying account erasure.',
   },
   {
     table: 'reminder_sends',
@@ -466,9 +467,13 @@ export const DATA_DISPOSITION_REGISTRY: readonly DataDispositionEntry[] = [
   {
     table: 'notification_period_caches',
     disposition: DataDisposition.RETAIN,
-    locatedBy: { kind: LocatedByKind.NOT_APPLICABLE, detail: 'Pure period inputs/results; no account identifiers' },
+    locatedBy: {
+      kind: LocatedByKind.NOT_APPLICABLE,
+      detail: 'Pure period inputs/results; no account identifiers',
+    },
     phase: PurgePhase.NOT_PURGED,
-    notes: 'Shared Core calculations; expires after seven days and is swept independently.',
+    notes:
+      'Shared Core calculations; expires after seven days and is swept independently.',
   },
   {
     table: 'consents',

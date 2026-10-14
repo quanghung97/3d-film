@@ -14,26 +14,40 @@ describe('UsersService timezone with MikroORM identity map (no database)', () =>
 
   beforeAll(async () => {
     orm = await MikroORM.init({
-      entities: [userSchema, birthDataSchema, userOnboardingSchema, consentSchema],
+      entities: [
+        userSchema,
+        birthDataSchema,
+        userOnboardingSchema,
+        consentSchema,
+      ],
       dbName: 'timezone_fixture_no_connection',
       connect: false,
     });
   });
 
   afterEach(() => jest.restoreAllMocks());
-  afterAll(async () => { await orm?.close(); });
+  afterAll(async () => {
+    await orm?.close();
+  });
 
   it('refreshes a native-updated timezone and concurrent profile without flushing either stale entity or birth data', async () => {
     const userId = '11111111-1111-1111-1111-111111111111';
     const em = orm.em.fork();
     const persisted = {
-      id: userId, timezone: 'UTC', language: 'en', name: 'Before',
-      deletionState: 'active', onboardingCompleted: false,
-      conversationMode: 'western', journalAiOptin: false,
+      id: userId,
+      timezone: 'UTC',
+      language: 'en',
+      name: 'Before',
+      deletionState: 'active',
+      onboardingCompleted: false,
+      conversationMode: 'western',
+      journalAiOptin: false,
     };
     const birth = {
       id: '22222222-2222-2222-2222-222222222222',
-      timezone: 'Asia/Tokyo', birthDate: '1990-01-01', birthCity: 'Tokyo',
+      timezone: 'Asia/Tokyo',
+      birthDate: '1990-01-01',
+      birthCity: 'Tokyo',
     };
     const driver = orm.em.getDriver();
     jest.spyOn(driver, 'findOne').mockImplementation(async (entity) => {
@@ -43,20 +57,26 @@ describe('UsersService timezone with MikroORM identity map (no database)', () =>
       return null;
     });
     jest.spyOn(driver, 'find').mockResolvedValue([]);
-    const update = jest.spyOn(driver, 'nativeUpdate').mockImplementation(async (_entity, _where, data) => {
-      persisted.name = 'Concurrent profile';
-      Object.assign(persisted, data);
-      return { affectedRows: 1 };
-    });
+    const update = jest
+      .spyOn(driver, 'nativeUpdate')
+      .mockImplementation(async (_entity, _where, data) => {
+        persisted.name = 'Concurrent profile';
+        Object.assign(persisted, data);
+        return { affectedRows: 1 };
+      });
     const flush = jest.spyOn(em, 'flush');
     const service = new UsersService(em, { isPremium: async () => false }, {});
     const managed = await em.findOne(User, { id: userId });
     expect(managed.timezone).toBe('UTC');
 
-    const snapshot = await service.updateTimezone(userId, { timezone: 'Asia/Ho_Chi_Minh' });
+    const snapshot = await service.updateTimezone(userId, {
+      timezone: 'Asia/Ho_Chi_Minh',
+    });
 
     expect(snapshot).toMatchObject({
-      timezone: 'Asia/Ho_Chi_Minh', birth_timezone: 'Asia/Tokyo', name: 'Concurrent profile',
+      timezone: 'Asia/Ho_Chi_Minh',
+      birth_timezone: 'Asia/Tokyo',
+      name: 'Concurrent profile',
     });
     expect(managed.timezone).toBe('Asia/Ho_Chi_Minh');
     expect(managed.name).toBe('Concurrent profile');
@@ -66,9 +86,12 @@ describe('UsersService timezone with MikroORM identity map (no database)', () =>
       $and: [{ deletedAt: null }, { id: userId, deletionState: 'active' }],
     });
     expect(update.mock.calls[0][2]).toEqual({
-      timezone: 'Asia/Ho_Chi_Minh', updatedAt: expect.any(Date),
+      timezone: 'Asia/Ho_Chi_Minh',
+      updatedAt: expect.any(Date),
       notificationNextPlanAt: expect.any(Date),
-      notificationPlanVersion: expect.objectContaining({ sql: 'notification_plan_version + 1' }),
+      notificationPlanVersion: expect.objectContaining({
+        sql: 'notification_plan_version + 1',
+      }),
       notificationPlanLeaseToken: null,
       notificationPlanLeaseUntil: null,
       notificationPlanStartedAt: null,

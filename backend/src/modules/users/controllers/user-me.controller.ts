@@ -19,7 +19,8 @@ const userMeResponseSchema = {
     message: { type: 'string', example: 'OK' },
     data: {
       type: 'object',
-      description: 'Canonical user snapshot, including profile and onboarding fields.',
+      description:
+        'Canonical user snapshot, including profile and onboarding fields.',
       properties: {
         user_id: { type: 'string', format: 'uuid' },
         timezone: { type: 'string' },
@@ -55,8 +56,14 @@ export class UserMeController {
     description: 'Device timezone synced; canonical user profile returned',
     schema: userMeResponseSchema,
   })
-  @ApiResponse({ status: 400, description: 'VAL-001 — invalid timezone or unknown field' })
-  @ApiResponse({ status: 401, description: 'AUTH-001/AUTH-009 — invalid JWT or inactive account' })
+  @ApiResponse({
+    status: 400,
+    description: 'VAL-001 — invalid timezone or unknown field',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'AUTH-001/AUTH-009 — invalid JWT or inactive account',
+  })
   updateTimezone(
     @CurrentUserId() userId: string,
     @Body() dto: UpdateUserTimezoneDto,

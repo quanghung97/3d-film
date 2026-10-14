@@ -258,11 +258,15 @@ describeDatabase('Notification planning on PostgreSQL', () => {
       Date.now() + 1000,
     );
     expect(bootstrapped.notificationPlanLeaseToken).toBeNull();
-    expect(await sql(`select tgname from pg_trigger
+    expect(
+      await sql(`select tgname from pg_trigger
       where tgrelid in ('users'::regclass, 'birth_data'::regclass)
-      and not tgisinternal`)).toEqual([]);
-    expect(await sql(`select proname from pg_proc
-      where proname in ('invalidate_user_notification_plan', 'invalidate_birth_notification_plan')`)).toEqual([]);
+      and not tgisinternal`),
+    ).toEqual([]);
+    expect(
+      await sql(`select proname from pg_proc
+      where proname in ('invalidate_user_notification_plan', 'invalidate_birth_notification_plan')`),
+    ).toEqual([]);
   }, 120_000);
 
   it('invalidates relevant account changes atomically without treating activity as a source change', async () => {
@@ -295,8 +299,10 @@ describeDatabase('Notification planning on PostgreSQL', () => {
         const source = await tx.findOneOrFail(User, user.id);
         source.timezone = 'Europe/London';
         await tx.flush();
-        expect((await tx.findOneOrFail(User, user.id, { refresh: true })).notificationPlanVersion)
-          .toBe(before.notificationPlanVersion + 1);
+        expect(
+          (await tx.findOneOrFail(User, user.id, { refresh: true }))
+            .notificationPlanVersion,
+        ).toBe(before.notificationPlanVersion + 1);
         throw new Error('rollback source edit');
       }),
     ).rejects.toThrow('rollback source edit');
@@ -305,9 +311,13 @@ describeDatabase('Notification planning on PostgreSQL', () => {
     );
     expect((await fetch(user.id)).timezone).toBe(before.timezone);
     await edit(User, user.id, { deletionState: 'deletion_pending' });
-    expect((await fetch(user.id)).notificationPlanVersion).toBe(before.notificationPlanVersion + 1);
+    expect((await fetch(user.id)).notificationPlanVersion).toBe(
+      before.notificationPlanVersion + 1,
+    );
     await edit(User, user.id, { deletedAt: new Date() });
-    expect((await fetch(user.id)).notificationPlanVersion).toBe(before.notificationPlanVersion + 2);
+    expect((await fetch(user.id)).notificationPlanVersion).toBe(
+      before.notificationPlanVersion + 2,
+    );
   });
 
   it('invalidates chart changes, ownership transfer, soft deletion and removal', async () => {
@@ -316,9 +326,14 @@ describeDatabase('Notification planning on PostgreSQL', () => {
     const birth = await seedBirth(a);
     const audit = (await fetch(a.id)).updatedAt;
     expect((await fetch(a.id)).notificationPlanVersion).toBe(1);
-    await edit(BirthData, birth.id, { timeVerified: true, chartResult: birth.chartResult });
+    await edit(BirthData, birth.id, {
+      timeVerified: true,
+      chartResult: birth.chartResult,
+    });
     expect((await fetch(a.id)).notificationPlanVersion).toBe(1);
-    await edit(BirthData, birth.id, { chartResult: { mode: 'western', changed: true } });
+    await edit(BirthData, birth.id, {
+      chartResult: { mode: 'western', changed: true },
+    });
     expect((await fetch(a.id)).notificationPlanVersion).toBe(2);
     await edit(BirthData, birth.id, { customerId: 'customer-2' });
     await edit(BirthData, birth.id, { deletedAt: new Date() });
@@ -341,13 +356,21 @@ describeDatabase('Notification planning on PostgreSQL', () => {
       notificationPlanLeaseUntil: future,
       notificationPlanStartedAt: new Date(),
     });
-    const service = new UsersService(orm.em.fork(), { isPremium: async () => false }, {});
-    const snapshot = await service.updateTimezone(user.id, { timezone: 'Asia/Ho_Chi_Minh' });
+    const service = new UsersService(
+      orm.em.fork(),
+      { isPremium: async () => false },
+      {},
+    );
+    const snapshot = await service.updateTimezone(user.id, {
+      timezone: 'Asia/Ho_Chi_Minh',
+    });
     expect(snapshot.timezone).toBe('Asia/Ho_Chi_Minh');
     expect(snapshot).not.toHaveProperty('notification_plan_version');
     const changed = await fetch(user.id);
     expect(changed.notificationPlanVersion).toBe(5);
-    expect(changed.notificationNextPlanAt.getTime()).toBeLessThanOrEqual(Date.now() + 1000);
+    expect(changed.notificationNextPlanAt.getTime()).toBeLessThanOrEqual(
+      Date.now() + 1000,
+    );
     expect(changed.notificationPlanLeaseToken).toBeNull();
     expect(changed.notificationPlanLeaseUntil).toBeNull();
     expect(changed.notificationPlanStartedAt).toBeNull();
@@ -382,7 +405,9 @@ describeDatabase('Notification planning on PostgreSQL', () => {
     const em = orm.em.fork();
     const source = await em.findOneOrFail(User, user.id);
     source.timezone = 'Europe/London';
-    const failure = jest.spyOn(em, 'nativeUpdate').mockRejectedValueOnce(new Error('invalidation failed'));
+    const failure = jest
+      .spyOn(em, 'nativeUpdate')
+      .mockRejectedValueOnce(new Error('invalidation failed'));
     await expect(em.flush()).rejects.toThrow('invalidation failed');
     failure.mockRestore();
     const current = await fetch(user.id);
@@ -393,25 +418,37 @@ describeDatabase('Notification planning on PostgreSQL', () => {
   it('rolls back a chart edit and its planning revision together', async () => {
     const user = await seedUser();
     const birth = await seedBirth(user);
-    await expect(orm.em.fork().transactional(async (tx) => {
-      const chart = await tx.findOneOrFail(BirthData, birth.id);
-      chart.chartId = 'rolled-back-chart';
-      await tx.flush();
-      expect((await tx.findOneOrFail(User, user.id)).notificationPlanVersion).toBe(2);
-      throw new Error('rollback chart edit');
-    })).rejects.toThrow('rollback chart edit');
+    await expect(
+      orm.em.fork().transactional(async (tx) => {
+        const chart = await tx.findOneOrFail(BirthData, birth.id);
+        chart.chartId = 'rolled-back-chart';
+        await tx.flush();
+        expect(
+          (await tx.findOneOrFail(User, user.id)).notificationPlanVersion,
+        ).toBe(2);
+        throw new Error('rollback chart edit');
+      }),
+    ).rejects.toThrow('rollback chart edit');
     expect((await fetch(user.id)).notificationPlanVersion).toBe(1);
-    expect((await orm.em.fork().findOneOrFail(BirthData, birth.id)).chartId).toBe('chart-1');
+    expect(
+      (await orm.em.fork().findOneOrFail(BirthData, birth.id)).chartId,
+    ).toBe('chart-1');
   });
 
   it('ignores birth data owned by a profile', async () => {
     const em = orm.em.fork();
-    const chart = em.create(BirthData, { ownerProfileId: randomUUID(), chartId: 'profile-chart' }, { partial: true });
+    const chart = em.create(
+      BirthData,
+      { ownerProfileId: randomUUID(), chartId: 'profile-chart' },
+      { partial: true },
+    );
     await em.persist(chart).flush();
     chart.chartId = 'profile-chart-2';
     await em.flush();
     await em.remove(chart).flush();
-    expect(await em.count(BirthData, { ownerProfileId: chart.ownerProfileId })).toBe(0);
+    expect(
+      await em.count(BirthData, { ownerProfileId: chart.ownerProfileId }),
+    ).toBe(0);
   });
 
   it('queues only due active users in bounded pages and recovers publication failure', async () => {
@@ -554,7 +591,9 @@ describeDatabase('Notification planning on PostgreSQL', () => {
     const old = await seedIntent(await fetch(user.id));
     const planner = {
       planUser: jest.fn(async (snapshot, source, _now, command) => {
-        await edit(BirthData, birth.id, { chartResult: { mode: 'western', changed: true } });
+        await edit(BirthData, birth.id, {
+          chartResult: { mode: 'western', changed: true },
+        });
         return notifications().reconcileScheduled(
           user.id,
           [NotificationType.UPCOMING_EVENT],

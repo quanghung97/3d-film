@@ -81,7 +81,9 @@ describe('Orientation-free HTTP contracts (no database)', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    onboarding.update.mockResolvedValue({ next_required_checkpoint: 'birthDate' });
+    onboarding.update.mockResolvedValue({
+      next_required_checkpoint: 'birthDate',
+    });
     synastry.createProfile.mockResolvedValue(
       SynastryProfileDto.fromEntity({
         ...partner,
@@ -178,11 +180,18 @@ describe('Orientation-free HTTP contracts (no database)', () => {
       synastry.createProfile,
       'sexualOrientation',
     ],
-    ['post', '/api/v1/vedic/check-cusp', probe, vedic.checkCusp, 'sexualOrientation'],
+    [
+      'post',
+      '/api/v1/vedic/check-cusp',
+      probe,
+      vedic.checkCusp,
+      'sexualOrientation',
+    ],
   ])(
     'rejects removed orientation input at %s %s',
     async (method, path, body, handler, field) => {
-      await request(app.getHttpServer())[method](path)
+      await request(app.getHttpServer())
+        [method](path)
         .send({ ...body, [field]: 'other' })
         .expect(400);
       expect(handler).not.toHaveBeenCalled();
@@ -198,7 +207,8 @@ describe('Orientation-free HTTP contracts (no database)', () => {
     async (method, path, body, handler) => {
       const { gender, ...withoutGender } = body;
       for (const invalid of [withoutGender, { ...body, gender: 'unknown' }]) {
-        await request(app.getHttpServer())[method](path)
+        await request(app.getHttpServer())
+          [method](path)
           .send(invalid)
           .expect(400);
       }
@@ -225,7 +235,9 @@ describe('Orientation-free HTTP contracts (no database)', () => {
       ['SynastryProfileDto', 'sexualOrientation'],
       ['CheckCuspDto', 'sexualOrientation'],
     ]) {
-      expect(document.components.schemas[name].properties).not.toHaveProperty(field);
+      expect(document.components.schemas[name].properties).not.toHaveProperty(
+        field,
+      );
     }
   });
 });

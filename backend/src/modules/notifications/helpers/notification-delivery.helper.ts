@@ -3,7 +3,10 @@ import type { User } from '@/modules/users/entities/user.entity';
 /** Both release and delivery check the same immutable snapshot context. */
 export function notificationDeliveryIsStale(
   data: Record<string, unknown> | undefined,
-  user: Pick<User, 'timezone' | 'language' | 'conversationMode' | 'notificationPlanVersion'>,
+  user: Pick<
+    User,
+    'timezone' | 'language' | 'conversationMode' | 'notificationPlanVersion'
+  >,
   chartId?: string,
   now = Date.now(),
 ): boolean {

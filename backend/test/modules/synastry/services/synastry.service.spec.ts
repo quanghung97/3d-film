@@ -418,7 +418,9 @@ describe('SynastryService', () => {
 
       const result = await service.createProfile('u1', dto);
 
-      expect(em.create.mock.calls[0][1]).not.toHaveProperty('sexualOrientation');
+      expect(em.create.mock.calls[0][1]).not.toHaveProperty(
+        'sexualOrientation',
+      );
       expect(result).not.toHaveProperty('sexualOrientation');
       expect(result.gender).toBe('other');
     });

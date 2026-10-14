@@ -7,7 +7,8 @@ import { IsValidTimezone } from '@common/validators';
 export class UpdateUserTimezoneDto {
   @ApiProperty({
     example: 'Asia/Ho_Chi_Minh',
-    description: 'Device IANA timezone identifier; raw signed offsets are not accepted.',
+    description:
+      'Device IANA timezone identifier; raw signed offsets are not accepted.',
     maxLength: 255,
   })
   @IsString({ message: 'VAL-001' })
