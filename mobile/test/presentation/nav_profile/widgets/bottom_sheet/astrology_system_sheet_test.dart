@@ -70,6 +70,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      final westernTitle = find.byKey(NavProfileKey.astrologyWesternTitle);
+      expect(westernTitle, findsOneWidget);
+      expect(tester.widget<Text>(westernTitle).data, 'Sidereal Western');
+
       expect(find.byKey(NavProfileKey.astrologyVedicOverlay), findsOneWidget);
       expect(find.byKey(NavProfileKey.astrologyVedicLock), findsOneWidget);
       expect(

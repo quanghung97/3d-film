@@ -19,7 +19,6 @@ import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_profile/keys/nav_profile_key.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
-import 'package:lifelight/shared/extensions/string_extensions.dart';
 
 class AstrologySystemBottomSheet extends StatelessWidget {
   const AstrologySystemBottomSheet({super.key});
@@ -62,9 +61,7 @@ class AstrologySystemBottomSheet extends StatelessWidget {
           Navigator.of(context).pop();
         },
         onFailure: () {
-          AppToast.error(
-            message: state.error.displayMessageOrGeneric(l10n),
-          );
+          AppToast.error(message: state.error.displayMessageOrGeneric(l10n));
         },
       ),
       child: AuthUserWrapper(
@@ -176,10 +173,10 @@ class _AstrologyModeItem extends StatelessWidget {
             crossAxisAlignment: .start,
             children: [
               Text(
-                mode.name.capitalizeFirstLetter,
+                mode.displayName(l10n),
                 key: mode == AstrologyMode.vedic
                     ? NavProfileKey.astrologyVedicTitle
-                    : null,
+                    : NavProfileKey.astrologyWesternTitle,
                 style: context.textTheme.body.text3.semibold.copyWith(
                   color: context.appColors.text.base.white,
                 ),

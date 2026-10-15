@@ -434,13 +434,13 @@ final List<_AuditEntry> _auditEntries = [
         build: (context) => const AppLifemapCta(title: 'Life map'),
       ),
       _AuditState(
-        label: 'Western',
+        label: 'Sidereal Western',
         note: 'Its illustration deliberately bleeds past the card edge',
         build: (context) =>
             const AppLifemapCta(title: 'Life map', mode: AstrologyMode.western),
       ),
       _AuditState(
-        label: 'Western, with subtitle (rectification)',
+        label: 'Sidereal Western, with subtitle (rectification)',
         build: (context) => const AppLifemapCta(
           title: 'Rectification',
           subtitle: 'Cập nhật giờ sinh',

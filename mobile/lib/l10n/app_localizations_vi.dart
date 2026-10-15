@@ -83,7 +83,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String homeTransitChartHeader(String mode) {
     String _temp0 = intl.Intl.selectLogic(mode, {
       'vedic': 'Lá số Vệ Đà',
-      'other': 'Lá số phương Tây',
+      'other': 'Lá số Sidereal Western',
     });
     return 'Liên kết lá số · $_temp0';
   }
@@ -2582,7 +2582,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get westernDescription =>
-      'Chiêm tinh phương Tây, tập trung vào bản sắc cá nhân, cảm xúc, các mối quan hệ và cách các hành tinh tương tác trong lá số';
+      'Chiêm tinh Sidereal Western, tập trung vào bản sắc cá nhân, cảm xúc, các mối quan hệ và cách các hành tinh tương tác trong lá số';
+
+  @override
+  String get westernSystemName => 'Sidereal Western';
 
   @override
   String get vedicDescription =>

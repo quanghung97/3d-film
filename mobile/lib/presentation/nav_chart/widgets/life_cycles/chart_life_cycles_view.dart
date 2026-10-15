@@ -15,7 +15,7 @@ import 'package:lifelight/presentation/nav_chart/widgets/life_cycles/chart_life_
 import 'package:lifelight/presentation/nav_chart/widgets/life_cycles/chart_life_cycle_timeline.dart';
 import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 
-/// Tabs run from the coarsest tier to the finest; the finest opens first.
+/// Tabs run from the coarsest tier to the finest.
 const _tiers = [
   TransitDashaTier.maha,
   TransitDashaTier.antar,
@@ -32,7 +32,7 @@ class ChartLifeCyclesView extends StatefulWidget {
 }
 
 class _ChartLifeCyclesViewState extends State<ChartLifeCyclesView> {
-  TransitDashaTier _tier = TransitDashaTier.praty;
+  TransitDashaTier _tier = TransitDashaTier.maha;
 
   /// Major whose sub-periods the middle tier lists; null follows the current.
   String? _majorId;

@@ -22,6 +22,9 @@ abstract final class NavProfileKey {
   static const astrologySystemTile = ValueKey<String>(
     'profile.astrologySystemTile',
   );
+  static const astrologySystemSubtitle = ValueKey<String>(
+    'profile.astrologySystemSubtitle',
+  );
   static const astrologySystemSheet = ValueKey<String>(
     'profile.astrologySystemSheet',
   );
@@ -30,6 +33,9 @@ abstract final class NavProfileKey {
   );
   static const astrologyWesternSurface = ValueKey<String>(
     'profile.astrologyWesternSurface',
+  );
+  static const astrologyWesternTitle = ValueKey<String>(
+    'profile.astrologyWesternTitle',
   );
   static const astrologyVedicOption = ValueKey<String>(
     'profile.astrologyVedicOption',

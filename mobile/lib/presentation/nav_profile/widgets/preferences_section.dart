@@ -8,6 +8,7 @@ import 'package:lifelight/common/widgets/setting_card/setting_tile.dart';
 import 'package:lifelight/common/wrapper/auth_user_wrapper.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc_wrapper.dart';
 import 'package:lifelight/core/i18n/app_language_manager.dart';
+import 'package:lifelight/common/display/astrology_mode_display.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/notification/entities/notification_permission_state.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
@@ -16,7 +17,6 @@ import 'package:lifelight/presentation/nav_profile/widgets/notification_permissi
 import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_depth_options.dart';
 import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_voice_options.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_status_cubit.dart';
-import 'package:lifelight/shared/extensions/string_extensions.dart';
 
 class PreferencesSection extends StatelessWidget {
   const PreferencesSection({
@@ -85,7 +85,8 @@ class PreferencesSection extends StatelessWidget {
                   key: NavProfileKey.astrologySystemTile,
                   title: l10n.settingsAstrologySystemTitle,
                   verticalPadding: 16,
-                  subtitle: user.astrologyMode.name.capitalizeFirstLetter,
+                  subtitle: user.astrologyMode.displayName(l10n),
+                  subtitleKey: NavProfileKey.astrologySystemSubtitle,
                   onTap: onAstrologySystemPressed,
                 ),
                 BlocListener<NotificationStatusCubit, NotificationStatusState>(

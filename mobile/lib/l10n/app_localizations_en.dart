@@ -83,7 +83,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String homeTransitChartHeader(String mode) {
     String _temp0 = intl.Intl.selectLogic(mode, {
       'vedic': 'Vedic chart',
-      'other': 'Western chart',
+      'other': 'Sidereal Western chart',
     });
     return 'Chart connection · $_temp0';
   }
@@ -2617,7 +2617,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get westernDescription =>
-      'Western astrology focused on personality, emotions, relationships, and planetary dynamics within the birth chart';
+      'Sidereal Western astrology focused on personality, emotions, relationships, and planetary dynamics within the birth chart';
+
+  @override
+  String get westernSystemName => 'Sidereal Western';
 
   @override
   String get vedicDescription =>

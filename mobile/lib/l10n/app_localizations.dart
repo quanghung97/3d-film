@@ -227,7 +227,7 @@ abstract class AppLocalizations {
   /// Home transit detail structured chart connection: Header
   ///
   /// In en, this message translates to:
-  /// **'Chart connection · {mode, select, vedic {Vedic chart} other {Western chart}}'**
+  /// **'Chart connection · {mode, select, vedic {Vedic chart} other {Sidereal Western chart}}'**
   String homeTransitChartHeader(String mode);
 
   /// Home transit detail structured chart connection: Fact
@@ -3947,8 +3947,14 @@ abstract class AppLocalizations {
   /// No description provided for @westernDescription.
   ///
   /// In en, this message translates to:
-  /// **'Western astrology focused on personality, emotions, relationships, and planetary dynamics within the birth chart'**
+  /// **'Sidereal Western astrology focused on personality, emotions, relationships, and planetary dynamics within the birth chart'**
   String get westernDescription;
+
+  /// No description provided for @westernSystemName.
+  ///
+  /// In en, this message translates to:
+  /// **'Sidereal Western'**
+  String get westernSystemName;
 
   /// No description provided for @vedicDescription.
   ///
