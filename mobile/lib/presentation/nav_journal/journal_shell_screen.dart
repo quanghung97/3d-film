@@ -40,13 +40,17 @@ class JournalShellScreen extends StatelessWidget {
       }
       return const SizedBox.expand(key: NavJournalKey.shellLoading);
     }
-    if (authorized && !concealed) return child;
+    final hidden = !authorized || concealed;
     return Stack(
       fit: StackFit.expand,
       children: [
         ImageFiltered(
+          enabled: hidden,
           imageFilter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-          child: IgnorePointer(child: ExcludeSemantics(child: child)),
+          child: IgnorePointer(
+            ignoring: hidden,
+            child: ExcludeSemantics(excluding: hidden, child: child),
+          ),
         ),
         if (onUnlock case final unlock?)
           Positioned.fill(child: JournalLockedPrompt(onUnlock: unlock)),

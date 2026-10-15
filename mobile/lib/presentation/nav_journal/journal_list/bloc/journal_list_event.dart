@@ -6,7 +6,20 @@ sealed class JournalListEvent with _$JournalListEvent {
   const factory JournalListEvent.started() = JournalListStarted;
 
   /// Reloads the entries, plus the shown month and picked day if any.
-  const factory JournalListEvent.refreshed() = JournalListRefreshed;
+  const factory JournalListEvent.refreshed({int? accessVersion}) =
+      JournalListRefreshed;
+
+  /// Publishes a synchronously revoked/granted Home visit, then refreshes it.
+  const factory JournalListEvent.visitAccessChanged({
+    /// Ignores normalization queued before a newer access transition.
+    required int accessVersion,
+    /// The Calendar's currently displayed month.
+    required DateTime month,
+    /// Whether this grant must reload the displayed journal surfaces.
+    required bool refresh,
+    /// Null shows all entries instead of one selected calendar day.
+    DateTime? selectedDay,
+  }) = JournalListVisitAccessChanged;
 
   /// Near-end scroll on the Chronicle List (`RefreshWrapper.onLoadMore`).
   const factory JournalListEvent.loadMoreRequested() =

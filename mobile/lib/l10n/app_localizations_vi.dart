@@ -1526,6 +1526,27 @@ class AppLocalizationsVi extends AppLocalizations {
       'Nhận những lá thư luận giải được cá nhân hóa từ The Priest về tình yêu, sự nghiệp và mục đích sống.';
 
   @override
+  String get onboardingSlide4Title => 'Tìm giờ sinh thật của bạn';
+
+  @override
+  String get onboardingSlide4Description =>
+      'Trả lời một vài câu hỏi theo trực giác để khám phá giờ sinh phù hợp nhất với câu chuyện cuộc đời bạn.';
+
+  @override
+  String get onboardingSlide5Title => 'Khám phá sự hòa hợp của hai bạn';
+
+  @override
+  String get onboardingSlide5Description =>
+      'Khám phá sức hút, sự đồng điệu cảm xúc và tiềm năng gắn bó lâu dài giữa bạn và một người đặc biệt.';
+
+  @override
+  String get onboardingSlide6Title => 'Chọn thời điểm cùng các vì sao';
+
+  @override
+  String get onboardingSlide6Description =>
+      'Khám phá những thời điểm thuận lợi mỗi ngày cho tình yêu, công việc và những lựa chọn quan trọng.';
+
+  @override
   String get onboardingAstrologyAlignment => 'Kết nối chiêm tinh';
 
   @override

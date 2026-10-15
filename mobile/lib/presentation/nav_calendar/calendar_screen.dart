@@ -33,7 +33,14 @@ import 'package:lifelight/presentation/nav_journal/journal_shell_screen.dart';
 /// holds the journal lease), driven by [CalendarViewCubit]'s sub-tab; this
 /// screen only renders what the gate allows.
 class CalendarScreen extends StatelessWidget {
-  const CalendarScreen({required this.onJournalUnlock, super.key});
+  const CalendarScreen({
+    required this.onJournalUnlock,
+    this.managedJournal = false,
+    super.key,
+  });
+
+  /// Home owns the hosted journal's read lifecycle and single PIN gate.
+  final bool managedJournal;
 
   /// Reopens the PIN popup after it was dismissed without unlocking.
   final VoidCallback onJournalUnlock;
@@ -149,6 +156,7 @@ class CalendarScreen extends StatelessWidget {
                         child: JournalListScreen(
                           month: view.month,
                           selectedDay: view.selectedDay,
+                          managedByHome: managedJournal,
                         ),
                       ),
                     ),

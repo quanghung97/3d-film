@@ -56,12 +56,13 @@ extension JournalListEventPatterns on JournalListEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( JournalListStarted value)?  started,TResult Function( JournalListRefreshed value)?  refreshed,TResult Function( JournalListLoadMoreRequested value)?  loadMoreRequested,TResult Function( JournalListCalendarMonthShown value)?  calendarMonthShown,TResult Function( JournalListCalendarDaySelected value)?  calendarDaySelected,TResult Function( JournalListCalendarDayCleared value)?  calendarDayCleared,TResult Function( JournalListUnlockAcknowledged value)?  unlockAcknowledged,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( JournalListStarted value)?  started,TResult Function( JournalListRefreshed value)?  refreshed,TResult Function( JournalListVisitAccessChanged value)?  visitAccessChanged,TResult Function( JournalListLoadMoreRequested value)?  loadMoreRequested,TResult Function( JournalListCalendarMonthShown value)?  calendarMonthShown,TResult Function( JournalListCalendarDaySelected value)?  calendarDaySelected,TResult Function( JournalListCalendarDayCleared value)?  calendarDayCleared,TResult Function( JournalListUnlockAcknowledged value)?  unlockAcknowledged,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case JournalListStarted() when started != null:
 return started(_that);case JournalListRefreshed() when refreshed != null:
-return refreshed(_that);case JournalListLoadMoreRequested() when loadMoreRequested != null:
+return refreshed(_that);case JournalListVisitAccessChanged() when visitAccessChanged != null:
+return visitAccessChanged(_that);case JournalListLoadMoreRequested() when loadMoreRequested != null:
 return loadMoreRequested(_that);case JournalListCalendarMonthShown() when calendarMonthShown != null:
 return calendarMonthShown(_that);case JournalListCalendarDaySelected() when calendarDaySelected != null:
 return calendarDaySelected(_that);case JournalListCalendarDayCleared() when calendarDayCleared != null:
@@ -84,12 +85,13 @@ return unlockAcknowledged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( JournalListStarted value)  started,required TResult Function( JournalListRefreshed value)  refreshed,required TResult Function( JournalListLoadMoreRequested value)  loadMoreRequested,required TResult Function( JournalListCalendarMonthShown value)  calendarMonthShown,required TResult Function( JournalListCalendarDaySelected value)  calendarDaySelected,required TResult Function( JournalListCalendarDayCleared value)  calendarDayCleared,required TResult Function( JournalListUnlockAcknowledged value)  unlockAcknowledged,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( JournalListStarted value)  started,required TResult Function( JournalListRefreshed value)  refreshed,required TResult Function( JournalListVisitAccessChanged value)  visitAccessChanged,required TResult Function( JournalListLoadMoreRequested value)  loadMoreRequested,required TResult Function( JournalListCalendarMonthShown value)  calendarMonthShown,required TResult Function( JournalListCalendarDaySelected value)  calendarDaySelected,required TResult Function( JournalListCalendarDayCleared value)  calendarDayCleared,required TResult Function( JournalListUnlockAcknowledged value)  unlockAcknowledged,}){
 final _that = this;
 switch (_that) {
 case JournalListStarted():
 return started(_that);case JournalListRefreshed():
-return refreshed(_that);case JournalListLoadMoreRequested():
+return refreshed(_that);case JournalListVisitAccessChanged():
+return visitAccessChanged(_that);case JournalListLoadMoreRequested():
 return loadMoreRequested(_that);case JournalListCalendarMonthShown():
 return calendarMonthShown(_that);case JournalListCalendarDaySelected():
 return calendarDaySelected(_that);case JournalListCalendarDayCleared():
@@ -108,12 +110,13 @@ return unlockAcknowledged(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( JournalListStarted value)?  started,TResult? Function( JournalListRefreshed value)?  refreshed,TResult? Function( JournalListLoadMoreRequested value)?  loadMoreRequested,TResult? Function( JournalListCalendarMonthShown value)?  calendarMonthShown,TResult? Function( JournalListCalendarDaySelected value)?  calendarDaySelected,TResult? Function( JournalListCalendarDayCleared value)?  calendarDayCleared,TResult? Function( JournalListUnlockAcknowledged value)?  unlockAcknowledged,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( JournalListStarted value)?  started,TResult? Function( JournalListRefreshed value)?  refreshed,TResult? Function( JournalListVisitAccessChanged value)?  visitAccessChanged,TResult? Function( JournalListLoadMoreRequested value)?  loadMoreRequested,TResult? Function( JournalListCalendarMonthShown value)?  calendarMonthShown,TResult? Function( JournalListCalendarDaySelected value)?  calendarDaySelected,TResult? Function( JournalListCalendarDayCleared value)?  calendarDayCleared,TResult? Function( JournalListUnlockAcknowledged value)?  unlockAcknowledged,}){
 final _that = this;
 switch (_that) {
 case JournalListStarted() when started != null:
 return started(_that);case JournalListRefreshed() when refreshed != null:
-return refreshed(_that);case JournalListLoadMoreRequested() when loadMoreRequested != null:
+return refreshed(_that);case JournalListVisitAccessChanged() when visitAccessChanged != null:
+return visitAccessChanged(_that);case JournalListLoadMoreRequested() when loadMoreRequested != null:
 return loadMoreRequested(_that);case JournalListCalendarMonthShown() when calendarMonthShown != null:
 return calendarMonthShown(_that);case JournalListCalendarDaySelected() when calendarDaySelected != null:
 return calendarDaySelected(_that);case JournalListCalendarDayCleared() when calendarDayCleared != null:
@@ -135,11 +138,12 @@ return unlockAcknowledged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  refreshed,TResult Function()?  loadMoreRequested,TResult Function( DateTime month)?  calendarMonthShown,TResult Function( DateTime day)?  calendarDaySelected,TResult Function()?  calendarDayCleared,TResult Function()?  unlockAcknowledged,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function( int? accessVersion)?  refreshed,TResult Function( int accessVersion,  DateTime month,  bool refresh,  DateTime? selectedDay)?  visitAccessChanged,TResult Function()?  loadMoreRequested,TResult Function( DateTime month)?  calendarMonthShown,TResult Function( DateTime day)?  calendarDaySelected,TResult Function()?  calendarDayCleared,TResult Function()?  unlockAcknowledged,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case JournalListStarted() when started != null:
 return started();case JournalListRefreshed() when refreshed != null:
-return refreshed();case JournalListLoadMoreRequested() when loadMoreRequested != null:
+return refreshed(_that.accessVersion);case JournalListVisitAccessChanged() when visitAccessChanged != null:
+return visitAccessChanged(_that.accessVersion,_that.month,_that.refresh,_that.selectedDay);case JournalListLoadMoreRequested() when loadMoreRequested != null:
 return loadMoreRequested();case JournalListCalendarMonthShown() when calendarMonthShown != null:
 return calendarMonthShown(_that.month);case JournalListCalendarDaySelected() when calendarDaySelected != null:
 return calendarDaySelected(_that.day);case JournalListCalendarDayCleared() when calendarDayCleared != null:
@@ -162,11 +166,12 @@ return unlockAcknowledged();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  refreshed,required TResult Function()  loadMoreRequested,required TResult Function( DateTime month)  calendarMonthShown,required TResult Function( DateTime day)  calendarDaySelected,required TResult Function()  calendarDayCleared,required TResult Function()  unlockAcknowledged,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function( int? accessVersion)  refreshed,required TResult Function( int accessVersion,  DateTime month,  bool refresh,  DateTime? selectedDay)  visitAccessChanged,required TResult Function()  loadMoreRequested,required TResult Function( DateTime month)  calendarMonthShown,required TResult Function( DateTime day)  calendarDaySelected,required TResult Function()  calendarDayCleared,required TResult Function()  unlockAcknowledged,}) {final _that = this;
 switch (_that) {
 case JournalListStarted():
 return started();case JournalListRefreshed():
-return refreshed();case JournalListLoadMoreRequested():
+return refreshed(_that.accessVersion);case JournalListVisitAccessChanged():
+return visitAccessChanged(_that.accessVersion,_that.month,_that.refresh,_that.selectedDay);case JournalListLoadMoreRequested():
 return loadMoreRequested();case JournalListCalendarMonthShown():
 return calendarMonthShown(_that.month);case JournalListCalendarDaySelected():
 return calendarDaySelected(_that.day);case JournalListCalendarDayCleared():
@@ -185,11 +190,12 @@ return unlockAcknowledged();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  refreshed,TResult? Function()?  loadMoreRequested,TResult? Function( DateTime month)?  calendarMonthShown,TResult? Function( DateTime day)?  calendarDaySelected,TResult? Function()?  calendarDayCleared,TResult? Function()?  unlockAcknowledged,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function( int? accessVersion)?  refreshed,TResult? Function( int accessVersion,  DateTime month,  bool refresh,  DateTime? selectedDay)?  visitAccessChanged,TResult? Function()?  loadMoreRequested,TResult? Function( DateTime month)?  calendarMonthShown,TResult? Function( DateTime day)?  calendarDaySelected,TResult? Function()?  calendarDayCleared,TResult? Function()?  unlockAcknowledged,}) {final _that = this;
 switch (_that) {
 case JournalListStarted() when started != null:
 return started();case JournalListRefreshed() when refreshed != null:
-return refreshed();case JournalListLoadMoreRequested() when loadMoreRequested != null:
+return refreshed(_that.accessVersion);case JournalListVisitAccessChanged() when visitAccessChanged != null:
+return visitAccessChanged(_that.accessVersion,_that.month,_that.refresh,_that.selectedDay);case JournalListLoadMoreRequested() when loadMoreRequested != null:
 return loadMoreRequested();case JournalListCalendarMonthShown() when calendarMonthShown != null:
 return calendarMonthShown(_that.month);case JournalListCalendarDaySelected() when calendarDaySelected != null:
 return calendarDaySelected(_that.day);case JournalListCalendarDayCleared() when calendarDayCleared != null:
@@ -238,33 +244,147 @@ String toString() {
 
 
 class JournalListRefreshed implements JournalListEvent {
-  const JournalListRefreshed();
+  const JournalListRefreshed({this.accessVersion});
   
 
+ final  int? accessVersion;
 
-
+/// Create a copy of JournalListEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$JournalListRefreshedCopyWith<JournalListRefreshed> get copyWith => _$JournalListRefreshedCopyWithImpl<JournalListRefreshed>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is JournalListRefreshed);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is JournalListRefreshed&&(identical(other.accessVersion, accessVersion) || other.accessVersion == accessVersion));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode {
+    return Object.hash(runtimeType,accessVersion);
+}
 
 @override
 String toString() {
-    return 'JournalListEvent.refreshed()';
+    return 'JournalListEvent.refreshed(accessVersion: $accessVersion)';
 }
 
 
 }
 
+/// @nodoc
+abstract mixin class $JournalListRefreshedCopyWith<$Res> implements $JournalListEventCopyWith<$Res> {
+  factory $JournalListRefreshedCopyWith(JournalListRefreshed value, $Res Function(JournalListRefreshed) _then) = _$JournalListRefreshedCopyWithImpl;
+@useResult
+$Res call({
+ int? accessVersion
+});
 
 
+
+
+}
+/// @nodoc
+class _$JournalListRefreshedCopyWithImpl<$Res>
+    implements $JournalListRefreshedCopyWith<$Res> {
+  _$JournalListRefreshedCopyWithImpl(this._self, this._then);
+
+  final JournalListRefreshed _self;
+  final $Res Function(JournalListRefreshed) _then;
+
+/// Create a copy of JournalListEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? accessVersion = freezed,}) {
+  return _then(JournalListRefreshed(
+accessVersion: freezed == accessVersion ? _self.accessVersion : accessVersion // ignore: cast_nullable_to_non_nullable
+as int?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class JournalListVisitAccessChanged implements JournalListEvent {
+  const JournalListVisitAccessChanged({required this.accessVersion, required this.month, required this.refresh, this.selectedDay});
+  
+
+/// Ignores normalization queued before a newer access transition.
+ final  int accessVersion;
+/// The Calendar's currently displayed month.
+ final  DateTime month;
+/// Whether this grant must reload the displayed journal surfaces.
+ final  bool refresh;
+/// Null shows all entries instead of one selected calendar day.
+ final  DateTime? selectedDay;
+
+/// Create a copy of JournalListEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$JournalListVisitAccessChangedCopyWith<JournalListVisitAccessChanged> get copyWith => _$JournalListVisitAccessChangedCopyWithImpl<JournalListVisitAccessChanged>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is JournalListVisitAccessChanged&&(identical(other.accessVersion, accessVersion) || other.accessVersion == accessVersion)&&(identical(other.month, month) || other.month == month)&&(identical(other.refresh, refresh) || other.refresh == refresh)&&(identical(other.selectedDay, selectedDay) || other.selectedDay == selectedDay));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,accessVersion,month,refresh,selectedDay);
+}
+
+@override
+String toString() {
+    return 'JournalListEvent.visitAccessChanged(accessVersion: $accessVersion, month: $month, refresh: $refresh, selectedDay: $selectedDay)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $JournalListVisitAccessChangedCopyWith<$Res> implements $JournalListEventCopyWith<$Res> {
+  factory $JournalListVisitAccessChangedCopyWith(JournalListVisitAccessChanged value, $Res Function(JournalListVisitAccessChanged) _then) = _$JournalListVisitAccessChangedCopyWithImpl;
+@useResult
+$Res call({
+ int accessVersion, DateTime month, bool refresh, DateTime? selectedDay
+});
+
+
+
+
+}
+/// @nodoc
+class _$JournalListVisitAccessChangedCopyWithImpl<$Res>
+    implements $JournalListVisitAccessChangedCopyWith<$Res> {
+  _$JournalListVisitAccessChangedCopyWithImpl(this._self, this._then);
+
+  final JournalListVisitAccessChanged _self;
+  final $Res Function(JournalListVisitAccessChanged) _then;
+
+/// Create a copy of JournalListEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? accessVersion = null,Object? month = null,Object? refresh = null,Object? selectedDay = freezed,}) {
+  return _then(JournalListVisitAccessChanged(
+accessVersion: null == accessVersion ? _self.accessVersion : accessVersion // ignore: cast_nullable_to_non_nullable
+as int,month: null == month ? _self.month : month // ignore: cast_nullable_to_non_nullable
+as DateTime,refresh: null == refresh ? _self.refresh : refresh // ignore: cast_nullable_to_non_nullable
+as bool,selectedDay: freezed == selectedDay ? _self.selectedDay : selectedDay // ignore: cast_nullable_to_non_nullable
+as DateTime?,
+  ));
+}
+
+
+}
 
 /// @nodoc
 

@@ -57,6 +57,21 @@ class _OnboardingCarouselState extends State<OnboardingCarousel> {
       title: l10n.onboardingSlide3Title,
       description: l10n.onboardingSlide3Description,
     ),
+    _CarouselSlideData(
+      artwork: Assets.images.imageOnboardingBirthTime,
+      title: l10n.onboardingSlide4Title,
+      description: l10n.onboardingSlide4Description,
+    ),
+    _CarouselSlideData(
+      artwork: Assets.images.imageOnboardingLetters,
+      title: l10n.onboardingSlide5Title,
+      description: l10n.onboardingSlide5Description,
+    ),
+    _CarouselSlideData(
+      artwork: Assets.images.imageOnboardingLetters,
+      title: l10n.onboardingSlide6Title,
+      description: l10n.onboardingSlide6Description,
+    ),
   ];
 
   void _onPageChanged(int index) {
@@ -87,13 +102,16 @@ class _OnboardingCarouselState extends State<OnboardingCarousel> {
       onPageChanged: _onPageChanged,
       itemBuilder: (context, index) {
         final slide = slides[index];
+        //* Onboarding Carousel Section: Introduce each feature before Profile.
         return _OnboardingCarouselPage(
           slide: slide,
           index: index,
           slideCount: slides.length,
           currentPageListenable: _currentPage,
           skipLabel: l10n.onboardingSkip,
-          continueLabel: l10n.onboardingContinue,
+          continueLabel: index == slides.length - 1
+              ? l10n.onboardingGetStarted
+              : l10n.onboardingContinue,
           onSkip: widget.onComplete,
           onContinue: () => _onContinue(slides.length),
         );

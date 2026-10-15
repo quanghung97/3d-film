@@ -1666,7 +1666,7 @@
   },
   "onboardingGetStarted": "Get Started",
   "@onboardingGetStarted": {
-    "description": "Final slide's CTA, continues to Login"
+    "description": "Final carousel slide CTA, continues to the onboarding profile"
   },
   "onboardingSlide1Title": "Meet The Priest",
   "@onboardingSlide1Title": {
@@ -1691,6 +1691,30 @@
   "onboardingSlide3Description": "Receive personalized readings from The Priest about love, career, and life purpose.",
   "@onboardingSlide3Description": {
     "description": "Onboarding carousel slide 3 description"
+  },
+  "onboardingSlide4Title": "Find Your True Birth Time",
+  "@onboardingSlide4Title": {
+    "description": "Onboarding carousel birth-time discovery slide title"
+  },
+  "onboardingSlide4Description": "Answer a few intuitive questions to uncover the birth time that best aligns with your life story.",
+  "@onboardingSlide4Description": {
+    "description": "Onboarding carousel birth-time discovery slide description"
+  },
+  "onboardingSlide5Title": "See How Your Stars Align",
+  "@onboardingSlide5Title": {
+    "description": "Onboarding carousel relationship compatibility slide title"
+  },
+  "onboardingSlide5Description": "Explore your cosmic chemistry, emotional patterns, and long-term potential with someone special.",
+  "@onboardingSlide5Description": {
+    "description": "Onboarding carousel relationship compatibility slide description"
+  },
+  "onboardingSlide6Title": "Time It With the Stars",
+  "@onboardingSlide6Title": {
+    "description": "Onboarding carousel favorable daily timing slide title"
+  },
+  "onboardingSlide6Description": "Discover the most favorable moments each day for love, work, and the choices that matter.",
+  "@onboardingSlide6Description": {
+    "description": "Onboarding carousel favorable daily timing slide description"
   },
   "onboardingAstrologyAlignment": "Astrology Alignment",
   "onboardingStepOneOfEight": "Step {step} of {total}",

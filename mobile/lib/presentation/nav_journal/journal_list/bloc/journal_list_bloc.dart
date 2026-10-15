@@ -26,9 +26,85 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
     on<JournalListCalendarDaySelected>(_onCalendarDaySelected);
     on<JournalListCalendarDayCleared>(_onCalendarDayCleared);
     on<JournalListUnlockAcknowledged>(_onUnlockAcknowledged);
+    on<JournalListVisitAccessChanged>(_onVisitAccessChanged);
   }
 
   final IJournalRepository _repository;
+
+  int? _visit;
+  bool _canRead = true;
+  var _accessVersion = 0;
+
+  /// Home revokes reads synchronously before clearing the lease. Cached content
+  /// survives concealment, but work from the abandoned visit cannot land.
+  void setVisitAccess({
+    required int visit,
+    required bool authorized,
+    required DateTime month,
+    DateTime? selectedDay,
+    bool refresh = true,
+  }) {
+    if (_visit == visit && _canRead == authorized) return;
+    _visit = visit;
+    _canRead = authorized;
+    _accessVersion++;
+    _listVersion++;
+    _calendarVersion++;
+    _dayVersion++;
+    _relockedSurface = null;
+    add(
+      JournalListEvent.visitAccessChanged(
+        accessVersion: _accessVersion,
+        month: month,
+        selectedDay: selectedDay,
+        refresh:
+            authorized &&
+            (refresh ||
+                state.status.isInitial ||
+                state.status.isLoading ||
+                state.calendarStatus.isInitial ||
+                state.calendarStatus.isLoading ||
+                (selectedDay != null &&
+                    (state.dayEntriesStatus.isInitial ||
+                        state.dayEntriesStatus.isLoading))),
+      ),
+    );
+  }
+
+  Future<void> _onVisitAccessChanged(
+    JournalListVisitAccessChanged event,
+    Emitter<JournalListState> emit,
+  ) async {
+    if (event.accessVersion != _accessVersion) return;
+    final month = _monthOnly(event.month);
+    final monthChanged = state.month != month;
+    final dayChanged = state.selectedDay != event.selectedDay;
+    emit(
+      state.copyWith(
+        month: month,
+        selectedDay: event.selectedDay,
+        status: state.status.isLoading ? AppBlocStatus.initial : state.status,
+        calendarDays: monthChanged ? const [] : state.calendarDays,
+        calendarStatus: monthChanged || state.calendarStatus.isLoading
+            ? AppBlocStatus.initial
+            : state.calendarStatus,
+        calendarError: monthChanged ? null : state.calendarError,
+        dayEntries: dayChanged ? const [] : state.dayEntries,
+        dayEntriesStatus: dayChanged || state.dayEntriesStatus.isLoading
+            ? AppBlocStatus.initial
+            : state.dayEntriesStatus,
+        dayEntriesError: dayChanged ? null : state.dayEntriesError,
+        isLoadingMore: false,
+        unlockRequired: false,
+      ),
+    );
+    if (event.refresh) {
+      await _onRefreshed(
+        JournalListRefreshed(accessVersion: event.accessVersion),
+        emit,
+      );
+    }
+  }
 
   var _listVersion = 0;
   var _calendarVersion = 0;
@@ -53,9 +129,27 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
     JournalListRefreshed event,
     Emitter<JournalListState> emit,
   ) async {
+    if (!_canRead ||
+        (event.accessVersion != null &&
+            event.accessVersion != _accessVersion)) {
+      return;
+    }
+    final accessVersion = _accessVersion;
     await _loadFirstPage(emit);
-    if (!state.calendarStatus.isInitial) {
+    if (!_canRead ||
+        accessVersion != _accessVersion ||
+        emit.isDone ||
+        state.unlockRequired) {
+      return;
+    }
+    if (_visit != null || !state.calendarStatus.isInitial) {
       await _loadCalendarMonth(emit, state.month);
+    }
+    if (!_canRead ||
+        accessVersion != _accessVersion ||
+        emit.isDone ||
+        state.unlockRequired) {
+      return;
     }
     final selectedDay = state.selectedDay;
     if (selectedDay != null) {
@@ -67,7 +161,10 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
     JournalListLoadMoreRequested event,
     Emitter<JournalListState> emit,
   ) async {
-    if (state.status.isLoading || state.isLoadingMore || !state.hasNextPage) {
+    if (!_canRead ||
+        state.status.isLoading ||
+        state.isLoadingMore ||
+        !state.hasNextPage) {
       return;
     }
 
@@ -109,6 +206,7 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
     JournalListCalendarMonthShown event,
     Emitter<JournalListState> emit,
   ) async {
+    if (!_canRead) return;
     final newMonth = _monthOnly(event.month);
     if (newMonth == state.month &&
         (state.calendarStatus.isSuccess || state.calendarStatus.isLoading)) {
@@ -129,6 +227,7 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
     JournalListCalendarDaySelected event,
     Emitter<JournalListState> emit,
   ) async {
+    if (!_canRead) return;
     final day = DateTime(event.day.year, event.day.month, event.day.day);
     emit(state.copyWith(selectedDay: day));
     await _loadDayEntries(emit, day);
@@ -151,7 +250,7 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
   }
 
   Future<void> _loadFirstPage(Emitter<JournalListState> emit) async {
-    if (state.status.isLoading) return;
+    if (!_canRead || state.status.isLoading) return;
 
     final requestVersion = ++_listVersion;
     emit(state.copyWith(status: AppBlocStatus.loading, error: null));
@@ -196,6 +295,7 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
     Emitter<JournalListState> emit,
     DateTime month,
   ) async {
+    if (!_canRead) return;
     final requestVersion = ++_calendarVersion;
     emit(state.copyWith(calendarStatus: AppBlocStatus.loading));
 
@@ -236,6 +336,7 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
     Emitter<JournalListState> emit,
     DateTime day,
   ) async {
+    if (!_canRead) return;
     final requestVersion = ++_dayVersion;
     emit(state.copyWith(dayEntriesStatus: AppBlocStatus.loading));
 

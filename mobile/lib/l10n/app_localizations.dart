@@ -2047,7 +2047,7 @@ abstract class AppLocalizations {
   /// **'Next'**
   String get onboardingNext;
 
-  /// Final slide's CTA, continues to Login
+  /// Final carousel slide CTA, continues to the onboarding profile
   ///
   /// In en, this message translates to:
   /// **'Get Started'**
@@ -2088,6 +2088,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Receive personalized readings from The Priest about love, career, and life purpose.'**
   String get onboardingSlide3Description;
+
+  /// Onboarding carousel birth-time discovery slide title
+  ///
+  /// In en, this message translates to:
+  /// **'Find Your True Birth Time'**
+  String get onboardingSlide4Title;
+
+  /// Onboarding carousel birth-time discovery slide description
+  ///
+  /// In en, this message translates to:
+  /// **'Answer a few intuitive questions to uncover the birth time that best aligns with your life story.'**
+  String get onboardingSlide4Description;
+
+  /// Onboarding carousel relationship compatibility slide title
+  ///
+  /// In en, this message translates to:
+  /// **'See How Your Stars Align'**
+  String get onboardingSlide5Title;
+
+  /// Onboarding carousel relationship compatibility slide description
+  ///
+  /// In en, this message translates to:
+  /// **'Explore your cosmic chemistry, emotional patterns, and long-term potential with someone special.'**
+  String get onboardingSlide5Description;
+
+  /// Onboarding carousel favorable daily timing slide title
+  ///
+  /// In en, this message translates to:
+  /// **'Time It With the Stars'**
+  String get onboardingSlide6Title;
+
+  /// Onboarding carousel favorable daily timing slide description
+  ///
+  /// In en, this message translates to:
+  /// **'Discover the most favorable moments each day for love, work, and the choices that matter.'**
+  String get onboardingSlide6Description;
 
   /// No description provided for @onboardingAstrologyAlignment.
   ///

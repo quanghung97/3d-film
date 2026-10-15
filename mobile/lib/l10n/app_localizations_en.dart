@@ -1567,6 +1567,27 @@ class AppLocalizationsEn extends AppLocalizations {
       'Receive personalized readings from The Priest about love, career, and life purpose.';
 
   @override
+  String get onboardingSlide4Title => 'Find Your True Birth Time';
+
+  @override
+  String get onboardingSlide4Description =>
+      'Answer a few intuitive questions to uncover the birth time that best aligns with your life story.';
+
+  @override
+  String get onboardingSlide5Title => 'See How Your Stars Align';
+
+  @override
+  String get onboardingSlide5Description =>
+      'Explore your cosmic chemistry, emotional patterns, and long-term potential with someone special.';
+
+  @override
+  String get onboardingSlide6Title => 'Time It With the Stars';
+
+  @override
+  String get onboardingSlide6Description =>
+      'Discover the most favorable moments each day for love, work, and the choices that matter.';
+
+  @override
   String get onboardingAstrologyAlignment => 'Astrology Alignment';
 
   @override

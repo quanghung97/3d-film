@@ -27,7 +27,15 @@ import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 /// It is only built once the PIN gate has let the visit in (see
 /// `JournalShellScreen`), so nothing here reads the journal before that.
 class JournalListScreen extends StatefulWidget {
-  const JournalListScreen({required this.month, this.selectedDay, super.key});
+  const JournalListScreen({
+    required this.month,
+    this.selectedDay,
+    this.managedByHome = false,
+    super.key,
+  });
+
+  /// Home owns reads and reauthentication for its persistent Journal visit.
+  final bool managedByHome;
 
   /// First of the month the Calendar shows.
   final DateTime month;
@@ -45,6 +53,7 @@ class _JournalListScreenState extends State<JournalListScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.managedByHome) return;
     _bloc
       ..add(const JournalListEvent.started())
       ..add(JournalListEvent.calendarMonthShown(widget.month));
@@ -54,6 +63,7 @@ class _JournalListScreenState extends State<JournalListScreen> {
   @override
   void didUpdateWidget(covariant JournalListScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.managedByHome) return;
     if (widget.month != oldWidget.month) {
       _bloc.add(JournalListEvent.calendarMonthShown(widget.month));
     }
@@ -94,7 +104,9 @@ class _JournalListScreenState extends State<JournalListScreen> {
   Widget build(BuildContext context) {
     return BlocListener<JournalListBloc, JournalListState>(
       listenWhen: (previous, current) =>
-          !previous.unlockRequired && current.unlockRequired,
+          !widget.managedByHome &&
+          !previous.unlockRequired &&
+          current.unlockRequired,
       listener: (context, state) => _handleUnlockRequired(),
       child: KeyedSubtree(
         key: NavJournalKey.listScreen,

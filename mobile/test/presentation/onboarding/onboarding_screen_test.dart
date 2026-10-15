@@ -74,7 +74,7 @@ void main() {
       tester
           .widget<Text>(find.byKey(OnboardingKey.carouselDescription(0)))
           .data,
-      'Your personal astrologer, available anytime through sacred handwritten letters. Ask about destiny, love, or purpose.',
+      'Your personal astrologer, available through thoughtful, personalized letters. Ask about love, career, purpose, or whatever is on your mind.',
     );
     expect(find.byKey(OnboardingKey.carouselSkipButton), findsOneWidget);
     expect(
@@ -92,7 +92,30 @@ void main() {
     await tester.pumpWidget(_harness());
     await tester.pumpAndSettle();
 
-    for (var index = 0; index < 3; index++) {
+    const titles = [
+      'Meet The Priest',
+      'Discover Your Destiny',
+      'Personalized Letters',
+      'Find Your True Birth Time',
+      'See How Your Stars Align',
+      'Time It With the Stars',
+    ];
+    for (var index = 0; index < titles.length; index++) {
+      expect(find.byKey(OnboardingKey.carousel), findsOneWidget);
+      expect(find.byKey(OnboardingKey.nameField), findsNothing);
+      expect(
+        tester
+            .widget<Text>(find.byKey(OnboardingKey.carouselTitle(index)))
+            .data,
+        titles[index],
+      );
+      expect(find.byKey(OnboardingKey.carouselArtwork(index)), findsOneWidget);
+      expect(
+        tester
+            .widget<InkWell>(find.byKey(OnboardingKey.carouselContinueButton))
+            .onTap,
+        isNotNull,
+      );
       await tester.tap(find.byKey(OnboardingKey.carouselContinueButton));
       await tester.pumpAndSettle();
     }
@@ -299,11 +322,39 @@ void main() {
     await tester.pumpWidget(_harness(authBloc: authBloc));
     await tester.pumpAndSettle();
 
+    expect(find.byKey(OnboardingKey.carousel), findsOneWidget);
+    expect(find.byKey(OnboardingKey.pageView), findsNothing);
+
+    await _skipCarousel(tester);
+
     expect(find.byKey(OnboardingKey.pageView), findsOneWidget);
     expect(find.byKey(OnboardingKey.profileCard), findsOneWidget);
     expect(logoutRepository.logoutCalls, 0);
     expect(authBloc.state, isA<AuthOnboardingRequired>());
   });
+
+  testWidgets(
+    'shows the carousel when an account without a Profile logs in again',
+    (tester) async {
+      final authBloc = _TestAuthBloc(
+        initialState: const AuthState.onboardingRequired(
+          UserEntity(
+            id: 'returning-user',
+            isNewUser: false,
+            hasCompletedOnboarding: false,
+            language: 'en',
+          ),
+        ),
+      );
+      addTearDown(authBloc.close);
+
+      await tester.pumpWidget(_harness(authBloc: authBloc));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(OnboardingKey.carousel), findsOneWidget);
+      expect(find.byKey(OnboardingKey.pageView), findsNothing);
+    },
+  );
 
   testWidgets('name and any gender enable Continue without orientation', (
     tester,

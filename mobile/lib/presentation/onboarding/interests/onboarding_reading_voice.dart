@@ -25,6 +25,12 @@ class OnboardingReadingVoiceStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final voices = [
+      reading_voice.ReadingVoiceEnum.beginnerFriendly,
+      ...reading_voice.ReadingVoiceEnum.values.where(
+        (voice) => voice != reading_voice.ReadingVoiceEnum.beginnerFriendly,
+      ),
+    ];
 
     return Column(
       children: [
@@ -38,10 +44,10 @@ class OnboardingReadingVoiceStep extends StatelessWidget {
           child: ListView.separated(
             key: OnboardingKey.readingVoiceScrollView,
             padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 20.h),
-            itemCount: reading_voice.ReadingVoiceEnum.values.length,
+            itemCount: voices.length,
             separatorBuilder: (_, _) => SizedBox(height: 16.h),
             itemBuilder: (context, index) {
-              final voice = reading_voice.ReadingVoiceEnum.values[index];
+              final voice = voices[index];
               return OnboardingReadingVoiceCard(
                 key: OnboardingKey.readingVoiceOption(voice.name),
                 titleKey: OnboardingKey.readingVoiceTitle(voice.name),

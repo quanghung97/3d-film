@@ -84,7 +84,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         skipBirthTimePicker: skipBirthTimePicker,
       ),
     );
-    _showCarousel = ValueNotifier(!_shouldLogout && _initialUser == null);
+    _showCarousel = ValueNotifier(
+      !_shouldLogout &&
+          (_initialUser == null ||
+              _initialUser.computedNextRequiredCheckpoint ==
+                  OnboardingCheckpoint.profile),
+    );
 
     if (_shouldLogout) {
       // The app reset this unfinished session; the user did not ask to sign

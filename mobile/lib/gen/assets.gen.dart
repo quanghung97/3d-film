@@ -326,6 +326,10 @@ class $AssetsImagesGen {
   AssetGenImage get imageLifemapStarburst =>
       const AssetGenImage('assets/images/image_lifemap_starburst.png');
 
+  /// File path: assets/images/image_onboarding_birth_time.webp
+  AssetGenImage get imageOnboardingBirthTime =>
+      const AssetGenImage('assets/images/image_onboarding_birth_time.webp');
+
   /// File path: assets/images/image_onboarding_destiny.webp
   AssetGenImage get imageOnboardingDestiny =>
       const AssetGenImage('assets/images/image_onboarding_destiny.webp');
@@ -468,6 +472,7 @@ class $AssetsImagesGen {
     imageJournalPaperSheet,
     imageLifemapLotus,
     imageLifemapStarburst,
+    imageOnboardingBirthTime,
     imageOnboardingDestiny,
     imageOnboardingLetters,
     imageOnboardingPriest,

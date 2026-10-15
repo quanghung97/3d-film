@@ -128,6 +128,53 @@ void main() {
     expect(find.byKey(NavJournalKey.listScreen), findsNothing);
   });
 
+  testWidgets('concealing and reopening keeps the loaded list mounted', (
+    tester,
+  ) async {
+    final authorized = ValueNotifier(false);
+    final loaded = ValueNotifier(false);
+    final repository = _FakeJournalRepository();
+    addTearDown(authorized.dispose);
+    addTearDown(loaded.dispose);
+    await tester.pumpWidget(
+      _harness(
+        ListenableBuilder(
+          listenable: Listenable.merge([authorized, loaded]),
+          builder: (context, _) => JournalShellScreen(
+            authorized: authorized.value,
+            concealed: !authorized.value,
+            hasLoaded: loaded.value,
+            child: JournalListScreen(month: _month),
+          ),
+        ),
+        repository: repository,
+      ),
+    );
+    await tester.pump();
+    expect(repository.getEntriesCalls, 0);
+
+    loaded.value = true;
+    authorized.value = true;
+    await tester.pump();
+    await tester.pump();
+    expect(repository.getEntriesCalls, 1);
+
+    authorized.value = false;
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(NavJournalKey.listScreen), findsOneWidget);
+    expect(
+      repository.getEntriesCalls,
+      1,
+      reason: 'concealment must not remount and re-read the list',
+    );
+
+    authorized.value = true;
+    await tester.pump();
+    await tester.pump();
+    expect(repository.getEntriesCalls, 1);
+  });
+
   testWidgets('authorized but concealed withholds the content', (tester) async {
     await tester.pumpWidget(
       _harness(
@@ -149,23 +196,27 @@ void main() {
   });
 }
 
-Widget _harness(Widget child) => ScreenUtilPlusInit(
-  designSize: const Size(390, 844),
-  builder: (context, _) => MaterialApp(
-    theme: AppTheme.western,
-    locale: const Locale('en'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    // Production provides this on the Home shell, above the tab bodies, so
-    // the list can read it as soon as the shell decides to build it.
-    home: BlocProvider<JournalListBloc>(
-      create: (_) => JournalListBloc(_FakeJournalRepository()),
-      child: Scaffold(body: child),
-    ),
-  ),
-);
+Widget _harness(Widget child, {IJournalRepository? repository}) =>
+    ScreenUtilPlusInit(
+      designSize: const Size(390, 844),
+      builder: (context, _) => MaterialApp(
+        theme: AppTheme.western,
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        // Production provides this on the Home shell, above the tab bodies, so
+        // the list can read it as soon as the shell decides to build it.
+        home: BlocProvider<JournalListBloc>(
+          create: (_) =>
+              JournalListBloc(repository ?? _FakeJournalRepository()),
+          child: Scaffold(body: child),
+        ),
+      ),
+    );
 
 final class _FakeJournalRepository implements IJournalRepository {
+  int getEntriesCalls = 0;
+
   @override
   void clearLease() {}
 
@@ -184,15 +235,18 @@ final class _FakeJournalRepository implements IJournalRepository {
     int page = 1,
     int limit = IJournalRepository.defaultPageSize,
     String? day,
-  }) async => const JournalEntryPage(
-    entries: [],
-    page: 1,
-    limit: 20,
-    total: 0,
-    totalPages: 0,
-    hasNextPage: false,
-    hasPrevPage: false,
-  );
+  }) async {
+    getEntriesCalls++;
+    return const JournalEntryPage(
+      entries: [],
+      page: 1,
+      limit: 20,
+      total: 0,
+      totalPages: 0,
+      hasNextPage: false,
+      hasPrevPage: false,
+    );
+  }
 
   @override
   Future<List<JournalCalendarDay>> getCalendarMonth(String month) async => [];

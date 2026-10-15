@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
@@ -31,6 +33,265 @@ const _relockError = AppFailure(AppFailureReason.journalUnlockRequired);
 const _pinRequiredError = AppFailure(AppFailureReason.journalPinRequired);
 
 void main() {
+  group('JournalListBloc — visit access', () {
+    test('a concealed visit ignores protected read events', () async {
+      final repo = _FakeJournalRepository();
+      final bloc = JournalListBloc(repo);
+      addTearDown(bloc.close);
+      bloc.setVisitAccess(
+        visit: 1,
+        authorized: false,
+        month: DateTime(2026, 9),
+      );
+
+      bloc
+        ..add(const JournalListEvent.started())
+        ..add(const JournalListEvent.refreshed())
+        ..add(JournalListEvent.calendarMonthShown(DateTime(2026, 9)))
+        ..add(JournalListEvent.calendarDaySelected(DateTime(2026, 9, 12)));
+      await Future<void>.delayed(Duration.zero);
+
+      expect(repo.getEntriesCalls, 0);
+      expect(repo.calendarMonthCalls, isEmpty);
+      expect(repo.dayEntriesCalls, 0);
+    });
+
+    for (final failOldRead in [false, true]) {
+      test(
+        'a new visit replaces a pending read (old failure: $failOldRead)',
+        () async {
+          final repo = _FakeJournalRepository();
+          final pending = Completer<JournalEntryPage>();
+          repo.nextEntriesRead = pending;
+          final bloc = JournalListBloc(repo);
+          addTearDown(bloc.close);
+          bloc.setVisitAccess(
+            visit: 1,
+            authorized: true,
+            month: DateTime(2026, 9),
+          );
+          await Future<void>.delayed(Duration.zero);
+          expect(repo.getEntriesCalls, 1);
+
+          bloc.setVisitAccess(
+            visit: 2,
+            authorized: false,
+            month: DateTime(2026, 9),
+          );
+          repo.entriesPage1 = JournalEntryPage(
+            entries: [_entry('current')],
+            page: 1,
+            limit: 20,
+            total: 1,
+            totalPages: 1,
+            hasNextPage: false,
+            hasPrevPage: false,
+          );
+          bloc.setVisitAccess(
+            visit: 3,
+            authorized: true,
+            month: DateTime(2026, 9),
+            selectedDay: DateTime(2026, 9, 12),
+          );
+          await Future<void>.delayed(Duration.zero);
+          expect(repo.getEntriesCalls, 2);
+          expect(bloc.state.entries.single.id, 'current');
+          final monthReads = repo.calendarMonthCalls.length;
+          final dayReads = repo.dayEntriesCalls;
+
+          if (failOldRead) {
+            pending.completeError(_relockError);
+          } else {
+            pending.complete(
+              const JournalEntryPage(
+                entries: [],
+                page: 1,
+                limit: 20,
+                total: 0,
+                totalPages: 0,
+                hasNextPage: false,
+                hasPrevPage: false,
+              ),
+            );
+          }
+          await Future<void>.delayed(Duration.zero);
+
+          expect(bloc.state.entries.single.id, 'current');
+          expect(bloc.state.unlockRequired, isFalse);
+          expect(repo.calendarMonthCalls.length, monthReads);
+          expect(repo.dayEntriesCalls, dayReads);
+          expect(bloc.state.selectedDay, DateTime(2026, 9, 12));
+        },
+      );
+    }
+
+    test(
+      'abandoned month and day failures cannot request another PIN',
+      () async {
+        final repo = _FakeJournalRepository();
+        final monthRead = Completer<List<JournalCalendarDay>>();
+        final dayRead = Completer<JournalEntryPage>();
+        repo.nextCalendarRead = monthRead;
+        final bloc = JournalListBloc(repo);
+        addTearDown(bloc.close);
+        bloc.setVisitAccess(
+          visit: 1,
+          authorized: true,
+          month: DateTime(2026, 9),
+        );
+        await Future<void>.delayed(Duration.zero);
+        repo.nextDayRead = dayRead;
+        bloc.add(JournalListEvent.calendarDaySelected(DateTime(2026, 9, 12)));
+        await Future<void>.delayed(Duration.zero);
+
+        bloc.setVisitAccess(
+          visit: 2,
+          authorized: false,
+          month: DateTime(2026, 9),
+        );
+        bloc.setVisitAccess(
+          visit: 3,
+          authorized: true,
+          month: DateTime(2026, 10),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.month, DateTime(2026, 10));
+        expect(bloc.state.calendarStatus.isSuccess, isTrue);
+        expect(bloc.state.selectedDay, isNull);
+
+        monthRead.completeError(_relockError);
+        dayRead.completeError(_relockError);
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.unlockRequired, isFalse);
+        expect(bloc.state.calendarStatus.isSuccess, isTrue);
+        expect(bloc.state.selectedDay, isNull);
+      },
+    );
+
+    test(
+      'queued activation from an abandoned visit cannot refresh a new one',
+      () async {
+        final repo = _FakeJournalRepository();
+        final bloc = JournalListBloc(repo);
+        addTearDown(bloc.close);
+        bloc.setVisitAccess(
+          visit: 1,
+          authorized: true,
+          month: DateTime(2026, 9),
+        );
+        bloc.setVisitAccess(
+          visit: 2,
+          authorized: false,
+          month: DateTime(2026, 9),
+        );
+        bloc.setVisitAccess(
+          visit: 3,
+          authorized: true,
+          month: DateTime(2026, 10),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(repo.getEntriesCalls, 1);
+        expect(repo.calendarMonthCalls, ['2026-10']);
+      },
+    );
+
+    test('resume retries a read interrupted by concealment', () async {
+      final repo = _FakeJournalRepository();
+      final pending = Completer<JournalEntryPage>();
+      repo.nextEntriesRead = pending;
+      final bloc = JournalListBloc(repo);
+      addTearDown(bloc.close);
+      bloc.setVisitAccess(visit: 1, authorized: true, month: DateTime(2026, 9));
+      await Future<void>.delayed(Duration.zero);
+      bloc.setVisitAccess(
+        visit: 1,
+        authorized: false,
+        month: DateTime(2026, 9),
+      );
+      await Future<void>.delayed(Duration.zero);
+      bloc.setVisitAccess(
+        visit: 2,
+        authorized: true,
+        month: DateTime(2026, 9),
+        refresh: false,
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(repo.getEntriesCalls, 2);
+      expect(bloc.state.status.isSuccess, isTrue);
+      pending.completeError(_relockError);
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.unlockRequired, isFalse);
+    });
+
+    test(
+      'a changed day never reuses another day cache while refreshing',
+      () async {
+        final repo = _FakeJournalRepository(
+          dayEntries: {
+            '2026-09-12': [_entry('old-day')],
+          },
+        );
+        final bloc = JournalListBloc(repo);
+        addTearDown(bloc.close);
+        bloc.setVisitAccess(
+          visit: 1,
+          authorized: true,
+          month: DateTime(2026, 9),
+          selectedDay: DateTime(2026, 9, 12),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.dayEntries.single.id, 'old-day');
+        bloc.setVisitAccess(
+          visit: 2,
+          authorized: false,
+          month: DateTime(2026, 9),
+          selectedDay: DateTime(2026, 9, 12),
+        );
+        await Future<void>.delayed(Duration.zero);
+        final pending = Completer<JournalEntryPage>();
+        repo.nextEntriesRead = pending;
+        bloc.setVisitAccess(
+          visit: 3,
+          authorized: true,
+          month: DateTime(2026, 9),
+          selectedDay: DateTime(2026, 9, 13),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.selectedDay, DateTime(2026, 9, 13));
+        expect(bloc.state.dayEntries, isEmpty);
+        expect(bloc.state.dayEntriesStatus.isInitial, isTrue);
+        pending.complete(
+          const JournalEntryPage(
+            entries: [],
+            page: 1,
+            limit: 20,
+            total: 0,
+            totalPages: 0,
+            hasNextPage: false,
+            hasPrevPage: false,
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+      },
+    );
+
+    test('repeated activation does not duplicate reads', () async {
+      final repo = _FakeJournalRepository();
+      final bloc = JournalListBloc(repo);
+      addTearDown(bloc.close);
+      for (var time = 0; time < 2; time++) {
+        bloc.setVisitAccess(
+          visit: 1,
+          authorized: true,
+          month: DateTime(2026, 9),
+        );
+        await Future<void>.delayed(Duration.zero);
+      }
+      expect(repo.getEntriesCalls, 1);
+      expect(repo.calendarMonthCalls, ['2026-09']);
+    });
+  });
+
   group('JournalListBloc — Chronicle List', () {
     test('started loads the first page', () async {
       final repo = _FakeJournalRepository(
@@ -346,7 +607,10 @@ final class _FakeJournalRepository implements IJournalRepository {
     this.dayEntries = const {},
   });
 
-  final JournalEntryPage? entriesPage1;
+  JournalEntryPage? entriesPage1;
+  Completer<JournalEntryPage>? nextEntriesRead;
+  Completer<JournalEntryPage>? nextDayRead;
+  Completer<List<JournalCalendarDay>>? nextCalendarRead;
   final JournalEntryPage? entriesPage2;
   final AppFailure? entriesError;
 
@@ -369,9 +633,17 @@ final class _FakeJournalRepository implements IJournalRepository {
   }) async {
     if (day != null) {
       dayEntriesCalls++;
+      if (nextDayRead case final pending?) {
+        nextDayRead = null;
+        return pending.future;
+      }
       if (dayEntriesError != null) throw dayEntriesError!;
     } else {
       getEntriesCalls++;
+      if (nextEntriesRead case final pending?) {
+        nextEntriesRead = null;
+        return pending.future;
+      }
       if (entriesError != null) throw entriesError!;
     }
     if (day != null) {
@@ -404,6 +676,10 @@ final class _FakeJournalRepository implements IJournalRepository {
   @override
   Future<List<JournalCalendarDay>> getCalendarMonth(String month) async {
     calendarMonthCalls.add(month);
+    if (nextCalendarRead case final pending?) {
+      nextCalendarRead = null;
+      return pending.future;
+    }
     if (calendarError != null) throw calendarError!;
     return calendarDays;
   }

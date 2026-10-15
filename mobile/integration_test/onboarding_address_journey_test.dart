@@ -341,6 +341,41 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      // A login without a submitted Profile starts at the intro carousel.
+      expect(find.byKey(OnboardingKey.carousel), findsOneWidget);
+      expect(find.byKey(OnboardingKey.nameField), findsNothing);
+      const carouselTitles = [
+        'Meet The Priest',
+        'Discover Your Destiny',
+        'Personalized Letters',
+        'Find Your True Birth Time',
+        'See How Your Stars Align',
+        'Time It With the Stars',
+      ];
+      for (var index = 0; index < carouselTitles.length; index++) {
+        expect(find.byKey(OnboardingKey.nameField), findsNothing);
+        expect(
+          tester
+              .widget<Text>(find.byKey(OnboardingKey.carouselTitle(index)))
+              .data,
+          carouselTitles[index],
+        );
+        if (const bool.fromEnvironment('CAPTURE_ONBOARDING_CAROUSEL_UI')) {
+          final timestamp = DateTime.now()
+              .toUtc()
+              .toIso8601String()
+              .substring(0, 19)
+              .replaceAll('-', '')
+              .replaceAll(':', '')
+              .replaceAll('T', '-');
+          await binding.takeScreenshot(
+            'onboarding-carousel--after-slide-${index + 1}--iphone-14-pro-max--en--western--$timestamp',
+          );
+        }
+        await tester.tap(find.byKey(OnboardingKey.carouselContinueButton));
+        await tester.pumpAndSettle();
+      }
+      expect(find.byKey(OnboardingKey.carousel), findsNothing);
       expect(find.byKey(OnboardingKey.nameField), findsOneWidget);
 
       await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');

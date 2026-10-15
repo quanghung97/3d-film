@@ -29,6 +29,7 @@ import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/cubit/journal_tab_cubit.dart';
 import 'package:lifelight/presentation/nav_journal/journal_pin/journal_pin_screen.dart';
+import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
@@ -168,6 +169,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
     _pageController = PageController(
       initialPage: context.read<HomePageControllerCubit>().state.page,
     );
+    _setJournalReadAccess(authorized: false);
 
     if (_onJournal) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -286,18 +288,31 @@ class _HomeScreenViewState extends State<_HomeScreenView>
     }
   }
 
+  void _setJournalReadAccess({required bool authorized, bool refresh = true}) {
+    final view = _calendarView.state;
+    context.read<JournalListBloc>().setVisitAccess(
+      visit: _journalTab.state.visit,
+      authorized: authorized,
+      month: view.month,
+      selectedDay: view.selectedDay,
+      refresh: refresh,
+    );
+  }
+
   void _concealJournal() {
     _journalKeepalive?.cancel();
     _journalEntryPending = false;
     _journalTab.left();
+    _setJournalReadAccess(authorized: false);
     unawaited(_journal.lock());
     if (_pinOpen) Navigator.of(context, rootNavigator: true).pop(false);
   }
 
   void _enterJournal() {
     _journalEntryPending = true;
-    _journal.clearLease();
     final visit = _journalTab.entered();
+    _setJournalReadAccess(authorized: false);
+    _journal.clearLease();
     if (_pinOpen) return;
     unawaited(_requestJournalPin(visit));
   }
@@ -326,6 +341,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
         return;
       }
       _journalTab.unlocked(attempt);
+      _setJournalReadAccess(authorized: true);
       _startJournalKeepalive(attempt);
     } finally {
       _pinOpen = false;
@@ -359,6 +375,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
         return;
       }
       _journalTab.unlocked(attempt);
+      _setJournalReadAccess(authorized: true, refresh: false);
       _startJournalKeepalive(attempt);
     } else {
       _enterJournal();
@@ -417,6 +434,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
       // authorization open in the background.
       _journalKeepalive?.cancel();
       _journalTab.concealed();
+      _setJournalReadAccess(authorized: false);
     }
   }
 
@@ -496,19 +514,61 @@ class _HomeScreenViewState extends State<_HomeScreenView>
               );
             }
           },
-          child: BlocListener<CalendarViewCubit, CalendarViewState>(
-            // Switching Calendar sub-tabs moves in and out of the journal without
-            // a page change, so it runs the same gate a page change would.
-            listenWhen: (previous, current) => previous.tab != current.tab,
-            listener: (context, state) {
-              final page = context.read<HomePageControllerCubit>().state.page;
-              if (page != AppBottomNavDestination.calendar.index) return;
-              if (state.tab == CalendarTab.journal) {
-                _enterJournal();
-              } else {
-                _concealJournal();
-              }
-            },
+          child: MultiBlocListener(
+            listeners: [
+              BlocListener<JournalListBloc, JournalListState>(
+                listenWhen: (previous, current) =>
+                    !previous.unlockRequired && current.unlockRequired,
+                listener: (context, _) {
+                  if (_onJournal &&
+                      _journalTab.state.authorized &&
+                      !_backgrounded &&
+                      !_pinOpen) {
+                    _enterJournal();
+                  }
+                },
+              ),
+              BlocListener<CalendarViewCubit, CalendarViewState>(
+                listenWhen: (previous, current) =>
+                    previous.month != current.month ||
+                    previous.selectedDay != current.selectedDay,
+                listener: (context, view) {
+                  if (!_onJournal ||
+                      !_journalTab.state.authorized ||
+                      _backgrounded) {
+                    return;
+                  }
+                  final list = context.read<JournalListBloc>();
+                  if (list.state.month != view.month) {
+                    list.add(JournalListEvent.calendarMonthShown(view.month));
+                  }
+                  if (list.state.selectedDay != view.selectedDay) {
+                    final day = view.selectedDay;
+                    list.add(
+                      day == null
+                          ? const JournalListEvent.calendarDayCleared()
+                          : JournalListEvent.calendarDaySelected(day),
+                    );
+                  }
+                },
+              ),
+              BlocListener<CalendarViewCubit, CalendarViewState>(
+                // A sub-tab switch runs the same gate as a page change.
+                listenWhen: (previous, current) => previous.tab != current.tab,
+                listener: (context, state) {
+                  final page = context
+                      .read<HomePageControllerCubit>()
+                      .state
+                      .page;
+                  if (page != AppBottomNavDestination.calendar.index) return;
+                  if (state.tab == CalendarTab.journal) {
+                    _enterJournal();
+                  } else {
+                    _concealJournal();
+                  }
+                },
+              ),
+            ],
             child: BlocListener<AuthBloc, AuthState>(
               listenWhen: (previous, current) {
                 final previousUser = previous.user;
@@ -544,7 +604,10 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                       key: HomeKey.tabBody(
                         AppBottomNavDestination.calendar.name,
                       ),
-                      child: CalendarScreen(onJournalUnlock: _enterJournal),
+                      child: CalendarScreen(
+                        onJournalUnlock: _enterJournal,
+                        managedJournal: true,
+                      ),
                     ),
                     KeyedSubtree(
                       key: HomeKey.tabBody(AppBottomNavDestination.ask.name),
