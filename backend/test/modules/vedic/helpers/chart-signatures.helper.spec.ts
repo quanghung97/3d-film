@@ -42,6 +42,8 @@ describe('localizeChartSignatures', () => {
         expect(projected).toHaveLength(cards.length);
         projected.forEach((card, index) => {
           expect(card.insight).toBe(cards[index].content[language].insight);
+          expect(card.insight.length).toBeLessThanOrEqual(1000);
+          expect(card.insight).toMatch(/^> [^\n]+\n\n/);
           expect(card.insight).toContain('\n\n');
           expect(card.insight).toMatch(/\*\*[^*\n]+\*\*/);
           expect(card.question).toBe(cards[index].content[language].question);

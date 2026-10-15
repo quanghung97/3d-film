@@ -133,15 +133,17 @@ placement outside house 1 or a computed special influence to maintain two.
 If all selected aspects converge on house 1, the second topic uses an influencing
 planet's actual external placement, with truthful evidence for that source house.
 Questions use everyday first-person language about the same factors within
-500 characters. Insights explain resident energies, sign expression, actual
-signed influences and mansion/pada meanings beside their first use, with labels
+500 characters, separate from the insight budget. New/refreshed insights are
+at most 1,000 characters per language, including Markdown and line breaks.
+They prioritize sign expression, the main ruler, actual special influences and
+ascendant mansion/pada meanings, explaining included terms beside their use, with labels
 appropriate to Vedic/Western and EN/VI. Lifelight preserves all selection, copy, kinds and evidence verbatim.
 
-`insight` is Markdown: blank lines separate the lead, resident/sign context,
-mansion/pada, influences and controllers. It uses selective bold emphasis and
-bullet lists when several influences/controllers appear. Preserve these strings
+`insight` is Markdown: its first sentence starts with `> `; blank lines separate
+complete short paragraphs, with selective bold emphasis. Core omits secondary
+prose to fit the limit, keeping complete evidence. Preserve these strings
 and render Markdown at the display boundary. `question` stays plain text for chat.
-Existing plain-text snapshots remain readable; explicit sync obtains the current
+Existing snapshots can exceed the new cap and remain readable; explicit sync obtains the current
 format through Core's same-ID refresh endpoint.
 
 Core generates both languages when computing the chart and retains signatures

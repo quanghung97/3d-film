@@ -30,7 +30,7 @@ export interface PartnerChartSignature {
     }>;
     mansion?: { index: number; name: string; pada: number; padaSign: string };
   };
-  /** Insight is Markdown; question is plain chat text (at most 500 characters). */
+  /** Insight: Markdown ≤1,000 characters with `> ` lead; question: plain text ≤500. */
   content: Record<'en' | 'vi', { insight: string; question: string }>;
 }
 
@@ -39,7 +39,7 @@ export interface LocalizedChartSignature extends Omit<
   PartnerChartSignature,
   'content'
 > {
-  /** Core Markdown, preserved verbatim for rendering. */
+  /** Core Markdown ≤1,000 characters including markup, preserved verbatim. */
   insight: string;
   /** Plain chat text, preserved verbatim. */
   question: string;
