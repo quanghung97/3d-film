@@ -7,7 +7,10 @@ import { EntityManager } from '@mikro-orm/postgresql';
 import { LockMode } from '@mikro-orm/core';
 import { AppException } from '@common/exceptions';
 
-import { VedicRestClient } from '../../vedic/services/vedic-rest-client.service';
+import {
+  VedicRestClient,
+  VedicRestError,
+} from '../../vedic/services/vedic-rest-client.service';
 import { BirthData } from '../entities/birth-data.entity';
 import type {
   BootstrapBirthInput,
@@ -128,51 +131,23 @@ export class CustomerChartResolverService {
       BirthData,
       { ownerUserId: userId },
       {
-        fields: [
-          'customerId',
-          'chartId',
-          'birthDate',
-          'birthTime',
-          'birthCity',
-          'timezone',
-          'latitude',
-          'longitude',
-        ],
+        fields: ['customerId', 'chartId'],
       },
     );
     if (!birthData?.customerId || !birthData.chartId) {
       throw new AppException('RES-001', 404);
     }
     const { customerId, chartId } = birthData;
-    let chart = await this.vedic.getChart(chartId);
-
-    // An explicit sync upgrades legacy charts through Core's creation flow.
-    if (!chart.result.signatures?.length) {
-      if (
-        !birthData.birthDate ||
-        !birthData.birthTime ||
-        !birthData.birthCity ||
-        !birthData.timezone ||
-        birthData.latitude == null ||
-        birthData.longitude == null
-      ) {
-        throw new AppException('VAL-001', 400);
-      }
-      chart = await this.vedic.createChart({
-        customerId,
-        date: birthData.birthDate,
-        time: birthData.birthTime,
-        place: birthData.birthCity,
-        latitude: birthData.latitude,
-        longitude: birthData.longitude,
-        timezone: birthData.timezone,
-        gender: chart.result.birthInfo.gender,
-        sexualOrientation: chart.result.birthInfo.sexualOrientation,
-        mode: chart.result.mode,
+    const chart = await this.vedic
+      .refreshChartSignatures(chartId)
+      .catch((error: unknown) => {
+        if (error instanceof VedicRestError) {
+          throw new AppException('AI-001', 503);
+        }
+        throw error;
       });
-    }
     const count = chart.result.signatures?.length ?? 0;
-    if (count < 2 || count > 5) {
+    if (chart.id !== chartId || count < 2 || count > 5) {
       throw new AppException('AI-001', 503);
     }
 

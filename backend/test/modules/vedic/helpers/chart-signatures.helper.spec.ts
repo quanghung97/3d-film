@@ -1,4 +1,6 @@
 // @ts-nocheck
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { localizeChartSignatures } from '@/modules/vedic/helpers/chart-signatures.helper';
 
 const signature = {
@@ -23,6 +25,36 @@ const signature = {
 };
 
 describe('localizeChartSignatures', () => {
+  const fixture = JSON.parse(
+    readFileSync(
+      resolve(process.cwd(), 'test/fixtures/core-chart-signatures.json'),
+      'utf8',
+    ),
+  );
+
+  it.each(['vedic', 'western'])(
+    'preserves complete Core-generated %s meanings and questions for both languages',
+    (mode) => {
+      const cards = fixture.signaturesByMode[mode];
+      const original = structuredClone(cards);
+      for (const language of ['en', 'vi']) {
+        const projected = localizeChartSignatures(cards, language);
+        expect(projected).toHaveLength(cards.length);
+        projected.forEach((card, index) => {
+          expect(card.insight).toBe(cards[index].content[language].insight);
+          expect(card.insight).toContain('\n\n');
+          expect(card.insight).toMatch(/\*\*[^*\n]+\*\*/);
+          expect(card.question).toBe(cards[index].content[language].question);
+          expect(card.question).not.toMatch(/\*\*|\n/);
+          expect(card.question.length).toBeLessThanOrEqual(500);
+          expect(card.evidence).toEqual(cards[index].evidence);
+          expect(card).not.toHaveProperty('content');
+        });
+      }
+      expect(cards).toEqual(original);
+    },
+  );
+
   it.each(['en', 'vi'])(
     'passes through Core insight and question verbatim for %s',
     (language) => {

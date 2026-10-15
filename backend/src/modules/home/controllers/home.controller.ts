@@ -164,10 +164,6 @@ export class HomeController {
     type: LifeMapChartResponseDto,
     description: 'The saved complete chart and localized signatures',
   })
-  @ApiResponse({
-    status: 400,
-    description: 'VAL-001 — incomplete birth data for legacy chart recreation',
-  })
   @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
   @ApiResponse({ status: 404, description: 'RES-001 — no bootstrapped chart' })
   @ApiResponse({

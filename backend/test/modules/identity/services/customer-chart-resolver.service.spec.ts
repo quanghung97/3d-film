@@ -10,7 +10,10 @@ import {
   assertExactlyOneOwner,
 } from '@/modules/identity/services/customer-chart-resolver.service';
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
-import { VedicRestClient } from '@/modules/vedic/services/vedic-rest-client.service';
+import {
+  VedicRestClient,
+  VedicRestError,
+} from '@/modules/vedic/services/vedic-rest-client.service';
 
 describe('CustomerChartResolverService', () => {
   let service: CustomerChartResolverService;
@@ -22,6 +25,7 @@ describe('CustomerChartResolverService', () => {
   let createChart: jest.Mock;
   let customerExists: jest.Mock;
   let getChart: jest.Mock;
+  let refreshChartSignatures: jest.Mock;
   let transactional: jest.Mock;
 
   beforeEach(async () => {
@@ -33,6 +37,7 @@ describe('CustomerChartResolverService', () => {
     createChart = jest.fn();
     customerExists = jest.fn();
     getChart = jest.fn();
+    refreshChartSignatures = jest.fn();
     transactional = jest.fn((callback) => callback({ findOne, flush }));
 
     const moduleRef = await Test.createTestingModule({
@@ -49,6 +54,7 @@ describe('CustomerChartResolverService', () => {
             createChart,
             customerExists,
             getChart,
+            refreshChartSignatures,
           },
         },
       ],
@@ -249,7 +255,7 @@ describe('CustomerChartResolverService', () => {
         timeVerified: true,
       };
       findOne.mockResolvedValue(birthData);
-      getChart.mockResolvedValue({ id: 'chart-1', result });
+      refreshChartSignatures.mockResolvedValue({ id: 'chart-1', result });
     });
 
     it('stores the complete bilingual Core snapshot atomically and preserves the existing chart id', async () => {
@@ -258,7 +264,7 @@ describe('CustomerChartResolverService', () => {
         chartId: 'chart-1',
         chartResult: result,
       });
-      expect(getChart).toHaveBeenCalledWith('chart-1');
+      expect(refreshChartSignatures).toHaveBeenCalledWith('chart-1');
       expect(createChart).not.toHaveBeenCalled();
       expect(transactional).toHaveBeenCalledTimes(1);
       expect(birthData.chartResult).toEqual(result);
@@ -271,36 +277,31 @@ describe('CustomerChartResolverService', () => {
       ).toBe(true);
     });
 
-    it.each([undefined, []])(
-      'recreates a legacy chart missing signatures (%s) using canonical stored birth data',
-      async (signatures) => {
-        getChart.mockResolvedValue({
-          id: 'chart-1',
-          result: { ...result, signatures },
-        });
-        createChart.mockResolvedValue({ id: 'chart-new', result });
-        await expect(service.syncChart('u1')).resolves.toEqual({
-          customerId: 'cust-1',
-          chartId: 'chart-new',
-          chartResult: result,
-        });
-        expect(createChart).toHaveBeenCalledWith({
-          customerId: 'cust-1',
-          date: '1990-01-01',
-          time: '10:00:00',
-          place: 'Hanoi',
-          latitude: 21.0278,
-          longitude: 105.8342,
-          timezone: 'Asia/Ho_Chi_Minh',
-          gender: 'female',
-          sexualOrientation: 'heterosexual',
-          mode: 'western',
-        });
-        expect(birthData.chartId).toBe('chart-new');
-        expect(birthData.chartResult).toEqual(result);
-        expect(birthData.birthTime).toBe('10:00:00');
-      },
-    );
+    it('refreshes old nonempty signatures rather than reading their saved wording', async () => {
+      const fresh = structuredClone(result);
+      fresh.signatures[0].content.vi.insight = 'Nội dung hiện tại từ Core.';
+      refreshChartSignatures.mockResolvedValue({
+        id: 'chart-1',
+        result: fresh,
+      });
+      await service.syncChart('u1');
+      expect(birthData.chartResult).toEqual(fresh);
+      expect(getChart).not.toHaveBeenCalled();
+      expect(createChart).not.toHaveBeenCalled();
+      expect(birthData.chartId).toBe('chart-1');
+    });
+
+    it('uses saved Core chart facts to refresh legacy cards even when local birth fields are incomplete', async () => {
+      birthData.chartResult = { signatures: [] };
+      birthData.latitude = undefined;
+      birthData.birthTime = null;
+      await expect(service.syncChart('u1')).resolves.toMatchObject({
+        chartId: 'chart-1',
+        chartResult: result,
+      });
+      expect(createChart).not.toHaveBeenCalled();
+      expect(birthData.chartId).toBe('chart-1');
+    });
 
     it.each([null, { ownerUserId: 'u1' }])(
       'does not create a chart for an unbootstrapped user',
@@ -309,7 +310,7 @@ describe('CustomerChartResolverService', () => {
         await expect(service.syncChart('u1')).rejects.toBeInstanceOf(
           AppException,
         );
-        expect(getChart).not.toHaveBeenCalled();
+        expect(refreshChartSignatures).not.toHaveBeenCalled();
         expect(createChart).not.toHaveBeenCalled();
         expect(flush).not.toHaveBeenCalled();
       },
@@ -317,36 +318,44 @@ describe('CustomerChartResolverService', () => {
 
     it('keeps the previous snapshot when Core cannot be reached', async () => {
       const failure = new Error('Core unavailable');
-      getChart.mockRejectedValue(failure);
+      refreshChartSignatures.mockRejectedValue(failure);
       await expect(service.syncChart('u1')).rejects.toBe(failure);
       expect(birthData.chartResult).toEqual({ old: true });
       expect(transactional).not.toHaveBeenCalled();
       expect(flush).not.toHaveBeenCalled();
     });
 
-    it('keeps the previous snapshot if legacy chart creation fails', async () => {
-      getChart.mockResolvedValue({
-        id: 'chart-1',
-        result: { ...result, signatures: undefined },
-      });
-      const failure = new Error('Core chart creation failed');
-      createChart.mockRejectedValue(failure);
+    it('keeps the previous snapshot if Core does not support explicit refresh', async () => {
+      const failure = new Error('Core refresh route unavailable');
+      refreshChartSignatures.mockRejectedValue(failure);
       await expect(service.syncChart('u1')).rejects.toBe(failure);
       expect(birthData.chartResult).toEqual({ old: true });
       expect(birthData.chartId).toBe('chart-1');
+      expect(createChart).not.toHaveBeenCalled();
       expect(flush).not.toHaveBeenCalled();
     });
 
-    it('rejects an incomplete birth record before recreating a legacy chart', async () => {
-      birthData.latitude = undefined;
-      getChart.mockResolvedValue({
-        id: 'chart-1',
-        result: { ...result, signatures: undefined },
-      });
+    it.each([404, 503, 504])(
+      'maps Core refresh failure %s to an engine error without replacing the snapshot',
+      async (status) => {
+        refreshChartSignatures.mockRejectedValue(
+          new VedicRestError('Core refresh unavailable', status),
+        );
+        const failure = await service.syncChart('u1').catch((error) => error);
+        expect(failure).toBeInstanceOf(AppException);
+        expect(failure).toMatchObject(new AppException('AI-001', 503));
+        expect(birthData.chartResult).toEqual({ old: true });
+        expect(transactional).not.toHaveBeenCalled();
+        expect(flush).not.toHaveBeenCalled();
+      },
+    );
+
+    it('rejects a refresh response for a different chart id', async () => {
+      refreshChartSignatures.mockResolvedValue({ id: 'other-chart', result });
       await expect(service.syncChart('u1')).rejects.toBeInstanceOf(
         AppException,
       );
-      expect(createChart).not.toHaveBeenCalled();
+      expect(birthData.chartId).toBe('chart-1');
       expect(flush).not.toHaveBeenCalled();
     });
 
@@ -357,8 +366,10 @@ describe('CustomerChartResolverService', () => {
           ...result,
           signatures: Array.from({ length: count }, () => signature),
         };
-        getChart.mockResolvedValue({ id: 'chart-1', result: malformed });
-        createChart.mockResolvedValue({ id: 'chart-new', result: malformed });
+        refreshChartSignatures.mockResolvedValue({
+          id: 'chart-1',
+          result: malformed,
+        });
         await expect(service.syncChart('u1')).rejects.toBeInstanceOf(
           AppException,
         );

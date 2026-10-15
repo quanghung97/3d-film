@@ -88,6 +88,7 @@ explicitly returns list/summary data — treat them as absent unless present.
 | `POST` | `/partner/charts` | `CreateChartDto` (below) | Computes **and persists** a chart. `201` / `400` if `customerId` missing / `404` if `customerId` not found or not owned by this key. |
 | `GET` | `/partner/charts?customerId=` | `customerId` (required query param) | List charts for that customer. `200` / `404`. |
 | `GET` | `/partner/charts/:id` | — | `200` / `404`. |
+| `POST` | `/partner/charts/:id/signatures/refresh` | — | Recompose and persist signatures from the saved chart facts, preserving ID/mode and the partner-safe result. `200` / `404` if missing or not owned by this key. |
 
 `CreateChartDto` fields:
 
@@ -131,8 +132,17 @@ identity survives, a `house_influence` card uses an actual identity-controller
 placement outside house 1 or a computed special influence to maintain two.
 If all selected aspects converge on house 1, the second topic uses an influencing
 planet's actual external placement, with truthful evidence for that source house.
-Questions quote the lead and first distinct influence sentence within 500
-characters. Lifelight preserves all selection, copy, kinds and evidence verbatim.
+Questions use everyday first-person language about the same factors within
+500 characters. Insights explain resident energies, sign expression, actual
+signed influences and mansion/pada meanings beside their first use, with labels
+appropriate to Vedic/Western and EN/VI. Lifelight preserves all selection, copy, kinds and evidence verbatim.
+
+`insight` is Markdown: blank lines separate the lead, resident/sign context,
+mansion/pada, influences and controllers. It uses selective bold emphasis and
+bullet lists when several influences/controllers appear. Preserve these strings
+and render Markdown at the display boundary. `question` stays plain text for chat.
+Existing plain-text snapshots remain readable; explicit sync obtains the current
+format through Core's same-ID refresh endpoint.
 
 Core generates both languages when computing the chart and retains signatures
 in partner output and saved results. Lifelight stores the complete result in
@@ -149,18 +159,23 @@ and explicit sync replace it atomically. It selects Core's copy verbatim for the
 | `POST /home/lifemap/chart/sync` | JWT-protected, no body or client chart ID required; HTTP 200 returns the saved `{ chartResult, signatures }` after refreshing Core's snapshot. |
 
 Legacy results without `signatures` yield `[]` on ordinary reads. Explicit sync
-uses `GET /partner/charts/:id` with the user's saved chart ID. When Core's saved
-result has no signatures, Lifelight requests a new chart through the existing
-`POST /partner/charts`, using the canonical stored birth input and the saved
-chart's mode/gender. This legacy upgrade saves the new chart ID and complete
-result together; current charts keep their existing ID. No bulk backfill runs.
+uses `POST /partner/charts/:id/signatures/refresh` with the user's saved chart
+ID and an empty body. Core verifies ownership, regenerates from saved natal
+facts, persists only the signature field and returns HTTP 200 with the same
+partner-safe chart envelope. It refreshes old nonempty wording as well as absent
+cards, preserving the ID, mode, birth data and placements. There is no
+recreation, astronomical recalculation or bulk backfill. Deploy Core's additive
+refresh route before the updated Lifelight client.
 
 Core calls finish before the database lock is acquired. A transaction then locks
 the user's birth row and checks that its chart/customer references still match;
 changed references return `409 / RES-002` without overwriting a newer chart.
-Missing references return `404 / RES-001`; incomplete legacy birth input returns
-`400 / VAL-001`. Upstream errors or a result outside the 2–5-signature contract
-preserve the previous snapshot (`503 / AI-001` for unsupported signature output).
+Missing references return `404 / RES-001`. Core REST failures, including an
+unavailable refresh endpoint, return `503 / AI-001`. A mismatched response ID
+or result outside the 2–5-signature contract also returns `503 / AI-001`. All
+these failures preserve the prior local snapshot; complete local birth fields
+are not required to refresh an existing Core chart.
+
 Future backend features can reuse `BirthData.chartResult.signatures` directly;
 there is no second signature column or locale-specific stored duplicate.
 

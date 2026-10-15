@@ -91,6 +91,14 @@ export class VedicRestClient {
     );
   }
 
+  /** Recompose Core's saved signatures while preserving chart ID and mode. */
+  async refreshChartSignatures(chartId: string): Promise<CreateChartResult> {
+    return this.post<CreateChartResult>(
+      `/partner/charts/${encodeURIComponent(chartId)}/signatures/refresh`,
+      {},
+    );
+  }
+
   /** Compute tier-3 periods on demand using an Antardasha from a saved chart. */
   async computePratyantardasha(
     dto: ComputePratyantardashaInput,

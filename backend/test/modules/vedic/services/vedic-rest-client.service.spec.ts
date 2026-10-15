@@ -130,6 +130,45 @@ describe('VedicRestClient', () => {
     );
   });
 
+  it.each(['vedic', 'western'])(
+    'refreshes %s signatures through the scoped POST route and preserves bilingual text',
+    async (mode) => {
+      const chart = {
+        id: 'chart/old',
+        result: {
+          mode,
+          signatures: [
+            {
+              content: {
+                en: {
+                  insight: 'Sun (will and vitality).',
+                  question: 'How can I express this?',
+                },
+                vi: {
+                  insight: 'Mặt Trời (ý chí và sức sống).',
+                  question: 'Tôi có thể thể hiện điều này ra sao?',
+                },
+              },
+            },
+          ],
+        },
+      };
+      global.fetch.mockResolvedValue({ ok: true, json: async () => chart });
+      await expect(
+        service.refreshChartSignatures('chart/old'),
+      ).resolves.toEqual(chart);
+      expect(global.fetch).toHaveBeenCalledWith(
+        'http://localhost:3000/api/v1/partner/charts/chart%2Fold/signatures/refresh',
+        expect.objectContaining({
+          method: 'POST',
+          headers: expect.objectContaining({
+            Authorization: 'Bearer sk_test_key',
+          }),
+        }),
+      );
+    },
+  );
+
   it('getChart() preserves the complete bilingual chart through the authenticated Core read', async () => {
     const chart = {
       id: 'chart-1',
