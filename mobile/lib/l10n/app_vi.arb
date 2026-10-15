@@ -2124,6 +2124,7 @@
   "@welcomeToPro": {
     "description": "Thông điệp hiển thị cho người dùng khi họ mua thành công gói Pro."
   },
+  "lifeAspectUnlockReadingButton": "Mở khóa toàn bộ bài đọc",
   "synastryLockedUnlockButton": "Mở khoá toàn bộ lá thư",
   "synastryLettersScreenTitle": "Thư tương hợp",
   "synastryLettersEmpty": "Chưa có thư tương hợp. Hãy xem Synastry.",

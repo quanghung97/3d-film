@@ -591,12 +591,17 @@ class $AssetsImagesChartGen {
     'assets/images/chart/image_chart_synastry_cupid.webp',
   );
 
+  /// File path: assets/images/chart/life_aspect_unlock_crown.webp
+  AssetGenImage get lifeAspectUnlockCrown =>
+      const AssetGenImage('assets/images/chart/life_aspect_unlock_crown.webp');
+
   /// List of all assets
   List<dynamic> get values => [
     imageChartCardBg,
     imageChartOrnament,
     imageChartRectificationClock,
     imageChartSynastryCupid,
+    lifeAspectUnlockCrown,
   ];
 }
 

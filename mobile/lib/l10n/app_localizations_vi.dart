@@ -3115,6 +3115,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get synastryViewLabel => 'Xem tương hợp';
 
   @override
+  String get lifeAspectUnlockReadingButton => 'Mở khóa toàn bộ bài đọc';
+
+  @override
   String get synastryLockedUnlockButton => 'Mở khoá toàn bộ lá thư';
 
   @override

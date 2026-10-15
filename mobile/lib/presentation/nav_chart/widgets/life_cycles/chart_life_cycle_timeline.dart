@@ -83,7 +83,7 @@ class _PlanetPagerState extends State<_PlanetPager> {
     0,
     widget.periods.indexWhere((period) => period.id == widget.selectedId),
   );
-  double get _pitch => widget.width / 2;
+  double get _pitch => widget.width / 2 + 16;
   bool get _reduceMotion => MediaQuery.disableAnimationsOf(context);
 
   @override
@@ -220,9 +220,9 @@ class _PlanetPagerState extends State<_PlanetPager> {
                         : _selectedIndex.toDouble();
                     final distance = (index - page).abs().clamp(0.0, 1.0);
                     final period = widget.periods[index];
-                    final centerSize = period.planet == AstrologyPlanet.saturn
-                        ? 120.0
-                        : 100.0;
+                    final isSaturn = period.planet == AstrologyPlanet.saturn;
+                    final centerSize = isSaturn ? 120.0 : 100.0;
+                    final sideSize = isSaturn ? 80.0 : 64.0;
                     return Align(
                       alignment: Alignment.topCenter,
                       child: Padding(
@@ -245,9 +245,11 @@ class _PlanetPagerState extends State<_PlanetPager> {
                                   child: ChartLifeCyclePlanetArt(
                                     key: ChartKey.cycleArt(period.id),
                                     planet: period.planet,
+                                    haloKey: ChartKey.cycleHalo(period.id),
                                     size:
                                         (centerSize -
-                                                (centerSize - 64) * distance)
+                                                (centerSize - sideSize) *
+                                                    distance)
                                             .r,
                                     emphasis: 1 - distance,
                                   ),

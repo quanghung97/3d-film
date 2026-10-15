@@ -6,9 +6,15 @@ import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:lifelight/core/theme/app_theme_assets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
 import 'package:lifelight/common/widgets/keys/app_dialog_bg_key.dart';
 import 'package:lifelight/common/widgets/keys/app_streaming_markdown_v2_key.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
@@ -39,6 +45,8 @@ void main() {
   lifeMapTabSwitchTests();
   lifeMapStreamingIndicatorJourneyTests();
   lifeMapAnnualCacheJourneyTests();
+  lifeAspectFreePreviewJourneyTests();
+  _lifeAspectFreePreviewTests();
   testWidgets('sets the reading on the night sky in the Figma body style', (
     tester,
   ) async {
@@ -56,6 +64,10 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           theme: AppTheme.western,
+          builder: (context, child) => BlocProvider<AuthBloc>(
+            create: (_) => TestAuthBloc(),
+            child: child,
+          ),
           home: Scaffold(
             body: BlocProvider.value(
               value: bloc,
@@ -117,6 +129,10 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           theme: AppTheme.western,
+          builder: (context, child) => BlocProvider<AuthBloc>(
+            create: (_) => TestAuthBloc(),
+            child: child,
+          ),
           home: Scaffold(
             body: BlocProvider.value(
               value: bloc,
@@ -176,6 +192,10 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           theme: AppTheme.western,
+          builder: (context, child) => BlocProvider<AuthBloc>(
+            create: (_) => TestAuthBloc(),
+            child: child,
+          ),
           home: Scaffold(
             body: BlocProvider.value(
               value: bloc,
@@ -261,6 +281,670 @@ void main() {
   });
 }
 
+const _visiblePreviewMarker = 'A steady rhythm supports your wellbeing';
+const _hiddenPreviewMarker = 'PRIVATE_TAIL_BEYOND_THE_FREE_PREVIEW';
+
+String _longPreviewMarkdown() =>
+    '$_visiblePreviewMarker. '
+    '${List.filled(100, 'Notice your energy before taking the next step, and leave room for rest.').join(' ')}'
+    '\n\n## A deeper perspective\n\n'
+    '- Keep one sustainable practice.\n'
+    '- Make time to recover.\n\n'
+    '> Your reading continues with a practical reflection.\n\n'
+    '$_hiddenPreviewMarker';
+
+String _bodyLines(int count) =>
+    List.generate(count, (index) => 'Reading line ${index + 1}').join('  \n');
+
+void _lifeAspectFreePreviewTests() {
+  for (final domain in InterpretationDomain.onboardingValues) {
+    testWidgets('Free selected ${domain.name} has a limited preview', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      try {
+        final content = _longPreviewMarkdown();
+        await _pumpPreview(
+          tester,
+          domain: domain,
+          content: content,
+          selectedInterest: domain,
+        );
+
+        final body = find.byKey(AppStreamingMarkdownV2Key.body);
+        expect(
+          body,
+          findsOneWidget,
+          reason: 'Keep one streaming Markdown body',
+        );
+        expect(tester.widget<LifelightMarkdown>(body).data, content);
+        expect(find.byKey(ChartKey.lifeAspectPreview), findsOneWidget);
+        expect(find.byKey(ChartKey.lifeAspectBlurredContent), findsOneWidget);
+        expect(find.byKey(ChartKey.lifeAspectUnlockButton), findsOneWidget);
+        final visibleSemantics = tester.getSemantics(
+          find.byKey(ChartKey.lifeAspectPreviewSemantics),
+        );
+        expect(visibleSemantics.label, contains(_visiblePreviewMarker));
+        expect(visibleSemantics.label, isNot(contains(_hiddenPreviewMarker)));
+        final descendantLabels = <String>[];
+        void collectLabels(SemanticsNode node) {
+          descendantLabels.add(node.label);
+          node.visitChildren((child) {
+            collectLabels(child);
+            return true;
+          });
+        }
+
+        collectLabels(visibleSemantics);
+        expect(
+          descendantLabels.join(' '),
+          isNot(contains(_hiddenPreviewMarker)),
+        );
+        expect(tester.takeException(), isNull);
+      } finally {
+        semantics.dispose();
+      }
+    });
+  }
+
+  for (final scenario in [
+    (domain: InterpretationDomain.summary, plan: PaymentPlan.free),
+    for (final domain in InterpretationDomain.values)
+      (domain: domain, plan: PaymentPlan.pro),
+  ]) {
+    testWidgets(
+      '${scenario.plan.name} ${scenario.domain.name} keeps full reading',
+      (tester) async {
+        final content = _longPreviewMarkdown();
+        await _pumpPreview(
+          tester,
+          domain: scenario.domain,
+          plan: scenario.plan,
+          content: content,
+          selectedInterest: InterpretationDomain.health,
+        );
+        final body = find.byKey(AppStreamingMarkdownV2Key.body);
+        expect(body, findsOneWidget);
+        expect(tester.widget<LifelightMarkdown>(body).data, content);
+        expect(find.byKey(ChartKey.lifeAspectBlurredContent), findsNothing);
+        expect(find.byKey(ChartKey.lifeAspectUnlockButton), findsNothing);
+        await tester.ensureVisible(body);
+        expect(tester.getSize(body).height, greaterThan(1500));
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  for (final lines in [1, 30]) {
+    testWidgets(
+      'Free reading with $lines body lines has no blur or paywall CTA',
+      (tester) async {
+        final content = _bodyLines(lines);
+        await _pumpPreview(tester, content: content);
+        expect(
+          tester
+              .widget<LifelightMarkdown>(
+                find.byKey(AppStreamingMarkdownV2Key.body),
+              )
+              .data,
+          content,
+        );
+        expect(find.byKey(ChartKey.lifeAspectBlurredContent), findsNothing);
+        expect(find.byKey(ChartKey.lifeAspectUnlockButton), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  testWidgets('every preview blur band covers the reading width', (
+    tester,
+  ) async {
+    await _pumpPreview(tester, content: _longPreviewMarkdown());
+    final root = tester.renderObject<RenderBox>(
+      find.byKey(ChartKey.lifeAspectBlurredContent),
+    );
+    final filters = <RenderBackdropFilter>[];
+    void collect(RenderObject node) {
+      if (node is RenderBackdropFilter) filters.add(node);
+      node.visitChildren(collect);
+    }
+
+    collect(root);
+    final contentRect = tester.getRect(find.byKey(ChartKey.lifeAspectContent));
+    final blurRect = tester.getRect(
+      find.byKey(ChartKey.lifeAspectBlurredContent),
+    );
+    final bodyRect = tester.getRect(find.byKey(AppStreamingMarkdownV2Key.body));
+    expect(blurRect.left, closeTo(contentRect.left, 0.001));
+    expect(blurRect.right, closeTo(contentRect.right, 0.001));
+    expect(bodyRect.left, greaterThan(contentRect.left));
+    expect(bodyRect.right, lessThan(contentRect.right));
+    expect(root.size.width, greaterThan(0));
+    expect(filters, hasLength(5));
+    final crown = find.byKey(ChartKey.lifeAspectUnlockIcon);
+    expect(crown, findsOneWidget);
+    expect(tester.getSize(crown), const Size(24, 24));
+    final image = tester.widget<Image>(crown);
+    expect(
+      (image.image as AssetImage).assetName,
+      'assets/images/chart/life_aspect_unlock_crown.webp',
+    );
+    expect(image.color, isNull);
+    for (final filter in filters) {
+      expect(filter.size.width, closeTo(root.size.width, 0.001));
+      expect(filter.size.height, greaterThan(0));
+      expect(filter.child!.size.width, closeTo(root.size.width, 0.001));
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final scale in [1.0, 1.8]) {
+    testWidgets(
+      'preview ends at 30 rendered body-line heights at scale $scale',
+      (tester) async {
+        await _pumpPreview(
+          tester,
+          content: _longPreviewMarkdown(),
+          textScaler: TextScaler.linear(scale),
+        );
+        final body = find.byKey(AppStreamingMarkdownV2Key.body);
+        final markdown = tester.widget<LifelightMarkdown>(body);
+        final style = markdown.style!;
+        final lineHeight = TextPainter(
+          text: TextSpan(text: 'A body line', style: style),
+          textDirection: TextDirection.ltr,
+          textScaler: MediaQuery.textScalerOf(tester.element(body)),
+        )..layout(maxWidth: tester.getSize(body).width);
+        final expectedHeight = lineHeight.preferredLineHeight * 30;
+        lineHeight.dispose();
+        final preview = find.byKey(ChartKey.lifeAspectPreview);
+        final blurred = find.byKey(ChartKey.lifeAspectBlurredContent);
+        expect(preview, findsOneWidget);
+        expect(blurred, findsOneWidget);
+        expect(tester.getRect(preview).height, closeTo(expectedHeight, 2));
+        expect(
+          tester.getRect(blurred).top,
+          closeTo(tester.getRect(preview).bottom, 2),
+        );
+        expect(tester.getRect(blurred).height, greaterThan(0));
+        final cta = find.byKey(ChartKey.lifeAspectUnlockButton);
+        final ctaRect = tester.getRect(cta);
+        final blurRect = tester.getRect(blurred);
+        expect(ctaRect.top, greaterThanOrEqualTo(blurRect.top));
+        expect(ctaRect.top - blurRect.top, lessThan(120));
+        await tester.ensureVisible(cta);
+        await tester.pump();
+        expect(cta.hitTestable(), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  for (final scale in [1.0, 1.8]) {
+    testWidgets(
+      '31st body line leaves an unclipped unlock CTA at scale $scale',
+      (tester) async {
+        await _pumpPreview(
+          tester,
+          content: _bodyLines(31),
+          textScaler: TextScaler.linear(scale),
+        );
+        final cta = find.byKey(ChartKey.lifeAspectUnlockButton);
+        expect(cta, findsOneWidget);
+        await tester.ensureVisible(cta);
+        await tester.pump();
+        final content = tester.getRect(find.byKey(ChartKey.lifeAspectContent));
+        final button = tester.getRect(cta);
+        expect(button.height, greaterThanOrEqualTo(44));
+        expect(button.top, greaterThanOrEqualTo(content.top));
+        expect(button.bottom, lessThanOrEqualTo(content.bottom));
+        expect(button.left, greaterThanOrEqualTo(content.left));
+        expect(button.right, lessThanOrEqualTo(content.right));
+        expect(cta.hitTestable(), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  testWidgets(
+    'AuthBloc Pro update reveals the mounted reading without refetch',
+    (tester) async {
+      final content = _longPreviewMarkdown();
+      final harness = await _pumpPreview(tester, content: content);
+      expect(find.byKey(ChartKey.lifeAspectBlurredContent), findsOneWidget);
+      expect(find.byKey(ChartKey.lifeAspectUnlockButton), findsOneWidget);
+      final requests = List.of(harness.repository.requests);
+      harness.auth.add(
+        AuthEvent.userUpdated(
+          user: harness.auth.state.user!.copyWith(plan: PaymentPlan.pro),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(find.byKey(ChartKey.lifeAspectBlurredContent), findsNothing);
+      expect(find.byKey(ChartKey.lifeAspectUnlockButton), findsNothing);
+      expect(find.byKey(AppStreamingMarkdownV2Key.waitingLabel), findsNothing);
+      expect(find.byKey(AppStreamingMarkdownV2Key.caret), findsNothing);
+      final body = find.byKey(AppStreamingMarkdownV2Key.body);
+      expect(body, findsOneWidget);
+      expect(tester.widget<LifelightMarkdown>(body).data, content);
+      expect(harness.repository.requests, requests);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('Free preview follows streaming growth, error and retry', (
+    tester,
+  ) async {
+    final attempts = <StreamController<InterpretationStreamEvent>>[];
+    final repository = _FakeInterpretationRepository()
+      ..streamFactory = (_) {
+        final attempt = StreamController<InterpretationStreamEvent>();
+        attempts.add(attempt);
+        return attempt.stream;
+      };
+    final harness = await _pumpPreview(tester, repository: repository);
+    addTearDown(() async {
+      for (final attempt in attempts) {
+        await attempt.close();
+      }
+    });
+    expect(find.byKey(AppStreamingMarkdownV2Key.waitingLabel), findsOneWidget);
+    expect(find.byKey(ChartKey.lifeAspectUnlockButton), findsNothing);
+
+    attempts.single.add(
+      const InterpretationTextDeltaStreamEvent(
+        sequence: 1,
+        content: 'A short beginning. ',
+      ),
+    );
+    await _pumpFrames(tester);
+    expect(find.byKey(AppStreamingMarkdownV2Key.body), findsOneWidget);
+    expect(find.byKey(AppStreamingMarkdownV2Key.caret), findsOneWidget);
+    expect(find.byKey(ChartKey.lifeAspectUnlockButton), findsNothing);
+
+    attempts.single.add(
+      InterpretationTextDeltaStreamEvent(sequence: 2, content: _bodyLines(31)),
+    );
+    for (
+      var frame = 0;
+      frame < 600 &&
+          find.byKey(ChartKey.lifeAspectBlurredContent).evaluate().isEmpty;
+      frame++
+    ) {
+      await tester.pump(const Duration(milliseconds: 33));
+    }
+    expect(harness.bloc.state.isBusy, isTrue);
+    expect(find.byKey(ChartKey.lifeAspectBlurredContent), findsOneWidget);
+    expect(find.byKey(ChartKey.lifeAspectUnlockButton), findsOneWidget);
+    expect(find.byKey(AppStreamingMarkdownV2Key.body), findsOneWidget);
+
+    attempts.single.add(
+      const InterpretationErrorStreamEvent(
+        sequence: 3,
+        code: 'temporary_failure',
+      ),
+    );
+    await _pumpFrames(tester);
+    expect(find.byKey(AppStreamingMarkdownV2Key.error), findsOneWidget);
+    expect(find.byKey(ChartKey.lifeAspectUnlockButton), findsNothing);
+    expect(find.byKey(ChartKey.lifeAspectBlurredContent), findsNothing);
+    final retry = find.byKey(AppStreamingMarkdownV2Key.errorRetry);
+    await tester.ensureVisible(retry);
+    await tester.tap(retry);
+    await _pumpFrames(tester);
+    expect(repository.requests, [
+      InterpretationDomain.health,
+      InterpretationDomain.health,
+    ]);
+    expect(find.byKey(AppStreamingMarkdownV2Key.waitingLabel), findsOneWidget);
+    attempts.last.add(
+      InterpretationDoneStreamEvent(
+        sequence: 1,
+        interpretation: (await repository.getDeepDive(
+          domain: InterpretationDomain.health,
+          user: harness.auth.state.user!,
+        )).copyWith(content: _longPreviewMarkdown()),
+      ),
+    );
+    await _pumpFrames(tester);
+    expect(find.byKey(ChartKey.lifeAspectBlurredContent), findsOneWidget);
+    expect(find.byKey(AppStreamingMarkdownV2Key.caret), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+}
+
+/// Shared locked-tab and direct-preview journeys for widget and device execution.
+void lifeAspectFreePreviewJourneyTests({
+  Future<void> Function(WidgetTester tester, String state)? capture,
+}) {
+  testWidgets(
+    'locked Life Aspect opens paywall before selecting or requesting',
+    (tester) async {
+      final content = _longPreviewMarkdown();
+      final harness = await _pumpPreview(
+        tester,
+        domain: InterpretationDomain.summary,
+        content: content,
+        withTabs: true,
+      );
+      final body = find.byKey(AppStreamingMarkdownV2Key.body);
+      expect(tester.widget<LifelightMarkdown>(body).data, content);
+      expect(find.byKey(ChartKey.lifeAspectUnlockButton), findsNothing);
+      await capture?.call(tester, 'summary-full');
+
+      final selectedInterest = find.byKey(
+        ChartKey.lifeAspectTab(InterpretationDomain.health.name),
+      );
+      await tester.ensureVisible(selectedInterest);
+      await tester.tap(selectedInterest);
+      await _pumpFrames(tester);
+      expect(find.byKey(ChartKey.lifeAspectPaywallScreen), findsNothing);
+      expect(find.byKey(ChartKey.lifeAspectBlurredContent), findsOneWidget);
+      expect(find.byKey(ChartKey.lifeAspectUnlockButton), findsOneWidget);
+      expect(tester.widget<LifelightMarkdown>(body).data, content);
+      final selectedUnlock = find.byKey(ChartKey.lifeAspectUnlockButton);
+      await tester.ensureVisible(selectedUnlock);
+      await tester.pump();
+      await capture?.call(tester, 'selected-interest-preview');
+      final selectedRequests = List.of(harness.repository.requests);
+      await tester.tap(selectedUnlock);
+      await _pumpFrames(tester);
+      expect(find.byKey(ChartKey.lifeAspectPaywallScreen), findsOneWidget);
+      expect(harness.repository.requests, selectedRequests);
+      harness.router.pop();
+      await _pumpFrames(tester, frames: 20);
+      expect(find.byKey(ChartKey.lifeAspectBlurredContent), findsOneWidget);
+
+      final summary = find.byKey(
+        ChartKey.lifeAspectTab(InterpretationDomain.summary.name),
+      );
+      await tester.ensureVisible(summary);
+      await tester.tap(summary);
+      await _pumpFrames(tester);
+      final requestsBeforePaywall = List.of(harness.repository.requests);
+      expect(requestsBeforePaywall, [
+        InterpretationDomain.summary,
+        InterpretationDomain.health,
+      ]);
+      final career = find.byKey(
+        ChartKey.lifeAspectTab(InterpretationDomain.career.name),
+      );
+      await tester.ensureVisible(career);
+      await tester.tap(career);
+      await _pumpFrames(tester);
+      expect(find.byKey(ChartKey.lifeAspectPaywallScreen), findsOneWidget);
+      expect(
+        harness.repository.requests,
+        requestsBeforePaywall,
+        reason:
+            'A locked tab must not request its reading before Pro is verified',
+      );
+      expect(
+        tester
+            .widget<LifelightMarkdown>(
+              find.byKey(AppStreamingMarkdownV2Key.body, skipOffstage: false),
+            )
+            .data,
+        content,
+      );
+
+      harness.router.pop();
+      await _pumpFrames(tester, frames: 20);
+      expect(find.byKey(ChartKey.lifeAspectPaywallScreen), findsNothing);
+      expect(harness.repository.requests, requestsBeforePaywall);
+      expect(find.byKey(ChartKey.lifeAspectBlurredContent), findsNothing);
+      expect(tester.widget<LifelightMarkdown>(body).data, content);
+
+      await tester.ensureVisible(career);
+      await tester.tap(career);
+      await _pumpFrames(tester);
+      expect(find.byKey(ChartKey.lifeAspectPaywallScreen), findsOneWidget);
+      expect(harness.repository.requests, requestsBeforePaywall);
+      harness.auth.add(
+        AuthEvent.userUpdated(
+          user: harness.auth.state.user!.copyWith(plan: PaymentPlan.pro),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(harness.repository.requests, requestsBeforePaywall);
+      harness.router.pop();
+      await _pumpFrames(tester, frames: 20);
+      expect(find.byKey(ChartKey.lifeAspectPaywallScreen), findsNothing);
+      expect(harness.repository.requests, [
+        ...requestsBeforePaywall,
+        InterpretationDomain.career,
+      ]);
+      expect(find.byKey(ChartKey.lifeAspectBlurredContent), findsNothing);
+      expect(find.byKey(ChartKey.lifeAspectUnlockButton), findsNothing);
+      expect(tester.widget<LifelightMarkdown>(body).data, content);
+      await capture?.call(tester, 'pro-full');
+
+      final requestsBeforeDowngrade = List.of(harness.repository.requests);
+      harness.auth.add(
+        AuthEvent.userUpdated(
+          user: harness.auth.state.user!.copyWith(plan: PaymentPlan.free),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(
+        harness.repository.requests,
+        requestsBeforeDowngrade,
+        reason: 'Downgrade protects cached content without another request',
+      );
+      expect(find.byKey(ChartKey.lifeAspectBlurredContent), findsOneWidget);
+      expect(tester.widget<LifelightMarkdown>(body).data, content);
+      final unlock = find.byKey(ChartKey.lifeAspectUnlockButton);
+      await tester.ensureVisible(unlock);
+      await tester.pump();
+      await capture?.call(tester, 'nonselected-preview');
+      await tester.tap(unlock);
+      await _pumpFrames(tester);
+      expect(find.byKey(ChartKey.lifeAspectPaywallScreen), findsOneWidget);
+      expect(harness.repository.requests, requestsBeforeDowngrade);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'verified paywall result selects before delayed AuthBloc Pro update',
+    (tester) async {
+      final content = _longPreviewMarkdown();
+      final harness = await _pumpPreview(
+        tester,
+        domain: InterpretationDomain.summary,
+        content: content,
+        withTabs: true,
+      );
+      final career = find.byKey(
+        ChartKey.lifeAspectTab(InterpretationDomain.career.name),
+      );
+      await tester.ensureVisible(career);
+      await tester.tap(career);
+      await _pumpFrames(tester);
+      expect(find.byKey(ChartKey.lifeAspectPaywallScreen), findsOneWidget);
+      expect(harness.repository.requests, [InterpretationDomain.summary]);
+
+      const snapshot = PaymentStateSnapshotEntity(
+        entitlement: PaymentEntitlementEntity(plan: PaymentPlan.pro),
+      );
+      harness.router.pop(
+        const PaywallResult.verified(PaywallTrigger.ordinary, snapshot),
+      );
+      await _pumpFrames(tester, frames: 20);
+      expect(find.byKey(ChartKey.lifeAspectPaywallScreen), findsNothing);
+      expect(
+        harness.auth.state.user!.plan,
+        PaymentPlan.free,
+        reason: 'AuthBloc persistence has not emitted the payment update yet',
+      );
+      expect(harness.repository.requests, [
+        InterpretationDomain.summary,
+        InterpretationDomain.career,
+      ], reason: 'A verified Pro result must not lose the requested tab');
+
+      harness.auth.add(
+        AuthEvent.userUpdated(
+          user: harness.auth.state.user!.copyWith(plan: PaymentPlan.pro),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(harness.repository.requests, [
+        InterpretationDomain.summary,
+        InterpretationDomain.career,
+      ]);
+      expect(find.byKey(ChartKey.lifeAspectBlurredContent), findsNothing);
+      expect(find.byKey(ChartKey.lifeAspectUnlockButton), findsNothing);
+      expect(
+        tester
+            .widget<LifelightMarkdown>(
+              find.byKey(AppStreamingMarkdownV2Key.body),
+            )
+            .data,
+        content,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+}
+
+Future<void> _pumpFrames(WidgetTester tester, {int frames = 12}) async {
+  for (var frame = 0; frame < frames; frame++) {
+    await tester.pump(const Duration(milliseconds: 33));
+  }
+}
+
+Future<
+  ({
+    TestAuthBloc auth,
+    InterpretationDeepDiveBloc bloc,
+    _FakeInterpretationRepository repository,
+    GoRouter router,
+  })
+>
+_pumpPreview(
+  WidgetTester tester, {
+  InterpretationDomain domain = InterpretationDomain.health,
+  PaymentPlan plan = PaymentPlan.free,
+  String? content,
+  TextScaler textScaler = TextScaler.noScaling,
+  _FakeInterpretationRepository? repository,
+  bool withTabs = false,
+  InterpretationDomain selectedInterest = InterpretationDomain.career,
+}) async {
+  if (tester.binding is AutomatedTestWidgetsFlutterBinding) {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+  }
+  final user = UserEntity.empty().copyWith(
+    id: 'life-aspect-preview-reader',
+    language: 'en',
+    plan: plan,
+    interests: [withTabs ? InterpretationDomain.health : selectedInterest],
+  );
+  final auth = TestAuthBloc(user: user);
+  final readings =
+      repository ?? _FakeInterpretationRepository(content: content);
+  final blocs = <InterpretationDomain, InterpretationDeepDiveBloc>{};
+  InterpretationDeepDiveBloc reading(InterpretationDomain selected) =>
+      blocs.putIfAbsent(
+        selected,
+        () => InterpretationDeepDiveBloc(
+          readings,
+          selected,
+          const NoopAnalyticsService(),
+        ),
+      );
+  reading(domain).add(InterpretationDeepDiveEvent.started(user: user));
+  var selected = domain;
+  final router = GoRouter(
+    navigatorKey: rootNavigatorKey,
+    initialLocation: '/reading',
+    routes: [
+      GoRoute(
+        path: '/reading',
+        builder: (context, state) => Scaffold(
+          body: DecoratedBox(
+            decoration: BoxDecoration(
+              image: DecorationImage(
+                image: context.appThemeAssets.backgroundImage.provider(),
+                fit: BoxFit.cover,
+              ),
+            ),
+            child: SingleChildScrollView(
+              key: ChartKey.lifeAspectScroll,
+              child: StatefulBuilder(
+                builder: (context, setState) => Column(
+                  children: [
+                    if (withTabs)
+                      ChartLifeAspectTabs(
+                        currentDomain: selected,
+                        onTabChanged: (next) {
+                          setState(() => selected = next);
+                          reading(next).add(
+                            InterpretationDeepDiveEvent.started(user: user),
+                          );
+                        },
+                      ),
+                    ChartLifeAspectContent(
+                      interpretationDeepDiveBloc: reading(selected),
+                      onRetry: () => reading(selected).add(
+                        InterpretationDeepDiveEvent.started(
+                          user: user,
+                          isRetry: true,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: Routes.paywall,
+        builder: (context, state) =>
+            const Scaffold(key: ChartKey.lifeAspectPaywallScreen),
+      ),
+    ],
+  );
+  addTearDown(() async {
+    router.dispose();
+    for (final bloc in blocs.values) {
+      await bloc.close();
+    }
+    await auth.close();
+  });
+  await tester.pumpWidget(
+    BlocProvider<AuthBloc>.value(
+      value: auth,
+      child: ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (context, _) => MaterialApp.router(
+          theme: AppTheme.western,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+            child: child!,
+          ),
+        ),
+      ),
+    ),
+  );
+  await _pumpFrames(tester);
+  return (
+    auth: auth,
+    bloc: reading(domain),
+    repository: readings,
+    router: router,
+  );
+}
+
 final class _SseAdapter implements HttpClientAdapter {
   _SseAdapter(this.bytes);
   final Stream<Uint8List> bytes;
@@ -288,9 +972,11 @@ final class _SseAdapter implements HttpClientAdapter {
 }
 
 final class _FakeInterpretationRepository implements IInterpretationRepository {
-  _FakeInterpretationRepository({this.longContent = false});
+  _FakeInterpretationRepository({this.longContent = false, this.content});
 
   final bool longContent;
+  final String? content;
+  final requests = <InterpretationDomain>[];
   Stream<InterpretationStreamEvent> Function(InterpretationDomain)?
   streamFactory;
 
@@ -305,15 +991,17 @@ final class _FakeInterpretationRepository implements IInterpretationRepository {
     mode: AstrologyMode.western,
     interpretationStyle: ReadingVoiceEnum.beginnerFriendly,
     interpretationLength: ReadingDepthEnum.brief,
-    content: longContent
-        ? List.filled(
-            100,
-            '## Sức khỏe & Sinh lực\n\nA grounded **interpretation** for today.\n\n> A reminder to rest.\n\n',
-          ).join()
-        : 'Focus this day interpretation for the health domain.\n\n'
-              '> A grounded reminder for today.\n\n'
-              '## Sức khỏe & Sinh lực — Cái nhìn tổng thể\n\n'
-              'A grounded interpretation for today.',
+    content:
+        content ??
+        (longContent
+            ? List.filled(
+                100,
+                '## Sức khỏe & Sinh lực\n\nA grounded **interpretation** for today.\n\n> A reminder to rest.\n\n',
+              ).join()
+            : 'Focus this day interpretation for the health domain.\n\n'
+                  '> A grounded reminder for today.\n\n'
+                  '## Sức khỏe & Sinh lực — Cái nhìn tổng thể\n\n'
+                  'A grounded interpretation for today.'),
     generatedAt: DateTime(2026, 9, 22),
   );
 
@@ -322,6 +1010,7 @@ final class _FakeInterpretationRepository implements IInterpretationRepository {
     required InterpretationDomain domain,
     required UserEntity user,
   }) {
+    requests.add(domain);
     if (streamFactory != null) return streamFactory!(domain);
     return Stream.value(
       InterpretationDoneStreamEvent(
@@ -333,15 +1022,17 @@ final class _FakeInterpretationRepository implements IInterpretationRepository {
           mode: AstrologyMode.western,
           interpretationStyle: ReadingVoiceEnum.beginnerFriendly,
           interpretationLength: ReadingDepthEnum.brief,
-          content: longContent
-              ? List.filled(
-                  100,
-                  '## Sức khỏe & Sinh lực\n\nA grounded **interpretation** for today.\n\n> A reminder to rest.\n\n',
-                ).join()
-              : 'Focus this day interpretation for the health domain.\n\n'
-                    '> A grounded reminder for today.\n\n'
-                    '## Sức khỏe & Sinh lực — Cái nhìn tổng thể\n\n'
-                    'A grounded interpretation for today.',
+          content:
+              content ??
+              (longContent
+                  ? List.filled(
+                      100,
+                      '## Sức khỏe & Sinh lực\n\nA grounded **interpretation** for today.\n\n> A reminder to rest.\n\n',
+                    ).join()
+                  : 'Focus this day interpretation for the health domain.\n\n'
+                        '> A grounded reminder for today.\n\n'
+                        '## Sức khỏe & Sinh lực — Cái nhìn tổng thể\n\n'
+                        'A grounded interpretation for today.'),
           generatedAt: DateTime(2026, 9, 22),
         ),
       ),
@@ -390,6 +1081,10 @@ void lifeMapAnnualCacheJourneyTests() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           theme: AppTheme.western,
+          builder: (context, child) => BlocProvider<AuthBloc>(
+            create: (_) => TestAuthBloc(),
+            child: child,
+          ),
           home: Scaffold(
             body: ChartLifeAspectContent(
               interpretationDeepDiveBloc: bloc,
@@ -445,6 +1140,10 @@ void lifeMapStreamingIndicatorJourneyTests() {
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             theme: AppTheme.western,
+            builder: (context, child) => BlocProvider<AuthBloc>(
+              create: (_) => TestAuthBloc(),
+              child: child,
+            ),
             home: Scaffold(
               body: BlocProvider.value(
                 value: bloc,

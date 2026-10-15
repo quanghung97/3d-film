@@ -3159,6 +3159,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get synastryViewLabel => 'View synastry';
 
   @override
+  String get lifeAspectUnlockReadingButton => 'Unlock the full reading';
+
+  @override
   String get synastryLockedUnlockButton => 'Unlock the full letter';
 
   @override

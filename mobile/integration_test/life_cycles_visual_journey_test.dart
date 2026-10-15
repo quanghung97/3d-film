@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:lifelight/common/widgets/keys/app_bar_wrapper_key.dart';
 import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
@@ -78,6 +79,27 @@ void main() {
     await tester.tap(find.byKey(ChartKey.cyclePrevious));
     await tester.pumpAndSettle();
     expect(text(ChartKey.cycleSummaryYears), initialYears);
+    for (var step = 0; step < 4; step++) {
+      await tester.tap(find.byKey(ChartKey.cycleNext));
+      await tester.pumpAndSettle();
+    }
+    const saturnId = 'saturn-2070-01-01-2080-01-01';
+    expect(
+      tester.getSize(find.byKey(ChartKey.cycleArt(saturnId))).width,
+      closeTo(80.r, .001),
+    );
+    await capture('saturn-corner-soft-halo');
+    await tester.tap(find.byKey(ChartKey.cycleNext));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSize(find.byKey(ChartKey.cycleArt(saturnId))).width,
+      closeTo(120.r, .001),
+    );
+    await capture('saturn-center-soft-halo');
+    for (var step = 0; step < 5; step++) {
+      await tester.tap(find.byKey(ChartKey.cyclePrevious));
+      await tester.pumpAndSettle();
+    }
     await tester.tap(find.byKey(ChartKey.cycleTab('antar')));
     await tester.pumpAndSettle();
     expect(find.byKey(ChartKey.cycleSummaryDates), findsOneWidget);

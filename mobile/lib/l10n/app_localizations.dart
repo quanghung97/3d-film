@@ -4884,6 +4884,12 @@ abstract class AppLocalizations {
   /// **'View synastry'**
   String get synastryViewLabel;
 
+  /// Upgrade action at the top of the blurred Free Life Aspect reading.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock the full reading'**
+  String get lifeAspectUnlockReadingButton;
+
   /// No description provided for @synastryLockedUnlockButton.
   ///
   /// In en, this message translates to:

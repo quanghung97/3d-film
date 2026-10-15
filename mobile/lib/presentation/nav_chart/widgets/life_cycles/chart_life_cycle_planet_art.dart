@@ -10,18 +10,22 @@ class ChartLifeCyclePlanetArt extends StatelessWidget {
     required this.planet,
     required this.size,
     this.emphasis = 1,
+    this.haloKey,
     super.key,
   });
 
   final AstrologyPlanet planet;
   final double size;
   final double emphasis;
+  final Key? haloKey;
 
   @override
   Widget build(BuildContext context) {
     final art = planet.orbitArt;
-    final centerSize = planet == AstrologyPlanet.saturn ? 120.0 : 100.0;
-    final scale = size / (64 + (centerSize - 64) * emphasis);
+    final isSaturn = planet == AstrologyPlanet.saturn;
+    final centerSize = isSaturn ? 120.0 : 100.0;
+    final sideSize = isSaturn ? 80.0 : 64.0;
+    final scale = size / (sideSize + (centerSize - sideSize) * emphasis);
     final frame = (120 + 30 * emphasis) * scale;
     return SizedBox.square(
       dimension: size,
@@ -35,49 +39,53 @@ class ChartLifeCyclePlanetArt extends StatelessWidget {
               top: (size - frame) / 2,
               width: frame,
               height: frame,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned.fill(
-                    child: Opacity(
-                      opacity: 1 - emphasis,
-                      child: ClipOval(
-                        child: OverflowBox(
-                          maxWidth: 240 * scale,
-                          maxHeight: 240 * scale,
-                          child: Assets.images.lifeCycles.sideHalo.image(
-                            width: 240 * scale,
-                            height: 240 * scale,
-                            fit: BoxFit.fill,
+              child: Opacity(
+                key: haloKey,
+                opacity: .6,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned.fill(
+                      child: Opacity(
+                        opacity: 1 - emphasis,
+                        child: ClipOval(
+                          child: OverflowBox(
+                            maxWidth: 240 * scale,
+                            maxHeight: 240 * scale,
+                            child: Assets.images.lifeCycles.sideHalo.image(
+                              width: 240 * scale,
+                              height: 240 * scale,
+                              fit: BoxFit.fill,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  Positioned(
-                    left: (frame - 250 * scale) / 2,
-                    top: (frame - 250 * scale) / 2,
-                    width: 250 * scale,
-                    height: 250 * scale,
-                    child: Opacity(
-                      opacity: emphasis,
-                      child: Assets.images.lifeCycles.centerHaloBackground
-                          .image(),
-                    ),
-                  ),
-                  Positioned(
-                    left: (frame - 150 * scale) / 2 - 32.96484 * scale,
-                    top: (frame - 150 * scale) / 2 - 25.979 * scale,
-                    width: 220.45703 * scale,
-                    height: 189.58887 * scale,
-                    child: Opacity(
-                      opacity: emphasis,
-                      child: Assets.images.lifeCycles.centerHaloGlow.image(
-                        fit: BoxFit.fill,
+                    Positioned(
+                      left: (frame - 250 * scale) / 2,
+                      top: (frame - 250 * scale) / 2,
+                      width: 250 * scale,
+                      height: 250 * scale,
+                      child: Opacity(
+                        opacity: emphasis,
+                        child: Assets.images.lifeCycles.centerHaloBackground
+                            .image(),
                       ),
                     ),
-                  ),
-                ],
+                    Positioned(
+                      left: (frame - 150 * scale) / 2 - 32.96484 * scale,
+                      top: (frame - 150 * scale) / 2 - 25.979 * scale,
+                      width: 220.45703 * scale,
+                      height: 189.58887 * scale,
+                      child: Opacity(
+                        opacity: emphasis,
+                        child: Assets.images.lifeCycles.centerHaloGlow.image(
+                          fit: BoxFit.fill,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             if (art == null)

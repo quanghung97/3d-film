@@ -83,6 +83,10 @@ void main() {
           findsOneWidget,
         );
         expect(find.byKey(ChartKey.lifeAspectContent), findsOneWidget);
+        final reading = tester.getRect(find.byKey(ChartKey.lifeAspectContent));
+        final scroll = tester.getRect(find.byKey(ChartKey.screen));
+        expect(reading.left, closeTo(scroll.left, 0.001));
+        expect(reading.right, closeTo(scroll.right, 0.001));
         expect(tester.takeException(), isNull);
       },
     );

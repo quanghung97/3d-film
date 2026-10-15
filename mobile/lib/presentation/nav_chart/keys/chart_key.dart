@@ -220,6 +220,8 @@ abstract final class ChartKey {
       ValueKey<String>('chart.cycles.years.$id');
   static ValueKey<String> cycleArt(String id) =>
       ValueKey<String>('chart.cycles.art.$id');
+  static ValueKey<String> cycleHalo(String id) =>
+      ValueKey<String>('chart.cycles.halo.$id');
   static ValueKey<String> cycleRing(String id) =>
       ValueKey<String>('chart.cycles.ring.$id');
   static ValueKey<String> cycleJoinLeft(String id) =>
@@ -285,5 +287,26 @@ abstract final class ChartKey {
   /// The selected tab's streamed reading.
   static const lifeAspectContent = ValueKey<String>(
     'chart.lifeAspects.content',
+  );
+  static const lifeAspectPreview = ValueKey<String>(
+    'chart.lifeAspects.preview',
+  );
+  static const lifeAspectBlurredContent = ValueKey<String>(
+    'chart.lifeAspects.blurredContent',
+  );
+  static const lifeAspectUnlockButton = ValueKey<String>(
+    'chart.lifeAspects.unlockButton',
+  );
+  static const lifeAspectUnlockIcon = ValueKey<String>(
+    'chart.lifeAspects.unlockIcon',
+  );
+  static const lifeAspectPreviewSemantics = ValueKey<String>(
+    'chart.lifeAspects.previewSemantics',
+  );
+  static const lifeAspectPaywallScreen = ValueKey<String>(
+    'chart.lifeAspects.paywallScreen',
+  );
+  static const lifeAspectScroll = ValueKey<String>(
+    'chart.lifeAspects.scroll',
   );
 }

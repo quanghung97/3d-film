@@ -112,12 +112,12 @@ class _ChartScreenState extends State<ChartScreen>
 
               return SingleChildScrollView(
                 key: ChartKey.screen,
-                padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 56.h),
+                padding: EdgeInsets.only(top: 12.h, bottom: 56.h),
                 child: Column(
                   children: [
                     if (hasLifeMap)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 24),
+                        padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 24),
                         child: ChartLifeCyclesSection(
                           key: ValueKey((
                             state.user?.astrologyMode,
@@ -134,10 +134,14 @@ class _ChartScreenState extends State<ChartScreen>
                         ),
                       ),
                     //* Entry Cards Section: Rectification and Synastry.
-                    _EntryCards(
-                      hasLifeMap: hasLifeMap,
-                      createRectificationEntry: widget.createRectificationEntry,
-                      onSynastryTap: widget.onSynastryTap,
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16.w),
+                      child: _EntryCards(
+                        hasLifeMap: hasLifeMap,
+                        createRectificationEntry:
+                            widget.createRectificationEntry,
+                        onSynastryTap: widget.onSynastryTap,
+                      ),
                     ),
                     Assets.images.chart.imageChartOrnament.image(
                       key: ChartKey.ornament,
@@ -159,7 +163,10 @@ class _ChartScreenState extends State<ChartScreen>
                         ),
                       ),
                       Padding(
-                        padding: EdgeInsets.symmetric(vertical: 16.h),
+                        padding: EdgeInsets.symmetric(
+                          vertical: 16.h,
+                          horizontal: 16.w,
+                        ),
                         child: ValueListenableBuilder(
                           valueListenable: widget.currentDomainNotifier,
                           builder: (context, domain, _) => ChartLifeAspectTabs(
@@ -172,6 +179,7 @@ class _ChartScreenState extends State<ChartScreen>
                       ValueListenableBuilder(
                         valueListenable: widget.currentDomainNotifier,
                         builder: (context, domain, _) => ChartLifeAspectContent(
+                          horizontalPadding: 28.w,
                           interpretationDeepDiveBloc:
                               widget.deepDiveBlocs[domain]!,
                           onRetry: () => _onLifeAspectChanged(

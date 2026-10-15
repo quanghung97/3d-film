@@ -2943,6 +2943,10 @@
     "description": "Message shown to the user when they successfully purchase a Pro plan."
   },
   "synastryViewLabel": "View synastry",
+  "lifeAspectUnlockReadingButton": "Unlock the full reading",
+  "@lifeAspectUnlockReadingButton": {
+    "description": "Upgrade action at the top of the blurred Free Life Aspect reading."
+  },
   "synastryLockedUnlockButton": "Unlock the full letter",
   "synastryLettersScreenTitle": "Letters",
   "synastryLettersEmpty": "No compatibility letters yet. Explore Synastry to start one.",

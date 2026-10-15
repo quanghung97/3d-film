@@ -5,6 +5,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/chart_life_period.dart';
 import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
@@ -90,6 +91,70 @@ void main() {
       expect(center.center.dx, closeTo(viewport.center.dx, .5));
     },
   );
+
+  testWidgets(
+    'Saturn stays larger at either corner without enlarging its halo',
+    (tester) async {
+      _viewport(tester, size: const Size(430, 932));
+      final saturn = ChartLifePeriod(
+        planet: AstrologyPlanet.saturn,
+        start: DateTime.utc(2020),
+        end: DateTime.utc(2030),
+      );
+      final items = [
+        ChartLifePeriod(
+          planet: AstrologyPlanet.jupiter,
+          start: DateTime.utc(2010),
+          end: DateTime.utc(2020),
+        ),
+        saturn,
+        ChartLifePeriod(
+          planet: AstrologyPlanet.mercury,
+          start: DateTime.utc(2030),
+          end: DateTime.utc(2040),
+        ),
+      ];
+      await tester.pumpWidget(_harness(_repo(items), now: DateTime(2015)));
+      await tester.pumpAndSettle();
+      double size() =>
+          tester.getSize(find.byKey(ChartKey.cycleArt(saturn.id))).width;
+      expect(size(), closeTo(80.r, .001));
+      await tester.tap(find.byKey(ChartKey.cycleNext));
+      await tester.pumpAndSettle();
+      expect(size(), closeTo(120.r, .001));
+      expect(
+        tester.getSize(find.byKey(ChartKey.cycleHalo(saturn.id))).width,
+        closeTo(150.r, .001),
+      );
+      await tester.tap(find.byKey(ChartKey.cycleNext));
+      await tester.pumpAndSettle();
+      expect(size(), closeTo(80.r, .001));
+      expect(
+        tester.getSize(find.byKey(ChartKey.cycleHalo(saturn.id))).width,
+        closeTo(120.r, .001),
+      );
+    },
+  );
+
+  testWidgets('yellow blur is subdued without fading the planet artwork', (
+    tester,
+  ) async {
+    _viewport(tester);
+    await tester.pumpWidget(_harness(_repo()));
+    await tester.pumpAndSettle();
+    for (final period in periods) {
+      expect(
+        tester
+            .widget<Opacity>(find.byKey(ChartKey.cycleHalo(period.id)))
+            .opacity,
+        .6,
+      );
+    }
+    expect(
+      tester.getSize(find.byKey(ChartKey.cycleArt(venus.id))).width,
+      100.r,
+    );
+  });
 
   testWidgets(
     'period name years dates and countdown follow an unfinished swipe',
