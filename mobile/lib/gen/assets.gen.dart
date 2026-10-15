@@ -386,6 +386,10 @@ class $AssetsImagesGen {
   /// Directory path: assets/images/journal
   $AssetsImagesJournalGen get journal => const $AssetsImagesJournalGen();
 
+  /// Directory path: assets/images/life_cycles
+  $AssetsImagesLifeCyclesGen get lifeCycles =>
+      const $AssetsImagesLifeCyclesGen();
+
   /// Directory path: assets/images/lifemap
   $AssetsImagesLifemapGen get lifemap => const $AssetsImagesLifemapGen();
 
@@ -609,6 +613,45 @@ class $AssetsImagesJournalGen {
 
   /// List of all assets
   List<AssetGenImage> get values => [bookStar, sun];
+}
+
+class $AssetsImagesLifeCyclesGen {
+  const $AssetsImagesLifeCyclesGen();
+
+  /// File path: assets/images/life_cycles/ask_priest_background.svg
+  SvgGenImage get askPriestBackground =>
+      const SvgGenImage('assets/images/life_cycles/ask_priest_background.svg');
+
+  /// File path: assets/images/life_cycles/center_halo_background.webp
+  AssetGenImage get centerHaloBackground => const AssetGenImage(
+    'assets/images/life_cycles/center_halo_background.webp',
+  );
+
+  /// File path: assets/images/life_cycles/center_halo_glow.webp
+  AssetGenImage get centerHaloGlow =>
+      const AssetGenImage('assets/images/life_cycles/center_halo_glow.webp');
+
+  /// File path: assets/images/life_cycles/chevron_left.svg
+  SvgGenImage get chevronLeft =>
+      const SvgGenImage('assets/images/life_cycles/chevron_left.svg');
+
+  /// File path: assets/images/life_cycles/chevron_right.svg
+  SvgGenImage get chevronRight =>
+      const SvgGenImage('assets/images/life_cycles/chevron_right.svg');
+
+  /// File path: assets/images/life_cycles/side_halo.webp
+  AssetGenImage get sideHalo =>
+      const AssetGenImage('assets/images/life_cycles/side_halo.webp');
+
+  /// List of all assets
+  List<dynamic> get values => [
+    askPriestBackground,
+    centerHaloBackground,
+    centerHaloGlow,
+    chevronLeft,
+    chevronRight,
+    sideHalo,
+  ];
 }
 
 class $AssetsImagesLifemapGen {

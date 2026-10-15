@@ -17,6 +17,10 @@ final class AppColors extends ThemeExtension<AppColors> {
   //* #C4C4C4 color
   static const colorC4C4C4 = Color(0xFFC4C4C4);
 
+  /// Life-cycle status label, Figma variable `2296:18731`, absent from the
+  /// generated manifest. Distinct from `text.yellow.primary` (`195:2184`).
+  static const lifeCycleStatusText = Color(0xFFF7DE92);
+
   /// Rectification assistant bubble fill (Figma `2174:25039`, variable
   /// `1402:12205`). The variable is absent from the generated token manifest
   /// and `/variables/local` is outside this token's scopes, so it stays a

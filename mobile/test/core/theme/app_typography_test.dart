@@ -244,6 +244,35 @@ void main() {
     expect(style.letterSpacing, 0);
   });
 
+  testWidgets('provides isolated comfortable body text 3 at 150%', (
+    tester,
+  ) async {
+    late AppBodyTypography body;
+
+    await tester.pumpWidget(
+      _harness(
+        Builder(
+          builder: (context) {
+            body = context.textTheme.body;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    final style = body.text3Comfortable150;
+    expect(style.fontFamily, AppTokenFontFamilies.serif);
+    expect(style.fontSize, 16.sp);
+    expect(style.fontWeight, FontWeight.w400);
+    expect(style.height, 24 / 16);
+    expect(style.letterSpacing, 0);
+    expect(body.text3.height, 1);
+    expect(body.text3Intrinsic.height, 20.48 / 16);
+    expect(body.text3Normal140.height, 22.4 / 16);
+    expect(body.text4Intrinsic.height, 17.92 / 14);
+    expect(body.text2Intrinsic.height, 25.6 / 20);
+  });
+
   testWidgets('provides intrinsic body text 3 regular', (tester) async {
     late TextStyle style;
 

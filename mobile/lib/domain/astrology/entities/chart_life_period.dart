@@ -54,19 +54,39 @@ final class ChartLifePeriod {
     return days < 0 ? 0 : days;
   }
 
-  /// The period containing [now], else the next upcoming one, else the last.
+  /// Latest-starting ongoing period, else earliest future, else latest past end.
+  ///
+  /// Ties prefer the latest other date for ongoing/past periods, the earliest
+  /// end for future periods, then ascending [id]. Input order is unchanged.
   static ChartLifePeriod? pickDefault(
     List<ChartLifePeriod> periods,
     DateTime now,
   ) {
-    if (periods.isEmpty) return null;
-    for (final period in periods) {
-      if (period.phaseAt(now) == ChartLifePeriodPhase.current) return period;
-    }
-    for (final period in periods) {
-      if (period.phaseAt(now) == ChartLifePeriodPhase.upcoming) return period;
-    }
-    return periods.last;
+    final ranked = List<ChartLifePeriod>.of(periods)
+      ..sort((a, b) {
+        final phase = a.phaseAt(now);
+        final otherPhase = b.phaseAt(now);
+        int rank(ChartLifePeriodPhase value) => switch (value) {
+          ChartLifePeriodPhase.current => 0,
+          ChartLifePeriodPhase.upcoming => 1,
+          ChartLifePeriodPhase.past => 2,
+        };
+        final byPhase = rank(phase).compareTo(rank(otherPhase));
+        if (byPhase != 0) return byPhase;
+        final byDate = switch (phase) {
+          ChartLifePeriodPhase.current => b.start.compareTo(a.start),
+          ChartLifePeriodPhase.upcoming => a.start.compareTo(b.start),
+          ChartLifePeriodPhase.past => b.end.compareTo(a.end),
+        };
+        if (byDate != 0) return byDate;
+        final byOtherDate = switch (phase) {
+          ChartLifePeriodPhase.current => b.end.compareTo(a.end),
+          ChartLifePeriodPhase.upcoming => a.end.compareTo(b.end),
+          ChartLifePeriodPhase.past => b.start.compareTo(a.start),
+        };
+        return byOtherDate != 0 ? byOtherDate : a.id.compareTo(b.id);
+      });
+    return ranked.firstOrNull;
   }
 
   static DateTime _day(DateTime value) =>

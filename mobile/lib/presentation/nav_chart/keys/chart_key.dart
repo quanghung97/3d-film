@@ -204,6 +204,11 @@ abstract final class ChartKey {
   static const cyclesStatus = ValueKey<String>('chart.cycles.status');
   static const cyclesRetry = ValueKey<String>('chart.cycles.retry');
   static const cyclesTimeline = ValueKey<String>('chart.cycles.timeline');
+  static const cyclePrevious = ValueKey<String>('chart.cycles.previous');
+  static const cycleNext = ValueKey<String>('chart.cycles.next');
+  static const cycleSummaryYears = ValueKey<String>(
+    'chart.cycles.summaryYears',
+  );
   static const cyclesConnector = ValueKey<String>('chart.cycles.connector');
   static ValueKey<String> cycleTab(String tier) =>
       ValueKey<String>('chart.cycles.tab.$tier');

@@ -34,6 +34,7 @@ class ChartScreen extends StatefulWidget {
     required this.createRectificationEntry,
     required this.createLifeMapChart,
     required this.onSynastryTap,
+    this.lifeCyclesNow,
     super.key,
   });
 
@@ -53,6 +54,9 @@ class ChartScreen extends StatefulWidget {
 
   /// Opens Synastry; the shell owns the workflow it runs on.
   final VoidCallback onSynastryTap;
+
+  /// Optional section clock for deterministic cycle journeys.
+  final DateTime Function()? lifeCyclesNow;
 
   @override
   State<ChartScreen> createState() => _ChartScreenState();
@@ -126,6 +130,7 @@ class _ChartScreenState extends State<ChartScreen>
                             state.user?.birthMinute,
                           )),
                           createChartBloc: widget.createLifeMapChart,
+                          now: widget.lifeCyclesNow,
                         ),
                       ),
                     //* Entry Cards Section: Rectification and Synastry.

@@ -101,6 +101,7 @@ void main() {
                 createRectificationEntry: () =>
                     RectificationEntryCubit(FakeRectificationRepository()),
                 createLifeMapChart: createReader,
+                lifeCyclesNow: () => DateTime(2026, 6, 15),
                 onSynastryTap: () {},
               ),
             ),
@@ -169,11 +170,25 @@ void main() {
         isNull,
         reason: 'life cycles must not pretend to be a transit',
       );
-      expect(draft!.quote, contains('Tiểu tiểu vận'));
-      expect(draft!.quote, contains('2020'));
+      expect(draft!.quote, contains('Đại vận'));
+      expect(draft!.quote, contains('2010'));
+      expect(draft!.submitImmediately, isTrue);
       expect(draft!.question, isNotEmpty);
       router.pop();
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(ChartKey.cycleNext));
+      await tester.tap(find.byKey(ChartKey.cycleNext));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(ChartKey.cycleAskPriest));
+      await tester.tap(find.byKey(ChartKey.cycleAskPriest));
+      await tester.pumpAndSettle();
+      expect(draft!.quote, contains('2030'));
+      expect(draft!.quote, contains('2036'));
+      expect(draft!.question, contains('2030'));
+      expect(draft!.mode, AstrologyMode.western);
+      router.pop();
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(ChartKey.lifeMapAction));
       await tester.tap(find.byKey(ChartKey.lifeMapAction));
       await tester.pumpAndSettle();
       expect(router.state.uri.path, Routes.lifeMap);

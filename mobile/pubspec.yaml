@@ -196,6 +196,7 @@ flutter:
     - assets/images/lifemap/
     - assets/images/synastry/
     - assets/images/transit_orbit/
+    - assets/images/life_cycles/
 
   # Lora is the design system's primary (serif) face; Manjari is used only for
   # the character counter under multi-line inputs. Both are SIL OFL 1.1 — the

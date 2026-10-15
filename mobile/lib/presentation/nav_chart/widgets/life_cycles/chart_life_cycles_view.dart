@@ -11,6 +11,7 @@ import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
 import 'package:lifelight/common/widgets/app_segmented_tabs.dart';
 import 'package:lifelight/presentation/nav_chart/widgets/life_cycles/chart_life_cycle_summary.dart';
+import 'package:lifelight/presentation/nav_chart/widgets/life_cycles/chart_life_cycle_priest_card.dart';
 import 'package:lifelight/presentation/nav_chart/widgets/life_cycles/chart_life_cycles_skeleton.dart';
 import 'package:lifelight/presentation/nav_chart/widgets/life_cycles/chart_life_cycle_timeline.dart';
 import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
@@ -133,13 +134,19 @@ class _ChartLifeCyclesViewState extends State<ChartLifeCyclesView> {
     final minorKey = parent == null
         ? null
         : minorPeriodsKey(parent, chart.mode);
-    final items = switch (_tier) {
-      TransitDashaTier.maha => majors,
-      TransitDashaTier.antar => subPeriods,
-      TransitDashaTier.praty =>
-        state.minorPeriods[minorKey] ?? const <ChartLifePeriod>[],
-      TransitDashaTier.unknown => const <ChartLifePeriod>[],
-    };
+    final items =
+        List<ChartLifePeriod>.of(switch (_tier) {
+          TransitDashaTier.maha => majors,
+          TransitDashaTier.antar => subPeriods,
+          TransitDashaTier.praty =>
+            state.minorPeriods[minorKey] ?? const <ChartLifePeriod>[],
+          TransitDashaTier.unknown => const <ChartLifePeriod>[],
+        })..sort((a, b) {
+          final start = a.start.compareTo(b.start);
+          if (start != 0) return start;
+          final end = a.end.compareTo(b.end);
+          return end != 0 ? end : a.id.compareTo(b.id);
+        });
     final minorStatus = state.minorStatuses[minorKey];
     final selected = _selectedIn(items, now, _tier);
 
@@ -199,21 +206,21 @@ class _ChartLifeCyclesViewState extends State<ChartLifeCyclesView> {
             selectedId: selected.id,
             mode: chart.mode,
             onSelected: _select,
-          ),
-          SizedBox(height: 16.h),
-          ChartLifeCycleSummary(
-            period: selected,
-            mode: chart.mode,
-            tier: _tier,
-            now: now,
-            majorPeriod: _tier == TransitDashaTier.maha
-                ? selected
-                : contextMajor,
-            subPeriod: switch (_tier) {
-              TransitDashaTier.antar => selected,
-              TransitDashaTier.praty => parent,
-              _ => null,
-            },
+            detailsBuilder: (period) =>
+                ChartLifeCycleSummary(period: period, now: now),
+            action: ChartLifeCyclePriestCard(
+              period: selected,
+              mode: chart.mode,
+              tier: _tier,
+              majorPeriod: _tier == TransitDashaTier.maha
+                  ? selected
+                  : contextMajor,
+              subPeriod: switch (_tier) {
+                TransitDashaTier.antar => selected,
+                TransitDashaTier.praty => parent,
+                _ => null,
+              },
+            ),
           ),
         ],
       ],

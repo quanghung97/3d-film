@@ -153,6 +153,14 @@ final class AppBodyTypography {
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
   );
+
+  /// 16px/150% life-cycle body copy, regular serif with a 24px line height.
+  /// Separate from [text3Intrinsic] (128%) and [text3Normal140] (140%).
+  TextStyle get text3Comfortable150 => _text.bodyLarge!.copyWith(
+    height: 24 / 16,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
   // `height: 1` like every other base style — the design line-height lives on
   // [text4Intrinsic]. This briefly read `1.1.h`, but `height` is a unitless
   // multiplier rather than a dimension, so `.h` scaled it by screen height and

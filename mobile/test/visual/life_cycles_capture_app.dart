@@ -138,6 +138,7 @@ class _LifeCyclesCaptureAppState extends State<LifeCyclesCaptureApp> {
               createRectificationEntry: () =>
                   RectificationEntryCubit(FakeRectificationRepository()),
               createLifeMapChart: () => LifeMapChartBloc(_repository),
+              lifeCyclesNow: () => DateTime(2026, 6, 15, 10),
               onSynastryTap: () {},
             ),
           ),

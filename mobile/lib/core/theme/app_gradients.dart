@@ -38,6 +38,22 @@ abstract final class AppGradients {
     stops: [0.0749, 1.0],
   );
 
+  /// Figma Gradient 4, the metallic text of the life-cycle action (2449:18391).
+  static const lifeCycleActionText = LinearGradient(
+    begin: Alignment.bottomCenter,
+    end: Alignment.topCenter,
+    colors: [
+      Color(0xFFAC8746),
+      Color(0xFFCCAB5D),
+      Color(0xFFFFFCC6),
+      Color(0xFFF7DE92),
+      Color(0xFFCCAB5D),
+      Color(0xFFA37E40),
+      Color(0xFF704D23),
+    ],
+    stops: [0, .15, .32, .51, .64, .85, 1],
+  );
+
   /// Life-map / rectification CTA card fill.
   static const ctaCardBackground = LinearGradient(
     colors: [Color(0xFF101524), Color(0xFF1A2540)],

@@ -4,6 +4,10 @@ import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 
 void main() {
+  test('life-cycle status text preserves Figma binding 2296:18731', () {
+    expect(AppColors.lifeCycleStatusText, const Color(0xFFF7DE92));
+  });
+
   test('exposes the Terms and Privacy brand gradient', () {
     expect(AppColors.termsPrivacyGradient.colors, const [
       Color(0xFFA5734A),

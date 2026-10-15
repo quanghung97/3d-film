@@ -862,7 +862,7 @@ void chartTabJourneyTests() {
       selectedTitle,
     );
     expect(chartRepository.loadCallCount, 1);
-    expect(chartRepository.minorRequests, hasLength(1));
+    expect(chartRepository.minorRequests, isEmpty);
 
     final card = find.byKey(ChartKey.synastryCard);
     await tester.ensureVisible(card);
