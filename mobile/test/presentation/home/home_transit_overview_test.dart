@@ -22,8 +22,13 @@ import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/widgets/home_transit_overview.dart';
 
 import '../../support/fake_transit_repository.dart';
+import '../../visual/ui_evidence_capture.dart';
+
+const _captureBoundary = ValueKey<String>('homeTransitOverview.capture');
 
 void main() {
+  setUpAll(loadUiEvidenceFonts);
+
   testWidgets('shows placeholder rows while the feed is in flight, rather '
       'than an empty gap under the heading', (tester) async {
     _setViewport(tester);
@@ -260,9 +265,7 @@ void main() {
     );
   });
 
-  testWidgets('renders Vietnamese occurrence time with its day period', (
-    tester,
-  ) async {
+  testWidgets('renders AM/PM for Vietnamese occurrence time', (tester) async {
     _setViewport(tester);
     final repository = FakeTransitRepository(
       events: [
@@ -286,7 +289,15 @@ void main() {
             find.byKey(HomeKey.transitCardTiming('evt-vietnamese-time')),
           )
           .data,
-      '01:42 CH',
+      '01:42 PM',
+    );
+    await captureUiEvidence(
+      tester,
+      _captureBoundary,
+      screen: 'home-transit-overview',
+      state: 'vietnamese-time',
+      locale: 'vi',
+      theme: 'vedic',
     );
   });
 
@@ -691,13 +702,16 @@ Widget _harness(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     navigatorKey: rootNavigatorKey,
-    home: Scaffold(
-      body: BlocProvider<HomeTransitBloc>(
-        create: (_) =>
-            HomeTransitBloc(repository)
-              ..add(HomeTransitEvent.started(requestMode)),
-        child: SingleChildScrollView(
-          child: HomeTransitOverview(mode: requestMode),
+    home: RepaintBoundary(
+      key: _captureBoundary,
+      child: Scaffold(
+        body: BlocProvider<HomeTransitBloc>(
+          create: (_) =>
+              HomeTransitBloc(repository)
+                ..add(HomeTransitEvent.started(requestMode)),
+          child: SingleChildScrollView(
+            child: HomeTransitOverview(mode: requestMode),
+          ),
         ),
       ),
     ),

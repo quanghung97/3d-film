@@ -14,6 +14,7 @@ import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
+import 'package:lifelight/common/widgets/keys/app_bar_wrapper_key.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
@@ -65,6 +66,7 @@ import 'package:lifelight/presentation/nav_calendar/cubit/calendar_view_cubit.da
 import 'package:lifelight/presentation/nav_calendar/keys/calendar_key.dart';
 import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
 import 'package:lifelight/presentation/nav_home/home_transit_orbit_screen.dart';
+import 'package:lifelight/presentation/nav_home/widgets/home_header.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
@@ -80,8 +82,12 @@ import '../../support/fake_upcoming_transit_cache.dart';
 import '../../support/upcoming_transit_fixtures.dart';
 import '../../support/notification_repository_test_stubs.dart';
 import '../../core/analytics/fake_analytics_service.dart';
+import '../../visual/ui_evidence_capture.dart';
+
+const _homeHeaderCaptureBoundary = ValueKey<String>('homeHeader.evidence');
 
 void main() {
+  setUpAll(loadUiEvidenceFonts);
   chartTabJourneyTests();
 
   /// The transit overview reads its feed through a bloc Home pulls from the
@@ -121,6 +127,68 @@ void main() {
       closeTo(AppBottomNavDestination.home.index, 0.01),
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('keeps date-only birth details when time is missing', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final badge = NotificationBadgeCubit(_EmptyNotificationRepository(0));
+    addTearDown(badge.close);
+
+    Future<void> pumpHeader(UserEntity user) async {
+      await tester.pumpWidget(
+        ScreenUtilPlusInit(
+          designSize: const Size(390, 844),
+          builder: (context, _) => MaterialApp(
+            theme: AppTheme.western,
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: RepaintBoundary(
+              key: _homeHeaderCaptureBoundary,
+              child: Scaffold(
+                backgroundColor: Colors.black,
+                body: BlocProvider.value(
+                  value: badge,
+                  child: HomeHeader(user: user, onNotificationTap: () {}),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    final birthDate = DateTime(1992, 4, 18);
+    final userWithoutTime = UserEntity(
+      id: 'header-user',
+      isNewUser: false,
+      hasCompletedOnboarding: true,
+      language: 'en',
+      accessMode: AccessMode.journal,
+      birthDate: birthDate,
+    );
+    await pumpHeader(userWithoutTime);
+    expect(
+      tester.widget<Text>(find.byKey(AppBarWrapperKey.description)).data,
+      'April, 18 1992',
+    );
+
+    await pumpHeader(userWithoutTime.copyWith(birthHour: 9, birthMinute: 30));
+    expect(
+      tester.widget<Text>(find.byKey(AppBarWrapperKey.description)).data,
+      'April, 18 1992 - 09:30 AM',
+    );
+    await captureUiEvidence(
+      tester,
+      _homeHeaderCaptureBoundary,
+      screen: 'home-header',
+      state: 'birth-time-am-pm',
+      locale: 'en',
+      theme: 'western',
+    );
   });
 
   testWidgets('clips the changing Home backdrop to its own page', (

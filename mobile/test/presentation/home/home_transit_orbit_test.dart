@@ -15,6 +15,9 @@ import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_trans
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_scope.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_planet_art.dart';
 import 'package:lifelight_markdown/lifelight_markdown.dart';
+import '../../visual/ui_evidence_capture.dart';
+
+const _captureBoundary = ValueKey<String>('homeTransitOrbit.evidence');
 
 void main() {
   final sun = _section('sun-1', AstrologyPlanet.sun, DateTime(2026, 9, 20));
@@ -26,6 +29,8 @@ void main() {
     DateTime(2026, 11, 27),
   );
   final sections = [sun, moon, mars, venus];
+
+  setUpAll(loadUiEvidenceFonts);
 
   testWidgets('applies preferred focus when an empty scope receives sections', (
     tester,
@@ -97,12 +102,13 @@ void main() {
     tester,
   ) async {
     final quotedMoon = moon.copyWith(
-      description: '> **Keep** enough light for your own purpose.',
+      description: '> **Giữ** đủ ánh sáng cho mục đích của bạn.',
     );
     await _pump(
       tester,
       sections: [sun, quotedMoon, mars, venus],
       initialIndex: 1,
+      inScrollingPage: false,
     );
 
     final description = tester.widget<LifelightMarkdown>(
@@ -115,6 +121,14 @@ void main() {
     expect(
       description.styleSheet!.blockQuote!.textStyle!.fontStyle,
       isNot(FontStyle.italic),
+    );
+    await captureUiEvidence(
+      tester,
+      _captureBoundary,
+      screen: 'home-transit-orbit',
+      state: 'plain-blockquote-preview',
+      locale: 'vi',
+      theme: 'vedic',
     );
   });
 
@@ -616,26 +630,32 @@ Future<void> _pump(
           child: child!,
         ),
         home: Scaffold(
-          body: HomeTransitOrbitScope(
-            sections: sections,
-            initialIndex: initialIndex,
-            child: Stack(
-              children: [
-                const Positioned.fill(child: HomeTransitOrbitBackdrop()),
-                if (inScrollingPage)
-                  LayoutBuilder(
-                    builder: (context, constraints) => SingleChildScrollView(
-                      child: Column(
-                        children: [
-                          SizedBox(height: constraints.maxHeight, child: orbit),
-                          const SizedBox(key: _belowOrbitKey, height: 600),
-                        ],
+          body: RepaintBoundary(
+            key: _captureBoundary,
+            child: HomeTransitOrbitScope(
+              sections: sections,
+              initialIndex: initialIndex,
+              child: Stack(
+                children: [
+                  const Positioned.fill(child: HomeTransitOrbitBackdrop()),
+                  if (inScrollingPage)
+                    LayoutBuilder(
+                      builder: (context, constraints) => SingleChildScrollView(
+                        child: Column(
+                          children: [
+                            SizedBox(
+                              height: constraints.maxHeight,
+                              child: orbit,
+                            ),
+                            const SizedBox(key: _belowOrbitKey, height: 600),
+                          ],
+                        ),
                       ),
-                    ),
-                  )
-                else
-                  Positioned.fill(child: orbit),
-              ],
+                    )
+                  else
+                    Positioned.fill(child: orbit),
+                ],
+              ),
             ),
           ),
         ),

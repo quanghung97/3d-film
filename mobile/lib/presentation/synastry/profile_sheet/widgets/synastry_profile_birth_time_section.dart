@@ -29,11 +29,7 @@ class SynastryProfileBirthTimeSection extends StatelessWidget {
             type: AppInputType.time,
             fieldKey: SynastryKey.profileBirthTime,
             readOnly: true,
-            initialValue:
-                value?.toBirthTimeDisplay(
-                  locale: Localizations.localeOf(context),
-                ) ??
-                '',
+            initialValue: value?.toBirthTimeDisplay ?? '',
             placeholder: l10n.synastryBirthTimeHint,
             onTap: onTap,
           ),

@@ -38,7 +38,6 @@ class ConversationAssistantMessageRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colors = context.appColors;
     final typography = AppTypography.of(context);
-    final locale = Localizations.localeOf(context);
     final hasEmptyFailure =
         message.status == ConversationMessageStatus.failed &&
         message.content.trim().isEmpty;
@@ -46,7 +45,7 @@ class ConversationAssistantMessageRow extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final maxBubbleWidth = math.max<double>(0, constraints.maxWidth - 32.r);
-        final time = message.createdAt.toLocalizedTime(locale: locale);
+        final time = message.createdAt.toAmPmTime();
         final semanticsLabel = message.isComplete
             ? l10n.conversationDetailMessageSemantics(
                 l10n.conversationDetailPriestLabel,

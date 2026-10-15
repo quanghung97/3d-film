@@ -392,7 +392,7 @@ void main() {
   ) async {
     final section = UpcomingTransitFixtures.transits.first.copyWith(
       description:
-          '> A **brighter** sense of purpose.\n\n'
+          '> **Mặt Trời** nhắc bạn giữ lại ánh sáng cho mục đích của mình.\n\n'
           '## Small steps\n\n'
           '- Keep a steady rhythm\n\n'
           '| Focus | Practice |\n| --- | --- |\n| Work | Take a pause |',
@@ -405,6 +405,7 @@ void main() {
     await tester.pumpWidget(
       _harness(
         transitRepository: FakeTransitRepository()..upcoming = [section],
+        locale: const Locale('vi'),
       ),
     );
     await tester.pumpAndSettle();
@@ -556,9 +557,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('shows Vietnamese day periods in transit detail time', (
-    tester,
-  ) async {
+  testWidgets('shows AM/PM in Vietnamese transit detail time', (tester) async {
     final now = DateTime.now();
     final timeToday = DateTime(now.year, now.month, now.day, 13, 42);
     final event = UpcomingTransitFixtures.transits.first.copyWith(
@@ -577,7 +576,7 @@ void main() {
 
     expect(
       tester.widget<Text>(find.byKey(HomeKey.transitOrbitDetailCountdown)).data,
-      'Hiệu lực lúc 01:42 CH',
+      'Hiệu lực lúc 01:42 PM',
     );
     expect(tester.takeException(), isNull);
   });

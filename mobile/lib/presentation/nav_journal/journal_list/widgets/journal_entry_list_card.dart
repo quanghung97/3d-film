@@ -40,8 +40,6 @@ class JournalEntryListCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final body = context.textTheme.body;
-    final locale = Localizations.localeOf(context);
-
     // Figma `date-preview-section` (`2174:26591`): a row on the night sky,
     // closed by a rule, rather than a card.
     return InkWell(
@@ -69,7 +67,7 @@ class JournalEntryListCard extends StatelessWidget {
                   ),
                   SizedBox(width: AppSpacing.xs),
                   Text(
-                    entry.entryTimestamp.toLocaleTimeWithPeriod(locale: locale),
+                    entry.entryTimestamp.toAmPmTime(),
                     style: body.text5Normal140.fontNormal.copyWith(
                       color: colors.text.base.whiteSecondary,
                     ),

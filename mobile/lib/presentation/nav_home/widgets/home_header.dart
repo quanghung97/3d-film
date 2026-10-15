@@ -63,15 +63,14 @@ class HomeHeader extends StatelessWidget {
       );
     }
 
-    return DateTime(
+    final date = DateTime(
       birthDate.year,
       birthDate.month,
       birthDate.day,
       hour,
       minute,
-    ).toStringWithPattern(
-      patterns: 'MMMM, d yyyy - hh:mm a',
-      locale: Localizations.localeOf(context),
     );
+
+    return '${date.toStringWithPattern(patterns: 'MMMM, d yyyy', locale: Localizations.localeOf(context))} - ${date.toAmPmTime()}';
   }
 }

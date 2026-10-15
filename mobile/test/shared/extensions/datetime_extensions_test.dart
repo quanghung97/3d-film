@@ -32,31 +32,21 @@ void main() {
     expect(const TimeOfDay(hour: 9, minute: 7).toHHMM(), '09:07');
   });
 
-  for (final (time, enDisplay, viDisplay, wire) in const [
-    (TimeOfDay(hour: 0, minute: 0), '12:00 AM', '12:00 SA', '00:00:00'),
-    (TimeOfDay(hour: 12, minute: 0), '12:00 PM', '12:00 CH', '12:00:00'),
-    (TimeOfDay(hour: 13, minute: 5), '01:05 PM', '01:05 CH', '13:05:00'),
-    (TimeOfDay(hour: 23, minute: 59), '11:59 PM', '11:59 CH', '23:59:00'),
+  for (final (time, display, wire) in const [
+    (TimeOfDay(hour: 0, minute: 0), '12:00 AM', '00:00:00'),
+    (TimeOfDay(hour: 12, minute: 0), '12:00 PM', '12:00:00'),
+    (TimeOfDay(hour: 13, minute: 5), '01:05 PM', '13:05:00'),
+    (TimeOfDay(hour: 23, minute: 59), '11:59 PM', '23:59:00'),
   ]) {
-    test(
-      'localized birth-time display for $time leaves wire value unchanged',
-      () {
-        expect(time.toBirthTimeDisplay(locale: const Locale('en')), enDisplay);
-        expect(time.toBirthTimeDisplay(locale: const Locale('vi')), viDisplay);
-        expect(time.toHHMMSS(), wire);
-      },
-    );
+    test('AM/PM birth-time display for $time leaves wire value unchanged', () {
+      expect(time.toBirthTimeDisplay, display);
+      expect(time.toHHMMSS(), wire);
+    });
   }
 
-  test('formats a timestamp in the requested localized device time', () {
+  test('formats a padded 12-hour display time with AM/PM', () {
     expect(
-      DateTime(
-        2026,
-        3,
-        5,
-        9,
-        7,
-      ).toLocalizedTime(locale: const Locale('en', 'US')),
+      DateTime(2026, 3, 5, 9, 7).toAmPmTime(),
       matches(RegExp(r'0?9:07\s?(AM|am)')),
     );
   });
@@ -64,38 +54,15 @@ void main() {
   group('transit moment labels', () {
     final event = DateTime(2026, 3, 12, 9, 41);
 
-    test('uses Vietnamese SA and CH for localized time-of-day labels', () {
-      expect(
-        event.toLocaleTimeWithPeriod(locale: const Locale('vi')),
-        '09:41 SA',
-      );
-      expect(
-        DateTime(
-          2026,
-          3,
-          12,
-          13,
-          41,
-        ).toLocaleTimeWithPeriod(locale: const Locale('vi')),
-        '01:41 CH',
-      );
-      expect(event.toLocalizedTime(locale: const Locale('vi')), '09:41 SA');
-      expect(
-        DateTime(
-          2026,
-          3,
-          12,
-          13,
-          41,
-        ).toLocalizedTime(locale: const Locale('vi')),
-        '01:41 CH',
-      );
+    test('uses AM and PM for time-of-day labels', () {
+      expect(event.toAmPmTime(), '09:41 AM');
+      expect(DateTime(2026, 3, 12, 13, 41).toAmPmTime(), '01:41 PM');
     });
 
-    test('uses Vietnamese day periods in localized date-time labels', () {
+    test('uses AM/PM in localized date-time labels', () {
       expect(
         event.toLocalizedDateTime(locale: const Locale('vi')),
-        endsWith('09:41 SA'),
+        endsWith('09:41 AM'),
       );
       expect(
         DateTime(
@@ -105,7 +72,7 @@ void main() {
           13,
           41,
         ).toLocalizedDateTime(locale: const Locale('vi')),
-        endsWith('01:41 CH'),
+        endsWith('01:41 PM'),
       );
     });
 
@@ -169,7 +136,7 @@ void main() {
       );
       expect(
         event.toLocalizedMilestone(locale: const Locale('vi')),
-        '12 thg 3, 2026, 09:41 SA',
+        '12 thg 3, 2026, 09:41 AM',
       );
     });
   });

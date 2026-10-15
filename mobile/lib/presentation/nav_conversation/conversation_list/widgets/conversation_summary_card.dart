@@ -134,9 +134,7 @@ class ConversationSummaryCard extends StatelessWidget {
                       key: ConversationListKey.conversationTime(
                         conversation.id,
                       ),
-                      conversation.createdAt.toLocalizedTime(
-                        locale: Localizations.localeOf(context),
-                      ),
+                      conversation.createdAt.toAmPmTime(),
                       style: context.textTheme.body.text4
                           .copyWith(color: colors.text.base.white)
                           .fontNormal,

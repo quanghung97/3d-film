@@ -8,11 +8,21 @@ import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/c
 import 'package:lifelight/presentation/nav_conversation/conversation_list/widgets/conversation_summary_card.dart';
 import 'package:lifelight_markdown/lifelight_markdown.dart';
 
+import '../../../visual/ui_evidence_capture.dart';
+
+const _captureBoundary = ValueKey<String>('conversationSummaryCard.evidence');
+
 void main() {
+  setUpAll(loadUiEvidenceFonts);
+
   group('ConversationSummaryCard preview', () {
-    testWidgets('uses the Vietnamese day period for its timestamp', (
+    testWidgets('keeps AM/PM in a Vietnamese conversation timestamp', (
       tester,
     ) async {
+      tester.view
+        ..physicalSize = const Size(390, 844)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(
         _harness(
           _card('A read answer.', createdAt: DateTime(2026, 9, 17, 13, 5)),
@@ -26,7 +36,15 @@ void main() {
               find.byKey(ConversationListKey.conversationTime('c1')),
             )
             .data,
-        '01:05 CH',
+        '01:05 PM',
+      );
+      await captureUiEvidence(
+        tester,
+        _captureBoundary,
+        screen: 'conversation-list',
+        state: 'vietnamese-timestamp',
+        locale: 'vi',
+        theme: 'vedic',
       );
     });
 
@@ -190,6 +208,9 @@ Widget _harness(Widget child, {Locale locale = const Locale('en')}) =>
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: child),
+        home: RepaintBoundary(
+          key: _captureBoundary,
+          child: Scaffold(body: child),
+        ),
       ),
     );

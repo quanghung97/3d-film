@@ -17,8 +17,13 @@ import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/profile_sheet/bloc/create_synastry_profile_bloc.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 import 'package:lifelight/presentation/synastry/profile_sheet/synastry_profile_sheet.dart';
+import '../../../visual/ui_evidence_capture.dart';
+
+const _captureBoundary = ValueKey<String>('synastryProfileSheet.evidence');
 
 void main() {
+  setUpAll(loadUiEvidenceFonts);
+
   for (final (size, keyboard, locale, textScale) in const [
     (Size(390, 844), 300.0, Locale('en'), 1.0),
     (Size(320, 720), 280.0, Locale('vi'), 1.3),
@@ -86,9 +91,7 @@ void main() {
   }
 
   for (final locale in const [Locale('en'), Locale('vi')]) {
-    testWidgets('birth-time fields use the locale day period in $locale', (
-      tester,
-    ) async {
+    testWidgets('birth-time fields keep AM/PM in $locale', (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -101,9 +104,7 @@ void main() {
       final field = find.byKey(SynastryKey.profileBirthTime);
       expect(tester.widget<TextField>(field).controller!.text, isEmpty);
 
-      final dayPeriods = locale.languageCode == 'vi'
-          ? const ['12:00 SA', '12:00 CH', '01:05 CH', '11:59 CH']
-          : const ['12:00 AM', '12:00 PM', '01:05 PM', '11:59 PM'];
+      const dayPeriods = ['12:00 AM', '12:00 PM', '01:05 PM', '11:59 PM'];
       const times = [
         TimeOfDay(hour: 0, minute: 0),
         TimeOfDay(hour: 12, minute: 0),
@@ -118,6 +119,16 @@ void main() {
         expect(form.state.birthTime, time);
       }
       expect(tester.takeException(), isNull);
+      if (locale.languageCode == 'vi') {
+        await captureUiEvidence(
+          tester,
+          _captureBoundary,
+          screen: 'synastry-profile-sheet',
+          state: 'birth-time-am-pm',
+          locale: 'vi',
+          theme: 'western',
+        );
+      }
     });
   }
 
@@ -472,10 +483,13 @@ Widget _harness(
           create: (_) => SynastryWorkflowBloc(_InertSynastryRepository()),
         ),
       ],
-      child: Scaffold(
-        // These tests drive every field themselves, so the debug autofill
-        // would make the form valid before they touch it.
-        body: SynastryProfileSheet(onSave: onSave, autofillInDebug: false),
+      child: RepaintBoundary(
+        key: _captureBoundary,
+        child: Scaffold(
+          // These tests drive every field themselves, so the debug autofill
+          // would make the form valid before they touch it.
+          body: SynastryProfileSheet(onSave: onSave, autofillInDebug: false),
+        ),
       ),
     ),
   ),

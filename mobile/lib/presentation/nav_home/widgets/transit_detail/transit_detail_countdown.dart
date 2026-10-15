@@ -52,9 +52,7 @@ class _TransitDetailCountdownState extends State<TransitDetailCountdown> {
     final days = occursAt.calendarDaysFrom(widget.clock());
     final label = switch (days) {
       > 0 => l10n.homeTransitOrbitActiveIn(days),
-      0 => l10n.homeTransitOrbitActiveAt(
-        occursAt.toLocalizedTime(locale: locale),
-      ),
+      0 => l10n.homeTransitOrbitActiveAt(occursAt.toAmPmTime()),
       _ => l10n.homeTransitOrbitActiveAt(
         occursAt.toLocalizedDateTime(locale: locale),
       ),

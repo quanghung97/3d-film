@@ -96,9 +96,7 @@ class HomeTransitOverview extends StatelessWidget {
                     event.positionIn(l10n, displayMode),
                   ),
                   subtitle: event.reading(l10n, displayMode),
-                  timing: event.occurrenceTime(
-                    locale: Localizations.localeOf(context),
-                  ),
+                  timing: event.occurrenceTime(),
                   onTap: () => AppBottomSheet.show<void>(
                     context: context,
                     constraints: const BoxConstraints(),
@@ -108,9 +106,7 @@ class HomeTransitOverview extends StatelessWidget {
                         event.planet.displayName(l10n, mode: displayMode),
                         event.positionIn(l10n, displayMode),
                       ),
-                      timing: event.occurrenceTime(
-                        locale: Localizations.localeOf(context),
-                      ),
+                      timing: event.occurrenceTime(),
                       onClose: () => Navigator.of(sheetContext).pop(),
                     ),
                   ),
@@ -137,11 +133,7 @@ class HomeTransitOverview extends StatelessWidget {
                     locale: Localizations.localeOf(context),
                   ),
                   subtitle: aspect.positions(l10n, displayMode),
-                  timing: aspect.timing(
-                    l10n,
-                    displayMode,
-                    locale: Localizations.localeOf(context),
-                  ),
+                  timing: aspect.timing(l10n, displayMode),
                   onTap: () => AppBottomSheet.show<void>(
                     context: context,
                     constraints: const BoxConstraints(),
@@ -152,11 +144,7 @@ class HomeTransitOverview extends StatelessWidget {
                         displayMode,
                         locale: Localizations.localeOf(context),
                       ),
-                      timing: aspect.timing(
-                        l10n,
-                        displayMode,
-                        locale: Localizations.localeOf(context),
-                      ),
+                      timing: aspect.timing(l10n, displayMode),
                       onClose: () => Navigator.of(sheetContext).pop(),
                     ),
                   ),
@@ -238,8 +226,7 @@ extension on TransitEvent {
 
   /// Displays the event's occurrence time. The backend's `from`/`to` values
   /// are the old/new positions, so they cannot be used as a duration window.
-  String occurrenceTime({required Locale locale}) =>
-      occursAt.toLocalizedTime(locale: locale);
+  String occurrenceTime() => occursAt.toAmPmTime();
 }
 
 extension on TransitAspect {
@@ -332,14 +319,10 @@ extension on TransitAspect {
   /// moment from the partner engine, and calling it the exact moment of a
   /// Western aspect would claim a degree-based calculation nothing here
   /// performed. Vedic keeps "Exact", where that is the engine's own meaning.
-  String timing(
-    AppLocalizations l10n,
-    AstrologyMode mode, {
-    required Locale locale,
-  }) {
+  String timing(AppLocalizations l10n, AstrologyMode mode) {
     final exactTime = exactAt;
     if (exactTime == null) return '';
-    final time = exactTime.toLocalizedTime(locale: locale);
+    final time = exactTime.toAmPmTime();
     return switch (mode) {
       AstrologyMode.western => l10n.homeTransitAspectWesternPeak(time),
       AstrologyMode.vedic => l10n.homeTransitAspectVedicExact(time),

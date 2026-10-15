@@ -37,21 +37,27 @@ extension DateTimeX on DateTime {
   String toLongDate(Locale locale) =>
       DateFormat.yMMMMd(locale.toString()).format(this);
 
-  /// Localized device-local time for message metadata.
-  String toLocalizedTime({required Locale locale}) =>
-      toLocaleTimeWithPeriod(locale: locale);
+  /// Device-local 12-hour display time with AM/PM in every app locale.
+  String toAmPmTime() {
+    final local = toLocal();
+    final hour = local.hour % 12 == 0 ? 12 : local.hour % 12;
+    final period = local.hour < 12 ? 'AM' : 'PM';
+    return '${hour.toTwoDigits}:${local.minute.toTwoDigits} $period';
+  }
 
   /// Localized device-local date and time, e.g. `"Mar 12 09:41 AM"` in `en`.
   String toLocalizedDateTime({required Locale locale}) {
     final local = toLocal();
     final date = DateFormat.MMMd(locale.toString()).format(local);
-    return '$date ${local.toLocalizedTime(locale: locale)}';
+    return '$date ${local.toAmPmTime()}';
   }
 
   /// Full milestone date and time, including its year in the chosen locale.
-  String toLocalizedMilestone({required Locale locale}) =>
-      '${DateFormat.yMMMd(locale.toString()).format(toLocal())}, '
-      '${toLocalizedTime(locale: locale)}';
+  String toLocalizedMilestone({required Locale locale}) {
+    final local = toLocal();
+    return '${DateFormat.yMMMd(locale.toString()).format(local)}, '
+        '${local.toAmPmTime()}';
+  }
 
   /// Localized abbreviated month, capitalized because it stands alone as a
   /// line: `"Mar"` (`en`), `"Tháng 3"` (`vi`).
@@ -123,14 +129,6 @@ extension DateTimeX on DateTime {
   /// Format to MMM d, yyyy
   String get toMMMDDYYYY => DateFormat('MMM d, yyyy').format(this);
 
-  /// Localized 12-hour time with day period.
-  ///
-  /// Examples:
-  /// - en → "09:41 AM"
-  /// - vi → "09:41 SA"
-  String toLocaleTimeWithPeriod({required Locale locale}) =>
-      DateFormat('hh:mm a', locale.toString()).format(toLocal());
-
   /// The tropical sun sign for [birthDate], derived from the calendar date alone.
   ///
   /// The boundaries are the fixed tropical dates used for display, not an
@@ -168,10 +166,10 @@ extension TimeOfDayX on TimeOfDay {
     return '$h$pattern$m';
   }
 
-  /// Birth-time field display with the selected locale's day-period label.
+  /// Birth-time field display as 12-hour AM/PM.
   /// Keeps this wall-clock value without timezone conversion.
-  String toBirthTimeDisplay({required Locale locale}) =>
-      DateTime(2000, 1, 1, hour, minute).toLocaleTimeWithPeriod(locale: locale);
+  String get toBirthTimeDisplay =>
+      DateTime(2000, 1, 1, hour, minute).toAmPmTime();
 }
 
 /// Inclusive last (month, day) of each sign's tropical span, in calendar order.

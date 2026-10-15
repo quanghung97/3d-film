@@ -1,13 +1,9 @@
 import 'dart:async';
-import 'dart:io';
-import 'dart:ui' show ImageByteFormat;
 import '../../support/conversation_location_test_doubles.dart';
 import '../../support/conversation_repository_test_stubs.dart';
 import '../../support/test_auth_bloc.dart';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
-import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,27 +43,13 @@ import 'package:lifelight/presentation/nav_conversation/conversation_detail/widg
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/widgets/conversation_list_content.dart';
 import 'package:lifelight_markdown/lifelight_markdown.dart';
+import '../../visual/ui_evidence_capture.dart';
 
-const _captureEvidence = bool.fromEnvironment('CAPTURE_CONVERSATION_EVIDENCE');
 const _captureKey = ValueKey<String>('conversationDetail.evidence');
+const _captureEvidence = bool.fromEnvironment('CAPTURE_UI_EVIDENCE');
 
 void main() {
-  setUpAll(() async {
-    if (!_captureEvidence) return;
-    for (final font in {
-      'Lora': 'Lora-Variable.ttf',
-      'Cormorant Garamond': 'CormorantGaramond-Variable.ttf',
-      'Manjari': 'Manjari-Regular.ttf',
-    }.entries) {
-      final loader = FontLoader(font.key)
-        ..addFont(
-          File(
-            'assets/fonts/${font.value}',
-          ).readAsBytes().then((bytes) => bytes.buffer.asByteData()),
-        );
-      await loader.load();
-    }
-  });
+  setUpAll(loadUiEvidenceFonts);
 
   testWidgets(
     'updates the shared list immediately after an accepted follow-up',
@@ -492,12 +474,12 @@ void main() {
       final bloc = _bloc(_Repository(_detail(messages: [_message('a')])));
       addTearDown(bloc.close);
 
-      await tester.pumpWidget(_harness(bloc));
+      await tester.pumpWidget(_harness(bloc, locale: const Locale('vi')));
       bloc.add(ConversationDetailEvent.draftStarted(transit: transit));
       await _settle(tester);
 
       expect(find.byKey(ConversationDetailKey.transitCard), findsOneWidget);
-      expect(_text(tester, ConversationDetailKey.transitCardMonth), 'Mar');
+      expect(_text(tester, ConversationDetailKey.transitCardMonth), 'Tháng 3');
       expect(_text(tester, ConversationDetailKey.transitCardDay), '12');
       expect(
         _text(tester, ConversationDetailKey.transitCardTitle),
@@ -511,6 +493,9 @@ void main() {
       expect(excerpt.overflow, TextOverflow.ellipsis);
       expect(find.byKey(ConversationComposeKey.content), findsNothing);
       expect(find.byKey(ConversationComposeKey.quoteHeader), findsNothing);
+      if (_captureEvidence) {
+        await _capture(tester, 'transit-card-markdown', locale: 'vi');
+      }
     });
 
     testWidgets('shows the quoted passage above the composer until dropped', (
@@ -962,6 +947,7 @@ Widget _harness(
   ConversationListBloc? listBloc,
   String? initialMessage,
   double textScale = 1,
+  Locale locale = const Locale('en'),
 }) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
@@ -973,7 +959,7 @@ Widget _harness(
       child: child!,
     ),
     theme: AppTheme.vedic,
-    locale: const Locale('en'),
+    locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: MultiBlocProvider(
@@ -1224,24 +1210,22 @@ final class _Ids implements IClientMessageIdGenerator {
   String generate() => '550e8400-e29b-41d4-a716-446655440000';
 }
 
-Future<void> _capture(WidgetTester tester, String state) async {
-  if (!_captureEvidence) return;
-  final boundary = tester.renderObject<RenderRepaintBoundary>(
-    find.byKey(_captureKey),
+Future<void> _capture(
+  WidgetTester tester,
+  String state, {
+  String locale = 'en',
+}) async {
+  final isListCapture = state.startsWith('conversation-list--');
+  await captureUiEvidence(
+    tester,
+    _captureKey,
+    screen: isListCapture ? 'conversation-list' : 'conversation-detail',
+    state: isListCapture
+        ? state.substring('conversation-list--'.length)
+        : state,
+    locale: locale,
+    theme: 'vedic',
   );
-  final image = boundary.toImageSync();
-  final bytes = await image.toByteData(format: ImageByteFormat.png);
-  image.dispose();
-  final timestamp = DateTime.now()
-      .toIso8601String()
-      .replaceAll(RegExp(r'[-:.]'), '')
-      .substring(0, 15);
-  final size = tester.view.physicalSize;
-  final path =
-      '../.ui-workspace/conversation-recovery-refresh/app_screenshots/'
-      '$state--${size.width.toInt()}x${size.height.toInt()}--en--vedic--$timestamp.png';
-  final file = File(path)..parent.createSync(recursive: true);
-  file.writeAsBytesSync(bytes!.buffer.asUint8List());
 }
 
 String? _text(WidgetTester tester, Key key) {

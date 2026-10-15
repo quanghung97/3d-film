@@ -13,8 +13,13 @@ import 'package:lifelight/presentation/rectification/bloc/rectification_screenin
 import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
 import 'package:lifelight/presentation/rectification/qa/rectification_qa_start_args.dart';
 import 'package:lifelight/presentation/rectification/screening/rectification_screening_screen.dart';
+import '../../../visual/ui_evidence_capture.dart';
+
+const _captureBoundary = ValueKey<String>('rectificationScreening.evidence');
 
 void main() {
+  setUpAll(loadUiEvidenceFonts);
+
   setUp(() {
     final view =
         TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
@@ -27,9 +32,7 @@ void main() {
   });
 
   for (final locale in const [Locale('en'), Locale('vi')]) {
-    testWidgets('range fields use the locale day period in $locale', (
-      tester,
-    ) async {
+    testWidgets('range fields keep AM/PM in $locale', (tester) async {
       final bloc = RectificationScreeningBloc();
       await tester.pumpWidget(_harness(bloc: bloc, locale: locale));
       await tester.pumpAndSettle();
@@ -39,9 +42,7 @@ void main() {
         TimeOfDay(hour: 13, minute: 5),
         TimeOfDay(hour: 23, minute: 59),
       ];
-      final dayPeriods = locale.languageCode == 'vi'
-          ? const ['12:00 SA', '12:00 CH', '01:05 CH', '11:59 CH']
-          : const ['12:00 AM', '12:00 PM', '01:05 PM', '11:59 PM'];
+      const dayPeriods = ['12:00 AM', '12:00 PM', '01:05 PM', '11:59 PM'];
       for (final (index, time) in times.indexed) {
         final label = dayPeriods[index];
         bloc.add(RectificationScreeningEvent.rangeStartChanged(time));
@@ -58,6 +59,16 @@ void main() {
         expect(bloc.state.rangeStart, time);
       }
       expect(tester.takeException(), isNull);
+      if (locale.languageCode == 'vi') {
+        await captureUiEvidence(
+          tester,
+          _captureBoundary,
+          screen: 'rectification-screening',
+          state: 'range-times-am-pm',
+          locale: 'vi',
+          theme: 'western',
+        );
+      }
     });
   }
 
@@ -298,9 +309,12 @@ Widget _harness({
     ),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: BlocProvider<RectificationScreeningBloc>(
-      create: (_) => bloc ?? RectificationScreeningBloc(),
-      child: const RectificationScreeningScreen(),
+    home: RepaintBoundary(
+      key: _captureBoundary,
+      child: BlocProvider<RectificationScreeningBloc>(
+        create: (_) => bloc ?? RectificationScreeningBloc(),
+        child: const RectificationScreeningScreen(),
+      ),
     ),
   ),
 );

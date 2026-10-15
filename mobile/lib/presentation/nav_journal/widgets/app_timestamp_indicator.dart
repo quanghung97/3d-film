@@ -27,7 +27,7 @@ class AppTimestampIndicator extends StatelessWidget {
         Text(
           '${timestamp.toStringWithPattern(locale: locale, patterns: 'MMM d, yyyy')}'
           ' • '
-          '${timestamp.toLocaleTimeWithPeriod(locale: locale)}',
+          '${timestamp.toAmPmTime()}',
           style: context.textTheme.body.text5Normal140.fontNormal.copyWith(
             color: colors.text.base.white,
           ),

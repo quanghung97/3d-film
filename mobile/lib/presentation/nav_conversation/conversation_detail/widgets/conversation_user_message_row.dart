@@ -92,9 +92,7 @@ class ConversationUserMessageRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colors = context.appColors;
     final typography = AppTypography.of(context);
-    final locale = Localizations.localeOf(context);
-
-    final time = createdAt?.toLocalizedTime(locale: locale);
+    final time = createdAt?.toAmPmTime();
 
     return LayoutBuilder(
       builder: (context, constraints) {

@@ -309,28 +309,28 @@ void main() {
         DateTime(2026, 3, 12, 8, 15),
         DateTime(2026, 3, 12, 10, 30),
         DateTime(2026, 3, 12, 18, 45),
-        r'^Hiệu lực lúc 08:15 SA$',
+        r'^Hiệu lực lúc 08:15 AM$',
       ),
       (
         'exact when entry is missing',
         null,
         DateTime(2026, 3, 12, 10, 30),
         DateTime(2026, 3, 12, 18, 45),
-        r'^Hiệu lực lúc 10:30 SA$',
+        r'^Hiệu lực lúc 10:30 AM$',
       ),
       (
         'exit when entry and exact are missing',
         null,
         null,
         DateTime(2026, 3, 12, 18, 45),
-        r'^Hiệu lực lúc 06:45 CH$',
+        r'^Hiệu lực lúc 06:45 PM$',
       ),
       (
         'occurrence when every milestone is missing',
         null,
         null,
         null,
-        r'^Hiệu lực lúc 09:41 SA$',
+        r'^Hiệu lực lúc 09:41 AM$',
       ),
     ]) {
       testWidgets('effective time uses $name', (tester) async {
