@@ -11,6 +11,7 @@ import { VedicRestClient } from './services/vedic-rest-client.service';
 import { VedicController } from './controllers/vedic.controller';
 import { VedicDashaController } from './controllers/vedic-dasha.controller';
 import { VedicBasicInfoController } from './controllers/vedic-basic-info.controller';
+import { VedicNumerologyController } from './controllers/vedic-numerology.controller';
 
 /**
  * @Global — 5 of 6 Wave-1 feature modules (all but `journal`) inject
@@ -42,6 +43,7 @@ import { VedicBasicInfoController } from './controllers/vedic-basic-info.control
     VedicController,
     VedicDashaController,
     VedicBasicInfoController,
+    VedicNumerologyController,
   ],
 })
 export class VedicModule {}

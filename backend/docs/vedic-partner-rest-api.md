@@ -136,15 +136,19 @@ Questions use everyday first-person language about the same factors within
 500 characters, separate from the insight budget. New/refreshed insights are
 at most 1,000 characters per language, including Markdown and line breaks.
 They prioritize sign expression, the main ruler, actual special influences and
-ascendant mansion/pada meanings, explaining included terms beside their use, with labels
-appropriate to Vedic/Western and EN/VI. Lifelight preserves all selection, copy, kinds and evidence verbatim.
+ascendant mansion/pada meanings. Both `insight` and `question` contain only
+everyday interpretations, without planet/sign names, numbered houses,
+mansion/pada labels or technical ruler, aspect or condition terms. Core keeps
+the underlying facts in `evidence` and turns conditions into practical modifiers
+scoped to their own meaning. It uses the actual chart facts for each mode and
+language. Lifelight preserves all selection, copy, kinds and evidence verbatim.
 
 `insight` is Markdown: its first sentence starts with `> `; blank lines separate
 complete short paragraphs, with selective bold emphasis. Core omits secondary
 prose to fit the limit, keeping complete evidence. Preserve these strings
 and render Markdown at the display boundary. `question` stays plain text for chat.
-Existing snapshots can exceed the new cap and remain readable; explicit sync obtains the current
-format through Core's same-ID refresh endpoint.
+Existing snapshots may contain older astrology labels or exceed the cap; explicit sync obtains the current
+wording and format through Core's same-ID refresh endpoint.
 
 Core generates both languages when computing the chart and retains signatures
 in partner output and saved results. Lifelight stores the complete result in
@@ -222,10 +226,48 @@ defaults to today if omitted).
 |---|---|---|---|
 | `POST` | `/partner/numerology` | `CalculateNumerologyDto` | Stateless compute-and-return — **no persistence, no customerId**. `201`. |
 
-`CalculateNumerologyDto`: `fullName` (required, **Latin letters/spaces/
-hyphens/apostrophes only** — non-Latin input like Vietnamese diacritics is
-rejected, not transliterated), `day` (1–31), `month` (1–12), `year`
-(1900–2100), `system?` (`'vedic' | 'western'`, defaults to `vedic`).
+Body: integer `day` (1–31), `month` (1–12), `year` (1900–2100), optional
+`fullName`, `mode` (`'vedic' | 'western'`, default `vedic`), and `language`
+(`'en' | 'vi'`, default `en`). Send content language in the **body**;
+`Accept-Language` does not select Numerology content. `system` is no longer
+accepted on either surface; request and response use `mode`.
+
+Core accepts Latin letters, spaces, hyphens and apostrophes in `fullName`.
+Omitting the name, passing null or a blank string returns no `name` group.
+Lifelight's `VedicRestClient.calculateNumerology()` uses the existing
+`REST_TARGET_BASE_URL`, `PARTNER_API_KEY` and `VEDIC_REST_TIMEOUT_MS`; it does
+not require a customer/chart ID or create a stored report.
+
+Lifelight exposes **`POST /api/v1/vedic/numerology`** with an end-user JWT,
+returning HTTP **200** in its standard `{ success, message, data }` envelope.
+The controller sends the server's partner key upstream, not the user's token.
+It trims names, removes Vietnamese accents and maps `Đ/đ` to `D/d` before
+calling Core; remaining unsupported characters return `400 / VAL-001`.
+For example, `Đặng Thị Hồng` becomes `Dang Thi Hong`. A missing/null mode or
+language uses the defaults above, independently of profile/header language.
+
+```sh
+curl "$LIFELIGHT_BASE_URL/api/v1/vedic/numerology" \
+  -H "Authorization: Bearer $USER_JWT" \
+  -H 'Content-Type: application/json' \
+  -d '{"day":23,"month":8,"year":1989,"mode":"vedic","language":"vi"}'
+```
+
+`data` has `mode`, `language`, `birth`, `life`, `weekday`, and optional `name`.
+The complete response contract lives in
+[`numerology.interface.ts`](../src/modules/vedic/interfaces/numerology.interface.ts).
+Each group includes localized `title`, `planetLabel` and ordered `sections`;
+weekday also includes `weekdayLabel`. A section has stable `id`, localized
+`title`, and exactly one content form: `paragraphs: string[]`, `items: string[]`,
+or `metrics: { id, label, value }[]`. Render the returned sections in order and
+only render a name group when present. Canonical IDs, numbers, `planet` and
+`weekday` are preserved unchanged. Legacy descriptive fields remain available.
+
+Invalid body/unknown fields return `400 / VAL-001`; upstream partner limits
+return `429 / QUOTA-001`. Partner authentication and other upstream failures
+return `502 / SRV-001`; timeout returns `504 / SRV-001`. Error text uses
+Lifelight's normal i18n behavior. The body language only selects reading content.
+See [the runtime flow](../../docs/architecture/partner-numerology.md).
 
 ### 4.5 Interpretation history (read-only) — `/partner/interpretation`
 

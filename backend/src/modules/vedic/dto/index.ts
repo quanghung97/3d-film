@@ -4,3 +4,4 @@ export * from './personalized-calendar.dto';
 export * from './muhurta.dto';
 export * from './pratyantardasha.dto';
 export * from './basic-info-query.dto';
+export * from './calculate-numerology.dto';

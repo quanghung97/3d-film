@@ -49,6 +49,11 @@ describe('localizeChartSignatures', () => {
           expect(card.question).toBe(cards[index].content[language].question);
           expect(card.question).not.toMatch(/\*\*|\n/);
           expect(card.question.length).toBeLessThanOrEqual(500);
+          for (const text of [card.insight, card.question]) {
+            expect(text).not.toMatch(
+              /\b(?:Sun|Moon|Mercury|Venus|Mars|Jupiter|Saturn|Rahu|Ketu|North Node|South Node|Aries|Capricorn|ascendant|nakshatra|pada|ruler|retrograde|combust|cazimi|house \d+)\b|Mặt Trời|Mặt Trăng|Sao (?:Thủy|Kim|Hỏa|Mộc|Thổ)|Nút (?:Bắc|Nam)|Bạch Dương|Ma Kết|cung mọc|chủ tinh|nghịch hành|cháy sáng|vùng sao|bản đồ sao|nhà \d+/i,
+            );
+          }
           expect(card.evidence).toEqual(cards[index].evidence);
           expect(card).not.toHaveProperty('content');
         });

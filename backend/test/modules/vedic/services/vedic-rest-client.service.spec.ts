@@ -100,6 +100,98 @@ describe('VedicRestClient', () => {
     );
   });
 
+  it('calculateNumerology() sends mode and language in the partner POST body and preserves localized sections', async () => {
+    const body = {
+      fullName: 'Tran Quang Hung',
+      day: 23,
+      month: 8,
+      year: 1989,
+      mode: 'western',
+      language: 'vi',
+    };
+    const number = {
+      title: 'Số ngày sinh',
+      planet: 'Mercury',
+      planetLabel: 'Sao Thủy',
+      digit: 5,
+      rawValue: 23,
+      meaning: 'Ý nghĩa số ngày sinh.',
+      compoundMeaning: 'Ý nghĩa số kép.',
+      profile: {
+        planet: 'Mercury',
+        overview: 'Tổng quan.',
+        attributes: { finance: 8 },
+        strengths: ['Giao tiếp'],
+        challenges: ['Thiếu tập trung'],
+        relationships: 'Mối quan hệ.',
+      },
+      sections: [
+        { id: 'meaning', title: 'Ý nghĩa', paragraphs: ['Nội dung.'] },
+        { id: 'strengths', title: 'Điểm mạnh', items: ['Giao tiếp'] },
+        {
+          id: 'attributes',
+          title: 'Các khía cạnh',
+          metrics: [{ id: 'finance', label: 'Tài chính', value: 8 }],
+        },
+      ],
+    };
+    const result = {
+      mode: 'western',
+      language: 'vi',
+      birth: number,
+      name: { ...number, title: 'Số tên' },
+      life: { ...number, title: 'Số đường đời' },
+      weekday: {
+        title: 'Ngày sinh trong tuần',
+        weekday: 'Wednesday',
+        weekdayLabel: 'Thứ Tư',
+        planet: 'Mercury',
+        planetLabel: 'Sao Thủy',
+        meaning: 'Ý nghĩa ngày trong tuần.',
+        attributes: number.profile.attributes,
+        strengths: ['Giao tiếp'],
+        challenges: ['Thiếu tập trung'],
+        relationships: 'Mối quan hệ.',
+        sections: number.sections,
+      },
+    };
+    global.fetch.mockResolvedValue({ ok: true, json: async () => result });
+
+    await expect(service.calculateNumerology(body)).resolves.toEqual(result);
+    expect(global.fetch).toHaveBeenCalledWith(
+      'http://localhost:3000/api/v1/partner/numerology',
+      {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer sk_test_key',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+        signal: expect.any(AbortSignal),
+      },
+    );
+  });
+
+  it('calculateNumerology() keeps a date-only request and does not synthesize a name result', async () => {
+    const body = { day: 23, month: 8, year: 1989 };
+    const result = {
+      mode: 'vedic',
+      language: 'en',
+      birth: { digit: 5, sections: [] },
+      life: { digit: 4, sections: [] },
+      weekday: { weekday: 'Wednesday', sections: [] },
+    };
+    global.fetch.mockResolvedValue({ ok: true, json: async () => result });
+
+    const received = await service.calculateNumerology(body);
+    expect(received).toEqual(result);
+    expect(received).not.toHaveProperty('name');
+    expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toEqual(body);
+    expect(JSON.parse(global.fetch.mock.calls[0][1].body)).not.toHaveProperty(
+      'system',
+    );
+  });
+
   it('createChart() POSTs /partner/charts with Bearer <PARTNER_API_KEY>', async () => {
     (global.fetch as jest.Mock).mockResolvedValue({
       ok: true,

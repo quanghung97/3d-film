@@ -22,6 +22,8 @@ import type {
   BasicInfoMode,
   BasicInfoPlanetId,
   BasicInfoQuery,
+  CalculateNumerologyInput,
+  NumerologyResult,
 } from '../interfaces';
 
 /**
@@ -81,6 +83,13 @@ export class VedicRestClient {
   /** POST /partner/charts → { id, result } — birth data + a persisted customerId. */
   async createChart(dto: CreateChartDto): Promise<CreateChartResult> {
     return this.post<CreateChartResult>('/partner/charts', dto);
+  }
+
+  /** Compute localized numerology directly, with an optional name. */
+  async calculateNumerology(
+    dto: CalculateNumerologyInput,
+  ): Promise<NumerologyResult> {
+    return this.post<NumerologyResult>('/partner/numerology', dto);
   }
 
   /** GET /partner/charts/:id → the complete saved partner chart and signatures. */
