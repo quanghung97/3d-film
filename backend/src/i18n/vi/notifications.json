@@ -29,7 +29,7 @@
   },
   "vedic-tip": {
     "title": "🔭 Bạn có biết?",
-    "body": "🔭 Bạn có biết: {tip}"
+    "body": "{tip}"
   },
   "dasha-upcoming": {
     "title": "Một {tier} mới sắp bắt đầu",
