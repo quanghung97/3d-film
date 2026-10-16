@@ -530,6 +530,10 @@ class $AssetsIconsZodiacGen {
   /// File path: assets/icons/zodiac/libra.svg
   SvgGenImage get libra => const SvgGenImage('assets/icons/zodiac/libra.svg');
 
+  /// Directory path: assets/icons/zodiac/lifemap
+  $AssetsIconsZodiacLifemapGen get lifemap =>
+      const $AssetsIconsZodiacLifemapGen();
+
   /// File path: assets/icons/zodiac/pisces.svg
   SvgGenImage get pisces => const SvgGenImage('assets/icons/zodiac/pisces.svg');
 
@@ -672,6 +676,10 @@ class $AssetsImagesLifeCyclesGen {
 class $AssetsImagesLifemapGen {
   const $AssetsImagesLifemapGen();
 
+  /// File path: assets/images/lifemap/house_theme_star.webp
+  AssetGenImage get houseThemeStar =>
+      const AssetGenImage('assets/images/lifemap/house_theme_star.webp');
+
   /// File path: assets/images/lifemap/lifemap_carpet_decoration.webp
   AssetGenImage get lifemapCarpetDecoration => const AssetGenImage(
     'assets/images/lifemap/lifemap_carpet_decoration.webp',
@@ -681,8 +689,34 @@ class $AssetsImagesLifemapGen {
   AssetGenImage get lifemapSun =>
       const AssetGenImage('assets/images/lifemap/lifemap_sun.webp');
 
+  /// File path: assets/images/lifemap/planet_detail_background.webp
+  AssetGenImage get planetDetailBackground => const AssetGenImage(
+    'assets/images/lifemap/planet_detail_background.webp',
+  );
+
+  /// File path: assets/images/lifemap/planet_detail_background_star.svg
+  SvgGenImage get planetDetailBackgroundStar => const SvgGenImage(
+    'assets/images/lifemap/planet_detail_background_star.svg',
+  );
+
+  /// File path: assets/images/lifemap/planet_detail_moon.webp
+  AssetGenImage get planetDetailMoon =>
+      const AssetGenImage('assets/images/lifemap/planet_detail_moon.webp');
+
+  /// File path: assets/images/lifemap/planet_detail_priest_frame.svg
+  SvgGenImage get planetDetailPriestFrame =>
+      const SvgGenImage('assets/images/lifemap/planet_detail_priest_frame.svg');
+
   /// List of all assets
-  List<AssetGenImage> get values => [lifemapCarpetDecoration, lifemapSun];
+  List<dynamic> get values => [
+    houseThemeStar,
+    lifemapCarpetDecoration,
+    lifemapSun,
+    planetDetailBackground,
+    planetDetailBackgroundStar,
+    planetDetailMoon,
+    planetDetailPriestFrame,
+  ];
 }
 
 class $AssetsImagesRectificationGen {
@@ -858,6 +892,74 @@ class $AssetsImagesTransitOrbitGen {
     planetSaturn,
     planetSun,
     planetVenus,
+  ];
+}
+
+class $AssetsIconsZodiacLifemapGen {
+  const $AssetsIconsZodiacLifemapGen();
+
+  /// File path: assets/icons/zodiac/lifemap/aquarius.svg
+  SvgGenImage get aquarius =>
+      const SvgGenImage('assets/icons/zodiac/lifemap/aquarius.svg');
+
+  /// File path: assets/icons/zodiac/lifemap/aries.svg
+  SvgGenImage get aries =>
+      const SvgGenImage('assets/icons/zodiac/lifemap/aries.svg');
+
+  /// File path: assets/icons/zodiac/lifemap/cancer.svg
+  SvgGenImage get cancer =>
+      const SvgGenImage('assets/icons/zodiac/lifemap/cancer.svg');
+
+  /// File path: assets/icons/zodiac/lifemap/capricorn.svg
+  SvgGenImage get capricorn =>
+      const SvgGenImage('assets/icons/zodiac/lifemap/capricorn.svg');
+
+  /// File path: assets/icons/zodiac/lifemap/gemini.svg
+  SvgGenImage get gemini =>
+      const SvgGenImage('assets/icons/zodiac/lifemap/gemini.svg');
+
+  /// File path: assets/icons/zodiac/lifemap/leo.svg
+  SvgGenImage get leo =>
+      const SvgGenImage('assets/icons/zodiac/lifemap/leo.svg');
+
+  /// File path: assets/icons/zodiac/lifemap/libra.svg
+  SvgGenImage get libra =>
+      const SvgGenImage('assets/icons/zodiac/lifemap/libra.svg');
+
+  /// File path: assets/icons/zodiac/lifemap/pisces.svg
+  SvgGenImage get pisces =>
+      const SvgGenImage('assets/icons/zodiac/lifemap/pisces.svg');
+
+  /// File path: assets/icons/zodiac/lifemap/sagittarius.svg
+  SvgGenImage get sagittarius =>
+      const SvgGenImage('assets/icons/zodiac/lifemap/sagittarius.svg');
+
+  /// File path: assets/icons/zodiac/lifemap/scorpio.svg
+  SvgGenImage get scorpio =>
+      const SvgGenImage('assets/icons/zodiac/lifemap/scorpio.svg');
+
+  /// File path: assets/icons/zodiac/lifemap/taurus.svg
+  SvgGenImage get taurus =>
+      const SvgGenImage('assets/icons/zodiac/lifemap/taurus.svg');
+
+  /// File path: assets/icons/zodiac/lifemap/virgo.svg
+  SvgGenImage get virgo =>
+      const SvgGenImage('assets/icons/zodiac/lifemap/virgo.svg');
+
+  /// List of all assets
+  List<SvgGenImage> get values => [
+    aquarius,
+    aries,
+    cancer,
+    capricorn,
+    gemini,
+    leo,
+    libra,
+    pisces,
+    sagittarius,
+    scorpio,
+    taurus,
+    virgo,
   ];
 }
 

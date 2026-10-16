@@ -1,48 +1,54 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
+import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
+import 'package:lifelight/presentation/nav_chart/widgets/life_map/widgets/life_map_theme_decoration.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_planet_art.dart';
 
-/// The planet's general keywords with its orbit artwork at the top right.
+/// Centered planet and keyword pills from Figma `2538:25743` / `2538:25764`.
 class LifeMapPlanetDetailHeader extends StatelessWidget {
   const LifeMapPlanetDetailHeader({required this.planet, super.key});
 
   final AstrologyPlanet planet;
 
-  static const _artSize = 104.0;
-
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final keywords = AppLocalizations.of(
+      context,
+    )!.planetDetailKeywords(planet.name).split(' • ');
+    final art = planet == AstrologyPlanet.moon
+        ? Assets.images.lifemap.planetDetailMoon
+        : planet.orbitArt?.image;
+    const roles = ['primary', 'secondary', 'tertiary'];
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
       children: [
-        Expanded(
-          child: Text(
-            l10n.planetDetailKeywords(planet.name),
-            key: ChartKey.planetDetailSubtitle,
-            style: context.textTheme.body.text4Normal140.copyWith(
-              color: context.appColors.text.base.whiteSecondary,
-            ),
-          ),
-        ),
-        // Bodies without design artwork (outer planets) keep the full width
-        // for their keywords rather than an empty or glyph placeholder.
-        if (planet.orbitArt case final art?) ...[
-          SizedBox(width: AppSpacing.lg),
-          art.image.image(
+        if (art != null) ...[
+          art.image(
             key: ChartKey.planetDetailArt,
-            width: _artSize,
-            height: _artSize,
+            width: 200,
+            height: 200,
             fit: BoxFit.contain,
             excludeFromSemantics: true,
           ),
+          const SizedBox(height: 16),
         ],
+        Wrap(
+          key: ChartKey.planetDetailSubtitle,
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final (index, keyword) in keywords.indexed)
+              LifeMapThemePill(
+                label: keyword,
+                labelKey: ChartKey.planetKeyword(roles[index]),
+                // The source's inside stroke participates in auto-layout.
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+              ),
+          ],
+        ),
       ],
     );
   }

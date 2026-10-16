@@ -1591,6 +1591,12 @@ abstract class AppLocalizations {
   /// **'We couldn\'t load this explanation. Please try again.'**
   String get lifeMapBasicInfoFailure;
 
+  /// Uppercase introduction for the selected house
+  ///
+  /// In en, this message translates to:
+  /// **'{house, select, 1 {YOUR FIRST HOUSE} 2 {YOUR SECOND HOUSE} 3 {YOUR THIRD HOUSE} 4 {YOUR FOURTH HOUSE} 5 {YOUR FIFTH HOUSE} 6 {YOUR SIXTH HOUSE} 7 {YOUR SEVENTH HOUSE} 8 {YOUR EIGHTH HOUSE} 9 {YOUR NINTH HOUSE} 10 {YOUR TENTH HOUSE} 11 {YOUR ELEVENTH HOUSE} 12 {YOUR TWELFTH HOUSE} other {YOUR HOUSE}}'**
+  String houseDetailEyebrow(String house);
+
   /// No description provided for @houseDetailZodiacLabel.
   ///
   /// In en, this message translates to:
@@ -1612,7 +1618,7 @@ abstract class AppLocalizations {
   /// Localized overview themes for each selected house, not a chart calculation or personalized interpretation.
   ///
   /// In en, this message translates to:
-  /// **'{house, select, 1 {Identity · Appearance · Personality} 2 {Values · Resources · Security} 3 {Communication · Learning · Connections} 4 {Roots · Home · Belonging} 5 {Creativity · Romance · Joy} 6 {Routines · Work · Wellbeing} 7 {Partnerships · Cooperation · Commitment} 8 {Transformation · Intimacy · Shared resources} 9 {Beliefs · Exploration · Higher learning} 10 {Direction · Career · Responsibility} 11 {Friendships · Community · Aspirations} 12 {Inner life · Solitude · Letting go} other {Your personal birth chart}}'**
+  /// **'{house, select, 1 {Identity · Appearance · Life Path} 2 {Values · Resources · Security} 3 {Communication · Learning · Connections} 4 {Roots · Home · Belonging} 5 {Creativity · Romance · Joy} 6 {Routines · Work · Wellbeing} 7 {Partnerships · Cooperation · Commitment} 8 {Transformation · Intimacy · Shared resources} 9 {Beliefs · Exploration · Higher learning} 10 {Direction · Career · Responsibility} 11 {Friendships · Community · Aspirations} 12 {Inner life · Solitude · Letting go} other {Your personal birth chart}}'**
   String houseDetailKeywords(String house);
 
   /// No description provided for @houseDetailPlanetsEmpty.
@@ -1648,7 +1654,7 @@ abstract class AppLocalizations {
   /// Mock house theme until house-detail narrative API is available
   ///
   /// In en, this message translates to:
-  /// **'{house, select, 1 {Identity and how you meet the world} 2 {Values and the resources you build} 3 {Communication and everyday connections} 4 {Roots and your inner home} 5 {Creativity and what brings you joy} 6 {Daily rhythms and caring for yourself} 7 {Partnerships and meaningful connection} 8 {Transformation and what lies beneath} 9 {Beliefs and expanding your horizons} 10 {Direction and your place in the world} 11 {Community and hopes for the future} 12 {Inner life and letting go} other {A closer look at your birth chart}}'**
+  /// **'{house, select, 1 {Identity and how\nyou meet the world} 2 {Values and the resources you build} 3 {Communication and everyday connections} 4 {Roots and your inner home} 5 {Creativity and what brings you joy} 6 {Daily rhythms and caring for yourself} 7 {Partnerships and meaningful connection} 8 {Transformation and what lies beneath} 9 {Beliefs and expanding your horizons} 10 {Direction and your place in the world} 11 {Community and hopes for the future} 12 {Inner life and letting go} other {A closer look at your birth chart}}'**
   String houseDetailSubtitle(String house);
 
   /// Mock overview, not a server-provided interpretation

@@ -18,6 +18,8 @@ import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/l10n/app_localizations_en.dart';
+import 'package:lifelight/presentation/nav_chart/life_map_planet_detail/widgets/life_map_planet_detail_background.dart';
 import 'package:lifelight/presentation/nav_chart/cubit/life_map_basic_info_cubit.dart';
 import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
 import 'package:lifelight/presentation/nav_chart/life_map_planet_detail/life_map_planet_detail_screen.dart';
@@ -73,7 +75,7 @@ const _prose = {
       'Mặt Trăng phản ánh cảm xúc, bản năng và nhu cầu được nuôi dưỡng.',
 };
 
-enum _Info { loaded, loading, failed }
+enum _Info { loaded, loading, failed, reference }
 
 void main() {
   setUpAll(() async {
@@ -96,6 +98,26 @@ void main() {
       '../.ui-workspace/lifemap-planet-detail/app_screenshots',
     )..createSync(recursive: true);
     for (final (size, scale, device, locale, detail, info, state) in [
+      (
+        const Size(390, 877),
+        1.0,
+        'figma-390x877',
+        const Locale('en'),
+        const LifeMapPlanetDetail(
+          mode: AstrologyMode.western,
+          house: 12,
+          planet: WesternPartnerChartPlanet(
+            planet: AstrologyPlanet.moon,
+            sign: ZodiacSign.aquarius,
+            degree: '15’05',
+            lunarMansion: 'The Healer',
+            mansionQuarter: 3,
+            motion: PartnerChartPlanetMotion.direct,
+          ),
+        ),
+        _Info.reference,
+        'moon-figma-reference',
+      ),
       (
         const Size(390, 844),
         1.0,
@@ -158,9 +180,16 @@ void main() {
         ..pendingPlanets = info == _Info.failed ? null : pending;
       final basicInfo = LifeMapBasicInfoCubit(repository);
       tester.view
-        ..devicePixelRatio = 1
-        ..physicalSize = size
-        ..padding = const FakeViewPadding(top: 44, bottom: 34);
+        ..devicePixelRatio = 3
+        ..physicalSize = size * 3
+        ..padding = FakeViewPadding(
+          top: 132,
+          bottom: info == _Info.reference ? 0 : 102,
+        )
+        ..viewPadding = FakeViewPadding(
+          top: 132,
+          bottom: info == _Info.reference ? 0 : 102,
+        );
       await tester.pumpWidget(
         ScreenUtilPlusInit(
           designSize: const Size(390, 844),
@@ -168,7 +197,11 @@ void main() {
             debugShowCheckedModeBanner: false,
             theme: AppTheme.western,
             locale: locale,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: [
+              if (info == _Info.reference)
+                const _ReferenceLocalizationsDelegate(),
+              ...AppLocalizations.localizationsDelegates,
+            ],
             supportedLocales: AppLocalizations.supportedLocales,
             builder: (context, child) => MediaQuery(
               data: MediaQuery.of(
@@ -187,7 +220,7 @@ void main() {
         ),
       );
       await tester.pump();
-      if (info == _Info.loaded) {
+      if (info == _Info.loaded || info == _Info.reference) {
         final planet = detail.planet.planet!;
         pending.complete(
           LifeMapBasicInfoCatalog(
@@ -197,7 +230,9 @@ void main() {
               LifeMapBasicInfo(
                 id: planet,
                 name: planet.name,
-                meaning: _prose[planet]!,
+                meaning: info == _Info.reference
+                    ? 'Mặt trăng tượng trưng cho cảm xúc, phản ứng bản năng và sự an toàn nội tâm. Hành tinh này mô tả điều đem lại an ủi và cách một người tìm sự chăm sóc, gắn bó.'
+                    : _prose[planet]!,
               ),
             ],
           ),
@@ -211,6 +246,9 @@ void main() {
             context,
           ),
           for (final asset in [
+            Assets.images.lifemap.planetDetailBackground,
+            Assets.images.lifemap.planetDetailMoon,
+            Assets.images.lifemap.houseThemeStar,
             Assets.images.conversationComposeEmpty,
             Assets.images.transitOrbit.planetSun,
             Assets.images.transitOrbit.planetMoon,
@@ -228,7 +266,7 @@ void main() {
       Future<void> capture(String part) async {
         final image = tester
             .renderObject<RenderRepaintBoundary>(find.byKey(_boundary))
-            .toImageSync();
+            .toImageSync(pixelRatio: 3);
         await tester.runAsync(() async {
           final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
           File(
@@ -239,6 +277,12 @@ void main() {
       }
 
       await capture('top');
+      if (info == _Info.reference) {
+        final placements = find.byKey(ChartKey.planetPlacements);
+        debugPrint(
+          'Reference geometry: hero=${tester.getRect(find.byKey(ChartKey.planetDetailArt))}; pills=${tester.getRect(find.byKey(ChartKey.planetDetailSubtitle))}; about=${tester.getRect(find.byKey(ChartKey.planetAbout))}; prose=${tester.getRect(find.byKey(ChartKey.planetMeaning))}; divider=${tester.getRect(find.byKey(ChartKey.planetDivider))}; placements=${tester.getRect(placements)}; priest=${tester.getRect(find.byKey(ChartKey.planetAskPriest))}',
+        );
+      }
       if (info == _Info.loaded) {
         await tester.ensureVisible(find.byKey(ChartKey.planetAskPriest));
         await tester.pumpAndSettle();
@@ -250,4 +294,70 @@ void main() {
     }
     tester.view.reset();
   });
+
+  testWidgets('capture the isolated source sky and overlay star', (
+    tester,
+  ) async {
+    tester.view
+      ..devicePixelRatio = 3
+      ..physicalSize = const Size(1170, 2631);
+    await tester.pumpWidget(
+      const Directionality(
+        textDirection: TextDirection.ltr,
+        child: RepaintBoundary(
+          key: _boundary,
+          child: LifeMapPlanetDetailBackground(),
+        ),
+      ),
+    );
+    await tester.runAsync(
+      () => precacheImage(
+        Assets.images.lifemap.planetDetailBackground.provider(),
+        tester.element(find.byKey(_boundary)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final image = tester
+        .renderObject<RenderRepaintBoundary>(find.byKey(_boundary))
+        .toImageSync(pixelRatio: 3);
+    await tester.runAsync(() async {
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      final timestamp = DateTime.now()
+          .toIso8601String()
+          .replaceAll(RegExp('[^0-9]'), '')
+          .substring(0, 14);
+      File(
+        '../.ui-workspace/lifemap-planet-detail/app_screenshots/planet-background--source-layers--390x877--en--western--$timestamp.png',
+      ).writeAsBytesSync(bytes!.buffer.asUint8List());
+    });
+    image.dispose();
+    expect(tester.takeException(), isNull);
+    tester.view.reset();
+  });
+}
+
+// Only this controlled fixture reproduces the prototype's mixed-language copy.
+class _ReferenceLocalizations extends AppLocalizationsEn {
+  @override
+  String planetDetailKeywords(String planet) =>
+      'Identity • Appearance • Life Path';
+
+  @override
+  String planetDetailAskPriestDescription(String planet) =>
+      'Ask about House 1 in your chart and receive guidance from the Priest';
+}
+
+class _ReferenceLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _ReferenceLocalizationsDelegate();
+
+  @override
+  bool isSupported(Locale locale) => locale.languageCode == 'en';
+
+  @override
+  Future<AppLocalizations> load(Locale locale) async =>
+      _ReferenceLocalizations();
+
+  @override
+  bool shouldReload(_ReferenceLocalizationsDelegate old) => false;
 }

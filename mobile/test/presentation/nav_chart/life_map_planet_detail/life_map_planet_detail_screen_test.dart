@@ -11,7 +11,6 @@ import 'package:lifelight/common/display/astrology_display.dart';
 import 'package:lifelight/common/scaffold/app_scaffold.dart';
 import 'package:lifelight/common/widgets/keys/app_bar_wrapper_key.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
@@ -69,7 +68,7 @@ const _westernRoles = [
 ];
 
 void main() {
-  testWidgets('shows keywords, top-right art and the API planet prose', (
+  testWidgets('centers the planet above keyword pills and unframed API prose', (
     tester,
   ) async {
     final repository = FakeLifeMapBasicInfoRepository();
@@ -81,10 +80,14 @@ void main() {
     );
     expect(scaffold.hasAppBar, isTrue);
     expect(_text(tester, AppBarWrapperKey.title), 'Mặt Trời');
-    expect(
-      _text(tester, ChartKey.planetDetailSubtitle),
-      l10n.planetDetailKeywords('sun'),
-    );
+    final keywords = l10n.planetDetailKeywords('sun').split(' • ');
+    for (final (role, keyword) in [
+      'primary',
+      'secondary',
+      'tertiary',
+    ].indexed) {
+      expect(_text(tester, ChartKey.planetKeyword(keyword)), keywords[role]);
+    }
     expect(
       l10n.planetDetailKeywords('venus'),
       'Sự hài hòa • Tình yêu • Giá trị',
@@ -97,12 +100,14 @@ void main() {
       AstrologyPlanet.sun.orbitArt!.image.path,
     );
     final artRect = tester.getRect(find.byKey(ChartKey.planetDetailArt));
-    final subtitleRect = tester.getRect(
-      find.byKey(ChartKey.planetDetailSubtitle),
+    final pillsRect = tester.getRect(find.byKey(ChartKey.planetDetailSubtitle));
+    expect(artRect.size, const Size(200, 200));
+    expect(artRect.center.dx, 390 / 2);
+    expect(pillsRect.top - artRect.bottom, 16);
+    expect(
+      tester.getTopLeft(find.byKey(AppBarWrapperKey.title)).dx,
+      closeTo(64, 0.1),
     );
-    expect(artRect.center.dx, greaterThan(390 / 2));
-    expect(artRect.left, greaterThanOrEqualTo(subtitleRect.right));
-    expect(artRect.top, lessThanOrEqualTo(subtitleRect.top + 1));
 
     expect(
       _text(tester, ChartKey.planetAbout),
@@ -119,17 +124,62 @@ void main() {
     expect(meaning.style?.color, meaningContext.appColors.text.base.white);
     expect(
       meaning.style?.fontSize,
-      meaningContext.textTheme.body.text4Normal140.fontSize,
+      meaningContext.textTheme.body.text4Intrinsic.fontSize,
     );
-    final surface = tester.widget<Container>(
-      find.byKey(ChartKey.planetAboutSurface),
+    expect(meaning.style?.height, 1.28);
+    expect(meaning.style?.fontWeight, FontWeight.w400);
+    final about = tester.widget<Text>(find.byKey(ChartKey.planetAbout));
+    expect(about.style?.fontSize, 16);
+    expect(about.style?.fontWeight, FontWeight.w400);
+    expect(tester.getTopLeft(find.byKey(ChartKey.planetAbout)).dx, 24);
+    expect(tester.getTopLeft(find.byKey(ChartKey.planetMeaning)).dx, 24);
+    expect(find.byKey(ChartKey.planetAboutSurface), findsNothing);
+    final divider = tester.getRect(find.byKey(ChartKey.planetDivider));
+    expect(
+      divider.top,
+      greaterThan(tester.getBottomLeft(find.byKey(ChartKey.planetMeaning)).dy),
     );
     expect(
-      (surface.decoration! as BoxDecoration).gradient,
-      AppGradients.lifeCycleBackground,
+      divider.bottom,
+      lessThan(
+        tester.getTopLeft(find.byKey(ChartKey.planetPlacementsTitle)).dy,
+      ),
     );
+    expect(find.byKey(ChartKey.planetDividerStar), findsOneWidget);
+    for (final role in _vedicRoles) {
+      final label = tester.widget<Text>(
+        find.byKey(ChartKey.planetPlacementLabel(role)),
+      );
+      expect(label.style?.color, meaningContext.appColors.text.base.white);
+      expect(label.style?.height, 1.28);
+    }
     expect(repository.planetCalls, [AstrologyMode.vedic]);
     expect(repository.houseCalls, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('keeps the exact decorative sky fixed while the detail scrolls', (
+    tester,
+  ) async {
+    await pumpPlanetDetail(tester, size: const Size(390, 877));
+    final background = find.byKey(ChartKey.planetBackground);
+    final star = find.byKey(ChartKey.planetBackgroundStar);
+    expect(background, findsOneWidget);
+    expect(star, findsOneWidget);
+    expect(tester.getRect(background), const Rect.fromLTWH(-24, 0, 438, 878));
+    expect(tester.getRect(star), const Rect.fromLTWH(320, 220, 4, 4));
+    final image = tester.widget<Image>(background);
+    expect(
+      (image.image as AssetImage).assetName,
+      'assets/images/lifemap/planet_detail_background.webp',
+    );
+    final before = tester.getRect(star);
+    await tester.drag(
+      find.byKey(ChartKey.planetDetailScroll),
+      const Offset(0, -200),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getRect(star), before);
     expect(tester.takeException(), isNull);
   });
 
@@ -184,8 +234,8 @@ void main() {
 
     expect(_text(tester, AppBarWrapperKey.title), 'North Node');
     expect(
-      _text(tester, ChartKey.planetDetailSubtitle),
-      l10n.planetDetailKeywords('rahu'),
+      _text(tester, ChartKey.planetKeyword('primary')),
+      l10n.planetDetailKeywords('rahu').split(' • ').first,
     );
     expect(
       _text(tester, ChartKey.planetPlacement('sign')),
@@ -307,7 +357,12 @@ void main() {
       _text(tester, ChartKey.planetPriestDescription),
       contains('Mặt Trời'),
     );
-    expect(find.byKey(ChartKey.planetPriestArt), findsOneWidget);
+    expect(find.byKey(ChartKey.planetPriestArt), findsNothing);
+    expect(find.byKey(ChartKey.planetPriestFrame), findsOneWidget);
+    expect(
+      tester.widget<Widget>(find.byKey(ChartKey.planetPriestFrame)).toString(),
+      contains('assets/images/lifemap/planet_detail_priest_frame.svg'),
+    );
     final action = find.byKey(ChartKey.planetAskPriest);
     await tester.ensureVisible(action);
     await tester.pumpAndSettle();
@@ -317,7 +372,7 @@ void main() {
         tester.getBottomLeft(find.byKey(ChartKey.planetPlacements)).dy,
       ),
     );
-    expect(tester.getSize(action).height, greaterThanOrEqualTo(110));
+    expect(tester.getSize(action).height, greaterThanOrEqualTo(87));
     expect(
       tester
           .getSemantics(action)
@@ -365,7 +420,8 @@ void main() {
         find.byKey(ChartKey.planetDetailSubtitle),
       );
       final art = tester.getRect(find.byKey(ChartKey.planetDetailArt));
-      expect(subtitle.right, lessThanOrEqualTo(art.left));
+      expect(subtitle.top, greaterThanOrEqualTo(art.bottom + 16));
+      expect(art.center.dx, closeTo(size.width / 2, 0.1));
       expect(art.right, lessThanOrEqualTo(size.width));
       for (final role in _westernRoles) {
         final value = tester.getRect(
@@ -414,8 +470,13 @@ void main() {
         planet.displayName(l10n, mode: AstrologyMode.vedic),
       );
       final art = tester.widget<Image>(find.byKey(ChartKey.planetDetailArt));
-      expect((art.image as AssetImage).assetName, planet.orbitArt!.image.path);
-      keywords.add(_text(tester, ChartKey.planetDetailSubtitle));
+      expect(
+        (art.image as AssetImage).assetName,
+        planet == AstrologyPlanet.moon
+            ? 'assets/images/lifemap/planet_detail_moon.webp'
+            : planet.orbitArt!.image.path,
+      );
+      keywords.add(_text(tester, ChartKey.planetKeyword('primary')));
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     }
@@ -434,7 +495,7 @@ void main() {
       ),
     );
     expect(find.byKey(ChartKey.planetDetailArt), findsNothing);
-    expect(_text(tester, ChartKey.planetDetailSubtitle), isNotEmpty);
+    expect(_text(tester, ChartKey.planetKeyword('primary')), isNotEmpty);
     expect(_text(tester, ChartKey.planetPlacement('house')), '7');
     expect(tester.takeException(), isNull);
   });

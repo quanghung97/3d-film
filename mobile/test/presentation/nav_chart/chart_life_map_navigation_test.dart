@@ -202,7 +202,7 @@ void main() {
         tester.widget<Text>(find.byKey(AppBarWrapperKey.title)).data,
         'Nhà 1',
       );
-      expect(find.byKey(ChartKey.housePriestArt), findsOneWidget);
+      expect(find.byKey(ChartKey.housePriestFrame), findsOneWidget);
       expect(find.byKey(ChartKey.houseDetailPlanets), findsNothing);
       expect(
         tester.widget<Text>(find.byKey(ChartKey.houseMeaning)).data,
@@ -360,6 +360,13 @@ void main() {
       expect(detail.house, 9);
       expect(identical(detail.planet, sun), isTrue);
       expect(find.byKey(ChartKey.planetDetail), findsOneWidget);
+      expect(
+        tester.getSize(find.byKey(ChartKey.planetDetailArt)),
+        const Size(200, 200),
+      );
+      expect(find.byKey(ChartKey.planetKeyword('primary')), findsOneWidget);
+      expect(find.byKey(ChartKey.planetBackgroundStar), findsOneWidget);
+      expect(find.byKey(ChartKey.planetDivider), findsOneWidget);
       expect(find.byKey(ChartKey.lifeMapTabs), findsNothing);
       expect(
         tester.widget<Text>(find.byKey(AppBarWrapperKey.title)).data,

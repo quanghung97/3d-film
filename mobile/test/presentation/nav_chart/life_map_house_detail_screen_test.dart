@@ -16,7 +16,6 @@ import 'package:lifelight/common/display/astrology_display.dart';
 import 'package:lifelight/common/scaffold/app_scaffold.dart';
 import 'package:lifelight/common/widgets/keys/app_bar_wrapper_key.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
@@ -87,23 +86,49 @@ void main() {
     },
   );
 
-  testWidgets('overview preserves the pre-refactor gradient fill', (
-    tester,
-  ) async {
-    await pumpHouseDetail(tester);
-    final surface = tester.widget<Container>(
-      find.byKey(ChartKey.houseOverviewSurface),
-    );
-    final decoration = surface.decoration! as BoxDecoration;
-    expect(decoration.gradient, AppGradients.lifeCycleBackground);
-    expect(_text(tester, ChartKey.houseOverviewKeywords), isNotEmpty);
-    expect(
-      tester.getSize(find.byKey(ChartKey.houseOverviewDivider)).width,
-      inInclusiveRange(32, 40),
-    );
-  });
+  testWidgets(
+    'Figma header pairs the sign with 200px artwork above theme chips',
+    (tester) async {
+      await pumpHouseDetail(tester);
+      expect(find.byKey(ChartKey.houseOverviewSurface), findsNothing);
+      final subtitleStyle = tester
+          .widget<Text>(find.byKey(ChartKey.houseDetailSubtitle))
+          .style!;
+      expect(subtitleStyle.fontWeight, FontWeight.w400);
+      for (final planet in ['venus', 'rahu']) {
+        expect(
+          tester.getCenter(find.byKey(ChartKey.housePlanetArt(planet))).dx,
+          closeTo(
+            tester.getCenter(find.byKey(ChartKey.housePlanet(planet))).dx,
+            0.1,
+          ),
+        );
+      }
 
-  testWidgets('centers the title and keeps actual occupants above overview', (
+      expect(
+        tester.getSize(find.byKey(ChartKey.houseDetailZodiac)),
+        const Size(200, 200),
+      );
+      expect(
+        tester.getBottomLeft(find.byKey(ChartKey.houseDetailSign)).dy,
+        closeTo(
+          tester.getBottomLeft(find.byKey(ChartKey.houseDetailZodiac)).dy - 8,
+          1,
+        ),
+      );
+      expect(
+        tester.getTopLeft(find.byKey(ChartKey.houseDetailSign)).dx,
+        lessThan(tester.getTopLeft(find.byKey(ChartKey.houseDetailZodiac)).dx),
+      );
+      expect(find.byKey(ChartKey.houseOverviewKeywords), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byKey(ChartKey.houseOverviewKeywords)).dy,
+        lessThan(tester.getTopLeft(find.byKey(ChartKey.houseDetailPlanets)).dy),
+      );
+    },
+  );
+
+  testWidgets('left aligns the title and keeps actual occupants above prose', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
@@ -113,12 +138,12 @@ void main() {
     );
     expect(scaffold.hasAppBar, isTrue);
     expect(_text(tester, AppBarWrapperKey.title), 'Nhà 8');
-    expect(_text(tester, ChartKey.houseDetailNumber), 'Nhà 8');
+    expect(_text(tester, ChartKey.houseDetailNumber), contains('8'));
     expect(_text(tester, ChartKey.houseDetailSign), 'Ma Kết');
     expect(_text(tester, ChartKey.houseDetailSubtitle), isNotEmpty);
     expect(
       tester.getCenter(find.byKey(AppBarWrapperKey.title)).dx,
-      closeTo(195, 0.5),
+      lessThan(195),
     );
     final art = tester.widget<SvgPicture>(
       find.byKey(ChartKey.houseDetailZodiac),
@@ -137,7 +162,7 @@ void main() {
     expect(meaning.style?.color, meaningContext.appColors.text.base.white);
     expect(
       meaning.style?.fontSize,
-      meaningContext.textTheme.body.text4Normal140.fontSize,
+      meaningContext.textTheme.body.text4Intrinsic.fontSize,
     );
     expect(meaning.maxLines, isNull);
     expect(
@@ -146,7 +171,7 @@ void main() {
     );
     expect(
       tester.getBottomLeft(find.byKey(ChartKey.houseDetailPlanets)).dy,
-      lessThan(tester.getTopLeft(find.byKey(ChartKey.houseOverviewSurface)).dy),
+      lessThan(tester.getTopLeft(find.byKey(ChartKey.houseMeaning)).dy),
     );
     final venus = find.byKey(ChartKey.housePlanet('venus'));
     expect(
@@ -176,10 +201,10 @@ void main() {
         onDraft: (_) => draftOpened = true,
       );
       expect(_text(tester, ChartKey.housePriestDescription), contains('Nhà 8'));
-      expect(find.byKey(ChartKey.housePriestArt), findsOneWidget);
+      expect(find.byKey(ChartKey.housePriestArt), findsNothing);
       final action = find.byKey(ChartKey.houseAskPriest);
       await tester.ensureVisible(action);
-      expect(tester.getSize(action).height, greaterThanOrEqualTo(110));
+      expect(tester.getSize(action).height, greaterThanOrEqualTo(87));
       expect(
         tester
             .getSemantics(action)
@@ -195,6 +220,27 @@ void main() {
       semantics.dispose();
     },
   );
+
+  testWidgets('centers a single occupant in its entire section', (
+    tester,
+  ) async {
+    await pumpHouseDetail(
+      tester,
+      detail: const LifeMapHouseDetail(
+        mode: AstrologyMode.western,
+        number: 1,
+        sign: ZodiacSign.aries,
+        planets: [WesternPartnerChartPlanet(planet: AstrologyPlanet.sun)],
+      ),
+    );
+    expect(
+      tester.getCenter(find.byKey(ChartKey.housePlanetArt('sun'))).dx,
+      closeTo(
+        tester.getCenter(find.byKey(ChartKey.houseDetailPlanets)).dx,
+        0.1,
+      ),
+    );
+  });
 
   for (final planets in [<PartnerChartPlanet>[], null]) {
     testWidgets('hides the entire occupant section for $planets', (
@@ -304,9 +350,9 @@ void main() {
       );
       expect(
         (art.bytesLoader as SvgAssetLoader).assetName,
-        sign.iconAsset!.path,
+        'assets/icons/zodiac/lifemap/${sign.name}.svg',
       );
-      keywords.add(_text(tester, ChartKey.houseOverviewKeywords));
+      keywords.add(_text(tester, ChartKey.houseDetailSubtitle));
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     }
@@ -333,7 +379,9 @@ Future<GoRouter> pumpHouseDetail(
   addTearDown(basicInfo.close);
   tester.view
     ..physicalSize = size
-    ..devicePixelRatio = 1;
+    ..devicePixelRatio = 1
+    ..padding = const FakeViewPadding(top: 44, bottom: 34)
+    ..viewPadding = const FakeViewPadding(top: 44, bottom: 34);
   addTearDown(tester.view.reset);
   final router = GoRouter(
     initialLocation: Routes.lifeMapHouseDetail,

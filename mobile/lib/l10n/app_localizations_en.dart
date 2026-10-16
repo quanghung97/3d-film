@@ -1191,6 +1191,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'We couldn\'t load this explanation. Please try again.';
 
   @override
+  String houseDetailEyebrow(String house) {
+    String _temp0 = intl.Intl.selectLogic(house, {
+      '1': 'YOUR FIRST HOUSE',
+      '2': 'YOUR SECOND HOUSE',
+      '3': 'YOUR THIRD HOUSE',
+      '4': 'YOUR FOURTH HOUSE',
+      '5': 'YOUR FIFTH HOUSE',
+      '6': 'YOUR SIXTH HOUSE',
+      '7': 'YOUR SEVENTH HOUSE',
+      '8': 'YOUR EIGHTH HOUSE',
+      '9': 'YOUR NINTH HOUSE',
+      '10': 'YOUR TENTH HOUSE',
+      '11': 'YOUR ELEVENTH HOUSE',
+      '12': 'YOUR TWELFTH HOUSE',
+      'other': 'YOUR HOUSE',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get houseDetailZodiacLabel => 'Zodiac sign';
 
   @override
@@ -1204,7 +1224,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String houseDetailKeywords(String house) {
     String _temp0 = intl.Intl.selectLogic(house, {
-      '1': 'Identity · Appearance · Personality',
+      '1': 'Identity · Appearance · Life Path',
       '2': 'Values · Resources · Security',
       '3': 'Communication · Learning · Connections',
       '4': 'Roots · Home · Belonging',
@@ -1240,7 +1260,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String houseDetailSubtitle(String house) {
     String _temp0 = intl.Intl.selectLogic(house, {
-      '1': 'Identity and how you meet the world',
+      '1': 'Identity and how\nyou meet the world',
       '2': 'Values and the resources you build',
       '3': 'Communication and everyday connections',
       '4': 'Roots and your inner home',

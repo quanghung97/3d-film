@@ -1251,10 +1251,12 @@
     "description": "Giá trị thay thế khi một cung không có tên hoặc ý nghĩa."
   },
   "lifeMapBasicInfoFailure": "Chưa thể tải phần giải nghĩa. Vui lòng thử lại.",
+  "houseDetailEyebrow": "{house, select, 1 {NGÔI NHÀ THỨ 1 CỦA BẠN} 2 {NGÔI NHÀ THỨ 2 CỦA BẠN} 3 {NGÔI NHÀ THỨ 3 CỦA BẠN} 4 {NGÔI NHÀ THỨ 4 CỦA BẠN} 5 {NGÔI NHÀ THỨ 5 CỦA BẠN} 6 {NGÔI NHÀ THỨ 6 CỦA BẠN} 7 {NGÔI NHÀ THỨ 7 CỦA BẠN} 8 {NGÔI NHÀ THỨ 8 CỦA BẠN} 9 {NGÔI NHÀ THỨ 9 CỦA BẠN} 10 {NGÔI NHÀ THỨ 10 CỦA BẠN} 11 {NGÔI NHÀ THỨ 11 CỦA BẠN} 12 {NGÔI NHÀ THỨ 12 CỦA BẠN} other {NGÔI NHÀ CỦA BẠN}}",
+  "@houseDetailEyebrow": {"description": "Uppercase introduction for the selected house", "placeholders": {"house": {"type": "String"}}},
   "houseDetailZodiacLabel": "Cung hoàng đạo",
   "houseDetailPlanets": "Hành tinh cư ngụ",
   "houseDetailAskPriestDescription": "Đặt câu hỏi về {house} trong lá số của bạn và nhận lời giải đáp từ The Priest.",
-  "houseDetailKeywords": "{house, select, 1 {Bản thân · Ngoại hình · Cá tính} 2 {Giá trị · Nguồn lực · Sự an toàn} 3 {Giao tiếp · Học hỏi · Kết nối} 4 {Cội nguồn · Mái ấm · Sự gắn bó} 5 {Sáng tạo · Tình cảm · Niềm vui} 6 {Thói quen · Công việc · Sức khỏe} 7 {Đồng hành · Hợp tác · Cam kết} 8 {Biến đổi · Gắn kết · Nguồn lực chung} 9 {Niềm tin · Khám phá · Tri thức} 10 {Định hướng · Sự nghiệp · Trách nhiệm} 11 {Tình bạn · Cộng đồng · Ước vọng} 12 {Nội tâm · Khoảng lặng · Buông bỏ} other {Lá số cá nhân của bạn}}",
+  "houseDetailKeywords": "{house, select, 1 {Bản thân · Ngoại hình · Đường đời} 2 {Giá trị · Nguồn lực · Sự an toàn} 3 {Giao tiếp · Học hỏi · Kết nối} 4 {Cội nguồn · Mái ấm · Sự gắn bó} 5 {Sáng tạo · Tình cảm · Niềm vui} 6 {Thói quen · Công việc · Sức khỏe} 7 {Đồng hành · Hợp tác · Cam kết} 8 {Biến đổi · Gắn kết · Nguồn lực chung} 9 {Niềm tin · Khám phá · Tri thức} 10 {Định hướng · Sự nghiệp · Trách nhiệm} 11 {Tình bạn · Cộng đồng · Ước vọng} 12 {Nội tâm · Khoảng lặng · Buông bỏ} other {Lá số cá nhân của bạn}}",
   "houseDetailPlanetsEmpty": "Không có hành tinh trong nhà này.",
   "houseDetailPlanetsUnavailable": "Chưa có dữ liệu hành tinh trong nhà này.",
   "houseDetailUnknownHouse": "Chi tiết nhà",

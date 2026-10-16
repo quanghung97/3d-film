@@ -4,7 +4,7 @@ import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
-import 'package:lifelight/common/display/astrology_display.dart';
+import 'package:lifelight/presentation/nav_chart/widgets/life_map/life_map_house_detail_content.dart';
 import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
 
 /// One row in the Life Map house table (Figma `Row` `2174:27254`).
@@ -69,7 +69,7 @@ class LifeMapHouseRow extends StatelessWidget {
       // fixed-width themes text does respect that padding.
       house: Text(label, style: primaryStyle),
       zodiac:
-          sign?.iconAsset?.svg(
+          sign?.lifeMapIconAsset?.svg(
             key: ChartKey.lifeMapHouseZodiac(number, sourceIndex: sourceIndex),
             width: 40.r,
             height: 40.r,

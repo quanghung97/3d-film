@@ -101,6 +101,21 @@ abstract final class ChartKey {
     'chart.planetDetail.subtitle',
   );
   static const planetDetailArt = ValueKey<String>('chart.planetDetail.art');
+  static const planetBackground = ValueKey<String>(
+    'chart.planetDetail.background',
+  );
+  static const planetBackgroundStar = ValueKey<String>(
+    'chart.planetDetail.backgroundStar',
+  );
+  static const planetDivider = ValueKey<String>('chart.planetDetail.divider');
+  static const planetDividerStar = ValueKey<String>(
+    'chart.planetDetail.dividerStar',
+  );
+  static const planetPriestFrame = ValueKey<String>(
+    'chart.planetDetail.priestFrame',
+  );
+  static ValueKey<String> planetKeyword(String role) =>
+      ValueKey<String>('chart.planetDetail.keyword.$role');
   static const planetAbout = ValueKey<String>('chart.planetDetail.about');
   static const planetAboutSurface = ValueKey<String>(
     'chart.planetDetail.aboutSurface',
@@ -309,7 +324,5 @@ abstract final class ChartKey {
   static const lifeAspectPaywallScreen = ValueKey<String>(
     'chart.lifeAspects.paywallScreen',
   );
-  static const lifeAspectScroll = ValueKey<String>(
-    'chart.lifeAspects.scroll',
-  );
+  static const lifeAspectScroll = ValueKey<String>('chart.lifeAspects.scroll');
 }

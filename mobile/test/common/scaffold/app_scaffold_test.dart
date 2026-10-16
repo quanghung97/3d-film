@@ -43,6 +43,35 @@ void main() {
     },
   );
 
+  testWidgets('allows a screen sky and restores the default when omitted', (
+    tester,
+  ) async {
+    const sky = ValueKey('app_scaffold.customSky');
+    final assets = AppThemeAssets.forMode(AstrologyMode.western);
+    await tester.pumpWidget(
+      _harness(
+        const AppScaffold(
+          title: 'Title',
+          body: SizedBox.shrink(),
+          background: ColoredBox(key: sky, color: Colors.black),
+        ),
+        themeAssets: assets,
+      ),
+    );
+    expect(
+      tester.getSize(find.byKey(sky)),
+      tester.view.physicalSize / tester.view.devicePixelRatio,
+    );
+    await tester.pumpWidget(
+      _harness(
+        const AppScaffold(title: 'Title', body: SizedBox.shrink()),
+        themeAssets: assets,
+      ),
+    );
+    expect(find.byKey(sky), findsNothing);
+    expect(find.byKey(AppBarWrapperKey.backButton), findsOneWidget);
+  });
+
   testWidgets('forwards trailing to the app bar', (tester) async {
     const trailingKey = ValueKey('app_scaffold.trailingProbe');
 

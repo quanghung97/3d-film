@@ -4,7 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/display/astrology_display.dart';
 import 'package:lifelight/common/scaffold/app_scaffold.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/life_map_planet_detail.dart';
 import 'package:lifelight/domain/astrology/entities/partner_chart_options.dart';
@@ -12,10 +13,12 @@ import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_chart/cubit/life_map_basic_info_cubit.dart';
 import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
+import 'package:lifelight/presentation/nav_chart/life_map_planet_detail/widgets/life_map_planet_detail_background.dart';
 import 'package:lifelight/presentation/nav_chart/life_map_planet_detail/widgets/life_map_planet_detail_cards.dart';
 import 'package:lifelight/presentation/nav_chart/life_map_planet_detail/widgets/life_map_planet_detail_header.dart';
 import 'package:lifelight/presentation/nav_chart/widgets/life_map/life_map_basic_info_context.dart';
 import 'package:lifelight/presentation/nav_chart/widgets/life_map/widgets/life_map_basic_info_description.dart';
+import 'package:lifelight/presentation/nav_chart/widgets/life_map/widgets/life_map_theme_decoration.dart';
 
 /// One Life Map body: its general keywords and API description, then its
 /// placement facts as charted. It never interprets the sign or house.
@@ -59,24 +62,30 @@ class _LifeMapPlanetDetailScreenState extends State<LifeMapPlanetDetailScreen> {
       title: name,
       // ignore: avoid_redundant_argument_values
       hasAppBar: true,
-      trailing: const SizedBox(width: 32, height: 48),
+      background: const LifeMapPlanetDetailBackground(),
+      paddingAll: const EdgeInsets.symmetric(horizontal: 20),
+      appBarContentPadding: const EdgeInsets.symmetric(vertical: 24),
+      titleTextStyle: context.textTheme.body.text2Intrinsic.medium.copyWith(
+        color: context.appColors.text.base.white,
+      ),
       onBack: () =>
           context.canPop() ? context.pop() : context.go(Routes.lifeMap),
       body: SingleChildScrollView(
         key: ChartKey.planetDetailScroll,
-        padding: EdgeInsets.only(bottom: AppSpacing.xxl),
+        padding: const EdgeInsets.fromLTRB(4, 12, 4, 24),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                //* Planet introduction Section: Artwork and localized keyword pills.
                 LifeMapPlanetDetailHeader(planet: planet),
-                SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: 16),
+                //* About planet Section: General meaning from the API catalog.
                 LifeMapPlanetDetailCard(
                   title: l10n.planetDetailAbout(name),
                   titleKey: ChartKey.planetAbout,
-                  surfaceKey: ChartKey.planetAboutSurface,
                   child:
                       BlocBuilder<LifeMapBasicInfoCubit, LifeMapBasicInfoState>(
                         builder: (context, state) =>
@@ -85,14 +94,30 @@ class _LifeMapPlanetDetailScreenState extends State<LifeMapPlanetDetailScreen> {
                               status: state.planets.status,
                               meaning: state.planets.item(planet)?.meaning,
                               textKey: ChartKey.planetMeaning,
+                              textStyle: context
+                                  .textTheme
+                                  .body
+                                  .text4Intrinsic
+                                  .regular
+                                  .copyWith(
+                                    color: context.appColors.text.base.white,
+                                  ),
                             ),
                       ),
                 ),
-                SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: 16),
+                //* Placement divider Section: Fading rules and the source star.
+                const LifeMapThemeDivider(
+                  key: ChartKey.planetDivider,
+                  starKey: ChartKey.planetDividerStar,
+                ),
+                const SizedBox(height: 16),
+                //* Your placement Section: Uninterpreted chart facts.
                 LifeMapPlanetPlacementsCard(
                   placements: _placements(detail, l10n),
                 ),
-                SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: 16),
+                //* Priest consultation Section: Open Home Ask without a draft.
                 LifeMapPlanetPriestCard(
                   planet: name,
                   onTap: () => context.go(Routes.conversationList),

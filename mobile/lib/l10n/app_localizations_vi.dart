@@ -1150,6 +1150,26 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chưa thể tải phần giải nghĩa. Vui lòng thử lại.';
 
   @override
+  String houseDetailEyebrow(String house) {
+    String _temp0 = intl.Intl.selectLogic(house, {
+      '1': 'NGÔI NHÀ THỨ 1 CỦA BẠN',
+      '2': 'NGÔI NHÀ THỨ 2 CỦA BẠN',
+      '3': 'NGÔI NHÀ THỨ 3 CỦA BẠN',
+      '4': 'NGÔI NHÀ THỨ 4 CỦA BẠN',
+      '5': 'NGÔI NHÀ THỨ 5 CỦA BẠN',
+      '6': 'NGÔI NHÀ THỨ 6 CỦA BẠN',
+      '7': 'NGÔI NHÀ THỨ 7 CỦA BẠN',
+      '8': 'NGÔI NHÀ THỨ 8 CỦA BẠN',
+      '9': 'NGÔI NHÀ THỨ 9 CỦA BẠN',
+      '10': 'NGÔI NHÀ THỨ 10 CỦA BẠN',
+      '11': 'NGÔI NHÀ THỨ 11 CỦA BẠN',
+      '12': 'NGÔI NHÀ THỨ 12 CỦA BẠN',
+      'other': 'NGÔI NHÀ CỦA BẠN',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get houseDetailZodiacLabel => 'Cung hoàng đạo';
 
   @override
@@ -1163,7 +1183,7 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String houseDetailKeywords(String house) {
     String _temp0 = intl.Intl.selectLogic(house, {
-      '1': 'Bản thân · Ngoại hình · Cá tính',
+      '1': 'Bản thân · Ngoại hình · Đường đời',
       '2': 'Giá trị · Nguồn lực · Sự an toàn',
       '3': 'Giao tiếp · Học hỏi · Kết nối',
       '4': 'Cội nguồn · Mái ấm · Sự gắn bó',

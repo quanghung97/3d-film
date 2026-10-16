@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'dart:ui' show SemanticsAction;
 
 import 'package:flutter/material.dart';
@@ -54,6 +55,13 @@ void main() {
             ),
             onSelected: selected.add,
           ),
+        );
+        final glyph = tester.widget<SvgPicture>(
+          find.byKey(ChartKey.lifeMapHouseZodiac(9)),
+        );
+        expect(
+          (glyph.bytesLoader as SvgAssetLoader).assetName,
+          'assets/icons/zodiac/lifemap/leo.svg',
         );
         final row = find.byKey(ChartKey.lifeMapHouse(9));
         expect(row, findsOneWidget);

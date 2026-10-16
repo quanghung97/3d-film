@@ -18,6 +18,8 @@ class LifeMapBasicInfoDescription extends StatelessWidget {
     required this.status,
     this.meaning,
     this.textKey,
+    this.textAlign,
+    this.textStyle,
     super.key,
   });
 
@@ -25,13 +27,17 @@ class LifeMapBasicInfoDescription extends StatelessWidget {
   final AppBlocStatus status;
   final String? meaning;
   final Key? textKey;
+  final TextAlign? textAlign;
+  final TextStyle? textStyle;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final style = context.textTheme.body.text4Normal140.copyWith(
-      color: context.appColors.text.base.white,
-    );
+    final style =
+        textStyle ??
+        context.textTheme.body.text4Normal140.copyWith(
+          color: context.appColors.text.base.white,
+        );
     if (status == AppBlocStatus.initial || status == AppBlocStatus.loading) {
       final white = context.appColors.text.base.white;
       return SizedBox(
@@ -78,6 +84,7 @@ class LifeMapBasicInfoDescription extends StatelessWidget {
           : l10n.lifeMapChartValueUnavailable,
       key: textKey ?? ChartKey.basicInfoStatus(kind.name),
       style: style,
+      textAlign: textAlign,
     );
   }
 }

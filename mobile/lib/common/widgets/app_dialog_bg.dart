@@ -169,6 +169,7 @@ class AppCardBg extends StatelessWidget {
     this.isActive = true,
     this.isDark = false,
     this.frameKey,
+    this.frameAsset,
     this.shimmer = false,
     super.key,
   });
@@ -178,6 +179,9 @@ class AppCardBg extends StatelessWidget {
 
   /// Optional key for the rendered frame when multiple cards are visible.
   final Key? frameKey;
+
+  /// A resolved design variant with a different native frame geometry.
+  final SvgGenImage? frameAsset;
 
   /// Whether to apply shimmer to the card background.
   ///
@@ -192,11 +196,13 @@ class AppCardBg extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final asset = isDark
-        ? Assets.images.chart.imageChartCardBg
-        : isActive
-        ? Assets.images.cardBgActive
-        : Assets.images.imageCardDeactive;
+    final asset =
+        frameAsset ??
+        (isDark
+            ? Assets.images.chart.imageChartCardBg
+            : isActive
+            ? Assets.images.cardBgActive
+            : Assets.images.imageCardDeactive);
 
     final frame = SizedBox.expand(
       child: asset.svg(key: frameKey ?? AppCardBgKey.frame, fit: BoxFit.fill),

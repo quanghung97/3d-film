@@ -1,4 +1,6 @@
 import 'package:integration_test/integration_test.dart';
+import '../test/presentation/nav_chart/life_map_house_detail_screen_test.dart'
+    as house_detail;
 
 import '../test/presentation/nav_chart/widgets/life_aspects/chart_life_aspect_content_test.dart'
     as life_map;
@@ -25,4 +27,5 @@ void main() {
   );
   chartTabJourneyTests();
   chart_navigation.main();
+  house_detail.main();
 }
