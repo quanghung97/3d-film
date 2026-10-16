@@ -134,7 +134,7 @@ If all selected aspects converge on house 1, the second topic uses an influencin
 planet's actual external placement, with truthful evidence for that source house.
 Questions use everyday first-person language about the same factors within
 500 characters, separate from the insight budget. New/refreshed insights are
-at most 1,000 characters per language, including Markdown and line breaks.
+at most 500 characters per language, including Markdown and line breaks.
 They prioritize sign expression, the main ruler, actual special influences and
 ascendant mansion/pada meanings. Both `insight` and `question` contain only
 everyday interpretations, without planet/sign names, numbered houses,
@@ -143,12 +143,16 @@ the underlying facts in `evidence` and turns conditions into practical modifiers
 scoped to their own meaning. It uses the actual chart facts for each mode and
 language. Lifelight preserves all selection, copy, kinds and evidence verbatim.
 
-`insight` is Markdown: its first sentence starts with `> `; blank lines separate
-complete short paragraphs, with selective bold emphasis. Core omits secondary
-prose to fit the limit, keeping complete evidence. Preserve these strings
-and render Markdown at the display boundary. `question` stays plain text for chat.
-Existing snapshots may contain older astrology labels or exceed the cap; explicit sync obtains the current
-wording and format through Core's same-ID refresh endpoint.
+`insight` is Markdown with one `##` topic title and two short lists:
+`**Strengths**` (1–3 bullets) and `**Challenges**` (1–2 bullets). Vietnamese
+uses `Điểm mạnh` / `Thử thách`. Each bullet highlights its main keywords with
+`**...**`. Headings, emphasis, bullets and line breaks count toward
+the 500-character limit. Core drops only complete secondary bullets, preserving
+all evidence. It reserves the question's factor and attaches one practical
+condition to each visible controller interpretation. Preserve these strings
+and render Markdown at the display boundary. `question` remains plain chat text.
+Existing snapshots may retain older formats or exceed the cap; explicit sync
+obtains the current wording through Core's same-ID refresh endpoint.
 
 Core generates both languages when computing the chart and retains signatures
 in partner output and saved results. Lifelight stores the complete result in

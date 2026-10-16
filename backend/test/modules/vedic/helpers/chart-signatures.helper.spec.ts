@@ -42,10 +42,21 @@ describe('localizeChartSignatures', () => {
         expect(projected).toHaveLength(cards.length);
         projected.forEach((card, index) => {
           expect(card.insight).toBe(cards[index].content[language].insight);
-          expect(card.insight.length).toBeLessThanOrEqual(1000);
-          expect(card.insight).toMatch(/^> [^\n]+\n\n/);
-          expect(card.insight).toContain('\n\n');
+          expect(card.insight.length).toBeLessThanOrEqual(500);
+          expect(card.insight).toMatch(/^## [^\n]+\n\n/);
+          expect(card.insight.split('\n\n')).toHaveLength(3);
+          expect(card.insight).toContain(
+            language === 'vi' ? '**Điểm mạnh**\n- ' : '**Strengths**\n- ',
+          );
+          expect(card.insight).toContain(
+            language === 'vi' ? '**Thử thách**\n- ' : '**Challenges**\n- ',
+          );
           expect(card.insight).toMatch(/\*\*[^*\n]+\*\*/);
+          for (const bullet of card.insight
+            .split('\n')
+            .filter((line) => line.startsWith('- '))) {
+            expect(bullet).toMatch(/\*\*[^*\n]+\*\*/);
+          }
           expect(card.question).toBe(cards[index].content[language].question);
           expect(card.question).not.toMatch(/\*\*|\n/);
           expect(card.question.length).toBeLessThanOrEqual(500);

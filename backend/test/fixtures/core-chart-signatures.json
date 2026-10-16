@@ -1,5 +1,5 @@
 {
-  "source": "Core ChartSignatureService.build, 2026-10-15 (Markdown insights)",
+  "source": "Core ChartSignatureService.build, 2026-10-16 (Markdown h2, bold keywords and strengths/challenges; 500-character limit)",
   "synthetic": true,
   "signaturesByMode": {
     "vedic": [
@@ -40,12 +40,12 @@
         },
         "content": {
           "en": {
-            "insight": "> You may give considerable attention to **goals and responsibilities at work**.\n\nYour approach may emphasize **discipline, structure and achievement**.\n\nYour choices may be guided by **discipline, time and responsibility**, expressed through this area of life. These qualities may take more effort to put into practice and may involve inward reflection and repeated reassessment.\n\nExperiences with communication and personal initiatives may influence this area of life, bringing **penetration, disruption and transformation** into focus.\n\nOther qualities may stand out: will, leadership and vitality.\n\nExperiences with work routines and problem solving may influence this area of life, bringing **exaggerated beliefs, illusion and misplaced expectations** into focus.",
-            "question": "How might penetration, disruption and transformation shape the way I approach goals and responsibilities at work?"
+            "insight": "## Goals and responsibilities at work\n\n**Strengths**\n- Potential for **discipline, structure and achievement**.\n- Potential for **confidence and leadership**.\n\n**Challenges**\n- Watch for **disruption and profound changes** linked to communication.\n- Developing **discipline and responsibility** in career goals may take extra effort.",
+            "question": "How might disruption and profound changes shape the way I approach career goals?"
           },
           "vi": {
-            "insight": "> Bạn có thể dành nhiều tâm sức cho **mục tiêu và trách nhiệm trong công việc**.\n\nCách tiếp cận của bạn có thể thiên về **kỷ luật, tính tổ chức và thành tựu**.\n\nLựa chọn của bạn có thể được dẫn dắt bởi **kỷ luật, thời gian và trách nhiệm**, thể hiện qua lĩnh vực này. Những nét này có thể cần thêm nỗ lực để phát huy và có thể cần được suy xét và điều chỉnh nhiều lần.\n\nNhững chuyện về giao tiếp và những việc chủ động bắt đầu có thể ảnh hưởng tới lĩnh vực này, làm nổi bật **sự thâm nhập, xáo trộn và chuyển hóa**.\n\nNhững nét khác có thể nổi bật: ý chí, năng lực lãnh đạo và sức sống.\n\nNhững chuyện về thói quen làm việc và việc giải quyết rắc rối có thể ảnh hưởng tới lĩnh vực này, làm nổi bật **niềm tin phóng đại, ảo tưởng và kỳ vọng sai lệch**.",
-            "question": "Trong mục tiêu và trách nhiệm trong công việc của tôi, sự thâm nhập, xáo trộn và chuyển hóa có thể biểu hiện thế nào?"
+            "insight": "## Mục tiêu và trách nhiệm công việc\n\n**Điểm mạnh**\n- Có thể nổi bật ở **kỷ luật, tính tổ chức và thành tựu**.\n- Tiềm năng về **sự tự tin và khả năng dẫn dắt**.\n\n**Thử thách**\n- Cần để ý **biến động và thay đổi sâu sắc** liên quan đến giao tiếp.\n- Cần thêm nỗ lực để phát huy **kỷ luật và tinh thần trách nhiệm** trong mục tiêu công việc.",
+            "question": "Trong mục tiêu công việc của tôi, biến động và thay đổi sâu sắc có thể biểu hiện thế nào?"
           }
         }
       },
@@ -99,11 +99,11 @@
         },
         "content": {
           "en": {
-            "insight": "> The way you begin things and make a first impression may reflect **initiative, courage and new beginnings**.\n\nYour approach may also draw on new beginnings, speed and healing. A distinctive emphasis is **courage, initiative and a fighting spirit**.\n\nYour choices may be guided by **action, courage and competition**, expressed through communication and personal initiatives. These qualities may be easier to put into practice.\n\nOther qualities may stand out: thinking, communication and learning; love, art and enjoyment.\n\nYou may also express **detachment, intuition and spiritual liberation** through identity and outward approach.",
+            "insight": "## Identity and self-expression\n\n**Strengths**\n- Potential for **courage, initiative and a fighting spirit**.\n- You may readily draw on **initiative and courage** in communication.\n- Potential for **learning and communication**; **harmony and aesthetic sensitivity**.\n\n**Challenges**\n- May **rush into action** before thinking it through.",
             "question": "How might courage, initiative and a fighting spirit shape the way I begin things and make a first impression?"
           },
           "vi": {
-            "insight": "> Cách bạn bắt đầu và tạo ấn tượng có thể thiên về **sự chủ động, lòng can đảm và khởi đầu mới**.\n\nCách bạn bắt đầu còn gắn với khởi đầu mới, tốc độ và sự chữa lành. Điểm nhấn riêng là **lòng can đảm, sự chủ động và tinh thần chiến đấu**.\n\nLựa chọn của bạn có thể được dẫn dắt bởi **hành động, lòng can đảm và sự cạnh tranh**, thể hiện qua giao tiếp và những việc chủ động bắt đầu. Những nét này có thể dễ phát huy hơn.\n\nNhững nét khác có thể nổi bật: tư duy, giao tiếp và học hỏi; tình yêu, nghệ thuật và sự tận hưởng.\n\nBạn còn có thể thể hiện **sự buông bỏ, trực giác và giải thoát tâm linh** qua bản thân và cách thể hiện.",
+            "insight": "## Bản thân và cách thể hiện\n\n**Điểm mạnh**\n- Có thể nổi bật ở **lòng can đảm, sự chủ động và tinh thần chiến đấu**.\n- Dễ phát huy **sự chủ động và lòng can đảm** trong giao tiếp.\n- Tiềm năng về **khả năng học hỏi và giao tiếp**; **sự hài hòa và gu thẩm mỹ**.\n\n**Thử thách**\n- Dễ **nóng vội**, hành động trước khi cân nhắc kỹ.",
             "question": "Trong cách tôi bắt đầu và tạo ấn tượng, lòng can đảm, sự chủ động và tinh thần chiến đấu có thể thể hiện thế nào?"
           }
         }
@@ -147,12 +147,12 @@
         },
         "content": {
           "en": {
-            "insight": "> You may give considerable attention to **goals and responsibilities at work**.\n\nYour approach may emphasize **discipline, structure and achievement**.\n\nYour choices may be guided by **discipline, time and responsibility**, expressed through this area of life. These qualities may take more effort to put into practice and may involve inward reflection and repeated reassessment.\n\nExperiences with communication and personal initiatives may influence this area of life, bringing **penetration, disruption and transformation** into focus.\n\nOther qualities may stand out: will, leadership and vitality.\n\nExperiences with work routines and problem solving may influence this area of life, bringing **exaggerated beliefs, illusion and misplaced expectations** into focus.",
-            "question": "How might penetration, disruption and transformation shape the way I approach goals and responsibilities at work?"
+            "insight": "## Goals and responsibilities at work\n\n**Strengths**\n- Potential for **discipline, structure and achievement**.\n- Potential for **confidence and leadership**.\n\n**Challenges**\n- Watch for **disruption and profound changes** linked to communication.\n- Developing **discipline and responsibility** in career goals may take extra effort.",
+            "question": "How might disruption and profound changes shape the way I approach career goals?"
           },
           "vi": {
-            "insight": "> Bạn có thể dành nhiều tâm sức cho **mục tiêu và trách nhiệm trong công việc**.\n\nCách tiếp cận của bạn có thể thiên về **kỷ luật, tính tổ chức và thành tựu**.\n\nLựa chọn của bạn có thể được dẫn dắt bởi **kỷ luật, thời gian và trách nhiệm**, thể hiện qua lĩnh vực này. Những nét này có thể cần thêm nỗ lực để phát huy và có thể cần được suy xét và điều chỉnh nhiều lần.\n\nNhững chuyện về giao tiếp và những việc chủ động bắt đầu có thể ảnh hưởng tới lĩnh vực này, làm nổi bật **sự thâm nhập, xáo trộn và chuyển hóa**.\n\nNhững nét khác có thể nổi bật: ý chí, năng lực lãnh đạo và sức sống.\n\nNhững chuyện về thói quen làm việc và việc giải quyết rắc rối có thể ảnh hưởng tới lĩnh vực này, làm nổi bật **niềm tin phóng đại, ảo tưởng và kỳ vọng sai lệch**.",
-            "question": "Trong mục tiêu và trách nhiệm trong công việc của tôi, sự thâm nhập, xáo trộn và chuyển hóa có thể biểu hiện thế nào?"
+            "insight": "## Mục tiêu và trách nhiệm công việc\n\n**Điểm mạnh**\n- Có thể nổi bật ở **kỷ luật, tính tổ chức và thành tựu**.\n- Tiềm năng về **sự tự tin và khả năng dẫn dắt**.\n\n**Thử thách**\n- Cần để ý **biến động và thay đổi sâu sắc** liên quan đến giao tiếp.\n- Cần thêm nỗ lực để phát huy **kỷ luật và tinh thần trách nhiệm** trong mục tiêu công việc.",
+            "question": "Trong mục tiêu công việc của tôi, biến động và thay đổi sâu sắc có thể biểu hiện thế nào?"
           }
         }
       },
@@ -206,11 +206,11 @@
         },
         "content": {
           "en": {
-            "insight": "> The way you begin things and make a first impression may reflect **initiative, courage and new beginnings**.\n\nYour approach may also draw on new beginnings, speed and healing. A distinctive emphasis is **courage, initiative and a fighting spirit**.\n\nYour choices may be guided by **action, courage and competition**, expressed through communication and personal initiatives. These qualities may be easier to put into practice.\n\nOther qualities may stand out: thinking, communication and learning; love, art and enjoyment.\n\nYou may also express **detachment, intuition and spiritual liberation** through identity and outward approach.",
+            "insight": "## Identity and self-expression\n\n**Strengths**\n- Potential for **courage, initiative and a fighting spirit**.\n- You may readily draw on **initiative and courage** in communication.\n- Potential for **learning and communication**; **harmony and aesthetic sensitivity**.\n\n**Challenges**\n- May **rush into action** before thinking it through.",
             "question": "How might courage, initiative and a fighting spirit shape the way I begin things and make a first impression?"
           },
           "vi": {
-            "insight": "> Cách bạn bắt đầu và tạo ấn tượng có thể thiên về **sự chủ động, lòng can đảm và khởi đầu mới**.\n\nCách bạn bắt đầu còn gắn với khởi đầu mới, tốc độ và sự chữa lành. Điểm nhấn riêng là **lòng can đảm, sự chủ động và tinh thần chiến đấu**.\n\nLựa chọn của bạn có thể được dẫn dắt bởi **hành động, lòng can đảm và sự cạnh tranh**, thể hiện qua giao tiếp và những việc chủ động bắt đầu. Những nét này có thể dễ phát huy hơn.\n\nNhững nét khác có thể nổi bật: tư duy, giao tiếp và học hỏi; tình yêu, nghệ thuật và sự tận hưởng.\n\nBạn còn có thể thể hiện **sự buông bỏ, trực giác và giải thoát tâm linh** qua bản thân và cách thể hiện.",
+            "insight": "## Bản thân và cách thể hiện\n\n**Điểm mạnh**\n- Có thể nổi bật ở **lòng can đảm, sự chủ động và tinh thần chiến đấu**.\n- Dễ phát huy **sự chủ động và lòng can đảm** trong giao tiếp.\n- Tiềm năng về **khả năng học hỏi và giao tiếp**; **sự hài hòa và gu thẩm mỹ**.\n\n**Thử thách**\n- Dễ **nóng vội**, hành động trước khi cân nhắc kỹ.",
             "question": "Trong cách tôi bắt đầu và tạo ấn tượng, lòng can đảm, sự chủ động và tinh thần chiến đấu có thể thể hiện thế nào?"
           }
         }
