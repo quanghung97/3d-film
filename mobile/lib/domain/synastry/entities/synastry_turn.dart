@@ -328,6 +328,7 @@ final class SynastryDashaPoint {
     required this.tag,
     required this.score,
     required this.signals,
+    this.meaning,
     this.events,
   });
 
@@ -343,6 +344,10 @@ final class SynastryDashaPoint {
   final SynastryDashaTag tag;
   final num score;
   final SynastryDashaSignals signals;
+
+  /// Localized explanation of this interval; unavailable in legacy timelines.
+  final String? meaning;
+
   final List<SynastryDashaEvent>? events;
 
   @override

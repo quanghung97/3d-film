@@ -74,8 +74,25 @@ describe('SynastryController', () => {
     const dto = new CreateTurnDto();
     dto.profileId = 'p1';
     await controller.sendTurn('u1', dto);
-    expect(synastry.sendTurn).toHaveBeenCalledWith('u1', dto);
+    expect(synastry.sendTurn).toHaveBeenCalledWith('u1', dto, 'en');
   });
+
+  it.each([
+    ['en', { language: 'vi' }, 'vi'],
+    ['vi-VN', { language: 'en' }, 'en'],
+    ['vi-VN', undefined, 'vi'],
+    ['fr', { language: 'unsupported' }, 'en'],
+  ])(
+    'resolves timeline language from %s and the authenticated preference',
+    async (language, user, expected) => {
+      const dto = new CreateTurnDto();
+      dto.profileId = 'p1';
+
+      await controller.sendTurn('u1', dto, language, user);
+
+      expect(synastry.sendTurn).toHaveBeenCalledWith('u1', dto, expected);
+    },
+  );
 
   it('POST /synastry/profiles delegates to createProfile', async () => {
     const dto = new CreateProfileDto();

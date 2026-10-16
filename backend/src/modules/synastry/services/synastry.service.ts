@@ -62,7 +62,11 @@ export class SynastryService {
    * block, leaking a spent turn whenever chart resolution failed); the same
    * happens on a dispatch (infra) failure.
    */
-  async sendTurn(userId: string, dto: CreateTurnDto): Promise<SynastryTurnDto> {
+  async sendTurn(
+    userId: string,
+    dto: CreateTurnDto,
+    language: 'vi' | 'en' = 'en',
+  ): Promise<SynastryTurnDto> {
     const profile = await this.em.findOne(SynastryProfile, {
       id: dto.profileId,
       userId,
@@ -151,6 +155,7 @@ export class SynastryService {
         partnerAChartId: ref.chartId,
         partnerBChartId: bChart.id,
         mode: astrologyMode,
+        language,
         windowPreset: dashaWindowPreset,
       });
     } catch (e) {

@@ -35,6 +35,36 @@ describe('VedicRestClient', () => {
     jest.restoreAllMocks();
   });
 
+  it.each(['western', 'vedic'])(
+    'forwards the timeline locale in %s mode and preserves upstream meaning',
+    async (mode) => {
+      const body = {
+        partnerAChartId: 'chart-a',
+        partnerBChartId: 'chart-b',
+        mode,
+        windowPreset: '3y',
+        language: 'vi',
+      };
+      const timeline = {
+        points: [{ meaning: 'Hai bạn dễ hiểu và quan tâm đến nhau.' }],
+      };
+      global.fetch.mockResolvedValue({ ok: true, json: async () => timeline });
+
+      await expect(service.getDashaTimeline(body)).resolves.toEqual(timeline);
+      expect(global.fetch).toHaveBeenCalledWith(
+        'http://localhost:3000/api/v1/partner/compatibility/dasha-timeline',
+        expect.objectContaining({
+          method: 'POST',
+          body: JSON.stringify(body),
+          headers: {
+            Authorization: 'Bearer sk_test_key',
+            'Content-Type': 'application/json',
+          },
+        }),
+      );
+    },
+  );
+
   it('loads the shared localized tips catalog with the partner key', async () => {
     const catalog = { tips: [{ id: 'jyotish-01', text: 'Một góc nhìn.' }] };
     (global.fetch as jest.Mock).mockResolvedValue({

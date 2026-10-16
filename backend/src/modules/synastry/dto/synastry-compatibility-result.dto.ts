@@ -172,6 +172,13 @@ export class DashaTimelinePointDto {
   tag!: 'supportive' | 'neutral' | 'caution';
   @ApiProperty({ example: 72 })
   score!: number;
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description:
+      'Localized explanation from core-vedic; may be absent on saved legacy reports.',
+  })
+  meaning?: string | null;
   @ApiProperty({ type: DashaTimelineSignalsDto })
   signals!: DashaTimelineSignalsDto;
   @ApiPropertyOptional({ type: [DashaTimelineEventDto] })

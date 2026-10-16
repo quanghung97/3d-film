@@ -14,6 +14,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import type { Response } from 'express';
+import { I18nLang } from 'nestjs-i18n';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -22,7 +23,11 @@ import {
 } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
-import { CurrentUserId, SkipApiEnvelope } from '@common/decorators';
+import {
+  CurrentUser,
+  CurrentUserId,
+  SkipApiEnvelope,
+} from '@common/decorators';
 import { PaginationQueryDto, PaginatedResponseDto } from '@common/dto';
 
 import { SynastryService } from '../services/synastry.service';
@@ -86,8 +91,16 @@ export class SynastryController {
   async sendTurn(
     @CurrentUserId() userId: string,
     @Body() dto: CreateTurnDto,
+    @I18nLang() language: string = 'en',
+    @CurrentUser() user?: { language?: unknown },
   ): Promise<SynastryTurnDto> {
-    return this.synastry.sendTurn(userId, dto);
+    const resolvedLanguage =
+      user?.language === 'vi' || user?.language === 'en'
+        ? user.language
+        : language.toLowerCase().split('-')[0] === 'vi'
+          ? 'vi'
+          : 'en';
+    return this.synastry.sendTurn(userId, dto, resolvedLanguage);
   }
 
   @Post('profiles')

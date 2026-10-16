@@ -89,6 +89,9 @@ abstract class SynastryDashaPointResponse with _$SynastryDashaPointResponse {
     /// Signals associated with this point.
     required SynastryDashaSignalsResponse signals,
 
+    /// Localized engine explanation; absent or null for older saved timelines.
+    String? meaning,
+
     /// Optional contributing event list.
     List<SynastryDashaEventResponse>? events,
   }) = _SynastryDashaPointResponse;
@@ -150,6 +153,7 @@ extension SynastryDashaTimelineResponseMapping
             pratyantarLordB: p.pratyantarLordB,
             tag: p.tag,
             score: p.score,
+            meaning: p.meaning,
             signals: SynastryDashaSignals(
               relationship: p.signals.relationship,
               strength: p.signals.strength,

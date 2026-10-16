@@ -104,6 +104,8 @@ export interface DashaTimelinePoint {
   pratyantarLordB: string;
   tag: 'supportive' | 'neutral' | 'caution';
   score: number;
+  /** Localized explanation; older engine responses and saved reports may omit it. */
+  meaning?: string | null;
   signals: {
     relationship: string;
     strength: string;
@@ -129,6 +131,7 @@ export interface GetDashaTimelineDto {
   partnerAChartId: string;
   partnerBChartId: string;
   mode?: 'vedic' | 'western';
+  language?: string;
   windowPreset: '1y' | '3y' | '7y';
   anchorDate?: string;
 }

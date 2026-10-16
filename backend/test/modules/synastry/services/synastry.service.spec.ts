@@ -315,6 +315,50 @@ describe('SynastryService', () => {
       );
     });
 
+    it.each(['vi', 'en'])(
+      'forwards the resolved %s language to the compatibility timeline',
+      async (language) => {
+        await service.sendTurn(
+          'u1',
+          { profileId: 'p1', astrologyMode: 'vedic' },
+          language,
+        );
+
+        expect(vedic.getDashaTimeline).toHaveBeenCalledWith(
+          expect.objectContaining({ language, mode: 'vedic' }),
+        );
+      },
+    );
+
+    it('defaults the timeline language to English for callers without a locale', async () => {
+      await service.sendTurn('u1', { profileId: 'p1' });
+
+      expect(vedic.getDashaTimeline).toHaveBeenCalledWith(
+        expect.objectContaining({ language: 'en' }),
+      );
+    });
+
+    it('persists upstream timeline meanings while keeping the pending turn private', async () => {
+      const timeline = {
+        points: [
+          {
+            score: 80,
+            meaning: 'Hai bạn dễ nói rõ mong muốn và quan tâm đến nhau.',
+          },
+        ],
+      };
+      vedic.getDashaTimeline.mockResolvedValue(timeline);
+
+      const result = await service.sendTurn('u1', { profileId: 'p1' }, 'vi');
+
+      expect(em.create).toHaveBeenCalledWith(
+        SynastryTurn,
+        expect.objectContaining({ dashaTimeline: timeline }),
+        expect.anything(),
+      );
+      expect(result.dashaTimeline).toBeUndefined();
+    });
+
     it('keeps the turn valid when dasha timeline fails (best-effort)', async () => {
       vedic.getDashaTimeline.mockRejectedValue(new Error('dasha down'));
       const result = await service.sendTurn('u1', { profileId: 'p1' });
@@ -334,24 +378,28 @@ describe('SynastryService', () => {
         dashaWindowPreset: '3y',
         status: SynastryTurnStatus.ANSWERED_SEALED,
         resultText: 'secret',
+        dashaTimeline: { points: [{ meaning: 'Saved English explanation.' }] },
         createdAt: new Date(),
       };
       em.findOne.mockImplementation((e: any) =>
         Promise.resolve(e === SynastryProfile ? PROFILE : existing),
       );
 
-      const result = await service.sendTurn('u1', {
-        profileId: 'p1',
-        relationshipIntent: 'love',
-      });
+      const result = await service.sendTurn(
+        'u1',
+        { profileId: 'p1', relationshipIntent: 'love' },
+        'vi',
+      );
 
       expect(result.id).toBe('t-existing');
       expect(wallet.spend).not.toHaveBeenCalled();
       expect(vedic.createCompatibility).not.toHaveBeenCalled();
+      expect(vedic.getDashaTimeline).not.toHaveBeenCalled();
       expect(jobDispatcher.dispatch).not.toHaveBeenCalled();
       expect(em.create).not.toHaveBeenCalled();
       // Reuse must not widen access: content stays hidden until openTurn.
       expect(result.resultText).toBeUndefined();
+      expect(result.dashaTimeline).toBeUndefined();
     });
 
     it('excludes a failed turn from reuse and computes a new one', async () => {

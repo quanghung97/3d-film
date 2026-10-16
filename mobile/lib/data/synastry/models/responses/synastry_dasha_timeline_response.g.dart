@@ -67,6 +67,7 @@ _SynastryDashaPointResponse _$SynastryDashaPointResponseFromJson(
   signals: SynastryDashaSignalsResponse.fromJson(
     json['signals'] as Map<String, dynamic>,
   ),
+  meaning: json['meaning'] as String?,
   events: (json['events'] as List<dynamic>?)
       ?.map(
         (e) => SynastryDashaEventResponse.fromJson(e as Map<String, dynamic>),
@@ -89,6 +90,7 @@ Map<String, dynamic> _$SynastryDashaPointResponseToJson(
   'tag': _$SynastryDashaTagEnumMap[instance.tag]!,
   'score': instance.score,
   'signals': instance.signals,
+  'meaning': instance.meaning,
   'events': instance.events,
 };
 

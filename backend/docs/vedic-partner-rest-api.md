@@ -218,7 +218,23 @@ rejects mixing them within one partner object.
 `CreateDashaTimelineDto`: `partnerAChartId` + `partnerBChartId` (required,
 must already be persisted charts — no inline birth data here), `mode?`,
 `windowPreset` (required, `'1y' | '3y' | '7y'`), `anchorDate?` (`YYYY-MM-DD`,
-defaults to today if omitted).
+defaults to today if omitted), and `language?` (content locale string).
+
+Core normalizes regional language values to their supported base (`vi-VN` → `vi`)
+and falls back to English for missing/unsupported values. Supported bases are
+`vi`, `en`, `es`, `zh`, `fr`, `de`, `pt`, `ja`, `ko`, `ru`, `it`, `ar`, `hi`,
+`th`, `id`, `nl`, `pl`, and `tr`. Both modes retain the existing Vedic scoring;
+Western changes the displayed terminology.
+
+Every newly computed timeline point includes `meaning: string`: a localized
+explanation of the actual supporting and opposing astrological contributors.
+It is separate from `events[].detail` and should be rendered before event
+details. Lifelight forwards the authenticated content language when submitting
+a new Synastry turn and preserves the returned meaning in the existing timeline
+JSONB snapshot. Full-access responses include it; sealed/locked responses retain
+their existing content restrictions. Mobile treats missing/null meanings in old
+saved readings as absent and hides blank paragraphs. Existing turn reuse and saved
+reading content are unchanged; this integration does not backfill old readings.
 
 > **Not covered by REST**: compatibility **narrative** generation
 > (`compatibilityNarrative`) is gRPC-only, via the SDK — there is no

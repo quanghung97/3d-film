@@ -17,6 +17,7 @@ class MansionPathDetailPeriodRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = context.appColors;
+    final meaning = point.meaning;
     final events = point.events ?? const <SynastryDashaEvent>[];
     final descriptions = events
         .where((event) => event.detail.trim().isNotEmpty)
@@ -56,6 +57,16 @@ class MansionPathDetailPeriodRow extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 6.r),
+              if (meaning != null && meaning.trim().isNotEmpty) ...[
+                Text(
+                  meaning,
+                  key: SynastryKey.readingDashaSheetMeaning(
+                    point.representativeDate,
+                  ),
+                  style: descriptionStyle,
+                ),
+                SizedBox(height: AppSpacing.sm),
+              ],
               for (final event in descriptions) ...[
                 Text(event.detail, style: descriptionStyle),
                 SizedBox(height: AppSpacing.sm),

@@ -198,6 +198,9 @@ abstract final class SynastryKey {
   static ValueKey<String> readingDashaSheetPoint(String representativeDate) =>
       ValueKey<String>('synastry.readingDashaSheetPoint.$representativeDate');
 
+  static ValueKey<String> readingDashaSheetMeaning(String representativeDate) =>
+      ValueKey<String>('synastry.readingDashaSheetMeaning.$representativeDate');
+
   static ValueKey<String> readingDashaSheetCategory(String tag) =>
       ValueKey<String>('synastry.readingDashaSheetCategory.$tag');
 

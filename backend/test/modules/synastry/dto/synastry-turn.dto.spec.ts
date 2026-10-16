@@ -1,8 +1,58 @@
 // @ts-nocheck
 import { SynastryTurnDto } from '@/modules/synastry/dto/synastry-turn.dto';
 import { DECORATORS } from '@nestjs/swagger';
+import { DashaTimelinePointDto } from '@/modules/synastry/dto/synastry-compatibility-result.dto';
 
 describe('SynastryTurnDto', () => {
+  it('documents timeline meaning as optional and nullable for saved legacy reports', () => {
+    expect(
+      Reflect.getMetadata(
+        DECORATORS.API_MODEL_PROPERTIES,
+        DashaTimelinePointDto.prototype,
+        'meaning',
+      ),
+    ).toEqual(expect.objectContaining({ required: false, nullable: true }));
+  });
+
+  it.each([
+    { meaning: 'Hai bạn dễ chia sẻ và quan tâm đến nhau.' },
+    { meaning: null },
+    {},
+  ])('preserves optional meaning on an opened report: %j', (point) => {
+    const dto = SynastryTurnDto.fromEntity({
+      id: 't1',
+      profileId: 'p1',
+      status: 'answered_opened',
+      dashaTimeline: {
+        points: [
+          { ...point, signals: { relationship: 1, strength: 0, varga: 0 } },
+        ],
+      },
+      createdAt: new Date(),
+    });
+
+    expect(dto.dashaTimeline.points[0]).toEqual({
+      ...point,
+      signals: { relationship: '1', strength: '0', varga: '0' },
+    });
+  });
+
+  it.each([
+    { status: 'answered_sealed' },
+    { status: 'answered_locked' },
+    { status: 'answered_opened', contentLocked: true },
+  ])('redacts timeline meaning for protected access: %j', (access) => {
+    const dto = SynastryTurnDto.fromEntity({
+      id: 't1',
+      profileId: 'p1',
+      ...access,
+      dashaTimeline: { points: [{ meaning: 'Private timeline meaning.' }] },
+      createdAt: new Date(),
+    });
+
+    expect(dto.dashaTimeline).toBeUndefined();
+  });
+
   it('documents fail-closed lifecycle and access enum policies', () => {
     expect(
       Reflect.getMetadata(
