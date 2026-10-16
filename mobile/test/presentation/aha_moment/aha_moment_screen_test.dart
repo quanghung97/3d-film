@@ -8,6 +8,7 @@ import 'package:lifelight/domain/onboarding/entities/onboarding_signature.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
 import 'package:lifelight/presentation/aha_moment/keys/aha_moment_key.dart';
+import 'package:lifelight/presentation/onboarding/widgets/onboarding_page_indicator.dart';
 import 'package:lifelight_markdown/lifelight_markdown.dart';
 
 const _signatures = [
@@ -114,7 +115,7 @@ void main() {
     },
   );
 
-  testWidgets('cards fit their content and keep the existing maximum height', (
+  testWidgets('cards fill the available height for short and long content', (
     tester,
   ) async {
     final long = OnboardingSignature(
@@ -129,15 +130,11 @@ void main() {
     final shortCard = tester.getRect(
       find.byKey(AhaMomentKey.signatureCard('relationships')),
     );
-    final question = tester.getRect(
-      find.byKey(AhaMomentKey.signatureQuestion('relationships')),
-    );
     final continueBefore = tester.getRect(
       find.byKey(AhaMomentKey.continueButton),
     );
-    expect(shortCard.height, lessThan(carousel.height - 40));
-    expect(shortCard.center.dy, closeTo(carousel.center.dy - 4, 0.01));
-    expect(shortCard.bottom - question.bottom, closeTo(24, 0.01));
+    expect(shortCard.height, closeTo(carousel.height - 40, 0.01));
+    expect(shortCard.top, closeTo(carousel.top + 16, 0.01));
 
     await tester.drag(find.byKey(AhaMomentKey.carousel), const Offset(-400, 0));
     await tester.pumpAndSettle();
@@ -159,6 +156,45 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('page indicator follows swipes in both directions', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+    final indicator = find.byKey(AhaMomentKey.pageIndicator);
+    final initial = tester.widget<OnboardingPageIndicator>(indicator);
+    expect(initial.pageCount, 2);
+    expect(initial.currentPage, 0);
+    final continueBefore = tester.getRect(
+      find.byKey(AhaMomentKey.continueButton),
+    );
+
+    await tester.drag(find.byKey(AhaMomentKey.carousel), const Offset(-400, 0));
+    await tester.pumpAndSettle();
+    expect(tester.widget<OnboardingPageIndicator>(indicator).currentPage, 1);
+    expect(
+      tester.getRect(find.byKey(AhaMomentKey.continueButton)),
+      continueBefore,
+    );
+
+    await tester.drag(find.byKey(AhaMomentKey.carousel), const Offset(400, 0));
+    await tester.pumpAndSettle();
+    expect(tester.widget<OnboardingPageIndicator>(indicator).currentPage, 0);
+  });
+
+  for (final signatures in [
+    const <OnboardingSignature>[],
+    [_signatures.first],
+  ]) {
+    testWidgets('hides page indicator with ${signatures.length} cards', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_harness(signatures: signatures));
+      await tester.pumpAndSettle();
+      expect(find.byKey(AhaMomentKey.pageIndicator), findsNothing);
+    });
+  }
 
   testWidgets(
     'empty response has localized feedback rather than invented reading',

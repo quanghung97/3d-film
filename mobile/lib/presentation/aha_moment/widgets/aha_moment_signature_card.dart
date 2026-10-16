@@ -40,6 +40,7 @@ class AhaMomentSignatureCard extends StatelessWidget {
     final markdown = _blocks.hasMatch(body) || _inline.hasMatch(body);
 
     return Stack(
+      fit: StackFit.expand,
       children: [
         const Positioned.fill(child: AppDialogBg()),
         SingleChildScrollView(

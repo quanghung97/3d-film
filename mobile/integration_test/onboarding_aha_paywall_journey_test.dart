@@ -36,6 +36,7 @@ import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_signature.dart';
 import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
 import 'package:lifelight/presentation/aha_moment/keys/aha_moment_key.dart';
+import 'package:lifelight/presentation/onboarding/widgets/onboarding_page_indicator.dart';
 import 'package:lifelight/presentation/current_subscription/keys/current_subscription_key.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
@@ -82,6 +83,11 @@ void main() {
               insight: 'A short personal insight.',
               question: 'What can I learn?',
             ),
+            OnboardingSignature(
+              id: 'second',
+              insight: 'Another short personal insight.',
+              question: 'What can I explore?',
+            ),
           ],
         ),
       );
@@ -90,12 +96,23 @@ void main() {
       final card = tester.getRect(
         find.byKey(AhaMomentKey.signatureCard('short')),
       );
-      final question = tester.getRect(
-        find.byKey(AhaMomentKey.signatureQuestion('short')),
-      );
-      expect(card.bottom - question.bottom, closeTo(24, 0.01));
       final carousel = tester.getRect(find.byKey(AhaMomentKey.carousel));
-      expect(card.center.dy, closeTo(carousel.center.dy - 4, 0.01));
+      expect(card.height, closeTo(carousel.height - 40, 0.01));
+      final indicator = find.byKey(AhaMomentKey.pageIndicator);
+      expect(tester.widget<OnboardingPageIndicator>(indicator).pageCount, 2);
+      expect(tester.widget<OnboardingPageIndicator>(indicator).currentPage, 0);
+      await tester.drag(
+        find.byKey(AhaMomentKey.carousel),
+        const Offset(-400, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.widget<OnboardingPageIndicator>(indicator).currentPage, 1);
+      expect(
+        tester
+            .widget<Text>(find.byKey(AhaMomentKey.signatureQuestion('second')))
+            .data,
+        'What can I explore?',
+      );
 
       await tester.pump(const Duration(seconds: 4));
       expect(find.byKey(AhaMomentKey.screen), findsOneWidget);

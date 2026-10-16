@@ -15,6 +15,7 @@ import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/aha_moment/keys/aha_moment_key.dart';
 import 'package:lifelight/presentation/aha_moment/widgets/aha_moment_signature_card.dart';
+import 'package:lifelight/presentation/onboarding/widgets/onboarding_page_indicator.dart';
 
 /// Route arguments for the post-onboarding first-reading transition.
 final class AhaMomentRouteArgs {
@@ -52,6 +53,7 @@ class AhaMomentScreen extends StatefulWidget {
 
 class _AhaMomentScreenState extends State<AhaMomentScreen> {
   bool _continuing = false;
+  int _currentPage = 0;
 
   @override
   void initState() {
@@ -169,6 +171,8 @@ class _AhaMomentScreenState extends State<AhaMomentScreen> {
                             : PageView.builder(
                                 key: AhaMomentKey.carousel,
                                 itemCount: widget.signatures.length,
+                                onPageChanged: (page) =>
+                                    setState(() => _currentPage = page),
                                 itemBuilder: (context, index) {
                                   final signature = widget.signatures[index];
                                   return Padding(
@@ -178,13 +182,11 @@ class _AhaMomentScreenState extends State<AhaMomentScreen> {
                                       16,
                                       24,
                                     ),
-                                    child: Align(
-                                      child: AhaMomentSignatureCard(
-                                        key: AhaMomentKey.signatureCard(
-                                          signature.id,
-                                        ),
-                                        signature: signature,
+                                    child: AhaMomentSignatureCard(
+                                      key: AhaMomentKey.signatureCard(
+                                        signature.id,
                                       ),
+                                      signature: signature,
                                     ),
                                   );
                                 },
@@ -193,14 +195,27 @@ class _AhaMomentScreenState extends State<AhaMomentScreen> {
                       //* Continue Section: Leave only after an explicit action.
                       Padding(
                         padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-                        child: AppButton(
-                          buttonKey: AhaMomentKey.continueButton,
-                          size: AppButtonSize.l,
-                          label: l10n.onboardingContinue,
-                          enabled: !_continuing,
-                          onPressed: widget.onContinue == null
-                              ? null
-                              : _onContinue,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (widget.signatures.length > 1) ...[
+                              OnboardingPageIndicator(
+                                key: AhaMomentKey.pageIndicator,
+                                pageCount: widget.signatures.length,
+                                currentPage: _currentPage,
+                              ),
+                              const SizedBox(height: 16),
+                            ],
+                            AppButton(
+                              buttonKey: AhaMomentKey.continueButton,
+                              size: AppButtonSize.l,
+                              label: l10n.onboardingContinue,
+                              enabled: !_continuing,
+                              onPressed: widget.onContinue == null
+                                  ? null
+                                  : _onContinue,
+                            ),
+                          ],
                         ),
                       ),
                     ],
