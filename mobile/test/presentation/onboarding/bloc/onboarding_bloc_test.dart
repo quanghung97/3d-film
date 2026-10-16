@@ -13,6 +13,7 @@ import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_signature.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_submit_result.dart';
 import 'package:lifelight/domain/onboarding/i_onboarding_repository.dart';
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
@@ -611,6 +612,31 @@ void main() {
     expect(bloc.state.submitResult, OnboardingSubmitResult.finalSession(user));
     expect(bloc.state.toString(), isNot(contains('access-token-secret')));
     expect(bloc.state.toString(), isNot(contains('refresh-token-secret')));
+
+    await bloc.close();
+  });
+
+  test('retains signatures in the normalized final result', () async {
+    const signatures = [
+      OnboardingSignature(id: 's1', insight: '## H\n- a', question: 'Q?'),
+    ];
+    final user = _completedUser();
+    final repository = _ScriptedOnboardingRepository(
+      onSubmit: (_) async =>
+          OnboardingSubmitResult.finalSession(user, signatures: signatures),
+    );
+    final bloc = _bloc(repository)
+      ..add(const OnboardingEvent.pageChanged(8))
+      ..add(const OnboardingEvent.consentChanged(true))
+      ..add(const OnboardingEvent.continueRequested());
+    await _settleBloc();
+
+    expect(
+      bloc.state.submitResult?.whenOrNull(
+        finalSession: (_, signatures) => signatures,
+      ),
+      signatures,
+    );
 
     await bloc.close();
   });

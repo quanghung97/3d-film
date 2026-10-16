@@ -515,23 +515,43 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
           final args = state.extra is AhaMomentRouteArgs
               ? state.extra! as AhaMomentRouteArgs
               : null;
+          // Missing or invalid args render the empty state; Continue must
+          // still leave, so fall back to Home when nothing sits below.
+          Future<void> leave() async {
+            if (!context.mounted) return;
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go(Routes.home);
+            }
+          }
+
           if (args == null) {
-            return AhaMomentScreen(eventTracking: sl<EventTrackingManager>());
+            return AhaMomentScreen(
+              eventTracking: sl<EventTrackingManager>(),
+              onContinue: leave,
+            );
           }
 
           return AhaMomentScreen(
             eventTracking: sl<EventTrackingManager>(),
             firstFreeView: args.firstFreeView,
-            onDelayComplete: () async {
-              if (!args.openPaywallAfterDelay) {
-                if (context.mounted) context.pop();
+            signatures: args.signatures,
+            onContinue: () async {
+              if (!args.openPaywallOnContinue) {
+                await leave();
                 return;
               }
               final result = await context.push<PaywallResult>(
                 Routes.paywall,
                 extra: PaywallTrigger.onboarding,
               );
-              if (context.mounted) context.pop(result);
+              if (!context.mounted) return;
+              if (context.canPop()) {
+                context.pop(result);
+              } else {
+                context.go(Routes.home);
+              }
             },
           );
         },

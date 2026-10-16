@@ -1,10 +1,28 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_signature.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
 import 'package:lifelight/presentation/aha_moment/keys/aha_moment_key.dart';
+import 'package:lifelight_markdown/lifelight_markdown.dart';
+
+const _signatures = [
+  OnboardingSignature(
+    id: 'career',
+    insight:
+        '## Your working life\n\n**Strengths**\n- Your **focus** helps.\n\n**Challenges**\n- Make room for rest.',
+    question: 'How can I balance my goals?',
+  ),
+  OnboardingSignature(
+    id: 'relationships',
+    insight: 'You bring care to relationships.\nTake your time.',
+    question: 'How do I connect with others?',
+  ),
+];
 
 void main() {
   setUp(() {
@@ -18,78 +36,233 @@ void main() {
     });
   });
 
-  testWidgets('renders the design copy for the first glimpse', (tester) async {
-    await tester.pumpWidget(
-      ScreenUtilPlusInit(
-        designSize: const Size(390, 844),
-        builder: (context, _) => MaterialApp(
-          theme: AppTheme.western,
-          locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const AhaMomentScreen(),
-        ),
-      ),
-    );
+  testWidgets('renders response Markdown and the related plain question', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
     await tester.pumpAndSettle();
-
-    expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
-    expect(find.byKey(AhaMomentKey.eyebrow), findsOneWidget);
-    expect(find.byKey(AhaMomentKey.title), findsOneWidget);
-    expect(find.byKey(AhaMomentKey.card), findsOneWidget);
-    expect(find.byKey(AhaMomentKey.cardTitle), findsOneWidget);
-    expect(find.text('Your First Glimpse'), findsOneWidget);
-    expect(find.text('Astrology Interpretation'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(AhaMomentKey.title)).data,
+      'Your First Glimpse',
+    );
+    expect(
+      tester
+          .widget<Text>(find.byKey(AhaMomentKey.signatureTitle('career')))
+          .data,
+      'Your working life',
+    );
+    final content = tester.widget<LifelightMarkdown>(
+      find.byKey(AhaMomentKey.signatureContent('career')),
+    );
+    expect(content.data, contains('**Strengths**'));
+    expect(content.data, contains('**focus**'));
+    expect(
+      tester
+          .widget<Text>(find.byKey(AhaMomentKey.signatureQuestion('career')))
+          .data,
+      _signatures.first.question,
+    );
   });
 
-  testWidgets('waits two seconds before completing without a Continue button', (
+  testWidgets('waits indefinitely for Continue and ignores duplicate taps', (
     tester,
   ) async {
     var completed = 0;
+    final pending = Completer<void>();
     await tester.pumpWidget(
-      ScreenUtilPlusInit(
-        designSize: const Size(390, 844),
-        builder: (context, _) => MaterialApp(
-          theme: AppTheme.western,
-          locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: AhaMomentScreen(onDelayComplete: () => completed++),
-        ),
+      _harness(
+        onContinue: () {
+          completed++;
+          return pending.future;
+        },
       ),
     );
-
-    expect(find.byKey(AhaMomentKey.continueButton), findsNothing);
-    await tester.pump(const Duration(milliseconds: 1999));
+    await tester.pump(const Duration(seconds: 4));
     expect(completed, 0);
-    expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
-
-    await tester.pump(const Duration(milliseconds: 1));
+    expect(find.byKey(AhaMomentKey.continueButton), findsOneWidget);
+    await tester.tap(find.byKey(AhaMomentKey.continueButton));
+    await tester.tap(find.byKey(AhaMomentKey.continueButton));
+    await tester.pump();
     expect(completed, 1);
-
-    await tester.pump(const Duration(seconds: 2));
-    expect(completed, 1);
+    pending.complete();
+    await tester.pumpAndSettle();
   });
 
-  testWidgets('cancels the delayed completion when disposed', (tester) async {
-    var completed = 0;
-    await tester.pumpWidget(
-      ScreenUtilPlusInit(
-        designSize: const Size(390, 844),
-        builder: (context, _) => MaterialApp(
-          theme: AppTheme.western,
-          locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: AhaMomentScreen(onDelayComplete: () => completed++),
-        ),
-      ),
+  testWidgets(
+    'swipes cards in response order and renders plain text without Markdown',
+    (tester) async {
+      await tester.pumpWidget(_harness());
+      await tester.pumpAndSettle();
+      await tester.drag(
+        find.byKey(AhaMomentKey.carousel),
+        const Offset(-400, 0),
+      );
+      await tester.pumpAndSettle();
+      final content = tester.widget<Text>(
+        find.byKey(AhaMomentKey.signatureContent('relationships')),
+      );
+      expect(content.data, _signatures.last.insight);
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(AhaMomentKey.signatureQuestion('relationships')),
+            )
+            .data,
+        _signatures.last.question,
+      );
+      expect(find.byKey(AhaMomentKey.continueButton), findsOneWidget);
+    },
+  );
+
+  testWidgets('cards fit their content and keep the existing maximum height', (
+    tester,
+  ) async {
+    final long = OnboardingSignature(
+      id: 'long',
+      insight: List.filled(80, 'A longer insight paragraph.').join('\n\n'),
+      question: 'What can I learn?',
     );
+    await tester.pumpWidget(_harness(signatures: [_signatures.last, long]));
+    await tester.pumpAndSettle();
 
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(const Duration(seconds: 2));
+    final carousel = tester.getRect(find.byKey(AhaMomentKey.carousel));
+    final shortCard = tester.getRect(
+      find.byKey(AhaMomentKey.signatureCard('relationships')),
+    );
+    final question = tester.getRect(
+      find.byKey(AhaMomentKey.signatureQuestion('relationships')),
+    );
+    final continueBefore = tester.getRect(
+      find.byKey(AhaMomentKey.continueButton),
+    );
+    expect(shortCard.height, lessThan(carousel.height - 40));
+    expect(shortCard.center.dy, closeTo(carousel.center.dy - 4, 0.01));
+    expect(shortCard.bottom - question.bottom, closeTo(24, 0.01));
 
-    expect(completed, 0);
+    await tester.drag(find.byKey(AhaMomentKey.carousel), const Offset(-400, 0));
+    await tester.pumpAndSettle();
+    final longCard = tester.getRect(
+      find.byKey(AhaMomentKey.signatureCard('long')),
+    );
+    expect(longCard.height, closeTo(carousel.height - 40, 0.01));
+    expect(
+      tester.getRect(find.byKey(AhaMomentKey.continueButton)),
+      continueBefore,
+    );
+    await tester.ensureVisible(
+      find.byKey(AhaMomentKey.signatureQuestion('long')),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(AhaMomentKey.signatureQuestion('long')).hitTestable(),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'empty response has localized feedback rather than invented reading',
+    (tester) async {
+      await tester.pumpWidget(_harness(signatures: const []));
+      await tester.pumpAndSettle();
+      expect(find.byKey(AhaMomentKey.emptyState), findsOneWidget);
+      expect(find.byKey(AhaMomentKey.content), findsNothing);
+      expect(find.byKey(AhaMomentKey.continueButton), findsOneWidget);
+    },
+  );
+
+  for (final insight in [
+    '## A topic\n\nA plain paragraph.',
+    'A **bold** observation.',
+    '- A list item',
+    '[A useful idea](https://example.com)',
+    'A literal asterisk * without a pair.',
+    'A plain account_name and 2 * 3 calculation.',
+  ]) {
+    testWidgets('selects the renderer for $insight', (tester) async {
+      await tester.pumpWidget(
+        _harness(
+          signatures: [
+            OnboardingSignature(
+              id: 'format',
+              insight: insight,
+              question: 'What matters?',
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      final finder = find.byKey(AhaMomentKey.signatureContent('format'));
+      if (insight.startsWith('A **') ||
+          insight.startsWith('- ') ||
+          insight.startsWith('[')) {
+        expect(tester.widget(finder), isA<LifelightMarkdown>());
+      } else {
+        expect(tester.widget(finder), isA<Text>());
+      }
+    });
+  }
+
+  for (final size in [
+    const Size(320, 568),
+    const Size(844, 390),
+    const Size(768, 1024),
+  ]) {
+    testWidgets(
+      'long content stays scrollable with reachable Continue at $size',
+      (tester) async {
+        tester.view.physicalSize = size;
+        final signature = OnboardingSignature(
+          id: 'long',
+          insight: List.filled(30, 'Long insight paragraph.').join('\n\n'),
+          question: 'What can I learn?',
+        );
+        await tester.pumpWidget(
+          _harness(
+            signatures: [signature],
+            textScaler: const TextScaler.linear(1.8),
+            locale: const Locale('vi'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(
+          find.byKey(AhaMomentKey.signatureQuestion('long')),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(AhaMomentKey.signatureQuestion('long')).hitTestable(),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(AhaMomentKey.continueButton).hitTestable(),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
 }
+
+Widget _harness({
+  List<OnboardingSignature> signatures = _signatures,
+  Future<void> Function()? onContinue,
+  TextScaler textScaler = TextScaler.noScaling,
+  Locale locale = const Locale('en'),
+}) => ScreenUtilPlusInit(
+  designSize: const Size(390, 844),
+  minTextAdapt: true,
+  builder: (context, _) => MaterialApp(
+    theme: AppTheme.western,
+    locale: locale,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+      child: child!,
+    ),
+    home: AhaMomentScreen(
+      signatures: signatures,
+      onContinue: onContinue ?? () async {},
+    ),
+  ),
+);

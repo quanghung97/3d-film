@@ -7,8 +7,18 @@ import 'package:integration_test/integration_test.dart';
 import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/core/analytics/event_tracking_manager.dart';
+import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
+import 'package:lifelight/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
+import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
+import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
+import 'package:lifelight/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
+import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
+import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 import 'package:lifelight/core/iap/i_iap_service.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
@@ -18,17 +28,25 @@ import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
+import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_signature.dart';
 import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
 import 'package:lifelight/presentation/aha_moment/keys/aha_moment_key.dart';
 import 'package:lifelight/presentation/current_subscription/keys/current_subscription_key.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
+import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
+import 'package:lifelight/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
+import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
+import 'package:lifelight/presentation/notification/cubit/notification_status_cubit.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
+import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
 import 'package:lifelight/presentation/paywall/keys/paywall_key.dart';
+import '../test/support/home_dependencies_fixture.dart';
 import '../test/support/notification_repository_test_stubs.dart';
 
 void main() {
@@ -43,7 +61,7 @@ void main() {
   tearDown(sl.reset);
 
   testWidgets(
-    'free onboarding waits for Aha, opens Paywall, then reaches Home',
+    'free onboarding stays on Aha, opens Paywall on Continue, then reaches Home',
     (tester) async {
       final authBloc = _TestAuthBloc();
       final router = buildAppRouter(authBloc);
@@ -56,14 +74,33 @@ void main() {
 
       router.push(
         Routes.ahaMoment,
-        extra: const AhaMomentRouteArgs(openPaywallAfterDelay: true),
+        extra: const AhaMomentRouteArgs(
+          openPaywallOnContinue: true,
+          signatures: [
+            OnboardingSignature(
+              id: 'short',
+              insight: 'A short personal insight.',
+              question: 'What can I learn?',
+            ),
+          ],
+        ),
       );
       await tester.pumpAndSettle();
       expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
+      final card = tester.getRect(
+        find.byKey(AhaMomentKey.signatureCard('short')),
+      );
+      final question = tester.getRect(
+        find.byKey(AhaMomentKey.signatureQuestion('short')),
+      );
+      expect(card.bottom - question.bottom, closeTo(24, 0.01));
+      final carousel = tester.getRect(find.byKey(AhaMomentKey.carousel));
+      expect(card.center.dy, closeTo(carousel.center.dy - 4, 0.01));
 
-      await tester.pump(const Duration(milliseconds: 1999));
+      await tester.pump(const Duration(seconds: 4));
+      expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
       expect(find.byKey(PaywallKey.continueWithFreeButton), findsNothing);
-      await tester.pump(const Duration(milliseconds: 1));
+      await tester.tap(find.byKey(AhaMomentKey.continueButton));
       await tester.pumpAndSettle();
 
       expect(find.byKey(PaywallKey.continueWithFreeButton), findsOneWidget);
@@ -76,7 +113,7 @@ void main() {
     },
   );
 
-  testWidgets('Pro onboarding closes Aha to Home after the mandatory delay', (
+  testWidgets('Pro onboarding closes Aha to Home only on Continue', (
     tester,
   ) async {
     final authBloc = _TestAuthBloc();
@@ -90,13 +127,13 @@ void main() {
 
     router.push(
       Routes.ahaMoment,
-      extra: const AhaMomentRouteArgs(openPaywallAfterDelay: false),
+      extra: const AhaMomentRouteArgs(openPaywallOnContinue: false),
     );
     await tester.pumpAndSettle();
-    await tester.pump(const Duration(milliseconds: 1999));
+    await tester.pump(const Duration(seconds: 4));
     expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
 
-    await tester.pump(const Duration(milliseconds: 1));
+    await tester.tap(find.byKey(AhaMomentKey.continueButton));
     await tester.pumpAndSettle();
 
     expect(find.byKey(HomeKey.screen), findsOneWidget);
@@ -176,6 +213,39 @@ Widget _routerHarness(AuthBloc authBloc, GoRouter router) => ScreenUtilPlusInit(
 /// Home's header reads this cubit from the container the moment the router
 /// builds the Home shell, so every journey here needs it registered.
 void _registerNotificationBadgeCubit() {
+  // The Aha route reports Sheet 1 #6 through the analytics seam.
+  sl.registerLazySingleton<IAnalyticsService>(NoopAnalyticsService.new);
+  sl.registerLazySingleton<EventTrackingManager>(
+    () => EventTrackingManager(sl<IAnalyticsService>()),
+  );
+  // Home's route boundary resolves the journal lease holder eagerly, and the
+  // shell provides its list BLoC.
+  sl.registerLazySingleton<IJournalRepository>(InertJournalRepository.new);
+  sl.registerFactory<JournalListBloc>(
+    () => JournalListBloc(sl<IJournalRepository>()),
+  );
+  // The real Home route resolves every dependency below through the container.
+  final home = homeDependenciesFixture(
+    journalRepository: sl<IJournalRepository>(),
+    notificationRepository: _UnreadNotificationRepository(),
+  );
+  sl.registerFactory<NotificationStatusCubit>(home.createNotificationStatus);
+  sl.registerFactory<HomeTransitBloc>(home.createHomeTransit);
+  sl.registerFactory<HomeUpcomingTransitsCubit>(home.createUpcomingTransits);
+  sl.registerFactory<CalendarMuhurtaCubit>(home.createCalendarMuhurta);
+  sl.registerFactoryParam<
+    InterpretationDeepDiveBloc,
+    InterpretationDomain,
+    void
+  >((domain, _) => home.createDeepDive(domain));
+  sl.registerFactory<RectificationEntryCubit>(home.createRectificationEntry);
+  sl.registerFactory<SynastryWorkflowBloc>(home.createSynastryWorkflow);
+  sl.registerFactory<AddressSearchBloc>(home.createAddressSearch);
+  sl.registerFactory<InterpretationPreferencesBloc>(
+    home.createInterpretationPreferences,
+  );
+  sl.registerFactory<LifeMapChartBloc>(home.createLifeMapChart);
+  sl.registerFactory<UserProfileBloc>(home.createUserProfile);
   sl.registerFactory<NotificationBadgeCubit>(
     () => NotificationBadgeCubit(_UnreadNotificationRepository()),
   );

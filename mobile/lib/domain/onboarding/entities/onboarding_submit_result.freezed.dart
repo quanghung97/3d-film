@@ -165,11 +165,11 @@ return finalSession(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( UserEntity user)?  intermediate,TResult Function( UserEntity user)?  finalSession,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( UserEntity user)?  intermediate,TResult Function( UserEntity user,  List<OnboardingSignature> signatures)?  finalSession,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case OnboardingSubmitIntermediate() when intermediate != null:
 return intermediate(_that.user);case OnboardingSubmitFinalSession() when finalSession != null:
-return finalSession(_that.user);case _:
+return finalSession(_that.user,_that.signatures);case _:
   return orElse();
 
 }
@@ -187,11 +187,11 @@ return finalSession(_that.user);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( UserEntity user)  intermediate,required TResult Function( UserEntity user)  finalSession,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( UserEntity user)  intermediate,required TResult Function( UserEntity user,  List<OnboardingSignature> signatures)  finalSession,}) {final _that = this;
 switch (_that) {
 case OnboardingSubmitIntermediate():
 return intermediate(_that.user);case OnboardingSubmitFinalSession():
-return finalSession(_that.user);}
+return finalSession(_that.user,_that.signatures);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -205,11 +205,11 @@ return finalSession(_that.user);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( UserEntity user)?  intermediate,TResult? Function( UserEntity user)?  finalSession,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( UserEntity user)?  intermediate,TResult? Function( UserEntity user,  List<OnboardingSignature> signatures)?  finalSession,}) {final _that = this;
 switch (_that) {
 case OnboardingSubmitIntermediate() when intermediate != null:
 return intermediate(_that.user);case OnboardingSubmitFinalSession() when finalSession != null:
-return finalSession(_that.user);case _:
+return finalSession(_that.user,_that.signatures);case _:
   return null;
 
 }
@@ -298,10 +298,17 @@ $UserEntityCopyWith<$Res> get user {
 
 
 class OnboardingSubmitFinalSession implements OnboardingSubmitResult {
-  const OnboardingSubmitFinalSession(this.user);
+  const OnboardingSubmitFinalSession(this.user, { List<OnboardingSignature> signatures = const <OnboardingSignature>[]}): _signatures = signatures;
   
 
 @override final  UserEntity user;
+ final  List<OnboardingSignature> _signatures;
+@JsonKey() List<OnboardingSignature> get signatures {
+  if (_signatures is EqualUnmodifiableListView) return _signatures;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_signatures);
+}
+
 
 /// Create a copy of OnboardingSubmitResult
 /// with the given fields replaced by the non-null parameter values.
@@ -313,18 +320,18 @@ $OnboardingSubmitFinalSessionCopyWith<OnboardingSubmitFinalSession> get copyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingSubmitFinalSession&&(identical(other.user, user) || other.user == user));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingSubmitFinalSession&&(identical(other.user, user) || other.user == user)&&const DeepCollectionEquality().equals(other.signatures, _signatures));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,user);
+    return Object.hash(runtimeType,user,const DeepCollectionEquality().hash(_signatures));
 }
 
 @override
 String toString() {
-    return 'OnboardingSubmitResult.finalSession(user: $user)';
+    return 'OnboardingSubmitResult.finalSession(user: $user, signatures: $signatures)';
 }
 
 
@@ -335,7 +342,7 @@ abstract mixin class $OnboardingSubmitFinalSessionCopyWith<$Res> implements $Onb
   factory $OnboardingSubmitFinalSessionCopyWith(OnboardingSubmitFinalSession value, $Res Function(OnboardingSubmitFinalSession) _then) = _$OnboardingSubmitFinalSessionCopyWithImpl;
 @override @useResult
 $Res call({
- UserEntity user
+ UserEntity user, List<OnboardingSignature> signatures
 });
 
 
@@ -352,10 +359,11 @@ class _$OnboardingSubmitFinalSessionCopyWithImpl<$Res>
 
 /// Create a copy of OnboardingSubmitResult
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? user = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? user = null,Object? signatures = null,}) {
   return _then(OnboardingSubmitFinalSession(
 null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
-as UserEntity,
+as UserEntity,signatures: null == signatures ? _self._signatures : signatures // ignore: cast_nullable_to_non_nullable
+as List<OnboardingSignature>,
   ));
 }
 

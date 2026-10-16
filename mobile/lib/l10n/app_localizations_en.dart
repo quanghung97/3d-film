@@ -1659,6 +1659,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ahaMomentTitle => 'Your First Glimpse';
 
   @override
+  String get ahaMomentQuestionPrefix => 'Q:';
+
+  @override
+  String get ahaMomentEmpty =>
+      'Your first insights aren’t available yet. You can continue and explore Lifelight.';
+
+  @override
   String get ahaMomentCardTitle => 'Astrology Interpretation';
 
   @override

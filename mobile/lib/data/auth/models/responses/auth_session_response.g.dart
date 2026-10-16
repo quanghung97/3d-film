@@ -16,4 +16,13 @@ _AuthSessionResponse _$AuthSessionResponseFromJson(Map<String, dynamic> json) =>
       entitlement: EntitlementResponse.fromJson(
         json['entitlement'] as Map<String, dynamic>,
       ),
+      signatures:
+          (json['signatures'] as List<dynamic>?)
+              ?.map(
+                (e) => OnboardingSignatureResponse.fromJson(
+                  e as Map<String, dynamic>,
+                ),
+              )
+              .toList() ??
+          const <OnboardingSignatureResponse>[],
     );

@@ -282,6 +282,10 @@ class $AssetsImagesGen {
   SvgGenImage get dialogBgSynastry =>
       const SvgGenImage('assets/images/dialog_bg_synastry.svg');
 
+  /// File path: assets/images/first_glimpse_backdrop.webp
+  AssetGenImage get firstGlimpseBackdrop =>
+      const AssetGenImage('assets/images/first_glimpse_backdrop.webp');
+
   /// File path: assets/images/image_btn_bg.svg
   SvgGenImage get imageBtnBg =>
       const SvgGenImage('assets/images/image_btn_bg.svg');
@@ -461,6 +465,7 @@ class $AssetsImagesGen {
     dialogBgDarkSynastry,
     dialogBgDefault,
     dialogBgSynastry,
+    firstGlimpseBackdrop,
     imageBtnBg,
     imageBtnBgDark,
     imageCardDeactive,

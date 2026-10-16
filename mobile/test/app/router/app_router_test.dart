@@ -54,6 +54,7 @@ import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation_stream_event.dart';
 import 'package:lifelight/domain/interpretation/i_interpretation_repository.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_signature.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
@@ -75,6 +76,7 @@ import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/c
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
+import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_status_cubit.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
@@ -345,7 +347,7 @@ void main() {
     });
   });
 
-  testWidgets('a Pro onboarding Aha moment returns to Home after two seconds', (
+  testWidgets('a Pro onboarding Aha moment pops Home only on Continue', (
     tester,
   ) async {
     _registerNotificationBadgeCubit();
@@ -363,14 +365,15 @@ void main() {
 
     router.push(
       Routes.ahaMoment,
-      extra: const AhaMomentRouteArgs(openPaywallAfterDelay: false),
+      extra: const AhaMomentRouteArgs(openPaywallOnContinue: false),
     );
     await tester.pumpAndSettle();
     expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
 
-    await tester.pump(const Duration(milliseconds: 1999));
+    await tester.pump(const Duration(seconds: 4));
     expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 1));
+
+    await tester.tap(find.byKey(AhaMomentKey.continueButton));
     await tester.pumpAndSettle();
 
     expect(find.byKey(AhaMomentKey.screen), findsNothing);
@@ -379,7 +382,7 @@ void main() {
   });
 
   testWidgets(
-    'a free onboarding Aha moment opens Paywall after two seconds and Continue Free reaches Home',
+    'a free onboarding Aha moment opens Paywall only on Continue and Continue Free reaches Home',
     (tester) async {
       await sl.reset();
       sl.registerFactory<PaywallBloc>(_TestPaywallBloc.new);
@@ -397,14 +400,15 @@ void main() {
 
       router.push(
         Routes.ahaMoment,
-        extra: const AhaMomentRouteArgs(openPaywallAfterDelay: true),
+        extra: const AhaMomentRouteArgs(openPaywallOnContinue: true),
       );
       await tester.pumpAndSettle();
-      await tester.pump(const Duration(milliseconds: 1999));
+      await tester.pump(const Duration(seconds: 4));
+      expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
       expect(find.byKey(PaywallKey.continueWithFreeButton), findsNothing);
 
-      await tester.pump(const Duration(milliseconds: 1));
-      await tester.pump();
+      await tester.tap(find.byKey(AhaMomentKey.continueButton));
+      await tester.pumpAndSettle();
       expect(find.byKey(PaywallKey.continueWithFreeButton), findsOneWidget);
 
       await tester.tap(find.byKey(PaywallKey.continueWithFreeButton));
@@ -416,6 +420,116 @@ void main() {
       expect(router.routeInformationProvider.value.uri.path, Routes.home);
     },
   );
+
+  testWidgets('a root Aha route returns Home after Continue Free', (
+    tester,
+  ) async {
+    await sl.reset();
+    sl.registerFactory<PaywallBloc>(_TestPaywallBloc.new);
+    _registerNotificationBadgeCubit();
+    addTearDown(sl.reset);
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(_routerHarness(router, authBloc));
+    authBloc.setState(const AuthState.authenticated(_user));
+    await tester.pumpAndSettle();
+    router.go(
+      Routes.ahaMoment,
+      extra: const AhaMomentRouteArgs(openPaywallOnContinue: true),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AhaMomentKey.continueButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(PaywallKey.continueWithFreeButton));
+    await tester.pumpAndSettle();
+    expect(find.byKey(HomeKey.screen), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Aha route swipes every signature card and Continue exits from '
+      'a later card', (tester) async {
+    _registerNotificationBadgeCubit();
+    addTearDown(sl.reset);
+
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(_routerHarness(router, authBloc));
+    authBloc.setState(const AuthState.authenticated(_user));
+    await tester.pumpAndSettle();
+
+    router.push(
+      Routes.ahaMoment,
+      extra: const AhaMomentRouteArgs(
+        openPaywallOnContinue: false,
+        signatures: [
+          OnboardingSignature(
+            id: 'sig-1',
+            insight: '# First\n\nInsight one',
+            question: 'Question one?',
+          ),
+          OnboardingSignature(
+            id: 'sig-2',
+            insight: '# Second\n\nInsight two',
+            question: 'Question two?',
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(AhaMomentKey.emptyState), findsNothing);
+    expect(find.byKey(AhaMomentKey.signatureCard('sig-1')), findsOneWidget);
+    expect(
+      tester
+          .widget<Text>(find.byKey(AhaMomentKey.signatureQuestion('sig-1')))
+          .data,
+      'Question one?',
+    );
+
+    await tester.drag(find.byKey(AhaMomentKey.carousel), const Offset(-400, 0));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<Text>(find.byKey(AhaMomentKey.signatureQuestion('sig-2')))
+          .data,
+      'Question two?',
+    );
+
+    await tester.tap(find.byKey(AhaMomentKey.continueButton));
+    await tester.pumpAndSettle();
+    expect(find.byKey(AhaMomentKey.screen), findsNothing);
+    expect(find.byKey(HomeKey.screen), findsOneWidget);
+  });
+
+  testWidgets('a direct Aha route without args shows the empty state and '
+      'Continue goes Home', (tester) async {
+    _registerNotificationBadgeCubit();
+    addTearDown(sl.reset);
+
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(_routerHarness(router, authBloc));
+    authBloc.setState(const AuthState.authenticated(_user));
+    await tester.pumpAndSettle();
+
+    router.go(Routes.ahaMoment);
+    await tester.pumpAndSettle();
+    expect(find.byKey(AhaMomentKey.emptyState), findsOneWidget);
+    expect(find.byKey(AhaMomentKey.carousel), findsNothing);
+
+    await tester.tap(find.byKey(AhaMomentKey.continueButton));
+    await tester.pumpAndSettle();
+    expect(find.byKey(AhaMomentKey.screen), findsNothing);
+    expect(find.byKey(HomeKey.screen), findsOneWidget);
+  });
 
   testWidgets(
     'a Pro user navigating to the paywall gets Current Subscription',
@@ -993,6 +1107,9 @@ void _registerNotificationBadgeCubit() {
   // the shell's dependencies, rather than leaving the widget to reach for it
   // on the first journal tap.
   sl.registerLazySingleton<IJournalRepository>(InertJournalRepository.new);
+  sl.registerFactory<JournalListBloc>(
+    () => JournalListBloc(sl<IJournalRepository>()),
+  );
 }
 
 final class _RouterInterpretationRepository

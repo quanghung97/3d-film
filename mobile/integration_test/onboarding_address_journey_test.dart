@@ -23,6 +23,7 @@ import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_signature.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_submit_result.dart';
 import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
 import 'package:lifelight/domain/onboarding/i_onboarding_repository.dart';
@@ -289,6 +290,18 @@ void main() {
         ),
         OnboardingCheckpoint.consent: OnboardingSubmitResult.finalSession(
           _completedUser(),
+          signatures: const [
+            OnboardingSignature(
+              id: 'sig-1',
+              insight: '# First\n\nInsight one',
+              question: 'Question one?',
+            ),
+            OnboardingSignature(
+              id: 'sig-2',
+              insight: '# Second\n\nInsight two',
+              question: 'Question two?',
+            ),
+          ],
         ),
       });
       final onboardingBloc = OnboardingBloc(
@@ -326,7 +339,11 @@ void main() {
           ),
           GoRoute(
             path: Routes.ahaMoment,
-            builder: (_, _) => const AhaMomentScreen(),
+            builder: (_, state) => AhaMomentScreen(
+              signatures:
+                  (state.extra as AhaMomentRouteArgs?)?.signatures ?? const [],
+              onContinue: () async {},
+            ),
           ),
         ],
       );
@@ -543,6 +560,18 @@ void main() {
       await tester.pumpAndSettle();
       expect(router.routeInformationProvider.value.uri.path, Routes.home);
       expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
+      expect(find.byKey(AhaMomentKey.signatureCard('sig-1')), findsOneWidget);
+      await tester.drag(
+        find.byKey(AhaMomentKey.carousel),
+        const Offset(-400, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<Text>(find.byKey(AhaMomentKey.signatureQuestion('sig-2')))
+            .data,
+        'Question two?',
+      );
       expect(tester.takeException(), isNull);
     },
   );

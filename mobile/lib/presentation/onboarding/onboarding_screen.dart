@@ -259,7 +259,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       intermediate: (user) => context.read<AuthBloc>().add(
         AuthEvent.onboardingSnapshotUpdated(user),
       ),
-      finalSession: (user) {
+      finalSession: (user, signatures) {
         final isPro = user.plan == PaymentPlan.pro;
         // Resolve the router before the authenticated transition unmounts this
         // screen, so the push below still has a valid delegate.
@@ -273,7 +273,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           (_) => router.push(
             Routes.ahaMoment,
             extra: AhaMomentRouteArgs(
-              openPaywallAfterDelay: !isPro,
+              openPaywallOnContinue: !isPro,
+              signatures: List.unmodifiable(signatures),
               firstFreeView: !isPro && user.accessMode == AccessMode.lifeMap,
             ),
           ),

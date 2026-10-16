@@ -1749,6 +1749,11 @@
   "onboardingPrivacyPolicy": "Privacy Policy",
   "ahaMomentEyebrow": "Your Free Celestial Reading",
   "ahaMomentTitle": "Your First Glimpse",
+  "ahaMomentQuestionPrefix": "Q:",
+  "ahaMomentEmpty": "Your first insights aren’t available yet. You can continue and explore Lifelight.",
+  "@ahaMomentEmpty": {
+    "description": "Shown when onboarding returns no chart signatures, including unknown birth time."
+  },
   "ahaMomentCardTitle": "Astrology Interpretation",
   "ahaMomentContent": "At the exact moment of your birth, the cosmic alignment initiated a powerful spiritual path in the house of relationships and devotion.\n\nThe Priest wisdom states: \"That which you seek is also seeking you with the speed of light.\"",
   "onboardingBirthDateTitle": "When were you born?",

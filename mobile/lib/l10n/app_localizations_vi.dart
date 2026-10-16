@@ -1618,6 +1618,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get ahaMomentTitle => 'Góc nhìn đầu tiên';
 
   @override
+  String get ahaMomentQuestionPrefix => 'Q:';
+
+  @override
+  String get ahaMomentEmpty =>
+      'Hiện chưa có góc nhìn đầu tiên dành cho bạn. Bạn có thể tiếp tục khám phá Lifelight.';
+
+  @override
   String get ahaMomentCardTitle => 'Luận giải chiêm tinh';
 
   @override

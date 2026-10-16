@@ -324,7 +324,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
             ),
           );
         },
-        finalSession: (user) async {
+        finalSession: (user, signatures) async {
           final normalizedUser = _normalizeUnknownBirthTimeUser(user);
           _reportStepComplete(submission, normalizedUser);
           _reportOnboardingComplete(submission, normalizedUser);
@@ -335,7 +335,10 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
             _stateFromUser(
               normalizedUser,
               status: AppBlocStatus.success,
-              submitResult: OnboardingSubmitResult.finalSession(normalizedUser),
+              submitResult: OnboardingSubmitResult.finalSession(
+                normalizedUser,
+                signatures: signatures,
+              ),
             ),
           );
         },

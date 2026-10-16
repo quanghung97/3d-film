@@ -26,6 +26,7 @@ import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
 import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_signature.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_submit_result.dart';
 import 'package:lifelight/domain/onboarding/i_onboarding_repository.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
@@ -1247,7 +1248,23 @@ void main() {
     );
     expect(authBloc.state.isAuthenticated, isTrue);
     expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
-    expect(find.byKey(AhaMomentKey.continueButton), findsNothing);
+    // Signatures from the final response survive the auth redirect.
+    expect(find.byKey(AhaMomentKey.signatureCard('sig-1')), findsOneWidget);
+    expect(
+      tester
+          .widget<Text>(find.byKey(AhaMomentKey.signatureQuestion('sig-1')))
+          .data,
+      'Question one?',
+    );
+    await tester.drag(find.byKey(AhaMomentKey.carousel), const Offset(-400, 0));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<Text>(find.byKey(AhaMomentKey.signatureQuestion('sig-2')))
+          .data,
+      'Question two?',
+    );
+    expect(find.byKey(AhaMomentKey.continueButton), findsOneWidget);
   });
 
   testWidgets('locks the page and the continue button while submitting', (
@@ -1670,7 +1687,13 @@ Widget _harness({
         ),
         GoRoute(
           path: Routes.ahaMoment,
-          builder: (context, state) => const AhaMomentScreen(),
+          builder: (context, state) {
+            final args = state.extra as AhaMomentRouteArgs?;
+            return AhaMomentScreen(
+              signatures: args?.signatures ?? const [],
+              onContinue: () async {},
+            );
+          },
         ),
       ],
     ),
@@ -1734,7 +1757,7 @@ final class _FakeOnboardingRepository implements IOnboardingRepository {
     final result = _resultFor(value, previousUser: _canonicalUser);
     result.when(
       intermediate: (user) => _canonicalUser = user,
-      finalSession: (_) {},
+      finalSession: (_, _) {},
     );
     return result;
   }
@@ -1878,7 +1901,23 @@ const _finalUser = UserEntity(
   language: 'vi',
 );
 
-const _finalSessionResult = OnboardingSubmitResult.finalSession(_finalUser);
+const _signatures = [
+  OnboardingSignature(
+    id: 'sig-1',
+    insight: '# First\n\nInsight one',
+    question: 'Question one?',
+  ),
+  OnboardingSignature(
+    id: 'sig-2',
+    insight: '# Second\n\nInsight two',
+    question: 'Question two?',
+  ),
+];
+
+const _finalSessionResult = OnboardingSubmitResult.finalSession(
+  _finalUser,
+  signatures: _signatures,
+);
 
 final class _TestAuthBloc extends AuthBloc {
   _TestAuthBloc({AuthState? initialState})

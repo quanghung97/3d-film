@@ -90,6 +90,8 @@
   "onboardingPrivacyPolicy": "Chính sách bảo mật",
   "ahaMomentEyebrow": "Bài đọc vũ trụ miễn phí của bạn",
   "ahaMomentTitle": "Góc nhìn đầu tiên",
+  "ahaMomentQuestionPrefix": "Q:",
+  "ahaMomentEmpty": "Hiện chưa có góc nhìn đầu tiên dành cho bạn. Bạn có thể tiếp tục khám phá Lifelight.",
   "ahaMomentCardTitle": "Luận giải chiêm tinh",
   "ahaMomentContent": "Vào chính khoảnh khắc bạn chào đời, sự sắp đặt của vũ trụ đã mở ra một con đường tâm linh mạnh mẽ trong lĩnh vực các mối quan hệ và lòng tận tâm.\n\nTrí tuệ của The Priest nhắn nhủ: \"Điều bạn tìm kiếm cũng đang tìm kiếm bạn với tốc độ ánh sáng.\"",
   "onboardingBirthDateTitle": "Bạn sinh ngày nào?",

@@ -17,6 +17,13 @@ final class AppColors extends ThemeExtension<AppColors> {
   //* #C4C4C4 color
   static const colorC4C4C4 = Color(0xFFC4C4C4);
 
+  /// Unbound title fill in First Glimpse (Figma `2452:18100`).
+  static const firstGlimpseTitle = Color(0xFFE8E3D9);
+
+  /// First Glimpse question, resolved from Figma variable `273:1097`.
+  /// The cached chip-select export is stale for this card's binding.
+  static const firstGlimpseQuestion = Color(0xFF704D23);
+
   /// Life-cycle status label, Figma variable `2296:18731`, absent from the
   /// generated manifest. Distinct from `text.yellow.primary` (`195:2184`).
   static const lifeCycleStatusText = Color(0xFFF7DE92);

@@ -2257,6 +2257,18 @@ abstract class AppLocalizations {
   /// **'Your First Glimpse'**
   String get ahaMomentTitle;
 
+  /// No description provided for @ahaMomentQuestionPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Q:'**
+  String get ahaMomentQuestionPrefix;
+
+  /// Shown when onboarding returns no chart signatures, including unknown birth time.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first insights aren’t available yet. You can continue and explore Lifelight.'**
+  String get ahaMomentEmpty;
+
   /// No description provided for @ahaMomentCardTitle.
   ///
   /// In en, this message translates to:

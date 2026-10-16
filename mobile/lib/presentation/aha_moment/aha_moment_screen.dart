@@ -2,46 +2,46 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
+import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/core/analytics/event_tracking_manager.dart';
 import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_signature.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/aha_moment/keys/aha_moment_key.dart';
+import 'package:lifelight/presentation/aha_moment/widgets/aha_moment_signature_card.dart';
 
 /// Route arguments for the post-onboarding first-reading transition.
 final class AhaMomentRouteArgs {
   const AhaMomentRouteArgs({
-    required this.openPaywallAfterDelay,
+    required this.openPaywallOnContinue,
+    this.signatures = const [],
     this.firstFreeView = false,
   });
 
-  /// Whether the mandatory delay should be followed by the onboarding paywall.
-  final bool openPaywallAfterDelay;
+  final bool openPaywallOnContinue;
+  final List<OnboardingSignature> signatures;
   final bool firstFreeView;
 }
 
-/// First-reading screen shown during the post-onboarding transition.
+/// First-reading carousel, based on Figma frame `2452:18077`.
 class AhaMomentScreen extends StatefulWidget {
   const AhaMomentScreen({
-    this.onDelayComplete,
+    this.signatures = const [],
+    this.onContinue,
     this.analytics = const NoopAnalyticsService(),
     this.eventTracking,
     this.firstFreeView = false,
     super.key,
   });
 
-  /// Called once after the mandatory first-reading delay completes.
-  final VoidCallback? onDelayComplete;
-
-  /// Records Sheet 1 #6. Defaults to a no-op so a bare mount — widget tests,
-  /// previews — needs no DI, while the route supplies the real service.
+  final List<OnboardingSignature> signatures;
+  final Future<void> Function()? onContinue;
   final IAnalyticsService analytics;
   final EventTrackingManager? eventTracking;
   final bool firstFreeView;
@@ -51,28 +51,11 @@ class AhaMomentScreen extends StatefulWidget {
 }
 
 class _AhaMomentScreenState extends State<AhaMomentScreen> {
-  Timer? _delayTimer;
+  bool _continuing = false;
 
   @override
   void initState() {
     super.initState();
-    _reportViewed();
-    final callback = widget.onDelayComplete;
-    if (callback != null) {
-      _delayTimer = Timer(const Duration(seconds: 2), callback);
-    }
-  }
-
-  /// Sheet 1 #6 `aha_moment_viewed`, and the `aha_moment_consumed` property.
-  ///
-  /// Reported from `initState`, not from the delay callback: the row measures
-  /// that the free reading was shown, and it has been shown whether or not the
-  /// user stays the full two seconds.
-  ///
-  /// `AuthBloc` is app-scoped and read through this widget's own context, so
-  /// nothing about the route has to supply the identity. It is read optionally
-  /// because widget tests and previews mount this screen bare.
-  void _reportViewed() {
     final user = context.read<AuthBloc?>()?.state.user;
     unawaited(
       (widget.eventTracking ?? EventTrackingManager(widget.analytics))
@@ -80,16 +63,21 @@ class _AhaMomentScreenState extends State<AhaMomentScreen> {
     );
   }
 
-  @override
-  void dispose() {
-    _delayTimer?.cancel();
-    super.dispose();
+  Future<void> _onContinue() async {
+    if (_continuing || widget.onContinue == null) return;
+    setState(() => _continuing = true);
+    try {
+      await widget.onContinue!();
+    } finally {
+      if (mounted) setState(() => _continuing = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final typography = AppTypography.of(context);
+    final colors = context.appColors;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -105,91 +93,123 @@ class _AhaMomentScreenState extends State<AhaMomentScreen> {
           fit: StackFit.expand,
           children: [
             Positioned.fill(
-              child: Assets.images.transitOrbit.backgroundMoon.image(
-                fit: BoxFit.cover,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final scale = constraints.maxWidth / 390;
+                  return Stack(
+                    children: [
+                      Positioned(
+                        left: -138 * scale,
+                        top: 4 * scale,
+                        width: 667 * scale,
+                        height: 1155 * scale,
+                        child: Assets.images.firstGlimpseBackdrop.image(
+                          fit: BoxFit.fill,
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(16.w, 68.h, 16.w, 30.h),
-              child: Column(
-                children: [
-                  Text(
-                    l10n.ahaMomentEyebrow,
-                    key: AhaMomentKey.eyebrow,
-                    style: typography.body.text5.copyWith(
-                      color: context.appColors.text.accent,
-                    ),
-                    textAlign: TextAlign.center,
+            SafeArea(
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 600),
+                  child: Column(
+                    children: [
+                      //* Reading Header Section: Introduce the personal reading.
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: MediaQuery.sizeOf(context).height * 0.3,
+                        ),
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.all(24),
+                          child: Column(
+                            children: [
+                              Text(
+                                l10n.ahaMomentEyebrow,
+                                key: AhaMomentKey.eyebrow,
+                                style: typography.body.text5Intrinsic128
+                                    .copyWith(
+                                      color: colors.text.yellow.primary,
+                                    ),
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                l10n.ahaMomentTitle,
+                                key: AhaMomentKey.title,
+                                style: typography.title.displayRegular.copyWith(
+                                  color: AppColors.firstGlimpseTitle,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      //* Insight Carousel Section: Keep each insight and question together.
+                      Expanded(
+                        child: widget.signatures.isEmpty
+                            ? Padding(
+                                padding: const EdgeInsets.all(24),
+                                child: Center(
+                                  child: Text(
+                                    l10n.ahaMomentEmpty,
+                                    key: AhaMomentKey.emptyState,
+                                    style: typography.body.compact.copyWith(
+                                      color: colors.text.base.white,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                              )
+                            : PageView.builder(
+                                key: AhaMomentKey.carousel,
+                                itemCount: widget.signatures.length,
+                                itemBuilder: (context, index) {
+                                  final signature = widget.signatures[index];
+                                  return Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      16,
+                                      16,
+                                      16,
+                                      24,
+                                    ),
+                                    child: Align(
+                                      child: AhaMomentSignatureCard(
+                                        key: AhaMomentKey.signatureCard(
+                                          signature.id,
+                                        ),
+                                        signature: signature,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                      ),
+                      //* Continue Section: Leave only after an explicit action.
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+                        child: AppButton(
+                          buttonKey: AhaMomentKey.continueButton,
+                          size: AppButtonSize.l,
+                          label: l10n.onboardingContinue,
+                          enabled: !_continuing,
+                          onPressed: widget.onContinue == null
+                              ? null
+                              : _onContinue,
+                        ),
+                      ),
+                    ],
                   ),
-                  SizedBox(height: 12.h),
-                  Text(
-                    l10n.ahaMomentTitle,
-                    key: AhaMomentKey.title,
-                    style: typography.title.display.regular.copyWith(
-                      color: Colors.white,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  SizedBox(height: 107.h),
-                  const _AhaMomentCard(),
-                ],
+                ),
               ),
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _AhaMomentCard extends StatelessWidget {
-  const _AhaMomentCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final colors = context.appColors;
-    final typography = AppTypography.of(context);
-
-    return SizedBox(
-      key: AhaMomentKey.card,
-      width: double.infinity,
-      height: 390.h,
-      child: Stack(
-        children: [
-          const Positioned.fill(child: AppDialogBg()),
-          Positioned.fill(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(24.w, 106.h, 24.w, 24.h),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    l10n.ahaMomentCardTitle,
-                    key: AhaMomentKey.cardTitle,
-                    style: typography.body.text1.copyWith(
-                      color: colors.text.onPrimary,
-                    ),
-                  ),
-                  SizedBox(height: 16.h),
-                  Divider(
-                    height: 1,
-                    thickness: 1,
-                    color: colors.border.secondary,
-                  ),
-                  SizedBox(height: 16.h),
-                  Text(
-                    l10n.ahaMomentContent,
-                    key: AhaMomentKey.content,
-                    style: typography.body.text4.copyWith(
-                      color: colors.text.secondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

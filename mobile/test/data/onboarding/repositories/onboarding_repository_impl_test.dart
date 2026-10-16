@@ -15,6 +15,7 @@ import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_signature.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_submit_result.dart';
 
 void main() {
@@ -34,7 +35,10 @@ void main() {
         'gender': 'female',
       });
       expect(
-        result.when(intermediate: (user) => user.id, finalSession: (_) => null),
+        result.when(
+          intermediate: (user) => user.id,
+          finalSession: (_, _) => null,
+        ),
         'user-1',
       );
     },
@@ -54,7 +58,10 @@ void main() {
     );
 
     expect(
-      result.when(intermediate: (user) => user.id, finalSession: (_) => null),
+      result.when(
+        intermediate: (user) => user.id,
+        finalSession: (_, _) => null,
+      ),
       'user-1',
     );
   });
@@ -86,8 +93,43 @@ void main() {
     });
     expect(api.consentRequest?.toJson(), isNot(contains('sexual_orientation')));
     expect(
-      result.when(intermediate: (_) => null, finalSession: (user) => user.id),
+      result.when(
+        intermediate: (_) => null,
+        finalSession: (user, _) => user.id,
+      ),
       'user-1',
+    );
+  });
+
+  test('preserves consent signatures in the final result', () async {
+    final api = _RecordingOnboardingApi()
+      ..consentSignatures = [
+        {
+          'id': 'sig-1',
+          'kind': 'sun',
+          'evidence': {},
+          'insight': '## Title\n- long',
+          'question': 'Why?',
+        },
+      ];
+    final repository = _repository(api);
+
+    final result = await repository.submit(
+      _submission(OnboardingCheckpoint.consent),
+    );
+
+    expect(
+      result.when(
+        intermediate: (_) => null,
+        finalSession: (_, signatures) => signatures,
+      ),
+      const [
+        OnboardingSignature(
+          id: 'sig-1',
+          insight: '## Title\n- long',
+          question: 'Why?',
+        ),
+      ],
     );
   });
 
@@ -200,6 +242,7 @@ final class _RecordingOnboardingApi implements OnboardingApi {
   OnboardingCheckpointRequest? consentRequest;
   ApiResponse<AuthUserResponse>? intermediateResponse;
   Object? error;
+  List<Map<String, dynamic>>? consentSignatures;
 
   @override
   Future<ApiResponse<AuthUserResponse>> submitIntermediate(
@@ -231,6 +274,7 @@ final class _RecordingOnboardingApi implements OnboardingApi {
         'expires_in': 3600,
         'user': _userJson(),
         'entitlement': _entitlementJson(),
+        if (consentSignatures != null) 'signatures': consentSignatures,
       }),
     );
   }

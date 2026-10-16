@@ -5,6 +5,7 @@ import 'package:lifelight/data/auth/auth_session_coordinator.dart';
 import 'package:lifelight/data/auth/models/responses/auth_user_response.dart';
 import 'package:lifelight/data/onboarding/apis/onboarding_api.dart';
 import 'package:lifelight/data/onboarding/models/requests/onboarding_checkpoint_request.dart';
+import 'package:lifelight/data/onboarding/models/responses/onboarding_signature_response.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_submit_result.dart';
@@ -26,7 +27,10 @@ class OnboardingRepositoryImpl implements IOnboardingRepository {
     if (submission.checkpoint == OnboardingCheckpoint.consent) {
       final response = (await _api.submitConsent(request)).requireData();
       final session = await _sessionCoordinator.persist(response);
-      return OnboardingSubmitResult.finalSession(session.user);
+      return OnboardingSubmitResult.finalSession(
+        session.user,
+        signatures: [for (final item in response.signatures) item.toEntity()],
+      );
     }
 
     final user = (await _api.submitIntermediate(request)).requireData();
