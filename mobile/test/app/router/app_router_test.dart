@@ -25,16 +25,15 @@ import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/astrology/entities/life_map_house_detail.dart';
 import 'package:lifelight/domain/astrology/entities/life_map_planet_detail.dart';
 import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
+import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
 import 'package:lifelight/presentation/nav_chart/cubit/life_map_basic_info_cubit.dart';
 import '../../support/fake_life_map_basic_info_repository.dart';
-import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
-import 'package:lifelight/presentation/nav_home/cubit/home_page_controller_cubit.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_language.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_message_page.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_persona.dart';
@@ -175,103 +174,7 @@ void main() {
     );
   });
 
-  testWidgets('planet detail validates its snapshot and asks the Priest', (
-    tester,
-  ) async {
-    await sl.reset();
-    _registerNotificationBadgeCubit();
-    _registerConversationListBloc();
-    final repository = _EmptyConversationRepository();
-    _registerConversationDetailBloc(repository: repository);
-    final basicInfo = FakeLifeMapBasicInfoRepository();
-    sl.registerFactory<LifeMapBasicInfoCubit>(
-      () => LifeMapBasicInfoCubit(basicInfo),
-    );
-    addTearDown(sl.reset);
-    final authBloc = _TestAuthBloc();
-    final router = buildAppRouter(authBloc);
-    addTearDown(authBloc.close);
-    addTearDown(router.dispose);
-    await tester.pumpWidget(_routerHarness(router, authBloc));
-    authBloc.setState(const AuthState.authenticated(_user));
-    await tester.pumpAndSettle();
-    unawaited(router.push(Routes.lifeMapPlanetDetail));
-    await tester.pumpAndSettle();
-    expect(router.state.uri.path, Routes.lifeMapPlanetDetail);
-    expect(find.byKey(ChartKey.planetDetail), findsNothing);
-    expect(basicInfo.planetCalls, isEmpty);
-    expect(tester.takeException(), isNull);
-    router.pop();
-    await tester.pumpAndSettle();
-    unawaited(
-      router.push(
-        Routes.lifeMapPlanetDetail,
-        extra: const LifeMapPlanetDetail(
-          mode: AstrologyMode.western,
-          house: 3,
-          planet: WesternPartnerChartPlanet(planet: AstrologyPlanet.venus),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byKey(ChartKey.planetDetail), findsOneWidget);
-    expect(basicInfo.planetCalls, [AstrologyMode.western]);
-    await tester.ensureVisible(find.byKey(ChartKey.planetAskPriest));
-    await tester.tap(find.byKey(ChartKey.planetAskPriest));
-    await tester.pumpAndSettle();
-    expect(router.state.uri.path, Routes.conversationList);
-    expect(find.byKey(ConversationListKey.screen), findsOneWidget);
-    final askContext = tester.element(find.byKey(AppBottomNavKey.tab('ask')));
-    expect(askContext.read<HomePageControllerCubit>().state.page, 2);
-    expect(repository.createdInputs, isEmpty);
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
-
-  testWidgets('house detail returns to the actual Home Ask tab', (
-    tester,
-  ) async {
-    await sl.reset();
-    _registerNotificationBadgeCubit();
-    _registerConversationListBloc();
-    final repository = _EmptyConversationRepository();
-    _registerConversationDetailBloc(repository: repository);
-    sl.registerFactory<LifeMapBasicInfoCubit>(
-      () => LifeMapBasicInfoCubit(FakeLifeMapBasicInfoRepository()),
-    );
-    addTearDown(sl.reset);
-    final authBloc = _TestAuthBloc();
-    final router = buildAppRouter(authBloc);
-    addTearDown(authBloc.close);
-    addTearDown(router.dispose);
-    await tester.pumpWidget(_routerHarness(router, authBloc));
-    authBloc.setState(const AuthState.authenticated(_user));
-    await tester.pumpAndSettle();
-    unawaited(router.push(Routes.lifeMapHouseDetail));
-    await tester.pumpAndSettle();
-    expect(router.state.uri.path, Routes.lifeMapHouseDetail);
-    expect(find.byKey(ChartKey.houseDetail), findsNothing);
-    expect(tester.takeException(), isNull);
-    router.pop();
-    await tester.pumpAndSettle();
-    unawaited(
-      router.push(
-        Routes.lifeMapHouseDetail,
-        extra: const LifeMapHouseDetail(mode: AstrologyMode.vedic, number: 8),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byKey(ChartKey.houseDetail), findsOneWidget);
-    await tester.ensureVisible(find.byKey(ChartKey.houseAskPriest));
-    await tester.tap(find.byKey(ChartKey.houseAskPriest));
-    await tester.pumpAndSettle();
-    expect(router.state.uri.path, Routes.conversationList);
-    expect(find.byKey(ConversationListKey.screen), findsOneWidget);
-    final askContext = tester.element(find.byKey(AppBottomNavKey.tab('ask')));
-    expect(askContext.read<HomePageControllerCubit>().state.page, 2);
-    expect(find.byKey(ConversationDetailKey.screen), findsNothing);
-    expect(repository.createdInputs, isEmpty);
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
+  lifeMapPriestQuestionRoutingTests();
 
   testWidgets('Synastry letters route is reachable only when authenticated', (
     tester,
@@ -984,6 +887,410 @@ void main() {
   );
 }
 
+void lifeMapPriestQuestionRoutingTests() {
+  group('Life Map Priest question routing', () {
+    setUp(() {
+      if (TestWidgetsFlutterBinding.instance is LiveTestWidgetsFlutterBinding) {
+        return;
+      }
+      final view =
+          TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+      view.devicePixelRatio = 1;
+      view.physicalSize = const Size(390, 844);
+      addTearDown(() {
+        view.resetPhysicalSize();
+        view.resetDevicePixelRatio();
+      });
+    });
+
+    testWidgets('planet detail validates its snapshot and submits once', (
+      tester,
+    ) async {
+      await sl.reset();
+      _registerNotificationBadgeCubit();
+      _registerConversationListBloc();
+      final repository = _EmptyConversationRepository(acceptCreates: true);
+      _registerConversationDetailBloc(repository: repository);
+      final basicInfo = FakeLifeMapBasicInfoRepository();
+      sl.registerFactory<LifeMapBasicInfoCubit>(
+        () => LifeMapBasicInfoCubit(basicInfo),
+      );
+      addTearDown(sl.reset);
+      final authBloc = _TestAuthBloc();
+      final router = buildAppRouter(authBloc);
+      addTearDown(authBloc.close);
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        _routerHarness(router, authBloc, locale: const Locale('vi')),
+      );
+      authBloc.setState(
+        const AuthState.authenticated(
+          _user,
+          paymentState: _readyConversationEntitlement,
+        ),
+      );
+      await tester.pumpAndSettle();
+      unawaited(router.push(Routes.lifeMapPlanetDetail));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, Routes.lifeMapPlanetDetail);
+      expect(find.byKey(ChartKey.planetDetail), findsNothing);
+      expect(basicInfo.planetCalls, isEmpty);
+      expect(tester.takeException(), isNull);
+      router.pop();
+      await tester.pumpAndSettle();
+      unawaited(
+        router.push(Routes.lifeMapPlanetDetail, extra: _vedicSunDetail),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(ChartKey.planetDetail), findsOneWidget);
+      expect(basicInfo.planetCalls, [AstrologyMode.vedic]);
+      await tester.ensureVisible(find.byKey(ChartKey.planetAskPriest));
+      await tester.tap(find.byKey(ChartKey.planetAskPriest));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, Routes.conversationDraft);
+      expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
+      final detailState = tester
+          .element(find.byKey(ConversationDetailKey.screen))
+          .read<ConversationDetailBloc>()
+          .state;
+      expect(detailState.isDraft, isFalse);
+      expect(detailState.conversationId, 'life-map-conversation');
+      expect(
+        find.byKey(ConversationDetailKey.messageRow('life-map-question')),
+        findsOneWidget,
+      );
+      expect(repository.createdInputs, hasLength(1));
+      final input = repository.createdInputs.single;
+      expect(input.mode, AstrologyMode.vedic);
+      expect(input.message, _vedicSunQuestionVi);
+      expect(input.quote, isNotNull);
+      expect(input.quote, contains('Mặt Trời'));
+      expect(input.quote, contains('Simha'));
+      expect(input.quote, contains('9'));
+      expect(input.quote, contains('Nakshatra'));
+      expect(input.quote, contains('Magha'));
+      expect(input.quote, contains('Pada 2'));
+      expect(input.quote, isNot(contains('?')));
+      expect(input.quote!.length, lessThanOrEqualTo(500));
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expect(repository.createdInputs, hasLength(1));
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('house detail opens the real draft and submits once', (
+      tester,
+    ) async {
+      await sl.reset();
+      _registerNotificationBadgeCubit();
+      _registerConversationListBloc();
+      final repository = _EmptyConversationRepository(acceptCreates: true);
+      _registerConversationDetailBloc(repository: repository);
+      sl.registerFactory<LifeMapBasicInfoCubit>(
+        () => LifeMapBasicInfoCubit(FakeLifeMapBasicInfoRepository()),
+      );
+      addTearDown(sl.reset);
+      final authBloc = _TestAuthBloc();
+      final router = buildAppRouter(authBloc);
+      addTearDown(authBloc.close);
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        _routerHarness(router, authBloc, locale: const Locale('vi')),
+      );
+      authBloc.setState(
+        const AuthState.authenticated(
+          _user,
+          paymentState: _readyConversationEntitlement,
+        ),
+      );
+      await tester.pumpAndSettle();
+      unawaited(router.push(Routes.lifeMapHouseDetail));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, Routes.lifeMapHouseDetail);
+      expect(find.byKey(ChartKey.houseDetail), findsNothing);
+      expect(tester.takeException(), isNull);
+      router.pop();
+      await tester.pumpAndSettle();
+      unawaited(
+        router.push(Routes.lifeMapHouseDetail, extra: _westernHouseDetail),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(ChartKey.houseDetail), findsOneWidget);
+      await tester.ensureVisible(find.byKey(ChartKey.houseAskPriest));
+      await tester.tap(find.byKey(ChartKey.houseAskPriest));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, Routes.conversationDraft);
+      expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
+      final detailState = tester
+          .element(find.byKey(ConversationDetailKey.screen))
+          .read<ConversationDetailBloc>()
+          .state;
+      expect(detailState.isDraft, isFalse);
+      expect(detailState.conversationId, 'life-map-conversation');
+      expect(
+        find.byKey(ConversationDetailKey.messageRow('life-map-question')),
+        findsOneWidget,
+      );
+      expect(repository.createdInputs, hasLength(1));
+      final input = repository.createdInputs.single;
+      expect(input.mode, AstrologyMode.western);
+      expect(
+        input.message,
+        'Nhà 8 ở cung Ma Kết có các hành tinh Sao Kim, Nút Bắc, '
+        'Sao Diêm Vương đang làm nổi bật điều gì ở bản đồ sao của tôi?',
+      );
+      expect(input.quote, isNotNull);
+      expect(input.quote, contains('Nhà 8'));
+      expect(input.quote, contains('Ma Kết'));
+      expect(input.quote, contains('Sao Kim, Nút Bắc, Sao Diêm Vương'));
+      expect(input.quote, isNot(contains('?')));
+      expect(input.quote!.length, lessThanOrEqualTo(500));
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expect(repository.createdInputs, hasLength(1));
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets(
+      'Western node waits for entitlement and submits once after readiness',
+      (tester) async {
+        await sl.reset();
+        _registerNotificationBadgeCubit();
+        _registerConversationListBloc();
+        final repository = _EmptyConversationRepository(acceptCreates: true);
+        _registerConversationDetailBloc(repository: repository);
+        sl.registerFactory<LifeMapBasicInfoCubit>(
+          () => LifeMapBasicInfoCubit(FakeLifeMapBasicInfoRepository()),
+        );
+        addTearDown(sl.reset);
+        final authBloc = _TestAuthBloc();
+        final router = buildAppRouter(authBloc);
+        addTearDown(authBloc.close);
+        addTearDown(router.dispose);
+        await tester.pumpWidget(_routerHarness(router, authBloc));
+        authBloc.setState(
+          const AuthState.authenticated(_user, isRefreshingEntitlement: true),
+        );
+        await tester.pumpAndSettle();
+        unawaited(
+          router.push(
+            Routes.lifeMapPlanetDetail,
+            extra: const LifeMapPlanetDetail(
+              mode: AstrologyMode.western,
+              house: 2,
+              planet: WesternPartnerChartPlanet(
+                planet: AstrologyPlanet.rahu,
+                sign: ZodiacSign.leo,
+                degree: '3°',
+                lunarMansion: 'Al-Zubana',
+                mansionQuarter: 3,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.byKey(ChartKey.planetAskPriest));
+        await tester.tap(find.byKey(ChartKey.planetAskPriest));
+        await tester.pumpAndSettle();
+        expect(router.state.uri.path, Routes.conversationDraft);
+        expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
+        expect(repository.createdInputs, isEmpty);
+        final draftState = tester
+            .element(find.byKey(ConversationDetailKey.screen))
+            .read<ConversationDetailBloc>()
+            .state;
+        expect(draftState.isDraft, isTrue);
+        const question =
+            'How is North Node in Leo in House 2, at Lunar mansion '
+            'Al-Zubana, Quarter 3, influencing my birth chart?';
+        expect(
+          tester
+              .widget<TextField>(
+                find.byKey(ConversationComposeKey.questionField),
+              )
+              .controller
+              ?.text,
+          question,
+        );
+
+        await tester.pump();
+        expect(repository.createdInputs, isEmpty);
+        authBloc.setState(
+          const AuthState.authenticated(
+            _user,
+            paymentState: _readyConversationEntitlement,
+          ),
+        );
+        await tester.pump();
+        await tester.pumpAndSettle();
+        expect(repository.createdInputs, hasLength(1));
+        final input = repository.createdInputs.single;
+        expect(input.mode, AstrologyMode.western);
+        expect(input.message, question);
+        expect(input.quote, contains('North Node'));
+        expect(input.quote, contains('Leo'));
+        expect(input.quote, contains('House 2'));
+        expect(input.quote, contains('Lunar mansion Al-Zubana'));
+        expect(input.quote, contains('Quarter 3'));
+        expect(input.quote, isNot(contains('Nakshatra')));
+        expect(input.quote, isNot(contains('Rahu')));
+        expect(input.quote!.length, lessThanOrEqualTo(500));
+        final detailState = tester
+            .element(find.byKey(ConversationDetailKey.screen))
+            .read<ConversationDetailBloc>()
+            .state;
+        expect(detailState.isDraft, isFalse);
+        expect(detailState.conversationId, 'life-map-conversation');
+        expect(
+          find.byKey(ConversationDetailKey.messageRow('life-map-question')),
+          findsOneWidget,
+        );
+        expect(
+          tester
+              .widget<TextField>(
+                find.byKey(ConversationComposeKey.questionField),
+              )
+              .controller
+              ?.text,
+          isEmpty,
+        );
+
+        authBloc.setState(
+          const AuthState.authenticated(
+            _user,
+            paymentState: _readyConversationEntitlement,
+            isRefreshingEntitlement: true,
+          ),
+        );
+        await tester.pumpAndSettle();
+        authBloc.setState(
+          const AuthState.authenticated(
+            _user,
+            paymentState: _readyConversationEntitlement,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(repository.createdInputs, hasLength(1));
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+
+    testWidgets(
+      'draft keeps automatic submission through an intermediate entitlement refresh',
+      (tester) async {
+        await sl.reset();
+        _registerNotificationBadgeCubit();
+        _registerConversationListBloc();
+        final repository = _EmptyConversationRepository(acceptCreates: true);
+        _registerConversationDetailBloc(repository: repository);
+        sl.registerFactory<LifeMapBasicInfoCubit>(
+          () => LifeMapBasicInfoCubit(FakeLifeMapBasicInfoRepository()),
+        );
+        addTearDown(sl.reset);
+        final authBloc = _TestAuthBloc();
+        final router = buildAppRouter(authBloc);
+        addTearDown(authBloc.close);
+        addTearDown(router.dispose);
+        await tester.pumpWidget(
+          _routerHarness(router, authBloc, locale: const Locale('vi')),
+        );
+        authBloc.setState(const AuthState.authenticated(_user));
+        await tester.pumpAndSettle();
+        unawaited(
+          router.push(Routes.lifeMapPlanetDetail, extra: _vedicSunDetail),
+        );
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.byKey(ChartKey.planetAskPriest));
+        await tester.tap(find.byKey(ChartKey.planetAskPriest));
+        await tester.pumpAndSettle();
+        final beforeContext = tester.element(
+          find.byKey(ConversationDetailKey.screen),
+        );
+        final before = GoRouterState.of(beforeContext);
+        expect(GoRouter.of(beforeContext), same(router));
+        expect(before.uri.path, Routes.conversationDraft);
+        expect(before.extra, isA<ConversationDraftArgs>());
+        final args = before.extra! as ConversationDraftArgs;
+        expect(args.submitImmediately, isTrue);
+        expect(args.question, _vedicSunQuestionVi);
+        expect(repository.createdInputs, isEmpty);
+
+        authBloc.setState(
+          const AuthState.authenticated(
+            _user,
+            paymentState: _readyConversationEntitlement,
+            isRefreshingEntitlement: true,
+          ),
+        );
+        await tester.pump();
+        await tester.pumpAndSettle();
+        expect(repository.createdInputs, isEmpty);
+        authBloc.setState(
+          const AuthState.authenticated(
+            _user,
+            paymentState: _readyConversationEntitlement,
+          ),
+        );
+        await tester.pump();
+        await tester.pumpAndSettle();
+        expect(router.state.uri.path, Routes.conversationDraft);
+        expect(repository.createdInputs, hasLength(1));
+        final input = repository.createdInputs.single;
+        expect(input.message, _vedicSunQuestionVi);
+        expect(input.mode, AstrologyMode.vedic);
+        expect(input.quote, args.quote);
+        expect(input.quote, isNotNull);
+        final detailState = tester
+            .element(find.byKey(ConversationDetailKey.screen))
+            .read<ConversationDetailBloc>()
+            .state;
+        expect(detailState.isDraft, isFalse);
+        expect(detailState.conversationId, 'life-map-conversation');
+        expect(
+          find.byKey(ConversationDetailKey.messageRow('life-map-question')),
+          findsOneWidget,
+        );
+        await tester.pump(const Duration(seconds: 4));
+        await tester.pumpAndSettle();
+        expect(repository.createdInputs, hasLength(1));
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+  });
+}
+
+const _readyConversationEntitlement = PaymentStateSnapshotEntity(
+  entitlement: PaymentEntitlementEntity(plan: PaymentPlan.free),
+  conversationQuota: ConversationQuotaEntity(remaining: 3, limit: 3),
+);
+
+const _vedicSunDetail = LifeMapPlanetDetail(
+  mode: AstrologyMode.vedic,
+  house: 9,
+  planet: VedicPartnerChartPlanet(
+    planet: AstrologyPlanet.sun,
+    sign: ZodiacSign.leo,
+    degree: '12°10′',
+    nakshatra: 'Magha',
+    pada: 2,
+  ),
+);
+
+const _vedicSunQuestionVi =
+    'Mặt Trời ở cung Simha nằm trong Nhà 9 và đang ở Nakshatra Magha, '
+    'Pada 2 đang tác động gì ở bản đồ sao của tôi?';
+
+const _westernHouseDetail = LifeMapHouseDetail(
+  mode: AstrologyMode.western,
+  number: 8,
+  sign: ZodiacSign.capricorn,
+  planets: [
+    WesternPartnerChartPlanet(planet: AstrologyPlanet.venus),
+    WesternPartnerChartPlanet(planet: AstrologyPlanet.rahu),
+    WesternPartnerChartPlanet(planet: AstrologyPlanet.pluto),
+  ],
+);
+
 ShellRoute _shellContaining(GoRouter router, String path) =>
     router.configuration.routes.whereType<ShellRoute>().singleWhere(
       (shell) =>
@@ -998,20 +1305,23 @@ const _legacyAskPriestPath = '/ask-the-priest';
 const _rectificationQaPath = '/rectification/qa/session-1';
 const _rectificationSwapPath = Routes.rectificationSwap;
 
-Widget _routerHarness(GoRouter router, AuthBloc authBloc) =>
-    BlocProvider<AuthBloc>.value(
-      value: authBloc,
-      child: ScreenUtilPlusInit(
-        designSize: const Size(390, 844),
-        builder: (context, _) => MaterialApp.router(
-          theme: AppTheme.western,
-          locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          routerConfig: router,
-        ),
-      ),
-    );
+Widget _routerHarness(
+  GoRouter router,
+  AuthBloc authBloc, {
+  Locale locale = const Locale('en'),
+}) => BlocProvider<AuthBloc>.value(
+  value: authBloc,
+  child: ScreenUtilPlusInit(
+    designSize: const Size(390, 844),
+    builder: (context, _) => MaterialApp.router(
+      theme: AppTheme.western,
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      routerConfig: router,
+    ),
+  ),
+);
 
 Future<BuildContext> _buildContext(WidgetTester tester) async {
   late BuildContext buildContext;
@@ -1154,6 +1464,9 @@ void _registerConversationDetailBloc({IConversationRepository? repository}) {
 final class _EmptyConversationRepository
     with ConversationRepositoryTestStubs
     implements IConversationRepository {
+  _EmptyConversationRepository({this.acceptCreates = false});
+
+  final bool acceptCreates;
   final createdInputs = <CreateConversationInput>[];
 
   @override
@@ -1169,7 +1482,16 @@ final class _EmptyConversationRepository
   @override
   Future<SendMessageResult> createConversation(CreateConversationInput input) {
     createdInputs.add(input);
-    throw UnimplementedError();
+    if (!acceptCreates) throw UnimplementedError();
+    return Future.value(
+      const SendMessageResult(
+        conversationId: 'life-map-conversation',
+        userMessageId: 'life-map-question',
+        assistantMessageId: 'life-map-answer',
+        generationStatus: ConversationGenerationStatus.completed,
+        latestEventSequence: 1,
+      ),
+    );
   }
 
   @override
@@ -1180,13 +1502,39 @@ final class _EmptyConversationRepository
   }) async => ConversationDetail(
     id: conversationId,
     title: 'Morning guidance',
-    settings: const ConversationSettings(
-      mode: AstrologyMode.western,
+    settings: ConversationSettings(
+      mode: acceptCreates && createdInputs.isNotEmpty
+          ? createdInputs.single.mode
+          : AstrologyMode.western,
       personaId: ConversationPersona.digitalSoulmate,
       language: ConversationLanguage.en,
     ),
-    messages: const ConversationMessagePage(
-      messages: [],
+    messages: ConversationMessagePage(
+      messages: acceptCreates && createdInputs.isNotEmpty
+          ? [
+              ConversationMessage(
+                id: 'life-map-question',
+                role: ConversationMessageRole.user,
+                content: createdInputs.single.message,
+                quote: createdInputs.single.quote,
+                clientMessageId: createdInputs.single.clientMessageId,
+                status: ConversationMessageStatus.completed,
+                isComplete: true,
+                createdAt: DateTime.utc(2026, 9, 16),
+                latestEventSequence: 0,
+              ),
+              ConversationMessage(
+                id: 'life-map-answer',
+                role: ConversationMessageRole.assistant,
+                content: 'Your chart question has been received.',
+                replyToMessageId: 'life-map-question',
+                status: ConversationMessageStatus.completed,
+                isComplete: true,
+                createdAt: DateTime.utc(2026, 9, 16),
+                latestEventSequence: 1,
+              ),
+            ]
+          : [],
       startCursor: null,
       endCursor: null,
       hasNextPage: false,

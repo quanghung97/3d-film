@@ -1242,6 +1242,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String houseDetailAskPriestQuestion(
+    String house,
+    String sign,
+    String occupancy,
+    String planets,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(occupancy, {
+      'populated': 'with the planets $planets',
+      'empty': 'with no resident planets',
+      'other': 'with planetary data unavailable',
+    });
+    return 'What is $house in $sign, $_temp0, highlighting in my birth chart?';
+  }
+
+  @override
   String get houseDetailPlanetsEmpty => 'There are no planets in this house.';
 
   @override
@@ -1392,6 +1407,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planetDetailStatus => 'Status';
+
+  @override
+  String planetDetailAskPriestQuestion(
+    String planet,
+    String sign,
+    String house,
+    String mansion,
+    String quarter,
+  ) {
+    return 'How is $planet in $sign in $house, at $mansion, $quarter, influencing my birth chart?';
+  }
 
   @override
   String planetDetailAskPriestDescription(String planet) {

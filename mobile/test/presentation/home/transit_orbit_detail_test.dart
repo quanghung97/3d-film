@@ -795,6 +795,8 @@ void main() {
     expect(CupertinoTheme.of(reading).selectionHandleColor, yellow);
   });
 
+  nodeDetailMotionTests();
+
   group('opening from the orbit', () {
     for (final section in [mars, moon]) {
       testWidgets('opens ${section.id} by tapping the item and dismisses it', (
@@ -929,6 +931,114 @@ void main() {
   });
 }
 
+void nodeDetailMotionTests() {
+  for (final planet in [AstrologyPlanet.rahu, AstrologyPlanet.ketu]) {
+    testWidgets(
+      '${planet.name} preserves its own artwork when opening detail',
+      (tester) async {
+        final event = TransitEvent(
+          id: '${planet.name}-motion',
+          planet: planet,
+          type: TransitEventType.signChange,
+          sign: ZodiacSign.leo,
+          nakshatra: 'Magha',
+          occursAt: DateTime(2026, 10, 17),
+          title: 'A controlled node transit',
+        );
+        await _pumpOrbit(tester, [event], initialIndex: 0);
+        final sourceAsset = _assetName(
+          tester,
+          HomeKey.transitOrbitPlanet(planet.name),
+        );
+        expect(
+          sourceAsset,
+          'assets/images/transit_orbit/planet_${planet.name}.webp',
+        );
+        await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(event.id)));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+        final transformKey = HomeKey.transitOrbitDetailPlanetTransform(
+          planet.name,
+        );
+        if (planet == AstrologyPlanet.rahu) {
+          expect(find.byKey(transformKey), findsOneWidget);
+          final midway = tester.widget<Transform>(find.byKey(transformKey));
+          expect(midway.transform.entry(0, 0), greaterThan(-1));
+          expect(midway.transform.entry(0, 0), lessThan(1));
+        } else {
+          expect(find.byKey(transformKey), findsNothing);
+          expect(
+            _assetName(tester, HomeKey.transitOrbitDetailPlanet(planet.name)),
+            sourceAsset,
+          );
+        }
+        await tester.pumpAndSettle();
+        if (planet == AstrologyPlanet.rahu) {
+          final settled = tester.widget<Transform>(find.byKey(transformKey));
+          expect(settled.transform.entry(0, 0), closeTo(-1, 0.001));
+          expect(settled.transform.entry(1, 1), closeTo(1, 0.001));
+        }
+        expect(
+          _assetName(tester, HomeKey.transitOrbitDetailPlanet(planet.name)),
+          sourceAsset,
+        );
+        final rect = tester.getRect(
+          find.byKey(HomeKey.transitOrbitDetailPlanet(planet.name)),
+        );
+        final scale = 1.r;
+        final topInset = MediaQuery.paddingOf(
+          tester.element(find.byKey(HomeKey.transitOrbitDetail)),
+        ).top;
+        if (planet == AstrologyPlanet.rahu) {
+          expect(rect.left, closeTo(134 * scale, 0.1));
+          expect(rect.top, closeTo(topInset - 168 * scale, 0.1));
+          expect(rect.size, Size(330 * scale, 330 * scale));
+        } else {
+          expect(rect.left, closeTo(136.74 * scale, 0.1));
+          expect(rect.top, closeTo(topInset - 161.44 * scale, 0.1));
+          expect(rect.size.width, closeTo(320.97 * scale, 0.1));
+          expect(rect.size.height, closeTo(326.44 * scale, 0.1));
+        }
+        await tester.tap(find.byKey(HomeKey.transitOrbitDetailBack));
+        await tester.pumpAndSettle();
+        expect(
+          _assetName(tester, HomeKey.transitOrbitPlanet(planet.name)),
+          sourceAsset,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  testWidgets('reduced motion keeps the mirrored dragon stable in flight', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final event = TransitEvent(
+      id: 'rahu-reduced-motion',
+      planet: AstrologyPlanet.rahu,
+      type: TransitEventType.signChange,
+      sign: ZodiacSign.leo,
+      nakshatra: 'Magha',
+      occursAt: DateTime(2026, 10, 17),
+      title: 'A controlled node transit',
+    );
+    await _pumpOrbit(tester, [event], initialIndex: 0);
+    await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(event.id)));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    final transform = tester.widget<Transform>(
+      find.byKey(HomeKey.transitOrbitDetailPlanetTransform('rahu')),
+    );
+    expect(transform.transform.entry(0, 0), closeTo(-1, 0.001));
+    expect(transform.transform.entry(1, 1), closeTo(1, 0.001));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+}
+
 void _expectBetween(Offset mid, Offset from, Offset to) {
   bool strictlyBetween(double v, double a, double b) =>
       a == b ? v == a : v > (a < b ? a : b) && v < (a < b ? b : a);
@@ -973,6 +1083,7 @@ Widget _app({required Widget home, Locale locale = const Locale('en')}) =>
     );
 
 void _phone(WidgetTester tester) {
+  if (tester.binding is LiveTestWidgetsFlutterBinding) return;
   tester.view
     ..physicalSize = const Size(390 * 3, 844 * 3)
     ..devicePixelRatio = 3;

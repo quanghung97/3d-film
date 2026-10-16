@@ -60,6 +60,8 @@ import 'package:lifelight_markdown/lifelight_markdown.dart';
 
 import '../test/presentation/nav_chart/widgets/life_aspects/chart_life_aspect_content_test.dart'
     as life_map;
+import '../test/presentation/home/transit_orbit_detail_test.dart'
+    show nodeDetailMotionTests;
 import '../test/support/test_auth_bloc.dart';
 import '../test/support/conversation_repository_test_stubs.dart';
 import '../test/support/fake_rectification_repository.dart';
@@ -73,6 +75,7 @@ import '../test/core/analytics/fake_analytics_service.dart';
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   life_map.main();
+  nodeDetailMotionTests();
 
   testWidgets('selects each Home tab through the PageView', (tester) async {
     await tester.pumpWidget(_harness());

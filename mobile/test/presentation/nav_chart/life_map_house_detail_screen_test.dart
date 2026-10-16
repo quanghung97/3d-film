@@ -192,13 +192,13 @@ void main() {
   });
 
   testWidgets(
-    'Priest illustration card is fully tappable and returns to Home Ask',
+    'Priest illustration card opens an immediately submitted house question',
     (tester) async {
       final semantics = tester.ensureSemantics();
-      var draftOpened = false;
+      ConversationDraftArgs? draft;
       final router = await pumpHouseDetail(
         tester,
-        onDraft: (_) => draftOpened = true,
+        onDraft: (value) => draft = value,
       );
       expect(_text(tester, ChartKey.housePriestDescription), contains('Nhà 8'));
       expect(find.byKey(ChartKey.housePriestArt), findsNothing);
@@ -214,12 +214,52 @@ void main() {
       );
       await tester.tapAt(tester.getBottomLeft(action) + const Offset(8, -8));
       await tester.pumpAndSettle();
-      expect(router.state.uri.path, Routes.conversationList);
-      expect(draftOpened, isFalse);
-      expect(find.byKey(ChartKey.houseDetail), findsNothing);
+      expect(router.state.uri.path, Routes.conversationDraft);
+      expect(draft!.submitImmediately, isTrue);
+      expect(draft!.mode, AstrologyMode.western);
+      expect(draft!.transit, isNull);
+      expect(
+        draft!.question,
+        'Nhà 8 ở cung Ma Kết có các hành tinh Sao Kim, Nút Bắc, Sao Diêm Vương '
+        'đang làm nổi bật điều gì ở bản đồ sao của tôi?',
+      );
+      expect(draft!.quote, contains('Nhà 8'));
+      expect(draft!.quote, contains('Ma Kết'));
+      expect(draft!.quote, contains('Nút Bắc'));
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.byKey(ChartKey.houseDetail), findsOneWidget);
       semantics.dispose();
     },
   );
+
+  for (final (planets, occupants) in [
+    (<PartnerChartPlanet>[], 'không có hành tinh cư ngụ'),
+    (null, 'chưa có dữ liệu hành tinh'),
+  ]) {
+    testWidgets('Priest question distinguishes $occupants', (tester) async {
+      ConversationDraftArgs? draft;
+      await pumpHouseDetail(
+        tester,
+        detail: LifeMapHouseDetail(
+          mode: AstrologyMode.western,
+          number: 8,
+          sign: ZodiacSign.capricorn,
+          planets: planets,
+        ),
+        onDraft: (value) => draft = value,
+      );
+      await tester.ensureVisible(find.byKey(ChartKey.houseAskPriest));
+      await tester.tap(find.byKey(ChartKey.houseAskPriest));
+      await tester.pumpAndSettle();
+      expect(
+        draft!.question,
+        'Nhà 8 ở cung Ma Kết $occupants đang làm nổi bật điều gì '
+        'ở bản đồ sao của tôi?',
+      );
+      expect(draft!.question, isNot(contains('null')));
+    });
+  }
 
   testWidgets('centers a single occupant in its entire section', (
     tester,

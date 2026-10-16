@@ -238,9 +238,12 @@ void main() {
       await tester.ensureVisible(find.byKey(ChartKey.houseAskPriest));
       await tester.tap(find.byKey(ChartKey.houseAskPriest));
       await tester.pumpAndSettle();
-      expect(router.state.uri.path, Routes.conversationList);
-      expect(find.byKey(ChartKey.houseDetail), findsNothing);
-      expect(readers.last.isClosed, isTrue);
+      expect(router.state.uri.path, Routes.conversationDraft);
+      expect(draft!.submitImmediately, isTrue);
+      expect(draft!.mode, AstrologyMode.western);
+      expect(draft!.question, contains('Nhà 1'));
+      expect(draft!.question, contains('Ma Kết'));
+      expect(readers.last.isClosed, isFalse);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       router.dispose();
@@ -288,12 +291,20 @@ void main() {
       );
       addTearDown(auth.close);
       final opened = <Object?>[];
+      ConversationDraftArgs? draft;
       final router = GoRouter(
         initialLocation: Routes.lifeMap,
         routes: [
           GoRoute(
             path: Routes.conversationList,
             builder: (_, _) => const Scaffold(),
+          ),
+          GoRoute(
+            path: Routes.conversationDraft,
+            builder: (_, state) {
+              draft = state.extra! as ConversationDraftArgs;
+              return const Scaffold();
+            },
           ),
           GoRoute(
             path: Routes.lifeMapPlanetDetail,
@@ -400,8 +411,11 @@ void main() {
       await tester.ensureVisible(find.byKey(ChartKey.planetAskPriest));
       await tester.tap(find.byKey(ChartKey.planetAskPriest));
       await tester.pumpAndSettle();
-      expect(router.state.uri.path, Routes.conversationList);
-      expect(find.byKey(ChartKey.planetDetail), findsNothing);
+      expect(router.state.uri.path, Routes.conversationDraft);
+      expect(draft!.submitImmediately, isTrue);
+      expect(draft!.mode, AstrologyMode.vedic);
+      expect(draft!.question, contains('Mặt Trăng'));
+      expect(draft!.question, contains('Nhà 4'));
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     },

@@ -54,6 +54,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
     text: widget.initialMessage,
   );
   AppFailure? _lastToastedError;
+  // Router refreshes can rebuild this route without its original extras.
+  late final _autoSubmitInitialMessage = widget.autoSubmitInitialMessage;
   var _autoSubmitScheduled = false;
   var _autoSubmitCompleted = false;
 
@@ -293,7 +295,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
     final bloc = context.read<ConversationDetailBloc>();
     final state = bloc.state;
     final auth = context.read<AuthBloc>().state;
-    if (!widget.autoSubmitInitialMessage ||
+    if (!_autoSubmitInitialMessage ||
         _autoSubmitScheduled ||
         _autoSubmitCompleted ||
         !state.isDraft ||

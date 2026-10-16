@@ -1621,6 +1621,17 @@ abstract class AppLocalizations {
   /// **'{house, select, 1 {Identity · Appearance · Life Path} 2 {Values · Resources · Security} 3 {Communication · Learning · Connections} 4 {Roots · Home · Belonging} 5 {Creativity · Romance · Joy} 6 {Routines · Work · Wellbeing} 7 {Partnerships · Cooperation · Commitment} 8 {Transformation · Intimacy · Shared resources} 9 {Beliefs · Exploration · Higher learning} 10 {Direction · Career · Responsibility} 11 {Friendships · Community · Aspirations} 12 {Inner life · Solitude · Letting go} other {Your personal birth chart}}'**
   String houseDetailKeywords(String house);
 
+  /// Immediately sent question about the selected house's actual placements. Distinguishes an empty house from unavailable occupant data.
+  ///
+  /// In en, this message translates to:
+  /// **'What is {house} in {sign}, {occupancy, select, populated {with the planets {planets}} empty {with no resident planets} other {with planetary data unavailable}}, highlighting in my birth chart?'**
+  String houseDetailAskPriestQuestion(
+    String house,
+    String sign,
+    String occupancy,
+    String planets,
+  );
+
   /// No description provided for @houseDetailPlanetsEmpty.
   ///
   /// In en, this message translates to:
@@ -1734,6 +1745,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Status'**
   String get planetDetailStatus;
+
+  /// Immediately sent question about the selected planet's actual sign, house and system-specific mansion/quarter. Mansion and quarter include their localized labels.
+  ///
+  /// In en, this message translates to:
+  /// **'How is {planet} in {sign} in {house}, at {mansion}, {quarter}, influencing my birth chart?'**
+  String planetDetailAskPriestQuestion(
+    String planet,
+    String sign,
+    String house,
+    String mansion,
+    String quarter,
+  );
 
   /// Consultation card for the selected Life Map planet; planet is its localized name.
   ///

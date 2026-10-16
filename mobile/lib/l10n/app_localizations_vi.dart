@@ -1201,6 +1201,21 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String houseDetailAskPriestQuestion(
+    String house,
+    String sign,
+    String occupancy,
+    String planets,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(occupancy, {
+      'populated': 'có các hành tinh $planets',
+      'empty': 'không có hành tinh cư ngụ',
+      'other': 'chưa có dữ liệu hành tinh',
+    });
+    return '$house ở cung $sign $_temp0 đang làm nổi bật điều gì ở bản đồ sao của tôi?';
+  }
+
+  @override
   String get houseDetailPlanetsEmpty => 'Không có hành tinh trong nhà này.';
 
   @override
@@ -1351,6 +1366,17 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get planetDetailStatus => 'Trạng thái';
+
+  @override
+  String planetDetailAskPriestQuestion(
+    String planet,
+    String sign,
+    String house,
+    String mansion,
+    String quarter,
+  ) {
+    return '$planet ở cung $sign nằm trong $house và đang ở $mansion, $quarter đang tác động gì ở bản đồ sao của tôi?';
+  }
 
   @override
   String planetDetailAskPriestDescription(String planet) {

@@ -13,6 +13,7 @@ import 'package:lifelight/presentation/nav_chart/cubit/life_map_basic_info_cubit
 import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
 import 'package:lifelight/presentation/nav_chart/widgets/life_map/life_map_basic_info_context.dart';
 import 'package:lifelight/presentation/nav_chart/widgets/life_map/life_map_house_detail_content.dart';
+import 'package:lifelight/presentation/nav_chart/widgets/life_map/life_map_priest_question.dart';
 import 'package:lifelight/presentation/nav_chart/widgets/life_map/widgets/life_map_basic_info_description.dart';
 import 'package:lifelight/presentation/nav_chart/widgets/life_map/widgets/life_map_house_detail_cards.dart';
 import 'package:lifelight/presentation/nav_chart/widgets/life_map/widgets/life_map_house_detail_header.dart';
@@ -127,10 +128,13 @@ class _LifeMapHouseDetailScreenState extends State<LifeMapHouseDetailScreen> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                //* Priest consultation Section: Open Home Ask.
+                //* Priest consultation Section: Send the selected house question.
                 LifeMapHousePriestCard(
                   house: detail.title(l10n),
-                  onTap: () => context.go(Routes.conversationList),
+                  onTap: () => context.push<void>(
+                    Routes.conversationDraft,
+                    extra: detail.priestQuestion(l10n),
+                  ),
                 ),
               ],
             ),

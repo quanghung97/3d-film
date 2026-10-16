@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+import 'dart:ui' as ui;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -68,6 +70,22 @@ const _westernRoles = [
 ];
 
 void main() {
+  testWidgets('node artwork uses the replacement Figma square exports', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      for (final planet in [AstrologyPlanet.rahu, AstrologyPlanet.ketu]) {
+        final data = await rootBundle.load(planet.orbitArt!.image.path);
+        final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+        final frame = await codec.getNextFrame();
+        expect(frame.image.width, 660, reason: planet.name);
+        expect(frame.image.height, 660, reason: planet.name);
+        frame.image.dispose();
+        codec.dispose();
+      }
+    });
+  });
+
   testWidgets('centers the planet above keyword pills and unframed API prose', (
     tester,
   ) async {
@@ -343,14 +361,14 @@ void main() {
     expect(repository.planetCalls, hasLength(2));
   });
 
-  testWidgets('Priest card is last, fully tappable and opens Home Ask', (
+  testWidgets('Priest card sends the selected planet question immediately', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
-    var draftOpened = false;
+    ConversationDraftArgs? draft;
     final router = await pumpPlanetDetail(
       tester,
-      onDraft: (_) => draftOpened = true,
+      onDraft: (value) => draft = value,
     );
 
     expect(
@@ -382,10 +400,68 @@ void main() {
     );
     await tester.tapAt(tester.getBottomLeft(action) + const Offset(8, -8));
     await tester.pumpAndSettle();
-    expect(router.state.uri.path, Routes.conversationList);
-    expect(draftOpened, isFalse);
-    expect(find.byKey(ChartKey.planetDetail), findsNothing);
+    expect(router.state.uri.path, Routes.conversationDraft);
+    expect(draft!.submitImmediately, isTrue);
+    expect(draft!.mode, AstrologyMode.vedic);
+    expect(draft!.transit, isNull);
+    expect(
+      draft!.question,
+      'Mặt Trời ở cung Simha nằm trong Nhà 9 và đang ở Nakshatra Magha, '
+      'Pada 2 đang tác động gì ở bản đồ sao của tôi?',
+    );
+    expect(draft!.quote, contains('Magha'));
+    expect(draft!.quote, contains('Nhà 9'));
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.byKey(ChartKey.planetDetail), findsOneWidget);
     semantics.dispose();
+  });
+
+  testWidgets('Western Priest question keeps lunar mansion and quarter', (
+    tester,
+  ) async {
+    ConversationDraftArgs? draft;
+    await pumpPlanetDetail(
+      tester,
+      detail: westernRahuFixture,
+      locale: const Locale('en'),
+      onDraft: (value) => draft = value,
+    );
+    await tester.ensureVisible(find.byKey(ChartKey.planetAskPriest));
+    await tester.tap(find.byKey(ChartKey.planetAskPriest));
+    await tester.pumpAndSettle();
+    expect(draft!.submitImmediately, isTrue);
+    expect(draft!.mode, AstrologyMode.western);
+    expect(
+      draft!.question,
+      'How is North Node in Leo in House 2, at Lunar mansion Al-Zubana, '
+      'Quarter 3, influencing my birth chart?',
+    );
+    expect(draft!.question, isNot(contains('Nakshatra')));
+    expect(draft!.quote, contains('Al-Zubana'));
+  });
+
+  testWidgets('missing planetary facts stay unavailable in the question', (
+    tester,
+  ) async {
+    ConversationDraftArgs? draft;
+    await pumpPlanetDetail(
+      tester,
+      detail: const LifeMapPlanetDetail(
+        mode: AstrologyMode.vedic,
+        planet: VedicPartnerChartPlanet(planet: AstrologyPlanet.moon),
+      ),
+      onDraft: (value) => draft = value,
+    );
+    await tester.ensureVisible(find.byKey(ChartKey.planetAskPriest));
+    await tester.tap(find.byKey(ChartKey.planetAskPriest));
+    await tester.pumpAndSettle();
+    expect(
+      draft!.question,
+      'Mặt Trăng ở cung — nằm trong Nhà — và đang ở Nakshatra —, '
+      'Pada — đang tác động gì ở bản đồ sao của tôi?',
+    );
+    expect(draft!.question, isNot(contains('null')));
   });
 
   testWidgets('back returns to Life Map when opened without history', (

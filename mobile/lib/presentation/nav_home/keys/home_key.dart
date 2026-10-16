@@ -216,6 +216,9 @@ abstract final class HomeKey {
   static ValueKey<String> transitOrbitDetailPlanet(String planet) =>
       ValueKey<String>('home.transitOrbitDetailPlanet.$planet');
 
+  static ValueKey<String> transitOrbitDetailPlanetTransform(String planet) =>
+      ValueKey<String>('home.transitOrbitDetailPlanetTransform.$planet');
+
   /// The detail's date chip, and its month and day lines.
   static const transitOrbitDetailDate = ValueKey<String>(
     'home.transitOrbitDetailDate',

@@ -17,6 +17,7 @@ import 'package:lifelight/presentation/nav_chart/life_map_planet_detail/widgets/
 import 'package:lifelight/presentation/nav_chart/life_map_planet_detail/widgets/life_map_planet_detail_cards.dart';
 import 'package:lifelight/presentation/nav_chart/life_map_planet_detail/widgets/life_map_planet_detail_header.dart';
 import 'package:lifelight/presentation/nav_chart/widgets/life_map/life_map_basic_info_context.dart';
+import 'package:lifelight/presentation/nav_chart/widgets/life_map/life_map_priest_question.dart';
 import 'package:lifelight/presentation/nav_chart/widgets/life_map/widgets/life_map_basic_info_description.dart';
 import 'package:lifelight/presentation/nav_chart/widgets/life_map/widgets/life_map_theme_decoration.dart';
 
@@ -117,10 +118,13 @@ class _LifeMapPlanetDetailScreenState extends State<LifeMapPlanetDetailScreen> {
                   placements: _placements(detail, l10n),
                 ),
                 const SizedBox(height: 16),
-                //* Priest consultation Section: Open Home Ask without a draft.
+                //* Priest consultation Section: Send the selected planet question.
                 LifeMapPlanetPriestCard(
                   planet: name,
-                  onTap: () => context.go(Routes.conversationList),
+                  onTap: () => context.push<void>(
+                    Routes.conversationDraft,
+                    extra: detail.priestQuestion(l10n),
+                  ),
                 ),
               ],
             ),

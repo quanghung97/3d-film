@@ -1257,6 +1257,7 @@
   "houseDetailPlanets": "Hành tinh cư ngụ",
   "houseDetailAskPriestDescription": "Đặt câu hỏi về {house} trong lá số của bạn và nhận lời giải đáp từ The Priest.",
   "houseDetailKeywords": "{house, select, 1 {Bản thân · Ngoại hình · Đường đời} 2 {Giá trị · Nguồn lực · Sự an toàn} 3 {Giao tiếp · Học hỏi · Kết nối} 4 {Cội nguồn · Mái ấm · Sự gắn bó} 5 {Sáng tạo · Tình cảm · Niềm vui} 6 {Thói quen · Công việc · Sức khỏe} 7 {Đồng hành · Hợp tác · Cam kết} 8 {Biến đổi · Gắn kết · Nguồn lực chung} 9 {Niềm tin · Khám phá · Tri thức} 10 {Định hướng · Sự nghiệp · Trách nhiệm} 11 {Tình bạn · Cộng đồng · Ước vọng} 12 {Nội tâm · Khoảng lặng · Buông bỏ} other {Lá số cá nhân của bạn}}",
+  "houseDetailAskPriestQuestion": "{house} ở cung {sign} {occupancy, select, populated {có các hành tinh {planets}} empty {không có hành tinh cư ngụ} other {chưa có dữ liệu hành tinh}} đang làm nổi bật điều gì ở bản đồ sao của tôi?",
   "houseDetailPlanetsEmpty": "Không có hành tinh trong nhà này.",
   "houseDetailPlanetsUnavailable": "Chưa có dữ liệu hành tinh trong nhà này.",
   "houseDetailUnknownHouse": "Chi tiết nhà",
@@ -1276,6 +1277,7 @@
   "planetDetailLunarMansion": "Lunar mansion",
   "planetDetailQuarter": "Quarter",
   "planetDetailStatus": "Trạng thái",
+  "planetDetailAskPriestQuestion": "{planet} ở cung {sign} nằm trong {house} và đang ở {mansion}, {quarter} đang tác động gì ở bản đồ sao của tôi?",
   "planetDetailAskPriestDescription": "Đặt câu hỏi về {planet} trong lá số của bạn và nhận lời giải đáp từ The Priest.",
   "overview": "Tổng quan",
   "@overview": {

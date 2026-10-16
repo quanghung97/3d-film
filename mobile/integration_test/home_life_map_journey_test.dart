@@ -1,4 +1,8 @@
 import 'package:integration_test/integration_test.dart';
+import '../test/app/router/app_router_test.dart'
+    show lifeMapPriestQuestionRoutingTests;
+import '../test/presentation/nav_chart/life_map_planet_detail/life_map_planet_detail_screen_test.dart'
+    as planet_detail;
 import '../test/presentation/nav_chart/life_map_house_detail_screen_test.dart'
     as house_detail;
 
@@ -28,4 +32,6 @@ void main() {
   chartTabJourneyTests();
   chart_navigation.main();
   house_detail.main();
+  planet_detail.main();
+  lifeMapPriestQuestionRoutingTests();
 }
