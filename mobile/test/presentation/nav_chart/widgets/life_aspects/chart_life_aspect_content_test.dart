@@ -15,6 +15,10 @@ import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
+import 'package:lifelight/common/scaffold/home_scaffold.dart';
+import 'package:lifelight/common/widgets/app_blur_unlock_viewport.dart';
+import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
+import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
 import 'package:lifelight/common/widgets/keys/app_dialog_bg_key.dart';
 import 'package:lifelight/common/widgets/keys/app_streaming_markdown_v2_key.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
@@ -47,6 +51,7 @@ void main() {
   lifeMapAnnualCacheJourneyTests();
   lifeAspectFreePreviewJourneyTests();
   _lifeAspectFreePreviewTests();
+  blurUnlockJourneyTests();
   testWidgets('sets the reading on the night sky in the Figma body style', (
     tester,
   ) async {
@@ -435,6 +440,18 @@ void _lifeAspectFreePreviewTests() {
       expect(filter.size.height, greaterThan(0));
       expect(filter.child!.size.width, closeTo(root.size.width, 0.001));
     }
+    final tint = tester
+        .widget<ColoredBox>(find.byKey(ChartKey.lifeAspectBlurTint))
+        .color;
+    expect(
+      tint,
+      tester
+          .element(find.byKey(ChartKey.lifeAspectContent))
+          .appColors
+          .bg
+          .scaffold
+          .withValues(alpha: .18),
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -468,12 +485,17 @@ void _lifeAspectFreePreviewTests() {
         );
         expect(tester.getRect(blurred).height, greaterThan(0));
         final cta = find.byKey(ChartKey.lifeAspectUnlockButton);
-        final ctaRect = tester.getRect(cta);
-        final blurRect = tester.getRect(blurred);
-        expect(ctaRect.top, greaterThanOrEqualTo(blurRect.top));
-        expect(ctaRect.top - blurRect.top, lessThan(120));
-        await tester.ensureVisible(cta);
-        await tester.pump();
+        await tester.dragUntilVisible(
+          blurred,
+          find.byKey(ChartKey.lifeAspectScroll),
+          const Offset(0, -250),
+        );
+        await _pumpFrames(tester);
+        expect(
+          tester.getRect(find.byKey(AppBottomNavKey.bar)).top -
+              tester.getRect(cta).bottom,
+          closeTo(24.h, .5),
+        );
         expect(cta.hitTestable(), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
@@ -490,14 +512,21 @@ void _lifeAspectFreePreviewTests() {
           textScaler: TextScaler.linear(scale),
         );
         final cta = find.byKey(ChartKey.lifeAspectUnlockButton);
+        await tester.dragUntilVisible(
+          find.byKey(ChartKey.lifeAspectBlurredContent),
+          find.byKey(ChartKey.lifeAspectScroll),
+          const Offset(0, -250),
+        );
+        await _pumpFrames(tester);
         expect(cta, findsOneWidget);
-        await tester.ensureVisible(cta);
-        await tester.pump();
         final content = tester.getRect(find.byKey(ChartKey.lifeAspectContent));
         final button = tester.getRect(cta);
         expect(button.height, greaterThanOrEqualTo(44));
-        expect(button.top, greaterThanOrEqualTo(content.top));
-        expect(button.bottom, lessThanOrEqualTo(content.bottom));
+        expect(button.top, greaterThanOrEqualTo(0));
+        expect(
+          tester.getRect(find.byKey(AppBottomNavKey.bar)).top - button.bottom,
+          closeTo(24.h, .5),
+        );
         expect(button.left, greaterThanOrEqualTo(content.left));
         expect(button.right, lessThanOrEqualTo(content.right));
         expect(cta.hitTestable(), findsOneWidget);
@@ -575,6 +604,7 @@ void _lifeAspectFreePreviewTests() {
     }
     expect(harness.bloc.state.isBusy, isTrue);
     expect(find.byKey(ChartKey.lifeAspectBlurredContent), findsOneWidget);
+    await _pumpFrames(tester);
     expect(find.byKey(ChartKey.lifeAspectUnlockButton), findsOneWidget);
     expect(find.byKey(AppStreamingMarkdownV2Key.body), findsOneWidget);
 
@@ -807,6 +837,44 @@ void lifeAspectFreePreviewJourneyTests({
   );
 }
 
+void blurUnlockJourneyTests({
+  Future<void> Function(WidgetTester tester, String state)? capture,
+}) {
+  testWidgets('unlock appears only at blur and stays 24.h above navigation', (
+    tester,
+  ) async {
+    await _pumpPreview(
+      tester,
+      content: _longPreviewMarkdown(),
+      leadingHeight: 700,
+    );
+    final unlock = find.byKey(ChartKey.lifeAspectUnlockButton);
+    final scroll = find.byKey(ChartKey.lifeAspectScroll);
+    final nav = find.byKey(AppBottomNavKey.bar);
+    await capture?.call(tester, 'chart-before-blur');
+    expect(unlock, findsNothing);
+
+    await tester.drag(scroll, const Offset(0, -900));
+    await _pumpFrames(tester);
+    expect(unlock, findsOneWidget);
+    final pinned = tester.getRect(unlock);
+    expect(tester.getRect(nav).top - pinned.bottom, closeTo(24.h, .5));
+    expect(unlock.hitTestable(), findsOneWidget);
+    await capture?.call(tester, 'chart-at-blur');
+
+    await tester.drag(scroll, const Offset(0, -300));
+    await _pumpFrames(tester);
+    expect(tester.getRect(unlock).top, closeTo(pinned.top, .5));
+    await capture?.call(tester, 'chart-deeper-blur');
+
+    await tester.drag(scroll, const Offset(0, 2200));
+    await _pumpFrames(tester);
+    expect(unlock, findsNothing);
+    await capture?.call(tester, 'chart-back-to-clear');
+    expect(tester.takeException(), isNull);
+  });
+}
+
 Future<void> _pumpFrames(WidgetTester tester, {int frames = 12}) async {
   for (var frame = 0; frame < frames; frame++) {
     await tester.pump(const Duration(milliseconds: 33));
@@ -829,6 +897,7 @@ _pumpPreview(
   TextScaler textScaler = TextScaler.noScaling,
   _FakeInterpretationRepository? repository,
   bool withTabs = false,
+  double leadingHeight = 0,
   InterpretationDomain selectedInterest = InterpretationDomain.career,
 }) async {
   if (tester.binding is AutomatedTestWidgetsFlutterBinding) {
@@ -864,7 +933,9 @@ _pumpPreview(
     routes: [
       GoRoute(
         path: '/reading',
-        builder: (context, state) => Scaffold(
+        builder: (context, state) => HomeScaffold(
+          selectedIndex: AppBottomNavDestination.chart.index,
+          onNavigationTap: (_) {},
           body: DecoratedBox(
             decoration: BoxDecoration(
               image: DecorationImage(
@@ -872,31 +943,34 @@ _pumpPreview(
                 fit: BoxFit.cover,
               ),
             ),
-            child: SingleChildScrollView(
-              key: ChartKey.lifeAspectScroll,
-              child: StatefulBuilder(
-                builder: (context, setState) => Column(
-                  children: [
-                    if (withTabs)
-                      ChartLifeAspectTabs(
-                        currentDomain: selected,
-                        onTabChanged: (next) {
-                          setState(() => selected = next);
-                          reading(next).add(
-                            InterpretationDeepDiveEvent.started(user: user),
-                          );
-                        },
-                      ),
-                    ChartLifeAspectContent(
-                      interpretationDeepDiveBloc: reading(selected),
-                      onRetry: () => reading(selected).add(
-                        InterpretationDeepDiveEvent.started(
-                          user: user,
-                          isRetry: true,
+            child: AppBlurUnlockViewport(
+              child: SingleChildScrollView(
+                key: ChartKey.lifeAspectScroll,
+                child: StatefulBuilder(
+                  builder: (context, setState) => Column(
+                    children: [
+                      SizedBox(height: leadingHeight),
+                      if (withTabs)
+                        ChartLifeAspectTabs(
+                          currentDomain: selected,
+                          onTabChanged: (next) {
+                            setState(() => selected = next);
+                            reading(next).add(
+                              InterpretationDeepDiveEvent.started(user: user),
+                            );
+                          },
+                        ),
+                      ChartLifeAspectContent(
+                        interpretationDeepDiveBloc: reading(selected),
+                        onRetry: () => reading(selected).add(
+                          InterpretationDeepDiveEvent.started(
+                            user: user,
+                            isRetry: true,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

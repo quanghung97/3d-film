@@ -297,6 +297,9 @@ abstract final class ChartKey {
   static const lifeAspectUnlockButton = ValueKey<String>(
     'chart.lifeAspects.unlockButton',
   );
+  static const lifeAspectBlurTint = ValueKey<String>(
+    'chart.lifeAspects.blurTint',
+  );
   static const lifeAspectUnlockIcon = ValueKey<String>(
     'chart.lifeAspects.unlockIcon',
   );

@@ -21,6 +21,11 @@ abstract final class ConversationComposeKey {
 
   static const sendAction = ValueKey<String>('conversationCompose.sendAction');
 
+  /// The visible circular surface inside the send action's tap target.
+  static const sendSurface = ValueKey<String>(
+    'conversationCompose.sendSurface',
+  );
+
   /// The localized empty-state description.
   static const description = ValueKey<String>(
     'conversationCompose.description',

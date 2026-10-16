@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/scaffold/app_scaffold.dart';
+import 'package:lifelight/common/widgets/app_blur_unlock_viewport.dart';
 import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
@@ -84,44 +85,47 @@ class _SynastryReadingScreenState extends State<SynastryReadingScreen> {
       title: l10n.synastryReadingScreenTitle,
       paddingAll: EdgeInsets.zero,
       paddingAppBar: EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-      body: Padding(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.md,
-          AppSpacing.lg,
-          AppSpacing.xl,
-        ),
-        child: switch (widget.turn.contentAccess) {
-          SynastryContentAccess.full =>
-            BlocBuilder<SynastryReadingFlowBloc, SynastryReadingFlowState>(
-              // Only the narrative depends on the stream; the rest of the
-              // reading is settled data carried in on `turn`.
-              buildWhen: (previous, current) =>
-                  previous.turn != current.turn ||
-                  previous.streamedText != current.streamedText ||
-                  previous.streamStatus != current.streamStatus,
-              builder: (context, flow) =>
-                  BlocBuilder<SynastryReadingTabCubit, SynastryReadingTab>(
-                    builder: (context, tab) => SynastryReadingFull(
-                      turn: flow.turn ?? widget.turn,
-                      partnerName: widget.partnerName,
-                      tabIndex: tab.index,
-                      onTabChanged: context
-                          .read<SynastryReadingTabCubit>()
-                          .selectIndex,
-                      streamedText: flow.streamedText,
-                      isStreaming: flow.isStreaming,
-                      isTurnDone:
-                          flow.streamStatus == SynastryStreamStatus.completed,
-                    ),
-                  ),
-            ),
-          SynastryContentAccess.locked ||
-          SynastryContentAccess.sealed ||
-          null => SynastryReadingLockedState(
-            onUpgrade: () => _handleUpgrade(context),
+      body: AppBlurUnlockViewport(
+        key: SynastryKey.readingViewport,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            AppSpacing.xl,
           ),
-        },
+          child: switch (widget.turn.contentAccess) {
+            SynastryContentAccess.full =>
+              BlocBuilder<SynastryReadingFlowBloc, SynastryReadingFlowState>(
+                // Only the narrative depends on the stream; the rest of the
+                // reading is settled data carried in on `turn`.
+                buildWhen: (previous, current) =>
+                    previous.turn != current.turn ||
+                    previous.streamedText != current.streamedText ||
+                    previous.streamStatus != current.streamStatus,
+                builder: (context, flow) =>
+                    BlocBuilder<SynastryReadingTabCubit, SynastryReadingTab>(
+                      builder: (context, tab) => SynastryReadingFull(
+                        turn: flow.turn ?? widget.turn,
+                        partnerName: widget.partnerName,
+                        tabIndex: tab.index,
+                        onTabChanged: context
+                            .read<SynastryReadingTabCubit>()
+                            .selectIndex,
+                        streamedText: flow.streamedText,
+                        isStreaming: flow.isStreaming,
+                        isTurnDone:
+                            flow.streamStatus == SynastryStreamStatus.completed,
+                      ),
+                    ),
+              ),
+            SynastryContentAccess.locked ||
+            SynastryContentAccess.sealed ||
+            null => SynastryReadingLockedState(
+              onUpgrade: () => _handleUpgrade(context),
+            ),
+          },
+        ),
       ),
     );
   }

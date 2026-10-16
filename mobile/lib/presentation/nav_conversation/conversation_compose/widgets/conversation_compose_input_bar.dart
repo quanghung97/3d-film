@@ -278,25 +278,27 @@ class _SendButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox.square(
       dimension: size,
-      child: DecoratedBox(
-        decoration: const BoxDecoration(
-          shape: BoxShape.circle,
-          // Nếu bạn download chính background của send-btn từ Figma
-          // thì thay phần này bằng DecorationImage.
-          gradient: AppGradients.subtleCardBorder,
-        ),
-        child: IconButton(
-          key: ConversationComposeKey.sendAction,
-          onPressed: enabled && !loading ? onPressed : null,
-          padding: EdgeInsets.zero,
-          icon: loading
+      child: IconButton(
+        key: ConversationComposeKey.sendAction,
+        onPressed: enabled && !loading ? onPressed : null,
+        padding: EdgeInsets.zero,
+        icon: Container(
+          key: ConversationComposeKey.sendSurface,
+          width: size - 8.r,
+          height: size - 8.r,
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: AppGradients.subtleCardBorder,
+          ),
+          alignment: Alignment.center,
+          child: loading
               ? AppCircularProgress(
                   key: ConversationComposeKey.sendLoading,
                   size: 20.r,
                 )
               : Opacity(
                   opacity: enabled ? 1 : 0.5,
-                  child: Assets.icons.iconSend.svg(width: 24.r, height: 24.r),
+                  child: Assets.icons.iconSend.svg(width: 20.r, height: 20.r),
                 ),
         ),
       ),

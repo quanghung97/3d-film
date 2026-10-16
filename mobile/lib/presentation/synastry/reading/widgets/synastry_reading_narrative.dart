@@ -1,7 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/common/widgets/app_blur_unlock_viewport.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/app/router/routes.dart';
@@ -94,36 +94,29 @@ class SynastryReadingNarrative extends StatelessWidget {
             ),
 
             if (parts.blurred case final blurred?)
-              ClipRect(
-                child: Stack(
-                  children: [
-                    ImageFiltered(
-                      imageFilter: ui.ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-                      child: IgnorePointer(
-                        child: AppStreamingMarkdownV2(
-                          text: blurred,
-                          textAlign: TextAlign.center,
-                          bodyStyle: _bodyStyle(context),
-                          revealText: false,
-                          isStreaming: isStreaming,
-                          showStreamingIndicator: false,
-                          indicatorColor: _indicatorColor(context),
-                          styleSheet: _styleSheet(context),
-                        ),
+              AppBlurUnlockRegion(
+                key: SynastryKey.readingBlurredContent,
+                action: AppButton(
+                  buttonKey: SynastryKey.readingUnlockButton,
+                  onPressed: () => context.push(Routes.paywall),
+                  label: l10n.synastryLockedUnlockButton,
+                ),
+                child: ClipRect(
+                  child: ImageFiltered(
+                    imageFilter: ui.ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+                    child: IgnorePointer(
+                      child: AppStreamingMarkdownV2(
+                        text: blurred,
+                        textAlign: TextAlign.center,
+                        bodyStyle: _bodyStyle(context),
+                        revealText: false,
+                        isStreaming: isStreaming,
+                        showStreamingIndicator: false,
+                        indicatorColor: _indicatorColor(context),
+                        styleSheet: _styleSheet(context),
                       ),
                     ),
-                    Positioned(
-                      top: 32.h,
-                      left: 0,
-                      right: 0,
-                      child: AppButton(
-                        onPressed: () {
-                          context.push(Routes.paywall);
-                        },
-                        label: l10n.synastryLockedUnlockButton,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
           ],

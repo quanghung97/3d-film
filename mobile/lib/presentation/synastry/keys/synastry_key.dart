@@ -91,6 +91,13 @@ abstract final class SynastryKey {
   static const readingShimmer = ValueKey<String>('synastry.readingShimmer');
   static const readingSkeleton = ValueKey<String>('synastry.readingSkeleton');
   static const readingNarrative = ValueKey<String>('synastry.readingNarrative');
+  static const readingBlurredContent = ValueKey<String>(
+    'synastry.readingBlurredContent',
+  );
+  static const readingUnlockButton = ValueKey<String>(
+    'synastry.readingUnlockButton',
+  );
+  static const readingViewport = ValueKey<String>('synastry.readingViewport');
   static const readingScreen = ValueKey<String>('synastry.readingScreen');
   static const readingScore = ValueKey<String>('synastry.readingScore');
   static const readingOwnName = ValueKey<String>('synastry.readingOwnName');

@@ -31,6 +31,7 @@ import 'support/synastry_auth_bloc.dart';
 /// the supplied turn once and the harness returns it without making a network
 /// request.
 void main() {
+  synastryBlurUnlockJourneyTests();
   testWidgets('the Koota cards use the design system\'s button frame', (
     tester,
   ) async {
@@ -375,6 +376,66 @@ void main() {
   });
 }
 
+void synastryBlurUnlockJourneyTests({
+  Future<void> Function(WidgetTester tester, String state)? capture,
+}) {
+  testWidgets('Synastry blur unlock is pinned only while blur is visible', (
+    tester,
+  ) async {
+    final visible = List.filled(
+      45,
+      'A clear compatibility reading.',
+    ).join('\n\n');
+    final hidden = List.filled(
+      65,
+      'A hidden compatibility reading.',
+    ).join('\n\n');
+    await _mount(
+      tester,
+      _turn(
+        access: SynastryContentAccess.full,
+        withResult: false,
+        resultText:
+            '**First section**\n\n$visible\n\n**Second section**\n\n$hidden',
+      ),
+      useRouter: true,
+    );
+    final unlock = find.byKey(SynastryKey.readingUnlockButton);
+    final scroll = find.byKey(SynastryKey.readingScroll);
+    await capture?.call(tester, 'synastry-before-blur');
+    expect(unlock, findsNothing);
+    await tester.dragUntilVisible(
+      find.byKey(SynastryKey.readingBlurredContent),
+      scroll,
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
+    expect(unlock.hitTestable(), findsOneWidget);
+    final button = tester.getRect(unlock);
+    final viewport = tester.getRect(find.byKey(SynastryKey.readingViewport));
+    expect(viewport.bottom - button.bottom, closeTo(24.h, .5));
+    await capture?.call(tester, 'synastry-at-blur');
+    await tester.drag(scroll, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(unlock).top, closeTo(button.top, .5));
+    await capture?.call(tester, 'synastry-deeper-blur');
+    await tester.drag(scroll, const Offset(0, 6000));
+    await tester.pumpAndSettle();
+    expect(unlock, findsNothing);
+    await capture?.call(tester, 'synastry-back-to-clear');
+    await tester.dragUntilVisible(
+      find.byKey(SynastryKey.readingBlurredContent),
+      scroll,
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(unlock);
+    await tester.pumpAndSettle();
+    expect(find.byKey(_fakePaywallKey), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}
+
 const _fakePaywallKey = ValueKey<String>('test.fakePaywall');
 
 SynastryTurn _turn({
@@ -480,9 +541,11 @@ Future<void> _mount(
   String? partnerName,
   bool useRouter = false,
 }) async {
-  tester.view.physicalSize = const Size(390, 844);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  if (tester.binding is AutomatedTestWidgetsFlutterBinding) {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+  }
 
   // The screen asks the flow bloc to open the turn during initialization. The
   // The harness returns the supplied snapshot and emits a terminal done frame

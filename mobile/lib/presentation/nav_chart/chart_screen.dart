@@ -4,6 +4,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
+import 'package:lifelight/common/widgets/app_blur_unlock_viewport.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -95,105 +96,110 @@ class _ChartScreenState extends State<ChartScreen>
       children: [
         const _ChartHeader(),
         Expanded(
-          child: BlocBuilder<AuthBloc, AuthState>(
-            buildWhen: (previous, current) =>
-                previous.user?.accessMode != current.user?.accessMode ||
-                previous.user?.astrologyMode != current.user?.astrologyMode ||
-                previous.user?.birthDate != current.user?.birthDate ||
-                previous.user?.birthCity != current.user?.birthCity ||
-                previous.user?.birthTimezone != current.user?.birthTimezone ||
-                previous.user?.birthLatitude != current.user?.birthLatitude ||
-                previous.user?.birthLongitude != current.user?.birthLongitude ||
-                previous.user?.birthHour != current.user?.birthHour ||
-                previous.user?.birthMinute != current.user?.birthMinute,
-            builder: (context, state) {
-              final hasLifeMap =
-                  (state.user?.accessMode ?? AccessMode.journal).isLifeMap;
+          child: AppBlurUnlockViewport(
+            child: BlocBuilder<AuthBloc, AuthState>(
+              buildWhen: (previous, current) =>
+                  previous.user?.accessMode != current.user?.accessMode ||
+                  previous.user?.astrologyMode != current.user?.astrologyMode ||
+                  previous.user?.birthDate != current.user?.birthDate ||
+                  previous.user?.birthCity != current.user?.birthCity ||
+                  previous.user?.birthTimezone != current.user?.birthTimezone ||
+                  previous.user?.birthLatitude != current.user?.birthLatitude ||
+                  previous.user?.birthLongitude !=
+                      current.user?.birthLongitude ||
+                  previous.user?.birthHour != current.user?.birthHour ||
+                  previous.user?.birthMinute != current.user?.birthMinute,
+              builder: (context, state) {
+                final hasLifeMap =
+                    (state.user?.accessMode ?? AccessMode.journal).isLifeMap;
 
-              return SingleChildScrollView(
-                key: ChartKey.screen,
-                padding: EdgeInsets.only(top: 12.h, bottom: 56.h),
-                child: Column(
-                  children: [
-                    if (hasLifeMap)
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 24),
-                        child: ChartLifeCyclesSection(
-                          key: ValueKey((
-                            state.user?.astrologyMode,
-                            state.user?.birthDate,
-                            state.user?.birthCity,
-                            state.user?.birthTimezone,
-                            state.user?.birthLatitude,
-                            state.user?.birthLongitude,
-                            state.user?.birthHour,
-                            state.user?.birthMinute,
-                          )),
-                          createChartBloc: widget.createLifeMapChart,
-                          now: widget.lifeCyclesNow,
-                        ),
-                      ),
-                    //* Entry Cards Section: Rectification and Synastry.
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w),
-                      child: _EntryCards(
-                        hasLifeMap: hasLifeMap,
-                        createRectificationEntry:
-                            widget.createRectificationEntry,
-                        onSynastryTap: widget.onSynastryTap,
-                      ),
-                    ),
-                    Assets.images.chart.imageChartOrnament.image(
-                      key: ChartKey.ornament,
-                      width: 165.r,
-                      height: 50.r,
-                      excludeFromSemantics: true,
-                    ),
-                    //* Life Aspects Section: per-domain reading tabs.
-                    if (hasLifeMap) ...[
-                      Padding(
-                        padding: EdgeInsets.symmetric(vertical: 8.h),
-                        child: Text(
-                          l10n.chartLifeAspectsTitle,
-                          key: ChartKey.lifeAspectsTitle,
-                          textAlign: TextAlign.center,
-                          style: body.text2Intrinsic.copyWith(
-                            color: colors.text.base.white,
+                return SingleChildScrollView(
+                  key: ChartKey.screen,
+                  padding: EdgeInsets.only(top: 12.h, bottom: 56.h),
+                  child: Column(
+                    children: [
+                      if (hasLifeMap)
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 24),
+                          child: ChartLifeCyclesSection(
+                            key: ValueKey((
+                              state.user?.astrologyMode,
+                              state.user?.birthDate,
+                              state.user?.birthCity,
+                              state.user?.birthTimezone,
+                              state.user?.birthLatitude,
+                              state.user?.birthLongitude,
+                              state.user?.birthHour,
+                              state.user?.birthMinute,
+                            )),
+                            createChartBloc: widget.createLifeMapChart,
+                            now: widget.lifeCyclesNow,
                           ),
                         ),
-                      ),
+                      //* Entry Cards Section: Rectification and Synastry.
                       Padding(
-                        padding: EdgeInsets.symmetric(
-                          vertical: 16.h,
-                          horizontal: 16.w,
+                        padding: EdgeInsets.symmetric(horizontal: 16.w),
+                        child: _EntryCards(
+                          hasLifeMap: hasLifeMap,
+                          createRectificationEntry:
+                              widget.createRectificationEntry,
+                          onSynastryTap: widget.onSynastryTap,
                         ),
-                        child: ValueListenableBuilder(
+                      ),
+                      Assets.images.chart.imageChartOrnament.image(
+                        key: ChartKey.ornament,
+                        width: 165.r,
+                        height: 50.r,
+                        excludeFromSemantics: true,
+                      ),
+                      //* Life Aspects Section: per-domain reading tabs.
+                      if (hasLifeMap) ...[
+                        Padding(
+                          padding: EdgeInsets.symmetric(vertical: 8.h),
+                          child: Text(
+                            l10n.chartLifeAspectsTitle,
+                            key: ChartKey.lifeAspectsTitle,
+                            textAlign: TextAlign.center,
+                            style: body.text2Intrinsic.copyWith(
+                              color: colors.text.base.white,
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            vertical: 16.h,
+                            horizontal: 16.w,
+                          ),
+                          child: ValueListenableBuilder(
+                            valueListenable: widget.currentDomainNotifier,
+                            builder: (context, domain, _) =>
+                                ChartLifeAspectTabs(
+                                  currentDomain: domain,
+                                  onTabChanged: (domain) =>
+                                      _onLifeAspectChanged(context, domain),
+                                ),
+                          ),
+                        ),
+                        ValueListenableBuilder(
                           valueListenable: widget.currentDomainNotifier,
-                          builder: (context, domain, _) => ChartLifeAspectTabs(
-                            currentDomain: domain,
-                            onTabChanged: (domain) =>
-                                _onLifeAspectChanged(context, domain),
-                          ),
+                          builder: (context, domain, _) =>
+                              ChartLifeAspectContent(
+                                horizontalPadding: 28.w,
+                                interpretationDeepDiveBloc:
+                                    widget.deepDiveBlocs[domain]!,
+                                onRetry: () => _onLifeAspectChanged(
+                                  context,
+                                  domain,
+                                  isRetry: true,
+                                ),
+                              ),
                         ),
-                      ),
-                      ValueListenableBuilder(
-                        valueListenable: widget.currentDomainNotifier,
-                        builder: (context, domain, _) => ChartLifeAspectContent(
-                          horizontalPadding: 28.w,
-                          interpretationDeepDiveBloc:
-                              widget.deepDiveBlocs[domain]!,
-                          onRetry: () => _onLifeAspectChanged(
-                            context,
-                            domain,
-                            isRetry: true,
-                          ),
-                        ),
-                      ),
+                      ],
                     ],
-                  ],
-                ),
-              );
-            },
+                  ),
+                );
+              },
+            ),
           ),
         ),
       ],

@@ -131,6 +131,12 @@ void main() {
 
     expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
     expect(find.byKey(ConversationComposeKey.content), findsOneWidget);
+    final field = tester.getRect(
+      find.byKey(ConversationComposeKey.questionField),
+    );
+    final send = tester.getRect(find.byKey(ConversationComposeKey.sendSurface));
+    expect(send.height, lessThan(field.height));
+    expect(send.center.dy, closeTo(field.center.dy, 0.5));
     await binding.takeScreenshot('conversation_draft_empty');
   });
 }

@@ -7,8 +7,10 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
+import 'package:lifelight/common/widgets/app_blur_unlock_viewport.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/gen/assets.gen.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
 
 /// Free reading preview using the blur layer in Figma `2174:27884`.
@@ -72,38 +74,28 @@ class ChartLifeAspectPreview extends StatelessWidget {
                     ),
                   ),
                   Expanded(
-                    //* Locked Reading Section: Blur the remainder with a top unlock action.
-                    child: Stack(
+                    child: AppBlurUnlockRegion(
                       key: ChartKey.lifeAspectBlurredContent,
-                      fit: StackFit.expand,
-                      children: [
-                        const ExcludeSemantics(child: _ReadingBlur()),
-                        Positioned(
-                          top: buttonInset,
-                          left: contentPadding.left,
-                          right: contentPadding.right,
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minHeight: buttonHeight,
-                            ),
-                            child: AppButton(
-                              buttonKey: ChartKey.lifeAspectUnlockButton,
-                              leading: Assets.images.chart.lifeAspectUnlockCrown
-                                  .image(
-                                    key: ChartKey.lifeAspectUnlockIcon,
-                                    width: 24,
-                                    height: 24,
-                                    fit: BoxFit.contain,
-                                    excludeFromSemantics: true,
-                                  ),
-                              label: AppLocalizations.of(
-                                context,
-                              )!.lifeAspectUnlockReadingButton,
-                              onPressed: () => context.push(Routes.paywall),
-                            ),
-                          ),
+                      insets: contentPadding,
+                      action: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: buttonHeight),
+                        child: AppButton(
+                          buttonKey: ChartKey.lifeAspectUnlockButton,
+                          leading: Assets.images.chart.lifeAspectUnlockCrown
+                              .image(
+                                key: ChartKey.lifeAspectUnlockIcon,
+                                width: 24,
+                                height: 24,
+                                fit: BoxFit.contain,
+                                excludeFromSemantics: true,
+                              ),
+                          label: AppLocalizations.of(
+                            context,
+                          )!.lifeAspectUnlockReadingButton,
+                          onPressed: () => context.push(Routes.paywall),
                         ),
-                      ],
+                      ),
+                      child: const ExcludeSemantics(child: _ReadingBlur()),
                     ),
                   ),
                 ],
@@ -133,7 +125,9 @@ class _ReadingBlur extends StatelessWidget {
                 height: rampHeight / 4,
                 child: _BlurBand(sigma: 5 * (band + 1) / 4),
               ),
-            const Expanded(child: _BlurBand(sigma: 5)),
+            const Expanded(
+              child: _BlurBand(sigma: 5, tintKey: ChartKey.lifeAspectBlurTint),
+            ),
           ],
         );
       },
@@ -142,15 +136,19 @@ class _ReadingBlur extends StatelessWidget {
 }
 
 class _BlurBand extends StatelessWidget {
-  const _BlurBand({required this.sigma});
+  const _BlurBand({required this.sigma, this.tintKey});
 
   final double sigma;
+  final Key? tintKey;
 
   @override
   Widget build(BuildContext context) => ClipRect(
     child: BackdropFilter(
       filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-      child: const ColoredBox(color: Color.fromRGBO(136, 136, 136, 0.5)),
+      child: ColoredBox(
+        key: tintKey,
+        color: context.appColors.bg.scaffold.withValues(alpha: .18),
+      ),
     ),
   );
 }
