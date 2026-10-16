@@ -32,6 +32,7 @@ import 'package:lifelight/domain/conversation/entities/conversation_accepted_see
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_detail_screen.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_detail_visibility.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_profile/journal_change_pin/bloc/journal_change_pin_bloc.dart';
 import 'package:lifelight/presentation/nav_profile/journal_change_pin/journal_change_pin_screen.dart';
@@ -187,6 +188,7 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
             BlocProvider<ConversationListBloc>(
               create: (_) => sl<ConversationListBloc>(
                 param1: authBloc.state.user?.id ?? '',
+                param2: authBloc,
               )..add(const ConversationListEvent.started()),
             ),
             BlocProvider<NotificationBadgeCubit>(
@@ -195,7 +197,11 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
             BlocProvider<JournalGateBloc>(create: (_) => sl<JournalGateBloc>()),
             BlocProvider<JournalListBloc>(create: (_) => sl<JournalListBloc>()),
           ],
-          child: child,
+          child: ConversationRootRouteScope(
+            route: ModalRoute.of(context),
+            isCurrent: ModalRoute.isCurrentOf(context) ?? true,
+            child: child,
+          ),
         ),
         routes: <RouteBase>[
           ShellRoute(

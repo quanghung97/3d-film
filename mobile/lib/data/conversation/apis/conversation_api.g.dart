@@ -205,11 +205,15 @@ class _ConversationApi implements ConversationApi {
   }
 
   @override
-  Future<void> markConversationRead(String conversationId) async {
+  Future<void> markConversationRead(
+    String conversationId,
+    MarkConversationReadRequest request,
+  ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
-    const Map<String, dynamic>? _data = null;
+    final _data = <String, dynamic>{};
+    _data.addAll(request.toJson());
     final _options = _setStreamType<void>(
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -387,8 +388,9 @@ void main() {
         final prefix =
             '${directory.path}/upcoming_transits/${owner}_${mode.wireValue}';
         await File('${prefix}_en.json').copy('$prefix.json');
+        await File('${prefix}_en.json').copy('${prefix}_en.json.pending');
       }
-      expect(storedFiles(), hasLength(10));
+      expect(storedFiles(), hasLength(12));
 
       await cache.clearOwner(ownerUserId: 'user-1');
 
@@ -483,6 +485,38 @@ void main() {
       ),
       isNull,
     );
+  });
+
+  test('clear drains an in-flight write and deletes pending files', () async {
+    final gate = Completer<void>();
+    final started = Completer<void>();
+    var blocked = true;
+    final delayed = UpcomingTransitFileCache(
+      () async {
+        if (blocked) {
+          blocked = false;
+          started.complete();
+          await gate.future;
+        }
+        return directory;
+      },
+      ConversationCacheCipher(
+        store,
+        keyPrefix: UpcomingTransitFileCache.keyPrefix,
+      ),
+    );
+    final writing = delayed.write(
+      ownerUserId: 'user-1',
+      mode: AstrologyMode.western,
+      languageCode: 'en',
+      transits: transits,
+    );
+    await started.future;
+    final clearing = delayed.clearOwner(ownerUserId: 'user-1');
+    gate.complete();
+    await Future.wait([writing, clearing]);
+    expect(storedFiles(), isEmpty);
+    expect(store.values.keys.where((key) => key.endsWith('user-1')), isEmpty);
   });
 
   test('never touches the Conversation cache\'s key', () async {

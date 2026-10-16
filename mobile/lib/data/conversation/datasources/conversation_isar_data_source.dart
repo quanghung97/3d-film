@@ -1,5 +1,6 @@
 import 'package:isar_community/isar.dart';
 import 'package:lifelight/core/storage/conversation_cache_cipher.dart';
+import 'package:lifelight/core/storage/owner_write_fence.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/data/conversation/datasources/conversation_list_local_data_source.dart';
@@ -38,6 +39,7 @@ final class ConversationIsarDataSource implements IConversationCache {
   final ConversationCacheCipher _cipher;
   final DateTime Function() _clock;
   final ConversationListLocalDataSource? _legacyReader;
+  final _fence = OwnerWriteFence();
 
   @override
   Future<ConversationCacheEntry?> readConversation({
@@ -105,6 +107,14 @@ final class ConversationIsarDataSource implements IConversationCache {
   Future<void> upsert({
     required String ownerUserId,
     required ConversationCacheEntry entry,
+  }) => _fence.write(
+    ownerUserId,
+    () => _upsert(ownerUserId: ownerUserId, entry: entry),
+  );
+
+  Future<void> _upsert({
+    required String ownerUserId,
+    required ConversationCacheEntry entry,
   }) async {
     final normalized = _normalizeEntry(entry);
     try {
@@ -143,6 +153,14 @@ final class ConversationIsarDataSource implements IConversationCache {
 
   @override
   Future<void> upsertSummaries({
+    required String ownerUserId,
+    required List<ConversationSummary> summaries,
+  }) => _fence.write(
+    ownerUserId,
+    () => _upsertSummaries(ownerUserId: ownerUserId, summaries: summaries),
+  );
+
+  Future<void> _upsertSummaries({
     required String ownerUserId,
     required List<ConversationSummary> summaries,
   }) async {
@@ -206,6 +224,19 @@ final class ConversationIsarDataSource implements IConversationCache {
     required String ownerUserId,
     required ConversationAcceptedSeed seed,
     required DateTime updatedAt,
+  }) => _fence.write(
+    ownerUserId,
+    () => _upsertAcceptedSeed(
+      ownerUserId: ownerUserId,
+      seed: seed,
+      updatedAt: updatedAt,
+    ),
+  );
+
+  Future<void> _upsertAcceptedSeed({
+    required String ownerUserId,
+    required ConversationAcceptedSeed seed,
+    required DateTime updatedAt,
   }) async {
     try {
       await _isar.writeTxn(() async {
@@ -239,7 +270,16 @@ final class ConversationIsarDataSource implements IConversationCache {
   }
 
   @override
-  Future<void> clearOwner({required String ownerUserId}) async {
+  Future<void> clearOwner({required String ownerUserId}) =>
+      _fence.clear(ownerUserId, () => _clearOwner(ownerUserId));
+
+  Future<void> _clearOwner(String ownerUserId) async {
+    try {
+      // The old unencrypted summary payload is not owner-keyed.
+      await _legacyReader?.clear();
+    } on Object {
+      // Independent of the encrypted records below.
+    }
     try {
       await _cipher.deleteKey(ownerUserId: ownerUserId);
     } on Object {
@@ -262,7 +302,10 @@ final class ConversationIsarDataSource implements IConversationCache {
 
   /// Imports the old SecureStore summary payload once, then removes it only
   /// after the Isar transaction succeeds.
-  Future<void> importLegacySummaries({required String ownerUserId}) async {
+  Future<void> importLegacySummaries({required String ownerUserId}) =>
+      _fence.write(ownerUserId, () => _importLegacySummaries(ownerUserId));
+
+  Future<void> _importLegacySummaries(String ownerUserId) async {
     final reader = _legacyReader;
     if (reader == null) return;
     final page = await reader.read(ownerUserId: ownerUserId);

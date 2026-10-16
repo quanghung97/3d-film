@@ -26,6 +26,7 @@ class ConversationMessageList extends StatefulWidget {
     this.acceptedSeed,
     this.retryableUserMessageId,
     this.onRetryGeneration,
+    this.onAssistantRendered,
     super.key,
   });
 
@@ -55,6 +56,7 @@ class ConversationMessageList extends StatefulWidget {
 
   /// Re-runs the failed generation for [retryableUserMessageId].
   final VoidCallback? onRetryGeneration;
+  final ValueChanged<String>? onAssistantRendered;
 
   /// Optimistic user message shown immediately after Submit,
   /// before the server has accepted the conversation.
@@ -181,6 +183,8 @@ class _ConversationMessageListState extends State<ConversationMessageList> {
                     ConversationAssistantMessageRow(
                       key: ConversationDetailKey.messageRow(message.id),
                       message: message,
+                      onRendered: () =>
+                          widget.onAssistantRendered?.call(message.id),
                       retryUserMessageId:
                           message.status == ConversationMessageStatus.failed
                           ? message.replyToMessageId

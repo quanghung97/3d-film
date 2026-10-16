@@ -15,6 +15,7 @@ import {
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiBody,
   ApiOperation,
   ApiResponse,
   ApiTags,
@@ -35,6 +36,7 @@ import {
   CreateConversationDto,
   CreateMessageDto,
   ListConversationsQueryDto,
+  MarkConversationReadDto,
   ReportMessageDto,
   SendMessageResultDto,
 } from '../dto';
@@ -145,12 +147,22 @@ export class ConversationController {
   @Post('conversations/:conversationId/read')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Mark a conversation as viewed' })
+  @ApiBody({ type: MarkConversationReadDto, required: false })
   @ApiResponse({ status: 204, description: 'Conversation marked read' })
+  @ApiResponse({
+    status: 409,
+    description: 'RES-002 — assistant message is not completed',
+  })
   markRead(
     @CurrentUserId() userId: string,
     @Param() { conversationId }: ConversationIdParamDto,
+    @Body() dto?: MarkConversationReadDto,
   ): Promise<void> {
-    return this.conversation.markRead(userId, conversationId);
+    return this.conversation.markRead(
+      userId,
+      conversationId,
+      dto?.assistantMessageId,
+    );
   }
 
   @Post('messages/:assistantMessageId/report')

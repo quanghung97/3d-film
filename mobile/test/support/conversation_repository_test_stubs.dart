@@ -25,8 +25,10 @@ mixin ConversationRepositoryTestStubs {
   }) => throw UnimplementedError();
 
   /// Fails loudly if a test unexpectedly marks a Conversation as read.
-  Future<void> markConversationRead(String conversationId) =>
-      throw UnimplementedError();
+  Future<void> markConversationRead(
+    String conversationId,
+    String assistantMessageId,
+  ) => throw UnimplementedError();
 
   /// Fails loudly if a test unexpectedly reports a message.
   Future<void> reportMessage(String assistantMessageId, String reason) =>

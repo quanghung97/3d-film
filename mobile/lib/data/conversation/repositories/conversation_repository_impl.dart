@@ -4,6 +4,7 @@ import 'package:lifelight/data/conversation/apis/conversation_api.dart';
 import 'package:lifelight/data/conversation/datasources/conversation_stream_data_source.dart';
 import 'package:lifelight/data/conversation/models/requests/create_conversation_request.dart';
 import 'package:lifelight/data/conversation/models/requests/create_message_request.dart';
+import 'package:lifelight/data/conversation/models/requests/mark_conversation_read_request.dart';
 import 'package:lifelight/data/conversation/models/requests/report_message_request.dart';
 import 'package:lifelight/data/conversation/models/responses/conversation_detail_response.dart';
 import 'package:lifelight/data/conversation/models/responses/conversation_summary_response.dart';
@@ -94,15 +95,22 @@ class ConversationRepositoryImpl implements IConversationRepository {
   }) => _streamDataSource.streamMessage(assistantMessageId, after: after);
 
   @override
-  Future<void> markConversationRead(String conversationId) async => guardFailure(() async {
-    await _api.markConversationRead(conversationId);
+  Future<void> markConversationRead(
+    String conversationId,
+    String assistantMessageId,
+  ) async => guardFailure(() async {
+    await _api.markConversationRead(
+      conversationId,
+      MarkConversationReadRequest(assistantMessageId: assistantMessageId),
+    );
   });
 
   @override
-  Future<void> reportMessage(String assistantMessageId, String reason) async => guardFailure(() async {
-    await _api.reportMessage(
-      assistantMessageId,
-      ReportMessageRequest(reason: reason),
-    );
-  });
+  Future<void> reportMessage(String assistantMessageId, String reason) async =>
+      guardFailure(() async {
+        await _api.reportMessage(
+          assistantMessageId,
+          ReportMessageRequest(reason: reason),
+        );
+      });
 }

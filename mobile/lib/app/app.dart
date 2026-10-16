@@ -18,6 +18,7 @@ import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/app_language/keys/app_language_key.dart';
 import 'package:lifelight/presentation/notification/notification_navigation_service.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_detail_visibility.dart';
 
 /// Root widget of the app.
 ///
@@ -85,6 +86,7 @@ class _LifelightAppState extends State<LifelightApp>
   /// the coordinator reads it back through a callback instead of the transport
   /// holding a static `BuildContext`.
   PushNotificationCoordinator? _pushCoordinator;
+  final _detailVisibility = ConversationDetailVisibility();
 
   @override
   void initState() {
@@ -102,6 +104,7 @@ class _LifelightAppState extends State<LifelightApp>
       navigationService: widget.notificationNavigationService,
       readAuthState: () => _authBloc.state,
       authChanges: _authBloc.stream,
+      isConversationDetailVisible: () => _detailVisibility.hasVisibleDetail,
     )..start();
   }
 
@@ -159,6 +162,7 @@ class _LifelightAppState extends State<LifelightApp>
 
   void _unAuthenticatedReasonListener(BuildContext context, AuthState state) {
     if (state is! AuthUnauthenticated) return;
+    _detailVisibility.clear();
     final reason = state.reason;
     if (reason == null) return;
 
@@ -180,60 +184,63 @@ class _LifelightAppState extends State<LifelightApp>
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider<AuthBloc>.value(value: _authBloc),
-        BlocProvider<AppLanguageBloc>.value(value: _appLanguageBloc),
-      ],
-      child: MultiBlocListener(
-        listeners: [
-          BlocListener<AppLanguageBloc, AppLanguageState>(
-            listenWhen: (previous, current) =>
-                current is AppLanguageReady && current != previous,
-            listener: _languageListener,
-          ),
-          BlocListener<AuthBloc, AuthState>(
-            listenWhen: (previous, current) =>
-                current is AuthUnauthenticated && current != previous,
-            listener: _unAuthenticatedReasonListener,
-          ),
+    return ConversationDetailVisibilityScope(
+      visibility: _detailVisibility,
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider<AuthBloc>.value(value: _authBloc),
+          BlocProvider<AppLanguageBloc>.value(value: _appLanguageBloc),
         ],
-        child: ScreenUtilPlusInit(
-          designSize: const Size(390, 844),
-          minTextAdapt: true,
-          autoRebuild: false,
-          builder: (context, child) {
-            return AppLanguageBlocWrapper(
-              builder: (context, selectedLanguage) {
-                if (_restartingUi) {
-                  _completeUiRestart();
-                  return const SizedBox.shrink();
-                }
-                // Locale restoration and UI restarts can mount the navigator
-                // after initState's first frame. The coordinator drains after
-                // this MaterialApp has built its actual router context.
-                _pushCoordinator?.navigationReady();
-                return MaterialApp.router(
-                  key: AppLanguageKey.materialApp,
-                  onGenerateTitle: (context) =>
-                      AppLocalizations.of(context)!.appTitle,
-                  debugShowCheckedModeBanner: false,
-                  // AppTheme.western/.vedic currently resolve to identical
-                  // colors/typography (only mode-specific asset selection
-                  // differs, via AppThemeAssets), and themeMode was already
-                  // pinned to light — so darkTheme was unreachable dead
-                  // config. A single explicit theme is simplest and
-                  // behaviorally identical to before.
-                  theme: AppTheme.western,
-                  locale: Locale(selectedLanguage),
-                  routerConfig: _router,
-                  localizationsDelegates:
-                      AppLocalizations.localizationsDelegates,
-                  supportedLocales: AppLocalizations.supportedLocales,
-                );
-              },
-            );
-          },
+        child: MultiBlocListener(
+          listeners: [
+            BlocListener<AppLanguageBloc, AppLanguageState>(
+              listenWhen: (previous, current) =>
+                  current is AppLanguageReady && current != previous,
+              listener: _languageListener,
+            ),
+            BlocListener<AuthBloc, AuthState>(
+              listenWhen: (previous, current) =>
+                  current is AuthUnauthenticated && current != previous,
+              listener: _unAuthenticatedReasonListener,
+            ),
+          ],
+          child: ScreenUtilPlusInit(
+            designSize: const Size(390, 844),
+            minTextAdapt: true,
+            autoRebuild: false,
+            builder: (context, child) {
+              return AppLanguageBlocWrapper(
+                builder: (context, selectedLanguage) {
+                  if (_restartingUi) {
+                    _completeUiRestart();
+                    return const SizedBox.shrink();
+                  }
+                  // Locale restoration and UI restarts can mount the navigator
+                  // after initState's first frame. The coordinator drains after
+                  // this MaterialApp has built its actual router context.
+                  _pushCoordinator?.navigationReady();
+                  return MaterialApp.router(
+                    key: AppLanguageKey.materialApp,
+                    onGenerateTitle: (context) =>
+                        AppLocalizations.of(context)!.appTitle,
+                    debugShowCheckedModeBanner: false,
+                    // AppTheme.western/.vedic currently resolve to identical
+                    // colors/typography (only mode-specific asset selection
+                    // differs, via AppThemeAssets), and themeMode was already
+                    // pinned to light — so darkTheme was unreachable dead
+                    // config. A single explicit theme is simplest and
+                    // behaviorally identical to before.
+                    theme: AppTheme.western,
+                    locale: Locale(selectedLanguage),
+                    routerConfig: _router,
+                    localizationsDelegates:
+                        AppLocalizations.localizationsDelegates,
+                    supportedLocales: AppLocalizations.supportedLocales,
+                  );
+                },
+              );
+            },
+          ),
         ),
       ),
     );

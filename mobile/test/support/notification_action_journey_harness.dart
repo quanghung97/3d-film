@@ -423,7 +423,10 @@ final class JourneyConversations
   }
 
   @override
-  Future<void> markConversationRead(String conversationId) async => reads++;
+  Future<void> markConversationRead(
+    String conversationId,
+    String assistantMessageId,
+  ) async => reads++;
 }
 
 final class JourneySynastry implements ISynastryRepository {

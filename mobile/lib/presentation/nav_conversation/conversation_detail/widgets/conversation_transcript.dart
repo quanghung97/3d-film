@@ -16,6 +16,7 @@ class ConversationTranscript extends StatefulWidget {
     required this.onRetryGeneration,
     required this.onRetryPendingUserMessage,
     required this.scrollController,
+    this.onAssistantRendered,
     super.key,
   });
 
@@ -32,6 +33,8 @@ class ConversationTranscript extends StatefulWidget {
   final VoidCallback onRetryPendingUserMessage;
 
   final ScrollController scrollController;
+  final void Function(String conversationId, String assistantId)?
+  onAssistantRendered;
 
   @override
   State<ConversationTranscript> createState() => _ConversationTranscriptState();
@@ -77,6 +80,12 @@ class _ConversationTranscriptState extends State<ConversationTranscript> {
       buildWhen: (previous, current) => previous != current,
       builder: (context, state) => ConversationDetailBody(
         state: state,
+        onAssistantRendered: (assistantId) {
+          final conversationId = state.conversationId;
+          if (conversationId != null) {
+            widget.onAssistantRendered?.call(conversationId, assistantId);
+          }
+        },
         scrollController: _scrollController,
         onOlderMessagesRequested: widget.onOlderMessagesRequested,
         onRetry: widget.onRetry,

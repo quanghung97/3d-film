@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/core/storage/conversation_cache_cipher.dart';
+import 'package:lifelight/core/storage/owner_write_fence.dart';
 import 'package:lifelight/data/transit/models/local/upcoming_transit_cache_record.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
@@ -24,6 +25,7 @@ final class UpcomingTransitFileCache implements IUpcomingTransitCache {
 
   final Future<Directory> Function() _directory;
   final ConversationCacheCipher _cipher;
+  final _fence = OwnerWriteFence();
 
   @override
   Future<List<TransitEvent>?> read({
@@ -62,7 +64,17 @@ final class UpcomingTransitFileCache implements IUpcomingTransitCache {
     required AstrologyMode mode,
     required String languageCode,
     required List<TransitEvent> transits,
-  }) async {
+  }) => _fence.write(
+    ownerUserId,
+    () => _write(ownerUserId, mode, languageCode, transits),
+  );
+
+  Future<void> _write(
+    String ownerUserId,
+    AstrologyMode mode,
+    String languageCode,
+    List<TransitEvent> transits,
+  ) async {
     try {
       final file = await _file(ownerUserId, mode, languageCode);
       await file.parent.create(recursive: true);
@@ -89,7 +101,10 @@ final class UpcomingTransitFileCache implements IUpcomingTransitCache {
   }
 
   @override
-  Future<void> clearOwner({required String ownerUserId}) async {
+  Future<void> clearOwner({required String ownerUserId}) =>
+      _fence.clear(ownerUserId, () => _clearOwner(ownerUserId));
+
+  Future<void> _clearOwner(String ownerUserId) async {
     try {
       await _cipher.deleteKey(ownerUserId: ownerUserId);
     } on Object {
@@ -98,7 +113,9 @@ final class UpcomingTransitFileCache implements IUpcomingTransitCache {
     for (final mode in AstrologyMode.values) {
       for (final languageCode in [..._supportedLanguages, null]) {
         try {
-          await _delete(await _file(ownerUserId, mode, languageCode));
+          final file = await _file(ownerUserId, mode, languageCode);
+          await _delete(file);
+          await _delete(File('${file.path}.pending'));
         } on Object {
           // Best effort: an undeletable file is sealed under a deleted key.
         }

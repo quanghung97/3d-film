@@ -4,6 +4,7 @@ import 'package:lifelight/data/conversation/apis/conversation_api.dart';
 import 'package:lifelight/data/conversation/datasources/conversation_stream_data_source.dart';
 import 'package:lifelight/data/conversation/models/requests/create_conversation_request.dart';
 import 'package:lifelight/data/conversation/models/requests/create_message_request.dart';
+import 'package:lifelight/data/conversation/models/requests/mark_conversation_read_request.dart';
 import 'package:lifelight/data/conversation/models/requests/report_message_request.dart';
 import 'package:lifelight/data/conversation/models/responses/conversation_detail_response.dart';
 import 'package:lifelight/data/conversation/models/responses/conversation_summary_response.dart';
@@ -152,13 +153,14 @@ void main() {
         ConversationStreamDataSource(Dio()),
       );
 
-      await repository.markConversationRead('conversation-1');
+      await repository.markConversationRead('conversation-1', 'assistant-1');
       await repository.reportMessage(
         'message-assistant-1',
         'The response did not address my message.',
       );
 
       expect(api.readConversationId, 'conversation-1');
+      expect(api.readRequest?.toJson(), {'assistantMessageId': 'assistant-1'});
       expect(api.reportMessageId, 'message-assistant-1');
       expect(api.reportRequest?.toJson(), {
         'reason': 'The response did not address my message.',
@@ -207,6 +209,7 @@ final class _ConversationApi implements ConversationApi {
   CreateMessageRequest? sentRequest;
   ApiResponse<SendMessageResultResponse>? sendMessageResponse;
   String? readConversationId;
+  MarkConversationReadRequest? readRequest;
   String? reportMessageId;
   ReportMessageRequest? reportRequest;
   String? retryConversationId;
@@ -285,8 +288,12 @@ final class _ConversationApi implements ConversationApi {
   }
 
   @override
-  Future<void> markConversationRead(String conversationId) async {
+  Future<void> markConversationRead(
+    String conversationId,
+    MarkConversationReadRequest request,
+  ) async {
     readConversationId = conversationId;
+    readRequest = request;
   }
 
   @override

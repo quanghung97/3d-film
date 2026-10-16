@@ -169,7 +169,7 @@ void main() {
       expect(repository.detailCursors, [null]);
       expect(repository.streamAfter, [3]);
       expect(bloc.state.activeAssistantMessageId, 'assistant-1');
-      expect(repository.readConversationIds, ['conversation-1']);
+      expect(repository.readConversationIds, isEmpty);
     },
   );
 
@@ -1275,7 +1275,10 @@ final class _FakeConversationRepository
   }
 
   @override
-  Future<void> markConversationRead(String conversationId) async {
+  Future<void> markConversationRead(
+    String conversationId,
+    String assistantMessageId,
+  ) async {
     readConversationIds.add(conversationId);
   }
 

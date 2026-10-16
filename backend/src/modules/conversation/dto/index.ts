@@ -15,3 +15,4 @@ export * from './message.dto';
 export * from './stream-event.dto';
 export * from './send-message-result.dto';
 export * from './message-report.dto';
+export * from './mark-conversation-read.dto';

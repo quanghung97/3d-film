@@ -32,6 +32,7 @@ class ConversationDetailBody extends StatelessWidget {
     required this.onRetryPendingUserMessage,
     required this.showJumpToLatest,
     required this.onJumpToLatest,
+    this.onAssistantRendered,
     super.key,
   });
 
@@ -58,6 +59,7 @@ class ConversationDetailBody extends StatelessWidget {
 
   /// Scrolls to the newest message.
   final VoidCallback onJumpToLatest;
+  final ValueChanged<String>? onAssistantRendered;
 
   @override
   Widget build(BuildContext context) {
@@ -96,6 +98,7 @@ class ConversationDetailBody extends StatelessWidget {
                   onRetryPendingUserMessage: onRetryPendingUserMessage,
                   showJumpToLatest: showJumpToLatest,
                   onJumpToLatest: onJumpToLatest,
+                  onAssistantRendered: onAssistantRendered,
                 ),
               ),
               AppConstants.intputBarHeight.verticalSpace,
@@ -120,6 +123,7 @@ class _ConversationDetailContent extends StatelessWidget {
     required this.onRetryPendingUserMessage,
     required this.showJumpToLatest,
     required this.onJumpToLatest,
+    this.onAssistantRendered,
   });
 
   final ConversationDetailState state;
@@ -130,6 +134,7 @@ class _ConversationDetailContent extends StatelessWidget {
   final VoidCallback onRetryPendingUserMessage;
   final ValueListenable<bool> showJumpToLatest;
   final VoidCallback onJumpToLatest;
+  final ValueChanged<String>? onAssistantRendered;
 
   @override
   Widget build(BuildContext context) {
@@ -182,6 +187,7 @@ class _ConversationDetailContent extends StatelessWidget {
             children: [
               ConversationMessageList(
                 messages: messages,
+                onAssistantRendered: onAssistantRendered,
                 acceptedSeed: state.acceptedSeed,
                 retryableUserMessageId: retryableUserMessageId,
                 onRetryGeneration: generationRetryUserMessageId == null

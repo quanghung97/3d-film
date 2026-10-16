@@ -128,6 +128,7 @@ void main() {
         ConversationGenerationStatus.queued,
       );
 
+      expect(repository.renderedReads, isNot(contains('assistant-message-1')));
       repository.emit(
         const ConversationStatusStreamEvent(
           sequence: 2,
@@ -156,6 +157,10 @@ void main() {
         findsOneWidget,
       );
       expect(repository.latestAssistant?.isComplete, isTrue);
+      await _pumpUntil(
+        tester,
+        () => repository.renderedReads.contains('assistant-message-1'),
+      );
 
       await _pumpUntil(
         tester,
@@ -777,7 +782,14 @@ final class _RealtimeConversationRepository
   }
 
   @override
-  Future<void> markConversationRead(String conversationId) async {}
+  Future<void> markConversationRead(
+    String conversationId,
+    String assistantMessageId,
+  ) async {
+    renderedReads.add(assistantMessageId);
+  }
+
+  final renderedReads = <String>[];
 
   @override
   Future<void> reportMessage(String assistantMessageId, String reason) async {}

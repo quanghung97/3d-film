@@ -31,6 +31,10 @@ class HomeUpcomingTransitsCubit extends Cubit<HomeUpcomingTransitsState> {
   final ITransitRepository _repository;
   final IUpcomingTransitCache _cache;
 
+  /// Supplied by the account-owned Home composition to reject departing work.
+  bool Function()? isSessionCurrent;
+  bool get _canWriteCache => isSessionCurrent?.call() ?? true;
+
   /// Identifies the latest load, so an answer to a superseded one — a retry
   /// or a mode-change reload overtook it — can neither show nor be stored.
   int _load = 0;
@@ -65,7 +69,7 @@ class HomeUpcomingTransitsCubit extends Cubit<HomeUpcomingTransitsState> {
       final transits = await _repository.loadUpcoming(
         languageCode: languageCode,
       );
-      if (isClosed || load != _load) return;
+      if (isClosed || load != _load || !_canWriteCache) return;
       if (cached != null && listEquals(cached, transits)) return;
       emit(_stateOf(transits));
       await _cache.write(
@@ -75,7 +79,7 @@ class HomeUpcomingTransitsCubit extends Cubit<HomeUpcomingTransitsState> {
         transits: transits,
       );
     } on AppFailure catch (e) {
-      if (isClosed || load != _load) return;
+      if (isClosed || load != _load || !_canWriteCache) return;
       if (!e.isCancelled) {
         // The cause is kept here; the orbit shows the cached list, or a
         // localized retry when there is none.

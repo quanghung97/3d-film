@@ -21,6 +21,7 @@ class ConversationAssistantMessageRow extends StatelessWidget {
     required this.message,
     this.retryUserMessageId,
     this.onRetry,
+    this.onRendered,
     super.key,
   });
 
@@ -32,6 +33,7 @@ class ConversationAssistantMessageRow extends StatelessWidget {
 
   /// Re-runs generation for [retryUserMessageId].
   final VoidCallback? onRetry;
+  final VoidCallback? onRendered;
 
   @override
   Widget build(BuildContext context) {
@@ -115,6 +117,12 @@ class ConversationAssistantMessageRow extends StatelessWidget {
                           isError: hasEmptyFailure,
                           errorSurface: StreamingErrorSurface.conversationDark,
                           onRetryWhenError: onRetry,
+                          onCompleted:
+                              message.status ==
+                                      ConversationMessageStatus.completed &&
+                                  message.isComplete
+                              ? onRendered
+                              : null,
                         ),
                       ),
                     ),

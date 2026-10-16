@@ -365,6 +365,27 @@ void main() {
     );
   });
 
+  test(
+    'a response from the logged-out Home cannot recreate its cache',
+    () async {
+      final gate = Completer<void>();
+      repository.pendingUpcoming = gate.future;
+      var current = true;
+      final cubit = build()..isSessionCurrent = () => current;
+      final loading = cubit.load(
+        ownerUserId: _owner,
+        mode: AstrologyMode.western,
+        languageCode: 'en',
+      );
+      await Future<void>.delayed(Duration.zero);
+      current = false;
+      await cache.clearOwner(ownerUserId: _owner);
+      gate.complete();
+      await loading;
+      expect(cache.entries, isEmpty);
+    },
+  );
+
   test('an answer arriving after close is dropped', () async {
     final gate = Completer<void>();
     repository.pendingUpcoming = gate.future;

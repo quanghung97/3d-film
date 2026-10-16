@@ -654,6 +654,28 @@ void main() {
     },
   );
 
+  test(
+    'logout clears legacy summaries before they can be imported again',
+    () async {
+      final store = _MemorySecureStore({
+        'app.conversation_list_cache': jsonEncode({
+          'version': 1,
+          'ownerUserId': 'owner-a',
+          'conversations': [_summaryJson('conversation-legacy')],
+        }),
+      });
+      final ownerCache = ConversationIsarDataSource(
+        isar,
+        cipher: ConversationCacheCipher(store),
+        legacyReader: ConversationListLocalDataSource(store),
+      );
+      await ownerCache.clearOwner(ownerUserId: 'owner-a');
+      await ownerCache.importLegacySummaries(ownerUserId: 'owner-a');
+      expect(await ownerCache.readRecent(ownerUserId: 'owner-a'), isEmpty);
+      expect(store.values, isEmpty);
+    },
+  );
+
   test('deletes corrupt legacy payload and behaves as a cache miss', () async {
     final store = _MemorySecureStore({
       'app.conversation_list_cache': '{invalid-json',

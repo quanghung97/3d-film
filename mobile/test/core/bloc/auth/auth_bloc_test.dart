@@ -579,6 +579,32 @@ void main() {
     await bloc.close();
   });
 
+  test(
+    'logout still clears Home and Conversation when session deletion fails',
+    () async {
+      final conversations = _TrackingConversationCache();
+      final transits = FakeUpcomingTransitCache();
+      final bloc = _bloc(
+        store: _FailingClearSessionStore(),
+        conversationCache: conversations,
+        upcomingTransitCache: transits,
+      );
+      const user = UserEntity(
+        id: 'cleanup-owner',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'en',
+      );
+      bloc.add(const AuthEvent.loginSucceeded(user));
+      await bloc.stream.firstWhere((state) => state.user?.id == user.id);
+      bloc.add(const AuthEvent.loggedOut());
+      await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
+      expect(conversations.clearedOwners, ['cleanup-owner']);
+      expect(transits.clearedOwners, ['cleanup-owner']);
+      await bloc.close();
+    },
+  );
+
   test('logged out clears the current owner conversation cache', () async {
     final cache = _TrackingConversationCache();
     final bloc = _bloc(conversationCache: cache);
@@ -1463,6 +1489,13 @@ final class _StartupUserRepository implements IUserRepository {
 
   @override
   Future<void> deleteAccount() async => throw UnimplementedError();
+}
+
+final class _FailingClearSessionStore extends LocalAuthSessionStore {
+  _FailingClearSessionStore() : super(_InMemorySecureStore());
+
+  @override
+  Future<void> clear() async => throw StateError('storage unavailable');
 }
 
 final class _RestoredSessionStore extends LocalAuthSessionStore {

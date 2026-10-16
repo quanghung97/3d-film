@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_detail_visibility.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lifelight/common/failures/app_failure_display.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
@@ -58,6 +61,98 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
   /// redeliver a terminal frame, and that must not spend another request.
   String? _listRefreshedForAssistantId;
   final _scrollController = ScrollController();
+  ConversationDetailVisibility? _visibility;
+  ModalRoute<dynamic>? _detailRoute;
+  ModalRoute<dynamic>? _rootRoute;
+  bool _active = true;
+  final _rendered = <String, Set<String>>{};
+  final _acknowledged = <String>{};
+
+  bool get _isVisible =>
+      mounted &&
+      _active &&
+      WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
+      (_detailRoute?.isCurrent ?? true) &&
+      (_rootRoute?.isCurrent ?? true) &&
+      !context.read<AuthBloc>().isEndingSession &&
+      context.read<AuthBloc>().state.user != null;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _detailRoute = ModalRoute.of(context);
+    ModalRoute.isCurrentOf(context);
+    _rootRoute = ConversationRootRouteScope.maybeOf(context)?.route;
+    final visibility = ConversationDetailVisibilityScope.maybeOf(context);
+    if (_visibility != visibility) _visibility?.unregister(this);
+    _visibility = visibility;
+    _visibility?.register(this, () => _isVisible);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_isVisible) unawaited(_acknowledgeRendered());
+    });
+  }
+
+  @override
+  void deactivate() {
+    _active = false;
+    _visibility?.unregister(this);
+    super.deactivate();
+  }
+
+  @override
+  void activate() {
+    super.activate();
+    _active = true;
+    _visibility?.register(this, () => _isVisible);
+  }
+
+  void _onRendered(String conversationId, String assistantId) {
+    _rendered.putIfAbsent(conversationId, () => <String>{}).add(assistantId);
+    if (_isVisible) unawaited(_acknowledgeRendered());
+  }
+
+  Future<void> _acknowledgeRendered() async {
+    if (!_isVisible) return;
+    final bloc = context.read<ConversationDetailBloc>();
+    final auth = context.read<AuthBloc>();
+    final owner = auth.state.user?.id;
+    if (owner == null) return;
+    final conversationId = bloc.state.conversationId;
+    if (conversationId == null) return;
+    for (final assistantId in List.of(
+      _rendered[conversationId] ?? <String>{},
+    )) {
+      final key = '$conversationId:$assistantId';
+      if (_acknowledged.contains(key) || !_isVisible) continue;
+      final success = await bloc.acknowledgeRendered(
+        conversationId,
+        assistantId,
+      );
+      if (!mounted || !_active || auth.state.user?.id != owner || !success) {
+        continue;
+      }
+      _acknowledged.add(key);
+      final detail = bloc.state.conversation;
+      if (detail == null ||
+          detail.id != conversationId ||
+          detail.messages.messages.lastOrNull?.id != assistantId) {
+        continue;
+      }
+      context.read<ConversationListBloc>().add(
+        ConversationListEvent.summaryUpdated(
+          ConversationSummary(
+            id: detail.id,
+            title: detail.title,
+            latestMessagePreview: detail.messages.messages.last.content,
+            latestGenerationStatus: ConversationGenerationStatus.completed,
+            hasUnreadReply: false,
+            lastMessageAt: detail.lastMessageAt,
+            createdAt: detail.createdAt,
+          ),
+        ),
+      );
+    }
+  }
 
   @override
   void initState() {
@@ -75,6 +170,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
 
   @override
   void dispose() {
+    _active = false;
+    _visibility?.unregister(this);
     WidgetsBinding.instance.removeObserver(this);
     _messageController.dispose();
     _scrollController.dispose();
@@ -87,6 +184,11 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
     context.read<ConversationDetailBloc>().add(
       ConversationDetailEvent.appLifecycleChanged(state),
     );
+    if (state == AppLifecycleState.resumed) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_isVisible) unawaited(_acknowledgeRendered());
+      });
+    }
   }
 
   /// Points the user at system settings once the OS has stopped prompting.
@@ -310,7 +412,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
                     latestGenerationStatus: failed
                         ? ConversationGenerationStatus.failed
                         : ConversationGenerationStatus.completed,
-                    hasUnreadReply: false,
+                    hasUnreadReply: !failed,
                     lastMessageAt: detail.lastMessageAt,
                     createdAt: detail.createdAt,
                   ),
@@ -337,6 +439,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
             children: [
               ConversationTranscript(
                 scrollController: _scrollController,
+                onAssistantRendered: _onRendered,
                 onOlderMessagesRequested: () =>
                     context.read<ConversationDetailBloc>().add(
                       const ConversationDetailEvent.olderMessagesRequested(),

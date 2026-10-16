@@ -25,6 +25,7 @@ class PushNotificationCoordinator {
     this.navigationService,
     this.readAuthState,
     this.authChanges,
+    this.isConversationDetailVisible,
   });
 
   /// The FCM transport whose events this coordinator interprets.
@@ -41,6 +42,7 @@ class PushNotificationCoordinator {
   /// App-owned auth boundary; absent in isolated static-route harnesses.
   final AuthState Function()? readAuthState;
   final Stream<AuthState>? authChanges;
+  final bool Function()? isConversationDetailVisible;
   StreamSubscription<AuthState>? _authSub;
   PushMessage? _pendingMessage;
   String? _sessionUserId;
@@ -87,6 +89,10 @@ class PushNotificationCoordinator {
   }
 
   void _onForegroundMessage(PushMessage message) {
+    if (message.data['type'] == 'ask-answered' &&
+        isConversationDetailVisible?.call() == true) {
+      return;
+    }
     final text = [message.title, message.body].nonNulls.join(' — ');
     if (text.isEmpty) return;
     AppToast.show(message: text);

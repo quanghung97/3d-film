@@ -3,6 +3,7 @@ import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/network/dio_scope.dart';
 import 'package:lifelight/data/conversation/models/requests/create_conversation_request.dart';
 import 'package:lifelight/data/conversation/models/requests/create_message_request.dart';
+import 'package:lifelight/data/conversation/models/requests/mark_conversation_read_request.dart';
 import 'package:lifelight/data/conversation/models/requests/report_message_request.dart';
 import 'package:lifelight/data/conversation/models/responses/conversation_detail_response.dart';
 import 'package:lifelight/data/conversation/models/responses/conversation_summary_response.dart';
@@ -57,10 +58,11 @@ abstract class ConversationApi {
     @Path('userMessageId') String userMessageId,
   );
 
-  /// Marks one Conversation as read. The endpoint returns HTTP 204.
+  /// Acknowledges one rendered completed result. The endpoint returns HTTP 204.
   @POST('/conversations/{conversationId}/read')
   Future<void> markConversationRead(
     @Path('conversationId') String conversationId,
+    @Body() MarkConversationReadRequest request,
   );
 
   /// Reports one assistant message. The endpoint returns HTTP 201.

@@ -8,6 +8,7 @@ import {
   CreateConversationDto,
   CreateMessageDto,
   ConversationDetailQueryDto,
+  MarkConversationReadDto,
   ReportMessageDto,
   StreamEventsQueryDto,
 } from '@/modules/conversation/dto';
@@ -366,5 +367,20 @@ describe('Conversation transit and quote DTO validation', () => {
         CreateMessageDto,
       ),
     ).toEqual(['quote:whitelistValidation']);
+  });
+});
+
+describe('MarkConversationReadDto', () => {
+  it('accepts an empty body and a UUID assistantMessageId', async () => {
+    expect(await errorsFor(new MarkConversationReadDto())).toEqual([]);
+    const dto = new MarkConversationReadDto();
+    dto.assistantMessageId = UUID;
+    expect(await errorsFor(dto)).toEqual([]);
+  });
+
+  it('rejects a non-UUID assistantMessageId', async () => {
+    const dto = new MarkConversationReadDto();
+    dto.assistantMessageId = 'not-a-uuid';
+    expect(await errorsFor(dto)).toContain('isUuid');
   });
 });

@@ -1197,7 +1197,10 @@ final class _EmptyConversationRepository
   );
 
   @override
-  Future<void> markConversationRead(String conversationId) async {}
+  Future<void> markConversationRead(
+    String conversationId,
+    String assistantMessageId,
+  ) async {}
 }
 
 final class _Ids implements IClientMessageIdGenerator {

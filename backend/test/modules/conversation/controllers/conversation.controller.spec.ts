@@ -83,7 +83,12 @@ describe('ConversationController realtime contract', () => {
     await controller.sendMessage('u1', { conversationId: 'c1' }, followup);
     await controller.listConversations('u1', list);
     await controller.getConversation('u1', { conversationId: 'c1' }, detail);
-    await controller.markRead('u1', { conversationId: 'c1' });
+    await controller.markRead('u1', { conversationId: 'c1' }, undefined);
+    await controller.markRead(
+      'u1',
+      { conversationId: 'c1' },
+      { assistantMessageId: 'a1' },
+    );
     await controller.report(
       'u1',
       { assistantMessageId: 'a1' },
@@ -102,7 +107,8 @@ describe('ConversationController realtime contract', () => {
       'c1',
       detail,
     );
-    expect(conversation.markRead).toHaveBeenCalledWith('u1', 'c1');
+    expect(conversation.markRead).toHaveBeenCalledWith('u1', 'c1', undefined);
+    expect(conversation.markRead).toHaveBeenCalledWith('u1', 'c1', 'a1');
     expect(conversation.report).toHaveBeenCalledWith('u1', 'a1', {
       reason: 'bad',
     });

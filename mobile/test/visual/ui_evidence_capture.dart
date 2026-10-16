@@ -52,9 +52,12 @@ Future<void> captureUiEvidence(
   final filename =
       '$screen--$state--${viewport.width.round()}x${viewport.height.round()}'
       '--$locale--$theme--$timestamp.png';
-  final file = File(
-    '../.ui-workspace/time-formatting-and-markdown/app_screenshots/$filename',
-  )..parent.createSync(recursive: true);
+  const feature = String.fromEnvironment(
+    'UI_EVIDENCE_FEATURE',
+    defaultValue: 'time-formatting-and-markdown',
+  );
+  final file = File('../.ui-workspace/$feature/app_screenshots/$filename')
+    ..parent.createSync(recursive: true);
   file.writeAsBytesSync(bytes!.buffer.asUint8List());
   if (_exitAfterUiEvidence) exit(0);
 }

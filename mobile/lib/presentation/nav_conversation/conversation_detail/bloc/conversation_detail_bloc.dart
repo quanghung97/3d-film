@@ -50,6 +50,7 @@ class ConversationDetailBloc
     @factoryParam this._ownerUserId, [
     @factoryParam this._authBloc,
   ]) : super(const ConversationDetailState()) {
+    _cacheSessionRevision = _authBloc?.cacheSessionRevision;
     on<ConversationDetailStarted>(_onStarted);
     on<ConversationDetailDraftStarted>(_onDraftStarted);
     on<ConversationDetailQuoteDismissed>(_onQuoteDismissed);
@@ -83,6 +84,12 @@ class ConversationDetailBloc
   final IClientMessageIdGenerator _clientMessageIdGenerator;
   final String _ownerUserId;
   final AuthBloc? _authBloc;
+  int? _cacheSessionRevision;
+  bool get _ownsSession =>
+      _authBloc == null ||
+      (!_authBloc.isEndingSession &&
+          _authBloc.state.user?.id == _ownerUserId &&
+          _cacheSessionRevision == _authBloc.cacheSessionRevision);
   final EventTrackingManager _eventTracking;
   bool _reportedAskQuotaExhausted = false;
 
@@ -321,7 +328,6 @@ class ConversationDetailBloc
         _clearPendingAfterSnapshotClientMessageId = null;
       }
       unawaited(_writeCache());
-      unawaited(_markRead(conversationId));
       await _subscribeToActive(emit);
       return _SnapshotOutcome.success;
     } on Object catch (error) {
@@ -468,7 +474,8 @@ class ConversationDetailBloc
                 clientMessageId: clientMessageId,
                 message: message,
                 language: _languageManager.languageCode,
-                mode: _draftMode ?? user?.astrologyMode ?? AstrologyMode.western,
+                mode:
+                    _draftMode ?? user?.astrologyMode ?? AstrologyMode.western,
                 readingVoice:
                     user?.readingVoice ?? ReadingVoiceEnum.beginnerFriendly,
                 readingLength: user?.readingLength ?? ReadingDepthEnum.brief,
@@ -871,7 +878,7 @@ class ConversationDetailBloc
 
   Future<void> _writeCache() async {
     final conversationId = _conversationId;
-    if (_ownerUserId.isEmpty || conversationId == null) return;
+    if (!_ownsSession || _ownerUserId.isEmpty || conversationId == null) return;
     final detail = state.conversation;
     final seed = state.acceptedSeed;
     if (detail == null && seed == null) return;
@@ -950,7 +957,7 @@ class ConversationDetailBloc
   }
 
   Future<void> _persistSeed(ConversationAcceptedSeed seed) async {
-    if (_ownerUserId.isEmpty) return;
+    if (!_ownsSession || _ownerUserId.isEmpty) return;
     try {
       await _cache.upsertAcceptedSeed(
         ownerUserId: _ownerUserId,
@@ -974,11 +981,40 @@ class ConversationDetailBloc
     }
   }
 
-  Future<void> _markRead(String conversationId) async {
+  final _readAssistantIds = <String>{};
+  final _readingAssistantIds = <String>{};
+
+  /// Called only after this result rendered in the foreground current route.
+  Future<bool> acknowledgeRendered(
+    String conversationId,
+    String assistantId,
+  ) async {
+    if (!_ownsSession || isClosed || state.conversationId != conversationId) {
+      return false;
+    }
+    final message = state.conversation?.messages.messages
+        .where((item) => item.id == assistantId)
+        .firstOrNull;
+    if (message == null ||
+        message.role != ConversationMessageRole.assistant ||
+        message.status != ConversationMessageStatus.completed ||
+        !message.isComplete) {
+      return false;
+    }
+    if (_readAssistantIds.contains(assistantId)) return true;
+    if (!_readingAssistantIds.add(assistantId)) return false;
     try {
-      await _repository.markConversationRead(conversationId);
+      await _repository.markConversationRead(conversationId, assistantId);
+      if (!_ownsSession || isClosed || state.conversationId != conversationId) {
+        return false;
+      }
+      _readAssistantIds.add(assistantId);
+      await _writeCache();
+      return true;
     } on Object {
-      // Read acknowledgement is best effort and never delays rendering.
+      return false;
+    } finally {
+      _readingAssistantIds.remove(assistantId);
     }
   }
 
@@ -1080,7 +1116,10 @@ class ConversationDetailBloc
       latestGenerationStatus: latest == null
           ? ConversationGenerationStatus.completed
           : _generationStatus(latest.status),
-      hasUnreadReply: false,
+      hasUnreadReply:
+          latest?.role == ConversationMessageRole.assistant &&
+          latest?.status == ConversationMessageStatus.completed &&
+          !_readAssistantIds.contains(latest?.id),
       lastMessageAt: detail.lastMessageAt,
       createdAt: detail.createdAt,
     );

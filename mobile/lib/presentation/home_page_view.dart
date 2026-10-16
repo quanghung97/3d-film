@@ -481,7 +481,16 @@ class _HomeScreenViewState extends State<_HomeScreenView>
             ),
         ),
         BlocProvider<HomeUpcomingTransitsCubit>(
-          create: (context) => widget.dependencies.createUpcomingTransits(),
+          create: (context) {
+            final auth = context.read<AuthBloc>();
+            final revision = auth.cacheSessionRevision;
+            final owner = auth.state.user?.id;
+            return widget.dependencies.createUpcomingTransits()
+              ..isSessionCurrent = () =>
+                  !auth.isEndingSession &&
+                  auth.cacheSessionRevision == revision &&
+                  auth.state.user?.id == owner;
+          },
         ),
         BlocProvider<SynastryWorkflowBloc>(
           create: (context) => widget.dependencies.createSynastryWorkflow()

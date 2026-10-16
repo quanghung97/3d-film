@@ -253,6 +253,55 @@ void main() {
   });
 
   group('a foregrounded push', () {
+    testWidgets(
+      'hides completion for any conversation while a detail is visible',
+      (tester) async {
+        var visible = true;
+        final harness = await _pump(
+          tester,
+          isConversationDetailVisible: () => visible,
+        );
+        harness.foreground(
+          const PushMessage(
+            data: {
+              'type': 'ask-answered',
+              'conversationId': 'different-conversation',
+            },
+            title: 'Ready',
+          ),
+        );
+        await _settleToast(tester);
+        expect(find.byKey(AppToastKey.message), findsNothing);
+        visible = false;
+        harness.foreground(
+          const PushMessage(data: {'type': 'ask-answered'}, title: 'Ready'),
+        );
+        await _settleToast(tester);
+        expect(
+          tester.widget<Text>(find.byKey(AppToastKey.message)).data,
+          'Ready',
+        );
+        await _dismissToast(tester);
+      },
+    );
+
+    testWidgets('keeps other notification types visible inside a detail', (
+      tester,
+    ) async {
+      final harness = await _pump(
+        tester,
+        isConversationDetailVisible: () => true,
+      );
+      harness.foreground(
+        const PushMessage(data: {'type': 'ask-failed'}, title: 'Try again'),
+      );
+      await _settleToast(tester);
+      expect(
+        tester.widget<Text>(find.byKey(AppToastKey.message)).data,
+        'Try again',
+      );
+      await _dismissToast(tester);
+    });
     testWidgets('surfaces its title and body as a toast', (tester) async {
       final harness = await _pump(tester);
 
@@ -353,6 +402,7 @@ Future<_Harness> _pump(
   NotificationNavigationService? navigationService,
   AuthState Function()? readAuthState,
   Stream<AuthState>? authChanges,
+  bool Function()? isConversationDetailVisible,
 }) async {
   final router = GoRouter(
     // The real app router owns this key, and `AppToast` inserts its overlay
@@ -383,6 +433,7 @@ Future<_Harness> _pump(
     navigationService: navigationService,
     readAuthState: readAuthState,
     authChanges: authChanges,
+    isConversationDetailVisible: isConversationDetailVisible,
   )..start();
   addTearDown(coordinator.dispose);
 

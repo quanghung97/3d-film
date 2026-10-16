@@ -45,22 +45,6 @@ class ChartLifeCyclePlanetArt extends StatelessWidget {
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    Positioned.fill(
-                      child: Opacity(
-                        opacity: 1 - emphasis,
-                        child: ClipOval(
-                          child: OverflowBox(
-                            maxWidth: 240 * scale,
-                            maxHeight: 240 * scale,
-                            child: Assets.images.lifeCycles.sideHalo.image(
-                              width: 240 * scale,
-                              height: 240 * scale,
-                              fit: BoxFit.fill,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
                     Positioned(
                       left: (frame - 250 * scale) / 2,
                       top: (frame - 250 * scale) / 2,

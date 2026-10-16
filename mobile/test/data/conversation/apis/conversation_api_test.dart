@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/conversation/apis/conversation_api.dart';
 import 'package:lifelight/data/conversation/models/requests/create_conversation_request.dart';
 import 'package:lifelight/data/conversation/models/requests/create_message_request.dart';
+import 'package:lifelight/data/conversation/models/requests/mark_conversation_read_request.dart';
 import 'package:lifelight/data/conversation/models/requests/report_message_request.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
@@ -177,9 +178,13 @@ void main() {
         ..httpClientAdapter = adapter,
     );
 
-    await api.markConversationRead('conversation-1');
+    await api.markConversationRead(
+      'conversation-1',
+      const MarkConversationReadRequest(assistantMessageId: 'assistant-1'),
+    );
     expect(adapter.request?.method, 'POST');
     expect(adapter.request?.path, '/conversations/conversation-1/read');
+    expect(adapter.requestBody, {'assistantMessageId': 'assistant-1'});
 
     await api.reportMessage(
       'assistant-message-1',

@@ -196,9 +196,11 @@ void main() {
     );
     addTearDown(router.dispose);
 
+    var detailVisible = true;
     final coordinator = PushNotificationCoordinator(
       service: push,
       resolveContext: () => rootNavigatorKey.currentContext,
+      isConversationDetailVisible: () => detailVisible,
     )..start();
     addTearDown(coordinator.dispose);
 
@@ -217,7 +219,21 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // A push arriving while the user is looking at the app only surfaces copy.
+    push.emitForeground(
+      const PushMessage(
+        data: {
+          'type': 'ask-answered',
+          'conversationId': 'another-conversation',
+        },
+        title: 'Your answer is ready',
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(AppToastKey.message), findsNothing);
+    detailVisible = false;
+
+    // A push outside conversation detail still surfaces copy.
     push.emitForeground(
       const PushMessage(
         data: {'type': 'ask-failed'},

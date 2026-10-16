@@ -868,6 +868,103 @@ describe('ConversationService realtime conversations', () => {
     expect(conversation.lastReadAt).toBeInstanceOf(Date);
   });
 
+  describe('scoped read acknowledgement', () => {
+    const completedAt = new Date('2026-10-01T10:00:00.000Z');
+    const assistant = {
+      id: 'a1',
+      conversationId: 'c1',
+      role: MessageRole.ASSISTANT,
+      status: MessageStatus.COMPLETED,
+      completedAt,
+    };
+
+    function arrange(message: any, updated = 1) {
+      em.nativeUpdate = jest.fn().mockResolvedValue(updated);
+      em.findOne.mockImplementation(async (Entity: unknown) =>
+        Entity === Conversation ? { id: 'c1', userId: USER.id } : message,
+      );
+    }
+
+    it('advances the marker to the persisted completedAt atomically and monotonically', async () => {
+      arrange(assistant);
+
+      await service.markRead(USER.id, 'c1', 'a1');
+
+      expect(em.findOne).toHaveBeenCalledWith(Message, {
+        id: 'a1',
+        conversationId: 'c1',
+        role: MessageRole.ASSISTANT,
+      });
+      expect(em.nativeUpdate).toHaveBeenCalledWith(
+        Conversation,
+        {
+          id: 'c1',
+          userId: USER.id,
+          $or: [{ lastReadAt: null }, { lastReadAt: { $lt: completedAt } }],
+        },
+        { lastReadAt: completedAt },
+      );
+      expect(em.flush).not.toHaveBeenCalled();
+    });
+
+    it('treats a duplicate or out-of-order older ack as a no-op success', async () => {
+      arrange(assistant, 0);
+
+      await expect(
+        service.markRead(USER.id, 'c1', 'a1'),
+      ).resolves.toBeUndefined();
+    });
+
+    it('never sets the marker to the wall clock, preserving a newer unread completion', async () => {
+      arrange(assistant);
+
+      await service.markRead(USER.id, 'c1', 'a1');
+
+      const [, , data] = em.nativeUpdate.mock.calls[0];
+      expect(data.lastReadAt).toBe(completedAt);
+    });
+
+    it('rejects a non-owned conversation without updating', async () => {
+      arrange(assistant);
+      em.findOne.mockResolvedValue(null);
+
+      await expect(
+        service.markRead(USER.id, 'c1', 'a1'),
+      ).rejects.toBeInstanceOf(NotFoundException);
+      expect(em.nativeUpdate).not.toHaveBeenCalled();
+    });
+
+    it('rejects a missing, user-role, or other-conversation message as not found', async () => {
+      arrange(null);
+
+      await expect(
+        service.markRead(USER.id, 'c1', 'a1'),
+      ).rejects.toBeInstanceOf(NotFoundException);
+      expect(em.nativeUpdate).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      MessageStatus.QUEUED,
+      MessageStatus.GENERATING,
+      MessageStatus.FAILED,
+    ])('rejects a %s assistant message with RES-002', async (status) => {
+      arrange({ ...assistant, status, completedAt: undefined });
+
+      await expect(service.markRead(USER.id, 'c1', 'a1')).rejects.toMatchObject(
+        { code: 'RES-002', status: 409 },
+      );
+      expect(em.nativeUpdate).not.toHaveBeenCalled();
+    });
+
+    it('rejects a completed row lacking completedAt', async () => {
+      arrange({ ...assistant, completedAt: undefined });
+
+      await expect(service.markRead(USER.id, 'c1', 'a1')).rejects.toMatchObject(
+        { code: 'RES-002', status: 409 },
+      );
+    });
+  });
+
   it('rejects reporting a missing or non-owned assistant message', async () => {
     em.findOne.mockResolvedValue(null);
     await expect(

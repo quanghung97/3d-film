@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
@@ -21,8 +22,10 @@ class ConversationListBloc
   ConversationListBloc(
     this._repository,
     this._cache,
-    @factoryParam this._ownerUserId,
-  ) : super(const ConversationListState()) {
+    @factoryParam this._ownerUserId, [
+    @factoryParam this._authBloc,
+  ]) : super(const ConversationListState()) {
+    _cacheSessionRevision = _authBloc?.cacheSessionRevision;
     on<ConversationListStarted>(_onFirstPageRequested);
     on<ConversationListRefreshed>((event, emit) async {
       try {
@@ -41,6 +44,13 @@ class ConversationListBloc
   final IConversationRepository _repository;
   final IConversationCache _cache;
   final String _ownerUserId;
+  final AuthBloc? _authBloc;
+  int? _cacheSessionRevision;
+  bool get _ownsSession =>
+      _authBloc == null ||
+      (!_authBloc.isEndingSession &&
+          _authBloc.state.user?.id == _ownerUserId &&
+          _cacheSessionRevision == _authBloc.cacheSessionRevision);
   var _requestVersion = 0;
 
   /// Latest locally accepted summary per conversation, kept until a response
@@ -100,7 +110,7 @@ class ConversationListBloc
           error: null,
         ),
       );
-      if (_ownerUserId.isNotEmpty) {
+      if (_ownsSession && _ownerUserId.isNotEmpty) {
         unawaited(
           _cache.upsertSummaries(
             ownerUserId: _ownerUserId,
@@ -265,7 +275,7 @@ class ConversationListBloc
           error: null,
         ),
       );
-      if (_ownerUserId.isNotEmpty) {
+      if (_ownsSession && _ownerUserId.isNotEmpty) {
         unawaited(
           _cache.upsertSummaries(
             ownerUserId: _ownerUserId,

@@ -84,6 +84,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final PushNotificationService? _pushNotificationService;
   final DeviceTimezoneService? _deviceTimezoneService;
 
+  /// Identifies work that may still write account caches during this login.
+  int get cacheSessionRevision => _cacheSessionRevision;
+  int _cacheSessionRevision = 0;
+  bool get isEndingSession =>
+      _sessionTeardownInProgress || _accountDeletionInProgress;
+
   int _timezoneSessionId = 0;
   String? _confirmedTimezone;
   bool _timezoneRefreshRunning = false;
@@ -417,6 +423,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     if (_sessionTeardownInProgress || state is AuthUnauthenticated) return;
     _sessionTeardownInProgress = true;
+    ++_cacheSessionRevision;
     _invalidateTimezoneSync();
 
     if (state is AuthAuthenticated) {
@@ -462,6 +469,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       return;
     }
     _sessionTeardownInProgress = true;
+    ++_cacheSessionRevision;
     _invalidateTimezoneSync();
 
     var ownerId = state.user?.id;
@@ -507,6 +515,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
 
       await _userRepository.deleteAccount();
+      ++_cacheSessionRevision;
 
       await _clearAllDataAndLogout(
         ownerId,
@@ -558,10 +567,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       await _unregisterPushToken();
     }
     _pushRegisteredForUserId = null;
-    await _localAuthSession.clear();
-    await _clearProviderSession();
-    await _clearOwnerCaches(ownerId);
-    await _emitUnauthenticated(emit, reason: reason);
+    try {
+      await _localAuthSession.clear();
+    } catch (_) {
+      // A storage failure must not skip account cache cleanup or sign-out.
+    } finally {
+      await _clearProviderSession();
+      await _clearOwnerCaches(ownerId);
+      await _emitUnauthenticated(emit, reason: reason);
+    }
   }
 
   /// Registers this device for push against [userId], once per signed-in user.
@@ -611,6 +625,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     String nextOwnerId,
   ) async {
     if (previousOwnerId != null && previousOwnerId != nextOwnerId) {
+      ++_cacheSessionRevision;
       await _clearOwnerCaches(previousOwnerId);
     }
   }

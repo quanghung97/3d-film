@@ -290,7 +290,10 @@ final class _Repository implements IConversationRepository {
   }
 
   @override
-  Future<void> markConversationRead(String conversationId) async {}
+  Future<void> markConversationRead(
+    String conversationId,
+    String assistantMessageId,
+  ) async {}
 
   @override
   Future<void> reportMessage(String assistantMessageId, String reason) async {}
@@ -350,7 +353,10 @@ final class _ReopeningRepository implements IConversationRepository {
   }
 
   @override
-  Future<void> markConversationRead(String conversationId) async {}
+  Future<void> markConversationRead(
+    String conversationId,
+    String assistantMessageId,
+  ) async {}
 
   @override
   Future<void> reportMessage(String assistantMessageId, String reason) async {}

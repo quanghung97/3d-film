@@ -537,17 +537,18 @@ extension GetItInjectableX on _i174.GetIt {
         _authBloc,
       ),
     );
-    gh.factoryParam<_i252.ConversationListBloc, String, dynamic>(
-      (_ownerUserId, _) => _i252.ConversationListBloc(
-        gh<_i130.IConversationRepository>(),
-        gh<_i355.IConversationCache>(),
-        _ownerUserId,
-      ),
-    );
     gh.factory<_i701.CalendarMuhurtaCubit>(
       () => _i701.CalendarMuhurtaCubit(
         gh<_i422.ICalendarRepository>(),
         gh<_i443.ILocationManager>(),
+      ),
+    );
+    gh.factoryParam<_i252.ConversationListBloc, String, _i138.AuthBloc?>(
+      (_ownerUserId, _authBloc) => _i252.ConversationListBloc(
+        gh<_i130.IConversationRepository>(),
+        gh<_i355.IConversationCache>(),
+        _ownerUserId,
+        _authBloc,
       ),
     );
     gh.factory<_i778.UserProfileBloc>(

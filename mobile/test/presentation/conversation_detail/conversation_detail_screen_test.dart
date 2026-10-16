@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_detail_visibility.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/core/analytics/event_tracking_manager.dart';
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
@@ -50,6 +52,119 @@ const _captureEvidence = bool.fromEnvironment('CAPTURE_UI_EVIDENCE');
 
 void main() {
   setUpAll(loadUiEvidenceFonts);
+
+  testWidgets('acknowledges a completed result only after foreground render', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    final repository = _Repository(
+      _detail(messages: [_message('assistant-rendered')]),
+    );
+    final bloc = _bloc(repository);
+    addTearDown(bloc.close);
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle(tester);
+    expect(repository.renderedReads, isEmpty);
+    await tester.pumpWidget(_harness(bloc));
+    await _settle(tester);
+    expect(repository.renderedReads, ['assistant-rendered']);
+    if (_captureEvidence) {
+      await tester.runAsync(
+        () => _capture(tester, 'after-foreground-render-read'),
+      );
+    }
+    await tester.pump();
+    expect(repository.renderedReads, ['assistant-rendered']);
+  });
+
+  testWidgets('detail under a root shell overlay waits until uncovered', (tester) async {
+    _setViewport(tester);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    final detail = _detail(messages: [_message('assistant-root-covered')]);
+    final repository = _Repository(detail)..pendingDetail = Completer<ConversationDetail>();
+    final bloc = _bloc(repository);
+    final list = ConversationListBloc(_ListRepository(), _Cache(), 'user-1');
+    final auth = TestAuthBloc.withQuota(remaining: 1, limit: 1);
+    final visibility = ConversationDetailVisibility();
+    final root = GlobalKey<NavigatorState>();
+    final router = GoRouter(navigatorKey: root, initialLocation: '/detail', routes: [
+      ShellRoute(builder: (context, state, child) => ConversationRootRouteScope(
+        route: ModalRoute.of(context), isCurrent: ModalRoute.isCurrentOf(context) ?? true, child: child), routes: [
+          GoRoute(path: '/detail', builder: (_, _) => const ConversationDetailScreen()),
+        ]),
+      GoRoute(path: '/cover', builder: (_, _) => const Scaffold()),
+    ]);
+    addTearDown(() async { router.dispose(); await bloc.close(); await list.close(); await auth.close(); });
+    await tester.pumpWidget(ScreenUtilPlusInit(designSize: const Size(390, 844), builder: (_, _) =>
+      ConversationDetailVisibilityScope(visibility: visibility, child: MultiBlocProvider(providers: [
+        BlocProvider.value(value: bloc), BlocProvider<AuthBloc>.value(value: auth), BlocProvider.value(value: list),
+      ], child: MaterialApp.router(theme: AppTheme.vedic, locale: const Locale('en'), localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, routerConfig: router)))));
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle(tester);
+    expect(visibility.hasVisibleDetail, isTrue);
+    unawaited(router.push('/cover'));
+    await _settle(tester);
+    expect(visibility.hasVisibleDetail, isFalse);
+    repository.pendingDetail!.complete(detail);
+    await _settle(tester);
+    expect(repository.renderedReads, isEmpty);
+    router.pop();
+    await _settle(tester);
+    expect(visibility.hasVisibleDetail, isTrue);
+    expect(repository.renderedReads, ['assistant-root-covered']);
+  });
+
+  testWidgets('covered detail stays unread until its route is uncovered', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    final detail = _detail(messages: [_message('assistant-covered')]);
+    final repository = _Repository(detail)
+      ..pendingDetail = Completer<ConversationDetail>();
+    final bloc = _bloc(repository);
+    addTearDown(bloc.close);
+    await tester.pumpWidget(_harness(bloc));
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle(tester);
+    unawaited(
+      rootNavigatorKey.currentState!.push(
+        MaterialPageRoute<void>(builder: (_) => const Scaffold()),
+      ),
+    );
+    await _settle(tester);
+    repository.pendingDetail!.complete(detail);
+    await _settle(tester);
+    expect(repository.renderedReads, isEmpty);
+    rootNavigatorKey.currentState!.pop();
+    await _settle(tester);
+    expect(repository.renderedReads, ['assistant-covered']);
+  });
+
+  testWidgets('background render waits for resume before acknowledging', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    final repository = _Repository(
+      _detail(messages: [_message('assistant-hidden')]),
+    );
+    final bloc = _bloc(repository);
+    addTearDown(bloc.close);
+    await tester.pumpWidget(_harness(bloc));
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle(tester);
+    expect(repository.renderedReads, isEmpty);
+    if (_captureEvidence) {
+      await tester.runAsync(() => _capture(tester, 'background-result-unread'));
+    }
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await _settle(tester);
+    expect(repository.renderedReads, ['assistant-hidden']);
+  });
 
   testWidgets(
     'updates the shared list immediately after an accepted follow-up',
@@ -1143,8 +1258,15 @@ final class _Repository implements IConversationRepository {
     return controller.stream;
   }
 
+  final renderedReads = <String>[];
+
   @override
-  Future<void> markConversationRead(String conversationId) async {}
+  Future<void> markConversationRead(
+    String conversationId,
+    String assistantMessageId,
+  ) async {
+    renderedReads.add(assistantMessageId);
+  }
 
   @override
   Future<void> reportMessage(String assistantMessageId, String reason) async {}

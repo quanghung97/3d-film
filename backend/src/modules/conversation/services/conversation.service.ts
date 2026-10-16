@@ -436,7 +436,17 @@ export class ConversationService {
     );
   }
 
-  async markRead(userId: string, conversationId: string): Promise<void> {
+  /**
+   * Without `assistantMessageId` (legacy) the whole conversation is marked
+   * read now. With it, the marker only advances to that completed answer's
+   * persisted `completedAt`, in one conditional UPDATE, so a delayed or
+   * duplicate ack can neither regress it nor swallow a later unseen answer.
+   */
+  async markRead(
+    userId: string,
+    conversationId: string,
+    assistantMessageId?: string,
+  ): Promise<void> {
     const conversation = await this.em.findOne(Conversation, {
       id: conversationId,
       userId,
@@ -444,8 +454,38 @@ export class ConversationService {
     if (!conversation) {
       throw new NotFoundException(`Conversation ${conversationId} not found`);
     }
-    conversation.lastReadAt = new Date();
-    await this.em.flush();
+    if (!assistantMessageId) {
+      conversation.lastReadAt = new Date();
+      await this.em.flush();
+      return;
+    }
+
+    const assistant = await this.em.findOne(Message, {
+      id: assistantMessageId,
+      conversationId,
+      role: MessageRole.ASSISTANT,
+    });
+    if (!assistant) {
+      throw new NotFoundException(`Message ${assistantMessageId} not found`);
+    }
+    if (
+      assistant.status !== MessageStatus.COMPLETED ||
+      !assistant.completedAt
+    ) {
+      throw new AppException('RES-002', 409);
+    }
+    const completedAt = assistant.completedAt;
+    // Zero rows updated means the marker is already at/after this answer:
+    // an idempotent success, not an error.
+    await this.em.nativeUpdate(
+      Conversation,
+      {
+        id: conversationId,
+        userId,
+        $or: [{ lastReadAt: null }, { lastReadAt: { $lt: completedAt } }],
+      },
+      { lastReadAt: completedAt },
+    );
   }
 
   /**
