@@ -823,6 +823,7 @@ final List<_AuditEntry> _auditEntries = [
         build: (context) => AppMessageBubble(
           alignment: AppMessageBubbleAlignment.assistant,
           child: AppStreamingMarkdownV2(
+            surface: AppMarkdownSurface.dark,
             text: _markdownAuditStructuredSample,
             revealText: false,
             bodyStyle: _markdownAuditBodyStyle(context),

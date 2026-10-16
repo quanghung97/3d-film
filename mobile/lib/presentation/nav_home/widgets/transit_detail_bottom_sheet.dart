@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_parchment_sheet.dart';
+import 'package:lifelight/common/widgets/markdown/app_markdown.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -68,9 +69,9 @@ class TransitDetailBottomSheet extends StatelessWidget {
             ),
             SizedBox(height: AppSpacing.xl),
             if (description != null && description.trim().isNotEmpty)
-              LifelightMarkdown(
+              AppMarkdown(
                 description,
-                key: HomeKey.transitDetailDescription,
+                rendererKey: HomeKey.transitDetailDescription,
                 style: descriptionStyle,
                 styleSheet: LifelightMarkdownStyleSheet(
                   blockSpacing: AppSpacing.md,
@@ -98,7 +99,6 @@ class TransitDetailBottomSheet extends StatelessWidget {
                       vertical: AppSpacing.xs,
                     ),
                     textStyle: descriptionStyle.copyWith(
-                      color: colors.text.secondary,
                       fontStyle: FontStyle.italic,
                     ),
                   ),

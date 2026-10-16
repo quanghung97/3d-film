@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
+import 'package:lifelight/common/widgets/markdown/app_markdown.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_signature.dart';
@@ -65,9 +66,9 @@ class AhaMomentSignatureCard extends StatelessWidget {
                 const SizedBox(height: 16),
               ],
               if (markdown)
-                LifelightMarkdown(
+                AppMarkdown(
                   body,
-                  key: AhaMomentKey.signatureContent(signature.id),
+                  rendererKey: AhaMomentKey.signatureContent(signature.id),
                   style: bodyStyle,
                   isStreaming: false,
                   styleSheet: LifelightMarkdownStyleSheet(

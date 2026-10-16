@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import 'package:lifelight/domain/transit/entities/transit_aspect.dart';
@@ -20,8 +21,10 @@ import 'package:lifelight_markdown/lifelight_markdown.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/widgets/home_transit_overview.dart';
+import 'package:lifelight/presentation/nav_home/widgets/transit_detail_bottom_sheet.dart';
 
 import '../../support/fake_transit_repository.dart';
+import '../../support/markdown_contrast.dart';
 import '../../visual/ui_evidence_capture.dart';
 
 const _captureBoundary = ValueKey<String>('homeTransitOverview.capture');
@@ -165,6 +168,65 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('parchment Markdown preserves uniform heading typography', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (context, _) => MaterialApp(
+          theme: AppTheme.western,
+          home: RepaintBoundary(
+            key: _captureBoundary,
+            child: Scaffold(
+              body: TransitDetailBottomSheet(
+                title: 'A steady rhythm',
+                timing: 'Today',
+                onClose: () {},
+                aspect: const TransitAspect(
+                  description: '# Firstheading\n\n#### Fourthheading',
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final root = tester.element(find.byKey(HomeKey.transitDetailDescription));
+    final headings = markdownTextSamples(
+      tester,
+      HomeKey.transitDetailDescription,
+      background: const Color(0xFFF5E9D6),
+    ).where((sample) => sample.text.contains('heading'));
+    expect(headings, hasLength(2));
+    for (final sample in headings) {
+      expect(
+        sample.style.fontSize,
+        root.textTheme.body.text3.semibold.fontSize,
+      );
+    }
+    final heading = (root.widget as LifelightMarkdown).styleSheet!.heading!;
+    for (var level = 1; level <= 6; level++) {
+      expect(
+        heading.levelPaddings?[level] ?? heading.padding ?? EdgeInsets.zero,
+        EdgeInsets.zero,
+      );
+    }
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        _captureBoundary,
+        screen: 'home-transit-parchment',
+        state: 'preserved-heading-metrics',
+        locale: 'en',
+        theme: 'western',
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('names the planet and its position from the feed, not from '
       'placeholder copy', (tester) async {

@@ -129,12 +129,13 @@ class _AssistantBubbleContent extends StatelessWidget {
 
     if (parts.length < 2) {
       return AppStreamingMarkdownV2(
+        surface: AppMarkdownSurface.dark,
         text: message.content,
         revealText: false,
         isStreaming: message.isStreaming,
         bodyStyle: _markdownBodyStyle(context),
         styleSheet: styleSheet,
-        indicatorColor: context.appColors.text.darkBlue.primary,
+        indicatorColor: context.appColors.text.base.white,
       );
     }
 
@@ -159,6 +160,7 @@ class _AssistantBubbleContent extends StatelessWidget {
               ),
             ),
           AppStreamingMarkdownV2(
+            surface: AppMarkdownSurface.dark,
             text: parts[i],
             revealText: false,
             bodyStyle: _markdownBodyStyle(context),

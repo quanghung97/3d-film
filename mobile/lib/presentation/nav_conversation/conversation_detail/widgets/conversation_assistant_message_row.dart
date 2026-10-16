@@ -107,6 +107,7 @@ class ConversationAssistantMessageRow extends StatelessWidget {
                         ),
                         child: AppStreamingMarkdownV2(
                           key: ConversationDetailKey.messageContent(message.id),
+                          surface: AppMarkdownSurface.dark,
                           text: message.content,
                           isStreaming: message.status.isActive,
                           revealText: message.status.isActive,

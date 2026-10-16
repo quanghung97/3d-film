@@ -21,7 +21,24 @@ import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_trans
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_hero.dart';
 import 'package:lifelight_markdown/lifelight_markdown.dart';
 
+import '../../support/markdown_contrast.dart';
+import '../../visual/ui_evidence_capture.dart';
+import 'support/home_markdown_fixture.dart';
+
 void main() {
+  setUpAll(() async {
+    await loadUiEvidenceFonts();
+    if (!const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) return;
+    for (final (family, asset) in const [
+      (
+        'packages/lifelight_markdown/JetBrainsMono',
+        'packages/lifelight_markdown/lib/fonts/JetBrainsMono-Regular.ttf',
+      ),
+      ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
+    ]) {
+      await (FontLoader(family)..addFont(rootBundle.load(asset))).load();
+    }
+  });
   final moon = TransitEvent(
     id: 'moon-1',
     planet: AstrologyPlanet.moon,
@@ -795,6 +812,7 @@ void main() {
     expect(CupertinoTheme.of(reading).selectionHandleColor, yellow);
   });
 
+  homeMarkdownContrastTests();
   nodeDetailMotionTests();
 
   group('opening from the orbit', () {
@@ -930,6 +948,122 @@ void main() {
     });
   });
 }
+
+void homeMarkdownContrastTests() {
+  for (final (mode, western) in [('western', true), ('vedic', false)]) {
+    testWidgets('Home detail rendered Markdown contrast on $mode dark sky', (
+      tester,
+    ) async {
+      _phone(tester);
+      final event = TransitEvent(
+        id: 'markdown-contrast',
+        planet: AstrologyPlanet.moon,
+        type: TransitEventType.signChange,
+        sign: ZodiacSign.libra,
+        nakshatra: 'Swati',
+        occursAt: DateTime(2026, 10, 17),
+        title: 'A steadier rhythm',
+        description: homeContrastMarkdown,
+        astroNote: homeContrastMarkdown,
+      );
+      await tester.pumpWidget(
+        ScreenUtilPlusInit(
+          designSize: const Size(390, 844),
+          builder: (context, _) => MaterialApp(
+            theme: western ? AppTheme.western : AppTheme.vedic,
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: RepaintBoundary(
+              key: _homeMarkdownEvidence,
+              child: TransitOrbitDetailScreen(
+                event: event,
+                clock: () => DateTime(2026, 10, 17),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) {
+        await tester.runAsync(() async {
+          final pending = <Future<void>>[];
+          void precache(Element element) {
+            final widget = element.widget;
+            if (widget is Image) {
+              pending.add(precacheImage(widget.image, element));
+            }
+            element.visitChildren(precache);
+          }
+
+          precache(tester.element(find.byKey(_homeMarkdownEvidence)));
+          await Future.wait(pending);
+        });
+        await tester.pumpAndSettle();
+      }
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          _homeMarkdownEvidence,
+          screen: 'home-transit-detail',
+          state: 'nested-markdown-reading',
+          locale: 'en',
+          theme: mode,
+        ),
+      );
+      for (final key in [
+        HomeKey.transitOrbitDetailDescription,
+        HomeKey.transitOrbitDetailAstroNote,
+      ]) {
+        final root = find.byKey(key);
+        expect(root, findsOneWidget);
+        final colors = tester.element(root).appColors;
+        expectMarkdownContrast(
+          tester,
+          key,
+          // The sky is a bitmap: this checks the semantic dark midground,
+          // not a claim about every decorative star behind arbitrary text.
+          background: colors.bg.scaffold,
+          expectedTokens: homeContrastVisibleText,
+        );
+      }
+      await tester.ensureVisible(
+        find.byKey(HomeKey.transitOrbitDetailAstroNote),
+      );
+      await tester.pumpAndSettle();
+      if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) {
+        await tester.runAsync(() async {
+          final pending = <Future<void>>[];
+          void precache(Element element) {
+            final widget = element.widget;
+            if (widget is Image) {
+              pending.add(precacheImage(widget.image, element));
+            }
+            element.visitChildren(precache);
+          }
+
+          precache(tester.element(find.byKey(_homeMarkdownEvidence)));
+          await Future.wait(pending);
+        });
+        await tester.pumpAndSettle();
+      }
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          _homeMarkdownEvidence,
+          screen: 'home-transit-detail',
+          state: 'nested-markdown-astro-note',
+          locale: 'en',
+          theme: mode,
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  }
+}
+
+const _homeMarkdownEvidence = ValueKey<String>('test.homeMarkdownEvidence');
 
 void nodeDetailMotionTests() {
   for (final planet in [AstrologyPlanet.rahu, AstrologyPlanet.ketu]) {

@@ -13,6 +13,7 @@ import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/analytics/event_tracking_manager.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
@@ -49,6 +50,8 @@ import 'package:lifelight/presentation/nav_home/cubit/home_upcoming_transits_cub
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 import 'package:lifelight_markdown/lifelight_markdown.dart';
 
+import '../test/presentation/conversation_detail/widgets/conversation_markdown_fixture.dart';
+import '../test/support/markdown_contrast.dart';
 import '../test/support/conversation_repository_test_stubs.dart';
 import '../test/support/fake_transit_repository.dart';
 import '../test/support/fake_upcoming_transit_cache.dart';
@@ -68,7 +71,7 @@ const _figmaAssistantMessage =
     '(Ascendant ruler), và mỗi cung Mọc cho ra một kết quả rất khác nhau.';
 
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
     'creates, streams, follows up, reconciles, and loads older messages',
@@ -140,7 +143,7 @@ void main() {
         const ConversationTextDeltaStreamEvent(
           sequence: 3,
           assistantMessageId: 'assistant-message-1',
-          content: _figmaAssistantMessage,
+          content: conversationContrastMarkdown,
         ),
       );
       repository.emit(
@@ -157,6 +160,40 @@ void main() {
         findsOneWidget,
       );
       expect(repository.latestAssistant?.isComplete, isTrue);
+      final completedRoot = ConversationDetailKey.messageContent(
+        'assistant-message-1',
+      );
+      await _pumpUntil(
+        tester,
+        () => markdownTextSamples(
+          tester,
+          completedRoot,
+          background: tester
+              .element(find.byKey(completedRoot))
+              .appColors
+              .surface
+              .assistantBubble,
+        ).map((sample) => sample.text).join().contains('rhythm'),
+      );
+      expectMarkdownContrast(
+        tester,
+        completedRoot,
+        background: tester
+            .element(find.byKey(completedRoot))
+            .appColors
+            .surface
+            .assistantBubble,
+        expectedTokens: conversationContrastVisibleText,
+      );
+      if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) {
+        final stamp = DateTime.now().toIso8601String().replaceAll(
+          RegExp(r'[^0-9]'),
+          '',
+        );
+        await binding.takeScreenshot(
+          'markdown-contrast--conversation-stream-complete--iphone-14-pro-max--en--western--$stamp',
+        );
+      }
       await _pumpUntil(
         tester,
         () => repository.renderedReads.contains('assistant-message-1'),
@@ -337,6 +374,27 @@ void main() {
         find.byKey(ConversationDetailKey.messageRow('older-user-1')),
         findsOneWidget,
       );
+      final historyRoot = ConversationDetailKey.messageContent(
+        'older-assistant-1',
+      );
+      await tester.dragUntilVisible(
+        find.byKey(historyRoot),
+        find.byKey(ConversationDetailKey.scrollable),
+        const Offset(0, 300),
+      );
+      await _pumpFrames(tester);
+      expect(find.byKey(historyRoot), findsOneWidget);
+      expectMarkdownContrast(
+        tester,
+        historyRoot,
+        background: tester
+            .element(find.byKey(historyRoot))
+            .appColors
+            .surface
+            .assistantBubble,
+        expectedTokens: conversationContrastVisibleText,
+      );
+      expect(tester.takeException(), isNull);
     },
   );
 
@@ -594,7 +652,7 @@ Widget _harness(GoRouter router) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp.router(
     debugShowCheckedModeBanner: false,
-    theme: AppTheme.vedic,
+    theme: AppTheme.western,
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
@@ -861,7 +919,7 @@ final class _RealtimeConversationRepository
         ),
         _message(
           'older-assistant-1',
-          content: 'An older answer from this conversation.',
+          content: conversationContrastMarkdown,
           createdAt: 2,
         ),
       ],

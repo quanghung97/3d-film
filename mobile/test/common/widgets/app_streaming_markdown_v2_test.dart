@@ -9,7 +9,47 @@ import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight_markdown/lifelight_markdown.dart';
 
+import '../../support/markdown_contrast.dart';
+
 void main() {
+  testWidgets(
+    'white reading body keeps links quotes tables and code readable',
+    (tester) async {
+      const background = Color(0xFF111118);
+      await tester.pumpWidget(
+        _harness(
+          const ColoredBox(
+            color: background,
+            child: AppStreamingMarkdownV2(
+              surface: AppMarkdownSurface.dark,
+              text:
+                  'Bodytoken [Linktoken](https://example.com)\n\n'
+                  '> Quotetoken\n\n'
+                  '| Headtoken |\n| --- |\n| Celltoken |\n\n'
+                  '```dart\n// Commenttoken\nfinal value = 7;\n```',
+              revealText: false,
+              bodyStyle: TextStyle(color: Colors.white, fontSize: 16),
+            ),
+          ),
+        ),
+      );
+      expectMarkdownContrast(
+        tester,
+        AppStreamingMarkdownV2Key.body,
+        background: background,
+        expectedTokens: const [
+          'Bodytoken',
+          'Linktoken',
+          'Quotetoken',
+          'Headtoken',
+          'Celltoken',
+          'Commenttoken',
+        ],
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('shows waiting copy and animated dots before the first chunk', (
     tester,
   ) async {
@@ -166,7 +206,8 @@ void main() {
     final markdown = tester.widget<LifelightMarkdown>(
       find.byKey(AppStreamingMarkdownV2Key.body),
     );
-    expect(markdown.style, bodyStyle);
+    expect(markdown.style?.fontSize, bodyStyle.fontSize);
+    expect(markdown.style?.color, bodyStyle.color);
     expect(markdown.styleSheet?.blockSpacing, 0);
     expect(tester.takeException(), isNull);
   });

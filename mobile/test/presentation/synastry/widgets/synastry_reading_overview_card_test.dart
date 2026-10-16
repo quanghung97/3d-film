@@ -14,7 +14,9 @@ import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_reading_overview_card.dart';
 
+import '../../../support/markdown_contrast.dart';
 import '../support/synastry_auth_bloc.dart';
+import '../support/synastry_markdown_fixture.dart';
 
 /// F-07a synastry overview section (Figma `431:8206`): the Lagna
 /// (Ascendant) comparison headline/supporting line, bound to
@@ -144,6 +146,28 @@ void main() {
     // Figma `2174:29802`: the narrative runs on the tab ground now, so it
     // takes `tx-base-white` at 140% line height.
     expect(markdown.bodyStyle?.color, colors.text.base.white);
+  });
+
+  testWidgets('overview renders readable links and quotes on its dark ground', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _differingSigns,
+      partnerName: 'Hoang',
+      resultText: synastryContrastMarkdown,
+    );
+    final root = find.byKey(SynastryKey.readingNarrative);
+    expect(root, findsOneWidget);
+    final context = tester.element(root);
+    expect(Theme.of(context).brightness, Brightness.light);
+    expectMarkdownContrast(
+      tester,
+      SynastryKey.readingNarrative,
+      background: context.appColors.bg.scaffold,
+      expectedTokens: synastryContrastVisibleText,
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a settled reading shows resultText when not streaming', (
@@ -288,11 +312,17 @@ Future<void> _pump(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            body: SynastryReadingOverviewCard(
-              lagnaComparison: lagnaComparison,
-              partnerName: partnerName,
-              mode: AstrologyMode.western,
-              resultText: resultText,
+            backgroundColor: AppTheme.western
+                .extension<AppColors>()!
+                .bg
+                .scaffold,
+            body: SingleChildScrollView(
+              child: SynastryReadingOverviewCard(
+                lagnaComparison: lagnaComparison,
+                partnerName: partnerName,
+                mode: AstrologyMode.western,
+                resultText: resultText,
+              ),
             ),
           ),
         ),

@@ -18,6 +18,13 @@ void main() {
       );
     },
   );
+  synastry.synastryMarkdownContrastJourneyTests(
+    capture: (tester, state) async {
+      await binding.takeScreenshot(
+        'markdown-contrast--synastry-$state--iphone-14-pro-max--en--western--$timestamp',
+      );
+    },
+  );
   synastry.synastryBlurUnlockJourneyTests(
     capture: (tester, state) async {
       await binding.takeScreenshot(

@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
@@ -10,6 +12,9 @@ import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
 import 'package:lifelight/presentation/aha_moment/keys/aha_moment_key.dart';
 import 'package:lifelight/presentation/onboarding/widgets/onboarding_page_indicator.dart';
 import 'package:lifelight_markdown/lifelight_markdown.dart';
+
+import '../../support/markdown_contrast.dart';
+import '../../visual/ui_evidence_capture.dart';
 
 const _signatures = [
   OnboardingSignature(
@@ -25,7 +30,22 @@ const _signatures = [
   ),
 ];
 
+const _markdownEvidence = ValueKey<String>('ahaMoment.markdownEvidence');
+
 void main() {
+  setUpAll(() async {
+    await loadUiEvidenceFonts();
+    if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) {
+      final loader = FontLoader('packages/lifelight_markdown/JetBrainsMono')
+        ..addFont(
+          File(
+            'packages/lifelight_markdown/lib/fonts/JetBrainsMono-Regular.ttf',
+          ).readAsBytes().then((bytes) => bytes.buffer.asByteData()),
+        );
+      await loader.load();
+    }
+  });
+
   setUp(() {
     final view =
         TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
@@ -63,6 +83,49 @@ void main() {
           .data,
       _signatures.first.question,
     );
+  });
+
+  testWidgets('nested Markdown remains dark ink on the parchment card', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _harness(
+        signatures: const [
+          OnboardingSignature(
+            id: 'contrast',
+            insight:
+                '## Your working life\n\n'
+                'A [clear **direction**](https://example.com) and `focus`.\n\n'
+                '> A _steady_ pace.\n\n'
+                '| Theme | Practice |\n| --- | --- |\n| Care | **Rest** |',
+            question: 'How can I make room for rest?',
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final background in [
+      const Color(0xFFF7DEB6),
+      const Color(0xFFF5E9D6),
+    ]) {
+      expectMarkdownContrast(
+        tester,
+        AhaMomentKey.signatureContent('contrast'),
+        background: background,
+        expectedTokens: const ['direction', 'focus', 'steady', 'Theme', 'Rest'],
+      );
+    }
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        _markdownEvidence,
+        screen: 'aha-signature',
+        state: 'nested-markdown-parchment',
+        locale: 'en',
+        theme: 'western',
+      ),
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('waits indefinitely for Continue and ignores duplicate taps', (
@@ -296,9 +359,12 @@ Widget _harness({
       data: MediaQuery.of(context).copyWith(textScaler: textScaler),
       child: child!,
     ),
-    home: AhaMomentScreen(
-      signatures: signatures,
-      onContinue: onContinue ?? () async {},
+    home: RepaintBoundary(
+      key: _markdownEvidence,
+      child: AhaMomentScreen(
+        signatures: signatures,
+        onContinue: onContinue ?? () async {},
+      ),
     ),
   ),
 );

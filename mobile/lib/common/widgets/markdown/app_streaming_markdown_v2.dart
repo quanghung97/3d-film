@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/keys/app_streaming_markdown_v2_key.dart';
+import 'package:lifelight/common/widgets/markdown/app_markdown.dart';
 import 'package:lifelight/common/widgets/markdown/streaming_error.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight_markdown/lifelight_markdown.dart';
 
+export 'app_markdown_surface.dart';
 export 'streaming_error.dart' show StreamingErrorSurface;
 
 typedef AppStreamingMarkdownV2TapLinkCallback =
@@ -19,6 +21,8 @@ class AppStreamingMarkdownV2 extends StatefulWidget {
   /// Creates a streaming Markdown view backed by `lifelight_markdown`.
   const AppStreamingMarkdownV2({
     super.key,
+    this.bodyKey,
+    this.surface = AppMarkdownSurface.light,
     this.text,
     this.stream,
     this.isStreaming = false,
@@ -40,6 +44,12 @@ class AppStreamingMarkdownV2 extends StatefulWidget {
     this.errorSurface = StreamingErrorSurface.light,
   }) : assert(text == null || stream == null, 'Supply either text or stream'),
        assert(charsPerTick > 0, 'charsPerTick must be positive');
+
+  /// Optional key on the actual renderer, for repeated message instances.
+  final Key? bodyKey;
+
+  /// The page surface used for readable content and waiting defaults.
+  final AppMarkdownSurface surface;
 
   /// The full answer received so far.
   final String? text;
@@ -180,8 +190,12 @@ class _AppStreamingMarkdownV2State extends State<AppStreamingMarkdownV2> {
         ? widget.isStreaming
         : _streamIsOpen;
     final showIndicator = widget.showStreamingIndicator && isStreaming;
+    final dark = widget.surface == AppMarkdownSurface.dark;
     final indicatorColor =
-        widget.indicatorColor ?? context.appColors.text.base.white;
+        widget.indicatorColor ??
+        (dark
+            ? context.appColors.text.base.white
+            : context.appColors.text.onPrimary);
     final renderedText = isStreaming ? _sanitizePartialMarkdown(text) : text;
 
     if (renderedText.isEmpty && showIndicator) {
@@ -199,7 +213,9 @@ class _AppStreamingMarkdownV2State extends State<AppStreamingMarkdownV2> {
           style: context.textTheme.body.text4Intrinsic.copyWith(
             color:
                 widget.indicatorColor ??
-                context.appColors.text.base.whiteSecondary,
+                (dark
+                    ? context.appColors.text.base.whiteSecondary
+                    : context.appColors.text.onPrimary),
           ),
           children: [
             TextSpan(text: waitingLabel),
@@ -213,19 +229,21 @@ class _AppStreamingMarkdownV2State extends State<AppStreamingMarkdownV2> {
       );
     }
 
-    final body =
-        widget.bodyStyle ??
-        context.textTheme.body.text4.copyWith(
-          color: context.appColors.text.onPrimary,
+    final body = context.textTheme.body.text4
+        .copyWith(
+          color: dark
+              ? context.appColors.text.base.white
+              : context.appColors.text.onPrimary,
           height: 1.4,
-        );
-    final defaultStyleSheet = _defaultStyleSheet(context);
-    final markdown = LifelightMarkdown(
+        )
+        .merge(widget.bodyStyle);
+    final metrics = _defaultStyleSheet(context, body);
+    final markdown = AppMarkdown(
       renderedText,
-      key: AppStreamingMarkdownV2Key.body,
+      rendererKey: widget.bodyKey ?? AppStreamingMarkdownV2Key.body,
+      surface: widget.surface,
       style: body,
-      styleSheet:
-          widget.styleSheet?.merge(defaultStyleSheet) ?? defaultStyleSheet,
+      styleSheet: widget.styleSheet?.merge(metrics) ?? metrics,
       textAlign: widget.textAlign,
       onLinkTap: (url, label) => widget.onTapLink?.call(label, url, label),
       animation: widget.revealText
@@ -248,20 +266,15 @@ class _AppStreamingMarkdownV2State extends State<AppStreamingMarkdownV2> {
     return widget.selectable ? SelectionArea(child: markdown) : markdown;
   }
 
-  LifelightMarkdownStyleSheet _defaultStyleSheet(BuildContext context) {
-    const lineHeight = 1.4;
-    final colors = context.appColors;
-    final body = context.textTheme.body.text4.copyWith(
-      color: colors.text.onPrimary,
-      height: lineHeight,
-    );
+  LifelightMarkdownStyleSheet _defaultStyleSheet(
+    BuildContext context,
+    TextStyle body,
+  ) {
     final heading = body.copyWith(fontWeight: FontWeight.w600);
     EdgeInsets headingPadding(double top) =>
         EdgeInsets.only(top: top, bottom: AppSpacing.xs);
-    final defaultStyle = LifelightMarkdownStyleSheet(
+    return LifelightMarkdownStyleSheet(
       blockSpacing: 4.h,
-      strongStyle: body.copyWith(fontWeight: FontWeight.bold),
-      emphasisStyle: body.copyWith(fontStyle: FontStyle.italic),
       heading: HeadingStyle(
         showDivider: false,
         levelTextStyles: {
@@ -287,22 +300,8 @@ class _AppStreamingMarkdownV2State extends State<AppStreamingMarkdownV2> {
         margin: EdgeInsets.zero,
         textStyle: body.copyWith(fontStyle: FontStyle.italic),
       ),
-      list: ListStyle(
-        bulletColor: body.color,
-        markerTextStyle: body,
-        indent: AppSpacing.lg,
-        gapAfterMarker: AppSpacing.sm,
-      ),
-      link: LinkStyle(
-        color: body.color,
-        decoration: TextDecoration.underline,
-        decorationColor: body.color?.withValues(alpha: 0.6),
-      ),
-      table: TableStyle(
-        headerTextStyle: body.copyWith(fontWeight: FontWeight.w600),
-      ),
+      list: ListStyle(indent: AppSpacing.lg, gapAfterMarker: AppSpacing.sm),
     );
-    return defaultStyle;
   }
 }
 

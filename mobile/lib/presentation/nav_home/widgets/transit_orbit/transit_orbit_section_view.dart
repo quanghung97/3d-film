@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/display/transit_event_display.dart';
 import 'package:lifelight/common/display/upcoming_transit_timing_display.dart';
+import 'package:lifelight/common/widgets/markdown/app_markdown.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
@@ -273,11 +274,12 @@ class _FocusedLayout extends StatelessWidget {
                 _OrbitHero(
                   tag: TransitOrbitHero.description(section.id),
                   enabled: keyed,
-                  child: LifelightMarkdown(
+                  child: AppMarkdown(
                     description,
-                    key: keyed
+                    rendererKey: keyed
                         ? HomeKey.transitOrbitSectionDescription(section.id)
                         : null,
+                    surface: AppMarkdownSurface.dark,
                     style: descriptionStyle,
                     styleSheet: _orbitDescriptionStyleSheet(
                       context,
@@ -387,34 +389,32 @@ class _NeighbourLayout extends StatelessWidget {
         _DateSpace(section: section),
         SizedBox(height: 6.r),
         morph.apply(
-          Opacity(
-            opacity: 0.3,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                title,
-                if (description != null) ...[
-                  SizedBox(height: 8.r),
-                  _OrbitHero(
-                    tag: TransitOrbitHero.description(section.id),
-                    enabled: keyed,
-                    child: LifelightMarkdown(
-                      description,
-                      key: keyed
-                          ? HomeKey.transitOrbitSectionDescription(section.id)
-                          : null,
-                      style: descriptionStyle,
-                      styleSheet: _orbitDescriptionStyleSheet(
-                        context,
-                        descriptionStyle,
-                      ),
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Opacity(opacity: 0.3, child: title),
+              if (description != null) ...[
+                SizedBox(height: 8.r),
+                _OrbitHero(
+                  tag: TransitOrbitHero.description(section.id),
+                  enabled: keyed,
+                  child: AppMarkdown(
+                    description,
+                    rendererKey: keyed
+                        ? HomeKey.transitOrbitSectionDescription(section.id)
+                        : null,
+                    surface: AppMarkdownSurface.dark,
+                    style: descriptionStyle,
+                    styleSheet: _orbitDescriptionStyleSheet(
+                      context,
+                      descriptionStyle,
                     ),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                ],
+                ),
               ],
-            ),
+            ],
           ),
         ),
       ],

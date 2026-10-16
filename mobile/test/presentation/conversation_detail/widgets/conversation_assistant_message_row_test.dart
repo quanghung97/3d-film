@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/common/widgets/keys/app_streaming_markdown_v2_key.dart';
@@ -10,7 +11,24 @@ import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_assistant_message_row.dart';
 import 'package:lifelight_markdown/lifelight_markdown.dart';
 
+import '../../../support/markdown_contrast.dart';
+import '../../../visual/ui_evidence_capture.dart';
+import 'conversation_markdown_fixture.dart';
+
 void main() {
+  setUpAll(() async {
+    await loadUiEvidenceFonts();
+    if (!const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) return;
+    for (final (family, asset) in const [
+      (
+        'packages/lifelight_markdown/JetBrainsMono',
+        'packages/lifelight_markdown/lib/fonts/JetBrainsMono-Regular.ttf',
+      ),
+      ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
+    ]) {
+      await (FontLoader(family)..addFont(rootBundle.load(asset))).load();
+    }
+  });
   LifelightMarkdown markdown(WidgetTester tester) => tester
       .widget<LifelightMarkdown>(find.byKey(AppStreamingMarkdownV2Key.body));
 
@@ -149,6 +167,41 @@ void main() {
       expect(style.blockQuote!.padding, isNotNull);
     });
   });
+
+  for (final (mode, western) in [('western', true), ('vedic', false)]) {
+    testWidgets(
+      'Conversation rendered table and code contrast on $mode bubble',
+      (tester) async {
+        final message = _message(content: conversationContrastMarkdown);
+        await tester.pumpWidget(_harness(message, western: western));
+        await tester.pumpAndSettle();
+        await tester.runAsync(
+          () => captureUiEvidence(
+            tester,
+            _conversationMarkdownEvidence,
+            screen: 'conversation-assistant',
+            state: 'completed-nested-markdown',
+            locale: 'en',
+            theme: mode,
+          ),
+        );
+        final root = ConversationDetailKey.messageContent(message.id);
+        expect(find.byKey(root), findsOneWidget);
+        final context = tester.element(find.byKey(root));
+        // Western's Material theme is light, but the actual bubble is dark.
+        if (mode == 'western') {
+          expect(Theme.of(context).brightness, Brightness.light);
+        }
+        expectMarkdownContrast(
+          tester,
+          root,
+          background: context.appColors.surface.assistantBubble,
+          expectedTokens: conversationContrastVisibleText,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
 
   group('ConversationAssistantMessageRow generation status', () {
     testWidgets('shows the plain sender label for a completed answer', (
@@ -316,6 +369,10 @@ void main() {
   });
 }
 
+const _conversationMarkdownEvidence = ValueKey<String>(
+  'test.conversationMarkdownEvidence',
+);
+
 ConversationMessage _message({
   required String content,
   ConversationMessageStatus status = ConversationMessageStatus.completed,
@@ -334,17 +391,27 @@ Widget _harness(
   ConversationMessage message, {
   String? retryUserMessageId,
   VoidCallback? onRetry,
+  bool western = true,
 }) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
-    theme: AppTheme.western,
+    theme: western ? AppTheme.western : AppTheme.vedic,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: Scaffold(
-      body: ConversationAssistantMessageRow(
-        message: message,
-        retryUserMessageId: retryUserMessageId,
-        onRetry: onRetry,
+    home: RepaintBoundary(
+      key: _conversationMarkdownEvidence,
+      child: Scaffold(
+        backgroundColor: (western ? AppTheme.western : AppTheme.vedic)
+            .extension<AppColors>()!
+            .bg
+            .scaffold,
+        body: SingleChildScrollView(
+          child: ConversationAssistantMessageRow(
+            message: message,
+            retryUserMessageId: retryUserMessageId,
+            onRetry: onRetry,
+          ),
+        ),
       ),
     ),
   ),

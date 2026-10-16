@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
+import 'package:lifelight/common/widgets/markdown/app_markdown.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
@@ -81,11 +82,13 @@ class ConversationSummaryCard extends StatelessWidget {
                           ),
                           if (answer.isNotEmpty) ...[
                             SizedBox(height: 4.h),
-                            LifelightMarkdown(
+                            AppMarkdown(
                               answer,
-                              key: ConversationListKey.conversationPreview(
-                                conversation.id,
-                              ),
+                              surface: AppMarkdownSurface.dark,
+                              rendererKey:
+                                  ConversationListKey.conversationPreview(
+                                    conversation.id,
+                                  ),
                               style: context.textTheme.body.text4.copyWith(
                                 color: colors.text.base.white.withValues(
                                   alpha: 0.7,

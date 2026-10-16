@@ -124,6 +124,29 @@ void main() {
       expect(preview.overflow, TextOverflow.ellipsis);
     });
 
+    testWidgets('inline code pairs readable ink with its dark card fill', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _harness(_card('A `code` preview'), theme: AppTheme.western),
+      );
+      final markdown = tester.widget<LifelightMarkdown>(
+        find.byKey(ConversationListKey.conversationPreview('c1')),
+      );
+      final context = tester.element(
+        find.byKey(ConversationListKey.conversationPreview('c1')),
+      );
+      final code = markdown.inlineCodeStyle!.resolve(
+        Theme.of(context).colorScheme,
+      );
+      const card = Color(0xFF363636);
+      final background = Color.alphaBlend(code.backgroundColor!, card);
+      final foreground = Color.alphaBlend(code.color!, background);
+      final lighter = foreground.computeLuminance();
+      final darker = background.computeLuminance();
+      expect((lighter + 0.05) / (darker + 0.05), greaterThanOrEqualTo(4.5));
+    });
+
     testWidgets('dims every markdown style, not just the plain text', (
       tester,
     ) async {
@@ -200,17 +223,20 @@ ConversationSummary _conversation({
   createdAt: createdAt ?? DateTime.utc(2026, 9, 17),
 );
 
-Widget _harness(Widget child, {Locale locale = const Locale('en')}) =>
-    ScreenUtilPlusInit(
-      designSize: const Size(390, 844),
-      builder: (context, _) => MaterialApp(
-        theme: AppTheme.vedic,
-        locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: RepaintBoundary(
-          key: _captureBoundary,
-          child: Scaffold(body: child),
-        ),
-      ),
-    );
+Widget _harness(
+  Widget child, {
+  Locale locale = const Locale('en'),
+  ThemeData? theme,
+}) => ScreenUtilPlusInit(
+  designSize: const Size(390, 844),
+  builder: (context, _) => MaterialApp(
+    theme: theme ?? AppTheme.vedic,
+    locale: locale,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: RepaintBoundary(
+      key: _captureBoundary,
+      child: Scaffold(body: child),
+    ),
+  ),
+);

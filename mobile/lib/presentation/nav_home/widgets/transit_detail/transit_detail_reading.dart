@@ -4,6 +4,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/display/transit_event_display.dart';
 import 'package:lifelight/common/widgets/app_selection_toolbar.dart';
 import 'package:lifelight/common/widgets/markdown/app_reading_markdown_style.dart';
+import 'package:lifelight/common/widgets/markdown/app_markdown.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme_assets.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -11,7 +12,6 @@ import 'package:lifelight/domain/transit/entities/transit_event.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_hero.dart';
-import 'package:lifelight_markdown/lifelight_markdown.dart';
 
 import 'transit_detail_ask_section.dart';
 import 'transit_detail_chart_connection.dart';
@@ -144,9 +144,10 @@ class _TransitDetailReadingState extends State<TransitDetailReading> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (description != null)
-                          LifelightMarkdown(
+                          AppMarkdown(
                             description,
-                            key: HomeKey.transitOrbitDetailDescription,
+                            rendererKey: HomeKey.transitOrbitDetailDescription,
+                            surface: AppMarkdownSurface.dark,
                             style: readingStyle,
                             styleSheet: markdownStyle,
                           ),
@@ -168,9 +169,10 @@ class _TransitDetailReadingState extends State<TransitDetailReading> {
                             ),
                           ),
                           SizedBox(height: 4.r),
-                          LifelightMarkdown(
+                          AppMarkdown(
                             astroNote,
-                            key: HomeKey.transitOrbitDetailAstroNote,
+                            rendererKey: HomeKey.transitOrbitDetailAstroNote,
+                            surface: AppMarkdownSurface.dark,
                             style: readingStyle,
                             styleSheet: markdownStyle,
                           ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/display/astrology_display.dart';
 import 'package:lifelight/common/display/transit_why_display.dart';
+import 'package:lifelight/common/widgets/markdown/app_markdown.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/transit/entities/transit_why.dart';
@@ -49,13 +50,14 @@ class TransitDetailChartConnection extends StatelessWidget {
             spacing: 4.r,
             children: [
               for (final fact in why.transit)
-                LifelightMarkdown(
+                AppMarkdown(
                   l10n.homeTransitChartFact(
                     '**${fact.planet.displayName(l10n, mode: why.mode)}**',
                     fact.sign.displayName(l10n, mode: why.mode),
                     fact.house,
                     fact.source,
                   ),
+                  surface: AppMarkdownSurface.dark,
                   style: factStyle,
                   styleSheet: LifelightMarkdownStyleSheet(
                     strongStyle: factStyle.bold,

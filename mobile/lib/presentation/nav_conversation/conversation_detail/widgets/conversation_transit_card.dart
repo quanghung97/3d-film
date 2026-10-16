@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/common/widgets/markdown/app_markdown.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -76,9 +77,10 @@ class ConversationTransitCard extends StatelessWidget {
                 ),
                 if (description != null) ...[
                   SizedBox(height: 8.r),
-                  LifelightMarkdown(
+                  AppMarkdown(
                     description,
-                    key: ConversationDetailKey.transitCardDescription,
+                    rendererKey: ConversationDetailKey.transitCardDescription,
+                    surface: AppMarkdownSurface.dark,
                     style: descriptionStyle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

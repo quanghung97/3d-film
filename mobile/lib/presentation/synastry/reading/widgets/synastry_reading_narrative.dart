@@ -65,6 +65,9 @@ class SynastryReadingNarrative extends StatelessWidget {
           return AppStreamingMarkdownV2(
             key: SynastryKey.readingNarrative,
             text: text,
+            surface: surface == SynastryNarrativeSurface.dark
+                ? AppMarkdownSurface.dark
+                : AppMarkdownSurface.light,
             textAlign: TextAlign.center,
             bodyStyle: _bodyStyle(context),
             revealText: isStreaming,
@@ -85,6 +88,9 @@ class SynastryReadingNarrative extends StatelessWidget {
             AppStreamingMarkdownV2(
               key: SynastryKey.readingNarrative,
               text: parts.visible,
+              surface: surface == SynastryNarrativeSurface.dark
+                  ? AppMarkdownSurface.dark
+                  : AppMarkdownSurface.light,
               textAlign: TextAlign.center,
               bodyStyle: _bodyStyle(context),
               revealText: isStreaming && parts.blurred == null,
@@ -107,6 +113,9 @@ class SynastryReadingNarrative extends StatelessWidget {
                     child: IgnorePointer(
                       child: AppStreamingMarkdownV2(
                         text: blurred,
+                        surface: surface == SynastryNarrativeSurface.dark
+                            ? AppMarkdownSurface.dark
+                            : AppMarkdownSurface.light,
                         textAlign: TextAlign.center,
                         bodyStyle: _bodyStyle(context),
                         revealText: false,

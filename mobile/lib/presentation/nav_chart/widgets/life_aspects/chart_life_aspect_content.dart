@@ -53,6 +53,7 @@ class ChartLifeAspectContent extends StatelessWidget {
                       horizontal: horizontalPadding ?? 12.w,
                     ),
                     child: AppStreamingMarkdownV2(
+                      surface: AppMarkdownSurface.dark,
                       text: state.content,
                       isStreaming: state.isBusy,
                       revealText: state.isBusy,

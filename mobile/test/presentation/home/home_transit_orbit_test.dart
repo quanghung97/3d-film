@@ -16,6 +16,7 @@ import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_trans
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_planet_art.dart';
 import 'package:lifelight_markdown/lifelight_markdown.dart';
 import '../../visual/ui_evidence_capture.dart';
+import '../../support/markdown_contrast.dart';
 
 const _captureBoundary = ValueKey<String>('homeTransitOrbit.evidence');
 
@@ -98,6 +99,113 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('focused and neighbouring Markdown previews remain readable', (
+    tester,
+  ) async {
+    await _pump(tester, sections: sections, initialIndex: 1);
+
+    for (final section in [moon, mars]) {
+      final root = tester.element(
+        find.byKey(HomeKey.transitOrbitSectionDescription(section.id)),
+      );
+      var opacity = 1.0;
+      root.visitAncestorElements((element) {
+        final widget = element.widget;
+        if (widget is Opacity) opacity *= widget.opacity;
+        return true;
+      });
+      final foregrounds = <Color>[];
+      void inspect(Element element) {
+        if (element.widget case RichText(:final text)) {
+          void collect(InlineSpan span, TextStyle inherited) {
+            final style = inherited.merge(span.style);
+            if (span is TextSpan) {
+              if (span.text?.contains('${section.id} reading') ?? false) {
+                foregrounds.add(style.color!);
+              }
+              for (final child in span.children ?? const <InlineSpan>[]) {
+                collect(child, style);
+              }
+            }
+          }
+
+          collect(text, DefaultTextStyle.of(element).style);
+        }
+        element.visitChildren(inspect);
+      }
+
+      inspect(root);
+      expect(foregrounds, isNotEmpty, reason: 'the reading must be rendered');
+      final background = root.appColors.bg.scaffold;
+      for (final color in foregrounds) {
+        final foreground = Color.alphaBlend(
+          color.withValues(alpha: color.a * opacity),
+          background,
+        );
+        final contrast =
+            (foreground.computeLuminance() + 0.05) /
+            (background.computeLuminance() + 0.05);
+        expect(
+          contrast,
+          greaterThanOrEqualTo(4.5),
+          reason: '${section.id} includes ancestor opacity $opacity',
+        );
+      }
+    }
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        _captureBoundary,
+        screen: 'home-transit-orbit',
+        state: 'readable-focused-and-neighbour-markdown',
+        locale: 'en',
+        theme: 'western',
+      ),
+    );
+  });
+
+  testWidgets('orbit Markdown headings retain the compact preview metrics', (
+    tester,
+  ) async {
+    final headedMoon = moon.copyWith(description: '## Focusedheading');
+    final headedMars = mars.copyWith(description: '## Neighbourheading');
+    await _pump(
+      tester,
+      sections: [sun, headedMoon, headedMars, venus],
+      initialIndex: 1,
+    );
+    for (final section in [headedMoon, headedMars]) {
+      final root = tester.element(
+        find.byKey(HomeKey.transitOrbitSectionDescription(section.id)),
+      );
+      final markdown = root.widget as LifelightMarkdown;
+      final headings = markdownTextSamples(
+        tester,
+        HomeKey.transitOrbitSectionDescription(section.id),
+        background: root.appColors.bg.scaffold,
+      ).where((sample) => sample.text.contains('heading'));
+      expect(headings, isNotEmpty);
+      for (final sample in headings) {
+        expect(sample.style.fontSize, markdown.style!.fontSize);
+      }
+      final heading = markdown.styleSheet!.heading!;
+      expect(
+        heading.levelPaddings?[2] ?? heading.padding ?? EdgeInsets.zero,
+        EdgeInsets.zero,
+      );
+    }
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        _captureBoundary,
+        screen: 'home-transit-orbit',
+        state: 'preserved-heading-metrics',
+        locale: 'en',
+        theme: 'western',
+      ),
+    );
+  });
+
   testWidgets('renders orbit blockquotes without quote styling', (
     tester,
   ) async {
@@ -122,13 +230,15 @@ void main() {
       description.styleSheet!.blockQuote!.textStyle!.fontStyle,
       isNot(FontStyle.italic),
     );
-    await captureUiEvidence(
-      tester,
-      _captureBoundary,
-      screen: 'home-transit-orbit',
-      state: 'plain-blockquote-preview',
-      locale: 'vi',
-      theme: 'vedic',
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        _captureBoundary,
+        screen: 'home-transit-orbit',
+        state: 'plain-blockquote-preview',
+        locale: 'vi',
+        theme: 'vedic',
+      ),
     );
   });
 

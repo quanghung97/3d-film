@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +13,8 @@ import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/synastry/entities/enums/koota_factor_enum.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
@@ -24,14 +27,31 @@ import 'package:lifelight/presentation/synastry/cubit/synastry_reading_tab_cubit
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/synastry_reading_screen.dart';
 
+import '../../support/markdown_contrast.dart';
+import '../../visual/ui_evidence_capture.dart';
 import 'support/synastry_auth_bloc.dart';
+import 'support/synastry_markdown_fixture.dart';
 
 /// F-07 (`431:8136`/`461:9427`): the opened Synastry reading. Renders from
 /// An opened turn always uses the full reading composition; the flow opens
 /// the supplied turn once and the harness returns it without making a network
 /// request.
 void main() {
+  setUpAll(() async {
+    await loadUiEvidenceFonts();
+    if (!const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) return;
+    for (final (family, asset) in const [
+      (
+        'packages/lifelight_markdown/JetBrainsMono',
+        'packages/lifelight_markdown/lib/fonts/JetBrainsMono-Regular.ttf',
+      ),
+      ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
+    ]) {
+      await (FontLoader(family)..addFont(rootBundle.load(asset))).load();
+    }
+  });
   synastryBlurUnlockJourneyTests();
+  synastryMarkdownContrastJourneyTests();
   testWidgets('the Koota cards use the design system\'s button frame', (
     tester,
   ) async {
@@ -376,6 +396,87 @@ void main() {
   });
 }
 
+void synastryMarkdownContrastJourneyTests({
+  Future<void> Function(WidgetTester tester, String state)? capture,
+}) {
+  for (final isPro in [false, true]) {
+    testWidgets(
+      'Synastry ${isPro ? 'Pro' : 'free preview'} rendered Markdown contrast',
+      (tester) async {
+        await _mount(
+          tester,
+          _turn(
+            access: SynastryContentAccess.full,
+            resultText: synastryContrastMarkdown,
+            withResult: false,
+          ),
+          isPro: isPro,
+        );
+        final state = '${isPro ? 'pro' : 'free-preview'}-nested-markdown';
+        if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE') ||
+            capture != null) {
+          await tester.runAsync(() async {
+            final pending = <Future<void>>[];
+            void precache(Element element) {
+              final widget = element.widget;
+              if (widget is Image) {
+                pending.add(precacheImage(widget.image, element));
+              }
+              element.visitChildren(precache);
+            }
+
+            precache(tester.element(find.byKey(_synastryMarkdownEvidence)));
+            await Future.wait(pending);
+          });
+          await tester.pumpAndSettle();
+        }
+        if (tester.binding is! LiveTestWidgetsFlutterBinding) {
+          await tester.runAsync(
+            () => captureUiEvidence(
+              tester,
+              _synastryMarkdownEvidence,
+              screen: 'synastry-reading',
+              state: state,
+              locale: 'en',
+              theme: 'western',
+            ),
+          );
+        }
+        await capture?.call(tester, state);
+        final root = find.byKey(SynastryKey.readingNarrative);
+        expect(root, findsOneWidget);
+        expect(
+          find.byKey(SynastryKey.readingBlurredContent),
+          isPro ? findsNothing : findsOneWidget,
+        );
+        final context = tester.element(root);
+        expect(Theme.of(context).brightness, Brightness.light);
+        expectMarkdownContrast(
+          tester,
+          SynastryKey.readingNarrative,
+          background: context.appColors.bg.scaffold,
+          expectedTokens: [
+            ...synastryContrastVisibleText,
+            if (isPro) synastryContrastPrivateText,
+          ],
+        );
+        final text = markdownTextSamples(
+          tester,
+          SynastryKey.readingNarrative,
+          background: context.appColors.bg.scaffold,
+        ).map((sample) => sample.text).join();
+        if (!isPro) expect(text, isNot(contains(synastryContrastPrivateText)));
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+  }
+}
+
+const _synastryMarkdownEvidence = ValueKey<String>(
+  'test.synastryMarkdownEvidence',
+);
+
 void synastryBlurUnlockJourneyTests({
   Future<void> Function(WidgetTester tester, String state)? capture,
 }) {
@@ -540,6 +641,7 @@ Future<void> _mount(
   SynastryTurn turn, {
   String? partnerName,
   bool useRouter = false,
+  bool isPro = false,
 }) async {
   if (tester.binding is AutomatedTestWidgetsFlutterBinding) {
     tester.view.physicalSize = const Size(390, 844);
@@ -558,13 +660,26 @@ Future<void> _mount(
   // exercised the way it actually runs.
   final screen = MultiBlocProvider(
     providers: [
-      BlocProvider<AuthBloc>(create: (_) => SynastryAuthBloc()),
+      BlocProvider<AuthBloc>(
+        create: (_) => SynastryAuthBloc(
+          user: UserEntity(
+            id: 'synastry-test-user',
+            isNewUser: false,
+            hasCompletedOnboarding: true,
+            language: 'en',
+            plan: isPro ? PaymentPlan.pro : PaymentPlan.free,
+          ),
+        ),
+      ),
       BlocProvider<SynastryReadingFlowBloc>.value(value: bloc),
       BlocProvider<SynastryReadingTabCubit>(
         create: (_) => SynastryReadingTabCubit(),
       ),
     ],
-    child: SynastryReadingScreen(turn: turn, partnerName: partnerName),
+    child: RepaintBoundary(
+      key: _synastryMarkdownEvidence,
+      child: SynastryReadingScreen(turn: turn, partnerName: partnerName),
+    ),
   );
 
   await tester.pumpWidget(

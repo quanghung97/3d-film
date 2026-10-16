@@ -62,6 +62,8 @@ import '../test/presentation/nav_chart/widgets/life_aspects/chart_life_aspect_co
     as life_map;
 import '../test/presentation/home/transit_orbit_detail_test.dart'
     show nodeDetailMotionTests;
+import '../test/presentation/home/support/home_markdown_fixture.dart';
+import '../test/support/markdown_contrast.dart';
 import '../test/support/test_auth_bloc.dart';
 import '../test/support/conversation_repository_test_stubs.dart';
 import '../test/support/fake_rectification_repository.dart';
@@ -394,16 +396,8 @@ void main() {
     tester,
   ) async {
     final section = UpcomingTransitFixtures.transits.first.copyWith(
-      description:
-          '> **Mặt Trời** nhắc bạn giữ lại ánh sáng cho mục đích của mình.\n\n'
-          '## Small steps\n\n'
-          '- Keep a steady rhythm\n\n'
-          '| Focus | Practice |\n| --- | --- |\n| Work | Take a pause |',
-      astroNote:
-          '### Your chart\n\n'
-          'The **Sun** highlights your daily routines.\n\n'
-          '> Make room for rest.\n\n'
-          '| House | Theme |\n| --- | --- |\n| Sixth | Daily effort |',
+      description: homeContrastMarkdown,
+      astroNote: homeContrastMarkdown,
     );
     await tester.pumpWidget(
       _harness(
@@ -417,6 +411,16 @@ void main() {
     );
     expect(orbitDescription.data, section.description);
     expect(orbitDescription.styleSheet!.blockQuote!.barWidth, 0);
+    expectMarkdownContrast(
+      tester,
+      HomeKey.transitOrbitSectionDescription(section.id),
+      background: tester
+          .element(find.byKey(HomeKey.transitOrbit))
+          .appColors
+          .bg
+          .scaffold,
+      expectedTokens: ['A steadier rhythm', 'Transit link'],
+    );
     final sourceDateHero = tester.widget<Hero>(
       find.byKey(HomeKey.transitOrbitSectionDateHero(section.id)),
     );
@@ -463,12 +467,18 @@ void main() {
 
     for (final (key, content) in [
       (HomeKey.transitOrbitDetailDescription, section.description),
-      (HomeKey.transitOrbitDetailAstroNote, section.astroNote),
+      (HomeKey.transitOrbitDetailAstroNote, section.astroNote?.trim()),
     ]) {
       final finder = find.byKey(key);
       final markdown = tester.widget<LifelightMarkdown>(finder);
       final colors = tester.element(finder).appColors;
       expect(markdown.data, content);
+      expectMarkdownContrast(
+        tester,
+        key,
+        background: colors.bg.scaffold,
+        expectedTokens: homeContrastVisibleText,
+      );
       expect(markdown.style!.color, colors.text.base.whiteSecondary);
       expect(markdown.styleSheet!.heading!.showDivider, isFalse);
       expect(
@@ -508,6 +518,15 @@ void main() {
       ),
     );
 
+    if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) {
+      final stamp = DateTime.now().toIso8601String().replaceAll(
+        RegExp(r'[^0-9]'),
+        '',
+      );
+      await binding.takeScreenshot(
+        'markdown-contrast--home-detail--iphone-14-pro-max--vi--western--$stamp',
+      );
+    }
     final reading = find.byKey(HomeKey.transitOrbitDetailDescription);
     final capturedAt = DateTime.now().toIso8601String().replaceAll(
       RegExp(r'[^0-9]'),

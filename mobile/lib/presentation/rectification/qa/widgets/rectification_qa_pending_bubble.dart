@@ -38,6 +38,7 @@ class RectificationQaPendingBubble extends StatelessWidget {
           key: RectificationKey.qaPendingBubble,
           alignment: AppMessageBubbleAlignment.assistant,
           child: AppStreamingMarkdownV2(
+            surface: AppMarkdownSurface.dark,
             text: '',
             isStreaming: true,
             waitingLabel: l10n.rectificationQaWaitingLabel,
