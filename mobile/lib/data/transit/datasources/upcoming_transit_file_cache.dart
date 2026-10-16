@@ -7,6 +7,7 @@ import 'package:lifelight/core/storage/owner_write_fence.dart';
 import 'package:lifelight/data/transit/models/local/upcoming_transit_cache_record.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
+import 'package:lifelight/domain/transit/entities/upcoming_transit_snapshot.dart';
 import 'package:lifelight/domain/transit/i_upcoming_transit_cache.dart';
 
 /// Keeps the last upcoming transits as one small file per user, mode and language
@@ -28,7 +29,7 @@ final class UpcomingTransitFileCache implements IUpcomingTransitCache {
   final _fence = OwnerWriteFence();
 
   @override
-  Future<List<TransitEvent>?> read({
+  Future<UpcomingTransitSnapshot?> read({
     required String ownerUserId,
     required AstrologyMode mode,
     required String languageCode,
@@ -47,9 +48,13 @@ final class UpcomingTransitFileCache implements IUpcomingTransitCache {
       if (record.version != UpcomingTransitCacheRecord.currentVersion) {
         throw const FormatException('Unsupported cache record');
       }
-      return record.transits
-          .map((transit) => transit.toEntity())
-          .toList(growable: false);
+      return UpcomingTransitSnapshot(
+        transits: record.transits
+            .map((transit) => transit.toEntity())
+            .toList(growable: false),
+        fetchedAt: record.fetchedAt,
+        contextKey: record.contextKey,
+      );
     } on Object {
       // Corrupt, sealed with a deleted key, or another layout: a miss, and
       // dropped so it is not tried again. Nothing about it is logged.
@@ -64,9 +69,18 @@ final class UpcomingTransitFileCache implements IUpcomingTransitCache {
     required AstrologyMode mode,
     required String languageCode,
     required List<TransitEvent> transits,
+    required DateTime fetchedAt,
+    required String contextKey,
   }) => _fence.write(
     ownerUserId,
-    () => _write(ownerUserId, mode, languageCode, transits),
+    () => _write(
+      ownerUserId,
+      mode,
+      languageCode,
+      transits,
+      fetchedAt,
+      contextKey,
+    ),
   );
 
   Future<void> _write(
@@ -74,6 +88,8 @@ final class UpcomingTransitFileCache implements IUpcomingTransitCache {
     AstrologyMode mode,
     String languageCode,
     List<TransitEvent> transits,
+    DateTime fetchedAt,
+    String contextKey,
   ) async {
     try {
       final file = await _file(ownerUserId, mode, languageCode);
@@ -81,6 +97,8 @@ final class UpcomingTransitFileCache implements IUpcomingTransitCache {
       final record = UpcomingTransitCacheRecord(
         version: UpcomingTransitCacheRecord.currentVersion,
         transits: transits.map((transit) => transit.toCacheRecord()).toList(),
+        fetchedAt: fetchedAt.toUtc(),
+        contextKey: contextKey,
       );
       final envelope = await _cipher.encrypt(
         ownerUserId: ownerUserId,

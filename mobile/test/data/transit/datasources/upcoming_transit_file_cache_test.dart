@@ -43,6 +43,107 @@ void main() {
   });
 
   final transits = UpcomingTransitFixtures.transits;
+  final fetchedAt = DateTime.utc(2026, 10, 16, 9);
+  const contextKey = 'birth-1|Asia/Ho_Chi_Minh';
+
+  Future<List<TransitEvent>?> readTransits({
+    required String ownerUserId,
+    required AstrologyMode mode,
+    required String languageCode,
+  }) async => (await cache.read(
+    ownerUserId: ownerUserId,
+    mode: mode,
+    languageCode: languageCode,
+  ))?.transits;
+
+  Future<File> storeRecord(Map<String, dynamic> record) async {
+    final owner = base64Url.encode(utf8.encode('user-1')).replaceAll('=', '');
+    final file = File(
+      '${directory.path}/upcoming_transits/${owner}_western_en.json',
+    );
+    await file.parent.create(recursive: true);
+    final envelope = await ConversationCacheCipher(
+      store,
+      keyPrefix: UpcomingTransitFileCache.keyPrefix,
+    ).encrypt(ownerUserId: 'user-1', plaintext: jsonEncode(record));
+    await file.writeAsString(envelope);
+    return file;
+  }
+
+  test('version-2 snapshots without freshness metadata are a miss', () async {
+    final legacy = await storeRecord({
+      'version': 2,
+      'transits': [transits.first.toCacheRecord().toJson()],
+    });
+
+    expect(
+      await readTransits(
+        ownerUserId: 'user-1',
+        mode: AstrologyMode.western,
+        languageCode: 'en',
+      ),
+      isNull,
+    );
+    expect(legacy.existsSync(), isFalse);
+  });
+
+  test('snapshots with missing freshness metadata are a miss', () async {
+    for (final missingField in ['fetchedAt', 'contextKey']) {
+      final record = {
+        'version': UpcomingTransitCacheRecord.currentVersion,
+        'transits': [transits.first.toCacheRecord().toJson()],
+        'fetchedAt': fetchedAt.toIso8601String(),
+        'contextKey': contextKey,
+      }..remove(missingField);
+      final file = await storeRecord(record);
+
+      expect(
+        await cache.read(
+          ownerUserId: 'user-1',
+          mode: AstrologyMode.western,
+          languageCode: 'en',
+        ),
+        isNull,
+        reason: 'missing $missingField cannot be treated as a fresh snapshot',
+      );
+      expect(file.existsSync(), isFalse);
+    }
+  });
+
+  test('persists fetched time in UTC and returns its stored context', () async {
+    final localFetchedAt = DateTime(2026, 10, 16, 16, 45);
+    await cache.write(
+      ownerUserId: 'user-1',
+      mode: AstrologyMode.western,
+      languageCode: 'en',
+      transits: transits,
+      fetchedAt: localFetchedAt,
+      contextKey: contextKey,
+    );
+
+    final plaintext =
+        await ConversationCacheCipher(
+          store,
+          keyPrefix: UpcomingTransitFileCache.keyPrefix,
+        ).decrypt(
+          ownerUserId: 'user-1',
+          envelope: await storedFiles().single.readAsString(),
+        );
+    final json = jsonDecode(plaintext) as Map<String, dynamic>;
+    expect(json['version'], 3);
+    expect(json['fetchedAt'], localFetchedAt.toUtc().toIso8601String());
+    expect(json['contextKey'], contextKey);
+
+    final snapshot = await cacheOver(store).read(
+      ownerUserId: 'user-1',
+      mode: AstrologyMode.western,
+      languageCode: 'en',
+    );
+    expect(snapshot!.transits, transits);
+    expect(snapshot.fetchedAt, localFetchedAt.toUtc());
+    expect(snapshot.fetchedAt.isUtc, isTrue);
+    expect(snapshot.contextKey, contextKey);
+  });
 
   test('retains the exact milestone in a cached record', () {
     final json = transits.first.toCacheRecord().toJson();
@@ -62,9 +163,11 @@ void main() {
       mode: AstrologyMode.western,
       languageCode: 'en',
       transits: events,
+      fetchedAt: fetchedAt,
+      contextKey: contextKey,
     );
     expect(
-      await cache.read(
+      await readTransits(
         ownerUserId: 'user-1',
         mode: AstrologyMode.western,
         languageCode: 'en',
@@ -73,17 +176,10 @@ void main() {
     );
   });
 
-  test('reads version-2 records without timing as future', () {
+  test('reads cached cards without timing as future', () {
     final old = transits.first.toCacheRecord().toJson()..remove('timing');
-    final record = UpcomingTransitCacheRecord.fromJson({
-      'version': 2,
-      'transits': [old],
-    });
-    expect(record.version, UpcomingTransitCacheRecord.currentVersion);
-    expect(
-      record.transits.single.toEntity().timing,
-      UpcomingTransitTiming.future,
-    );
+    final record = CachedUpcomingTransit.fromJson(old);
+    expect(record.toEntity().timing, UpcomingTransitTiming.future);
   });
 
   test('reads back exactly what it wrote', () async {
@@ -92,9 +188,11 @@ void main() {
       mode: AstrologyMode.vedic,
       languageCode: 'en',
       transits: transits,
+      fetchedAt: fetchedAt,
+      contextKey: contextKey,
     );
 
-    final read = await cache.read(
+    final read = await readTransits(
       ownerUserId: 'user-1',
       mode: AstrologyMode.vedic,
       languageCode: 'en',
@@ -125,9 +223,11 @@ void main() {
         mode: AstrologyMode.western,
         languageCode: 'en',
         transits: [event],
+        fetchedAt: fetchedAt,
+        contextKey: contextKey,
       );
 
-      final restored = await cache.read(
+      final restored = await readTransits(
         ownerUserId: 'user-1',
         mode: AstrologyMode.western,
         languageCode: 'en',
@@ -144,6 +244,8 @@ void main() {
       mode: AstrologyMode.western,
       languageCode: 'en',
       transits: transits,
+      fetchedAt: fetchedAt,
+      contextKey: contextKey,
     );
     final owner = base64Url.encode(utf8.encode('user-1')).replaceAll('=', '');
     final legacy = File(
@@ -154,7 +256,7 @@ void main() {
 
     for (final languageCode in ['en', 'vi']) {
       expect(
-        await cache.read(
+        await readTransits(
           ownerUserId: 'user-1',
           mode: AstrologyMode.western,
           languageCode: languageCode,
@@ -166,7 +268,7 @@ void main() {
 
   test('a fresh cache, or a cleared one, is a miss', () async {
     expect(
-      await cache.read(
+      await readTransits(
         ownerUserId: 'user-1',
         mode: AstrologyMode.western,
         languageCode: 'en',
@@ -181,10 +283,12 @@ void main() {
       mode: AstrologyMode.western,
       languageCode: 'en',
       transits: const [],
+      fetchedAt: fetchedAt,
+      contextKey: contextKey,
     );
 
     expect(
-      await cache.read(
+      await readTransits(
         ownerUserId: 'user-1',
         mode: AstrologyMode.western,
         languageCode: 'en',
@@ -202,22 +306,28 @@ void main() {
       mode: AstrologyMode.western,
       languageCode: 'en',
       transits: western,
+      fetchedAt: fetchedAt,
+      contextKey: contextKey,
     );
     await cache.write(
       ownerUserId: 'user-1',
       mode: AstrologyMode.vedic,
       languageCode: 'en',
       transits: vedic,
+      fetchedAt: fetchedAt,
+      contextKey: contextKey,
     );
     await cache.write(
       ownerUserId: 'user-2',
       mode: AstrologyMode.western,
       languageCode: 'en',
       transits: otherUser,
+      fetchedAt: fetchedAt,
+      contextKey: contextKey,
     );
 
     expect(
-      await cache.read(
+      await readTransits(
         ownerUserId: 'user-1',
         mode: AstrologyMode.western,
         languageCode: 'en',
@@ -225,7 +335,7 @@ void main() {
       western,
     );
     expect(
-      await cache.read(
+      await readTransits(
         ownerUserId: 'user-1',
         mode: AstrologyMode.vedic,
         languageCode: 'en',
@@ -233,7 +343,7 @@ void main() {
       vedic,
     );
     expect(
-      await cache.read(
+      await readTransits(
         ownerUserId: 'user-2',
         mode: AstrologyMode.western,
         languageCode: 'en',
@@ -241,7 +351,7 @@ void main() {
       otherUser,
     );
     expect(
-      await cache.read(
+      await readTransits(
         ownerUserId: 'user-2',
         mode: AstrologyMode.vedic,
         languageCode: 'en',
@@ -261,9 +371,15 @@ void main() {
         mode: mode,
         languageCode: 'en',
         transits: english,
+        fetchedAt: fetchedAt,
+        contextKey: contextKey,
       );
       expect(
-        await cache.read(ownerUserId: 'user-1', mode: mode, languageCode: 'vi'),
+        await readTransits(
+          ownerUserId: 'user-1',
+          mode: mode,
+          languageCode: 'vi',
+        ),
         isNull,
       );
       await cache.write(
@@ -271,13 +387,23 @@ void main() {
         mode: mode,
         languageCode: 'vi',
         transits: vietnamese,
+        fetchedAt: fetchedAt,
+        contextKey: contextKey,
       );
       expect(
-        await cache.read(ownerUserId: 'user-1', mode: mode, languageCode: 'en'),
+        await readTransits(
+          ownerUserId: 'user-1',
+          mode: mode,
+          languageCode: 'en',
+        ),
         english,
       );
       expect(
-        await cache.read(ownerUserId: 'user-1', mode: mode, languageCode: 'vi'),
+        await readTransits(
+          ownerUserId: 'user-1',
+          mode: mode,
+          languageCode: 'vi',
+        ),
         vietnamese,
       );
     }
@@ -299,6 +425,8 @@ void main() {
       mode: AstrologyMode.western,
       languageCode: 'vi',
       transits: [transits.last],
+      fetchedAt: fetchedAt,
+      contextKey: contextKey,
     );
     for (final languageCode in [
       'fr',
@@ -311,9 +439,11 @@ void main() {
         mode: AstrologyMode.western,
         languageCode: languageCode,
         transits: [transits.first],
+        fetchedAt: fetchedAt,
+        contextKey: contextKey,
       );
       expect(
-        await cache.read(
+        await readTransits(
           ownerUserId: 'user-1',
           mode: AstrologyMode.western,
           languageCode: languageCode,
@@ -321,7 +451,7 @@ void main() {
         [transits.first],
       );
       expect(
-        await cache.read(
+        await readTransits(
           ownerUserId: 'user-1',
           mode: AstrologyMode.western,
           languageCode: 'en',
@@ -329,7 +459,7 @@ void main() {
         [transits.first],
       );
       expect(
-        await cache.read(
+        await readTransits(
           ownerUserId: 'user-1',
           mode: AstrologyMode.western,
           languageCode: 'vi',
@@ -352,16 +482,20 @@ void main() {
       mode: AstrologyMode.western,
       languageCode: 'en',
       transits: transits,
+      fetchedAt: fetchedAt,
+      contextKey: contextKey,
     );
     await cache.write(
       ownerUserId: 'user-1',
       mode: AstrologyMode.western,
       languageCode: 'en',
       transits: [transits.last],
+      fetchedAt: fetchedAt,
+      contextKey: contextKey,
     );
 
     expect(
-      await cache.read(
+      await readTransits(
         ownerUserId: 'user-1',
         mode: AstrologyMode.western,
         languageCode: 'en',
@@ -382,6 +516,8 @@ void main() {
               mode: mode,
               languageCode: languageCode,
               transits: transits,
+              fetchedAt: fetchedAt,
+              contextKey: contextKey,
             );
           }
         }
@@ -397,7 +533,7 @@ void main() {
       for (final mode in AstrologyMode.values) {
         for (final languageCode in ['en', 'vi']) {
           expect(
-            await cache.read(
+            await readTransits(
               ownerUserId: 'user-1',
               mode: mode,
               languageCode: languageCode,
@@ -405,7 +541,7 @@ void main() {
             isNull,
           );
           expect(
-            await cache.read(
+            await readTransits(
               ownerUserId: 'user-2',
               mode: mode,
               languageCode: languageCode,
@@ -435,6 +571,8 @@ void main() {
       mode: AstrologyMode.western,
       languageCode: 'en',
       transits: transits,
+      fetchedAt: fetchedAt,
+      contextKey: contextKey,
     );
 
     final files = storedFiles();
@@ -452,13 +590,15 @@ void main() {
       mode: AstrologyMode.western,
       languageCode: 'en',
       transits: transits,
+      fetchedAt: fetchedAt,
+      contextKey: contextKey,
     );
     for (final file in storedFiles()) {
       file.writeAsStringSync('not an envelope');
     }
 
     expect(
-      await cache.read(
+      await readTransits(
         ownerUserId: 'user-1',
         mode: AstrologyMode.western,
         languageCode: 'en',
@@ -474,6 +614,8 @@ void main() {
       mode: AstrologyMode.western,
       languageCode: 'en',
       transits: transits,
+      fetchedAt: fetchedAt,
+      contextKey: contextKey,
     );
     store.values.clear();
 
@@ -510,6 +652,8 @@ void main() {
       mode: AstrologyMode.western,
       languageCode: 'en',
       transits: transits,
+      fetchedAt: fetchedAt,
+      contextKey: contextKey,
     );
     await started.future;
     final clearing = delayed.clearOwner(ownerUserId: 'user-1');
@@ -528,6 +672,8 @@ void main() {
       mode: AstrologyMode.western,
       languageCode: 'en',
       transits: transits,
+      fetchedAt: fetchedAt,
+      contextKey: contextKey,
     );
     await cache.clearOwner(ownerUserId: 'user-1');
 
@@ -552,9 +698,11 @@ void main() {
       mode: AstrologyMode.western,
       languageCode: 'en',
       transits: [transit],
+      fetchedAt: fetchedAt,
+      contextKey: contextKey,
     );
 
-    final read = await cache.read(
+    final read = await readTransits(
       ownerUserId: 'user-1',
       mode: AstrologyMode.western,
       languageCode: 'en',

@@ -3,6 +3,15 @@ import type {
   PartnerSexualOrientation,
 } from './vedic-rest.interface';
 import type { PartnerChartSignature } from './chart-signature.interface';
+import type { PartnerChartPeriod } from './period-meaning.interface';
+
+export interface VedicPartnerDashaPeriod extends PartnerChartPeriod {
+  antardasas?: PartnerChartPeriod[];
+}
+
+export interface WesternPartnerPeriod extends PartnerChartPeriod {
+  subPeriods?: PartnerChartPeriod[];
+}
 
 interface PartnerChartBirthInfo {
   date: string;
@@ -78,8 +87,8 @@ export interface VedicPartnerChartResult extends PartnerChartBase {
   houses: VedicPartnerHouse[];
   dasha: {
     vimshottariDasha: {
-      currentDasha: Record<string, unknown> | null;
-      mahadashas: Array<Record<string, unknown>>;
+      currentDasha: PartnerChartPeriod | null;
+      mahadashas: VedicPartnerDashaPeriod[];
     };
   };
   varga?: Partial<
@@ -127,8 +136,8 @@ export interface WesternPartnerChartResult extends PartnerChartBase {
   houses: WesternPartnerHouse[];
   period: {
     planetaryPeriods: {
-      currentPeriod: Record<string, unknown> | null;
-      majorPeriods: Array<Record<string, unknown>>;
+      currentPeriod: PartnerChartPeriod | null;
+      majorPeriods: WesternPartnerPeriod[];
     };
   };
   harmonicCharts?: Partial<

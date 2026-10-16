@@ -90,7 +90,8 @@ void main() {
 
       final states = record(cubit);
       repository.upcomingFailure = null;
-      await load(cubit);
+      await cubit.refresh();
+      await Future<void>.delayed(Duration.zero);
 
       expect(states, [
         const HomeUpcomingTransitsState.loading(),
@@ -164,7 +165,7 @@ void main() {
       expect(cache.entries[(_owner, AstrologyMode.western, 'en')], transits);
     });
 
-    test('keeps it, unwritten, when the refresh is the same', () async {
+    test('renews freshness even when refreshed cards are the same', () async {
       cacheFor(AstrologyMode.western, transits);
       final cubit = build();
       final states = record(cubit);
@@ -172,7 +173,8 @@ void main() {
       await load(cubit);
 
       expect(states, [HomeUpcomingTransitsState.success(transits)]);
-      expect(cache.writeCount, 0);
+      expect(cache.writeCount, 1);
+      expect(cache.fetchedAt[(_owner, AstrologyMode.western, 'en')], isNotNull);
     });
 
     test('keeps showing it when the refresh fails, without an error', () async {

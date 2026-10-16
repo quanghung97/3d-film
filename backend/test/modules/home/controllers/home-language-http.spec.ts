@@ -14,33 +14,37 @@ import { UpcomingTransitsService } from '@/modules/home/services/upcoming-transi
 import { TransitNewsService } from '@/modules/home/services/transit-news.service';
 import { LifeMapService } from '@/modules/life-map/services/life-map.service';
 import { VedicGrpcClient } from '@/modules/vedic/services/vedic-grpc-client.service';
+import { VedicRestClient } from '@/modules/vedic/services/vedic-rest-client.service';
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
 import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
 
 describe('Home upcoming-transits language HTTP contract', () => {
   let app;
   let user;
+  let birthData;
+  let em;
   const upcomingTransits = jest.fn();
   const syncChart = jest.fn();
+  const getChart = jest.fn();
 
   beforeAll(async () => {
+    em = {
+      findOne: jest.fn((entity) =>
+        Promise.resolve(entity === BirthData ? birthData : user),
+      ),
+      flush: jest.fn().mockResolvedValue(undefined),
+      transactional: jest.fn((callback) => callback(em)),
+    };
     const moduleRef = await Test.createTestingModule({
       controllers: [HomeController],
       providers: [
         HomeService,
+        { provide: VedicRestClient, useValue: { getChart } },
         { provide: CustomerChartResolverService, useValue: { syncChart } },
         UpcomingTransitsService,
         {
           provide: EntityManager,
-          useValue: {
-            findOne: jest.fn((entity) =>
-              Promise.resolve(
-                entity === BirthData
-                  ? { customerId: 'cust-1', chartId: 'chart-1' }
-                  : user,
-              ),
-            ),
-          },
+          useValue: em,
         },
         { provide: LifeMapService, useValue: {} },
         { provide: TransitNewsService, useValue: {} },
@@ -61,7 +65,10 @@ describe('Home upcoming-transits language HTTP contract', () => {
       .overrideGuard(JwtAuthGuard)
       .useValue({
         canActivate: (context) => {
-          context.switchToHttp().getRequest().user = { userId: 'u1' };
+          context.switchToHttp().getRequest().user = {
+            userId: 'u1',
+            language: 'en',
+          };
           return true;
         },
       })
@@ -73,6 +80,8 @@ describe('Home upcoming-transits language HTTP contract', () => {
 
   beforeEach(() => {
     user = { id: 'u1', language: 'en' };
+    birthData = { customerId: 'cust-1', chartId: 'chart-1' };
+    getChart.mockReset();
     syncChart.mockReset();
     upcomingTransits.mockReset().mockResolvedValue({
       cards: [],
@@ -85,7 +94,62 @@ describe('Home upcoming-transits language HTTP contract', () => {
     await app.close();
   });
 
-  it('syncs the signed-in user chart, returns HTTP 200, and ignores another user id in the body', async () => {
+  it.each(['vedic', 'western'])(
+    'uses body language for a %s chart despite conflicting headers and replaces the saved projection',
+    async (mode) => {
+      const period = {
+        planet: 'Sun',
+        meaning: { en: '**English**', vi: '**Tiếng Việt**' },
+      };
+      getChart.mockResolvedValue({
+        id: 'chart-1',
+        result: {
+          mode,
+          ...(mode === 'vedic'
+            ? {
+                dasha: {
+                  vimshottariDasha: {
+                    currentDasha: period,
+                    mahadashas: [{ ...period, antardasas: [period] }],
+                  },
+                },
+              }
+            : {
+                period: {
+                  planetaryPeriods: {
+                    currentPeriod: period,
+                    majorPeriods: [{ ...period, subPeriods: [period] }],
+                  },
+                },
+              }),
+        },
+      });
+      for (const [language, expected, calls] of [
+        ['vi', 'vi', 1],
+        ['vi', 'vi', 1],
+        ['en', 'en', 2],
+        ['en', 'en', 2],
+        ['vi', 'vi', 3],
+      ]) {
+        const response = await request(app.getHttpServer())
+          .post('/api/v1/home/lifemap/chart')
+          .set('Accept-Language', language === 'vi' ? 'en' : 'vi')
+          .send({ language, mode })
+          .expect(200);
+        expect(
+          (mode === 'vedic'
+            ? response.body.chartResult.dasha.vimshottariDasha.currentDasha
+            : response.body.chartResult.period.planetaryPeriods.currentPeriod
+          ).meaning,
+        ).toEqual({ [expected]: period.meaning[expected] });
+        expect(getChart).toHaveBeenCalledTimes(calls);
+        expect(birthData.chartResultLanguage).toBe(expected);
+      }
+      expect(user.language).toBe('en');
+    },
+  );
+
+  it('syncs the signed-in user chart using body language and mode', async () => {
     const signature = {
       id: 'ascendant:Leo',
       kind: 'ascendant',
@@ -103,9 +167,10 @@ describe('Home upcoming-transits language HTTP contract', () => {
     });
     const response = await request(app.getHttpServer())
       .post('/api/v1/home/lifemap/chart/sync')
-      .send({ userId: 'another-user' })
+      .set('Accept-Language', 'en')
+      .send({ language: 'vi', mode: 'vedic' })
       .expect(200);
-    expect(syncChart).toHaveBeenCalledWith('u1');
+    expect(syncChart).toHaveBeenCalledWith('u1', 'vi', 'vedic');
     expect(response.body).toEqual({
       chartResult,
       signatures: [
@@ -113,10 +178,66 @@ describe('Home upcoming-transits language HTTP contract', () => {
           id: signature.id,
           kind: signature.kind,
           evidence: signature.evidence,
-          ...signature.content.en,
+          ...signature.content.vi,
         },
       ],
     });
+  });
+
+  it('keeps bodyless sync compatible with saved account language', async () => {
+    syncChart.mockResolvedValue({ chartResult: { mode: 'vedic' } });
+    await request(app.getHttpServer())
+      .post('/api/v1/home/lifemap/chart/sync')
+      .expect(200);
+    expect(syncChart).toHaveBeenCalledWith('u1', undefined, undefined);
+  });
+
+  it('keeps legacy GET on account language despite a conflicting header', async () => {
+    user.language = 'vi';
+    getChart.mockResolvedValue({ id: 'chart-1', result: { mode: 'vedic' } });
+    await request(app.getHttpServer())
+      .get('/api/v1/home/lifemap/chart')
+      .set('Accept-Language', 'en')
+      .expect(200);
+    expect(birthData.chartResultLanguage).toBe('vi');
+  });
+
+  it.each(['/api/v1/home/lifemap/chart', '/api/v1/home/lifemap/chart/sync'])(
+    'rejects invalid body language, mode, and client ownership fields on %s',
+    async (route) => {
+      for (const body of [
+        { language: 'fr' },
+        { language: ['vi', 'en'] },
+        { mode: 'unknown' },
+        { userId: 'another-user' },
+      ]) {
+        await request(app.getHttpServer()).post(route).send(body).expect(400);
+      }
+      expect(getChart).not.toHaveBeenCalled();
+      expect(syncChart).not.toHaveBeenCalled();
+    },
+  );
+
+  it('rejects a mode mismatch on a fresh database hit without calling Core', async () => {
+    birthData.chartResult = { mode: 'vedic' };
+    birthData.chartResultLanguage = 'en';
+    birthData.chartResultExpiresAt = new Date(Date.now() + 86_400_000);
+    await request(app.getHttpServer())
+      .post('/api/v1/home/lifemap/chart')
+      .send({ language: 'en', mode: 'western' })
+      .expect(400);
+    expect(getChart).not.toHaveBeenCalled();
+    expect(birthData.chartResult.mode).toBe('vedic');
+  });
+
+  it('rejects a fetched mode mismatch before saving a missing snapshot', async () => {
+    getChart.mockResolvedValue({ id: 'chart-1', result: { mode: 'vedic' } });
+    await request(app.getHttpServer())
+      .post('/api/v1/home/lifemap/chart')
+      .send({ mode: 'western' })
+      .expect(400);
+    expect(birthData.chartResult).toBeUndefined();
+    expect(birthData.chartResultExpiresAt).toBeUndefined();
   });
 
   it.each([

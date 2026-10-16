@@ -4,7 +4,9 @@ import { join } from 'path';
 import {
   DATA_DISPOSITION_BY_TABLE,
   DATA_DISPOSITION_REGISTRY,
+  DataDisposition,
   LocatedByKind,
+  PurgePhase,
 } from '@/modules/account-deletion/registry';
 
 /**
@@ -80,5 +82,15 @@ describe('DATA_DISPOSITION_REGISTRY completeness', () => {
     ).map((entry) => `${entry.table}.${entry.locatedBy.detail}`);
 
     expect(invalidTargets).toEqual([]);
+  });
+
+  it('erases owned period results before deleting the account', () => {
+    expect(
+      DATA_DISPOSITION_BY_TABLE.get('notification_period_caches'),
+    ).toMatchObject({
+      disposition: DataDisposition.DELETE,
+      locatedBy: { kind: LocatedByKind.DIRECT_COLUMN, detail: 'user_id' },
+      phase: PurgePhase.PROFILE_SETTINGS,
+    });
   });
 });

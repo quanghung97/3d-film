@@ -252,6 +252,22 @@ describe('PurgeExecutorService.purge', () => {
     expect(mergeDelete!.params).toEqual([USER_ID, USER_ID]);
   });
 
+  it('deletes owned period results by account before removing the account', async () => {
+    const { em, executed, deletedTables } = buildEm();
+    const service = await buildService(em);
+
+    await service.purge(REQUEST_ID);
+
+    const periodDelete = executed.find((entry) =>
+      /delete\s+from\s+"notification_period_caches"/i.test(entry.sql),
+    );
+    expect(periodDelete?.sql).toMatch(/WHERE "user_id" = \?/);
+    expect(periodDelete?.params).toEqual([USER_ID]);
+    expect(deletedTables.indexOf('notification_period_caches')).toBeLessThan(
+      deletedTables.indexOf('users'),
+    );
+  });
+
   it('never touches a RETAIN table', async () => {
     const { em, deletedTables } = buildEm();
     const service = await buildService(em);

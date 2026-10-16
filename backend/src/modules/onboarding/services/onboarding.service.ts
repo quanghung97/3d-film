@@ -23,6 +23,11 @@ import { CustomerChartResolverService } from '@/modules/identity/services/custom
 import type { BootstrapBirthInput } from '@/modules/identity/interfaces';
 import type { PartnerGender } from '@/modules/vedic/interfaces';
 import { localizeChartSignatures } from '@/modules/vedic/helpers/chart-signatures.helper';
+import { VEDIC_PERIOD_CACHE_TTL_MS } from '@/modules/vedic/constants';
+import {
+  localizeChartPeriodMeanings,
+  resolvePeriodLanguage,
+} from '@/modules/vedic/helpers/period-meanings.helper';
 import { UserOnboarding } from '../entities/user-onboarding.entity';
 import { Interest } from '../entities/interest.entity';
 import { Consent } from '../entities/consent.entity';
@@ -611,7 +616,14 @@ export class OnboardingService {
       if (chartRef) {
         birthData.customerId = chartRef.customerId;
         birthData.chartId = chartRef.chartId;
-        birthData.chartResult = chartRef.chartResult;
+        const language = resolvePeriodLanguage(user.language);
+        birthData.chartResult = chartRef.chartResult
+          ? localizeChartPeriodMeanings(chartRef.chartResult, language)
+          : undefined;
+        birthData.chartResultLanguage = language;
+        birthData.chartResultExpiresAt = new Date(
+          now.getTime() + VEDIC_PERIOD_CACHE_TTL_MS,
+        );
         birthData.timeVerified = true;
       } else {
         birthData.timeVerified = false;

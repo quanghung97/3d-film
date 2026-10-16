@@ -43,8 +43,8 @@ class HomeDependencies {
   /// Shell-owned: today's transit feed, started with the user's mode.
   final HomeTransitBloc Function() createHomeTransit;
 
-  /// Shell-owned: the Home orbit's upcoming transits, loaded once and
-  /// reloaded when the user's astrology mode changes.
+  /// Shell-owned: the Home orbit's upcoming transits, refreshed at event
+  /// boundaries, after 24 hours, or when chart/presentation context changes.
   final HomeUpcomingTransitsCubit Function() createUpcomingTransits;
 
   /// Shell-owned: the Personalized Calendar's hours per purpose, so what was

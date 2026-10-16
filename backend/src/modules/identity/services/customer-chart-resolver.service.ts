@@ -6,12 +6,19 @@ import {
 import { EntityManager } from '@mikro-orm/postgresql';
 import { LockMode } from '@mikro-orm/core';
 import { AppException } from '@common/exceptions';
+import { Language } from '@common/enums';
+import { User } from '@/modules/users/entities/user.entity';
+import {
+  localizeChartPeriodMeanings,
+  resolvePeriodLanguage,
+} from '../../vedic/helpers/period-meanings.helper';
 
 import {
   VedicRestClient,
   VedicRestError,
 } from '../../vedic/services/vedic-rest-client.service';
 import { BirthData } from '../entities/birth-data.entity';
+import { VEDIC_PERIOD_CACHE_TTL_MS } from '../../vedic/constants';
 import type {
   BootstrapBirthInput,
   CustomerChartRef,
@@ -126,7 +133,11 @@ export class CustomerChartResolverService {
   }
 
   /** Refresh the owned chart snapshot, including Core's bilingual signatures. */
-  async syncChart(userId: string): Promise<Required<CustomerChartRef>> {
+  async syncChart(
+    userId: string,
+    requestedLanguage?: Language,
+    requestedMode?: 'vedic' | 'western',
+  ): Promise<Required<CustomerChartRef>> {
     const birthData = await this.em.findOne(
       BirthData,
       { ownerUserId: userId },
@@ -150,9 +161,13 @@ export class CustomerChartResolverService {
     if (chart.id !== chartId || count < 2 || count > 5) {
       throw new AppException('AI-001', 503);
     }
+    if (requestedMode && chart.result.mode !== requestedMode) {
+      throw new AppException('VAL-001', 400);
+    }
 
     // Keep network calls outside the lock, then prevent a late response from
     // replacing a chart reference changed by rectification or another sync.
+    let chartResult = chart.result;
     await this.em.transactional(async (tx) => {
       const current = await tx.findOne(
         BirthData,
@@ -163,11 +178,23 @@ export class CustomerChartResolverService {
       if (current.chartId !== chartId || current.customerId !== customerId) {
         throw new AppException('RES-002', 409);
       }
+      const user = await tx.findOne(
+        User,
+        { id: userId },
+        { fields: ['language'], refresh: true },
+      );
+      const language =
+        requestedLanguage ?? resolvePeriodLanguage(user?.language);
+      chartResult = localizeChartPeriodMeanings(chart.result, language);
       current.chartId = chart.id;
-      current.chartResult = chart.result;
+      current.chartResult = chartResult;
+      current.chartResultLanguage = language;
+      current.chartResultExpiresAt = new Date(
+        Date.now() + VEDIC_PERIOD_CACHE_TTL_MS,
+      );
       await tx.flush();
     });
-    return { customerId, chartId: chart.id, chartResult: chart.result };
+    return { customerId, chartId: chart.id, chartResult };
   }
 
   /**
@@ -227,12 +254,26 @@ export class CustomerChartResolverService {
       mode: newTime.mode,
     });
 
+    const user = await this.em.findOne(
+      User,
+      { id: userId },
+      { fields: ['language'], refresh: true },
+    );
+    const language = resolvePeriodLanguage(user?.language);
     birthData.birthTime = newTime.birthTime;
     birthData.chartId = chart.id;
-    birthData.chartResult = chart.result;
+    birthData.chartResult = localizeChartPeriodMeanings(chart.result, language);
+    birthData.chartResultLanguage = language;
+    birthData.chartResultExpiresAt = new Date(
+      Date.now() + VEDIC_PERIOD_CACHE_TTL_MS,
+    );
     birthData.timeVerified = true;
     await this.em.flush();
 
-    return { customerId, chartId: chart.id, chartResult: chart.result };
+    return {
+      customerId,
+      chartId: chart.id,
+      chartResult: birthData.chartResult,
+    };
   }
 }

@@ -5,6 +5,7 @@ export * from './transit-event.dto';
 export * from './transit-aspect.dto';
 export * from './transit-news-latest-response.dto';
 export * from './life-map-chart-response.dto';
+export * from './life-map-chart-request.dto';
 export * from './transit-news-aspects-response.dto';
 export * from './transforms';
 export * from './upcoming-transit-card.dto';

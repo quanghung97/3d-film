@@ -1,4 +1,5 @@
 import { Global, Module } from '@nestjs/common';
+import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { JyotishClient } from 'public-vedic-sdk';
 import { GlobalConfigModule } from '../../config/global-config.module';
 import { IdentityModule } from '../identity/identity.module';
@@ -8,22 +9,29 @@ import {
   JYOTISH_CLIENT,
 } from './services/vedic-grpc-client.service';
 import { VedicRestClient } from './services/vedic-rest-client.service';
+import { VedicDashaService } from './services/vedic-dasha.service';
+import { VedicPeriodCacheService } from './services/vedic-period-cache.service';
+import { notificationPeriodCacheSchema } from '../notifications/entities/notification-period-cache.entity';
+import { userSchema } from '../users/entities/user.entity';
 import { VedicController } from './controllers/vedic.controller';
 import { VedicDashaController } from './controllers/vedic-dasha.controller';
 import { VedicBasicInfoController } from './controllers/vedic-basic-info.controller';
 import { VedicNumerologyController } from './controllers/vedic-numerology.controller';
 
 /**
- * @Global — 5 of 6 Wave-1 feature modules (all but `journal`) inject
- * VedicGrpcClient/VedicRestClient, and `vedic` depends on nothing else in
- * this repo, so there's zero cycle risk (same justification as
- * SecurityModule/QuotaModule already being @Global). See
+ * @Global — feature modules share the Core clients and period cache. Identity
+ * owns the natal snapshot, while Vedic owns the cached period calculation;
+ * notification planning imports this module for the same provider. See
  * docs/specs/planning/vedic-partner-architecture/2026-08-21-brainstorm.md
  * §Foundation: modules/vedic/.
  */
 @Global()
 @Module({
-  imports: [GlobalConfigModule, IdentityModule],
+  imports: [
+    GlobalConfigModule,
+    IdentityModule,
+    MikroOrmModule.forFeature([notificationPeriodCacheSchema, userSchema]),
+  ],
   providers: [
     {
       provide: JYOTISH_CLIENT,
@@ -37,8 +45,10 @@ import { VedicNumerologyController } from './controllers/vedic-numerology.contro
     },
     VedicGrpcClient,
     VedicRestClient,
+    VedicDashaService,
+    VedicPeriodCacheService,
   ],
-  exports: [VedicGrpcClient, VedicRestClient],
+  exports: [VedicGrpcClient, VedicRestClient, VedicPeriodCacheService],
   controllers: [
     VedicController,
     VedicDashaController,

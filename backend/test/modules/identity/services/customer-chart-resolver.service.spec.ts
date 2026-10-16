@@ -268,14 +268,60 @@ describe('CustomerChartResolverService', () => {
       expect(createChart).not.toHaveBeenCalled();
       expect(transactional).toHaveBeenCalledTimes(1);
       expect(birthData.chartResult).toEqual(result);
+      expect(birthData.chartResultExpiresAt.getTime() - Date.now()).toBeCloseTo(
+        7 * 86_400_000,
+        -3,
+      );
       expect(birthData.chartResult.signatures[0].content).toEqual(
         signature.content,
       );
       expect(flush).toHaveBeenCalledTimes(1);
       expect(
-        findOne.mock.calls.every((call) => call[1].ownerUserId === 'u1'),
+        findOne.mock.calls
+          .filter((call) => call[0] === BirthData)
+          .every((call) => call[1].ownerUserId === 'u1'),
       ).toBe(true);
     });
+
+    it.each(['vedic', 'western'])(
+      'saves a fetched chart matching requested mode %s',
+      async (mode) => {
+        refreshChartSignatures.mockResolvedValue({
+          id: 'chart-1',
+          result: { ...result, mode },
+        });
+        const response = await service.syncChart('u1', 'en', mode);
+        expect(response.chartResult.mode).toBe(mode);
+        expect(birthData.chartResult.mode).toBe(mode);
+        expect(flush).toHaveBeenCalledTimes(1);
+      },
+    );
+
+    it.each([
+      ['vedic', 'western', { old: true }],
+      ['western', 'vedic', { old: true }],
+      ['vedic', 'western', undefined],
+      ['vedic', 'western', { signatures: [] }],
+      ['vedic', undefined, { old: true }],
+    ])(
+      'rejects requested mode %s against fetched mode %s with saved snapshot %j without writing',
+      async (requestedMode, fetchedMode, saved) => {
+        birthData.chartResult = saved;
+        birthData.chartResultExpiresAt = new Date('2099-01-01T00:00:00Z');
+        birthData.chartResultLanguage = 'en';
+        const before = { ...birthData };
+        refreshChartSignatures.mockResolvedValue({
+          id: 'chart-1',
+          result: { ...result, mode: fetchedMode },
+        });
+        await expect(
+          service.syncChart('u1', 'vi', requestedMode),
+        ).rejects.toMatchObject({ code: 'VAL-001', status: 400 });
+        expect(birthData).toEqual(before);
+        expect(transactional).not.toHaveBeenCalled();
+        expect(flush).not.toHaveBeenCalled();
+      },
+    );
 
     it('refreshes old nonempty signatures rather than reading their saved wording', async () => {
       const fresh = structuredClone(result);
@@ -289,6 +335,40 @@ describe('CustomerChartResolverService', () => {
       expect(getChart).not.toHaveBeenCalled();
       expect(createChart).not.toHaveBeenCalled();
       expect(birthData.chartId).toBe('chart-1');
+    });
+
+    it('saves only the requested period locale on explicit sync, preserving bilingual signatures', async () => {
+      const period = {
+        planet: 'Sun',
+        meaning: { en: '**Focus**', vi: '**Trọng tâm**' },
+      };
+      const upstream = {
+        ...result,
+        period: {
+          planetaryPeriods: {
+            currentPeriod: period,
+            majorPeriods: [{ ...period, subPeriods: [period] }],
+          },
+        },
+      };
+      refreshChartSignatures.mockResolvedValue({
+        id: 'chart-1',
+        result: upstream,
+      });
+      const response = await service.syncChart('u1', 'vi');
+      const nav = birthData.chartResult.period.planetaryPeriods;
+      for (const item of [
+        nav.currentPeriod,
+        nav.majorPeriods[0],
+        nav.majorPeriods[0].subPeriods[0],
+      ])
+        expect(item.meaning).toEqual({ vi: period.meaning.vi });
+      expect(birthData.chartResultLanguage).toBe('vi');
+      expect(response.chartResult).toEqual(birthData.chartResult);
+      expect(birthData.chartResult.signatures).toEqual(upstream.signatures);
+      expect(
+        upstream.period.planetaryPeriods.currentPeriod.meaning,
+      ).toHaveProperty('en');
     });
 
     it('uses saved Core chart facts to refresh legacy cards even when local birth fields are incomplete', async () => {
@@ -463,6 +543,11 @@ describe('CustomerChartResolverService', () => {
       );
       expect(birthData.chartId).toBe('new-chart');
       expect(birthData.chartResult).toEqual({ planets: ['Mars'] });
+      expect(birthData.chartResultLanguage).toBe('en');
+      expect(birthData.chartResultExpiresAt.getTime() - Date.now()).toBeCloseTo(
+        7 * 86_400_000,
+        -3,
+      );
       expect(birthData.birthTime).toBe('11:30:00');
       expect(birthData.timeVerified).toBe(true);
       expect(flush).toHaveBeenCalled();
@@ -471,6 +556,51 @@ describe('CustomerChartResolverService', () => {
         chartId: 'new-chart',
         chartResult: { planets: ['Mars'] },
       });
+    });
+
+    it('stores only the saved account period language after rectification', async () => {
+      const birthData = {
+        ownerUserId: 'u1',
+        customerId: 'cust-1',
+        chartId: 'old-chart',
+        birthDate: '1990-01-01',
+        birthCity: 'Hanoi',
+        timezone: 'Asia/Ho_Chi_Minh',
+        latitude: 21,
+        longitude: 105,
+      };
+      findOne.mockImplementation((entity) =>
+        Promise.resolve(entity === BirthData ? birthData : { language: 'vi' }),
+      );
+      const period = {
+        planet: 'Sun',
+        meaning: { en: '**Focus**', vi: '**Trọng tâm**' },
+      };
+      createChart.mockResolvedValue({
+        id: 'new-chart',
+        result: {
+          mode: 'vedic',
+          dasha: {
+            vimshottariDasha: {
+              currentDasha: period,
+              mahadashas: [{ ...period, antardasas: [period] }],
+            },
+          },
+        },
+      });
+      const response = await service.updateBirthTime('u1', {
+        birthTime: '11:30:00',
+        gender: 'female',
+        mode: 'vedic',
+      });
+      expect(birthData.chartResultLanguage).toBe('vi');
+      const nav = response.chartResult.dasha.vimshottariDasha;
+      for (const item of [
+        nav.currentDasha,
+        nav.mahadashas[0],
+        nav.mahadashas[0].antardasas[0],
+      ])
+        expect(item.meaning).toEqual({ vi: period.meaning.vi });
     });
 
     it('throws NotFoundException when no BirthData row exists for the user', async () => {

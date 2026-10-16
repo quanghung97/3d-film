@@ -398,6 +398,34 @@ void main() {
     );
   });
 
+  testWidgets('retry preserves the current chart cache context', (
+    tester,
+  ) async {
+    repository.upcomingFailure = const AppFailure(AppFailureReason.network);
+    final cubit = await _pumpScreen(
+      tester,
+      repository,
+      contextKey: 'current-chart-context',
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(HomeKey.transitOrbitRetryButton), findsOneWidget);
+
+    repository.upcomingFailure = null;
+    await tester.tap(find.byKey(HomeKey.transitOrbitRetryButton));
+    await tester.pumpAndSettle();
+    await cubit.load(
+      ownerUserId: _owner,
+      mode: AstrologyMode.western,
+      languageCode: 'en',
+      contextKey: 'current-chart-context',
+    );
+    await tester.pump();
+
+    expect(repository.upcomingCallCount, 2);
+    expect(find.byKey(HomeKey.transitOrbit), findsOneWidget);
+    expect(find.byKey(HomeKey.transitOrbitRetryButton), findsNothing);
+  });
+
   testWidgets('a background refresh keeps the focused transit in view', (
     tester,
   ) async {
@@ -649,6 +677,7 @@ Future<HomeUpcomingTransitsCubit> _pumpScreen(
   FakeUpcomingTransitCache? cache,
   List<ConversationDraftArgs>? drafts,
   Locale locale = const Locale('en'),
+  String contextKey = '',
 }) async {
   tester.view
     ..physicalSize = const Size(390, 844)
@@ -661,8 +690,8 @@ Future<HomeUpcomingTransitsCubit> _pumpScreen(
           ownerUserId: _owner,
           mode: AstrologyMode.western,
           languageCode: locale.languageCode,
+          contextKey: contextKey,
         );
-  addTearDown(cubit.close);
   final router = GoRouter(
     initialLocation: Routes.home,
     routes: [
@@ -698,7 +727,7 @@ Future<HomeUpcomingTransitsCubit> _pumpScreen(
               create: (_) =>
                   NotificationBadgeCubit(InertNotificationRepository()),
             ),
-            BlocProvider<HomeUpcomingTransitsCubit>.value(value: cubit),
+            BlocProvider<HomeUpcomingTransitsCubit>(create: (_) => cubit),
           ],
           child: child ?? const SizedBox.shrink(),
         ),

@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -6,87 +9,224 @@ import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
+import 'package:lifelight/domain/transit/entities/upcoming_transit_snapshot.dart';
 import 'package:lifelight/domain/transit/i_transit_repository.dart';
 import 'package:lifelight/domain/transit/i_upcoming_transit_cache.dart';
 
 part 'home_upcoming_transits_cubit.freezed.dart';
 part 'home_upcoming_transits_state.dart';
 
-/// Owns the Home orbit's upcoming transits: the last list cached for the
-/// user, mode and language, shown at once, and the fresh read that replaces it.
-///
-/// Stale-while-revalidate: a cached list shows without a loading state while
-/// the refresh runs; only a first load with nothing cached shows the
-/// skeleton, and only a failure with nothing cached shows the retry.
-///
-/// `@injectable` (factory), resolved at the Home route composition boundary
-/// (`HomeDependencies.createUpcomingTransits`) and provided by the shell,
-/// which reloads it when the user's astrology mode changes: the server
-/// answers in the user's stored mode.
+/// Keeps Home's server response until its next event transition or 24 hours.
+/// Same-context refreshes retain the cards; a changed context clears them.
 @injectable
 class HomeUpcomingTransitsCubit extends Cubit<HomeUpcomingTransitsState> {
-  HomeUpcomingTransitsCubit(this._repository, this._cache)
-    : super(const HomeUpcomingTransitsState.initial());
+  HomeUpcomingTransitsCubit(
+    ITransitRepository repository,
+    IUpcomingTransitCache cache,
+  ) : this.withClock(repository, cache, DateTime.now);
+
+  HomeUpcomingTransitsCubit.withClock(
+    this._repository,
+    this._cache,
+    this._now, {
+    Duration Function()? refreshJitter,
+  }) : _refreshJitter = refreshJitter ?? _randomJitter,
+       super(const HomeUpcomingTransitsState.initial());
 
   final ITransitRepository _repository;
   final IUpcomingTransitCache _cache;
+  final DateTime Function() _now;
+  final Duration Function() _refreshJitter;
 
-  /// Supplied by the account-owned Home composition to reject departing work.
   bool Function()? isSessionCurrent;
-  bool get _canWriteCache => isSessionCurrent?.call() ?? true;
+  bool get _isCurrent => !isClosed && (isSessionCurrent?.call() ?? true);
 
-  /// Identifies the latest load, so an answer to a superseded one — a retry
-  /// or a mode-change reload overtook it — can neither show nor be stored.
   int _load = 0;
-  (String, AstrologyMode, String)? _identity;
+  (String, AstrologyMode, String, String)? _identity;
+  UpcomingTransitSnapshot? _snapshot;
+  Future<void>? _inFlight;
+  Timer? _timer;
+  bool _foreground = true;
+  int _failures = 0;
+  DateTime? _retryAt;
 
-  /// Shows what is cached for [ownerUserId] in [mode], if anything, then
-  /// refreshes it. Also the retry, and the reload on a mode change.
+  /// Coalesces repeated triggers and reuses a matching, fresh snapshot.
   Future<void> load({
     required String ownerUserId,
     required AstrologyMode mode,
     required String languageCode,
-  }) async {
-    final load = ++_load;
-    final identity = (ownerUserId, mode, languageCode);
-    if (_identity != null && _identity != identity) {
-      emit(const HomeUpcomingTransitsState.loading());
+    String contextKey = '',
+  }) {
+    if (!_isCurrent) return Future.value();
+    final identity = (ownerUserId, mode, languageCode, contextKey);
+    if (_identity != identity) {
+      ++_load;
+      _timer?.cancel();
+      _snapshot = null;
+      _inFlight = null;
+      _retryAt = null;
+      _failures = 0;
+      if (_identity != null) emit(const HomeUpcomingTransitsState.loading());
+      _identity = identity;
+      return _start(readCache: true);
     }
-    _identity = identity;
-    final cached = await _cache.read(
-      ownerUserId: ownerUserId,
-      mode: mode,
-      languageCode: languageCode,
-    );
-    if (isClosed || load != _load) return;
-    emit(
-      cached == null
-          ? const HomeUpcomingTransitsState.loading()
-          : _stateOf(cached),
-    );
+    if (_inFlight case final pending?) return pending;
+    if (_failures >= 2) return Future.value();
+    if (_retryAt?.isAfter(_now()) ?? false) {
+      _schedule();
+      return Future.value();
+    }
+    if (_snapshot != null && !_isDue) {
+      _schedule();
+      return Future.value();
+    }
+    return _start();
+  }
 
-    try {
-      final transits = await _repository.loadUpcoming(
-        languageCode: languageCode,
-      );
-      if (isClosed || load != _load || !_canWriteCache) return;
-      if (cached != null && listEquals(cached, transits)) return;
-      emit(_stateOf(transits));
-      await _cache.write(
-        ownerUserId: ownerUserId,
+  /// Starts a new attempt with one automatic retry in the current context.
+  Future<void> refresh() {
+    if (!_isCurrent || _identity == null) return Future.value();
+    if (_inFlight case final pending?) return pending;
+    _failures = 0;
+    _retryAt = null;
+    return _start();
+  }
+
+  /// Backgrounding cancels the sole timer. Resuming only refreshes when due.
+  void setForeground(bool foreground) {
+    if (!_isCurrent || _foreground == foreground) return;
+    _foreground = foreground;
+    _timer?.cancel();
+    if (foreground) _schedule();
+  }
+
+  Future<void> _start({bool readCache = false}) {
+    final identity = _identity!;
+    final load = _load;
+    _timer?.cancel();
+    final pending = _readOrFetch(load, identity, readCache: readCache)
+        .whenComplete(() {
+          if (!_isCurrent || load != _load) return;
+          _inFlight = null;
+          _schedule();
+        });
+    _inFlight = pending;
+    return pending;
+  }
+
+  Future<void> _readOrFetch(
+    int load,
+    (String, AstrologyMode, String, String) identity, {
+    required bool readCache,
+  }) async {
+    final (owner, mode, language, contextKey) = identity;
+    bool current() => _isCurrent && load == _load;
+    if (readCache) {
+      final cached = await _cache.read(
+        ownerUserId: owner,
         mode: mode,
-        languageCode: languageCode,
-        transits: transits,
+        languageCode: language,
       );
-    } on AppFailure catch (e) {
-      if (isClosed || load != _load || !_canWriteCache) return;
-      if (!e.isCancelled) {
-        // The cause is kept here; the orbit shows the cached list, or a
-        // localized retry when there is none.
-        appTalker.error(e.toString());
+      if (!current()) return;
+      if (cached != null && cached.contextKey == contextKey) {
+        _snapshot = cached;
+        emit(_stateOf(cached.transits));
       }
-      if (cached == null) emit(const HomeUpcomingTransitsState.failure());
     }
+    if (!current()) return;
+    if (_snapshot == null) emit(const HomeUpcomingTransitsState.loading());
+    if (!_foreground || (_snapshot != null && !_isDue && readCache)) return;
+
+    // Start time is conservative: a transition crossed during the request
+    // remains due instead of being hidden by its eventual completion time.
+    final fetchedAt = _now().toUtc();
+    try {
+      final transits = await _repository.loadUpcoming(languageCode: language);
+      if (!current()) return;
+      _snapshot = UpcomingTransitSnapshot(
+        transits: transits,
+        fetchedAt: fetchedAt,
+        contextKey: contextKey,
+      );
+      _failures = 0;
+      _retryAt = null;
+      emit(_stateOf(transits));
+      // Equal cards still renew freshness metadata.
+      await _cache.write(
+        ownerUserId: owner,
+        mode: mode,
+        languageCode: language,
+        transits: transits,
+        fetchedAt: fetchedAt,
+        contextKey: contextKey,
+      );
+    } on AppFailure catch (error) {
+      if (!current()) return;
+      if (!error.isCancelled) appTalker.error(error.toString());
+      if (_snapshot == null) emit(const HomeUpcomingTransitsState.failure());
+      _failures++;
+      _retryAt = _failures == 1
+          ? _now().add(const Duration(seconds: 30))
+          : null;
+    }
+  }
+
+  bool get _isDue =>
+      _snapshot == null ||
+      _snapshot!.fetchedAt.isAfter(_now()) ||
+      !_nextRefreshAt(_snapshot!).isAfter(_now());
+
+  DateTime _nextRefreshAt(UpcomingTransitSnapshot snapshot) {
+    var next = snapshot.fetchedAt.add(const Duration(hours: 24));
+    void consider(DateTime? boundary) {
+      if (boundary != null &&
+          boundary.isAfter(snapshot.fetchedAt) &&
+          boundary.isBefore(next)) {
+        next = boundary;
+      }
+    }
+
+    for (final transit in snapshot.transits) {
+      final window = transit.narrativeWindow;
+      final start = window?.startAtUtc ?? transit.occursAt;
+      final end = window?.endAtUtc;
+      // Point events remain future at exact equality in Core. Cross that
+      // instant before refetching, rather than repeatedly asking at equality.
+      consider(end == null ? start.add(const Duration(seconds: 1)) : start);
+      consider(end);
+    }
+    return next;
+  }
+
+  void _schedule() {
+    _timer?.cancel();
+    if (!_isCurrent ||
+        !_foreground ||
+        _identity == null ||
+        _inFlight != null ||
+        _failures >= 2) {
+      return;
+    }
+    final now = _now();
+    final due =
+        _retryAt ??
+        (_snapshot == null || _snapshot!.fetchedAt.isAfter(now)
+            ? now
+            : _nextRefreshAt(_snapshot!));
+    final delay = due.isAfter(now) ? due.difference(now) : Duration.zero;
+    _timer = Timer(delay + _refreshJitter(), () {
+      if (_isCurrent && _foreground) unawaited(_start());
+    });
+  }
+
+  static Duration _randomJitter() =>
+      Duration(milliseconds: Random().nextInt(1001));
+
+  @override
+  Future<void> close() {
+    ++_load;
+    _timer?.cancel();
+    return super.close();
   }
 
   static HomeUpcomingTransitsState _stateOf(List<TransitEvent> transits) =>

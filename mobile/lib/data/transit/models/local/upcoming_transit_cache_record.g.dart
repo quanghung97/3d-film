@@ -13,6 +13,8 @@ _UpcomingTransitCacheRecord _$UpcomingTransitCacheRecordFromJson(
   transits: (json['transits'] as List<dynamic>)
       .map((e) => CachedUpcomingTransit.fromJson(e as Map<String, dynamic>))
       .toList(),
+  fetchedAt: DateTime.parse(json['fetchedAt'] as String),
+  contextKey: json['contextKey'] as String,
 );
 
 Map<String, dynamic> _$UpcomingTransitCacheRecordToJson(
@@ -20,6 +22,8 @@ Map<String, dynamic> _$UpcomingTransitCacheRecordToJson(
 ) => <String, dynamic>{
   'version': instance.version,
   'transits': instance.transits,
+  'fetchedAt': instance.fetchedAt.toIso8601String(),
+  'contextKey': instance.contextKey,
 };
 
 _CachedUpcomingTransit _$CachedUpcomingTransitFromJson(

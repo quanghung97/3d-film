@@ -109,6 +109,50 @@ explicitly returns list/summary data — treat them as absent unless present.
 | `dashaBefore` / `dashaAfter` | integer ≥ 0 | optional | Dasha periods to include before/after birth. |
 | `varga` | comma-separated `VargaKey[]` | optional | Defaults to D9 only. |
 
+Partner chart results also expose optional `meaning: { en: string, vi: string }`
+on each major and sub-period. Vedic paths are
+`dasha.vimshottariDasha.mahadashas[].meaning` and
+`mahadashas[].antardasas[].meaning`; Western paths are
+`period.planetaryPeriods.majorPeriods[].meaning` and
+`majorPeriods[].subPeriods[].meaning`. Core supplies short Markdown paragraphs
+with bold emphasis from the period lord's actual natal placement, sign, house
+rulership and supported condition. Missing natal evidence leaves the field
+absent. Both languages are returned together; preserve the Markdown verbatim.
+Core enriches partner create/read/refresh responses, including older saved
+charts, without changing dates or the existing period hierarchy. Lifelight's
+`POST /home/lifemap/chart` reads the saved `birth_data.chart_result`
+while `chart_result_expires_at` is in the future and `chart_result_language`
+matches the selected content language. Lifelight keeps only the selected key
+in each period meaning: `{ vi: "..." }` or `{ en: "..." }`. Its optional JSON
+body accepts `language: "en" | "vi"` and `mode: "vedic" | "western"`.
+Omitted language uses the saved account language, then English; omitted mode
+uses the owned chart's mode. An explicit mode must match that chart or the
+request returns `400 / VAL-001` before saving, including when the stored
+snapshot is missing and Core supplies the chart. Content selection ignores
+headers and the JWT's cached language.
+A missing snapshot, null legacy expiry/language, elapsed expiry or language
+mismatch fetches Core and atomically replaces the projection and language label
+with a new seven-day expiry. Consent, rectification and explicit chart sync
+stamp that same expiry. A changed chart/customer reference rejects a late
+response; a concurrent fresh saved snapshot wins. A failed Core read leaves
+the stored snapshot and expiry unchanged.
+
+App request example (HTTP 200, for an owned Western chart):
+
+```http
+POST /api/v1/home/lifemap/chart
+Authorization: Bearer <user-jwt>
+Content-Type: application/json
+
+{"language":"vi","mode":"western"}
+```
+
+Both body fields are optional. Unknown properties, including caller-supplied
+`chartId`, `customerId` or owner IDs, return `400 / VAL-001` through the existing
+validation pipe. The retained `GET /home/lifemap/chart` route supports existing
+mobile clients and selects the saved account language only; it has no content
+language or mode override.
+
 New chart results contain `result.signatures`: **2–5** ordered, Core-owned natal
 insights with matching Priest questions. Each item has `id`, `kind`
 (`house_cluster`, `ascendant`, `ascendant_segment`, `relationship_pattern`, or
@@ -157,17 +201,24 @@ obtains the current wording through Core's same-ID refresh endpoint.
 
 Core generates both languages when computing the chart and retains signatures
 in partner output and saved results. Lifelight stores the complete result in
-`birth_data.chart_result` as one JSONB snapshot, including both languages and
-signature evidence. Onboarding commits this snapshot with consent; rectification
-and explicit sync replace it atomically. It selects Core's copy verbatim for the account language
-(`vi`, otherwise `en`) and exposes an app-facing item as
+`birth_data.chart_result` as one JSONB snapshot, including both signature
+languages and signature evidence. Period meanings retain only the selected
+language. Onboarding commits this snapshot with consent; rectification
+and explicit sync replace it atomically. It selects Core's copy verbatim for
+the selected language (body `language` on chart query/sync, otherwise the
+account language, then English) and exposes an app-facing item as
 `{ id, kind, evidence, insight, question }`:
 
 | Lifelight surface | Response addition |
 |---|---|
 | `PATCH /onboarding`, `checkpoint: "consent"` | The existing raw auth session gains `signatures`. Known birth time produces the new chart's localized cards; journal onboarding returns `[]`. |
-| `GET /home/lifemap/chart` | `{ chartResult, signatures }`; cards use the user's current stored language. Missing charts return `{ chartResult: null, signatures: [] }`. |
-| `POST /home/lifemap/chart/sync` | JWT-protected, no body or client chart ID required; HTTP 200 returns the saved `{ chartResult, signatures }` after refreshing Core's snapshot. |
+| `POST /home/lifemap/chart` | HTTP 200 `{ chartResult, signatures }`; optional JSON body `{ language, mode }` selects content language and validates the owned chart mode. Missing charts return `{ chartResult: null, signatures: [] }`. |
+| `GET /home/lifemap/chart` | Compatibility read with the same response; uses the saved account language and chart mode. Headers do not override content selection. |
+| `POST /home/lifemap/chart/sync` | JWT-protected explicit refresh; optional JSON body `{ language, mode }`, with bodyless requests retained. HTTP 200 returns the saved `{ chartResult, signatures }`. Language defaults to the saved account preference; mode defaults to the chart and must match when supplied. |
+
+For example, `POST /api/v1/home/lifemap/chart/sync` accepts the same
+`{"language":"vi","mode":"western"}` body as the read-through query. It
+always refreshes Core's snapshot and rejects a conflicting mode before saving.
 
 Legacy results without `signatures` yield `[]` on ordinary reads. Explicit sync
 uses `POST /partner/charts/:id/signatures/refresh` with the user's saved chart
@@ -318,8 +369,10 @@ admin/developer-only, not on this surface.
 ### 4.7 Pratyantardasha — `/partner/dasha/pratyantardasha`
 
 `POST` computes the nine sub minor periods inside a known Antardasha window.
-Authentication and per-key rate limiting follow §1. This calculation is
-stateless and returns `201`; it does not need a customer ID or chart ID.
+Authentication and per-key rate limiting follow §1. It returns `201` and writes
+no persistent state. Optional `chartId` adds personalized meanings by reading
+a chart owned by the calling partner key; omitting it retains the original
+calculation-only response.
 
 ```json
 {
@@ -336,8 +389,25 @@ stateless and returns `201`; it does not need a customer ID or chart ID.
   North Node, South Node. Both node aliases are accepted in either mode.
 - Dates accept `YYYY-MM-DD` or ISO datetimes. The end must be strictly after
   the start. Invalid/missing/unknown fields return `400` / `VAL-001`.
-- `mode` is optional: `vedic` by default; `western` returns North Node /
-  South Node. Date boundaries remain unchanged by mode.
+- `mode` is optional: with `chartId`, omission uses the saved chart's mode,
+  and an explicit conflicting mode returns `400` / `VAL-001`. Without
+  `chartId`, the stateless calculation defaults to `vedic`. `western` returns
+  North Node / South Node. Date boundaries remain unchanged by mode.
+- `chartId` is an optional UUID on the Core partner API. Core checks ownership
+  before reading natal facts; an unavailable or foreign chart returns `404`.
+  It is supplied by Lifelight's backend for the authenticated account, and is
+  not accepted in the public Lifelight request body.
+
+With `chartId`, Core requires the canonical `antarPlanet` and both boundary
+instants to match a saved Antardasha exactly, under Vedic
+`dasha.vimshottariDasha.mahadashas[].antardasas[]` or Western
+`period.planetaryPeriods.majorPeriods[].subPeriods[]`. A wrong lord, changed
+bound, subrange, off-hour instant or missing saved period tree returns
+`400 / VAL-001` before calculation or Praty meaning generation. Equivalent date/ISO
+representations are accepted: `2026-05-09`, `2026-05-09T00:00:00Z` and
+`2026-05-09T07:00:00+07:00` identify the same instant. Core uses the saved child
+lord/dates and its verified major lord. The chartless calculation-only path
+continues to accept a positive supplied window.
 
 Response type:
 
@@ -347,19 +417,64 @@ interface PratyantardashaResult {
     planet: string;
     startDate: string; // YYYY-MM-DD
     endDate: string;   // YYYY-MM-DD
+    meaning?: { en: string; vi: string }; // Core-owned Markdown
   }>;
 }
 ```
 
 The array contains nine chronologically contiguous entries in the existing
 Dasha order, starting with the parent planet and ending at its end date.
-Date precision follows the existing engine's calendar-day output.
+Date precision follows the existing engine's calendar-day output. Personalized
+Praty meanings name the current lord, the verified Antardasha lord and the
+enclosing major-period lord in both languages. Natal house/sign, ruled houses
+and conditions still come from the current period lord in that person's chart;
+missing natal placement leaves `meaning` absent.
 
 Lifelight calls this with `VedicRestClient.computePratyantardasha()` and
 exposes `POST /api/v1/vedic/pratyantardasha` to authenticated users. That
-first-party route accepts the same body, uses the server's partner key, and
+first-party route requires `antarPlanet`, `antarStartDate` and `antarEndDate`,
+and accepts optional `language: "en" | "vi"` and `mode: "vedic" | "western"`
+in the JSON body. It resolves `BirthData.chartId` with the signed-in
+user's ownership filter, uses the server's partner key, and
 returns `200` with periods at `data.pratyantardasas` in the normal API
-envelope. Partner validation/quota failures retain HTTP `400`/`429`; timeouts
+envelope. Core returns bilingual Markdown; Lifelight stores and returns only
+`meaning: { en?: string; vi?: string }` with the single selected language key,
+interpreted within its parent Antardasha. Body language selects the projection;
+omission uses the saved account language, then English. Content headers are
+ignored. Omitted mode uses the owned chart mode when available; the legacy
+calculation-only path without a chart defaults to `vedic`. A conflicting
+explicit mode returns `400 / VAL-001` before a cache write. Unknown body properties and
+client-supplied chart/customer/owner IDs also return `400 / VAL-001`.
+
+```json
+{
+  "antarPlanet": "Mercury",
+  "antarStartDate": "2026-05-09",
+  "antarEndDate": "2028-08-14",
+  "language": "vi",
+  "mode": "western"
+}
+```
+
+Body language is a Lifelight projection input; Core still returns bilingual
+meanings. The selected result is persisted in
+`notification_period_caches` for seven days. Fresh requests in the same
+language read this DB cache; a miss, expiry or
+language mismatch calls Core and saves before returning. Locale is stored in
+`notification_period_caches.language` rather than added to the persistent key.
+A successful switch replaces the same parent-window record and removes the
+account's other-language period-cache rows. In-flight requests are separated
+by requested language. Failed fetches preserve the previous projection.
+Personalized keys include the account, owned chart, chart snapshot expiry,
+mode and parent window, so changing/syncing a chart selects a new cache entry.
+Cache contract version 4 invalidates older personalized results, ensuring the
+next query reaches Core's saved-parent validation before caching a new result.
+Signature content remains bilingual; only period meanings use this projection.
+Owned entries have a cascading user FK and participate in account erasure.
+Active-account and source checks prevent obsolete responses being saved.
+Accounts with no saved chart retain the original calculation-only request and
+response, reused through null-owner shared cache entries.
+Partner validation/quota failures retain HTTP `400`/`429`; timeouts
 return `504`, and other upstream failures return `502`.
 
 An existing chart supplies the parent at

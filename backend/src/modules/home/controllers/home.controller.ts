@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   Get,
   HttpCode,
@@ -8,6 +9,7 @@ import {
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiBody,
   ApiOperation,
   ApiResponse,
   ApiTags,
@@ -24,6 +26,7 @@ import {
   TransitNewsLatestQueryDto,
   TransitNewsLatestResponseDto,
   LifeMapChartResponseDto,
+  LifeMapChartRequestDto,
   UpcomingTransitsResponseDto,
   UpcomingTransitsQueryDto,
 } from '../dto';
@@ -154,8 +157,30 @@ export class HomeController {
     return this.homeService.getLifeMapChart(userId);
   }
 
+  @Post('home/lifemap/chart')
+  @HttpCode(200)
+  @ApiBody({ type: LifeMapChartRequestDto, required: false })
+  @ApiOperation({
+    summary:
+      "Query the authenticated user's chart using body language and mode",
+  })
+  @ApiResponse({ status: 200, type: LifeMapChartResponseDto })
+  @ApiResponse({
+    status: 400,
+    description: 'VAL-001 — invalid language or chart mode mismatch',
+  })
+  @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
+  @ApiResponse({ status: 503, description: 'AI-001 — Core unavailable' })
+  queryLifeMapChart(
+    @CurrentUserId() userId: string,
+    @Body() dto: LifeMapChartRequestDto = {},
+  ): Promise<LifeMapChartResponseDto> {
+    return this.homeService.getLifeMapChart(userId, dto.language, dto.mode);
+  }
+
   @Post('home/lifemap/chart/sync')
   @HttpCode(200)
+  @ApiBody({ type: LifeMapChartRequestDto, required: false })
   @ApiOperation({
     summary: "Sync the authenticated user's chart and signatures from Core",
   })
@@ -165,6 +190,10 @@ export class HomeController {
     description: 'The saved complete chart and localized signatures',
   })
   @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
+  @ApiResponse({
+    status: 400,
+    description: 'VAL-001 — invalid language or chart mode mismatch',
+  })
   @ApiResponse({ status: 404, description: 'RES-001 — no bootstrapped chart' })
   @ApiResponse({
     status: 409,
@@ -176,7 +205,8 @@ export class HomeController {
   })
   syncLifeMapChart(
     @CurrentUserId() userId: string,
+    @Body() dto: LifeMapChartRequestDto = {},
   ): Promise<LifeMapChartResponseDto> {
-    return this.homeService.syncLifeMapChart(userId);
+    return this.homeService.syncLifeMapChart(userId, dto.language, dto.mode);
   }
 }

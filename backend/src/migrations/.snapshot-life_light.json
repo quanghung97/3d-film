@@ -783,6 +783,40 @@
           "enumItems": [],
           "mappedType": "json"
         },
+        "chart_result_expires_at": {
+          "name": "chart_result_expires_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "chart_result_language": {
+          "name": "chart_result_language",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamptz(6)",
@@ -4262,8 +4296,42 @@
           "enumItems": [],
           "mappedType": "json"
         },
+        "dedup_key": {
+          "name": "dedup_key",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
         "deleted_at": {
           "name": "deleted_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "due_at": {
+          "name": "due_at",
           "type": "timestamptz(6)",
           "unsigned": false,
           "autoincrement": false,
@@ -4295,6 +4363,40 @@
           "collation": null,
           "enumItems": [],
           "mappedType": "uuid"
+        },
+        "next_dispatch_at": {
+          "name": "next_dispatch_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "push_dispatched_at": {
+          "name": "push_dispatched_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
         },
         "read_at": {
           "name": "read_at",
@@ -4422,7 +4524,7 @@
           "autoincrement": false,
           "primary": false,
           "nullable": false,
-          "unique": false,
+          "unique": true,
           "length": null,
           "precision": null,
           "scale": null,
@@ -4446,6 +4548,30 @@
         },
         {
           "columnNames": [
+            "status",
+            "next_dispatch_at",
+            "due_at"
+          ],
+          "composite": true,
+          "constraint": false,
+          "keyName": "notifications_status_next_dispatch_at_due_at_index",
+          "primary": false,
+          "unique": false,
+          "where": "push_dispatched_at IS NULL"
+        },
+        {
+          "columnNames": [
+            "user_id",
+            "dedup_key"
+          ],
+          "composite": true,
+          "constraint": true,
+          "keyName": "notifications_user_id_dedup_key_unique",
+          "primary": false,
+          "unique": true
+        },
+        {
+          "columnNames": [
             "user_id",
             "status",
             "created_at"
@@ -4455,6 +4581,40 @@
           "keyName": "notifications_user_id_status_created_at_index",
           "primary": false,
           "unique": false
+        },
+        {
+          "columnNames": [
+            "user_id",
+            "status",
+            "sent_at",
+            "created_at",
+            "id"
+          ],
+          "composite": true,
+          "constraint": false,
+          "keyName": "notifications_user_id_status_sent_at_created_at_id_index",
+          "primary": false,
+          "unique": false,
+          "columns": [
+            {
+              "name": "user_id"
+            },
+            {
+              "name": "status"
+            },
+            {
+              "name": "sent_at",
+              "sort": "DESC",
+              "nulls": "LAST"
+            },
+            {
+              "name": "created_at",
+              "sort": "DESC"
+            },
+            {
+              "name": "id"
+            }
+          ]
         }
       ],
       "checks": [],
@@ -10498,8 +10658,12 @@
           "default": "'active'",
           "comment": null,
           "collation": null,
-          "enumItems": [],
-          "mappedType": "text"
+          "enumItems": [
+            "active",
+            "deletion_pending",
+            "purging"
+          ],
+          "mappedType": "enum"
         },
         "email": {
           "name": "email",
@@ -11005,7 +11169,7 @@
           "keyName": "users_active_quota_subject_unique",
           "primary": false,
           "unique": true,
-          "where": "\"quota_subject_id\" is not null and \"deletion_state\" = 'active'"
+          "where": "(quota_subject_id IS NOT NULL) AND (deletion_state = 'active'::text)"
         },
         {
           "columnNames": [
@@ -11026,7 +11190,7 @@
           "keyName": "users_deletion_state_index",
           "primary": false,
           "unique": false,
-          "where": "\"deletion_state\" <> 'active'"
+          "where": "deletion_state <> 'active'::text"
         },
         {
           "columnNames": [
@@ -11048,7 +11212,7 @@
           "keyName": "users_notification_next_plan_at_id_index",
           "primary": false,
           "unique": false,
-          "where": "\"notification_next_plan_at\" is not null and \"deleted_at\" is null and \"deletion_state\" = 'active'"
+          "where": "(notification_next_plan_at IS NOT NULL) AND (deleted_at IS NULL) AND (deletion_state = 'active'::text)"
         },
         {
           "columnNames": [
@@ -11075,7 +11239,8 @@
         {
           "name": "users_deletion_state_check",
           "expression": "\"deletion_state\" in ('active', 'deletion_pending', 'purging')",
-          "definition": "check (\"deletion_state\" in ('active', 'deletion_pending', 'purging'))"
+          "definition": "check (\"deletion_state\" in ('active', 'deletion_pending', 'purging'))",
+          "columnName": "deletion_state"
         }
       ],
       "triggers": [],
@@ -11672,6 +11837,23 @@
           "enumItems": [],
           "mappedType": "uuid"
         },
+        "language": {
+          "name": "language",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
         "result": {
           "name": "result",
           "type": "jsonb",
@@ -11722,6 +11904,23 @@
           "collation": null,
           "enumItems": [],
           "mappedType": "string"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "uuid"
         }
       },
       "indexes": [
@@ -11754,11 +11953,34 @@
           "keyName": "notification_period_caches_pkey",
           "primary": true,
           "unique": true
+        },
+        {
+          "columnNames": [
+            "user_id"
+          ],
+          "composite": false,
+          "constraint": false,
+          "keyName": "notification_period_caches_user_id_index",
+          "primary": false,
+          "unique": false
         }
       ],
       "checks": [],
       "triggers": [],
-      "foreignKeys": {},
+      "foreignKeys": {
+        "notification_period_caches_user_id_foreign": {
+          "columnNames": [
+            "user_id"
+          ],
+          "constraintName": "notification_period_caches_user_id_foreign",
+          "localTableName": "public.notification_period_caches",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "referencedTableName": "public.users",
+          "deleteRule": "cascade"
+        }
+      },
       "comment": null
     },
     {

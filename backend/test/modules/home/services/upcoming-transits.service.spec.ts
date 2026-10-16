@@ -109,6 +109,29 @@ async function setup({
 }
 
 describe('UpcomingTransitsService.getUpcoming', () => {
+  it('returns the Core deck in one call even when fewer than 20 cards include a continuation cursor', async () => {
+    const upcomingTransits = jest
+      .fn()
+      .mockResolvedValueOnce(page(cardsNumbered(2), 'cursor-2'))
+      .mockResolvedValueOnce(page(cardsNumbered(2, 2)));
+    const { service } = await setup({ upcomingTransits });
+
+    const res = await service.getUpcoming('u1', 'vi');
+
+    expect(upcomingTransits).toHaveBeenCalledTimes(1);
+    expect(upcomingTransits).toHaveBeenCalledWith({
+      customerId: 'cust-1',
+      chartId: 'chart-1',
+      horizonDays: 30,
+      mode: 'vedic',
+      currentTimezone: 'Asia/Ho_Chi_Minh',
+      language: 'vi',
+    });
+    expect(res.cards.map((card) => card.id)).toEqual(['card-0', 'card-1']);
+    expect(res.asOf).toBe(AS_OF);
+    expect(res.empty).toBe(false);
+  });
+
   it('preserves the narrative window separately from the sorting instant', async () => {
     const narrativeWindow = {
       startAtUtc: '2026-10-06T00:00:00.000Z',
@@ -529,57 +552,21 @@ describe('UpcomingTransitsService.getUpcoming', () => {
     expect(res).toEqual({ cards: [], asOf: AS_OF, empty: true });
   });
 
-  it('follows nextCursor with the cursor-bound fields unchanged, and stops at an empty cursor', async () => {
+  it('returns at most the first 20 cards from one Core response', async () => {
     const upcomingTransits = jest
       .fn()
-      .mockResolvedValueOnce(page(cardsNumbered(2, 0), 'cursor-2'))
-      .mockResolvedValueOnce(page(cardsNumbered(2, 2), 'cursor-3'))
-      .mockResolvedValueOnce(page(cardsNumbered(2, 4), ''));
-    const { service } = await setup({ upcomingTransits });
-
-    const res = await service.getUpcoming('u1', 'vi');
-
-    expect(upcomingTransits).toHaveBeenCalledTimes(3);
-    const [first, second, third] = upcomingTransits.mock.calls.map(
-      ([request]) => request,
-    );
-    expect(first.language).toBe('vi');
-    expect(second.language).toBe('vi');
-    expect(third.language).toBe('vi');
-    expect(first.cursor).toBeUndefined();
-    expect(second).not.toBe(first);
-    expect(third).not.toBe(first);
-    expect(second.cursor).toBe('cursor-2');
-    expect(third.cursor).toBe('cursor-3');
-    const bound = ({ cursor: _cursor, ...rest }) => rest;
-    expect(bound(second)).toEqual(bound(first));
-    expect(bound(third)).toEqual(bound(first));
-    expect(res.cards.map((card) => card.id)).toEqual([
-      'card-0',
-      'card-1',
-      'card-2',
-      'card-3',
-      'card-4',
-      'card-5',
-    ]);
-  });
-
-  it('stops paging once it holds 20 cards and returns the first 20', async () => {
-    const upcomingTransits = jest
-      .fn()
-      .mockResolvedValueOnce(page(cardsNumbered(15, 0), 'cursor-2'))
-      .mockResolvedValueOnce(page(cardsNumbered(15, 15), 'cursor-3'));
+      .mockResolvedValueOnce(page(cardsNumbered(25), 'cursor-2'));
     const { service } = await setup({ upcomingTransits });
 
     const res = await service.getUpcoming('u1');
 
-    expect(upcomingTransits).toHaveBeenCalledTimes(2);
+    expect(upcomingTransits).toHaveBeenCalledTimes(1);
     expect(res.cards).toHaveLength(20);
     expect(res.cards[0].id).toBe('card-0');
     expect(res.cards[19].id).toBe('card-19');
   });
 
-  it('does not count dropped cards toward the 20', async () => {
+  it('filters cards without a transit fact before applying the 20-card cap', async () => {
     const withoutPlanet = makeCard({
       id: 'no-planet',
       why: { ...makeCard().why, transit: [] },
@@ -587,33 +574,19 @@ describe('UpcomingTransitsService.getUpcoming', () => {
     const upcomingTransits = jest
       .fn()
       .mockResolvedValueOnce(
-        page([...cardsNumbered(19, 0), withoutPlanet], 'cursor-2'),
-      )
-      .mockResolvedValueOnce(page(cardsNumbered(5, 19), 'cursor-3'));
-    const { service } = await setup({ upcomingTransits });
-
-    const res = await service.getUpcoming('u1');
-
-    expect(upcomingTransits).toHaveBeenCalledTimes(2);
-    expect(res.cards).toHaveLength(20);
-    expect(res.cards.some((card) => card.id === 'no-planet')).toBe(false);
-  });
-
-  it('stops after 5 partner pages even when the timeline continues', async () => {
-    const upcomingTransits = jest
-      .fn()
-      .mockImplementation(({ cursor }) =>
-        Promise.resolve(
-          page([makeCard({ id: `card-${cursor ?? 'start'}` })], 'more'),
+        page(
+          [...cardsNumbered(19, 0), withoutPlanet, ...cardsNumbered(5, 19)],
+          'cursor-2',
         ),
       );
     const { service } = await setup({ upcomingTransits });
 
     const res = await service.getUpcoming('u1');
 
-    expect(upcomingTransits).toHaveBeenCalledTimes(5);
-    expect(res.cards).toHaveLength(5);
-    expect(res.empty).toBe(false);
+    expect(upcomingTransits).toHaveBeenCalledTimes(1);
+    expect(res.cards).toHaveLength(20);
+    expect(res.cards[19].id).toBe('card-19');
+    expect(res.cards.some((card) => card.id === 'no-planet')).toBe(false);
   });
 
   it('reports a partner gRPC failure as AI-001/503', async () => {
@@ -643,37 +616,7 @@ describe('UpcomingTransitsService.getUpcoming', () => {
     });
   });
 
-  it('keeps the cards already read when a continuation page fails, and warns', async () => {
-    const failure = new VedicGrpcTimeoutError(5000);
-    const upcomingTransits = jest
-      .fn()
-      .mockResolvedValueOnce(page(cardsNumbered(2, 0), 'cursor-2'))
-      .mockResolvedValueOnce({
-        ...page(cardsNumbered(2, 2), 'cursor-3'),
-        asOfUtc: '2026-10-04T09:00:00.000Z',
-      })
-      .mockRejectedValueOnce(failure);
-    const { service, logger } = await setup({ upcomingTransits });
-
-    const res = await service.getUpcoming('u1');
-
-    expect(upcomingTransits).toHaveBeenCalledTimes(3);
-    expect(res.cards.map((card) => card.id)).toEqual([
-      'card-0',
-      'card-1',
-      'card-2',
-      'card-3',
-    ]);
-    expect(res.asOf).toBe(AS_OF);
-    expect(res.empty).toBe(false);
-    expect(logger.warn).toHaveBeenCalledWith(
-      expect.objectContaining({ err: failure }),
-      expect.stringContaining('keeping available cards'),
-    );
-    expect(logger.error).not.toHaveBeenCalled();
-  });
-
-  it('reports empty when a continuation page fails before any card was kept', async () => {
+  it('returns an empty Core deck without following its continuation cursor', async () => {
     const upcomingTransits = jest
       .fn()
       .mockResolvedValueOnce(page([], 'cursor-2'))
@@ -685,5 +628,6 @@ describe('UpcomingTransitsService.getUpcoming', () => {
       asOf: AS_OF,
       empty: true,
     });
+    expect(upcomingTransits).toHaveBeenCalledTimes(1);
   });
 });

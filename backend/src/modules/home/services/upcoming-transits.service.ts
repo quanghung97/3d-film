@@ -19,7 +19,6 @@ import {
   UPCOMING_TRANSITS_HORIZON_DAYS,
   UPCOMING_TRANSITS_PLANNING_HORIZON_DAYS,
   UPCOMING_TRANSITS_MAX_CARDS,
-  UPCOMING_TRANSITS_MAX_PAGES,
 } from '../constants';
 import { UpcomingTransitCardDto, UpcomingTransitsResponseDto } from '../dto';
 
@@ -29,11 +28,10 @@ import { UpcomingTransitCardDto, UpcomingTransitsResponseDto } from '../dto';
  * every view (no table, no cache).
  *
  * The window and vocabulary are fixed server-side: 30 days in the user's
- * timezone, in their `conversationMode`. Pages are read until the result holds
- * `UPCOMING_TRANSITS_MAX_CARDS` cards, the timeline ends, or
- * `UPCOMING_TRANSITS_MAX_PAGES` pages have been read. A user with no partner
- * chart yet gets an empty result rather than an error. Only a first-page
- * failure fails the request; a failed continuation keeps the cards read so far.
+ * timezone, in their `conversationMode`. Core supplies the deck in one call;
+ * Home maps at most `UPCOMING_TRANSITS_MAX_CARDS` cards without following
+ * continuation cursors. A user with no partner chart yet gets an empty result
+ * rather than an error.
  */
 @Injectable()
 export class UpcomingTransitsService {
@@ -58,8 +56,6 @@ export class UpcomingTransitsService {
     }
 
     const user = await this.em.findOne(User, { id: userId });
-    // The partner cursor is bound to every field here, so each continuation
-    // page spreads this exact object and only adds `cursor`.
     const request: UpcomingTransitsRequest = {
       customerId: birth.customerId,
       chartId: birth.chartId,
@@ -71,32 +67,12 @@ export class UpcomingTransitsService {
         (user?.language === Language.VI ? Language.VI : Language.EN),
     };
 
-    let page = await this.readFirstPage(request);
+    const page = await this.readFirstPage(request);
     const asOf = page.asOfUtc;
-    const cards = this.toCardDtos(page.cards);
-    for (
-      let pagesRead = 1;
-      pagesRead < UPCOMING_TRANSITS_MAX_PAGES &&
-      cards.length < UPCOMING_TRANSITS_MAX_CARDS &&
-      page.nextCursor;
-      pagesRead++
-    ) {
-      try {
-        page = await this.vedic.upcomingTransits({
-          ...request,
-          cursor: page.nextCursor,
-        });
-      } catch (error) {
-        this.logger.warn(
-          { err: error },
-          'upcoming transits continuation page unavailable; keeping available cards',
-        );
-        break;
-      }
-      cards.push(...this.toCardDtos(page.cards));
-    }
-
-    const kept = cards.slice(0, UPCOMING_TRANSITS_MAX_CARDS);
+    const kept = this.toCardDtos(page.cards).slice(
+      0,
+      UPCOMING_TRANSITS_MAX_CARDS,
+    );
     return { cards: kept, asOf, empty: kept.length === 0 };
   }
 

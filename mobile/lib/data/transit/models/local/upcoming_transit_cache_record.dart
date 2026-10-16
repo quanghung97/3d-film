@@ -21,13 +21,19 @@ abstract class UpcomingTransitCacheRecord with _$UpcomingTransitCacheRecord {
     /// The transits as Home last showed them, soonest first, under
     /// `transits`; empty for a quiet window.
     required List<CachedUpcomingTransit> transits,
+
+    /// When this response was fetched under `fetchedAt`, as ISO-8601 UTC.
+    required DateTime fetchedAt,
+
+    /// Opaque fingerprint of the chart and timezone under `contextKey`.
+    required String contextKey,
   }) = _UpcomingTransitCacheRecord;
 
   factory UpcomingTransitCacheRecord.fromJson(Map<String, dynamic> json) =>
       _$UpcomingTransitCacheRecordFromJson(json);
 
   /// The layout this build writes and reads.
-  static const currentVersion = 2;
+  static const currentVersion = 3;
 }
 
 /// One cached upcoming transit: the [TransitEvent] fields an upcoming card
@@ -57,8 +63,8 @@ abstract class CachedUpcomingTransit with _$CachedUpcomingTransit {
     /// Optional reading window, retained when Home restores an older snapshot.
     TransitNarrativeWindowResponse? narrativeWindow,
 
-    /// Partner classification under `timing`, retained as received. Older
-    /// version-2 records without it default to future; unknown stays unknown.
+    /// Partner classification under `timing`, retained as received. Missing
+    /// values default to future; unknown stays unknown.
     @JsonKey(unknownEnumValue: UpcomingTransitTiming.unknown)
     @Default(UpcomingTransitTiming.future)
     UpcomingTransitTiming timing,

@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn, IsISO8601, IsOptional } from 'class-validator';
+import { IsEnum, IsIn, IsISO8601, IsOptional } from 'class-validator';
+import { Language } from '@common/enums';
 import type { ComputePratyantardashaInput } from '../interfaces';
 
 /** POST /vedic/pratyantardasha — tier-3 periods calculated by core-vedic. */
@@ -40,10 +41,19 @@ export class PratyantardashaDto implements ComputePratyantardashaInput {
 
   @ApiPropertyOptional({
     enum: ['vedic', 'western'],
-    default: 'vedic',
-    description: 'Western output uses North Node / South Node.',
+    description:
+      'Uses the saved chart mode when available; defaults to vedic for legacy calculations without a chart. Western output uses North Node / South Node.',
   })
   @IsOptional()
   @IsIn(['vedic', 'western'], { message: 'VAL-001' })
   mode?: 'vedic' | 'western';
+
+  @ApiPropertyOptional({
+    enum: Language,
+    description:
+      'Period meanings language; defaults to the saved account language.',
+  })
+  @IsOptional()
+  @IsEnum(Language, { message: 'VAL-001' })
+  language?: Language;
 }

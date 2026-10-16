@@ -23,6 +23,7 @@ describe('HomeController', () => {
   const homeService = {
     getUpcomingTransits: jest.fn(),
     syncLifeMapChart: jest.fn(),
+    getLifeMapChart: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -50,6 +51,26 @@ describe('HomeController', () => {
         '#/components/schemas/LifeMapChartResponseDto',
       );
       const schema = document.components.schemas[LifeMapChartResponseDto.name];
+      for (const route of ['/home/lifemap/chart', '/home/lifemap/chart/sync']) {
+        const operation = document.paths[route].post;
+        expect(operation.requestBody.required).toBe(false);
+        expect(
+          operation.requestBody.content['application/json'].schema.$ref,
+        ).toBe('#/components/schemas/LifeMapChartRequestDto');
+        expect(
+          (operation.parameters ?? []).some(
+            (param) =>
+              param.in === 'header' && param.name === 'Accept-Language',
+          ),
+        ).toBe(false);
+      }
+      expect(
+        document.components.schemas.LifeMapChartRequestDto.properties.language.enum.toSorted(),
+      ).toEqual(['en', 'vi']);
+      expect(
+        document.components.schemas.LifeMapChartRequestDto.properties.mode.enum,
+      ).toEqual(['vedic', 'western']);
+
       expect(
         document.paths['/home/lifemap/chart/sync'].post.responses['200']
           .content['application/json'].schema.$ref,
@@ -76,7 +97,27 @@ describe('HomeController', () => {
     const expected = { chartResult: { mode: 'vedic' }, signatures: [] };
     homeService.syncLifeMapChart.mockResolvedValue(expected);
     await expect(controller.syncLifeMapChart('u1')).resolves.toBe(expected);
-    expect(homeService.syncLifeMapChart).toHaveBeenCalledWith('u1');
+    expect(homeService.syncLifeMapChart).toHaveBeenCalledWith(
+      'u1',
+      undefined,
+      undefined,
+    );
+  });
+
+  it('delegates body language and mode for cache queries and sync', async () => {
+    const dto = { language: 'vi', mode: 'western' };
+    await controller.queryLifeMapChart('u1', dto);
+    expect(homeService.getLifeMapChart).toHaveBeenCalledWith(
+      'u1',
+      'vi',
+      'western',
+    );
+    await controller.syncLifeMapChart('u1', dto);
+    expect(homeService.syncLifeMapChart).toHaveBeenCalledWith(
+      'u1',
+      'vi',
+      'western',
+    );
   });
 
   describe('GET home/upcoming-transits', () => {

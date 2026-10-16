@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
@@ -58,6 +60,7 @@ import 'package:lifelight/domain/synastry/entities/synastry_turn_page.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
 import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 import 'package:lifelight/presentation/home_page_view.dart';
@@ -339,6 +342,154 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  final upcomingContextChanges = <String, UserEntity>{
+    'birth date': _lifeMapUser.copyWith(birthDate: DateTime(1992, 4, 18)),
+    'birth city': _lifeMapUser.copyWith(birthCity: 'Hanoi'),
+    'birth timezone': _lifeMapUser.copyWith(birthTimezone: 'Asia/Bangkok'),
+    'birth latitude': _lifeMapUser.copyWith(birthLatitude: 21.03),
+    'birth longitude': _lifeMapUser.copyWith(birthLongitude: 105.85),
+    'birth hour': _lifeMapUser.copyWith(birthHour: 9),
+    'birth minute': _lifeMapUser.copyWith(birthMinute: 30),
+    'birth time knowledge': _lifeMapUser.copyWith(
+      birthTimeKnowledge: BirthTimeKnowledge.unknown,
+    ),
+    'current timezone': _lifeMapUser.copyWith(timezone: 'Asia/Bangkok'),
+  };
+  for (final change in upcomingContextChanges.entries) {
+    testWidgets('invalidates the orbit after a ${change.key} change', (
+      tester,
+    ) async {
+      _setViewport(tester);
+      final authBloc = TestAuthBloc(user: _lifeMapUser);
+      await tester.pumpWidget(
+        _harness(authBloc: authBloc, transitRepository: transitRepository),
+      );
+      await tester.pumpAndSettle();
+      expect(transitRepository.upcomingCallCount, 1);
+
+      final gate = Completer<void>();
+      if (change.key == 'birth date') {
+        await _captureUpcomingEvidence(tester, 'before-chart-context-change');
+      }
+      transitRepository
+        ..pendingUpcoming = gate.future
+        ..upcoming = [UpcomingTransitFixtures.transits.last];
+      authBloc.add(AuthEvent.userUpdated(user: change.value));
+      await tester.pump();
+      await tester.pump();
+
+      expect(
+        find.byKey(HomeKey.transitOrbitLoading),
+        findsOneWidget,
+        reason: 'cards for the previous chart context must disappear',
+      );
+      expect(find.byKey(HomeKey.transitOrbit), findsNothing);
+      expect(transitRepository.upcomingCallCount, 2);
+      if (change.key == 'birth date') {
+        await _captureUpcomingEvidence(
+          tester,
+          'chart-context-invalidated-loading',
+        );
+      }
+
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(
+          HomeKey.transitOrbitViewDetail(
+            UpcomingTransitFixtures.transits.last.id,
+          ),
+        ),
+        findsOneWidget,
+      );
+      if (change.key == 'birth date') {
+        await _captureUpcomingEvidence(tester, 'after-chart-context-refresh');
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('defers the first upcoming request until Home is foreground', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    addTearDown(() {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    });
+    await tester.pumpWidget(_harness(transitRepository: transitRepository));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(transitRepository.upcomingCallCount, 0);
+    expect(find.byKey(HomeKey.transitOrbit), findsNothing);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+
+    expect(transitRepository.upcomingCallCount, 1);
+    expect(find.byKey(HomeKey.transitOrbit), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('invalidates a background context and refreshes it on resume', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final authBloc = TestAuthBloc(user: _lifeMapUser);
+    await tester.pumpWidget(
+      _harness(authBloc: authBloc, transitRepository: transitRepository),
+    );
+    await tester.pumpAndSettle();
+    expect(transitRepository.upcomingCallCount, 1);
+    final cubit = tester
+        .element(find.byKey(HomeKey.screen))
+        .read<HomeUpcomingTransitsCubit>();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    addTearDown(() {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    });
+
+    transitRepository.upcoming = [UpcomingTransitFixtures.transits.last];
+    authBloc.add(
+      AuthEvent.userUpdated(
+        user: _lifeMapUser.copyWith(timezone: 'Asia/Bangkok'),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(transitRepository.upcomingCallCount, 1);
+    expect(
+      cubit.state,
+      isA<HomeUpcomingTransitsLoading>(),
+      reason: 'the old chart is cleared while paused frames cannot rebuild',
+    );
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(transitRepository.upcomingCallCount, 2);
+    expect(
+      find.byKey(
+        HomeKey.transitOrbitViewDetail(
+          UpcomingTransitFixtures.transits.last.id,
+        ),
+      ),
+      findsOneWidget,
+    );
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(
+      transitRepository.upcomingCallCount,
+      2,
+      reason: 'resuming before the next transition reuses the fresh result',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'reloads the selected Life Map reading when access changes from Journal',
     (tester) async {
@@ -520,7 +671,10 @@ void main() {
   ) async {
     _setViewport(tester);
     await tester.pumpWidget(
-      _harness(notificationPermissionManager: notificationPermissionManager),
+      _harness(
+        initialIndex: AppBottomNavDestination.profile.index,
+        notificationPermissionManager: notificationPermissionManager,
+      ),
     );
     await tester.pumpAndSettle();
     expect(
@@ -917,6 +1071,33 @@ void _setViewport(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
+Future<void> _captureUpcomingEvidence(WidgetTester tester, String state) async {
+  if (!const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) return;
+  final context = tester.element(find.byKey(HomeKey.screen));
+  final artwork = Assets.images.transitOrbit;
+  await tester.runAsync(() async {
+    for (final image in [
+      artwork.backgroundMoon,
+      artwork.backgroundPlanet,
+      artwork.planetSun,
+      artwork.planetKetu,
+    ]) {
+      await precacheImage(image.provider(), context);
+    }
+  });
+  await tester.pump();
+  await tester.runAsync(
+    () => captureUiEvidence(
+      tester,
+      HomeKey.upcomingEvidenceBoundary,
+      screen: 'home-transit-orbit',
+      state: state,
+      locale: 'en',
+      theme: 'western',
+    ),
+  );
+}
+
 /// Stands in for `app_router.dart`'s Home composition boundary: this is where
 /// the shell's dependencies are resolved, so nothing inside the widget tree
 /// reaches for the container and no test has to mutate it.
@@ -965,7 +1146,10 @@ Widget _harness({
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: child,
+      home: RepaintBoundary(
+        key: HomeKey.upcomingEvidenceBoundary,
+        child: child,
+      ),
       // Above the navigator, as the ShellRoute's providers and the app's
       // AuthBloc are in production, so routes pushed from a tab (Synastry)
       // still find them.

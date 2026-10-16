@@ -321,6 +321,15 @@ export const DATA_DISPOSITION_REGISTRY: readonly DataDispositionEntry[] = [
       'Owned Core event snapshots; delete before certifying account erasure.',
   },
   {
+    table: 'notification_period_caches',
+    disposition: DataDisposition.DELETE,
+    locatedBy: { kind: LocatedByKind.DIRECT_COLUMN, detail: 'user_id' },
+    phase: PurgePhase.PROFILE_SETTINGS,
+    notes:
+      'Delete owned natal period results before certifying account erasure; ' +
+      'shared calculations have a null owner and expire independently after seven days.',
+  },
+  {
     table: 'reminder_sends',
     disposition: DataDisposition.DELETE,
     locatedBy: { kind: LocatedByKind.DIRECT_COLUMN, detail: 'user_id' },
@@ -464,17 +473,6 @@ export const DATA_DISPOSITION_REGISTRY: readonly DataDispositionEntry[] = [
   },
 
   // ── RETAIN — never touched by the purge (plan Task 5, "RETAIN set") ──
-  {
-    table: 'notification_period_caches',
-    disposition: DataDisposition.RETAIN,
-    locatedBy: {
-      kind: LocatedByKind.NOT_APPLICABLE,
-      detail: 'Pure period inputs/results; no account identifiers',
-    },
-    phase: PurgePhase.NOT_PURGED,
-    notes:
-      'Shared Core calculations; expires after seven days and is swept independently.',
-  },
   {
     table: 'consents',
     disposition: DataDisposition.RETAIN,

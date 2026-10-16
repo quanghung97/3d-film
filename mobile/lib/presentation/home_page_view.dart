@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'package:crypto/crypto.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -504,183 +506,154 @@ class _HomeScreenViewState extends State<_HomeScreenView>
         ),
       ],
       child: _UpcomingTransitsLocaleLoader(
-        child: BlocListener<AuthBloc, AuthState>(
-          // The server answers in the user's stored astrology mode, so a
-          // changed mode leaves the orbit's transits in the old vocabulary.
-          listenWhen: (previous, current) {
-            final previousUser = previous.user;
-            final currentUser = current.user;
-            return previousUser != null &&
-                currentUser != null &&
-                previousUser.mode != currentUser.mode;
-          },
-          listener: (context, state) {
-            if (state.user case final user?) {
-              context.read<HomeUpcomingTransitsCubit>().load(
-                ownerUserId: user.id,
-                mode: user.astrologyMode,
-                languageCode: Localizations.localeOf(context).languageCode,
-              );
-            }
-          },
-          child: MultiBlocListener(
-            listeners: [
-              BlocListener<JournalListBloc, JournalListState>(
-                listenWhen: (previous, current) =>
-                    !previous.unlockRequired && current.unlockRequired,
-                listener: (context, _) {
-                  if (_onJournal &&
-                      _journalTab.state.authorized &&
-                      !_backgrounded &&
-                      !_pinOpen) {
-                    _enterJournal();
-                  }
-                },
-              ),
-              BlocListener<CalendarViewCubit, CalendarViewState>(
-                listenWhen: (previous, current) =>
-                    previous.month != current.month ||
-                    previous.selectedDay != current.selectedDay,
-                listener: (context, view) {
-                  if (!_onJournal ||
-                      !_journalTab.state.authorized ||
-                      _backgrounded) {
-                    return;
-                  }
-                  final list = context.read<JournalListBloc>();
-                  if (list.state.month != view.month) {
-                    list.add(JournalListEvent.calendarMonthShown(view.month));
-                  }
-                  if (list.state.selectedDay != view.selectedDay) {
-                    final day = view.selectedDay;
-                    list.add(
-                      day == null
-                          ? const JournalListEvent.calendarDayCleared()
-                          : JournalListEvent.calendarDaySelected(day),
-                    );
-                  }
-                },
-              ),
-              BlocListener<CalendarViewCubit, CalendarViewState>(
-                // A sub-tab switch runs the same gate as a page change.
-                listenWhen: (previous, current) => previous.tab != current.tab,
-                listener: (context, state) {
-                  final page = context
-                      .read<HomePageControllerCubit>()
-                      .state
-                      .page;
-                  if (page != AppBottomNavDestination.calendar.index) return;
-                  if (state.tab == CalendarTab.journal) {
-                    _enterJournal();
-                  } else {
-                    _concealJournal();
-                  }
-                },
-              ),
-            ],
-            child: BlocListener<AuthBloc, AuthState>(
-              listenWhen: (previous, current) {
-                final previousUser = previous.user;
-                final currentUser = current.user;
-                if (previousUser == null || currentUser == null) return false;
-
-                return (previousUser.accessMode == AccessMode.journal &&
-                        currentUser.accessMode == AccessMode.lifeMap) ||
-                    (currentUser.accessMode == AccessMode.lifeMap &&
-                        _hasChartInputsChanged(previousUser, currentUser));
+        child: MultiBlocListener(
+          listeners: [
+            BlocListener<JournalListBloc, JournalListState>(
+              listenWhen: (previous, current) =>
+                  !previous.unlockRequired && current.unlockRequired,
+              listener: (context, _) {
+                if (_onJournal &&
+                    _journalTab.state.authorized &&
+                    !_backgrounded &&
+                    !_pinOpen) {
+                  _enterJournal();
+                }
               },
-              listener: (context, state) {
-                final user = state.user;
-                if (user != null) _reloadSelectedLifeMapReading(user);
-              },
-              child: BlocConsumer<HomePageControllerCubit, HomePageControllerState>(
-                listenWhen: (previous, current) =>
-                    previous.page != current.page,
-                listener: (context, state) {
-                  if (!_pageController.hasClients ||
-                      _pageController.page?.round() == state.page) {
-                    return;
-                  }
-                  _pageController.jumpToPage(state.page);
-                },
-                builder: (context, pageState) {
-                  final tabBodies = [
-                    KeyedSubtree(
-                      key: HomeKey.tabBody(AppBottomNavDestination.home.name),
-                      child: const HomeTransitOrbitScreen(),
-                    ),
-                    KeyedSubtree(
-                      key: HomeKey.tabBody(
-                        AppBottomNavDestination.calendar.name,
-                      ),
-                      child: CalendarScreen(
-                        onJournalUnlock: _enterJournal,
-                        managedJournal: true,
-                      ),
-                    ),
-                    KeyedSubtree(
-                      key: HomeKey.tabBody(AppBottomNavDestination.ask.name),
-                      child: const ConversationListScreen(),
-                    ),
-                    KeyedSubtree(
-                      key: HomeKey.tabBody(AppBottomNavDestination.chart.name),
-                      child: ChartScreen(
-                        deepDiveBlocs: _deepDiveBlocs,
-                        currentDomainNotifier: _currentDomainNotifier,
-                        createRectificationEntry:
-                            widget.dependencies.createRectificationEntry,
-                        createLifeMapChart:
-                            widget.dependencies.createLifeMapChart,
-                        onSynastryTap: () => Navigator.of(context).push(
-                          SynastryScreen.route(
-                            workflow: context.read<SynastryWorkflowBloc>(),
-                            createAddressSearch:
-                                widget.dependencies.createAddressSearch,
-                          ),
-                        ),
-                      ),
-                    ),
-                    KeyedSubtree(
-                      key: HomeKey.tabBody(
-                        AppBottomNavDestination.profile.name,
-                      ),
-                      child: BlocProvider(
-                        create: (ctx) =>
-                            widget.dependencies.createUserProfile()..add(
-                              UserProfileEvent.started(
-                                initialUser: ctx.read<AuthBloc>().state.user,
-                                needFetch: true,
-                              ),
-                            ),
-                        child: ProfileScreen(
-                          createPreferences: widget
-                              .dependencies
-                              .createInterpretationPreferences,
-                        ),
-                      ),
-                    ),
-                  ];
-
-                  return HomeScaffold(
-                    key: HomeKey.screen,
-                    body: PageView(
-                      physics: const ClampingScrollPhysics(),
-                      key: HomeKey.content,
-                      controller: _pageController,
-                      onPageChanged: _onPageChanged,
-                      // Home's planet backdrop reaches past its page, up behind the
-                      // status bar; pages still fill the screen width, so nothing
-                      // spills sideways into a neighbouring page.
-                      clipBehavior: Clip.none,
-                      children: tabBodies,
-                    ),
-                    selectedIndex: pageState.page,
-                    busyIndex: pageState.busyIndex,
-                    onNavigationTap: _onNavigationTap,
-                    backgroundKey: HomeKey.background,
+            ),
+            BlocListener<CalendarViewCubit, CalendarViewState>(
+              listenWhen: (previous, current) =>
+                  previous.month != current.month ||
+                  previous.selectedDay != current.selectedDay,
+              listener: (context, view) {
+                if (!_onJournal ||
+                    !_journalTab.state.authorized ||
+                    _backgrounded) {
+                  return;
+                }
+                final list = context.read<JournalListBloc>();
+                if (list.state.month != view.month) {
+                  list.add(JournalListEvent.calendarMonthShown(view.month));
+                }
+                if (list.state.selectedDay != view.selectedDay) {
+                  final day = view.selectedDay;
+                  list.add(
+                    day == null
+                        ? const JournalListEvent.calendarDayCleared()
+                        : JournalListEvent.calendarDaySelected(day),
                   );
-                },
-              ),
+                }
+              },
+            ),
+            BlocListener<CalendarViewCubit, CalendarViewState>(
+              // A sub-tab switch runs the same gate as a page change.
+              listenWhen: (previous, current) => previous.tab != current.tab,
+              listener: (context, state) {
+                final page = context.read<HomePageControllerCubit>().state.page;
+                if (page != AppBottomNavDestination.calendar.index) return;
+                if (state.tab == CalendarTab.journal) {
+                  _enterJournal();
+                } else {
+                  _concealJournal();
+                }
+              },
+            ),
+          ],
+          child: BlocListener<AuthBloc, AuthState>(
+            listenWhen: (previous, current) {
+              final previousUser = previous.user;
+              final currentUser = current.user;
+              if (previousUser == null || currentUser == null) return false;
+
+              return (previousUser.accessMode == AccessMode.journal &&
+                      currentUser.accessMode == AccessMode.lifeMap) ||
+                  (currentUser.accessMode == AccessMode.lifeMap &&
+                      _hasChartInputsChanged(previousUser, currentUser));
+            },
+            listener: (context, state) {
+              final user = state.user;
+              if (user != null) _reloadSelectedLifeMapReading(user);
+            },
+            child: BlocConsumer<HomePageControllerCubit, HomePageControllerState>(
+              listenWhen: (previous, current) => previous.page != current.page,
+              listener: (context, state) {
+                if (!_pageController.hasClients ||
+                    _pageController.page?.round() == state.page) {
+                  return;
+                }
+                _pageController.jumpToPage(state.page);
+              },
+              builder: (context, pageState) {
+                final tabBodies = [
+                  KeyedSubtree(
+                    key: HomeKey.tabBody(AppBottomNavDestination.home.name),
+                    child: const HomeTransitOrbitScreen(),
+                  ),
+                  KeyedSubtree(
+                    key: HomeKey.tabBody(AppBottomNavDestination.calendar.name),
+                    child: CalendarScreen(
+                      onJournalUnlock: _enterJournal,
+                      managedJournal: true,
+                    ),
+                  ),
+                  KeyedSubtree(
+                    key: HomeKey.tabBody(AppBottomNavDestination.ask.name),
+                    child: const ConversationListScreen(),
+                  ),
+                  KeyedSubtree(
+                    key: HomeKey.tabBody(AppBottomNavDestination.chart.name),
+                    child: ChartScreen(
+                      deepDiveBlocs: _deepDiveBlocs,
+                      currentDomainNotifier: _currentDomainNotifier,
+                      createRectificationEntry:
+                          widget.dependencies.createRectificationEntry,
+                      createLifeMapChart:
+                          widget.dependencies.createLifeMapChart,
+                      onSynastryTap: () => Navigator.of(context).push(
+                        SynastryScreen.route(
+                          workflow: context.read<SynastryWorkflowBloc>(),
+                          createAddressSearch:
+                              widget.dependencies.createAddressSearch,
+                        ),
+                      ),
+                    ),
+                  ),
+                  KeyedSubtree(
+                    key: HomeKey.tabBody(AppBottomNavDestination.profile.name),
+                    child: BlocProvider(
+                      create: (ctx) =>
+                          widget.dependencies.createUserProfile()..add(
+                            UserProfileEvent.started(
+                              initialUser: ctx.read<AuthBloc>().state.user,
+                              needFetch: true,
+                            ),
+                          ),
+                      child: ProfileScreen(
+                        createPreferences:
+                            widget.dependencies.createInterpretationPreferences,
+                      ),
+                    ),
+                  ),
+                ];
+
+                return HomeScaffold(
+                  key: HomeKey.screen,
+                  body: PageView(
+                    physics: const ClampingScrollPhysics(),
+                    key: HomeKey.content,
+                    controller: _pageController,
+                    onPageChanged: _onPageChanged,
+                    // Home's planet backdrop reaches past its page, up behind the
+                    // status bar; pages still fill the screen width, so nothing
+                    // spills sideways into a neighbouring page.
+                    clipBehavior: Clip.none,
+                    children: tabBodies,
+                  ),
+                  selectedIndex: pageState.page,
+                  busyIndex: pageState.busyIndex,
+                  onNavigationTap: _onNavigationTap,
+                  backgroundKey: HomeKey.background,
+                );
+              },
             ),
           ),
         ),
@@ -689,7 +662,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
   }
 }
 
-/// Loads the orbit with the rendered app locale, even while another tab is open.
+/// Keeps the orbit tied to the current chart, rendered locale and app lifecycle.
 class _UpcomingTransitsLocaleLoader extends StatefulWidget {
   const _UpcomingTransitsLocaleLoader({required this.child});
 
@@ -701,8 +674,27 @@ class _UpcomingTransitsLocaleLoader extends StatefulWidget {
 }
 
 class _UpcomingTransitsLocaleLoaderState
-    extends State<_UpcomingTransitsLocaleLoader> {
+    extends State<_UpcomingTransitsLocaleLoader>
+    with WidgetsBindingObserver {
+  late final HomeUpcomingTransitsCubit _cubit;
   String? _languageCode;
+
+  @override
+  void initState() {
+    super.initState();
+    final binding = WidgetsBinding.instance;
+    binding.addObserver(this);
+    _cubit = context.read<HomeUpcomingTransitsCubit>();
+    final lifecycle = binding.lifecycleState;
+    _cubit.setForeground(
+      lifecycle == null || lifecycle == AppLifecycleState.resumed,
+    );
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _cubit.setForeground(state == AppLifecycleState.resumed);
+  }
 
   @override
   void didChangeDependencies() {
@@ -711,14 +703,59 @@ class _UpcomingTransitsLocaleLoaderState
     if (languageCode == _languageCode) return;
     _languageCode = languageCode;
     if (context.read<AuthBloc>().state.user case final user?) {
-      context.read<HomeUpcomingTransitsCubit>().load(
-        ownerUserId: user.id,
-        mode: user.astrologyMode,
-        languageCode: languageCode,
-      );
+      _load(user);
     }
   }
 
+  void _load(UserEntity user) {
+    unawaited(
+      _cubit.load(
+        ownerUserId: user.id,
+        mode: user.astrologyMode,
+        languageCode: Localizations.localeOf(context).languageCode,
+        contextKey: _contextKey(user),
+      ),
+    );
+  }
+
+  String _contextKey(UserEntity user) => sha256
+      .convert(
+        utf8.encode(
+          jsonEncode([
+            user.birthDate?.toIso8601String(),
+            user.birthCity,
+            user.birthTimezone,
+            user.birthLatitude,
+            user.birthLongitude,
+            user.birthHour,
+            user.birthMinute,
+            user.birthTimeKnowledge?.name,
+            user.timezone,
+          ]),
+        ),
+      )
+      .toString();
+
   @override
-  Widget build(BuildContext context) => widget.child;
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => BlocListener<AuthBloc, AuthState>(
+    listenWhen: (previous, current) {
+      final previousUser = previous.user;
+      final currentUser = current.user;
+      return currentUser != null &&
+          (previousUser == null ||
+              previousUser.id != currentUser.id ||
+              previousUser.astrologyMode != currentUser.astrologyMode ||
+              _contextKey(previousUser) != _contextKey(currentUser));
+    },
+    listener: (context, state) {
+      if (state.user case final user?) _load(user);
+    },
+    child: widget.child,
+  );
 }

@@ -20,7 +20,9 @@ mixin _$UpcomingTransitCacheRecord {
 /// is read as a miss rather than migrated.
  int get version;/// The transits as Home last showed them, soonest first, under
 /// `transits`; empty for a quiet window.
- List<CachedUpcomingTransit> get transits;
+ List<CachedUpcomingTransit> get transits;/// When this response was fetched under `fetchedAt`, as ISO-8601 UTC.
+ DateTime get fetchedAt;/// Opaque fingerprint of the chart and timezone under `contextKey`.
+ String get contextKey;
 /// Create a copy of UpcomingTransitCacheRecord
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -34,20 +36,20 @@ $UpcomingTransitCacheRecordCopyWith<UpcomingTransitCacheRecord> get copyWith => 
 @override
 bool operator ==(Object other) {
   final _this = this as UpcomingTransitCacheRecord;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpcomingTransitCacheRecord&&(identical(other.version, _this.version) || other.version == _this.version)&&const DeepCollectionEquality().equals(other.transits, _this.transits));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpcomingTransitCacheRecord&&(identical(other.version, _this.version) || other.version == _this.version)&&const DeepCollectionEquality().equals(other.transits, _this.transits)&&(identical(other.fetchedAt, _this.fetchedAt) || other.fetchedAt == _this.fetchedAt)&&(identical(other.contextKey, _this.contextKey) || other.contextKey == _this.contextKey));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as UpcomingTransitCacheRecord;
-  return Object.hash(runtimeType,_this.version,const DeepCollectionEquality().hash(_this.transits));
+  return Object.hash(runtimeType,_this.version,const DeepCollectionEquality().hash(_this.transits),_this.fetchedAt,_this.contextKey);
 }
 
 @override
 String toString() {
   final _this = this as UpcomingTransitCacheRecord;
-  return 'UpcomingTransitCacheRecord(version: ${_this.version}, transits: ${_this.transits})';
+  return 'UpcomingTransitCacheRecord(version: ${_this.version}, transits: ${_this.transits}, fetchedAt: ${_this.fetchedAt}, contextKey: ${_this.contextKey})';
 }
 
 
@@ -58,7 +60,7 @@ abstract mixin class $UpcomingTransitCacheRecordCopyWith<$Res>  {
   factory $UpcomingTransitCacheRecordCopyWith(UpcomingTransitCacheRecord value, $Res Function(UpcomingTransitCacheRecord) _then) = _$UpcomingTransitCacheRecordCopyWithImpl;
 @useResult
 $Res call({
- int version, List<CachedUpcomingTransit> transits
+ int version, List<CachedUpcomingTransit> transits, DateTime fetchedAt, String contextKey
 });
 
 
@@ -75,11 +77,13 @@ class _$UpcomingTransitCacheRecordCopyWithImpl<$Res>
 
 /// Create a copy of UpcomingTransitCacheRecord
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? version = null,Object? transits = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? version = null,Object? transits = null,Object? fetchedAt = null,Object? contextKey = null,}) {
   return _then(UpcomingTransitCacheRecord(
 version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
 as int,transits: null == transits ? _self.transits : transits // ignore: cast_nullable_to_non_nullable
-as List<CachedUpcomingTransit>,
+as List<CachedUpcomingTransit>,fetchedAt: null == fetchedAt ? _self.fetchedAt : fetchedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,contextKey: null == contextKey ? _self.contextKey : contextKey // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 
@@ -164,10 +168,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int version,  List<CachedUpcomingTransit> transits)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int version,  List<CachedUpcomingTransit> transits,  DateTime fetchedAt,  String contextKey)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UpcomingTransitCacheRecord() when $default != null:
-return $default(_that.version,_that.transits);case _:
+return $default(_that.version,_that.transits,_that.fetchedAt,_that.contextKey);case _:
   return orElse();
 
 }
@@ -185,10 +189,10 @@ return $default(_that.version,_that.transits);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int version,  List<CachedUpcomingTransit> transits)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int version,  List<CachedUpcomingTransit> transits,  DateTime fetchedAt,  String contextKey)  $default,) {final _that = this;
 switch (_that) {
 case _UpcomingTransitCacheRecord():
-return $default(_that.version,_that.transits);case _:
+return $default(_that.version,_that.transits,_that.fetchedAt,_that.contextKey);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +209,10 @@ return $default(_that.version,_that.transits);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int version,  List<CachedUpcomingTransit> transits)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int version,  List<CachedUpcomingTransit> transits,  DateTime fetchedAt,  String contextKey)?  $default,) {final _that = this;
 switch (_that) {
 case _UpcomingTransitCacheRecord() when $default != null:
-return $default(_that.version,_that.transits);case _:
+return $default(_that.version,_that.transits,_that.fetchedAt,_that.contextKey);case _:
   return null;
 
 }
@@ -220,7 +224,7 @@ return $default(_that.version,_that.transits);case _:
 @JsonSerializable()
 
 class _UpcomingTransitCacheRecord implements UpcomingTransitCacheRecord {
-  const _UpcomingTransitCacheRecord({required this.version, required  List<CachedUpcomingTransit> transits}): _transits = transits;
+  const _UpcomingTransitCacheRecord({required this.version, required  List<CachedUpcomingTransit> transits, required this.fetchedAt, required this.contextKey}): _transits = transits;
   factory _UpcomingTransitCacheRecord.fromJson(Map<String, dynamic> json) => _$UpcomingTransitCacheRecordFromJson(json);
 
 /// Layout of this record under `version`; a record of any other version
@@ -237,6 +241,10 @@ class _UpcomingTransitCacheRecord implements UpcomingTransitCacheRecord {
   return EqualUnmodifiableListView(_transits);
 }
 
+/// When this response was fetched under `fetchedAt`, as ISO-8601 UTC.
+@override final  DateTime fetchedAt;
+/// Opaque fingerprint of the chart and timezone under `contextKey`.
+@override final  String contextKey;
 
 /// Create a copy of UpcomingTransitCacheRecord
 /// with the given fields replaced by the non-null parameter values.
@@ -251,18 +259,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpcomingTransitCacheRecord&&(identical(other.version, version) || other.version == version)&&const DeepCollectionEquality().equals(other.transits, _transits));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpcomingTransitCacheRecord&&(identical(other.version, version) || other.version == version)&&const DeepCollectionEquality().equals(other.transits, _transits)&&(identical(other.fetchedAt, fetchedAt) || other.fetchedAt == fetchedAt)&&(identical(other.contextKey, contextKey) || other.contextKey == contextKey));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,version,const DeepCollectionEquality().hash(_transits));
+    return Object.hash(runtimeType,version,const DeepCollectionEquality().hash(_transits),fetchedAt,contextKey);
 }
 
 @override
 String toString() {
-    return 'UpcomingTransitCacheRecord(version: $version, transits: $transits)';
+    return 'UpcomingTransitCacheRecord(version: $version, transits: $transits, fetchedAt: $fetchedAt, contextKey: $contextKey)';
 }
 
 
@@ -273,7 +281,7 @@ abstract mixin class _$UpcomingTransitCacheRecordCopyWith<$Res> implements $Upco
   factory _$UpcomingTransitCacheRecordCopyWith(_UpcomingTransitCacheRecord value, $Res Function(_UpcomingTransitCacheRecord) _then) = __$UpcomingTransitCacheRecordCopyWithImpl;
 @override @useResult
 $Res call({
- int version, List<CachedUpcomingTransit> transits
+ int version, List<CachedUpcomingTransit> transits, DateTime fetchedAt, String contextKey
 });
 
 
@@ -290,11 +298,13 @@ class __$UpcomingTransitCacheRecordCopyWithImpl<$Res>
 
 /// Create a copy of UpcomingTransitCacheRecord
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? version = null,Object? transits = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? version = null,Object? transits = null,Object? fetchedAt = null,Object? contextKey = null,}) {
   return _then(_UpcomingTransitCacheRecord(
 version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
 as int,transits: null == transits ? _self._transits : transits // ignore: cast_nullable_to_non_nullable
-as List<CachedUpcomingTransit>,
+as List<CachedUpcomingTransit>,fetchedAt: null == fetchedAt ? _self.fetchedAt : fetchedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,contextKey: null == contextKey ? _self.contextKey : contextKey // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 
@@ -312,8 +322,8 @@ mixin _$CachedUpcomingTransit {
  ZodiacSign get sign;/// The nakshatra under `nakshatra`; empty for an upcoming card.
  String get nakshatra;/// When the card sorts under `occursAt`, as an ISO-8601 UTC timestamp.
  DateTime get occursAt;/// Optional reading window, retained when Home restores an older snapshot.
- TransitNarrativeWindowResponse? get narrativeWindow;/// Partner classification under `timing`, retained as received. Older
-/// version-2 records without it default to future; unknown stays unknown.
+ TransitNarrativeWindowResponse? get narrativeWindow;/// Partner classification under `timing`, retained as received. Missing
+/// values default to future; unknown stays unknown.
 @JsonKey(unknownEnumValue: UpcomingTransitTiming.unknown) UpcomingTransitTiming get timing;/// The card's headline under `title`; null when the partner sent none.
  String? get title;/// The card's reading under `description`; null when it had none.
  String? get description;/// The technical note under `astroNote`; null when the card had none.
@@ -581,8 +591,8 @@ class _CachedUpcomingTransit implements CachedUpcomingTransit {
 @override final  DateTime occursAt;
 /// Optional reading window, retained when Home restores an older snapshot.
 @override final  TransitNarrativeWindowResponse? narrativeWindow;
-/// Partner classification under `timing`, retained as received. Older
-/// version-2 records without it default to future; unknown stays unknown.
+/// Partner classification under `timing`, retained as received. Missing
+/// values default to future; unknown stays unknown.
 @override@JsonKey(unknownEnumValue: UpcomingTransitTiming.unknown) final  UpcomingTransitTiming timing;
 /// The card's headline under `title`; null when the partner sent none.
 @override final  String? title;

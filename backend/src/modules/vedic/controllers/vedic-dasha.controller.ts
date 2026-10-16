@@ -12,21 +12,18 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { AppException } from '@common/exceptions';
+import { CurrentUserId } from '@common/decorators';
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import { PratyantardashaDto } from '../dto';
 import type { PratyantardashaResult } from '../interfaces';
-import {
-  VedicRestClient,
-  VedicRestError,
-} from '../services/vedic-rest-client.service';
+import { VedicDashaService } from '../services/vedic-dasha.service';
 
 @ApiTags('Vedic')
 @ApiBearerAuth()
 @Controller('vedic')
 @UseGuards(JwtAuthGuard)
 export class VedicDashaController {
-  constructor(private readonly vedic: VedicRestClient) {}
+  constructor(private readonly dasha: VedicDashaService) {}
 
   @Post('pratyantardasha')
   @HttpCode(HttpStatus.OK)
@@ -51,16 +48,9 @@ export class VedicDashaController {
     description: 'SRV-001 — core-vedic request failed',
   })
   async computePratyantardasha(
+    @CurrentUserId() userId: string,
     @Body() dto: PratyantardashaDto,
   ): Promise<PratyantardashaResult> {
-    try {
-      return await this.vedic.computePratyantardasha(dto);
-    } catch (error) {
-      if (!(error instanceof VedicRestError)) throw error;
-      if (error.status === 400) throw new AppException('VAL-001', 400);
-      if (error.status === 429) throw new AppException('QUOTA-001', 429);
-      // The partner key is server-owned, so upstream auth failures are gateway errors.
-      throw new AppException('SRV-001', error.status === 504 ? 504 : 502);
-    }
+    return this.dasha.computePratyantardasha(userId, dto);
   }
 }

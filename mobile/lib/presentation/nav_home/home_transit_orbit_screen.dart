@@ -8,7 +8,6 @@ import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
 import 'package:lifelight/domain/transit/entities/upcoming_transit_timing.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
@@ -159,14 +158,9 @@ class HomeTransitOrbitScreen extends StatelessWidget {
                         ),
                         HomeUpcomingTransitsFailure() => _OrbitStatus(
                           message: l10n.homeUpcomingTransitsLoadFailed,
-                          onRetry: () =>
-                              context.read<HomeUpcomingTransitsCubit>().load(
-                                ownerUserId: user.id,
-                                mode: user.astrologyMode,
-                                languageCode: Localizations.localeOf(
-                                  context,
-                                ).languageCode,
-                              ),
+                          onRetry: () => context
+                              .read<HomeUpcomingTransitsCubit>()
+                              .refresh(),
                         ),
                         HomeUpcomingTransitsSuccess() => HomeTransitOrbit(
                           onViewDetail: (section) =>

@@ -1194,7 +1194,12 @@ describe('OnboardingService.update', () => {
       chartId: 'chart-1',
       chartResult,
       timeVerified: true,
+      chartResultExpiresAt: expect.any(Date),
     });
+    expect(birthData.chartResultExpiresAt.getTime() - Date.now()).toBeCloseTo(
+      7 * 86_400_000,
+      -3,
+    );
     expect(onboarding.lastSubmittedCheckpoint).toBe('consent');
     expect(auth.issueSession).toHaveBeenCalledTimes(1);
   });
@@ -1249,6 +1254,7 @@ describe('OnboardingService.update', () => {
   it('completes a known-time life-map onboarding with verified time and saved coordinates', async () => {
     const user = {
       id: USER_ID,
+      language: 'vi',
       onboardingCompleted: false,
       name: 'Alice',
       gender: 'female',
@@ -1299,7 +1305,18 @@ describe('OnboardingService.update', () => {
       entitlement: { plan: 'free' },
     };
     const auth = { issueSession: jest.fn(() => Promise.resolve(session)) };
+    const period = {
+      planet: 'Sun',
+      meaning: { en: '**Focus**', vi: '**Trọng tâm**' },
+    };
     const chartResult = {
+      mode: 'vedic',
+      dasha: {
+        vimshottariDasha: {
+          currentDasha: period,
+          mahadashas: [{ ...period, antardasas: [period] }],
+        },
+      },
       planets: ['Sun', 'Moon'],
       signatures: [
         {
@@ -1371,9 +1388,23 @@ describe('OnboardingService.update', () => {
     expect(birthData).toMatchObject({
       customerId: 'customer-1',
       chartId: 'chart-1',
-      chartResult,
+      chartResult: expect.objectContaining({
+        planets: chartResult.planets,
+        signatures: chartResult.signatures,
+      }),
+      chartResultLanguage: 'vi',
       timeVerified: true,
     });
+    const nav = birthData.chartResult.dasha.vimshottariDasha;
+    for (const item of [
+      nav.currentDasha,
+      nav.mahadashas[0],
+      nav.mahadashas[0].antardasas[0],
+    ])
+      expect(item.meaning).toEqual({ vi: period.meaning.vi });
+    expect(
+      chartResult.dasha.vimshottariDasha.currentDasha.meaning,
+    ).toHaveProperty('en');
   });
 
   it('rejects known-time consent when the source changes while bootstrap is running', async () => {

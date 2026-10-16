@@ -1,5 +1,6 @@
 import { EntitySchema } from '@mikro-orm/core';
 import { BaseEntity, baseEntitySchema } from '@common/entities';
+import type { Language } from '@common/enums';
 import type { PartnerChartResult } from '../../vedic/interfaces';
 
 /**
@@ -40,6 +41,10 @@ export class BirthData extends BaseEntity {
    * back when an endpoint explicitly chooses to surface it.
    */
   chartResult?: PartnerChartResult;
+  /** Null on legacy snapshots, which refresh on their next chart read. */
+  chartResultExpiresAt?: Date;
+  /** Account language retained for period meanings; null legacy labels refresh. */
+  chartResultLanguage?: Language;
 }
 
 export const birthDataSchema = new EntitySchema<BirthData, BaseEntity>({
@@ -70,5 +75,15 @@ export const birthDataSchema = new EntitySchema<BirthData, BaseEntity>({
     customerId: { type: 'text', fieldName: 'customer_id', nullable: true },
     chartId: { type: 'text', fieldName: 'chart_id', nullable: true },
     chartResult: { type: 'jsonb', fieldName: 'chart_result', nullable: true },
+    chartResultExpiresAt: {
+      type: 'timestamptz',
+      fieldName: 'chart_result_expires_at',
+      nullable: true,
+    },
+    chartResultLanguage: {
+      type: 'text',
+      fieldName: 'chart_result_language',
+      nullable: true,
+    },
   },
 });

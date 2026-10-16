@@ -8,6 +8,11 @@ abstract final class HomeKey {
   /// The onboarding image used as the Home background.
   static const background = ValueKey<String>('home.background');
 
+  /// Render boundary used by the Home refresh evidence harness.
+  static const upcomingEvidenceBoundary = ValueKey<String>(
+    'home.upcomingEvidenceBoundary',
+  );
+  
   /// The page view containing the five home destinations.
   static const content = ValueKey<String>('home.content');
 
