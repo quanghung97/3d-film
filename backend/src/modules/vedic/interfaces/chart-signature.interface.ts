@@ -30,7 +30,7 @@ export interface PartnerChartSignature {
     }>;
     mansion?: { index: number; name: string; pada: number; padaSign: string };
   };
-  /** Insight: Markdown ≤500 characters, ## title, bold keywords and strengths/challenges lists; question: plain text ≤500. */
+  /** Insight: Markdown with a ## title and bold keywords, at most 5 bullets per strengths/challenges section, no character cap; question: plain text ≤500. */
   content: Record<'en' | 'vi', { insight: string; question: string }>;
 }
 
@@ -39,7 +39,7 @@ export interface LocalizedChartSignature extends Omit<
   PartnerChartSignature,
   'content'
 > {
-  /** Core Markdown ≤500 characters including markup, preserved verbatim. */
+  /** Core Markdown with at most 5 bullets per strengths/challenges section, preserved verbatim without a character cap. */
   insight: string;
   /** Plain chat text, preserved verbatim. */
   question: string;

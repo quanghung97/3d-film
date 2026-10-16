@@ -133,10 +133,11 @@ placement outside house 1 or a computed special influence to maintain two.
 If all selected aspects converge on house 1, the second topic uses an influencing
 planet's actual external placement, with truthful evidence for that source house.
 Questions use everyday first-person language about the same factors within
-500 characters, separate from the insight budget. New/refreshed insights are
-at most 500 characters per language, including Markdown and line breaks.
-They prioritize sign expression, the main ruler, actual special influences and
-ascendant mansion/pada meanings. Both `insight` and `question` contain only
+500 characters. New/refreshed insights have no character cap and contain at
+most five strengths and five challenges. They prioritize the primary sign/pada
+meaning and special influences, followed by residents and the main controller
+(identity puts its main controller before residents), then secondary controllers,
+general mansion meaning and sign caution. Both `insight` and `question` contain only
 everyday interpretations, without planet/sign names, numbered houses,
 mansion/pada labels or technical ruler, aspect or condition terms. Core keeps
 the underlying facts in `evidence` and turns conditions into practical modifiers
@@ -144,14 +145,14 @@ scoped to their own meaning. It uses the actual chart facts for each mode and
 language. Lifelight preserves all selection, copy, kinds and evidence verbatim.
 
 `insight` is Markdown with one `##` topic title and two short lists:
-`**Strengths**` (1–3 bullets) and `**Challenges**` (1–2 bullets). Vietnamese
+`**Strengths**` (1–5 bullets) and `**Challenges**` (1–5 bullets). Vietnamese
 uses `Điểm mạnh` / `Thử thách`. Each bullet highlights its main keywords with
-`**...**`. Headings, emphasis, bullets and line breaks count toward
-the 500-character limit. Core drops only complete secondary bullets, preserving
-all evidence. It reserves the question's factor and attaches one practical
+`**...**`. Each resident meaning has its own bullet unless already covered by
+a controller. Core drops only complete lower-priority bullets after a section
+fills, without padding to five or truncating characters, and preserves all evidence. It reserves the question's factor and attaches one practical
 condition to each visible controller interpretation. Preserve these strings
 and render Markdown at the display boundary. `question` remains plain chat text.
-Existing snapshots may retain older formats or exceed the cap; explicit sync
+Existing snapshots may retain older formats or selection of bullets; explicit sync
 obtains the current wording through Core's same-ID refresh endpoint.
 
 Core generates both languages when computing the chart and retains signatures

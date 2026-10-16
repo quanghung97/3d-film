@@ -32,17 +32,34 @@ describe('localizeChartSignatures', () => {
     ),
   );
 
-  it.each(['vedic', 'western'])(
-    'preserves complete Core-generated %s meanings and questions for both languages',
-    (mode) => {
-      const cards = fixture.signaturesByMode[mode];
+  it.each([
+    ['vedic', 'signaturesByMode'],
+    ['western', 'signaturesByMode'],
+    ['vedic', 'denseSignaturesByMode'],
+    ['western', 'denseSignaturesByMode'],
+  ])(
+    'preserves complete Core-generated %s meanings and questions from %s for both languages',
+    (mode, examples) => {
+      const cards = fixture[examples][mode];
       const original = structuredClone(cards);
+      if (examples === 'denseSignaturesByMode')
+        expect(
+          cards.some((card) =>
+            Object.values(card.content).some(
+              ({ insight }) => insight.length > 500,
+            ),
+          ),
+        ).toBe(true);
       for (const language of ['en', 'vi']) {
         const projected = localizeChartSignatures(cards, language);
         expect(projected).toHaveLength(cards.length);
         projected.forEach((card, index) => {
           expect(card.insight).toBe(cards[index].content[language].insight);
-          expect(card.insight.length).toBeLessThanOrEqual(500);
+          for (const section of card.insight.split('\n\n').slice(1)) {
+            const bullets = section.split('\n').slice(1);
+            expect(bullets.length).toBeGreaterThanOrEqual(1);
+            expect(bullets.length).toBeLessThanOrEqual(5);
+          }
           expect(card.insight).toMatch(/^## [^\n]+\n\n/);
           expect(card.insight.split('\n\n')).toHaveLength(3);
           expect(card.insight).toContain(
