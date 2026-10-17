@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:lifelight/common/widgets/keys/app_time_picker_key.dart';
@@ -23,6 +25,9 @@ import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/addre
 import 'package:lifelight/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
+import 'package:lifelight/presentation/synastry/cubit/synastry_reading_tab_cubit.dart';
+import 'package:lifelight/presentation/synastry/synastry_reading_screen.dart';
+import 'package:lifelight/common/widgets/keys/app_bar_wrapper_key.dart';
 import 'package:lifelight/presentation/synastry/synastry_screen.dart';
 import 'package:lifelight/presentation/synastry/profile_sheet/synastry_profile_sheet.dart';
 import 'package:lifelight/presentation/synastry/profile_sheet/bloc/create_synastry_profile_bloc.dart';
@@ -262,32 +267,60 @@ void main() {
     final workflow = SynastryWorkflowBloc(repository);
     final search = AddressSearchBloc(_BirthPlaces());
     final auth = SynastryAuthBloc();
+    final observer = _ReadingObserver();
     final router = GoRouter(
       initialLocation: Routes.home,
       routes: [
         GoRoute(
           path: Routes.home,
-          builder: (_, _) => MultiBlocProvider(
+          builder: (_, _) => const Scaffold(body: SynastryScreen()),
+        ),
+        ShellRoute(
+          observers: [observer],
+          builder: (_, _, child) => MultiBlocProvider(
             providers: [
               BlocProvider<AuthBloc>.value(value: auth),
-              BlocProvider<SynastryWorkflowBloc>.value(value: workflow),
-              BlocProvider<AddressSearchBloc>.value(value: search),
+              BlocProvider<SynastryReadingFlowBloc>(
+                create: (_) => SynastryReadingFlowBloc(repository),
+              ),
             ],
-            child: const Scaffold(body: SynastryScreen()),
+            child: child,
           ),
-        ),
-        GoRoute(
-          path: Routes.synastryResult,
-          builder: (_, state) => BlocProvider(
-            create: (_) => SynastryReadingFlowBloc(repository),
-            child: SynastrySealedEnvelopeScreen(
-              turnId: state.pathParameters['turnId']!,
+          routes: [
+            GoRoute(
+              path: Routes.synastryResult,
+              builder: (context, state) => SynastrySealedEnvelopeScreen(
+                turnId: state.pathParameters['turnId']!,
+                onOpened: (turn) {
+                  observer.handoffs++;
+                  context.pushReplacement(
+                    Routes.synastryReading,
+                    extra: SynastryReadingArgs(
+                      turn: turn,
+                      partnerName: 'Anjali',
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
+            GoRoute(
+              path: Routes.synastryReading,
+              builder: (_, state) => BlocProvider(
+                create: (_) => SynastryReadingTabCubit(),
+                child: SynastryReadingScreen(
+                  turn: (state.extra! as SynastryReadingArgs).turn,
+                  partnerName: 'Anjali',
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );
-    addTearDown(router.dispose);
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      router.dispose();
+    });
     addTearDown(workflow.close);
     addTearDown(search.close);
     addTearDown(auth.close);
@@ -295,17 +328,32 @@ void main() {
     await tester.pumpWidget(
       ScreenUtilPlusInit(
         designSize: const Size(390, 844),
-        builder: (_, _) => MaterialApp.router(
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.western,
-          locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          routerConfig: router,
+        builder: (_, _) => MultiBlocProvider(
+          providers: [
+            BlocProvider<AuthBloc>.value(value: auth),
+            BlocProvider<SynastryWorkflowBloc>.value(value: workflow),
+            BlocProvider<AddressSearchBloc>.value(value: search),
+          ],
+          child: MaterialApp.router(
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.western,
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: router,
+          ),
         ),
       ),
     );
     workflow.add(const SynastryWorkflowEvent.started());
+    await tester.pumpAndSettle();
+    // The home tab remains mounted when Synastry is opened above it.
+    Navigator.of(tester.element(find.byKey(SynastryKey.screen))).push<void>(
+      SynastryScreen.route(
+        workflow: workflow,
+        createAddressSearch: () => AddressSearchBloc(_BirthPlaces()),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(SynastryKey.profile('p1')));
@@ -316,9 +364,39 @@ void main() {
     expect(find.byKey(SynastryKey.sealedScreen), findsOneWidget);
     expect(find.byKey(SynastryKey.pendingScreen), findsNothing);
     expect(repository.submitCount, 1);
-
-    router.pop();
+    expect(
+      find.byKey(SynastryKey.sealedScreen, skipOffstage: false),
+      findsOneWidget,
+      reason: 'the retained home tab must not push a second envelope',
+    );
+    await tester.tap(find.byKey(SynastryKey.sealedEnvelope));
+    await tester.tap(find.byKey(SynastryKey.sealedEnvelope));
+    await tester.pump();
+    expect(repository.openCount, 1);
+    repository.openGate.complete(_openedTurn);
     await tester.pumpAndSettle();
+    expect(find.byKey(SynastryKey.readingScreen), findsOneWidget);
+    expect(observer.handoffs, 1);
+    expect(observer.readingTransitions, 1);
+    expect(repository.openCount, 1);
+    expect(
+      tester
+          .element(find.byKey(SynastryKey.readingScreen))
+          .read<SynastryReadingFlowBloc>()
+          .state
+          .turn
+          ?.id,
+      't-sealed',
+    );
+    if (const bool.fromEnvironment('CAPTURE_SYNASTRY_NAVIGATION_UI')) {
+      await _captureNavigation(binding, tester, 'after-open-once');
+    }
+
+    await tester.tap(find.byKey(AppBarWrapperKey.backButton));
+    await tester.pumpAndSettle();
+    expect(find.byKey(SynastryKey.readingScreen), findsNothing);
+    expect(find.byKey(SynastryKey.sealedScreen), findsNothing);
+    expect(find.byKey(SynastryKey.screen), findsOneWidget);
     await tester.drag(find.byKey(SynastryKey.screen), const Offset(0, 600));
     await tester.pumpAndSettle();
     expect(find.byKey(SynastryKey.partnerChart), findsNothing);
@@ -345,6 +423,10 @@ void main() {
       );
     }
 
+    if (const bool.fromEnvironment('CAPTURE_SYNASTRY_NAVIGATION_UI')) {
+      await _captureNavigation(binding, tester, 'after-back-once-add-ready');
+    }
+    expect(tester.takeException(), isNull);
     workflow.add(const SynastryWorkflowEvent.submissionHandled());
     await tester.pump();
   });
@@ -370,7 +452,58 @@ Future<void> _captureTime(
   );
 }
 
+Future<void> _captureNavigation(
+  IntegrationTestWidgetsFlutterBinding binding,
+  WidgetTester tester,
+  String state,
+) async {
+  final key = state == 'after-open-once'
+      ? SynastryKey.readingScreen
+      : SynastryKey.screen;
+  final viewport = MediaQuery.sizeOf(tester.element(find.byKey(key)));
+  final timestamp = DateTime.now()
+      .toUtc()
+      .toIso8601String()
+      .substring(0, 19)
+      .replaceAll('-', '')
+      .replaceAll(':', '')
+      .replaceAll('T', '-');
+  await binding.takeScreenshot(
+    'synastry-navigation--$state--'
+    '${viewport.width.round()}x${viewport.height.round()}--en--western--$timestamp',
+  );
+}
+
+class _ReadingObserver extends NavigatorObserver {
+  int readingTransitions = 0;
+  int handoffs = 0;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route.settings.name == Routes.synastryReading) readingTransitions++;
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    if (newRoute?.settings.name == Routes.synastryReading) readingTransitions++;
+  }
+}
+
+final SynastryTurn _openedTurn = SynastryTurn(
+  id: 't-sealed',
+  profileId: 'p1',
+  relationshipIntent: SynastryRelationshipIntent.love,
+  astrologyMode: AstrologyMode.western,
+  dashaWindowPreset: SynastryWindowPreset.threeYears,
+  status: SynastryTurnStatus.answeredOpened,
+  contentAccess: SynastryContentAccess.full,
+  resultText: 'A settled reading for Anjali.',
+  createdAt: DateTime.utc(2026, 9, 25),
+);
+
 final class _Repository implements ISynastryRepository {
+  final openGate = Completer<SynastryTurn>();
+  int openCount = 0;
   int submitCount = 0;
   CreateSynastryProfile? createdProfile;
 
@@ -420,13 +553,16 @@ final class _Repository implements ISynastryRepository {
 
   @override
   Stream<SynastryStreamEvent> streamTurn(String turnId, {int after = 0}) =>
-      throw UnimplementedError();
+      Stream.value(SynastryDoneStreamEvent(sequence: 1, turnId: turnId));
 
   @override
   Future<SynastryTurn> getTurn(String turnId) => throw UnimplementedError();
 
   @override
-  Future<SynastryTurn> openTurn(String turnId) => throw UnimplementedError();
+  Future<SynastryTurn> openTurn(String turnId) {
+    openCount++;
+    return openGate.future;
+  }
 }
 
 final SynastryProfile _profile = SynastryProfile(

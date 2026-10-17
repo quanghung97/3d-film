@@ -85,6 +85,14 @@ abstract final class Routes {
   static String synastryReadingLaunchPath(String turnId) =>
       '/synastry/reading/open/${Uri.encodeComponent(turnId)}';
 
+  /// Whether [location] is a reading-launch path with one encoded turn id.
+  static bool isSynastryReadingLaunchPath(String location) {
+    const prefix = '$synastryReading/open/';
+    if (!location.startsWith(prefix)) return false;
+    final id = location.substring(prefix.length);
+    return id.isNotEmpty && !id.contains('/');
+  }
+
   static const String paywall = '/paywall';
 
   static const String restorePurchaseConfirm = '/restore-purchase-confirm';

@@ -53,7 +53,14 @@ class NotificationNavigationService {
   Future<void> followNotification(
     BuildContext context,
     NotificationEntity notification,
-  ) => _resolve(context, notification.id, initial: notification);
+  ) => _resolve(
+    context,
+    notification.id,
+    // Synastry status is projected at read time; a retained feed can be stale.
+    initial: notification.type == NotificationType.synastryAnswered
+        ? null
+        : notification,
+  );
 
   Future<void> followPushData(
     BuildContext context,

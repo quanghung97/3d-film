@@ -264,6 +264,7 @@ Future<NotificationActionJourneyHarness> pumpNotificationActionJourney(
                 path: Routes.synastryReadingLaunch,
                 builder: (_, state) => SynastryReadingLaunchScreen(
                   turnId: state.pathParameters['turnId']!,
+                  loadTurn: synastry.getTurn,
                 ),
               ),
               GoRoute(
@@ -433,6 +434,9 @@ final class JourneySynastry implements ISynastryRepository {
   JourneySynastry(this.mode);
   final AstrologyMode mode;
   int opens = 0;
+  int turnReads = 0;
+  Completer<void>? turnGate;
+  AppFailure? turnFailure;
   bool openFailure = false;
   SynastryTurnStatus status = SynastryTurnStatus.answeredSealed;
   @override
@@ -453,6 +457,22 @@ final class JourneySynastry implements ISynastryRepository {
         ],
         hasNextPage: false,
       );
+  @override
+  Future<SynastryTurn> getTurn(String turnId) async {
+    turnReads++;
+    if (turnGate case final gate?) await gate.future;
+    if (turnFailure case final failure?) throw failure;
+    return SynastryTurn(
+      id: turnId,
+      profileId: 'fixture-pair',
+      relationshipIntent: SynastryRelationshipIntent.love,
+      astrologyMode: mode,
+      dashaWindowPreset: SynastryWindowPreset.threeYears,
+      status: status,
+      createdAt: DateTime.utc(2026, 10, 13),
+    );
+  }
+
   @override
   Future<SynastryTurn> openTurn(String turnId) async {
     opens++;

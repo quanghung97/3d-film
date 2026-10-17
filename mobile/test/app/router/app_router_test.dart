@@ -212,6 +212,41 @@ void main() {
     );
   });
 
+  testWidgets('a Synastry reading launch stays reachable only with auth', (
+    tester,
+  ) async {
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    final context = await _buildContext(tester);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+    final locations = [
+      Routes.synastryReadingLaunchPath('turn-7'),
+      Routes.synastryReadingLaunchPath('turn/with spaces'),
+    ];
+
+    authBloc.setState(const AuthState.authenticated(_user));
+    for (final location in locations) {
+      expect(
+        await _redirectFor(router, context, location),
+        isNull,
+        reason: 'an opened letter must not redirect to another Home shell',
+      );
+    }
+    for (final location in [
+      '/synastry/reading/open',
+      '/synastry/reading/open/',
+      '/synastry/reading/open/turn-7/extra',
+    ]) {
+      expect(await _redirectFor(router, context, location), Routes.home);
+    }
+
+    authBloc.setState(const AuthState.unauthenticated());
+    for (final location in locations) {
+      expect(await _redirectFor(router, context, location), Routes.login);
+    }
+  });
+
   testWidgets('a Synastry turn link reaches its registered letters route', (
     tester,
   ) async {

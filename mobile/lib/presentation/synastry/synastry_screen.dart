@@ -1,4 +1,4 @@
- import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
@@ -159,6 +159,8 @@ class SynastryScreen extends StatelessWidget {
       // an already-answered response goes straight to F-06. Re-provide this
       // bloc since a pushed route sits outside the tab's own provider scope.
       listener: (listenerContext, state) {
+        AppLoading.dismiss(listenerContext);
+        if (ModalRoute.isCurrentOf(listenerContext) == false) return;
         final bloc = listenerContext.read<SynastryWorkflowBloc>();
         final turn = state.pendingTurn!;
         if (turn.status == SynastryTurnStatus.answeredSealed) {

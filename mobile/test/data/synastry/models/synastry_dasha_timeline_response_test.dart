@@ -14,6 +14,28 @@ void main() {
     expect(response.toEntity().points.single.meaning, meaning);
   });
 
+  test(
+    'preserves Markdown explanation separately from contributing events',
+    () {
+      const meaning = '**Communicate** with *care*.\n\n- Listen first.';
+      final json = _timelineJson(meaning: meaning);
+      final pointJson = (json['points'] as List<Map<String, dynamic>>).single;
+      pointJson['events'] = [
+        {
+          'kind': 'ingress',
+          'planet': 'Jupiter',
+          'occursAtUtc': '2026-10-17T00:00:00Z',
+          'detail': 'A distinct transit event.',
+        },
+      ];
+      final response = SynastryDashaTimelineResponse.fromJson(json);
+      final point = response.toEntity().points.single;
+      expect(point.meaning, meaning);
+      expect(point.events!.single.detail, 'A distinct transit event.');
+      expect(response.points.single.toJson()['meaning'], meaning);
+    },
+  );
+
   test('accepts a legacy point with no meaning', () {
     final response = SynastryDashaTimelineResponse.fromJson(_timelineJson());
 

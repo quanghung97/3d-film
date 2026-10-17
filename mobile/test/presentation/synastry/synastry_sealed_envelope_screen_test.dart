@@ -154,6 +154,37 @@ void main() {
     expect(openedTurnId, 't1');
   });
 
+  testWidgets('repeated successful opens consume the handoff only once', (
+    tester,
+  ) async {
+    final repository = _Repository();
+    var openedCount = 0;
+    await _mount(tester, repository, onOpened: (_) => openedCount++);
+
+    await tester.tap(find.byKey(SynastryKey.sealedEnvelope));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(SynastryKey.sealedEnvelope));
+    await tester.pumpAndSettle();
+    expect(openedCount, 1);
+  });
+
+  testWidgets('a failed open does not consume the successful retry handoff', (
+    tester,
+  ) async {
+    final repository = _Repository.error();
+    var openedCount = 0;
+    await _mount(tester, repository, onOpened: (_) => openedCount++);
+    await tester.tap(find.byKey(SynastryKey.sealedEnvelope));
+    await tester.pumpAndSettle();
+    expect(openedCount, 0);
+
+    repository.stopFailing();
+    await tester.tap(find.byKey(SynastryKey.sealedRetryButton));
+    await tester.pumpAndSettle();
+    expect(openedCount, 1);
+    expect(repository.openCalls, ['t1', 't1']);
+  });
+
   testWidgets(
     'exposes the partner/intent metadata via the envelope semantics, not '
     'a visible text row (Figma 424:8023 has none)',
@@ -260,7 +291,7 @@ final class _Repository implements ISynastryRepository {
 
   @override
   Stream<SynastryStreamEvent> streamTurn(String turnId, {int after = 0}) =>
-      throw UnimplementedError();
+      const Stream.empty();
 
   @override
   Future<SynastryTurn> getTurn(String turnId) => throw UnimplementedError();

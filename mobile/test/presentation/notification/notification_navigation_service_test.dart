@@ -23,56 +23,55 @@ import 'package:lifelight/presentation/notification/notification_navigation_serv
 import '../../support/fake_transit_api.dart';
 
 void main() {
-  testWidgets('legacy sealed Synastry notice shows its envelope without opening', (
-    tester,
-  ) async {
-    final repository = _Repository();
-    final router = await _pump(tester);
-    final service = NotificationNavigationService(repository);
-    await service.followPushData(tester.element(find.byKey(_homeKey)), {
-      'type': 'synastry-answered',
-      'turnId': 't1',
-    });
-    await tester.pumpAndSettle();
-    expect(find.byKey(SynastryKey.sealedScreen), findsOneWidget);
-    expect(find.byKey(_lettersKey), findsNothing);
-    expect(router.state.pathParameters['turnId'], 't1');
-    expect(repository.requestedIds, isEmpty);
-  });
+  testWidgets(
+    'legacy sealed Synastry notice shows its envelope without opening',
+    (tester) async {
+      final repository = _Repository();
+      final router = await _pump(tester);
+      final service = NotificationNavigationService(repository);
+      await service.followPushData(tester.element(find.byKey(_homeKey)), {
+        'type': 'synastry-answered',
+        'turnId': 't1',
+      });
+      await tester.pumpAndSettle();
+      expect(find.byKey(SynastryKey.sealedScreen), findsOneWidget);
+      expect(find.byKey(_lettersKey), findsNothing);
+      expect(router.state.pathParameters['turnId'], 't1');
+      expect(repository.requestedIds, isEmpty);
+    },
+  );
 
   for (final withAction in [false, true]) {
     testWidgets('opened Synastry awaits reading return (action: $withAction)', (
       tester,
     ) async {
-      final repository = _Repository();
+      final notice = NotificationEntity(
+        id: 'opened-notice',
+        type: NotificationType.synastryAnswered,
+        title: 'Opened reading',
+        body: 'Controlled fixture',
+        createdAt: DateTime.utc(2026, 10, 13),
+        data: const {'turnId': 't1', 'status': 'answered_opened'},
+        action: withAction
+            ? const NotificationAction(
+                version: 1,
+                type: NotificationActionType.synastryLetters,
+                turnId: 't1',
+              )
+            : null,
+      );
+      final repository = _Repository(notification: notice);
       final router = await _pump(tester);
       final service = NotificationNavigationService(repository);
       var returned = false;
       final following = service
-          .followNotification(
-            tester.element(find.byKey(_homeKey)),
-            NotificationEntity(
-              id: 'opened-notice',
-              type: NotificationType.synastryAnswered,
-              title: 'Opened reading',
-              body: 'Controlled fixture',
-              createdAt: DateTime.utc(2026, 10, 13),
-              data: const {'turnId': 't1', 'status': 'answered_opened'},
-              action: withAction
-                  ? const NotificationAction(
-                      version: 1,
-                      type: NotificationActionType.synastryLetters,
-                      turnId: 't1',
-                    )
-                  : null,
-            ),
-          )
+          .followNotification(tester.element(find.byKey(_homeKey)), notice)
           .then((_) => returned = true);
       await tester.pumpAndSettle();
       expect(find.byKey(SynastryKey.readingScreen), findsOneWidget);
       expect(find.byKey(_lettersKey), findsNothing);
       expect(returned, isFalse);
-      expect(repository.requestedIds, isEmpty);
+      expect(repository.requestedIds, [notice.id]);
       expect(repository.readIds, isEmpty);
       router.pop();
       await tester.pumpAndSettle();
@@ -81,6 +80,81 @@ void main() {
       expect(find.byKey(_homeKey), findsOneWidget);
     });
   }
+
+  for (final freshStatus in ['answered_sealed', 'answered_opened', null]) {
+    testWidgets('Synastry feed tap resolves current status: $freshStatus', (
+      tester,
+    ) async {
+      final stale =
+          _notice('synastry-answered', {
+            'type': 'synastry_letters',
+            'turnId': 't1',
+          }).copyWith(
+            data: const {'status': 'answered_opened'},
+            readAt: DateTime.utc(2026, 10, 14),
+          );
+      final fresh = stale.copyWith(data: {'status': ?freshStatus});
+      final repository = _Repository(notification: fresh);
+      final router = await _pump(tester);
+      final service = NotificationNavigationService(repository);
+      unawaited(
+        service.followNotification(tester.element(find.byKey(_homeKey)), stale),
+      );
+      await tester.pumpAndSettle();
+
+      final opened = freshStatus == 'answered_opened';
+      expect(
+        find.byKey(
+          opened ? SynastryKey.readingScreen : SynastryKey.sealedScreen,
+        ),
+        findsOneWidget,
+        reason: 'current route: ${router.state.uri}',
+      );
+      expect(
+        router.state.uri.path,
+        opened
+            ? Routes.synastryReadingLaunchPath('t1')
+            : Routes.synastryResultPath('t1'),
+      );
+      expect(repository.requestedIds, [stale.id]);
+      expect(repository.readIds, isEmpty);
+      router.pop();
+      await tester.pumpAndSettle();
+    });
+  }
+
+  testWidgets(
+    'Synastry feed ownership failure retries rather than opening stale data',
+    (tester) async {
+      final stale = _notice('synastry-answered', {
+        'type': 'synastry_letters',
+        'turnId': 't1',
+      }).copyWith(data: const {'status': 'answered_opened'});
+      final repository = _Repository(notification: stale)
+        ..failure = const AppFailure(AppFailureReason.resourceNotFound);
+      final router = await _pump(tester);
+      final service = NotificationNavigationService(repository);
+      unawaited(
+        service.followNotification(tester.element(find.byKey(_homeKey)), stale),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(NotificationKey.actionError), findsOneWidget);
+      expect(find.byKey(SynastryKey.readingScreen), findsNothing);
+      expect(find.byKey(SynastryKey.sealedScreen), findsNothing);
+      expect(router.state.uri.path, Routes.home);
+
+      repository
+        ..failure = null
+        ..notification = stale.copyWith(
+          data: const {'status': 'answered_sealed'},
+        );
+      await tester.tap(find.byKey(NotificationKey.actionRetry));
+      await tester.pumpAndSettle();
+      expect(find.byKey(SynastryKey.sealedScreen), findsOneWidget);
+      expect(repository.requestedIds, [stale.id, stale.id]);
+      expect(repository.readIds, isEmpty);
+    },
+  );
 
   testWidgets('owned push uses the resource action and leaves letters unread', (
     tester,

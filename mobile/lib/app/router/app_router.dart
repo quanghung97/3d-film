@@ -50,6 +50,7 @@ import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/addre
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
 import 'package:lifelight/presentation/onboarding/onboarding_screen.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_letters_bloc.dart';
+import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
 import 'package:lifelight/presentation/synastry/cubit/synastry_reading_tab_cubit.dart';
 import 'package:lifelight/presentation/synastry/synastry_letters_screen.dart';
@@ -456,7 +457,10 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
                   )!.routeNotFound(state.uri.toString()),
                 );
               }
-              return SynastryReadingLaunchScreen(turnId: turnId);
+              return SynastryReadingLaunchScreen(
+                turnId: turnId,
+                loadTurn: sl<ISynastryRepository>().getTurn,
+              );
             },
           ),
           // F-07: the opened reading, replacing F-06 above. The opened
@@ -749,6 +753,7 @@ bool _isAuthenticatedReachable(String location) =>
     _authenticatedReachable.contains(location) ||
     Routes.isConversationDetailPath(location) ||
     Routes.isSynastryResultPath(location) ||
+    Routes.isSynastryReadingLaunchPath(location) ||
     Routes.isRectificationQaPath(location);
 
 /// Temporary route target shown until a real screen task fills its builder.

@@ -8,6 +8,7 @@ import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_dasha_timeline_card.dart';
+import 'package:lifelight_markdown/lifelight_markdown.dart';
 
 /// Covers the timeline-to-parchment journey on a device/emulator: a period
 /// opens its detail state and a year opens every period in that year.
@@ -42,6 +43,15 @@ void main() {
       findsOneWidget,
     );
 
+    final meaning = find.byKey(
+      SynastryKey.readingDashaSheetMeaningMarkdown('2027-01-01'),
+    );
+    expect(meaning, findsOneWidget);
+    expect(
+      tester.widget<LifelightMarkdown>(meaning).data,
+      '**Understand each other** before responding.',
+    );
+
     await tester.tap(find.byKey(AppParchmentSheetKey.closeButton));
     await tester.pumpAndSettle();
 
@@ -58,6 +68,18 @@ void main() {
     );
     expect(
       find.byKey(SynastryKey.readingDashaSheetPoint('2027-01-01')),
+      findsNothing,
+    );
+    final plainMeaning = tester.widget<Text>(
+      find.byKey(SynastryKey.readingDashaSheetMeaning('2026-01-01')),
+    );
+    expect(plainMeaning.data, 'Make time to listen to each other.');
+    expect(
+      find.byKey(SynastryKey.readingDashaSheetMeaning('2026-06-01')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(SynastryKey.readingDashaSheetMeaningMarkdown('2026-06-01')),
       findsNothing,
     );
   });
@@ -82,6 +104,7 @@ const _timeline = SynastryDashaTimeline(
       pratyantarLordB: 'Moon',
       tag: SynastryDashaTag.supportive,
       score: 5,
+      meaning: 'Make time to listen to each other.',
       signals: SynastryDashaSignals(
         relationship: 'friend',
         strength: 'moderate',
@@ -118,6 +141,7 @@ const _timeline = SynastryDashaTimeline(
       pratyantarLordB: 'Moon',
       tag: SynastryDashaTag.caution,
       score: 1,
+      meaning: '**Understand each other** before responding.',
       signals: SynastryDashaSignals(
         relationship: 'enemy',
         strength: 'moderate',

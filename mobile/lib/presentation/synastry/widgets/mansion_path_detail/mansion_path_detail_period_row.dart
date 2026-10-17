@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/common/widgets/markdown/app_markdown.dart';
+import 'package:lifelight/common/widgets/markdown/markdown_text.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -58,17 +60,35 @@ class MansionPathDetailPeriodRow extends StatelessWidget {
               ),
               SizedBox(height: 6.r),
               if (meaning != null && meaning.trim().isNotEmpty) ...[
-                Text(
-                  meaning,
-                  key: SynastryKey.readingDashaSheetMeaning(
-                    point.representativeDate,
+                if (meaning.hasMarkdownFormatting)
+                  AppMarkdown(
+                    meaning,
+                    rendererKey: SynastryKey.readingDashaSheetMeaningMarkdown(
+                      point.representativeDate,
+                    ),
+                    style: descriptionStyle,
+                  )
+                else
+                  Text(
+                    meaning,
+                    key: SynastryKey.readingDashaSheetMeaning(
+                      point.representativeDate,
+                    ),
+                    style: descriptionStyle,
                   ),
-                  style: descriptionStyle,
-                ),
                 SizedBox(height: AppSpacing.sm),
               ],
               for (final event in descriptions) ...[
-                Text(event.detail, style: descriptionStyle),
+                Text(
+                  event.detail,
+                  key: SynastryKey.readingDashaSheetEvent(
+                    point.representativeDate,
+                    event.occursAtUtc,
+                    kind: event.kind.name,
+                    planet: event.planet,
+                  ),
+                  style: descriptionStyle,
+                ),
                 SizedBox(height: AppSpacing.sm),
               ],
               Text.rich(

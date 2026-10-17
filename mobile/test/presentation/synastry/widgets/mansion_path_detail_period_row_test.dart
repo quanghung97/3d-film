@@ -1,14 +1,19 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/widgets/mansions_path_detail_sheet.dart';
+import 'package:lifelight_markdown/lifelight_markdown.dart';
+import '../../../support/markdown_contrast.dart';
 import '../../../visual/ui_evidence_capture.dart';
 
-const _captureBoundary = ValueKey<String>('synastryTimelineMeaning.evidence');
 const _date = '2027-01-01';
 const _englishMeaning =
     'With Mercury for A and Venus for B, their friendly link can help clear '
@@ -22,7 +27,18 @@ const _vietnameseMeaning =
     'dễ phối hợp hơn.';
 
 void main() {
-  setUpAll(loadUiEvidenceFonts);
+  setUpAll(() async {
+    await loadUiEvidenceFonts();
+    if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) {
+      final loader = FontLoader('packages/lifelight_markdown/JetBrainsMono')
+        ..addFont(
+          File(
+            'packages/lifelight_markdown/lib/fonts/JetBrainsMono-Regular.ttf',
+          ).readAsBytes().then((bytes) => bytes.buffer.asByteData()),
+        );
+      await loader.load();
+    }
+  });
 
   testWidgets('shows the exact server explanation below its period', (
     tester,
@@ -48,6 +64,80 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+    'renders formatted meaning before the event details in both sheet views',
+    (tester) async {
+      tester.view
+        ..physicalSize = const Size(390, 844)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      const source =
+          '**Clear requests** help both of you.\n\n- Listen with *care*.\n- Make time for [a conversation](https://example.com).';
+      for (final yearView in [false, true]) {
+        await _pump(tester, meaning: source, yearView: yearView);
+        final renderer = find.byKey(
+          SynastryKey.readingDashaSheetMeaningMarkdown(_date),
+        );
+        expect(renderer, findsOneWidget);
+        expect(tester.widget<LifelightMarkdown>(renderer).data, source);
+        final event = find.byKey(
+          SynastryKey.readingDashaSheetEvent(
+            _date,
+            '2027-01-02T00:00:00Z',
+            kind: 'ingress',
+            planet: 'Jupiter',
+          ),
+        );
+        expect(tester.widget<Text>(event).data, 'A separate transit event.');
+        expect(
+          tester.getBottomLeft(renderer).dy,
+          lessThan(tester.getTopLeft(event).dy),
+        );
+        expectMarkdownContrast(
+          tester,
+          SynastryKey.readingDashaSheetMeaningMarkdown(_date),
+          background: const Color(0xFFF7DEB6),
+          expectedTokens: const ['Clear requests', 'care', 'a conversation'],
+        );
+        expect(tester.takeException(), isNull);
+        await tester.runAsync(
+          () => captureUiEvidence(
+            tester,
+            SynastryKey.readingDashaSheetEvidence,
+            screen: 'mansions-path-detail',
+            state: yearView
+                ? 'year-markdown-meaning'
+                : 'marker-markdown-meaning',
+            locale: 'en',
+            theme: 'western',
+          ),
+        );
+      }
+    },
+  );
+
+  testWidgets('updated meaning changes from Markdown back to literal text', (
+    tester,
+  ) async {
+    await _pump(tester, meaning: '**Shared focus**');
+    expect(
+      find.byKey(SynastryKey.readingDashaSheetMeaningMarkdown(_date)),
+      findsOneWidget,
+    );
+    const prose = r'Keep file_name, a $5 budget, and everyday punctuation.';
+    await _pump(tester, meaning: prose);
+    expect(
+      find.byKey(SynastryKey.readingDashaSheetMeaningMarkdown(_date)),
+      findsNothing,
+    );
+    expect(
+      tester
+          .widget<Text>(find.byKey(SynastryKey.readingDashaSheetMeaning(_date)))
+          .data,
+      prose,
+    );
+  });
+
   for (final meaning in [null, '', ' \n\t ']) {
     testWidgets('hides an unavailable explanation ($meaning)', (tester) async {
       await _pump(tester, meaning: meaning);
@@ -61,6 +151,61 @@ void main() {
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final size in [
+    const Size(320, 720),
+    const Size(390, 844),
+    const Size(844, 390),
+    const Size(768, 1024),
+  ]) {
+    testWidgets('long Markdown meaning scrolls without overflow at $size', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = size
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final source = List.filled(
+        8,
+        '**Lắng nghe** và chia sẻ với *sự quan tâm*.',
+      ).join('\n\n');
+      await _pump(
+        tester,
+        meaning: source,
+        locale: const Locale('vi'),
+        textScale: size.height < 500 ? 1 : 1.8,
+      );
+      final renderer = find.byKey(
+        SynastryKey.readingDashaSheetMeaningMarkdown(_date),
+      );
+      expect(renderer, findsOneWidget);
+      expect(tester.getRect(renderer).right, lessThanOrEqualTo(size.width));
+      final event = find.byKey(
+        SynastryKey.readingDashaSheetEvent(
+          _date,
+          '2027-01-02T00:00:00Z',
+          kind: 'ingress',
+          planet: 'Jupiter',
+        ),
+      );
+      await tester.ensureVisible(event);
+      await tester.pumpAndSettle();
+      expect(tester.getBottomLeft(event).dy, lessThanOrEqualTo(size.height));
+      expect(tester.takeException(), isNull);
+      if (size.width == 320) {
+        await tester.runAsync(
+          () => captureUiEvidence(
+            tester,
+            SynastryKey.readingDashaSheetEvidence,
+            screen: 'mansions-path-detail',
+            state: 'markdown-large-text-scrolled',
+            locale: 'vi',
+            theme: 'western',
+          ),
+        );
+      }
     });
   }
 
@@ -101,7 +246,7 @@ void main() {
         await tester.runAsync(
           () => captureUiEvidence(
             tester,
-            _captureBoundary,
+            SynastryKey.readingDashaSheetEvidence,
             screen: 'mansions-path-detail',
             state: textScale > 1 ? 'meaning-large-text' : 'meaning',
             locale: locale.languageCode,
@@ -118,6 +263,7 @@ Future<void> _pump(
   required String? meaning,
   Locale locale = const Locale('en'),
   double textScale = 1,
+  bool yearView = false,
 }) async {
   final point = SynastryDashaPoint(
     startDate: _date,
@@ -132,6 +278,14 @@ Future<void> _pump(
     tag: SynastryDashaTag.supportive,
     score: 0.8,
     meaning: meaning,
+    events: const [
+      SynastryDashaEvent(
+        kind: SynastryDashaEventKind.ingress,
+        planet: 'Jupiter',
+        occursAtUtc: '2027-01-02T00:00:00Z',
+        detail: 'A separate transit event.',
+      ),
+    ],
     signals: const SynastryDashaSignals(
       relationship: '1',
       strength: '1',
@@ -161,13 +315,14 @@ Future<void> _pump(
           child: child!,
         ),
         home: RepaintBoundary(
-          key: _captureBoundary,
+          key: SynastryKey.readingDashaSheetEvidence,
           child: Scaffold(
             body: Align(
               alignment: Alignment.bottomCenter,
               child: MansionsPathDetailSheet(
                 timeline: timeline,
-                points: [point],
+                points: yearView ? null : [point],
+                year: yearView ? 2027 : null,
                 onClose: () {},
               ),
             ),
@@ -177,4 +332,26 @@ Future<void> _pump(
     ),
   );
   await tester.pumpAndSettle();
+  if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) {
+    final context = tester.element(
+      find.byKey(SynastryKey.readingDashaDetailSheet),
+    );
+    await tester.runAsync(
+      () => Future.wait([
+        precacheImage(
+          Assets.images.notificationDetailParchmentBackground.provider(),
+          context,
+        ),
+        precacheImage(
+          Assets.images.notificationDetailRibbonBanner.provider(),
+          context,
+        ),
+        precacheImage(
+          Assets.images.synastry.imageSynastryDashaSupportive.provider(),
+          context,
+        ),
+      ]),
+    );
+    await tester.pumpAndSettle();
+  }
 }

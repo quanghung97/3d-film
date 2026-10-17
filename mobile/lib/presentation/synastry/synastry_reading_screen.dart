@@ -8,6 +8,8 @@ import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
@@ -144,9 +146,14 @@ class SynastryReadingArgs {
 
 /// Loads an already-opened turn by ID and renders its reading on this route.
 class SynastryReadingLaunchScreen extends StatefulWidget {
-  const SynastryReadingLaunchScreen({required this.turnId, super.key});
+  const SynastryReadingLaunchScreen({
+    required this.turnId,
+    required this.loadTurn,
+    super.key,
+  });
 
   final String turnId;
+  final Future<SynastryTurn> Function(String) loadTurn;
 
   @override
   State<SynastryReadingLaunchScreen> createState() =>
@@ -155,16 +162,58 @@ class SynastryReadingLaunchScreen extends StatefulWidget {
 
 class _SynastryReadingLaunchScreenState
     extends State<SynastryReadingLaunchScreen> {
+  bool _isResolving = true;
+  bool _lookupFailed = false;
+
   @override
   void initState() {
     super.initState();
     _open();
   }
 
-  void _open() {
-    context.read<SynastryReadingFlowBloc>().add(
-      SynastryReadingFlowEvent.openRequested(widget.turnId),
-    );
+  Future<void> _open() async {
+    setState(() {
+      _isResolving = true;
+      _lookupFailed = false;
+    });
+    try {
+      final turn = await widget.loadTurn(widget.turnId);
+      if (!mounted) return;
+      if (ModalRoute.isCurrentOf(context) == false ||
+          GoRouter.of(context).state.uri.path !=
+              Routes.synastryReadingLaunchPath(widget.turnId)) {
+        setState(() {
+          _isResolving = false;
+          _lookupFailed = true;
+        });
+        return;
+      }
+      if (turn.id != widget.turnId) {
+        throw const AppFailure(AppFailureReason.resourceNotFound);
+      }
+      switch (turn.status) {
+        case SynastryTurnStatus.answeredSealed:
+        case SynastryTurnStatus.pending:
+        case SynastryTurnStatus.failed:
+          final location = turn.status == SynastryTurnStatus.answeredSealed
+              ? Routes.synastryResultPath(widget.turnId)
+              : Routes.synastryLettersPath(widget.turnId);
+          context.pushReplacement(location);
+          return;
+        case SynastryTurnStatus.answeredOpened:
+        case SynastryTurnStatus.answeredLocked:
+          setState(() => _isResolving = false);
+          context.read<SynastryReadingFlowBloc>().add(
+            SynastryReadingFlowEvent.openRequested(widget.turnId),
+          );
+      }
+    } on AppFailure {
+      if (!mounted) return;
+      setState(() {
+        _isResolving = false;
+        _lookupFailed = true;
+      });
+    }
   }
 
   @override
@@ -174,7 +223,9 @@ class _SynastryReadingLaunchScreenState
     return BlocBuilder<SynastryReadingFlowBloc, SynastryReadingFlowState>(
       builder: (context, state) {
         final turn = state.turn;
-        if (state.status == AppBlocStatus.success &&
+        if (!_isResolving &&
+            !_lookupFailed &&
+            state.status == AppBlocStatus.success &&
             turn?.id == widget.turnId) {
           return BlocProvider(
             create: (_) => SynastryReadingTabCubit(),
@@ -185,7 +236,9 @@ class _SynastryReadingLaunchScreenState
           title: l10n.synastryReadingScreenTitle,
           body: Padding(
             padding: EdgeInsets.all(AppSpacing.lg),
-            child: state.status == AppBlocStatus.failure
+            child:
+                !_isResolving &&
+                    (_lookupFailed || state.status == AppBlocStatus.failure)
                 ? SynastrySealedErrorState(
                     title: l10n.synastryResultOpenErrorTitle,
                     description: l10n.synastryLettersErrorDescription,

@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/app/router/app_router.dart' show rootNavigatorKey;
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
@@ -99,6 +102,87 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(SynastryKey.profileSheet), findsOneWidget);
     expect(repository.submitCount, 1);
+  });
+
+  testWidgets('only the current profile route handles a shared submission', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repository = _SynastryRepository()..profiles.add(_profile);
+    final bloc = SynastryWorkflowBloc(repository);
+    final search = AddressSearchBloc(_BirthPlaces());
+    final auth = SynastryAuthBloc();
+    final observer = _PendingObserver();
+    final router = GoRouter(
+      navigatorKey: rootNavigatorKey,
+      initialLocation: Routes.home,
+      observers: [observer],
+      routes: [
+        GoRoute(
+          path: Routes.home,
+          builder: (_, _) => const Scaffold(body: SynastryScreen()),
+        ),
+      ],
+    );
+    addTearDown(bloc.close);
+    addTearDown(search.close);
+    addTearDown(auth.close);
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      router.dispose();
+    });
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (_, _) => MultiBlocProvider(
+          providers: [
+            BlocProvider<AuthBloc>.value(value: auth),
+            BlocProvider<SynastryWorkflowBloc>.value(value: bloc),
+            BlocProvider<AddressSearchBloc>.value(value: search),
+          ],
+          child: MaterialApp.router(
+            theme: AppTheme.western,
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: router,
+          ),
+        ),
+      ),
+    );
+    bloc.add(const SynastryWorkflowEvent.started());
+    await tester.pumpAndSettle();
+    Navigator.of(tester.element(find.byKey(SynastryKey.screen))).push<void>(
+      SynastryScreen.route(
+        workflow: bloc,
+        createAddressSearch: () => AddressSearchBloc(_BirthPlaces()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(SynastryKey.screen, skipOffstage: false),
+      findsNWidgets(2),
+    );
+    final pushesBeforeSubmission = observer.pushes;
+    await tester.tap(find.byKey(SynastryKey.profile('p1')));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    final submissionPushes = observer.pushes - pushesBeforeSubmission;
+    final pendingRoutes = find
+        .byKey(SynastryKey.pendingScreen, skipOffstage: false)
+        .evaluate()
+        .length;
+    // Capture effects before cleanup, but stop polling even in the RED run.
+    bloc.add(const SynastryWorkflowEvent.submissionHandled());
+    await tester.pumpAndSettle();
+    expect(repository.submitCount, 1);
+    // One loading dialog and one pending route, not two pending routes.
+    expect(submissionPushes, 2);
+    expect(pendingRoutes, 1);
   });
 
   testWidgets('a locked saved profile cannot be opened', (tester) async {
@@ -225,6 +309,13 @@ class _SynastryRepository implements ISynastryRepository {
 
   @override
   Future<SynastryTurn> openTurn(String turnId) => throw UnimplementedError();
+}
+
+class _PendingObserver extends NavigatorObserver {
+  int pushes = 0;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => pushes++;
 }
 
 final class _BirthPlaces implements IBirthPlaceRepository {

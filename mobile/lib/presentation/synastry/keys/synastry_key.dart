@@ -201,6 +201,25 @@ abstract final class SynastryKey {
   static ValueKey<String> readingDashaSheetMeaning(String representativeDate) =>
       ValueKey<String>('synastry.readingDashaSheetMeaning.$representativeDate');
 
+  static ValueKey<String> readingDashaSheetMeaningMarkdown(
+    String representativeDate,
+  ) => ValueKey<String>(
+    'synastry.readingDashaSheetMeaningMarkdown.$representativeDate',
+  );
+
+  static ValueKey<String> readingDashaSheetEvent(
+    String representativeDate,
+    String occursAtUtc, {
+    required String kind,
+    required String planet,
+  }) => ValueKey<String>(
+    'synastry.readingDashaSheetEvent.$representativeDate.$occursAtUtc.$kind.$planet',
+  );
+
+  static const readingDashaSheetEvidence = ValueKey<String>(
+    'synastry.readingDashaSheetEvidence',
+  );
+
   static ValueKey<String> readingDashaSheetCategory(String tag) =>
       ValueKey<String>('synastry.readingDashaSheetCategory.$tag');
 
