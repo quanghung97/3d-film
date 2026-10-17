@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/keys/app_streaming_markdown_v2_key.dart';
+import 'package:lifelight/common/widgets/markdown/app_streaming_markdown_v2.dart';
 import 'package:lifelight/common/widgets/text_gradient.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
@@ -445,6 +446,20 @@ void synastryMarkdownContrastJourneyTests({
         await capture?.call(tester, state);
         final root = find.byKey(SynastryKey.readingNarrative);
         expect(root, findsOneWidget);
+        expect(
+          tester.widget<AppStreamingMarkdownV2>(root).textAlign,
+          TextAlign.start,
+        );
+        if (!isPro) {
+          expect(
+            tester
+                .widget<AppStreamingMarkdownV2>(
+                  find.byKey(SynastryKey.readingBlurredNarrative),
+                )
+                .textAlign,
+            TextAlign.start,
+          );
+        }
         expect(
           find.byKey(SynastryKey.readingBlurredContent),
           isPro ? findsNothing : findsOneWidget,

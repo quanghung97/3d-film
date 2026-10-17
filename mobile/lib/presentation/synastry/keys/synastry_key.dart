@@ -94,6 +94,9 @@ abstract final class SynastryKey {
   static const readingBlurredContent = ValueKey<String>(
     'synastry.readingBlurredContent',
   );
+  static const readingBlurredNarrative = ValueKey<String>(
+    'synastry.readingBlurredNarrative',
+  );
   static const readingUnlockButton = ValueKey<String>(
     'synastry.readingUnlockButton',
   );

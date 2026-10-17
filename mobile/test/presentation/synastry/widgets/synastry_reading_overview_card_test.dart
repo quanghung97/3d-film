@@ -9,6 +9,8 @@ import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
@@ -223,6 +225,57 @@ void main() {
     expect(markdown.text, 'The settled full narrative.');
   });
 
+  for (final isPro in [false, true]) {
+    for (final isStreaming in [false, true]) {
+      testWidgets(
+        '${isPro ? 'Pro' : 'free preview'} ${isStreaming ? 'streaming' : 'settled'} '
+        'overview Markdown aligns to start without changing centered headings',
+        (tester) async {
+          const text =
+              '**Shared rhythm**\n\nA short line and a longer line about listening '
+              'with *care*.\n\n**Room to grow**\n\nKeep making time for each other.';
+          await _pumpStreaming(
+            tester,
+            _differingSigns,
+            partnerName: 'Hoang',
+            resultText: text,
+            streamedText: isStreaming ? text : null,
+            isStreaming: isStreaming,
+            isPro: isPro,
+          );
+          await tester.pump(const Duration(milliseconds: 100));
+
+          final narrative = tester.widget<AppStreamingMarkdownV2>(
+            find.byKey(SynastryKey.readingNarrative),
+          );
+          expect(narrative.textAlign, TextAlign.start);
+          expect(narrative.isStreaming, isPro && isStreaming);
+          final blurred = find.byKey(SynastryKey.readingBlurredNarrative);
+          if (isPro) {
+            expect(blurred, findsNothing);
+          } else {
+            expect(
+              tester.widget<AppStreamingMarkdownV2>(blurred).textAlign,
+              TextAlign.start,
+            );
+          }
+          for (final key in [
+            SynastryKey.readingOverviewLabel,
+            SynastryKey.readingOverviewHeadline,
+            SynastryKey.readingOverviewSupportingLine,
+          ]) {
+            expect(
+              tester.widget<Text>(find.byKey(key)).textAlign,
+              TextAlign.center,
+            );
+          }
+          expect(tester.takeException(), isNull);
+          await tester.pumpWidget(const SizedBox.shrink());
+        },
+      );
+    }
+  }
+
   testWidgets('a long partner name does not overflow the card', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -342,6 +395,7 @@ Future<void> _pumpStreaming(
   String? resultText,
   String? streamedText,
   bool isStreaming = false,
+  bool isPro = false,
 }) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
@@ -350,7 +404,15 @@ Future<void> _pumpStreaming(
     ScreenUtilPlusInit(
       designSize: const Size(390, 844),
       builder: (_, _) => BlocProvider<AuthBloc>(
-        create: (_) => SynastryAuthBloc(),
+        create: (_) => SynastryAuthBloc(
+          user: UserEntity(
+            id: 'synastry-test-user',
+            isNewUser: false,
+            hasCompletedOnboarding: true,
+            language: 'en',
+            plan: isPro ? PaymentPlan.pro : PaymentPlan.free,
+          ),
+        ),
         child: MaterialApp(
           theme: AppTheme.western,
           locale: const Locale('en'),
