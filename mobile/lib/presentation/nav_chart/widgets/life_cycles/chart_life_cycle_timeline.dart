@@ -272,19 +272,22 @@ class _PlanetPagerState extends State<_PlanetPager> {
           width: math.min(284, widget.width),
           child: Row(
             children: [
-              IconButton(
-                key: ChartKey.cyclePrevious,
-                tooltip: material.previousPageTooltip,
-                onPressed: target > 0 ? () => _goTo(target - 1) : null,
-                icon: Assets.images.lifeCycles.chevronLeft.svg(
-                  width: 24,
-                  height: 24,
-                  colorFilter: ColorFilter.mode(
-                    target > 0 ? colors.white : colors.whiteSecondary,
-                    BlendMode.srcIn,
+              if (target > 0)
+                IconButton(
+                  key: ChartKey.cyclePrevious,
+                  tooltip: material.previousPageTooltip,
+                  onPressed: () => _goTo(target - 1),
+                  icon: Assets.images.lifeCycles.chevronLeft.svg(
+                    width: 24,
+                    height: 24,
+                    colorFilter: ColorFilter.mode(
+                      colors.white,
+                      BlendMode.srcIn,
+                    ),
                   ),
-                ),
-              ),
+                )
+              else
+                const SizedBox(width: kMinInteractiveDimension),
               Expanded(
                 child: _informationMotion(
                   (period) => Column(
@@ -313,23 +316,22 @@ class _PlanetPagerState extends State<_PlanetPager> {
                   ),
                 ),
               ),
-              IconButton(
-                key: ChartKey.cycleNext,
-                tooltip: material.nextPageTooltip,
-                onPressed: target < widget.periods.length - 1
-                    ? () => _goTo(target + 1)
-                    : null,
-                icon: Assets.images.lifeCycles.chevronRight.svg(
-                  width: 24,
-                  height: 24,
-                  colorFilter: ColorFilter.mode(
-                    target < widget.periods.length - 1
-                        ? colors.white
-                        : colors.whiteSecondary,
-                    BlendMode.srcIn,
+              if (target < widget.periods.length - 1)
+                IconButton(
+                  key: ChartKey.cycleNext,
+                  tooltip: material.nextPageTooltip,
+                  onPressed: () => _goTo(target + 1),
+                  icon: Assets.images.lifeCycles.chevronRight.svg(
+                    width: 24,
+                    height: 24,
+                    colorFilter: ColorFilter.mode(
+                      colors.white,
+                      BlendMode.srcIn,
+                    ),
                   ),
-                ),
-              ),
+                )
+              else
+                const SizedBox(width: kMinInteractiveDimension),
             ],
           ),
         ),

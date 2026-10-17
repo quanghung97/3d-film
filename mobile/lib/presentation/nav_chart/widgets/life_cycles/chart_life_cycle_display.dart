@@ -7,6 +7,18 @@ import 'package:lifelight/domain/transit/entities/transit_why.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 
 extension ChartLifeCycleDisplay on ChartLifePeriod {
+  /// Prefer the UI locale; a single returned entry is the server's selection.
+  String? meaningText(Locale locale) {
+    final translations = meaning;
+    if (translations == null) return null;
+    final preferred = translations[locale.languageCode];
+    if (preferred != null && preferred.trim().isNotEmpty) return preferred;
+    final available = translations.values.where(
+      (text) => text.trim().isNotEmpty,
+    );
+    return available.length == 1 ? available.single : null;
+  }
+
   /// "Venus Period" style name for the period at [tier].
   String title(
     AppLocalizations l10n, {

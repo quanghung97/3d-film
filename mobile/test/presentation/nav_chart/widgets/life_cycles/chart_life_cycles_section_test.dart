@@ -283,9 +283,18 @@ void main() {
       final many = manyLifePeriods(5);
       await tester.pumpWidget(_harness(_repo(many), now: DateTime(2001)));
       await tester.pumpAndSettle();
+      expect(find.byKey(ChartKey.cyclePrevious), findsNothing);
+      final titleX = tester
+          .getCenter(find.byKey(ChartKey.cycleSummaryTitle))
+          .dx;
+      expect(titleX, closeTo(195, .5));
+      final semantics = tester.ensureSemantics();
+      final material = MaterialLocalizations.of(
+        tester.element(find.byKey(ChartKey.cyclesSection)),
+      );
       expect(
-        tester.widget<IconButton>(find.byKey(ChartKey.cyclePrevious)).onPressed,
-        isNull,
+        tester.getSemantics(find.byKey(ChartKey.cyclesSection)).toStringDeep(),
+        isNot(contains(material.previousPageTooltip)),
       );
       await tester.tap(find.byKey(ChartKey.cycleNext));
       await tester.pump(const Duration(milliseconds: 40));
@@ -295,19 +304,29 @@ void main() {
       await tester.tap(find.byKey(ChartKey.cyclePrevious));
       await tester.pumpAndSettle();
       expect(_text(tester, ChartKey.cycleSummaryYears), '2010–2020');
-      for (var i = 0; i < 5; i++) {
+      for (var i = 0; i < 3; i++) {
         await tester.tap(find.byKey(ChartKey.cycleNext));
         await tester.pumpAndSettle();
       }
       expect(_text(tester, ChartKey.cycleSummaryYears), '2040–2050');
+      expect(find.byKey(ChartKey.cycleNext), findsNothing);
+      expect(find.byKey(ChartKey.cyclePrevious), findsOneWidget);
       expect(
-        tester.widget<IconButton>(find.byKey(ChartKey.cycleNext)).onPressed,
-        isNull,
+        tester.getCenter(find.byKey(ChartKey.cycleSummaryTitle)).dx,
+        closeTo(titleX, .01),
       );
+      await tester.drag(
+        find.byKey(ChartKey.cyclesTimeline),
+        const Offset(-250, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(_text(tester, ChartKey.cycleSummaryYears), '2040–2050');
+      expect(find.byKey(ChartKey.cycleNext), findsNothing);
       expect(
         tester.getCenter(find.byKey(ChartKey.cycleArt(many.last.id))).dx,
         closeTo(195, 0.5),
       );
+      semantics.dispose();
     },
   );
 
@@ -352,14 +371,8 @@ void main() {
     _viewport(tester);
     await tester.pumpWidget(_harness(_repo([venus])));
     await tester.pumpAndSettle();
-    expect(
-      tester.widget<IconButton>(find.byKey(ChartKey.cyclePrevious)).onPressed,
-      isNull,
-    );
-    expect(
-      tester.widget<IconButton>(find.byKey(ChartKey.cycleNext)).onPressed,
-      isNull,
-    );
+    expect(find.byKey(ChartKey.cyclePrevious), findsNothing);
+    expect(find.byKey(ChartKey.cycleNext), findsNothing);
     await tester.drag(
       find.byKey(ChartKey.cyclesTimeline),
       const Offset(-250, 0),

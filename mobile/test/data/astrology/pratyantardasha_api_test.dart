@@ -42,6 +42,38 @@ void main() {
       expect(result.first.planet, AstrologyPlanet.rahu);
       expect(result.last.planet, AstrologyPlanet.ketu);
       expect(result.last.end, parent.end);
+      expect(result.every((period) => period.meaning == null), isTrue);
+    },
+  );
+
+  test(
+    'retains localized minor-period meaning through the API in both modes',
+    () async {
+      for (final mode in AstrologyMode.values) {
+        final meaning = mode == AstrologyMode.western
+            ? {'en': '  **Minor period**\n\n- Keep this text.  '}
+            : {'vi': 'Tiểu vận\nGiữ nguyên nội dung.'};
+        final adapter = _Adapter(meaning: meaning);
+        final dio = Dio(BaseOptions(baseUrl: 'https://fixture.invalid/api/v1'))
+          ..httpClientAdapter = adapter;
+        addTearDown(dio.close);
+        final repository = LifeMapChartRepositoryImpl(LifeMapChartApi(dio));
+        final result = await repository.loadMinorPeriods(
+          parent: ChartLifePeriod(
+            planet: AstrologyPlanet.rahu,
+            start: DateTime.utc(2026),
+            end: DateTime.utc(2027),
+          ),
+          mode: mode,
+        );
+        expect(result.first.meaning, meaning);
+        expect(result.first.id, 'rahu-2026-01-01-2026-06-01');
+        expect(result.last.meaning, isNull);
+        expect(() => result.first.meaning!.clear(), throwsUnsupportedError);
+        final requestData =
+            adapter.requests.single.data as Map<String, dynamic>;
+        expect(requestData['mode'], mode.name);
+      }
     },
   );
 
@@ -68,8 +100,9 @@ void main() {
 }
 
 class _Adapter implements HttpClientAdapter {
-  _Adapter({this.status = 200});
+  _Adapter({this.status = 200, this.meaning});
   final int status;
+  final Map<String, String>? meaning;
   final requests = <RequestOptions>[];
 
   @override
@@ -89,6 +122,7 @@ class _Adapter implements HttpClientAdapter {
               'planet': 'North Node',
               'startDate': '2026-01-01',
               'endDate': '2026-06-01',
+              if (meaning != null) 'meaning': meaning,
             },
             {
               'planet': 'South Node',

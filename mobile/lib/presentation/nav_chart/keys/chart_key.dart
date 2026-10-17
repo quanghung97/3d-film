@@ -209,6 +209,12 @@ abstract final class ChartKey {
   static const cycleProgressFill = ValueKey<String>(
     'chart.cycles.progressFill',
   );
+  static const cycleMeaning = ValueKey<String>('chart.cycles.meaning');
+  static const cycleMeaningMarkdown = ValueKey<String>(
+    'chart.cycles.meaningMarkdown',
+  );
+  static const cycleMeaningText = ValueKey<String>('chart.cycles.meaningText');
+  static const cyclesEvidence = ValueKey<String>('chart.cycles.evidence');
   static const cycleAskPriest = ValueKey<String>('chart.cycles.askPriest');
   static const cyclePriestArt = ValueKey<String>('chart.cycles.priestArt');
   static const cyclePriestCrop = ValueKey<String>('chart.cycles.priestCrop');

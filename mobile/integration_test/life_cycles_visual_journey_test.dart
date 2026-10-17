@@ -10,6 +10,7 @@ import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
 import 'package:lifelight/gen/assets.gen.dart';
+import 'package:lifelight_markdown/lifelight_markdown.dart';
 
 import '../test/visual/life_cycles_capture_app.dart';
 import '../test/support/chart_life_period_fixtures.dart';
@@ -55,6 +56,17 @@ void main() {
     final initialYears = text(ChartKey.cycleSummaryYears);
     expect(text(ChartKey.cycleSummaryTitle), isNotEmpty);
     expect(find.byKey(ChartKey.cycleAskPriest), findsOneWidget);
+    expect(find.byKey(ChartKey.cycleMeaningMarkdown), findsOneWidget);
+    expect(
+      tester
+          .widget<LifelightMarkdown>(find.byKey(ChartKey.cycleMeaningMarkdown))
+          .data,
+      contains('**Định hướng của chu kỳ**'),
+    );
+    expect(
+      tester.getBottomLeft(find.byKey(ChartKey.cycleMeaning)).dy,
+      lessThan(tester.getTopLeft(find.byKey(ChartKey.cycleAskPriest)).dy),
+    );
     final labelStart = tester.getTopLeft(
       find.byKey(ChartKey.cycleSummaryTitle),
     );
@@ -75,6 +87,8 @@ void main() {
     await gesture.up();
     await tester.pumpAndSettle();
     expect(text(ChartKey.cycleSummaryYears), isNot(initialYears));
+    expect(text(ChartKey.cycleMeaningText), contains('Một giai đoạn'));
+    expect(find.byKey(ChartKey.cycleMeaningMarkdown), findsNothing);
     await capture('text-motion-after-swipe');
     await tester.tap(find.byKey(ChartKey.cyclePrevious));
     await tester.pumpAndSettle();
@@ -100,12 +114,38 @@ void main() {
       await tester.tap(find.byKey(ChartKey.cyclePrevious));
       await tester.pumpAndSettle();
     }
+    await tester.tap(find.byKey(ChartKey.cyclePrevious));
+    await tester.pumpAndSettle();
+    expect(find.byKey(ChartKey.cyclePrevious), findsNothing);
+    expect(find.byKey(ChartKey.cycleNext), findsOneWidget);
+    await capture('first-period-previous-hidden');
+    for (var step = 0; step < 8; step++) {
+      await tester.tap(find.byKey(ChartKey.cycleNext));
+      await tester.pumpAndSettle();
+    }
+    expect(find.byKey(ChartKey.cycleNext), findsNothing);
+    expect(find.byKey(ChartKey.cyclePrevious), findsOneWidget);
+    await capture('last-period-next-hidden');
+    for (var step = 0; step < 7; step++) {
+      await tester.tap(find.byKey(ChartKey.cyclePrevious));
+      await tester.pumpAndSettle();
+    }
     await tester.tap(find.byKey(ChartKey.cycleTab('antar')));
     await tester.pumpAndSettle();
     expect(find.byKey(ChartKey.cycleSummaryDates), findsOneWidget);
+    expect(
+      tester
+          .widget<LifelightMarkdown>(find.byKey(ChartKey.cycleMeaningMarkdown))
+          .data,
+      contains('**chú tâm**'),
+    );
     await tester.tap(find.byKey(ChartKey.cycleTab('praty')));
     await tester.pumpAndSettle();
     expect(find.byKey(ChartKey.cycleSummary), findsOneWidget);
+    expect(
+      text(ChartKey.cycleMeaningText),
+      'Chọn một bước nhỏ để bắt đầu hôm nay.',
+    );
 
     await tester.tap(find.byKey(ChartKey.lifeMapAction));
     await tester.pumpAndSettle();

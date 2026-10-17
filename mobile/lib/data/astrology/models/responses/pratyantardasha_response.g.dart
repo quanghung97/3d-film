@@ -23,6 +23,9 @@ _PratyantardashaItem _$PratyantardashaItemFromJson(Map<String, dynamic> json) =>
       planet: $enumDecode(_$AstrologyPlanetEnumMap, json['planet']),
       startDate: json['startDate'] as String,
       endDate: json['endDate'] as String,
+      meaning: (json['meaning'] as Map<String, dynamic>?)?.map(
+        (k, e) => MapEntry(k, e as String),
+      ),
     );
 
 Map<String, dynamic> _$PratyantardashaItemToJson(
@@ -31,6 +34,7 @@ Map<String, dynamic> _$PratyantardashaItemToJson(
   'planet': _$AstrologyPlanetEnumMap[instance.planet]!,
   'startDate': instance.startDate,
   'endDate': instance.endDate,
+  'meaning': instance.meaning,
 };
 
 const _$AstrologyPlanetEnumMap = {

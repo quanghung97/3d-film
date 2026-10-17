@@ -32,6 +32,10 @@ abstract class PratyantardashaItem with _$PratyantardashaItem {
 
     /// End of the period as a `YYYY-MM-DD` calendar date.
     required String endDate,
+
+    /// Optional localized Markdown or plain text, keyed by language code.
+    /// Missing or null when the backend has no interpretation for this period.
+    Map<String, String>? meaning,
   }) = _PratyantardashaItem;
 
   factory PratyantardashaItem.fromJson(Map<String, dynamic> json) =>
@@ -55,6 +59,7 @@ extension PratyantardashaResponseMapping on PratyantardashaResponse {
         'planet': item.planet.wireValue,
         'startDate': item.startDate,
         'endDate': item.endDate,
+        'meaning': item.meaning,
       },
   ]);
 }

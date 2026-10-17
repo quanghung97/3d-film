@@ -55,6 +55,14 @@ ChartLifePeriod? _parse(
     planet: planet,
     start: start,
     end: end,
+    meaning: switch (record['meaning']) {
+      final Map meaning => Map<String, String>.unmodifiable({
+        for (final entry in meaning.entries)
+          if (entry.key is String && entry.value is String)
+            entry.key as String: entry.value as String,
+      }),
+      _ => null,
+    },
     children: withChildren && subs is List
         ? _parseList(subs, withChildren: false)
         : const [],

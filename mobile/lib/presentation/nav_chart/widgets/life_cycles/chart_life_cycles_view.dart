@@ -11,6 +11,8 @@ import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
 import 'package:lifelight/common/widgets/app_segmented_tabs.dart';
 import 'package:lifelight/presentation/nav_chart/widgets/life_cycles/chart_life_cycle_summary.dart';
+import 'package:lifelight/presentation/nav_chart/widgets/life_cycles/chart_life_cycle_display.dart';
+import 'package:lifelight/presentation/nav_chart/widgets/life_cycles/chart_life_cycle_meaning.dart';
 import 'package:lifelight/presentation/nav_chart/widgets/life_cycles/chart_life_cycle_priest_card.dart';
 import 'package:lifelight/presentation/nav_chart/widgets/life_cycles/chart_life_cycles_skeleton.dart';
 import 'package:lifelight/presentation/nav_chart/widgets/life_cycles/chart_life_cycle_timeline.dart';
@@ -149,6 +151,7 @@ class _ChartLifeCyclesViewState extends State<ChartLifeCyclesView> {
         });
     final minorStatus = state.minorStatuses[minorKey];
     final selected = _selectedIn(items, now, _tier);
+    final meaning = selected?.meaningText(Localizations.localeOf(context));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -208,18 +211,34 @@ class _ChartLifeCyclesViewState extends State<ChartLifeCyclesView> {
             onSelected: _select,
             detailsBuilder: (period) =>
                 ChartLifeCycleSummary(period: period, now: now),
-            action: ChartLifeCyclePriestCard(
-              period: selected,
-              mode: chart.mode,
-              tier: _tier,
-              majorPeriod: _tier == TransitDashaTier.maha
-                  ? selected
-                  : contextMajor,
-              subPeriod: switch (_tier) {
-                TransitDashaTier.antar => selected,
-                TransitDashaTier.praty => parent,
-                _ => null,
-              },
+            action: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                //* Period meaning Section: Explanation paired with the settled action.
+                if (meaning != null) ...[
+                  ChartLifeCycleMeaning(
+                    key: ChartKey.cycleMeaning,
+                    text: meaning,
+                  ),
+                  const SizedBox(height: 18),
+                ],
+                //* Priest consultation Section: Ask about this selected period.
+                Align(
+                  child: ChartLifeCyclePriestCard(
+                    period: selected,
+                    mode: chart.mode,
+                    tier: _tier,
+                    majorPeriod: _tier == TransitDashaTier.maha
+                        ? selected
+                        : contextMajor,
+                    subPeriod: switch (_tier) {
+                      TransitDashaTier.antar => selected,
+                      TransitDashaTier.praty => parent,
+                      _ => null,
+                    },
+                  ),
+                ),
+              ],
             ),
           ),
         ],

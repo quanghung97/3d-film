@@ -20,6 +20,77 @@ void main() {
     expect(response.toEntity().single.end, DateTime.utc(2026, 9));
   });
 
+  test('retains exact single-locale and legacy bilingual meaning', () {
+    for (final meaning in <Map<String, String>>[
+      {'en': 'Plain text\nwith a second line.'},
+      {'vi': '  **Tiểu vận**\n\n- Nội dung.  '},
+      {'en': '# Minor period\n\nText.', 'vi': 'Tiểu vận.'},
+    ]) {
+      final response = PratyantardashaResponse.fromJson(
+        _body([
+          {..._row(), 'meaning': meaning},
+        ]),
+      );
+      final item = response.pratyantardasas.single;
+      expect(item.meaning, meaning);
+      expect(item.toJson()['meaning'], meaning);
+      expect(() => item.meaning!.clear(), throwsUnsupportedError);
+      expect(response.toEntity().single.meaning, meaning);
+      expect(
+        response.toEntity().single.id,
+        PratyantardashaResponse.fromJson(_body([_row()])).toEntity().single.id,
+      );
+    }
+  });
+
+  test('accepts absent, null and empty optional meaning', () {
+    for (final fields in <Map<String, Object?>>[
+      {},
+      {'meaning': null},
+      {'meaning': <String, String>{}},
+    ]) {
+      final response = PratyantardashaResponse.fromJson(
+        _body([
+          {..._row(), ...fields},
+        ]),
+      );
+      expect(response.toEntity().single.meaning, fields['meaning']);
+    }
+  });
+
+  test('copies decoded meaning into an unmodifiable minor period', () {
+    final meaning = {'en': 'Original meaning'};
+    final response = PratyantardashaResponse.fromJson(
+      _body([
+        {..._row(), 'meaning': meaning},
+      ]),
+    );
+    final period = response.toEntity().single;
+    meaning['en'] = 'Changed source';
+    expect(period.meaning, {'en': 'Original meaning'});
+    expect(() => period.meaning!.clear(), throwsUnsupportedError);
+  });
+
+  test('rejects non-string meaning instead of stringifying it', () {
+    for (final meaning in <Object>[
+      'not a map',
+      {'en': 42},
+      {'en': null},
+      {'vi': <String>[]},
+      {1: 'not a language key'},
+    ]) {
+      expect(
+        () => PratyantardashaResponse.fromJson(
+          _body([
+            {..._row(), 'meaning': meaning},
+          ]),
+        ),
+        throwsA(isA<TypeError>()),
+        reason: 'invalid meaning: $meaning',
+      );
+    }
+  });
+
   test('normalizes North Node and South Node aliases at the boundary', () {
     final response = PratyantardashaResponse.fromJson(
       _body([_row(planet: 'North Node'), _row(planet: 'South Node')]),

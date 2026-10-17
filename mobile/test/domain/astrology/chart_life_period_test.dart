@@ -21,6 +21,33 @@ void main() {
     expect(period.id, isNot(other.id));
   });
 
+  test('meaning is optional and does not change period identity', () {
+    final localized = ChartLifePeriod(
+      planet: period.planet,
+      start: period.start,
+      end: period.end,
+      meaning: const {'vi': '  **Giai đoạn**\n\nNội dung.  '},
+    );
+    expect(period.meaning, isNull);
+    expect(localized.meaning, {'vi': '  **Giai đoạn**\n\nNội dung.  '});
+    expect(localized.id, period.id);
+  });
+
+  test('meaning cannot be changed through the entity', () {
+    final localized = ChartLifePeriod(
+      planet: period.planet,
+      start: period.start,
+      end: period.end,
+      meaning: {'en': 'Original meaning'},
+    );
+    expect(
+      () => localized.meaning!['en'] = 'Changed meaning',
+      throwsUnsupportedError,
+    );
+    expect(() => localized.meaning!.clear(), throwsUnsupportedError);
+    expect(localized.meaning, {'en': 'Original meaning'});
+  });
+
   test('phase is upcoming before start, current in range, past from end', () {
     expect(
       period.phaseAt(DateTime(2019, 12, 31)),

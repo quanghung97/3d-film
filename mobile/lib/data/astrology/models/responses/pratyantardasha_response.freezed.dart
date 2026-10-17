@@ -302,7 +302,9 @@ mixin _$PratyantardashaItem {
 /// Node" and "South Node" aliases, which decode to Rahu and Ketu.
  AstrologyPlanet get planet;/// First day of the period as a `YYYY-MM-DD` calendar date.
  String get startDate;/// End of the period as a `YYYY-MM-DD` calendar date.
- String get endDate;
+ String get endDate;/// Optional localized Markdown or plain text, keyed by language code.
+/// Missing or null when the backend has no interpretation for this period.
+ Map<String, String>? get meaning;
 /// Create a copy of PratyantardashaItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -316,20 +318,20 @@ $PratyantardashaItemCopyWith<PratyantardashaItem> get copyWith => _$Pratyantarda
 @override
 bool operator ==(Object other) {
   final _this = this as PratyantardashaItem;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PratyantardashaItem&&(identical(other.planet, _this.planet) || other.planet == _this.planet)&&(identical(other.startDate, _this.startDate) || other.startDate == _this.startDate)&&(identical(other.endDate, _this.endDate) || other.endDate == _this.endDate));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PratyantardashaItem&&(identical(other.planet, _this.planet) || other.planet == _this.planet)&&(identical(other.startDate, _this.startDate) || other.startDate == _this.startDate)&&(identical(other.endDate, _this.endDate) || other.endDate == _this.endDate)&&const DeepCollectionEquality().equals(other.meaning, _this.meaning));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PratyantardashaItem;
-  return Object.hash(runtimeType,_this.planet,_this.startDate,_this.endDate);
+  return Object.hash(runtimeType,_this.planet,_this.startDate,_this.endDate,const DeepCollectionEquality().hash(_this.meaning));
 }
 
 @override
 String toString() {
   final _this = this as PratyantardashaItem;
-  return 'PratyantardashaItem(planet: ${_this.planet}, startDate: ${_this.startDate}, endDate: ${_this.endDate})';
+  return 'PratyantardashaItem(planet: ${_this.planet}, startDate: ${_this.startDate}, endDate: ${_this.endDate}, meaning: ${_this.meaning})';
 }
 
 
@@ -340,7 +342,7 @@ abstract mixin class $PratyantardashaItemCopyWith<$Res>  {
   factory $PratyantardashaItemCopyWith(PratyantardashaItem value, $Res Function(PratyantardashaItem) _then) = _$PratyantardashaItemCopyWithImpl;
 @useResult
 $Res call({
- AstrologyPlanet planet, String startDate, String endDate
+ AstrologyPlanet planet, String startDate, String endDate, Map<String, String>? meaning
 });
 
 
@@ -357,12 +359,13 @@ class _$PratyantardashaItemCopyWithImpl<$Res>
 
 /// Create a copy of PratyantardashaItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? planet = null,Object? startDate = null,Object? endDate = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? planet = null,Object? startDate = null,Object? endDate = null,Object? meaning = freezed,}) {
   return _then(PratyantardashaItem(
 planet: null == planet ? _self.planet : planet // ignore: cast_nullable_to_non_nullable
 as AstrologyPlanet,startDate: null == startDate ? _self.startDate : startDate // ignore: cast_nullable_to_non_nullable
 as String,endDate: null == endDate ? _self.endDate : endDate // ignore: cast_nullable_to_non_nullable
-as String,
+as String,meaning: freezed == meaning ? _self.meaning : meaning // ignore: cast_nullable_to_non_nullable
+as Map<String, String>?,
   ));
 }
 
@@ -447,10 +450,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AstrologyPlanet planet,  String startDate,  String endDate)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AstrologyPlanet planet,  String startDate,  String endDate,  Map<String, String>? meaning)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PratyantardashaItem() when $default != null:
-return $default(_that.planet,_that.startDate,_that.endDate);case _:
+return $default(_that.planet,_that.startDate,_that.endDate,_that.meaning);case _:
   return orElse();
 
 }
@@ -468,10 +471,10 @@ return $default(_that.planet,_that.startDate,_that.endDate);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AstrologyPlanet planet,  String startDate,  String endDate)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AstrologyPlanet planet,  String startDate,  String endDate,  Map<String, String>? meaning)  $default,) {final _that = this;
 switch (_that) {
 case _PratyantardashaItem():
-return $default(_that.planet,_that.startDate,_that.endDate);case _:
+return $default(_that.planet,_that.startDate,_that.endDate,_that.meaning);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -488,10 +491,10 @@ return $default(_that.planet,_that.startDate,_that.endDate);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AstrologyPlanet planet,  String startDate,  String endDate)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AstrologyPlanet planet,  String startDate,  String endDate,  Map<String, String>? meaning)?  $default,) {final _that = this;
 switch (_that) {
 case _PratyantardashaItem() when $default != null:
-return $default(_that.planet,_that.startDate,_that.endDate);case _:
+return $default(_that.planet,_that.startDate,_that.endDate,_that.meaning);case _:
   return null;
 
 }
@@ -503,7 +506,7 @@ return $default(_that.planet,_that.startDate,_that.endDate);case _:
 @JsonSerializable()
 
 class _PratyantardashaItem implements PratyantardashaItem {
-  const _PratyantardashaItem({required this.planet, required this.startDate, required this.endDate});
+  const _PratyantardashaItem({required this.planet, required this.startDate, required this.endDate,  Map<String, String>? meaning}): _meaning = meaning;
   factory _PratyantardashaItem.fromJson(Map<String, dynamic> json) => _$PratyantardashaItemFromJson(json);
 
 /// Ruling planet. The wire accepts the canonical names plus the "North
@@ -513,6 +516,19 @@ class _PratyantardashaItem implements PratyantardashaItem {
 @override final  String startDate;
 /// End of the period as a `YYYY-MM-DD` calendar date.
 @override final  String endDate;
+/// Optional localized Markdown or plain text, keyed by language code.
+/// Missing or null when the backend has no interpretation for this period.
+ final  Map<String, String>? _meaning;
+/// Optional localized Markdown or plain text, keyed by language code.
+/// Missing or null when the backend has no interpretation for this period.
+@override Map<String, String>? get meaning {
+  final value = _meaning;
+  if (value == null) return null;
+  if (_meaning is EqualUnmodifiableMapView) return _meaning;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(value);
+}
+
 
 /// Create a copy of PratyantardashaItem
 /// with the given fields replaced by the non-null parameter values.
@@ -527,18 +543,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PratyantardashaItem&&(identical(other.planet, planet) || other.planet == planet)&&(identical(other.startDate, startDate) || other.startDate == startDate)&&(identical(other.endDate, endDate) || other.endDate == endDate));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PratyantardashaItem&&(identical(other.planet, planet) || other.planet == planet)&&(identical(other.startDate, startDate) || other.startDate == startDate)&&(identical(other.endDate, endDate) || other.endDate == endDate)&&const DeepCollectionEquality().equals(other.meaning, _meaning));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,planet,startDate,endDate);
+    return Object.hash(runtimeType,planet,startDate,endDate,const DeepCollectionEquality().hash(_meaning));
 }
 
 @override
 String toString() {
-    return 'PratyantardashaItem(planet: $planet, startDate: $startDate, endDate: $endDate)';
+    return 'PratyantardashaItem(planet: $planet, startDate: $startDate, endDate: $endDate, meaning: $meaning)';
 }
 
 
@@ -549,7 +565,7 @@ abstract mixin class _$PratyantardashaItemCopyWith<$Res> implements $Pratyantard
   factory _$PratyantardashaItemCopyWith(_PratyantardashaItem value, $Res Function(_PratyantardashaItem) _then) = __$PratyantardashaItemCopyWithImpl;
 @override @useResult
 $Res call({
- AstrologyPlanet planet, String startDate, String endDate
+ AstrologyPlanet planet, String startDate, String endDate, Map<String, String>? meaning
 });
 
 
@@ -566,12 +582,13 @@ class __$PratyantardashaItemCopyWithImpl<$Res>
 
 /// Create a copy of PratyantardashaItem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? planet = null,Object? startDate = null,Object? endDate = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? planet = null,Object? startDate = null,Object? endDate = null,Object? meaning = freezed,}) {
   return _then(_PratyantardashaItem(
 planet: null == planet ? _self.planet : planet // ignore: cast_nullable_to_non_nullable
 as AstrologyPlanet,startDate: null == startDate ? _self.startDate : startDate // ignore: cast_nullable_to_non_nullable
 as String,endDate: null == endDate ? _self.endDate : endDate // ignore: cast_nullable_to_non_nullable
-as String,
+as String,meaning: freezed == meaning ? _self._meaning : meaning // ignore: cast_nullable_to_non_nullable
+as Map<String, String>?,
   ));
 }
 

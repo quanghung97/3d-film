@@ -61,6 +61,14 @@ class _LifeCyclesCaptureAppState extends State<LifeCyclesCaptureApp> {
                   planet: AstrologyPlanet.values[major],
                   start: DateTime.utc(2010 + major * 10),
                   end: DateTime.utc(2020 + major * 10),
+                  meaning: {
+                    'vi': major.isEven
+                        ? 'Một giai đoạn để quan sát nhịp sống và chăm sóc bản thân.'
+                        : '**Định hướng của chu kỳ**\n\n'
+                              'Dành thời gian cho những lựa chọn có ý nghĩa.\n\n'
+                              '- Lắng nghe nhu cầu của bạn.\n'
+                              '- Giữ nhịp sinh hoạt phù hợp.',
+                  },
                   children: [
                     for (var sub = 0; sub < 9; sub++)
                       ChartLifePeriod(
@@ -69,6 +77,10 @@ class _LifeCyclesCaptureAppState extends State<LifeCyclesCaptureApp> {
                         end: DateTime.utc(
                           2010 + major * 10 + (sub == 8 ? 10 : sub + 1),
                         ),
+                        meaning: {
+                          'vi':
+                              'Nhịp ngắn hạn: **chú tâm** vào điều đang diễn ra.',
+                        },
                       ),
                   ],
                 ),
@@ -101,6 +113,7 @@ class _LifeCyclesCaptureAppState extends State<LifeCyclesCaptureApp> {
               end: minor == 8
                   ? DateTime.utc(2027)
                   : DateTime.utc(2026).add(Duration(days: (minor + 1) * 40)),
+              meaning: {'vi': 'Chọn một bước nhỏ để bắt đầu hôm nay.'},
             ),
         ]);
 

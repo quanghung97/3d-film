@@ -13,12 +13,24 @@ final class ChartLifePeriod {
     required this.start,
     required this.end,
     this.children = const [],
-  });
+    Map<String, String>? meaning,
+    // The public argument stays named meaning; the backing map stays private.
+    // ignore: prefer_initializing_formals
+  }) : _meaning = meaning;
 
   final AstrologyPlanet planet;
   final DateTime start;
   final DateTime end;
   final List<ChartLifePeriod> children;
+  final Map<String, String>? _meaning;
+
+  /// Optional localized Markdown or plain text, preserved verbatim.
+  ///
+  /// Returns an immutable snapshot while retaining const construction.
+  Map<String, String>? get meaning {
+    final value = _meaning;
+    return value == null ? null : Map<String, String>.unmodifiable(value);
+  }
 
   /// Stable identity; the dates keep a recurring lord from colliding.
   String get id => '${planet.name}-${_iso(start)}-${_iso(end)}';
