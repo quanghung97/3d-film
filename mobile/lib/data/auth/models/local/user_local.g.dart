@@ -11,6 +11,7 @@ UserLocal _$UserLocalFromJson(Map<String, dynamic> json) => UserLocal(
   isNewUser: json['is_new_user'] as bool? ?? false,
   hasCompletedOnboarding: json['has_completed_onboarding'] as bool? ?? false,
   language: json['language'] as String? ?? 'en',
+  mode: $enumDecodeNullable(_$AstrologyModeEnumMap, json['mode']),
   timezone: json['timezone'] as String?,
   accessMode: $enumDecodeNullable(_$AccessModeEnumMap, json['access_mode']),
   email: json['email'] as String?,
@@ -63,6 +64,7 @@ Map<String, dynamic> _$UserLocalToJson(UserLocal instance) => <String, dynamic>{
   'is_new_user': instance.isNewUser,
   'has_completed_onboarding': instance.hasCompletedOnboarding,
   'language': instance.language,
+  'mode': _$AstrologyModeEnumMap[instance.mode],
   'timezone': instance.timezone,
   'access_mode': _$AccessModeEnumMap[instance.accessMode],
   'email': instance.email,
@@ -92,6 +94,11 @@ Map<String, dynamic> _$UserLocalToJson(UserLocal instance) => <String, dynamic>{
       _$OnboardingCheckpointEnumMap[instance.lastSubmittedCheckpoint],
   'next_required_checkpoint':
       _$OnboardingCheckpointEnumMap[instance.nextRequiredCheckpoint],
+};
+
+const _$AstrologyModeEnumMap = {
+  AstrologyMode.western: 'western',
+  AstrologyMode.vedic: 'vedic',
 };
 
 const _$AccessModeEnumMap = {

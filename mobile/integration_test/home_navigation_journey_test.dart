@@ -62,6 +62,8 @@ import '../test/presentation/nav_chart/widgets/life_aspects/chart_life_aspect_co
     as life_map;
 import '../test/presentation/home/transit_orbit_detail_test.dart'
     show nodeDetailMotionTests;
+import '../test/presentation/home/transit_detail_rahu_art_test.dart'
+    show rahuSphereRasterTests;
 import '../test/presentation/home/support/home_markdown_fixture.dart';
 import '../test/support/markdown_contrast.dart';
 import '../test/support/test_auth_bloc.dart';
@@ -78,6 +80,7 @@ void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   life_map.main();
   nodeDetailMotionTests();
+  rahuSphereRasterTests();
 
   testWidgets('selects each Home tab through the PageView', (tester) async {
     await tester.pumpWidget(_harness());

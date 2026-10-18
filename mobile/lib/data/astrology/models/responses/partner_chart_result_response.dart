@@ -14,7 +14,7 @@ part 'partner_chart_result_response.g.dart';
 ///
 /// The backend discriminates the payload with `mode`: Vedic results expose
 /// `dasha`/`varga`, while Western results expose `period`/`harmonicCharts`.
-@Freezed(fromJson: true, toJson: false, unionKey: 'mode')
+@Freezed(fromJson: true, toJson: true, unionKey: 'mode')
 sealed class PartnerChartResultResponse with _$PartnerChartResultResponse {
   /// Vedic chart result under `mode: 'vedic'`.
   @FreezedUnionValue('vedic')

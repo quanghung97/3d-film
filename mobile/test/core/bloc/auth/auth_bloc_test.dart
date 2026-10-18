@@ -24,6 +24,8 @@ import 'package:lifelight/domain/conversation/entities/conversation_accepted_see
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
+import 'package:lifelight/domain/astrology/i_life_map_chart_cache.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/transit/i_upcoming_transit_cache.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
@@ -32,6 +34,59 @@ import 'package:lifelight/domain/user/i_user_repository.dart';
 import '../../../support/fake_upcoming_transit_cache.dart';
 
 void main() {
+  test(
+    'userUpdated persists cache scope before emitting the new mode',
+    () async {
+      final store = LocalAuthSessionStore(_MutableSecureStore({}));
+      final user = UserEntity.empty().copyWith(
+        id: 'scope-owner',
+        language: 'en',
+        mode: AstrologyMode.western,
+        hasCompletedOnboarding: true,
+      );
+      await store.save(
+        accessToken: 'access',
+        refreshToken: 'refresh',
+        user: user,
+      );
+      final bloc = _bloc(store: store);
+      addTearDown(bloc.close);
+      bloc.add(AuthEvent.loginSucceeded(user));
+      await bloc.stream.firstWhere((state) => state.user?.id == user.id);
+      bloc.add(
+        AuthEvent.userUpdated(user: user.copyWith(mode: AstrologyMode.vedic)),
+      );
+      await bloc.stream.firstWhere(
+        (state) => state.user?.astrologyMode == AstrologyMode.vedic,
+      );
+      expect(
+        (await store.read())!.cachedUser.astrologyMode,
+        AstrologyMode.vedic,
+      );
+    },
+  );
+
+  test('cold expired startup clears the restored cycle-cache owner', () async {
+    const user = UserEntity(
+      id: 'cold-cache-owner',
+      isNewUser: false,
+      hasCompletedOnboarding: true,
+      language: 'en',
+    );
+    final cycles = _TrackingLifeMapChartCache();
+    final bloc = _bloc(
+      store: _RestoredSessionStore(user),
+      lifeMapChartCache: cycles,
+      userRepository: _ExpiredSessionUserRepository(
+        _unauthorized(AppErrorCodeConstants.invalidSession),
+      ),
+    );
+    addTearDown(bloc.close);
+    bloc.add(const AuthEvent.startupRequested());
+    await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
+    expect(cycles.clearedOwners, [user.id]);
+  });
+
   test(
     'keeps AuthOnboardingRequired when an intermediate snapshot arrives',
     () async {
@@ -584,10 +639,12 @@ void main() {
     () async {
       final conversations = _TrackingConversationCache();
       final transits = FakeUpcomingTransitCache();
+      final cycles = _TrackingLifeMapChartCache();
       final bloc = _bloc(
         store: _FailingClearSessionStore(),
         conversationCache: conversations,
         upcomingTransitCache: transits,
+        lifeMapChartCache: cycles,
       );
       const user = UserEntity(
         id: 'cleanup-owner',
@@ -601,9 +658,54 @@ void main() {
       await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
       expect(conversations.clearedOwners, ['cleanup-owner']);
       expect(transits.clearedOwners, ['cleanup-owner']);
+      expect(cycles.clearedOwners, ['cleanup-owner']);
       await bloc.close();
     },
   );
+
+  for (final ending in ['logout', 'expiration', 'deletion', 'account-switch']) {
+    test('$ending clears the life cycles owner cache', () async {
+      final cache = _TrackingLifeMapChartCache();
+      final bloc = _bloc(
+        userRepository: _DeleteAccountUserRepository(),
+        lifeMapChartCache: cache,
+      );
+      addTearDown(bloc.close);
+      const user = UserEntity(
+        id: 'cycles-owner',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'en',
+      );
+      bloc.add(const AuthEvent.loginSucceeded(user));
+      await bloc.stream.firstWhere((state) => state.user?.id == user.id);
+      switch (ending) {
+        case 'logout':
+          bloc.add(const AuthEvent.loggedOut());
+        case 'expiration':
+          bloc.add(const AuthEvent.sessionExpired(null));
+        case 'deletion':
+          bloc.add(const AuthEvent.deleteAccount());
+        case 'account-switch':
+          bloc.add(
+            const AuthEvent.loginSucceeded(
+              UserEntity(
+                id: 'next-owner',
+                isNewUser: false,
+                hasCompletedOnboarding: true,
+                language: 'en',
+              ),
+            ),
+          );
+      }
+      await bloc.stream.firstWhere(
+        (state) => ending == 'account-switch'
+            ? state.user?.id == 'next-owner'
+            : state is AuthUnauthenticated,
+      );
+      expect(cache.clearedOwners, ['cycles-owner']);
+    });
+  }
 
   test('logged out clears the current owner conversation cache', () async {
     final cache = _TrackingConversationCache();
@@ -1269,6 +1371,7 @@ AuthBloc _bloc({
   IUserRepository? userRepository,
   IConversationCache? conversationCache,
   IUpcomingTransitCache? upcomingTransitCache,
+  ILifeMapChartCache? lifeMapChartCache,
   PushNotificationService? pushNotificationService,
 }) => AuthBloc(
   _UnusedAuthRepository(),
@@ -1277,6 +1380,7 @@ AuthBloc _bloc({
   paymentRepository ?? _PaymentRepository(),
   conversationCache: conversationCache,
   upcomingTransitCache: upcomingTransitCache,
+  lifeMapChartCache: lifeMapChartCache,
   pushNotificationService: pushNotificationService,
 );
 
@@ -1320,6 +1424,15 @@ final class _FailingPushNotificationService implements PushNotificationService {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError(invocation.memberName.toString());
+}
+
+final class _TrackingLifeMapChartCache implements ILifeMapChartCache {
+  final clearedOwners = <String>[];
+
+  @override
+  Future<void> clearOwner({required String ownerUserId}) async {
+    clearedOwners.add(ownerUserId);
+  }
 }
 
 final class _TrackingConversationCache implements IConversationCache {

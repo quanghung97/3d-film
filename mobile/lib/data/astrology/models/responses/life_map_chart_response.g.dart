@@ -15,3 +15,7 @@ _LifeMapChartResponse _$LifeMapChartResponseFromJson(
           json['chartResult'] as Map<String, dynamic>,
         ),
 );
+
+Map<String, dynamic> _$LifeMapChartResponseToJson(
+  _LifeMapChartResponse instance,
+) => <String, dynamic>{'chartResult': instance.chartResult};

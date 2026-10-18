@@ -4,6 +4,11 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/astrology/apis/life_map_chart_api.dart';
+import 'package:lifelight/data/astrology/datasources/life_map_chart_isar_data_source.dart';
+import 'package:lifelight/data/astrology/models/responses/pratyantardasha_response.dart';
+import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'life_map_chart_cache_fixtures.dart';
 import 'package:lifelight/data/astrology/repositories/life_map_chart_repository_impl.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
@@ -18,7 +23,7 @@ void main() {
       final dio = Dio(BaseOptions(baseUrl: 'https://fixture.invalid/api/v1'))
         ..httpClientAdapter = adapter;
       addTearDown(dio.close);
-      final repository = LifeMapChartRepositoryImpl(LifeMapChartApi(dio));
+      final repository = _repository(dio, AstrologyMode.western);
       final parent = ChartLifePeriod(
         planet: AstrologyPlanet.rahu,
         start: DateTime.utc(2026),
@@ -57,7 +62,7 @@ void main() {
         final dio = Dio(BaseOptions(baseUrl: 'https://fixture.invalid/api/v1'))
           ..httpClientAdapter = adapter;
         addTearDown(dio.close);
-        final repository = LifeMapChartRepositoryImpl(LifeMapChartApi(dio));
+        final repository = _repository(dio, mode);
         final result = await repository.loadMinorPeriods(
           parent: ChartLifePeriod(
             planet: AstrologyPlanet.rahu,
@@ -83,7 +88,7 @@ void main() {
       final dio = Dio(BaseOptions(baseUrl: 'https://fixture.invalid/api/v1'))
         ..httpClientAdapter = _Adapter(status: 502);
       addTearDown(dio.close);
-      final repository = LifeMapChartRepositoryImpl(LifeMapChartApi(dio));
+      final repository = _repository(dio, AstrologyMode.vedic);
       await expectLater(
         repository.loadMinorPeriods(
           parent: ChartLifePeriod(
@@ -97,6 +102,41 @@ void main() {
       );
     },
   );
+}
+
+LifeMapChartRepositoryImpl _repository(Dio dio, AstrologyMode mode) =>
+    LifeMapChartRepositoryImpl(
+      LifeMapChartApi(dio),
+      cache: _UnusedCache(),
+      sessionStore: _ApiSession(mode),
+    );
+
+class _ApiSession extends LocalAuthSessionStore {
+  _ApiSession(this.mode) : super(ChartCacheSecureStore());
+  final AstrologyMode mode;
+  @override
+  Future<LocalAuthSession?> read() async => LocalAuthSession(
+    accessToken: 'access',
+    refreshToken: 'refresh',
+    cachedUser: UserEntity.empty().copyWith(id: 'api-owner', mode: mode),
+  );
+}
+
+class _UnusedCache implements LifeMapChartIsarDataSource {
+  @override
+  int get revision => 0;
+  @override
+  int ownerGeneration(String ownerUserId) => 0;
+  @override
+  Future<void> writeMinorPeriods({
+    required String ownerUserId,
+    required String cacheKey,
+    required PratyantardashaResponse response,
+    required int ownerGeneration,
+    Future<bool> Function()? isCurrent,
+  }) async {}
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _Adapter implements HttpClientAdapter {

@@ -11,12 +11,14 @@ import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
 import 'package:lifelight/presentation/nav_chart/widgets/life_cycles/chart_life_cycles_section.dart';
 import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 
 import '../../../../support/chart_life_period_fixtures.dart';
 import '../../../../support/fake_lifemap_chart_repository.dart';
+import '../../../../visual/ui_evidence_capture.dart';
 
 final _now = DateTime(2026, 6, 15, 10);
 
@@ -24,10 +26,35 @@ String _text(WidgetTester tester, Key key) =>
     tester.widget<Text>(find.byKey(key)).data!;
 
 void main() {
+  setUpAll(loadUiEvidenceFonts);
   final periods = sampleLifePeriods();
   final venus = periods.first;
   final moon = venus.children[1];
   final sun2030 = periods.last;
+
+  testWidgets('cached cycles stay visible and selected during equal refresh', (
+    tester,
+  ) async {
+    _viewport(tester);
+    final remote = Completer<void>();
+    final repository = _repo()
+      ..cachedChart = (chart: _repo().chart)
+      ..pendingLoad = remote.future;
+    await tester.pumpWidget(_harness(repository));
+    await tester.pumpAndSettle();
+    expect(find.byKey(ChartKey.cyclesLoading), findsNothing);
+    expect(_text(tester, ChartKey.cycleSummaryTitle), 'Venus');
+    await tester.tap(find.byKey(ChartKey.cycleNext));
+    await tester.pumpAndSettle();
+    expect(_text(tester, ChartKey.cycleSummaryTitle), 'Sun');
+    await _captureCyclesCache(tester, 'cached-before-server');
+    remote.complete();
+    await tester.pumpAndSettle();
+    expect(find.byKey(ChartKey.cyclesLoading), findsNothing);
+    expect(_text(tester, ChartKey.cycleSummaryTitle), 'Sun');
+    await _captureCyclesCache(tester, 'equal-server-retains-selection');
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('defaults to current major without requesting minors', (
     tester,
@@ -591,12 +618,16 @@ Widget _harness(
           disableAnimations: reducedMotion,
           padding: const EdgeInsets.only(top: 24, bottom: 20),
         ),
-        child: Scaffold(
-          body: SafeArea(
-            child: SingleChildScrollView(
-              child: ChartLifeCyclesSection(
-                createChartBloc: () => LifeMapChartBloc(repository),
-                now: () => now ?? _now,
+        child: RepaintBoundary(
+          key: _cyclesCacheEvidence,
+          child: Scaffold(
+            backgroundColor: const Color(0xFF101820),
+            body: SafeArea(
+              child: SingleChildScrollView(
+                child: ChartLifeCyclesSection(
+                  createChartBloc: () => LifeMapChartBloc(repository),
+                  now: () => now ?? _now,
+                ),
               ),
             ),
           ),
@@ -605,6 +636,39 @@ Widget _harness(
     ),
   ),
 );
+
+const _cyclesCacheEvidence = ValueKey<String>('test.cyclesCacheEvidence');
+
+Future<void> _captureCyclesCache(WidgetTester tester, String state) async {
+  if (!const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) return;
+  await tester.runAsync(() async {
+    final context = tester.element(find.byKey(_cyclesCacheEvidence));
+    await Future.wait([
+      for (final asset in Assets.images.transitOrbit.values)
+        precacheImage(asset.provider(), context),
+      precacheImage(
+        Assets.images.lifeCycles.centerHaloBackground.provider(),
+        context,
+      ),
+      precacheImage(
+        Assets.images.lifeCycles.centerHaloGlow.provider(),
+        context,
+      ),
+      precacheImage(Assets.images.lifeCycles.sideHalo.provider(), context),
+    ]);
+  });
+  await tester.pump();
+  await tester.runAsync(
+    () => captureUiEvidence(
+      tester,
+      _cyclesCacheEvidence,
+      screen: 'life-cycles',
+      state: state,
+      locale: 'en',
+      theme: 'western',
+    ),
+  );
+}
 
 void _viewport(WidgetTester tester, {Size size = const Size(390, 844)}) {
   tester.view

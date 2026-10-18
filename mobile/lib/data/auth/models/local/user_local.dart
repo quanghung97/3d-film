@@ -1,6 +1,7 @@
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:lifelight/domain/auth/entities/access_mode.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
@@ -18,6 +19,7 @@ class UserLocal {
     @JsonKey(defaultValue: false) this.isNewUser = false,
     @JsonKey(defaultValue: false) this.hasCompletedOnboarding = false,
     @JsonKey(defaultValue: 'en') this.language = 'en',
+    this.mode,
     this.timezone,
     this.accessMode,
     this.email,
@@ -52,6 +54,7 @@ class UserLocal {
     isNewUser: entity.isNewUser,
     hasCompletedOnboarding: entity.hasCompletedOnboarding,
     language: entity.language,
+    mode: entity.mode,
     timezone: entity.timezone,
     accessMode: entity.accessMode,
     email: entity.email,
@@ -82,6 +85,10 @@ class UserLocal {
   final bool isNewUser;
   final bool hasCompletedOnboarding;
   final String language;
+
+  /// Saved chart calculation system; absent legacy snapshots retain the
+  /// domain's Western fallback rather than inventing a persisted preference.
+  final AstrologyMode? mode;
 
   /// Cached account notification IANA zone; absent legacy values remain null
   /// rather than borrowing the birthplace zone or fabricating UTC.
@@ -119,6 +126,7 @@ class UserLocal {
     isNewUser: isNewUser,
     hasCompletedOnboarding: hasCompletedOnboarding,
     language: language,
+    mode: mode,
     timezone: timezone,
     accessMode: accessMode,
     email: email,

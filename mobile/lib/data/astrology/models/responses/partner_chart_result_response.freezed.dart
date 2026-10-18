@@ -51,6 +51,8 @@ mixin _$PartnerChartResultResponse {
 @pragma('vm:prefer-inline')
 $PartnerChartResultResponseCopyWith<PartnerChartResultResponse> get copyWith => _$PartnerChartResultResponseCopyWithImpl<PartnerChartResultResponse>(this as PartnerChartResultResponse, _$identity);
 
+  /// Serializes this PartnerChartResultResponse to a JSON map.
+  Map<String, dynamic> toJson();
 
 
 @override
@@ -252,7 +254,7 @@ return western(_that.isEnrichment,_that.birthInfo,_that.moonLongitude,_that.asce
 }
 
 /// @nodoc
-@JsonSerializable(createToJson: false)
+@JsonSerializable()
 
 class VedicPartnerChartResultResponse implements PartnerChartResultResponse {
   const VedicPartnerChartResultResponse({this.isEnrichment, this.birthInfo, this.moonLongitude, this.ascendant,  List<VedicPartnerChartHouseResponse>? houses, this.dasha,  Map<String, Map<String, PartnerChartVargaPositionResponse>>? varga,  String? $type}): _houses = houses,_varga = varga,$type = $type ?? 'vedic';
@@ -301,7 +303,10 @@ final String $type;
 @pragma('vm:prefer-inline')
 $VedicPartnerChartResultResponseCopyWith<VedicPartnerChartResultResponse> get copyWith => _$VedicPartnerChartResultResponseCopyWithImpl<VedicPartnerChartResultResponse>(this, _$identity);
 
-
+@override
+Map<String, dynamic> toJson() {
+  return _$VedicPartnerChartResultResponseToJson(this, );
+}
 
 @override
 bool operator ==(Object other) {
@@ -397,7 +402,7 @@ $PartnerChartDashaResponseCopyWith<$Res>? get dasha {
 }
 
 /// @nodoc
-@JsonSerializable(createToJson: false)
+@JsonSerializable()
 
 class WesternPartnerChartResultResponse implements PartnerChartResultResponse {
   const WesternPartnerChartResultResponse({this.isEnrichment, this.birthInfo, this.moonLongitude, this.ascendant,  List<WesternPartnerChartHouseResponse>? houses, this.period,  Map<String, Map<String, Map<String, dynamic>>>? harmonicCharts,  String? $type}): _houses = houses,_harmonicCharts = harmonicCharts,$type = $type ?? 'western';
@@ -446,7 +451,10 @@ final String $type;
 @pragma('vm:prefer-inline')
 $WesternPartnerChartResultResponseCopyWith<WesternPartnerChartResultResponse> get copyWith => _$WesternPartnerChartResultResponseCopyWithImpl<WesternPartnerChartResultResponse>(this, _$identity);
 
-
+@override
+Map<String, dynamic> toJson() {
+  return _$WesternPartnerChartResultResponseToJson(this, );
+}
 
 @override
 bool operator ==(Object other) {

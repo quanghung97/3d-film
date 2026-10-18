@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -10,6 +12,7 @@ import 'package:lifelight/domain/transit/entities/transit_event.dart';
 import 'package:lifelight/domain/transit/entities/upcoming_transit_timing.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
+import 'package:lifelight/presentation/nav_home/widgets/transit_detail/transit_detail_rahu_art.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_backdrop.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_scope.dart';
@@ -32,6 +35,151 @@ void main() {
   final sections = [sun, moon, mars, venus];
 
   setUpAll(loadUiEvidenceFonts);
+
+  testWidgets('rahu cold detail waits once while the source remains static', (
+    tester,
+  ) async {
+    final ready = Completer<RahuSphereResources>();
+    var loads = 0;
+    final opened = <TransitEvent>[];
+    final rahu = _section(
+      'rahu-ready',
+      AstrologyPlanet.rahu,
+      DateTime(2026, 10),
+    );
+    await _pump(
+      tester,
+      sections: [rahu],
+      onViewDetail: opened.add,
+      loadRahuResources: (_) {
+        loads++;
+        return ready.future;
+      },
+    );
+    await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(rahu.id)));
+    await tester.tap(find.byKey(HomeKey.transitOrbitSection(rahu.id)));
+    await tester.pump();
+    expect(opened, isEmpty);
+    expect(find.byKey(HomeKey.transitOrbitPlanet('rahu')), findsOneWidget);
+    expect(loads, 1);
+    final resources = await tester.runAsync(
+      () => RahuSphereResources.load(const ImageConfiguration()),
+    );
+    ready.complete(resources!);
+    await tester.pumpAndSettle();
+    expect(opened, [rahu]);
+    await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(rahu.id)));
+    await tester.pump();
+    expect(opened, [rahu, rahu]);
+    expect(loads, 1);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('rahu pending detail does not navigate after scope disposal', (
+    tester,
+  ) async {
+    final ready = Completer<RahuSphereResources>();
+    final opened = <TransitEvent>[];
+    final rahu = _section(
+      'rahu-disposed',
+      AstrologyPlanet.rahu,
+      DateTime(2026, 10),
+    );
+    await _pump(
+      tester,
+      sections: [rahu],
+      onViewDetail: opened.add,
+      loadRahuResources: (_) => ready.future,
+    );
+    await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(rahu.id)));
+    await tester.pumpWidget(const SizedBox.shrink());
+    final resources = await tester.runAsync(
+      () => RahuSphereResources.load(const ImageConfiguration()),
+    );
+    ready.complete(resources!);
+    await tester.pump();
+    expect(opened, isEmpty);
+    expect(resources.image.debugDisposed, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('rahu pending detail does not open over a newer route', (
+    tester,
+  ) async {
+    final ready = Completer<RahuSphereResources>();
+    final opened = <TransitEvent>[];
+    final rahu = _section(
+      'rahu-stale-route',
+      AstrologyPlanet.rahu,
+      DateTime(2026, 10),
+    );
+    await _pump(
+      tester,
+      sections: [rahu],
+      onViewDetail: opened.add,
+      loadRahuResources: (_) => ready.future,
+    );
+    final orbit = find.byKey(HomeKey.transitOrbit);
+    await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(rahu.id)));
+    unawaited(
+      Navigator.of(
+        tester.element(orbit),
+      ).push<void>(MaterialPageRoute(builder: (_) => const SizedBox.shrink())),
+    );
+    await tester.pumpAndSettle();
+    final resources = await tester.runAsync(
+      () => RahuSphereResources.load(const ImageConfiguration()),
+    );
+    ready.complete(resources!);
+    await tester.pumpAndSettle();
+    expect(opened, isEmpty);
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('rahu preparation error reports feedback and permits retry', (
+    tester,
+  ) async {
+    final opened = <TransitEvent>[];
+    final rahu = _section(
+      'rahu-load-error',
+      AstrologyPlanet.rahu,
+      DateTime(2026, 10),
+    );
+    final resources = await tester.runAsync(
+      () => RahuSphereResources.load(const ImageConfiguration()),
+    );
+    var loads = 0;
+    await _pump(
+      tester,
+      sections: [rahu],
+      onViewDetail: opened.add,
+      loadRahuResources: (_) async {
+        loads++;
+        if (loads < 3) {
+          throw StateError('controlled shader preparation failure');
+        }
+        return resources!;
+      },
+    );
+    await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(rahu.id)));
+    await tester.pump();
+    expect(tester.takeException(), isStateError);
+    expect(opened, isEmpty);
+    expect(find.byKey(HomeKey.transitRahuPreparationError), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitRahuPreparationError)).data,
+      AppLocalizations.of(
+        tester.element(find.byKey(HomeKey.transitOrbit)),
+      )!.somethingWentWrong,
+    );
+    await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(rahu.id)));
+    await tester.pump();
+    expect(opened, [rahu]);
+    expect(loads, 3);
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('applies preferred focus when an empty scope receives sections', (
     tester,
@@ -720,6 +868,7 @@ Future<void> _pump(
   bool inScrollingPage = true,
   Size size = const Size(390, 844),
   TextScaler textScaler = TextScaler.noScaling,
+  Future<RahuSphereResources> Function(ImageConfiguration)? loadRahuResources,
 }) async {
   tester.view
     ..physicalSize = size * 3
@@ -745,6 +894,7 @@ Future<void> _pump(
             child: HomeTransitOrbitScope(
               sections: sections,
               initialIndex: initialIndex,
+              loadRahuResources: loadRahuResources ?? RahuSphereResources.load,
               child: Stack(
                 children: [
                   const Positioned.fill(child: HomeTransitOrbitBackdrop()),

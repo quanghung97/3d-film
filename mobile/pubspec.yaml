@@ -184,6 +184,9 @@ flutter:
   # Enable generation of localized strings from ARB files (see l10n.yaml).
   generate: true
 
+  shaders:
+    - shaders/transit_rahu_sphere.frag
+
   assets:
     - .env
     - assets/icons/

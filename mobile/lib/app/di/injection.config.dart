@@ -36,6 +36,8 @@ import '../../core/storage/installation_id.dart' as _i191;
 import '../../core/storage/secure_store.dart' as _i571;
 import '../../data/astrology/apis/life_map_basic_info_api.dart' as _i97;
 import '../../data/astrology/apis/life_map_chart_api.dart' as _i1053;
+import '../../data/astrology/datasources/life_map_chart_isar_data_source.dart'
+    as _i194;
 import '../../data/astrology/repositories/life_map_basic_info_repository_impl.dart'
     as _i55;
 import '../../data/astrology/repositories/life_map_chart_repository_impl.dart'
@@ -90,6 +92,7 @@ import '../../data/user/repositories/interpretation_preferences_repository_impl.
     as _i156;
 import '../../data/user/repositories/user_repository_iml.dart' as _i677;
 import '../../domain/astrology/i_life_map_basic_info_repository.dart' as _i940;
+import '../../domain/astrology/i_life_map_chart_cache.dart' as _i1056;
 import '../../domain/astrology/i_life_map_chart_repository.dart' as _i1040;
 import '../../domain/auth/i_auth_repository.dart' as _i367;
 import '../../domain/calendar/i_calendar_repository.dart' as _i422;
@@ -258,6 +261,12 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       instanceName: 'dio.main',
     );
+    gh.lazySingleton<_i194.LifeMapChartIsarDataSource>(
+      () => conversationCacheModule.lifeMapChartDataSource(
+        gh<_i214.Isar>(),
+        gh<_i571.SecureStore>(),
+      ),
+    );
     gh.lazySingleton<_i355.IConversationCache>(
       () => conversationCacheModule.conversationCache(
         gh<_i214.Isar>(),
@@ -272,6 +281,11 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i86.AuthSessionCoordinator>(
       () => _i86.AuthSessionCoordinator(gh<_i541.LocalAuthSessionStore>()),
+    );
+    gh.lazySingleton<_i1056.ILifeMapChartCache>(
+      () => conversationCacheModule.lifeMapChartCache(
+        gh<_i194.LifeMapChartIsarDataSource>(),
+      ),
     );
     gh.factory<_i809.ConversationStreamDataSource>(
       () => _i809.ConversationStreamDataSource(
@@ -361,9 +375,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i732.InterpretationStreamDataSource>(),
       ),
     );
-    gh.lazySingleton<_i1040.ILifeMapChartRepository>(
-      () => _i338.LifeMapChartRepositoryImpl(gh<_i1053.LifeMapChartApi>()),
-    );
     gh.lazySingleton<_i746.IOnboardingRepository>(
       () => _i733.OnboardingRepositoryImpl(
         gh<_i435.OnboardingApi>(),
@@ -401,6 +412,13 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i46.IPaymentRepository>(
       () => _i583.PaymentRepositoryImpl(gh<_i538.PaymentApi>()),
+    );
+    gh.lazySingleton<_i1040.ILifeMapChartRepository>(
+      () => _i338.LifeMapChartRepositoryImpl(
+        gh<_i1053.LifeMapChartApi>(),
+        cache: gh<_i194.LifeMapChartIsarDataSource>(),
+        sessionStore: gh<_i541.LocalAuthSessionStore>(),
+      ),
     );
     gh.factory<_i989.InterpretationPreferencesBloc>(
       () => _i989.InterpretationPreferencesBloc(
@@ -525,6 +543,20 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i644.IAnalyticsService>(),
       ),
     );
+    gh.lazySingleton<_i138.AuthBloc>(
+      () => _i138.AuthBloc(
+        gh<_i367.IAuthRepository>(),
+        gh<_i541.LocalAuthSessionStore>(),
+        gh<_i553.IUserRepository>(),
+        gh<_i46.IPaymentRepository>(),
+        conversationCache: gh<_i355.IConversationCache>(),
+        upcomingTransitCache: gh<_i682.IUpcomingTransitCache>(),
+        lifeMapChartCache: gh<_i1056.ILifeMapChartCache>(),
+        socialAuthService: gh<_i791.ISocialAuthService>(),
+        pushNotificationService: gh<_i393.PushNotificationService>(),
+        deviceTimezoneService: gh<_i287.DeviceTimezoneService>(),
+      ),
+    );
     gh.factoryParam<_i699.ConversationDetailBloc, String, _i138.AuthBloc?>(
       (_ownerUserId, _authBloc) => _i699.ConversationDetailBloc(
         gh<_i130.IConversationRepository>(),
@@ -557,19 +589,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i163.INotificationPermissionManager>(
       () => notificationPermissionModule.notificationPermissionManager(
         gh<_i393.PushNotificationService>(),
-      ),
-    );
-    gh.lazySingleton<_i138.AuthBloc>(
-      () => _i138.AuthBloc(
-        gh<_i367.IAuthRepository>(),
-        gh<_i541.LocalAuthSessionStore>(),
-        gh<_i553.IUserRepository>(),
-        gh<_i46.IPaymentRepository>(),
-        conversationCache: gh<_i355.IConversationCache>(),
-        upcomingTransitCache: gh<_i682.IUpcomingTransitCache>(),
-        socialAuthService: gh<_i791.ISocialAuthService>(),
-        pushNotificationService: gh<_i393.PushNotificationService>(),
-        deviceTimezoneService: gh<_i287.DeviceTimezoneService>(),
       ),
     );
     gh.factory<_i237.JournalGateBloc>(

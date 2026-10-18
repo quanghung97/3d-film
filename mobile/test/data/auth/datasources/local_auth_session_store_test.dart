@@ -5,8 +5,25 @@ import 'package:lifelight/core/network/token_interceptor.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 
 void main() {
+  test('saved and refreshed sessions retain the exact chart mode', () async {
+    final store = LocalAuthSessionStore(_MemorySecureStore());
+    final user = _user(userName: 'Linh').copyWith(mode: AstrologyMode.vedic);
+    await store.save(
+      accessToken: 'access',
+      refreshToken: 'refresh',
+      user: user,
+    );
+    expect((await store.read())!.cachedUser.astrologyMode, AstrologyMode.vedic);
+    await store.updateCachedUser(user.copyWith(mode: AstrologyMode.western));
+    expect(
+      (await store.read())!.cachedUser.astrologyMode,
+      AstrologyMode.western,
+    );
+  });
+
   test(
     'session revision invalidates mutations before replacement writes begin',
     () async {

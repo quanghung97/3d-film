@@ -2,12 +2,25 @@ import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/auth/models/local/user_local.dart';
 import 'package:lifelight/domain/auth/entities/access_mode.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 
 void main() {
+  test('round-trips the saved chart mode and keeps legacy default Western', () {
+    for (final mode in AstrologyMode.values) {
+      final entity = UserEntity.empty().copyWith(id: 'owner', mode: mode);
+      final json = UserLocal.fromEntity(entity).toJson();
+      expect(json['mode'], mode.name);
+      expect(UserLocal.fromJson(json).toEntity().mode, mode);
+    }
+    final legacy = UserLocal.fromJson({'id': 'owner'}).toEntity();
+    expect(legacy.mode, isNull);
+    expect(legacy.astrologyMode, AstrologyMode.western);
+  });
+
   test(
     'round-trips distinct device and birthplace timezones in cache JSON',
     () {

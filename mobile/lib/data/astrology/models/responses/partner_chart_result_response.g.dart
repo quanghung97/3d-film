@@ -46,6 +46,19 @@ VedicPartnerChartResultResponse _$VedicPartnerChartResultResponseFromJson(
   $type: json['mode'] as String?,
 );
 
+Map<String, dynamic> _$VedicPartnerChartResultResponseToJson(
+  VedicPartnerChartResultResponse instance,
+) => <String, dynamic>{
+  'isEnrichment': instance.isEnrichment,
+  'birthInfo': instance.birthInfo,
+  'moonLongitude': instance.moonLongitude,
+  'ascendant': instance.ascendant,
+  'houses': instance.houses,
+  'dasha': instance.dasha,
+  'varga': instance.varga,
+  'mode': instance.$type,
+};
+
 WesternPartnerChartResultResponse _$WesternPartnerChartResultResponseFromJson(
   Map<String, dynamic> json,
 ) => WesternPartnerChartResultResponse(
@@ -83,6 +96,19 @@ WesternPartnerChartResultResponse _$WesternPartnerChartResultResponseFromJson(
   ),
   $type: json['mode'] as String?,
 );
+
+Map<String, dynamic> _$WesternPartnerChartResultResponseToJson(
+  WesternPartnerChartResultResponse instance,
+) => <String, dynamic>{
+  'isEnrichment': instance.isEnrichment,
+  'birthInfo': instance.birthInfo,
+  'moonLongitude': instance.moonLongitude,
+  'ascendant': instance.ascendant,
+  'houses': instance.houses,
+  'period': instance.period,
+  'harmonicCharts': instance.harmonicCharts,
+  'mode': instance.$type,
+};
 
 _PartnerChartBirthInfoResponse _$PartnerChartBirthInfoResponseFromJson(
   Map<String, dynamic> json,

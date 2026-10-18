@@ -30,6 +30,7 @@ import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_
 import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
 
 import 'package:lifelight/domain/astrology/entities/chart_life_period.dart';
+import 'package:lifelight/domain/astrology/i_life_map_chart_repository.dart';
 import '../support/fake_lifemap_chart_repository.dart';
 import '../support/fake_rectification_repository.dart';
 import '../support/test_auth_bloc.dart';
@@ -39,7 +40,7 @@ void main() => runApp(const LifeCyclesCaptureApp());
 class LifeCyclesCaptureApp extends StatefulWidget {
   const LifeCyclesCaptureApp({this.repository, super.key});
 
-  final FakeLifeMapChartRepository? repository;
+  final ILifeMapChartRepository? repository;
 
   @override
   State<LifeCyclesCaptureApp> createState() => _LifeCyclesCaptureAppState();

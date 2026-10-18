@@ -14,6 +14,7 @@ import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
+import 'package:lifelight/domain/astrology/i_life_map_chart_cache.dart';
 import 'package:lifelight/domain/transit/i_upcoming_transit_cache.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
@@ -43,6 +44,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     this._paymentRepository, {
     IConversationCache? conversationCache,
     IUpcomingTransitCache? upcomingTransitCache,
+    ILifeMapChartCache? lifeMapChartCache,
     ISocialAuthService? socialAuthService,
     PushNotificationService? pushNotificationService,
     DeviceTimezoneService? deviceTimezoneService,
@@ -53,6 +55,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     : _conversationCache = conversationCache,
        // ignore: prefer_initializing_formals
        _upcomingTransitCache = upcomingTransitCache,
+       // ignore: prefer_initializing_formals
+       _lifeMapChartCache = lifeMapChartCache,
        // ignore: prefer_initializing_formals
        _socialAuthService = socialAuthService,
        // ignore: prefer_initializing_formals
@@ -80,6 +84,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final IPaymentRepository _paymentRepository;
   final IConversationCache? _conversationCache;
   final IUpcomingTransitCache? _upcomingTransitCache;
+  final ILifeMapChartCache? _lifeMapChartCache;
   final ISocialAuthService? _socialAuthService;
   final PushNotificationService? _pushNotificationService;
   final DeviceTimezoneService? _deviceTimezoneService;
@@ -218,7 +223,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
     } on AppFailure catch (e) {
       if (e.requiresSignOut) {
-        await _clearOwnerCaches(previousOwnerId);
+        await _clearOwnerCaches(previousOwnerId ?? session?.cachedUser.id);
         emit(_unauthenticatedFor(e));
         return;
       }
@@ -385,12 +390,31 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     if (state case final AuthAuthenticated current) {
       if (event.user != null) {
+        final revision = _localAuthSession.sessionRevision;
+        await _localAuthSession.updateCachedUser(event.user!);
+        if (emit.isDone ||
+            isEndingSession ||
+            revision != _localAuthSession.sessionRevision) {
+          return;
+        }
         emit(current.copyWith(user: event.user!));
       }
     }
 
     if (event.user == null && state.isAuthenticated) {
+      final revision = _localAuthSession.sessionRevision;
       final user = await _userRepository.fetchMe();
+      if (emit.isDone ||
+          isEndingSession ||
+          revision != _localAuthSession.sessionRevision) {
+        return;
+      }
+      await _localAuthSession.updateCachedUser(user);
+      if (emit.isDone ||
+          isEndingSession ||
+          revision != _localAuthSession.sessionRevision) {
+        return;
+      }
       emit((state as AuthAuthenticated).copyWith(user: user));
     }
   }
@@ -630,8 +654,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
-  /// Removes what this device keeps for [ownerId]: cached conversations and
-  /// the Home orbit's upcoming transits.
+  /// Removes the owner's cached conversations, transits and chart periods.
   Future<void> _clearOwnerCaches(String? ownerId) async {
     if (ownerId == null || ownerId.isEmpty) return;
     try {
@@ -643,6 +666,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       await _upcomingTransitCache?.clearOwner(ownerUserId: ownerId);
     } catch (_) {
       // Same as above, and independent of it.
+    }
+    try {
+      await _lifeMapChartCache?.clearOwner(ownerUserId: ownerId);
+    } catch (_) {
+      // A different cache's failure must not prevent period-cache cleanup.
     }
   }
 

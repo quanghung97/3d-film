@@ -22,11 +22,62 @@ import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_or
 /// Swiping up or down turns the orbit — sections travel along the ring into
 /// and out of focus while the planet swings away and the next one rises in.
 /// Reads its sections and turn from the enclosing [HomeTransitOrbitScope].
-class HomeTransitOrbit extends StatelessWidget {
+class HomeTransitOrbit extends StatefulWidget {
   const HomeTransitOrbit({this.onViewDetail, this.onAsk, super.key});
 
   final ValueChanged<TransitEvent>? onViewDetail;
   final ValueChanged<TransitEvent>? onAsk;
+
+  @override
+  State<HomeTransitOrbit> createState() => _HomeTransitOrbitState();
+}
+
+class _HomeTransitOrbitState extends State<HomeTransitOrbit> {
+  bool _openingRahu = false;
+
+  Future<void> _viewDetail(TransitEvent event) async {
+    final callback = widget.onViewDetail;
+    if (callback == null) return;
+    if (event.planet != AstrologyPlanet.rahu ||
+        MediaQuery.disableAnimationsOf(context)) {
+      callback(event);
+      return;
+    }
+    if (_openingRahu) return;
+    _openingRahu = true;
+    final route = ModalRoute.of(context);
+    final scope = HomeTransitOrbitScope.of(context);
+    try {
+      await scope.ensureRahuReady();
+      if (!mounted ||
+          (route != null && !route.isCurrent) ||
+          !scope.sections.any((section) => section.id == event.id)) {
+        return;
+      }
+      widget.onViewDetail?.call(event);
+    } catch (error, stack) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'Home Rahu detail',
+          context: ErrorDescription('preparing the curved Rahu flight'),
+        ),
+      );
+      if (mounted && (route == null || route.isCurrent)) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)!.somethingWentWrong,
+              key: HomeKey.transitRahuPreparationError,
+            ),
+          ),
+        );
+      }
+    } finally {
+      _openingRahu = false;
+    }
+  }
 
   /// Scrolling within this distance of the page top still counts as the top,
   /// so a page that settled a fraction of a pixel away does not lock the
@@ -103,8 +154,8 @@ class HomeTransitOrbit extends StatelessWidget {
               sections: sections,
               position: scope.position.value,
               onFocus: scope.focus,
-              onViewDetail: onViewDetail,
-              onAsk: onAsk,
+              onViewDetail: widget.onViewDetail == null ? null : _viewDetail,
+              onAsk: widget.onAsk,
             ),
           );
         },

@@ -24,6 +24,8 @@ mixin _$LifeMapChartResponse {
 @pragma('vm:prefer-inline')
 $LifeMapChartResponseCopyWith<LifeMapChartResponse> get copyWith => _$LifeMapChartResponseCopyWithImpl<LifeMapChartResponse>(this as LifeMapChartResponse, _$identity);
 
+  /// Serializes this LifeMapChartResponse to a JSON map.
+  Map<String, dynamic> toJson();
 
 
 @override
@@ -223,7 +225,7 @@ return $default(_that.chartResult);case _:
 }
 
 /// @nodoc
-@JsonSerializable(createToJson: false)
+@JsonSerializable()
 
 class _LifeMapChartResponse implements LifeMapChartResponse {
   const _LifeMapChartResponse({this.chartResult});
@@ -238,7 +240,10 @@ class _LifeMapChartResponse implements LifeMapChartResponse {
 @pragma('vm:prefer-inline')
 _$LifeMapChartResponseCopyWith<_LifeMapChartResponse> get copyWith => __$LifeMapChartResponseCopyWithImpl<_LifeMapChartResponse>(this, _$identity);
 
-
+@override
+Map<String, dynamic> toJson() {
+  return _$LifeMapChartResponseToJson(this, );
+}
 
 @override
 bool operator ==(Object other) {

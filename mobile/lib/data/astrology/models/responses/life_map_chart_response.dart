@@ -6,7 +6,7 @@ part 'life_map_chart_response.freezed.dart';
 part 'life_map_chart_response.g.dart';
 
 /// Response wrapper for the chart detail requested by the Life Map sheet.
-@Freezed(fromJson: true, toJson: false)
+@Freezed(fromJson: true, toJson: true)
 abstract class LifeMapChartResponse with _$LifeMapChartResponse {
   const factory LifeMapChartResponse({
     /// Null when the account has no persisted chart result yet.

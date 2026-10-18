@@ -1,8 +1,11 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/physics.dart';
 import 'package:flutter/widgets.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
+import 'package:lifelight/presentation/nav_home/widgets/transit_detail/transit_detail_rahu_art.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_layout.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_planet_art.dart';
 
@@ -17,6 +20,7 @@ class HomeTransitOrbitScope extends StatefulWidget {
     required this.sections,
     required this.child,
     this.initialIndex = 0,
+    this.loadRahuResources = RahuSphereResources.load,
     super.key,
   });
 
@@ -25,6 +29,10 @@ class HomeTransitOrbitScope extends StatefulWidget {
   /// Preferred section on arrival and refresh, until the reader turns the orbit.
   final int initialIndex;
   final Widget child;
+
+  @visibleForTesting
+  final Future<RahuSphereResources> Function(ImageConfiguration)
+  loadRahuResources;
 
   static HomeTransitOrbitScopeState of(BuildContext context) {
     final scope = context.findAncestorStateOfType<HomeTransitOrbitScopeState>();
@@ -58,6 +66,44 @@ class HomeTransitOrbitScopeState extends State<HomeTransitOrbitScope>
   double _dragTurn = 0;
   int? _precachedAround;
   bool _hasManualFocus = false;
+  Future<void>? _rahuPreparation;
+  RahuSphereResources? _rahuResources;
+  Object? _rahuPreparationError;
+  StackTrace? _rahuPreparationStack;
+
+  RahuSphereResources? get rahuResources => _rahuResources;
+
+  /// Prewarming records errors; an explicit tap surfaces them and can retry.
+  Future<void> _prepareRahu() => _rahuPreparation ??= () async {
+    try {
+      final resources = await widget.loadRahuResources(
+        createLocalImageConfiguration(context),
+      );
+      if (!mounted) {
+        resources.dispose();
+        return;
+      }
+      _rahuResources = resources;
+      _rahuPreparationError = null;
+      _rahuPreparationStack = null;
+    } catch (error, stack) {
+      _rahuPreparationError = error;
+      _rahuPreparationStack = stack;
+    }
+  }();
+
+  Future<void> ensureRahuReady() async {
+    if (_rahuPreparationError != null) {
+      _rahuPreparation = null;
+      _rahuPreparationError = null;
+      _rahuPreparationStack = null;
+    }
+    await _prepareRahu();
+    final error = _rahuPreparationError;
+    if (error != null) {
+      Error.throwWithStackTrace(error, _rahuPreparationStack!);
+    }
+  }
 
   /// Fractional section index the orbit is turned to.
   Animation<double> get position => _position;
@@ -121,8 +167,18 @@ class HomeTransitOrbitScopeState extends State<HomeTransitOrbitScope>
   /// Decodes the neighbouring planets ahead of time so one never pops in
   /// half-way through a turn.
   void _precacheNeighbours() {
+    if (!mounted) return;
     final index = focusedIndex;
-    if (_precachedAround == index || !mounted) return;
+    if (_rahuPreparation == null &&
+        widget.sections.indexed.any(
+          (entry) =>
+              (entry.$1 - _position.value).abs() <
+                  TransitOrbitLayout.visibleExtent &&
+              entry.$2.planet == AstrologyPlanet.rahu,
+        )) {
+      unawaited(_prepareRahu());
+    }
+    if (_precachedAround == index) return;
     _precachedAround = index;
     for (final neighbour in [index - 1, index + 1]) {
       if (neighbour < 0 || neighbour > _lastIndex) continue;
@@ -145,6 +201,8 @@ class HomeTransitOrbitScopeState extends State<HomeTransitOrbitScope>
   @override
   void didUpdateWidget(HomeTransitOrbitScope oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _precachedAround = null;
+    _precacheNeighbours();
     if (!_hasManualFocus && widget.sections.isNotEmpty) {
       _position.value = widget.initialIndex.clamp(0, _lastIndex).toDouble();
       return;
@@ -177,6 +235,7 @@ class HomeTransitOrbitScopeState extends State<HomeTransitOrbitScope>
   @override
   void dispose() {
     _position.dispose();
+    _rahuResources?.dispose();
     super.dispose();
   }
 

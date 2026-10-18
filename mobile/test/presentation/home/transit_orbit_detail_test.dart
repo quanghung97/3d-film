@@ -16,6 +16,7 @@ import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/transit_orbit_detail_screen.dart';
+import 'package:lifelight/presentation/nav_home/widgets/transit_detail/transit_detail_rahu_art.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_scope.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_hero.dart';
@@ -1088,6 +1089,9 @@ void nodeDetailMotionTests() {
           sourceAsset,
           'assets/images/transit_orbit/planet_${planet.name}.webp',
         );
+        if (planet == AstrologyPlanet.rahu) {
+          await _captureRahuMotion(tester, 'orbit-source');
+        }
         await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(event.id)));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 200));
@@ -1095,10 +1099,8 @@ void nodeDetailMotionTests() {
           planet.name,
         );
         if (planet == AstrologyPlanet.rahu) {
-          expect(find.byKey(transformKey), findsOneWidget);
-          final midway = tester.widget<Transform>(find.byKey(transformKey));
-          expect(midway.transform.entry(0, 0), greaterThan(-1));
-          expect(midway.transform.entry(0, 0), lessThan(1));
+          expect(find.byKey(HomeKey.transitRahuSphere), findsOneWidget);
+          await _captureRahuMotion(tester, 'push-200ms');
         } else {
           expect(find.byKey(transformKey), findsNothing);
           expect(
@@ -1111,6 +1113,7 @@ void nodeDetailMotionTests() {
           final settled = tester.widget<Transform>(find.byKey(transformKey));
           expect(settled.transform.entry(0, 0), closeTo(-1, 0.001));
           expect(settled.transform.entry(1, 1), closeTo(1, 0.001));
+          await _captureRahuMotion(tester, 'detail-settled');
         }
         expect(
           _assetName(tester, HomeKey.transitOrbitDetailPlanet(planet.name)),
@@ -1126,7 +1129,8 @@ void nodeDetailMotionTests() {
         if (planet == AstrologyPlanet.rahu) {
           expect(rect.left, closeTo(134 * scale, 0.1));
           expect(rect.top, closeTo(topInset - 168 * scale, 0.1));
-          expect(rect.size, Size(330 * scale, 330 * scale));
+          expect(rect.size.width, closeTo(330 * scale, 0.1));
+          expect(rect.size.height, closeTo(330 * scale, 0.1));
         } else {
           expect(rect.left, closeTo(136.74 * scale, 0.1));
           expect(rect.top, closeTo(topInset - 161.44 * scale, 0.1));
@@ -1134,6 +1138,12 @@ void nodeDetailMotionTests() {
           expect(rect.size.height, closeTo(326.44 * scale, 0.1));
         }
         await tester.tap(find.byKey(HomeKey.transitOrbitDetailBack));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 160));
+        if (planet == AstrologyPlanet.rahu) {
+          expect(find.byKey(HomeKey.transitRahuSphere), findsOneWidget);
+          await _captureRahuMotion(tester, 'pop-160ms');
+        }
         await tester.pumpAndSettle();
         expect(
           _assetName(tester, HomeKey.transitOrbitPlanet(planet.name)),
@@ -1143,6 +1153,50 @@ void nodeDetailMotionTests() {
       },
     );
   }
+
+  testWidgets(
+    'rahu curved flight follows and cancels a short reverse gesture',
+    (tester) async {
+      final event = TransitEvent(
+        id: 'rahu-gesture',
+        planet: AstrologyPlanet.rahu,
+        type: TransitEventType.signChange,
+        sign: ZodiacSign.leo,
+        nakshatra: 'Magha',
+        occursAt: DateTime(2026, 10, 17),
+        title: 'A controlled node transit',
+      );
+      await _pumpOrbit(tester, [event], initialIndex: 0);
+      await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(event.id)));
+      await tester.pumpAndSettle();
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byKey(HomeKey.transitOrbitDetailDate)),
+      );
+      for (var i = 0; i < 4; i++) {
+        await gesture.moveBy(const Offset(16, 0));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byKey(HomeKey.transitRahuSphere), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 400));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(find.byKey(HomeKey.transitOrbitDetail), findsOneWidget);
+      expect(find.byKey(HomeKey.transitRahuSphere), findsNothing);
+      final mirror = tester.widget<Transform>(
+        find.byKey(HomeKey.transitOrbitDetailPlanetTransform('rahu')),
+      );
+      expect(mirror.transform.entry(0, 0), -1);
+      await tester.timedDrag(
+        find.byKey(HomeKey.transitOrbitDetailDate),
+        const Offset(240, 0),
+        const Duration(milliseconds: 600),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(HomeKey.transitOrbitDetail), findsNothing);
+      expect(find.byKey(HomeKey.transitOrbitPlanet('rahu')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('reduced motion keeps the mirrored dragon stable in flight', (
     tester,
@@ -1168,9 +1222,37 @@ void nodeDetailMotionTests() {
     );
     expect(transform.transform.entry(0, 0), closeTo(-1, 0.001));
     expect(transform.transform.entry(1, 1), closeTo(1, 0.001));
+    expect(transform.transform.entry(3, 0), closeTo(0, 0.000001));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
+}
+
+const _rahuMotionEvidence = ValueKey<String>('test.rahuMotionEvidence');
+
+Future<void> _captureRahuMotion(WidgetTester tester, String state) async {
+  if (!const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) return;
+  await tester.runAsync(
+    () => precacheImage(
+      Assets.images.transitOrbit.planetRahu.provider(),
+      tester.element(find.byKey(_rahuMotionEvidence)),
+    ),
+  );
+  await tester.pump();
+  const revision = String.fromEnvironment(
+    'UI_EVIDENCE_REVISION',
+    defaultValue: 'after',
+  );
+  await tester.runAsync(
+    () => captureUiEvidence(
+      tester,
+      _rahuMotionEvidence,
+      screen: 'rahu-transit-detail',
+      state: '$revision-$state',
+      locale: 'en',
+      theme: 'vedic',
+    ),
+  );
 }
 
 void _expectBetween(Offset mid, Offset from, Offset to) {
@@ -1254,17 +1336,27 @@ Future<void> _pumpOrbit(
   required int initialIndex,
 }) async {
   _phone(tester);
+  final resources =
+      sections.any((event) => event.planet == AstrologyPlanet.rahu)
+      ? await tester.runAsync(
+          () => RahuSphereResources.load(const ImageConfiguration()),
+        )
+      : null;
   await tester.pumpWidget(
-    _app(
-      home: Scaffold(
-        body: HomeTransitOrbitScope(
-          sections: sections,
-          initialIndex: initialIndex,
-          child: Builder(
-            builder: (context) => HomeTransitOrbit(
-              onViewDetail: (event) => Navigator.of(
-                context,
-              ).push(TransitOrbitDetailScreen.route(event)),
+    RepaintBoundary(
+      key: _rahuMotionEvidence,
+      child: _app(
+        home: Scaffold(
+          body: HomeTransitOrbitScope(
+            sections: sections,
+            initialIndex: initialIndex,
+            loadRahuResources: (_) async => resources!,
+            child: Builder(
+              builder: (context) => HomeTransitOrbit(
+                onViewDetail: (event) => Navigator.of(
+                  context,
+                ).push(TransitOrbitDetailScreen.route(event)),
+              ),
             ),
           ),
         ),

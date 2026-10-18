@@ -1,8 +1,7 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:lifelight/presentation/nav_home/widgets/transit_detail/transit_detail_rahu_art.dart';
+import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_scope.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
@@ -50,7 +49,7 @@ class TransitDetailPlanet extends StatelessWidget {
           transitionOnUserGestures: true,
           flightShuttleBuilder: isRahu ? _rahuFlight : null,
           child: isRahu
-              ? _rahuArt(progress: 1)
+              ? const TransitDetailRahuArt(progress: 1)
               : art.image.image(
                   key: HomeKey.transitOrbitDetailPlanet(event.planet.name),
                   fit: BoxFit.fill,
@@ -68,25 +67,18 @@ class TransitDetailPlanet extends StatelessWidget {
     BuildContext to,
   ) {
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final source = direction == HeroFlightDirection.push ? from : to;
+    final resources = source
+        .findAncestorStateOfType<HomeTransitOrbitScopeState>()
+        ?.rahuResources;
     return AnimatedBuilder(
       animation: animation,
-      builder: (_, _) => _rahuArt(
+      builder: (_, _) => TransitDetailRahuArt(
+        resources: resources,
         progress: reducedMotion
             ? 1
             : Curves.easeInOutCubic.transform(animation.value),
       ),
     );
   }
-
-  Widget _rahuArt({required double progress}) => Transform(
-    key: HomeKey.transitOrbitDetailPlanetTransform(event.planet.name),
-    alignment: Alignment.center,
-    transform: Matrix4.identity()..rotateY(math.pi * progress),
-    child: RepaintBoundary(
-      child: Assets.images.transitOrbit.planetRahu.image(
-        key: HomeKey.transitOrbitDetailPlanet(event.planet.name),
-        fit: BoxFit.contain,
-      ),
-    ),
-  );
 }

@@ -19,6 +19,18 @@ final class FakeLifeMapChartRepository implements ILifeMapChartRepository {
   );
 
   PartnerChartResult? chart;
+  ({PartnerChartResult? chart})? cachedChart;
+  List<ChartLifePeriod>? cachedMinorPeriods;
+
+  @override
+  Future<({PartnerChartResult? chart})?> readCachedChart() async => cachedChart;
+
+  @override
+  Future<List<ChartLifePeriod>?> readCachedMinorPeriods({
+    required ChartLifePeriod parent,
+    required AstrologyMode mode,
+  }) async => cachedMinorPeriods;
+
   Object? failure;
   int loadCallCount = 0;
 

@@ -99,6 +99,8 @@ class _ChartScreenState extends State<ChartScreen>
           child: AppBlurUnlockViewport(
             child: BlocBuilder<AuthBloc, AuthState>(
               buildWhen: (previous, current) =>
+                  previous.user?.id != current.user?.id ||
+                  previous.user?.language != current.user?.language ||
                   previous.user?.accessMode != current.user?.accessMode ||
                   previous.user?.astrologyMode != current.user?.astrologyMode ||
                   previous.user?.birthDate != current.user?.birthDate ||
@@ -123,6 +125,8 @@ class _ChartScreenState extends State<ChartScreen>
                           padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 24),
                           child: ChartLifeCyclesSection(
                             key: ValueKey((
+                              state.user?.id,
+                              state.user?.language,
                               state.user?.astrologyMode,
                               state.user?.birthDate,
                               state.user?.birthCity,

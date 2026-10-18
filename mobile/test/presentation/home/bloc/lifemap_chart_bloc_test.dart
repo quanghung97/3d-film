@@ -13,6 +13,253 @@ import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 
 void main() {
+  group('cache-first life cycles', () {
+    test(
+      'hydrates before the network and emits nothing for equal data',
+      () async {
+        final remote = Completer<void>();
+        final cached = _cyclesChart();
+        final repository = FakeLifeMapChartRepository(chart: _cyclesChart())
+          ..cachedChart = (chart: cached)
+          ..pendingLoad = remote.future;
+        final bloc = LifeMapChartBloc(repository);
+        final states = <LifeMapChartState>[];
+        final subscription = bloc.stream.listen(states.add);
+        addTearDown(subscription.cancel);
+        addTearDown(bloc.close);
+
+        bloc.add(const LifeMapChartEvent.started());
+        await _settle();
+        expect(bloc.state.status, AppBlocStatus.success);
+        expect(bloc.state.chart, same(cached));
+        final hydratedCount = states.length;
+        remote.complete();
+        await _settle();
+        expect(states.length, hydratedCount);
+        expect(bloc.state.chart, same(cached));
+      },
+    );
+
+    test('a changed meaning replaces cached content exactly once', () async {
+      final remote = Completer<void>();
+      final cached = _cyclesChart();
+      final repository =
+          FakeLifeMapChartRepository(
+              chart: _cyclesChart(meaning: 'Updated meaning'),
+            )
+            ..cachedChart = (chart: cached)
+            ..pendingLoad = remote.future;
+      final bloc = LifeMapChartBloc(repository);
+      final states = <LifeMapChartState>[];
+      final subscription = bloc.stream.listen(states.add);
+      addTearDown(subscription.cancel);
+      addTearDown(bloc.close);
+
+      bloc.add(const LifeMapChartEvent.started());
+      await _settle();
+      expect(bloc.state.chart, same(cached));
+      final hydratedCount = states.length;
+      remote.complete();
+      await _settle();
+      expect(states.length, hydratedCount + 1);
+      expect(
+        bloc.state.chart!.lifePeriods.single.meaning?['en'],
+        'Updated meaning',
+      );
+    });
+
+    test(
+      'cached success survives a failed background refresh silently',
+      () async {
+        final remote = Completer<void>();
+        final cached = _cyclesChart();
+        final repository = FakeLifeMapChartRepository()
+          ..cachedChart = (chart: cached)
+          ..pendingLoad = remote.future
+          ..failure = const AppFailure(AppFailureReason.network);
+        final bloc = LifeMapChartBloc(repository);
+        final states = <LifeMapChartState>[];
+        final subscription = bloc.stream.listen(states.add);
+        addTearDown(subscription.cancel);
+        addTearDown(bloc.close);
+
+        bloc.add(const LifeMapChartEvent.started());
+        await _settle();
+        expect(bloc.state.chart, same(cached));
+        final hydratedCount = states.length;
+        remote.complete();
+        await _settle();
+        expect(states.length, hydratedCount);
+        expect(bloc.state.status, AppBlocStatus.success);
+      },
+    );
+
+    test(
+      'hydrates tier three without loading or repeating equal content',
+      () async {
+        final remote = Completer<void>();
+        final parent = sampleLifePeriods().first.children.first;
+        final cached = sampleLifePeriods();
+        final repository = FakeLifeMapChartRepository()
+          ..cachedMinorPeriods = cached
+          ..minorPeriods = sampleLifePeriods()
+          ..pendingMinorLoad = remote.future;
+        final bloc = LifeMapChartBloc(repository);
+        final states = <LifeMapChartState>[];
+        final subscription = bloc.stream.listen(states.add);
+        addTearDown(subscription.cancel);
+        addTearDown(bloc.close);
+        final key = minorPeriodsKey(parent, AstrologyMode.vedic);
+
+        bloc.add(
+          LifeMapChartEvent.minorPeriodsRequested(
+            parent: parent,
+            mode: AstrologyMode.vedic,
+          ),
+        );
+        await _settle();
+        expect(bloc.state.minorPeriods[key], same(cached));
+        expect(bloc.state.minorStatuses[key], AppBlocStatus.success);
+        expect(
+          states.any(
+            (state) => state.minorStatuses[key] == AppBlocStatus.loading,
+          ),
+          isFalse,
+        );
+        final hydratedCount = states.length;
+        remote.complete();
+        await _settle();
+        expect(states.length, hydratedCount);
+      },
+    );
+
+    for (final fails in [false, true]) {
+      test(
+        'tier-three refresh ${fails ? 'failure retains cache' : 'change replaces once'}',
+        () async {
+          final pending = Completer<void>();
+          final parent = sampleLifePeriods().first.children.first;
+          final cached = sampleLifePeriods();
+          final repository = FakeLifeMapChartRepository()
+            ..cachedMinorPeriods = cached
+            ..minorPeriods = const []
+            ..pendingMinorLoad = pending.future
+            ..minorFailure = fails
+                ? const AppFailure(AppFailureReason.network)
+                : null;
+          final bloc = LifeMapChartBloc(repository);
+          final states = <LifeMapChartState>[];
+          final subscription = bloc.stream.listen(states.add);
+          addTearDown(subscription.cancel);
+          addTearDown(bloc.close);
+          bloc.add(
+            LifeMapChartEvent.minorPeriodsRequested(
+              parent: parent,
+              mode: AstrologyMode.vedic,
+            ),
+          );
+          await _settle();
+          final hydratedCount = states.length;
+          pending.complete();
+          await _settle();
+          final key = minorPeriodsKey(parent, AstrologyMode.vedic);
+          expect(states.length, hydratedCount + (fails ? 0 : 1));
+          expect(bloc.state.minorStatuses[key], AppBlocStatus.success);
+          expect(bloc.state.minorPeriods[key], fails ? cached : isEmpty);
+        },
+      );
+    }
+
+    test(
+      'equal chart refresh does not strand a pending third-tier load',
+      () async {
+        final parent = sampleLifePeriods().first.children.first;
+        final pending = Completer<void>();
+        final repository = FakeLifeMapChartRepository(chart: _cyclesChart())
+          ..minorPeriods = sampleLifePeriods()
+          ..pendingMinorLoad = pending.future;
+        final bloc = LifeMapChartBloc(repository);
+        addTearDown(bloc.close);
+        bloc.add(const LifeMapChartEvent.started());
+        await _settle();
+        bloc.add(
+          LifeMapChartEvent.minorPeriodsRequested(
+            parent: parent,
+            mode: AstrologyMode.vedic,
+          ),
+        );
+        await _settle();
+        bloc.add(const LifeMapChartEvent.refreshed());
+        await _settle();
+        pending.complete();
+        await _settle();
+        final key = minorPeriodsKey(parent, AstrologyMode.vedic);
+        expect(bloc.state.minorStatuses[key], AppBlocStatus.success);
+        expect(bloc.state.minorPeriods[key], isNotEmpty);
+      },
+    );
+
+    test(
+      'changed chart retains a valid cached parent pending revalidation',
+      () async {
+        final parent = sampleLifePeriods().first.children.first;
+        final pending = Completer<void>();
+        final cachedMinor = sampleLifePeriods();
+        final repository = FakeLifeMapChartRepository(chart: _cyclesChart())
+          ..cachedMinorPeriods = cachedMinor
+          ..pendingMinorLoad = pending.future;
+        final bloc = LifeMapChartBloc(repository);
+        addTearDown(bloc.close);
+        bloc.add(const LifeMapChartEvent.started());
+        await _settle();
+        bloc.add(
+          LifeMapChartEvent.minorPeriodsRequested(
+            parent: parent,
+            mode: AstrologyMode.vedic,
+          ),
+        );
+        await _settle();
+        repository.chart = _cyclesChart(meaning: 'Changed chart');
+        bloc.add(const LifeMapChartEvent.refreshed());
+        await _settle();
+        pending.complete();
+        await _settle();
+        final key = minorPeriodsKey(parent, AstrologyMode.vedic);
+        expect(bloc.state.minorPeriods[key], isEmpty);
+        expect(bloc.state.minorStatuses[key], AppBlocStatus.success);
+      },
+    );
+
+    test(
+      'equal chart refresh retains tier three and has no state emission',
+      () async {
+        final parent = sampleLifePeriods().first.children.first;
+        final repository = FakeLifeMapChartRepository(chart: _cyclesChart())
+          ..minorPeriods = sampleLifePeriods();
+        final bloc = LifeMapChartBloc(repository);
+        addTearDown(bloc.close);
+        bloc.add(const LifeMapChartEvent.started());
+        await _settle();
+        bloc.add(
+          LifeMapChartEvent.minorPeriodsRequested(
+            parent: parent,
+            mode: AstrologyMode.vedic,
+          ),
+        );
+        await _settle();
+        final original = bloc.state;
+        final states = <LifeMapChartState>[];
+        final subscription = bloc.stream.listen(states.add);
+        addTearDown(subscription.cancel);
+        repository.chart = _cyclesChart();
+        bloc.add(const LifeMapChartEvent.refreshed());
+        await _settle();
+        expect(states, isEmpty);
+        expect(bloc.state, same(original));
+      },
+    );
+  });
+
   test(
     'minor periods send parent and mode once and reuse cached results',
     () async {
@@ -190,6 +437,19 @@ Future<void> _settle() async {
   await Future<void>.delayed(Duration.zero);
 }
 
+VedicPartnerChartResult _cyclesChart({String meaning = 'Original meaning'}) =>
+    VedicPartnerChartResult(
+      lifePeriods: [
+        ChartLifePeriod(
+          planet: sampleLifePeriods().first.planet,
+          start: DateTime.utc(2000),
+          end: DateTime.utc(2020),
+          meaning: {'en': meaning, 'vi': 'Ý nghĩa'},
+          children: sampleLifePeriods().first.children,
+        ),
+      ],
+    );
+
 VedicPartnerChartResult _chart() => const VedicPartnerChartResult(
   houses: [VedicPartnerChartHouse(meaning: 'Self')],
 );
@@ -200,6 +460,15 @@ final class _FakeLifeMapChartRepository implements ILifeMapChartRepository {
   final PartnerChartResult? response;
   Object? failure;
   int loadCallCount = 0;
+
+  @override
+  Future<({PartnerChartResult? chart})?> readCachedChart() async => null;
+
+  @override
+  Future<List<ChartLifePeriod>?> readCachedMinorPeriods({
+    required ChartLifePeriod parent,
+    required AstrologyMode mode,
+  }) async => null;
 
   @override
   Future<List<ChartLifePeriod>> loadMinorPeriods({

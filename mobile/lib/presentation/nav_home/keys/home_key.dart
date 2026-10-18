@@ -221,6 +221,12 @@ abstract final class HomeKey {
   static ValueKey<String> transitOrbitDetailPlanet(String planet) =>
       ValueKey<String>('home.transitOrbitDetailPlanet.$planet');
 
+  /// The curved Rahu flight renderer, absent at raw-image endpoints.
+  static const transitRahuSphere = ValueKey<String>('home.transitRahuSphere');
+  static const transitRahuPreparationError = ValueKey<String>(
+    'home.transitRahuPreparationError',
+  );
+
   static ValueKey<String> transitOrbitDetailPlanetTransform(String planet) =>
       ValueKey<String>('home.transitOrbitDetailPlanetTransform.$planet');
 

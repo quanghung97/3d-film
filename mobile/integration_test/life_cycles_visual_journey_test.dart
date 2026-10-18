@@ -1,4 +1,20 @@
 import 'dart:async';
+import 'dart:io';
+
+import 'package:isar_community/isar.dart';
+import 'package:lifelight/core/storage/conversation_cache_cipher.dart';
+import 'package:lifelight/data/astrology/apis/life_map_chart_api.dart';
+import 'package:lifelight/data/astrology/datasources/life_map_chart_isar_data_source.dart';
+import 'package:lifelight/data/astrology/models/local/life_map_chart_cache_record.dart';
+import 'package:lifelight/data/astrology/models/requests/pratyantardasha_request.dart';
+import 'package:lifelight/data/astrology/models/responses/life_map_chart_response.dart';
+import 'package:lifelight/data/astrology/models/responses/pratyantardasha_response.dart';
+import 'package:lifelight/data/astrology/repositories/life_map_chart_repository_impl.dart';
+import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
+import 'package:lifelight/data/core/api_response.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import '../test/data/astrology/life_map_chart_cache_fixtures.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,8 +32,116 @@ import '../test/visual/life_cycles_capture_app.dart';
 import '../test/support/chart_life_period_fixtures.dart';
 import '../test/support/fake_lifemap_chart_repository.dart';
 
+class _CachedCyclesApi implements LifeMapChartApi {
+  Completer<void>? chartGate;
+  Completer<void>? minorGate;
+
+  @override
+  Future<ApiResponse<LifeMapChartResponse>> getChart() async {
+    await chartGate?.future;
+    return ApiResponse(
+      success: true,
+      message: 'fixture',
+      data: LifeMapChartResponse.fromJson(chartCacheFixture('western')),
+    );
+  }
+
+  @override
+  Future<ApiResponse<PratyantardashaResponse>> getMinorPeriods(
+    PratyantardashaRequest request,
+  ) async {
+    await minorGate?.future;
+    return ApiResponse(
+      success: true,
+      message: 'fixture',
+      data: PratyantardashaResponse.fromJson(minorCacheFixture()),
+    );
+  }
+}
+
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('Isar cycles reopen before equal server refresh at every tier', (
+    tester,
+  ) async {
+    final directory = await Directory.systemTemp.createTemp(
+      'cycle-cache-journey-',
+    );
+    final store = ChartCacheSecureStore();
+    final session = LocalAuthSessionStore(store);
+    await session.save(
+      accessToken: 'fixture-access',
+      refreshToken: 'fixture-refresh',
+      user: UserEntity.empty().copyWith(
+        id: 'visual-chart-fixture',
+        mode: AstrologyMode.western,
+        language: 'vi',
+      ),
+    );
+    final api = _CachedCyclesApi();
+    var isar = await Isar.open(
+      [LifeMapChartCacheRecordSchema],
+      directory: directory.path,
+      name: 'cycle-cache-journey',
+      inspector: false,
+    );
+    LifeMapChartRepositoryImpl repositoryFor(Isar database) =>
+        LifeMapChartRepositoryImpl(
+          api,
+          cache: LifeMapChartIsarDataSource(
+            database,
+            cipher: ConversationCacheCipher(
+              store,
+              keyPrefix: LifeMapChartIsarDataSource.keyPrefix,
+            ),
+          ),
+          sessionStore: session,
+        );
+    final initial = repositoryFor(isar);
+    final chart = (await initial.loadChart())!;
+    await initial.loadMinorPeriods(
+      parent: chart.lifePeriods.single.children.single,
+      mode: AstrologyMode.western,
+    );
+    await isar.close();
+    isar = await Isar.open(
+      [LifeMapChartCacheRecordSchema],
+      directory: directory.path,
+      name: 'cycle-cache-journey',
+      inspector: false,
+    );
+    addTearDown(() async {
+      await isar.close(deleteFromDisk: true);
+      await directory.delete(recursive: true);
+    });
+    api
+      ..chartGate = Completer<void>()
+      ..minorGate = Completer<void>();
+    await tester.pumpWidget(
+      LifeCyclesCaptureApp(repository: repositoryFor(isar)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(ChartKey.cycleSummary), findsOneWidget);
+    expect(find.byKey(ChartKey.cyclesLoading), findsNothing);
+    await tester.tap(find.byKey(ChartKey.cycleTab('praty')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(ChartKey.cyclesLoading), findsNothing);
+    final selected = tester
+        .widget<Text>(find.byKey(ChartKey.cycleSummaryDates))
+        .data;
+    api.chartGate!.complete();
+    api.minorGate!.complete();
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(find.byKey(ChartKey.cycleSummaryDates)).data,
+      selected,
+    );
+    expect(find.byKey(ChartKey.cyclesLoading), findsNothing);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
 
   testWidgets('browse cycles with swipe tap arrows and minor retry', (
     tester,
