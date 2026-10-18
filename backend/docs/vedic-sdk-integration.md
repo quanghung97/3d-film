@@ -313,6 +313,15 @@ using a cached `customerId` for a streaming call, verify it still exists
 (`VedicRestClient.customerExists`, §4.2) and recreate it if it's gone — a
 fail-closed "heal a stale cached id" pattern, not a fire-and-forget cache.
 
+The current `CustomerChartResolverService.getOrHeal` used by personalized calendar and
+Muhurta reads the owned `BirthData` row with only `ownerUserId`, `customerId`, and
+`chartId` (plus the ORM primary key). It avoids loading the large `chartResult`
+JSONB snapshot. A valid cached customer still goes through `customerExists` and
+reuses the chart without a local write. If the customer is missing, the resolver
+updates the same managed row and flushes; retaining `ownerUserId` lets the global
+`NotificationPlanningSubscriber` invalidate planning and clear leases. The
+snapshot and external API contract are unchanged.
+
 ---
 
 ## 6. Error handling

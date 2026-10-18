@@ -10,6 +10,8 @@ import {
   assertExactlyOneOwner,
 } from '@/modules/identity/services/customer-chart-resolver.service';
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
+import { NotificationPlanningSubscriber } from '@/modules/notifications/subscribers/notification-planning.subscriber';
+import { User } from '@/modules/users/entities/user.entity';
 import {
   VedicRestClient,
   VedicRestError,
@@ -75,9 +77,16 @@ describe('CustomerChartResolverService', () => {
       const result = await service.getOrHeal('u1');
 
       expect(result).toEqual({ customerId: 'cust-1', chartId: 'chart-1' });
+      expect(findOne).toHaveBeenCalledTimes(1);
+      expect(findOne).toHaveBeenCalledWith(
+        BirthData,
+        { ownerUserId: 'u1' },
+        { fields: ['ownerUserId', 'customerId', 'chartId'] },
+      );
       expect(customerExists).toHaveBeenCalledWith('cust-1');
       expect(findOrCreateCustomer).not.toHaveBeenCalled();
       expect(createChart).not.toHaveBeenCalled();
+      expect(flush).not.toHaveBeenCalled();
     });
 
     it('cache-heal: customerExists false recreates the customer via VedicRestClient.findOrCreateCustomer and caches the new id', async () => {
@@ -93,11 +102,73 @@ describe('CustomerChartResolverService', () => {
 
       const result = await service.getOrHeal('u1');
 
+      expect(findOne).toHaveBeenCalledTimes(1);
+      expect(findOne).toHaveBeenCalledWith(
+        BirthData,
+        { ownerUserId: 'u1' },
+        { fields: ['ownerUserId', 'customerId', 'chartId'] },
+      );
       expect(customerExists).toHaveBeenCalledWith('stale-cust');
-      expect(findOrCreateCustomer).toHaveBeenCalled();
+      expect(findOrCreateCustomer).toHaveBeenCalledWith({ name: 'u1' });
+      expect(createChart).not.toHaveBeenCalled();
       expect(birthData.customerId).toBe('cust-new');
-      expect(flush).toHaveBeenCalled();
+      expect(flush).toHaveBeenCalledTimes(1);
       expect(result).toEqual({ customerId: 'cust-new', chartId: 'chart-1' });
+    });
+
+    it('invalidates notification planning for the owner when healing a projected BirthData row', async () => {
+      const stored = {
+        id: 'birth-1',
+        ownerUserId: 'u1',
+        customerId: 'stale-cust',
+        chartId: 'chart-1',
+        chartResult: { largeSnapshot: true },
+      };
+      let birthData;
+      let originalEntity;
+      findOne.mockImplementation(async (_entity, _where, options) => {
+        const fields = ['id', ...(options?.fields ?? Object.keys(stored))];
+        birthData = Object.assign(
+          Object.create(BirthData.prototype),
+          Object.fromEntries(fields.map((field) => [field, stored[field]])),
+        );
+        originalEntity = { ...birthData };
+        return birthData;
+      });
+      const nativeUpdate = jest.fn().mockResolvedValue(1);
+      const subscriber = new NotificationPlanningSubscriber();
+      flush.mockImplementation(async () => {
+        await subscriber.afterUpdate({
+          entity: birthData,
+          changeSet: {
+            payload: { customerId: birthData.customerId },
+            originalEntity,
+          },
+          em: { nativeUpdate },
+        });
+      });
+      customerExists.mockResolvedValue(false);
+      findOrCreateCustomer.mockResolvedValue('cust-new');
+
+      await expect(service.getOrHeal('u1')).resolves.toEqual({
+        customerId: 'cust-new',
+        chartId: 'chart-1',
+      });
+
+      expect(birthData).not.toHaveProperty('chartResult');
+      expect(nativeUpdate).toHaveBeenCalledTimes(1);
+      expect(nativeUpdate).toHaveBeenCalledWith(
+        User,
+        { id: { $in: ['u1'] } },
+        expect.objectContaining({
+          notificationNextPlanAt: expect.any(Date),
+          notificationPlanVersion: expect.anything(),
+          notificationPlanLeaseToken: null,
+          notificationPlanLeaseUntil: null,
+          notificationPlanStartedAt: null,
+        }),
+        { filters: false },
+      );
     });
 
     it('throws NotFoundException when no BirthData row exists for the user', async () => {

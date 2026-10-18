@@ -110,9 +110,11 @@ export class CustomerChartResolverService {
    * as-is once the customer resolves.
    */
   async getOrHeal(userId: string): Promise<CustomerChartRef> {
-    const birthData = await this.em.findOne(BirthData, {
-      ownerUserId: userId,
-    });
+    const birthData = await this.em.findOne(
+      BirthData,
+      { ownerUserId: userId },
+      { fields: ['ownerUserId', 'customerId', 'chartId'] },
+    );
     if (!birthData || !birthData.customerId || !birthData.chartId) {
       throw new NotFoundException(
         `No bootstrapped chart found for user ${userId}`,
