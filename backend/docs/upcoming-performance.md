@@ -126,3 +126,50 @@ Quy ước đã áp dụng: `backend-testing-conventions`, `backend-database-acc
 `backend-config-conventions`, cùng workflow API contract và verification. Test
 harness bám theo `test/modules/home/controllers/home-language-http.spec.ts`;
 không thêm module hoặc thay đổi API production.
+
+
+## Đo server gRPC được cấu hình trong `.env`
+
+Harness riêng cho server đang deploy:
+
+```sh
+node scripts/upcoming-performance-remote.mjs \
+  --fixtures /absolute/path/fixtures.private.json \
+  --output /absolute/path/new-result-directory
+```
+
+Fixture là mảng JSON gồm `customerId`, `chartId`, `mode` (`vedic`/`western`),
+`currentTimezone` và `language` (`en`/`vi`) của chart đã tồn tại và thuộc API key.
+Giữ file fixture riêng tư, quyền `0600`; không đưa ID hoặc thông tin sinh vào
+báo cáo. Script không tạo user/chart hoặc chạy SQL. Dùng ít nhất 111 chart khác
+nhau để không lặp chart giữa smoke và hai mức tải mặc định.
+
+Script đọc target/TLS, API key và timeout từ `backend/.env`, dùng SDK `0.2.5`
+qua một channel chung như Lifelight. Sau khi channel sẵn sàng và một smoke thành
+công, script phát một burst 10, rồi một burst 100 nếu burst 10 thành công hết.
+Mỗi request chỉ gọi `UpcomingTransits` một lần, `horizonDays: 30`, không cursor
+hay retry. Có thể chọn riêng `--concurrency 10` hoặc `--concurrency 100`;
+script vẫn yêu cầu smoke thành công trước burst. Một lần chạy luôn dừng các mức
+còn lại khi có request thất bại, và không ghi đè thư mục kết quả đã có.
+
+Đồng hồ đo burst không gồm discovery, chuẩn bị fixture, kết nối hoặc smoke.
+Kết quả ghi `results.json` và `report.md`, gồm số chart/customer phân biệt,
+latency, status gRPC, số native RPC và callback còn chờ. `maxInFlight` phản ánh
+client; không chứng minh số request Core xử lý song song. Percentile bao gồm
+request timeout chỉ là thời gian client chờ đến deadline; xem riêng
+`successDurationMs` để biết latency của request trả thành công.
+
+Lần đo remote chỉ bao phủ SDK → network/TLS → gRPC Core; không gồm Home HTTP,
+JWT, onboarding hoặc mobile. Không quan sát được CPU, replica, phiên bản deploy,
+cache hay chính sách ghi DB của server. Client không cache kết quả và không
+thực hiện create/update; API hiện không có cờ buộc bypass cache phía server.
+Client cancellation cũng không xác nhận Core đã ngừng tính. Nếu chạy một mức
+tải riêng sau lượt lỗi, phải ghi rõ thời gian nghỉ và giới hạn quan sát drain;
+không tự động lặp tải lỗi.
+
+Lần đo ngày 16/10/2026 chạy 10 và 100 ở hai invocation riêng sau thời gian
+nghỉ được ghi lại; không gửi lại burst 10 bị timeout. Mỗi mức dùng chart khác
+nhau trong burst, nhưng chart có thể lặp giữa hai invocation.
+
+Báo cáo lần đo ngày 16/10/2026:
+[upcoming-performance-report-2026-10-16.md](upcoming-performance-report-2026-10-16.md).

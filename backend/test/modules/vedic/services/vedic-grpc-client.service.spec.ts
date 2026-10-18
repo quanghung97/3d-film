@@ -83,10 +83,13 @@ describe('VedicGrpcClient', () => {
 
     expect(caught).toBeInstanceOf(JyotishError);
     expect((caught as Error).message).toBe('transport failure');
-    expect(mockClient.chat).toHaveBeenCalledWith({
-      customerId: 'cust-1',
-      message: 'hi',
-    });
+    expect(mockClient.chat).toHaveBeenCalledWith(
+      {
+        customerId: 'cust-1',
+        message: 'hi',
+      },
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
   });
 
   it('rectifyBirthTime() lets the underlying JyotishError throw out of the for-await…of loop', async () => {
@@ -137,7 +140,10 @@ describe('VedicGrpcClient', () => {
       { kind: 'text_delta', event: { content: 'hello' } },
       { kind: 'done', event: { sessionId: 's2' } },
     ]);
-    expect(mockClient.deepDive).toHaveBeenCalledWith(req);
+    expect(mockClient.deepDive).toHaveBeenCalledWith(
+      req,
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
   });
 
   it('compatibilityNarrative() returns the client compatibilityNarrative result unchanged', async () => {
@@ -157,7 +163,10 @@ describe('VedicGrpcClient', () => {
       { kind: 'session_started', event: { sessionId: 's3' } },
       { kind: 'done', event: { sessionId: 's3' } },
     ]);
-    expect(mockClient.compatibilityNarrative).toHaveBeenCalledWith(req);
+    expect(mockClient.compatibilityNarrative).toHaveBeenCalledWith(
+      req,
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
   });
 
   it('personalizedCalendar() returns the client result unchanged', async () => {
@@ -187,7 +196,10 @@ describe('VedicGrpcClient', () => {
     const out = await service.personalizedCalendar(req);
 
     expect(out).toEqual(result);
-    expect(mockClient.personalizedCalendar).toHaveBeenCalledWith(req);
+    expect(mockClient.personalizedCalendar).toHaveBeenCalledWith(
+      req,
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
   });
 
   it('upcomingTransits() forwards the request and returns the client page unchanged', async () => {
@@ -210,7 +222,10 @@ describe('VedicGrpcClient', () => {
     const out = await service.upcomingTransits(req);
 
     expect(out).toEqual(page);
-    expect(mockClient.upcomingTransits).toHaveBeenCalledWith(req);
+    expect(mockClient.upcomingTransits).toHaveBeenCalledWith(
+      req,
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
   });
 
   it('muhurta() returns the client result unchanged', async () => {
@@ -235,7 +250,10 @@ describe('VedicGrpcClient', () => {
     const out = await service.muhurta(req);
 
     expect(out).toEqual(result);
-    expect(mockClient.muhurta).toHaveBeenCalledWith(req);
+    expect(mockClient.muhurta).toHaveBeenCalledWith(
+      req,
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
   });
 
   it('deepDive() lets the underlying JyotishError throw out of the for-await…of loop', async () => {

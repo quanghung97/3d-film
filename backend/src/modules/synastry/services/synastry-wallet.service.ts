@@ -145,7 +145,7 @@ export class SynastryWalletService implements SynastryEntitlementTransition {
       .getConnection()
       .execute<
         { id: string }[]
-      >('select id from subscription_lineages where current_owner_user_id = ? order by id limit 1', [userId]);
+      >('select id from subscription_lineages where current_owner_user_id = ? order by id limit 1', [userId], 'all', em.getTransactionContext());
     return rows[0]?.id;
   }
 
@@ -255,37 +255,42 @@ export class SynastryWalletService implements SynastryEntitlementTransition {
    * count and both proceed to spend it.
    */
   async spend(userId: string): Promise<SynastrySpendResult> {
-    return this.em.transactional(async (tx) => {
-      const lineageId = await this.resolveLineageId(tx, userId);
-      const balance = lineageId
-        ? await this.lockedBalance(tx, lineageId)
-        : undefined;
-      const wallet = await this.lockedWallet(tx, userId);
-      if (wallet.contentLocked) {
-        throw new AppException('AUTH-003', 401);
-      }
-      let paidTurn = false;
-      if (wallet.freeTurnsRemaining > 0) {
-        wallet.freeTurnsRemaining -= 1;
-      } else if (
-        balance &&
-        balance.paidTurnsGranted - balance.paidTurnsConsumed > 0
-      ) {
-        balance.paidTurnsConsumed += 1;
-        paidTurn = true;
-      } else {
-        throw new AppException('QUOTA-001', 402);
-      }
-      await tx.flush();
-      return { wallet, paidTurn };
-    });
+    return this.em.transactional((tx) => this.spendInTransaction(tx, userId));
+  }
+
+  /** Shares the reservation transaction; never holds a lock across Core calls. */
+  async spendInTransaction(
+    tx: EntityManager,
+    userId: string,
+  ): Promise<SynastrySpendResult> {
+    const lineageId = await this.resolveLineageId(tx, userId);
+    const balance = lineageId
+      ? await this.lockedBalance(tx, lineageId)
+      : undefined;
+    const wallet = await this.lockedWallet(tx, userId);
+    if (wallet.contentLocked) {
+      throw new AppException('AUTH-003', 401);
+    }
+    let paidTurn = false;
+    if (wallet.freeTurnsRemaining > 0) {
+      wallet.freeTurnsRemaining -= 1;
+    } else if (
+      balance &&
+      balance.paidTurnsGranted - balance.paidTurnsConsumed > 0
+    ) {
+      balance.paidTurnsConsumed += 1;
+      paidTurn = true;
+    } else {
+      throw new AppException('QUOTA-001', 402);
+    }
+    await tx.flush();
+    return { wallet, paidTurn };
   }
 
   /**
    * Credits one turn back to whichever bucket `paidTurn` indicates — the paid
    * entitlement balance (resolved fresh for the user's current lineage) or
-   * the free wallet. Shared by `refund` (SQS job, post-persist) and
-   * `refundSpend` (immediate pre-persist undo in `SynastryService.sendTurn`).
+   * the free wallet. Shared by committed-turn refunds and `refundSpend`.
    */
   private async creditBucket(
     tx: EntityManager,
@@ -308,22 +313,37 @@ export class SynastryWalletService implements SynastryEntitlementTransition {
    * refunded, so an SQS redelivery after a partial failure never double-adds.
    * Credits the bucket `turn.paidTurn` recorded at spend time (C2 — refunds
    * must not leak turns across the free/paid boundary) and marks the turn
-   * `failed`; caller commits the tx.
+   * `failed` in the same transaction.
    */
   async refund(turn: SynastryTurn): Promise<void> {
-    if (turn.status !== SynastryTurnStatus.PENDING) return;
     await this.em.transactional(async (tx) => {
-      await this.creditBucket(tx, turn.userId, turn.paidTurn);
-      turn.status = SynastryTurnStatus.FAILED;
-      turn.answeredAt = new Date();
-      await tx.flush();
+      const current = await tx.findOne(
+        SynastryTurn,
+        { id: turn.id },
+        { lockMode: LockMode.PESSIMISTIC_WRITE, refresh: true },
+      );
+      if (!current) return;
+      await this.refundInTransaction(tx, current);
+      turn.status = current.status;
+      turn.answeredAt = current.answeredAt;
     });
   }
 
+  /** Caller locks and fences the turn; refund and failure state commit together. */
+  async refundInTransaction(
+    tx: EntityManager,
+    turn: SynastryTurn,
+  ): Promise<void> {
+    if (turn.status !== SynastryTurnStatus.PENDING) return;
+    await this.creditBucket(tx, turn.userId, turn.paidTurn);
+    turn.status = SynastryTurnStatus.FAILED;
+    turn.answeredAt = new Date();
+    await tx.flush();
+  }
+
   /**
-   * Immediate undo of a `spend()` before any turn row exists yet (chart
-   * resolution / dispatch failure in `SynastryService.sendTurn`). Credits the
-   * same bucket `spend()` reported it drew from.
+   * Immediate undo of a standalone `spend()` before any turn row exists.
+   * Credits the same bucket `spend()` reported it drew from.
    */
   async refundSpend(userId: string, paidTurn: boolean): Promise<void> {
     await this.em.transactional(async (tx) => {

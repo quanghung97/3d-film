@@ -577,6 +577,22 @@ export const DATA_DISPOSITION_REGISTRY: readonly DataDispositionEntry[] = [
       'architecture §A.5 — expires naturally, deliberately not made targetable.',
   },
 
+  {
+    table: 'life_map_generation_leases',
+    disposition: DataDisposition.RETAIN,
+    locatedBy: {
+      kind: LocatedByKind.NOT_APPLICABLE,
+      detail:
+        'SHA-256 generation key, random owner UUID and lease_until only; no source identity columns',
+    },
+    phase: PurgePhase.NOT_PURGED,
+    notes:
+      'Coordination metadata only: no source user/chart columns or narrative payload. ' +
+      'The owner removes its lease on normal completion or failure; an expired ' +
+      'crash lease is atomically reclaimed on reuse of the same key. There is no ' +
+      'global expiry sweep: abandoned keys remain inert metadata until reused.',
+  },
+
   // ── RETAIN — quota subject/alias survive the account purge; swept independently ──
   {
     table: 'quota_subjects',

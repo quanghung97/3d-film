@@ -50,6 +50,7 @@ function makeEm(overrides: Record<string, jest.Mock> = {}) {
     persist: jest.fn(),
     flush: jest.fn().mockResolvedValue(undefined),
     remove: jest.fn(),
+    getTransactionContext: jest.fn(),
     // No lineage by default (a Free user owns none) — `resolveLineageId`
     // resolves this via raw SQL against `subscription_lineages`.
     getConnection: jest.fn(() => ({
@@ -262,7 +263,11 @@ describe('SynastryWalletService', () => {
         paidTurn: false,
       };
       em.findOne.mockImplementation((e: any) =>
-        e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
+        e === SynastryWallet
+          ? Promise.resolve(wallet)
+          : e === SynastryTurn
+            ? Promise.resolve(turn)
+            : Promise.resolve(null),
       );
       const svc = new SynastryWalletService(em, FREE_READER as any);
       await svc.refund(turn);
@@ -284,7 +289,9 @@ describe('SynastryWalletService', () => {
       em.findOne.mockImplementation((e: any) =>
         e === SynastryEntitlementBalance
           ? Promise.resolve(balance)
-          : Promise.resolve(null),
+          : e === SynastryTurn
+            ? Promise.resolve(turn)
+            : Promise.resolve(null),
       );
       const svc = new SynastryWalletService(em, PAID_READER as any);
       await svc.refund(turn);
@@ -300,7 +307,11 @@ describe('SynastryWalletService', () => {
         paidTurn: false,
       };
       em.findOne.mockImplementation((e: any) =>
-        e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
+        e === SynastryWallet
+          ? Promise.resolve(wallet)
+          : e === SynastryTurn
+            ? Promise.resolve(turn)
+            : Promise.resolve(null),
       );
       const svc = new SynastryWalletService(em, FREE_READER as any);
       await svc.refund(turn);

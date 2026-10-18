@@ -96,7 +96,22 @@ export class SynastryTurnDto {
   dashaTimeline?: DashaTimelineResultDto;
 
   static fromEntity(
-    t: SynastryTurn,
+    t: Pick<
+      SynastryTurn,
+      | 'id'
+      | 'profileId'
+      | 'relationshipIntent'
+      | 'astrologyMode'
+      | 'dashaWindowPreset'
+      | 'status'
+      | 'answeredAt'
+      | 'envelopeOpenedAt'
+      | 'createdAt'
+      | 'contentLocked'
+      | 'resultText'
+      | 'result'
+      | 'dashaTimeline'
+    >,
     opts?: { hideResultText?: boolean },
   ): SynastryTurnDto {
     const d = new SynastryTurnDto();

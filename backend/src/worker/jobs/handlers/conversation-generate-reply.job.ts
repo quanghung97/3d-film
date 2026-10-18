@@ -2,7 +2,7 @@ import { Injectable, Optional } from '@nestjs/common';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 
 import { SqsJob } from '@common/sqs/decorators';
-import { SqsJobHandler } from '@common/sqs/interfaces';
+import { SqsJobHandler, SqsJobExecutionContext } from '@common/sqs/interfaces';
 
 import {
   ConversationGenerationService,
@@ -35,13 +35,16 @@ export class ConversationGenerateReplyJob implements SqsJobHandler {
     private readonly logger?: PinoLogger,
   ) {}
 
-  async handle(payload: ConversationGenerateReplyCommand): Promise<void> {
+  async handle(
+    payload: ConversationGenerateReplyCommand,
+    context?: SqsJobExecutionContext,
+  ): Promise<void> {
     if (!payload?.assistantMessageId) {
       this.logger?.warn?.(
         'conversation-generate-reply: missing assistantMessageId',
       );
       return;
     }
-    await this.generation.generate(payload.assistantMessageId);
+    await this.generation.generate(payload.assistantMessageId, context?.signal);
   }
 }

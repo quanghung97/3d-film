@@ -1,5 +1,13 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
+import { spawn } from 'node:child_process';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import * as grpc from '@grpc/grpc-js';
+import * as protoLoader from '@grpc/proto-loader';
 import {
   runScenario,
   summarize,
@@ -14,6 +22,150 @@ const deferred = () => {
 };
 
 describe('upcoming performance client', () => {
+  it.each(['api', 'remote'])(
+    'runs the %s harness with SDK call options and a completed callback',
+    async (kind) => {
+      const backend = fileURLToPath(new URL('../../', import.meta.url));
+      const require = createRequire(import.meta.url);
+      const definition = protoLoader.loadSync(
+        require.resolve('public-vedic-sdk/proto/interpretation-chat.proto'),
+        {
+          keepCase: false,
+          longs: String,
+          enums: String,
+          defaults: true,
+          oneofs: true,
+        },
+      );
+      const service =
+        grpc.loadPackageDefinition(definition).core_vedic.interpretation.v1
+          .InterpretationChatService.service;
+      const directory = await mkdtemp(
+        path.join(tmpdir(), 'upcoming-sdk-options-'),
+      );
+      const server = new grpc.Server();
+      const deadlines = [];
+      server.addService(
+        { UpcomingTransits: service.UpcomingTransits },
+        {
+          UpcomingTransits(call, callback) {
+            deadlines.push(Number(call.getDeadline()));
+            callback(null, {
+              cards: [],
+              asOfUtc: new Date().toISOString(),
+              nextCursor: '',
+            });
+          },
+        },
+      );
+      try {
+        const port = await new Promise<number>((resolve, reject) =>
+          server.bindAsync(
+            '127.0.0.1:0',
+            grpc.ServerCredentials.createInsecure(),
+            (error, port) => (error ? reject(error) : resolve(port)),
+          ),
+        );
+        const fixture = {
+          userId: 'local-user',
+          customerId: 'local-customer',
+          chartId: 'local-chart',
+          currentTimezone: 'Asia/Ho_Chi_Minh',
+          mode: 'western',
+          language: 'vi',
+        };
+        const output = path.join(directory, 'output');
+        let args;
+        if (kind === 'api') {
+          args = [
+            '--input-type=module',
+            '--eval',
+            `
+          import assert from 'node:assert/strict';
+          import { startApiHarness } from ${JSON.stringify(pathToFileURL(path.join(backend, 'scripts/upcoming-performance-api.mjs')).href)};
+          const harness = await startApiHarness({ grpcTarget: '127.0.0.1:${port}', fixtures: [${JSON.stringify(fixture)}], requestTimeoutMs: 3000 });
+          try {
+            const response = await fetch(harness.url + '/api/v1/home/upcoming-transits', { headers: { 'x-performance-user': 'local-user' } });
+            assert.equal(response.status, 200);
+            assert.equal(response.headers.get('x-performance-grpc-pages'), '1');
+            assert.deepEqual((await response.json()).cards, []);
+            assert.equal(harness.telemetry.grpcCalls, 1);
+            assert.equal(harness.telemetry.grpcCompleted, 1);
+            assert.equal(harness.telemetry.grpcErrors, 0);
+          } finally { await harness.close(); }
+        `,
+          ];
+        } else {
+          const envFile = path.join(directory, 'local-config');
+          const fixtures = path.join(directory, 'fixtures.json');
+          await writeFile(
+            envFile,
+            `GRPC_TARGET_HOST=127.0.0.1\nGRPC_TARGET_PORT=${port}\nGRPC_USE_TLS=false\nPARTNER_API_KEY=local-fixture-only\nVEDIC_GRPC_UNARY_TIMEOUT_MS=3000\n`,
+          );
+          await writeFile(fixtures, JSON.stringify([fixture]));
+          args = [
+            'scripts/upcoming-performance-remote.mjs',
+            '--env-file',
+            envFile,
+            '--fixtures',
+            fixtures,
+            '--output',
+            output,
+            '--concurrency',
+            '10',
+          ];
+        }
+        const result = await new Promise((resolve, reject) => {
+          const child = spawn(process.execPath, args, {
+            cwd: backend,
+            env: { NODE_ENV: 'test' },
+            stdio: ['ignore', 'pipe', 'pipe'],
+            timeout: 15000,
+            killSignal: 'SIGKILL',
+          });
+          let stderr = '';
+          child.stdout.resume();
+          child.stderr.on('data', (data) => {
+            stderr = (stderr + data).slice(-8192);
+          });
+          child.once('error', reject);
+          child.once('close', (code, signal) =>
+            resolve({ code, signal, stderr }),
+          );
+        });
+        if (result.code !== 0)
+          throw new Error(`${kind} harness failed: ${result.stderr}`);
+        expect(result.signal).toBeNull();
+        expect(deadlines).toHaveLength(kind === 'api' ? 1 : 11);
+        expect(deadlines.every(Number.isFinite)).toBe(true);
+        if (kind === 'remote') {
+          const report = JSON.parse(
+            await readFile(path.join(output, 'results.json'), 'utf8'),
+          );
+          expect(report).toMatchObject({
+            status: 'complete',
+            sdkVersion: '0.2.5',
+            smoke: { successCount: 1 },
+            telemetry: {
+              grpcCalls: 11,
+              grpcCallbacks: 11,
+              clientCallbacksOutstanding: 0,
+            },
+          });
+          expect(report.scenarios[0]).toMatchObject({
+            successCount: 10,
+            errorCount: 0,
+            timeoutCount: 0,
+          });
+        }
+      } finally {
+        server.forceShutdown();
+        await rm(directory, { recursive: true, force: true });
+      }
+    },
+    20000,
+  );
+
   it('releases distinct pre-generated users together and bounds in-flight calls', async () => {
     const ready = deferred();
     const release = deferred();

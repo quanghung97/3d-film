@@ -42,6 +42,8 @@ export type ConversationGenerateReplyCommand = { assistantMessageId: string };
 export const CONVERSATION_GENERATION_LEASE_MS = 2 * 60 * 1000;
 export const CONVERSATION_GENERATION_MAX_ATTEMPTS = 3;
 export const CONVERSATION_GENERATION_BATCH_SIZE = 100;
+export const CONVERSATION_DELTA_FLUSH_MS = 100;
+export const CONVERSATION_DELTA_MAX_CHARS = 1024;
 export const CONVERSATION_GENERATION_DISPATCH_DELAY_SECONDS = 5;
 export const CONVERSATION_STREAM_EVENT_RETENTION_MS = 24 * 60 * 60 * 1000;
 
@@ -151,16 +153,26 @@ export class ConversationGenerationService {
    * does not replay a deliberately failed generation. Database/process errors
    * are allowed to throw, leaving the lease for reconciliation.
    */
-  async generate(assistantMessageId: string): Promise<void> {
-    const claim = await this.claim(assistantMessageId);
+  async generate(
+    assistantMessageId: string,
+    signal?: AbortSignal,
+  ): Promise<void> {
+    signal?.throwIfAborted();
+    const claim = await this.claim(assistantMessageId, signal);
     if (!claim) return;
 
     let context: GenerationContext;
     try {
       context = await this.resolveContext(claim);
     } catch (error) {
+      signal?.throwIfAborted();
       if (!(error instanceof ConversationGenerationFailure)) throw error;
-      await this.finalizeFailure(assistantMessageId, error, claim.attemptCount);
+      await this.finalizeFailure(
+        assistantMessageId,
+        error,
+        claim.attemptCount,
+        signal,
+      );
       return;
     }
 
@@ -168,17 +180,20 @@ export class ConversationGenerationService {
     let recovered = false;
     for (;;) {
       try {
-        const stream: AsyncIterable<ChatEvent> = this.vedic.chat(
-          context.request,
-        );
+        signal?.throwIfAborted();
+        const stream: AsyncIterable<ChatEvent> = signal
+          ? this.vedic.chat(context.request, { signal })
+          : this.vedic.chat(context.request);
         let terminal = false;
-        for await (const event of stream) {
+        for await (const event of this.batchTextDeltas(stream)) {
+          signal?.throwIfAborted();
           if (event.kind === 'session_started') {
             const owned = await this.storeEngineSession(
               context.conversation.id,
               assistantMessageId,
               event.event.sessionId,
               claim.attemptCount,
+              signal,
             );
             if (!owned) return;
             continue;
@@ -194,6 +209,7 @@ export class ConversationGenerationService {
               assistantMessageId,
               event.event.content,
               claim.attemptCount,
+              signal,
             );
             if (!owned) return;
             continue;
@@ -211,6 +227,7 @@ export class ConversationGenerationService {
             const completed = await this.complete(
               assistantMessageId,
               claim.attemptCount,
+              signal,
             );
             if (!completed) return;
             break;
@@ -226,6 +243,7 @@ export class ConversationGenerationService {
         }
         return;
       } catch (caught) {
+        signal?.throwIfAborted();
         let error: unknown = caught;
         if (
           !recovered &&
@@ -240,6 +258,7 @@ export class ConversationGenerationService {
           const outcome = await this.clearStaleEngineSession(
             claim,
             context.request.sessionId,
+            signal,
           );
           if (outcome === 'lost') return;
           if (outcome === 'cleared') {
@@ -258,9 +277,94 @@ export class ConversationGenerationService {
           assistantMessageId,
           error,
           claim.attemptCount,
+          signal,
         );
         return;
       }
+    }
+  }
+
+  /** Bound replay/answer writes without delaying a short stream's terminal event. */
+  private async *batchTextDeltas(
+    stream: AsyncIterable<ChatEvent>,
+  ): AsyncGenerator<ChatEvent> {
+    const iterator = stream[Symbol.asyncIterator]();
+    const tick = Symbol('flush');
+    let pending = iterator.next();
+    let content = '';
+    let flushAt = 0;
+    const delta = (text: string): ChatEvent => ({
+      kind: 'text_delta',
+      event: { content: text },
+    });
+    try {
+      for (;;) {
+        if (content && Date.now() >= flushAt) {
+          yield delta(content);
+          content = '';
+          continue;
+        }
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        let next: IteratorResult<ChatEvent> | typeof tick;
+        try {
+          next = content
+            ? await Promise.race([
+                pending,
+                new Promise<typeof tick>((resolve) => {
+                  timer = setTimeout(
+                    () => resolve(tick),
+                    Math.max(0, flushAt - Date.now()),
+                  );
+                }),
+              ])
+            : await pending;
+        } catch (error) {
+          // Persist the tail before the outer loop emits a terminal failure.
+          if (content) yield delta(content);
+          throw error;
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+        if (next === tick) {
+          yield delta(content);
+          content = '';
+          continue;
+        }
+        if (next.done) {
+          if (content) yield delta(content);
+          return;
+        }
+        const event = next.value;
+        if (event.kind === 'reasoning_delta') {
+          pending = iterator.next();
+          continue;
+        }
+        if (event.kind === 'text_delta') {
+          if (!content) flushAt = Date.now() + CONVERSATION_DELTA_FLUSH_MS;
+          content += event.event.content;
+          while (content.length >= CONVERSATION_DELTA_MAX_CHARS) {
+            // Keep a UTF-16 pair together before encrypted UTF-8 persistence.
+            const last = content.charCodeAt(CONVERSATION_DELTA_MAX_CHARS - 1);
+            const end =
+              last >= 0xd800 && last <= 0xdbff
+                ? CONVERSATION_DELTA_MAX_CHARS - 1
+                : CONVERSATION_DELTA_MAX_CHARS;
+            yield delta(content.slice(0, end));
+            content = content.slice(end);
+            flushAt = Date.now() + CONVERSATION_DELTA_FLUSH_MS;
+          }
+        } else {
+          if (content) {
+            yield delta(content);
+            content = '';
+          }
+          yield event;
+        }
+        pending = iterator.next();
+      }
+    } finally {
+      // Also closes the RPC if ownership is lost while consuming a batch.
+      await iterator.return?.();
     }
   }
 
@@ -320,6 +424,7 @@ export class ConversationGenerationService {
 
   private async claim(
     assistantMessageId: string,
+    signal?: AbortSignal,
   ): Promise<GenerationClaim | null> {
     const em = this.contextEm();
     return em.transactional(async (tx) => {
@@ -351,6 +456,7 @@ export class ConversationGenerationService {
       this.appendEventInTransaction(tx, assistant, EVENT_STATUS, {
         status: STATUS_GENERATING,
       });
+      signal?.throwIfAborted();
       await tx.flush();
 
       return {
@@ -585,6 +691,7 @@ export class ConversationGenerationService {
   private async clearStaleEngineSession(
     claim: GenerationClaim,
     staleSessionId: string,
+    signal?: AbortSignal,
   ): Promise<'cleared' | 'lost' | 'skipped'> {
     const em = this.contextEm();
     return em.transactional(async (tx) => {
@@ -614,6 +721,7 @@ export class ConversationGenerationService {
       assistant.leaseUntil = new Date(
         Date.now() + CONVERSATION_GENERATION_LEASE_MS,
       );
+      signal?.throwIfAborted();
       await tx.flush();
       return 'cleared' as const;
     });
@@ -624,6 +732,7 @@ export class ConversationGenerationService {
     assistantMessageId: string,
     engineSessionId: string,
     attemptCount: number,
+    signal?: AbortSignal,
   ): Promise<boolean> {
     if (!engineSessionId) return true;
     const em = this.contextEm();
@@ -650,6 +759,7 @@ export class ConversationGenerationService {
       assistant.leaseUntil = new Date(
         Date.now() + CONVERSATION_GENERATION_LEASE_MS,
       );
+      signal?.throwIfAborted();
       await tx.flush();
       return true;
     });
@@ -659,6 +769,7 @@ export class ConversationGenerationService {
     assistantMessageId: string,
     content: string,
     attemptCount: number,
+    signal?: AbortSignal,
   ): Promise<boolean> {
     const em = this.contextEm();
     return em.transactional(async (tx) => {
@@ -689,6 +800,7 @@ export class ConversationGenerationService {
         assistantMessageId,
         content,
       });
+      signal?.throwIfAborted();
       await tx.flush();
       return true;
     });
@@ -697,6 +809,7 @@ export class ConversationGenerationService {
   private async complete(
     assistantMessageId: string,
     attemptCount: number,
+    signal?: AbortSignal,
   ): Promise<boolean> {
     const em = this.contextEm();
     let notificationId: string | null = null;
@@ -759,6 +872,7 @@ export class ConversationGenerationService {
           },
         );
       }
+      signal?.throwIfAborted();
       await tx.flush();
       return true;
     });
@@ -780,6 +894,7 @@ export class ConversationGenerationService {
     assistantMessageId: string,
     reason: unknown,
     expectedAttempt?: number,
+    signal?: AbortSignal,
   ): Promise<void> {
     this.logger?.warn?.(
       `conversation-generate-reply: generation failed for ${assistantMessageId}: ${
@@ -800,7 +915,8 @@ export class ConversationGenerationService {
       if (assistant.status === STATUS_FAILED) return;
       if (
         expectedAttempt !== undefined &&
-        assistant.attemptCount !== expectedAttempt
+        (assistant.attemptCount !== expectedAttempt ||
+          assistant.status !== STATUS_GENERATING)
       ) {
         return;
       }
@@ -839,6 +955,7 @@ export class ConversationGenerationService {
           partial: Boolean(assistant.content),
           refunded: false,
         });
+        signal?.throwIfAborted();
         await tx.flush();
         return;
       }
@@ -849,6 +966,7 @@ export class ConversationGenerationService {
       // wiring provides refundByKey (idempotent across crashes); the fallback
       // keeps this service usable while that API is being rolled out.
       if (userMessage?.quotaState === QUOTA_RESERVED) {
+        signal?.throwIfAborted();
         await this.refundQuota(tx, user, userMessage, assistant.id);
         userMessage.quotaState = QUOTA_REFUNDED;
         refunded = true;
@@ -867,6 +985,7 @@ export class ConversationGenerationService {
         partial: Boolean(assistant.content),
         refunded,
       });
+      signal?.throwIfAborted();
       await tx.flush();
     });
   }

@@ -441,6 +441,27 @@ describe('VedicRestClient', () => {
     });
   });
 
+  it.each(['vedic', 'western'])(
+    'retains the saved partner B chart for %s timeline reuse',
+    async (mode) => {
+      (global.fetch as jest.Mock).mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          id: 'compat',
+          partnerBChartId: 'saved-b',
+          result: { mode },
+        }),
+      });
+      const result = await service.createCompatibility({
+        customerId: 'customer',
+        partnerA: { chartId: 'a' },
+        partnerB: { chartId: 'b' },
+        mode,
+      });
+      expect(result.partnerBChartId).toBe('saved-b');
+    },
+  );
+
   it('createCompatibility() POSTs /partner/compatibility with Bearer <PARTNER_API_KEY>', async () => {
     (global.fetch as jest.Mock).mockResolvedValue({
       ok: true,

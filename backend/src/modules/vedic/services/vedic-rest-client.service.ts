@@ -179,11 +179,16 @@ export class VedicRestClient {
   async createCompatibility(
     dto: CreateCompatibilityDto,
   ): Promise<CreateCompatibilityResult> {
-    const json = await this.post<{ id: string; result: unknown }>(
-      '/partner/compatibility',
-      dto,
-    );
-    return { compatibilityId: json.id, result: json.result };
+    const json = await this.post<{
+      id: string;
+      partnerBChartId?: string;
+      result: unknown;
+    }>('/partner/compatibility', dto);
+    return {
+      compatibilityId: json.id,
+      partnerBChartId: json.partnerBChartId,
+      result: json.result,
+    };
   }
 
   /**

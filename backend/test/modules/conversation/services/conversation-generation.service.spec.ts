@@ -132,6 +132,335 @@ function makeHarness(events) {
 }
 
 describe('ConversationGenerationService', () => {
+  it('bounds durable writes for a long stream while replay reconstructs the exact answer', async () => {
+    const text = 'word '.repeat(2000);
+    const harness = makeHarness([
+      ...Array.from({ length: 2000 }, () => ({
+        kind: 'text_delta',
+        event: { content: 'word ' },
+      })),
+      { kind: 'done', event: {} },
+    ]);
+    const service = new ConversationGenerationService(
+      harness.em,
+      harness.vedic,
+      harness.quota,
+      harness.notifications,
+    );
+    await service.generate(harness.assistant.id);
+    const deltas = harness.createdEvents.filter(
+      (event) => event.kind === StreamEventKind.TEXT_DELTA,
+    );
+    expect(deltas.map((event) => event.content).join('')).toBe(text);
+    expect(harness.assistant.content).toBe(text);
+    expect(deltas.length).toBeLessThanOrEqual(12);
+    expect(harness.em.transactional.mock.calls.length).toBeLessThanOrEqual(14);
+    expect(harness.createdEvents.at(-1).kind).toBe(StreamEventKind.DONE);
+  });
+
+  it('flushes pending text during a provider pause before the next delta arrives', async () => {
+    jest.useFakeTimers();
+    try {
+      const harness = makeHarness([]);
+      let release;
+      const paused = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      harness.vedic.chat.mockImplementation(() =>
+        (async function* () {
+          yield {
+            kind: 'text_delta',
+            event: { content: 'visible during pause' },
+          };
+          await paused;
+          yield { kind: 'done', event: {} };
+        })(),
+      );
+      const service = new ConversationGenerationService(
+        harness.em,
+        harness.vedic,
+        harness.quota,
+        harness.notifications,
+      );
+      const running = service.generate(harness.assistant.id);
+      await jest.advanceTimersByTimeAsync(150);
+      expect(harness.assistant.content).toBe('visible during pause');
+      expect(harness.assistant.status).toBe(MessageStatus.GENERATING);
+      release();
+      await running;
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('flushes the remaining batch before a thrown provider failure and refunds exactly once', async () => {
+    const harness = makeHarness([]);
+    const failure = new Error('stream interrupted');
+    harness.vedic.chat.mockImplementation(() =>
+      (async function* () {
+        yield { kind: 'text_delta', event: { content: 'Unflushed tail' } };
+        throw failure;
+      })(),
+    );
+    const service = new ConversationGenerationService(
+      harness.em,
+      harness.vedic,
+      harness.quota,
+      harness.notifications,
+    );
+    await service.generate(harness.assistant.id);
+    expect(harness.assistant.content).toBe('Unflushed tail');
+    expect(harness.createdEvents.map((event) => event.kind)).toEqual([
+      StreamEventKind.STATUS,
+      StreamEventKind.TEXT_DELTA,
+      StreamEventKind.ERROR,
+    ]);
+    expect(harness.createdEvents.at(-1).payload.partial).toBe(true);
+    expect(harness.quota.refund).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not publish a buffered tail or complete after losing the attempt fence', async () => {
+    const harness = makeHarness([]);
+    const returned = jest.fn();
+    harness.vedic.chat.mockImplementation(() =>
+      (async function* () {
+        try {
+          yield { kind: 'text_delta', event: { content: 'Old owner tail' } };
+          harness.assistant.attemptCount += 1;
+          yield { kind: 'done', event: {} };
+        } finally {
+          returned();
+        }
+      })(),
+    );
+    const service = new ConversationGenerationService(
+      harness.em,
+      harness.vedic,
+      harness.quota,
+      harness.notifications,
+    );
+    await service.generate(harness.assistant.id);
+    expect(harness.assistant.content).toBe('');
+    expect(harness.assistant.status).toBe(MessageStatus.GENERATING);
+    expect(harness.createdEvents.map((event) => event.kind)).toEqual([
+      StreamEventKind.STATUS,
+    ]);
+    expect(harness.quota.refund).not.toHaveBeenCalled();
+    expect(returned).toHaveBeenCalledTimes(1);
+  });
+
+  it('propagates worker cancellation without appending, completing or refunding after abort', async () => {
+    const harness = makeHarness([]);
+    const controller = new AbortController();
+    const aborted = new Error('job deadline');
+    const returned = jest.fn();
+    harness.vedic.chat.mockImplementation((_request, options) => {
+      expect(options.signal).toBe(controller.signal);
+      return (async function* () {
+        try {
+          yield {
+            kind: 'text_delta',
+            event: { content: 'Buffered before timeout' },
+          };
+          controller.abort(aborted);
+          yield { kind: 'done', event: {} };
+        } finally {
+          returned();
+        }
+      })();
+    });
+    const service = new ConversationGenerationService(
+      harness.em,
+      harness.vedic,
+      harness.quota,
+      harness.notifications,
+    );
+    await expect(
+      service.generate(harness.assistant.id, controller.signal),
+    ).rejects.toBe(aborted);
+    expect(harness.assistant.content).toBe('');
+    expect(harness.assistant.status).toBe(MessageStatus.GENERATING);
+    expect(harness.quota.refund).not.toHaveBeenCalled();
+    expect(returned).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    { events: [] },
+    {
+      events: [{ kind: 'text_delta', event: { content: 'Tail without done' } }],
+    },
+  ])(
+    'fails a truncated stream after preserving any buffered text',
+    async ({ events }) => {
+      const harness = makeHarness(events);
+      const service = new ConversationGenerationService(
+        harness.em,
+        harness.vedic,
+        harness.quota,
+        harness.notifications,
+      );
+      await service.generate(harness.assistant.id);
+      expect(harness.assistant.status).toBe(MessageStatus.FAILED);
+      expect(harness.assistant.content).toBe(
+        events.length ? 'Tail without done' : '',
+      );
+      expect(harness.createdEvents.at(-1).kind).toBe(StreamEventKind.ERROR);
+      expect(harness.quota.refund).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it('bounds an oversized provider chunk and ignores reasoning between text chunks', async () => {
+    const answer = 'a'.repeat(3000) + 'tail';
+    const harness = makeHarness([
+      { kind: 'text_delta', event: { content: 'a'.repeat(3000) } },
+      { kind: 'reasoning_delta', event: { content: 'private' } },
+      { kind: 'text_delta', event: { content: '' } },
+      { kind: 'text_delta', event: { content: 'tail' } },
+      { kind: 'done', event: {} },
+    ]);
+    const service = new ConversationGenerationService(
+      harness.em,
+      harness.vedic,
+      harness.quota,
+      harness.notifications,
+    );
+    await service.generate(harness.assistant.id);
+    const deltas = harness.createdEvents.filter(
+      (event) => event.kind === StreamEventKind.TEXT_DELTA,
+    );
+    expect(deltas.map((event) => event.content).join('')).toBe(answer);
+    expect(deltas).toHaveLength(3);
+    expect(deltas.every((event) => event.content.length <= 1024)).toBe(true);
+  });
+
+  it('rejects an already aborted worker before claiming a message', async () => {
+    const harness = makeHarness(ANSWERED);
+    const controller = new AbortController();
+    controller.abort(new Error('already timed out'));
+    const service = new ConversationGenerationService(
+      harness.em,
+      harness.vedic,
+      harness.quota,
+      harness.notifications,
+    );
+    await expect(
+      service.generate(harness.assistant.id, controller.signal),
+    ).rejects.toThrow('already timed out');
+    expect(harness.em.transactional).not.toHaveBeenCalled();
+    expect(harness.vedic.chat).not.toHaveBeenCalled();
+  });
+
+  it.each(['refundByKey', 'rollbackByKey', 'rollback'])(
+    'preserves the %s quota compatibility path when failing a buffered reply',
+    async (capability) => {
+      const harness = makeHarness([
+        { kind: 'text_delta', event: { content: 'Partial' } },
+        {
+          kind: 'error',
+          event: { code: 'UNAVAILABLE', message: 'provider down' },
+        },
+      ]);
+      const quota = {
+        [capability]: jest.fn().mockResolvedValue(undefined),
+        periodKey: jest.fn().mockReturnValue('fallback-period-key'),
+      };
+      harness.userMessage.quotaKey = undefined;
+      harness.userMessage.createdAt = undefined;
+      harness.user.timezone = undefined;
+      const service = new ConversationGenerationService(
+        harness.em,
+        harness.vedic,
+        quota,
+        harness.notifications,
+      );
+      await service.generate(harness.assistant.id);
+      expect(harness.assistant.content).toBe('Partial');
+      expect(harness.assistant.status).toBe(MessageStatus.FAILED);
+      expect(quota[capability]).toHaveBeenCalledTimes(1);
+      expect(harness.userMessage.quotaState).toBe(MessageQuotaState.REFUNDED);
+      await service.generate(harness.assistant.id);
+      expect(quota[capability]).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it('flushes elapsed batches even while the provider yields immediately available events', async () => {
+    jest.useFakeTimers();
+    try {
+      const harness = makeHarness([]);
+      harness.vedic.chat.mockImplementation(() =>
+        (async function* () {
+          yield { kind: 'text_delta', event: { content: 'First' } };
+          jest.setSystemTime(Date.now() + 101);
+          yield { kind: 'text_delta', event: { content: 'Second' } };
+          expect(harness.assistant.content).toBe('First');
+          yield { kind: 'done', event: {} };
+        })(),
+      );
+      const service = new ConversationGenerationService(
+        harness.em,
+        harness.vedic,
+        harness.quota,
+        harness.notifications,
+      );
+      await service.generate(harness.assistant.id);
+      expect(
+        harness.createdEvents
+          .filter((event) => event.kind === StreamEventKind.TEXT_DELTA)
+          .map((event) => event.content),
+      ).toEqual(['First', 'Second']);
+      expect(harness.assistant.status).toBe(MessageStatus.COMPLETED);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('keeps Unicode pairs intact across encrypted replay batch boundaries', async () => {
+    const answer = 'a'.repeat(1023) + '🌙' + 'tail';
+    const harness = makeHarness([
+      { kind: 'text_delta', event: { content: answer } },
+      { kind: 'done', event: {} },
+    ]);
+    const service = new ConversationGenerationService(
+      harness.em,
+      harness.vedic,
+      harness.quota,
+      harness.notifications,
+    );
+    await service.generate(harness.assistant.id);
+    const deltas = harness.createdEvents.filter(
+      (event) => event.kind === StreamEventKind.TEXT_DELTA,
+    );
+    expect(
+      deltas
+        .map((event) => Buffer.from(event.content, 'utf8').toString('utf8'))
+        .join(''),
+    ).toBe(answer);
+    expect(harness.assistant.content).toBe(answer);
+  });
+
+  it('does not fail or refund a generation requeued by reconciliation while the provider errored', async () => {
+    const harness = makeHarness([]);
+    harness.vedic.chat.mockImplementation(() =>
+      (async function* () {
+        yield { kind: 'reasoning_delta', event: { content: 'internal' } };
+        harness.assistant.status = MessageStatus.QUEUED;
+        throw new Error('old provider error');
+      })(),
+    );
+    const service = new ConversationGenerationService(
+      harness.em,
+      harness.vedic,
+      harness.quota,
+      harness.notifications,
+    );
+    await service.generate(harness.assistant.id);
+    expect(harness.assistant.status).toBe(MessageStatus.QUEUED);
+    expect(harness.quota.refund).not.toHaveBeenCalled();
+    expect(harness.createdEvents.map((event) => event.kind)).toEqual([
+      StreamEventKind.STATUS,
+    ]);
+  });
+
   it('records an Ask completion intent with the assistant transaction and publishes after commit', async () => {
     const harness = makeHarness(ANSWERED);
     const order = [];
@@ -229,14 +558,13 @@ describe('ConversationGenerationService', () => {
     expect(harness.createdEvents.map((event) => event.kind)).toEqual([
       StreamEventKind.STATUS,
       StreamEventKind.TEXT_DELTA,
-      StreamEventKind.TEXT_DELTA,
       StreamEventKind.DONE,
     ]);
     expect(
       harness.createdEvents
         .filter((event) => event.kind === StreamEventKind.TEXT_DELTA)
         .map((event) => event.content),
-    ).toEqual(['Hello', ' world']);
+    ).toEqual(['Hello world']);
     expect(
       harness.createdEvents
         .filter((event) => event.kind === StreamEventKind.TEXT_DELTA)

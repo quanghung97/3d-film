@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import {
   Injectable,
   Inject,
@@ -25,6 +26,7 @@ import { advisoryLockKeys } from '@common/sqs/helpers';
 import { NotificationType } from '@common/enums';
 import { User } from '@/modules/users/entities/user.entity';
 import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
+import { BirthData } from '@/modules/identity/entities/birth-data.entity';
 import type { CustomerChartRef } from '@/modules/identity/interfaces';
 import { VedicGrpcClient } from '@/modules/vedic/services/vedic-grpc-client.service';
 import { VedicRestError } from '@/modules/vedic/services/vedic-rest-client.service';
@@ -32,6 +34,7 @@ import { NotificationService } from '@/modules/notifications/services/notificati
 import { UserOnboarding } from '@/modules/onboarding/entities/user-onboarding.entity';
 
 import { Interpretation } from '../entities/interpretation.entity';
+import { LifeMapGenerationLeaseService } from './life-map-generation-lease.service';
 import { AhaMoment } from '../entities/aha-moment.entity';
 import { InterpretationDomain, TimeScope, LifeMapMode } from '../enums';
 import { InterpretationLength } from '@/modules/onboarding/enums';
@@ -105,6 +108,8 @@ function normalizeDuplicateAtxHeadingMarkers(markdown: string): string {
  */
 @Injectable()
 export class LifeMapService {
+  private readonly generations = new Map<string, Promise<Interpretation>>();
+
   constructor(
     private readonly em: EntityManager,
     private readonly vedic: VedicGrpcClient,
@@ -114,6 +119,7 @@ export class LifeMapService {
     @Inject(ENTITLEMENT_READER)
     private readonly entitlement: EntitlementReader | null,
     private readonly i18n: I18nService,
+    private readonly generationLease: LifeMapGenerationLeaseService,
   ) {}
 
   /**
@@ -227,93 +233,155 @@ export class LifeMapService {
       return cached;
     }
 
-    const content = normalizeDuplicateAtxHeadingMarkers(
-      await this.generateDeepDive(
-        {
-          userId,
-          user,
-          topic: DOMAIN_TOPIC_MAP[args.domain],
-          style,
-          length,
-          mode,
-          personaId,
-          language,
+    // Pin the source before joining work so a rectification uses a new flight.
+    const chartRef = await this.resolveChartRef(userId);
+    const key = createHash('sha256')
+      .update(JSON.stringify({ ...cacheIdentity, chartId: chartRef.chartId }))
+      .digest('hex');
+    const pending = this.generations.get(key);
+    if (pending) {
+      const shared = await pending;
+      // Each SSE request owns its callback. Followers replay after completion.
+      if (onTextDelta) await onTextDelta(shared.content);
+      return shared;
+    }
+    let streamed = false;
+    const generation = this.generationLease
+      .run(
+        key,
+        async (em) => {
+          const current = await em.findOne(
+            Interpretation,
+            cacheIdentity,
+            cacheOptions,
+          );
+          if (
+            !current?.content?.trim() ||
+            (allTime && !this.isAllTimeFresh(current))
+          ) {
+            return null;
+          }
+          if (!allTime)
+            await this.stripLegacyScopeContext(
+              current,
+              language,
+              scopedDate!,
+              em,
+            );
+          return current;
         },
-        onTextDelta,
-      ),
-    );
-
-    const now = new Date();
-    // Repair an invalid cached row in place so its unique key cannot keep
-    // winning retries with an empty answer. Valid history remains append-only.
-    if (repairEmptyCache && cached) {
-      const repaired = await this.em.transactional(async (tx) => {
-        const current = await tx.findOne(
-          Interpretation,
-          { id: cached.id },
-          {
-            lockMode: LockMode.PESSIMISTIC_WRITE,
-            refresh: true,
-          },
-        );
-        if (!current) return null;
-        if (current.content?.trim()) return current;
-        current.content = content;
-        current.generatedAt = now;
-        await tx.flush();
-        return current;
-      });
-      if (repaired) return repaired;
-    }
-    const scopeDate = allTime
-      ? new Date(
-          Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
-        )
-      : scopedDate!;
-    const interpretation = this.em.create(
-      Interpretation,
-      {
-        userId,
-        domain: args.domain,
-        timeScope: scope,
-        scopeDate,
-        mode,
-        interpretationStyle: style,
-        interpretationLength: length,
-        personaId,
-        language,
-        content,
-        sourceCycle: null,
-        generatedAt: now,
-      },
-      { partial: true },
-    );
-    this.em.persist(interpretation);
-    try {
-      await this.em.flush();
-    } catch (err) {
-      if (err instanceof UniqueConstraintViolationException) {
-        // #18 — two concurrent requests for the same cache key (same
-        // user/domain/scope/date/mode/style/length/personaId/language) both
-        // missed the cache-hit lookup above and raced to create the same
-        // row; the loser hits `interpretations_unique_cache_key`. Return the
-        // winner's row instead of leaking the raw MikroORM exception (mirrors
-        // `CustomerChartResolverService.bootstrap()`'s pattern).
-        const existing = await this.em.findOne(
-          Interpretation,
-          cacheIdentity,
-          cacheOptions,
-        );
-        if (
-          existing?.content?.trim() &&
-          (!allTime || this.isAllTimeFresh(existing))
-        ) {
-          return existing;
+        async (signal) =>
+          normalizeDuplicateAtxHeadingMarkers(
+            await this.generateDeepDive(
+              {
+                userId,
+                user,
+                topic: DOMAIN_TOPIC_MAP[args.domain],
+                style,
+                length,
+                mode,
+                personaId,
+                language,
+                chartRef,
+              },
+              onTextDelta
+                ? async (content) => {
+                    streamed = true;
+                    await onTextDelta(content);
+                  }
+                : undefined,
+              signal,
+            ),
+          ),
+        async (em, content) => {
+          // Serialize publication with chart updates. A change committed while
+          // the provider was running invalidates this answer before any write.
+          const source = await em.findOne(
+            BirthData,
+            { ownerUserId: userId },
+            {
+              fields: ['chartId'],
+              refresh: true,
+              lockMode: LockMode.PESSIMISTIC_READ,
+            },
+          );
+          if (source?.chartId !== chartRef.chartId) {
+            throw new AppException('AI-001', 503);
+          }
+          const now = new Date();
+          // Repair an invalid cached row in place so its unique key cannot keep
+          // winning retries with an empty answer. Valid history remains append-only.
+          if (repairEmptyCache && cached) {
+            const current = await em.findOne(
+              Interpretation,
+              { id: cached.id },
+              { lockMode: LockMode.PESSIMISTIC_WRITE, refresh: true },
+            );
+            if (current) {
+              if (!current.content?.trim()) {
+                current.content = content;
+                current.generatedAt = now;
+                await em.flush();
+              }
+              return current;
+            }
+          }
+          const scopeDate = allTime
+            ? new Date(
+                Date.UTC(
+                  now.getUTCFullYear(),
+                  now.getUTCMonth(),
+                  now.getUTCDate(),
+                ),
+              )
+            : scopedDate!;
+          const interpretation = em.create(
+            Interpretation,
+            {
+              userId,
+              domain: args.domain,
+              timeScope: scope,
+              scopeDate,
+              mode,
+              interpretationStyle: style,
+              interpretationLength: length,
+              personaId,
+              language,
+              content,
+              sourceCycle: null,
+              generatedAt: now,
+            },
+            { partial: true },
+          );
+          em.persist(interpretation);
+          await em.flush();
+          return interpretation;
+        },
+      )
+      .catch(async (error: unknown) => {
+        if (error instanceof UniqueConstraintViolationException) {
+          // Older replicas may still publish without taking the new lease.
+          // A unique conflict aborts its transaction; re-read on a fresh fork.
+          const existing = await this.em
+            .fork()
+            .findOne(Interpretation, cacheIdentity, cacheOptions);
+          if (
+            existing?.content?.trim() &&
+            (!allTime || this.isAllTimeFresh(existing))
+          ) {
+            return existing;
+          }
         }
-      }
-      throw err;
+        throw error;
+      });
+    this.generations.set(key, generation);
+    try {
+      const result = await generation;
+      if (onTextDelta && !streamed) await onTextDelta(result.content);
+      return result;
+    } finally {
+      this.generations.delete(key);
     }
-    return interpretation;
   }
 
   /** Drops derived readings after the subject's persisted chart changes. */
@@ -556,6 +624,7 @@ export class LifeMapService {
     interpretation: Interpretation,
     language: string,
     scopeDate: Date,
+    em: EntityManager = this.em,
   ): Promise<void> {
     let content = interpretation.content;
     const separatorIndex = content.indexOf('\n\n');
@@ -589,7 +658,21 @@ export class LifeMapService {
     content = normalizeDuplicateAtxHeadingMarkers(content);
     if (content !== interpretation.content) {
       interpretation.content = content;
-      await this.em.flush();
+      await em.flush();
+    }
+  }
+
+  private async resolveChartRef(userId: string): Promise<CustomerChartRef> {
+    try {
+      return await this.identity.getOrHeal(userId);
+    } catch (error) {
+      // Customer/chart resolution uses the core-vedic REST surface. Treat its
+      // transport failures like the gRPC generation failures below, while
+      // preserving local/domain errors such as a missing chart (404).
+      if (error instanceof VedicRestError) {
+        throw new AppException('AI-001', 503);
+      }
+      throw error;
     }
   }
 
@@ -610,23 +693,15 @@ export class LifeMapService {
       personaId?: PersonaId;
       /** LLM response language; defaults to the user profile language. */
       language?: string;
+      /** Source pinned before selecting a generation flight. AHA resolves on demand. */
+      chartRef?: CustomerChartRef;
     },
     onTextDelta?: InterpretationTextDeltaHandler,
+    signal?: AbortSignal,
   ): Promise<string> {
     const { userId, user, topic, mode, personaId, language } = params;
 
-    let ref: CustomerChartRef;
-    try {
-      ref = await this.identity.getOrHeal(userId);
-    } catch (error) {
-      // Customer/chart resolution uses the core-vedic REST surface. Treat its
-      // transport failures like the gRPC generation failures below, while
-      // preserving local/domain errors such as a missing chart (404).
-      if (error instanceof VedicRestError) {
-        throw new AppException('AI-001', 503);
-      }
-      throw error;
-    }
+    const ref = params.chartRef ?? (await this.resolveChartRef(userId));
     // The engine's `DeepDiveRequest.mode` is the astrology-system axis
     // ('vedic' | 'western') — it has NO prose-style concept, so the user's
     // `preferredInterpretationStyle`/`length` stay lifelight-side caching
@@ -656,8 +731,12 @@ export class LifeMapService {
     let fullText = '';
     let completed = false;
     try {
-      const stream: AsyncIterable<DeepDiveEvent> = this.vedic.deepDive(request);
+      signal?.throwIfAborted();
+      const stream: AsyncIterable<DeepDiveEvent> = signal
+        ? this.vedic.deepDive(request, { signal })
+        : this.vedic.deepDive(request);
       for await (const ev of stream) {
+        signal?.throwIfAborted();
         if (ev.kind === 'error') throw new AppException('AI-001', 503);
         if (ev.kind === 'text_delta') {
           fullText += ev.event.content;

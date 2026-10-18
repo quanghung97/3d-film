@@ -10,7 +10,15 @@
  * `handle(payload: { notificationId: string })`); the `Record<string, unknown>`
  * here is the erased shape the worker calls through.
  */
+export interface SqsJobExecutionContext {
+  /** Aborted before a timed-out delivery is released for retry. */
+  signal: AbortSignal;
+}
+
 export interface SqsJobHandler {
   /** Process the job payload. Throw to trigger SQS retry (visibility timeout → DLQ). */
-  handle(payload: Record<string, unknown>): Promise<void>;
+  handle(
+    payload: Record<string, unknown>,
+    context?: SqsJobExecutionContext,
+  ): Promise<void>;
 }

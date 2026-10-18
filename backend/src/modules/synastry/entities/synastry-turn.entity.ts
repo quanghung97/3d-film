@@ -29,7 +29,11 @@ export class SynastryTurn extends BaseEntity {
   userId!: string;
   walletId!: string;
   profileId!: string;
+  /** Empty for a reserved turn until the worker persists Core preparation. */
   compatibilityId!: string;
+  /** Fencing token and bounded lease for one narrative/preparation owner. */
+  generationOwnerId?: string;
+  generationLeaseExpiresAt?: Date;
   relationshipIntent!: SynastryRelationshipIntent;
   astrologyMode: SynastryAstrologyMode = SynastryAstrologyMode.WESTERN;
   dashaWindowPreset: SynastryDashaWindowPreset =
@@ -69,12 +73,34 @@ export const synastryTurnSchema = new EntitySchema<SynastryTurn, BaseEntity>({
     { properties: ['userId'], name: 'synastry_turns_user_id_index' },
     { properties: ['walletId'], name: 'synastry_turns_wallet_id_index' },
     { properties: ['profileId'], name: 'synastry_turns_profile_id_index' },
+    {
+      properties: [
+        'userId',
+        'profileId',
+        'relationshipIntent',
+        'astrologyMode',
+        'dashaWindowPreset',
+        'status',
+      ],
+      name: 'synastry_turns_request_shape_index',
+    },
   ],
   properties: {
     userId: { type: 'uuid', fieldName: 'user_id' },
     walletId: { type: 'uuid', fieldName: 'wallet_id' },
     profileId: { type: 'uuid', fieldName: 'profile_id' },
     compatibilityId: { type: 'text', fieldName: 'compatibility_id' },
+    generationOwnerId: {
+      type: 'uuid',
+      nullable: true,
+      fieldName: 'generation_owner_id',
+    },
+    generationLeaseExpiresAt: {
+      type: 'Date',
+      columnType: 'timestamptz',
+      nullable: true,
+      fieldName: 'generation_lease_expires_at',
+    },
     relationshipIntent: {
       type: 'string',
       fieldName: 'relationship_intent',

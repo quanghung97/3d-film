@@ -21,6 +21,7 @@ import { AccountDeletionModule } from '@/modules/account-deletion/account-deleti
 import { ConversationGenerationService } from '@/modules/conversation/services/conversation-generation.service';
 import { SynastryReplyJob } from './handlers/synastry-reply.job';
 import { SynastryReplyFailedJob } from './handlers/synastry-reply-failed.job';
+import { IdentityModule } from '@/modules/identity/identity.module';
 import { SynastryWalletModule } from '@/modules/synastry/synastry-wallet.module';
 import { PaymentEntitlementModule } from '@/modules/payment/payment-entitlement.module';
 
@@ -59,6 +60,7 @@ import { PaymentEntitlementModule } from '@/modules/payment/payment-entitlement.
     I18nModule,
     // SynastryWalletService — refund a pool turn on reply failure
     SynastryWalletModule,
+    IdentityModule,
     // PurgeExecutorService + ResidueCheckerService for the account purge.
     AccountDeletionModule,
   ],

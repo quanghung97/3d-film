@@ -80,6 +80,8 @@ export interface CreateCompatibilityDto {
 /** POST /partner/compatibility response. */
 export interface CreateCompatibilityResult {
   compatibilityId: string;
+  /** Core persists inline B once; older responses can omit the chart ID. */
+  partnerBChartId?: string;
   result: unknown;
 }
 

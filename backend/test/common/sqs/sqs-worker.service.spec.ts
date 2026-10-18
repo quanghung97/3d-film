@@ -108,7 +108,48 @@ describe('SqsWorkerService', () => {
     registry.register('test-fail', new FailJob());
   });
 
+  it('aborts the handler signal before a timed-out job returns to retry', async () => {
+    const worker = await createWorker([LANE]);
+    let signal: AbortSignal | undefined;
+    const handler = {
+      handle: jest.fn((_payload, context) => {
+        signal = context.signal;
+        return new Promise(() => {});
+      }),
+    };
+    await expect(
+      worker['runHandler'](handler, {}, { timeout: 0.001 }),
+    ).rejects.toThrow('timeout');
+    expect(signal?.aborted).toBe(true);
+  });
+
   describe('processOne — success', () => {
+    it('defers a busy generation lease beyond expiry even on the last receive', async () => {
+      const worker = await createWorker([LANE], true);
+      const { JobLockBusyError } = await import('@common/sqs/helpers');
+      @SqsJob({ type: 'lease-busy', tries: 3 })
+      class BusyJob {
+        async handle() {
+          throw new JobLockBusyError('turn:1', 61);
+        }
+      }
+      registry.register('lease-busy', new BusyJob());
+      await worker.processOne(
+        LANE,
+        makeMessage({
+          Body: JSON.stringify({ type: 'lease-busy', payload: {} }),
+          Attributes: { ApproximateReceiveCount: '3' },
+        }),
+      );
+      const visibility = sendMock.mock.calls.filter(
+        (c) => c[0] instanceof ChangeMessageVisibilityCommand,
+      );
+      expect(visibility.at(-1)[0].input.VisibilityTimeout).toBe(61);
+      expect(recordMock).not.toHaveBeenCalled();
+      expect(
+        sendMock.mock.calls.filter((c) => c[0] instanceof DeleteMessageCommand),
+      ).toHaveLength(0);
+    });
     it('acks a successful message with a single DeleteMessage', async () => {
       const worker = await createWorker([LANE]);
       await worker.processOne(LANE, makeMessage());
@@ -252,7 +293,10 @@ describe('SqsWorkerService', () => {
           }),
         }),
       );
-      expect(handle).toHaveBeenCalledWith({ notificationId: 'n-1' });
+      expect(handle).toHaveBeenCalledWith(
+        { notificationId: 'n-1' },
+        { signal: expect.any(AbortSignal) },
+      );
       await worker.processOne(
         LANE,
         makeMessage({

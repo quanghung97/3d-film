@@ -15,6 +15,8 @@ import { VedicRestClient } from '../../../src/modules/vedic/services/vedic-rest-
 import { CustomerChartResolverService } from '../../../src/modules/identity/services/customer-chart-resolver.service';
 import { NotificationService } from '../../../src/modules/notifications/services/notification.service';
 import { JobDispatcher } from '../../../src/common/sqs/services';
+import { OutboxRelayTask } from '../../../src/common/outbox/schedules/outbox-relay.task';
+import { OutboxMessage } from '../../../src/common/outbox/entities/outbox-message.entity';
 import { SynastryReplyJob } from '../../../src/worker/jobs/handlers/synastry-reply.job';
 import { SynastryWalletService } from '../../../src/modules/synastry/services/synastry-wallet.service';
 import { type EntitlementReader } from '../../../src/common/security/entitlement-reader';
@@ -54,6 +56,7 @@ describe('Synastry (e2e, F11)', () => {
   let entitlementMock: EntitlementReader;
   let outboxStub: { enqueue: jest.Mock };
   let replyJob: SynastryReplyJob;
+  let relay: OutboxRelayTask;
   const capturedDispatch = {
     type: undefined as string | undefined,
     payload: undefined as any,
@@ -120,7 +123,7 @@ describe('Synastry (e2e, F11)', () => {
       dashaWindowPreset: SynastryDashaWindowPreset;
     }> = {},
   ) {
-    return request(app.getHttpServer())
+    const response = await request(app.getHttpServer())
       .post('/api/v1/synastry')
       .set('Authorization', `Bearer ${token}`)
       .send({
@@ -135,6 +138,8 @@ describe('Synastry (e2e, F11)', () => {
           ? { dashaWindowPreset: options.dashaWindowPreset }
           : {}),
       });
+    if (response.status === 202) await relay.tick();
+    return response;
   }
 
   beforeAll(async () => {
@@ -148,6 +153,7 @@ describe('Synastry (e2e, F11)', () => {
       createCompatibility: jest.fn(() =>
         Promise.resolve({
           compatibilityId: 'comp-e2e-1',
+          partnerBChartId: 'chart-b-e2e-1',
           result: {
             mode: 'vedic',
             ashtaKoota: {
@@ -306,6 +312,8 @@ describe('Synastry (e2e, F11)', () => {
       notifMock,
       outboxStub,
       { error: () => {}, warn: () => {}, info: () => {}, debug: () => {} },
+      identityMock,
+      restMock,
     );
     jest
       .spyOn(jobDispatcher, 'dispatch')
@@ -314,10 +322,18 @@ describe('Synastry (e2e, F11)', () => {
         capturedDispatch.payload = payload;
         await replyJob.handle(payload);
       });
+    relay = new OutboxRelayTask(
+      { error: () => {}, warn: () => {}, debug: () => {} } as any,
+      orm.em.fork(),
+      jobDispatcher,
+    );
   });
 
   afterAll(async () => {
     const em = orm.em.fork();
+    await em.nativeDelete(OutboxMessage, {
+      subjectUserId: { $in: seededUserIds },
+    });
     await em.nativeDelete(SynastryTurn, { userId: { $in: seededUserIds } });
     await em.nativeDelete(SynastryProfile, { userId: { $in: seededUserIds } });
     await em.nativeDelete(SynastryWallet, { userId: { $in: seededUserIds } });
@@ -483,6 +499,7 @@ describe('Synastry (e2e, F11)', () => {
         readingVoice: 'beginner_friendly',
       })
       .expect(202);
+    await relay.tick();
     const turnId = res.body.data.id;
 
     expect(res.body.data.relationshipIntent).toBe(
@@ -711,6 +728,7 @@ describe('Synastry (e2e, F11)', () => {
         readingVoice: 'beginner_friendly',
       })
       .expect(202);
+    await relay.tick();
     const turnId = res.body.data.id;
 
     // Turn is failed (engine error branch).
@@ -733,6 +751,7 @@ describe('Synastry (e2e, F11)', () => {
       expect.anything(),
       SYNASTRY_REPLY_FAILED_TYPE,
       expect.objectContaining({ turnId, userId: seededUserIds[3] }),
+      seededUserIds[3],
     );
   });
 

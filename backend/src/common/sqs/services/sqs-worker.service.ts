@@ -11,13 +11,19 @@ import { EntityManager, RequestContext } from '@mikro-orm/postgresql';
 import { SQS_CLIENT, SQS_LANE_CONFIGS } from '@common/sqs/constants';
 import { getSqsJobMetadata } from '@common/sqs/decorators';
 import type { SqsJobMetadata } from '@common/sqs/decorators';
-import type { SqsLane, SqsLaneConfig } from '@common/sqs/interfaces';
+import type {
+  SqsJobHandler,
+  SqsLane,
+  SqsLaneConfig,
+} from '@common/sqs/interfaces';
 import {
   resolveBackoffSeconds,
   runWithTimeout,
   buildLockKey,
   advisoryLockKeys,
   JobLockBusyError,
+  JobTimeoutError,
+  SQS_VISIBILITY_MAX,
   sleep,
   LOOP_ERROR_BACKOFF_MS,
   HEARTBEAT_INTERVAL_SECONDS,
@@ -351,7 +357,14 @@ export class SqsWorkerService implements OnModuleDestroy {
           { err, job_type: type, message_id: msg.MessageId },
           'SQS job lock busy — retrying shortly',
         );
-        await this.tryChangeVisibility(queueUrl, msg.ReceiptHandle!, 10);
+        await this.tryChangeVisibility(
+          queueUrl,
+          msg.ReceiptHandle!,
+          Math.min(
+            SQS_VISIBILITY_MAX,
+            Math.max(1, err.retryAfterSeconds ?? 10),
+          ),
+        );
         return { action: 'keep' };
       }
 
@@ -472,12 +485,19 @@ export class SqsWorkerService implements OnModuleDestroy {
    * Must be called inside a RequestContext fork — it uses the contextual EM.
    */
   private async runHandler(
-    handler: { handle(p: Record<string, unknown>): Promise<void> },
+    handler: SqsJobHandler,
     payload: Record<string, unknown>,
     meta?: SqsJobMetadata,
   ): Promise<void> {
     const timeout = meta?.timeout ?? 0;
-    const work = () => runWithTimeout(handler.handle(payload), timeout);
+    const work = () => {
+      const controller = new AbortController();
+      return runWithTimeout(
+        handler.handle(payload, { signal: controller.signal }),
+        timeout,
+        () => controller.abort(new JobTimeoutError(timeout)),
+      );
+    };
 
     if (!meta?.unique) {
       await work();

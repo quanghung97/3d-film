@@ -22,15 +22,23 @@ export class OutboxService {
    *                Passing the ambient `em` (no open tx) defeats the atomicity guarantee.
    * @param type    The @SqsJob wire `type` the relay will dispatch by.
    * @param payload IDs + primitives only — never an entity or a live EM/tx.
+   * @param subjectUserId Owning account for deletion targeting when applicable.
    */
   enqueue(
     tx: EntityManager,
     type: string,
     payload: Record<string, unknown>,
+    subjectUserId?: string,
   ): void {
     const row = tx.create(
       OutboxMessage,
-      { type, payload, status: OutboxStatus.PENDING, attempts: 0 },
+      {
+        type,
+        payload,
+        status: OutboxStatus.PENDING,
+        attempts: 0,
+        subjectUserId,
+      },
       { partial: true },
     );
     tx.persist(row);

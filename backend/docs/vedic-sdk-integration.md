@@ -28,12 +28,12 @@ without relying on being able to read `backend_demo`.
 ```
 lifelight/backend                          core-vedic/backend (the "main backend")
 ┌─────────────────────────┐   gRPC (50051)  ┌──────────────────────────────────┐
-│ GrpcVedicClient          │ ───────────────▶│ InterpretationChatService         │
+│ VedicGrpcClient          │ ───────────────▶│ InterpretationChatService         │
 │  wraps JyotishClient     │  Bearer          │  chat / deepDive / dailyGuidance  │
 │  (from public-vedic-sdk) │  <PARTNER_API    │  compatibilityNarrative / …       │
 │                          │   _KEY>          │  (streamed narratives, LLM)       │
 │                          │                  │                                    │
-│ PartnerRestClient        │   REST (HTTP)    │  /api/v1/partner/customers        │
+│ VedicRestClient          │   REST (HTTP)    │  /api/v1/partner/customers        │
 │  plain fetch() calls     │ ───────────────▶ │  /api/v1/partner/charts           │
 │  (no SDK coverage here)  │  Bearer          │  /api/v1/partner/compatibility    │
 │                          │   <same key>     │  /api/v1/partner/numerology       │
@@ -63,47 +63,34 @@ once by an admin on the main backend, independent of lifelight's own end-user
 
 ---
 
-## 2. Compatibility check (as of 2026-08-21)
+## 2. Compatibility check (as of 2026-10-18)
 
 | Surface | Result | Notes |
 |---|---|---|
-| Dependency declared | ✅ | `public-vedic-sdk` pinned in [`package.json`](../package.json) to npm version `0.2.0`, with matching resolution and integrity in `package-lock.json`. Upcoming-transit cards expose `chatQuestions: string[]` instead of `chatQuestion`. |
-| Installed vs. source drift | ✅ up to date | `node_modules/public-vedic-sdk/{dist,proto}` diffed **byte-identical** against the current `core-vedic/sdk/{dist,proto}` HEAD. Only the README differs (package-name text, expected — see next row). |
-| **Import name mismatch** | ⚠️ must know | The SDK's own README (and every code example in it) imports from **`@hungtq/vedic-sdk`** — that's the source repo's internal name. The bitbucket mirror we depend on republishes it as **`public-vedic-sdk`**, which is also the key npm installs it under. **In lifelight/backend, always `import { JyotishClient } from 'public-vedic-sdk'`**, not `@hungtq/vedic-sdk` — copying an example verbatim from the SDK README will fail to resolve. |
+| Dependency declared | ✅ | `public-vedic-sdk` is pinned in [`package.json`](../package.json) to npm version `0.2.5`, with matching resolution and integrity in `package-lock.json`. Upcoming-transit cards expose `chatQuestions: string[]` instead of `chatQuestion`. |
+| Native transport lifecycle | ✅ included in release | Official `public-vedic-sdk@0.2.5` provides per-call `signal`/`deadline`, native gRPC cancellation, bounded stream consumption, and errors retained before the first stream read. Lifelight uses the published artifact directly; the transitional `0.2.4` patch, `patch-package` dependency, and its `postinstall` hook are removed. |
+| Official source | ✅ located | `ssh://git@gitlab.kaopiz.com:7999/ksopr/public-vedic-sdk.git`, branch `main`, identifies its package as `public-vedic-sdk@0.2.5`. This is the official SDK source repository. |
+| Import name | ✅ | In lifelight/backend, use `import { JyotishClient } from 'public-vedic-sdk'`. The official source README uses this package name too. |
 | Node.js | ✅ | SDK requires Node 18+; lifelight/backend runs Node 24. |
 | NestJS | ✅ | Both lifelight/backend and core-vedic/backend_demo are on NestJS 11. |
 | TypeScript | ✅ | SDK devDependency is `^5.8`; lifelight/backend is also `^5.8`. |
 | Module format | ✅ | SDK is CommonJS (`main: dist/index.js`, ships its own `.d.ts`) — no `@types` package or ESM interop needed. |
 | Transitive deps | ✅ no conflict | SDK bundles `@grpc/grpc-js` + `@grpc/proto-loader` as its **own** dependencies (not peers). lifelight/backend has no existing gRPC packages, so nothing to reconcile. |
-| Semver stance | ⚠️ pre-1.0 | Package is `0.1.0`. Per the SDK's own "Versioning & compatibility" section, breaking changes bump the *major* — but at `0.x` that guarantee is informal (no registry, no changelog file was found in this checkout). Treat any re-pin as a **manual compatibility check**, not a safe auto-bump. |
-| Publish mechanism | ❓ unverified | No publish/sync script for `ksopr/public-vedic-sdk.git` was found in the core-vedic source at the time this doc was written. **lifelight devs can't check this themselves** — `core-vedic/` isn't accessible from here. Confirm with the core-vedic team (ask, don't grep) how/when a new core-vedic SDK feature actually lands in `ksopr/public-vedic-sdk.git` before assuming it's available to pull. |
+| Semver stance | ⚠️ pre-1.0 | Package is `0.2.5`. Treat any re-pin as a manual compatibility check of the published artifact and its consumer behavior. |
+| Source versus release | ✅ published release adopted | Lifecycle fixes are included in the published `0.2.5` artifact and its declarations. `package-lock.json` resolves the official npm tarball; no local SDK checkout or install-time patch is required. |
 
-### Gaps to close before first use
+### Current implementation and deployment prerequisites
 
-None of these exist yet in lifelight/backend — they're required before any code
-can call the SDK:
+The clients are wired through [`VedicModule`](../src/modules/vedic/vedic.module.ts),
+the environment variables exist in all three config touch-points, and
+[`AppModule`](../src/app.module.ts) enables MikroORM. Customer/chart identity is
+persisted on `BirthData` and resolved through `CustomerChartResolverService`.
+Configure the target URLs and partner API key for each environment. Local
+`.env.example` uses `APP_PORT=3000`; use distinct ports when running both services.
 
-1. **Env vars** — `GRPC_TARGET_HOST`, `GRPC_TARGET_PORT`, `GRPC_USE_TLS`,
-   `PARTNER_API_KEY`, `REST_TARGET_BASE_URL` are not in
-   [`.env.example`](../.env.example) yet. Add them following the project's
-   [backend-config-conventions](../.agents/skills/backend-config-conventions/SKILL.md)
-   3-touch-point rule (`config.validation.ts`, `app.config.ts`, `.env.example`) —
-   don't just read `process.env` directly in a client.
-2. **Port collision (local dev)** — core-vedic/backend's own default `APP_PORT`
-   is **3000**, and lifelight/backend's default `APP_PORT` is **also 3000**
-   ([`.env.example`](../.env.example)). Running both locally at once needs one
-   moved — e.g. set lifelight's `APP_PORT=3002` — and `REST_TARGET_BASE_URL`
-   pointed at wherever core-vedic/backend actually listens.
-3. **No partner API key yet** — must be issued by an admin account on
-   core-vedic/backend via `POST /developer-keys` (admin-only, JWT auth *on
-   core-vedic*, not on lifelight). The raw key (`sk_live_<48 hex>`) is shown
-   **once** — store it like a password, only its hash is kept server-side.
-4. **MikroORM datasource is scaffolded, not enabled** — lifelight/backend's own
-   README notes `config/mikro-orm.config.ts` is currently a stub. The
-   recommended pattern is caching `customerId`/`chartId` on your own
-   `User`/`Profile` entity (see
-   [§5](#5-identity-bootstrap-customerid--chartid)); that persistence pattern
-   needs a live datasource first.
+The [generation performance flow](architecture/vedic-integration-generation-performance.md)
+documents the current Synastry reservation/outbox, LifeMap leases, Conversation
+batching, transport cancellation, rollout order, and recovery limits.
 
 ---
 
@@ -125,6 +112,15 @@ protocols in one class. Both live behind a feature module — see
 for the house folder layout before adding one.
 
 ### 4.1 gRPC client — wraps `JyotishClient`
+
+The samples below illustrate the protocol split. The current implementation is
+[`VedicGrpcClient`](../src/modules/vedic/services/vedic-grpc-client.service.ts),
+constructed by `VedicModule`. It accepts per-call `JyotishCallOptions`: unary calls
+use the earlier of the configured timeout and caller deadline; streams bound each
+`next()` wait with an idle timeout. Abort and iterator teardown cancel the native
+RPC through the SDK's native call lifecycle without closing the shared channel. See the
+[runtime flow](architecture/vedic-integration-generation-performance.md#transport-cancellation-and-deadlines)
+for configuration and SQS signal propagation.
 
 ```typescript
 // src/modules/vedic/vedic-grpc.client.ts
@@ -306,8 +302,8 @@ for a subject, create that identity once via REST:
 3. For compatibility narratives: `POST /partner/compatibility` with two chart ids
    → `{ id: "compat-…", result: {...} }`
 
-Cache the returned ids on your own `User`/`Profile` entity once MikroORM is
-enabled. Treat a cached id as untrusted: the main backend's data can be wiped
+Lifelight caches the returned customer/chart ids on its `BirthData` entity.
+Treat a cached id as untrusted: the main backend's data can be wiped
 independently of lifelight's (different DB, different lifecycle), so before
 using a cached `customerId` for a streaming call, verify it still exists
 (`VedicRestClient.customerExists`, §4.2) and recreate it if it's gone — a
@@ -356,15 +352,15 @@ try {
 
 ## 7. RPC reference
 
-The full, authoritative API reference (request/response shapes, all 10 RPCs,
+The published API reference (request/response shapes, RPCs,
 personas, events, types) ships **inside the installed package**:
 
 ```
 backend/node_modules/public-vedic-sdk/README.md
 ```
 
-Treat that file as the living contract — don't duplicate it here long-term. Quick
-orientation:
+Use that file and the installed declarations for the published RPC contract,
+including `JyotishCallOptions` behavior. Quick orientation:
 
 | RPC | Kind | Session? | Needs |
 |---|---|---|---|
@@ -395,8 +391,6 @@ orientation:
       `kind: 'error'` events.
 - [ ] Local dev port collision checked (§2) if running core-vedic/backend and
       lifelight/backend on the same machine.
-- [ ] If the SDK needs a newer core-vedic feature, confirm with the core-vedic
-      team (via them, not by reading their repo — it isn't accessible from
-      here) that `ksopr/public-vedic-sdk.git` has actually been republished
-      before bumping the git tag in `package.json` (§2, publish mechanism is
-      unverified).
+- [ ] If the SDK needs a newer core-vedic feature, verify the published package
+      contains it before changing the pinned npm version. Verify the lockfile
+      and consumer tests against that published artifact (§2).

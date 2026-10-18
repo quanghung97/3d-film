@@ -35,6 +35,8 @@ function makeEm(turn: any, user: any, synastryWallet: any = null) {
     persist: jest.fn(),
     flush: jest.fn().mockResolvedValue(undefined),
     remove: jest.fn(),
+    nativeDelete: jest.fn().mockResolvedValue(0),
+    nativeUpdate: jest.fn().mockResolvedValue(1),
   };
   em.fork = jest.fn().mockReturnValue(em);
   em.transactional = jest.fn(async (work) => work(em));
@@ -51,6 +53,9 @@ describe('SynastryReplyJob', () => {
     jest.clearAllMocks();
     wallet = {
       refund: jest.fn().mockResolvedValue(undefined),
+      refundInTransaction: jest.fn(async (_tx, turn) => {
+        turn.status = SynastryTurnStatus.FAILED;
+      }),
       isPremiumTier: jest.fn().mockResolvedValue(true),
     };
     notifications = {
@@ -385,7 +390,7 @@ describe('SynastryReplyJob', () => {
       build(em, vedic).handle({ turnId: 't1' }),
     ).resolves.toBeUndefined();
 
-    expect(wallet.refund).toHaveBeenCalledWith(turn);
+    expect(wallet.refundInTransaction).toHaveBeenCalledWith(em, turn);
     expect(outbox.enqueue).toHaveBeenCalled();
     const [, typeArg, payloadArg] = outbox.enqueue.mock.calls[0];
     expect(typeArg).toBe('synastry-reply-failed');
@@ -529,7 +534,7 @@ describe('SynastryReplyJob', () => {
       const frames = streamFrames(em);
       expect(frames.at(-1).kind).toBe('error');
       expect(frames.at(-1).content).toBeUndefined();
-      expect(wallet.refund).toHaveBeenCalled();
+      expect(wallet.refundInTransaction).toHaveBeenCalled();
     });
   });
 });

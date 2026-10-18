@@ -149,17 +149,22 @@ export async function startApiHarness({
     host: `${target[1] === 'localhost' ? '127.0.0.1' : target[1]}:${target[2]}`,
     useTls: false,
   });
-  // SDK 0.2.4 has no public deadline option. Preserve its real serialization and
-  // mapping, adding only native grpc-js call options and transport telemetry.
+  // Preserve the SDK's native per-call options while recording transport telemetry.
   const callUpcoming = sdk.stub.UpcomingTransits.bind(sdk.stub);
-  sdk.stub.UpcomingTransits = (request, metadata, callback) => {
+  sdk.stub.UpcomingTransits = (request, metadata, options, callback) => {
     telemetry.grpcCalls++;
     const context = requestContext.getStore();
     if (context) context.pages++;
     return callUpcoming(
       request,
       metadata,
-      { deadline: Date.now() + requestTimeoutMs },
+      {
+        ...options,
+        deadline: Math.min(
+          Number(options.deadline ?? Infinity),
+          Date.now() + requestTimeoutMs,
+        ),
+      },
       (error, response) => {
         telemetry.grpcCompleted++;
         if (error) telemetry.grpcErrors++;

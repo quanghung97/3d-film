@@ -1,14 +1,23 @@
+import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { EntityManager, LockMode } from '@mikro-orm/postgresql';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 import type { PersonaId } from 'public-vedic-sdk';
 
+import { JobLockBusyError } from '@common/sqs/helpers';
 import { SqsJob } from '@common/sqs/decorators';
-import { SqsJobHandler } from '@common/sqs/interfaces';
+import {
+  SqsJobHandler,
+  type SqsJobExecutionContext,
+} from '@common/sqs/interfaces';
 import { AppException } from '@common/exceptions';
 import { OutboxService } from '@common/outbox';
 import { NotificationType } from '@common/enums/notification-type.enum';
 
+import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
+import { VedicRestClient } from '@/modules/vedic/services/vedic-rest-client.service';
+import type { PartnerGender } from '@/modules/vedic/interfaces/vedic-rest.interface';
+import { SynastryProfile } from '@/modules/synastry/entities/synastry-profile.entity';
 import { VedicGrpcClient } from '@/modules/vedic/services/vedic-grpc-client.service';
 import { NotificationService } from '@/modules/notifications/services/notification.service';
 import { User } from '@/modules/users/entities/user.entity';
@@ -36,24 +45,14 @@ export type SynastryReplyCommand = {
   turnId: string;
   /** Absent on jobs queued before the reading-voice contract change. */
   readingVoice?: InterpretationStyle;
+  userId?: string;
+  language?: 'vi' | 'en';
 };
 
-/**
- * Answers a queued SYNASTRY_TURN by streaming the compatibility narrative from
- * core-vedic, then notifies the user.
- *
- * Runs ONLY in the worker process. Lifecycle mirrors the durable conversation
- * generation pattern:
- *   - Idempotency guard: only `pending` turns are processed, so an SQS
- *     redelivery after a partial failure never double-refunds the pool.
- *   - Success: stream narrative → accumulate answer → persist (`answered_sealed`,
- *     encrypted at rest via PRIN-006) → push SYNASTRY_ANSWERED.
- *   - Failure (no customer/chart, or narrative error): refund the pool (PRIN-007)
- *     and enqueue a `synastry-reply-failed` outbox row, then COMMIT (return, not
- *     throw) so the refund + outbox row commit atomically — the relay later
- *     notifies the user of the failure. A throw would roll back the refund inside
- *     the worker's `em.transactional`, leaking the spent turn.
- */
+/** Preparation and narrative run outside transactions, fenced by a short claim. */
+const GENERATION_LEASE_MS = 150_000; // Longer than the 120-second job deadline.
+class SynastryOwnershipLost extends Error {}
+
 @Injectable()
 @SqsJob({
   type: 'synastry-reply',
@@ -61,8 +60,7 @@ export type SynastryReplyCommand = {
   tries: 3,
   backoff: [10, 30, 60],
   timeout: 120,
-  unique: true,
-  uniqueBy: ['turnId'],
+  unique: false,
 })
 export class SynastryReplyJob implements SqsJobHandler {
   constructor(
@@ -73,6 +71,8 @@ export class SynastryReplyJob implements SqsJobHandler {
     private readonly outbox: OutboxService,
     @InjectPinoLogger(SynastryReplyJob.name)
     private readonly logger: PinoLogger,
+    private readonly identity: CustomerChartResolverService,
+    private readonly rest: VedicRestClient,
   ) {}
 
   /**
@@ -102,171 +102,265 @@ export class SynastryReplyJob implements SqsJobHandler {
     }
   }
 
-  async handle(payload: SynastryReplyCommand): Promise<void> {
-    // Queue handlers have no HTTP request context; every ORM operation must
-    // use a per-job fork rather than the injected global EntityManager.
+  async handle(
+    payload: SynastryReplyCommand,
+    context?: SqsJobExecutionContext,
+  ): Promise<void> {
+    const signal = context?.signal;
+    signal?.throwIfAborted();
     const em = this.em.fork();
-    const now = new Date();
-
-    const turn = await em.findOne(SynastryTurn, { id: payload.turnId });
-    if (!turn) {
-      this.logger.warn(
-        `synastry-reply: turn ${payload.turnId} not found — skipping`,
+    const ownerId = randomUUID();
+    const turn = await em.transactional(async (tx) => {
+      const current = await tx.findOne(
+        SynastryTurn,
+        { id: payload.turnId },
+        { lockMode: LockMode.PESSIMISTIC_WRITE, refresh: true },
       );
-      return;
-    }
-    // Idempotency guard: only process turns still pending (pool spent).
-    if (turn.status !== SynastryTurnStatus.PENDING) return;
+      signal?.throwIfAborted();
+      if (!current) {
+        this.logger.warn(`synastry-reply: turn ${payload.turnId} not found`);
+        return null;
+      }
+      if (current.status !== SynastryTurnStatus.PENDING) return null;
+      if (
+        current.generationOwnerId &&
+        current.generationLeaseExpiresAt &&
+        current.generationLeaseExpiresAt.getTime() > Date.now()
+      ) {
+        // Retry rather than acknowledge the only durable recovery delivery.
+        throw new JobLockBusyError(
+          `synastry-turn:${current.id}:lease`,
+          Math.max(
+            1,
+            Math.ceil(
+              (current.generationLeaseExpiresAt.getTime() - Date.now()) / 1000,
+            ),
+          ) + 1,
+        );
+      }
+      current.generationOwnerId = ownerId;
+      current.generationLeaseExpiresAt = new Date(
+        Date.now() + GENERATION_LEASE_MS,
+      );
+      // Pending turns cannot be opened. Discard an abandoned attempt's partial
+      // replay so a later opened turn contains exactly its successful answer.
+      await tx.nativeDelete(SynastryStreamEvent, { turnId: current.id });
+      await tx.flush();
+      return current;
+    });
+    if (!turn) return;
 
-    const user = await em.findOne(User, { id: turn.userId });
-    const language = user?.language ?? 'en';
-
-    let answer = '';
-    // Coalescing buffer for the replayable frames written alongside `answer`.
-    // core-vedic emits token-sized deltas; one encrypted row per token would
-    // multiply writes for no visible gain, since the client reveals the text
-    // with a typewriter either way.
-    let pending = '';
     let sequence = 0;
-    const appendFrame = async (
+    const owned = async <T>(
+      work: (tx: EntityManager, current: SynastryTurn) => Promise<T>,
+    ): Promise<T> =>
+      em.fork().transactional(async (tx) => {
+        signal?.throwIfAborted();
+        const current = await tx.findOne(
+          SynastryTurn,
+          { id: turn.id },
+          { lockMode: LockMode.PESSIMISTIC_WRITE, refresh: true },
+        );
+        signal?.throwIfAborted();
+        if (
+          !current ||
+          current.status !== SynastryTurnStatus.PENDING ||
+          current.generationOwnerId !== ownerId ||
+          !current.generationLeaseExpiresAt ||
+          current.generationLeaseExpiresAt.getTime() <= Date.now()
+        ) {
+          throw new SynastryOwnershipLost(
+            `Synastry ownership lost for ${turn.id}`,
+          );
+        }
+        const result = await work(tx, current);
+        signal?.throwIfAborted();
+        await tx.flush();
+        return result;
+      });
+    const frame = (
+      tx: EntityManager,
       kind: SynastryStreamEventKind,
-      data: { content?: string; payload?: Record<string, unknown> },
+      data: { content?: string; payload?: Record<string, unknown> } = {},
     ) => {
-      sequence += 1;
-      em.persist(
-        em.create(
+      tx.persist(
+        tx.create(
           SynastryStreamEvent,
-          { turnId: turn.id, sequence, kind, ...data },
+          {
+            turnId: turn.id,
+            sequence: ++sequence,
+            kind,
+            ...data,
+          },
           { partial: true },
         ),
       );
-      // Flush per frame so the SSE reader can tail this turn while the job is
-      // still running — a single flush at the end would defeat the stream.
-      await em.flush();
-    };
-    const flushPending = async () => {
-      if (pending.length === 0) return;
-      const content = pending;
-      pending = '';
-      await appendFrame(SynastryStreamEventKind.TEXT_DELTA, { content });
     };
 
     try {
-      const request = {
-        compatibilityId: turn.compatibilityId,
-        mode: turn.astrologyMode as 'vedic' | 'western',
-        language,
-        windowPreset: turn.dashaWindowPreset,
-        personaId: this.mapPersonaId(
-          payload.readingVoice ?? user?.preferredInterpretationStyle,
-        ),
-      };
-      for await (const ev of this.vedic.compatibilityNarrative(request)) {
-        if (ev.kind === 'text_delta') {
-          answer += ev.event.content;
-          pending += ev.event.content;
-          if (pending.length >= SYNASTRY_STREAM_CHUNK_MIN_CHARS) {
-            await flushPending();
-          }
-        } else if (ev.kind === 'error') {
-          this.logger.error(
-            `synastry-reply: narrative stream error for turn ${turn.id}: ${JSON.stringify(ev.event)}`,
-          );
-          throw new AppException('AI-001', 503);
-        }
-      }
-      await flushPending();
-    } catch (err) {
-      this.logger.error(
-        `synastry-reply: narrative failed for turn ${turn.id}: ${
-          err instanceof Error ? `${err.name} (${err.message})` : String(err)
-        }`,
-      );
-      // Terminate any open reader. Identifier-only payload — a failed stream
-      // must not leak the partial narrative it already produced.
-      try {
-        await appendFrame(SynastryStreamEventKind.ERROR, {
-          payload: { code: 'AI-001' },
+      const user = await em.findOne(User, { id: turn.userId });
+      const language = payload.language ?? user?.language ?? 'en';
+      let answer = '';
+      let pending = '';
+      const flushPending = async () => {
+        if (!pending) return;
+        const content = pending;
+        await owned(async (tx) => {
+          frame(tx, SynastryStreamEventKind.TEXT_DELTA, { content });
         });
-      } catch (frameErr) {
-        this.logger.warn(
-          `synastry-reply: error frame for turn ${turn.id} failed: ${frameErr}`,
+        pending = '';
+      };
+      try {
+        if (!turn.compatibilityId) {
+          const profile = await em.findOne(SynastryProfile, {
+            id: turn.profileId,
+            userId: turn.userId,
+          });
+          if (!profile) throw new AppException('AI-001', 503);
+          const ref = await this.identity.getOrHeal(turn.userId);
+          signal?.throwIfAborted();
+          const prepared = await this.rest.createCompatibility({
+            customerId: ref.customerId,
+            partnerA: { chartId: ref.chartId },
+            partnerB: {
+              date: profile.birthDate,
+              time: profile.birthTime,
+              place: profile.birthCity,
+              latitude: profile.latitude,
+              longitude: profile.longitude,
+              timezone: profile.timezone,
+              gender: profile.gender as PartnerGender,
+            },
+            mode: turn.astrologyMode,
+          });
+          await owned(async (_tx, current) => {
+            current.compatibilityId = prepared.compatibilityId;
+            current.result = prepared.result;
+          });
+          turn.compatibilityId = prepared.compatibilityId;
+          // Timeline is best effort. Core already persisted inline partner B;
+          // never create a second chart merely to obtain this identifier.
+          if (prepared.partnerBChartId) {
+            try {
+              const timeline = await this.rest.getDashaTimeline({
+                partnerAChartId: ref.chartId,
+                partnerBChartId: prepared.partnerBChartId,
+                mode: turn.astrologyMode,
+                language,
+                windowPreset: turn.dashaWindowPreset,
+              });
+              await owned(async (_tx, current) => {
+                current.dashaTimeline = timeline;
+              });
+            } catch (error) {
+              if (signal?.aborted || error instanceof SynastryOwnershipLost)
+                throw error;
+              this.logger.warn(`synastry dasha timeline skipped: ${error}`);
+            }
+          }
+        }
+        signal?.throwIfAborted();
+        const request = {
+          compatibilityId: turn.compatibilityId,
+          mode: turn.astrologyMode as 'vedic' | 'western',
+          language,
+          windowPreset: turn.dashaWindowPreset,
+          personaId: this.mapPersonaId(
+            payload.readingVoice ?? user?.preferredInterpretationStyle,
+          ),
+        };
+        const stream = signal
+          ? this.vedic.compatibilityNarrative(request, { signal })
+          : this.vedic.compatibilityNarrative(request);
+        for await (const ev of stream) {
+          signal?.throwIfAborted();
+          if (ev.kind === 'text_delta') {
+            answer += ev.event.content;
+            pending += ev.event.content;
+            if (pending.length >= SYNASTRY_STREAM_CHUNK_MIN_CHARS)
+              await flushPending();
+          } else if (ev.kind === 'error') {
+            throw new AppException('AI-001', 503);
+          }
+        }
+        await flushPending();
+      } catch (error) {
+        if (signal?.aborted || error instanceof SynastryOwnershipLost)
+          throw error;
+        this.logger.error(
+          `synastry-reply: generation failed for ${turn.id}: ${error}`,
         );
+        await owned(async (tx, current) => {
+          await this.wallet.refundInTransaction(tx, current);
+          frame(tx, SynastryStreamEventKind.ERROR, {
+            payload: { code: 'AI-001' },
+          });
+          current.generationOwnerId = undefined;
+          current.generationLeaseExpiresAt = undefined;
+          this.outbox.enqueue(
+            tx,
+            SYNASTRY_REPLY_FAILED_TYPE,
+            { turnId: current.id, userId: current.userId },
+            current.userId,
+          );
+        });
+        return;
       }
-      // Refund + record the failure, then COMMIT (return, no throw).
-      await this.wallet.refund(turn);
-      // `refund` updates the fork-owned turn object while its wallet mutation
-      // runs in the wallet service's transaction; flush the turn through this
-      // job's EM before recording the identifier-only outbox payload.
-      await em.flush();
-      this.outbox.enqueue(em, SYNASTRY_REPLY_FAILED_TYPE, {
-        turnId: turn.id,
-        userId: turn.userId,
-      });
-      return;
-    }
-
-    // Seal the answer and record the owed notification in the same short commit.
-    const isPremium = await this.wallet.isPremiumTier(turn.userId);
-    const notificationId = await em.transactional(async (tx) => {
-      const current = await tx.findOne(
-        SynastryTurn,
-        { id: turn.id },
-        {
-          lockMode: LockMode.PESSIMISTIC_WRITE,
-        },
-      );
-      if (!current || current.status !== SynastryTurnStatus.PENDING)
-        return null;
-      const wallet = await tx.findOne(SynastryWallet, { id: current.walletId });
-      current.resultText = answer;
-      current.interpretationLength =
-        user?.preferredInterpretationLength !== InterpretationLength.BRIEF &&
-        !isPremium
-          ? InterpretationLength.BRIEF
-          : user?.preferredInterpretationLength;
-      current.contentLocked = current.contentLocked || !!wallet?.contentLocked;
-      current.status = SynastryTurnStatus.ANSWERED_SEALED;
-      current.answeredAt = now;
-      const id = await this.notifications.recordIntent(tx, current.userId, {
-        dedupKey: `synastry-answered:${current.id}`,
-        dueAt: new Date(),
-        payload: {
-          userId: current.userId,
-          type: NotificationType.SYNASTRY_ANSWERED,
-          titleKey: 'notifications.synastry-answered.title',
-          bodyKey: 'notifications.synastry-answered.body',
-          data: {
-            action: {
-              version: 1,
-              type: 'synastry_letters',
-              turnId: current.id,
+      const isPremium = await this.wallet.isPremiumTier(turn.userId);
+      const notificationId = await owned(async (tx, current) => {
+        const wallet = await tx.findOne(SynastryWallet, {
+          id: current.walletId,
+        });
+        current.resultText = answer;
+        current.interpretationLength =
+          user?.preferredInterpretationLength !== InterpretationLength.BRIEF &&
+          !isPremium
+            ? InterpretationLength.BRIEF
+            : user?.preferredInterpretationLength;
+        current.contentLocked =
+          current.contentLocked || !!wallet?.contentLocked;
+        current.status = SynastryTurnStatus.ANSWERED_SEALED;
+        current.answeredAt = new Date();
+        current.generationOwnerId = undefined;
+        current.generationLeaseExpiresAt = undefined;
+        frame(tx, SynastryStreamEventKind.DONE);
+        return this.notifications.recordIntent(tx, current.userId, {
+          dedupKey: `synastry-answered:${current.id}`,
+          dueAt: new Date(),
+          payload: {
+            userId: current.userId,
+            type: NotificationType.SYNASTRY_ANSWERED,
+            titleKey: 'notifications.synastry-answered.title',
+            bodyKey: 'notifications.synastry-answered.body',
+            data: {
+              action: {
+                version: 1,
+                type: 'synastry_letters',
+                turnId: current.id,
+              },
             },
           },
-        },
+        });
       });
-      await tx.flush();
-      return id;
-    });
-    if (!notificationId) return;
-
-    // Terminal frame — lets a reader that was tailing this turn stop cleanly
-    // instead of polling until the turn's status changes.
-    try {
-      await appendFrame(SynastryStreamEventKind.DONE, {});
-    } catch (err) {
-      this.logger.warn(
-        `synastry-reply: done frame for turn ${turn.id} failed: ${err}`,
-      );
-    }
-
-    try {
-      await this.notifications.dispatchPending([notificationId]);
-    } catch (err) {
-      this.logger.warn(
-        `synastry-reply: notification for turn ${turn.id} failed: ${
-          err instanceof Error ? err.message : String(err)
-        }`,
+      try {
+        if (notificationId)
+          await this.notifications.dispatchPending([notificationId]);
+      } catch (error) {
+        this.logger.warn(
+          `synastry-reply: notification for ${turn.id} failed: ${error}`,
+        );
+      }
+    } finally {
+      // Timeout/persistence failures leave the spent reservation retryable.
+      // A stale worker can only clear its own token, never a replacement owner.
+      await em.fork().nativeUpdate(
+        SynastryTurn,
+        {
+          id: turn.id,
+          status: SynastryTurnStatus.PENDING,
+          generationOwnerId: ownerId,
+        },
+        { generationOwnerId: null, generationLeaseExpiresAt: null },
       );
     }
   }

@@ -1,14 +1,10 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { EntityManager, LockMode } from '@mikro-orm/postgresql';
 
-import { JobDispatcher } from '@common/sqs/services';
+import { OutboxService } from '@common/outbox';
+import { advisoryLockKeys } from '@common/sqs/helpers';
 import { PaginatedResponseDto, PaginationMeta } from '@common/dto';
 import type { PaginationQueryDto } from '@common/dto';
-
-import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
-import type { CustomerChartRef } from '@/modules/identity/interfaces';
-import { VedicRestClient } from '@/modules/vedic/services/vedic-rest-client.service';
-import type { PartnerGender } from '@/modules/vedic/interfaces/vedic-rest.interface';
 
 import { SynastryWalletService } from './synastry-wallet.service';
 import { SynastryProfile } from '../entities/synastry-profile.entity';
@@ -28,12 +24,9 @@ import {
 /**
  * F11 "Vedic Partner" — owns the SYNASTRY_PROFILE / SYNASTRY_TURN lifecycle.
  *
- *   - `POST /synastry` returns the partner's existing turn when one already
- *     matches the request shape; otherwise it spends a turn from the wallet
- *     pool, resolves the caller's own chart via `identity.getOrHeal()`,
- *     computes a compatibility pairing with the partner's inline birth data
- *     (F11), persists a `pending` turn, and dispatches the async
- *     `synastry-reply` job. Returns 202 immediately.
+ *   - `POST /synastry` atomically reuses or reserves the request shape,
+ *     spends a wallet turn and records an outbox command. The worker prepares
+ *     compatibility/timeline and generates the reading after HTTP 202.
  *   - `POST /synastry/profiles` saves a partner profile (no edit/delete).
  *   - `GET /synastry` / `GET /synastry/profiles` list owned rows.
  *   - `POST /synastry/:id/open` opens a sealed answer: every first opening
@@ -42,26 +35,13 @@ import {
  */
 @Injectable()
 export class SynastryService {
-  private readonly logger = new Logger(SynastryService.name);
-
   constructor(
     private readonly em: EntityManager,
-    private readonly identity: CustomerChartResolverService,
-    private readonly vedic: VedicRestClient,
     private readonly wallet: SynastryWalletService,
-    private readonly jobDispatcher: JobDispatcher,
+    private readonly outbox: OutboxService,
   ) {}
 
-  /**
-   * Return the partner's matching existing turn, or spend a pooled turn,
-   * compute the compatibility pairing, persist a `pending` turn and dispatch
-   * the reply job. If resolving the caller's own chart
-   * (`getOrHeal`) or the core-vedic `createCompatibility` call fails (no turn
-   * persisted yet) the spent turn is refunded before rethrowing (HIGH-20 —
-   * `getOrHeal` previously ran ungated between spend and the refund-guarded
-   * block, leaking a spent turn whenever chart resolution failed); the same
-   * happens on a dispatch (infra) failure.
-   */
+  /** Reserve the request, its spend and durable worker intent in one commit. */
   async sendTurn(
     userId: string,
     dto: CreateTurnDto,
@@ -74,137 +54,67 @@ export class SynastryService {
     if (!profile) {
       throw new NotFoundException(`Synastry profile not found`);
     }
-
-    const astrologyMode = dto.astrologyMode ?? SynastryAstrologyMode.WESTERN;
-    const dashaWindowPreset =
-      dto.dashaWindowPreset ?? SynastryDashaWindowPreset.THREE_YEARS;
-
-    // Re-sending the same request shape against the same partner returns the
-    // turn that already exists rather than spending another one: the pairing
-    // is the same computation, and the tab reaches a saved partner by
-    // re-sending. A `failed` turn is excluded — it has no answer to return,
-    // so it must be recomputed (its own turn was already refunded).
-    const existing = await this.em.findOne(
-      SynastryTurn,
-      {
-        userId,
-        profileId: profile.id,
-        relationshipIntent: dto.relationshipIntent,
-        astrologyMode,
-        dashaWindowPreset,
-        status: { $ne: SynastryTurnStatus.FAILED },
-      },
-      { orderBy: { createdAt: 'desc' } },
-    );
-    if (existing) {
-      // Projected exactly like a fresh turn: content stays hidden until
-      // `openTurn`, so this returns nothing a `GET /synastry/:id` would not.
-      // Skipping `spend` also skips its AUTH-003 gate, which costs nothing —
-      // a content-locked reader is redacted by the projection either way.
-      return SynastryTurnDto.fromEntity(existing, { hideResultText: true });
-    }
-
-    // Spend first (AUTH-003 / QUOTA-001 thrown here before any external call).
-    const { wallet, paidTurn } = await this.wallet.spend(userId);
-
-    let ref: CustomerChartRef;
-    let compatibilityId: string;
-    let result: unknown;
-    try {
-      ref = await this.identity.getOrHeal(userId);
-      ({ compatibilityId, result } = await this.vedic.createCompatibility({
-        customerId: ref.customerId,
-        partnerA: { chartId: ref.chartId },
-        partnerB: {
-          date: profile.birthDate,
-          time: profile.birthTime,
-          place: profile.birthCity,
-          latitude: profile.latitude,
-          longitude: profile.longitude,
-          timezone: profile.timezone,
-          gender: profile.gender as PartnerGender,
-        },
-        mode: astrologyMode,
-      }));
-    } catch (e) {
-      // Compatibility is the primary payload; chart resolution or the external
-      // call failed before the turn was persisted, so refund the spent turn
-      // (to the bucket it was drawn from) and rethrow.
-      await this.wallet.refundSpend(userId, paidTurn);
-      throw e;
-    }
-
-    // Best-effort dasha timeline: partner B is inline birth (no saved chart),
-    // so persist a chart for B first, then request the merged timeline. Any
-    // failure here must NOT strand the turn or trigger a wallet refund — the
-    // compatibility scores above are the primary payload.
-    let dashaTimeline: unknown;
-    try {
-      const bChart = await this.vedic.createChart({
-        customerId: ref.customerId,
-        date: profile.birthDate,
-        time: profile.birthTime,
-        place: profile.birthCity,
-        latitude: profile.latitude,
-        longitude: profile.longitude,
-        timezone: profile.timezone,
-        gender: profile.gender as PartnerGender,
-        mode: astrologyMode,
-      });
-      dashaTimeline = await this.vedic.getDashaTimeline({
-        partnerAChartId: ref.chartId,
-        partnerBChartId: bChart.id,
-        mode: astrologyMode,
-        language,
-        windowPreset: dashaWindowPreset,
-      });
-    } catch (e) {
-      this.logger.warn(`synastry dasha timeline skipped: ${e}`);
-    }
-
-    const turn = this.em.create(
-      SynastryTurn,
-      {
-        userId,
-        walletId: wallet.id,
-        profileId: profile.id,
-        compatibilityId,
-        relationshipIntent: dto.relationshipIntent,
-        astrologyMode,
-        dashaWindowPreset,
-        status: SynastryTurnStatus.PENDING,
-        paidTurn,
-        result,
-        dashaTimeline,
-      },
-      { partial: true },
-    );
-    this.em.persist(turn);
-
-    try {
-      await this.em.flush();
-      // HIGH-24: synastry-reply is a long-running LLM/core-vedic generation
-      // job (@SqsJob timeout: 120s) — route it to the 'low' lane so it can
-      // never head-of-line-block the latency-sensitive 'notification' push
-      // job, which shares the default 'normal' lane. The worker's priority
-      // loop still drains 'low' whenever 'high'/'normal' are empty, so this
-      // only deprioritizes AI generation behind notification delivery.
-      await this.jobDispatcher.dispatch(
-        'synastry-reply',
-        { turnId: turn.id, readingVoice: dto.readingVoice },
-        { lane: 'low' },
+    const shape = {
+      userId,
+      profileId: profile.id,
+      relationshipIntent: dto.relationshipIntent,
+      astrologyMode: dto.astrologyMode ?? SynastryAstrologyMode.WESTERN,
+      dashaWindowPreset:
+        dto.dashaWindowPreset ?? SynastryDashaWindowPreset.THREE_YEARS,
+    };
+    const turn = await this.em.transactional(async (tx) => {
+      // No row exists to lock yet. A transaction-scoped request-shape lock
+      // serializes reservations across replicas, and is released before Core.
+      const keys = advisoryLockKeys(
+        `synastry-request:${JSON.stringify(shape)}`,
       );
-    } catch (err) {
-      // Infra failure — refund the spent turn (to its bucket) and drop the
-      // orphan row.
-      await this.wallet.refundSpend(userId, paidTurn);
-      this.em.remove(turn);
-      await this.em.flush();
-      throw err;
-    }
-
-    // A newly-created turn is still pending. Its compatibility payload is
-    // protected until the answer is generated and opened.
+      await tx
+        .getConnection()
+        .execute(
+          'select pg_advisory_xact_lock(?, ?)',
+          keys,
+          'all',
+          tx.getTransactionContext(),
+        );
+      const existing = await tx.findOne(
+        SynastryTurn,
+        { ...shape, status: { $ne: SynastryTurnStatus.FAILED } },
+        { orderBy: { createdAt: 'desc', id: 'desc' }, refresh: true },
+      );
+      if (existing) return existing;
+      const { wallet, paidTurn } = await this.wallet.spendInTransaction(
+        tx,
+        userId,
+      );
+      const reserved = tx.create(
+        SynastryTurn,
+        {
+          ...shape,
+          walletId: wallet.id,
+          // Empty only while durable worker preparation is still owed.
+          compatibilityId: '',
+          status: SynastryTurnStatus.PENDING,
+          paidTurn,
+        },
+        { partial: true },
+      );
+      tx.persist(reserved);
+      // Obtain the generated turn UUID before recording its recovery command.
+      await tx.flush();
+      this.outbox.enqueue(
+        tx,
+        'synastry-reply',
+        {
+          turnId: reserved.id,
+          userId,
+          readingVoice: dto.readingVoice,
+          language,
+        },
+        userId,
+      );
+      await tx.flush();
+      return reserved;
+    });
     return SynastryTurnDto.fromEntity(turn, { hideResultText: true });
   }
 
@@ -293,7 +203,24 @@ export class SynastryService {
    * envelope is what `openTurn` exists for.
    */
   async getTurn(userId: string, turnId: string): Promise<SynastryTurnDto> {
-    const turn = await this.em.findOne(SynastryTurn, { id: turnId, userId });
+    const turn = await this.em.findOne(
+      SynastryTurn,
+      { id: turnId, userId },
+      {
+        fields: [
+          'id',
+          'profileId',
+          'relationshipIntent',
+          'astrologyMode',
+          'dashaWindowPreset',
+          'status',
+          'contentLocked',
+          'answeredAt',
+          'envelopeOpenedAt',
+          'createdAt',
+        ],
+      },
+    );
     if (!turn) {
       throw new NotFoundException(`Synastry turn not found`);
     }

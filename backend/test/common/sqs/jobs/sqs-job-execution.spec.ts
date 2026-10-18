@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { jest } from '@jest/globals';
 import {
   resolveBackoffSeconds,
   runWithTimeout,
@@ -33,6 +34,24 @@ describe('resolveBackoffSeconds', () => {
 });
 
 describe('runWithTimeout', () => {
+  it('signals cancellation before surfacing a timeout', async () => {
+    const controller = new AbortController();
+    const work = new Promise(() => {});
+    const onTimeout = jest.fn(() => controller.abort());
+    await expect(runWithTimeout(work, 0.001, onTimeout)).rejects.toBeInstanceOf(
+      JobTimeoutError,
+    );
+    expect(controller.signal.aborted).toBe(true);
+    expect(onTimeout).toHaveBeenCalledTimes(1);
+  });
+
+  it('never cancels completed work', async () => {
+    const onTimeout = jest.fn();
+    await expect(
+      runWithTimeout(Promise.resolve('ok'), 1, onTimeout),
+    ).resolves.toBe('ok');
+    expect(onTimeout).not.toHaveBeenCalled();
+  });
   it('returns the work result when no timeout is set', async () => {
     await expect(runWithTimeout(Promise.resolve('ok'), 0)).resolves.toBe('ok');
   });

@@ -6,6 +6,8 @@ import { UniqueConstraintViolationException } from '@mikro-orm/core';
 import { AppException } from '@common/exceptions';
 import { NotificationType } from '@common/enums';
 import { User } from '@/modules/users/entities/user.entity';
+import { BirthData } from '@/modules/identity/entities/birth-data.entity';
+import { LockMode } from '@mikro-orm/postgresql';
 import { UserOnboarding } from '@/modules/onboarding/entities/user-onboarding.entity';
 import { LifeMapService } from '@/modules/life-map/services/life-map.service';
 import { Interpretation } from '@/modules/life-map/entities/interpretation.entity';
@@ -54,11 +56,17 @@ function makeEm(overrides: Record<string, jest.Mock> = {}) {
     getTransactionContext: jest.fn(),
     ...overrides,
   };
+  em.fork.mockReturnValue(em);
   return em;
 }
 
 const FREE_TIER = { getTier: jest.fn().mockResolvedValue('free') };
 const PRO_TIER = { getTier: jest.fn().mockResolvedValue('pro') };
+const defaultBirthData = {
+  ownerUserId: 'u1',
+  customerId: 'c1',
+  chartId: 'chart1',
+};
 
 describe('LifeMapService', () => {
   let em: any;
@@ -68,6 +76,7 @@ describe('LifeMapService', () => {
   let entitlement: any;
   let i18n: any;
   let service: LifeMapService;
+  let generationLease: any;
 
   const user = (over: Partial<User> = {}): User =>
     ({
@@ -129,6 +138,12 @@ describe('LifeMapService', () => {
         return translations[language][key] ?? key;
       }),
     };
+    generationLease = {
+      run: jest.fn(async (_key, _cached, generate, persist) => {
+        const content = await generate(new AbortController().signal);
+        return em.transactional((tx) => persist(tx, content));
+      }),
+    };
     service = new LifeMapService(
       em,
       vedic,
@@ -136,12 +151,287 @@ describe('LifeMapService', () => {
       notifications,
       entitlement,
       i18n,
+      generationLease,
     );
+  });
+
+  it('coalesces simultaneous misses and replays the completed reading to each SSE follower', async () => {
+    em.findOne.mockImplementation(async (entity) =>
+      entity === BirthData ? defaultBirthData : entity === User ? user() : null,
+    );
+    let release;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    vedic.deepDive.mockImplementation(() =>
+      (async function* () {
+        await held;
+        yield { kind: 'text_delta', event: { content: 'Shared reading' } };
+        yield { kind: 'done', event: {} };
+      })(),
+    );
+    const callbacks = Array.from({ length: 4 }, () => jest.fn());
+    const requests = callbacks.map((callback) =>
+      service.getOrGenerate(
+        'u1',
+        {
+          domain: InterpretationDomain.SUMMARY,
+        },
+        callback,
+      ),
+    );
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(vedic.deepDive).toHaveBeenCalledTimes(1);
+    release();
+    const readings = await Promise.all(requests);
+    expect(new Set(readings.map((reading) => reading.id)).size).toBe(1);
+    expect(
+      callbacks.every(
+        (callback) => callback.mock.calls.flat().join('') === 'Shared reading',
+      ),
+    ).toBe(true);
+  });
+
+  it('separates generations after chart invalidation and refuses stale-chart publication', async () => {
+    let chartId = 'chart-a';
+    const rows = [];
+    em.findOne.mockImplementation(async (entity) => {
+      if (entity === User) return user();
+      if (entity === BirthData)
+        return { ownerUserId: 'u1', customerId: 'c1', chartId };
+      if (entity === Interpretation) return rows[0] ?? null;
+      return null;
+    });
+    em.persist.mockImplementation((row) => rows.push(row));
+    em.nativeDelete.mockImplementation(async () => {
+      rows.splice(0);
+    });
+    identity.getOrHeal.mockImplementation(async () => ({
+      customerId: 'c1',
+      chartId,
+    }));
+    let releaseA;
+    let releaseB;
+    const heldA = new Promise<void>((resolve) => {
+      releaseA = resolve;
+    });
+    const heldB = new Promise<void>((resolve) => {
+      releaseB = resolve;
+    });
+    vedic.deepDive.mockImplementation((request) =>
+      (async function* () {
+        await (request.chartId === 'chart-a' ? heldA : heldB);
+        yield {
+          kind: 'text_delta',
+          event: { content: request.chartId + ' reading' },
+        };
+        yield { kind: 'done', event: {} };
+      })(),
+    );
+    const oldResult = service
+      .getOrGenerate('u1', { domain: InterpretationDomain.SUMMARY })
+      .then(
+        (value) => ({ value }),
+        (error) => ({ error }),
+      );
+    await new Promise((resolve) => setImmediate(resolve));
+    chartId = 'chart-b';
+    await service.invalidateInterpretations('u1');
+    const newResult = service.getOrGenerate('u1', {
+      domain: InterpretationDomain.SUMMARY,
+    });
+    await new Promise((resolve) => setImmediate(resolve));
+    const startsBeforeOldFinished = vedic.deepDive.mock.calls.map(
+      ([request]) => request.chartId,
+    );
+    releaseA();
+    const old = await oldResult;
+    const publishedBeforeB = rows.length;
+    releaseB();
+    const current = await newResult;
+    expect(startsBeforeOldFinished).toEqual(['chart-a', 'chart-b']);
+    expect(old).toMatchObject({ error: { code: 'AI-001', status: 503 } });
+    expect(publishedBeforeB).toBe(0);
+    expect(current.content).toBe('chart-b reading');
+    expect(rows).toHaveLength(1);
+    expect(identity.getOrHeal).toHaveBeenCalledTimes(2);
+    expect(generationLease.run.mock.calls[0][0]).not.toBe(
+      generationLease.run.mock.calls[1][0],
+    );
+    expect(em.findOne).toHaveBeenCalledWith(
+      BirthData,
+      { ownerUserId: 'u1' },
+      expect.objectContaining({
+        refresh: true,
+        lockMode: LockMode.PESSIMISTIC_READ,
+      }),
+    );
+  });
+
+  it('replays a reading generated by another replica to the requesting SSE callback', async () => {
+    em.findOne.mockImplementation(async (entity) =>
+      entity === BirthData ? defaultBirthData : entity === User ? user() : null,
+    );
+    generationLease.run.mockResolvedValue({
+      id: 'remote',
+      content: 'Remote reading',
+    });
+    const callback = jest.fn();
+    const reading = await service.getOrGenerate(
+      'u1',
+      { domain: InterpretationDomain.SUMMARY },
+      callback,
+    );
+    expect(reading.content).toBe('Remote reading');
+    expect(callback).toHaveBeenCalledWith('Remote reading');
+    expect(vedic.deepDive).not.toHaveBeenCalled();
+  });
+
+  it('keeps access checks ahead of an already running generation and releases failed singleflight state', async () => {
+    let profile = user();
+    em.findOne.mockImplementation(async (entity) =>
+      entity === BirthData
+        ? defaultBirthData
+        : entity === User
+          ? profile
+          : null,
+    );
+    let release;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    vedic.deepDive.mockImplementation(() =>
+      (async function* () {
+        await held;
+        yield { kind: 'error', event: { code: 'UNAVAILABLE' } };
+      })(),
+    );
+    const running = service.getOrGenerate('u1', {
+      domain: InterpretationDomain.SUMMARY,
+    });
+    const rejected = expect(running).rejects.toMatchObject({ code: 'AI-001' });
+    await new Promise((resolve) => setImmediate(resolve));
+    profile = user({ accessMode: 'journal' });
+    await expect(
+      service.getOrGenerate('u1', { domain: InterpretationDomain.SUMMARY }),
+    ).rejects.toMatchObject({ code: 'AUTH-003' });
+    expect(vedic.deepDive).toHaveBeenCalledTimes(1);
+    release();
+    await rejected;
+    profile = user();
+    vedic.deepDive.mockReturnValue(
+      deepDiveStream([
+        { kind: 'text_delta', event: { content: 'Retry works' } },
+      ]),
+    );
+    expect(
+      (
+        await service.getOrGenerate('u1', {
+          domain: InterpretationDomain.SUMMARY,
+        })
+      ).content,
+    ).toBe('Retry works');
+    expect(vedic.deepDive).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([TimeScope.ALL_TIME, TimeScope.DAY])(
+    'rechecks a %s cache after obtaining the lease before calling the provider',
+    async (scope) => {
+      const row = {
+        id: 'concurrent-winner',
+        content: 'Committed reading',
+        generatedAt: new Date(),
+      };
+      let reads = 0;
+      em.findOne.mockImplementation(async (entity) => {
+        if (entity === BirthData) return Promise.resolve(defaultBirthData);
+        if (entity === User) return user();
+        if (entity === Interpretation) return ++reads === 1 ? null : row;
+        return null;
+      });
+      generationLease.run.mockImplementation(async (_key, cached) =>
+        cached(em),
+      );
+      const callback = jest.fn();
+      expect(
+        await service.getOrGenerate(
+          'u1',
+          { domain: InterpretationDomain.SUMMARY, scope },
+          callback,
+        ),
+      ).toBe(row);
+      expect(callback).toHaveBeenCalledWith('Committed reading');
+      expect(vedic.deepDive).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    null,
+    { content: '' },
+    { content: 'Expired', generatedAt: new Date(0) },
+  ])(
+    'rejects an unusable lease-time cache and generates again',
+    async (cache) => {
+      em.findOne.mockImplementation(async (entity) =>
+        entity === BirthData
+          ? defaultBirthData
+          : entity === User
+            ? user()
+            : entity === Interpretation
+              ? cache
+              : null,
+      );
+      generationLease.run.mockImplementation(
+        async (_key, cached, generate, persist) => {
+          expect(await cached(em)).toBeNull();
+          return em.transactional((tx) =>
+            generate(new AbortController().signal).then((content) =>
+              persist(tx, content),
+            ),
+          );
+        },
+      );
+      vedic.deepDive.mockReturnValue(
+        deepDiveStream([
+          { kind: 'text_delta', event: { content: 'Fresh reading' } },
+        ]),
+      );
+      expect(
+        (
+          await service.getOrGenerate('u1', {
+            domain: InterpretationDomain.SUMMARY,
+          })
+        ).content,
+      ).toBe('Fresh reading');
+    },
+  );
+
+  it('keeps independent language cache keys on separate generations', async () => {
+    em.findOne.mockImplementation(async (entity) =>
+      entity === BirthData ? defaultBirthData : entity === User ? user() : null,
+    );
+    vedic.deepDive.mockImplementation((request) =>
+      deepDiveStream([
+        { kind: 'text_delta', event: { content: request.language } },
+      ]),
+    );
+    const [en, vi] = await Promise.all(
+      ['en', 'vi'].map((language) =>
+        service.getOrGenerate('u1', {
+          domain: InterpretationDomain.SUMMARY,
+          language,
+        }),
+      ),
+    );
+    expect(en.content).toBe('en');
+    expect(vi.content).toBe('vi');
+    expect(vedic.deepDive).toHaveBeenCalledTimes(2);
   });
 
   describe('getOrGenerate — gating', () => {
     it('journal-mode user → AUTH-003 (REQ-INTP-001)', async () => {
       em.findOne.mockImplementation((entity: any) => {
+        if (entity === BirthData) return Promise.resolve(defaultBirthData);
         if (entity === User)
           return Promise.resolve(user({ accessMode: 'journal' }));
         return Promise.resolve(null);
@@ -159,6 +449,7 @@ describe('LifeMapService', () => {
 
     it('free user requesting a domain ∉ {summary, selected_interest} → AUTH-003 (REQ-INTP-002)', async () => {
       em.findOne.mockImplementation((entity: any) => {
+        if (entity === BirthData) return Promise.resolve(defaultBirthData);
         if (entity === User)
           return Promise.resolve(user({ accessMode: 'life_map' }));
         if (entity === UserOnboarding)
@@ -183,6 +474,7 @@ describe('LifeMapService', () => {
         deepDiveStream([{ kind: 'text_delta', event: { content: 'hi' } }]),
       );
       em.findOne.mockImplementation((entity: any) => {
+        if (entity === BirthData) return Promise.resolve(defaultBirthData);
         if (entity === User)
           return Promise.resolve(user({ accessMode: 'life_map' }));
         if (entity === UserOnboarding)
@@ -208,9 +500,11 @@ describe('LifeMapService', () => {
       beforeEach(() => {
         entitlement.getTier.mockResolvedValue('pro');
         em.findOne.mockImplementation(async (entity: any) =>
-          entity === User
-            ? user({ preferredInterpretationStyle: 'poetic_storyteller' })
-            : null,
+          entity === BirthData
+            ? defaultBirthData
+            : entity === User
+              ? user({ preferredInterpretationStyle: 'poetic_storyteller' })
+              : null,
         );
       });
 
@@ -262,6 +556,7 @@ describe('LifeMapService', () => {
     it('forwards each generated text delta to the streaming caller', async () => {
       entitlement.getTier.mockResolvedValue('pro');
       em.findOne.mockImplementation((entity: any) => {
+        if (entity === BirthData) return Promise.resolve(defaultBirthData);
         if (entity === User)
           return Promise.resolve(user({ accessMode: 'life_map' }));
         if (entity === Interpretation) return Promise.resolve(null);
@@ -294,6 +589,7 @@ describe('LifeMapService', () => {
     it('normalizes repeated ATX markers in generated headings', async () => {
       entitlement.getTier.mockResolvedValue('pro');
       em.findOne.mockImplementation((entity: any) => {
+        if (entity === BirthData) return Promise.resolve(defaultBirthData);
         if (entity === User) return Promise.resolve(user());
         if (entity === Interpretation) return Promise.resolve(null);
         return Promise.resolve(null);
@@ -331,6 +627,7 @@ describe('LifeMapService', () => {
           'Focus this day interpretation for the summary domain on the period beginning 2026-09-22.\n\nlegacy reading',
       } as Interpretation;
       em.findOne.mockImplementation((entity: any) => {
+        if (entity === BirthData) return Promise.resolve(defaultBirthData);
         if (entity === User) return Promise.resolve(user());
         if (entity === Interpretation) return Promise.resolve(cached);
         return Promise.resolve(null);
@@ -356,6 +653,7 @@ describe('LifeMapService', () => {
           'Tập trung vào diễn giải {scope} này cho lĩnh vực {domain} trong khoảng thời gian bắt đầu từ {date}.\n\nlegacy reading',
       } as Interpretation;
       em.findOne.mockImplementation((entity: any) => {
+        if (entity === BirthData) return Promise.resolve(defaultBirthData);
         if (entity === User) return Promise.resolve(user());
         if (entity === Interpretation) return Promise.resolve(cached);
         return Promise.resolve(null);
@@ -381,6 +679,7 @@ describe('LifeMapService', () => {
           'life-map.scope-context\n\n## ## Sự nghiệp và vị thế xã hội\n\nlegacy reading',
       } as Interpretation;
       em.findOne.mockImplementation((entity: any) => {
+        if (entity === BirthData) return Promise.resolve(defaultBirthData);
         if (entity === User) return Promise.resolve(user());
         if (entity === Interpretation) return Promise.resolve(cached);
         return Promise.resolve(null);
@@ -402,6 +701,7 @@ describe('LifeMapService', () => {
     it('cache miss → deepDive called with mapped topic + customerId; result persisted; second call returns cached (no 2nd deepDive)', async () => {
       entitlement.getTier.mockResolvedValue('pro');
       em.findOne.mockImplementation((entity: any) => {
+        if (entity === BirthData) return Promise.resolve(defaultBirthData);
         if (entity === User)
           return Promise.resolve(user({ accessMode: 'life_map' }));
         if (entity === UserOnboarding)
@@ -434,6 +734,7 @@ describe('LifeMapService', () => {
 
       // Second call: cache hit (findOne returns the row), no second deepDive.
       em.findOne.mockImplementation((entity: any) => {
+        if (entity === BirthData) return Promise.resolve(defaultBirthData);
         if (entity === User)
           return Promise.resolve(user({ accessMode: 'life_map' }));
         if (entity === UserOnboarding)
@@ -464,6 +765,7 @@ describe('LifeMapService', () => {
       entitlement.getTier.mockResolvedValue('pro');
       const capturedWhere: any[] = [];
       em.findOne.mockImplementation((entity: any, where: any) => {
+        if (entity === BirthData) return Promise.resolve(defaultBirthData);
         capturedWhere.push({ entity, where });
         if (entity === User)
           return Promise.resolve(user({ accessMode: 'life_map' }));
@@ -510,6 +812,7 @@ describe('LifeMapService', () => {
       entitlement.getTier.mockResolvedValue('pro');
       const capturedWhere: any[] = [];
       em.findOne.mockImplementation((entity: any, where: any) => {
+        if (entity === BirthData) return Promise.resolve(defaultBirthData);
         capturedWhere.push({ entity, where });
         if (entity === User)
           return Promise.resolve(user({ accessMode: 'life_map' }));
@@ -552,6 +855,7 @@ describe('LifeMapService', () => {
       entitlement.getTier.mockResolvedValue('pro');
       const capturedWhere: any[] = [];
       em.findOne.mockImplementation((entity: any, where: any) => {
+        if (entity === BirthData) return Promise.resolve(defaultBirthData);
         capturedWhere.push({ entity, where });
         if (entity === User)
           return Promise.resolve(user({ accessMode: 'life_map' }));
@@ -583,6 +887,7 @@ describe('LifeMapService', () => {
     it('folds scope/date into the prompt context (no SDK date param)', async () => {
       entitlement.getTier.mockResolvedValue('pro');
       em.findOne.mockImplementation((entity: any) => {
+        if (entity === BirthData) return Promise.resolve(defaultBirthData);
         if (entity === User)
           return Promise.resolve(user({ accessMode: 'life_map' }));
         if (entity === UserOnboarding)
@@ -611,6 +916,7 @@ describe('LifeMapService', () => {
     it('free user with a stale non-brief preference is capped to brief, not the stored value', async () => {
       entitlement.getTier.mockResolvedValue('free');
       em.findOne.mockImplementation((entity: any) => {
+        if (entity === BirthData) return Promise.resolve(defaultBirthData);
         if (entity === User)
           return Promise.resolve(
             user({
@@ -646,6 +952,7 @@ describe('LifeMapService', () => {
     it('pro user keeps their non-brief preference', async () => {
       entitlement.getTier.mockResolvedValue('pro');
       em.findOne.mockImplementation((entity: any) => {
+        if (entity === BirthData) return Promise.resolve(defaultBirthData);
         if (entity === User)
           return Promise.resolve(
             user({
@@ -679,6 +986,7 @@ describe('LifeMapService', () => {
       entitlement.getTier.mockResolvedValue('pro');
       let stored: any = null;
       em.findOne.mockImplementation((entity: any, where: any) => {
+        if (entity === BirthData) return Promise.resolve(defaultBirthData);
         if (entity === User)
           return Promise.resolve(user({ accessMode: 'life_map' }));
         if (entity === UserOnboarding)
@@ -732,6 +1040,7 @@ describe('LifeMapService', () => {
   describe('getOrGenerate — engine failure', () => {
     it('JyotishError → AI-001 surfaced, no Interpretation row written', async () => {
       em.findOne.mockImplementation((entity: any) => {
+        if (entity === BirthData) return Promise.resolve(defaultBirthData);
         if (entity === User)
           return Promise.resolve(user({ accessMode: 'life_map' }));
         if (entity === UserOnboarding)
@@ -764,6 +1073,7 @@ describe('LifeMapService', () => {
 
     it('customer lookup transport failure → AI-001 surfaced, no Interpretation row written', async () => {
       em.findOne.mockImplementation((entity: any) => {
+        if (entity === BirthData) return Promise.resolve(defaultBirthData);
         if (entity === User)
           return Promise.resolve(user({ accessMode: 'life_map' }));
         if (entity === Interpretation) return Promise.resolve(null);
@@ -791,6 +1101,7 @@ describe('LifeMapService', () => {
       const winningRow = { id: 'winner-row', content: 'winner-content' };
       let interpretationLookups = 0;
       em.findOne.mockImplementation((entity: any) => {
+        if (entity === BirthData) return Promise.resolve(defaultBirthData);
         if (entity === User)
           return Promise.resolve(user({ accessMode: 'life_map' }));
         if (entity === UserOnboarding)
@@ -828,6 +1139,7 @@ describe('LifeMapService', () => {
     it('MONTH scope normalizes the cache key to the first of the month without a prose prefix', async () => {
       entitlement.getTier.mockResolvedValue('pro');
       em.findOne.mockImplementation((entity: any) => {
+        if (entity === BirthData) return Promise.resolve(defaultBirthData);
         if (entity === User)
           return Promise.resolve(user({ accessMode: 'life_map' }));
         if (entity === UserOnboarding)
@@ -854,6 +1166,7 @@ describe('LifeMapService', () => {
     it('YEAR scope normalizes the cache key to the first of the year without a prose prefix', async () => {
       entitlement.getTier.mockResolvedValue('pro');
       em.findOne.mockImplementation((entity: any) => {
+        if (entity === BirthData) return Promise.resolve(defaultBirthData);
         if (entity === User)
           return Promise.resolve(user({ accessMode: 'life_map' }));
         if (entity === UserOnboarding)
@@ -891,6 +1204,7 @@ describe('LifeMapService', () => {
       rows = [];
       profile = user({ timezone: 'America/Los_Angeles' });
       em.findOne.mockImplementation((entity, where, options) => {
+        if (entity === BirthData) return Promise.resolve(defaultBirthData);
         if (entity === User) return Promise.resolve(profile);
         if (entity === UserOnboarding)
           return Promise.resolve({
@@ -1187,6 +1501,7 @@ describe('LifeMapService', () => {
         let lookups = 0;
         const original = em.findOne.getMockImplementation();
         em.findOne.mockImplementation((entity, ...rest) => {
+          if (entity === BirthData) return Promise.resolve(defaultBirthData);
           if (entity === Interpretation)
             return Promise.resolve(++lookups === 1 ? null : winner);
           return original(entity, ...rest);
@@ -1246,6 +1561,7 @@ describe('LifeMapService', () => {
     it('idempotent: second call is a no-op when aha_consumed', async () => {
       const u = user({ ahaConsumed: true });
       em.findOne.mockImplementation((entity: any) => {
+        if (entity === BirthData) return Promise.resolve(defaultBirthData);
         if (entity === User) return Promise.resolve(u);
         return Promise.resolve(null);
       });
@@ -1259,6 +1575,7 @@ describe('LifeMapService', () => {
     it('first call: generates, persists AhaMoment (encrypted), sets flag, notifies AHA_MOMENT_READY', async () => {
       const u = user({ ahaConsumed: false });
       em.findOne.mockImplementation((entity: any) => {
+        if (entity === BirthData) return Promise.resolve(defaultBirthData);
         if (entity === User) return Promise.resolve(u);
         if (entity === UserOnboarding)
           return Promise.resolve({
@@ -1292,6 +1609,7 @@ describe('LifeMapService', () => {
     it('#7: a concurrent winner finishing while this call generated content is a no-op under the lock re-check (no duplicate AhaMoment / notification)', async () => {
       const u = user({ ahaConsumed: false });
       em.findOne.mockImplementation((entity: any) => {
+        if (entity === BirthData) return Promise.resolve(defaultBirthData);
         if (entity === User) return Promise.resolve(u);
         if (entity === UserOnboarding)
           return Promise.resolve({
@@ -1319,6 +1637,7 @@ describe('LifeMapService', () => {
     it('#11: journal-mode user is a no-op without generating a deep-dive (no chart yet)', async () => {
       const u = user({ accessMode: 'journal', ahaConsumed: false });
       em.findOne.mockImplementation((entity: any) => {
+        if (entity === BirthData) return Promise.resolve(defaultBirthData);
         if (entity === User) return Promise.resolve(u);
         return Promise.resolve(null);
       });
