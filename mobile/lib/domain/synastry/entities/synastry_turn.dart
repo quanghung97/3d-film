@@ -335,12 +335,12 @@ final class SynastryDashaPoint {
   final String startDate;
   final String endDate;
   final String representativeDate;
-  final String mahaLordA;
-  final String antarLordA;
-  final String pratyantarLordA;
-  final String mahaLordB;
-  final String antarLordB;
-  final String pratyantarLordB;
+  final AstrologyPlanet mahaLordA;
+  final AstrologyPlanet antarLordA;
+  final AstrologyPlanet pratyantarLordA;
+  final AstrologyPlanet mahaLordB;
+  final AstrologyPlanet antarLordB;
+  final AstrologyPlanet pratyantarLordB;
   final SynastryDashaTag tag;
   final num score;
   final SynastryDashaSignals signals;

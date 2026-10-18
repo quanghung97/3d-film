@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_dasha_timeline_card.dart';
@@ -49,12 +50,12 @@ void main() => runApp(
                             ? '2027-03-31'
                             : '2027-08-31',
                         representativeDate: date,
-                        mahaLordA: 'Jupiter',
-                        antarLordA: 'Venus',
-                        pratyantarLordA: 'Mercury',
-                        mahaLordB: 'Saturn',
-                        antarLordB: 'Mars',
-                        pratyantarLordB: 'Moon',
+                        mahaLordA: AstrologyPlanet.jupiter,
+                        antarLordA: AstrologyPlanet.venus,
+                        pratyantarLordA: AstrologyPlanet.mercury,
+                        mahaLordB: AstrologyPlanet.saturn,
+                        antarLordB: AstrologyPlanet.mars,
+                        pratyantarLordB: AstrologyPlanet.moon,
                         tag: tag,
                         score: 5,
                         meaning: meaning,

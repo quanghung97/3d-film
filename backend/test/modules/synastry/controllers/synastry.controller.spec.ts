@@ -94,6 +94,23 @@ describe('SynastryController', () => {
     },
   );
 
+  it.each([
+    ['vi', 'en', 'en'],
+    ['en', 'vi', 'vi'],
+  ])(
+    'uses body language %s over authenticated language %s and i18n language %s',
+    async (language, saved, i18nLanguage) => {
+      const dto = Object.assign(new CreateTurnDto(), {
+        profileId: 'p1',
+        language,
+      });
+
+      await controller.sendTurn('u1', dto, i18nLanguage, { language: saved });
+
+      expect(synastry.sendTurn).toHaveBeenCalledWith('u1', dto, language);
+    },
+  );
+
   it('POST /synastry/profiles delegates to createProfile', async () => {
     const dto = new CreateProfileDto();
     dto.name = 'A';

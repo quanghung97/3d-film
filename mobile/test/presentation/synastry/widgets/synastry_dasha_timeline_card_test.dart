@@ -5,6 +5,7 @@ import 'package:lifelight/common/widgets/curved_ribbon_caption.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
@@ -698,11 +699,14 @@ void main() {
       'Thuận lợi (1 sự kiện)',
     );
     expect(
-      find.text(
-        'A: Đại vận: Jupiter - Tiểu vận: Venus - Tiểu tiểu vận: Mercury\n'
-        'B: Đại vận: Saturn - Tiểu vận: Mars - Tiểu tiểu vận: Moon',
-      ),
-      findsOneWidget,
+      tester
+          .widget<Text>(
+            find.byKey(SynastryKey.readingDashaSheetLords('2027-01-01')),
+          )
+          .textSpan!
+          .toPlainText(),
+      'A: Đại vận: Sao Mộc - Tiểu vận: Sao Kim - Tiểu tiểu vận: Sao Thủy\n'
+      'B: Đại vận: Sao Thổ - Tiểu vận: Sao Hỏa - Tiểu tiểu vận: Mặt Trăng',
     );
   });
 }
@@ -729,12 +733,12 @@ SynastryDashaPoint _point({
   startDate: date,
   endDate: date,
   representativeDate: date,
-  mahaLordA: 'Jupiter',
-  antarLordA: 'Venus',
-  pratyantarLordA: 'Mercury',
-  mahaLordB: 'Saturn',
-  antarLordB: 'Mars',
-  pratyantarLordB: 'Moon',
+  mahaLordA: AstrologyPlanet.jupiter,
+  antarLordA: AstrologyPlanet.venus,
+  pratyantarLordA: AstrologyPlanet.mercury,
+  mahaLordB: AstrologyPlanet.saturn,
+  antarLordB: AstrologyPlanet.mars,
+  pratyantarLordB: AstrologyPlanet.moon,
   tag: tag,
   score: 5,
   signals: SynastryDashaSignals(

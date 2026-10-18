@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 
 part 'synastry_dasha_timeline_response.freezed.dart';
@@ -62,23 +63,29 @@ abstract class SynastryDashaPointResponse with _$SynastryDashaPointResponse {
     /// Date selected as representative of the range.
     required String representativeDate,
 
-    /// Partner A's major dasha ruler.
-    required String mahaLordA,
+    /// Partner A's major dasha ruler; unknown identifiers use a display fallback.
+    @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)
+    required AstrologyPlanet mahaLordA,
 
-    /// Partner A's subperiod ruler.
-    required String antarLordA,
+    /// Partner A's subperiod ruler; unknown identifiers use a display fallback.
+    @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)
+    required AstrologyPlanet antarLordA,
 
-    /// Partner A's nested subperiod ruler.
-    required String pratyantarLordA,
+    /// Partner A's nested ruler; unknown identifiers use a display fallback.
+    @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)
+    required AstrologyPlanet pratyantarLordA,
 
-    /// Partner B's major dasha ruler.
-    required String mahaLordB,
+    /// Partner B's major dasha ruler; unknown identifiers use a display fallback.
+    @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)
+    required AstrologyPlanet mahaLordB,
 
-    /// Partner B's subperiod ruler.
-    required String antarLordB,
+    /// Partner B's subperiod ruler; unknown identifiers use a display fallback.
+    @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)
+    required AstrologyPlanet antarLordB,
 
-    /// Partner B's nested subperiod ruler.
-    required String pratyantarLordB,
+    /// Partner B's nested ruler; unknown identifiers use a display fallback.
+    @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)
+    required AstrologyPlanet pratyantarLordB,
 
     /// Supportive, neutral or caution classification; unknown values fail.
     required SynastryDashaTag tag,

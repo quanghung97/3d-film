@@ -95,11 +95,12 @@ export class SynastryController {
     @CurrentUser() user?: { language?: unknown },
   ): Promise<SynastryTurnDto> {
     const resolvedLanguage =
-      user?.language === 'vi' || user?.language === 'en'
+      dto.language ??
+      (user?.language === 'vi' || user?.language === 'en'
         ? user.language
         : language.toLowerCase().split('-')[0] === 'vi'
           ? 'vi'
-          : 'en';
+          : 'en');
     return this.synastry.sendTurn(userId, dto, resolvedLanguage);
   }
 

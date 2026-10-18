@@ -1,7 +1,50 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/synastry/models/responses/synastry_dasha_timeline_response.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 
 void main() {
+  test(
+    'decodes ruler identifiers as canonical planets and keeps wire values',
+    () {
+      final response = SynastryDashaTimelineResponse.fromJson(_timelineJson());
+      final dto = response.points.single;
+      final point = response.toEntity().points.single;
+      expect(dto.mahaLordA, AstrologyPlanet.mercury);
+      expect(point.mahaLordA, AstrologyPlanet.mercury);
+      expect(point.antarLordA, AstrologyPlanet.mercury);
+      expect(point.pratyantarLordA, AstrologyPlanet.venus);
+      expect(point.mahaLordB, AstrologyPlanet.venus);
+      expect(point.antarLordB, AstrologyPlanet.venus);
+      expect(point.pratyantarLordB, AstrologyPlanet.mercury);
+      expect(dto.toJson()['mahaLordA'], 'Mercury');
+      expect(dto.toJson()['pratyantarLordA'], 'Venus');
+    },
+  );
+
+  test('unknown ruler identifiers use the safe localized planet fallback', () {
+    final json = _timelineJson();
+    final pointJson = (json['points'] as List<Map<String, dynamic>>).single;
+    for (final field in [
+      'mahaLordA',
+      'antarLordA',
+      'pratyantarLordA',
+      'mahaLordB',
+      'antarLordB',
+      'pratyantarLordB',
+    ]) {
+      pointJson[field] = 'Future body';
+    }
+    final point = SynastryDashaTimelineResponse.fromJson(
+      json,
+    ).toEntity().points.single;
+    expect(point.mahaLordA, AstrologyPlanet.unknown);
+    expect(point.antarLordA, AstrologyPlanet.unknown);
+    expect(point.pratyantarLordA, AstrologyPlanet.unknown);
+    expect(point.mahaLordB, AstrologyPlanet.unknown);
+    expect(point.antarLordB, AstrologyPlanet.unknown);
+    expect(point.pratyantarLordB, AstrologyPlanet.unknown);
+  });
+
   test('preserves the engine-authored point meaning in JSON and domain', () {
     const meaning =
         'Sao Thủy của A hợp với Sao Kim của B, giúp hai bạn dễ nói rõ mong muốn.';

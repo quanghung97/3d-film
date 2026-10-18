@@ -352,13 +352,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i802.UserApi>(
       () => _i802.UserApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
-    gh.lazySingleton<_i63.ISynastryRepository>(
-      () => _i873.SynastryRepositoryImpl(
-        gh<_i988.SynastryApi>(),
-        gh<_i756.SynastryStreamDataSource>(),
-        gh<_i541.LocalAuthSessionStore>(),
-      ),
-    );
     gh.lazySingleton<_i605.IRectificationRepository>(
       () => _i363.RectificationRepositoryImpl(
         gh<_i1002.RectificationApi>(),
@@ -397,12 +390,6 @@ extension GetItInjectableX on _i174.GetIt {
         domain,
         gh<_i644.IAnalyticsService>(),
       ),
-    );
-    gh.factory<_i171.SynastryLettersBloc>(
-      () => _i171.SynastryLettersBloc(gh<_i63.ISynastryRepository>()),
-    );
-    gh.factory<_i919.SynastryReadingFlowBloc>(
-      () => _i919.SynastryReadingFlowBloc(gh<_i63.ISynastryRepository>()),
     );
     gh.lazySingleton<_i794.IJournalRepository>(
       () => _i100.JournalRepositoryImpl(
@@ -504,15 +491,16 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i644.IAnalyticsService>(),
       ),
     );
-    gh.factory<_i817.SynastryWorkflowBloc>(
-      () => _i817.SynastryWorkflowBloc(
-        gh<_i63.ISynastryRepository>(),
-        pushNotificationService: gh<_i393.PushNotificationService>(),
-        eventTracking: gh<_i419.EventTrackingManager>(),
-      ),
-    );
     gh.factory<_i234.RectificationEntryCubit>(
       () => _i234.RectificationEntryCubit(gh<_i605.IRectificationRepository>()),
+    );
+    gh.lazySingleton<_i63.ISynastryRepository>(
+      () => _i873.SynastryRepositoryImpl(
+        gh<_i988.SynastryApi>(),
+        gh<_i756.SynastryStreamDataSource>(),
+        gh<_i541.LocalAuthSessionStore>(),
+        gh<_i741.AppLanguageManager>(),
+      ),
     );
     gh.lazySingleton<_i393.PushNotificationService>(
       () => _i393.PushNotificationService(
@@ -575,6 +563,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i443.ILocationManager>(),
       ),
     );
+    gh.factory<_i171.SynastryLettersBloc>(
+      () => _i171.SynastryLettersBloc(gh<_i63.ISynastryRepository>()),
+    );
+    gh.factory<_i919.SynastryReadingFlowBloc>(
+      () => _i919.SynastryReadingFlowBloc(gh<_i63.ISynastryRepository>()),
+    );
     gh.factoryParam<_i252.ConversationListBloc, String, _i138.AuthBloc?>(
       (_ownerUserId, _authBloc) => _i252.ConversationListBloc(
         gh<_i130.IConversationRepository>(),
@@ -597,6 +591,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i791.ISocialAuthService>(),
         gh<_i138.AuthBloc>(),
         gh<_i644.IAnalyticsService>(),
+      ),
+    );
+    gh.factory<_i817.SynastryWorkflowBloc>(
+      () => _i817.SynastryWorkflowBloc(
+        gh<_i63.ISynastryRepository>(),
+        pushNotificationService: gh<_i393.PushNotificationService>(),
+        eventTracking: gh<_i419.EventTrackingManager>(),
       ),
     );
     gh.factory<_i265.NotificationStatusCubit>(

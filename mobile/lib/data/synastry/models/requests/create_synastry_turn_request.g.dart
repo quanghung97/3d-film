@@ -20,6 +20,7 @@ _CreateSynastryTurnRequest _$CreateSynastryTurnRequestFromJson(
     _$SynastryWindowPresetEnumMap,
     json['dashaWindowPreset'],
   ),
+  language: json['language'] as String?,
 );
 
 Map<String, dynamic> _$CreateSynastryTurnRequestToJson(
@@ -32,6 +33,7 @@ Map<String, dynamic> _$CreateSynastryTurnRequestToJson(
   'astrologyMode': _$AstrologyModeEnumMap[instance.astrologyMode]!,
   'dashaWindowPreset':
       _$SynastryWindowPresetEnumMap[instance.dashaWindowPreset]!,
+  'language': ?instance.language,
 };
 
 const _$SynastryRelationshipIntentEnumMap = {

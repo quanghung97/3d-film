@@ -24,6 +24,10 @@ abstract class CreateSynastryTurnRequest with _$CreateSynastryTurnRequest {
 
     /// Turn-level `1y`, `3y` or `7y`; the engine interprets actual dates.
     required SynastryWindowPreset dashaWindowPreset,
+
+    /// Current app content locale (`en` or `vi`), overriding a stale JWT locale.
+    /// Omitted only by legacy callers that use the backend's saved preference.
+    @JsonKey(includeIfNull: false) String? language,
   }) = _CreateSynastryTurnRequest;
 
   factory CreateSynastryTurnRequest.fromJson(Map<String, dynamic> json) =>

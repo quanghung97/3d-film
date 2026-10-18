@@ -20,6 +20,33 @@ import '../support/synastry_auth_bloc.dart';
 /// straight off [SynastryKootaScore], framed with [AppBtnBg] rather than
 /// the (removed) card surface.
 void main() {
+  testWidgets('factor label follows locale while server prose stays verbatim', (
+    tester,
+  ) async {
+    const score = SynastryKootaScore(
+      vedicFactor: KootaFactorEnum.bhakoot,
+      score: 5,
+      maxScore: 7,
+      detail: 'Hai bạn có thể giữ nhịp trao đổi và lắng nghe nhau.',
+    );
+    for (final locale in const [Locale('vi'), Locale('en'), Locale('vi')]) {
+      await _pump(tester, score, locale: locale);
+      final l10n = await AppLocalizations.delegate.load(locale);
+      expect(
+        tester
+            .widget<Text>(find.byKey(SynastryKey.readingKootaLabel('bhakoot')))
+            .data,
+        '${l10n.synastryKootaMoonSignHarmony}: 5/7',
+      );
+      expect(
+        tester
+            .widget<Text>(find.byKey(SynastryKey.readingKootaDetail('bhakoot')))
+            .data,
+        score.detail,
+      );
+    }
+  });
+
   testWidgets('renders the fixture\'s real factor/score and detail, not a '
       'hardcoded sample', (tester) async {
     await _pump(tester, _score);
@@ -230,7 +257,11 @@ const _score = SynastryKootaScore(
   detail: 'Compatible Bhakoot placement',
 );
 
-Future<void> _pump(WidgetTester tester, SynastryKootaScore score) async {
+Future<void> _pump(
+  WidgetTester tester,
+  SynastryKootaScore score, {
+  Locale locale = const Locale('en'),
+}) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
@@ -241,7 +272,7 @@ Future<void> _pump(WidgetTester tester, SynastryKootaScore score) async {
         create: (_) => SynastryAuthBloc(),
         child: MaterialApp(
           theme: AppTheme.western,
-          locale: const Locale('en'),
+          locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(

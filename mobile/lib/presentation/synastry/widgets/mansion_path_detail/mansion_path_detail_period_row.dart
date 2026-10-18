@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/common/display/astrology_display.dart';
 import 'package:lifelight/common/widgets/markdown/app_markdown.dart';
 import 'package:lifelight/common/widgets/markdown/markdown_text.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/extensions/synastry_dasha_display.dart';
@@ -92,6 +94,9 @@ class MansionPathDetailPeriodRow extends StatelessWidget {
                 SizedBox(height: AppSpacing.sm),
               ],
               Text.rich(
+                key: SynastryKey.readingDashaSheetLords(
+                  point.representativeDate,
+                ),
                 TextSpan(
                   children: [
                     TextSpan(text: 'A: ', style: personStyle),
@@ -99,37 +104,73 @@ class MansionPathDetailPeriodRow extends StatelessWidget {
                       text: '${l10n.synastryDashaLevelMajor}: ',
                       style: levelStyle,
                     ),
-                    TextSpan(text: point.mahaLordA, style: lordStyle),
+                    TextSpan(
+                      text: point.mahaLordA.displayName(
+                        l10n,
+                        mode: AstrologyMode.vedic,
+                      ),
+                      style: lordStyle,
+                    ),
                     TextSpan(text: ' - ', style: separatorStyle),
                     TextSpan(
                       text: '${l10n.synastryDashaLevelSub}: ',
                       style: levelStyle,
                     ),
-                    TextSpan(text: point.antarLordA, style: lordStyle),
+                    TextSpan(
+                      text: point.antarLordA.displayName(
+                        l10n,
+                        mode: AstrologyMode.vedic,
+                      ),
+                      style: lordStyle,
+                    ),
                     TextSpan(text: ' - ', style: separatorStyle),
                     TextSpan(
                       text: '${l10n.synastryDashaLevelSubSub}: ',
                       style: levelStyle,
                     ),
-                    TextSpan(text: point.pratyantarLordA, style: lordStyle),
+                    TextSpan(
+                      text: point.pratyantarLordA.displayName(
+                        l10n,
+                        mode: AstrologyMode.vedic,
+                      ),
+                      style: lordStyle,
+                    ),
                     TextSpan(text: '\nB: ', style: personStyle),
                     TextSpan(
                       text: '${l10n.synastryDashaLevelMajor}: ',
                       style: levelStyle,
                     ),
-                    TextSpan(text: point.mahaLordB, style: lordStyle),
+                    TextSpan(
+                      text: point.mahaLordB.displayName(
+                        l10n,
+                        mode: AstrologyMode.vedic,
+                      ),
+                      style: lordStyle,
+                    ),
                     TextSpan(text: ' - ', style: separatorStyle),
                     TextSpan(
                       text: '${l10n.synastryDashaLevelSub}: ',
                       style: levelStyle,
                     ),
-                    TextSpan(text: point.antarLordB, style: lordStyle),
+                    TextSpan(
+                      text: point.antarLordB.displayName(
+                        l10n,
+                        mode: AstrologyMode.vedic,
+                      ),
+                      style: lordStyle,
+                    ),
                     TextSpan(text: ' - ', style: separatorStyle),
                     TextSpan(
                       text: '${l10n.synastryDashaLevelSubSub}: ',
                       style: levelStyle,
                     ),
-                    TextSpan(text: point.pratyantarLordB, style: lordStyle),
+                    TextSpan(
+                      text: point.pratyantarLordB.displayName(
+                        l10n,
+                        mode: AstrologyMode.vedic,
+                      ),
+                      style: lordStyle,
+                    ),
                   ],
                 ),
                 style: levelStyle,

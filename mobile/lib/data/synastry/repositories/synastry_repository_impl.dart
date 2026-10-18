@@ -1,3 +1,4 @@
+import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/data/core/failures/repository_failure_guard.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
@@ -20,11 +21,17 @@ import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
 
 @LazySingleton(as: ISynastryRepository)
 class SynastryRepositoryImpl implements ISynastryRepository {
-  SynastryRepositoryImpl(this._api, this._streamSource, this._sessionStore);
+  SynastryRepositoryImpl(
+    this._api,
+    this._streamSource,
+    this._sessionStore,
+    this._appLanguageManager,
+  );
 
   final SynastryApi _api;
   final SynastryStreamDataSource _streamSource;
   final LocalAuthSessionStore _sessionStore;
+  final AppLanguageManager _appLanguageManager;
 
   @override
   Future<List<SynastryProfile>> getProfiles() async => guardFailure(() async {
@@ -69,6 +76,7 @@ class SynastryRepositoryImpl implements ISynastryRepository {
     AstrologyMode astrologyMode = AstrologyMode.western,
     SynastryWindowPreset windowPreset = SynastryWindowPreset.threeYears,
   }) async => guardFailure(() async {
+    final language = _appLanguageManager.languageCode;
     final readingVoice =
         (await _sessionStore.read())?.cachedUser.readingVoice ??
         ReadingVoiceEnum.beginnerFriendly;
@@ -79,6 +87,7 @@ class SynastryRepositoryImpl implements ISynastryRepository {
         astrologyMode: astrologyMode,
         dashaWindowPreset: windowPreset,
         readingVoice: readingVoice,
+        language: language,
       ),
     )).requireData().toEntity();
   });

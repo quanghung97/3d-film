@@ -1,3 +1,4 @@
+import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:dio/dio.dart';
@@ -20,12 +21,35 @@ import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
 
 void main() {
+  test(
+    'submission snapshots the app locale instead of the saved user language',
+    () async {
+      final api = _SynastryApi();
+      final language = AppLanguageManager();
+      final repository = SynastryRepositoryImpl(
+        api,
+        _streamSource,
+        _sessionStore,
+        language,
+      );
+      for (final code in ['vi', 'en', 'vi']) {
+        language.updateLanguage(code);
+        await repository.submitTurn(
+          profileId: 'p1',
+          relationshipIntent: SynastryRelationshipIntent.love,
+        );
+        expect(api.submitted?.toJson()['language'], code);
+      }
+    },
+  );
+
   test('loads partner records and the backend wallet controls', () async {
     final api = _SynastryApi();
     final repository = SynastryRepositoryImpl(
       api,
       _streamSource,
       _sessionStore,
+      AppLanguageManager(),
     );
 
     expect((await repository.getProfiles()).single.birthTime, '07:30:00');
@@ -41,6 +65,7 @@ void main() {
       api,
       _streamSource,
       _sessionStore,
+      AppLanguageManager(),
     );
     final profile = await repository.createProfile(
       const CreateSynastryProfile(
@@ -70,6 +95,7 @@ void main() {
         api,
         _streamSource,
         _sessionStore,
+        AppLanguageManager(),
       );
 
       await repository.getProfiles();
@@ -86,6 +112,7 @@ void main() {
         api,
         _streamSource,
         _sessionStore,
+        AppLanguageManager(),
       );
 
       final pending = await repository.submitTurn(
@@ -100,6 +127,7 @@ void main() {
         'astrologyMode': 'vedic',
         'dashaWindowPreset': '7y',
         'readingVoice': 'warm_friend',
+        'language': 'vi',
       });
       expect(pending.status, SynastryTurnStatus.pending);
 
@@ -116,6 +144,7 @@ void main() {
       api,
       _streamSource,
       _EmptySessionStore(),
+      AppLanguageManager(),
     );
 
     await repository.submitTurn(
@@ -134,6 +163,7 @@ void main() {
         api,
         _streamSource,
         _sessionStore,
+        AppLanguageManager(),
       );
       final page = await repository.getTurns(page: 2, limit: 10);
       expect(api.requestedPage, 2);
@@ -148,6 +178,7 @@ void main() {
       _FailingSynastryApi(),
       _streamSource,
       _sessionStore,
+      AppLanguageManager(),
     );
     await expectLater(
       repository.getWallet(),

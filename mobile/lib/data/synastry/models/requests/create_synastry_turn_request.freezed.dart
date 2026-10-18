@@ -21,7 +21,9 @@ mixin _$CreateSynastryTurnRequest {
  SynastryRelationshipIntent get relationshipIntent;/// Saved user voice sent under `readingVoice` for narrative generation.
  ReadingVoiceEnum get readingVoice;/// Explicit engine system; the server defaults to western if omitted.
  AstrologyMode get astrologyMode;/// Turn-level `1y`, `3y` or `7y`; the engine interprets actual dates.
- SynastryWindowPreset get dashaWindowPreset;
+ SynastryWindowPreset get dashaWindowPreset;/// Current app content locale (`en` or `vi`), overriding a stale JWT locale.
+/// Omitted only by legacy callers that use the backend's saved preference.
+@JsonKey(includeIfNull: false) String? get language;
 /// Create a copy of CreateSynastryTurnRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -35,20 +37,20 @@ $CreateSynastryTurnRequestCopyWith<CreateSynastryTurnRequest> get copyWith => _$
 @override
 bool operator ==(Object other) {
   final _this = this as CreateSynastryTurnRequest;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CreateSynastryTurnRequest&&(identical(other.profileId, _this.profileId) || other.profileId == _this.profileId)&&(identical(other.relationshipIntent, _this.relationshipIntent) || other.relationshipIntent == _this.relationshipIntent)&&(identical(other.readingVoice, _this.readingVoice) || other.readingVoice == _this.readingVoice)&&(identical(other.astrologyMode, _this.astrologyMode) || other.astrologyMode == _this.astrologyMode)&&(identical(other.dashaWindowPreset, _this.dashaWindowPreset) || other.dashaWindowPreset == _this.dashaWindowPreset));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CreateSynastryTurnRequest&&(identical(other.profileId, _this.profileId) || other.profileId == _this.profileId)&&(identical(other.relationshipIntent, _this.relationshipIntent) || other.relationshipIntent == _this.relationshipIntent)&&(identical(other.readingVoice, _this.readingVoice) || other.readingVoice == _this.readingVoice)&&(identical(other.astrologyMode, _this.astrologyMode) || other.astrologyMode == _this.astrologyMode)&&(identical(other.dashaWindowPreset, _this.dashaWindowPreset) || other.dashaWindowPreset == _this.dashaWindowPreset)&&(identical(other.language, _this.language) || other.language == _this.language));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as CreateSynastryTurnRequest;
-  return Object.hash(runtimeType,_this.profileId,_this.relationshipIntent,_this.readingVoice,_this.astrologyMode,_this.dashaWindowPreset);
+  return Object.hash(runtimeType,_this.profileId,_this.relationshipIntent,_this.readingVoice,_this.astrologyMode,_this.dashaWindowPreset,_this.language);
 }
 
 @override
 String toString() {
   final _this = this as CreateSynastryTurnRequest;
-  return 'CreateSynastryTurnRequest(profileId: ${_this.profileId}, relationshipIntent: ${_this.relationshipIntent}, readingVoice: ${_this.readingVoice}, astrologyMode: ${_this.astrologyMode}, dashaWindowPreset: ${_this.dashaWindowPreset})';
+  return 'CreateSynastryTurnRequest(profileId: ${_this.profileId}, relationshipIntent: ${_this.relationshipIntent}, readingVoice: ${_this.readingVoice}, astrologyMode: ${_this.astrologyMode}, dashaWindowPreset: ${_this.dashaWindowPreset}, language: ${_this.language})';
 }
 
 
@@ -59,7 +61,7 @@ abstract mixin class $CreateSynastryTurnRequestCopyWith<$Res>  {
   factory $CreateSynastryTurnRequestCopyWith(CreateSynastryTurnRequest value, $Res Function(CreateSynastryTurnRequest) _then) = _$CreateSynastryTurnRequestCopyWithImpl;
 @useResult
 $Res call({
- String profileId, SynastryRelationshipIntent relationshipIntent, ReadingVoiceEnum readingVoice, AstrologyMode astrologyMode, SynastryWindowPreset dashaWindowPreset
+ String profileId, SynastryRelationshipIntent relationshipIntent, ReadingVoiceEnum readingVoice, AstrologyMode astrologyMode, SynastryWindowPreset dashaWindowPreset,@JsonKey(includeIfNull: false) String? language
 });
 
 
@@ -76,14 +78,15 @@ class _$CreateSynastryTurnRequestCopyWithImpl<$Res>
 
 /// Create a copy of CreateSynastryTurnRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? profileId = null,Object? relationshipIntent = null,Object? readingVoice = null,Object? astrologyMode = null,Object? dashaWindowPreset = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? profileId = null,Object? relationshipIntent = null,Object? readingVoice = null,Object? astrologyMode = null,Object? dashaWindowPreset = null,Object? language = freezed,}) {
   return _then(CreateSynastryTurnRequest(
 profileId: null == profileId ? _self.profileId : profileId // ignore: cast_nullable_to_non_nullable
 as String,relationshipIntent: null == relationshipIntent ? _self.relationshipIntent : relationshipIntent // ignore: cast_nullable_to_non_nullable
 as SynastryRelationshipIntent,readingVoice: null == readingVoice ? _self.readingVoice : readingVoice // ignore: cast_nullable_to_non_nullable
 as ReadingVoiceEnum,astrologyMode: null == astrologyMode ? _self.astrologyMode : astrologyMode // ignore: cast_nullable_to_non_nullable
 as AstrologyMode,dashaWindowPreset: null == dashaWindowPreset ? _self.dashaWindowPreset : dashaWindowPreset // ignore: cast_nullable_to_non_nullable
-as SynastryWindowPreset,
+as SynastryWindowPreset,language: freezed == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -168,10 +171,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String profileId,  SynastryRelationshipIntent relationshipIntent,  ReadingVoiceEnum readingVoice,  AstrologyMode astrologyMode,  SynastryWindowPreset dashaWindowPreset)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String profileId,  SynastryRelationshipIntent relationshipIntent,  ReadingVoiceEnum readingVoice,  AstrologyMode astrologyMode,  SynastryWindowPreset dashaWindowPreset, @JsonKey(includeIfNull: false)  String? language)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CreateSynastryTurnRequest() when $default != null:
-return $default(_that.profileId,_that.relationshipIntent,_that.readingVoice,_that.astrologyMode,_that.dashaWindowPreset);case _:
+return $default(_that.profileId,_that.relationshipIntent,_that.readingVoice,_that.astrologyMode,_that.dashaWindowPreset,_that.language);case _:
   return orElse();
 
 }
@@ -189,10 +192,10 @@ return $default(_that.profileId,_that.relationshipIntent,_that.readingVoice,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String profileId,  SynastryRelationshipIntent relationshipIntent,  ReadingVoiceEnum readingVoice,  AstrologyMode astrologyMode,  SynastryWindowPreset dashaWindowPreset)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String profileId,  SynastryRelationshipIntent relationshipIntent,  ReadingVoiceEnum readingVoice,  AstrologyMode astrologyMode,  SynastryWindowPreset dashaWindowPreset, @JsonKey(includeIfNull: false)  String? language)  $default,) {final _that = this;
 switch (_that) {
 case _CreateSynastryTurnRequest():
-return $default(_that.profileId,_that.relationshipIntent,_that.readingVoice,_that.astrologyMode,_that.dashaWindowPreset);case _:
+return $default(_that.profileId,_that.relationshipIntent,_that.readingVoice,_that.astrologyMode,_that.dashaWindowPreset,_that.language);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -209,10 +212,10 @@ return $default(_that.profileId,_that.relationshipIntent,_that.readingVoice,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String profileId,  SynastryRelationshipIntent relationshipIntent,  ReadingVoiceEnum readingVoice,  AstrologyMode astrologyMode,  SynastryWindowPreset dashaWindowPreset)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String profileId,  SynastryRelationshipIntent relationshipIntent,  ReadingVoiceEnum readingVoice,  AstrologyMode astrologyMode,  SynastryWindowPreset dashaWindowPreset, @JsonKey(includeIfNull: false)  String? language)?  $default,) {final _that = this;
 switch (_that) {
 case _CreateSynastryTurnRequest() when $default != null:
-return $default(_that.profileId,_that.relationshipIntent,_that.readingVoice,_that.astrologyMode,_that.dashaWindowPreset);case _:
+return $default(_that.profileId,_that.relationshipIntent,_that.readingVoice,_that.astrologyMode,_that.dashaWindowPreset,_that.language);case _:
   return null;
 
 }
@@ -224,7 +227,7 @@ return $default(_that.profileId,_that.relationshipIntent,_that.readingVoice,_tha
 @JsonSerializable()
 
 class _CreateSynastryTurnRequest implements CreateSynastryTurnRequest {
-  const _CreateSynastryTurnRequest({required this.profileId, required this.relationshipIntent, required this.readingVoice, required this.astrologyMode, required this.dashaWindowPreset});
+  const _CreateSynastryTurnRequest({required this.profileId, required this.relationshipIntent, required this.readingVoice, required this.astrologyMode, required this.dashaWindowPreset, @JsonKey(includeIfNull: false) this.language});
   factory _CreateSynastryTurnRequest.fromJson(Map<String, dynamic> json) => _$CreateSynastryTurnRequestFromJson(json);
 
 /// Identifier of a partner profile owned by the current user.
@@ -237,6 +240,9 @@ class _CreateSynastryTurnRequest implements CreateSynastryTurnRequest {
 @override final  AstrologyMode astrologyMode;
 /// Turn-level `1y`, `3y` or `7y`; the engine interprets actual dates.
 @override final  SynastryWindowPreset dashaWindowPreset;
+/// Current app content locale (`en` or `vi`), overriding a stale JWT locale.
+/// Omitted only by legacy callers that use the backend's saved preference.
+@override@JsonKey(includeIfNull: false) final  String? language;
 
 /// Create a copy of CreateSynastryTurnRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -251,18 +257,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CreateSynastryTurnRequest&&(identical(other.profileId, profileId) || other.profileId == profileId)&&(identical(other.relationshipIntent, relationshipIntent) || other.relationshipIntent == relationshipIntent)&&(identical(other.readingVoice, readingVoice) || other.readingVoice == readingVoice)&&(identical(other.astrologyMode, astrologyMode) || other.astrologyMode == astrologyMode)&&(identical(other.dashaWindowPreset, dashaWindowPreset) || other.dashaWindowPreset == dashaWindowPreset));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CreateSynastryTurnRequest&&(identical(other.profileId, profileId) || other.profileId == profileId)&&(identical(other.relationshipIntent, relationshipIntent) || other.relationshipIntent == relationshipIntent)&&(identical(other.readingVoice, readingVoice) || other.readingVoice == readingVoice)&&(identical(other.astrologyMode, astrologyMode) || other.astrologyMode == astrologyMode)&&(identical(other.dashaWindowPreset, dashaWindowPreset) || other.dashaWindowPreset == dashaWindowPreset)&&(identical(other.language, language) || other.language == language));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,profileId,relationshipIntent,readingVoice,astrologyMode,dashaWindowPreset);
+    return Object.hash(runtimeType,profileId,relationshipIntent,readingVoice,astrologyMode,dashaWindowPreset,language);
 }
 
 @override
 String toString() {
-    return 'CreateSynastryTurnRequest(profileId: $profileId, relationshipIntent: $relationshipIntent, readingVoice: $readingVoice, astrologyMode: $astrologyMode, dashaWindowPreset: $dashaWindowPreset)';
+    return 'CreateSynastryTurnRequest(profileId: $profileId, relationshipIntent: $relationshipIntent, readingVoice: $readingVoice, astrologyMode: $astrologyMode, dashaWindowPreset: $dashaWindowPreset, language: $language)';
 }
 
 
@@ -273,7 +279,7 @@ abstract mixin class _$CreateSynastryTurnRequestCopyWith<$Res> implements $Creat
   factory _$CreateSynastryTurnRequestCopyWith(_CreateSynastryTurnRequest value, $Res Function(_CreateSynastryTurnRequest) _then) = __$CreateSynastryTurnRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String profileId, SynastryRelationshipIntent relationshipIntent, ReadingVoiceEnum readingVoice, AstrologyMode astrologyMode, SynastryWindowPreset dashaWindowPreset
+ String profileId, SynastryRelationshipIntent relationshipIntent, ReadingVoiceEnum readingVoice, AstrologyMode astrologyMode, SynastryWindowPreset dashaWindowPreset,@JsonKey(includeIfNull: false) String? language
 });
 
 
@@ -290,14 +296,15 @@ class __$CreateSynastryTurnRequestCopyWithImpl<$Res>
 
 /// Create a copy of CreateSynastryTurnRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? profileId = null,Object? relationshipIntent = null,Object? readingVoice = null,Object? astrologyMode = null,Object? dashaWindowPreset = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? profileId = null,Object? relationshipIntent = null,Object? readingVoice = null,Object? astrologyMode = null,Object? dashaWindowPreset = null,Object? language = freezed,}) {
   return _then(_CreateSynastryTurnRequest(
 profileId: null == profileId ? _self.profileId : profileId // ignore: cast_nullable_to_non_nullable
 as String,relationshipIntent: null == relationshipIntent ? _self.relationshipIntent : relationshipIntent // ignore: cast_nullable_to_non_nullable
 as SynastryRelationshipIntent,readingVoice: null == readingVoice ? _self.readingVoice : readingVoice // ignore: cast_nullable_to_non_nullable
 as ReadingVoiceEnum,astrologyMode: null == astrologyMode ? _self.astrologyMode : astrologyMode // ignore: cast_nullable_to_non_nullable
 as AstrologyMode,dashaWindowPreset: null == dashaWindowPreset ? _self.dashaWindowPreset : dashaWindowPreset // ignore: cast_nullable_to_non_nullable
-as SynastryWindowPreset,
+as SynastryWindowPreset,language: freezed == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

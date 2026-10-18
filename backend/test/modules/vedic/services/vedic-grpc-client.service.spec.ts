@@ -153,7 +153,11 @@ describe('VedicGrpcClient', () => {
     }
     mockClient.compatibilityNarrative.mockImplementation(fakeStream);
 
-    const req = { compatibilityId: 'compat-1', windowPreset: '1y' as const };
+    const req = {
+      compatibilityId: 'compat-1',
+      windowPreset: '1y' as const,
+      language: 'vi',
+    };
     const events: unknown[] = [];
     for await (const ev of service.compatibilityNarrative(req)) {
       events.push(ev);

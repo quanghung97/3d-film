@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/gen/assets.gen.dart';
@@ -37,6 +38,51 @@ void main() {
           ).readAsBytes().then((bytes) => bytes.buffer.asByteData()),
         );
       await loader.load();
+    }
+  });
+
+  testWidgets('localizes all six rulers in marker and year sheets', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    for (final yearView in [false, true]) {
+      for (final locale in const [Locale('vi'), Locale('en'), Locale('vi')]) {
+        await _pump(
+          tester,
+          meaning: _vietnameseMeaning,
+          locale: locale,
+          yearView: yearView,
+        );
+        final l10n = await AppLocalizations.delegate.load(locale);
+        final rulers = tester.widget<Text>(
+          find.byKey(SynastryKey.readingDashaSheetLords(_date)),
+        );
+        expect(
+          rulers.textSpan!.toPlainText(),
+          'A: ${l10n.synastryDashaLevelMajor}: ${l10n.astrologyPlanetJupiter} - '
+          '${l10n.synastryDashaLevelSub}: ${l10n.astrologyPlanetVenus} - '
+          '${l10n.synastryDashaLevelSubSub}: ${l10n.astrologyPlanetMercury}\n'
+          'B: ${l10n.synastryDashaLevelMajor}: ${l10n.astrologyPlanetSaturn} - '
+          '${l10n.synastryDashaLevelSub}: ${l10n.astrologyPlanetMars} - '
+          '${l10n.synastryDashaLevelSubSub}: ${l10n.astrologyPlanetVenus}',
+        );
+        expect(tester.takeException(), isNull);
+        if (locale.languageCode == 'vi') {
+          await tester.runAsync(
+            () => captureUiEvidence(
+              tester,
+              SynastryKey.readingDashaSheetEvidence,
+              screen: 'synastry-journey',
+              state: yearView ? 'localized-year' : 'localized-marker',
+              locale: 'vi',
+              theme: 'western',
+            ),
+          );
+        }
+      }
     }
   });
 
@@ -269,12 +315,12 @@ Future<void> _pump(
     startDate: _date,
     endDate: '2027-03-31',
     representativeDate: _date,
-    mahaLordA: 'Jupiter',
-    antarLordA: 'Venus',
-    pratyantarLordA: 'Mercury',
-    mahaLordB: 'Saturn',
-    antarLordB: 'Mars',
-    pratyantarLordB: 'Venus',
+    mahaLordA: AstrologyPlanet.jupiter,
+    antarLordA: AstrologyPlanet.venus,
+    pratyantarLordA: AstrologyPlanet.mercury,
+    mahaLordB: AstrologyPlanet.saturn,
+    antarLordB: AstrologyPlanet.mars,
+    pratyantarLordB: AstrologyPlanet.venus,
     tag: SynastryDashaTag.supportive,
     score: 0.8,
     meaning: meaning,
