@@ -714,6 +714,7 @@ Future<_Harness> _pump(
   sl.registerFactory(dependencies.createHomeTransit);
   sl.registerFactory(dependencies.createUpcomingTransits);
   sl.registerFactory(dependencies.createCalendarMuhurta);
+  sl.registerFactory(dependencies.createCalendarMonth);
   sl.registerFactory(dependencies.createRectificationEntry);
   sl.registerFactory(dependencies.createSynastryWorkflow);
   sl.registerFactory(dependencies.createAddressSearch);

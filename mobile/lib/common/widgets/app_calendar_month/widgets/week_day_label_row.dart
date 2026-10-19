@@ -28,7 +28,7 @@ class WeekDayLabelRow extends StatelessWidget {
         for (final label in weekdayLabels)
           SizedBox(
             width: 32.w,
-            height: 23.h,
+            height: 23.r,
             child: Center(
               child: Text(
                 label,

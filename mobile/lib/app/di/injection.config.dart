@@ -116,6 +116,7 @@ import '../../domain/user/i_interpretation_preferences_repository.dart'
     as _i242;
 import '../../domain/user/i_user_repository.dart' as _i553;
 import '../../presentation/login/bloc/login_bloc/login_bloc.dart' as _i507;
+import '../../presentation/nav_calendar/cubit/calendar_month_cubit.dart' as _i6;
 import '../../presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart'
     as _i701;
 import '../../presentation/nav_chart/cubit/life_map_basic_info_cubit.dart'
@@ -544,6 +545,9 @@ extension GetItInjectableX on _i174.GetIt {
         pushNotificationService: gh<_i393.PushNotificationService>(),
         deviceTimezoneService: gh<_i287.DeviceTimezoneService>(),
       ),
+    );
+    gh.factory<_i6.CalendarMonthCubit>(
+      () => _i6.CalendarMonthCubit(gh<_i422.ICalendarRepository>()),
     );
     gh.factoryParam<_i699.ConversationDetailBloc, String, _i138.AuthBloc?>(
       (_ownerUserId, _authBloc) => _i699.ConversationDetailBloc(

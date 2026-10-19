@@ -54,6 +54,20 @@ final class AppColors extends ThemeExtension<AppColors> {
   /// `#464A58@50%` that is unreadable on the dark composer.
   static const rectificationComposerPlaceholder = Color(0xFF8E8E93);
 
+  /// Calendar day status "Supportive" dot (Figma `2548:26768`, component set
+  /// `363:12256`). Raw unbound fill RGB(0, 0.7953288555, 0.4273408949); no
+  /// bound variable or generated token exists, so it stays a documented literal.
+  static const calendarSupportive = Color(0xFF00CB6D);
+
+  /// Calendar day status "Neutral" dot (Figma `2548:27154`). Raw unbound fill
+  /// RGB(0.6248719096, ...) gray; same manifest gap as [calendarSupportive].
+  static const calendarNeutral = Color(0xFF9F9F9F);
+
+  /// Calendar day status "Caution" dot (Figma `2548:27162`). Raw unbound fill
+  /// RGB(0.9215686321, 0.5607843399, 0.0745098069); same manifest gap as
+  /// [calendarSupportive].
+  static const calendarCaution = Color(0xFFEB8F13);
+
   const AppColors({
     required this.bg,
     required this.text,

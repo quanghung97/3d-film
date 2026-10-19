@@ -1417,6 +1417,23 @@ class AppLocalizationsVi extends AppLocalizations {
   String get calendarAskPriest => 'Hỏi The Priest';
 
   @override
+  String get calendarAskPriestCaption =>
+      'Hỏi về lịch cá nhân hoá của bạn và nhận lời khuyên từ The Priest';
+
+  @override
+  String get calendarStatusSupportive => 'Thuận lợi';
+
+  @override
+  String get calendarStatusNeutral => 'Trung tính';
+
+  @override
+  String get calendarStatusCaution => 'Thận trọng';
+
+  @override
+  String get calendarMonthLoadFailed =>
+      'Không thể tải hướng dẫn từng ngày cho tháng này. Vui lòng thử lại.';
+
+  @override
   String get calendarPurposeContract => 'Hợp đồng';
 
   @override

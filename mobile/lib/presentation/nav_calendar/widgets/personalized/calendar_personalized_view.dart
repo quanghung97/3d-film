@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
+import 'package:lifelight/common/widgets/button/app_ask_priest_button.dart';
 import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -26,7 +26,7 @@ class CalendarPersonalizedView extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView.builder(
       key: CalendarKey.personalizedView,
-      padding: EdgeInsets.only(bottom: 24.h),
+      padding: EdgeInsets.only(bottom: 24.r),
       itemCount: windows.length + 1, // +1 for the Ask Priest button
       itemBuilder: (context, index) {
         if (index < windows.length) {
@@ -35,15 +35,30 @@ class CalendarPersonalizedView extends StatelessWidget {
             children: [
               _TimeWindowRow(window: window),
               // Figma spaces the windows 16pt apart.
-              SizedBox(height: 16.h),
+              SizedBox(height: 16.r),
             ],
           );
         }
-        return AppButton(
-          buttonKey: CalendarKey.askPriest,
-          variant: AppButtonVariant.secondary,
-          label: AppLocalizations.of(context)!.calendarAskPriest,
-          onPressed: onAskPriest,
+        final l10n = AppLocalizations.of(context)!;
+        return Column(
+          children: [
+            //* Priest Action Section: Ask about the displayed day's actual hours.
+            AppAskPriestButton(
+              actionKey: CalendarKey.askPriest,
+              artKey: CalendarKey.askPriestArt,
+              label: l10n.calendarAskPriest,
+              onPressed: onAskPriest,
+            ),
+            SizedBox(height: 8.r),
+            Text(
+              l10n.calendarAskPriestCaption,
+              key: CalendarKey.askPriestCaption,
+              textAlign: TextAlign.center,
+              style: context.textTheme.body.text5Intrinsic.copyWith(
+                color: context.appColors.text.base.white,
+              ),
+            ),
+          ],
         );
       },
     );
@@ -70,7 +85,7 @@ class _TimeWindowRow extends StatelessWidget {
 
     return Padding(
       key: CalendarKey.timeWindow(window.id),
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.r),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -97,7 +112,7 @@ class _TimeWindowRow extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 8.h),
+          SizedBox(height: 8.r),
           Text(
             window.description,
             style: body.text4Intrinsic.copyWith(
@@ -126,13 +141,13 @@ class CalendarPersonalizedPlaceholder extends StatelessWidget {
       baseColor: white.withValues(alpha: 0.08),
       highlightColor: white.withValues(alpha: 0.24),
       child: ListView(
-        padding: EdgeInsets.only(bottom: 24.h),
+        padding: EdgeInsets.only(bottom: 24.r),
         physics: const NeverScrollableScrollPhysics(),
         children: [
           for (var index = 0; index < _rows; index++) ...[
             Padding(
               key: CalendarKey.timeWindowPlaceholder(index),
-              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.r),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -140,17 +155,17 @@ class CalendarPersonalizedPlaceholder extends StatelessWidget {
                     children: [
                       _Bar(width: 64.r, height: 32.r),
                       SizedBox(width: 10.w),
-                      _Bar(width: 96.w, height: 14.h),
+                      _Bar(width: 96.w, height: 14.r),
                     ],
                   ),
-                  SizedBox(height: 8.h),
-                  _Bar(height: 12.h),
-                  SizedBox(height: 6.h),
-                  _Bar(width: 200.w, height: 12.h),
+                  SizedBox(height: 8.r),
+                  _Bar(height: 12.r),
+                  SizedBox(height: 6.r),
+                  _Bar(width: 200.w, height: 12.r),
                 ],
               ),
             ),
-            SizedBox(height: 16.h),
+            SizedBox(height: 16.r),
           ],
         ],
       ),

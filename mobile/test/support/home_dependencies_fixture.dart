@@ -33,6 +33,7 @@ import 'package:lifelight/domain/user/i_interpretation_preferences_repository.da
 import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/presentation/home_dependencies.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
+import 'package:lifelight/presentation/nav_calendar/cubit/calendar_month_cubit.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
@@ -89,6 +90,7 @@ HomeDependencies homeDependenciesFixture({
       transits,
       upcomingTransitCache ?? FakeUpcomingTransitCache(),
     ),
+    createCalendarMonth: () => CalendarMonthCubit(FakeCalendarRepository()),
     createCalendarMuhurta: () => CalendarMuhurtaCubit(
       FakeCalendarRepository(),
       FakeLocationManager(testCoordinate()),

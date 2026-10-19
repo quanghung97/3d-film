@@ -99,6 +99,7 @@ void main() {
     sl.registerFactory<HomeTransitBloc>(home.createHomeTransit);
     sl.registerFactory<HomeUpcomingTransitsCubit>(home.createUpcomingTransits);
     sl.registerFactory<CalendarMuhurtaCubit>(home.createCalendarMuhurta);
+    sl.registerFactory(home.createCalendarMonth);
     sl.registerFactoryParam<
       InterpretationDeepDiveBloc,
       InterpretationDomain,

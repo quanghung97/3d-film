@@ -1455,7 +1455,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarWindowBadLuck => 'Unlucky hour';
 
   @override
-  String get calendarAskPriest => 'Ask Priest';
+  String get calendarAskPriest => 'Ask The Priest';
+
+  @override
+  String get calendarAskPriestCaption =>
+      'Ask about your Personalized Calendar and receive guidance from the Priest';
+
+  @override
+  String get calendarStatusSupportive => 'Supportive';
+
+  @override
+  String get calendarStatusNeutral => 'Neutral';
+
+  @override
+  String get calendarStatusCaution => 'Caution';
+
+  @override
+  String get calendarMonthLoadFailed =>
+      'We couldn\'t load this month\'s daily guidance. Please try again.';
 
   @override
   String get calendarPurposeContract => 'Contract';

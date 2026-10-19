@@ -68,6 +68,13 @@ abstract final class AppGradients {
     colors: [Color(0xFF363636), Color(0xFF161616)],
   );
 
+  /// Calendar frame's unbound sky fill, Figma `2174:26629`.
+  static const calendarSky = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFF0F0B30), Color(0xFF5585CA)],
+  );
+
   /// Bottom navigation bar backdrop, running bottom (black) to top.
   static const navBackground = LinearGradient(
     colors: [Color(0xFF323232), Color(0xFF000000)],

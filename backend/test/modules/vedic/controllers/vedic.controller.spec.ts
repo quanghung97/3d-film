@@ -104,8 +104,19 @@ describe('VedicController — personalized calendar / muhurta', () => {
         customerId: 'cust-1',
         chartId: 'ch-1',
       });
-      const result = { days: [{ date: '2026-08-01' }] };
-      vedic.personalizedCalendar.mockResolvedValue(result);
+      const raw = {
+        days: [
+          {
+            date: '2026-08-01',
+            personal: {
+              taraBala: { taraName: 'Sampat', nature: 'favorable' },
+              chandraBala: { houseFromNatalMoon: 3, favorable: true },
+              explanation: 'e',
+            },
+          },
+        ],
+      };
+      vedic.personalizedCalendar.mockResolvedValue(raw);
 
       const dto = { from: '2026-08-01', to: '2026-08-31' };
       const out = await controller.personalizedCalendar(USER_ID, dto);
@@ -120,7 +131,34 @@ describe('VedicController — personalized calendar / muhurta', () => {
         language: 'vi',
         currentTimezone: undefined,
       });
-      expect(out).toBe(result);
+      expect(out.days[0].personal.tag).toBe('supportive');
+      expect(out.days[0].personal.explanation).toBe('e');
+      expect(raw.days[0].personal).not.toHaveProperty('tag');
+    });
+
+    it('forwards explicit mode/language/timezone and omits tag for incomplete factors', async () => {
+      identity.getOrHeal.mockResolvedValue({
+        customerId: 'cust-1',
+        chartId: 'ch-1',
+      });
+      vedic.personalizedCalendar.mockResolvedValue({
+        days: [{ date: '2026-08-01' }],
+      });
+      const out = await controller.personalizedCalendar(USER_ID, {
+        from: '2026-08-01',
+        to: '2026-08-02',
+        mode: 'western',
+        language: 'en',
+        currentTimezone: 'Asia/Tokyo',
+      });
+      expect(vedic.personalizedCalendar).toHaveBeenCalledWith(
+        expect.objectContaining({
+          mode: 'western',
+          language: 'en',
+          currentTimezone: 'Asia/Tokyo',
+        }),
+      );
+      expect(out).toEqual({ days: [{ date: '2026-08-01' }] });
     });
   });
 

@@ -9,6 +9,9 @@ import 'package:lifelight/common/widgets/keys/app_bar_wrapper_key.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/domain/calendar/entities/muhurta_purpose.dart';
+import 'package:lifelight/domain/calendar/entities/calendar_day_summary.dart';
+import 'package:lifelight/shared/enums/astrology_tag.dart';
+import 'package:lifelight/presentation/nav_calendar/cubit/calendar_month_cubit.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
@@ -38,6 +41,130 @@ void main() {
     en = await AppLocalizations.delegate.load(const Locale('en'));
   });
 
+  testWidgets(
+    'selector precedes month and legend shows only present statuses',
+    (tester) async {
+      _setViewport(tester);
+      final harness = _Harness();
+      harness.calendarRepository.monthDays = [
+        CalendarDaySummary(
+          date: DateTime(2026, 10),
+          tag: AstrologyTag.supportive,
+        ),
+        CalendarDaySummary(
+          date: DateTime(2026, 10, 2),
+          tag: AstrologyTag.caution,
+        ),
+        CalendarDaySummary(date: DateTime(2026, 10, 3)),
+      ];
+      await tester.pumpWidget(harness);
+      await tester.pump();
+      await tester.pump();
+
+      expect(
+        tester.getTopLeft(find.byKey(CalendarKey.personalizedTab)).dy,
+        lessThan(tester.getTopLeft(find.byKey(CalendarKey.month)).dy),
+      );
+      expect(
+        find.byKey(CalendarKey.statusLegendItem('supportive')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(CalendarKey.statusLegendItem('caution')),
+        findsOneWidget,
+      );
+      expect(find.byKey(CalendarKey.statusLegendItem('neutral')), findsNothing);
+      expect(
+        find.byKey(CalendarKey.statusMarker(DateTime(2026, 10))),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(CalendarKey.statusMarker(DateTime(2026, 10, 3))),
+        findsNothing,
+      );
+      expect(
+        harness.calendarRepository.monthCalls.single.month,
+        DateTime(2026, 10),
+      );
+      expect(harness.calendarRepository.monthCalls.single.languageCode, 'en');
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('ending auth clears monthly statuses even on Journal', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final harness = _Harness(unlocked: true);
+    harness.calendarRepository.monthDays = [
+      CalendarDaySummary(
+        date: DateTime(2026, 10),
+        tag: AstrologyTag.supportive,
+      ),
+    ];
+    await tester.pumpWidget(harness);
+    await tester.pump();
+    await tester.pump();
+    expect(harness.month.state.days, hasLength(1));
+    await tester.tap(find.byKey(CalendarKey.journalTab));
+    await tester.pump();
+    harness.auth.emit(const AuthState.unauthenticated());
+    await tester.pump();
+    expect(harness.month.state.days, isEmpty);
+    expect(harness.month.state.status, CalendarMonthStatus.initial);
+  });
+
+  testWidgets('month retry is independent of the loaded time windows', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final harness = _Harness();
+    harness.calendarRepository.failMonth = true;
+    await tester.pumpWidget(harness);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(CalendarKey.monthMessage), findsOneWidget);
+    expect(find.byKey(CalendarKey.statusLegend), findsNothing);
+    expect(harness.calendarRepository.calls, hasLength(1));
+    harness.calendarRepository.failMonth = false;
+    harness.calendarRepository.monthDays = [
+      CalendarDaySummary(
+        date: DateTime(2026, 10, 2),
+        tag: AstrologyTag.neutral,
+      ),
+    ];
+    await tester.tap(find.byKey(CalendarKey.monthRetry));
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(CalendarKey.monthMessage), findsNothing);
+    expect(find.byKey(CalendarKey.statusLegendItem('neutral')), findsOneWidget);
+    expect(harness.calendarRepository.calls, hasLength(1));
+  });
+
+  testWidgets('Journal hides personalized markers and the status legend', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final harness = _Harness(unlocked: true);
+    harness.calendarRepository.monthDays = [
+      CalendarDaySummary(
+        date: DateTime(2026, 10, 14),
+        tag: AstrologyTag.supportive,
+      ),
+    ];
+    await tester.pumpWidget(harness);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(CalendarKey.statusLegend), findsOneWidget);
+    await tester.tap(find.byKey(CalendarKey.journalTab));
+    await tester.pump();
+    expect(find.byKey(CalendarKey.statusLegend), findsNothing);
+    expect(
+      find.byKey(CalendarKey.statusMarker(DateTime(2026, 10, 14))),
+      findsNothing,
+    );
+  });
+
   testWidgets('opens on Personalized Calendar under the month grid', (
     tester,
   ) async {
@@ -55,7 +182,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Personalized Calendar reads today\'s Contract hours and lists '
+  testWidgets('Personalized Calendar reads today\'s Finance hours and lists '
       'them above Ask Priest', (tester) async {
     _setViewport(tester);
     final harness = _Harness();
@@ -65,7 +192,7 @@ void main() {
 
     expect(
       harness.calendarRepository.calls.single.purpose,
-      MuhurtaPurpose.contract,
+      MuhurtaPurpose.fallback,
     );
     // With no day picked the Calendar shows the real today.
     expect(harness.calendarRepository.calls.single.day, _today());
@@ -73,7 +200,7 @@ void main() {
       harness.calendarRepository.calls.single.timezone,
       'Asia/Ho_Chi_Minh',
     );
-    final id = _todayId(MuhurtaPurpose.contract);
+    final id = _todayId(MuhurtaPurpose.fallback);
     expect(find.byKey(CalendarKey.timeWindow(id)), findsOneWidget);
     expect(
       tester.widget<Text>(find.byKey(CalendarKey.timeWindowRange(id))).data,
@@ -95,7 +222,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('purpose chips name each purpose, Contract selected first', (
+  testWidgets('purpose chips name each purpose, the fallback selected first', (
     tester,
   ) async {
     _setViewport(tester);
@@ -104,6 +231,7 @@ void main() {
 
     expect(find.byKey(CalendarKey.purposeChips), findsOneWidget);
     final labels = {
+      MuhurtaPurpose.finance: en.calendarPurposeFinance,
       MuhurtaPurpose.contract: en.calendarPurposeContract,
       MuhurtaPurpose.construction: en.calendarPurposeConstruction,
       MuhurtaPurpose.business: en.calendarPurposeBusiness,
@@ -118,7 +246,7 @@ void main() {
           label: label,
           isButton: true,
           hasTapAction: true,
-          isSelected: purpose == MuhurtaPurpose.contract,
+          isSelected: purpose == MuhurtaPurpose.fallback,
         ),
       );
     }
@@ -166,11 +294,12 @@ void main() {
       for (final MapEntry(key: name, value: label) in labels.entries) {
         final chip = find.byKey(CalendarKey.purposeChip(name));
         expect(chip, findsOneWidget);
-        await tester.dragUntilVisible(
-          chip,
-          find.byKey(CalendarKey.purposeChips),
-          const Offset(-120, 0),
-        );
+        // The row scrolls sideways in both directions; bring the chip on
+        // screen before tapping instead of dragging one way.
+        await tester.ensureVisible(chip);
+        await tester.pump();
+        expect(chip.hitTestable(), findsOneWidget);
+        final callsBefore = harness.calendarRepository.calls.length;
         await tester.tap(chip);
         await tester.pump();
         await tester.pump();
@@ -183,7 +312,14 @@ void main() {
             isSelected: true,
           ),
         );
-        expect(harness.calendarRepository.calls.last.purpose.name, name);
+        // The fallback chip is already selected and read on open; every
+        // other chip makes exactly one new read for its own purpose.
+        if (name == MuhurtaPurpose.fallback.name) {
+          expect(harness.calendarRepository.calls, hasLength(callsBefore));
+        } else {
+          expect(harness.calendarRepository.calls, hasLength(callsBefore + 1));
+          expect(harness.calendarRepository.calls.last.purpose.name, name);
+        }
         expect(
           find.byKey(CalendarKey.timeWindow('$name-${_today().toYYYYMMDD()}')),
           findsOneWidget,
@@ -206,11 +342,8 @@ void main() {
     final property = find.byKey(
       CalendarKey.purposeChip(MuhurtaPurpose.property.name),
     );
-    await tester.dragUntilVisible(
-      property,
-      find.byKey(CalendarKey.purposeChips),
-      const Offset(-120, 0),
-    );
+    await tester.ensureVisible(property);
+    await tester.pump();
     await tester.tap(property);
     await tester.pump();
     await tester.pump();
@@ -219,26 +352,23 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.byKey(CalendarKey.timeWindow(_todayId(MuhurtaPurpose.contract))),
+      find.byKey(CalendarKey.timeWindow(_todayId(MuhurtaPurpose.fallback))),
       findsNothing,
     );
 
-    final contract = find.byKey(
-      CalendarKey.purposeChip(MuhurtaPurpose.contract.name),
+    final fallback = find.byKey(
+      CalendarKey.purposeChip(MuhurtaPurpose.fallback.name),
     );
-    await tester.dragUntilVisible(
-      contract,
-      find.byKey(CalendarKey.purposeChips),
-      const Offset(120, 0),
-    );
-    await tester.tap(contract);
+    await tester.ensureVisible(fallback);
+    await tester.pump();
+    await tester.tap(fallback);
     await tester.pump();
     expect(
-      find.byKey(CalendarKey.timeWindow(_todayId(MuhurtaPurpose.contract))),
+      find.byKey(CalendarKey.timeWindow(_todayId(MuhurtaPurpose.fallback))),
       findsOneWidget,
     );
     expect(harness.calendarRepository.calls.map((call) => call.purpose), [
-      MuhurtaPurpose.contract,
+      MuhurtaPurpose.fallback,
       MuhurtaPurpose.property,
     ]);
   });
@@ -258,7 +388,7 @@ void main() {
 
     expect(harness.calendarRepository.calls.last.day, DateTime(2026, 10, 14));
     expect(
-      find.byKey(CalendarKey.timeWindow('contract-2026-10-14')),
+      find.byKey(CalendarKey.timeWindow('finance-2026-10-14')),
       findsOneWidget,
     );
   });
@@ -311,7 +441,7 @@ void main() {
 
     expect(harness.calendarRepository.calls, hasLength(2));
     expect(
-      find.byKey(CalendarKey.timeWindow(_todayId(MuhurtaPurpose.contract))),
+      find.byKey(CalendarKey.timeWindow(_todayId(MuhurtaPurpose.fallback))),
       findsOneWidget,
     );
   });
@@ -518,6 +648,7 @@ class _Harness extends StatelessWidget {
       calendarRepository,
       location ?? FakeLocationManager(testCoordinate()),
     );
+    month = CalendarMonthCubit(calendarRepository);
   }
 
   final Locale locale;
@@ -528,6 +659,7 @@ class _Harness extends StatelessWidget {
   final JournalTabCubit gate;
   late final JournalListBloc journal;
   late final CalendarMuhurtaCubit muhurta;
+  late final CalendarMonthCubit month;
 
   /// The Calendar under the shell's providers, without an app around it.
   Widget get screen => MultiBlocProvider(
@@ -537,6 +669,7 @@ class _Harness extends StatelessWidget {
       BlocProvider.value(value: journal),
       BlocProvider<AuthBloc>.value(value: auth),
       BlocProvider.value(value: muhurta),
+      BlocProvider.value(value: month),
     ],
     child: Scaffold(body: CalendarScreen(onJournalUnlock: () {})),
   );

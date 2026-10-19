@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/data/core/failures/repository_failure_guard.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/calendar/entities/calendar_day_summary.dart';
 import 'package:lifelight/domain/calendar/entities/calendar_time_window.dart';
 import 'package:lifelight/domain/calendar/entities/muhurta_purpose.dart';
 import 'package:lifelight/domain/calendar/i_calendar_repository.dart';
@@ -15,6 +16,13 @@ typedef MuhurtaCall = ({
   double latitude,
   double longitude,
   String timezone,
+});
+
+typedef MonthCall = ({
+  DateTime month,
+  AstrologyMode mode,
+  String languageCode,
+  String? timezone,
 });
 
 /// Answers one window per read, identified by its purpose and day.
@@ -67,5 +75,50 @@ final class FakeCalendarRepository implements ICalendarRepository {
         description: 'Good for ${purpose.name}.',
       ),
     ];
+  });
+
+  /// Every month read, in order.
+  final monthCalls = <MonthCall>[];
+
+  /// What the next month reads answer with.
+  List<CalendarDaySummary> monthDays = const [];
+
+  /// Fails every month read when set.
+  bool failMonth = false;
+
+  /// Holds month answers until [releaseMonths].
+  bool holdMonth = false;
+  final _heldMonths = <void Function()>[];
+
+  void releaseMonths() {
+    holdMonth = false;
+    for (final answer in List.of(_heldMonths)) {
+      answer();
+    }
+    _heldMonths.clear();
+  }
+
+  @override
+  Future<List<CalendarDaySummary>> loadMonth({
+    required DateTime month,
+    required AstrologyMode mode,
+    required String languageCode,
+    String? timezone,
+  }) => guardFailure(() async {
+    monthCalls.add((
+      month: month,
+      mode: mode,
+      languageCode: languageCode,
+      timezone: timezone,
+    ));
+    final answer = monthDays;
+    final fails = failMonth;
+    if (holdMonth) {
+      final released = Completer<void>();
+      _heldMonths.add(released.complete);
+      await released.future;
+    }
+    if (fails) throw ApiException.customError(errorMessage: 'engine down');
+    return answer;
   });
 }

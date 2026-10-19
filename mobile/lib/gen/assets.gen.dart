@@ -571,6 +571,22 @@ class $AssetsIconsZodiacGen {
 class $AssetsImagesCalendarGen {
   const $AssetsImagesCalendarGen();
 
+  /// File path: assets/images/calendar/calendar-sky-clouds.webp
+  AssetGenImage get calendarSkyClouds =>
+      const AssetGenImage('assets/images/calendar/calendar-sky-clouds.webp');
+
+  /// File path: assets/images/calendar/calendar-sky-shade.webp
+  AssetGenImage get calendarSkyShade =>
+      const AssetGenImage('assets/images/calendar/calendar-sky-shade.webp');
+
+  /// File path: assets/images/calendar/calendar-sky-stars.svg
+  SvgGenImage get calendarSkyStars =>
+      const SvgGenImage('assets/images/calendar/calendar-sky-stars.svg');
+
+  /// File path: assets/images/calendar/calendar-sky-texture.webp
+  AssetGenImage get calendarSkyTexture =>
+      const AssetGenImage('assets/images/calendar/calendar-sky-texture.webp');
+
   /// File path: assets/images/calendar/image_calendar_bad_luck.webp
   AssetGenImage get imageCalendarBadLuck => const AssetGenImage(
     'assets/images/calendar/image_calendar_bad_luck.webp',
@@ -581,7 +597,14 @@ class $AssetsImagesCalendarGen {
       const AssetGenImage('assets/images/calendar/image_calendar_lucky.webp');
 
   /// List of all assets
-  List<AssetGenImage> get values => [imageCalendarBadLuck, imageCalendarLucky];
+  List<dynamic> get values => [
+    calendarSkyClouds,
+    calendarSkyShade,
+    calendarSkyStars,
+    calendarSkyTexture,
+    imageCalendarBadLuck,
+    imageCalendarLucky,
+  ];
 }
 
 class $AssetsImagesChartGen {

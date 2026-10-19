@@ -15,6 +15,10 @@ import 'package:lifelight/domain/conversation/entities/create_conversation_input
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
+import 'package:lifelight/presentation/nav_calendar/cubit/calendar_month_cubit.dart';
+import 'package:lifelight/presentation/nav_calendar/extensions/calendar_status_display.dart';
+import 'package:lifelight/shared/enums/astrology_tag.dart';
+import 'package:lifelight/presentation/nav_calendar/widgets/personalized/calendar_month_guidance.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_view_cubit.dart';
 import 'package:lifelight/presentation/nav_calendar/extensions/calendar_time_window_display.dart';
 import 'package:lifelight/presentation/nav_calendar/keys/calendar_key.dart';
@@ -60,7 +64,7 @@ class CalendarScreen extends StatelessWidget {
             key: CalendarKey.header,
             hasLeading: false,
             // Figma `top-bar` `2174:26651`: 16pt above and below the title.
-            padding: EdgeInsets.symmetric(vertical: 16.h),
+            padding: EdgeInsets.symmetric(vertical: 16.r),
             title: l10n.calendarTitle,
             description: l10n.calendarSubtitle,
             titleStyle: body.text1Intrinsic.medium.copyWith(
@@ -80,14 +84,10 @@ class CalendarScreen extends StatelessWidget {
               // and pull-to-refresh.
               headerSliverBuilder: (context, _) => [
                 SliverPadding(
-                  padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
+                  padding: EdgeInsets.fromLTRB(16.w, 12.r, 16.w, 24.r),
                   sliver: SliverToBoxAdapter(
                     child: Column(
                       children: [
-                        //* Month Section: the month grid, journal markers
-                        //* included once the journal is open.
-                        _CalendarMonthSection(view: view),
-                        SizedBox(height: 24.h),
                         //* View Selector Section: the two sub-tabs.
                         AppSegmentedTabs(
                           items: [
@@ -107,17 +107,23 @@ class CalendarScreen extends StatelessWidget {
                           // an ellipsis.
                           itemPadding: EdgeInsets.symmetric(
                             horizontal: 10.w,
-                            vertical: 12.h,
+                            vertical: 12.r,
                           ),
                           selectedIndex: view.tab.index,
                           onChanged: (index) => context
                               .read<CalendarViewCubit>()
                               .tabSelected(CalendarTab.values[index]),
                         ),
+                        SizedBox(height: 24.r),
+                        //* Month Section: personalized statuses or authorized Journal markers.
+                        _CalendarMonthSection(view: view),
+                        if (view.tab == CalendarTab.personalized)
+                          //* Status Legend Section: only statuses present in this month.
+                          CalendarMonthGuidance(month: view.month),
                         //* Purpose Filter Section: the muhurta purpose chips,
                         //* Personalized Calendar only.
                         if (view.tab == CalendarTab.personalized) ...[
-                          SizedBox(height: 24.h),
+                          SizedBox(height: 24.r),
                           BlocSelector<
                             CalendarMuhurtaCubit,
                             CalendarMuhurtaState,
@@ -261,7 +267,7 @@ class _MuhurtaMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     return ListView(
-      padding: EdgeInsets.only(bottom: 24.h),
+      padding: EdgeInsets.only(bottom: 24.r),
       children: [
         Text(
           message,
@@ -271,7 +277,7 @@ class _MuhurtaMessage extends StatelessWidget {
             color: colors.text.base.whiteSecondary,
           ),
         ),
-        SizedBox(height: 16.h),
+        SizedBox(height: 16.r),
         AppButton(
           buttonKey: CalendarKey.muhurtaRetry,
           variant: AppButtonVariant.secondary,
@@ -285,10 +291,47 @@ class _MuhurtaMessage extends StatelessWidget {
 
 /// The month grid. Journal markers show only on the Journal sub-tab of an
 /// unlocked visit: they come from the journal itself, which is locked.
-class _CalendarMonthSection extends StatelessWidget {
+class _CalendarMonthSection extends StatefulWidget {
   const _CalendarMonthSection({required this.view});
 
   final CalendarViewState view;
+
+  @override
+  State<_CalendarMonthSection> createState() => _CalendarMonthSectionState();
+}
+
+class _CalendarMonthSectionState extends State<_CalendarMonthSection> {
+  CalendarViewState get view => widget.view;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _showMonth();
+  }
+
+  @override
+  void didUpdateWidget(_CalendarMonthSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.view.month != view.month || oldWidget.view.tab != view.tab) {
+      _showMonth();
+    }
+  }
+
+  void _showMonth() {
+    final auth = context.read<AuthBloc>();
+    final user = auth.state.user;
+    if (user == null) {
+      context.read<CalendarMonthCubit>().reset();
+      return;
+    }
+    if (view.tab != CalendarTab.personalized) return;
+    context.read<CalendarMonthCubit>().show(
+      month: view.month,
+      user: user,
+      languageCode: Localizations.localeOf(context).languageCode,
+      sessionRevision: auth.cacheSessionRevision,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -306,21 +349,34 @@ class _CalendarMonthSection extends StatelessWidget {
         ? loadedDays
         : const <JournalCalendarDay>[];
 
-    return AppCalendarMonth(
-      key: CalendarKey.month,
-      month: view.month,
-      hasJournalDays: {
-        for (final day in journalDays)
-          if (day.hasJournal) ?_parseDay(day.day),
-      },
-      selectedDay: view.selectedDay,
-      onDaySelected: cubit.dayTapped,
-      onPrevMonth: () => cubit.monthChanged(-1),
-      onNextMonth: () => cubit.monthChanged(1),
-      prevMonthKey: CalendarKey.prevMonth,
-      nextMonthKey: CalendarKey.nextMonth,
-      dayKeyBuilder: CalendarKey.day,
-      journalMarkerKeyBuilder: CalendarKey.journalMarker,
+    return BlocListener<AuthBloc, AuthState>(
+      listener: (context, _) => _showMonth(),
+      child: BlocBuilder<CalendarMonthCubit, CalendarMonthState>(
+        builder: (context, monthState) => AppCalendarMonth(
+          key: CalendarKey.month,
+          month: view.month,
+          hasJournalDays: {
+            for (final day in journalDays)
+              if (day.hasJournal) ?_parseDay(day.day),
+          },
+          statuses:
+              view.tab == CalendarTab.personalized &&
+                  monthState.month == view.month
+              ? {for (final day in monthState.days) day.date: ?day.tag}
+              : const <DateTime, AstrologyTag>{},
+          statusMarkerKeyBuilder: CalendarKey.statusMarker,
+          statusSemanticLabelBuilder: (_, tag) =>
+              tag.calendarLabel(AppLocalizations.of(context)!),
+          selectedDay: view.selectedDay,
+          onDaySelected: cubit.dayTapped,
+          onPrevMonth: () => cubit.monthChanged(-1),
+          onNextMonth: () => cubit.monthChanged(1),
+          prevMonthKey: CalendarKey.prevMonth,
+          nextMonthKey: CalendarKey.nextMonth,
+          dayKeyBuilder: CalendarKey.day,
+          journalMarkerKeyBuilder: CalendarKey.journalMarker,
+        ),
+      ),
     );
   }
 

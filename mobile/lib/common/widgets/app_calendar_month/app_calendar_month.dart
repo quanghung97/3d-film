@@ -4,9 +4,11 @@ import 'package:intl/intl.dart';
 import 'package:lifelight/common/widgets/app_calendar_month/widgets/app_calendar_day_cell.dart';
 import 'package:lifelight/common/widgets/app_calendar_month/widgets/week_day_label_row.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
+import 'package:lifelight/common/widgets/keys/app_calendar_month_key.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
+import 'package:lifelight/shared/enums/astrology_tag.dart';
 
 /// Month calendar grid (Figma `calendar` in the Calendar tab, `2174:26658`):
 /// a header with prev/next chevrons, a weekday row, and a day grid built from
@@ -26,6 +28,9 @@ class AppCalendarMonth extends StatelessWidget {
     this.gridKey,
     this.dayKeyBuilder,
     this.journalMarkerKeyBuilder,
+    this.statuses,
+    this.statusMarkerKeyBuilder,
+    this.statusSemanticLabelBuilder,
     super.key,
   });
 
@@ -55,6 +60,17 @@ class AppCalendarMonth extends StatelessWidget {
   /// Builds the key on a day's journal marker, supplied by the owning feature.
   final Key Function(DateTime day)? journalMarkerKeyBuilder;
 
+  /// Known day status by date-only day; days absent from the map show none.
+  final Map<DateTime, AstrologyTag>? statuses;
+
+  /// Builds the key on a day's status dot, supplied by the caller.
+  final Key Function(DateTime day)? statusMarkerKeyBuilder;
+
+  /// Builds a day's localized status semantics label, supplied by the caller
+  /// so this common widget stays free of feature localization.
+  final String? Function(DateTime day, AstrologyTag status)?
+  statusSemanticLabelBuilder;
+
   /// The 42 (6x7) dates shown in the grid, including the leading/trailing
   /// days from the adjacent months needed to fill whole weeks.
   List<DateTime> _gridDays() {
@@ -83,10 +99,9 @@ class AppCalendarMonth extends StatelessWidget {
     // Figma `calendar` (`2174:26658`): the month sits straight on the night
     // sky, 8pt in from the content column and 16pt above and below.
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: 8.w,
-        vertical: 16.h,
-      ).copyWith(right: 0),
+      // The 48pt chevron hit targets extend 11pt above/below the 26pt
+      // source label, sharing the surrounding 16pt whitespace.
+      padding: EdgeInsets.fromLTRB(8.w, 5.r, 0, 16.r),
       child: Column(
         children: [
           //* Header Section: localized month/year with prev/next chevrons.
@@ -98,21 +113,21 @@ class AppCalendarMonth extends StatelessWidget {
             nextMonthKey: nextMonthKey,
             onNextMonth: onNextMonth,
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: 5.r),
           //* Weekday Row Section.
           Padding(
             padding: EdgeInsets.only(right: 8.w),
             child: WeekDayLabelRow(colors: colors),
           ),
-          SizedBox(height: 8.h),
+          SizedBox(height: 8.r),
           //* Day Grid Section: one row per week the month touches.
           Padding(
             padding: EdgeInsets.only(right: 8.w),
             child: Column(
-              key: gridKey,
+              key: gridKey ?? AppCalendarMonthKey.grid,
               children: [
                 for (var row = 0; row < gridDays.length ~/ 7; row++) ...[
-                  if (row > 0) SizedBox(height: 8.h),
+                  if (row > 0) SizedBox(height: 8.r),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -134,6 +149,12 @@ class AppCalendarMonth extends StatelessWidget {
     final isToday = day == todayDateOnly;
     final isSelected = selectedDay != null && day == selectedDay;
     final hasJournal = hasJournalDays.contains(day);
+    final AstrologyTag? status;
+    if (isCurrentMonth) {
+      status = statuses?[day];
+    } else {
+      status = null;
+    }
 
     return AppCalendarDayCell(
       key:
@@ -145,6 +166,11 @@ class AppCalendarMonth extends StatelessWidget {
       isSelected: isSelected,
       hasJournal: hasJournal,
       journalMarkerKey: journalMarkerKeyBuilder?.call(day),
+      status: status,
+      statusMarkerKey: statusMarkerKeyBuilder?.call(day),
+      statusSemanticLabel: status == null
+          ? null
+          : statusSemanticLabelBuilder?.call(day, status),
       onTap: () => onDaySelected(day),
     );
   }
@@ -169,19 +195,44 @@ class _CalendarHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            DateFormat.yMMMM().format(month),
-            style: context.textTheme.body.text2Intrinsic.copyWith(
-              color: colors.text.base.white,
-            ),
+    // Figma `2174:26659`: a nav group (chevron, month, chevron) centred in
+    // the header row. The label keeps its natural width (Figma's 184pt group
+    // is 16+12+16 chevron slots around a 128pt October label) so longer
+    // localized months grow the group, capped by the parent, and wrap
+    // rather than clip or shrink.
+    return SizedBox(
+      key: AppCalendarMonthKey.header,
+      width: double.infinity,
+      child: Center(
+        child: IntrinsicWidth(
+          child: Row(
+            children: [
+              _ChevronButton(
+                key: prevMonthKey ?? AppCalendarMonthKey.prevMonth,
+                onTap: onPrevMonth,
+                turns: 0,
+              ),
+              Flexible(
+                child: Text(
+                  DateFormat.yMMMM(
+                    Localizations.localeOf(context).toString(),
+                  ).format(month),
+                  key: AppCalendarMonthKey.monthLabel,
+                  textAlign: TextAlign.center,
+                  style: context.textTheme.body.text2Intrinsic.copyWith(
+                    color: colors.text.base.white,
+                  ),
+                ),
+              ),
+              _ChevronButton(
+                key: nextMonthKey ?? AppCalendarMonthKey.nextMonth,
+                onTap: onNextMonth,
+                turns: 0.5,
+              ),
+            ],
           ),
         ),
-        _ChevronButton(key: prevMonthKey, onTap: onPrevMonth, turns: 0),
-        _ChevronButton(key: nextMonthKey, onTap: onNextMonth, turns: 0.5),
-      ],
+      ),
     );
   }
 }
@@ -200,7 +251,7 @@ class _ChevronButton extends StatelessWidget {
       trailing: RotatedBox(
         quarterTurns: (turns * 4).round(),
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.r),
           child: Assets.icons.chevronLeft.svg(height: 12.r, width: 12.r),
         ),
       ),

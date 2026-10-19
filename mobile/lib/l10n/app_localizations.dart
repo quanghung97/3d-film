@@ -1827,8 +1827,38 @@ abstract class AppLocalizations {
   /// Button under the Personalized Calendar that asks The Priest about the shown day
   ///
   /// In en, this message translates to:
-  /// **'Ask Priest'**
+  /// **'Ask The Priest'**
   String get calendarAskPriest;
+
+  /// Helper text below the Personalized Calendar's ornate Priest action
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about your Personalized Calendar and receive guidance from the Priest'**
+  String get calendarAskPriestCaption;
+
+  /// No description provided for @calendarStatusSupportive.
+  ///
+  /// In en, this message translates to:
+  /// **'Supportive'**
+  String get calendarStatusSupportive;
+
+  /// No description provided for @calendarStatusNeutral.
+  ///
+  /// In en, this message translates to:
+  /// **'Neutral'**
+  String get calendarStatusNeutral;
+
+  /// No description provided for @calendarStatusCaution.
+  ///
+  /// In en, this message translates to:
+  /// **'Caution'**
+  String get calendarStatusCaution;
+
+  /// Inline monthly overview error; purpose-specific hours remain independently available
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load this month\'s daily guidance. Please try again.'**
+  String get calendarMonthLoadFailed;
 
   /// Muhurta purpose chip on the Personalized Calendar: hours for signing a contract
   ///

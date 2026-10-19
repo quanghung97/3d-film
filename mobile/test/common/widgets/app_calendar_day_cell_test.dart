@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/common/widgets/app_calendar_month/widgets/app_calendar_day_cell.dart';
+import 'package:lifelight/common/widgets/keys/app_calendar_month_key.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/shared/enums/astrology_tag.dart';
 
 Widget _wrap(Widget child) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
@@ -213,5 +216,110 @@ void main() {
         });
       }
     }
+  });
+
+  group('status dot', () {
+    final marker = AppCalendarMonthKey.statusMarker(DateTime(2026, 9, 14));
+    const cellKey = ValueKey<String>('status-cell');
+
+    Future<void> pumpCell(
+      WidgetTester tester, {
+      AstrologyTag? status,
+      bool isCurrentMonth = true,
+      bool isToday = false,
+      bool isSelected = false,
+      bool hasJournal = false,
+      String? label,
+    }) async {
+      tester.view
+        ..physicalSize = const Size(390, 844)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _wrap(
+          Center(
+            child: AppCalendarDayCell(
+              key: cellKey,
+              day: 14,
+              isCurrentMonth: isCurrentMonth,
+              isToday: isToday,
+              isSelected: isSelected,
+              hasJournal: hasJournal,
+              status: status,
+              statusMarkerKey: marker,
+              statusSemanticLabel: label,
+            ),
+          ),
+        ),
+      );
+    }
+
+    for (final (tag, color) in [
+      (AstrologyTag.supportive, AppColors.calendarSupportive),
+      (AstrologyTag.neutral, AppColors.calendarNeutral),
+      (AstrologyTag.caution, AppColors.calendarCaution),
+    ]) {
+      testWidgets('${tag.name} is a 4pt circle 26pt below the cell top', (
+        tester,
+      ) async {
+        await pumpCell(tester, status: tag);
+
+        final dot = find.byKey(marker);
+        expect(dot, findsOneWidget);
+        final decoration =
+            tester.widget<DecoratedBox>(dot).decoration as BoxDecoration;
+        expect(decoration.shape, BoxShape.circle);
+        expect(decoration.color, color);
+        final cell = tester.getRect(find.byKey(cellKey));
+        final rect = tester.getRect(dot);
+        expect(rect.size, const Size(4, 4));
+        expect(rect.top - cell.top, 26);
+        expect(rect.center.dx, closeTo(cell.center.dx, 0.01));
+      });
+    }
+
+    testWidgets('draws nothing when the status is unknown', (tester) async {
+      await pumpCell(tester);
+
+      expect(find.byKey(marker), findsNothing);
+    });
+
+    testWidgets('draws nothing for an adjacent-month day', (tester) async {
+      await pumpCell(
+        tester,
+        status: AstrologyTag.caution,
+        isCurrentMonth: false,
+      );
+
+      expect(find.byKey(marker), findsNothing);
+    });
+
+    testWidgets('stays visible on the selected circle and today frame', (
+      tester,
+    ) async {
+      await pumpCell(
+        tester,
+        status: AstrologyTag.supportive,
+        isSelected: true,
+        isToday: true,
+      );
+
+      final cell = tester.getRect(find.byKey(cellKey));
+      final rect = tester.getRect(find.byKey(marker));
+      expect(rect.top - cell.top, 26);
+      expect(rect.size, const Size(4, 4));
+    });
+
+    testWidgets('exposes the caller-supplied semantic label', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpCell(
+        tester,
+        status: AstrologyTag.neutral,
+        label: 'Neutral day',
+      );
+
+      expect(tester.getSemantics(find.byKey(marker)).label, 'Neutral day');
+      handle.dispose();
+    });
   });
 }

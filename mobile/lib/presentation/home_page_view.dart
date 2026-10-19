@@ -19,7 +19,10 @@ import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/conversation_list_screen.dart';
 import 'package:lifelight/presentation/nav_calendar/calendar_screen.dart';
+import 'package:lifelight/presentation/nav_calendar/widgets/calendar_background.dart';
+import 'package:lifelight/presentation/nav_calendar/keys/calendar_key.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
+import 'package:lifelight/presentation/nav_calendar/cubit/calendar_month_cubit.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_view_cubit.dart';
 import 'package:lifelight/presentation/nav_chart/chart_screen.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
@@ -81,6 +84,9 @@ class HomePageView extends StatelessWidget {
         ),
         BlocProvider<CalendarMuhurtaCubit>(
           create: (_) => dependencies.createCalendarMuhurta(),
+        ),
+        BlocProvider<CalendarMonthCubit>(
+          create: (_) => dependencies.createCalendarMonth(),
         ),
         BlocProvider<NotificationStatusCubit>(
           lazy: false,
@@ -638,7 +644,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                 return HomeScaffold(
                   key: HomeKey.screen,
                   body: PageView(
-                    physics: const ClampingScrollPhysics(),
+                    physics: const NeverScrollableScrollPhysics(),
                     key: HomeKey.content,
                     controller: _pageController,
                     onPageChanged: _onPageChanged,
@@ -652,6 +658,10 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                   busyIndex: pageState.busyIndex,
                   onNavigationTap: _onNavigationTap,
                   backgroundKey: HomeKey.background,
+                  background:
+                      pageState.page == AppBottomNavDestination.calendar.index
+                      ? const CalendarBackground(key: CalendarKey.background)
+                      : null,
                 );
               },
             ),

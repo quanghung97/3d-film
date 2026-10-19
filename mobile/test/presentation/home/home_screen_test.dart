@@ -691,6 +691,29 @@ void main() {
     expect(notificationPermissionManager.readCalls, 2);
   });
 
+  testWidgets('horizontal drags do not switch root destinations', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    final pages = find.byKey(HomeKey.content);
+    await tester.drag(pages, const Offset(-350, 0));
+    await tester.pumpAndSettle();
+    expect(tester.widget<PageView>(pages).controller!.page, 0);
+
+    await tester.tap(find.byKey(AppBottomNavKey.tab('calendar')));
+    await tester.pumpAndSettle();
+    await tester.drag(pages, const Offset(350, 0));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<PageView>(pages).controller!.page,
+      AppBottomNavDestination.calendar.index.toDouble(),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   for (final destination in AppBottomNavDestination.values.skip(1)) {
     testWidgets('selects the ${destination.name} tab', (tester) async {
       _setViewport(tester);

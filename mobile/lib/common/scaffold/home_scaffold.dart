@@ -9,6 +9,7 @@ class HomeScaffold extends StatelessWidget {
     required this.selectedIndex,
     required this.onNavigationTap,
     this.backgroundKey,
+    this.background,
     this.busyIndex,
     super.key,
   });
@@ -25,6 +26,9 @@ class HomeScaffold extends StatelessWidget {
   /// Optional key forwarded to the background image for feature-level tests.
   final Key? backgroundKey;
 
+  /// Optional destination-owned sky; other destinations retain the shared sky.
+  final Widget? background;
+
   /// Tab still resolving whether it can be opened — see [AppBottomNav.busyIndex].
   final int? busyIndex;
 
@@ -35,10 +39,11 @@ class HomeScaffold extends StatelessWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          context.appThemeAssets.backgroundImage.image(
-            key: backgroundKey,
-            fit: BoxFit.cover,
-          ),
+          background ??
+              context.appThemeAssets.backgroundImage.image(
+                key: backgroundKey,
+                fit: BoxFit.cover,
+              ),
           SafeArea(
             top: false,
             child: Padding(

@@ -3,6 +3,7 @@ import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import 'package:lifelight/domain/synastry/entities/enums/koota_factor_enum.dart';
+import 'package:lifelight/shared/enums/astrology_tag.dart';
 
 /// Relationship context selected independently of the astrology engine.
 enum SynastryRelationshipIntent {
@@ -92,14 +93,8 @@ enum SynastryDashaGranularity {
   month,
 }
 
-enum SynastryDashaTag {
-  @JsonValue('supportive')
-  supportive,
-  @JsonValue('neutral')
-  neutral,
-  @JsonValue('caution')
-  caution,
-}
+/// Synastry's name for the shared [AstrologyTag].
+typedef SynastryDashaTag = AstrologyTag;
 
 enum SynastryPartnerLabel {
   @JsonValue('A')

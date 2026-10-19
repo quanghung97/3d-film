@@ -97,7 +97,7 @@ export class VedicController {
     @Body() dto: PersonalizedCalendarDto,
   ): Promise<PersonalizedCalendarResponseDto> {
     const { customerId, chartId } = await this.identity.getOrHeal(userId);
-    return this.vedic.personalizedCalendar({
+    const response = await this.vedic.personalizedCalendar({
       customerId,
       chartId,
       from: dto.from,
@@ -106,6 +106,7 @@ export class VedicController {
       language: dto.language ?? 'vi',
       currentTimezone: dto.currentTimezone,
     });
+    return PersonalizedCalendarResponseDto.fromSdk(response);
   }
 
   @Post('muhurta')

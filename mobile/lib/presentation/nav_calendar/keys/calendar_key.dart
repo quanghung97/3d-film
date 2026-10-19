@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 abstract final class CalendarKey {
   /// The Calendar tab's scrolling body.
   static const screen = ValueKey<String>('calendar.screen');
+  static const background = ValueKey<String>('calendar.background');
+  static const captureBoundary = ValueKey<String>('calendar.captureBoundary');
 
   /// The top bar carrying the tab's title and subtitle.
   static const header = ValueKey<String>('calendar.header');
@@ -12,6 +14,14 @@ abstract final class CalendarKey {
   static const month = ValueKey<String>('calendar.month');
   static const prevMonth = ValueKey<String>('calendar.prevMonth');
   static const nextMonth = ValueKey<String>('calendar.nextMonth');
+  static const monthLoading = ValueKey<String>('calendar.monthLoading');
+  static const monthMessage = ValueKey<String>('calendar.monthMessage');
+  static const monthRetry = ValueKey<String>('calendar.monthRetry');
+  static const statusLegend = ValueKey<String>('calendar.statusLegend');
+  static ValueKey<String> statusLegendItem(String status) =>
+      ValueKey<String>('calendar.statusLegend.$status');
+  static ValueKey<String> statusMarker(DateTime day) =>
+      ValueKey<String>('calendar.status.${day.year}-${day.month}-${day.day}');
 
   /// One day cell, addressed by its date.
   static ValueKey<String> day(DateTime day) =>
@@ -35,6 +45,8 @@ abstract final class CalendarKey {
   static ValueKey<String> timeWindowBadge(String id) =>
       ValueKey<String>('calendar.timeWindowBadge.$id');
   static const askPriest = ValueKey<String>('calendar.askPriest');
+  static const askPriestArt = ValueKey<String>('calendar.askPriestArt');
+  static const askPriestCaption = ValueKey<String>('calendar.askPriestCaption');
 
   /// The scrolling row of muhurta purpose chips.
   static const purposeChips = ValueKey<String>('calendar.purposeChips');

@@ -86,7 +86,7 @@ _SynastryDashaPointResponse _$SynastryDashaPointResponseFromJson(
     json['pratyantarLordB'],
     unknownValue: AstrologyPlanet.unknown,
   ),
-  tag: $enumDecode(_$SynastryDashaTagEnumMap, json['tag']),
+  tag: $enumDecode(_$AstrologyTagEnumMap, json['tag']),
   score: json['score'] as num,
   signals: SynastryDashaSignalsResponse.fromJson(
     json['signals'] as Map<String, dynamic>,
@@ -111,7 +111,7 @@ Map<String, dynamic> _$SynastryDashaPointResponseToJson(
   'mahaLordB': _$AstrologyPlanetEnumMap[instance.mahaLordB]!,
   'antarLordB': _$AstrologyPlanetEnumMap[instance.antarLordB]!,
   'pratyantarLordB': _$AstrologyPlanetEnumMap[instance.pratyantarLordB]!,
-  'tag': _$SynastryDashaTagEnumMap[instance.tag]!,
+  'tag': _$AstrologyTagEnumMap[instance.tag]!,
   'score': instance.score,
   'signals': instance.signals,
   'meaning': instance.meaning,
@@ -134,10 +134,10 @@ const _$AstrologyPlanetEnumMap = {
   AstrologyPlanet.unknown: 'unknown',
 };
 
-const _$SynastryDashaTagEnumMap = {
-  SynastryDashaTag.supportive: 'supportive',
-  SynastryDashaTag.neutral: 'neutral',
-  SynastryDashaTag.caution: 'caution',
+const _$AstrologyTagEnumMap = {
+  AstrologyTag.supportive: 'supportive',
+  AstrologyTag.neutral: 'neutral',
+  AstrologyTag.caution: 'caution',
 };
 
 _SynastryDashaTimelineResponse _$SynastryDashaTimelineResponseFromJson(

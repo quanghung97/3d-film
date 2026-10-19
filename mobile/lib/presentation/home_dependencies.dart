@@ -3,6 +3,7 @@ import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
+import 'package:lifelight/presentation/nav_calendar/cubit/calendar_month_cubit.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
@@ -27,6 +28,7 @@ class HomeDependencies {
     required this.createHomeTransit,
     required this.createUpcomingTransits,
     required this.createCalendarMuhurta,
+    required this.createCalendarMonth,
     required this.createDeepDive,
     required this.createRectificationEntry,
     required this.createSynastryWorkflow,
@@ -50,6 +52,9 @@ class HomeDependencies {
   /// Shell-owned: the Personalized Calendar's hours per purpose, so what was
   /// read for the day outlives a tab switch.
   final CalendarMuhurtaCubit Function() createCalendarMuhurta;
+
+  /// Shell-owned: daily guidance for the displayed Calendar month.
+  final CalendarMonthCubit Function() createCalendarMonth;
 
   /// Home tab: one per [InterpretationDomain], all created together and
   /// closed together, because the Life Map tabs switch between them without

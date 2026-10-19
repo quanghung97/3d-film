@@ -1,4 +1,5 @@
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/calendar/entities/calendar_day_summary.dart';
 import 'package:lifelight/domain/calendar/entities/calendar_time_window.dart';
 import 'package:lifelight/domain/calendar/entities/muhurta_purpose.dart';
 
@@ -20,5 +21,17 @@ abstract interface class ICalendarRepository {
     required double latitude,
     required double longitude,
     required String timezone,
+  });
+
+  /// The day summaries of [month]'s calendar month (any day within it), in
+  /// [mode]'s vocabulary and the reader's app [languageCode], worked out for
+  /// the effective IANA [timezone] when known.
+  ///
+  /// Needs no device location. Days the engine did not judge carry no tag.
+  Future<List<CalendarDaySummary>> loadMonth({
+    required DateTime month,
+    required AstrologyMode mode,
+    required String languageCode,
+    String? timezone,
   });
 }

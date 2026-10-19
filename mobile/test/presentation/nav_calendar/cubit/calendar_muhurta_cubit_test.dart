@@ -24,30 +24,33 @@ void main() {
 
   Future<void> settle() => Future<void>.delayed(Duration.zero);
 
-  test('opens on Contract and reads it for the shown day', () async {
-    final repository = FakeCalendarRepository();
-    final cubit = CalendarMuhurtaCubit(
-      repository,
-      FakeLocationManager(testCoordinate(latitude: 21, longitude: 105.8)),
-    );
-    addTearDown(cubit.close);
+  test(
+    'opens on the fallback purpose and reads it for the shown day',
+    () async {
+      final repository = FakeCalendarRepository();
+      final cubit = CalendarMuhurtaCubit(
+        repository,
+        FakeLocationManager(testCoordinate(latitude: 21, longitude: 105.8)),
+      );
+      addTearDown(cubit.close);
 
-    cubit.show(day: DateTime(2026, 10, 14, 18, 30), user: _user);
-    expect(cubit.state.selectedWindows, isNull);
-    await settle();
+      cubit.show(day: DateTime(2026, 10, 14, 18, 30), user: _user);
+      expect(cubit.state.selectedWindows, isNull);
+      await settle();
 
-    expect(cubit.state.purpose, MuhurtaPurpose.contract);
-    expect(cubit.state.day, day);
-    expect(cubit.state.selectedWindows?.single.id, 'contract-2026-10-14');
-    expect(repository.calls.single, (
-      day: day,
-      purpose: MuhurtaPurpose.contract,
-      mode: AstrologyMode.western,
-      latitude: 21.0,
-      longitude: 105.8,
-      timezone: 'Asia/Tokyo',
-    ));
-  });
+      expect(cubit.state.purpose, MuhurtaPurpose.fallback);
+      expect(cubit.state.day, day);
+      expect(cubit.state.selectedWindows?.single.id, 'finance-2026-10-14');
+      expect(repository.calls.single, (
+        day: day,
+        purpose: MuhurtaPurpose.fallback,
+        mode: AstrologyMode.western,
+        latitude: 21.0,
+        longitude: 105.8,
+        timezone: 'Asia/Tokyo',
+      ));
+    },
+  );
 
   test('falls back to the birth timezone when the account has none', () async {
     final repository = FakeCalendarRepository();
@@ -95,7 +98,7 @@ void main() {
       await settle();
       cubit.purposeSelected(MuhurtaPurpose.property);
       await settle();
-      cubit.purposeSelected(MuhurtaPurpose.contract);
+      cubit.purposeSelected(MuhurtaPurpose.fallback);
       cubit.purposeSelected(MuhurtaPurpose.property);
       cubit.show(day: day, user: _user);
       // Shown at once, before any read could answer.
@@ -103,7 +106,7 @@ void main() {
       await settle();
 
       expect(repository.calls.map((call) => call.purpose), [
-        MuhurtaPurpose.contract,
+        MuhurtaPurpose.fallback,
         MuhurtaPurpose.property,
       ]);
     },
@@ -147,8 +150,8 @@ void main() {
     repository.release();
     await settle();
 
-    expect(cubit.state.windows.keys, [MuhurtaPurpose.contract]);
-    expect(cubit.state.selectedWindows?.single.id, 'contract-2026-10-15');
+    expect(cubit.state.windows.keys, [MuhurtaPurpose.fallback]);
+    expect(cubit.state.selectedWindows?.single.id, 'finance-2026-10-15');
   });
 
   test('a new astrology mode reads the same day again', () async {

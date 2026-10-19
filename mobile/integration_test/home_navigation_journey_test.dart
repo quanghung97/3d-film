@@ -102,26 +102,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('swipes from Home to Calendar', (tester) async {
+  testWidgets('root swipes stay put and Calendar opens by tab tap', (
+    tester,
+  ) async {
     await tester.pumpWidget(_harness());
     await tester.pumpAndSettle();
 
     final pages = find.byKey(HomeKey.content);
     final pageWidth = tester.getSize(pages).width;
-    final controller = tester.widget<PageView>(pages).controller!;
-    controller.position.jumpTo(pageWidth * 0.49);
-    await tester.pump();
-    await binding.takeScreenshot('home-calendar-mid-transition');
-
-    await tester.drag(pages, Offset(-pageWidth * 0.2, 0));
+    await tester.drag(pages, Offset(-pageWidth * 0.8, 0));
     await tester.pumpAndSettle();
-    await binding.takeScreenshot('home-calendar-after-swipe');
+    expect(tester.widget<PageView>(pages).controller!.page, 0);
 
+    await tester.tap(find.byKey(AppBottomNavKey.tab('calendar')));
+    await tester.pumpAndSettle();
+    await tester.drag(pages, Offset(pageWidth * 0.8, 0));
+    await tester.pumpAndSettle();
     expect(
       tester.widget<PageView>(pages).controller!.page,
       closeTo(AppBottomNavDestination.calendar.index, 0.01),
     );
     expect(find.byKey(CalendarKey.screen), findsOneWidget);
+    await binding.takeScreenshot('calendar-tap-only-navigation');
     expect(tester.takeException(), isNull);
   });
 

@@ -20,6 +20,7 @@ import 'package:lifelight/domain/astrology/entities/life_map_house_detail.dart';
 import 'package:lifelight/domain/astrology/entities/life_map_planet_detail.dart';
 import 'package:lifelight/presentation/nav_chart/life_map_planet_detail/life_map_planet_detail_screen.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
+import 'package:lifelight/presentation/nav_calendar/cubit/calendar_month_cubit.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_view_cubit.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
@@ -720,6 +721,7 @@ HomeDependencies _homeDependencies() => HomeDependencies(
   createHomeTransit: sl.call<HomeTransitBloc>,
   createUpcomingTransits: sl.call<HomeUpcomingTransitsCubit>,
   createCalendarMuhurta: sl.call<CalendarMuhurtaCubit>,
+  createCalendarMonth: sl.call<CalendarMonthCubit>,
   createDeepDive: (domain) => sl<InterpretationDeepDiveBloc>(param1: domain),
   createRectificationEntry: sl.call<RectificationEntryCubit>,
   createSynastryWorkflow: sl.call<SynastryWorkflowBloc>,
