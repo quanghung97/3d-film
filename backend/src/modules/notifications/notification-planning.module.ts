@@ -5,6 +5,8 @@ import { VedicModule } from '@/modules/vedic/vedic.module';
 import { userSchema } from '@/modules/users/entities/user.entity';
 import { birthDataSchema } from '@/modules/identity/entities/birth-data.entity';
 import { UpcomingTransitsService } from '@/modules/home/services/upcoming-transits.service';
+import { UpcomingTransitCacheService } from '@/modules/home/services/upcoming-transit-cache.service';
+import { homeUpcomingTransitCacheSchema } from '@/modules/home/entities/home-upcoming-transit-cache.entity';
 import { NotificationsModule } from './notifications.module';
 import { notificationUpcomingCacheSchema } from './entities/notification-upcoming-cache.entity';
 import { NotificationUpcomingCacheService } from './services/notification-upcoming-cache.service';
@@ -18,6 +20,7 @@ import { EventNotificationPlannerService } from './services/event-notification-p
       userSchema,
       birthDataSchema,
       notificationUpcomingCacheSchema,
+      homeUpcomingTransitCacheSchema,
     ]),
     NotificationsModule,
     VedicModule,
@@ -28,6 +31,7 @@ import { EventNotificationPlannerService } from './services/event-notification-p
     EventNotificationPlannerService,
     NotificationUpcomingCacheService,
     UpcomingTransitsService,
+    UpcomingTransitCacheService,
   ],
   exports: [
     NotificationPlanningService,

@@ -13,9 +13,12 @@ import { HomeService } from './services/home.service';
 import { TransitNewsService } from './services/transit-news.service';
 import { UpcomingTransitsService } from './services/upcoming-transits.service';
 import { HomeController } from './controllers/home.controller';
+import { UpcomingTransitCacheService } from './services/upcoming-transit-cache.service';
+import { homeUpcomingTransitCacheSchema } from './entities/home-upcoming-transit-cache.entity';
 
 /**
- * F10 home module (API process only). Owns NO tables — transit-news reads
+ * F10 home module (API process only). Persists Home upcoming responses in
+ * home_upcoming_transit_caches. Transit-news reads
  * panchanga directly and the hero only flips the `life_map_home_visited` flag on
  * the existing `users` row. Registers `user`/`user_onboarding` schemas for
  * direct reads, imports `LifeMapModule` (LifeMapService), `VedicModule`
@@ -27,6 +30,7 @@ import { HomeController } from './controllers/home.controller';
       userSchema,
       userOnboardingSchema,
       birthDataSchema,
+      homeUpcomingTransitCacheSchema,
     ]),
     LifeMapModule,
     IdentityModule,
@@ -34,7 +38,12 @@ import { HomeController } from './controllers/home.controller';
     PaymentModule,
   ],
   controllers: [HomeController],
-  providers: [HomeService, TransitNewsService, UpcomingTransitsService],
+  providers: [
+    HomeService,
+    TransitNewsService,
+    UpcomingTransitsService,
+    UpcomingTransitCacheService,
+  ],
   exports: [HomeService],
 })
 export class HomeModule {}

@@ -9,3 +9,6 @@ export const UPCOMING_TRANSITS_PLANNING_HORIZON_DAYS = 30;
 
 /** Most cards `GET /home/upcoming-transits` returns (the orbit's capacity). */
 export const UPCOMING_TRANSITS_MAX_CARDS = 20;
+
+/** Upper bound on Home response freshness; event transitions expire sooner. */
+export const UPCOMING_TRANSITS_CACHE_TTL_MS = 24 * 60 * 60_000;

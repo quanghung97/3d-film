@@ -64,6 +64,9 @@ export async function startApiHarness({
     UpcomingTransitsService,
   } = require('../src/modules/home/services/upcoming-transits.service');
   const {
+    UpcomingTransitCacheService,
+  } = require('../src/modules/home/services/upcoming-transit-cache.service');
+  const {
     TransitNewsService,
   } = require('../src/modules/home/services/transit-news.service');
   const {
@@ -191,6 +194,15 @@ export async function startApiHarness({
           },
         },
         { provide: EntityManager, useValue: em },
+        {
+          provide: UpcomingTransitCacheService,
+          // Measure each Core call without persistent cache or database IO.
+          useValue: {
+            getOrFetch(_userId, _sourceVersion, _request, fetch) {
+              return fetch();
+            },
+          },
+        },
         ...[
           VedicRestClient,
           CustomerChartResolverService,

@@ -6,6 +6,8 @@ import { getLoggerToken } from 'nestjs-pino';
 import { JyotishError } from 'public-vedic-sdk';
 
 import { UpcomingTransitsService } from '@/modules/home/services/upcoming-transits.service';
+import { UpcomingTransitCacheService } from '@/modules/home/services/upcoming-transit-cache.service';
+import { HomeUpcomingTransitCache } from '@/modules/home/entities/home-upcoming-transit-cache.entity';
 import {
   VedicGrpcClient,
   VedicGrpcTimeoutError,
@@ -79,19 +81,41 @@ async function setup({
   birth = { ownerUserId: 'u1', customerId: 'cust-1', chartId: 'chart-1' },
   upcomingTransits = jest.fn().mockResolvedValue(page([makeCard()])),
 }: Record<string, any> = {}) {
+  const snapshots = new Map();
+  const currentUser = user && {
+    deletionState: 'active',
+    notificationPlanVersion: 0,
+    ...user,
+  };
   const em = {
-    findOne: jest.fn((entity) =>
+    findOne: jest.fn((entity, query) =>
       Promise.resolve(
-        entity === BirthData ? birth : entity === User ? user : null,
+        entity === BirthData
+          ? birth
+          : entity === User
+            ? currentUser
+            : entity === HomeUpcomingTransitCache
+              ? (snapshots.get(query.cacheKey) ?? null)
+              : null,
       ),
     ),
+    upsert: jest.fn((_entity, snapshot) => {
+      snapshots.set(snapshot.cacheKey, snapshot);
+      return Promise.resolve(snapshot);
+    }),
+    nativeDelete: jest.fn().mockResolvedValue(0),
+    getConnection: () => ({ execute: jest.fn().mockResolvedValue([]) }),
+    getTransactionContext: () => ({}),
   };
+  em.fork = () => em;
+  em.transactional = (work) => work(em);
   const vedic = { upcomingTransits };
   const logger = { warn: jest.fn(), error: jest.fn(), info: jest.fn() };
 
   const moduleRef = await Test.createTestingModule({
     providers: [
       UpcomingTransitsService,
+      UpcomingTransitCacheService,
       { provide: EntityManager, useValue: em },
       { provide: VedicGrpcClient, useValue: vedic },
       {
@@ -109,6 +133,13 @@ async function setup({
 }
 
 describe('UpcomingTransitsService.getUpcoming', () => {
+  it('reuses a backend snapshot for repeated direct API reads', async () => {
+    const { service, vedic } = await setup();
+    const first = await service.getUpcoming('u1', 'vi');
+    expect(await service.getUpcoming('u1', 'vi')).toEqual(first);
+    expect(vedic.upcomingTransits).toHaveBeenCalledTimes(1);
+  });
+
   it('returns the Core deck in one call even when fewer than 20 cards include a continuation cursor', async () => {
     const upcomingTransits = jest
       .fn()
@@ -366,7 +397,7 @@ describe('UpcomingTransitsService.getUpcoming', () => {
   });
 
   it('falls back to UTC and western when the user row has neither', async () => {
-    const { service, vedic } = await setup({ user: null });
+    const { service, vedic } = await setup({ user: { id: 'u1' } });
 
     await service.getUpcoming('u1');
 

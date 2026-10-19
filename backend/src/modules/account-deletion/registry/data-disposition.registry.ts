@@ -313,6 +313,14 @@ export const DATA_DISPOSITION_REGISTRY: readonly DataDispositionEntry[] = [
     phase: PurgePhase.PROFILE_SETTINGS,
   },
   {
+    table: 'home_upcoming_transit_caches',
+    disposition: DataDisposition.DELETE,
+    locatedBy: { kind: LocatedByKind.DIRECT_COLUMN, detail: 'user_id' },
+    phase: PurgePhase.PROFILE_SETTINGS,
+    notes:
+      'Owned Home event snapshots; delete before certifying account erasure.',
+  },
+  {
     table: 'notification_upcoming_caches',
     disposition: DataDisposition.DELETE,
     locatedBy: { kind: LocatedByKind.DIRECT_COLUMN, detail: 'user_id' },

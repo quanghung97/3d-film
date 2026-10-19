@@ -11,6 +11,7 @@ import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import { HomeController } from '@/modules/home/controllers/home.controller';
 import { HomeService } from '@/modules/home/services/home.service';
 import { UpcomingTransitsService } from '@/modules/home/services/upcoming-transits.service';
+import { UpcomingTransitCacheService } from '@/modules/home/services/upcoming-transit-cache.service';
 import { TransitNewsService } from '@/modules/home/services/transit-news.service';
 import { LifeMapService } from '@/modules/life-map/services/life-map.service';
 import { VedicGrpcClient } from '@/modules/vedic/services/vedic-grpc-client.service';
@@ -42,6 +43,12 @@ describe('Home upcoming-transits language HTTP contract', () => {
         { provide: VedicRestClient, useValue: { getChart } },
         { provide: CustomerChartResolverService, useValue: { syncChart } },
         UpcomingTransitsService,
+        {
+          provide: UpcomingTransitCacheService,
+          useValue: {
+            getOrFetch: (_owner, _revision, _request, fetch) => fetch(),
+          },
+        },
         {
           provide: EntityManager,
           useValue: em,

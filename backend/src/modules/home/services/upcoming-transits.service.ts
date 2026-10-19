@@ -21,11 +21,12 @@ import {
   UPCOMING_TRANSITS_MAX_CARDS,
 } from '../constants';
 import { UpcomingTransitCardDto, UpcomingTransitsResponseDto } from '../dto';
+import { UpcomingTransitCacheService } from './upcoming-transit-cache.service';
 
 /**
  * The Home transit orbit's data: the user's own upcoming transits from the
- * partner's LLM-free, cursor-paginated `upcomingTransits` gRPC call, read on
- * every view (no table, no cache).
+ * partner's LLM-free, cursor-paginated `upcomingTransits` gRPC call. Home
+ * responses are persisted until the next event boundary or 24 hours.
  *
  * The window and vocabulary are fixed server-side: 30 days in the user's
  * timezone, in their `conversationMode`. Core supplies the deck in one call;
@@ -38,6 +39,7 @@ export class UpcomingTransitsService {
   constructor(
     private readonly em: EntityManager,
     private readonly vedic: VedicGrpcClient,
+    private readonly cache: UpcomingTransitCacheService,
     @InjectPinoLogger(UpcomingTransitsService.name)
     private readonly logger: PinoLogger,
   ) {}
@@ -67,13 +69,19 @@ export class UpcomingTransitsService {
         (user?.language === Language.VI ? Language.VI : Language.EN),
     };
 
-    const page = await this.readFirstPage(request);
-    const asOf = page.asOfUtc;
-    const kept = this.toCardDtos(page.cards).slice(
-      0,
-      UPCOMING_TRANSITS_MAX_CARDS,
+    return this.cache.getOrFetch(
+      userId,
+      user?.notificationPlanVersion ?? 0,
+      request,
+      async () => {
+        const page = await this.readFirstPage(request);
+        const kept = this.toCardDtos(page.cards).slice(
+          0,
+          UPCOMING_TRANSITS_MAX_CARDS,
+        );
+        return { cards: kept, asOf: page.asOfUtc, empty: kept.length === 0 };
+      },
     );
-    return { cards: kept, asOf, empty: kept.length === 0 };
   }
 
   /** Full source pagination for scheduling; a partial read must not cancel valid intents. */
