@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/data/synastry/models/responses/synastry_result_response.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
@@ -19,6 +20,37 @@ import '../support/synastry_auth_bloc.dart';
 /// F-07 header (Figma `454:8502` + `435:8310`): the Ashta Koota score badge
 /// over the pair identity row, rendered directly on the tab's dark ground.
 void main() {
+  for (final (total, maxTotal, expected) in const [
+    (19.5, 36, '19.5/36'),
+    (15.0, 34.0, '15/34'),
+  ]) {
+    testWidgets('renders decoded score $expected without losing precision', (
+      tester,
+    ) async {
+      final score = SynastryAshtaKootaResponse.fromJson({
+        'scores': [],
+        'total': total,
+        'maxTotal': maxTotal,
+      }).toEntity();
+      final result = SynastryCompatibilityResult(
+        mode: _result.mode,
+        partnerA: _result.partnerA,
+        partnerB: _result.partnerB,
+        ashtaKoota: score,
+        synastry: _result.synastry,
+      );
+      await _pump(tester, result);
+
+      expect(
+        tester
+            .widget<Text>(find.byKey(SynastryKey.readingScore))
+            .textSpan!
+            .toPlainText(),
+        expected,
+      );
+    });
+  }
+
   testWidgets('renders the fixture\'s real score, not the Figma 15/36 '
       'sample', (tester) async {
     await _pump(tester, _result);

@@ -232,6 +232,7 @@ export class SynastryReplyJob implements SqsJobHandler {
               gender: profile.gender as PartnerGender,
             },
             mode: turn.astrologyMode,
+            language,
           });
           await owned(async (_tx, current) => {
             current.compatibilityId = prepared.compatibilityId;

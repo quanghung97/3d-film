@@ -462,6 +462,51 @@ describe('VedicRestClient', () => {
     },
   );
 
+  it.each(['vedic', 'western'])(
+    'forwards %s compatibility language and localized score display fields intact',
+    async (mode) => {
+      const body = {
+        customerId: 'customer',
+        partnerA: { chartId: 'a' },
+        partnerB: { chartId: 'b' },
+        mode,
+        language: 'vi',
+      };
+      const result = {
+        mode,
+        ashtaKoota: {
+          scores: [
+            {
+              factor: 'Social Archetype',
+              vedicFactor: 'Varna',
+              factorLabel: 'Vai trò xã hội',
+              detail: 'Same varna',
+              detailLabel: 'Cùng nhóm vai trò xã hội',
+              score: 1,
+              maxScore: 1,
+            },
+          ],
+          total: 1,
+          maxTotal: 36,
+        },
+        presentation: { language: 'vi' },
+      };
+      global.fetch.mockResolvedValue({
+        ok: true,
+        json: async () => ({ id: 'compat-vi', result }),
+      });
+
+      await expect(service.createCompatibility(body)).resolves.toMatchObject({
+        compatibilityId: 'compat-vi',
+        result,
+      });
+      expect(global.fetch).toHaveBeenCalledWith(
+        'http://localhost:3000/api/v1/partner/compatibility',
+        expect.objectContaining({ body: JSON.stringify(body) }),
+      );
+    },
+  );
+
   it('createCompatibility() POSTs /partner/compatibility with Bearer <PARTNER_API_KEY>', async () => {
     (global.fetch as jest.Mock).mockResolvedValue({
       ok: true,

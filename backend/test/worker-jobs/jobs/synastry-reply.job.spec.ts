@@ -178,86 +178,124 @@ describe('SynastryReplyJob', () => {
     );
   });
 
-  it('forwards queued Vietnamese to fresh timeline REST and narrative SDK requests', async () => {
-    const turn: any = {
-      id: 't1',
-      userId: 'u1',
-      profileId: 'p1',
-      walletId: 'w1',
-      status: SynastryTurnStatus.PENDING,
-      compatibilityId: '',
-      astrologyMode: 'western',
-      dashaWindowPreset: '3y',
-    };
-    const em = makeEm(turn, { id: 'u1', language: 'en' }, { id: 'w1' });
-    const originalFindOne = em.findOne.getMockImplementation();
-    em.findOne.mockImplementation((entity, ...args) =>
-      entity === SynastryProfile
-        ? Promise.resolve({
-            id: 'p1',
-            birthDate: '1994-03-02',
-            birthTime: '12:00:00',
-            birthCity: 'Hanoi',
-            latitude: 21.0285,
-            longitude: 105.8542,
-            timezone: 'Asia/Ho_Chi_Minh',
-            gender: 'female',
-          })
-        : originalFindOne(entity, ...args),
-    );
-    const vedic = {
-      compatibilityNarrative: jest
-        .fn()
-        .mockReturnValue(
-          narrativeStream([
-            { kind: 'text_delta', event: { content: 'Nội dung' } },
-          ]),
-        ),
-    };
-    const timeline = {
-      points: [{ meaning: 'Hai bạn dễ lắng nghe nhau.' }],
-    };
-    const rest = {
-      createCompatibility: jest.fn().mockResolvedValue({
-        compatibilityId: 'comp-vi',
+  it.each([
+    ['western', 'vi', 'en', 'vi'],
+    ['vedic', 'en', 'vi', 'en'],
+    ['vedic', undefined, 'vi', 'vi'],
+    ['western', undefined, undefined, 'en'],
+  ])(
+    'forwards %s language %s with account language %s as %s to compatibility, timeline and narrative',
+    async (mode, queuedLanguage, accountLanguage, expectedLanguage) => {
+      const turn: any = {
+        id: 't1',
+        userId: 'u1',
+        profileId: 'p1',
+        walletId: 'w1',
+        status: SynastryTurnStatus.PENDING,
+        compatibilityId: '',
+        astrologyMode: mode,
+        dashaWindowPreset: '3y',
+      };
+      const em = makeEm(
+        turn,
+        { id: 'u1', language: accountLanguage },
+        { id: 'w1' },
+      );
+      const originalFindOne = em.findOne.getMockImplementation();
+      em.findOne.mockImplementation((entity, ...args) =>
+        entity === SynastryProfile
+          ? Promise.resolve({
+              id: 'p1',
+              birthDate: '1994-03-02',
+              birthTime: '12:00:00',
+              birthCity: 'Hanoi',
+              latitude: 21.0285,
+              longitude: 105.8542,
+              timezone: 'Asia/Ho_Chi_Minh',
+              gender: 'female',
+            })
+          : originalFindOne(entity, ...args),
+      );
+      const vedic = {
+        compatibilityNarrative: jest
+          .fn()
+          .mockReturnValue(
+            narrativeStream([
+              { kind: 'text_delta', event: { content: 'Nội dung' } },
+            ]),
+          ),
+      };
+      const timeline = {
+        points: [{ meaning: 'Hai bạn dễ lắng nghe nhau.' }],
+      };
+      const result = {
+        mode,
+        ashtaKoota: {
+          scores: [
+            {
+              vedicFactor: 'Bhakoot',
+              detail: 'Gemini / Cancer',
+              detailLabel:
+                expectedLanguage === 'vi'
+                  ? 'Song Tử / Cự Giải'
+                  : 'Gemini / Cancer',
+              score: 5,
+              maxScore: 7,
+            },
+          ],
+          total: 5,
+          maxTotal: 36,
+        },
+      };
+      const rest = {
+        createCompatibility: jest.fn().mockResolvedValue({
+          compatibilityId: 'comp-vi',
+          partnerBChartId: 'chart-b',
+          result,
+        }),
+        getDashaTimeline: jest.fn().mockResolvedValue(timeline),
+      };
+      const identity = {
+        getOrHeal: jest
+          .fn()
+          .mockResolvedValue({ customerId: 'customer-a', chartId: 'chart-a' }),
+      };
+
+      await new SynastryReplyJob(
+        em,
+        vedic,
+        wallet,
+        notifications,
+        outbox,
+        logger,
+        identity,
+        rest,
+      ).handle({ turnId: 't1', language: queuedLanguage });
+
+      expect(rest.createCompatibility).toHaveBeenCalledWith(
+        expect.objectContaining({
+          mode,
+          language: expectedLanguage,
+        }),
+      );
+      expect(rest.getDashaTimeline).toHaveBeenCalledWith({
+        partnerAChartId: 'chart-a',
         partnerBChartId: 'chart-b',
-        result: { mode: 'western' },
-      }),
-      getDashaTimeline: jest.fn().mockResolvedValue(timeline),
-    };
-    const identity = {
-      getOrHeal: jest
-        .fn()
-        .mockResolvedValue({ customerId: 'customer-a', chartId: 'chart-a' }),
-    };
-
-    await new SynastryReplyJob(
-      em,
-      vedic,
-      wallet,
-      notifications,
-      outbox,
-      logger,
-      identity,
-      rest,
-    ).handle({ turnId: 't1', language: 'vi' });
-
-    expect(rest.getDashaTimeline).toHaveBeenCalledWith({
-      partnerAChartId: 'chart-a',
-      partnerBChartId: 'chart-b',
-      mode: 'western',
-      language: 'vi',
-      windowPreset: '3y',
-    });
-    expect(vedic.compatibilityNarrative).toHaveBeenCalledWith(
-      expect.objectContaining({
-        compatibilityId: 'comp-vi',
-        language: 'vi',
-        mode: 'western',
-      }),
-    );
-    expect(turn.dashaTimeline).toEqual(timeline);
-  });
+        mode,
+        language: expectedLanguage,
+        windowPreset: '3y',
+      });
+      expect(vedic.compatibilityNarrative).toHaveBeenCalledWith(
+        expect.objectContaining({
+          compatibilityId: 'comp-vi',
+          language: expectedLanguage,
+          mode,
+        }),
+      );
+      expect(turn.result).toEqual(result);
+      expect(turn.dashaTimeline).toEqual(timeline);
+    },
+  );
 
   it('forwards queued Vietnamese to the SDK despite an English account', async () => {
     const turn: any = {

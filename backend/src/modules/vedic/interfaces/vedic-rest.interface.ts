@@ -75,6 +75,8 @@ export interface CreateCompatibilityDto {
   partnerA: PartnerChartRef;
   partnerB: PartnerChartRef | PartnerBirthData;
   mode?: 'vedic' | 'western';
+  /** Locale for display labels; canonical factors and calculation stay stable. */
+  language?: string;
 }
 
 /** POST /partner/compatibility response. */

@@ -8,7 +8,10 @@ import 'package:lifelight/common/widgets/keys/app_btn_bg_key.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/synastry/entities/enums/koota_factor_enum.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
+import 'package:lifelight/data/synastry/models/responses/synastry_result_response.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_reading_koota_card.dart';
@@ -20,6 +23,72 @@ import '../support/synastry_auth_bloc.dart';
 /// straight off [SynastryKootaScore], framed with [AppBtnBg] rather than
 /// the (removed) card surface.
 void main() {
+  testWidgets(
+    'renders localized API score detail with the Vietnamese factor label',
+    (tester) async {
+      final score = SynastryKootaScoreResponse.fromJson({
+        'factor': 'Moon-Sign Harmony',
+        'vedicFactor': 'Bhakoot',
+        'score': 5,
+        'maxScore': 7,
+        'detail': 'Gemini / Cancer',
+        'detailLabel': 'Song Tử / Cự Giải',
+      }).toEntity();
+      await _pump(tester, score, locale: const Locale('vi'));
+
+      expect(
+        tester
+            .widget<Text>(find.byKey(SynastryKey.readingKootaLabel('bhakoot')))
+            .data,
+        'Hòa hợp cảm xúc: 5/7',
+      );
+      expect(
+        tester
+            .widget<Text>(find.byKey(SynastryKey.readingKootaDetail('bhakoot')))
+            .data,
+        'Song Tử / Cự Giải',
+      );
+    },
+  );
+
+  testWidgets(
+    'real Vedic factor-only rows render their factor and localized detail',
+    (tester) async {
+      final score = SynastryKootaScoreResponse.fromJson({
+        'factor': 'Bhakoot',
+        'score': 0,
+        'maxScore': 7,
+        'detail': 'Gemini / Cancer',
+        'detailLabel': 'Song Tử / Cự Giải',
+      }).toEntity();
+      await _pump(
+        tester,
+        score,
+        locale: const Locale('vi'),
+        user: const UserEntity(
+          id: 'synastry-vedic-test-user',
+          isNewUser: false,
+          hasCompletedOnboarding: true,
+          language: 'vi',
+          mode: AstrologyMode.vedic,
+        ),
+      );
+
+      expect(
+        tester
+            .widget<Text>(find.byKey(SynastryKey.readingKootaLabel('bhakoot')))
+            .data,
+        'Bhakoot: 0/7',
+      );
+      expect(
+        tester
+            .widget<Text>(find.byKey(SynastryKey.readingKootaDetail('bhakoot')))
+            .data,
+        'Song Tử / Cự Giải',
+      );
+    },
+  );
+
   testWidgets('factor label follows locale while server prose stays verbatim', (
     tester,
   ) async {
@@ -261,6 +330,7 @@ Future<void> _pump(
   WidgetTester tester,
   SynastryKootaScore score, {
   Locale locale = const Locale('en'),
+  UserEntity? user,
 }) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
@@ -269,7 +339,8 @@ Future<void> _pump(
     ScreenUtilPlusInit(
       designSize: const Size(390, 844),
       builder: (_, _) => BlocProvider<AuthBloc>(
-        create: (_) => SynastryAuthBloc(),
+        create: (_) =>
+            user == null ? SynastryAuthBloc() : SynastryAuthBloc(user: user),
         child: MaterialApp(
           theme: AppTheme.western,
           locale: locale,

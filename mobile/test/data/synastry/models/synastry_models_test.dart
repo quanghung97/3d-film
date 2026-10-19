@@ -16,6 +16,34 @@ import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 
 void main() {
   test(
+    'preserves fractional compatibility totals in JSON and domain mapping',
+    () {
+      final response = SynastryAshtaKootaResponse.fromJson({
+        'scores': [
+          {
+            'factor': 'Tara',
+            'score': 1.5,
+            'maxScore': 3,
+            'detail': 'Birth-star compatibility',
+            'detailLabel': 'Độ tương hợp sao sinh',
+          },
+        ],
+        'total': 19.5,
+        'maxTotal': 36.0,
+      });
+
+      expect(response.total, 19.5);
+      expect(response.toJson()['total'], 19.5);
+      expect(response.toJson()['maxTotal'], 36);
+      final entity = response.toEntity();
+      expect(entity.total, 19.5);
+      expect(entity.maxTotal, 36);
+      expect(entity.scores.single.score, 1.5);
+      expect(entity.scores.single.detail, 'Độ tương hợp sao sinh');
+    },
+  );
+
+  test(
     'serializes separate intent, astrology mode and every window preset',
     () {
       for (final intent in SynastryRelationshipIntent.values) {
@@ -328,6 +356,105 @@ void main() {
         throwsA(isA<ArgumentError>()),
         reason: '$field cannot unlock or invent a Synastry state',
       );
+    }
+  });
+
+  test(
+    'uses localized score details while preserving canonical factor identity',
+    () {
+      final response = SynastryKootaScoreResponse.fromJson({
+        'factor': 'Social Archetype',
+        'vedicFactor': 'Varna',
+        'factorLabel': 'Vai trò xã hội',
+        'score': 0.5,
+        'maxScore': 1,
+        'detail': 'Laborers, servants, and service providers',
+        'detailLabel': 'Người lao động và người cung cấp dịch vụ',
+      });
+      final score = response.toEntity();
+
+      expect(score.vedicFactor.name, 'varna');
+      expect(score.score, 0.5);
+      expect(score.maxScore, 1);
+      expect(score.detail, 'Người lao động và người cung cấp dịch vụ');
+      expect(
+        response.toJson()['detail'],
+        'Laborers, servants, and service providers',
+      );
+      expect(
+        response.toJson()['detailLabel'],
+        'Người lao động và người cung cấp dịch vụ',
+      );
+    },
+  );
+
+  test(
+    'decodes real Vedic factors and explicit Western canonical identities',
+    () {
+      for (final (identity, expectedFactor) in [
+        ({'factor': 'Bhakoot'}, 'bhakoot'),
+        ({'factor': 'Bhakoot', 'vedicFactor': null}, 'bhakoot'),
+        ({'factor': 'Moon-Sign Harmony', 'vedicFactor': 'Bhakoot'}, 'bhakoot'),
+        ({'factor': 'Bhakoot', 'vedicFactor': 'Varna'}, 'varna'),
+      ]) {
+        final score = SynastryKootaScoreResponse.fromJson({
+          ...identity,
+          'score': 0,
+          'maxScore': 7,
+          'detail': 'Gemini / Cancer',
+          'detailLabel': 'Song Tử / Cự Giải',
+        }).toEntity();
+        expect(score.vedicFactor.name, expectedFactor);
+        expect(score.detail, 'Song Tử / Cự Giải');
+        expect(score.score, 0);
+        expect(score.maxScore, 7);
+      }
+    },
+  );
+
+  test(
+    'missing canonical factor identities still fail required-field decoding',
+    () {
+      expect(
+        () => SynastryKootaScoreResponse.fromJson({
+          'score': 0,
+          'maxScore': 7,
+          'detail': 'Invalid score without a factor',
+        }),
+        throwsArgumentError,
+      );
+    },
+  );
+
+  test('future factor names keep the safe unknown display fallback', () {
+    for (final identity in [
+      {'factor': 'Future Factor'},
+      {'factor': 'Bhakoot', 'vedicFactor': 'Future Factor'},
+    ]) {
+      final score = SynastryKootaScoreResponse.fromJson({
+        ...identity,
+        'score': 0,
+        'maxScore': 7,
+        'detail': 'Future detail',
+      }).toEntity();
+      expect(score.vedicFactor.name, 'unknown');
+    }
+  });
+
+  test('saved legacy score details still render without localized fields', () {
+    for (final localizedFields in [
+      <String, dynamic>{},
+      {'detailLabel': null},
+      {'detailLabel': 'Same varna'},
+    ]) {
+      final score = SynastryKootaScoreResponse.fromJson({
+        'vedicFactor': 'Varna',
+        'score': 1,
+        'maxScore': 1,
+        'detail': 'Same varna',
+        ...localizedFields,
+      }).toEntity();
+      expect(score.detail, 'Same varna');
     }
   });
 

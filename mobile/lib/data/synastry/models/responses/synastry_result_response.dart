@@ -11,9 +11,13 @@ part 'synastry_result_response.g.dart';
 @freezed
 abstract class SynastryKootaScoreResponse with _$SynastryKootaScoreResponse {
   const factory SynastryKootaScoreResponse({
-    /// Name of one of the eight compatibility factors. Partner-added values
-    /// map to `unknown`, which has a localized display fallback.
-    @JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor')
+    /// Canonical identity from `vedicFactor`, falling back to Vedic `factor`
+    /// when absent/null. Partner-added values map to a safe `unknown` label.
+    @JsonKey(
+      unknownEnumValue: KootaFactorEnum.unknown,
+      name: 'vedicFactor',
+      readValue: _readKootaFactor,
+    )
     required KootaFactorEnum vedicFactor,
 
     /// Earned points for this factor.
@@ -22,13 +26,19 @@ abstract class SynastryKootaScoreResponse with _$SynastryKootaScoreResponse {
     /// Maximum available points for this factor.
     required num maxScore,
 
-    /// Engine-authored explanation of this factor.
+    /// Canonical engine-authored explanation of this factor.
     required String detail,
+
+    /// Localized explanation from Core; missing/null on saved legacy reports.
+    String? detailLabel,
   }) = _SynastryKootaScoreResponse;
 
   factory SynastryKootaScoreResponse.fromJson(Map<String, dynamic> json) =>
       _$SynastryKootaScoreResponseFromJson(json);
 }
+
+Object? _readKootaFactor(Map<dynamic, dynamic> json, String key) =>
+    json[key] ?? json['factor'];
 
 extension SynastryKootaScoreResponseMapping on SynastryKootaScoreResponse {
   /// Converts this response to its corresponding domain entity.
@@ -36,7 +46,7 @@ extension SynastryKootaScoreResponseMapping on SynastryKootaScoreResponse {
     vedicFactor: vedicFactor,
     score: score,
     maxScore: maxScore,
-    detail: detail,
+    detail: detailLabel ?? detail,
   );
 }
 
@@ -46,11 +56,11 @@ abstract class SynastryAshtaKootaResponse with _$SynastryAshtaKootaResponse {
     /// Per-factor scores, usually eight entries.
     required List<SynastryKootaScoreResponse> scores,
 
-    /// Earned score across the factors.
-    required int total,
+    /// Earned points across the factors, including fractional scores.
+    required num total,
 
     /// Highest possible aggregate score, normally 36.
-    required int maxTotal,
+    required num maxTotal,
   }) = _SynastryAshtaKootaResponse;
 
   factory SynastryAshtaKootaResponse.fromJson(Map<String, dynamic> json) =>

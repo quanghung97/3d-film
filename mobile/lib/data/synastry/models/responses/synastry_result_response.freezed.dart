@@ -16,12 +16,13 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SynastryKootaScoreResponse {
 
-/// Name of one of the eight compatibility factors. Partner-added values
-/// map to `unknown`, which has a localized display fallback.
-@JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor') KootaFactorEnum get vedicFactor;/// Earned points for this factor.
+/// Canonical identity from `vedicFactor`, falling back to Vedic `factor`
+/// when absent/null. Partner-added values map to a safe `unknown` label.
+@JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor', readValue: _readKootaFactor) KootaFactorEnum get vedicFactor;/// Earned points for this factor.
  num get score;/// Maximum available points for this factor.
- num get maxScore;/// Engine-authored explanation of this factor.
- String get detail;
+ num get maxScore;/// Canonical engine-authored explanation of this factor.
+ String get detail;/// Localized explanation from Core; missing/null on saved legacy reports.
+ String? get detailLabel;
 /// Create a copy of SynastryKootaScoreResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -35,20 +36,20 @@ $SynastryKootaScoreResponseCopyWith<SynastryKootaScoreResponse> get copyWith => 
 @override
 bool operator ==(Object other) {
   final _this = this as SynastryKootaScoreResponse;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SynastryKootaScoreResponse&&(identical(other.vedicFactor, _this.vedicFactor) || other.vedicFactor == _this.vedicFactor)&&(identical(other.score, _this.score) || other.score == _this.score)&&(identical(other.maxScore, _this.maxScore) || other.maxScore == _this.maxScore)&&(identical(other.detail, _this.detail) || other.detail == _this.detail));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SynastryKootaScoreResponse&&(identical(other.vedicFactor, _this.vedicFactor) || other.vedicFactor == _this.vedicFactor)&&(identical(other.score, _this.score) || other.score == _this.score)&&(identical(other.maxScore, _this.maxScore) || other.maxScore == _this.maxScore)&&(identical(other.detail, _this.detail) || other.detail == _this.detail)&&(identical(other.detailLabel, _this.detailLabel) || other.detailLabel == _this.detailLabel));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SynastryKootaScoreResponse;
-  return Object.hash(runtimeType,_this.vedicFactor,_this.score,_this.maxScore,_this.detail);
+  return Object.hash(runtimeType,_this.vedicFactor,_this.score,_this.maxScore,_this.detail,_this.detailLabel);
 }
 
 @override
 String toString() {
   final _this = this as SynastryKootaScoreResponse;
-  return 'SynastryKootaScoreResponse(vedicFactor: ${_this.vedicFactor}, score: ${_this.score}, maxScore: ${_this.maxScore}, detail: ${_this.detail})';
+  return 'SynastryKootaScoreResponse(vedicFactor: ${_this.vedicFactor}, score: ${_this.score}, maxScore: ${_this.maxScore}, detail: ${_this.detail}, detailLabel: ${_this.detailLabel})';
 }
 
 
@@ -59,7 +60,7 @@ abstract mixin class $SynastryKootaScoreResponseCopyWith<$Res>  {
   factory $SynastryKootaScoreResponseCopyWith(SynastryKootaScoreResponse value, $Res Function(SynastryKootaScoreResponse) _then) = _$SynastryKootaScoreResponseCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor') KootaFactorEnum vedicFactor, num score, num maxScore, String detail
+@JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor', readValue: _readKootaFactor) KootaFactorEnum vedicFactor, num score, num maxScore, String detail, String? detailLabel
 });
 
 
@@ -76,13 +77,14 @@ class _$SynastryKootaScoreResponseCopyWithImpl<$Res>
 
 /// Create a copy of SynastryKootaScoreResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? vedicFactor = null,Object? score = null,Object? maxScore = null,Object? detail = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? vedicFactor = null,Object? score = null,Object? maxScore = null,Object? detail = null,Object? detailLabel = freezed,}) {
   return _then(SynastryKootaScoreResponse(
 vedicFactor: null == vedicFactor ? _self.vedicFactor : vedicFactor // ignore: cast_nullable_to_non_nullable
 as KootaFactorEnum,score: null == score ? _self.score : score // ignore: cast_nullable_to_non_nullable
 as num,maxScore: null == maxScore ? _self.maxScore : maxScore // ignore: cast_nullable_to_non_nullable
 as num,detail: null == detail ? _self.detail : detail // ignore: cast_nullable_to_non_nullable
-as String,
+as String,detailLabel: freezed == detailLabel ? _self.detailLabel : detailLabel // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -167,10 +169,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor')  KootaFactorEnum vedicFactor,  num score,  num maxScore,  String detail)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor', readValue: _readKootaFactor)  KootaFactorEnum vedicFactor,  num score,  num maxScore,  String detail,  String? detailLabel)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SynastryKootaScoreResponse() when $default != null:
-return $default(_that.vedicFactor,_that.score,_that.maxScore,_that.detail);case _:
+return $default(_that.vedicFactor,_that.score,_that.maxScore,_that.detail,_that.detailLabel);case _:
   return orElse();
 
 }
@@ -188,10 +190,10 @@ return $default(_that.vedicFactor,_that.score,_that.maxScore,_that.detail);case 
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor')  KootaFactorEnum vedicFactor,  num score,  num maxScore,  String detail)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor', readValue: _readKootaFactor)  KootaFactorEnum vedicFactor,  num score,  num maxScore,  String detail,  String? detailLabel)  $default,) {final _that = this;
 switch (_that) {
 case _SynastryKootaScoreResponse():
-return $default(_that.vedicFactor,_that.score,_that.maxScore,_that.detail);case _:
+return $default(_that.vedicFactor,_that.score,_that.maxScore,_that.detail,_that.detailLabel);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -208,10 +210,10 @@ return $default(_that.vedicFactor,_that.score,_that.maxScore,_that.detail);case 
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor')  KootaFactorEnum vedicFactor,  num score,  num maxScore,  String detail)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor', readValue: _readKootaFactor)  KootaFactorEnum vedicFactor,  num score,  num maxScore,  String detail,  String? detailLabel)?  $default,) {final _that = this;
 switch (_that) {
 case _SynastryKootaScoreResponse() when $default != null:
-return $default(_that.vedicFactor,_that.score,_that.maxScore,_that.detail);case _:
+return $default(_that.vedicFactor,_that.score,_that.maxScore,_that.detail,_that.detailLabel);case _:
   return null;
 
 }
@@ -223,18 +225,20 @@ return $default(_that.vedicFactor,_that.score,_that.maxScore,_that.detail);case 
 @JsonSerializable()
 
 class _SynastryKootaScoreResponse implements SynastryKootaScoreResponse {
-  const _SynastryKootaScoreResponse({@JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor') required this.vedicFactor, required this.score, required this.maxScore, required this.detail});
+  const _SynastryKootaScoreResponse({@JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor', readValue: _readKootaFactor) required this.vedicFactor, required this.score, required this.maxScore, required this.detail, this.detailLabel});
   factory _SynastryKootaScoreResponse.fromJson(Map<String, dynamic> json) => _$SynastryKootaScoreResponseFromJson(json);
 
-/// Name of one of the eight compatibility factors. Partner-added values
-/// map to `unknown`, which has a localized display fallback.
-@override@JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor') final  KootaFactorEnum vedicFactor;
+/// Canonical identity from `vedicFactor`, falling back to Vedic `factor`
+/// when absent/null. Partner-added values map to a safe `unknown` label.
+@override@JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor', readValue: _readKootaFactor) final  KootaFactorEnum vedicFactor;
 /// Earned points for this factor.
 @override final  num score;
 /// Maximum available points for this factor.
 @override final  num maxScore;
-/// Engine-authored explanation of this factor.
+/// Canonical engine-authored explanation of this factor.
 @override final  String detail;
+/// Localized explanation from Core; missing/null on saved legacy reports.
+@override final  String? detailLabel;
 
 /// Create a copy of SynastryKootaScoreResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -249,18 +253,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SynastryKootaScoreResponse&&(identical(other.vedicFactor, vedicFactor) || other.vedicFactor == vedicFactor)&&(identical(other.score, score) || other.score == score)&&(identical(other.maxScore, maxScore) || other.maxScore == maxScore)&&(identical(other.detail, detail) || other.detail == detail));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SynastryKootaScoreResponse&&(identical(other.vedicFactor, vedicFactor) || other.vedicFactor == vedicFactor)&&(identical(other.score, score) || other.score == score)&&(identical(other.maxScore, maxScore) || other.maxScore == maxScore)&&(identical(other.detail, detail) || other.detail == detail)&&(identical(other.detailLabel, detailLabel) || other.detailLabel == detailLabel));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,vedicFactor,score,maxScore,detail);
+    return Object.hash(runtimeType,vedicFactor,score,maxScore,detail,detailLabel);
 }
 
 @override
 String toString() {
-    return 'SynastryKootaScoreResponse(vedicFactor: $vedicFactor, score: $score, maxScore: $maxScore, detail: $detail)';
+    return 'SynastryKootaScoreResponse(vedicFactor: $vedicFactor, score: $score, maxScore: $maxScore, detail: $detail, detailLabel: $detailLabel)';
 }
 
 
@@ -271,7 +275,7 @@ abstract mixin class _$SynastryKootaScoreResponseCopyWith<$Res> implements $Syna
   factory _$SynastryKootaScoreResponseCopyWith(_SynastryKootaScoreResponse value, $Res Function(_SynastryKootaScoreResponse) _then) = __$SynastryKootaScoreResponseCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor') KootaFactorEnum vedicFactor, num score, num maxScore, String detail
+@JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor', readValue: _readKootaFactor) KootaFactorEnum vedicFactor, num score, num maxScore, String detail, String? detailLabel
 });
 
 
@@ -288,13 +292,14 @@ class __$SynastryKootaScoreResponseCopyWithImpl<$Res>
 
 /// Create a copy of SynastryKootaScoreResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? vedicFactor = null,Object? score = null,Object? maxScore = null,Object? detail = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? vedicFactor = null,Object? score = null,Object? maxScore = null,Object? detail = null,Object? detailLabel = freezed,}) {
   return _then(_SynastryKootaScoreResponse(
 vedicFactor: null == vedicFactor ? _self.vedicFactor : vedicFactor // ignore: cast_nullable_to_non_nullable
 as KootaFactorEnum,score: null == score ? _self.score : score // ignore: cast_nullable_to_non_nullable
 as num,maxScore: null == maxScore ? _self.maxScore : maxScore // ignore: cast_nullable_to_non_nullable
 as num,detail: null == detail ? _self.detail : detail // ignore: cast_nullable_to_non_nullable
-as String,
+as String,detailLabel: freezed == detailLabel ? _self.detailLabel : detailLabel // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -306,9 +311,9 @@ as String,
 mixin _$SynastryAshtaKootaResponse {
 
 /// Per-factor scores, usually eight entries.
- List<SynastryKootaScoreResponse> get scores;/// Earned score across the factors.
- int get total;/// Highest possible aggregate score, normally 36.
- int get maxTotal;
+ List<SynastryKootaScoreResponse> get scores;/// Earned points across the factors, including fractional scores.
+ num get total;/// Highest possible aggregate score, normally 36.
+ num get maxTotal;
 /// Create a copy of SynastryAshtaKootaResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -346,7 +351,7 @@ abstract mixin class $SynastryAshtaKootaResponseCopyWith<$Res>  {
   factory $SynastryAshtaKootaResponseCopyWith(SynastryAshtaKootaResponse value, $Res Function(SynastryAshtaKootaResponse) _then) = _$SynastryAshtaKootaResponseCopyWithImpl;
 @useResult
 $Res call({
- List<SynastryKootaScoreResponse> scores, int total, int maxTotal
+ List<SynastryKootaScoreResponse> scores, num total, num maxTotal
 });
 
 
@@ -367,8 +372,8 @@ class _$SynastryAshtaKootaResponseCopyWithImpl<$Res>
   return _then(SynastryAshtaKootaResponse(
 scores: null == scores ? _self.scores : scores // ignore: cast_nullable_to_non_nullable
 as List<SynastryKootaScoreResponse>,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
-as int,maxTotal: null == maxTotal ? _self.maxTotal : maxTotal // ignore: cast_nullable_to_non_nullable
-as int,
+as num,maxTotal: null == maxTotal ? _self.maxTotal : maxTotal // ignore: cast_nullable_to_non_nullable
+as num,
   ));
 }
 
@@ -453,7 +458,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<SynastryKootaScoreResponse> scores,  int total,  int maxTotal)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<SynastryKootaScoreResponse> scores,  num total,  num maxTotal)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SynastryAshtaKootaResponse() when $default != null:
 return $default(_that.scores,_that.total,_that.maxTotal);case _:
@@ -474,7 +479,7 @@ return $default(_that.scores,_that.total,_that.maxTotal);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<SynastryKootaScoreResponse> scores,  int total,  int maxTotal)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<SynastryKootaScoreResponse> scores,  num total,  num maxTotal)  $default,) {final _that = this;
 switch (_that) {
 case _SynastryAshtaKootaResponse():
 return $default(_that.scores,_that.total,_that.maxTotal);case _:
@@ -494,7 +499,7 @@ return $default(_that.scores,_that.total,_that.maxTotal);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<SynastryKootaScoreResponse> scores,  int total,  int maxTotal)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<SynastryKootaScoreResponse> scores,  num total,  num maxTotal)?  $default,) {final _that = this;
 switch (_that) {
 case _SynastryAshtaKootaResponse() when $default != null:
 return $default(_that.scores,_that.total,_that.maxTotal);case _:
@@ -521,10 +526,10 @@ class _SynastryAshtaKootaResponse implements SynastryAshtaKootaResponse {
   return EqualUnmodifiableListView(_scores);
 }
 
-/// Earned score across the factors.
-@override final  int total;
+/// Earned points across the factors, including fractional scores.
+@override final  num total;
 /// Highest possible aggregate score, normally 36.
-@override final  int maxTotal;
+@override final  num maxTotal;
 
 /// Create a copy of SynastryAshtaKootaResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -561,7 +566,7 @@ abstract mixin class _$SynastryAshtaKootaResponseCopyWith<$Res> implements $Syna
   factory _$SynastryAshtaKootaResponseCopyWith(_SynastryAshtaKootaResponse value, $Res Function(_SynastryAshtaKootaResponse) _then) = __$SynastryAshtaKootaResponseCopyWithImpl;
 @override @useResult
 $Res call({
- List<SynastryKootaScoreResponse> scores, int total, int maxTotal
+ List<SynastryKootaScoreResponse> scores, num total, num maxTotal
 });
 
 
@@ -582,8 +587,8 @@ class __$SynastryAshtaKootaResponseCopyWithImpl<$Res>
   return _then(_SynastryAshtaKootaResponse(
 scores: null == scores ? _self._scores : scores // ignore: cast_nullable_to_non_nullable
 as List<SynastryKootaScoreResponse>,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
-as int,maxTotal: null == maxTotal ? _self.maxTotal : maxTotal // ignore: cast_nullable_to_non_nullable
-as int,
+as num,maxTotal: null == maxTotal ? _self.maxTotal : maxTotal // ignore: cast_nullable_to_non_nullable
+as num,
   ));
 }
 

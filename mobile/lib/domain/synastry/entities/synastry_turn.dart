@@ -203,8 +203,8 @@ final class SynastryAshtaKoota {
   });
 
   final List<SynastryKootaScore> scores;
-  final int total;
-  final int maxTotal;
+  final num total;
+  final num maxTotal;
 }
 
 final class SynastryKootaScore {

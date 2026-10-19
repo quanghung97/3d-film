@@ -260,11 +260,22 @@ cards remains a later mobile task. See
 | `GET` | `/partner/compatibility/:id` | — | `200` / `404`. |
 
 `CreateCompatibilityDto`: `customerId` (required), `name?`, `mode?`
-(`'vedic' | 'western'`), `partnerA` / `partnerB` — each **either** a
+(`'vedic' | 'western'`), `language?` (content locale), `partnerA` / `partnerB` — each **either** a
 `{ chartId }` referencing an already-persisted chart, **or** inline birth data
 (`date`/`time`/`place`/`latitude`/`longitude`/`timezone?`/`gender`/
 `sexualOrientation?`) — the two are mutually exclusive per partner and the API
 rejects mixing them within one partner object.
+
+Compatibility scores retain canonical `factor`, `vedicFactor`, `detail`, and
+numeric scores. The response adds optional localized `factorLabel` and
+`detailLabel` plus a `presentation` catalog for panel headings and astrological
+names. Core persists canonical calculation data and adds the requested display
+language at its response edge. Lifelight forwards the queued reading language
+(account language or English fallback) to this request and stores the returned
+structured result with the turn. Mobile decodes the explicit `vedicFactor`, or
+canonical Vedic `factor` when `vedicFactor` is missing/null, using its existing
+factor enum and ARB labels. It renders `detailLabel ?? detail`. Saved readings without display fields
+remain readable; this change does not backfill their original language.
 
 `CreateDashaTimelineDto`: `partnerAChartId` + `partnerBChartId` (required,
 must already be persisted charts — no inline birth data here), `mode?`,

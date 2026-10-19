@@ -9,6 +9,7 @@ import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
+import 'package:lifelight/shared/extensions/num_extensions.dart';
 
 /// F-07 header (Figma `454:8502` + `435:8310`): the Ashta Koota score badge
 /// over the pair identity row.
@@ -57,13 +58,13 @@ class SynastryReadingHeader extends StatelessWidget {
                   TextSpan(
                     children: [
                       TextSpan(
-                        text: '${ashtaKoota.total}',
+                        text: ashtaKoota.total.toCompactLabel,
                         style: typography.body.text2Intrinsic.semibold.copyWith(
                           color: colors.text.yellow.primary,
                         ),
                       ),
                       TextSpan(
-                        text: '/${ashtaKoota.maxTotal}',
+                        text: '/${ashtaKoota.maxTotal.toCompactLabel}',
                         style: typography.body.text3Intrinsic.semibold.copyWith(
                           color: colors.text.base.white,
                         ),

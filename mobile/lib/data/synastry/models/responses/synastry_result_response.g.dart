@@ -11,12 +11,13 @@ _SynastryKootaScoreResponse _$SynastryKootaScoreResponseFromJson(
 ) => _SynastryKootaScoreResponse(
   vedicFactor: $enumDecode(
     _$KootaFactorEnumEnumMap,
-    json['vedicFactor'],
+    _readKootaFactor(json, 'vedicFactor'),
     unknownValue: KootaFactorEnum.unknown,
   ),
   score: json['score'] as num,
   maxScore: json['maxScore'] as num,
   detail: json['detail'] as String,
+  detailLabel: json['detailLabel'] as String?,
 );
 
 Map<String, dynamic> _$SynastryKootaScoreResponseToJson(
@@ -26,6 +27,7 @@ Map<String, dynamic> _$SynastryKootaScoreResponseToJson(
   'score': instance.score,
   'maxScore': instance.maxScore,
   'detail': instance.detail,
+  'detailLabel': instance.detailLabel,
 };
 
 const _$KootaFactorEnumEnumMap = {
@@ -48,8 +50,8 @@ _SynastryAshtaKootaResponse _$SynastryAshtaKootaResponseFromJson(
         (e) => SynastryKootaScoreResponse.fromJson(e as Map<String, dynamic>),
       )
       .toList(),
-  total: (json['total'] as num).toInt(),
-  maxTotal: (json['maxTotal'] as num).toInt(),
+  total: json['total'] as num,
+  maxTotal: json['maxTotal'] as num,
 );
 
 Map<String, dynamic> _$SynastryAshtaKootaResponseToJson(
