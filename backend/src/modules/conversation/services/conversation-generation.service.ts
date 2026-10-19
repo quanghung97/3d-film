@@ -502,17 +502,12 @@ export class ConversationGenerationService {
       throw new ConversationGenerationFailure('customer chart missing');
     }
 
-    const localContext = await this.buildConversationContext(
-      em,
-      conversation.id,
-      assistant,
-    );
+    // Core owns prior turns through its session; local history is not replayed.
     const memory = await this.buildMemoryContext(em, user);
     // The quote frames only the question it was sent with, so it goes last.
     const prefix = [
       memory,
       this.buildTransitContext(conversation.transitContext),
-      localContext,
       this.buildQuoteContext(userMessage.quote),
     ]
       .filter(Boolean)
@@ -565,37 +560,6 @@ export class ConversationGenerationService {
       { limit: 1, orderBy: { ordinal: 'DESC' } },
     )) as unknown as MessageRecord[];
     return messages[0] ?? null;
-  }
-
-  /**
-   * Completed local pairs are safe context. Failed/queued/generating assistant
-   * messages are deliberately excluded so a partial provider answer cannot
-   * become hidden context for a later turn.
-   */
-  private async buildConversationContext(
-    em: EntityManager,
-    conversationId: string,
-    currentAssistant: MessageRecord,
-  ): Promise<string | undefined> {
-    const rows = (await em.find(
-      Message,
-      {
-        conversationId,
-        status: STATUS_COMPLETED,
-        // The current user question is already appended as the final request
-        // message below. Including it here would duplicate the prompt on every
-        // follow-up turn.
-        ordinal: { $lt: Number(currentAssistant.ordinal ?? 0) - 1 },
-      },
-      { limit: 40, orderBy: { ordinal: 'ASC' } },
-    )) as unknown as MessageRecord[];
-    if (rows.length === 0) return undefined;
-    return `Earlier completed conversation turns:\n${rows
-      .map((row) => {
-        const quoted = row.quote ? ` (quoting "${row.quote}")` : '';
-        return `- ${row.role === ROLE_USER ? 'Q' : 'A'}${quoted}: ${row.content ?? ''}`;
-      })
-      .join('\n')}`;
   }
 
   /** Every turn of a conversation asked from a transit keeps the transit. */

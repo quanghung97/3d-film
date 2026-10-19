@@ -825,6 +825,29 @@ describe('ConversationGenerationService', () => {
       expect(sentMessage(harness)).toBe('Please help');
     });
 
+    it('sends only the current question and engine session on a follow-up with local history', async () => {
+      const harness = makeHarness(ANSWERED);
+      harness.conversation.engineSessionId = 'engine-1';
+      harness.assistant.ordinal = 4;
+      harness.userMessage.ordinal = 3;
+      harness.userMessage.content = 'And for my work?';
+      harness.em.find.mockImplementation(async (entity) =>
+        entity === Message
+          ? [
+              { role: MessageRole.USER, content: 'Old Q', ordinal: 1 },
+              { role: MessageRole.ASSISTANT, content: 'Old A', ordinal: 2 },
+            ]
+          : [],
+      );
+
+      await serviceFor(harness).generate(harness.assistant.id);
+
+      expect(harness.vedic.chat.mock.calls[0][0]).toMatchObject({
+        sessionId: 'engine-1',
+        message: 'And for my work?',
+      });
+    });
+
     it('frames a first turn with the transit, then the quoted passage, then the question', async () => {
       const harness = makeHarness(ANSWERED);
       harness.conversation.transitContext = TRANSIT;
@@ -918,7 +941,7 @@ describe('ConversationGenerationService', () => {
       expect(message).not.toContain('yy');
     });
 
-    it('keeps the transit on a follow-up turn and carries earlier quotes in the history', async () => {
+    it('keeps the transit on a follow-up without resending earlier questions, answers or quotes', async () => {
       const harness = makeHarness(ANSWERED);
       harness.conversation.engineSessionId = 'engine-1';
       harness.conversation.transitContext = TRANSIT;
@@ -949,13 +972,12 @@ describe('ConversationGenerationService', () => {
       const request = harness.vedic.chat.mock.calls[0][0];
       expect(request.sessionId).toBe('engine-1');
       expect(request.message).toContain('- Title: Mars enters Leo');
-      expect(request.message).toContain(
-        `- Q (quoting "${QUOTE}"): What does this mean for me?`,
+      expect(request.message).not.toContain(
+        'Earlier completed conversation turns:',
       );
-      expect(request.message).toContain('- A: It brings energy.');
-      // The quote belongs to the first turn: it is history now, not a
-      // passage the current question is about.
-      expect(request.message.split(`"${QUOTE}"`)).toHaveLength(2);
+      expect(request.message).not.toContain('What does this mean for me?');
+      expect(request.message).not.toContain('It brings energy.');
+      expect(request.message).not.toContain(QUOTE);
       expect(request.message.endsWith('\n\nAnd for my work?')).toBe(true);
     });
 
@@ -1079,8 +1101,15 @@ describe('ConversationGenerationService', () => {
         currentLongitude: 106,
       });
       expect(second.message).toContain('Mars enters Leo');
-      expect(second.message).toContain('Old A');
       expect(second.message).toContain(QUOTE);
+      for (const request of [first, second]) {
+        expect(request.message).not.toContain(
+          'Earlier completed conversation turns:',
+        );
+        expect(request.message).not.toContain('Old Q');
+        expect(request.message).not.toContain('Old A');
+        expect(request.message.endsWith('\n\nPlease help')).toBe(true);
+      }
       expect(harness.conversation.engineSessionId).toBe('engine-2');
       expect(harness.assistant.content).toBe('Recovered');
       expect(harness.assistant.status).toBe(MessageStatus.COMPLETED);
@@ -1239,7 +1268,7 @@ describe('ConversationGenerationService', () => {
       expect(harness.quota.refund).toHaveBeenCalledTimes(1);
     });
 
-    it('keeps a null session with completed history as a first-turn request', async () => {
+    it('starts a new session without replaying completed local history', async () => {
       const harness = staleHarness(FRESH);
       harness.conversation.engineSessionId = null;
 
@@ -1248,7 +1277,12 @@ describe('ConversationGenerationService', () => {
       const request = harness.vedic.chat.mock.calls[0][0];
       expect(request.sessionId).toBeUndefined();
       expect(request.customerId).toBe('customer-1');
-      expect(request.message).toContain('Old A');
+      expect(request.message).not.toContain(
+        'Earlier completed conversation turns:',
+      );
+      expect(request.message).not.toContain('Old Q');
+      expect(request.message).not.toContain('Old A');
+      expect(request.message.endsWith('\n\nPlease help')).toBe(true);
       expect(harness.vedic.chat).toHaveBeenCalledTimes(1);
       expect(harness.assistant.status).toBe(MessageStatus.COMPLETED);
     });
