@@ -113,9 +113,9 @@ class AppLocalizationsVi extends AppLocalizations {
       'other': 'Giai đoạn',
     });
     String _temp1 = intl.Intl.selectLogic(tier, {
-      'maha': 'Giai đoạn',
-      'antar': 'Giai đoạn phụ',
-      'praty': 'Giai đoạn nhỏ',
+      'maha': 'Đại vận',
+      'antar': 'Tiểu vận',
+      'praty': 'Tiểu tiểu vận',
       'other': 'Giai đoạn',
     });
     String _temp2 = intl.Intl.selectLogic(mode, {

@@ -244,7 +244,7 @@
   "@homeTransitChartHeader": {"description": "Home transit detail structured chart connection: Header", "placeholders": {"mode": {"type": "String"}}},
   "homeTransitChartFact": "{planet} ở {sign}, liên kết với nhà {house} qua {source, select, aspect {góc hợp} ingress {sự kiện} event {sự kiện} other {{source}}}.",
   "@homeTransitChartFact": {"description": "Home transit detail structured chart connection: Fact", "placeholders": {"planet": {"type": "String"}, "sign": {"type": "String"}, "house": {"type": "int"}, "source": {"type": "String"}}},
-  "homeTransitChartTier": "{mode, select, vedic {{tier, select, maha {Mahadasha} antar {Antardasha} praty {Pratyantardasha} other {Giai đoạn}}} other {{tier, select, maha {Giai đoạn} antar {Giai đoạn phụ} praty {Giai đoạn nhỏ} other {Giai đoạn}}}}",
+  "homeTransitChartTier": "{mode, select, vedic {{tier, select, maha {Mahadasha} antar {Antardasha} praty {Pratyantardasha} other {Giai đoạn}}} other {{tier, select, maha {Đại vận} antar {Tiểu vận} praty {Tiểu tiểu vận} other {Giai đoạn}}}}",
   "@homeTransitChartTier": {"description": "Home transit detail structured chart connection: Tier", "placeholders": {"mode": {"type": "String"}, "tier": {"type": "String"}}},
   "homeTransitChartPeriod": "{tier}: {lord}",
   "@homeTransitChartPeriod": {"description": "Home transit detail structured chart connection: Period", "placeholders": {"tier": {"type": "String"}, "lord": {"type": "String"}}},
