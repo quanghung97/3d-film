@@ -94,6 +94,20 @@ void main() {
         tester.widget<PageView>(find.byKey(HomeKey.content)).controller!.page,
         closeTo(destination.index, 0.01),
       );
+      if (destination == AppBottomNavDestination.chart) {
+        expect(
+          tester.widget<Text>(find.byKey(ChartKey.headerTitle)).data,
+          'Life Cycles',
+        );
+        expect(
+          tester.widget<Text>(find.byKey(ChartKey.headerSubtitle)).data,
+          'Explore Your Life Chart',
+        );
+        expect(
+          tester.widget<Text>(find.byKey(AppBottomNavKey.label('chart'))).data,
+          'Cycles',
+        );
+      }
       if (destination == AppBottomNavDestination.profile) {
         expect(find.byKey(NavProfileKey.notificationOption), findsOneWidget);
         expect(find.byKey(NavProfileKey.notificationSwitch), findsOneWidget);
@@ -161,6 +175,9 @@ void main() {
         tester.widget<Text>(find.byKey(HomeKey.transitOrbitDetailTitle)).data,
         sections[2].title,
       );
+      expect(find.byKey(HomeKey.transitOrbitDetailPeriod), findsNothing);
+      expect(find.byKey(HomeKey.transitOrbitDetailDate), findsOneWidget);
+      expect(find.byKey(HomeKey.transitOrbitDetailCountdown), findsOneWidget);
       await tester.tap(find.byKey(HomeKey.transitOrbitDetailBack));
       await tester.pumpAndSettle();
       expect(
@@ -196,6 +213,14 @@ void main() {
             .data,
         labels[index],
       );
+      final tag = tester.widget<Container>(
+        find.byKey(HomeKey.transitOrbitSectionTimingBackground(section.id)),
+      );
+      final fill = (tag.decoration! as BoxDecoration).color!;
+      expect(fill.r, 1);
+      expect(fill.g, 1);
+      expect(fill.b, 1);
+      expect(fill.a, closeTo([0.05, 0.1, 0.075][index], 0.000001));
       final badge = tester.getRect(
         find.byKey(HomeKey.transitOrbitSectionTiming(section.id)),
       );
@@ -390,7 +415,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester.widget<Text>(find.byKey(HomeKey.transitOrbitDetailCountdown)).data,
-      'Hiệu lực lúc 8:15',
+      'Hiệu lực lúc 08:15 AM',
     );
     await tester.tap(find.byKey(HomeKey.transitOrbitDetailBack));
     await tester.pumpAndSettle();
@@ -630,7 +655,7 @@ void main() {
         tester
             .widget<Opacity>(find.byKey(AppBottomNavKey.tabOpacity(other.name)))
             .opacity,
-        0.3,
+        0.55,
       );
     }
     expect(

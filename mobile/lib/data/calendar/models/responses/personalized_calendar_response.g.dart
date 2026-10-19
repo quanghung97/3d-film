@@ -47,11 +47,21 @@ _$PersonalizedCalendarPersonalResponseFromJson(Map<String, dynamic> json) =>
         json['tag'],
         unknownValue: JsonKey.nullForUndefinedEnumValue,
       ),
+      supportive: (json['supportive'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList(),
+      cautions: (json['cautions'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList(),
     );
 
 Map<String, dynamic> _$PersonalizedCalendarPersonalResponseToJson(
   _PersonalizedCalendarPersonalResponse instance,
-) => <String, dynamic>{'tag': _$AstrologyTagEnumMap[instance.tag]};
+) => <String, dynamic>{
+  'tag': _$AstrologyTagEnumMap[instance.tag],
+  'supportive': instance.supportive,
+  'cautions': instance.cautions,
+};
 
 const _$AstrologyTagEnumMap = {
   AstrologyTag.supportive: 'supportive',

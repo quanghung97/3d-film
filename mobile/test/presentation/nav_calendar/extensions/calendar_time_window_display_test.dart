@@ -36,6 +36,46 @@ void main() {
     expect(unlucky.polarityLabel(en), en.calendarWindowBadLuck);
   });
 
+  test(
+    'all five ratings have distinct localized names and quote lines',
+    () async {
+      final vi = await AppLocalizations.delegate.load(const Locale('vi'));
+      final windows = [
+        for (final polarity in CalendarWindowPolarity.values)
+          CalendarTimeWindow(
+            id: polarity.name,
+            start: DateTime(2026, 10, 24, 0, 5),
+            end: DateTime(2026, 10, 24, 0, 55),
+            polarity: polarity,
+            description: 'Purpose-specific meaning.',
+          ),
+      ];
+      expect(windows.map((window) => window.polarityLabel(en)), [
+        'Very lucky hour',
+        'Lucky hour',
+        'Neutral hour',
+        'Caution hour',
+        'Unlucky hour',
+      ]);
+      expect(windows.map((window) => window.polarityLabel(vi)), [
+        'Giờ rất tốt',
+        'Giờ tốt',
+        'Giờ trung tính',
+        'Giờ cần thận trọng',
+        'Giờ xấu',
+      ]);
+      expect(
+        windows.askPriestQuote(day: DateTime(2026, 10, 24), l10n: en),
+        '24/10/2026\n'
+        '00:05 – 00:55 · Very lucky hour: Purpose-specific meaning.\n'
+        '00:05 – 00:55 · Lucky hour: Purpose-specific meaning.\n'
+        '00:05 – 00:55 · Neutral hour: Purpose-specific meaning.\n'
+        '00:05 – 00:55 · Caution hour: Purpose-specific meaning.\n'
+        '00:05 – 00:55 · Unlucky hour: Purpose-specific meaning.',
+      );
+    },
+  );
+
   test('the Ask Priest quote names the day and every window on it', () {
     final quote = [
       lucky,

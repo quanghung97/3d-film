@@ -6,9 +6,12 @@ extension CalendarTimeWindowDisplay on CalendarTimeWindow {
   /// The window as Figma writes it, e.g. `10:55 – 11:55`.
   String get timeRange => '${start.toHHMM} – ${end.toHHMM}';
 
-  /// Names whether the window is lucky, for screen readers and quotes.
+  /// Names the window's Muhurta rating for screen readers and quotes.
   String polarityLabel(AppLocalizations l10n) => switch (polarity) {
+    CalendarWindowPolarity.veryLucky => l10n.calendarWindowVeryLucky,
     CalendarWindowPolarity.lucky => l10n.calendarWindowLucky,
+    CalendarWindowPolarity.neutral => l10n.calendarWindowNeutral,
+    CalendarWindowPolarity.caution => l10n.calendarWindowCaution,
     CalendarWindowPolarity.badLuck => l10n.calendarWindowBadLuck,
   };
 }

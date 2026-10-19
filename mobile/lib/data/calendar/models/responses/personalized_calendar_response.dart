@@ -43,15 +43,35 @@ abstract class PersonalizedCalendarDayResponse
 abstract class PersonalizedCalendarPersonalResponse
     with _$PersonalizedCalendarPersonalResponse {
   const factory PersonalizedCalendarPersonalResponse({
-    /// The day's reading under `tag`: `supportive`, `neutral` or `caution`.
-    /// Null when absent, null, or a value this build does not know.
+    /// Optional server reading, used only when guidance arrays are unavailable.
+    /// Known `tag` values are `supportive`, `neutral` and `caution`.
     @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
     AstrologyTag? tag,
+
+    /// Favorable signals under `supportive`; an empty list means no signals.
+    /// Null or absent means the server did not supply this guidance array.
+    List<String>? supportive,
+
+    /// Cautionary signals under `cautions`; an empty list means no signals.
+    /// Null or absent means the server did not supply this guidance array.
+    List<String>? cautions,
   }) = _PersonalizedCalendarPersonalResponse;
 
   factory PersonalizedCalendarPersonalResponse.fromJson(
     Map<String, dynamic> json,
   ) => _$PersonalizedCalendarPersonalResponseFromJson(json);
+}
+
+extension PersonalizedCalendarPersonalMapping
+    on PersonalizedCalendarPersonalResponse {
+  AstrologyTag? get resolvedTag {
+    final support = supportive;
+    final caution = cautions;
+    if (support == null || caution == null) return tag;
+    if (support.isNotEmpty && caution.isEmpty) return AstrologyTag.supportive;
+    if (support.isEmpty && caution.isNotEmpty) return AstrologyTag.caution;
+    return AstrologyTag.neutral;
+  }
 }
 
 extension PersonalizedCalendarResponseMapping on PersonalizedCalendarResponse {
@@ -63,8 +83,10 @@ extension PersonalizedCalendarResponseMapping on PersonalizedCalendarResponse {
 extension PersonalizedCalendarDayResponseMapping
     on PersonalizedCalendarDayResponse {
   /// Throws [FormatException] unless `date` is a real `yyyy-MM-dd` day.
-  CalendarDaySummary toEntity() =>
-      CalendarDaySummary(date: _parseDateOnly(date), tag: personal?.tag);
+  CalendarDaySummary toEntity() => CalendarDaySummary(
+    date: _parseDateOnly(date),
+    tag: personal?.resolvedTag,
+  );
 }
 
 final _dateOnly = RegExp(r'^\d{4}-\d{2}-\d{2}$');

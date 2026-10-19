@@ -1,0 +1,429 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/app/router/app_router.dart';
+import 'package:lifelight/core/analytics/event_tracking_manager.dart';
+import 'package:lifelight/core/analytics/noop_analytics_service.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
+import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_language.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_message_page.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_persona.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_stream_event.dart';
+import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
+import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
+import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
+import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
+import 'package:lifelight/gen/assets.gen.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_detail_screen.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
+
+import '../../support/conversation_location_test_doubles.dart';
+import '../../support/conversation_repository_test_stubs.dart';
+import '../../support/test_auth_bloc.dart';
+import '../../visual/ui_evidence_capture.dart';
+
+const _questions = {
+  'communication': 'Should I text or meet in person today to achieve my goal?',
+  'travel': 'Should I travel/save money in the near future?',
+  'relationship': 'Could my ex come back?',
+  'activity': 'Is there a sport or physical activity that suits me?',
+  'focus': 'What should I focus on most this week?',
+};
+
+void main() {
+  setUpAll(loadUiEvidenceFonts);
+
+  for (final question in _questions.entries) {
+    testWidgets(
+      'tapping ${question.key} immediately sends once, without prefill',
+      (tester) async {
+        final fixture = await _pumpDraft(tester);
+        final action = find.byKey(
+          ConversationComposeKey.suggestion(question.key),
+        );
+        expect(action, findsOneWidget);
+        expect(
+          tester
+              .widget<Text>(
+                find.byKey(ConversationComposeKey.suggestionText(question.key)),
+              )
+              .data,
+          question.value,
+        );
+        await tester.tap(action);
+        await tester.tap(action);
+        await _pumpFrames(tester);
+
+        expect(fixture.repository.inputs, hasLength(1));
+        expect(fixture.repository.inputs.single.message, question.value);
+        expect(
+          tester
+              .widget<TextField>(
+                find.byKey(ConversationComposeKey.questionField),
+              )
+              .controller!
+              .text,
+          isEmpty,
+        );
+        expect(fixture.bloc.state.pendingUserMessage?.content, question.value);
+        expect(find.byKey(ConversationComposeKey.content), findsNothing);
+      },
+    );
+  }
+
+  testWidgets('suggested send adopts the chat and updates the shared list', (
+    tester,
+  ) async {
+    final fixture = await _pumpDraft(tester);
+    await tester.tap(find.byKey(ConversationComposeKey.suggestion('focus')));
+    await _pumpFrames(tester);
+    expect(fixture.repository.inputs, hasLength(1));
+    fixture.repository.accept();
+    await _pumpFrames(tester);
+
+    expect(fixture.bloc.state.isDraft, isFalse);
+    expect(fixture.bloc.state.conversationId, 'suggested-conversation');
+    expect(
+      fixture.list.state.conversations.single.latestMessagePreview,
+      _questions['focus'],
+    );
+    expect(
+      find.byKey(ConversationDetailKey.messageContent('suggested-user')),
+      findsOneWidget,
+    );
+    expect(fixture.repository.streamRequests, 1);
+    expect(find.byKey(ConversationComposeKey.content), findsNothing);
+  });
+
+  testWidgets(
+    'suggested send keeps the existing server quota failure and retry',
+    (tester) async {
+      final fixture = await _pumpDraft(tester);
+      await tester.tap(
+        find.byKey(ConversationComposeKey.suggestion('relationship')),
+      );
+      await _pumpFrames(tester);
+      fixture.repository.pending.completeError(
+        const AppFailure(AppFailureReason.quotaExhausted),
+      );
+      await _pumpFrames(tester);
+
+      expect(fixture.repository.inputs, hasLength(1));
+      expect(
+        fixture.bloc.state.nonBlockingError?.reason,
+        AppFailureReason.quotaExhausted,
+      );
+      expect(
+        find.byKey(ConversationDetailKey.sendFailureToast),
+        findsOneWidget,
+      );
+      final clientId = fixture.repository.inputs.single.clientMessageId;
+      expect(
+        find.byKey(ConversationDetailKey.pendingRetry(clientId)),
+        findsOneWidget,
+      );
+      expect(find.byKey(ConversationComposeKey.content), findsNothing);
+      await tester.pump(const Duration(seconds: 5));
+    },
+  );
+
+  testWidgets('new conversation renders exact topics and controlled evidence', (
+    tester,
+  ) async {
+    await _pumpDraft(tester);
+    expect(
+      tester
+          .widget<SingleChildScrollView>(
+            find.byKey(ConversationComposeKey.suggestionsScrollable),
+          )
+          .physics,
+      isA<ClampingScrollPhysics>(),
+    );
+    for (final topic in const {
+      'general': 'General',
+      'self': 'Self',
+      'love': 'Love',
+      'social': 'Social',
+      'work': 'Work',
+    }.entries) {
+      expect(
+        tester
+            .widget<Text>(find.byKey(ConversationComposeKey.topic(topic.key)))
+            .data,
+        topic.value,
+      );
+    }
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        ConversationComposeKey.evidence,
+        screen: 'priest-new-conversation',
+        state: 'empty-suggestions',
+        locale: 'en',
+        theme: 'western',
+      ),
+    );
+  });
+
+  for (final scenario in const [
+    (Size(320, 568), 1.5, 'vi', 0.0),
+    (Size(844, 390), 1.0, 'en', 0.0),
+    (Size(768, 1024), 1.0, 'vi', 0.0),
+    (Size(390, 844), 1.0, 'en', 300.0),
+  ]) {
+    testWidgets(
+      'suggestions remain usable at ${scenario.$1} scale ${scenario.$2} ${scenario.$3} keyboard ${scenario.$4}',
+      (tester) async {
+        await _pumpDraft(
+          tester,
+          size: scenario.$1,
+          textScale: scenario.$2,
+          locale: scenario.$3,
+          keyboard: scenario.$4,
+        );
+        await tester.ensureVisible(
+          find.byKey(ConversationComposeKey.suggestion('focus')),
+        );
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        final text = tester.widget<Text>(
+          find.byKey(ConversationComposeKey.suggestionText('focus')),
+        );
+        expect(
+          text.data,
+          scenario.$3 == 'vi'
+              ? 'Tuần này tôi nên tập trung vào điều gì nhất?'
+              : _questions['focus'],
+        );
+      },
+    );
+  }
+}
+
+Future<
+  ({
+    SuggestionRepository repository,
+    ConversationDetailBloc bloc,
+    ConversationListBloc list,
+  })
+>
+_pumpDraft(
+  WidgetTester tester, {
+  Size size = const Size(390, 844),
+  double textScale = 1,
+  String locale = 'en',
+  double keyboard = 0,
+}) async {
+  tester.view
+    ..physicalSize = size
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final repository = SuggestionRepository();
+  final cache = _Cache();
+  final auth = TestAuthBloc.withQuota(remaining: 1, limit: 1);
+  final bloc = ConversationDetailBloc(
+    repository,
+    cache,
+    FakeLocationManager(testCoordinate()),
+    testLanguageManager(locale),
+    _Ids(),
+    EventTrackingManager(const NoopAnalyticsService()),
+    'test-user',
+    auth,
+  );
+  final list = ConversationListBloc(repository, cache, 'test-user');
+  addTearDown(() async {
+    if (repository.inputs.isNotEmpty && !repository.pending.isCompleted) {
+      repository.accept();
+      await _pumpFrames(tester);
+    }
+    await bloc.close();
+    await list.close();
+    await auth.close();
+  });
+  bloc.add(const ConversationDetailEvent.draftStarted());
+  await tester.pumpWidget(
+    ScreenUtilPlusInit(
+      designSize: const Size(390, 844),
+      builder: (_, _) => MaterialApp(
+        navigatorKey: rootNavigatorKey,
+        theme: AppTheme.western,
+        locale: Locale(locale),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(textScale),
+            viewInsets: EdgeInsets.only(bottom: keyboard),
+          ),
+          child: child!,
+        ),
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: bloc),
+            BlocProvider.value(value: list),
+            BlocProvider<AuthBloc>.value(value: auth),
+          ],
+          child: const RepaintBoundary(
+            key: ConversationComposeKey.evidence,
+            child: ConversationDetailScreen(isDraft: true),
+          ),
+        ),
+      ),
+    ),
+  );
+  await _pumpFrames(tester);
+  if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) {
+    final context = tester.element(find.byKey(ConversationDetailKey.screen));
+    await tester.runAsync(() async {
+      await precacheImage(
+        Assets.images.transitOrbit.backgroundMoon.provider(),
+        context,
+      );
+      await precacheImage(Assets.icons.iconMessageStar.provider(), context);
+    });
+    await tester.pump();
+  }
+  return (repository: repository, bloc: bloc, list: list);
+}
+
+Future<void> _pumpFrames(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump();
+  }
+}
+
+final class SuggestionRepository
+    with ConversationRepositoryTestStubs
+    implements IConversationRepository {
+  final inputs = <CreateConversationInput>[];
+  final pending = Completer<SendMessageResult>();
+  int streamRequests = 0;
+  @override
+  Future<SendMessageResult> createConversation(CreateConversationInput input) {
+    inputs.add(input);
+    return pending.future;
+  }
+
+  void accept() => pending.complete(
+    const SendMessageResult(
+      conversationId: 'suggested-conversation',
+      userMessageId: 'suggested-user',
+      assistantMessageId: 'suggested-assistant',
+      generationStatus: ConversationGenerationStatus.queued,
+      latestEventSequence: 1,
+    ),
+  );
+  @override
+  Future<ConversationPage> getConversations({
+    String? after,
+    int limit = 20,
+  }) async => const ConversationPage(
+    conversations: [],
+    endCursor: null,
+    hasNextPage: false,
+  );
+  @override
+  Future<ConversationDetail> getConversation(
+    String conversationId, {
+    String? after,
+    int limit = 20,
+  }) async => ConversationDetail(
+    id: conversationId,
+    title: inputs.single.message,
+    settings: const ConversationSettings(
+      mode: AstrologyMode.western,
+      personaId: ConversationPersona.digitalSoulmate,
+      language: ConversationLanguage.en,
+    ),
+    messages: ConversationMessagePage(
+      messages: [
+        ConversationMessage(
+          id: 'suggested-user',
+          role: ConversationMessageRole.user,
+          content: inputs.single.message,
+          status: ConversationMessageStatus.completed,
+          isComplete: true,
+          latestEventSequence: 0,
+          createdAt: DateTime.utc(2026, 10, 19),
+        ),
+        ConversationMessage(
+          id: 'suggested-assistant',
+          role: ConversationMessageRole.assistant,
+          content: '',
+          status: ConversationMessageStatus.queued,
+          isComplete: false,
+          latestEventSequence: 1,
+          createdAt: DateTime.utc(2026, 10, 19),
+        ),
+      ],
+      startCursor: null,
+      endCursor: null,
+      hasNextPage: false,
+      hasPreviousPage: false,
+    ),
+    lastMessageAt: DateTime.utc(2026, 10, 19),
+    createdAt: DateTime.utc(2026, 10, 19),
+  );
+  @override
+  Stream<ConversationStreamEvent> streamMessage(
+    String assistantMessageId, {
+    required int after,
+  }) {
+    streamRequests++;
+    return const Stream.empty();
+  }
+}
+
+final class _Cache implements IConversationCache {
+  @override
+  Future<void> upsertSummaries({
+    required String ownerUserId,
+    required List<ConversationSummary> summaries,
+  }) async {}
+  @override
+  Future<void> upsertAcceptedSeed({
+    required String ownerUserId,
+    required ConversationAcceptedSeed seed,
+    required DateTime updatedAt,
+  }) async {}
+  @override
+  Future<void> clearOwner({required String ownerUserId}) async {}
+  @override
+  Future<ConversationCacheEntry?> readConversation({
+    required String ownerUserId,
+    required String conversationId,
+  }) async => null;
+  @override
+  Future<List<ConversationCacheEntry>> readRecent({
+    required String ownerUserId,
+  }) async => [];
+  @override
+  Future<void> upsert({
+    required String ownerUserId,
+    required ConversationCacheEntry entry,
+  }) async {}
+}
+
+final class _Ids implements IClientMessageIdGenerator {
+  @override
+  String generate() => '11111111-1111-4111-8111-111111111111';
+}

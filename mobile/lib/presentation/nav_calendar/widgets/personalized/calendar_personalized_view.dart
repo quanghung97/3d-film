@@ -40,25 +40,14 @@ class CalendarPersonalizedView extends StatelessWidget {
           );
         }
         final l10n = AppLocalizations.of(context)!;
-        return Column(
-          children: [
-            //* Priest Action Section: Ask about the displayed day's actual hours.
-            AppAskPriestButton(
-              actionKey: CalendarKey.askPriest,
-              artKey: CalendarKey.askPriestArt,
-              label: l10n.calendarAskPriest,
-              onPressed: onAskPriest,
-            ),
-            SizedBox(height: 8.r),
-            Text(
-              l10n.calendarAskPriestCaption,
-              key: CalendarKey.askPriestCaption,
-              textAlign: TextAlign.center,
-              style: context.textTheme.body.text5Intrinsic.copyWith(
-                color: context.appColors.text.base.white,
-              ),
-            ),
-          ],
+        //* Priest Action Section: Ask about the displayed day's actual hours.
+        return AppAskPriestButton.guidance(
+          actionKey: CalendarKey.askPriest,
+          artKey: CalendarKey.askPriestArt,
+          label: l10n.calendarAskPriest,
+          description: l10n.calendarAskPriestCaption,
+          descriptionKey: CalendarKey.askPriestCaption,
+          onPressed: onAskPriest,
         );
       },
     );
@@ -78,10 +67,19 @@ class _TimeWindowRow extends StatelessWidget {
     final colors = context.appColors;
     final body = context.textTheme.body;
     final badge = switch (window.polarity) {
+      CalendarWindowPolarity.veryLucky =>
+        Assets.images.calendar.imageCalendarVeryLucky,
       CalendarWindowPolarity.lucky => Assets.images.calendar.imageCalendarLucky,
+      CalendarWindowPolarity.neutral =>
+        Assets.images.calendar.imageCalendarNeutral,
+      CalendarWindowPolarity.caution =>
+        Assets.images.calendar.imageCalendarCaution,
       CalendarWindowPolarity.badLuck =>
         Assets.images.calendar.imageCalendarBadLuck,
     };
+    final badgeWidth = window.polarity == CalendarWindowPolarity.badLuck
+        ? 62.r
+        : 66.r;
 
     return Padding(
       key: CalendarKey.timeWindow(window.id),
@@ -97,7 +95,7 @@ class _TimeWindowRow extends StatelessWidget {
                 image: true,
                 excludeSemantics: true,
                 child: badge.image(
-                  width: 64.r,
+                  width: badgeWidth,
                   height: 32.r,
                   excludeFromSemantics: true,
                 ),
@@ -115,6 +113,7 @@ class _TimeWindowRow extends StatelessWidget {
           SizedBox(height: 8.r),
           Text(
             window.description,
+            key: CalendarKey.timeWindowDescription(window.id),
             style: body.text4Intrinsic.copyWith(
               color: colors.text.base.whiteSecondary,
             ),

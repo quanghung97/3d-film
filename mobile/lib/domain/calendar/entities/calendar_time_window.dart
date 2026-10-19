@@ -1,10 +1,10 @@
 import 'package:meta/meta.dart';
 
-/// Whether a time window favours the reader or warns them off.
-enum CalendarWindowPolarity { lucky, badLuck }
+/// The five purpose-specific Muhurta ratings, distinct from day-level status.
+enum CalendarWindowPolarity { veryLucky, lucky, neutral, caution, badLuck }
 
 /// One window of the reader's day on the Personalized Calendar: when it runs,
-/// whether it is lucky, and what it is good or bad for.
+/// its purpose-specific quality, and what it is good or bad for.
 @immutable
 final class CalendarTimeWindow {
   const CalendarTimeWindow({

@@ -109,8 +109,10 @@ describe('VedicController — personalized calendar / muhurta', () => {
           {
             date: '2026-08-01',
             personal: {
-              taraBala: { taraName: 'Sampat', nature: 'favorable' },
+              taraBala: { taraName: 'Janma', nature: 'neutral' },
               chandraBala: { houseFromNatalMoon: 3, favorable: true },
+              supportive: ['a'],
+              cautions: [],
               explanation: 'e',
             },
           },

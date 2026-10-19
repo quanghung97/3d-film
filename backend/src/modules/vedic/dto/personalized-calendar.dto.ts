@@ -41,7 +41,7 @@ export class PersonalizedCalendarDto {
 
 /** SDK personal block plus the optional derived `tag`. */
 type PersonalWithTag = PersonalizedCalendarDay['personal'] & {
-  /** Present only when both Tara Bala and Chandra Bala were valid. */
+  /** Present only when supportive and cautions are both arrays. */
   tag?: CalendarDayTag;
 };
 
@@ -51,25 +51,24 @@ export type PersonalizedCalendarDayDto = Omit<
   'personal'
 > & { personal?: PersonalWithTag };
 
-const TARA_NATURES = ['favorable', 'unfavorable', 'neutral'];
-
 /**
- * Pure classifier: supportive iff tara favorable + chandra favorable true,
- * caution iff tara unfavorable + chandra favorable false, neutral for every
- * other valid combination. Missing/unrecognized factor => undefined (no tag).
+ * Pure classifier: supportive/caution when only that SDK array is nonempty,
+ * neutral when both are nonempty or both explicitly empty.
+ * Missing/non-array inputs => undefined (no tag); Tara/Chandra are not consulted.
  */
 export function classifyCalendarDayTag(
   personal: unknown,
 ): CalendarDayTag | undefined {
   const p = personal as any;
-  const nature = p?.taraBala?.nature;
-  const favorable = p?.chandraBala?.favorable;
-  if (typeof nature !== 'string' || !TARA_NATURES.includes(nature)) {
-    return undefined;
+  const supportive = p?.supportive;
+  const cautions = p?.cautions;
+  if (!Array.isArray(supportive) || !Array.isArray(cautions)) return undefined;
+  if (supportive.length > 0 && cautions.length === 0) {
+    return CalendarDayTag.SUPPORTIVE;
   }
-  if (typeof favorable !== 'boolean') return undefined;
-  if (nature === 'favorable' && favorable) return CalendarDayTag.SUPPORTIVE;
-  if (nature === 'unfavorable' && !favorable) return CalendarDayTag.CAUTION;
+  if (supportive.length === 0 && cautions.length > 0) {
+    return CalendarDayTag.CAUTION;
+  }
   return CalendarDayTag.NEUTRAL;
 }
 

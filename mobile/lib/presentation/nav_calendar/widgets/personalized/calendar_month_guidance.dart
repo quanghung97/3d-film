@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
+import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
@@ -27,13 +28,27 @@ class CalendarMonthGuidance extends StatelessWidget {
         if (state.status == CalendarMonthStatus.loading) {
           return Padding(
             padding: EdgeInsets.only(top: 24.r),
-            child: const Align(
-              alignment: Alignment.centerLeft,
-              child: SizedBox.square(
-                dimension: 16,
-                child: CircularProgressIndicator(
-                  key: CalendarKey.monthLoading,
-                  strokeWidth: 2,
+            child: AppShimmerV2(
+              key: CalendarKey.monthLoading,
+              baseColor: color.withValues(alpha: 0.08),
+              highlightColor: color.withValues(alpha: 0.24),
+              child: ExcludeSemantics(
+                child: Wrap(
+                  spacing: 12.w,
+                  runSpacing: 8.r,
+                  children: [
+                    for (final width in [72.0, 52.0, 54.0])
+                      SizedBox(
+                        width: width.w,
+                        height: 15.r,
+                        child: const DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.all(Radius.circular(2)),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ),

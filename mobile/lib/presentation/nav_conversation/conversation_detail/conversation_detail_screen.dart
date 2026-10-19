@@ -16,6 +16,7 @@ import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_compose/widgets/conversation_compose_input_bar.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_compose/widgets/conversation_suggested_questions.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_transcript.dart';
@@ -440,6 +441,32 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
           body: Stack(
             children: [
               ConversationTranscript(
+                emptyState: BlocBuilder<AuthBloc, AuthState>(
+                  builder: (context, auth) => ConversationSuggestedQuestions(
+                    onQuestionSelected:
+                        (widget.isDraft ||
+                                (auth.paymentState != null &&
+                                    !auth.isRefreshingEntitlement)) &&
+                            state.canSubmit &&
+                            !state.isRefreshing
+                        ? (question) {
+                            final bloc = context.read<ConversationDetailBloc>();
+                            if (!bloc.state.isDraft ||
+                                !bloc.state.canSubmit ||
+                                bloc.state.isRefreshing) {
+                              return;
+                            }
+                            _messageController.clear();
+                            bloc.add(
+                              ConversationDetailEvent.messageSubmitted(
+                                question,
+                              ),
+                            );
+                            _scrollToBottom();
+                          }
+                        : null,
+                  ),
+                ),
                 scrollController: _scrollController,
                 onAssistantRendered: _onRendered,
                 onOlderMessagesRequested: () =>

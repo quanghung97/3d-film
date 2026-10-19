@@ -3,7 +3,11 @@
 //
 // Simulator launch: flutter run -t test/visual/calendar_capture_app.dart
 // (month status pattern and windows follow Figma 2174:26629, Oct 2026).
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:lifelight/data/calendar/models/responses/personalized_calendar_response.dart';
+import 'package:lifelight/data/calendar/models/responses/muhurta_response.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/app/router/app_router.dart';
@@ -35,10 +39,12 @@ import 'package:lifelight/presentation/nav_calendar/widgets/calendar_background.
 import 'package:lifelight/presentation/nav_journal/cubit/journal_tab_cubit.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:lifelight/shared/enums/astrology_tag.dart';
+import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 
 import '../support/test_auth_bloc.dart';
 
-// --dart-define=CALENDAR_CAPTURE_LOCALE=vi|en, CALENDAR_CAPTURE_STATE=all|partial|none|error
+// --dart-define=CALENDAR_CAPTURE_LOCALE=vi|en,
+// CALENDAR_CAPTURE_STATE=all|partial|none|error|legacy|loading|five-tiers
 void main() {
   const state = String.fromEnvironment(
     'CALENDAR_CAPTURE_STATE',
@@ -184,6 +190,31 @@ final class _FixtureCalendarRepository implements ICalendarRepository {
       throw ApiException.customError(errorMessage: 'fixture month failure');
     }
     if (state == 'none') return const [];
+    if (state == 'loading') return Completer<List<CalendarDaySummary>>().future;
+    if (state == 'legacy') {
+      return PersonalizedCalendarResponse.fromJson({
+        'days': [
+          for (var index = 0; index < _octoberTags.length; index++)
+            {
+              'date': DateTime(month.year, month.month, index + 1).toYYYYMMDD(),
+              'personal': {
+                'supportive': [
+                  if (_octoberTags[index] == AstrologyTag.supportive ||
+                      (_octoberTags[index] == AstrologyTag.neutral &&
+                          index.isEven))
+                    'Supportive signal',
+                ],
+                'cautions': [
+                  if (_octoberTags[index] == AstrologyTag.caution ||
+                      (_octoberTags[index] == AstrologyTag.neutral &&
+                          index.isEven))
+                    'Cautionary signal',
+                ],
+              },
+            },
+        ],
+      }).toEntities();
+    }
     final partial = state == 'partial';
     return [
       for (var i = 0; i < _octoberTags.length; i++)
@@ -209,6 +240,28 @@ final class _FixtureCalendarRepository implements ICalendarRepository {
       throw ApiException.customError(errorMessage: 'fixture hours failure');
     }
     if (state == 'none') return const [];
+    if (state == 'five-tiers') {
+      return MuhurtaResponse.fromJson({
+        'available': true,
+        'windows': [
+          for (final (index, quality) in [
+            'HighlySuitable',
+            'Suitable',
+            'Mixed',
+            'Caution',
+            'NotRecommended',
+          ].indexed)
+            {
+              'startTime': '${index + 10}:05',
+              'endTime': '${index + 10}:55',
+              'quality': quality,
+              'infoTags': ['Purpose-specific timing'],
+              'supportiveReasons': <String>[],
+              'cautionReasons': <String>[],
+            },
+        ],
+      }).toEntities(day);
+    }
     // Figma 2174:26629 copy, kept in Vietnamese for every locale: the source
     // frame has no English translation, so `en` shows the same strings.
     const departure =

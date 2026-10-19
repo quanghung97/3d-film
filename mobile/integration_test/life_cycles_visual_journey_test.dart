@@ -166,6 +166,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     String text(Key key) => tester.widget<Text>(find.byKey(key)).data!;
+    expect(text(ChartKey.headerTitle), 'Chu kỳ cuộc đời');
+    expect(text(ChartKey.headerSubtitle), 'Khám phá lá số cuộc đời của bạn');
     final timestamp = DateTime.now()
         .toIso8601String()
         .replaceAll(RegExp('[^0-9]'), '')

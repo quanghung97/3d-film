@@ -44,6 +44,8 @@ abstract final class CalendarKey {
       ValueKey<String>('calendar.timeWindowRange.$id');
   static ValueKey<String> timeWindowBadge(String id) =>
       ValueKey<String>('calendar.timeWindowBadge.$id');
+  static ValueKey<String> timeWindowDescription(String id) =>
+      ValueKey<String>('calendar.timeWindowDescription.$id');
   static const askPriest = ValueKey<String>('calendar.askPriest');
   static const askPriestArt = ValueKey<String>('calendar.askPriestArt');
   static const askPriestCaption = ValueKey<String>('calendar.askPriestCaption');

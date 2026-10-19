@@ -65,6 +65,18 @@ void main() {
       if (state == 'error') {
         expect(find.byKey(CalendarKey.muhurtaMessage), findsOneWidget);
       }
+      if (state == 'legacy') {
+        for (final day in [1, 4, 8]) {
+          expect(
+            find.byKey(CalendarKey.statusMarker(DateTime(2026, 10, day))),
+            findsOneWidget,
+          );
+        }
+      }
+      if (state == 'loading') {
+        expect(find.byKey(CalendarKey.monthLoading), findsOneWidget);
+        expect(find.byKey(CalendarKey.statusLegend), findsNothing);
+      }
 
       await tester.runAsync(
         () => captureUiEvidence(
@@ -116,6 +128,9 @@ void main() {
     await tester.pump();
   });
 
+  render('five-tiers', 'en');
+  render('legacy', 'en');
+  render('loading', 'en');
   render('all', 'en');
   render('all', 'vi');
   render('partial', 'vi');

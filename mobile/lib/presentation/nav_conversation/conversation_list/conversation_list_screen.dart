@@ -8,6 +8,7 @@ import 'package:lifelight/common/failures/app_failure_display.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/widgets/conversation_list_body.dart';
@@ -39,7 +40,7 @@ class ConversationListScreen extends StatelessWidget {
           //* Conversation List Section: load, empty, and cursor-paginated states.
           Expanded(
             child: ConversationListBody(
-              onCompose: actions.compose,
+              onQuestionSelected: actions.askQuestion,
               onOpenConversation: actions.openConversation,
               onRefresh: actions.refresh,
               onLoadMore: actions.loadMore,
@@ -52,13 +53,30 @@ class ConversationListScreen extends StatelessWidget {
 }
 
 class _ConversationListActions {
-  const _ConversationListActions(this._context);
+  _ConversationListActions(this._context);
 
   final BuildContext _context;
+  bool _isOpeningQuestion = false;
 
   Future<void> compose() async {
     final bloc = _context.read<ConversationListBloc>();
     await _context.push<void>(Routes.conversationDraft);
+    if (!bloc.isClosed) {
+      bloc.add(const ConversationListEvent.refreshed());
+    }
+  }
+
+  Future<void> askQuestion(String question) async {
+    if (_isOpeningQuestion || !(ModalRoute.isCurrentOf(_context) ?? true)) {
+      return;
+    }
+    _isOpeningQuestion = true;
+    final bloc = _context.read<ConversationListBloc>();
+    await _context.push<void>(
+      Routes.conversationDraft,
+      extra: ConversationDraftArgs(question: question, submitImmediately: true),
+    );
+    _isOpeningQuestion = false;
     if (!bloc.isClosed) {
       bloc.add(const ConversationListEvent.refreshed());
     }

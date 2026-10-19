@@ -51,6 +51,7 @@ import 'package:lifelight/presentation/notification/cubit/notification_badge_cub
 import 'package:lifelight_markdown/lifelight_markdown.dart';
 
 import '../test/presentation/conversation_detail/widgets/conversation_markdown_fixture.dart';
+import '../test/support/chat_scroll_expectations.dart';
 import '../test/support/markdown_contrast.dart';
 import '../test/support/conversation_repository_test_stubs.dart';
 import '../test/support/fake_transit_repository.dart';
@@ -101,22 +102,29 @@ void main() {
       );
       expect(repository.listRequestCount, listRequestsBeforeRefresh + 1);
       await _pumpFrames(tester);
-      await tester.tap(find.byKey(ConversationListKey.startAskingButton));
-      await _pumpFrames(tester);
-      // The draft opens the detail route itself: the empty state and the
-      // transcript that replaces it share one screen and one bloc.
-      expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
-      expect(find.byKey(ConversationComposeKey.content), findsOneWidget);
-
-      await tester.enterText(
-        find.byKey(ConversationComposeKey.questionField),
-        _figmaUserMessage,
+      // Choose directly from the empty inbox; its route submits the question.
+      final suggestedQuestion = tester
+          .widget<Text>(
+            find.byKey(ConversationComposeKey.suggestionText('communication')),
+          )
+          .data!;
+      await tester.tap(
+        find.byKey(ConversationComposeKey.suggestion('communication')),
       );
-      await tester.pump();
-      await tester.tap(find.byKey(ConversationComposeKey.sendAction));
+      await tester.tap(
+        find.byKey(ConversationComposeKey.suggestion('communication')),
+      );
       await _pumpUntilAbsent(tester, ConversationComposeKey.content);
 
       expect(repository.createdInputs, hasLength(1));
+      expect(repository.createdInputs.single.message, suggestedQuestion);
+      expect(
+        tester
+            .widget<TextField>(find.byKey(ConversationComposeKey.questionField))
+            .controller!
+            .text,
+        isEmpty,
+      );
       expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
       expect(repository.streamAfter, [1]);
       final sharedList = tester
@@ -124,7 +132,7 @@ void main() {
           .read<ConversationListBloc>();
       expect(
         sharedList.state.conversations.single.latestMessagePreview,
-        _figmaUserMessage,
+        suggestedQuestion,
       );
       expect(
         sharedList.state.conversations.single.latestGenerationStatus,
@@ -160,6 +168,21 @@ void main() {
         findsOneWidget,
       );
       expect(repository.latestAssistant?.isComplete, isTrue);
+      await expectClampedChatTranscript(
+        tester,
+        ConversationDetailKey.scrollable,
+      );
+      if (const bool.fromEnvironment('CAPTURE_CHAT_CLAMPING')) {
+        final stamp = DateTime.now()
+            .toIso8601String()
+            .substring(0, 19)
+            .replaceAll('-', '')
+            .replaceAll(':', '')
+            .replaceAll('T', '-');
+        await binding.takeScreenshot(
+          'conversation-detail--after-clamped-stream-complete--iphone-14-pro-max--en--western--$stamp',
+        );
+      }
       final completedRoot = ConversationDetailKey.messageContent(
         'assistant-message-1',
       );
@@ -635,6 +658,12 @@ GoRouter _buildRouter(
                 ),
               ],
               child: ConversationDetailScreen(
+                isDraft: conversationId == Routes.draftConversationId,
+                autoSubmitInitialMessage: switch (state.extra) {
+                  ConversationDraftArgs(:final submitImmediately) =>
+                    submitImmediately,
+                  _ => false,
+                },
                 initialMessage: switch (state.extra) {
                   ConversationDraftArgs(:final question) => question,
                   _ => null,

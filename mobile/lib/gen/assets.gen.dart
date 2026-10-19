@@ -33,6 +33,14 @@ class $AssetsIconsGen {
   SvgGenImage get circleXmark =>
       const SvgGenImage('assets/icons/circle_xmark.svg');
 
+  /// File path: assets/icons/conversation_category_separator.svg
+  SvgGenImage get conversationCategorySeparator =>
+      const SvgGenImage('assets/icons/conversation_category_separator.svg');
+
+  /// File path: assets/icons/conversation_suggestion_arrow.svg
+  SvgGenImage get conversationSuggestionArrow =>
+      const SvgGenImage('assets/icons/conversation_suggestion_arrow.svg');
+
   /// File path: assets/icons/icon_app_facebook.svg
   SvgGenImage get iconAppFacebook =>
       const SvgGenImage('assets/icons/icon_app_facebook.svg');
@@ -93,6 +101,10 @@ class $AssetsIconsGen {
   /// File path: assets/icons/icon_letter.png
   AssetGenImage get iconLetter =>
       const AssetGenImage('assets/icons/icon_letter.png');
+
+  /// File path: assets/icons/icon_life_map.svg
+  SvgGenImage get iconLifeMap =>
+      const SvgGenImage('assets/icons/icon_life_map.svg');
 
   /// File path: assets/icons/icon_line_left.svg
   SvgGenImage get iconLineLeft =>
@@ -192,6 +204,8 @@ class $AssetsIconsGen {
     activeBadge,
     chevronLeft,
     circleXmark,
+    conversationCategorySeparator,
+    conversationSuggestionArrow,
     iconAppFacebook,
     iconAppLogo,
     iconApple,
@@ -208,6 +222,7 @@ class $AssetsIconsGen {
     iconJournalQuillTopbar,
     iconJournalTimestampClock,
     iconLetter,
+    iconLifeMap,
     iconLineLeft,
     iconLineRight,
     iconMessageStar,
@@ -592,9 +607,22 @@ class $AssetsImagesCalendarGen {
     'assets/images/calendar/image_calendar_bad_luck.webp',
   );
 
+  /// File path: assets/images/calendar/image_calendar_caution.webp
+  AssetGenImage get imageCalendarCaution =>
+      const AssetGenImage('assets/images/calendar/image_calendar_caution.webp');
+
   /// File path: assets/images/calendar/image_calendar_lucky.webp
   AssetGenImage get imageCalendarLucky =>
       const AssetGenImage('assets/images/calendar/image_calendar_lucky.webp');
+
+  /// File path: assets/images/calendar/image_calendar_neutral.webp
+  AssetGenImage get imageCalendarNeutral =>
+      const AssetGenImage('assets/images/calendar/image_calendar_neutral.webp');
+
+  /// File path: assets/images/calendar/image_calendar_very_lucky.webp
+  AssetGenImage get imageCalendarVeryLucky => const AssetGenImage(
+    'assets/images/calendar/image_calendar_very_lucky.webp',
+  );
 
   /// List of all assets
   List<dynamic> get values => [
@@ -603,7 +631,10 @@ class $AssetsImagesCalendarGen {
     calendarSkyStars,
     calendarSkyTexture,
     imageCalendarBadLuck,
+    imageCalendarCaution,
     imageCalendarLucky,
+    imageCalendarNeutral,
+    imageCalendarVeryLucky,
   ];
 }
 
@@ -681,6 +712,11 @@ class $AssetsImagesLifeCyclesGen {
   SvgGenImage get chevronRight =>
       const SvgGenImage('assets/images/life_cycles/chevron_right.svg');
 
+  /// File path: assets/images/life_cycles/priest_guidance_background.webp
+  AssetGenImage get priestGuidanceBackground => const AssetGenImage(
+    'assets/images/life_cycles/priest_guidance_background.webp',
+  );
+
   /// File path: assets/images/life_cycles/side_halo.webp
   AssetGenImage get sideHalo =>
       const AssetGenImage('assets/images/life_cycles/side_halo.webp');
@@ -692,6 +728,7 @@ class $AssetsImagesLifeCyclesGen {
     centerHaloGlow,
     chevronLeft,
     chevronRight,
+    priestGuidanceBackground,
     sideHalo,
   ];
 }

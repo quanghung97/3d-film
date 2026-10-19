@@ -1177,7 +1177,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String houseDetailAskPriestDescription(String house) {
-    return 'Đặt câu hỏi về $house trong lá số của bạn và nhận lời giải đáp từ The Priest.';
+    return 'Hỏi về $house trong lá số của bạn và nhận lời khuyên từ The Priest';
   }
 
   @override
@@ -1380,7 +1380,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String planetDetailAskPriestDescription(String planet) {
-    return 'Đặt câu hỏi về $planet trong lá số của bạn và nhận lời giải đáp từ The Priest.';
+    return 'Khám phá vị trí của $planet ảnh hưởng đến lá số của bạn như thế nào và nhận lời khuyên từ The Priest';
   }
 
   @override
@@ -1408,7 +1408,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get calendarTabJournal => 'Nhật ký';
 
   @override
+  String get calendarWindowVeryLucky => 'Giờ rất tốt';
+
+  @override
   String get calendarWindowLucky => 'Giờ tốt';
+
+  @override
+  String get calendarWindowNeutral => 'Giờ trung tính';
+
+  @override
+  String get calendarWindowCaution => 'Giờ cần thận trọng';
 
   @override
   String get calendarWindowBadLuck => 'Giờ xấu';
@@ -1487,10 +1496,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get bottomNavChart => 'Chu kỳ';
 
   @override
-  String get chartTitle => 'Chu kỳ';
+  String get chartTitle => 'Chu kỳ cuộc đời';
 
   @override
-  String get chartSubtitle => 'Khám phá lá số và chu kỳ cuộc đời của bạn';
+  String get chartSubtitle => 'Khám phá lá số cuộc đời của bạn';
 
   @override
   String get chartRectificationHint =>
@@ -2550,6 +2559,41 @@ class AppLocalizationsVi extends AppLocalizations {
   String get conversationListStartAsking => 'Bắt đầu hỏi';
 
   @override
+  String get conversationSuggestionTopicGeneral => 'Tổng quan';
+
+  @override
+  String get conversationSuggestionTopicSelf => 'Bản thân';
+
+  @override
+  String get conversationSuggestionTopicLove => 'Tình yêu';
+
+  @override
+  String get conversationSuggestionTopicSocial => 'Xã hội';
+
+  @override
+  String get conversationSuggestionTopicWork => 'Công việc';
+
+  @override
+  String get conversationSuggestionCommunication =>
+      'Hôm nay tôi nên nhắn tin hay gặp trực tiếp để đạt được mục tiêu?';
+
+  @override
+  String get conversationSuggestionTravel =>
+      'Sắp tới tôi nên đi du lịch hay tiết kiệm tiền?';
+
+  @override
+  String get conversationSuggestionRelationship =>
+      'Người yêu cũ của tôi có thể quay lại không?';
+
+  @override
+  String get conversationSuggestionActivity =>
+      'Có môn thể thao hay hoạt động thể chất nào phù hợp với tôi không?';
+
+  @override
+  String get conversationSuggestionFocus =>
+      'Tuần này tôi nên tập trung vào điều gì nhất?';
+
+  @override
   String get conversationComposeDescription =>
       'Hãy chia sẻ điều bạn đang băn khoăn. The Priest sẽ dựa trên lá số của bạn để đưa ra góc nhìn và gợi ý phù hợp.';
 
@@ -2673,7 +2717,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get westernDescription =>
-      'Chiêm tinh hệ sao thực tế (Sidereal) kết hợp phong cách phương Tây hiện đại. Tập trung sâu vào tâm lý cá nhân, thế giới cảm xúc, các mối quan hệ và cách các hành tinh tương tác trong lá số.';
+      'Chiêm tinh hệ sao thực tế (Sidereal) kết hợp phong cách phương Tây hiện đại. Tập trung sâu vào tâm lý cá nhân, thế giới cảm xúc, các mối quan hệ và cách các hành tinh tương tác trong lá số';
 
   @override
   String get westernSystemName => 'Sidereal Astrology';

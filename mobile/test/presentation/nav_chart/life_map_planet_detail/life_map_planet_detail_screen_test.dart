@@ -375,12 +375,8 @@ void main() {
       _text(tester, ChartKey.planetPriestDescription),
       contains('Mặt Trời'),
     );
-    expect(find.byKey(ChartKey.planetPriestArt), findsNothing);
-    expect(find.byKey(ChartKey.planetPriestFrame), findsOneWidget);
-    expect(
-      tester.widget<Widget>(find.byKey(ChartKey.planetPriestFrame)).toString(),
-      contains('assets/images/lifemap/planet_detail_priest_frame.svg'),
-    );
+    expect(find.byKey(ChartKey.planetPriestArt), findsOneWidget);
+    expect(find.byKey(ChartKey.planetPriestFrame), findsNothing);
     final action = find.byKey(ChartKey.planetAskPriest);
     await tester.ensureVisible(action);
     await tester.pumpAndSettle();
@@ -390,7 +386,11 @@ void main() {
         tester.getBottomLeft(find.byKey(ChartKey.planetPlacements)).dy,
       ),
     );
-    expect(tester.getSize(action).height, greaterThanOrEqualTo(87));
+    expect(tester.getSize(action).height, greaterThanOrEqualTo(52));
+    expect(
+      tester.getTopLeft(find.byKey(ChartKey.planetPriestDescription)).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(action).dy + 8),
+    );
     expect(
       tester
           .getSemantics(action)

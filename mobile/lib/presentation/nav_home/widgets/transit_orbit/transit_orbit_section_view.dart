@@ -18,7 +18,6 @@ import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_or
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_hero.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_layout.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_link.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_planet_art.dart';
 import 'package:lifelight_markdown/lifelight_markdown.dart';
 
 /// One section's text on the orbit, drawn for its offset [offset] from the
@@ -522,9 +521,6 @@ class _TimingBadge extends StatelessWidget {
     final label = section.timing.displayName(AppLocalizations.of(context)!);
     if (label == null) return const SizedBox.shrink();
     final colors = context.appColors;
-    final art = section.planet.orbitArt;
-    final tint = art?.tint ?? colors.text.base.whiteSecondary;
-    final tintOpacity = art?.tint == null ? 0.4 : art!.tintOpacity;
     final weight = switch (section.timing) {
       UpcomingTransitTiming.justHappened => 0.5,
       UpcomingTransitTiming.ongoing => 1.0,
@@ -536,15 +532,10 @@ class _TimingBadge extends StatelessWidget {
       key: keyed
           ? HomeKey.transitOrbitSectionTimingBackground(section.id)
           : null,
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs,
-      ),
+      height: 28.r,
+      padding: EdgeInsets.symmetric(horizontal: 10.r),
       decoration: BoxDecoration(
-        color: Color.alphaBlend(
-          tint.withValues(alpha: tintOpacity * weight),
-          colors.bg.scaffold,
-        ),
+        color: colors.text.base.white.withValues(alpha: 0.1 * weight),
         borderRadius: BorderRadius.circular(AppRadius.xs),
       ),
       child: FittedBox(
@@ -555,8 +546,8 @@ class _TimingBadge extends StatelessWidget {
           key: keyed ? HomeKey.transitOrbitSectionTiming(section.id) : null,
           maxLines: 1,
           softWrap: false,
-          style: context.textTheme.body.text5Normal140.copyWith(
-            color: colors.text.base.white,
+          style: context.textTheme.body.text5Intrinsic128.copyWith(
+            color: colors.text.base.whiteSecondary,
           ),
         ),
       ),

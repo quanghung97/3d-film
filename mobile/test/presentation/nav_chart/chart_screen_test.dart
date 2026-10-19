@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/common/scaffold/home_scaffold.dart';
+import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
@@ -18,6 +21,7 @@ import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/rectification/i_rectification_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/presentation/nav_chart/chart_screen.dart';
 import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
@@ -27,12 +31,14 @@ import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cu
 import '../../support/fake_lifemap_chart_repository.dart';
 import '../../support/fake_rectification_repository.dart';
 import '../../support/test_auth_bloc.dart';
+import '../../visual/ui_evidence_capture.dart';
 
 void main() {
   late AppLocalizations en;
 
   setUpAll(() async {
     en = await AppLocalizations.delegate.load(const Locale('en'));
+    await loadUiEvidenceFonts();
   });
 
   group('Life Map access', () {
@@ -41,17 +47,31 @@ void main() {
       (tester) async {
         _setViewport(tester);
         await tester.pumpWidget(_harness(user: _lifeMapUser));
-        await tester.pump();
+        await tester.pumpAndSettle();
+        await _captureHeader(tester, 'en');
 
         expect(
           tester.widget<Text>(find.byKey(ChartKey.headerTitle)).data,
-          en.chartTitle,
+          'Life Cycles',
         );
         expect(
           tester.widget<Text>(find.byKey(ChartKey.headerSubtitle)).data,
-          en.chartSubtitle,
+          'Explore Your Life Chart',
         );
-        expect(find.byKey(ChartKey.lifeMapAction), findsOneWidget);
+        final action = tester.widget<IconButton>(
+          find.byKey(ChartKey.lifeMapAction),
+        );
+        final icon = action.icon as SvgPicture;
+        expect(
+          (icon.bytesLoader as SvgAssetLoader).assetName,
+          'assets/icons/icon_life_map.svg',
+        );
+        expect(icon.width, 32);
+        expect(icon.height, 32);
+        expect(icon.colorFilter, isNull);
+        expect(action.tooltip, en.lifeMap);
+        expect(action.onPressed, isNotNull);
+        expect(en.bottomNavChart, 'Cycles');
         expect(find.byKey(ChartKey.cyclesSection), findsOneWidget);
         expect(find.byKey(ChartKey.lifeMapTable), findsNothing);
         expect(find.byKey(ChartKey.lifeMapHouse(1)), findsNothing);
@@ -182,12 +202,25 @@ void main() {
     await tester.pumpWidget(
       _harness(user: _journalUser, locale: const Locale('vi')),
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
+    await _captureHeader(tester, 'vi');
 
     expect(
       tester.widget<Text>(find.byKey(ChartKey.rectificationHint)).data,
       'Cập nhật giờ sinh để xem Life Map, Life Aspects',
     );
+    expect(
+      tester.widget<Text>(find.byKey(ChartKey.headerTitle)).data,
+      'Chu kỳ cuộc đời',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(ChartKey.headerSubtitle)).data,
+      'Khám phá lá số cuộc đời của bạn',
+    );
+    final vi = AppLocalizations.of(
+      tester.element(find.byKey(ChartKey.headerTitle)),
+    )!;
+    expect(vi.bottomNavChart, 'Chu kỳ');
   });
 
   testWidgets('a narrow screen with large text does not overflow', (
@@ -393,6 +426,38 @@ Future<void> _scrollTo(WidgetTester tester, Key key) async {
   await tester.pump();
 }
 
+Future<void> _captureHeader(WidgetTester tester, String locale) async {
+  if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) {
+    await tester.runAsync(() async {
+      final context = tester.element(find.byKey(ChartKey.header));
+      await Future.wait([
+        precacheImage(
+          Assets.images.transitOrbit.backgroundMoon.provider(),
+          context,
+        ),
+        precacheImage(
+          Assets.images.chart.imageChartOrnament.provider(),
+          context,
+        ),
+      ]);
+    });
+    await tester.pumpAndSettle();
+  }
+  await tester.runAsync(
+    () => captureUiEvidence(
+      tester,
+      ChartKey.headerEvidenceBoundary,
+      screen: 'cycles-page',
+      state: const String.fromEnvironment(
+        'UI_EVIDENCE_STATE',
+        defaultValue: 'after-header-update',
+      ),
+      locale: locale,
+      theme: 'western',
+    ),
+  );
+}
+
 void _setViewport(WidgetTester tester, {Size size = const Size(390, 844)}) {
   tester.view
     ..physicalSize = size
@@ -442,10 +507,15 @@ Widget _harness({
       data: MediaQuery.of(context).copyWith(textScaler: textScaler),
       child: BlocProvider<AuthBloc>(
         create: (_) => TestAuthBloc(user: user),
-        child: Scaffold(
-          body: _chartScreen(
-            chartRepository: chartRepository,
-            onSynastryTap: onSynastryTap,
+        child: RepaintBoundary(
+          key: ChartKey.headerEvidenceBoundary,
+          child: HomeScaffold(
+            selectedIndex: AppBottomNavDestination.chart.index,
+            onNavigationTap: (_) {},
+            body: _chartScreen(
+              chartRepository: chartRepository,
+              onSynastryTap: onSynastryTap,
+            ),
           ),
         ),
       ),

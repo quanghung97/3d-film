@@ -254,14 +254,7 @@ class _ChartHeader extends StatelessWidget {
             tooltip: l10n.lifeMap,
             constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
             onPressed: () => context.push(Routes.lifeMap),
-            icon: Assets.icons.iconNavJournal.svg(
-              width: 24,
-              height: 24,
-              colorFilter: ColorFilter.mode(
-                colors.text.base.white,
-                BlendMode.srcIn,
-              ),
-            ),
+            icon: Assets.icons.iconLifeMap.svg(width: 32, height: 32),
           ),
         ],
       ),

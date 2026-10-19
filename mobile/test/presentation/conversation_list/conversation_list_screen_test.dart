@@ -22,12 +22,16 @@ import 'package:lifelight/domain/conversation/entities/send_message_result.dart'
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/conversation_list_screen.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 
 import '../../support/conversation_repository_test_stubs.dart';
+import '../../visual/ui_evidence_capture.dart';
 
 const _captureListEvidence = bool.fromEnvironment(
   'CAPTURE_CONVERSATION_EVIDENCE',
@@ -49,6 +53,46 @@ void main() {
           ).readAsBytes().then((bytes) => bytes.buffer.asByteData()),
         );
       await loader.load();
+    }
+  });
+
+  setUpAll(loadUiEvidenceFonts);
+
+  testWidgets('captures the empty inbox question surface', (tester) async {
+    _setFigmaViewport(tester);
+    final bloc = ConversationListBloc(
+      _EmptyConversationRepository(),
+      _ConversationListCache(),
+      'user-1',
+    )..add(const ConversationListEvent.started());
+    addTearDown(bloc.close);
+    final router = _listRouter(bloc);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(_harness(router));
+    await _pumpFrames(tester);
+    expect(
+      find.byKey(ConversationComposeKey.suggestion('focus')),
+      findsOneWidget,
+    );
+    if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) {
+      final context = tester.element(find.byKey(ConversationListKey.screen));
+      await tester.runAsync(
+        () => precacheImage(
+          Assets.images.transitOrbit.backgroundMoon.provider(),
+          context,
+        ),
+      );
+      await tester.pump();
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          _listCaptureKey,
+          screen: 'priest-empty-inbox',
+          state: 'suggested-questions',
+          locale: 'en',
+          theme: 'vedic',
+        ),
+      );
     }
   });
 
@@ -161,50 +205,68 @@ void main() {
     },
   );
 
-  testWidgets('opens the composer from the empty conversation list', (
-    tester,
-  ) async {
-    _setFigmaViewport(tester);
-    final bloc = ConversationListBloc(
-      _EmptyConversationRepository(),
-      _ConversationListCache(),
-      'user-1',
-    )..add(const ConversationListEvent.started());
-    addTearDown(bloc.close);
-    final router = GoRouter(
-      initialLocation: '/conversations',
-      routes: [
-        GoRoute(
-          path: '/conversations',
-          builder: (context, state) => BlocProvider.value(
-            value: bloc,
-            child: const Scaffold(body: ConversationListScreen()),
+  testWidgets(
+    'empty inbox suggestion opens an immediately submitted draft once',
+    (tester) async {
+      _setFigmaViewport(tester);
+      final bloc = ConversationListBloc(
+        _EmptyConversationRepository(),
+        _ConversationListCache(),
+        'user-1',
+      )..add(const ConversationListEvent.started());
+      addTearDown(bloc.close);
+      final router = GoRouter(
+        initialLocation: '/conversations',
+        routes: [
+          GoRoute(
+            path: '/conversations',
+            builder: (context, state) => BlocProvider.value(
+              value: bloc,
+              child: const Scaffold(body: ConversationListScreen()),
+            ),
           ),
-        ),
-        GoRoute(
-          path: '/conversations/new',
-          builder: (context, state) =>
-              const Scaffold(key: ConversationDetailKey.screen),
-        ),
-      ],
-    );
-    addTearDown(router.dispose);
+          GoRoute(
+            path: '/conversations/new',
+            builder: (context, state) =>
+                const Scaffold(key: ConversationDetailKey.screen),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
 
-    await tester.pumpWidget(_harness(router));
-    await tester.pump();
-    await tester.pump();
+      await tester.pumpWidget(_harness(router));
+      await tester.pump();
+      await tester.pump();
 
-    expect(find.byKey(ConversationListKey.screen), findsOneWidget);
-    expect(find.byKey(ConversationListKey.emptyState), findsOneWidget);
-    final action = find.byKey(ConversationListKey.startAskingButton);
-    expect(action, findsOneWidget);
+      expect(find.byKey(ConversationListKey.screen), findsOneWidget);
+      expect(find.byKey(ConversationListKey.emptyState), findsOneWidget);
+      final action = find.byKey(
+        ConversationComposeKey.suggestion('communication'),
+      );
+      expect(action, findsOneWidget);
+      expect(find.byKey(ConversationListKey.emptyIllustration), findsNothing);
+      final question = tester
+          .widget<Text>(
+            find.byKey(ConversationComposeKey.suggestionText('communication')),
+          )
+          .data;
 
-    await tester.ensureVisible(action);
-    await tester.tap(action);
-    await tester.pumpAndSettle();
+      await tester.ensureVisible(action);
+      await tester.tap(action);
+      await tester.tap(action);
+      await tester.pumpAndSettle();
 
-    expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
-  });
+      expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
+      expect(router.routerDelegate.currentConfiguration.matches, hasLength(2));
+      final args =
+          GoRouterState.of(
+                tester.element(find.byKey(ConversationDetailKey.screen)),
+              ).extra!
+              as ConversationDraftArgs;
+      expect(args.question, question);
+      expect(args.submitImmediately, isTrue);
+    },
+  );
 
   testWidgets('shows retry after an initial load error and reloads the list', (
     tester,
@@ -302,7 +364,7 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    final action = find.byKey(ConversationListKey.startAskingButton);
+    final action = find.byKey(ConversationListKey.composeButton);
     await tester.ensureVisible(action);
     await tester.tap(action);
     await tester.pumpAndSettle();
@@ -370,10 +432,20 @@ GoRouter _listRouter(ConversationListBloc bloc) => GoRouter(
       path: '/conversations',
       builder: (context, state) => BlocProvider.value(
         value: bloc,
-        child: const Scaffold(
+        child: Scaffold(
           body: RepaintBoundary(
             key: _listCaptureKey,
-            child: ConversationListScreen(),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Positioned.fill(
+                  child: Assets.images.transitOrbit.backgroundMoon.image(
+                    fit: BoxFit.fitHeight,
+                  ),
+                ),
+                const ConversationListScreen(),
+              ],
+            ),
           ),
         ),
       ),

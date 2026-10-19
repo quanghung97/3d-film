@@ -87,7 +87,7 @@ void main() {
     expect(window.id, '10:17-13:02');
     expect(window.start, DateTime(2026, 10, 3, 10, 17));
     expect(window.end, DateTime(2026, 10, 3, 13, 2));
-    expect(window.polarity, CalendarWindowPolarity.lucky);
+    expect(window.polarity, CalendarWindowPolarity.veryLucky);
     expect(
       window.description,
       'The Midnight Hour\n'
@@ -96,7 +96,7 @@ void main() {
     );
   });
 
-  test('omits mixed windows while retaining lucky and warning windows', () {
+  test('retains mixed windows alongside lucky and warning windows', () {
     final windows = MuhurtaResponse.fromJson({
       'available': true,
       'windows': [
@@ -106,29 +106,32 @@ void main() {
       ],
     }).toEntities(day);
 
-    expect(windows.map((window) => window.id), ['12:00-00:15', '07:00-00:15']);
+    expect(windows.map((window) => window.id), [
+      '12:00-00:15',
+      '09:00-00:15',
+      '07:00-00:15',
+    ]);
     expect(windows.map((window) => window.polarity), [
-      CalendarWindowPolarity.badLuck,
+      CalendarWindowPolarity.caution,
+      CalendarWindowPolarity.neutral,
       CalendarWindowPolarity.lucky,
     ]);
   });
 
-  test(
-    'only the suitable tiers read as lucky; warning tiers remain bad luck',
-    () {
-      CalendarWindowPolarity polarityOf(String quality) =>
-          MuhurtaResponse.fromJson({
-            'available': true,
-            'windows': [_window(quality: quality)],
-          }).toEntities(day).single.polarity;
+  test('preserves each known tier and keeps unknown ratings non-lucky', () {
+    CalendarWindowPolarity polarityOf(String quality) =>
+        MuhurtaResponse.fromJson({
+          'available': true,
+          'windows': [_window(quality: quality)],
+        }).toEntities(day).single.polarity;
 
-      expect(polarityOf('HighlySuitable'), CalendarWindowPolarity.lucky);
-      expect(polarityOf('Suitable'), CalendarWindowPolarity.lucky);
-      expect(polarityOf('Caution'), CalendarWindowPolarity.badLuck);
-      expect(polarityOf('NotRecommended'), CalendarWindowPolarity.badLuck);
-      expect(polarityOf('SomethingNew'), CalendarWindowPolarity.badLuck);
-    },
-  );
+    expect(polarityOf('HighlySuitable'), CalendarWindowPolarity.veryLucky);
+    expect(polarityOf('Suitable'), CalendarWindowPolarity.lucky);
+    expect(polarityOf('Mixed'), CalendarWindowPolarity.neutral);
+    expect(polarityOf('Caution'), CalendarWindowPolarity.caution);
+    expect(polarityOf('NotRecommended'), CalendarWindowPolarity.badLuck);
+    expect(polarityOf('SomethingNew'), CalendarWindowPolarity.badLuck);
+  });
 
   test('an unavailable day has no windows', () {
     final windows = MuhurtaResponse.fromJson({

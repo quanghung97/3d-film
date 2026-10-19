@@ -6,7 +6,10 @@ import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
 import 'package:lifelight/common/widgets/keys/app_bar_wrapper_key.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/data/calendar/models/responses/personalized_calendar_response.dart';
+import 'package:lifelight/data/calendar/models/responses/muhurta_response.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/domain/calendar/entities/muhurta_purpose.dart';
 import 'package:lifelight/domain/calendar/entities/calendar_day_summary.dart';
@@ -90,6 +93,182 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('guidance arrays determine day dots and the present legend', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final harness = _Harness();
+    harness.calendarRepository.monthDays =
+        PersonalizedCalendarResponse.fromJson({
+          'days': [
+            for (final (day, supportive, cautions) in [
+              (1, ['Chandra support'], <String>[]),
+              (2, <String>[], ['Chandra caution']),
+              (3, ['Tara support'], ['Chandra caution']),
+              (4, <String>[], <String>[]),
+            ])
+              {
+                'date': DateTime(2026, 10, day).toYYYYMMDD(),
+                'personal': {
+                  'tag': 'caution',
+                  'supportive': supportive,
+                  'cautions': cautions,
+                  'taraBala': {'taraName': 'Janma', 'nature': 'neutral'},
+                  'chandraBala': {'favorable': true},
+                },
+              },
+          ],
+        }).toEntities();
+    await tester.pumpWidget(harness);
+    await tester.pump();
+    await tester.pump();
+
+    for (final (day, color) in [
+      (1, AppColors.calendarSupportive),
+      (2, AppColors.calendarCaution),
+      (3, AppColors.calendarNeutral),
+      (4, AppColors.calendarNeutral),
+    ]) {
+      final dot = tester.widget<DecoratedBox>(
+        find.byKey(CalendarKey.statusMarker(DateTime(2026, 10, day))),
+      );
+      expect((dot.decoration as BoxDecoration).color, color);
+    }
+    for (final status in AstrologyTag.values) {
+      expect(
+        find.byKey(CalendarKey.statusLegendItem(status.name)),
+        findsOneWidget,
+      );
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('month loading shimmers and resolves to real status dots', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final harness = _Harness();
+    harness.calendarRepository
+      ..holdMonth = true
+      ..monthDays = [
+        CalendarDaySummary(
+          date: DateTime(2026, 10),
+          tag: AstrologyTag.supportive,
+        ),
+        CalendarDaySummary(
+          date: DateTime(2026, 10, 2),
+          tag: AstrologyTag.neutral,
+        ),
+        CalendarDaySummary(
+          date: DateTime(2026, 10, 3),
+          tag: AstrologyTag.caution,
+        ),
+      ];
+    await tester.pumpWidget(harness);
+    await tester.pump();
+    expect(
+      tester.widget(find.byKey(CalendarKey.monthLoading)),
+      isA<AppShimmerV2>(),
+    );
+    expect(find.byKey(CalendarKey.statusLegend), findsNothing);
+    harness.calendarRepository.releaseMonths();
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(CalendarKey.monthLoading), findsNothing);
+    for (final day in [1, 2, 3]) {
+      expect(
+        find.byKey(CalendarKey.statusMarker(DateTime(2026, 10, day))),
+        findsOneWidget,
+      );
+    }
+    for (final status in AstrologyTag.values) {
+      expect(
+        find.byKey(CalendarKey.statusLegendItem(status.name)),
+        findsOneWidget,
+      );
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('all five Muhurta qualities remain visible in Calendar', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final harness = _Harness();
+    harness.calendarRepository.windows = MuhurtaResponse.fromJson({
+      'available': true,
+      'windows': [
+        for (final (index, quality) in [
+          'HighlySuitable',
+          'Suitable',
+          'Mixed',
+          'Caution',
+          'NotRecommended',
+        ].indexed)
+          {
+            'startTime': '${index + 10}:05',
+            'endTime': '${index + 10}:55',
+            'quality': quality,
+            'infoTags': ['Purpose timing'],
+            'supportiveReasons': <String>[],
+            'cautionReasons': <String>[],
+          },
+      ],
+    }).toEntities(_now);
+    await tester.pumpWidget(harness);
+    await tester.pump();
+    await tester.pump();
+    final labels = [
+      en.calendarWindowVeryLucky,
+      en.calendarWindowLucky,
+      en.calendarWindowNeutral,
+      en.calendarWindowCaution,
+      en.calendarWindowBadLuck,
+    ];
+    for (var index = 0; index < labels.length; index++) {
+      final id = '${index + 10}:05-${index + 10}:55';
+      await tester.dragUntilVisible(
+        find.byKey(CalendarKey.timeWindowBadge(id)),
+        find.byKey(CalendarKey.personalizedView),
+        const Offset(0, -100),
+      );
+      expect(
+        tester
+            .widget<Semantics>(find.byKey(CalendarKey.timeWindowBadge(id)))
+            .properties
+            .label,
+        labels[index],
+      );
+      expect(
+        tester.widget<Text>(find.byKey(CalendarKey.timeWindowRange(id))).data,
+        '${index + 10}:05 – ${index + 10}:55',
+      );
+    }
+    expect(harness.calendarRepository.calls, hasLength(1));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Priest footer uses the wide action above its caption', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    await tester.pumpWidget(_Harness());
+    await tester.pump();
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(CalendarKey.askPriest));
+    await tester.pump();
+    final action = tester.getSize(find.byKey(CalendarKey.askPriest));
+    expect(action.width, 342);
+    expect(action.height, greaterThanOrEqualTo(52));
+    expect(
+      tester.getTopLeft(find.byKey(CalendarKey.askPriestCaption)).dy,
+      greaterThanOrEqualTo(
+        tester.getBottomLeft(find.byKey(CalendarKey.askPriest)).dy + 8,
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('ending auth clears monthly statuses even on Journal', (
     tester,

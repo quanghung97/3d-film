@@ -5,14 +5,14 @@ import {
 } from '@/modules/vedic/dto/personalized-calendar.dto';
 import { CalendarDayTag } from '@/modules/vedic/enums';
 
-const day = (nature, favorable, extra = {}) => ({
+const day = (supportive, cautions, extra = {}) => ({
   date: '2026-08-01',
   panchanga: { tithiName: 'X' },
   personal: {
-    taraBala: { taraName: 'Janma', nature },
-    chandraBala: { houseFromNatalMoon: 1, favorable },
-    supportive: ['a'],
-    cautions: ['b'],
+    taraBala: { taraName: 'Janma', nature: 'neutral' },
+    chandraBala: { houseFromNatalMoon: 1, favorable: true },
+    supportive,
+    cautions,
     explanation: 'e',
     ...extra,
   },
@@ -22,70 +22,160 @@ const day = (nature, favorable, extra = {}) => ({
   dasha: {},
 });
 
-describe('PersonalizedCalendarResponseDto.fromSdk', () => {
-  const S = CalendarDayTag.SUPPORTIVE;
-  const C = CalendarDayTag.CAUTION;
-  const N = CalendarDayTag.NEUTRAL;
-  const matrix = [
-    ['favorable', true, S],
-    ['favorable', false, N],
-    ['neutral', true, N],
-    ['neutral', false, N],
-    ['unfavorable', true, N],
-    ['unfavorable', false, C],
-  ];
+const matrix = [
+  [['a'], [], CalendarDayTag.SUPPORTIVE],
+  [[], ['b'], CalendarDayTag.CAUTION],
+  [['a'], ['b'], CalendarDayTag.NEUTRAL],
+  [[], [], CalendarDayTag.NEUTRAL],
+];
 
-  it.each(matrix)('tara %s + chandra %s => %s', (nature, fav, tag) => {
-    expect(classifyCalendarDayTag(day(nature, fav).personal)).toBe(tag);
-    const out = PersonalizedCalendarResponseDto.fromSdk({
-      days: [day(nature, fav)],
+describe('PersonalizedCalendarResponseDto.fromSdk', () => {
+  it.each(matrix)(
+    'supportive %j + cautions %j => %s',
+    (supportive, cautions, tag) => {
+      const d = day(supportive, cautions);
+      expect(classifyCalendarDayTag(d.personal)).toBe(tag);
+      const out = PersonalizedCalendarResponseDto.fromSdk({ days: [d] });
+      expect(out.days[0].personal.tag).toBe(tag);
+    },
+  );
+
+  it.each([
+    ['neutral', true, ['a'], [], CalendarDayTag.SUPPORTIVE],
+    ['neutral', false, [], ['b'], CalendarDayTag.CAUTION],
+    ['unfavorable', false, ['a'], [], CalendarDayTag.SUPPORTIVE],
+    ['favorable', true, [], ['b'], CalendarDayTag.CAUTION],
+    ['favorable', true, ['a'], ['b'], CalendarDayTag.NEUTRAL],
+    ['unfavorable', false, [], [], CalendarDayTag.NEUTRAL],
+  ])(
+    'arrays override tara %s / chandra %s for %j / %j => %s',
+    (nature, favorable, supportive, cautions, tag) => {
+      const d = day(supportive, cautions, {
+        taraBala: { taraName: 'Janma', nature },
+        chandraBala: { houseFromNatalMoon: 1, favorable },
+      });
+      expect(classifyCalendarDayTag(d.personal)).toBe(tag);
+      expect(
+        PersonalizedCalendarResponseDto.fromSdk({ days: [d] }).days[0]
+          .personal.tag,
+      ).toBe(tag);
+    },
+  );
+
+  it.each(matrix)(
+    'classifies %j / %j without Tara/Chandra factors => %s',
+    (supportive, cautions, tag) => {
+      const d = day(supportive, cautions);
+      delete d.personal.taraBala;
+      delete d.personal.chandraBala;
+      expect(classifyCalendarDayTag(d.personal)).toBe(tag);
+      expect(
+        PersonalizedCalendarResponseDto.fromSdk({ days: [d] }).days[0]
+          .personal.tag,
+      ).toBe(tag);
+    },
+  );
+
+  it('ignores invalid Tara/Chandra factors when arrays are valid', () => {
+    const d = day(['a'], [], {
+      taraBala: { nature: 'unknown' },
+      chandraBala: { favorable: 'false' },
     });
-    expect(out.days[0].personal.tag).toBe(tag);
+    expect(classifyCalendarDayTag(d.personal)).toBe(CalendarDayTag.SUPPORTIVE);
+    expect(
+      PersonalizedCalendarResponseDto.fromSdk({ days: [d] }).days[0].personal
+        .tag,
+    ).toBe(CalendarDayTag.SUPPORTIVE);
   });
 
   const invalid = {
     'missing personal': (d) => delete d.personal,
-    'missing taraBala': (d) => delete d.personal.taraBala,
-    'missing chandraBala': (d) => delete d.personal.chandraBala,
-    'unrecognized nature': (d) => (d.personal.taraBala.nature = 'great'),
-    'non-string nature': (d) => (d.personal.taraBala.nature = 1),
-    'missing nature': (d) => delete d.personal.taraBala.nature,
-    'missing favorable': (d) => delete d.personal.chandraBala.favorable,
-    'string favorable': (d) => (d.personal.chandraBala.favorable = 'true'),
-    'numeric favorable': (d) => (d.personal.chandraBala.favorable = 0),
-    'null favorable': (d) => (d.personal.chandraBala.favorable = null),
+    'null personal': (d) => (d.personal = null),
+    'missing both arrays': (d) => {
+      delete d.personal.supportive;
+      delete d.personal.cautions;
+    },
+    'missing supportive': (d) => delete d.personal.supportive,
+    'missing cautions': (d) => delete d.personal.cautions,
+    'null supportive': (d) => (d.personal.supportive = null),
+    'null cautions': (d) => (d.personal.cautions = null),
+    'string supportive': (d) => (d.personal.supportive = 'a'),
+    'string cautions': (d) => (d.personal.cautions = 'b'),
+    'object supportive': (d) => (d.personal.supportive = { length: 1 }),
+    'object cautions': (d) => (d.personal.cautions = { length: 0 }),
+    'numeric supportive': (d) => (d.personal.supportive = 1),
+    'numeric cautions': (d) => (d.personal.cautions = 0),
+    'boolean supportive': (d) => (d.personal.supportive = true),
+    'boolean cautions': (d) => (d.personal.cautions = false),
   };
   it.each(Object.keys(invalid))('omits tag for %s', (name) => {
-    const d = day('favorable', true);
+    const d = day(['a'], [], {
+      taraBala: { taraName: 'Sampat', nature: 'favorable' },
+      chandraBala: { houseFromNatalMoon: 3, favorable: true },
+    });
     invalid[name](d);
+    const snapshot = structuredClone(d);
     const out = PersonalizedCalendarResponseDto.fromSdk({ days: [d] });
     expect(out.days[0].personal?.tag).toBeUndefined();
     expect(out.days[0].personal ? 'tag' in out.days[0].personal : false).toBe(
       false,
     );
     expect(classifyCalendarDayTag(d.personal)).toBeUndefined();
+    expect(out.days[0]).toEqual(snapshot);
+    expect(d).toEqual(snapshot);
   });
 
+  it.each([undefined, null, false, 0, 'personal', {}, []])(
+    'does not classify invalid personal %j',
+    (personal) => {
+      expect(classifyCalendarDayTag(personal)).toBeUndefined();
+    },
+  );
+
   it('does not invent personal when absent', () => {
-    const d = day('favorable', true);
+    const d = day(['a'], []);
     delete d.personal;
     const out = PersonalizedCalendarResponseDto.fromSdk({ days: [d] });
     expect('personal' in out.days[0]).toBe(false);
   });
 
+  it('overrides an existing tag with the authoritative arrays', () => {
+    const d = day(['a'], [], { tag: CalendarDayTag.CAUTION });
+    const out = PersonalizedCalendarResponseDto.fromSdk({ days: [d] });
+    expect(out.days[0].personal.tag).toBe(CalendarDayTag.SUPPORTIVE);
+    expect(d.personal.tag).toBe(CalendarDayTag.CAUTION);
+  });
+
   it('preserves every other field and does not mutate the SDK input', () => {
-    const input = { days: [day('favorable', true), day('unfavorable', false)] };
-    const snapshot = JSON.parse(JSON.stringify(input));
+    const input = {
+      days: matrix.map(([supportive, cautions]) =>
+        day(supportive, cautions, { futureSdkField: { facts: ['keep'] } }),
+      ),
+    };
+    const snapshot = structuredClone(input);
+    const freeze = (value) => {
+      if (value && typeof value === 'object') {
+        Object.values(value).forEach(freeze);
+        Object.freeze(value);
+      }
+    };
+    freeze(input);
+
     const out = PersonalizedCalendarResponseDto.fromSdk(input);
     expect(input).toEqual(snapshot);
     expect(out.days).not.toBe(input.days);
-    expect(out.days[0]).not.toBe(input.days[0]);
-    expect(out.days[0].personal).not.toBe(input.days[0].personal);
-    const { tag, ...personal } = out.days[0].personal;
-    expect(personal).toEqual(snapshot.days[0].personal);
-    expect({ ...out.days[0], personal: undefined }).toEqual({
-      ...snapshot.days[0],
-      personal: undefined,
+    out.days.forEach((d, i) => {
+      expect(d).not.toBe(input.days[i]);
+      expect(d.personal).not.toBe(input.days[i].personal);
+      const { tag, ...personal } = d.personal;
+      expect(tag).toBe(matrix[i][2]);
+      expect(personal).toEqual(snapshot.days[i].personal);
+      expect(d.personal.supportive).toBe(input.days[i].personal.supportive);
+      expect(d.personal.cautions).toBe(input.days[i].personal.cautions);
+      expect({ ...d, personal: undefined }).toEqual({
+        ...snapshot.days[i],
+        personal: undefined,
+      });
     });
   });
 

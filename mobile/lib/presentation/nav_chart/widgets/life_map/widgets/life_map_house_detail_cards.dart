@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/common/widgets/button/app_ask_priest_button.dart';
 import 'package:lifelight/presentation/nav_chart/widgets/life_map/widgets/life_map_theme_decoration.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
@@ -47,61 +44,13 @@ class LifeMapHousePriestCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = context.appColors.text;
-    final body = context.textTheme.body;
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.md),
-      child: Stack(
-        children: [
-          const Positioned.fill(
-            child: AppCardBg(isDark: true, frameKey: ChartKey.housePriestFrame),
-          ),
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              key: ChartKey.houseAskPriest,
-              onTap: onTap,
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 87),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 17.5,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            l10n.chartCycleAskPriest,
-                            style: body.text3Intrinsic.regular.copyWith(
-                              color: colors.yellow.primary,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Padding(
-                            padding: const EdgeInsets.only(right: 96),
-                            child: Text(
-                              l10n.houseDetailAskPriestDescription(house),
-                              key: ChartKey.housePriestDescription,
-                              style: body.text5Intrinsic128.regular.copyWith(
-                                color: colors.base.white,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+    return AppAskPriestButton.guidance(
+      label: l10n.chartCycleAskPriest,
+      description: l10n.houseDetailAskPriestDescription(house),
+      actionKey: ChartKey.houseAskPriest,
+      artKey: ChartKey.housePriestArt,
+      descriptionKey: ChartKey.housePriestDescription,
+      onPressed: onTap,
     );
   }
 }

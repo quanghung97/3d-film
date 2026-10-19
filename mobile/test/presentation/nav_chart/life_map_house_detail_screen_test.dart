@@ -201,10 +201,15 @@ void main() {
         onDraft: (value) => draft = value,
       );
       expect(_text(tester, ChartKey.housePriestDescription), contains('Nhà 8'));
-      expect(find.byKey(ChartKey.housePriestArt), findsNothing);
+      expect(find.byKey(ChartKey.housePriestArt), findsOneWidget);
+      expect(find.byKey(ChartKey.housePriestFrame), findsNothing);
       final action = find.byKey(ChartKey.houseAskPriest);
       await tester.ensureVisible(action);
-      expect(tester.getSize(action).height, greaterThanOrEqualTo(87));
+      expect(tester.getSize(action).height, greaterThanOrEqualTo(52));
+      expect(
+        tester.getTopLeft(find.byKey(ChartKey.housePriestDescription)).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(action).dy + 8),
+      );
       expect(
         tester
             .getSemantics(action)

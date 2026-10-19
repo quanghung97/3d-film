@@ -36,6 +36,7 @@ import 'package:lifelight/presentation/rectification/keys/rectification_key.dart
 import 'package:lifelight/presentation/rectification/qa/rectification_qa_screen.dart';
 import 'package:lifelight/presentation/rectification/qa/rectification_qa_start_args.dart';
 
+import '../../../support/chat_scroll_expectations.dart';
 import '../../../support/fake_rectification_repository.dart';
 import '../../../support/test_auth_bloc.dart';
 
@@ -63,6 +64,49 @@ void main() {
       }
     }
     return sessionId!;
+  }
+
+  for (final scenario in ['empty', 'loading', 'populated']) {
+    testWidgets('clamps transcript edges when $scenario', (tester) async {
+      final gate = Completer<void>();
+      final bloc = RectificationQaBloc(
+        _GatedStartRepository(FakeRectificationRepository(), gate.future),
+        const NoopAnalyticsService(),
+      );
+      addTearDown(bloc.close);
+      await tester.pumpWidget(
+        _harness(bloc: bloc, platform: TargetPlatform.iOS),
+      );
+      if (scenario != 'empty') {
+        bloc.add(
+          RectificationQaEvent.sessionRequested(
+            RectificationQaStartArgs(
+              summary: List.filled(
+                40,
+                'Controlled screening recap.',
+              ).join('\n'),
+              estimatedWindow: const TimeWindow(start: '06:00', end: '11:00'),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(bloc.state.status, AppBlocStatus.loading);
+        if (scenario == 'populated') {
+          gate.complete();
+          await tester.pumpAndSettle();
+          expect(bloc.state.status, AppBlocStatus.success);
+        }
+      }
+      try {
+        await expectClampedChatTranscript(
+          tester,
+          RectificationKey.qaMessageList,
+        );
+      } finally {
+        if (!gate.isCompleted) gate.complete();
+        await tester.pumpAndSettle();
+      }
+    });
   }
 
   testWidgets('shows a loading indicator before the first turn arrives, '
@@ -786,11 +830,14 @@ WidgetSpan? _widgetSpanTextContaining(TextSpan root, String needle) {
   return null;
 }
 
-Widget _harness({required RectificationQaBloc bloc}) => ScreenUtilPlusInit(
+Widget _harness({
+  required RectificationQaBloc bloc,
+  TargetPlatform? platform,
+}) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
     navigatorKey: rootNavigatorKey,
-    theme: AppTheme.western,
+    theme: AppTheme.western.copyWith(platform: platform),
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,

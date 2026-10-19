@@ -598,9 +598,13 @@ $PersonalizedCalendarPersonalResponseCopyWith<$Res>? get personal {
 /// @nodoc
 mixin _$PersonalizedCalendarPersonalResponse {
 
-/// The day's reading under `tag`: `supportive`, `neutral` or `caution`.
-/// Null when absent, null, or a value this build does not know.
-@JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) AstrologyTag? get tag;
+/// Optional server reading, used only when guidance arrays are unavailable.
+/// Known `tag` values are `supportive`, `neutral` and `caution`.
+@JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) AstrologyTag? get tag;/// Favorable signals under `supportive`; an empty list means no signals.
+/// Null or absent means the server did not supply this guidance array.
+ List<String>? get supportive;/// Cautionary signals under `cautions`; an empty list means no signals.
+/// Null or absent means the server did not supply this guidance array.
+ List<String>? get cautions;
 /// Create a copy of PersonalizedCalendarPersonalResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -614,20 +618,20 @@ $PersonalizedCalendarPersonalResponseCopyWith<PersonalizedCalendarPersonalRespon
 @override
 bool operator ==(Object other) {
   final _this = this as PersonalizedCalendarPersonalResponse;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PersonalizedCalendarPersonalResponse&&(identical(other.tag, _this.tag) || other.tag == _this.tag));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PersonalizedCalendarPersonalResponse&&(identical(other.tag, _this.tag) || other.tag == _this.tag)&&const DeepCollectionEquality().equals(other.supportive, _this.supportive)&&const DeepCollectionEquality().equals(other.cautions, _this.cautions));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PersonalizedCalendarPersonalResponse;
-  return Object.hash(runtimeType,_this.tag);
+  return Object.hash(runtimeType,_this.tag,const DeepCollectionEquality().hash(_this.supportive),const DeepCollectionEquality().hash(_this.cautions));
 }
 
 @override
 String toString() {
   final _this = this as PersonalizedCalendarPersonalResponse;
-  return 'PersonalizedCalendarPersonalResponse(tag: ${_this.tag})';
+  return 'PersonalizedCalendarPersonalResponse(tag: ${_this.tag}, supportive: ${_this.supportive}, cautions: ${_this.cautions})';
 }
 
 
@@ -638,7 +642,7 @@ abstract mixin class $PersonalizedCalendarPersonalResponseCopyWith<$Res>  {
   factory $PersonalizedCalendarPersonalResponseCopyWith(PersonalizedCalendarPersonalResponse value, $Res Function(PersonalizedCalendarPersonalResponse) _then) = _$PersonalizedCalendarPersonalResponseCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) AstrologyTag? tag
+@JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) AstrologyTag? tag, List<String>? supportive, List<String>? cautions
 });
 
 
@@ -655,10 +659,12 @@ class _$PersonalizedCalendarPersonalResponseCopyWithImpl<$Res>
 
 /// Create a copy of PersonalizedCalendarPersonalResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? tag = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? tag = freezed,Object? supportive = freezed,Object? cautions = freezed,}) {
   return _then(PersonalizedCalendarPersonalResponse(
 tag: freezed == tag ? _self.tag : tag // ignore: cast_nullable_to_non_nullable
-as AstrologyTag?,
+as AstrologyTag?,supportive: freezed == supportive ? _self.supportive : supportive // ignore: cast_nullable_to_non_nullable
+as List<String>?,cautions: freezed == cautions ? _self.cautions : cautions // ignore: cast_nullable_to_non_nullable
+as List<String>?,
   ));
 }
 
@@ -743,10 +749,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  AstrologyTag? tag)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  AstrologyTag? tag,  List<String>? supportive,  List<String>? cautions)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PersonalizedCalendarPersonalResponse() when $default != null:
-return $default(_that.tag);case _:
+return $default(_that.tag,_that.supportive,_that.cautions);case _:
   return orElse();
 
 }
@@ -764,10 +770,10 @@ return $default(_that.tag);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  AstrologyTag? tag)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  AstrologyTag? tag,  List<String>? supportive,  List<String>? cautions)  $default,) {final _that = this;
 switch (_that) {
 case _PersonalizedCalendarPersonalResponse():
-return $default(_that.tag);case _:
+return $default(_that.tag,_that.supportive,_that.cautions);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -784,10 +790,10 @@ return $default(_that.tag);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  AstrologyTag? tag)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  AstrologyTag? tag,  List<String>? supportive,  List<String>? cautions)?  $default,) {final _that = this;
 switch (_that) {
 case _PersonalizedCalendarPersonalResponse() when $default != null:
-return $default(_that.tag);case _:
+return $default(_that.tag,_that.supportive,_that.cautions);case _:
   return null;
 
 }
@@ -799,12 +805,38 @@ return $default(_that.tag);case _:
 @JsonSerializable()
 
 class _PersonalizedCalendarPersonalResponse implements PersonalizedCalendarPersonalResponse {
-  const _PersonalizedCalendarPersonalResponse({@JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.tag});
+  const _PersonalizedCalendarPersonalResponse({@JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.tag,  List<String>? supportive,  List<String>? cautions}): _supportive = supportive,_cautions = cautions;
   factory _PersonalizedCalendarPersonalResponse.fromJson(Map<String, dynamic> json) => _$PersonalizedCalendarPersonalResponseFromJson(json);
 
-/// The day's reading under `tag`: `supportive`, `neutral` or `caution`.
-/// Null when absent, null, or a value this build does not know.
+/// Optional server reading, used only when guidance arrays are unavailable.
+/// Known `tag` values are `supportive`, `neutral` and `caution`.
 @override@JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) final  AstrologyTag? tag;
+/// Favorable signals under `supportive`; an empty list means no signals.
+/// Null or absent means the server did not supply this guidance array.
+ final  List<String>? _supportive;
+/// Favorable signals under `supportive`; an empty list means no signals.
+/// Null or absent means the server did not supply this guidance array.
+@override List<String>? get supportive {
+  final value = _supportive;
+  if (value == null) return null;
+  if (_supportive is EqualUnmodifiableListView) return _supportive;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
+/// Cautionary signals under `cautions`; an empty list means no signals.
+/// Null or absent means the server did not supply this guidance array.
+ final  List<String>? _cautions;
+/// Cautionary signals under `cautions`; an empty list means no signals.
+/// Null or absent means the server did not supply this guidance array.
+@override List<String>? get cautions {
+  final value = _cautions;
+  if (value == null) return null;
+  if (_cautions is EqualUnmodifiableListView) return _cautions;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
 
 /// Create a copy of PersonalizedCalendarPersonalResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -819,18 +851,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PersonalizedCalendarPersonalResponse&&(identical(other.tag, tag) || other.tag == tag));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PersonalizedCalendarPersonalResponse&&(identical(other.tag, tag) || other.tag == tag)&&const DeepCollectionEquality().equals(other.supportive, _supportive)&&const DeepCollectionEquality().equals(other.cautions, _cautions));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,tag);
+    return Object.hash(runtimeType,tag,const DeepCollectionEquality().hash(_supportive),const DeepCollectionEquality().hash(_cautions));
 }
 
 @override
 String toString() {
-    return 'PersonalizedCalendarPersonalResponse(tag: $tag)';
+    return 'PersonalizedCalendarPersonalResponse(tag: $tag, supportive: $supportive, cautions: $cautions)';
 }
 
 
@@ -841,7 +873,7 @@ abstract mixin class _$PersonalizedCalendarPersonalResponseCopyWith<$Res> implem
   factory _$PersonalizedCalendarPersonalResponseCopyWith(_PersonalizedCalendarPersonalResponse value, $Res Function(_PersonalizedCalendarPersonalResponse) _then) = __$PersonalizedCalendarPersonalResponseCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) AstrologyTag? tag
+@JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) AstrologyTag? tag, List<String>? supportive, List<String>? cautions
 });
 
 
@@ -858,10 +890,12 @@ class __$PersonalizedCalendarPersonalResponseCopyWithImpl<$Res>
 
 /// Create a copy of PersonalizedCalendarPersonalResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? tag = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? tag = freezed,Object? supportive = freezed,Object? cautions = freezed,}) {
   return _then(_PersonalizedCalendarPersonalResponse(
 tag: freezed == tag ? _self.tag : tag // ignore: cast_nullable_to_non_nullable
-as AstrologyTag?,
+as AstrologyTag?,supportive: freezed == supportive ? _self._supportive : supportive // ignore: cast_nullable_to_non_nullable
+as List<String>?,cautions: freezed == cautions ? _self._cautions : cautions // ignore: cast_nullable_to_non_nullable
+as List<String>?,
   ));
 }
 

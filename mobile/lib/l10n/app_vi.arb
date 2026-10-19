@@ -11,7 +11,10 @@
   "calendarSubtitle": "Hộp thư tư vấn Vệ Đà",
   "calendarTabPersonalized": "Lịch cá nhân hoá",
   "calendarTabJournal": "Nhật ký",
+  "calendarWindowVeryLucky": "Giờ rất tốt",
   "calendarWindowLucky": "Giờ tốt",
+  "calendarWindowNeutral": "Giờ trung tính",
+  "calendarWindowCaution": "Giờ cần thận trọng",
   "calendarWindowBadLuck": "Giờ xấu",
   "calendarAskPriest": "Hỏi The Priest",
   "calendarAskPriestCaption": "Hỏi về lịch cá nhân hoá của bạn và nhận lời khuyên từ The Priest",
@@ -36,8 +39,8 @@
   "calendarMuhurtaEmpty": "Không có khung giờ nào cho ngày này.",
   "journalWriteCta": "Viết nhật ký",
   "bottomNavChart": "Chu kỳ",
-  "chartTitle": "Chu kỳ",
-  "chartSubtitle": "Khám phá lá số và chu kỳ cuộc đời của bạn",
+  "chartTitle": "Chu kỳ cuộc đời",
+  "chartSubtitle": "Khám phá lá số cuộc đời của bạn",
   "chartRectificationHint": "Nếu muốn thông tin đúng hơn hãy cập nhật giờ sinh!",
   "chartRectificationRequiredHint": "Cập nhật giờ sinh để xem Life Map, Life Aspects",
   "chartSynastryTitle": "Synastry",
@@ -1260,7 +1263,7 @@
   "@houseDetailEyebrow": {"description": "Uppercase introduction for the selected house", "placeholders": {"house": {"type": "String"}}},
   "houseDetailZodiacLabel": "Cung hoàng đạo",
   "houseDetailPlanets": "Hành tinh cư ngụ",
-  "houseDetailAskPriestDescription": "Đặt câu hỏi về {house} trong lá số của bạn và nhận lời giải đáp từ The Priest.",
+  "houseDetailAskPriestDescription": "Hỏi về {house} trong lá số của bạn và nhận lời khuyên từ The Priest",
   "houseDetailKeywords": "{house, select, 1 {Bản thân · Ngoại hình · Đường đời} 2 {Giá trị · Nguồn lực · Sự an toàn} 3 {Giao tiếp · Học hỏi · Kết nối} 4 {Cội nguồn · Mái ấm · Sự gắn bó} 5 {Sáng tạo · Tình cảm · Niềm vui} 6 {Thói quen · Công việc · Sức khỏe} 7 {Đồng hành · Hợp tác · Cam kết} 8 {Biến đổi · Gắn kết · Nguồn lực chung} 9 {Niềm tin · Khám phá · Tri thức} 10 {Định hướng · Sự nghiệp · Trách nhiệm} 11 {Tình bạn · Cộng đồng · Ước vọng} 12 {Nội tâm · Khoảng lặng · Buông bỏ} other {Lá số cá nhân của bạn}}",
   "houseDetailAskPriestQuestion": "{house} ở cung {sign} {occupancy, select, populated {có các hành tinh {planets}} empty {không có hành tinh cư ngụ} other {chưa có dữ liệu hành tinh}} đang làm nổi bật điều gì ở bản đồ sao của tôi?",
   "houseDetailPlanetsEmpty": "Không có hành tinh trong nhà này.",
@@ -1283,7 +1286,7 @@
   "planetDetailQuarter": "Quarter",
   "planetDetailStatus": "Trạng thái",
   "planetDetailAskPriestQuestion": "{planet} ở cung {sign} nằm trong {house} và đang ở {mansion}, {quarter} đang tác động gì ở bản đồ sao của tôi?",
-  "planetDetailAskPriestDescription": "Đặt câu hỏi về {planet} trong lá số của bạn và nhận lời giải đáp từ The Priest.",
+  "planetDetailAskPriestDescription": "Khám phá vị trí của {planet} ảnh hưởng đến lá số của bạn như thế nào và nhận lời khuyên từ The Priest",
   "overview": "Tổng quan",
   "@overview": {
     "description": "Tab tổng quan của Life Map"
@@ -1793,6 +1796,19 @@
   "@conversationListStartAsking": {
     "description": "Thao tác chính mở màn hình soạn cuộc trò chuyện"
   },
+  "conversationSuggestionTopicGeneral": "Tổng quan",
+  "conversationSuggestionTopicSelf": "Bản thân",
+  "conversationSuggestionTopicLove": "Tình yêu",
+  "conversationSuggestionTopicSocial": "Xã hội",
+  "conversationSuggestionTopicWork": "Công việc",
+  "conversationSuggestionCommunication": "Hôm nay tôi nên nhắn tin hay gặp trực tiếp để đạt được mục tiêu?",
+  "@conversationSuggestionCommunication": {
+    "description": "Câu hỏi gợi ý cố định trên màn hình trò chuyện mới; chạm để gửi câu hỏi ngay. Figma 2476:19613."
+  },
+  "conversationSuggestionTravel": "Sắp tới tôi nên đi du lịch hay tiết kiệm tiền?",
+  "conversationSuggestionRelationship": "Người yêu cũ của tôi có thể quay lại không?",
+  "conversationSuggestionActivity": "Có môn thể thao hay hoạt động thể chất nào phù hợp với tôi không?",
+  "conversationSuggestionFocus": "Tuần này tôi nên tập trung vào điều gì nhất?",
   "conversationComposeDescription": "Hãy chia sẻ điều bạn đang băn khoăn. The Priest sẽ dựa trên lá số của bạn để đưa ra góc nhìn và gợi ý phù hợp.",
   "@conversationComposeDescription": {
     "description": "Nội dung hỗ trợ hiển thị ở màn hình soạn cuộc trò chuyện trống"

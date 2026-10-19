@@ -1612,7 +1612,7 @@ abstract class AppLocalizations {
   /// Consultation card for the selected house; house is its localized title, including the unknown-house fallback.
   ///
   /// In en, this message translates to:
-  /// **'Ask about {house} in your chart and receive guidance from The Priest.'**
+  /// **'Ask about {house} in your chart and receive guidance from the Priest'**
   String houseDetailAskPriestDescription(String house);
 
   /// Localized overview themes for each selected house, not a chart calculation or personalized interpretation.
@@ -1761,7 +1761,7 @@ abstract class AppLocalizations {
   /// Consultation card for the selected Life Map planet; planet is its localized name.
   ///
   /// In en, this message translates to:
-  /// **'Ask about {planet} in your chart and receive guidance from The Priest.'**
+  /// **'Explore how {planet}’s placement influences your chart and receive guidance from the Priest'**
   String planetDetailAskPriestDescription(String planet);
 
   /// Overview tab of the Life Map
@@ -1812,11 +1812,29 @@ abstract class AppLocalizations {
   /// **'Journal'**
   String get calendarTabJournal;
 
-  /// Names a favourable time window; read out for the LUCKY YOU! badge and used in the Ask Priest quote
+  /// Accessible label and Ask Priest quote for the HighlySuitable Muhurta badge
+  ///
+  /// In en, this message translates to:
+  /// **'Very lucky hour'**
+  String get calendarWindowVeryLucky;
+
+  /// Accessible label and Ask Priest quote for the Suitable Muhurta badge
   ///
   /// In en, this message translates to:
   /// **'Lucky hour'**
   String get calendarWindowLucky;
+
+  /// Accessible label and Ask Priest quote for the Mixed Muhurta badge, not the day-level status
+  ///
+  /// In en, this message translates to:
+  /// **'Neutral hour'**
+  String get calendarWindowNeutral;
+
+  /// Accessible label and Ask Priest quote for the Caution Muhurta badge
+  ///
+  /// In en, this message translates to:
+  /// **'Caution hour'**
+  String get calendarWindowCaution;
 
   /// Names an unfavourable time window; read out for the BAD LUCK badge and used in the Ask Priest quote
   ///
@@ -1965,13 +1983,13 @@ abstract class AppLocalizations {
   /// Cycles page title
   ///
   /// In en, this message translates to:
-  /// **'Cycles'**
+  /// **'Life Cycles'**
   String get chartTitle;
 
   /// Chart tab top-bar subtitle
   ///
   /// In en, this message translates to:
-  /// **'Explore your natal chart and life cycles'**
+  /// **'Explore Your Life Chart'**
   String get chartSubtitle;
 
   /// Line above the Rectification card for a reader who already has a Life Map
@@ -3840,6 +3858,66 @@ abstract class AppLocalizations {
   /// **'Start Asking'**
   String get conversationListStartAsking;
 
+  /// No description provided for @conversationSuggestionTopicGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get conversationSuggestionTopicGeneral;
+
+  /// No description provided for @conversationSuggestionTopicSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Self'**
+  String get conversationSuggestionTopicSelf;
+
+  /// No description provided for @conversationSuggestionTopicLove.
+  ///
+  /// In en, this message translates to:
+  /// **'Love'**
+  String get conversationSuggestionTopicLove;
+
+  /// No description provided for @conversationSuggestionTopicSocial.
+  ///
+  /// In en, this message translates to:
+  /// **'Social'**
+  String get conversationSuggestionTopicSocial;
+
+  /// No description provided for @conversationSuggestionTopicWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get conversationSuggestionTopicWork;
+
+  /// Fixed suggested question on the new conversation screen; tapping sends this question immediately. Figma 2476:19613.
+  ///
+  /// In en, this message translates to:
+  /// **'Should I text or meet in person today to achieve my goal?'**
+  String get conversationSuggestionCommunication;
+
+  /// No description provided for @conversationSuggestionTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Should I travel/save money in the near future?'**
+  String get conversationSuggestionTravel;
+
+  /// No description provided for @conversationSuggestionRelationship.
+  ///
+  /// In en, this message translates to:
+  /// **'Could my ex come back?'**
+  String get conversationSuggestionRelationship;
+
+  /// No description provided for @conversationSuggestionActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Is there a sport or physical activity that suits me?'**
+  String get conversationSuggestionActivity;
+
+  /// No description provided for @conversationSuggestionFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'What should I focus on most this week?'**
+  String get conversationSuggestionFocus;
+
   /// Supporting copy shown in the empty conversation composer
   ///
   /// In en, this message translates to:
@@ -4054,7 +4132,7 @@ abstract class AppLocalizations {
   /// No description provided for @westernDescription.
   ///
   /// In en, this message translates to:
-  /// **'Sidereal Astrology focused on personality, emotions, relationships, and planetary dynamics within the birth chart'**
+  /// **'Sidereal Astrology modernized through a Western lens. Focusing on individual personality, emotional depth, relationships, and planetary interactions'**
   String get westernDescription;
 
   /// No description provided for @westernSystemName.

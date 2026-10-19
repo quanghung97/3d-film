@@ -33,6 +33,7 @@ class ConversationDetailBody extends StatelessWidget {
     required this.showJumpToLatest,
     required this.onJumpToLatest,
     this.onAssistantRendered,
+    this.emptyState,
     super.key,
   });
 
@@ -60,6 +61,9 @@ class ConversationDetailBody extends StatelessWidget {
   /// Scrolls to the newest message.
   final VoidCallback onJumpToLatest;
   final ValueChanged<String>? onAssistantRendered;
+
+  /// Optional route-owned content for an unsent, non-transit draft.
+  final Widget? emptyState;
 
   @override
   Widget build(BuildContext context) {
@@ -91,6 +95,7 @@ class ConversationDetailBody extends StatelessWidget {
               Expanded(
                 child: _ConversationDetailContent(
                   state: state,
+                  emptyState: emptyState,
                   scrollController: scrollController,
                   onOlderMessagesRequested: onOlderMessagesRequested,
                   onRetry: onRetry,
@@ -124,6 +129,7 @@ class _ConversationDetailContent extends StatelessWidget {
     required this.showJumpToLatest,
     required this.onJumpToLatest,
     this.onAssistantRendered,
+    this.emptyState,
   });
 
   final ConversationDetailState state;
@@ -136,6 +142,9 @@ class _ConversationDetailContent extends StatelessWidget {
   final VoidCallback onJumpToLatest;
   final ValueChanged<String>? onAssistantRendered;
 
+  /// Optional route-owned content for an unsent, non-transit draft.
+  final Widget? emptyState;
+
   @override
   Widget build(BuildContext context) {
     if (state.conversation == null &&
@@ -147,6 +156,7 @@ class _ConversationDetailContent extends StatelessWidget {
         return const SizedBox.shrink();
       }
       if (state.isDraft) {
+        if (emptyState != null) return emptyState!;
         final l10n = AppLocalizations.of(context)!;
         return Container(
           alignment: Alignment.center,

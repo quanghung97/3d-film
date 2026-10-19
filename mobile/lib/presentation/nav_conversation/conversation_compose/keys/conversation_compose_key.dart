@@ -26,6 +26,24 @@ abstract final class ConversationComposeKey {
     'conversationCompose.sendSurface',
   );
 
+  /// The scrollable suggested-question region in a new conversation.
+  static const suggestionsScrollable = ValueKey<String>(
+    'conversationCompose.suggestionsScrollable',
+  );
+
+  /// Stable identity of a suggested question's action and localized text.
+  static ValueKey<String> suggestion(String id) =>
+      ValueKey<String>('conversationCompose.suggestion.$id');
+  static ValueKey<String> suggestionText(String id) =>
+      ValueKey<String>('conversationCompose.suggestionText.$id');
+
+  /// The static topic labels shown above the suggested questions.
+  static ValueKey<String> topic(String id) =>
+      ValueKey<String>('conversationCompose.topic.$id');
+
+  /// Controlled visual capture of the new-conversation screen.
+  static const evidence = ValueKey<String>('conversationCompose.evidence');
+
   /// The localized empty-state description.
   static const description = ValueKey<String>(
     'conversationCompose.description',

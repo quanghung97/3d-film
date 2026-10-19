@@ -29,6 +29,7 @@ typedef MonthCall = ({
 final class FakeCalendarRepository implements ICalendarRepository {
   final calls = <MuhurtaCall>[];
   bool fail = false;
+  List<CalendarTimeWindow>? windows;
 
   /// Holds every answer until [release], for out-of-order assertions.
   bool hold = false;
@@ -65,6 +66,7 @@ final class FakeCalendarRepository implements ICalendarRepository {
       await released.future;
     }
     if (fail) throw ApiException.customError(errorMessage: 'engine down');
+    if (windows case final answer?) return answer;
     final stamp = day.toYYYYMMDD();
     return [
       CalendarTimeWindow(

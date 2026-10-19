@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../support/chat_scroll_expectations.dart';
 import '../../support/conversation_location_test_doubles.dart';
 import '../../support/conversation_repository_test_stubs.dart';
 import '../../support/test_auth_bloc.dart';
@@ -787,7 +788,10 @@ void main() {
 
     expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
     expect(find.byKey(ConversationComposeKey.content), findsOneWidget);
-    expect(find.byKey(ConversationComposeKey.description), findsOneWidget);
+    expect(
+      find.byKey(ConversationComposeKey.suggestion('communication')),
+      findsOneWidget,
+    );
     expect(find.byKey(ConversationComposeKey.sendAction), findsOneWidget);
     // Without a conversation to wait for, the gate must already have resolved.
     expect(find.byKey(ConversationComposeKey.sendLoading), findsNothing);
@@ -851,6 +855,42 @@ void main() {
     expect(find.byKey(ConversationDetailKey.sendFailureToast), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
   });
+
+  for (final scenario in ['empty', 'loading older', 'populated']) {
+    testWidgets('clamps transcript edges when $scenario', (tester) async {
+      _setViewport(tester);
+      final controller = ScrollController();
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        ScreenUtilPlusInit(
+          designSize: const Size(390, 844),
+          builder: (_, _) => MaterialApp(
+            theme: AppTheme.vedic.copyWith(platform: TargetPlatform.iOS),
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: ConversationMessageList(
+                messages: scenario == 'empty'
+                    ? const []
+                    : [
+                        for (var index = 0; index < 20; index++)
+                          _message('message-$index', content: 'Fixture answer'),
+                      ],
+                scrollController: controller,
+                onOlderMessagesRequested: () {},
+                isLoadingOlder: scenario == 'loading older',
+                hasOlderMessages: false,
+                olderPageError: false,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await expectClampedChatTranscript(tester, ConversationDetailKey.scrollable);
+    });
+  }
 
   testWidgets('requests older messages only after a user scroll', (
     tester,

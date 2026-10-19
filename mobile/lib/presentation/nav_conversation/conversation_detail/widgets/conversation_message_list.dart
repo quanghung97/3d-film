@@ -166,7 +166,7 @@ class _ConversationMessageListState extends State<ConversationMessageList> {
           child: ListView.builder(
             key: ConversationDetailKey.scrollable,
             controller: widget.scrollController,
-            physics: const AlwaysScrollableScrollPhysics(),
+            physics: const ClampingScrollPhysics(),
             padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
             itemCount: itemCount,
             itemBuilder: (context, index) {

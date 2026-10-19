@@ -1218,7 +1218,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String houseDetailAskPriestDescription(String house) {
-    return 'Ask about $house in your chart and receive guidance from The Priest.';
+    return 'Ask about $house in your chart and receive guidance from the Priest';
   }
 
   @override
@@ -1421,7 +1421,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String planetDetailAskPriestDescription(String planet) {
-    return 'Ask about $planet in your chart and receive guidance from The Priest.';
+    return 'Explore how $planet’s placement influences your chart and receive guidance from the Priest';
   }
 
   @override
@@ -1449,7 +1449,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarTabJournal => 'Journal';
 
   @override
+  String get calendarWindowVeryLucky => 'Very lucky hour';
+
+  @override
   String get calendarWindowLucky => 'Lucky hour';
+
+  @override
+  String get calendarWindowNeutral => 'Neutral hour';
+
+  @override
+  String get calendarWindowCaution => 'Caution hour';
 
   @override
   String get calendarWindowBadLuck => 'Unlucky hour';
@@ -1528,10 +1537,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bottomNavChart => 'Cycles';
 
   @override
-  String get chartTitle => 'Cycles';
+  String get chartTitle => 'Life Cycles';
 
   @override
-  String get chartSubtitle => 'Explore your natal chart and life cycles';
+  String get chartSubtitle => 'Explore Your Life Chart';
 
   @override
   String get chartRectificationHint =>
@@ -1770,7 +1779,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBirthTimeKnownDescription =>
-      'A precise birth time helps calculate your ascendant, Lunar Mansion/Nakshatras, and unlock the full interactive Life Map.';
+      'A precise birth time helps calculate your ascendant, Nakshatras, and unlock the full interactive Life Map.';
 
   @override
   String get onboardingBirthTimeUnknownTitle => 'No, I don\'t know my time';
@@ -2584,6 +2593,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get conversationListStartAsking => 'Start Asking';
 
   @override
+  String get conversationSuggestionTopicGeneral => 'General';
+
+  @override
+  String get conversationSuggestionTopicSelf => 'Self';
+
+  @override
+  String get conversationSuggestionTopicLove => 'Love';
+
+  @override
+  String get conversationSuggestionTopicSocial => 'Social';
+
+  @override
+  String get conversationSuggestionTopicWork => 'Work';
+
+  @override
+  String get conversationSuggestionCommunication =>
+      'Should I text or meet in person today to achieve my goal?';
+
+  @override
+  String get conversationSuggestionTravel =>
+      'Should I travel/save money in the near future?';
+
+  @override
+  String get conversationSuggestionRelationship => 'Could my ex come back?';
+
+  @override
+  String get conversationSuggestionActivity =>
+      'Is there a sport or physical activity that suits me?';
+
+  @override
+  String get conversationSuggestionFocus =>
+      'What should I focus on most this week?';
+
+  @override
   String get conversationComposeDescription =>
       'Share what\'s on your mind. The Priest will use your chart to offer context and guidance.';
 
@@ -2708,7 +2751,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get westernDescription =>
-      'Sidereal Astrology modernized through a Western lens. Focusing on individual personality, emotional depth, relationships, and planetary interactions.';
+      'Sidereal Astrology modernized through a Western lens. Focusing on individual personality, emotional depth, relationships, and planetary interactions';
 
   @override
   String get westernSystemName => 'Sidereal Astrology';

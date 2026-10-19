@@ -140,6 +140,7 @@ class _RectificationQaScreenState extends State<RectificationQaScreen> {
                         ),
                         key: RectificationKey.qaMessageList,
                         controller: _scrollController,
+                        physics: const ClampingScrollPhysics(),
                         children: [
                           for (final message in state.messages) ...[
                             RectificationQaMessageRow(

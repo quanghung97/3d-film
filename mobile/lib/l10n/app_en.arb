@@ -1410,7 +1410,7 @@
   "@houseDetailEyebrow": {"description": "Uppercase introduction for the selected house", "placeholders": {"house": {"type": "String"}}},
   "houseDetailZodiacLabel": "Zodiac sign",
   "houseDetailPlanets": "Planets in this house",
-  "houseDetailAskPriestDescription": "Ask about {house} in your chart and receive guidance from The Priest.",
+  "houseDetailAskPriestDescription": "Ask about {house} in your chart and receive guidance from the Priest",
   "@houseDetailAskPriestDescription": {"description": "Consultation card for the selected house; house is its localized title, including the unknown-house fallback.", "placeholders": {"house": {"type": "String"}}},
   "houseDetailKeywords": "{house, select, 1 {Identity · Appearance · Life Path} 2 {Values · Resources · Security} 3 {Communication · Learning · Connections} 4 {Roots · Home · Belonging} 5 {Creativity · Romance · Joy} 6 {Routines · Work · Wellbeing} 7 {Partnerships · Cooperation · Commitment} 8 {Transformation · Intimacy · Shared resources} 9 {Beliefs · Exploration · Higher learning} 10 {Direction · Career · Responsibility} 11 {Friendships · Community · Aspirations} 12 {Inner life · Solitude · Letting go} other {Your personal birth chart}}",
   "@houseDetailKeywords": {"description": "Localized overview themes for each selected house, not a chart calculation or personalized interpretation.", "placeholders": {"house": {"type": "String"}}},
@@ -1444,7 +1444,7 @@
   "@planetDetailStatus": {"description": "Label for the provider-authored planet status shown verbatim in Life Map planet detail."},
   "planetDetailAskPriestQuestion": "How is {planet} in {sign} in {house}, at {mansion}, {quarter}, influencing my birth chart?",
   "@planetDetailAskPriestQuestion": {"description": "Immediately sent question about the selected planet's actual sign, house and system-specific mansion/quarter. Mansion and quarter include their localized labels.", "placeholders": {"planet": {"type": "String"}, "sign": {"type": "String"}, "house": {"type": "String"}, "mansion": {"type": "String"}, "quarter": {"type": "String"}}},
-  "planetDetailAskPriestDescription": "Ask about {planet} in your chart and receive guidance from The Priest.",
+  "planetDetailAskPriestDescription": "Explore how {planet}’s placement influences your chart and receive guidance from the Priest",
   "@planetDetailAskPriestDescription": {"description": "Consultation card for the selected Life Map planet; planet is its localized name.", "placeholders": {"planet": {"type": "String"}}},
   "overview": "Overview",
   "@overview": {
@@ -1478,9 +1478,21 @@
   "@calendarTabJournal": {
     "description": "Calendar sub-tab holding the PIN-locked journal"
   },
+  "calendarWindowVeryLucky": "Very lucky hour",
+  "@calendarWindowVeryLucky": {
+    "description": "Accessible label and Ask Priest quote for the HighlySuitable Muhurta badge"
+  },
   "calendarWindowLucky": "Lucky hour",
   "@calendarWindowLucky": {
-    "description": "Names a favourable time window; read out for the LUCKY YOU! badge and used in the Ask Priest quote"
+    "description": "Accessible label and Ask Priest quote for the Suitable Muhurta badge"
+  },
+  "calendarWindowNeutral": "Neutral hour",
+  "@calendarWindowNeutral": {
+    "description": "Accessible label and Ask Priest quote for the Mixed Muhurta badge, not the day-level status"
+  },
+  "calendarWindowCaution": "Caution hour",
+  "@calendarWindowCaution": {
+    "description": "Accessible label and Ask Priest quote for the Caution Muhurta badge"
   },
   "calendarWindowBadLuck": "Unlucky hour",
   "@calendarWindowBadLuck": {
@@ -1569,11 +1581,11 @@
   "@bottomNavChart": {
     "description": "Bottom navigation Cycles label"
   },
-  "chartTitle": "Cycles",
+  "chartTitle": "Life Cycles",
   "@chartTitle": {
     "description": "Cycles page title"
   },
-  "chartSubtitle": "Explore your natal chart and life cycles",
+  "chartSubtitle": "Explore Your Life Chart",
   "@chartSubtitle": {
     "description": "Chart tab top-bar subtitle"
   },
@@ -2417,6 +2429,19 @@
   "@conversationListStartAsking": {
     "description": "Primary action that opens the conversation composer"
   },
+  "conversationSuggestionTopicGeneral": "General",
+  "conversationSuggestionTopicSelf": "Self",
+  "conversationSuggestionTopicLove": "Love",
+  "conversationSuggestionTopicSocial": "Social",
+  "conversationSuggestionTopicWork": "Work",
+  "conversationSuggestionCommunication": "Should I text or meet in person today to achieve my goal?",
+  "@conversationSuggestionCommunication": {
+    "description": "Fixed suggested question on the new conversation screen; tapping sends this question immediately. Figma 2476:19613."
+  },
+  "conversationSuggestionTravel": "Should I travel/save money in the near future?",
+  "conversationSuggestionRelationship": "Could my ex come back?",
+  "conversationSuggestionActivity": "Is there a sport or physical activity that suits me?",
+  "conversationSuggestionFocus": "What should I focus on most this week?",
   "conversationComposeDescription": "Share what's on your mind. The Priest will use your chart to offer context and guidance.",
   "@conversationComposeDescription": {
     "description": "Supporting copy shown in the empty conversation composer"

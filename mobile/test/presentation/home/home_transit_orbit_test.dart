@@ -11,12 +11,12 @@ import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
 import 'package:lifelight/domain/transit/entities/upcoming_transit_timing.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_detail/transit_detail_rahu_art.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_backdrop.dart';
 import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_scope.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_planet_art.dart';
 import 'package:lifelight_markdown/lifelight_markdown.dart';
 import '../../visual/ui_evidence_capture.dart';
 import '../../support/markdown_contrast.dart';
@@ -545,40 +545,40 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('uses each planet sky tint for its timing badge background', (
+  testWidgets('uses one neutral timing tag style across planet skies', (
     tester,
   ) async {
     final timed = [
-      sun.copyWith(timing: UpcomingTransitTiming.justHappened),
+      sun.copyWith(timing: UpcomingTransitTiming.ongoing),
       moon.copyWith(timing: UpcomingTransitTiming.ongoing),
-      mars.copyWith(timing: UpcomingTransitTiming.future),
+      mars.copyWith(timing: UpcomingTransitTiming.ongoing),
     ];
     await _pump(tester, sections: timed, initialIndex: 1);
     final colors = tester.element(find.byKey(HomeKey.transitOrbit)).appColors;
-    const weights = [0.5, 1.0, 0.75];
-    final backgrounds = <Color?>[];
-    for (final (index, section) in timed.indexed) {
+    await _captureTimingTags(tester, 'neutral-across-planet-skies');
+    for (final section in timed) {
       final container = tester.widget<Container>(
         find.byKey(HomeKey.transitOrbitSectionTimingBackground(section.id)),
       );
-      final background = (container.decoration! as BoxDecoration).color;
-      backgrounds.add(background);
-      final art = section.planet.orbitArt!;
-      expect(
-        background,
-        Color.alphaBlend(
-          (art.tint ?? colors.text.base.whiteSecondary).withValues(
-            alpha: (art.tint == null ? 0.4 : art.tintOpacity) * weights[index],
-          ),
-          colors.bg.scaffold,
-        ),
+      final decoration = container.decoration! as BoxDecoration;
+      expect(decoration.color, Colors.white.withValues(alpha: 0.1));
+      expect(decoration.borderRadius, BorderRadius.circular(4));
+      expect(container.constraints, const BoxConstraints.tightFor(height: 28));
+      expect(container.padding, const EdgeInsets.symmetric(horizontal: 10));
+      final text = tester.widget<Text>(
+        find.byKey(HomeKey.transitOrbitSectionTiming(section.id)),
       );
+      expect(text.style!.color, colors.text.base.whiteSecondary);
+      expect(text.style!.fontFamily, 'Lora');
+      expect(text.style!.fontWeight, FontWeight.w400);
+      expect(text.style!.fontSize, 12);
+      expect(text.style!.height, closeTo(1.28, 0.001));
+      expect(text.style!.letterSpacing, 0);
     }
-    expect(backgrounds.toSet(), hasLength(3));
   });
 
   testWidgets(
-    'distinguishes three statuses using shades of the same planet tint',
+    'distinguishes timing statuses only through neutral fill opacity',
     (tester) async {
       final timed = [
         sun.copyWith(
@@ -603,15 +603,13 @@ void main() {
                   as BoxDecoration)
               .color!,
       ];
-      expect(backgrounds.toSet(), hasLength(3));
-      expect(
-        backgrounds[1].computeLuminance(),
-        greaterThan(backgrounds[2].computeLuminance()),
-      );
-      expect(
-        backgrounds[2].computeLuminance(),
-        greaterThan(backgrounds[0].computeLuminance()),
-      );
+      for (final (index, background) in backgrounds.indexed) {
+        expect(background.r, 1);
+        expect(background.g, 1);
+        expect(background.b, 1);
+        expect(background.a, closeTo([0.05, 0.1, 0.075][index], 0.000001));
+      }
+      await _captureTimingTags(tester, 'past-ongoing-future-opacity');
     },
   );
 
@@ -857,6 +855,34 @@ String? _text(WidgetTester tester, Key key) {
 
 String _assetName(WidgetTester tester, Key key) =>
     (tester.widget<Image>(find.byKey(key)).image as AssetImage).assetName;
+
+Future<void> _captureTimingTags(WidgetTester tester, String state) async {
+  if (!const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) return;
+  await tester.runAsync(() async {
+    final context = tester.element(find.byKey(HomeKey.transitOrbit));
+    await Future.wait([
+      for (final asset in [
+        Assets.images.transitOrbit.backgroundMoon,
+        Assets.images.transitOrbit.planetSun,
+        Assets.images.transitOrbit.planetMoon,
+        Assets.images.transitOrbit.planetMars,
+      ])
+        precacheImage(asset.provider(), context),
+    ]);
+  });
+  await tester.pumpAndSettle();
+  await tester.runAsync(
+    () => captureUiEvidence(
+      tester,
+      _captureBoundary,
+      screen: 'home-transit-orbit-tags',
+      state:
+          '${const String.fromEnvironment('UI_EVIDENCE_STATE', defaultValue: 'after')}-$state',
+      locale: 'en',
+      theme: 'vedic',
+    ),
+  );
+}
 
 Future<void> _pump(
   WidgetTester tester, {

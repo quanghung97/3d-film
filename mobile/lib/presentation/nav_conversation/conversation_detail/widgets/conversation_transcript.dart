@@ -17,6 +17,7 @@ class ConversationTranscript extends StatefulWidget {
     required this.onRetryPendingUserMessage,
     required this.scrollController,
     this.onAssistantRendered,
+    this.emptyState,
     super.key,
   });
 
@@ -31,6 +32,9 @@ class ConversationTranscript extends StatefulWidget {
 
   /// Retries the optimistic POST after its delivery fails.
   final VoidCallback onRetryPendingUserMessage;
+
+  /// Optional route-owned content for an unsent, non-transit draft.
+  final Widget? emptyState;
 
   final ScrollController scrollController;
   final void Function(String conversationId, String assistantId)?
@@ -80,6 +84,7 @@ class _ConversationTranscriptState extends State<ConversationTranscript> {
       buildWhen: (previous, current) => previous != current,
       builder: (context, state) => ConversationDetailBody(
         state: state,
+        emptyState: widget.emptyState,
         onAssistantRendered: (assistantId) {
           final conversationId = state.conversationId;
           if (conversationId != null) {

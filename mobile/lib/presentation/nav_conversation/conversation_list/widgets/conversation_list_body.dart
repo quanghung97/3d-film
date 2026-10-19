@@ -4,24 +4,23 @@ import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
 import 'package:lifelight/common/widgets/refresh_wrapper.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_compose/widgets/conversation_suggested_questions.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/widgets/conversation_list_content.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/widgets/conversation_list_empty_state.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/widgets/conversation_list_error_state.dart';
 
 /// Selects the loading, empty, and cursor-paginated Conversation list views.
 class ConversationListBody extends StatelessWidget {
   const ConversationListBody({
-    required this.onCompose,
+    required this.onQuestionSelected,
     required this.onOpenConversation,
     required this.onRefresh,
     required this.onLoadMore,
     super.key,
   });
 
-  final VoidCallback onCompose;
+  final ValueChanged<String> onQuestionSelected;
   final ValueChanged<String> onOpenConversation;
   final RefreshCallback onRefresh;
   final VoidCallback onLoadMore;
@@ -50,15 +49,12 @@ class ConversationListBody extends StatelessWidget {
         }
         Widget? placeholder;
         if (state.status.isSuccess || state.status.isRefreshing) {
-          placeholder = ConversationListEmptyState(
-            illustration: Assets.images.conversationListEmpty.image(
-              fit: BoxFit.contain,
-              excludeFromSemantics: true,
+          placeholder = KeyedSubtree(
+            key: ConversationListKey.emptyState,
+            child: ConversationSuggestedQuestions(
+              scrollable: false,
+              onQuestionSelected: onQuestionSelected,
             ),
-            title: l10n.conversationListEmptyTitle,
-            description: l10n.conversationListEmptyDescription,
-            startAskingLabel: l10n.conversationListStartAsking,
-            onStartAsking: onCompose,
           );
         }
         if (state.status.isFailure) {
@@ -76,10 +72,14 @@ class ConversationListBody extends StatelessWidget {
             child: SingleChildScrollView(
               key: ConversationListKey.scrollable,
               physics: const AlwaysScrollableScrollPhysics(),
-              child: SizedBox(
-                width: constraints.maxWidth,
-                height: constraints.maxHeight,
-                child: placeholder,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minWidth: constraints.maxWidth,
+                  minHeight: constraints.maxHeight,
+                ),
+                child: state.status.isFailure
+                    ? SizedBox(height: constraints.maxHeight, child: placeholder)
+                    : placeholder,
               ),
             ),
           ),

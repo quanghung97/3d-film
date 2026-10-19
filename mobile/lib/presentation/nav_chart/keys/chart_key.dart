@@ -7,6 +7,9 @@ abstract final class ChartKey {
 
   /// The top bar carrying the tab's title and subtitle.
   static const header = ValueKey<String>('chart.header');
+  static const headerEvidenceBoundary = ValueKey<String>(
+    'chart.headerEvidenceBoundary',
+  );
 
   /// The line above the Rectification card; its copy depends on whether the
   /// reader already has a Life Map.

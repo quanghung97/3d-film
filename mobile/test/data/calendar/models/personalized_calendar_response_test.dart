@@ -41,6 +41,107 @@ void main() {
     ]);
   });
 
+  for (final (supportive, cautions, expected) in [
+    (['Tara support'], <String>[], AstrologyTag.supportive),
+    (<String>[], ['Chandra caution'], AstrologyTag.caution),
+    (['Tara support'], ['Chandra caution'], AstrologyTag.neutral),
+    (<String>[], <String>[], AstrologyTag.neutral),
+  ]) {
+    test('guidance arrays $supportive / $cautions map to $expected', () {
+      final day = _parse([
+        {
+          'date': '2026-10-01',
+          'personal': {'supportive': supportive, 'cautions': cautions},
+        },
+      ]).toEntities().single;
+      expect(day.tag, expected);
+    });
+  }
+
+  test('guidance arrays override a stale server tag and unrelated facts', () {
+    final day = _parse([
+      {
+        'date': '2026-10-01',
+        'personal': {
+          'tag': 'caution',
+          'supportive': ['Chandra support'],
+          'cautions': <String>[],
+          'taraBala': {'nature': 'unfavorable'},
+          'chandraBala': {'favorable': false},
+        },
+        'transits': ['caution'],
+        'transitAspects': ['caution'],
+        'dasha': {'tag': 'caution'},
+        'panchanga': {'tag': 'caution'},
+      },
+    ]).toEntities().single;
+    expect(day.tag, AstrologyTag.supportive);
+  });
+
+  for (final (favorable, expected) in [
+    (true, AstrologyTag.supportive),
+    (false, AstrologyTag.caution),
+  ]) {
+    test('Janma follows the guidance arrays for Chandra $favorable', () {
+      final day = _parse([
+        {
+          'date': '2026-10-01',
+          'personal': {
+            'taraBala': {'taraName': 'Janma', 'nature': 'neutral'},
+            'chandraBala': {'favorable': favorable},
+            'supportive': [if (favorable) 'Chandra support'],
+            'cautions': [if (!favorable) 'Chandra caution'],
+          },
+        },
+      ]).toEntities().single;
+      expect(day.tag, expected);
+    });
+  }
+
+  test('missing or null guidance arrays never fabricate neutral', () {
+    final days = _parse([
+      for (final personal in [
+        {'supportive': <String>[]},
+        {'cautions': <String>[]},
+        {'supportive': null, 'cautions': <String>[]},
+        {'supportive': <String>[], 'cautions': null},
+        {
+          'taraBala': {'nature': 'favorable'},
+          'chandraBala': {'favorable': true},
+        },
+      ])
+        {'date': '2026-10-01', 'personal': personal},
+    ]).toEntities();
+    expect(days.map((day) => day.tag), everyElement(isNull));
+  });
+
+  test('a known server tag remains compatible when arrays are unavailable', () {
+    final day = _parse([
+      {
+        'date': '2026-10-01',
+        'personal': {'tag': 'caution', 'supportive': <String>[]},
+      },
+    ]).toEntities().single;
+    expect(day.tag, AstrologyTag.caution);
+  });
+
+  for (final malformed in [
+    {'supportive': 'support', 'cautions': <String>[]},
+    {
+      'supportive': <String>[],
+      'cautions': [true],
+    },
+  ]) {
+    test('rejects malformed guidance arrays $malformed', () {
+      expect(
+        () => _parse([
+          {'date': '2026-10-01', 'personal': malformed},
+        ]).toEntities(),
+        throwsA(isA<TypeError>()),
+      );
+    });
+  }
+
   test(
     'missing personal, missing tag, null tag and unknown tag stay absent',
     () {

@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
+import 'package:lifelight/common/widgets/button/app_ask_priest_button.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
 
 /// Unframed reading section from Figma `2538:25710` / `2538:25711`.
@@ -94,7 +93,7 @@ class LifeMapPlanetPlacementsCard extends StatelessWidget {
   }
 }
 
-/// Fully tappable consultation frame from Figma `2504:20060`.
+/// Shared wide action and caption from Figma `2574:28560`.
 class LifeMapPlanetPriestCard extends StatelessWidget {
   const LifeMapPlanetPriestCard({
     required this.planet,
@@ -108,56 +107,13 @@ class LifeMapPlanetPriestCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = context.appColors.text;
-    final body = context.textTheme.body;
-
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: AppCardBg(
-            isDark: true,
-            frameKey: ChartKey.planetPriestFrame,
-            frameAsset: Assets.images.lifemap.planetDetailPriestFrame,
-          ),
-        ),
-        Material(
-          color: Colors.transparent,
-          child: InkWell(
-            key: ChartKey.planetAskPriest,
-            onTap: onTap,
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 87),
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 17.5,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    l10n.homeTransitOrbitDetailAskPriest,
-                    style: body.text3Intrinsic.regular.copyWith(
-                      color: colors.yellow.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 96),
-                    child: Text(
-                      l10n.planetDetailAskPriestDescription(planet),
-                      key: ChartKey.planetPriestDescription,
-                      style: body.text5Intrinsic128.regular.copyWith(
-                        color: colors.base.white,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
+    return AppAskPriestButton.guidance(
+      label: l10n.chartCycleAskPriest,
+      description: l10n.planetDetailAskPriestDescription(planet),
+      actionKey: ChartKey.planetAskPriest,
+      artKey: ChartKey.planetPriestArt,
+      descriptionKey: ChartKey.planetPriestDescription,
+      onPressed: onTap,
     );
   }
 }

@@ -5,6 +5,7 @@ import 'package:lifelight/app/app.dart';
 import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
+import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
@@ -55,6 +56,7 @@ import 'package:lifelight/presentation/rectification/bloc/rectification_screenin
 import 'package:lifelight/presentation/rectification/bloc/rectification_swap_bloc/rectification_swap_bloc.dart';
 import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
 
+import '../test/support/chat_scroll_expectations.dart';
 import '../test/support/conversation_repository_test_stubs.dart';
 import '../test/support/fake_rectification_repository.dart';
 import '../test/support/notification_repository_test_stubs.dart';
@@ -95,6 +97,9 @@ void main() {
       rectificationRepository: repository,
     );
     sl.registerSingleton<IJournalRepository>(home.journalRepository);
+    sl.registerFactory<JournalListBloc>(
+      () => JournalListBloc(home.journalRepository),
+    );
     sl.registerFactory<NotificationStatusCubit>(home.createNotificationStatus);
     sl.registerFactory<HomeTransitBloc>(home.createHomeTransit);
     sl.registerFactory<HomeUpcomingTransitsCubit>(home.createUpcomingTransits);
@@ -233,6 +238,19 @@ void main() {
           tester.element(find.byKey(RectificationKey.qaScreen)),
         )!.rectificationQaStepLabel,
       );
+
+      await expectClampedChatTranscript(tester, RectificationKey.qaMessageList);
+      if (const bool.fromEnvironment('CAPTURE_CHAT_CLAMPING')) {
+        final stamp = DateTime.now()
+            .toIso8601String()
+            .substring(0, 19)
+            .replaceAll('-', '')
+            .replaceAll(':', '')
+            .replaceAll('T', '-');
+        await binding.takeScreenshot(
+          'rectification-qa--after-clamped-opening--iphone-14-pro-max--vi--western--$stamp',
+        );
+      }
 
       // The fake repository's scripted script reaches the terminal
       // proposed-times turn after 4 answer turns (3 scripted follow-ups +

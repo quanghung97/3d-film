@@ -68,10 +68,39 @@ void main() {
       tester,
     ) async {
       await _pumpDetail(tester, moon, now: DateTime(2026, 3, 7, 21));
+      if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) {
+        await tester.runAsync(() async {
+          final context = tester.element(find.byKey(_homeMarkdownEvidence));
+          await Future.wait([
+            precacheImage(
+              Assets.images.transitOrbit.backgroundMoon.provider(),
+              context,
+            ),
+            precacheImage(
+              Assets.images.transitOrbit.planetMoon.provider(),
+              context,
+            ),
+          ]);
+        });
+        await tester.pumpAndSettle();
+      }
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          _homeMarkdownEvidence,
+          screen: 'home-upcoming-transit-detail',
+          state: const String.fromEnvironment(
+            'UI_EVIDENCE_STATE',
+            defaultValue: 'after-period-label-removal',
+          ),
+          locale: 'en',
+          theme: 'vedic',
+        ),
+      );
 
       expect(find.byKey(HomeKey.transitOrbitDetail), findsOne);
       expect(find.byKey(HomeKey.transitOrbitDetailBack), findsOne);
-      expect(_text(tester, HomeKey.transitOrbitDetailPeriod), 'Period');
+      expect(find.byKey(HomeKey.transitOrbitDetailPeriod), findsNothing);
       expect(_text(tester, HomeKey.transitOrbitDetailMonth), 'Mar');
       expect(_text(tester, HomeKey.transitOrbitDetailDays), '12');
       expect(
@@ -493,7 +522,7 @@ void main() {
         locale: const Locale('vi'),
       );
 
-      expect(_text(tester, HomeKey.transitOrbitDetailPeriod), 'Giai đoạn');
+      expect(find.byKey(HomeKey.transitOrbitDetailPeriod), findsNothing);
       expect(_text(tester, HomeKey.transitOrbitDetailMonth), 'Tháng 3');
       expect(
         _text(tester, HomeKey.transitOrbitDetailCountdown),
@@ -1319,11 +1348,14 @@ Future<void> _pumpDetail(
   await tester.pumpWidget(
     _app(
       locale: locale,
-      home: TransitOrbitDetailScreen(
-        event: event,
-        onAsk: onAsk,
-        onAskAboutSelection: onAskAboutSelection,
-        clock: clock ?? () => now!,
+      home: RepaintBoundary(
+        key: _homeMarkdownEvidence,
+        child: TransitOrbitDetailScreen(
+          event: event,
+          onAsk: onAsk,
+          onAskAboutSelection: onAskAboutSelection,
+          clock: clock ?? () => now!,
+        ),
       ),
     ),
   );

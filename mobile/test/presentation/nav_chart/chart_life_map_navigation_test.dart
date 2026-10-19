@@ -202,7 +202,7 @@ void main() {
         tester.widget<Text>(find.byKey(AppBarWrapperKey.title)).data,
         'Nhà 1',
       );
-      expect(find.byKey(ChartKey.housePriestFrame), findsOneWidget);
+      expect(find.byKey(ChartKey.housePriestArt), findsOneWidget);
       expect(find.byKey(ChartKey.houseDetailPlanets), findsNothing);
       expect(
         tester.widget<Text>(find.byKey(ChartKey.houseMeaning)).data,
