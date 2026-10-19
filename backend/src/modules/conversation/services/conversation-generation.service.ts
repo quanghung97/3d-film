@@ -9,6 +9,7 @@ import { NotificationType } from '@common/enums';
 import { NotificationService } from '@/modules/notifications/services/notification.service';
 
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
+import { resolveCurrentLocation } from '@/modules/identity/helpers/current-location.helper';
 import { LifeEvent } from '@/modules/rectification/entities/life-event.entity';
 import { JournalEntry } from '@/modules/journal/entities/journal-entry.entity';
 import { User } from '@/modules/users/entities/user.entity';
@@ -528,11 +529,17 @@ export class ConversationGenerationService {
     if (responseLength) request.responseLength = responseLength;
 
     if (isFirstTurn) {
+      const location = resolveCurrentLocation(conversation, birth!);
+      if (!location) {
+        throw new ConversationGenerationFailure(
+          'current and natal coordinates missing or invalid',
+        );
+      }
       request.customerId = birth!.customerId;
       request.chartId = birth!.chartId;
       request.currentTimezone = user.timezone;
-      request.currentLatitude = conversation.currentLatitude ?? undefined;
-      request.currentLongitude = conversation.currentLongitude ?? undefined;
+      request.currentLatitude = location.currentLatitude;
+      request.currentLongitude = location.currentLongitude;
     } else {
       // The engine session id is server-owned. It is the only session id ever
       // forwarded on a follow-up; the conversation UUID is never sent to core.

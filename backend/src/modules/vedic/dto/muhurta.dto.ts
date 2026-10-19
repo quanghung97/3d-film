@@ -6,15 +6,17 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  ValidateIf,
 } from 'class-validator';
 import { IsValidTimezone } from '@common/validators';
 import type { MuhurtaWindow } from 'public-vedic-sdk';
 
 /**
- * POST /vedic/muhurta body — proxied verbatim to the core-vedic `Muhurta` RPC.
+ * POST /vedic/muhurta body — forwarded to the core-vedic `Muhurta` RPC.
  * `customerId` is resolved server-side from the authenticated user; the
  * remaining fields are the single day, the purpose key, and the caller's
- * *current* location (not birth — required).
+ * current location. When both coordinates are omitted, the backend uses
+ * the authenticated user's saved birth location.
  */
 export class MuhurtaDto {
   @ApiProperty({ example: '2026-08-15' })
@@ -47,19 +49,29 @@ export class MuhurtaDto {
   @IsValidTimezone()
   currentTimezone?: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: 21.0285,
-    description: 'Current latitude, not birth.',
+    description:
+      'Current latitude; omit both coordinates to use the saved birth location.',
   })
+  @ValidateIf(
+    (dto: MuhurtaDto) =>
+      dto.currentLatitude !== undefined || dto.currentLongitude !== undefined,
+  )
   @IsNumber()
-  currentLatitude!: number;
+  currentLatitude?: number;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: 105.8542,
-    description: 'Current longitude, not birth.',
+    description:
+      'Current longitude; omit both coordinates to use the saved birth location.',
   })
+  @ValidateIf(
+    (dto: MuhurtaDto) =>
+      dto.currentLatitude !== undefined || dto.currentLongitude !== undefined,
+  )
   @IsNumber()
-  currentLongitude!: number;
+  currentLongitude?: number;
 }
 
 /** POST /vedic/muhurta response — verbatim mirror of the SDK `MuhurtaResponse`. */

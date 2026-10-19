@@ -59,6 +59,12 @@ function makeHarness(events) {
     language: 'en',
     journalAiOptin: false,
   };
+  const birth = {
+    customerId: 'customer-1',
+    chartId: 'chart-1',
+    latitude: 21.0285,
+    longitude: 105.8542,
+  };
   const userMessage = {
     id: 'user-message',
     conversationId: conversation.id,
@@ -95,7 +101,7 @@ function makeHarness(events) {
       }
       if (entity === User && where.id === user.id) return user;
       if (entity === BirthData && where.ownerUserId === user.id) {
-        return { customerId: 'customer-1', chartId: 'chart-1' };
+        return birth;
       }
       return null;
     }),
@@ -122,6 +128,7 @@ function makeHarness(events) {
     assistant,
     conversation,
     user,
+    birth,
     userMessage,
     createdEvents,
     em,
@@ -750,6 +757,127 @@ describe('ConversationGenerationService', () => {
     expect(harness.quota.refund).not.toHaveBeenCalled();
   });
 
+  describe('current location', () => {
+    function serviceFor(harness) {
+      return new ConversationGenerationService(
+        harness.em,
+        harness.vedic,
+        harness.quota,
+        harness.notifications,
+      );
+    }
+
+    it.each([
+      ['absent', undefined, undefined],
+      ['null', null, null],
+      ['partial', 10, null],
+      ['non-finite', Number.NaN, 106],
+    ])(
+      'uses the natal location pair when current coordinates are %s',
+      async (_label, latitude, longitude) => {
+        const harness = makeHarness(ANSWERED);
+        harness.conversation.currentLatitude = latitude;
+        harness.conversation.currentLongitude = longitude;
+        harness.user.timezone = 'Asia/Ho_Chi_Minh';
+
+        await serviceFor(harness).generate(harness.assistant.id);
+
+        expect(harness.vedic.chat.mock.calls[0][0]).toMatchObject({
+          currentLatitude: harness.birth.latitude,
+          currentLongitude: harness.birth.longitude,
+          currentTimezone: 'Asia/Ho_Chi_Minh',
+        });
+        expect(harness.assistant.status).toBe(MessageStatus.COMPLETED);
+      },
+    );
+
+    it.each([
+      [10, 106],
+      [0, 0],
+    ])('keeps current coordinates %s, %s', async (latitude, longitude) => {
+      const harness = makeHarness(ANSWERED);
+      harness.conversation.currentLatitude = latitude;
+      harness.conversation.currentLongitude = longitude;
+
+      await serviceFor(harness).generate(harness.assistant.id);
+
+      expect(harness.vedic.chat.mock.calls[0][0]).toMatchObject({
+        currentLatitude: latitude,
+        currentLongitude: longitude,
+      });
+    });
+
+    it.each([
+      [null, null],
+      [21, undefined],
+      [21, Number.POSITIVE_INFINITY],
+    ])(
+      'fails and refunds before calling Core when neither location pair is valid (%s, %s)',
+      async (latitude, longitude) => {
+        const harness = makeHarness(ANSWERED);
+        harness.conversation.currentLatitude = null;
+        harness.conversation.currentLongitude = null;
+        harness.birth.latitude = latitude;
+        harness.birth.longitude = longitude;
+
+        await serviceFor(harness).generate(harness.assistant.id);
+
+        expect(harness.vedic.chat).not.toHaveBeenCalled();
+        expect(harness.assistant.status).toBe(MessageStatus.FAILED);
+        expect(harness.assistant.failureCode).toBe('AI-001');
+        expect(harness.userMessage.quotaState).toBe(MessageQuotaState.REFUNDED);
+        expect(harness.quota.refund).toHaveBeenCalledTimes(1);
+        expect(harness.createdEvents.at(-1)).toMatchObject({
+          kind: StreamEventKind.ERROR,
+          payload: { partial: false, refunded: true },
+        });
+      },
+    );
+
+    it('uses natal coordinates when retrying a persisted conversation with null location', async () => {
+      const harness = makeHarness(ANSWERED);
+      harness.conversation.currentLatitude = null;
+      harness.conversation.currentLongitude = null;
+      harness.assistant.status = MessageStatus.GENERATING;
+      harness.assistant.attemptCount = 1;
+      harness.assistant.leaseUntil = new Date(0);
+      const service = serviceFor(harness);
+
+      expect(await service.reconcileExpired(harness.assistant.id)).toBe(
+        'requeued',
+      );
+      await service.generate(harness.assistant.id);
+
+      expect(harness.vedic.chat.mock.calls[0][0]).toMatchObject({
+        currentLatitude: harness.birth.latitude,
+        currentLongitude: harness.birth.longitude,
+      });
+      expect(harness.assistant.attemptCount).toBe(2);
+      expect(harness.assistant.status).toBe(MessageStatus.COMPLETED);
+      expect(harness.quota.refund).not.toHaveBeenCalled();
+    });
+
+    it('continues an existing engine session without requiring either location pair', async () => {
+      const harness = makeHarness(ANSWERED);
+      harness.conversation.engineSessionId = 'engine-1';
+      harness.conversation.currentLatitude = null;
+      harness.conversation.currentLongitude = null;
+      harness.birth.latitude = null;
+      harness.birth.longitude = null;
+
+      await serviceFor(harness).generate(harness.assistant.id);
+
+      const request = harness.vedic.chat.mock.calls[0][0];
+      expect(request.sessionId).toBe('engine-1');
+      expect(request).not.toHaveProperty('currentLatitude');
+      expect(request).not.toHaveProperty('currentLongitude');
+      expect(
+        harness.em.findOne.mock.calls.some(([entity]) => entity === BirthData),
+      ).toBe(false);
+      expect(harness.assistant.status).toBe(MessageStatus.COMPLETED);
+    });
+  });
+
   describe('reading length', () => {
     function serviceFor(harness) {
       return new ConversationGenerationService(
@@ -1116,6 +1244,24 @@ describe('ConversationGenerationService', () => {
       expect(harness.assistant.attemptCount).toBe(1);
       expect(harness.assistant.leaseUntil).toBeNull();
       expect(harness.userMessage.quotaState).toBe(MessageQuotaState.CONSUMED);
+      expect(harness.quota.refund).not.toHaveBeenCalled();
+    });
+
+    it('uses natal coordinates when recovering a stale session with null current location', async () => {
+      const harness = staleHarness([NOT_FOUND], FRESH);
+      harness.conversation.currentLatitude = null;
+      harness.conversation.currentLongitude = null;
+
+      await harness.service.generate(harness.assistant.id);
+
+      expect(harness.vedic.chat).toHaveBeenCalledTimes(2);
+      expect(harness.vedic.chat.mock.calls[1][0]).toMatchObject({
+        customerId: harness.birth.customerId,
+        chartId: harness.birth.chartId,
+        currentLatitude: harness.birth.latitude,
+        currentLongitude: harness.birth.longitude,
+      });
+      expect(harness.assistant.status).toBe(MessageStatus.COMPLETED);
       expect(harness.quota.refund).not.toHaveBeenCalled();
     });
 

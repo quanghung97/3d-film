@@ -21,9 +21,11 @@ import { BirthData } from '../entities/birth-data.entity';
 import { VEDIC_PERIOD_CACHE_TTL_MS } from '../../vedic/constants';
 import type {
   BootstrapBirthInput,
+  CurrentLocation,
   CustomerChartRef,
   UpdateBirthTimeInput,
 } from '../interfaces';
+import { resolveCurrentLocation } from '../helpers/current-location.helper';
 
 /**
  * Enforces `birth_data`'s XOR ownership invariant: exactly one of
@@ -132,6 +134,26 @@ export class CustomerChartResolverService {
     await this.em.flush();
 
     return { customerId, chartId: birthData.chartId };
+  }
+
+  /** Use the owned natal location when the caller cannot share current coordinates. */
+  async resolveCurrentLocation(
+    userId: string,
+    currentLatitude?: number,
+    currentLongitude?: number,
+  ): Promise<CurrentLocation> {
+    const current = { currentLatitude, currentLongitude };
+    const location = resolveCurrentLocation(current);
+    if (location) return location;
+
+    const birth = await this.em.findOne(
+      BirthData,
+      { ownerUserId: userId },
+      { fields: ['latitude', 'longitude'] },
+    );
+    const fallback = resolveCurrentLocation(current, birth ?? undefined);
+    if (!fallback) throw new AppException('VAL-001', 400);
+    return fallback;
   }
 
   /** Refresh the owned chart snapshot, including Core's bilingual signatures. */

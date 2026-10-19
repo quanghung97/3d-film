@@ -193,6 +193,75 @@ describe('CustomerChartResolverService', () => {
     });
   });
 
+  describe('resolveCurrentLocation', () => {
+    it.each([
+      [10.8231, 106.6297],
+      [0, 0],
+    ])(
+      'prefers the complete current pair %s/%s without reading birth data',
+      async (latitude, longitude) => {
+        await expect(
+          service.resolveCurrentLocation('u1', latitude, longitude),
+        ).resolves.toEqual({
+          currentLatitude: latitude,
+          currentLongitude: longitude,
+        });
+        expect(findOne).not.toHaveBeenCalled();
+      },
+    );
+
+    it.each([
+      [undefined, undefined],
+      [null, null],
+      [10.8231, undefined],
+      [NaN, 106.6297],
+    ])(
+      'uses the own chart birth pair when current coordinates are %s/%s',
+      async (latitude, longitude) => {
+        findOne.mockResolvedValue({ latitude: 18.66, longitude: 105.8 });
+
+        await expect(
+          service.resolveCurrentLocation('u1', latitude, longitude),
+        ).resolves.toEqual({ currentLatitude: 18.66, currentLongitude: 105.8 });
+        expect(findOne).toHaveBeenCalledWith(
+          BirthData,
+          { ownerUserId: 'u1' },
+          { fields: ['latitude', 'longitude'] },
+        );
+        expect(flush).not.toHaveBeenCalled();
+      },
+    );
+
+    it('keeps zero coordinates in the saved birth pair', async () => {
+      findOne.mockResolvedValue({ latitude: 0, longitude: 0 });
+      await expect(service.resolveCurrentLocation('u1')).resolves.toEqual({
+        currentLatitude: 0,
+        currentLongitude: 0,
+      });
+    });
+
+    it.each([
+      null,
+      {},
+      { latitude: 18.66 },
+      { latitude: 18.66, longitude: Infinity },
+    ])(
+      'fails locally when neither source has a complete finite pair: %j',
+      async (birth) => {
+        findOne.mockResolvedValue(birth);
+        await expect(
+          service.resolveCurrentLocation('u1'),
+        ).rejects.toBeInstanceOf(AppException);
+      },
+    );
+
+    it('propagates a birth lookup failure', async () => {
+      const failure = new Error('database unavailable');
+      findOne.mockRejectedValue(failure);
+      await expect(service.resolveCurrentLocation('u1')).rejects.toBe(failure);
+    });
+  });
+
   describe('assertExactlyOneOwner (XOR constraint)', () => {
     it('does not throw when exactly ownerUserId is set', () => {
       expect(() => assertExactlyOneOwner('user-1', undefined)).not.toThrow();

@@ -3,7 +3,7 @@ import { jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
 import { validate } from 'class-validator';
 import { DECORATORS } from '@nestjs/swagger';
-import { CheckCuspDto } from '@/modules/vedic/dto';
+import { CheckCuspDto, MuhurtaDto } from '@/modules/vedic/dto';
 
 import { VedicController } from '@/modules/vedic/controllers/vedic.controller';
 import { VedicGrpcClient } from '@/modules/vedic/services/vedic-grpc-client.service';
@@ -22,6 +22,7 @@ describe('VedicController — personalized calendar / muhurta', () => {
   };
   const identity = {
     getOrHeal: jest.fn(),
+    resolveCurrentLocation: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -165,6 +166,70 @@ describe('VedicController — personalized calendar / muhurta', () => {
   });
 
   describe('POST vedic/muhurta', () => {
+    beforeEach(() => {
+      identity.resolveCurrentLocation.mockImplementation(
+        async (_userId, currentLatitude, currentLongitude) => ({
+          currentLatitude,
+          currentLongitude,
+        }),
+      );
+    });
+
+    it('accepts omitted coordinates so the backend can use the natal location', async () => {
+      const dto = Object.assign(new MuhurtaDto(), {
+        date: '2026-08-15',
+        purpose: 'marriage',
+      });
+      expect(await validate(dto)).toEqual([]);
+    });
+
+    it.each([
+      { currentLatitude: 21.0285 },
+      { currentLongitude: 105.8542 },
+      { currentLatitude: NaN, currentLongitude: 105.8542 },
+    ])(
+      'rejects an incomplete or invalid current pair: %j',
+      async (location) => {
+        const dto = Object.assign(new MuhurtaDto(), {
+          date: '2026-08-15',
+          purpose: 'marriage',
+          ...location,
+        });
+        expect(await validate(dto)).not.toEqual([]);
+      },
+    );
+
+    it('forwards resolved birth coordinates when current location is unavailable', async () => {
+      identity.getOrHeal.mockResolvedValue({
+        customerId: 'cust-2',
+        chartId: 'ch-2',
+      });
+      identity.resolveCurrentLocation.mockResolvedValue({
+        currentLatitude: 18.66,
+        currentLongitude: 105.8,
+      });
+      vedic.muhurta.mockResolvedValue({ available: true, windows: [] });
+
+      await controller.muhurta(USER_ID, {
+        date: '2026-08-15',
+        purpose: 'marriage',
+      });
+
+      expect(vedic.muhurta).toHaveBeenCalledWith(
+        expect.objectContaining({
+          customerId: 'cust-2',
+          chartId: 'ch-2',
+          currentLatitude: 18.66,
+          currentLongitude: 105.8,
+        }),
+      );
+      expect(identity.resolveCurrentLocation).toHaveBeenCalledWith(
+        USER_ID,
+        undefined,
+        undefined,
+      );
+    });
+
     it('resolves customerId then delegates with the current location and defaults to western', async () => {
       identity.getOrHeal.mockResolvedValue({
         customerId: 'cust-2',
@@ -199,6 +264,23 @@ describe('VedicController — personalized calendar / muhurta', () => {
         currentLongitude: 105.8542,
       });
       expect(out).toBe(result);
+    });
+
+    it('does not call Core when no current or saved birth pair can be resolved', async () => {
+      identity.getOrHeal.mockResolvedValue({
+        customerId: 'cust-2',
+        chartId: 'ch-2',
+      });
+      const failure = new Error('location unavailable');
+      identity.resolveCurrentLocation.mockRejectedValue(failure);
+
+      await expect(
+        controller.muhurta(USER_ID, {
+          date: '2026-08-15',
+          purpose: 'marriage',
+        }),
+      ).rejects.toBe(failure);
+      expect(vedic.muhurta).not.toHaveBeenCalled();
     });
 
     it.each(['vedic', 'western'])(

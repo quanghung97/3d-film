@@ -30,8 +30,8 @@ import {
 } from '../dto';
 
 /**
- * Raw core-vedic capability pass-throughs (no lifelight business logic — these
- * proxy the engine 1:1). Home for the `listPersonas` catalog, the `checkCusp`
+ * Core-vedic capability pass-throughs with authenticated chart and location
+ * resolution. Home for the `listPersonas` catalog, the `checkCusp`
  * birth-time probe, and the LLM-free unary RPCs `personalizedCalendar` /
  * `muhurta` (the latter two resolve the subject's `customerId` from the
  * authenticated user via `CustomerChartResolverService`).
@@ -125,6 +125,11 @@ export class VedicController {
     @Body() dto: MuhurtaDto,
   ): Promise<MuhurtaResponseDto> {
     const { customerId, chartId } = await this.identity.getOrHeal(userId);
+    const location = await this.identity.resolveCurrentLocation(
+      userId,
+      dto.currentLatitude,
+      dto.currentLongitude,
+    );
     return this.vedic.muhurta({
       customerId,
       chartId,
@@ -133,8 +138,7 @@ export class VedicController {
       mode: dto.mode ?? 'western',
       language: dto.language ?? 'vi',
       currentTimezone: dto.currentTimezone,
-      currentLatitude: dto.currentLatitude,
-      currentLongitude: dto.currentLongitude,
+      ...location,
     });
   }
 }
