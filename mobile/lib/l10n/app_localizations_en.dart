@@ -83,7 +83,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String homeTransitChartHeader(String mode) {
     String _temp0 = intl.Intl.selectLogic(mode, {
       'vedic': 'Vedic chart',
-      'other': 'Sidereal Western chart',
+      'other': 'Sidereal Astrology chart',
     });
     return 'Chart connection · $_temp0';
   }
@@ -1680,7 +1680,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingConsentDescription =>
-      'Lifelight provides astrological calculations and interpretations based on the Tropical system.\n\nThis content is intended for self-reflection and personal exploration only. Astrology is not a substitute for medical, legal, or financial advice.';
+      'Lifelight provides astrological calculations and interpretations based on the Sidereal Astrology system.\n\nThis content is intended for self-reflection and personal exploration only. Astrology is not a substitute for medical, legal, or financial advice.';
 
   @override
   String get onboardingConsentAcknowledgement =>
@@ -1753,7 +1753,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBirthTimeKnownDescription =>
-      'A precise birth time helps calculate your ascendant, Nakshatras, and unlock the full interactive Life Map.';
+      'A precise birth time helps calculate your ascendant, Lunar Mansion/Nakshatras, and unlock the full interactive Life Map.';
 
   @override
   String get onboardingBirthTimeUnknownTitle => 'No, I don\'t know my time';
@@ -2691,10 +2691,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get westernDescription =>
-      'Sidereal Western astrology focused on personality, emotions, relationships, and planetary dynamics within the birth chart';
+      'Sidereal Astrology modernized through a Western lens. Focusing on individual personality, emotional depth, relationships, and planetary interactions.';
 
   @override
-  String get westernSystemName => 'Sidereal Western';
+  String get westernSystemName => 'Sidereal Astrology';
 
   @override
   String get vedicDescription =>

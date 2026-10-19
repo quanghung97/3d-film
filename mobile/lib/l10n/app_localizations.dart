@@ -227,7 +227,7 @@ abstract class AppLocalizations {
   /// Home transit detail structured chart connection: Header
   ///
   /// In en, this message translates to:
-  /// **'Chart connection · {mode, select, vedic {Vedic chart} other {Sidereal Western chart}}'**
+  /// **'Chart connection · {mode, select, vedic {Vedic chart} other {Sidereal Astrology chart}}'**
   String homeTransitChartHeader(String mode);
 
   /// Home transit detail structured chart connection: Fact
@@ -2241,7 +2241,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingConsentDescription.
   ///
   /// In en, this message translates to:
-  /// **'Lifelight provides astrological calculations and interpretations based on the Tropical system.\n\nThis content is intended for self-reflection and personal exploration only. Astrology is not a substitute for medical, legal, or financial advice.'**
+  /// **'Lifelight provides astrological calculations and interpretations based on the Sidereal Astrology system.\n\nThis content is intended for self-reflection and personal exploration only. Astrology is not a substitute for medical, legal, or financial advice.'**
   String get onboardingConsentDescription;
 
   /// No description provided for @onboardingConsentAcknowledgement.
@@ -4024,13 +4024,13 @@ abstract class AppLocalizations {
   /// No description provided for @westernDescription.
   ///
   /// In en, this message translates to:
-  /// **'Sidereal Western astrology focused on personality, emotions, relationships, and planetary dynamics within the birth chart'**
+  /// **'Sidereal Astrology focused on personality, emotions, relationships, and planetary dynamics within the birth chart'**
   String get westernDescription;
 
   /// No description provided for @westernSystemName.
   ///
   /// In en, this message translates to:
-  /// **'Sidereal Western'**
+  /// **'Sidereal Astrology'**
   String get westernSystemName;
 
   /// No description provided for @vedicDescription.

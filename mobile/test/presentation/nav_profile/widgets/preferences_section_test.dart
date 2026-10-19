@@ -52,7 +52,7 @@ void main() {
     expect(find.byKey(NavProfileKey.notificationSwitch), findsOneWidget);
     final astrologySubtitle = find.byKey(NavProfileKey.astrologySystemSubtitle);
     expect(astrologySubtitle, findsOneWidget);
-    expect(tester.widget<Text>(astrologySubtitle).data, 'Sidereal Western');
+    expect(tester.widget<Text>(astrologySubtitle).data, 'Sidereal Astrology');
     expect(
       tester
           .widget<AppSwitch>(find.byKey(NavProfileKey.notificationSwitch))

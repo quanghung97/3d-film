@@ -83,7 +83,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String homeTransitChartHeader(String mode) {
     String _temp0 = intl.Intl.selectLogic(mode, {
       'vedic': 'Lá số Vệ Đà',
-      'other': 'Lá số Sidereal Western',
+      'other': 'Lá số Sidereal Astrology',
     });
     return 'Liên kết lá số · $_temp0';
   }
@@ -1639,7 +1639,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingConsentDescription =>
-      'Lifelight cung cấp các phép tính và luận giải chiêm tinh dựa trên hệ Tropical.\n\nNội dung chỉ nhằm mục đích tự suy ngẫm và khám phá bản thân. Chiêm tinh không thay thế cho tư vấn y tế, pháp lý hoặc tài chính.';
+      'Lifelight cung cấp các phép tính và luận giải chiêm tinh dựa trên hệ Sidereal Astrology.\n\nNội dung chỉ nhằm mục đích tự suy ngẫm và khám phá bản thân. Chiêm tinh không thay thế cho tư vấn y tế, pháp lý hoặc tài chính.';
 
   @override
   String get onboardingConsentAcknowledgement =>
@@ -1714,7 +1714,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingBirthTimeKnownDescription =>
-      'Giờ sinh chính xác giúp tính cung Mọc, các Nakshatra và mở khóa đầy đủ Life Map tương tác.';
+      'Giờ sinh chính xác giúp tính cung Mọc, các Lunar Mansion/Nakshatra và mở khóa đầy đủ Life Map tương tác.';
 
   @override
   String get onboardingBirthTimeUnknownTitle =>
@@ -2656,10 +2656,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get westernDescription =>
-      'Chiêm tinh Sidereal Western, tập trung vào bản sắc cá nhân, cảm xúc, các mối quan hệ và cách các hành tinh tương tác trong lá số';
+      'Chiêm tinh hệ sao thực tế (Sidereal) kết hợp phong cách phương Tây hiện đại. Tập trung sâu vào tâm lý cá nhân, thế giới cảm xúc, các mối quan hệ và cách các hành tinh tương tác trong lá số.';
 
   @override
-  String get westernSystemName => 'Sidereal Western';
+  String get westernSystemName => 'Sidereal Astrology';
 
   @override
   String get vedicDescription =>

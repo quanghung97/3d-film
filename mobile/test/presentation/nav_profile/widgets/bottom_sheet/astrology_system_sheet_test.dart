@@ -72,7 +72,7 @@ void main() {
 
       final westernTitle = find.byKey(NavProfileKey.astrologyWesternTitle);
       expect(westernTitle, findsOneWidget);
-      expect(tester.widget<Text>(westernTitle).data, 'Sidereal Western');
+      expect(tester.widget<Text>(westernTitle).data, 'Sidereal Astrology');
 
       expect(find.byKey(NavProfileKey.astrologyVedicOverlay), findsOneWidget);
       expect(find.byKey(NavProfileKey.astrologyVedicLock), findsOneWidget);
