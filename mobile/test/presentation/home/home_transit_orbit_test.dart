@@ -517,6 +517,58 @@ void main() {
     );
   }
 
+  for (final (size, locale, textScale) in [
+    (const Size(390, 844), const Locale('en'), 1.0),
+    (const Size(390, 844), const Locale('vi'), 1.0),
+    (const Size(320, 568), const Locale('vi'), 1.5),
+    (const Size(844, 390), const Locale('en'), 1.0),
+    (const Size(768, 1024), const Locale('vi'), 1.5),
+  ]) {
+    testWidgets(
+      'right-aligns all timing tags at $size $locale text $textScale',
+      (tester) async {
+        final timed = [
+          sun.copyWith(timing: UpcomingTransitTiming.justHappened),
+          moon.copyWith(timing: UpcomingTransitTiming.ongoing),
+          mars.copyWith(timing: UpcomingTransitTiming.future),
+        ];
+        await _pump(
+          tester,
+          sections: timed,
+          initialIndex: 1,
+          locale: locale,
+          size: size,
+          textScaler: TextScaler.linear(textScale),
+        );
+        if ((locale.languageCode == 'en' && size == const Size(390, 844)) ||
+            size == const Size(320, 568)) {
+          await _captureTimingTags(
+            tester,
+            'right-aligned-statuses-text${textScale}x',
+            locale: locale.languageCode,
+          );
+        }
+        final right =
+            tester.getRect(find.byKey(HomeKey.transitOrbit)).right - 11.r;
+        for (final section in timed) {
+          final badge = tester.getRect(
+            find.byKey(HomeKey.transitOrbitSectionTimingBackground(section.id)),
+          );
+          expect(badge.right, closeTo(right, 0.5));
+          final anchor = tester.getRect(
+            find.byKey(
+              section == timed.first
+                  ? HomeKey.transitOrbitSectionTitle(section.id)
+                  : HomeKey.transitOrbitSectionMonth(section.id),
+            ),
+          );
+          expect(badge.left, greaterThanOrEqualTo(anchor.right));
+        }
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   testWidgets('keeps the upper ongoing badge on one line with a long title', (
     tester,
   ) async {
@@ -856,7 +908,11 @@ String? _text(WidgetTester tester, Key key) {
 String _assetName(WidgetTester tester, Key key) =>
     (tester.widget<Image>(find.byKey(key)).image as AssetImage).assetName;
 
-Future<void> _captureTimingTags(WidgetTester tester, String state) async {
+Future<void> _captureTimingTags(
+  WidgetTester tester,
+  String state, {
+  String locale = 'en',
+}) async {
   if (!const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) return;
   await tester.runAsync(() async {
     final context = tester.element(find.byKey(HomeKey.transitOrbit));
@@ -878,7 +934,7 @@ Future<void> _captureTimingTags(WidgetTester tester, String state) async {
       screen: 'home-transit-orbit-tags',
       state:
           '${const String.fromEnvironment('UI_EVIDENCE_STATE', defaultValue: 'after')}-$state',
-      locale: 'en',
+      locale: locale,
       theme: 'vedic',
     ),
   );

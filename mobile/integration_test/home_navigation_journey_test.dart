@@ -221,6 +221,19 @@ void main() {
       expect(fill.g, 1);
       expect(fill.b, 1);
       expect(fill.a, closeTo([0.05, 0.1, 0.075][index], 0.000001));
+      expect(
+        tester
+            .getRect(
+              find.byKey(
+                HomeKey.transitOrbitSectionTimingBackground(section.id),
+              ),
+            )
+            .right,
+        closeTo(
+          tester.getRect(find.byKey(HomeKey.transitOrbit)).right - 11.r,
+          0.5,
+        ),
+      );
       final badge = tester.getRect(
         find.byKey(HomeKey.transitOrbitSectionTiming(section.id)),
       );

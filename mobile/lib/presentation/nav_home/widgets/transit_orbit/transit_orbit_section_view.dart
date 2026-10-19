@@ -109,37 +109,47 @@ class TransitOrbitSectionView extends StatelessWidget {
           Opacity(
             opacity: TransitOrbitLayout.markerOpacity(offset),
             child: SizedBox(
-              width: contentWidth * scale,
+              width: double.infinity,
               child: Row(
                 crossAxisAlignment:
                     section.timing == UpcomingTransitTiming.ongoing
                     ? CrossAxisAlignment.center
                     : CrossAxisAlignment.start,
                 children: [
-                  Flexible(
-                    child: Hero(
-                      key: HomeKey.transitOrbitSectionDateHero(section.id),
-                      tag: TransitOrbitHero.date(section.id),
-                      transitionOnUserGestures: true,
-                      flightShuttleBuilder: TransitOrbitHero.morphShuttle,
-                      child: TransitOrbitDateLabel(
-                        event: section,
-                        monthKey: HomeKey.transitOrbitSectionMonth(section.id),
-                        daysKey: HomeKey.transitOrbitSectionDays(section.id),
-                        showTodayForOngoing: true,
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Hero(
+                        key: HomeKey.transitOrbitSectionDateHero(section.id),
+                        tag: TransitOrbitHero.date(section.id),
+                        transitionOnUserGestures: true,
+                        flightShuttleBuilder: TransitOrbitHero.morphShuttle,
+                        child: TransitOrbitDateLabel(
+                          event: section,
+                          monthKey: HomeKey.transitOrbitSectionMonth(
+                            section.id,
+                          ),
+                          daysKey: HomeKey.transitOrbitSectionDays(section.id),
+                          showTodayForOngoing: true,
+                        ),
                       ),
                     ),
                   ),
-                  if (!isPrevious || focusDominant) ...[
-                    SizedBox(width: AppSpacing.sm),
-                    Flexible(
-                      child: _TimingBadge(
-                        section: section,
-                        keyed: true,
-                        heroCountdown: true,
+                  SizedBox(width: AppSpacing.sm),
+                  Flexible(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      heightFactor: 1,
+                      child: Opacity(
+                        opacity: isPrevious && !focusDominant ? 0.5 : 1,
+                        child: _TimingBadge(
+                          section: section,
+                          keyed: true,
+                          heroCountdown: !isPrevious || focusDominant,
+                        ),
                       ),
                     ),
-                  ],
+                  ),
                 ],
               ),
             ),
@@ -362,22 +372,28 @@ class _NeighbourLayout extends StatelessWidget {
     final title = _OrbitTitle(
       section: section,
       keyed: keyed,
-      showTiming: isPrevious,
       style: body.text4Normal140.semibold.copyWith(color: textColors.white),
     );
 
     if (isPrevious) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ConstrainedBox(
-            constraints: BoxConstraints(minWidth: _previousDateWidth.r),
-            child: _DateSpace(section: section),
+      return LayoutBuilder(
+        builder: (context, constraints) => SizedBox(
+          width: section.timing == UpcomingTransitTiming.unknown
+              ? constraints.maxWidth
+              : constraints.maxWidth / 2,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ConstrainedBox(
+                constraints: BoxConstraints(minWidth: _previousDateWidth.r),
+                child: _DateSpace(section: section),
+              ),
+              SizedBox(width: _previousGap.r),
+              Flexible(child: morph.apply(Opacity(opacity: 0.5, child: title))),
+            ],
           ),
-          SizedBox(width: _previousGap.r),
-          morph.apply(Opacity(opacity: 0.5, child: title)),
-        ],
+        ),
       );
     }
 
@@ -465,18 +481,16 @@ class _OrbitTitle extends StatelessWidget {
     required this.section,
     required this.keyed,
     required this.style,
-    this.showTiming = false,
   });
 
   final TransitEvent section;
   final bool keyed;
   final TextStyle style;
-  final bool showTiming;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final title = _OrbitHero(
+    return _OrbitHero(
       tag: TransitOrbitHero.title(section.id),
       enabled: keyed,
       child: Text(
@@ -486,21 +500,6 @@ class _OrbitTitle extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: style,
       ),
-    );
-    if (!showTiming || section.timing == UpcomingTransitTiming.unknown) {
-      return title;
-    }
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(child: title),
-        SizedBox(width: AppSpacing.sm),
-        Flexible(
-          flex: 2,
-          child: _TimingBadge(section: section, keyed: keyed),
-        ),
-      ],
     );
   }
 }

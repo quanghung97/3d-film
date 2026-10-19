@@ -209,6 +209,8 @@ class _OrbitFrame extends StatelessWidget {
               top:
                   center.dy +
                   TransitOrbitLayout.anchorFor(index - position).dy * scale,
+              // Keep every timing tag on the focused column's existing margin.
+              right: 11.r,
               child: TransitOrbitSectionView(
                 section: section,
                 offset: index - position,
