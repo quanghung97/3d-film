@@ -30,6 +30,11 @@ class ConversationListBody extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return BlocBuilder<ConversationListBloc, ConversationListState>(
+      buildWhen: (previous, current) =>
+          previous.status != current.status ||
+          previous.conversations != current.conversations ||
+          previous.isLoadingMore != current.isLoadingMore ||
+          previous.hasNextPage != current.hasNextPage,
       builder: (context, state) {
         if (state.status.isLoading && state.conversations.isEmpty) {
           return const Center(child: AppCircularProgress(size: 28));
@@ -52,38 +57,32 @@ class ConversationListBody extends StatelessWidget {
           placeholder = KeyedSubtree(
             key: ConversationListKey.emptyState,
             child: ConversationSuggestedQuestions(
-              scrollable: false,
+              scrollPhysics: const AlwaysScrollableScrollPhysics(),
+              scrollableKey: ConversationListKey.scrollable,
               onQuestionSelected: onQuestionSelected,
             ),
           );
         }
         if (state.status.isFailure) {
-          placeholder = ConversationListErrorState(
-            title: l10n.conversationListErrorTitle,
-            description: l10n.conversationListErrorDescription,
-            retryLabel: l10n.conversationListRetry,
-            onRetry: onRefresh,
+          placeholder = LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              key: ConversationListKey.scrollable,
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: SizedBox(
+                width: constraints.maxWidth,
+                height: constraints.maxHeight,
+                child: ConversationListErrorState(
+                  title: l10n.conversationListErrorTitle,
+                  description: l10n.conversationListErrorDescription,
+                  retryLabel: l10n.conversationListRetry,
+                  onRetry: onRefresh,
+                ),
+              ),
+            ),
           );
         }
         if (placeholder == null) return const SizedBox.shrink();
-        return LayoutBuilder(
-          builder: (context, constraints) => RefreshWrapper(
-            onRefresh: onRefresh,
-            child: SingleChildScrollView(
-              key: ConversationListKey.scrollable,
-              physics: const AlwaysScrollableScrollPhysics(),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minWidth: constraints.maxWidth,
-                  minHeight: constraints.maxHeight,
-                ),
-                child: state.status.isFailure
-                    ? SizedBox(height: constraints.maxHeight, child: placeholder)
-                    : placeholder,
-              ),
-            ),
-          ),
-        );
+        return RefreshWrapper(onRefresh: onRefresh, child: placeholder);
       },
     );
   }

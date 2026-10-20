@@ -534,12 +534,17 @@ Four independent introductory catalogs are available for both `vedic` and
 `western` modes in English and Vietnamese. These endpoints read no
 customer/chart and return no enrichment or generated interpretation.
 
-| GET core route (prefix `/api/v1`) | GET LifeLight route (prefix `/api/v1`) | IDs and complete count | REST client method |
-| --- | --- | --- | --- |
-| `/partner/basic-info/houses` | `/vedic/basic-info/houses` | Integers 1–12; 12 houses | `getBasicHouses` |
-| `/partner/basic-info/signs` | `/vedic/basic-info/signs` | Integers 1–12, Aries → Pisces; 12 signs | `getBasicSigns` |
-| `/partner/basic-info/planets` | `/vedic/basic-info/planets` | `sun`, `moon`, `mars`, `mercury`, `jupiter`, `venus`, `saturn`, `rahu`, `ketu`; 9 planets | `getBasicPlanets` |
-| `/partner/basic-info/mansions` | `/vedic/basic-info/mansions` | Integers 1–27, Ashwini → Revati; 27 mansions | `getBasicMansions` |
+**LifeLight ownership (2026-10-20):** the app routes below now read bundled
+backend i18n datasets through `VedicBasicInfoService`, not Core REST or the SDK.
+The core routes remain listed for upstream reference only; `VedicRestClient`
+no longer contains basic-info forwarding methods.
+
+| GET core reference route (prefix `/api/v1`) | GET local LifeLight route (prefix `/api/v1`) | IDs and complete count |
+| --- | --- | --- |
+| `/partner/basic-info/houses` | `/vedic/basic-info/houses` | Integers 1–12; 12 houses |
+| `/partner/basic-info/signs` | `/vedic/basic-info/signs` | Integers 1–12, Aries → Pisces; 12 signs |
+| `/partner/basic-info/planets` | `/vedic/basic-info/planets` | `sun`, `moon`, `mars`, `mercury`, `jupiter`, `venus`, `saturn`, `rahu`, `ketu`; 9 planets |
+| `/partner/basic-info/mansions` | `/vedic/basic-info/mansions` | Integers 1–27, Ashwini → Revati; 27 mansions |
 
 All four require `mode=vedic|western`. Omit `ids` for the whole catalog, or
 send CSV (`ids=4,1,4`), repeated keys (`ids=4&ids=1&ids=4`), or a mixture.
@@ -552,10 +557,12 @@ fields return `400`; no invalid ID is silently skipped. ID whitespace is trimmed
 
 Core accepts the partner Bearer key and `Accept-Language`; English is the
 fallback, with `vi`/`vi-VN` resolving to Vietnamese. LifeLight requires an
-end-user JWT, validates before calling core, and selects a valid stored user
-language first (`en`/`vi`), then the resolved request language, then `en`.
-`VedicRestClient` serializes ID arrays as CSV and sends the selected locale
-in `Accept-Language`, using the existing server-owned partner key and timeout.
+end-user JWT, validates before local catalog lookup, and selects a valid stored
+user language first (`en`/`vi`), then the resolved request language, then `en`.
+The singleton `VedicBasicInfoService` caches complete source catalogs by
+`mode:language` (four entries maximum). House, sign, planet and mansion reads
+share each source; filters never replace it. Fresh items/segment arrays are
+built per response. No partner key, SDK, network call or Core fallback is used.
 
 ```typescript
 interface BasicInfoCatalog<T extends BasicInfoItem = BasicInfoItem> {
@@ -638,19 +645,21 @@ curl -G "$LIFELIGHT_BASE_URL/api/v1/vedic/basic-info/mansions" \
 ```
 
 LifeLight's global filter preserves its error envelope
-`{ success: false, message, data: null, error: { code, fields: {} } }` and
-does not expose core's private error text. Local/core validation is
-`400`/`VAL-001`; core quota is `429`/`QUOTA-001`; a client deadline or core
-`504` is `504`/`SRV-001`. Partner-key auth failures, network failures and all
-other upstream errors become `502`/`SRV-001`. Missing/invalid app JWT is
-`401`/`AUTH-001`; an unexpected internal error reaches the global `500` filter.
+`{ success: false, message, data: null, error: { code, fields: {} } }`.
+Local validation is `400`/`VAL-001`; missing/invalid app JWT is
+`401`/`AUTH-001`; an unexpected internal error reaches the global
+`500`/`SRV-001` filter. The local routes no longer produce Core partner-quota,
+network or timeout errors (`502`/`504`). Existing app-wide throttling is unchanged.
 
-Content is managed exclusively in core's new
-`basic-info-vedic`/`basic-info-western` VI/EN namespaces: 60 main meanings and
-108 segment meanings per mode/locale. This API does not read the old
-`knowledge`/`knowledge-western` prose at runtime. Deploy core before LifeLight;
-existing REST configuration is reused and no DB migration is needed.
-See [Basic info runtime flow](../../docs/architecture/partner-basic-info.md).
+LifeLight content lives in
+`backend/src/i18n/{en,vi}/basic-info-{vedic,western}.json`, copied unchanged
+from the four supplied `docs/basic-info-{mode}-{language}.json` datasets:
+60 main meanings and 108 segment meanings per mode/locale. Nest's existing
+i18n asset rule packages them into `dist/i18n`; runtime does not read `docs/`
+or the old `knowledge` namespaces. The source cache lasts until backend process
+restart, so deploy/restart LifeLight after updating these files. Core deployment,
+new environment configuration and DB migrations are not needed for these routes.
+See [Life Map basic-info runtime flow](../../docs/architecture/lifemap-chart-detail-flow.md#backend-local-basic-info-catalogs).
 
 ## 5. Keeping this in sync
 

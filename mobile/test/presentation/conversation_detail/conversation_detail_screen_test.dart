@@ -79,28 +79,67 @@ void main() {
     expect(repository.renderedReads, ['assistant-rendered']);
   });
 
-  testWidgets('detail under a root shell overlay waits until uncovered', (tester) async {
+  testWidgets('detail under a root shell overlay waits until uncovered', (
+    tester,
+  ) async {
     _setViewport(tester);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     final detail = _detail(messages: [_message('assistant-root-covered')]);
-    final repository = _Repository(detail)..pendingDetail = Completer<ConversationDetail>();
+    final repository = _Repository(detail)
+      ..pendingDetail = Completer<ConversationDetail>();
     final bloc = _bloc(repository);
     final list = ConversationListBloc(_ListRepository(), _Cache(), 'user-1');
     final auth = TestAuthBloc.withQuota(remaining: 1, limit: 1);
     final visibility = ConversationDetailVisibility();
     final root = GlobalKey<NavigatorState>();
-    final router = GoRouter(navigatorKey: root, initialLocation: '/detail', routes: [
-      ShellRoute(builder: (context, state, child) => ConversationRootRouteScope(
-        route: ModalRoute.of(context), isCurrent: ModalRoute.isCurrentOf(context) ?? true, child: child), routes: [
-          GoRoute(path: '/detail', builder: (_, _) => const ConversationDetailScreen()),
-        ]),
-      GoRoute(path: '/cover', builder: (_, _) => const Scaffold()),
-    ]);
-    addTearDown(() async { router.dispose(); await bloc.close(); await list.close(); await auth.close(); });
-    await tester.pumpWidget(ScreenUtilPlusInit(designSize: const Size(390, 844), builder: (_, _) =>
-      ConversationDetailVisibilityScope(visibility: visibility, child: MultiBlocProvider(providers: [
-        BlocProvider.value(value: bloc), BlocProvider<AuthBloc>.value(value: auth), BlocProvider.value(value: list),
-      ], child: MaterialApp.router(theme: AppTheme.vedic, locale: const Locale('en'), localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, routerConfig: router)))));
+    final router = GoRouter(
+      navigatorKey: root,
+      initialLocation: '/detail',
+      routes: [
+        ShellRoute(
+          builder: (context, state, child) => ConversationRootRouteScope(
+            route: ModalRoute.of(context),
+            isCurrent: ModalRoute.isCurrentOf(context) ?? true,
+            child: child,
+          ),
+          routes: [
+            GoRoute(
+              path: '/detail',
+              builder: (_, _) => const ConversationDetailScreen(),
+            ),
+          ],
+        ),
+        GoRoute(path: '/cover', builder: (_, _) => const Scaffold()),
+      ],
+    );
+    addTearDown(() async {
+      router.dispose();
+      await bloc.close();
+      await list.close();
+      await auth.close();
+    });
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (_, _) => ConversationDetailVisibilityScope(
+          visibility: visibility,
+          child: MultiBlocProvider(
+            providers: [
+              BlocProvider.value(value: bloc),
+              BlocProvider<AuthBloc>.value(value: auth),
+              BlocProvider.value(value: list),
+            ],
+            child: MaterialApp.router(
+              theme: AppTheme.vedic,
+              locale: const Locale('en'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              routerConfig: router,
+            ),
+          ),
+        ),
+      ),
+    );
     bloc.add(const ConversationDetailEvent.started('conversation-1'));
     await _settle(tester);
     expect(visibility.hasVisibleDetail, isTrue);
@@ -888,7 +927,10 @@ void main() {
         ),
       );
       await tester.pump();
-      await expectClampedChatTranscript(tester, ConversationDetailKey.scrollable);
+      await expectClampedChatTranscript(
+        tester,
+        ConversationDetailKey.scrollable,
+      );
     });
   }
 
@@ -954,28 +996,252 @@ void main() {
   });
 
   group('location permission prompt', () {
-    testWidgets('offers settings when access is denied forever', (
-      tester,
-    ) async {
-      _setViewport(tester);
-      final location = FakeLocationManager(
-        null,
-        LocationPermissionState.deniedForever,
+    for (final scenario in [
+      (const Size(320, 640), 1.5, const Locale('vi'), 0.0),
+      (const Size(390, 844), 1.0, const Locale('vi'), 0.0),
+      (const Size(844, 390), 1.0, const Locale('en'), 0.0),
+      (const Size(768, 1024), 1.0, const Locale('en'), 0.0),
+      (const Size(390, 844), 1.0, const Locale('en'), 300.0),
+    ]) {
+      testWidgets(
+        'location gate adapts to ${scenario.$1}, scale ${scenario.$2}, ${scenario.$3}, keyboard ${scenario.$4}',
+        (tester) async {
+          tester.view
+            ..physicalSize = scenario.$1
+            ..devicePixelRatio = 1
+            ..viewInsets = FakeViewPadding(bottom: scenario.$4);
+          addTearDown(tester.view.reset);
+          final location = FakeLocationManager(
+            null,
+            LocationPermissionState.deniedForever,
+          );
+          final repository = _Repository(_detail(messages: const []));
+          final bloc = _bloc(repository, location: location);
+          addTearDown(bloc.close);
+          bloc.add(
+            const ConversationDetailEvent.draftStarted(
+              quote: 'Selected description remains available',
+            ),
+          );
+          await tester.pumpWidget(
+            _harness(
+              bloc,
+              initialMessage: 'Prepared question',
+              isDraft: true,
+              locale: scenario.$3,
+              textScale: scenario.$2,
+            ),
+          );
+          await _settle(tester);
+          final description = find.byKey(
+            ConversationDetailKey.locationPermissionDescription,
+          );
+          expect(description, findsOneWidget);
+          final l10n = AppLocalizations.of(tester.element(description))!;
+          expect(
+            tester.widget<Text>(description).data,
+            l10n.conversationLocationSettingsDescription,
+          );
+          final gate = tester.getRect(
+            find.byKey(ConversationDetailKey.locationPermissionGate),
+          );
+          expect(gate.left, greaterThanOrEqualTo(0));
+          expect(gate.right, lessThanOrEqualTo(scenario.$1.width));
+          expect(repository.createdInputs, isEmpty);
+          final action = find.byKey(
+            ConversationDetailKey.locationPermissionAction,
+          );
+          expect(
+            tester.getSize(action).height,
+            greaterThanOrEqualTo(kMinInteractiveDimension),
+          );
+          await tester.ensureVisible(action);
+          await tester.pump();
+          expect(
+            tester.getRect(action).bottom,
+            lessThanOrEqualTo(
+              tester.getRect(find.byKey(ConversationComposeKey.inputBar)).top,
+            ),
+            reason:
+                'The location action must not be covered by the composer or keyboard',
+          );
+          expect(tester.takeException(), isNull);
+          if (_captureEvidence) {
+            final context = tester.element(description);
+            await tester.runAsync(
+              () => precacheImage(
+                const AssetImage(
+                  'assets/images/transit_orbit/background_moon.webp',
+                ),
+                context,
+              ),
+            );
+            await tester.pump();
+            await tester.runAsync(
+              () => _capture(
+                tester,
+                'location-settings--scale-${scenario.$2}--keyboard-${scenario.$4}',
+                locale: scenario.$3.languageCode,
+              ),
+            );
+          }
+        },
       );
-      final bloc = _bloc(
-        _Repository(_detail(messages: const [])),
-        location: location,
+    }
+    for (final permission in [
+      LocationPermissionState.denied,
+      LocationPermissionState.deniedForever,
+    ]) {
+      testWidgets(
+        'center action recovers $permission and sends prepared context once',
+        (tester) async {
+          _setViewport(tester);
+          final location = FakeLocationManager(null, permission);
+          final repository = _Repository(_detail(messages: const []));
+          final bloc = _bloc(repository, location: location);
+          addTearDown(bloc.close);
+          bloc.add(
+            const ConversationDetailEvent.draftStarted(
+              quote: 'Keep the selected description',
+            ),
+          );
+          await tester.pumpWidget(
+            _harness(
+              bloc,
+              initialMessage: 'Prepared question',
+              autoSubmitInitialMessage: true,
+              isDraft: true,
+            ),
+          );
+          await _settle(tester);
+          expect(repository.createdInputs, isEmpty);
+          final action = find.byKey(
+            ConversationDetailKey.locationPermissionAction,
+          );
+          expect(action, findsOneWidget);
+          expect(
+            find.byKey(ConversationDetailKey.locationPermissionDescription),
+            findsOneWidget,
+          );
+          expect(
+            tester
+                .widget<Text>(
+                  find.byKey(
+                    ConversationDetailKey.locationPermissionDescription,
+                  ),
+                )
+                .data,
+            contains('question'),
+          );
+          if (_captureEvidence) {
+            await tester.runAsync(
+              () => _capture(
+                tester,
+                'location-${permission.name}--prepared-question',
+              ),
+            );
+          }
+          if (permission == LocationPermissionState.deniedForever) {
+            await tester.tap(action);
+            await _settle(tester);
+            expect(location.openSettingsCalls, 1);
+            location.permission = LocationPermissionState.whileInUse;
+            tester.binding.handleAppLifecycleStateChanged(
+              AppLifecycleState.resumed,
+            );
+          } else {
+            location.permission = LocationPermissionState.whileInUse;
+            await tester.tap(action);
+          }
+          await _settle(tester);
+          expect(repository.createdInputs, hasLength(1));
+          expect(
+            repository.createdInputs.single.quote,
+            'Keep the selected description',
+          );
+          expect(
+            find.byKey(ConversationDetailKey.locationPermissionAction),
+            findsNothing,
+          );
+          if (_captureEvidence) {
+            await tester.runAsync(
+              () => _capture(tester, 'location-granted--submitted-once'),
+            );
+          }
+          expect(tester.takeException(), isNull);
+        },
       );
-      addTearDown(bloc.close);
+    }
+    testWidgets(
+      'prepared question waits for location consent without losing its description',
+      (tester) async {
+        _setViewport(tester);
+        final permission = Completer<LocationPermissionState>();
+        final location = FakeLocationManager()..pendingPermission = permission;
+        final repository = _Repository(_detail(messages: const []));
+        final bloc = _bloc(repository, location: location);
+        addTearDown(bloc.close);
+        bloc.add(
+          const ConversationDetailEvent.draftStarted(
+            quote: 'Selected planet description',
+          ),
+        );
+        await tester.pumpWidget(
+          _harness(
+            bloc,
+            initialMessage: 'How does this affect me?',
+            autoSubmitInitialMessage: true,
+            isDraft: true,
+          ),
+        );
+        await _settle(tester);
+        await tester.pump(const Duration(seconds: 1));
+        expect(repository.createdInputs, isEmpty);
+        expect(
+          tester
+              .widget<TextField>(
+                find.byKey(ConversationComposeKey.questionField),
+              )
+              .controller!
+              .text,
+          'How does this affect me?',
+        );
+        expect(bloc.state.draftQuote, 'Selected planet description');
+        permission.complete(LocationPermissionState.whileInUse);
+        await _settle(tester);
+        expect(repository.createdInputs, hasLength(1));
+        expect(
+          repository.createdInputs.single.quote,
+          'Selected planet description',
+        );
+        await _settle(tester);
+        expect(repository.createdInputs, hasLength(1));
+      },
+    );
 
-      await tester.pumpWidget(_harness(bloc));
-      await _settle(tester);
+    testWidgets(
+      'offers a centered settings action when access is denied forever',
+      (tester) async {
+        _setViewport(tester);
+        final location = FakeLocationManager(
+          null,
+          LocationPermissionState.deniedForever,
+        );
+        final bloc = _bloc(
+          _Repository(_detail(messages: const [])),
+          location: location,
+        );
+        addTearDown(bloc.close);
 
-      expect(
-        find.byKey(ConversationDetailKey.locationSettingsDialog),
-        findsOneWidget,
-      );
-    });
+        await tester.pumpWidget(_harness(bloc));
+        await _settle(tester);
+
+        expect(
+          find.byKey(ConversationDetailKey.locationPermissionGate),
+          findsOneWidget,
+        );
+      },
+    );
 
     testWidgets('stays hidden once access is granted', (tester) async {
       _setViewport(tester);
@@ -990,97 +1256,101 @@ void main() {
       await _settle(tester);
 
       expect(
-        find.byKey(ConversationDetailKey.locationSettingsDialog),
+        find.byKey(ConversationDetailKey.locationPermissionGate),
         findsNothing,
       );
     });
 
-    testWidgets('opening settings leaves the app and closes the dialog', (
-      tester,
-    ) async {
-      _setViewport(tester);
-      final location = FakeLocationManager(
-        null,
-        LocationPermissionState.deniedForever,
-      );
-      final bloc = _bloc(
-        _Repository(_detail(messages: const [])),
-        location: location,
-      );
-      addTearDown(bloc.close);
+    testWidgets(
+      'opening settings retains the permission gate until access is granted',
+      (tester) async {
+        _setViewport(tester);
+        final location = FakeLocationManager(
+          null,
+          LocationPermissionState.deniedForever,
+        );
+        final bloc = _bloc(
+          _Repository(_detail(messages: const [])),
+          location: location,
+        );
+        addTearDown(bloc.close);
 
-      await tester.pumpWidget(_harness(bloc));
-      await _settle(tester);
+        await tester.pumpWidget(_harness(bloc));
+        await _settle(tester);
 
-      await tester.tap(
-        find.byKey(ConversationDetailKey.locationSettingsConfirm),
-      );
-      await _settle(tester);
+        await tester.tap(
+          find.byKey(ConversationDetailKey.locationPermissionAction),
+        );
+        await _settle(tester);
 
-      expect(location.openSettingsCalls, 1);
-      expect(
-        find.byKey(ConversationDetailKey.locationSettingsDialog),
-        findsNothing,
-      );
-    });
+        expect(location.openSettingsCalls, 1);
+        expect(
+          find.byKey(ConversationDetailKey.locationPermissionGate),
+          findsOneWidget,
+        );
+      },
+    );
 
-    testWidgets('dismissing keeps the user in the conversation', (
-      tester,
-    ) async {
-      _setViewport(tester);
-      final location = FakeLocationManager(
-        null,
-        LocationPermissionState.deniedForever,
-      );
-      final bloc = _bloc(
-        _Repository(_detail(messages: const [])),
-        location: location,
-      );
-      addTearDown(bloc.close);
+    testWidgets(
+      'denied permission keeps the question unsent in the conversation',
+      (tester) async {
+        _setViewport(tester);
+        final location = FakeLocationManager(
+          null,
+          LocationPermissionState.deniedForever,
+        );
+        final bloc = _bloc(
+          _Repository(_detail(messages: const [])),
+          location: location,
+        );
+        addTearDown(bloc.close);
 
-      await tester.pumpWidget(_harness(bloc));
-      await _settle(tester);
+        await tester.pumpWidget(_harness(bloc));
+        await _settle(tester);
 
-      await tester.tap(
-        find.byKey(ConversationDetailKey.locationSettingsDismiss),
-      );
-      await _settle(tester);
+        expect(location.openSettingsCalls, 0);
+        expect(
+          find.byKey(ConversationDetailKey.locationPermissionGate),
+          findsOneWidget,
+        );
+        expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
+      },
+    );
 
-      expect(location.openSettingsCalls, 0);
-      expect(
-        find.byKey(ConversationDetailKey.locationSettingsDialog),
-        findsNothing,
-      );
-      expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
-    });
+    testWidgets(
+      'restores the conversation after permission is granted in settings',
+      (tester) async {
+        _setViewport(tester);
+        final location = FakeLocationManager(
+          null,
+          LocationPermissionState.deniedForever,
+        );
+        final bloc = _bloc(
+          _Repository(_detail(messages: const [])),
+          location: location,
+        );
+        addTearDown(bloc.close);
 
-    testWidgets('clears the prompt flag once the dialog closes', (
-      tester,
-    ) async {
-      _setViewport(tester);
-      final location = FakeLocationManager(
-        null,
-        LocationPermissionState.deniedForever,
-      );
-      final bloc = _bloc(
-        _Repository(_detail(messages: const [])),
-        location: location,
-      );
-      addTearDown(bloc.close);
-
-      await tester.pumpWidget(_harness(bloc));
-      await _settle(tester);
-      expect(bloc.state.showLocationSettingsPrompt, isTrue);
-
-      await tester.tap(
-        find.byKey(ConversationDetailKey.locationSettingsDismiss),
-      );
-      await _settle(tester);
-
-      // Without this the flag stays latched and the dialog never returns.
-      expect(bloc.state.showLocationSettingsPrompt, isFalse);
-      expect(tester.takeException(), isNull);
-    });
+        await tester.pumpWidget(_harness(bloc));
+        await _settle(tester);
+        expect(bloc.state.hasLocationPermission, isFalse);
+        await tester.tap(
+          find.byKey(ConversationDetailKey.locationPermissionAction),
+        );
+        await _settle(tester);
+        location.permission = LocationPermissionState.whileInUse;
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await _settle(tester);
+        expect(bloc.state.hasLocationPermission, isTrue);
+        expect(
+          find.byKey(ConversationDetailKey.locationPermissionGate),
+          findsNothing,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }
 
@@ -1101,6 +1371,8 @@ Widget _harness(
   ConversationDetailBloc bloc, {
   ConversationListBloc? listBloc,
   String? initialMessage,
+  bool autoSubmitInitialMessage = false,
+  bool isDraft = false,
   double textScale = 1,
   Locale locale = const Locale('en'),
 }) => ScreenUtilPlusInit(
@@ -1138,7 +1410,11 @@ Widget _harness(
       ],
       child: RepaintBoundary(
         key: _captureKey,
-        child: ConversationDetailScreen(initialMessage: initialMessage),
+        child: ConversationDetailScreen(
+          initialMessage: initialMessage,
+          autoSubmitInitialMessage: autoSubmitInitialMessage,
+          isDraft: isDraft,
+        ),
       ),
     ),
   ),

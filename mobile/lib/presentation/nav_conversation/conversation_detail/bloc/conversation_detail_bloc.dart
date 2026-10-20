@@ -67,9 +67,6 @@ class ConversationDetailBloc
     on<ConversationDetailLocationPermissionRequested>(
       _onLocationPermissionRequested,
     );
-    on<ConversationDetailLocationSettingsPromptDismissed>(
-      _onLocationSettingsPromptDismissed,
-    );
     on<ConversationDetailLocationSettingsOpened>(_onLocationSettingsOpened);
   }
 
@@ -112,9 +109,12 @@ class ConversationDetailBloc
   var _streamVersion = 0;
   var _reconnectAttempt = 0;
 
-  /// Guards the one permission prompt this route is allowed to trigger, so a
-  /// rebuild or a returning route never re-asks within the same session.
+  /// Rebuilds reuse the permission result; explicit retry or Settings return
+  /// may request a fresh decision.
   var _locationPermissionAsked = false;
+  Future<LocationPermissionState>? _permissionRequest;
+  var _checkingSendPermission = false;
+  var _returningFromLocationSettings = false;
   var _isBackground = false;
   final _terminalStreamAssistantId = <String>{};
 
@@ -420,9 +420,34 @@ class ConversationDetailBloc
     final conversationId = _conversationId;
     final message = event.message.trim();
 
-    if (message.isEmpty || !state.canSubmit || state.isRefreshing) return;
+    if (message.isEmpty ||
+        !state.canSubmit ||
+        state.isRefreshing ||
+        _checkingSendPermission ||
+        !_ownsSession) {
+      return;
+    }
     // A draft route has no Conversation yet: the first submit creates one.
     if (conversationId == null && !state.isDraft) return;
+
+    _checkingSendPermission = true;
+    final requestVersion = _requestVersion;
+    LocationPermissionState permission;
+    try {
+      permission = await _resolveLocationPermission(emit);
+    } finally {
+      _checkingSendPermission = false;
+    }
+    if (emit.isDone ||
+        !permission.isGranted ||
+        !_ownsSession ||
+        _isBackground ||
+        requestVersion != _requestVersion ||
+        conversationId != _conversationId ||
+        !state.canSubmit ||
+        state.isRefreshing) {
+      return;
+    }
 
     // Only the question that creates the conversation quotes a passage.
     final quote = conversationId == null ? state.draftQuote : null;
@@ -787,6 +812,15 @@ class ConversationDetailBloc
         return;
       case AppLifecycleState.resumed:
         _isBackground = false;
+        if (_returningFromLocationSettings ||
+            state.locationPermission?.isGranted == true) {
+          _returningFromLocationSettings = false;
+          add(
+            const ConversationDetailEvent.locationPermissionRequested(
+              retry: true,
+            ),
+          );
+        }
         if (_conversationId != null) {
           add(const ConversationDetailEvent.reconcileRequested());
         }
@@ -915,24 +949,44 @@ class ConversationDetailBloc
     ConversationDetailLocationPermissionRequested event,
     Emitter<ConversationDetailState> emit,
   ) async {
-    if (_locationPermissionAsked) return;
-    _locationPermissionAsked = true;
-
-    LocationPermissionState permission;
-    try {
-      permission = await _locationManager.ensureLocationPermission();
-    } on Object {
-      // A permission failure must never take down the transcript.
-      return;
+    if (event.retry && _permissionRequest == null) {
+      _locationPermissionAsked = false;
     }
-    if (emit.isDone || !permission.requiresSettingsRedirect) return;
-    emit(state.copyWith(showLocationSettingsPrompt: true));
+    await _resolveLocationPermission(emit);
   }
 
-  void _onLocationSettingsPromptDismissed(
-    ConversationDetailLocationSettingsPromptDismissed event,
+  Future<LocationPermissionState> _resolveLocationPermission(
     Emitter<ConversationDetailState> emit,
-  ) => emit(state.copyWith(showLocationSettingsPrompt: false));
+  ) async {
+    if (_permissionRequest == null && _locationPermissionAsked) {
+      return state.locationPermission ??
+          LocationPermissionState.unableToDetermine;
+    }
+    var request = _permissionRequest;
+    if (request == null) {
+      _locationPermissionAsked = true;
+      emit(state.copyWith(isRequestingLocation: true));
+      request = () async {
+        try {
+          return await _locationManager.ensureLocationPermission();
+        } on Object {
+          return LocationPermissionState.unableToDetermine;
+        }
+      }();
+      _permissionRequest = request;
+    }
+    final permission = await request;
+    if (identical(_permissionRequest, request)) _permissionRequest = null;
+    if (!emit.isDone && _ownsSession) {
+      emit(
+        state.copyWith(
+          locationPermission: permission,
+          isRequestingLocation: false,
+        ),
+      );
+    }
+    return permission;
+  }
 
   Future<void> _onLocationSettingsOpened(
     ConversationDetailLocationSettingsOpened event,
@@ -941,6 +995,7 @@ class ConversationDetailBloc
     // Leaving for settings must re-arm the check, so returning with access
     // granted is picked up instead of staying stale for the whole session.
     _locationPermissionAsked = false;
+    _returningFromLocationSettings = true;
     await _locationManager.openLocationSettings();
   }
 

@@ -264,6 +264,21 @@ void main() {
   );
 
   group('ensureLocationPermission', () {
+    test('rechecks permission after the user revokes it in Settings', () async {
+      final adapter = _FakeLocationAdapter();
+      final manager = LocationManager.forTesting(
+        adapter,
+        _MemorySecureStore(),
+        () => now,
+      );
+      addTearDown(manager.dispose);
+      expect((await manager.ensureLocationPermission()).isGranted, isTrue);
+      adapter.permission = LocationPermissionState.deniedForever;
+      expect(
+        await manager.ensureLocationPermission(),
+        LocationPermissionState.deniedForever,
+      );
+    });
     test('reports deniedForever without prompting again', () async {
       final adapter = _FakeLocationAdapter(
         permission: LocationPermissionState.deniedForever,

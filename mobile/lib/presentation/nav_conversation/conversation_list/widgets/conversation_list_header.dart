@@ -27,11 +27,20 @@ class ConversationListHeader extends StatelessWidget {
           child: InkWell(
             key: ConversationListKey.composeButton,
             onTap: onCompose,
-            child: Assets.images.askLetterCompose.image(
-              width: 30.w,
-              height: 39.h,
-              fit: BoxFit.contain,
-              excludeFromSemantics: true,
+            //* Compose Action Section: Use the Figma textured paper plane.
+            child: SizedBox(
+              width: 42.r,
+              child: OverflowBox(
+                minHeight: 42.r,
+                maxHeight: 42.r,
+                child: Assets.images.conversationComposePaperPlane.image(
+                  key: ConversationListKey.composeIcon,
+                  width: 42.r,
+                  height: 42.r,
+                  fit: BoxFit.contain,
+                  excludeFromSemantics: true,
+                ),
+              ),
             ),
           ),
         ),

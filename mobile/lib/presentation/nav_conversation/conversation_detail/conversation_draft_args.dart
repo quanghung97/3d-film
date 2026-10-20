@@ -23,10 +23,11 @@ final class ConversationDraftArgs {
 
   /// Optional prefilled question. It stays editable unless
   /// [submitImmediately] opts the source into sending it as soon as the draft
-  /// route and entitlement are ready.
+  /// route, entitlement and foreground-location permission are ready.
   final String? question;
 
-  /// Whether [question] should be submitted as soon as its draft is ready.
+  /// Whether [question] should be submitted once draft, entitlement and
+  /// foreground-location permission are ready.
   final bool submitImmediately;
 
   /// The mode a prepared notification question was written for. This draft

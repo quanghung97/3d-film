@@ -10,6 +10,9 @@ abstract final class ConversationListKey {
     'conversationList.composeButton',
   );
 
+  /// The paper-plane artwork inside the compose action.
+  static const composeIcon = ValueKey<String>('conversationList.composeIcon');
+
   /// The scrollable list used for refresh and cursor pagination.
   static const scrollable = ValueKey<String>('conversationList.scrollable');
 

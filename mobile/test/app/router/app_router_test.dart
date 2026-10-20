@@ -9,11 +9,22 @@ import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/core/analytics/i_analytics_service.dart';
+import 'package:lifelight/core/i18n/app_language_manager.dart';
+import 'package:lifelight/core/auth/i_social_auth_service.dart';
+import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
+import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
+import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
+import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
+import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
+import 'package:lifelight/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
+import 'package:lifelight/presentation/nav_calendar/cubit/calendar_month_cubit.dart';
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/analytics/event_tracking_manager.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/notification/entities/notification_permission_state.dart';
+import 'package:lifelight/domain/location/entities/location_permission_state.dart';
+import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
 import 'package:lifelight/domain/notification/i_notification_permission_manager.dart';
 import 'package:lifelight/core/iap/i_iap_service.dart';
 import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
@@ -72,6 +83,7 @@ import 'package:lifelight/presentation/nav_conversation/conversation_detail/conv
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
@@ -938,6 +950,82 @@ void lifeMapPriestQuestionRoutingTests() {
       });
     });
 
+    testWidgets(
+      'Priest closes detail stack and waits for location before sending context',
+      (tester) async {
+        await sl.reset();
+        _registerNotificationBadgeCubit();
+        _registerConversationListBloc();
+        final repository = _EmptyConversationRepository(acceptCreates: true);
+        final location = FakeLocationManager(
+          null,
+          LocationPermissionState.deniedForever,
+        );
+        _registerConversationDetailBloc(
+          repository: repository,
+          location: location,
+        );
+        sl.registerFactory<LifeMapBasicInfoCubit>(
+          () => LifeMapBasicInfoCubit(FakeLifeMapBasicInfoRepository()),
+        );
+        addTearDown(sl.reset);
+        final auth = _TestAuthBloc();
+        final router = buildAppRouter(auth);
+        addTearDown(auth.close);
+        addTearDown(router.dispose);
+        await tester.pumpWidget(_routerHarness(router, auth));
+        auth.setState(
+          const AuthState.authenticated(
+            _user,
+            paymentState: _readyConversationEntitlement,
+          ),
+        );
+        await tester.pumpAndSettle();
+        unawaited(
+          router.push(Routes.lifeMapPlanetDetail, extra: _vedicSunDetail),
+        );
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.byKey(ChartKey.planetAskPriest));
+        await tester.tap(find.byKey(ChartKey.planetAskPriest));
+        await tester.pumpAndSettle();
+        expect(repository.createdInputs, isEmpty);
+        expect(
+          find.byKey(ConversationDetailKey.locationPermissionAction),
+          findsOneWidget,
+        );
+        expect(find.byKey(ChartKey.planetDetail), findsNothing);
+        final draft = tester
+            .element(find.byKey(ConversationDetailKey.screen))
+            .read<ConversationDetailBloc>()
+            .state;
+        expect(draft.draftQuote, contains('Magha'));
+        await tester.tap(
+          find.byKey(ConversationDetailKey.locationPermissionAction),
+        );
+        await tester.pumpAndSettle();
+        expect(location.openSettingsCalls, 1);
+        location.permission = LocationPermissionState.whileInUse;
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await tester.pumpAndSettle();
+        expect(repository.createdInputs, hasLength(1));
+        expect(repository.createdInputs.single.quote, draft.draftQuote);
+        router.pop();
+        await tester.pumpAndSettle();
+        expect(router.state.uri.path, Routes.conversationList);
+        expect(find.byKey(ConversationListKey.screen), findsOneWidget);
+        expect(
+          tester.widget<PageView>(find.byKey(HomeKey.content)).controller!.page,
+          2,
+        );
+        expect(find.byKey(AppBottomNavKey.tab('ask')), findsOneWidget);
+        expect(router.canPop(), isFalse);
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+
     testWidgets('planet detail validates its snapshot and submits once', (
       tester,
     ) async {
@@ -1010,6 +1098,12 @@ void lifeMapPriestQuestionRoutingTests() {
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();
       expect(repository.createdInputs, hasLength(1));
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, Routes.conversationList);
+      expect(find.byKey(ChartKey.planetDetail), findsNothing);
+      expect(find.byKey(ConversationListKey.screen), findsOneWidget);
+      expect(router.canPop(), isFalse);
       await tester.pumpWidget(const SizedBox.shrink());
     });
 
@@ -1344,19 +1438,31 @@ Widget _routerHarness(
   GoRouter router,
   AuthBloc authBloc, {
   Locale locale = const Locale('en'),
-}) => BlocProvider<AuthBloc>.value(
-  value: authBloc,
-  child: ScreenUtilPlusInit(
-    designSize: const Size(390, 844),
-    builder: (context, _) => MaterialApp.router(
-      theme: AppTheme.western,
-      locale: locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      routerConfig: router,
+}) {
+  if (!sl.isRegistered<JournalGateBloc>()) {
+    sl.registerFactory<JournalGateBloc>(
+      () => JournalGateBloc(
+        sl<IJournalRepository>(),
+        _UnusedSocialAuthService(),
+        authBloc,
+        const NoopAnalyticsService(),
+      ),
+    );
+  }
+  return BlocProvider<AuthBloc>.value(
+    value: authBloc,
+    child: ScreenUtilPlusInit(
+      designSize: const Size(390, 844),
+      builder: (context, _) => MaterialApp.router(
+        theme: AppTheme.western,
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
     ),
-  ),
-);
+  );
+}
 
 Future<BuildContext> _buildContext(WidgetTester tester) async {
   late BuildContext buildContext;
@@ -1403,6 +1509,16 @@ Future<String?> _redirectFor(
 }
 
 void _registerNotificationBadgeCubit() {
+  sl.registerSingleton<AppLanguageManager>(testLanguageManager('en'));
+  final home = homeDependenciesFixture(
+    journalRepository: InertJournalRepository(),
+  );
+  sl.registerFactory<CalendarMuhurtaCubit>(home.createCalendarMuhurta);
+  sl.registerFactory<CalendarMonthCubit>(home.createCalendarMonth);
+  sl.registerFactory<LifeMapChartBloc>(home.createLifeMapChart);
+  sl.registerFactory<SynastryWorkflowBloc>(home.createSynastryWorkflow);
+  sl.registerFactory<AddressSearchBloc>(home.createAddressSearch);
+  sl.registerFactory<UserProfileBloc>(home.createUserProfile);
   // The Aha-moment route resolves the analytics seam to report Sheet 1 #6.
   sl.registerLazySingleton<IAnalyticsService>(NoopAnalyticsService.new);
   sl.registerLazySingleton<EventTrackingManager>(
@@ -1482,12 +1598,15 @@ void _registerConversationListBloc() {
   );
 }
 
-void _registerConversationDetailBloc({IConversationRepository? repository}) {
+void _registerConversationDetailBloc({
+  IConversationRepository? repository,
+  FakeLocationManager? location,
+}) {
   sl.registerFactoryParam<ConversationDetailBloc, String, void>(
     (ownerUserId, _) => ConversationDetailBloc(
       repository ?? _EmptyConversationRepository(),
       _EmptyConversationCache(),
-      FakeLocationManager(),
+      location ?? FakeLocationManager(),
       testLanguageManager(),
       _Ids(),
       EventTrackingManager(const NoopAnalyticsService()),
@@ -1692,6 +1811,15 @@ final class _InMemorySecureStore implements SecureStore {
 
   @override
   Future<void> write(String key, String value) async {}
+}
+
+final class _UnusedSocialAuthService implements ISocialAuthService {
+  @override
+  Future<SocialSignInResult> signIn(SocialAuthProvider provider) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> signOut() async {}
 }
 
 final class _UnusedAuthRepository implements IAuthRepository {

@@ -12,14 +12,15 @@ import 'package:lifelight/presentation/nav_conversation/conversation_compose/key
 class ConversationSuggestedQuestions extends StatefulWidget {
   const ConversationSuggestedQuestions({
     required this.onQuestionSelected,
-    this.scrollable = true,
+    this.scrollPhysics = const ClampingScrollPhysics(),
+    this.scrollableKey = ConversationComposeKey.suggestionsScrollable,
     super.key,
   });
 
   final ValueChanged<String>? onQuestionSelected;
 
-  /// False when the owning inbox already supplies its refresh scrollable.
-  final bool scrollable;
+  final ScrollPhysics scrollPhysics;
+  final Key scrollableKey;
 
   @override
   State<ConversationSuggestedQuestions> createState() =>
@@ -29,6 +30,13 @@ class ConversationSuggestedQuestions extends StatefulWidget {
 class _ConversationSuggestedQuestionsState
     extends State<ConversationSuggestedQuestions> {
   ConversationSuggestionTopic _topic = ConversationSuggestionTopic.general;
+  final _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,38 +50,40 @@ class _ConversationSuggestedQuestionsState
       child: ConstrainedBox(
         key: ConversationComposeKey.content,
         constraints: const BoxConstraints(maxWidth: 600),
-        child: _scrollContent(
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.xl,
-              AppSpacing.md,
-              AppSpacing.xl,
-              AppSpacing.xl,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Wrap(
-                  key: ConversationComposeKey.topics,
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.md,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    for (final topic in ConversationSuggestionTopic.values) ...[
-                      TextButton(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            //* Categories Section: Keep centered topic actions above the scroll area.
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                AppSpacing.md,
+                AppSpacing.xl,
+                AppSpacing.xl,
+              ),
+              child: Row(
+                key: ConversationComposeKey.topics,
+                children: [
+                  for (final topic in ConversationSuggestionTopic.values) ...[
+                    Expanded(
+                      child: TextButton(
                         key: ConversationComposeKey.topic(topic.name),
                         style: TextButton.styleFrom(
                           foregroundColor: white,
                           padding: EdgeInsets.zero,
-                          minimumSize: Size.square(48.r),
+                          minimumSize: Size(0, 48.r),
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
-                        onPressed: () => setState(() => _topic = topic),
+                        onPressed: () {
+                          setState(() => _topic = topic);
+                          _scrollController.jumpTo(0);
+                        },
                         child: Semantics(
                           selected: topic == _topic,
                           child: Text(
                             topic.label(l10n),
                             key: ConversationComposeKey.topicText(topic.name),
+                            textAlign: TextAlign.center,
                             style: body.text4Intrinsic.copyWith(
                               color: white,
                               decorationColor: white,
@@ -84,39 +94,55 @@ class _ConversationSuggestedQuestionsState
                           ),
                         ),
                       ),
-                      if (topic != ConversationSuggestionTopic.work)
-                        Assets.icons.conversationCategorySeparator.svg(
-                          width: 3.r,
-                          height: 3.r,
-                        ),
+                    ),
+                    if (topic != ConversationSuggestionTopic.work)
+                      Assets.icons.conversationCategorySeparator.svg(
+                        width: 3.r,
+                        height: 3.r,
+                      ),
+                  ],
+                ],
+              ),
+            ),
+            //* Questions Section: Scroll and refresh only the suggested questions.
+            Expanded(
+              child: _scrollContent(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final question in questions) ...[
+                      _SuggestedQuestion(
+                        id: question.$1,
+                        question: question.$2,
+                        onSelected: widget.onQuestionSelected,
+                      ),
+                      if (question != questions.last)
+                        SizedBox(height: AppSpacing.xs),
                     ],
                   ],
                 ),
-                SizedBox(height: AppSpacing.xl),
-                for (final question in questions) ...[
-                  _SuggestedQuestion(
-                    id: question.$1,
-                    question: question.$2,
-                    onSelected: widget.onQuestionSelected,
-                  ),
-                  if (question != questions.last)
-                    SizedBox(height: AppSpacing.xs),
-                ],
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _scrollContent(Widget child) => widget.scrollable
-      ? SingleChildScrollView(
-          key: ConversationComposeKey.suggestionsScrollable,
-          physics: const ClampingScrollPhysics(),
-          child: child,
-        )
-      : child;
+  Widget _scrollContent(Widget child) {
+    return SingleChildScrollView(
+      key: widget.scrollableKey,
+      controller: _scrollController,
+      physics: widget.scrollPhysics,
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        0,
+        AppSpacing.xl,
+        AppSpacing.xl,
+      ),
+      child: child,
+    );
+  }
 }
 
 class _SuggestedQuestion extends StatelessWidget {

@@ -247,12 +247,67 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('focused and neighbouring Markdown previews remain readable', (
+  testWidgets('lower preview fades every Markdown run and restores focus', (
     tester,
   ) async {
+    final fadedMars = mars.copyWith(
+      description:
+          'From **6 to 8 October**, you might have seen *more clearly* '
+          'how to agree on what each person needs and contributes.',
+    );
+    await _pump(
+      tester,
+      sections: [sun, moon, fadedMars, venus],
+      initialIndex: 1,
+    );
+    final key = HomeKey.transitOrbitSectionDescription(fadedMars.id);
+    final background = tester.element(find.byKey(key)).appColors.bg.scaffold;
+    final renderer = tester.widget<LifelightMarkdown>(find.byKey(key));
+    final preview = markdownTextSamples(tester, key, background: background);
+    expect(
+      preview.map((sample) => sample.text).join(),
+      contains('6 to 8 October'),
+    );
+    expect(
+      preview.map((sample) => sample.text).join(),
+      contains('more clearly'),
+    );
+    await _captureTimingTags(tester, 'lower-preview-markdown-opacity');
+    for (final sample in preview) {
+      final expected = Color.alphaBlend(
+        (sample.style.color ?? renderer.style!.color!).withValues(
+          alpha: (sample.style.color ?? renderer.style!.color!).a * 0.3,
+        ),
+        background,
+      );
+      expect(
+        sample.foreground.toARGB32(),
+        expected.toARGB32(),
+        reason: 'Fade Markdown run ${sample.text}',
+      );
+    }
+    await tester.drag(find.byKey(HomeKey.transitOrbit), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    final focused = markdownTextSamples(tester, key, background: background);
+    final focusedRenderer = tester.widget<LifelightMarkdown>(find.byKey(key));
+    for (final sample in focused) {
+      expect(
+        sample.foreground,
+        Color.alphaBlend(
+          sample.style.color ?? focusedRenderer.style!.color!,
+          background,
+        ),
+        reason: 'Restore full Markdown opacity when focused',
+      );
+    }
+    await _captureTimingTags(tester, 'focused-markdown-restored-opacity');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('focused Markdown previews remain readable', (tester) async {
     await _pump(tester, sections: sections, initialIndex: 1);
 
-    for (final section in [moon, mars]) {
+    for (final section in [moon]) {
       final root = tester.element(
         find.byKey(HomeKey.transitOrbitSectionDescription(section.id)),
       );
@@ -305,7 +360,7 @@ void main() {
         tester,
         _captureBoundary,
         screen: 'home-transit-orbit',
-        state: 'readable-focused-and-neighbour-markdown',
+        state: 'readable-focused-markdown',
         locale: 'en',
         theme: 'western',
       ),

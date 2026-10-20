@@ -272,6 +272,13 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
                 user: authBloc.state.user,
               ),
             ),
+            routes: [
+              GoRoute(
+                path: ':conversationId',
+                name: Routes.conversationDetail,
+                builder: _conversationDetailRoute,
+              ),
+            ],
           ),
           GoRoute(
             path: Routes.journalTab,
@@ -283,63 +290,6 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
               initialCalendarTab: CalendarTab.journal,
               user: authBloc.state.user,
             ),
-          ),
-          GoRoute(
-            path: Routes.conversationDetail,
-            name: Routes.conversationDetail,
-            builder: (context, state) {
-              final conversationId = state.pathParameters['conversationId'];
-              if (conversationId == null || conversationId.trim().isEmpty) {
-                return _PlaceholderScreen(
-                  AppLocalizations.of(
-                    context,
-                  )!.routeNotFound(state.uri.toString()),
-                );
-              }
-              final acceptedSeed = state.extra is ConversationAcceptedSeed
-                  ? state.extra! as ConversationAcceptedSeed
-                  : null;
-              // The draft id has no server-side Conversation to load: it
-              // creates one on the first send, with optional prefilled text.
-              final startEvent = conversationId == Routes.draftConversationId
-                  ? switch (state.extra) {
-                      ConversationDraftArgs(
-                        :final transit,
-                        :final quote,
-                        :final mode,
-                      ) =>
-                        ConversationDetailEvent.draftStarted(
-                          transit: transit,
-                          quote: quote,
-                          mode: mode,
-                        ),
-                      _ => const ConversationDetailEvent.draftStarted(),
-                    }
-                  : ConversationDetailEvent.started(
-                      conversationId,
-                      acceptedSeed: acceptedSeed,
-                    );
-              return BlocProvider<ConversationDetailBloc>(
-                create: (_) => sl<ConversationDetailBloc>(
-                  param1: authBloc.state.user?.id ?? '',
-                  param2: authBloc,
-                )..add(startEvent),
-                // Draft routes can prefill a suggested question; selected
-                // life-cycle questions opt into automatic submission.
-                child: ConversationDetailScreen(
-                  initialMessage: switch (state.extra) {
-                    ConversationDraftArgs(:final question) => question,
-                    _ => null,
-                  },
-                  isDraft: conversationId == Routes.draftConversationId,
-                  autoSubmitInitialMessage: switch (state.extra) {
-                    ConversationDraftArgs(:final submitImmediately) =>
-                      submitImmediately,
-                    _ => false,
-                  },
-                ),
-              );
-            },
           ),
           GoRoute(
             path: Routes.journalCompose,
@@ -692,6 +642,50 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
     ],
     errorBuilder: (context, state) => _PlaceholderScreen(
       AppLocalizations.of(context)!.routeNotFound(state.uri.toString()),
+    ),
+  );
+}
+
+Widget _conversationDetailRoute(BuildContext context, GoRouterState state) {
+  final authBloc = context.read<AuthBloc>();
+  final conversationId = state.pathParameters['conversationId'];
+  if (conversationId == null || conversationId.trim().isEmpty) {
+    return _PlaceholderScreen(
+      AppLocalizations.of(context)!.routeNotFound(state.uri.toString()),
+    );
+  }
+  final acceptedSeed = state.extra is ConversationAcceptedSeed
+      ? state.extra! as ConversationAcceptedSeed
+      : null;
+  final startEvent = conversationId == Routes.draftConversationId
+      ? switch (state.extra) {
+          ConversationDraftArgs(:final transit, :final quote, :final mode) =>
+            ConversationDetailEvent.draftStarted(
+              transit: transit,
+              quote: quote,
+              mode: mode,
+            ),
+          _ => const ConversationDetailEvent.draftStarted(),
+        }
+      : ConversationDetailEvent.started(
+          conversationId,
+          acceptedSeed: acceptedSeed,
+        );
+  return BlocProvider<ConversationDetailBloc>(
+    create: (_) => sl<ConversationDetailBloc>(
+      param1: authBloc.state.user?.id ?? '',
+      param2: authBloc,
+    )..add(startEvent),
+    child: ConversationDetailScreen(
+      initialMessage: switch (state.extra) {
+        ConversationDraftArgs(:final question) => question,
+        _ => null,
+      },
+      isDraft: conversationId == Routes.draftConversationId,
+      autoSubmitInitialMessage: switch (state.extra) {
+        ConversationDraftArgs(:final submitImmediately) => submitImmediately,
+        _ => false,
+      },
     ),
   );
 }

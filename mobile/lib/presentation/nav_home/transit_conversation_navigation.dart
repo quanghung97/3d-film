@@ -19,10 +19,11 @@ void openTransitConversationDraft(
   AstrologyMode? mode,
 }) {
   final suggestion = question ?? event.chatQuestions.firstOrNull;
-  context.push<void>(
+  context.go(
     Routes.conversationDraft,
     extra: ConversationDraftArgs(
       mode: mode,
+      submitImmediately: quote == null && suggestion != null,
       transit: ConversationTransit(
         eventId: event.id,
         title: event.headline(

@@ -9,7 +9,10 @@ import 'package:lifelight/presentation/nav_chart/widgets/life_map/life_map_house
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
 
 extension LifeMapHousePriestQuestionX on LifeMapHouseDetail {
-  ConversationDraftArgs priestQuestion(AppLocalizations l10n) {
+  ConversationDraftArgs priestQuestion(
+    AppLocalizations l10n, {
+    String? description,
+  }) {
     final house = number == null
         ? title(l10n)
         : l10n.lifeMapHouseNumber(number!);
@@ -37,7 +40,7 @@ extension LifeMapHousePriestQuestionX on LifeMapHouseDetail {
           'empty' => l10n.houseDetailPlanetsEmpty,
           'unavailable' => l10n.houseDetailPlanetsUnavailable,
           _ => names!,
-        }}',
+        }}${description?.trim().isNotEmpty == true ? '\n\n${description!.trim()}' : ''}',
       ),
       mode: mode,
       submitImmediately: true,
@@ -46,7 +49,10 @@ extension LifeMapHousePriestQuestionX on LifeMapHouseDetail {
 }
 
 extension LifeMapPlanetPriestQuestionX on LifeMapPlanetDetail {
-  ConversationDraftArgs priestQuestion(AppLocalizations l10n) {
+  ConversationDraftArgs priestQuestion(
+    AppLocalizations l10n, {
+    String? description,
+  }) {
     final unavailable = l10n.lifeMapChartValueUnavailable;
     String text(String? value) =>
         value == null || value.trim().isEmpty ? unavailable : value.trim();
@@ -96,7 +102,8 @@ extension LifeMapPlanetPriestQuestionX on LifeMapPlanetDetail {
         ),
       ),
       quote: CreateConversationInput.quoteFromSelection(
-        '$name · $sign · $houseLabel\n$mansion · $quarter',
+        '$name · $sign · $houseLabel\n$mansion · $quarter'
+        '${description?.trim().isNotEmpty == true ? '\n\n${description!.trim()}' : ''}',
       ),
       mode: mode,
       submitImmediately: true,

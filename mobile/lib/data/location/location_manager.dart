@@ -148,9 +148,6 @@ final class LocationManager
   }
 
   Future<LocationPermissionState> _ensurePermission() async {
-    final cached = _permission;
-    if (cached != null && cached.isGranted) return cached;
-
     LocationPermissionState permission;
     try {
       permission = await _adapter.checkPermission();

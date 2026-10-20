@@ -231,9 +231,9 @@ void main() {
       expect(draft!.quote, contains('Nhà 8'));
       expect(draft!.quote, contains('Ma Kết'));
       expect(draft!.quote, contains('Nút Bắc'));
-      router.pop();
-      await tester.pumpAndSettle();
-      expect(find.byKey(ChartKey.houseDetail), findsOneWidget);
+      expect(router.canPop(), isFalse);
+      expect(find.byKey(ChartKey.houseDetail), findsNothing);
+      expect(draft!.quote, contains('API house description 8 (vi).'));
       semantics.dispose();
     },
   );

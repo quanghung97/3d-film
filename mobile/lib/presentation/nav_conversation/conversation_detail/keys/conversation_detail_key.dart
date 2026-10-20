@@ -113,18 +113,18 @@ abstract final class ConversationDetailKey {
   static ValueKey<String> incompleteFooter(String messageId) =>
       ValueKey<String>('conversationDetail.incompleteFooter.$messageId');
 
-  /// Dialog shown when location was permanently denied.
-  static const locationSettingsDialog = ValueKey<String>(
-    'conversationDetail.locationSettingsDialog',
+  /// Centered foreground-location authorization gate.
+  static const locationPermissionGate = ValueKey<String>(
+    'conversationDetail.locationPermissionGate',
   );
 
-  /// Action opening the app's system settings page.
-  static const locationSettingsConfirm = ValueKey<String>(
-    'conversationDetail.locationSettingsConfirm',
+  /// Explanation shown while sending is blocked by location permission.
+  static const locationPermissionDescription = ValueKey<String>(
+    'conversationDetail.locationPermissionDescription',
   );
 
-  /// Action closing the dialog without leaving the app.
-  static const locationSettingsDismiss = ValueKey<String>(
-    'conversationDetail.locationSettingsDismiss',
+  /// Action requesting access again or opening app settings.
+  static const locationPermissionAction = ValueKey<String>(
+    'conversationDetail.locationPermissionAction',
   );
 }

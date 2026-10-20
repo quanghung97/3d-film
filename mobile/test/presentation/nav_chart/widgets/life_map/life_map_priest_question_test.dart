@@ -38,6 +38,26 @@ void main() {
     },
   );
 
+  test('house and planet questions retain their supplied descriptions', () {
+    const house = LifeMapHouseDetail(mode: AstrologyMode.western, number: 1);
+    const planet = LifeMapPlanetDetail(
+      mode: AstrologyMode.vedic,
+      planet: VedicPartnerChartPlanet(planet: AstrologyPlanet.sun),
+    );
+    expect(
+      house
+          .priestQuestion(l10n, description: 'House and sign descriptions')
+          .quote,
+      contains('House and sign descriptions'),
+    );
+    expect(
+      planet
+          .priestQuestion(l10n, description: 'The selected planet description')
+          .quote,
+      contains('The selected planet description'),
+    );
+  });
+
   test('missing sign and house are not inferred from a planet placement', () {
     const detail = LifeMapHouseDetail(
       mode: AstrologyMode.vedic,

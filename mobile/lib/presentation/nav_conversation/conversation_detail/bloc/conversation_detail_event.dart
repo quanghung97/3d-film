@@ -72,12 +72,9 @@ sealed class ConversationDetailEvent {
   ) = ConversationDetailAppLifecycleChanged;
 
   /// Resolves foreground location permission once per mounted route.
-  const factory ConversationDetailEvent.locationPermissionRequested() =
-      ConversationDetailLocationPermissionRequested;
-
-  /// Clears the settings prompt after the route has shown it.
-  const factory ConversationDetailEvent.locationSettingsPromptDismissed() =
-      ConversationDetailLocationSettingsPromptDismissed;
+  const factory ConversationDetailEvent.locationPermissionRequested({
+    bool retry,
+  }) = ConversationDetailLocationPermissionRequested;
 
   /// Sends the user to the app's system settings page.
   const factory ConversationDetailEvent.locationSettingsOpened() =
@@ -208,14 +205,10 @@ final class ConversationDetailAppLifecycleChanged
 final class ConversationDetailLocationPermissionRequested
     extends ConversationDetailEvent {
   /// Creates a location permission event.
-  const ConversationDetailLocationPermissionRequested();
-}
+  const ConversationDetailLocationPermissionRequested({this.retry = false});
 
-/// Clears the settings prompt after the route has shown it.
-final class ConversationDetailLocationSettingsPromptDismissed
-    extends ConversationDetailEvent {
-  /// Creates a prompt dismissal event.
-  const ConversationDetailLocationSettingsPromptDismissed();
+  /// Allows an explicit retry after denial or a return from Settings.
+  final bool retry;
 }
 
 /// Sends the user to the app's system settings page.

@@ -31,17 +31,19 @@ class ChartLifeCyclePriestCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final meaning = period.meaningText(Localizations.localeOf(context));
     return AppAskPriestButton(
       label: l10n.chartCycleAskPriest,
       actionKey: ChartKey.cycleAskPriest,
       artKey: ChartKey.cyclePriestArt,
       titleKey: ChartKey.cyclePriestTitle,
-      onPressed: () => context.push<void>(
+      onPressed: () => context.go(
         Routes.conversationDraft,
         extra: ConversationDraftArgs(
           quote: CreateConversationInput.quoteFromSelection(
             '${period.title(l10n, mode: mode, tier: tier)}\n'
-            '${period.dateRange(Localizations.localeOf(context))}',
+            '${period.dateRange(Localizations.localeOf(context))}'
+            '${meaning == null ? '' : '\n\n$meaning'}',
           ),
           question: period.askPriestQuestion(
             l10n,

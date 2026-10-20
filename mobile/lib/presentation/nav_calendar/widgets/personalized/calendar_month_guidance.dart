@@ -23,6 +23,10 @@ class CalendarMonthGuidance extends StatelessWidget {
     final body = context.textTheme.body;
     final color = context.appColors.text.base.whiteSecondary;
     return BlocBuilder<CalendarMonthCubit, CalendarMonthState>(
+      buildWhen: (previous, current) =>
+          previous.month != current.month ||
+          previous.status != current.status ||
+          previous.days != current.days,
       builder: (context, state) {
         if (state.month != month) return const SizedBox.shrink();
         if (state.status == CalendarMonthStatus.loading) {

@@ -92,6 +92,9 @@ class _LifeMapHouseDetailScreenState extends State<LifeMapHouseDetailScreen> {
                 const SizedBox(height: 24),
                 //* House prose Section: API house and sign descriptions.
                 BlocBuilder<LifeMapBasicInfoCubit, LifeMapBasicInfoState>(
+                  buildWhen: (previous, current) =>
+                      previous.houses != current.houses ||
+                      previous.signs != current.signs,
                   builder: (context, state) => Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -131,9 +134,28 @@ class _LifeMapHouseDetailScreenState extends State<LifeMapHouseDetailScreen> {
                 //* Priest consultation Section: Send the selected house question.
                 LifeMapHousePriestCard(
                   house: detail.title(l10n),
-                  onTap: () => context.push<void>(
+                  onTap: () => context.go(
                     Routes.conversationDraft,
-                    extra: detail.priestQuestion(l10n),
+                    extra: detail.priestQuestion(
+                      l10n,
+                      description:
+                          [
+                                context
+                                    .read<LifeMapBasicInfoCubit>()
+                                    .state
+                                    .houses
+                                    .item(detail.house)
+                                    ?.meaning,
+                                context
+                                    .read<LifeMapBasicInfoCubit>()
+                                    .state
+                                    .signs
+                                    .item(detail.sign ?? ZodiacSign.unknown)
+                                    ?.meaning,
+                              ].nonNulls
+                              .where((text) => text.trim().isNotEmpty)
+                              .join('\n\n'),
+                    ),
                   ),
                 ),
               ],

@@ -334,6 +334,71 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('lower orbit Markdown is dim until its item becomes focused', (
+    tester,
+  ) async {
+    final sections = UpcomingTransitFixtures.transits.take(3).toList();
+    final previewSection = sections[2].copyWith(
+      description:
+          'From **6 to 8 October**, you might have seen *more clearly* '
+          'how to agree on what each person needs and contributes.',
+      timing: UpcomingTransitTiming.future,
+    );
+    await tester.pumpWidget(
+      _harness(
+        transitRepository: FakeTransitRepository()
+          ..upcoming = [
+            sections[0].copyWith(timing: UpcomingTransitTiming.justHappened),
+            sections[1].copyWith(timing: UpcomingTransitTiming.ongoing),
+            previewSection,
+          ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    final key = HomeKey.transitOrbitSectionDescription(previewSection.id);
+    final background = tester.element(find.byKey(key)).appColors.bg.scaffold;
+    final preview = markdownTextSamples(tester, key, background: background);
+    expect(preview, isNotEmpty);
+    for (final sample in preview) {
+      expect(
+        sample.foreground.toARGB32(),
+        Color.alphaBlend(
+          sample.style.color!.withValues(alpha: sample.style.color!.a * 0.3),
+          background,
+        ).toARGB32(),
+      );
+    }
+    await tester.drag(find.byKey(HomeKey.transitOrbit), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    final focused = markdownTextSamples(tester, key, background: background);
+    expect(focused, isNotEmpty);
+    for (final sample in focused) {
+      expect(
+        sample.foreground,
+        Color.alphaBlend(sample.style.color!, background),
+      );
+    }
+    await tester.tap(
+      find.byKey(HomeKey.transitOrbitViewDetail(previewSection.id)),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<LifelightMarkdown>(
+            find.byKey(HomeKey.transitOrbitDetailDescription),
+          )
+          .data,
+      previewSection.description,
+    );
+    await tester.tap(find.byKey(HomeKey.transitOrbitDetailBack));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(HomeKey.transitOrbitViewDetail(previewSection.id)),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('turns the transit orbit through every section and back', (
     tester,
   ) async {

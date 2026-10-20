@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/domain/location/entities/location_coordinate.dart';
 import 'package:lifelight/domain/location/entities/location_permission_state.dart';
@@ -41,6 +43,9 @@ final class FakeLocationManager implements ILocationManager {
   /// Owners the bloc scoped its lookup to.
   final ownerUserIds = <String?>[];
 
+  /// Holds the native permission result until a test answers it.
+  Completer<LocationPermissionState>? pendingPermission;
+
   /// How many times the route asked for permission.
   int ensurePermissionCalls = 0;
 
@@ -60,7 +65,7 @@ final class FakeLocationManager implements ILocationManager {
   Future<LocationPermissionState> ensureLocationPermission() async {
     ensurePermissionCalls++;
     if (permissionError case final failure?) throw failure;
-    return permission;
+    return pendingPermission?.future ?? permission;
   }
 
   @override

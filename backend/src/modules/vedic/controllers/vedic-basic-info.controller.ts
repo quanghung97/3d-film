@@ -10,7 +10,6 @@ import {
 import type { ApiResponseSchemaHost } from '@nestjs/swagger';
 import { I18nLang } from 'nestjs-i18n';
 import { CurrentUser } from '@common/decorators';
-import { AppException } from '@common/exceptions';
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import {
   BasicMansionsQueryDto,
@@ -18,10 +17,7 @@ import {
   BasicTwelveQueryDto,
 } from '../dto';
 import type { BasicInfoLanguage } from '../interfaces';
-import {
-  VedicRestClient,
-  VedicRestError,
-} from '../services/vedic-rest-client.service';
+import { VedicBasicInfoService } from '../services/vedic-basic-info.service';
 
 const errorSchema: ApiResponseSchemaHost['schema'] = {
   type: 'object',
@@ -118,27 +114,17 @@ function responseSchema(
   schema: errorSchema,
 })
 @ApiResponse({
-  status: 429,
-  description: 'QUOTA-001 — partner rate limit exceeded',
-  schema: errorSchema,
-})
-@ApiResponse({
-  status: 502,
-  description: 'SRV-001 — core-vedic request failed',
-  schema: errorSchema,
-})
-@ApiResponse({
-  status: 504,
-  description: 'SRV-001 — core-vedic request timed out',
+  status: 500,
+  description: 'SRV-001 — internal catalog error',
   schema: errorSchema,
 })
 @Controller('vedic/basic-info')
 @UseGuards(JwtAuthGuard)
 export class VedicBasicInfoController {
-  constructor(private readonly vedic: VedicRestClient) {}
+  constructor(private readonly basicInfo: VedicBasicInfoService) {}
 
   @Get('houses')
-  @ApiOperation({ summary: 'Read basic house meanings from core-vedic' })
+  @ApiOperation({ summary: 'Read localized house meanings from backend cache' })
   @ApiQuery({
     name: 'ids',
     required: false,
@@ -155,13 +141,15 @@ export class VedicBasicInfoController {
     @I18nLang() language: string,
     @CurrentUser() user: { language?: unknown } | undefined,
   ) {
-    return this.forward(
-      this.vedic.getBasicHouses(query, this.language(user, language)),
+    return this.basicInfo.getCatalog(
+      'houses',
+      query,
+      this.language(user, language),
     );
   }
 
   @Get('signs')
-  @ApiOperation({ summary: 'Read basic zodiac sign meanings from core-vedic' })
+  @ApiOperation({ summary: 'Read localized sign meanings from backend cache' })
   @ApiQuery({
     name: 'ids',
     required: false,
@@ -178,14 +166,16 @@ export class VedicBasicInfoController {
     @I18nLang() language: string,
     @CurrentUser() user: { language?: unknown } | undefined,
   ) {
-    return this.forward(
-      this.vedic.getBasicSigns(query, this.language(user, language)),
+    return this.basicInfo.getCatalog(
+      'signs',
+      query,
+      this.language(user, language),
     );
   }
 
   @Get('planets')
   @ApiOperation({
-    summary: 'Read basic meanings for nine planets from core-vedic',
+    summary: 'Read localized meanings for nine planets from backend cache',
   })
   @ApiQuery({
     name: 'ids',
@@ -216,15 +206,17 @@ export class VedicBasicInfoController {
     @I18nLang() language: string,
     @CurrentUser() user: { language?: unknown } | undefined,
   ) {
-    return this.forward(
-      this.vedic.getBasicPlanets(query, this.language(user, language)),
+    return this.basicInfo.getCatalog(
+      'planets',
+      query,
+      this.language(user, language),
     );
   }
 
   @Get('mansions')
   @ApiOperation({
     summary:
-      'Read nakshatra/lunar mansion meanings with all four segments from core-vedic',
+      'Read localized mansion meanings with all four segments from backend cache',
   })
   @ApiQuery({
     name: 'ids',
@@ -242,8 +234,10 @@ export class VedicBasicInfoController {
     @I18nLang() language: string,
     @CurrentUser() user: { language?: unknown } | undefined,
   ) {
-    return this.forward(
-      this.vedic.getBasicMansions(query, this.language(user, language)),
+    return this.basicInfo.getCatalog(
+      'mansions',
+      query,
+      this.language(user, language),
     );
   }
 
@@ -254,16 +248,5 @@ export class VedicBasicInfoController {
     if (user?.language === 'vi' || user?.language === 'en')
       return user.language;
     return resolved.toLowerCase().split('-')[0] === 'vi' ? 'vi' : 'en';
-  }
-
-  private async forward<T>(request: Promise<T>): Promise<T> {
-    try {
-      return await request;
-    } catch (error) {
-      if (!(error instanceof VedicRestError)) throw error;
-      if (error.status === 400) throw new AppException('VAL-001', 400);
-      if (error.status === 429) throw new AppException('QUOTA-001', 429);
-      throw new AppException('SRV-001', error.status === 504 ? 504 : 502);
-    }
   }
 }

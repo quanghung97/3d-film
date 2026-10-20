@@ -3,6 +3,18 @@ import type { BASIC_INFO_PLANET_IDS } from '../constants';
 export type BasicInfoMode = 'vedic' | 'western';
 export type BasicInfoLanguage = 'en' | 'vi';
 export type BasicInfoPlanetId = (typeof BASIC_INFO_PLANET_IDS)[number];
+export type BasicInfoGroup = 'houses' | 'signs' | 'planets' | 'mansions';
+
+export interface BasicInfoSourceItem {
+  name: string;
+  meaning: string;
+  segments?: Record<string, string>;
+}
+
+export type BasicInfoSource = Record<
+  BasicInfoGroup,
+  Record<string, BasicInfoSourceItem>
+>;
 
 export interface BasicInfoQuery<TId extends number | string> {
   mode: BasicInfoMode;

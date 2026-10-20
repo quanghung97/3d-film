@@ -4933,6 +4933,30 @@ abstract class AppLocalizations {
   /// **'You have been successfully logged out.'**
   String get logoutSuccess;
 
+  /// No description provided for @conversationLocationPermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location to ask the Priest'**
+  String get conversationLocationPermissionTitle;
+
+  /// No description provided for @conversationLocationPermissionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location helps the Priest give guidance for where you are. Your question and its description are saved here and will not be sent until you allow location access.'**
+  String get conversationLocationPermissionDescription;
+
+  /// No description provided for @conversationLocationPermissionAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location'**
+  String get conversationLocationPermissionAction;
+
+  /// No description provided for @conversationLocationSettingsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Location access is turned off for Lifelight. Enable it in Settings, then return to continue. Your question and its description will stay here until access is granted.'**
+  String get conversationLocationSettingsDescription;
+
   /// No description provided for @locationPermissionSettingsTitle.
   ///
   /// In en, this message translates to:

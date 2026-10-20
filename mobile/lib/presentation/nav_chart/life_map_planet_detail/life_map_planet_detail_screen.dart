@@ -89,6 +89,8 @@ class _LifeMapPlanetDetailScreenState extends State<LifeMapPlanetDetailScreen> {
                   titleKey: ChartKey.planetAbout,
                   child:
                       BlocBuilder<LifeMapBasicInfoCubit, LifeMapBasicInfoState>(
+                        buildWhen: (previous, current) =>
+                            previous.planets != current.planets,
                         builder: (context, state) =>
                             LifeMapBasicInfoDescription(
                               kind: LifeMapBasicInfoKind.planets,
@@ -121,9 +123,17 @@ class _LifeMapPlanetDetailScreenState extends State<LifeMapPlanetDetailScreen> {
                 //* Priest consultation Section: Send the selected planet question.
                 LifeMapPlanetPriestCard(
                   planet: name,
-                  onTap: () => context.push<void>(
+                  onTap: () => context.go(
                     Routes.conversationDraft,
-                    extra: detail.priestQuestion(l10n),
+                    extra: detail.priestQuestion(
+                      l10n,
+                      description: context
+                          .read<LifeMapBasicInfoCubit>()
+                          .state
+                          .planets
+                          .item(planet)
+                          ?.meaning,
+                    ),
                   ),
                 ),
               ],

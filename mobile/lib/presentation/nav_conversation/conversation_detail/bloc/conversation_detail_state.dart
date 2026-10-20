@@ -80,12 +80,18 @@ abstract class ConversationDetailState with _$ConversationDetailState {
     /// The passage waiting in the draft's composer to be quoted.
     String? draftQuote,
 
-    /// Whether location access was permanently denied, so the route must point
-    /// the user at system settings instead of the suppressed OS prompt.
-    @Default(false) bool showLocationSettingsPrompt,
+    /// Latest foreground location authorization; null until checked.
+    LocationPermissionState? locationPermission,
+
+    /// Whether the native permission request is still awaiting a decision.
+    @Default(false) bool isRequestingLocation,
   }) = _ConversationDetailState;
 
   const ConversationDetailState._();
+
+  /// Whether foreground location access permits a user-authored message.
+  bool get hasLocationPermission =>
+      locationPermission?.isGranted == true && !isRequestingLocation;
 
   /// Whether the composer must wait for an active generation to finish.
   bool get hasActiveGeneration =>

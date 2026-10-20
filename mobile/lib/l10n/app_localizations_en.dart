@@ -3255,6 +3255,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logoutSuccess => 'You have been successfully logged out.';
 
   @override
+  String get conversationLocationPermissionTitle =>
+      'Allow location to ask the Priest';
+
+  @override
+  String get conversationLocationPermissionDescription =>
+      'Your location helps the Priest give guidance for where you are. Your question and its description are saved here and will not be sent until you allow location access.';
+
+  @override
+  String get conversationLocationPermissionAction => 'Allow location';
+
+  @override
+  String get conversationLocationSettingsDescription =>
+      'Location access is turned off for Lifelight. Enable it in Settings, then return to continue. Your question and its description will stay here until access is granted.';
+
+  @override
   String get locationPermissionSettingsTitle => 'Turn on location access';
 
   @override

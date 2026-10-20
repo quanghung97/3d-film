@@ -96,6 +96,69 @@ void main() {
     }
   });
 
+  testWidgets('inbox pins categories while scrolling questions', (
+    tester,
+  ) async {
+    _setFigmaViewport(tester);
+    final bloc = ConversationListBloc(
+      _EmptyConversationRepository(),
+      _ConversationListCache(),
+      'user-1',
+    )..add(const ConversationListEvent.started());
+    addTearDown(bloc.close);
+    final router = _listRouter(bloc);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(_harness(router));
+    await _pumpFrames(tester);
+
+    final topics = find.byKey(ConversationComposeKey.topics);
+    final initialTopics = tester.getRect(topics);
+    final question = find.byKey(
+      ConversationComposeKey.suggestion('general.unexpectedTurns'),
+    );
+    final initialQuestion = tester.getTopLeft(question);
+    await tester.drag(
+      find.byKey(ConversationListKey.scrollable),
+      const Offset(0, -350),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getRect(topics), initialTopics);
+    expect(tester.getTopLeft(question).dy, lessThan(initialQuestion.dy));
+    await tester.tap(find.byKey(ConversationComposeKey.topic('work')));
+    await tester.pump();
+    expect(
+      find
+          .byKey(ConversationComposeKey.suggestion('work.careerGrowth'))
+          .hitTestable(),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('header compose action uses the Figma paper plane', (
+    tester,
+  ) async {
+    _setFigmaViewport(tester);
+    final bloc = ConversationListBloc(
+      _EmptyConversationRepository(),
+      _ConversationListCache(),
+      'user-1',
+    )..add(const ConversationListEvent.started());
+    addTearDown(bloc.close);
+    final router = _listRouter(bloc);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(_harness(router));
+    await _pumpFrames(tester);
+
+    final icon = find.byKey(ConversationListKey.composeIcon);
+    expect(icon, findsOneWidget);
+    expect(
+      (tester.widget<Image>(icon).image as AssetImage).assetName,
+      'assets/images/conversation_compose_paper_plane.webp',
+    );
+    expect(tester.getSize(icon), const Size.square(42));
+  });
+
   for (final startsWithError in [false, true]) {
     testWidgets(
       'pull refresh reloads the ${startsWithError ? 'failed' : 'empty'} conversation list',

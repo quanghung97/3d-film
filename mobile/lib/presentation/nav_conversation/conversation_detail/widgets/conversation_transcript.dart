@@ -18,6 +18,7 @@ class ConversationTranscript extends StatefulWidget {
     required this.scrollController,
     this.onAssistantRendered,
     this.emptyState,
+    this.permissionGate,
     super.key,
   });
 
@@ -35,6 +36,9 @@ class ConversationTranscript extends StatefulWidget {
 
   /// Optional route-owned content for an unsent, non-transit draft.
   final Widget? emptyState;
+
+  /// Route-owned location consent action while sending is blocked.
+  final Widget? permissionGate;
 
   final ScrollController scrollController;
   final void Function(String conversationId, String assistantId)?
@@ -81,10 +85,27 @@ class _ConversationTranscriptState extends State<ConversationTranscript> {
           previous.conversation != current.conversation ||
           previous.acceptedSeed != current.acceptedSeed,
       listener: _handleTranscriptChanged,
-      buildWhen: (previous, current) => previous != current,
+      buildWhen: (previous, current) =>
+          previous.conversation != current.conversation ||
+          previous.conversationId != current.conversationId ||
+          previous.status != current.status ||
+          previous.isRefreshing != current.isRefreshing ||
+          previous.isLoadingOlder != current.isLoadingOlder ||
+          previous.hasOlderMessages != current.hasOlderMessages ||
+          previous.olderPageError != current.olderPageError ||
+          previous.connectionState != current.connectionState ||
+          previous.acceptedSeed != current.acceptedSeed ||
+          previous.pendingUserMessage != current.pendingUserMessage ||
+          previous.nonBlockingError != current.nonBlockingError ||
+          previous.isSubmitting != current.isSubmitting ||
+          previous.hasActiveGeneration != current.hasActiveGeneration ||
+          previous.isDraft != current.isDraft ||
+          previous.transit != current.transit ||
+          previous.draftQuote != current.draftQuote,
       builder: (context, state) => ConversationDetailBody(
         state: state,
         emptyState: widget.emptyState,
+        permissionGate: widget.permissionGate,
         onAssistantRendered: (assistantId) {
           final conversationId = state.conversationId;
           if (conversationId != null) {

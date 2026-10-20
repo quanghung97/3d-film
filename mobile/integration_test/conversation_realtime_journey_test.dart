@@ -103,6 +103,14 @@ void main() {
     );
     expect(repository.listRequestCount, listRequestsBeforeRefresh + 1);
     await _pumpFrames(tester);
+    final topics = find.byKey(ConversationComposeKey.topics);
+    final initialTopics = tester.getRect(topics);
+    await tester.drag(
+      find.byKey(ConversationListKey.scrollable),
+      const Offset(0, -350),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getRect(topics), initialTopics);
     // Category selection only changes suggestions; choosing a question submits.
     await tester.tap(find.byKey(ConversationComposeKey.topic('work')));
     await tester.pump();

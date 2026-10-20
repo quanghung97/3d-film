@@ -3221,6 +3221,21 @@ class AppLocalizationsVi extends AppLocalizations {
   String get logoutSuccess => 'Bạn đã đăng xuất thành công.';
 
   @override
+  String get conversationLocationPermissionTitle =>
+      'Cho phép vị trí để hỏi Priest';
+
+  @override
+  String get conversationLocationPermissionDescription =>
+      'Vị trí giúp Priest đưa ra lời khuyên phù hợp với nơi bạn đang ở. Câu hỏi và phần mô tả vẫn được giữ ở đây, chỉ gửi sau khi bạn cho phép truy cập vị trí.';
+
+  @override
+  String get conversationLocationPermissionAction => 'Cho phép vị trí';
+
+  @override
+  String get conversationLocationSettingsDescription =>
+      'Quyền vị trí của Lifelight đang tắt. Hãy bật trong Cài đặt rồi quay lại để tiếp tục. Câu hỏi và phần mô tả sẽ được giữ ở đây cho đến khi bạn cấp quyền.';
+
+  @override
   String get locationPermissionSettingsTitle => 'Bật quyền vị trí';
 
   @override

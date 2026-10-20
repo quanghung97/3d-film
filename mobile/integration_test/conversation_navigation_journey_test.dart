@@ -126,6 +126,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(ConversationListKey.screen), findsOneWidget);
     await binding.takeScreenshot('conversation_list_empty');
+    final inboxTopics = find.byKey(ConversationComposeKey.topics);
+    final initialInboxTopics = tester.getRect(inboxTopics);
+    await tester.drag(
+      find.byKey(ConversationListKey.scrollable),
+      const Offset(0, -350),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getRect(inboxTopics), initialInboxTopics);
+    await binding.takeScreenshot('conversation_list_categories_pinned');
 
     final compose = find.byKey(ConversationListKey.composeButton);
     await tester.ensureVisible(compose);
@@ -134,6 +143,15 @@ void main() {
 
     expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
     expect(find.byKey(ConversationComposeKey.content), findsOneWidget);
+    final topics = find.byKey(ConversationComposeKey.topics);
+    final initialTopics = tester.getRect(topics);
+    await tester.drag(
+      find.byKey(ConversationComposeKey.suggestionsScrollable),
+      const Offset(0, -350),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getRect(topics), initialTopics);
+    await binding.takeScreenshot('conversation_draft_categories_pinned');
     await tester.tap(find.byKey(ConversationComposeKey.topic('love')));
     await tester.pump();
     expect(

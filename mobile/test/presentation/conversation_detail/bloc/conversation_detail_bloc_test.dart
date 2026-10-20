@@ -90,6 +90,12 @@ void main() {
       () async {
         final analytics = FakeAnalyticsService();
         final authBloc = TestAuthBloc(
+          user: const UserEntity(
+            id: 'user-1',
+            language: 'en',
+            isNewUser: false,
+            hasCompletedOnboarding: true,
+          ),
           paymentState: const PaymentStateSnapshotEntity(
             entitlement: PaymentEntitlementEntity(plan: PaymentPlan.free),
             conversationQuota: ConversationQuotaEntity(remaining: 0, limit: 1),
@@ -579,6 +585,76 @@ void main() {
 
   group('draft', () {
     test(
+      'does not create a conversation while location permission is pending',
+      () async {
+        final permission = Completer<LocationPermissionState>();
+        final location = FakeLocationManager()..pendingPermission = permission;
+        final repository = _FakeConversationRepository()
+          ..detail = _detail(messages: [_message('assistant-message-1')]);
+        final bloc = _createBloc(
+          repository,
+          _FakeConversationCache(),
+          location: location,
+        );
+        addTearDown(bloc.close);
+        bloc.add(
+          const ConversationDetailEvent.draftStarted(
+            quote: 'Selected description',
+          ),
+        );
+        bloc.add(const ConversationDetailEvent.locationPermissionRequested());
+        await _settle();
+        bloc.add(
+          const ConversationDetailEvent.messageSubmitted('Prepared question'),
+        );
+        bloc.add(
+          const ConversationDetailEvent.messageSubmitted(
+            'Duplicate while native prompt is open',
+          ),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 550));
+        expect(repository.createdInputs, isEmpty);
+        expect(bloc.state.pendingUserMessage, isNull);
+        permission.complete(LocationPermissionState.whileInUse);
+        await _settle();
+        expect(repository.createdInputs, hasLength(1));
+        expect(repository.createdInputs.single.quote, 'Selected description');
+        expect(location.ensurePermissionCalls, 1);
+      },
+    );
+
+    for (final permission in [
+      LocationPermissionState.denied,
+      LocationPermissionState.deniedForever,
+    ]) {
+      test(
+        'does not send a first message after location $permission',
+        () async {
+          final repository = _FakeConversationRepository()
+            ..detail = _detail(messages: [_message('assistant-message-1')]);
+          final bloc = _createBloc(
+            repository,
+            _FakeConversationCache(),
+            location: FakeLocationManager(null, permission),
+          );
+          addTearDown(bloc.close);
+          bloc.add(
+            const ConversationDetailEvent.draftStarted(
+              quote: 'Keep this description',
+            ),
+          );
+          bloc.add(
+            const ConversationDetailEvent.messageSubmitted('Do not send yet'),
+          );
+          await _settle();
+          expect(repository.createdInputs, isEmpty);
+          expect(bloc.state.draftQuote, 'Keep this description');
+          expect(bloc.state.pendingUserMessage, isNull);
+        },
+      );
+    }
+
+    test(
       'forwards AuthBloc reading preferences in the first-turn request',
       () async {
         final authBloc = TestAuthBloc(
@@ -1020,7 +1096,7 @@ void main() {
       await _settle();
 
       expect(location.ensurePermissionCalls, 1);
-      expect(bloc.state.showLocationSettingsPrompt, isFalse);
+      expect(bloc.state.locationPermission?.requiresSettingsRedirect, isFalse);
     });
 
     test('prompts for settings when access is denied forever', () async {
@@ -1038,7 +1114,7 @@ void main() {
       bloc.add(const ConversationDetailEvent.locationPermissionRequested());
       await _settle();
 
-      expect(bloc.state.showLocationSettingsPrompt, isTrue);
+      expect(bloc.state.locationPermission?.requiresSettingsRedirect, isTrue);
     });
 
     test('never re-asks within the same route session', () async {
@@ -1077,7 +1153,7 @@ void main() {
       await _settle();
 
       // The OS will still prompt next time, so settings would be misleading.
-      expect(bloc.state.showLocationSettingsPrompt, isFalse);
+      expect(bloc.state.locationPermission?.requiresSettingsRedirect, isFalse);
     });
 
     test('survives a permission channel failure', () async {
@@ -1093,11 +1169,11 @@ void main() {
       bloc.add(const ConversationDetailEvent.locationPermissionRequested());
       await _settle();
 
-      expect(bloc.state.showLocationSettingsPrompt, isFalse);
+      expect(bloc.state.locationPermission?.requiresSettingsRedirect, isFalse);
       expect(bloc.state.pageError, isNull);
     });
 
-    test('clears the prompt once the route has shown it', () async {
+    test('rechecks location after returning from system settings', () async {
       final location = FakeLocationManager(
         null,
         LocationPermissionState.deniedForever,
@@ -1111,12 +1187,19 @@ void main() {
 
       bloc.add(const ConversationDetailEvent.locationPermissionRequested());
       await _settle();
-      expect(bloc.state.showLocationSettingsPrompt, isTrue);
+      expect(bloc.state.locationPermission?.requiresSettingsRedirect, isTrue);
 
-      bloc.add(const ConversationDetailEvent.locationSettingsPromptDismissed());
+      bloc.add(const ConversationDetailEvent.locationSettingsOpened());
       await _settle();
-
-      expect(bloc.state.showLocationSettingsPrompt, isFalse);
+      location.permission = LocationPermissionState.whileInUse;
+      bloc.add(
+        const ConversationDetailEvent.appLifecycleChanged(
+          AppLifecycleState.resumed,
+        ),
+      );
+      await _settle();
+      expect(location.openSettingsCalls, 1);
+      expect(bloc.state.hasLocationPermission, isTrue);
     });
   });
 }

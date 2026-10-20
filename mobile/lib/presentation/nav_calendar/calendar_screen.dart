@@ -78,117 +78,121 @@ class CalendarScreen extends StatelessWidget {
         ),
         Expanded(
           child: BlocBuilder<CalendarViewCubit, CalendarViewState>(
+            buildWhen: (previous, current) =>
+                previous.tab != current.tab ||
+                previous.month != current.month ||
+                previous.selectedDay != current.selectedDay,
             builder: (context, view) {
-              final calendar = NestedScrollView(
-                key: CalendarKey.screen,
-                physics: view.tab == CalendarTab.personalized
-                    ? const AlwaysScrollableScrollPhysics()
-                    : null,
-                // The month and the selector scroll away first, then the
-                // sub-tab's own list scrolls, so the journal keeps its paging
-                // and pull-to-refresh.
-                headerSliverBuilder: (context, _) => [
-                  SliverPadding(
-                    padding: EdgeInsets.fromLTRB(16.w, 12.r, 16.w, 24.r),
-                    sliver: SliverToBoxAdapter(
-                      child: Column(
-                        children: [
-                          //* View Selector Section: the two sub-tabs.
-                          AppSegmentedTabs(
-                            items: [
-                              AppSegmentedTabItem(
-                                label: l10n.calendarTabPersonalized,
-                                itemKey: CalendarKey.personalizedTab,
-                                isExpanded: true,
-                              ),
-                              AppSegmentedTabItem(
-                                label: l10n.calendarTabJournal,
-                                itemKey: CalendarKey.journalTab,
-                                isExpanded: true,
-                              ),
-                            ],
-                            // Figma `view-selector` is 52pt tall with 10pt inside
-                            // each tab, so "Personalized Calendar" fits without
-                            // an ellipsis.
-                            itemPadding: EdgeInsets.symmetric(
-                              horizontal: 10.w,
-                              vertical: 12.r,
-                            ),
-                            selectedIndex: view.tab.index,
-                            onChanged: (index) => context
-                                .read<CalendarViewCubit>()
-                                .tabSelected(CalendarTab.values[index]),
+              final header = SliverPadding(
+                padding: EdgeInsets.fromLTRB(16.w, 12.r, 16.w, 24.r),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    children: [
+                      //* View Selector Section: the two sub-tabs.
+                      AppSegmentedTabs(
+                        items: [
+                          AppSegmentedTabItem(
+                            label: l10n.calendarTabPersonalized,
+                            itemKey: CalendarKey.personalizedTab,
+                            isExpanded: true,
                           ),
-                          SizedBox(height: 24.r),
-                          //* Month Section: personalized statuses or authorized Journal markers.
-                          _CalendarMonthSection(view: view),
-                          if (view.tab == CalendarTab.personalized)
-                            //* Status Legend Section: only statuses present in this month.
-                            CalendarMonthGuidance(month: view.month),
-                          //* Purpose Filter Section: the muhurta purpose chips,
-                          //* Personalized Calendar only.
-                          if (view.tab == CalendarTab.personalized) ...[
-                            SizedBox(height: 24.r),
-                            BlocSelector<
-                              CalendarMuhurtaCubit,
-                              CalendarMuhurtaState,
-                              MuhurtaPurpose
-                            >(
-                              selector: (state) => state.purpose,
-                              builder: (context, purpose) =>
-                                  CalendarPurposeChips(
-                                    selected: purpose,
-                                    onSelected: context
-                                        .read<CalendarMuhurtaCubit>()
-                                        .purposeSelected,
-                                  ),
-                            ),
-                          ],
+                          AppSegmentedTabItem(
+                            label: l10n.calendarTabJournal,
+                            itemKey: CalendarKey.journalTab,
+                            isExpanded: true,
+                          ),
                         ],
+                        // Figma `view-selector` is 52pt tall with 10pt inside
+                        // each tab, so "Personalized Calendar" fits without
+                        // an ellipsis.
+                        itemPadding: EdgeInsets.symmetric(
+                          horizontal: 10.w,
+                          vertical: 12.r,
+                        ),
+                        selectedIndex: view.tab.index,
+                        onChanged: (index) => context
+                            .read<CalendarViewCubit>()
+                            .tabSelected(CalendarTab.values[index]),
                       ),
-                    ),
-                  ),
-                ],
-                body: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w),
-                  child: switch (view.tab) {
-                    //* Personalized Calendar Section.
-                    CalendarTab.personalized => _PersonalizedSection(
-                      day: view.selectedDay ?? _today(),
-                    ),
-                    //* Journal Section: PIN-gated entries.
-                    CalendarTab.journal => KeyedSubtree(
-                      key: CalendarKey.journalView,
-                      child: BlocBuilder<JournalTabCubit, JournalTabState>(
-                        builder: (context, gate) => JournalShellScreen(
-                          authorized: gate.authorized,
-                          concealed: gate.concealed,
-                          hasLoaded: gate.hasLoaded,
-                          onUnlock: gate.dismissed ? onJournalUnlock : null,
-                          child: JournalListScreen(
-                            month: view.month,
-                            selectedDay: view.selectedDay,
-                            managedByHome: managedJournal,
+                      SizedBox(height: 24.r),
+                      //* Month Section: personalized statuses or authorized Journal markers.
+                      _CalendarMonthSection(view: view),
+                      if (view.tab == CalendarTab.personalized)
+                        //* Status Legend Section: only statuses present in this month.
+                        CalendarMonthGuidance(month: view.month),
+                      //* Purpose Filter Section: the muhurta purpose chips,
+                      //* Personalized Calendar only.
+                      if (view.tab == CalendarTab.personalized) ...[
+                        SizedBox(height: 24.r),
+                        BlocSelector<
+                          CalendarMuhurtaCubit,
+                          CalendarMuhurtaState,
+                          MuhurtaPurpose
+                        >(
+                          selector: (state) => state.purpose,
+                          builder: (context, purpose) => CalendarPurposeChips(
+                            selected: purpose,
+                            onSelected: context
+                                .read<CalendarMuhurtaCubit>()
+                                .purposeSelected,
                           ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              );
+              final content = Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.w),
+                child: switch (view.tab) {
+                  //* Personalized Calendar Section.
+                  CalendarTab.personalized => _PersonalizedSection(
+                    day: view.selectedDay ?? _today(),
+                  ),
+                  //* Journal Section: PIN-gated entries.
+                  CalendarTab.journal => KeyedSubtree(
+                    key: CalendarKey.journalView,
+                    child: BlocBuilder<JournalTabCubit, JournalTabState>(
+                      buildWhen: (previous, current) =>
+                          previous.phase != current.phase ||
+                          previous.hasLoaded != current.hasLoaded,
+                      builder: (context, gate) => JournalShellScreen(
+                        authorized: gate.authorized,
+                        concealed: gate.concealed,
+                        hasLoaded: gate.hasLoaded,
+                        onUnlock: gate.dismissed ? onJournalUnlock : null,
+                        child: JournalListScreen(
+                          month: view.month,
+                          selectedDay: view.selectedDay,
+                          managedByHome: managedJournal,
                         ),
                       ),
                     ),
-                  },
-                ),
+                  ),
+                },
               );
-              if (view.tab != CalendarTab.personalized) return calendar;
+              if (view.tab == CalendarTab.journal) {
+                return NestedScrollView(
+                  key: CalendarKey.screen,
+                  headerSliverBuilder: (context, _) => [header],
+                  body: content,
+                );
+              }
               return RefreshWrapper(
-                // NestedScrollView sends the top overscroll from its inner list.
-                notificationPredicate: (notification) =>
-                    notification.depth == 1 &&
-                    notification.metrics.axis == Axis.vertical,
                 onRefresh: () async {
                   await Future.wait([
                     context.read<CalendarMonthCubit>().refresh(),
                     context.read<CalendarMuhurtaCubit>().refresh(),
                   ]);
                 },
-                child: calendar,
+                child: CustomScrollView(
+                  key: CalendarKey.screen,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    header,
+                    SliverToBoxAdapter(child: content),
+                  ],
+                ),
               );
             },
           ),
@@ -248,7 +252,12 @@ class _PersonalizedSectionState extends State<_PersonalizedSection> {
           previous.user?.mode != current.user?.mode,
       listener: (context, _) => _show(),
       child: BlocBuilder<CalendarMuhurtaCubit, CalendarMuhurtaState>(
-        buildWhen: (p, c) => p != c,
+        buildWhen: (previous, current) =>
+            previous.day != current.day ||
+            previous.languageCode != current.languageCode ||
+            previous.purpose != current.purpose ||
+            previous.selectedWindows != current.selectedWindows ||
+            previous.selectedFailure != current.selectedFailure,
         builder: (context, state) {
           if (state.languageCode != languageCode) {
             return const CalendarPersonalizedPlaceholder();
@@ -270,7 +279,7 @@ class _PersonalizedSectionState extends State<_PersonalizedSection> {
           }
           return CalendarPersonalizedView(
             windows: windows,
-            onAskPriest: () => context.push<void>(
+            onAskPriest: () => context.go(
               Routes.conversationDraft,
               extra: ConversationDraftArgs(
                 quote: CreateConversationInput.quoteFromSelection(
@@ -296,6 +305,9 @@ class _MuhurtaMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     return ListView(
+      primary: false,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
       padding: EdgeInsets.only(bottom: 24.r),
       children: [
         Text(
@@ -381,6 +393,8 @@ class _CalendarMonthSectionState extends State<_CalendarMonthSection> {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, _) => _showMonth(),
       child: BlocBuilder<CalendarMonthCubit, CalendarMonthState>(
+        buildWhen: (previous, current) =>
+            previous.month != current.month || previous.days != current.days,
         builder: (context, monthState) => AppCalendarMonth(
           key: CalendarKey.month,
           month: view.month,

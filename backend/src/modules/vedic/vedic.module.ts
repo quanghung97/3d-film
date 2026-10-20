@@ -16,6 +16,7 @@ import { userSchema } from '../users/entities/user.entity';
 import { VedicController } from './controllers/vedic.controller';
 import { VedicDashaController } from './controllers/vedic-dasha.controller';
 import { VedicBasicInfoController } from './controllers/vedic-basic-info.controller';
+import { VedicBasicInfoService } from './services/vedic-basic-info.service';
 import { VedicNumerologyController } from './controllers/vedic-numerology.controller';
 
 /**
@@ -45,6 +46,7 @@ import { VedicNumerologyController } from './controllers/vedic-numerology.contro
     },
     VedicGrpcClient,
     VedicRestClient,
+    VedicBasicInfoService,
     VedicDashaService,
     VedicPeriodCacheService,
   ],

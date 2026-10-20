@@ -411,9 +411,9 @@ void main() {
     );
     expect(draft!.quote, contains('Magha'));
     expect(draft!.quote, contains('Nhà 9'));
-    router.pop();
-    await tester.pumpAndSettle();
-    expect(find.byKey(ChartKey.planetDetail), findsOneWidget);
+    expect(router.canPop(), isFalse);
+    expect(find.byKey(ChartKey.planetDetail), findsNothing);
+    expect(draft!.quote, contains('API planet description sun (vi).'));
     semantics.dispose();
   });
 

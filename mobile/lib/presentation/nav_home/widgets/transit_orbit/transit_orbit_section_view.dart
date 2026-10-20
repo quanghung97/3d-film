@@ -410,22 +410,25 @@ class _NeighbourLayout extends StatelessWidget {
               Opacity(opacity: 0.3, child: title),
               if (description != null) ...[
                 SizedBox(height: 8.r),
-                _OrbitHero(
-                  tag: TransitOrbitHero.description(section.id),
-                  enabled: keyed,
-                  child: AppMarkdown(
-                    description,
-                    rendererKey: keyed
-                        ? HomeKey.transitOrbitSectionDescription(section.id)
-                        : null,
-                    surface: AppMarkdownSurface.dark,
-                    style: descriptionStyle,
-                    styleSheet: _orbitDescriptionStyleSheet(
-                      context,
-                      descriptionStyle,
+                Opacity(
+                  opacity: 0.3,
+                  child: _OrbitHero(
+                    tag: TransitOrbitHero.description(section.id),
+                    enabled: keyed,
+                    child: AppMarkdown(
+                      description,
+                      rendererKey: keyed
+                          ? HomeKey.transitOrbitSectionDescription(section.id)
+                          : null,
+                      surface: AppMarkdownSurface.dark,
+                      style: descriptionStyle,
+                      styleSheet: _orbitDescriptionStyleSheet(
+                        context,
+                        descriptionStyle,
+                      ),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],

@@ -1,0 +1,412 @@
+{
+  "houses": {
+    "1": {
+      "name": "Nhà 1",
+      "meaning": "Nhà 1 tượng trưng cho bản sắc, phong thái và ấn tượng ban đầu. Nhà này mô tả cách một người tiếp cận trải nghiệm mới và thể hiện bản thân."
+    },
+    "2": {
+      "name": "Nhà 2",
+      "meaning": "Nhà 2 nói về tài sản, nguồn lực cá nhân và giá trị bản thân. Nhà này gợi mở điều tạo cảm giác vững vàng và những gì một người xem là đáng quý."
+    },
+    "3": {
+      "name": "Nhà 3",
+      "meaning": "Nhà 3 liên quan đến giao tiếp hằng ngày, học hỏi và môi trường gần gũi. Nhà này mô tả cách sự tò mò trở thành đối thoại, kỹ năng hữu ích và kết nối xung quanh."
+    },
+    "4": {
+      "name": "Nhà 4",
+      "meaning": "Nhà 4 tượng trưng cho cội nguồn, đời sống riêng và sự an toàn cảm xúc. Ký ức gia đình cùng ý nghĩa của mái ấm tạo nên nền tảng nội tâm của một người."
+    },
+    "5": {
+      "name": "Nhà 5",
+      "meaning": "Nhà 5 nói về sáng tạo, vui chơi, tình cảm lãng mạn và sự thể hiện cá nhân. Nhà này nhấn mạnh những hoạt động mang lại sức sống và niềm vui được là chính mình."
+    },
+    "6": {
+      "name": "Nhà 6",
+      "meaning": "Nhà 6 liên quan đến nếp sinh hoạt, công việc hữu ích và sức khỏe thường ngày. Nhà này mô tả cách hành động nhỏ lặp lại hỗ trợ năng lực, trách nhiệm và đời sống ổn định."
+    },
+    "7": {
+      "name": "Nhà 7",
+      "meaning": "Nhà 7 tượng trưng cho quan hệ một đối một, sự hợp tác và các thỏa thuận. Nhà này cho thấy cách một người tìm sự cân bằng và học hỏi qua quan hệ gần gũi."
+    },
+    "8": {
+      "name": "Nhà 8",
+      "meaning": "Nhà 8 nói về sự thân mật, nguồn lực chung và thay đổi sâu sắc. Nhà này khám phá lòng tin, sự cởi mở và quá trình chuyển hóa một cách sống đã cũ."
+    },
+    "9": {
+      "name": "Nhà 9",
+      "meaning": "Nhà 9 liên quan đến niềm tin, học vấn cao và những chân trời mới. Du hành cùng góc nhìn mới giúp một người xem xét các quan niệm định hướng cuộc sống."
+    },
+    "10": {
+      "name": "Nhà 10",
+      "meaning": "Nhà 10 tượng trưng cho nghề nghiệp, danh tiếng và thành tựu lâu dài. Nhà này mô tả trách nhiệm một người nhận lấy cùng những đóng góp họ mong muốn tạo ra."
+    },
+    "11": {
+      "name": "Nhà 11",
+      "meaning": "Nhà 11 nói về tình bạn, cộng đồng và hy vọng cho tương lai. Nhà này khám phá cách sở thích chung và nỗ lực tập thể hỗ trợ mục tiêu vượt ra ngoài cá nhân."
+    },
+    "12": {
+      "name": "Nhà 12",
+      "meaning": "Nhà 12 tượng trưng cho sự riêng tư, thế giới nội tâm và những kết thúc. Nghỉ ngơi cùng suy ngẫm tạo khoảng trống để nhận ra cảm xúc sâu kín và buông thói quen đã hết vai trò."
+    }
+  },
+  "signs": {
+    "1": {
+      "name": "Bạch Dương",
+      "meaning": "Bạch Dương tượng trưng cho sự độc lập, chủ động và sức bật của khởi đầu mới. Cách thể hiện thường thẳng thắn, giàu năng lượng và phát triển qua sự kiên nhẫn, chu đáo."
+    },
+    "2": {
+      "name": "Kim Ngưu",
+      "meaning": "Kim Ngưu tượng trưng cho sự ổn định, niềm vui từ giác quan và nỗ lực đáng tin cậy. Cung này gợi mở cách xây dựng điều bền lâu đồng thời đón nhận thay đổi cần thiết."
+    },
+    "3": {
+      "name": "Song Tử",
+      "meaning": "Song Tử tượng trưng cho sự tò mò, giao tiếp và tư duy đa dạng. Việc học hỏi diễn ra qua kết nối thông tin và khám phá mối liên hệ giữa những góc nhìn khác nhau."
+    },
+    "4": {
+      "name": "Cự Giải",
+      "meaning": "Cự Giải tượng trưng cho kết nối cảm xúc, mái ấm và bản năng nuôi dưỡng. Cung này khám phá cách quan tâm đến người khác đồng thời tôn trọng nhu cầu và ranh giới riêng."
+    },
+    "5": {
+      "name": "Sư Tử",
+      "meaning": "Sư Tử tượng trưng cho sự thể hiện sáng tạo, lòng ấm áp và mong muốn được ghi nhận. Cung này phát triển khi chia sẻ khả năng riêng mà không chỉ đo giá trị bằng sự chú ý."
+    },
+    "6": {
+      "name": "Xử Nữ",
+      "meaning": "Xử Nữ tượng trưng cho phân tích, sự khéo léo và phục vụ chu đáo. Cung này tìm cách cải thiện hữu ích đồng thời cân bằng tiêu chuẩn cao với việc chấp nhận điều chưa hoàn hảo."
+    },
+    "7": {
+      "name": "Thiên Bình",
+      "meaning": "Thiên Bình tượng trưng cho quan hệ hợp tác, sự hài hòa và khả năng nhìn từ phía người khác. Cung này phát triển qua lựa chọn rõ ràng cùng sự tôn trọng quan hệ và công bằng."
+    },
+    "8": {
+      "name": "Bọ Cạp",
+      "meaning": "Bọ Cạp tượng trưng cho chiều sâu cảm xúc, sự riêng tư và chuyển hóa. Cung này gợi mở cách xây dựng lòng tin và sử dụng cảm xúc mạnh mà không mắc kẹt trong kiểm soát hay nghi ngờ."
+    },
+    "9": {
+      "name": "Nhân Mã",
+      "meaning": "Nhân Mã tượng trưng cho khám phá, niềm tin và tầm nhìn rộng. Cung này phát triển qua trải nghiệm đồng thời học cách kết nối nhiệt huyết với sự chính xác và trách nhiệm."
+    },
+    "10": {
+      "name": "Ma Kết",
+      "meaning": "Ma Kết tượng trưng cho trách nhiệm, tham vọng và tiến bộ bền bỉ. Cung này khám phá cách đạt mục tiêu có ý nghĩa cùng chỗ dành cho nghỉ ngơi, kết nối và điều chỉnh ưu tiên."
+    },
+    "11": {
+      "name": "Bảo Bình",
+      "meaning": "Bảo Bình tượng trưng cho tư duy độc lập, tình bạn và khả năng đổi mới xã hội. Cung này cân nhắc cách tổ chức cuộc sống mới đồng thời giữ kết nối với cảm xúc cụ thể của con người."
+    },
+    "12": {
+      "name": "Song Ngư",
+      "meaning": "Song Ngư tượng trưng cho trí tưởng tượng, sự đồng cảm và nhạy cảm với tổng thể. Cung này phát triển khi đưa cảm hứng vào khuôn khổ thực tế và giữ ranh giới mềm mại, rõ ràng."
+    }
+  },
+  "planets": {
+    "sun": {
+      "name": "Mặt Trời",
+      "meaning": "Mặt Trời tượng trưng cho bản sắc, mục đích có ý thức và sức sống sáng tạo. Hành tinh này mô tả những phẩm chất một người muốn phát triển và thể hiện tự tin."
+    },
+    "moon": {
+      "name": "Mặt Trăng",
+      "meaning": "Mặt Trăng tượng trưng cho cảm xúc, phản ứng bản năng và sự an toàn nội tâm. Hành tinh này mô tả điều đem lại an ủi và cách một người tìm kiếm sự quan tâm và thấu hiểu."
+    },
+    "mars": {
+      "name": "Sao Hỏa",
+      "meaning": "Sao Hỏa tượng trưng cho hành động, mong muốn và khả năng khẳng định ranh giới. Hành tinh này mô tả cách một người theo đuổi mục tiêu, xử lý va chạm và biến động lực thành hành động."
+    },
+    "mercury": {
+      "name": "Sao Thủy",
+      "meaning": "Sao Thủy tượng trưng cho suy nghĩ, học hỏi và giao tiếp. Hành tinh này mô tả cách một người nhận ra chi tiết, sắp xếp ý tưởng và chia sẻ điều mình hiểu."
+    },
+    "jupiter": {
+      "name": "Sao Mộc",
+      "meaning": "Sao Mộc tượng trưng cho mở rộng, lòng tin và hành trình tìm ý nghĩa. Hành tinh này mô tả cách niềm tin và cơ hội thúc đẩy phát triển, cùng góc nhìn giúp cân bằng sự thái quá."
+    },
+    "venus": {
+      "name": "Sao Kim",
+      "meaning": "Sao Kim tượng trưng cho tình cảm, sự tinh tế và hòa hợp. Hành tinh này mô tả điều một người trân trọng và cách họ tìm kết nối, niềm vui chung."
+    },
+    "saturn": {
+      "name": "Sao Thổ",
+      "meaning": "Sao Thổ tượng trưng cho cấu trúc, ranh giới và cam kết lâu dài. Hành tinh này mô tả nơi sự rèn luyện, thực tế và kiên nhẫn giúp một người xây dựng sức mạnh đáng tin cậy."
+    },
+    "rahu": {
+      "name": "Nút Bắc",
+      "meaning": "Nút Bắc là điểm giao theo hướng Bắc giữa quỹ đạo Mặt Trăng và đường đi biểu kiến của Mặt Trời. Điểm tượng trưng này gợi hướng phát triển còn mới mẻ, cần được tiếp cận có ý thức."
+    },
+    "ketu": {
+      "name": "Nút Nam",
+      "meaning": "Nút Nam là nút quỹ đạo nằm đối diện Nút Bắc. Điểm này tượng trưng cho khuôn mẫu quen thuộc và khả năng đã có, hỗ trợ phát triển khi được sử dụng linh hoạt trước thay đổi."
+    }
+  },
+  "mansions": {
+    "1": {
+      "name": "Người tiên phong",
+      "meaning": "Người tiên phong tượng trưng cho khởi đầu mới và tinh thần sẵn sàng tiến bước. Chủ đề là cân bằng hành động kịp thời với thời gian cần thiết để hiểu điều đang được mong đợi.",
+      "segments": {
+        "1": "Phân đoạn 1: Sự chủ động nhanh tạo đà cho khởi đầu mới. Lắng nghe trước khi hành động giúp nhiệt huyết trở thành hỗ trợ hữu ích.",
+        "2": "Phân đoạn 2: Nhịp độ vững vàng tạo nền đáng tin cậy cho nỗ lực mới. Sự kiên nhẫn giúp khởi đầu nhiều hứa hẹn phát triển thành giá trị thực tế.",
+        "3": "Phân đoạn 3: Sự tò mò giúp tìm ra cách tiếp cận hữu ích. Giao tiếp rõ ràng biến ý tưởng nhanh thành các bước người khác có thể cùng thực hiện.",
+        "4": "Phân đoạn 4: Sự quan tâm khiến khởi đầu mới trở nên an tâm hơn. Nhận biết cảm xúc giúp tinh thần chủ động đáp ứng nhu cầu của những người liên quan."
+      }
+    },
+    "2": {
+      "name": "Người kiến tạo",
+      "meaning": "Người kiến tạo tượng trưng cho nỗ lực gìn giữ và phát triển một khả năng mới. Chủ đề là kết nối tự do với trách nhiệm, giới hạn và sự quan tâm đến hệ quả.",
+      "segments": {
+        "1": "Phân đoạn 1: Sự tự tin sáng tạo giúp ý tưởng được thể hiện rõ ràng. Chịu trách nhiệm về tác động của mình giúp lòng tự hào mang tính xây dựng.",
+        "2": "Phân đoạn 2: Công việc cẩn thận nâng đỡ quá trình hình thành điều mới. Kỳ vọng thực tế giúp trách nhiệm nhiều đòi hỏi trở nên dễ đảm đương hơn.",
+        "3": "Phân đoạn 3: Sự trao đổi công bằng tạo giới hạn có suy xét cho mong muốn. Quan tâm đến nhu cầu của người khác giúp cam kết phát triển qua đồng thuận.",
+        "4": "Phân đoạn 4: Cảm xúc mạnh hướng sự chú ý đến điều cam kết thực sự đòi hỏi. Tự nhìn lại trung thực giúp sự mãnh liệt trở thành sức bền thay vì kiểm soát."
+      }
+    },
+    "3": {
+      "name": "Người thanh lọc",
+      "meaning": "Người thanh lọc tượng trưng cho sự rõ ràng đạt được qua đơn giản hóa và tinh chỉnh. Chủ đề là đánh giá trung thực để cải thiện tình hình mà không biến mọi thiếu sót thành cuộc đối đầu.",
+      "segments": {
+        "1": "Phân đoạn 1: Nguyên tắc rõ ràng giúp phân biệt điều hữu ích với điều gây phân tâm. Sự khiêm nhường giữ cho đánh giá thẳng thắn đón nhận góc nhìn rộng hơn.",
+        "2": "Phân đoạn 2: Kỷ luật biến mong muốn cải thiện thành quá trình đáng tin cậy. Xác định ưu tiên giúp tiêu chuẩn cao không trở thành áp lực liên tục.",
+        "3": "Phân đoạn 3: Tư duy độc lập có thể chỉ ra nơi hệ thống chung cần tinh chỉnh. Đối thoại tôn trọng khiến đổi mới hữu ích hơn việc chỉ phê bình.",
+        "4": "Phân đoạn 4: Lòng trắc ẩn làm dịu sự sắc bén của khả năng phân biệt. Chấp nhận giới hạn con người giúp sự rõ ràng đi cùng lòng tử tế."
+      }
+    },
+    "4": {
+      "name": "Nguồn sinh sôi",
+      "meaning": "Nguồn sinh sôi tượng trưng cho sự phát triển nhờ chú tâm và môi trường nâng đỡ. Chủ đề là cách sáng tạo và sự dễ chịu làm phong phú cuộc sống mà không thu hẹp vào sở hữu.",
+      "segments": {
+        "1": "Phân đoạn 1: Sự chủ động khởi động quá trình sáng tạo. Chú tâm đều đặn giúp hào hứng ban đầu trở thành điều có thể tiếp tục phát triển.",
+        "2": "Phân đoạn 2: Vun đắp bền bỉ tạo nền vững chắc cho vẻ đẹp và sự dễ chịu. Trân trọng điều đang có giúp tận hưởng mà bớt bám víu quá mức.",
+        "3": "Phân đoạn 3: Ý tưởng và đối thoại khơi mở cách phát triển mới. Theo đuổi đến cùng một vài lựa chọn giúp sự tò mò không làm phân tán nỗ lực.",
+        "4": "Phân đoạn 4: Môi trường nâng đỡ hỗ trợ phát triển cảm xúc và sáng tạo. Sự chăm sóc hiệu quả hơn khi dành chỗ cho tính độc lập của người khác."
+      }
+    },
+    "5": {
+      "name": "Người tìm kiếm",
+      "meaning": "Người tìm kiếm tượng trưng cho thôi thúc khám phá thay vì kết luận quá sớm. Chủ đề là cách biến tò mò thành hiểu biết, thay vì mãi tìm điều gì đó ở nơi khác.",
+      "segments": {
+        "1": "Phân đoạn 1: Sự tự tin thể hiện khiến hành trình khám phá rõ nét và hấp dẫn. Đón nhận đóng góp của người khác giúp việc tìm kiếm bớt xoay quanh bản thân.",
+        "2": "Phân đoạn 2: Quan sát cẩn thận biến tò mò thành tìm hiểu thực tế. Kiểm tra chi tiết giúp phân biệt phát hiện hữu ích với giả định hấp dẫn.",
+        "3": "Phân đoạn 3: Đối thoại mở ra khả năng việc tìm kiếm một mình có thể bỏ lỡ. Lắng nghe công bằng khiến trao đổi ý tưởng đáng quý hơn việc giành sự đồng ý.",
+        "4": "Phân đoạn 4: Câu hỏi sâu hơn hướng sự chú ý xuống dưới bề mặt. Lòng tin và kiên nhẫn giúp tìm hiểu mà không biến mọi bất định thành nghi ngờ."
+      }
+    },
+    "6": {
+      "name": "Người tạo bão",
+      "meaning": "Người tạo bão tượng trưng cho sự giải tỏa cảm xúc và nhận thức sắc bén. Chủ đề là cách bộc lộ điều khó nói để tạo thấu hiểu thay vì để lại tổn thương lâu dài.",
+      "segments": {
+        "1": "Phân đoạn 1: Tìm ý nghĩa giúp đặt trải nghiệm khó khăn trong bối cảnh rộng hơn. Bám sát sự thật giúp niềm xác tín mạnh không đi trước hiểu biết.",
+        "2": "Phân đoạn 2: Khuôn khổ thực tế giúp cảm xúc vững hơn giữa xáo trộn. Trách nhiệm nhỏ tạo hướng đi hữu ích để trở lại rõ ràng và ổn định.",
+        "3": "Phân đoạn 3: Góc nhìn độc lập có thể chất vấn khuôn mẫu cũ một cách trung thực. Nhớ đến những người liên quan giúp thay đổi cần thiết trở nên nhân văn hơn.",
+        "4": "Phân đoạn 4: Sự nhạy cảm giúp nhận ra cảm xúc khó thay vì phủ nhận. Ranh giới mềm mại giúp giữ lòng trắc ẩn mà không bị choáng ngợp."
+      }
+    },
+    "7": {
+      "name": "Người trở về",
+      "meaning": "Người trở về tượng trưng cho việc tìm lại hướng đi hữu ích sau bất định. Chủ đề là sự bền lòng, tinh thần rộng mở và khả năng giữ hy vọng cùng bài học từ trải nghiệm.",
+      "segments": {
+        "1": "Phân đoạn 1: Lòng can đảm giúp bắt đầu lại sau trở ngại. Học từ lần thử trước đem đến hướng rõ ràng hơn cho nỗ lực mới.",
+        "2": "Phân đoạn 2: Nếp sinh hoạt đơn giản khôi phục cảm giác vững vàng và đủ đầy. Xây dựng lại kiên nhẫn khiến đổi mới đáng tin cậy hơn sự lạc quan nhất thời.",
+        "3": "Phân đoạn 3: Cuộc trò chuyện mới có thể mở lại khả năng tưởng đã khép. Sự tò mò giúp biến thất vọng trước đây thành bài học hữu ích.",
+        "4": "Phân đoạn 4: Trở về điểm tựa đầy quan tâm khiến hồi phục thêm an toàn. Sự gắn bó nâng đỡ đổi mới khi vẫn dành chỗ cho phát triển riêng."
+      }
+    },
+    "8": {
+      "name": "Người nuôi dưỡng",
+      "meaning": "Người nuôi dưỡng tượng trưng cho sự hỗ trợ đều đặn và vun đắp lòng tin. Chủ đề là cách chăm sóc bền vững khi lòng rộng lượng đi cùng giới hạn lành mạnh.",
+      "segments": {
+        "1": "Phân đoạn 1: Sự dẫn dắt ấm áp khuyến khích mọi người phát triển khả năng. Lòng rộng lượng hiệu quả hơn khi sự ghi nhận được chia sẻ.",
+        "2": "Phân đoạn 2: Sự chăm sóc hữu ích thường thể hiện qua việc hằng ngày được làm cẩn thận. Giới hạn rõ ràng giúp sự phục vụ bền vững mà không quên bản thân.",
+        "3": "Phân đoạn 3: Sự hỗ trợ phát triển qua quan hệ cân bằng và trao đổi chu đáo. Đón nhận giúp đỡ cũng quan trọng như trao đi.",
+        "4": "Phân đoạn 4: Sự quan tâm sâu giúp nhận ra nhu cầu chưa được nói thành lời. Tôn trọng riêng tư giúp bảo vệ mà không trở nên chiếm hữu."
+      }
+    },
+    "9": {
+      "name": "Vòng cuộn của rắn",
+      "meaning": "Vòng cuộn của rắn tượng trưng cho sự gắn bó sâu và nhạy cảm với điều chưa nói. Chủ đề là phân biệt kết nối chân thành với việc níu giữ quá chặt con người hay kết quả.",
+      "segments": {
+        "1": "Phân đoạn 1: Việc tìm ý nghĩa làm lộ rõ những giả định kín đáo. Chất vấn trung thực giúp lời thuyết phục đi cùng nguyên tắc rõ ràng.",
+        "2": "Phân đoạn 2: Ranh giới thực tế giúp hiểu rõ hơn các mối gắn bó gần gũi. Chịu trách nhiệm về lựa chọn của mình làm giảm mong muốn điều khiển người khác.",
+        "3": "Phân đoạn 3: Góc nhìn rộng có thể nới lỏng khuôn mẫu quan hệ quá chặt. Sự độc lập hiệu quả hơn khi đi cùng giao tiếp trực tiếp và tôn trọng.",
+        "4": "Phân đoạn 4: Sự nhạy cảm làm rõ cảm xúc bên dưới một sự gắn bó. Khoảng cách đầy trắc ẩn giúp giữ quan tâm mà không mất sự sáng suốt riêng."
+      }
+    },
+    "10": {
+      "name": "Ngai vàng",
+      "meaning": "Ngai vàng tượng trưng cho cảm giác thuộc về một dòng tiếp nối và nhận ra quyền tự chủ. Chủ đề là cách biến kỳ vọng kế thừa thành đóng góp có ý nghĩa thay vì vai trò cố định.",
+      "segments": {
+        "1": "Phân đoạn 1: Sự chủ động đưa thế mạnh kế thừa vào sử dụng thực tế. Chọn hướng có ý nghĩa giúp vai trò dẫn dắt vượt ra ngoài danh vị.",
+        "2": "Phân đoạn 2: Sự gìn giữ bền bỉ giúp di sản được tiếp nối thực tế. Chăm lo nguồn lực quan trọng hơn việc phô bày tầm quan trọng của chúng.",
+        "3": "Phân đoạn 3: Học hỏi và đối thoại kết nối truyền thống với nhu cầu hiện tại. Đặt câu hỏi hữu ích giúp tôn trọng quá khứ mà vẫn mở ra hiểu biết mới.",
+        "4": "Phân đoạn 4: Cảm giác gắn bó đem ý nghĩa sống động đến kết nối nguồn cội. Chăm lo gia đình hiệu quả hơn khi mỗi người được chọn vai trò riêng."
+      }
+    },
+    "11": {
+      "name": "Chốn nghỉ ngơi",
+      "meaning": "Chốn nghỉ ngơi tượng trưng cho giá trị của nghỉ ngơi, sức hấp dẫn và niềm vui chung. Chủ đề là cách sự tận hưởng nâng đỡ sáng tạo và kết nối khi đi cùng sự quan tâm.",
+      "segments": {
+        "1": "Phân đoạn 1: Sự tự tin sáng tạo đem sự ấm áp đến niềm vui chung. Dành chỗ cho người khác giúp sự tận hưởng rộng lượng và cởi mở.",
+        "2": "Phân đoạn 2: Chi tiết chu đáo khiến nghỉ ngơi và tận hưởng có sức nuôi dưỡng hơn. Nếp sinh hoạt vừa phải giúp sự thảnh thơi đi cùng trách nhiệm.",
+        "3": "Phân đoạn 3: Tình cảm phát triển qua trao đổi cân bằng và trân trọng lẫn nhau. Đồng thuận rõ ràng giúp sự hài hòa chân thành thay vì chỉ chiều lòng.",
+        "4": "Phân đoạn 4: Sự mãnh liệt đem chiều sâu cảm xúc đến sức hấp dẫn. Lòng tin phát triển khi cảm xúc mạnh được chia sẻ mà không gây áp lực hay chiếm hữu."
+      }
+    },
+    "12": {
+      "name": "Người gắn kết",
+      "meaning": "Người gắn kết tượng trưng cho quan hệ đáng tin cậy và sự đóng góp qua lại. Chủ đề là kết nối thiện chí với kỳ vọng rõ ràng và trách nhiệm chung trong các mối quan hệ.",
+      "segments": {
+        "1": "Phân đoạn 1: Nguyên tắc chung tạo hướng có ý nghĩa cho quan hệ hợp tác. Giữ lời hứa giúp thiện chí thể hiện trong quyết định hằng ngày.",
+        "2": "Phân đoạn 2: Cam kết thực tế tạo khuôn khổ đáng tin cậy cho quan hệ. Chia sẻ công việc công bằng giúp sự hỗ trợ kéo dài sau hào hứng ban đầu.",
+        "3": "Phân đoạn 3: Sự hợp tác có thể phục vụ mục tiêu rộng hơn từng cá nhân. Tôn trọng thế mạnh khác nhau giúp nỗ lực chung bền bỉ hơn.",
+        "4": "Phân đoạn 4: Lòng trắc ẩn đem sự linh hoạt đến thỏa thuận lâu dài. Kỳ vọng rõ ràng giúp lòng tử tế và trách nhiệm nâng đỡ lẫn nhau."
+      }
+    },
+    "13": {
+      "name": "Bàn tay rộng mở",
+      "meaning": "Bàn tay rộng mở tượng trưng cho sự khéo léo, thích ứng và hành động hữu ích. Chủ đề là cân bằng việc xử lý chi tiết hiệu quả với xu hướng kiểm soát mọi phần của tình huống.",
+      "segments": {
+        "1": "Phân đoạn 1: Hành động thực tế nhanh giúp đưa ý tưởng vào lần thử đầu. Dừng kiểm tra kết quả cải thiện kỹ năng hơn việc liên tục vội tiến.",
+        "2": "Phân đoạn 2: Lặp lại kiên nhẫn tạo sự khéo léo đáng tin cậy. Trân trọng tiến bộ dần giúp rèn luyện hữu ích mà không đòi hoàn hảo tức thì.",
+        "3": "Phân đoạn 3: Tư duy linh hoạt tìm được nhiều cách xử lý công việc. Giải thích phương pháp rõ ràng giúp chia sẻ hiểu biết thực hành dễ hơn.",
+        "4": "Phân đoạn 4: Sự quan tâm chú ý khiến giúp đỡ thực tế đáp ứng đúng nhu cầu. Hỏi trước khi can thiệp giúp sự hữu ích không thành kiểm soát ngoài mong muốn."
+      }
+    },
+    "14": {
+      "name": "Viên ngọc",
+      "meaning": "Viên ngọc tượng trưng cho cách thể hiện khác biệt và việc tạo nên vẻ đẹp. Chủ đề là cách hình thức làm sáng tỏ giá trị bên trong thay vì trở thành điều thay thế.",
+      "segments": {
+        "1": "Phân đoạn 1: Hình dung cá nhân táo bạo tạo hình thức riêng cho tác phẩm sáng tạo. Sự tự tin vững hơn khi kết quả hoàn thiện còn phục vụ mục đích thực tế.",
+        "2": "Phân đoạn 2: Sự chính xác nâng đỡ cấu trúc bên dưới vẻ ngoài hấp dẫn. Chỉnh sửa cẩn thận biến thiết kế hứa hẹn thành điều đáng tin cậy.",
+        "3": "Phân đoạn 3: Cảm nhận về sự cân đối đưa các yếu tố khác nhau đến hài hòa. Cân nhắc góc nhìn khác giúp vẻ đẹp truyền đạt thay vì chỉ gây ấn tượng.",
+        "4": "Phân đoạn 4: Chiều sâu cảm xúc đem giá trị bên trong đến hình thức trau chuốt. Thể hiện trung thực giúp thiết kế bên ngoài phản ánh điều quan trọng bên trong."
+      }
+    },
+    "15": {
+      "name": "San hô",
+      "meaning": "San hô tượng trưng cho sự tự do phát triển qua điều chỉnh linh hoạt. Chủ đề là cách độc lập đi cùng hợp tác, nền tảng vững vàng và tôn trọng thế giới có nhiều liên hệ.",
+      "segments": {
+        "1": "Phân đoạn 1: Tầm nhìn rộng khuyến khích khám phá vượt giới hạn quen thuộc. Chọn mục đích dẫn đường giúp tự do vượt ra ngoài việc liên tục chuyển động.",
+        "2": "Phân đoạn 2: Khuôn khổ thực tế đem sự nâng đỡ lâu dài đến tính độc lập. Giữ một số cam kết giúp sự linh hoạt hữu ích và đáng tin cậy hơn.",
+        "3": "Phân đoạn 3: Ý tưởng chung kết nối tự do cá nhân với cộng đồng rộng hơn. Lắng nghe nhu cầu cụ thể giúp lý tưởng không trở nên quá trừu tượng.",
+        "4": "Phân đoạn 4: Sự nhạy cảm khiến thích ứng thêm chu đáo. Ranh giới mềm mại, rõ ràng giúp sự rộng mở vững vàng thay vì trôi dạt."
+      }
+    },
+    "16": {
+      "name": "Người dệt kết",
+      "meaning": "Người dệt kết tượng trưng cho việc nối các nỗ lực thành hướng đi nhất quán. Chủ đề là cách tham vọng đi cùng kiên nhẫn và mục đích chung, thay vì trở thành cuộc tranh đua liên tục.",
+      "segments": {
+        "1": "Phân đoạn 1: Hành động dứt khoát tạo đà cho mục tiêu đã chọn. Kiểm tra động cơ giúp quyết tâm hướng đến điều đáng theo đuổi.",
+        "2": "Phân đoạn 2: Nỗ lực bền bỉ tạo nền thực tế cho tham vọng. Chấp nhận tiến bộ dần làm giảm áp lực phải chứng minh thành công ngay lập tức.",
+        "3": "Phân đoạn 3: Học hỏi và giao tiếp giúp kết nối nhiều hướng đi khả dĩ. Ưu tiên rõ ràng giúp sự đa dạng hữu ích không làm phân tán chú ý.",
+        "4": "Phân đoạn 4: Cam kết cảm xúc đem ý nghĩa riêng đến mục tiêu. Tôn trọng nhu cầu thay đổi giúp sự trung thành không thành bám chặt một kết quả."
+      }
+    },
+    "17": {
+      "name": "Người tìm về trái tim",
+      "meaning": "Người tìm về trái tim tượng trưng cho gắn kết có ý nghĩa được giữ bằng trung thành và thấu hiểu. Chủ đề là cách cam kết đưa mọi người lại gần mà vẫn tôn trọng sự khác nhau.",
+      "segments": {
+        "1": "Phân đoạn 1: Sự tự tin ấm áp giúp mọi người thấy được đón nhận trong nỗ lực chung. Chia sẻ sự ghi nhận củng cố trung thành hơn việc đòi ngưỡng mộ.",
+        "2": "Phân đoạn 2: Sự hỗ trợ thực tế đem cách thể hiện đáng tin cậy đến tình bạn. Giữ lời hứa nhỏ đều đặn tạo lòng tin hơn cử chỉ lớn.",
+        "3": "Phân đoạn 3: Hợp tác phát triển qua công bằng và đón nhận góc nhìn khác nhau. Đối thoại trực tiếp giúp giữ kết nối khi lợi ích không còn giống nhau.",
+        "4": "Phân đoạn 4: Chiều sâu tình cảm củng cố gắn bó có ý nghĩa. Lòng tin bền hơn khi sự tận tâm dành chỗ cho ranh giới cá nhân."
+      }
+    },
+    "18": {
+      "name": "Người bảo hộ",
+      "meaning": "Người bảo hộ tượng trưng cho ảnh hưởng trưởng thành và nhu cầu gìn giữ điều quan trọng. Chủ đề là sự dẫn dắt có trách nhiệm, biết lắng nghe và sẵn sàng chia sẻ gánh nặng.",
+      "segments": {
+        "1": "Phân đoạn 1: Góc nhìn đạo đức rộng giúp định hướng việc sử dụng ảnh hưởng. Sự bảo vệ sáng suốt còn giúp người khác biết hành động độc lập hơn.",
+        "2": "Phân đoạn 2: Khuôn khổ rõ ràng giúp đảm đương trách nhiệm dễ hơn. Chia sẻ công việc giúp năng lực không biến thành bổn phận phải tự lo mọi thứ.",
+        "3": "Phân đoạn 3: Góc nhìn công tâm có thể làm rõ điều tập thể thực sự cần. Hợp tác tôn trọng giúp quyền hạn có trách nhiệm hơn và bớt cô lập.",
+        "4": "Phân đoạn 4: Lòng trắc ẩn đem sự thấu hiểu cảm xúc đến vai trò bảo vệ. Nhận ra giới hạn bản thân giúp chăm sóc bền vững dưới áp lực."
+      }
+    },
+    "19": {
+      "name": "Gốc rễ",
+      "meaning": "Gốc rễ tượng trưng cho việc đi sâu dưới bề mặt để hiểu một khuôn mẫu. Chủ đề là cách chất vấn trung thực mở đường cho đổi mới mà không biến mọi phát hiện thành sự phủ nhận.",
+      "segments": {
+        "1": "Phân đoạn 1: Tìm hiểu trực tiếp sẵn lòng chất vấn nền tảng thiếu vững. Dừng suy xét trước khi tháo bỏ giúp lòng can đảm phục vụ hiểu biết.",
+        "2": "Phân đoạn 2: Sự chú ý thực tế kiểm tra điều vẫn hữu ích sau khi xem xét lại sâu sắc. Xây dựng kiên nhẫn giúp nhận thức có chỗ đứng vững trong đời sống.",
+        "3": "Phân đoạn 3: Câu hỏi và đối thoại làm rõ giả định bên dưới một câu chuyện. Giữ tò mò giúp phát hiện mới không trở thành niềm chắc chắn cứng nhắc khác.",
+        "4": "Phân đoạn 4: Nhận biết cảm xúc làm rõ vì sao khuôn mẫu cũ khó buông bỏ. Lòng trắc ẩn nâng đỡ thay đổi mà không phủ nhận nhu cầu gắn bó."
+      }
+    },
+    "20": {
+      "name": "Người kiên cường",
+      "meaning": "Người kiên cường tượng trưng cho sự bền bỉ được nuôi bằng niềm tin bên trong. Chủ đề là cách nhiệt huyết trở thành ảnh hưởng lâu dài nhờ lắng nghe, tinh chỉnh và hành động thực tế.",
+      "segments": {
+        "1": "Phân đoạn 1: Sự tự tin sáng tạo giúp thể hiện ý tưởng được tin tưởng mạnh mẽ. Khiêm nhường dành chỗ cho phản hồi có thể cải thiện tác động.",
+        "2": "Phân đoạn 2: Chuẩn bị cẩn thận biến niềm xác tín thành khả năng thực tế. Tinh chỉnh chi tiết khiến đề xuất đầy nhiệt huyết đáng tin hơn.",
+        "3": "Phân đoạn 3: Đối thoại giúp niềm xác tín cá nhân tìm điểm chung. Trao đổi công bằng khiến sự thuyết phục bền hơn việc chỉ khăng khăng.",
+        "4": "Phân đoạn 4: Cảm xúc mãnh liệt củng cố cam kết với mục đích. Tự nhìn lại trung thực giúp sự bền bỉ linh hoạt khi hoàn cảnh thay đổi."
+      }
+    },
+    "21": {
+      "name": "Đỉnh cao",
+      "meaning": "Đỉnh cao tượng trưng cho tiến bộ dựa trên nguyên tắc rõ ràng và sự kiên trì. Chủ đề là trách nhiệm khi đạt mục tiêu và tiếp tục hành động nhất quán sau đó.",
+      "segments": {
+        "1": "Phân đoạn 1: Nguyên tắc rõ ràng định hướng có ý nghĩa cho nỗ lực lâu dài. Sự chính trực phát triển qua lựa chọn nhất quán ngay cả khi không được ghi nhận.",
+        "2": "Phân đoạn 2: Kỷ luật nâng đỡ việc hoàn thành kiên nhẫn một nhiệm vụ khó. Nhịp độ bền vững khiến thành quả lâu dài hơn áp lực liên tục lên bản thân.",
+        "3": "Phân đoạn 3: Lý tưởng chung kết nối thành tựu cá nhân với lợi ích tập thể. Lắng nghe nhu cầu khác nhau giúp thành công bền vững vẫn có ý nghĩa thực tế.",
+        "4": "Phân đoạn 4: Lòng trắc ẩn đem cách thể hiện nhân văn đến nguyên tắc vững chắc. Cân nhắc bối cảnh giúp trách nhiệm đi cùng tha thứ và đổi mới."
+      }
+    },
+    "22": {
+      "name": "Người lắng nghe",
+      "meaning": "Người lắng nghe tượng trưng cho sự chú tâm giúp việc học hỏi diễn ra thực sự. Chủ đề là phân biệt thu thập thông tin với thấu hiểu điều người khác muốn truyền đạt.",
+      "segments": {
+        "1": "Phân đoạn 1: Sự tò mò chủ động biến lắng nghe thành bước đầu hữu ích. Kiểm tra điều đã hiểu trước khi đáp lại khiến hành động sáng suốt hơn.",
+        "2": "Phân đoạn 2: Chú tâm kiên nhẫn giúp bài học thấm dần qua thực hành. Lặp lại có giá trị khi làm sâu hiểu biết thay vì thay thế việc hiểu.",
+        "3": "Phân đoạn 3: Câu hỏi và đối thoại làm rõ liên hệ giữa những phần thông tin khác nhau. Chia sẻ rõ ràng giúp việc học trở nên dễ tiếp cận với người khác.",
+        "4": "Phân đoạn 4: Sự đồng cảm giúp nghe được cảm xúc đằng sau thông điệp. Tôn trọng ranh giới giúp lắng nghe chú ý tiếp tục mang tính nâng đỡ."
+      }
+    },
+    "23": {
+      "name": "Người đánh trống",
+      "meaning": "Người đánh trống tượng trưng cho việc tìm nhịp làm việc hiệu quả cùng người khác. Chủ đề là cách tham vọng và tài năng trở nên hữu ích qua đà tiến chung và tôn trọng lẫn nhau.",
+      "segments": {
+        "1": "Phân đoạn 1: Cách thể hiện tự tin có thể tạo nhịp đầu rõ ràng cho hoạt động chung. Lòng rộng lượng giúp tài năng riêng củng cố cả tập thể.",
+        "2": "Phân đoạn 2: Rèn luyện đều đặn khiến kỹ năng đáng tin cậy khi hợp tác. Chú ý chi tiết nhỏ nâng đỡ nhịp làm việc người khác có thể tin cậy.",
+        "3": "Phân đoạn 3: Hợp tác cân bằng giúp khả năng khác nhau cùng hòa nhịp. Ghi nhận công bằng giữ đà tiến chung khỏi cuộc tranh giành chú ý.",
+        "4": "Phân đoạn 4: Cam kết cảm xúc đem chiều sâu đến công việc chung. Lòng tin phát triển khi tham vọng mạnh được trao đổi cởi mở và tôn trọng."
+      }
+    },
+    "24": {
+      "name": "Người chữa lành",
+      "meaning": "Người chữa lành tượng trưng cho việc lùi lại để nhìn vấn đề rõ hơn. Chủ đề là sự phục hồi qua quan sát trung thực, hỗ trợ phù hợp và khoảng riêng cho suy ngẫm.",
+      "segments": {
+        "1": "Phân đoạn 1: Tìm hiểu rộng xem xét ý nghĩa đằng sau vấn đề lặp lại. Đón nhận bằng chứng giúp lý giải hữu ích không trở thành giáo điều.",
+        "2": "Phân đoạn 2: Phương pháp vững vàng nâng đỡ quan sát cẩn thận và sửa chữa dần. Giới hạn thực tế khiến nỗ lực riêng bền vững hơn.",
+        "3": "Phân đoạn 3: Phân tích độc lập có thể nhận ra khuôn mẫu trong hệ thống lớn. Chú ý nhu cầu con người khiến cách tiếp cận khách quan hữu ích hơn.",
+        "4": "Phân đoạn 4: Lòng trắc ẩn giúp nhận ra điều cần nghỉ ngơi hay khôi phục. Ranh giới rõ ràng giúp sự nhạy cảm không cuốn hết khó khăn xung quanh vào mình."
+      }
+    },
+    "25": {
+      "name": "Người đánh thức",
+      "meaning": "Người đánh thức tượng trưng cho việc thử thách các giả định quen thuộc. Chủ đề là cách lý tưởng đầy nhiệt huyết trở thành hành động có suy xét thay vì đòi hỏi cực đoan.",
+      "segments": {
+        "1": "Phân đoạn 1: Lòng can đảm giúp câu hỏi khó được nói rõ. Xem xét tác động của lời mạnh giúp niềm xác tín trở thành hành động xây dựng.",
+        "2": "Phân đoạn 2: Giá trị vững vàng đem mục đích thực tế đến lý tưởng mãnh liệt. Thói quen ổn định giữ cảm hứng gắn với trách nhiệm thường ngày.",
+        "3": "Phân đoạn 3: Tìm hiểu rộng mở có thể thử thách niềm tin chỉ có hai lựa chọn. Lắng nghe nhiều góc nhìn giúp nhiệt huyết đón nhận tính phức tạp.",
+        "4": "Phân đoạn 4: Sự quan tâm cảm xúc đem hình thức nhân văn hơn đến lý tưởng nhiều đòi hỏi. Lòng trắc ẩn nhắc niềm xác tín bảo vệ con người cùng nguyên tắc."
+      }
+    },
+    "26": {
+      "name": "Chiều sâu",
+      "meaning": "Chiều sâu tượng trưng cho sức mạnh thầm lặng và chiều sâu cảm xúc. Chủ đề là cách sự tĩnh tại nâng đỡ thấu hiểu mà vẫn giữ gắn bó với đời sống và các mối quan hệ.",
+      "segments": {
+        "1": "Phân đoạn 1: Sự tự tin thầm lặng giúp hiểu biết nội tâm thành đóng góp hữu ích. Sự ấm áp khiến chiều sâu dễ chia sẻ mà không tìm sự chú ý.",
+        "2": "Phân đoạn 2: Công việc thực tế kiên nhẫn tạo chỗ cho suy ngẫm trong đời sống. Chăm lo chi tiết khiến trách nhiệm nhẹ nhàng và đáng tin cậy hơn.",
+        "3": "Phân đoạn 3: Quan hệ cân bằng giúp cảm xúc khó được chứa đựng qua đối thoại. Trao đổi tôn trọng khiến sự tĩnh tại nâng đỡ kết nối thay vì tạo xa cách.",
+        "4": "Phân đoạn 4: Chú tâm cảm xúc sâu có thể làm rõ khuôn mẫu cần được hiểu. Lòng tin và giới hạn rõ ràng khiến sự cởi mở dễ nâng đỡ hơn."
+      }
+    },
+    "27": {
+      "name": "Người chăm sóc",
+      "meaning": "Người chăm sóc tượng trưng cho sự dẫn đường và quan tâm trong giai đoạn chuyển tiếp. Chủ đề là cách giúp một việc đi đến hoàn tất đồng thời dành chỗ cho khởi đầu tiếp theo.",
+      "segments": {
+        "1": "Phân đoạn 1: Góc nhìn rộng giúp hành trình khép lại có ý nghĩa. Chia sẻ điều đã học đem sự hướng dẫn mà không quyết định đường đi của người khác.",
+        "2": "Phân đoạn 2: Sự quan tâm thực tế giúp chuyển tiếp trật tự và an tâm hơn. Hoàn thành trách nhiệm nhỏ tạo chỗ cho khởi đầu tiếp theo.",
+        "3": "Phân đoạn 3: Góc nhìn bao dung kết nối nhu cầu cá nhân với mạng lưới hỗ trợ rộng hơn. Tôn trọng đường đi khác nhau giúp sự hướng dẫn rộng lượng.",
+        "4": "Phân đoạn 4: Lòng trắc ẩn đem sự dịu dàng đến khép lại và buông bỏ. Ranh giới rõ ràng giúp tiếp tục quan tâm mà không ngăn bước rời đi cần thiết."
+      }
+    }
+  }
+}

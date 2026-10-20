@@ -34,6 +34,7 @@ class ConversationDetailBody extends StatelessWidget {
     required this.onJumpToLatest,
     this.onAssistantRendered,
     this.emptyState,
+    this.permissionGate,
     super.key,
   });
 
@@ -65,16 +66,20 @@ class ConversationDetailBody extends StatelessWidget {
   /// Optional route-owned content for an unsent, non-transit draft.
   final Widget? emptyState;
 
+  /// Location consent UI supplied by the route without hiding its app bar.
+  final Widget? permissionGate;
+
   @override
   Widget build(BuildContext context) {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Positioned.fill(
-          child: Assets.images.transitOrbit.backgroundMoon.image(
-            fit: BoxFit.fitHeight,
+        if (permissionGate == null)
+          Positioned.fill(
+            child: Assets.images.transitOrbit.backgroundMoon.image(
+              fit: BoxFit.fitHeight,
+            ),
           ),
-        ),
         SafeArea(
           bottom: false,
           child: Column(
@@ -96,6 +101,7 @@ class ConversationDetailBody extends StatelessWidget {
                 child: _ConversationDetailContent(
                   state: state,
                   emptyState: emptyState,
+                  permissionGate: permissionGate,
                   scrollController: scrollController,
                   onOlderMessagesRequested: onOlderMessagesRequested,
                   onRetry: onRetry,
@@ -106,10 +112,14 @@ class ConversationDetailBody extends StatelessWidget {
                   onAssistantRendered: onAssistantRendered,
                 ),
               ),
-              AppConstants.intputBarHeight.verticalSpace,
-              // The composer grows by the quote it carries.
-              if (state.draftQuote != null)
-                SizedBox(height: ConversationComposeInputBar.quoteHeaderExtent),
+              if (permissionGate == null) ...[
+                AppConstants.intputBarHeight.verticalSpace,
+                // The composer grows by the quote it carries.
+                if (state.draftQuote != null)
+                  SizedBox(
+                    height: ConversationComposeInputBar.quoteHeaderExtent,
+                  ),
+              ],
             ],
           ),
         ),
@@ -130,6 +140,7 @@ class _ConversationDetailContent extends StatelessWidget {
     required this.onJumpToLatest,
     this.onAssistantRendered,
     this.emptyState,
+    this.permissionGate,
   });
 
   final ConversationDetailState state;
@@ -145,8 +156,12 @@ class _ConversationDetailContent extends StatelessWidget {
   /// Optional route-owned content for an unsent, non-transit draft.
   final Widget? emptyState;
 
+  /// Location consent UI supplied by the route without hiding its app bar.
+  final Widget? permissionGate;
+
   @override
   Widget build(BuildContext context) {
+    if (permissionGate != null) return permissionGate!;
     if (state.conversation == null &&
         state.acceptedSeed == null &&
         state.pendingUserMessage == null) {

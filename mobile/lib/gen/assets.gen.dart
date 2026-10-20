@@ -277,6 +277,11 @@ class $AssetsImagesGen {
   AssetGenImage get conversationComposeEmpty =>
       const AssetGenImage('assets/images/conversation_compose_empty.webp');
 
+  /// File path: assets/images/conversation_compose_paper_plane.webp
+  AssetGenImage get conversationComposePaperPlane => const AssetGenImage(
+    'assets/images/conversation_compose_paper_plane.webp',
+  );
+
   /// File path: assets/images/conversation_list_empty.webp
   AssetGenImage get conversationListEmpty =>
       const AssetGenImage('assets/images/conversation_list_empty.webp');
@@ -475,6 +480,7 @@ class $AssetsImagesGen {
     bookPin,
     cardBgActive,
     conversationComposeEmpty,
+    conversationComposePaperPlane,
     conversationListEmpty,
     dialogBgDark,
     dialogBgDarkSynastry,

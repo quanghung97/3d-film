@@ -26,6 +26,9 @@ class CalendarPersonalizedView extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView.builder(
       key: CalendarKey.personalizedView,
+      primary: false,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
       padding: EdgeInsets.only(bottom: 24.r),
       itemCount: windows.length + 1, // +1 for the Ask Priest button
       itemBuilder: (context, index) {
@@ -140,6 +143,8 @@ class CalendarPersonalizedPlaceholder extends StatelessWidget {
       baseColor: white.withValues(alpha: 0.08),
       highlightColor: white.withValues(alpha: 0.24),
       child: ListView(
+        primary: false,
+        shrinkWrap: true,
         padding: EdgeInsets.only(bottom: 24.r),
         physics: const NeverScrollableScrollPhysics(),
         children: [

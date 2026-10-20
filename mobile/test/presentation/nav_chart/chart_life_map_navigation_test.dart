@@ -174,7 +174,8 @@ void main() {
       expect(draft!.quote, contains('2010'));
       expect(draft!.submitImmediately, isTrue);
       expect(draft!.question, isNotEmpty);
-      router.pop();
+      expect(router.canPop(), isFalse);
+      router.go('/chart-fixture');
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(ChartKey.cycleNext));
       await tester.tap(find.byKey(ChartKey.cycleNext));
@@ -186,7 +187,8 @@ void main() {
       expect(draft!.quote, contains('2036'));
       expect(draft!.question, contains('2030'));
       expect(draft!.mode, AstrologyMode.western);
-      router.pop();
+      expect(router.canPop(), isFalse);
+      router.go('/chart-fixture');
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(ChartKey.lifeMapAction));
       await tester.tap(find.byKey(ChartKey.lifeMapAction));
@@ -215,9 +217,10 @@ void main() {
       expect(basicRepository.houseCalls, hasLength(1));
       expect(basicRepository.signCalls, hasLength(1));
       expect(
-        readers,
+        readers.where((reader) => !reader.isClosed),
         hasLength(2),
-        reason: 'Cycles and Life Map each own their chart reader',
+        reason:
+            'Cycles and Life Map each own one live chart reader after returning from Ask',
       );
       await tester.tap(find.byKey(AppBarWrapperKey.backButton));
       await tester.pumpAndSettle();
@@ -243,7 +246,8 @@ void main() {
       expect(draft!.mode, AstrologyMode.western);
       expect(draft!.question, contains('Nhà 1'));
       expect(draft!.question, contains('Ma Kết'));
-      expect(readers.last.isClosed, isFalse);
+      expect(draft!.quote, contains('API house description 1 (vi).'));
+      expect(readers.last.isClosed, isTrue);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       router.dispose();

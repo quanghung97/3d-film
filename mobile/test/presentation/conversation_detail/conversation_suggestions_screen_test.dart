@@ -11,7 +11,6 @@ import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
@@ -278,11 +277,18 @@ void main() {
           locale: scenario.$3,
           keyboard: scenario.$4,
         );
-        final topics = tester.widget<Wrap>(
+        final topics = tester.getRect(
           find.byKey(ConversationComposeKey.topics),
         );
-        expect(topics.spacing, AppSpacing.sm);
-        expect(topics.runSpacing, AppSpacing.md);
+        for (final id in ['general', 'self', 'love', 'social', 'work']) {
+          expect(
+            tester
+                .getRect(find.byKey(ConversationComposeKey.topic(id)))
+                .center
+                .dy,
+            closeTo(topics.center.dy, 0.5),
+          );
+        }
         await tester.ensureVisible(
           find.byKey(ConversationComposeKey.suggestion('general.weeklyTheme')),
         );
