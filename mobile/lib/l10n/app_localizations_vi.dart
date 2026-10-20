@@ -2574,24 +2574,404 @@ class AppLocalizationsVi extends AppLocalizations {
   String get conversationSuggestionTopicWork => 'Công việc';
 
   @override
-  String get conversationSuggestionCommunication =>
-      'Hôm nay tôi nên nhắn tin hay gặp trực tiếp để đạt được mục tiêu?';
+  String get conversationSuggestionGeneralUnexpectedTurns =>
+      'Tuần này có thể xảy ra những chuyển biến bất ngờ nào, và mình nên chuẩn bị ra sao?';
 
   @override
-  String get conversationSuggestionTravel =>
-      'Sắp tới tôi nên đi du lịch hay tiết kiệm tiền?';
+  String get conversationSuggestionGeneralImportantDay =>
+      'Hôm nay mình có một việc quan trọng. Năng lượng nào đang ủng hộ mình?';
 
   @override
-  String get conversationSuggestionRelationship =>
-      'Người yêu cũ của tôi có thể quay lại không?';
+  String get conversationSuggestionGeneralPlanWeek =>
+      'Mình nên sắp xếp tuần này thế nào để tận dụng những ngày thuận lợi nhất?';
 
   @override
-  String get conversationSuggestionActivity =>
-      'Có môn thể thao hay hoạt động thể chất nào phù hợp với tôi không?';
+  String get conversationSuggestionGeneralTomorrowFocus =>
+      'Mình nên tập trung vào điều gì để ngày mai diễn ra suôn sẻ?';
 
   @override
-  String get conversationSuggestionFocus =>
-      'Tuần này tôi nên tập trung vào điều gì nhất?';
+  String get conversationSuggestionGeneralWeeklyTheme =>
+      'Tuần này xoay quanh chủ đề gì, và mình nên dồn sự chú ý vào đâu?';
+
+  @override
+  String get conversationSuggestionGeneralTurningPoints =>
+      'Nhìn vào phần còn lại của năm nay, đâu là những bước ngoặt của mình?';
+
+  @override
+  String get conversationSuggestionGeneralMajorChoice =>
+      'Mình đang cân nhắc một lựa chọn lớn. Khi nào mình sẽ đủ sáng suốt để quyết định?';
+
+  @override
+  String get conversationSuggestionGeneralGetaway =>
+      'Mình đang muốn đi đâu đó. Khoảng nào trong năm hợp để lên đường?';
+
+  @override
+  String get conversationSuggestionGeneralNewCity =>
+      'Mình đang nghĩ đến chuyện làm lại ở một thành phố mới. Thời điểm này đã phù hợp chưa?';
+
+  @override
+  String get conversationSuggestionGeneralOwnHome =>
+      'Mình nên cân nhắc điều gì trước khi mua một ngôi nhà để ổn định lâu dài?';
+
+  @override
+  String get conversationSuggestionGeneralBigPurchase =>
+      'Mình đang nhắm một món đồ lớn. Nên mua luôn hay tạm hoãn?';
+
+  @override
+  String get conversationSuggestionGeneralRefreshLook =>
+      'Mình muốn làm mới vẻ ngoài. Đây có phải lúc hợp để thay đổi không?';
+
+  @override
+  String get conversationSuggestionGeneralGrowthChapter =>
+      'Chương nào trong cuộc đời sẽ mang lại cho mình nhiều trưởng thành và thành quả nhất?';
+
+  @override
+  String get conversationSuggestionGeneralRepeatingPattern =>
+      'Mình cứ gặp lại cùng một tình huống. Mình cần phá vỡ khuôn mẫu nào?';
+
+  @override
+  String get conversationSuggestionGeneralRoughPatch =>
+      'Mình đang trải qua giai đoạn khó khăn. Điều gì sẽ giúp mình vượt qua?';
+
+  @override
+  String get conversationSuggestionGeneralAnchor =>
+      'Rất nhiều thứ trong đời mình đang xáo trộn. Điều gì có thể giúp mình đứng vững?';
+
+  @override
+  String get conversationSuggestionGeneralGoodSeason =>
+      'Mọi thứ đang thuận lợi. Làm sao để mình giữ được giai đoạn tốt đẹp này?';
+
+  @override
+  String get conversationSuggestionGeneralDream =>
+      'Giấc mơ đêm qua cứ làm mình suy nghĩ. Nó có thể mang thông điệp gì?';
+
+  @override
+  String get conversationSuggestionGeneralRituals =>
+      'Những nghi thức nhỏ hay vật may mắn nào có thể nâng năng lượng của mình tuần này?';
+
+  @override
+  String get conversationSuggestionGeneralYearLesson =>
+      'Năm nay đang muốn mình học được điều gì?';
+
+  @override
+  String get conversationSuggestionSelfTrueSelf =>
+      'Bên dưới những vai trò hằng ngày, con người thật của mình là ai?';
+
+  @override
+  String get conversationSuggestionSelfNaturalGifts =>
+      'Mình đang chưa tận dụng hết thế mạnh tự nhiên nào, và thói quen nào đang kìm hãm mình?';
+
+  @override
+  String get conversationSuggestionSelfSelfTrust =>
+      'Điều gì giúp mình tin vào bản thân hơn và vững vàng với con người mình?';
+
+  @override
+  String get conversationSuggestionSelfSelfAcceptance =>
+      'Có những phần trong mình mà mình khó chấp nhận. Làm sao để làm hòa với chúng?';
+
+  @override
+  String get conversationSuggestionSelfNextGrowth =>
+      'Khía cạnh nào trong cuộc sống đang sẵn sàng để mình phát triển tiếp?';
+
+  @override
+  String get conversationSuggestionSelfJoy =>
+      'Điều gì thật sự mang lại niềm vui cho mình, và làm sao để có nhiều chỗ hơn cho nó?';
+
+  @override
+  String get conversationSuggestionSelfOverthinking =>
+      'Mình hay suy nghĩ quá nhiều trước khi chọn. Làm sao để quyết định nhẹ nhàng hơn?';
+
+  @override
+  String get conversationSuggestionSelfIntuition =>
+      'Làm sao để phân biệt đâu là trực giác, đâu là nỗi sợ của mình?';
+
+  @override
+  String get conversationSuggestionSelfQuietPractice =>
+      'Kiểu thực hành tĩnh lặng nào giúp tâm trí mình bình yên nhất?';
+
+  @override
+  String get conversationSuggestionSelfCenteredTime =>
+      'Vào lúc nào trong ngày mình thường cảm thấy cân bằng nhất?';
+
+  @override
+  String get conversationSuggestionSelfSteadyMood =>
+      'Tâm trạng mình lúc lên lúc xuống. Điều gì giúp mình ổn định mỗi ngày?';
+
+  @override
+  String get conversationSuggestionSelfMotivation =>
+      'Năng lượng làm việc của mình đang đi xuống. Điều gì có thể khơi lại động lực?';
+
+  @override
+  String get conversationSuggestionSelfLighterLoad =>
+      'Mình thấy nặng nề vì quá nhiều việc phải gánh. Làm sao để nhẹ bớt?';
+
+  @override
+  String get conversationSuggestionSelfDirection =>
+      'Dạo này mình mất phương hướng. Bước nhỏ nào giúp mình tìm lại được?';
+
+  @override
+  String get conversationSuggestionSelfUnwind =>
+      'Cách nào lành mạnh nhất để mình thả lỏng sau một ngày căng thẳng?';
+
+  @override
+  String get conversationSuggestionSelfDailyRoutine =>
+      'Nếp sinh hoạt hằng ngày nào giúp mình cảm thấy tốt nhất?';
+
+  @override
+  String get conversationSuggestionSelfMoneyRelationship =>
+      'Sâu bên trong, mối quan hệ của mình với tiền bạc thật ra phản ánh điều gì?';
+
+  @override
+  String get conversationSuggestionSelfEmotionalNeeds =>
+      'Lá số nói gì về nhu cầu cảm xúc của mình?';
+
+  @override
+  String get conversationSuggestionSelfSelfKindness =>
+      'Làm sao để mình bao dung với bản thân hơn khi mắc lỗi?';
+
+  @override
+  String get conversationSuggestionSelfSelfCare =>
+      'Thói quen chăm sóc bản thân nào hợp với lá số của mình nhất?';
+
+  @override
+  String get conversationSuggestionLoveDeepLove =>
+      'Giai đoạn nào trong đời mình rộng mở nhất để tìm thấy một tình yêu sâu sắc?';
+
+  @override
+  String get conversationSuggestionLoveComingLove =>
+      'Trong vài tháng tới, tình yêu có đang đến gần mình không?';
+
+  @override
+  String get conversationSuggestionLoveYearAhead =>
+      'Mười hai tháng tới, chuyện tình cảm của mình sẽ ra sao?';
+
+  @override
+  String get conversationSuggestionLoveRightPerson =>
+      'Điều gì có thể đang ngăn mình gặp đúng người?';
+
+  @override
+  String get conversationSuggestionLoveUnnoticedFeelings =>
+      'Có ai quanh mình đang có tình cảm mà mình chưa nhận ra không?';
+
+  @override
+  String get conversationSuggestionLoveNewConnection =>
+      'Mình vừa gặp một người khiến mình chú ý. Có nên tìm hiểu thêm không?';
+
+  @override
+  String get conversationSuggestionLoveFuturePartner =>
+      'Người bạn đời tương lai có thể đã ở ngay trong vòng quan hệ của mình không?';
+
+  @override
+  String get conversationSuggestionLoveOpenUp =>
+      'Mình đang giữ kín tình cảm với một người. Mình nên mở lời thế nào?';
+
+  @override
+  String get conversationSuggestionLoveDate =>
+      'Kiểu buổi hẹn nào giúp mình tạo được kết nối thật sự?';
+
+  @override
+  String get conversationSuggestionLovePartnerQualities =>
+      'Mình nên tìm những phẩm chất gì ở một người bạn đời?';
+
+  @override
+  String get conversationSuggestionLoveCompatibility =>
+      'Mình và người ấy hợp nhau ở điểm nào, dễ va chạm ở điểm nào?';
+
+  @override
+  String get conversationSuggestionLoveGrowCloser =>
+      'Làm sao để hai đứa gắn bó hơn và cùng xây dựng điều gì đó sâu sắc hơn?';
+
+  @override
+  String get conversationSuggestionLoveHarmfulHabits =>
+      'Những thói quen nào có thể âm thầm làm tổn thương mối quan hệ của mình?';
+
+  @override
+  String get conversationSuggestionLoveSharedFuture =>
+      'Mình và người ấy có cùng hướng về một tương lai mà cả hai mong muốn không?';
+
+  @override
+  String get conversationSuggestionLoveReconnect =>
+      'Dạo này giữa hai đứa có gì đó khác đi. Làm sao để mình kết nối lại với người ấy?';
+
+  @override
+  String get conversationSuggestionLovePushPull =>
+      'Sự gần gũi giữa hai đứa lúc có lúc không. Điều gì đứng sau sự đẩy kéo này?';
+
+  @override
+  String get conversationSuggestionLoveSharedHome =>
+      'Hai đứa đã sẵn sàng về chung một nhà chưa?';
+
+  @override
+  String get conversationSuggestionLoveMarriage =>
+      'Khi nào hôn nhân có thể đến trong hành trình của mình?';
+
+  @override
+  String get conversationSuggestionLovePastRelationship =>
+      'Mối tình trước dạy mình điều gì về những gì mình thật sự cần trong tình yêu?';
+
+  @override
+  String get conversationSuggestionLoveBreakupHealing =>
+      'Trái tim mình vẫn còn đau sau khi chia tay. Điều gì giúp mình lành lại?';
+
+  @override
+  String get conversationSuggestionSocialSupportiveRelationships =>
+      'Mối quan hệ nào nâng đỡ mình, mối quan hệ nào làm mình kiệt sức?';
+
+  @override
+  String get conversationSuggestionSocialExpectations =>
+      'Mình hay thấy thất vọng về người khác. Kỳ vọng của mình có thực tế không?';
+
+  @override
+  String get conversationSuggestionSocialFirstImpression =>
+      'Người khác nhìn nhận mình thế nào khi lần đầu gặp?';
+
+  @override
+  String get conversationSuggestionSocialGathering =>
+      'Mình được mời đến một buổi tụ tập. Có đáng để đi không?';
+
+  @override
+  String get conversationSuggestionSocialFriendMoney =>
+      'Làm sao để xử lý chuyện tiền bạc với bạn bè mà không ảnh hưởng đến tình bạn?';
+
+  @override
+  String get conversationSuggestionSocialAskSupport =>
+      'Mình cần được giúp nhưng ngại mở lời. Mình nên nhờ thế nào?';
+
+  @override
+  String get conversationSuggestionSocialFamilyExpectations =>
+      'Gia đình có kỳ vọng không hợp với con người mình. Làm sao để chia sẻ con đường riêng với họ?';
+
+  @override
+  String get conversationSuggestionSocialNewFriends =>
+      'Làm sao để mình dễ kết bạn mới hơn?';
+
+  @override
+  String get conversationSuggestionSocialCompatibleFriends =>
+      'Mình hợp làm bạn với kiểu người nào nhất?';
+
+  @override
+  String get conversationSuggestionSocialBetterFriend =>
+      'Làm sao để mình trở thành người bạn tốt hơn với những người mình quý?';
+
+  @override
+  String get conversationSuggestionSocialMakeAmends =>
+      'Mình và một người bạn thân vừa giận nhau. Làm sao để làm lành?';
+
+  @override
+  String get conversationSuggestionSocialFamilyRelationship =>
+      'Làm sao để mình cải thiện mối quan hệ với gia đình?';
+
+  @override
+  String get conversationSuggestionSocialRelatives =>
+      'Mình nên xử lý căng thẳng với họ hàng hoặc gia đình bên kia thế nào?';
+
+  @override
+  String get conversationSuggestionSocialBoundaries =>
+      'Làm sao để mình đặt ranh giới mà không làm tổn thương người thân?';
+
+  @override
+  String get conversationSuggestionSocialLoneliness =>
+      'Vì sao đôi khi mình thấy cô đơn dù xung quanh có nhiều người?';
+
+  @override
+  String get conversationSuggestionSocialExpression =>
+      'Làm sao để mình bày tỏ suy nghĩ và cảm xúc rõ ràng hơn với người khác?';
+
+  @override
+  String get conversationSuggestionSocialGentleRejection =>
+      'Có người cứ bày tỏ tình cảm nhưng mình không có cảm giác gì. Làm sao để từ chối nhẹ nhàng?';
+
+  @override
+  String get conversationSuggestionSocialCommunity =>
+      'Bây giờ có phải lúc tốt để mình tham gia một cộng đồng, câu lạc bộ hay nhóm mới không?';
+
+  @override
+  String get conversationSuggestionSocialReunion =>
+      'Khi nào là lúc tốt để tổ chức họp mặt gia đình hoặc gặp lại bạn cũ?';
+
+  @override
+  String get conversationSuggestionSocialGiveBack =>
+      'Mình có thể làm gì để đóng góp cho mọi người và cộng đồng xung quanh?';
+
+  @override
+  String get conversationSuggestionWorkCareerGrowth =>
+      'Năm nay mình nên làm gì để thăng tiến trong sự nghiệp?';
+
+  @override
+  String get conversationSuggestionWorkRaise =>
+      'Đây có phải lúc phù hợp để đề xuất tăng lương không?';
+
+  @override
+  String get conversationSuggestionWorkMeaningfulWork =>
+      'Công việc hiện tại không còn khiến mình hứng thú. Công việc nào sẽ mang lại ý nghĩa cho mình?';
+
+  @override
+  String get conversationSuggestionWorkStayOrLeave =>
+      'Mình đang phân vân nên ở lại hay rời công ty. Mình cần cân nhắc điều gì?';
+
+  @override
+  String get conversationSuggestionWorkJobSearch =>
+      'Làm sao để lần tìm việc tới diễn ra thuận lợi?';
+
+  @override
+  String get conversationSuggestionWorkBossRelationship =>
+      'Làm sao để mình cải thiện quan hệ làm việc với sếp?';
+
+  @override
+  String get conversationSuggestionWorkBiggerRole =>
+      'Mình được giao vai trò lớn hơn nhưng lo đồng nghiệp sẽ phản ứng. Mình nên đón nhận thế nào?';
+
+  @override
+  String get conversationSuggestionWorkLeadership =>
+      'Mình có phong cách lãnh đạo tự nhiên thế nào, và làm sao để phát huy tốt nhất đội nhóm?';
+
+  @override
+  String get conversationSuggestionWorkHeardIdeas =>
+      'Làm sao để ý kiến của mình được lắng nghe ở nơi làm việc?';
+
+  @override
+  String get conversationSuggestionWorkCareerDirection =>
+      'Sự nghiệp của mình năm nay đang đi theo hướng nào?';
+
+  @override
+  String get conversationSuggestionWorkNaturalTalents =>
+      'Loại công việc nào hợp với năng khiếu tự nhiên của mình?';
+
+  @override
+  String get conversationSuggestionWorkOwnBoss =>
+      'Mình có đủ tố chất để tự làm chủ không?';
+
+  @override
+  String get conversationSuggestionWorkBusinessLaunch =>
+      'Mình có một ý tưởng kinh doanh. Thời điểm này đã chín muồi để triển khai chưa?';
+
+  @override
+  String get conversationSuggestionWorkBusinessPartner =>
+      'Mình cần cân nhắc gì trước khi hợp tác làm ăn với người quen?';
+
+  @override
+  String get conversationSuggestionWorkBusinessRecovery =>
+      'Việc kinh doanh của mình đang chững lại. Điều gì giúp nó phục hồi?';
+
+  @override
+  String get conversationSuggestionWorkBackToSchool =>
+      'Quay lại đi học có giúp sự nghiệp của mình bứt phá như mình mong muốn không?';
+
+  @override
+  String get conversationSuggestionWorkStudyStyle =>
+      'Làm sao để mình học theo cách phù hợp với cách tư duy của mình?';
+
+  @override
+  String get conversationSuggestionWorkExam =>
+      'Sắp đến một kỳ thi lớn. Làm sao để mình bình tĩnh và làm bài tốt nhất?';
+
+  @override
+  String get conversationSuggestionWorkFinancialSecurity =>
+      'Những bước nào giúp mình cảm thấy vững vàng hơn về tài chính?';
+
+  @override
+  String get conversationSuggestionWorkGrowSavings =>
+      'Mình đã để dành được một khoản. Mình nên làm gì để khoản tiền đó sinh lời?';
 
   @override
   String get conversationComposeDescription =>
@@ -3200,12 +3580,15 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String synastryProfileCapFree(int count) {
-    return 'Bạn đã đạt giới hạn $count người của gói Free. Nâng cấp để thêm người mới.';
+    return 'Đã đạt giới hạn $count profile (Free)';
   }
 
   @override
+  String get synastryProfileCapUpgrade => 'Nâng cấp Pro';
+
+  @override
   String synastryProfileCapPro(int count) {
-    return 'Bạn đã đạt giới hạn $count người của gói Pro.';
+    return 'Đã đạt giới hạn $count profile (Pro)';
   }
 
   @override

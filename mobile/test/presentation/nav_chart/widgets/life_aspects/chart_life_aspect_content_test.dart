@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
+import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -176,6 +177,7 @@ void main() {
     final repository = InterpretationRepositoryImpl(
       InterpretationApi(dio),
       InterpretationStreamDataSource(dio),
+      AppLanguageManager(),
     );
     final bloc = InterpretationDeepDiveBloc(
       repository,
@@ -1136,6 +1138,7 @@ void lifeMapAnnualCacheJourneyTests() {
     final repository = InterpretationRepositoryImpl(
       InterpretationApi(dio),
       InterpretationStreamDataSource(dio),
+      AppLanguageManager(),
     );
     final bloc = InterpretationDeepDiveBloc(
       repository,

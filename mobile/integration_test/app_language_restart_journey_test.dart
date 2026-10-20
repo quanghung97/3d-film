@@ -30,8 +30,28 @@ import 'package:lifelight/presentation/notification/cubit/notification_badge_cub
 import '../test/support/conversation_repository_test_stubs.dart';
 import '../test/support/fake_transit_repository.dart';
 import '../test/support/home_dependencies_fixture.dart';
+import '../test/support/fake_upcoming_transit_cache.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
+import 'package:lifelight/domain/astrology/entities/chart_life_period.dart';
+import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
+import 'package:lifelight/domain/astrology/i_life_map_chart_repository.dart';
+import 'package:lifelight/domain/transit/entities/transit_event.dart';
+import 'package:lifelight/domain/transit/entities/upcoming_transit_snapshot.dart';
+import 'package:lifelight/domain/transit/i_upcoming_transit_cache.dart';
+import 'package:lifelight/data/calendar/apis/calendar_api.dart';
+import 'package:lifelight/data/calendar/models/requests/muhurta_request.dart';
+import 'package:lifelight/data/calendar/models/requests/personalized_calendar_request.dart';
+import 'package:lifelight/data/calendar/models/responses/muhurta_response.dart';
+import 'package:lifelight/data/calendar/models/responses/personalized_calendar_response.dart';
+import 'package:lifelight/data/calendar/repositories/calendar_repository_impl.dart';
+import 'package:lifelight/data/core/api_response.dart';
+import 'package:lifelight/presentation/nav_calendar/keys/calendar_key.dart';
+import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
+import 'package:lifelight/presentation/app_language/keys/app_language_key.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/domain/auth/entities/access_mode.dart';
 import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
@@ -39,7 +59,13 @@ import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  registerLanguageRestartJourney();
+}
 
+void registerLanguageRestartJourney({
+  Future<void> Function(WidgetTester tester, String screen, String language)?
+  capture,
+}) {
   testWidgets(
     'Profile language change reloads Home while retaining the session',
     (tester) async {
@@ -47,7 +73,11 @@ void main() {
       final languageBloc = AppLanguageBloc(store);
       final authBloc = _JourneyAuthBloc();
       final manager = AppLanguageManager();
-      final transits = FakeTransitRepository();
+      final transits = _LocalizedTransitRepository();
+      final transitCache = _FreshUpcomingCache();
+      final calendarApi = _LocalizedCalendarApi();
+      final calendarRepository = CalendarRepositoryImpl(calendarApi, manager);
+      final chartRepository = _LocalizedChartRepository(manager);
       final journal = InertJournalRepository();
       final conversations = _EmptyConversations();
       final ready = languageBloc.stream.firstWhere(
@@ -88,6 +118,10 @@ void main() {
                   dependencies: homeDependenciesFixture(
                     journalRepository: journal,
                     transitRepository: transits,
+                    upcomingTransitCache: transitCache,
+                    calendarRepository: calendarRepository,
+                    lifeMapChartRepository: chartRepository,
+                    forceLocalizedRefresh: manager.contentRevision > 0,
                   ),
                 ),
               ),
@@ -100,19 +134,28 @@ void main() {
       addTearDown(authBloc.close);
 
       await tester.pumpWidget(
-        LifelightApp(
-          authBloc: authBloc,
-          appLanguageBloc: languageBloc,
-          appLanguageManager: manager,
-          routerConfig: router,
+        RepaintBoundary(
+          key: AppLanguageKey.evidenceBoundary,
+          child: LifelightApp(
+            authBloc: authBloc,
+            appLanguageBloc: languageBloc,
+            appLanguageManager: manager,
+            routerConfig: router,
+          ),
         ),
       );
-      await tester.pumpAndSettle();
+      await _pumpJourney(tester);
       final startupEvents = authBloc.dispatchedEvents
           .whereType<AuthStartupRequested>()
           .length;
       final userId = authBloc.state.user!.id;
       expect(transits.upcomingLanguages, ['en']);
+      verifyLocalizedHome(tester, 'en');
+      await capture?.call(tester, 'home', 'en');
+      await verifyLocalizedTabs(tester, 'en', capture: capture);
+      expect(chartRepository.languages, ['en']);
+      expect(calendarApi.muhurtaLanguages, ['en']);
+      expect(calendarApi.monthLanguages, ['en']);
       final homeBefore = tester
           .widget<PageView>(find.byKey(HomeKey.content))
           .controller!;
@@ -120,18 +163,18 @@ void main() {
       await tester.tap(
         find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.profile.name)),
       );
-      await tester.pumpAndSettle();
+      await _pumpJourney(tester);
       await tester.ensureVisible(
         find.byKey(NavProfileKey.languagePreferenceTile),
       );
       await tester.tap(find.byKey(NavProfileKey.languagePreferenceTile));
-      await tester.pumpAndSettle();
+      await _pumpJourney(tester);
       expect(
         find.byKey(NavProfileKey.languageSelectionIndicator('en')),
         findsOneWidget,
       );
       await tester.tap(find.byKey(NavProfileKey.languageOption('vi')));
-      await tester.pumpAndSettle();
+      await _pumpJourney(tester);
 
       expect(find.byKey(NavProfileKey.languageSheet), findsNothing);
       expect(
@@ -153,6 +196,12 @@ void main() {
         startupEvents,
       );
       expect(router.canPop(), isFalse);
+      verifyLocalizedHome(tester, 'vi');
+      await capture?.call(tester, 'home', 'vi');
+      await verifyLocalizedTabs(tester, 'vi', capture: capture);
+      expect(chartRepository.languages, ['en', 'vi']);
+      expect(calendarApi.muhurtaLanguages, ['en', 'vi']);
+      expect(calendarApi.monthLanguages, ['en', 'vi']);
       if (const bool.fromEnvironment('CAPTURE_LOCALE_UI')) {
         final timestamp = DateTime.now()
             .toUtc()
@@ -169,21 +218,222 @@ void main() {
       await tester.tap(
         find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.profile.name)),
       );
-      await tester.pumpAndSettle();
+      await _pumpJourney(tester);
       await tester.ensureVisible(
         find.byKey(NavProfileKey.languagePreferenceTile),
       );
       await tester.tap(find.byKey(NavProfileKey.languagePreferenceTile));
-      await tester.pumpAndSettle();
+      await _pumpJourney(tester);
       expect(
         find.byKey(NavProfileKey.languageSelectionIndicator('vi')),
         findsOneWidget,
       );
+      await tester.tap(find.byKey(NavProfileKey.languageOption('en')));
+      await _pumpJourney(tester);
+      expect(transits.upcomingLanguages, ['en', 'vi', 'en']);
+      verifyLocalizedHome(tester, 'en');
+      await capture?.call(tester, 'home', 'en');
+      await verifyLocalizedTabs(tester, 'en', capture: capture);
+      expect(chartRepository.languages, ['en', 'vi', 'en']);
+      expect(calendarApi.muhurtaLanguages, ['en', 'vi', 'en']);
+      expect(calendarApi.monthLanguages, ['en', 'vi', 'en']);
+      expect(chartRepository.cache.keys, containsAll(['en', 'vi']));
+      expect(
+        transitCache.delegate.entries.keys.map((key) => key.$3),
+        containsAll(['en', 'vi']),
+      );
+      expect(transitCache.delegate.clearedOwners, isEmpty);
+      expect(manager.contentRevision, 2);
+      expect(authBloc.state.user!.id, userId);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();
     },
   );
+}
+
+Future<void> _pumpJourney(WidgetTester tester) async {
+  for (var frame = 0; frame < 12; frame++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
+void verifyLocalizedHome(WidgetTester tester, String language) {
+  final title = find.byKey(
+    HomeKey.transitOrbitSectionTitle('language-transit'),
+  );
+  expect(title, findsOneWidget);
+  expect(tester.widget<Text>(title).data, '$language transit title');
+}
+
+Future<void> verifyLocalizedTabs(
+  WidgetTester tester,
+  String language, {
+  Future<void> Function(WidgetTester tester, String screen, String language)?
+  capture,
+}) async {
+  await tester.tap(
+    find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.calendar.name)),
+  );
+  await _pumpJourney(tester);
+  final description = find.byKey(
+    CalendarKey.timeWindowDescription('08:00-09:00'),
+  );
+  await tester.ensureVisible(description);
+  await _pumpJourney(tester);
+  expect(
+    tester.widget<Text>(description).data,
+    '$language timing\n+ $language support\n- $language caution',
+  );
+  await capture?.call(tester, 'calendar', language);
+
+  await tester.tap(
+    find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.chart.name)),
+  );
+  await _pumpJourney(tester);
+  final meaning = find.byKey(ChartKey.cycleMeaningText);
+  await tester.ensureVisible(meaning);
+  await _pumpJourney(tester);
+  expect(tester.widget<Text>(meaning).data, '$language cycle meaning');
+  await capture?.call(tester, 'cycles', language);
+}
+
+final class _LocalizedTransitRepository extends FakeTransitRepository {
+  @override
+  Future<List<TransitEvent>> loadUpcoming({
+    required String languageCode,
+  }) async {
+    await super.loadUpcoming(languageCode: languageCode);
+    return [
+      FakeTransitRepository.defaultEvents.last.copyWith(
+        id: 'language-transit',
+        occursAt: DateTime.now().add(const Duration(days: 1)),
+        title: '$languageCode transit title',
+        description: '$languageCode transit description',
+      ),
+    ];
+  }
+}
+
+final class _FreshUpcomingCache implements IUpcomingTransitCache {
+  final delegate = FakeUpcomingTransitCache();
+
+  @override
+  Future<UpcomingTransitSnapshot?> read({
+    required String ownerUserId,
+    required AstrologyMode mode,
+    required String languageCode,
+  }) => delegate.read(
+    ownerUserId: ownerUserId,
+    mode: mode,
+    languageCode: languageCode,
+  );
+
+  @override
+  Future<void> write({
+    required String ownerUserId,
+    required AstrologyMode mode,
+    required String languageCode,
+    required List<TransitEvent> transits,
+    required DateTime fetchedAt,
+    required String contextKey,
+  }) => delegate.write(
+    ownerUserId: ownerUserId,
+    mode: mode,
+    languageCode: languageCode,
+    transits: transits,
+    fetchedAt: fetchedAt,
+    contextKey: contextKey,
+  );
+
+  @override
+  Future<void> clearOwner({required String ownerUserId}) =>
+      delegate.clearOwner(ownerUserId: ownerUserId);
+}
+
+final class _LocalizedCalendarApi implements CalendarApi {
+  final muhurtaLanguages = <String>[];
+  final monthLanguages = <String>[];
+
+  @override
+  Future<ApiResponse<MuhurtaResponse>> getMuhurta(
+    MuhurtaRequest request,
+  ) async {
+    muhurtaLanguages.add(request.language);
+    return ApiResponse(
+      success: true,
+      message: 'OK',
+      data: MuhurtaResponse.fromJson({
+        'available': true,
+        'windows': [
+          {
+            'startTime': '08:00',
+            'endTime': '09:00',
+            'quality': 'Suitable',
+            'infoTags': ['${request.language} timing'],
+            'supportiveReasons': ['${request.language} support'],
+            'cautionReasons': ['${request.language} caution'],
+          },
+        ],
+      }),
+    );
+  }
+
+  @override
+  Future<ApiResponse<PersonalizedCalendarResponse>> getPersonalizedCalendar(
+    PersonalizedCalendarRequest request,
+  ) async {
+    monthLanguages.add(request.language);
+    return ApiResponse(
+      success: true,
+      message: 'OK',
+      data: PersonalizedCalendarResponse.fromJson({'days': <Object>[]}),
+    );
+  }
+}
+
+final class _LocalizedChartRepository implements ILifeMapChartRepository {
+  _LocalizedChartRepository(this.manager);
+
+  final AppLanguageManager manager;
+  final languages = <String>[];
+  final cache = <String, PartnerChartResult>{};
+
+  @override
+  Future<({PartnerChartResult? chart})?> readCachedChart() async {
+    final chart = cache[manager.languageCode];
+    return chart == null ? null : (chart: chart);
+  }
+
+  @override
+  Future<PartnerChartResult?> loadChart() async {
+    final language = manager.languageCode;
+    languages.add(language);
+    final chart = WesternPartnerChartResult(
+      lifePeriods: [
+        ChartLifePeriod(
+          planet: AstrologyPlanet.sun,
+          start: DateTime.utc(2020),
+          end: DateTime.utc(2040),
+          meaning: {language: '$language cycle meaning'},
+        ),
+      ],
+    );
+    cache[language] = chart;
+    return chart;
+  }
+
+  @override
+  Future<List<ChartLifePeriod>?> readCachedMinorPeriods({
+    required ChartLifePeriod parent,
+    required AstrologyMode mode,
+  }) async => null;
+
+  @override
+  Future<List<ChartLifePeriod>> loadMinorPeriods({
+    required ChartLifePeriod parent,
+    required AstrologyMode mode,
+  }) async => [];
 }
 
 final class _JourneyAuthBloc extends AuthBloc {
@@ -201,6 +451,11 @@ final class _JourneyAuthBloc extends AuthBloc {
           isNewUser: false,
           hasCompletedOnboarding: true,
           language: 'en',
+          accessMode: AccessMode.lifeMap,
+          timezone: 'Asia/Ho_Chi_Minh',
+          birthTimezone: 'Asia/Ho_Chi_Minh',
+          birthLatitude: 21.0285,
+          birthLongitude: 105.8542,
         ),
       ),
     );

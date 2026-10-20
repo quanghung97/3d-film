@@ -12,6 +12,7 @@ import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
+import 'package:lifelight/presentation/synastry/synastry_sealed_envelope_screen.dart';
 
 /// F-05 (`412:5668`): full-screen progress view pushed once a reading is
 /// accepted.
@@ -38,6 +39,7 @@ class SynastryPendingScreen extends StatelessWidget {
       },
       listener: (context, state) {
         final turn = state.pendingTurn;
+        final workflow = context.read<SynastryWorkflowBloc>();
         // Leave this view either way: it only ever showed progress.
         Navigator.of(context).pop();
         // Clear the turn so re-entering the tab does not resume polling a
@@ -54,7 +56,17 @@ class SynastryPendingScreen extends StatelessWidget {
         // The reading is sealed, so go to its envelope (F-06) rather than
         // straight to the reading: opening it is a deliberate act, and it is
         // what resolves Free-vs-Pro before any narrative is streamed.
-        GoRouter.of(context).push(Routes.synastryResultPath(turn.id));
+        GoRouter.of(context).push(
+          Routes.synastryResultPath(turn.id),
+          extra: SynastrySealedEnvelopeArgs(
+            relationshipIntent: turn.relationshipIntent,
+            onOpened: (_) {
+              if (!workflow.isClosed) {
+                workflow.add(const SynastryWorkflowEvent.refreshed());
+              }
+            },
+          ),
+        );
       },
       // `AppScaffold` supplies the themed background, safe area and the
       // top-bar's back button + title, matching Figma's `top-bar` 412:5710.

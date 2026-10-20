@@ -173,19 +173,30 @@ class SynastryScreen extends StatelessWidget {
             extra: SynastrySealedEnvelopeArgs(
               relationshipIntent: turn.relationshipIntent,
               partnerName: _selectedProfile(state)?.name,
+              onOpened: (_) {
+                if (!bloc.isClosed) {
+                  bloc.add(const SynastryWorkflowEvent.refreshed());
+                }
+              },
             ),
           );
           return;
         }
         if (turn.status.isAnswered) {
           bloc.add(const SynastryWorkflowEvent.submissionHandled());
-          listenerContext.push(
-            Routes.synastryReading,
-            extra: SynastryReadingArgs(
-              turn: turn,
-              partnerName: _selectedProfile(state)?.name,
-            ),
-          );
+          listenerContext
+              .push(
+                Routes.synastryReading,
+                extra: SynastryReadingArgs(
+                  turn: turn,
+                  partnerName: _selectedProfile(state)?.name,
+                ),
+              )
+              .then((_) {
+                if (!bloc.isClosed) {
+                  bloc.add(const SynastryWorkflowEvent.refreshed());
+                }
+              });
           return;
         }
 
@@ -248,13 +259,16 @@ class SynastryScreen extends StatelessWidget {
                       const KeyedSubtree(
                         key: SynastryKey.emptyProfiles,
                         child: SynastryFeaturePanel(),
-                      )
-                    else
+                      ),
+                    if (state.profiles.isNotEmpty ||
+                        (wallet != null &&
+                            wallet.profilesUsed >= wallet.profileCap))
                       // Tapping a saved partner sends their reading straight
                       // away, the same step saving a new partner performs, so
                       // the tab needs no goal or CTA of its own.
                       SynastryProfileList(
                         state: state,
+                        onUpgrade: () => _addProfile(context, wallet: wallet),
                         onSelect: (id) => context
                             .read<SynastryWorkflowBloc>()
                             .add(SynastryWorkflowEvent.profileOpened(id)),

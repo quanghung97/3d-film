@@ -13,6 +13,7 @@ typedef MuhurtaCall = ({
   DateTime day,
   MuhurtaPurpose purpose,
   AstrologyMode mode,
+  String languageCode,
   double latitude,
   double longitude,
   String timezone,
@@ -51,22 +52,26 @@ final class FakeCalendarRepository implements ICalendarRepository {
     required double latitude,
     required double longitude,
     required String timezone,
+    String? languageCode,
   }) => guardFailure(() async {
     calls.add((
       day: day,
       purpose: purpose,
       mode: mode,
+      languageCode: languageCode ?? 'en',
       latitude: latitude,
       longitude: longitude,
       timezone: timezone,
     ));
+    final answer = windows;
+    final fails = fail;
     if (hold) {
       final released = Completer<void>();
       _held.add(released.complete);
       await released.future;
     }
-    if (fail) throw ApiException.customError(errorMessage: 'engine down');
-    if (windows case final answer?) return answer;
+    if (fails) throw ApiException.customError(errorMessage: 'engine down');
+    if (answer != null) return answer;
     final stamp = day.toYYYYMMDD();
     return [
       CalendarTimeWindow(

@@ -25,8 +25,66 @@ import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/presentation/app_language/keys/app_language_key.dart';
 import 'package:lifelight/presentation/notification/notification_navigation_service.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_turn_page.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
+import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
+import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 
 void main() {
+  testWidgets('language restart retains saved Synastry seven-year request', (
+    tester,
+  ) async {
+    final repository = _SavedSynastryRepository();
+    final workflows = <SynastryWorkflowBloc>[];
+    final harness = await _RestartHarness.create(
+      homeBuilder: (_) => BlocProvider<SynastryWorkflowBloc>(
+        lazy: false,
+        create: (_) {
+          final bloc = SynastryWorkflowBloc(repository);
+          workflows.add(bloc);
+          return bloc..add(const SynastryWorkflowEvent.started());
+        },
+        child: const SizedBox(key: HomeKey.screen),
+      ),
+    );
+    await tester.pumpWidget(harness.app);
+    await tester.pumpAndSettle();
+    final original = workflows.single;
+    original.add(const SynastryWorkflowEvent.profileOpened('p1'));
+    await tester.pumpAndSettle();
+    expect(repository.windows, [SynastryWindowPreset.sevenYears]);
+    expect(original.state.pendingTurn?.id, repository.turn.id);
+    original.add(const SynastryWorkflowEvent.submissionHandled());
+    await tester.pump();
+
+    harness.languageBloc.add(const AppLanguageEvent.languageChanged('vi'));
+    await tester.pumpAndSettle();
+
+    expect(original.isClosed, isTrue);
+    expect(workflows, hasLength(2));
+    expect(workflows.last, isNot(same(original)));
+    expect(harness.manager.languageCode, 'vi');
+    expect(repository.windows, [
+      SynastryWindowPreset.sevenYears,
+    ], reason: 'changing language must not submit a reading');
+
+    final recreated = workflows.last;
+    recreated.add(const SynastryWorkflowEvent.profileOpened('p1'));
+    await tester.pumpAndSettle();
+    expect(repository.windows, [
+      SynastryWindowPreset.sevenYears,
+      SynastryWindowPreset.sevenYears,
+    ]);
+    expect(recreated.state.pendingTurn?.id, repository.turn.id);
+    recreated.add(const SynastryWorkflowEvent.submissionHandled());
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'explicit reload recreates Home without changing locale or auth',
     (tester) async {
@@ -178,6 +236,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(harness.loadedLanguages, ['en', 'vi']);
+    expect(harness.manager.contentRevision, 1);
     expect(harness.closedControllers, hasLength(1));
     expect(
       tester.widget<Text>(find.byKey(HomeKey.transitStatusMessage)).data,
@@ -225,6 +284,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(harness.manager.languageCode, 'en');
+      expect(harness.manager.contentRevision, 0);
       expect(
         harness.router.routeInformationProvider.value.uri.path,
         Routes.notifications,
@@ -278,6 +338,7 @@ void main() {
     expect(harness.loadedLanguages, ['en', 'en']);
     expect(harness.closedControllers, hasLength(1));
     expect(harness.manager.languageCode, 'en');
+    expect(harness.manager.contentRevision, 2);
     expect(harness.store.values[AppLanguageBloc.cacheKey], 'en');
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
@@ -333,6 +394,66 @@ void main() {
   });
 }
 
+final class _SavedSynastryRepository implements ISynastryRepository {
+  final windows = <SynastryWindowPreset>[];
+  final turn = SynastryTurn(
+    id: 'saved-seven-year-turn',
+    profileId: 'p1',
+    relationshipIntent: SynastryRelationshipIntent.love,
+    astrologyMode: AstrologyMode.western,
+    dashaWindowPreset: SynastryWindowPreset.sevenYears,
+    status: SynastryTurnStatus.answeredOpened,
+    createdAt: DateTime.utc(2026, 9, 23),
+  );
+
+  @override
+  Future<List<SynastryProfile>> getProfiles() async => [
+    SynastryProfile(
+      id: 'p1',
+      name: 'Saved partner',
+      birthDate: '1992-04-18',
+      birthTime: '07:30:00',
+      birthCity: 'Hanoi',
+      timezone: 'Asia/Ho_Chi_Minh',
+      latitude: 21.0285,
+      longitude: 105.8542,
+      gender: SynastryProfileGender.female,
+      status: SynastryProfileStatus.active,
+      createdAt: DateTime.utc(2026, 9, 23),
+    ),
+  ];
+
+  @override
+  Future<SynastryWallet> getWallet() async => const SynastryWallet(
+    turnsRemaining: 1,
+    turnGrant: 1,
+    profilesUsed: 1,
+    profileCap: 1,
+    tier: SynastryTier.free,
+    canCreateProfile: false,
+    contentLocked: false,
+  );
+
+  @override
+  Future<SynastryTurnPage> getTurns({int page = 1, int limit = 20}) async =>
+      SynastryTurnPage(turns: [turn], hasNextPage: false);
+
+  @override
+  Future<SynastryTurn> submitTurn({
+    required String profileId,
+    required SynastryRelationshipIntent relationshipIntent,
+    AstrologyMode astrologyMode = AstrologyMode.western,
+    SynastryWindowPreset windowPreset = SynastryWindowPreset.threeYears,
+  }) async {
+    windows.add(windowPreset);
+    return turn;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError(invocation.memberName.toString());
+}
+
 final class _RestartHarness {
   _RestartHarness(this.store, this.languageBloc, this.authBloc, this.manager);
 
@@ -356,6 +477,7 @@ final class _RestartHarness {
     bool syncManager = true,
     Completer<String?>? languageRestoration,
     bool authenticated = true,
+    WidgetBuilder? homeBuilder,
   }) async {
     final store = _PersistentStore(languageRestoration: languageRestoration);
     final languageBloc = AppLanguageBloc(store);
@@ -387,13 +509,15 @@ final class _RestartHarness {
           routes: [
             GoRoute(
               path: Routes.home,
-              builder: (context, state) => _ReloadHome(
-                key: HomeKey.screen,
-                onLoad: () {
-                  harness.loadedLanguages.add(harness.manager.languageCode);
-                  return harness.manager.languageCode;
-                },
-              ),
+              builder: (context, state) =>
+                  homeBuilder?.call(context) ??
+                  _ReloadHome(
+                    key: HomeKey.screen,
+                    onLoad: () {
+                      harness.loadedLanguages.add(harness.manager.languageCode);
+                      return harness.manager.languageCode;
+                    },
+                  ),
             ),
             GoRoute(
               path: Routes.notifications,

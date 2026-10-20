@@ -14,6 +14,10 @@ InterpretationDeepDiveRequest _$InterpretationDeepDiveRequestFromJson(
   scope: $enumDecodeNullable(_$InterpretationTimeScopeEnumMap, json['scope']),
   date: json['date'] as String?,
   mode: $enumDecodeNullable(_$AstrologyModeEnumMap, json['mode']),
+  language: $enumDecodeNullable(
+    _$ConversationLanguageEnumMap,
+    json['language'],
+  ),
 );
 
 Map<String, dynamic> _$InterpretationDeepDiveRequestToJson(
@@ -24,6 +28,7 @@ Map<String, dynamic> _$InterpretationDeepDiveRequestToJson(
   'date': ?instance.date,
   'personaId': _$ConversationPersonaEnumMap[instance.personaId]!,
   'mode': ?_$AstrologyModeEnumMap[instance.mode],
+  'language': ?_$ConversationLanguageEnumMap[instance.language],
 };
 
 const _$InterpretationDomainEnumMap = {
@@ -56,4 +61,25 @@ const _$InterpretationTimeScopeEnumMap = {
 const _$AstrologyModeEnumMap = {
   AstrologyMode.western: 'western',
   AstrologyMode.vedic: 'vedic',
+};
+
+const _$ConversationLanguageEnumMap = {
+  ConversationLanguage.en: 'en',
+  ConversationLanguage.vi: 'vi',
+  ConversationLanguage.es: 'es',
+  ConversationLanguage.zh: 'zh',
+  ConversationLanguage.fr: 'fr',
+  ConversationLanguage.de: 'de',
+  ConversationLanguage.pt: 'pt',
+  ConversationLanguage.ja: 'ja',
+  ConversationLanguage.ko: 'ko',
+  ConversationLanguage.ru: 'ru',
+  ConversationLanguage.it: 'it',
+  ConversationLanguage.ar: 'ar',
+  ConversationLanguage.hi: 'hi',
+  ConversationLanguage.th: 'th',
+  ConversationLanguage.id: 'id',
+  ConversationLanguage.nl: 'nl',
+  ConversationLanguage.pl: 'pl',
+  ConversationLanguage.tr: 'tr',
 };

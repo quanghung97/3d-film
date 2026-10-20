@@ -363,12 +363,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i886.INotificationRepository>(
       () => _i110.NotificationRepositoryImpl(gh<_i810.NotificationApi>()),
     );
-    gh.lazySingleton<_i261.IInterpretationRepository>(
-      () => _i61.InterpretationRepositoryImpl(
-        gh<_i816.InterpretationApi>(),
-        gh<_i732.InterpretationStreamDataSource>(),
-      ),
-    );
     gh.lazySingleton<_i746.IOnboardingRepository>(
       () => _i733.OnboardingRepositoryImpl(
         gh<_i435.OnboardingApi>(),
@@ -381,17 +375,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i8.ITransitRepository>(
       () => _i263.TransitRepositoryImpl(gh<_i404.TransitApi>()),
     );
-    gh.factoryParam<
-      _i1046.InterpretationDeepDiveBloc,
-      _i734.InterpretationDomain,
-      dynamic
-    >(
-      (domain, _) => _i1046.InterpretationDeepDiveBloc(
-        gh<_i261.IInterpretationRepository>(),
-        domain,
-        gh<_i644.IAnalyticsService>(),
-      ),
-    );
     gh.lazySingleton<_i794.IJournalRepository>(
       () => _i100.JournalRepositoryImpl(
         gh<_i478.JournalApi>(),
@@ -400,13 +383,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i46.IPaymentRepository>(
       () => _i583.PaymentRepositoryImpl(gh<_i538.PaymentApi>()),
-    );
-    gh.lazySingleton<_i1040.ILifeMapChartRepository>(
-      () => _i338.LifeMapChartRepositoryImpl(
-        gh<_i1053.LifeMapChartApi>(),
-        cache: gh<_i194.LifeMapChartIsarDataSource>(),
-        sessionStore: gh<_i541.LocalAuthSessionStore>(),
-      ),
     );
     gh.factory<_i989.InterpretationPreferencesBloc>(
       () => _i989.InterpretationPreferencesBloc(
@@ -419,6 +395,14 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i454.NotificationListBloc>(
       () => _i454.NotificationListBloc(gh<_i886.INotificationRepository>()),
+    );
+    gh.lazySingleton<_i1040.ILifeMapChartRepository>(
+      () => _i338.LifeMapChartRepositoryImpl(
+        gh<_i1053.LifeMapChartApi>(),
+        cache: gh<_i194.LifeMapChartIsarDataSource>(),
+        sessionStore: gh<_i541.LocalAuthSessionStore>(),
+        languageManager: gh<_i741.AppLanguageManager>(),
+      ),
     );
     gh.factory<_i815.HomeUpcomingTransitsCubit>(
       () => _i815.HomeUpcomingTransitsCubit(
@@ -503,6 +487,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i741.AppLanguageManager>(),
       ),
     );
+    gh.lazySingleton<_i261.IInterpretationRepository>(
+      () => _i61.InterpretationRepositoryImpl(
+        gh<_i816.InterpretationApi>(),
+        gh<_i732.InterpretationStreamDataSource>(),
+        gh<_i741.AppLanguageManager>(),
+      ),
+    );
     gh.lazySingleton<_i393.PushNotificationService>(
       () => _i393.PushNotificationService(
         gh<_i892.FirebaseMessaging>(),
@@ -565,6 +556,17 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i701.CalendarMuhurtaCubit(
         gh<_i422.ICalendarRepository>(),
         gh<_i443.ILocationManager>(),
+      ),
+    );
+    gh.factoryParam<
+      _i1046.InterpretationDeepDiveBloc,
+      _i734.InterpretationDomain,
+      dynamic
+    >(
+      (domain, _) => _i1046.InterpretationDeepDiveBloc(
+        gh<_i261.IInterpretationRepository>(),
+        domain,
+        gh<_i644.IAnalyticsService>(),
       ),
     );
     gh.factory<_i171.SynastryLettersBloc>(

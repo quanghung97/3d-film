@@ -53,6 +53,7 @@ import 'package:lifelight_markdown/lifelight_markdown.dart';
 import '../test/presentation/conversation_detail/widgets/conversation_markdown_fixture.dart';
 import '../test/support/chat_scroll_expectations.dart';
 import '../test/support/markdown_contrast.dart';
+import '../test/support/markdown_table_expectations.dart';
 import '../test/support/conversation_repository_test_stubs.dart';
 import '../test/support/fake_transit_repository.dart';
 import '../test/support/fake_upcoming_transit_cache.dart';
@@ -74,131 +75,133 @@ const _figmaAssistantMessage =
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets(
-    'creates, streams, follows up, reconciles, and loads older messages',
-    (tester) async {
-      final repository = _RealtimeConversationRepository();
-      final cache = _ConversationCache();
-      final router = _buildRouter(repository, cache);
-      addTearDown(() async {
-        router.dispose();
-        await repository.dispose();
-      });
+  testWidgets('creates, streams, follows up, reconciles, and loads older messages', (
+    tester,
+  ) async {
+    final repository = _RealtimeConversationRepository();
+    final cache = _ConversationCache();
+    final router = _buildRouter(repository, cache);
+    addTearDown(() async {
+      router.dispose();
+      await repository.dispose();
+    });
 
-      await tester.pumpWidget(_harness(router));
-      await _pumpFrames(tester);
+    await tester.pumpWidget(_harness(router));
+    await _pumpFrames(tester);
 
-      expect(find.byKey(ConversationListKey.emptyState), findsOneWidget);
-      final listRequestsBeforeRefresh = repository.listRequestCount;
-      await tester.drag(
-        find.byKey(ConversationListKey.scrollable),
-        const Offset(0, 400),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 250));
-      await _pumpUntil(
-        tester,
-        () => repository.listRequestCount > listRequestsBeforeRefresh,
-      );
-      expect(repository.listRequestCount, listRequestsBeforeRefresh + 1);
-      await _pumpFrames(tester);
-      // Choose directly from the empty inbox; its route submits the question.
-      final suggestedQuestion = tester
+    expect(find.byKey(ConversationListKey.emptyState), findsOneWidget);
+    final listRequestsBeforeRefresh = repository.listRequestCount;
+    await tester.drag(
+      find.byKey(ConversationListKey.scrollable),
+      const Offset(0, 400),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+    await _pumpUntil(
+      tester,
+      () => repository.listRequestCount > listRequestsBeforeRefresh,
+    );
+    expect(repository.listRequestCount, listRequestsBeforeRefresh + 1);
+    await _pumpFrames(tester);
+    // Category selection only changes suggestions; choosing a question submits.
+    await tester.tap(find.byKey(ConversationComposeKey.topic('work')));
+    await tester.pump();
+    expect(repository.createdInputs, isEmpty);
+    expect(
+      tester
           .widget<Text>(
-            find.byKey(ConversationComposeKey.suggestionText('communication')),
+            find.byKey(
+              ConversationComposeKey.suggestionText('work.careerGrowth'),
+            ),
           )
-          .data!;
-      await tester.tap(
-        find.byKey(ConversationComposeKey.suggestion('communication')),
-      );
-      await tester.tap(
-        find.byKey(ConversationComposeKey.suggestion('communication')),
-      );
-      await _pumpUntilAbsent(tester, ConversationComposeKey.content);
+          .data,
+      'What can I do this year to move up in my career?',
+    );
+    final suggestedQuestion = tester
+        .widget<Text>(
+          find.byKey(
+            ConversationComposeKey.suggestionText('work.careerGrowth'),
+          ),
+        )
+        .data!;
+    await tester.tap(
+      find.byKey(ConversationComposeKey.suggestion('work.careerGrowth')),
+    );
+    await tester.tap(
+      find.byKey(ConversationComposeKey.suggestion('work.careerGrowth')),
+    );
+    await _pumpUntilAbsent(tester, ConversationComposeKey.content);
 
-      expect(repository.createdInputs, hasLength(1));
-      expect(repository.createdInputs.single.message, suggestedQuestion);
-      expect(
-        tester
-            .widget<TextField>(find.byKey(ConversationComposeKey.questionField))
-            .controller!
-            .text,
-        isEmpty,
-      );
-      expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
-      expect(repository.streamAfter, [1]);
-      final sharedList = tester
-          .element(find.byKey(ConversationDetailKey.screen))
-          .read<ConversationListBloc>();
-      expect(
-        sharedList.state.conversations.single.latestMessagePreview,
-        suggestedQuestion,
-      );
-      expect(
-        sharedList.state.conversations.single.latestGenerationStatus,
-        ConversationGenerationStatus.queued,
-      );
+    expect(repository.createdInputs, hasLength(1));
+    expect(repository.createdInputs.single.message, suggestedQuestion);
+    expect(
+      tester
+          .widget<TextField>(find.byKey(ConversationComposeKey.questionField))
+          .controller!
+          .text,
+      isEmpty,
+    );
+    expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
+    expect(repository.streamAfter, [1]);
+    final sharedList = tester
+        .element(find.byKey(ConversationDetailKey.screen))
+        .read<ConversationListBloc>();
+    expect(
+      sharedList.state.conversations.single.latestMessagePreview,
+      suggestedQuestion,
+    );
+    expect(
+      sharedList.state.conversations.single.latestGenerationStatus,
+      ConversationGenerationStatus.queued,
+    );
 
-      expect(repository.renderedReads, isNot(contains('assistant-message-1')));
-      repository.emit(
-        const ConversationStatusStreamEvent(
-          sequence: 2,
-          assistantMessageId: 'assistant-message-1',
-          status: ConversationMessageStatus.generating,
-        ),
-      );
-      repository.emit(
-        const ConversationTextDeltaStreamEvent(
-          sequence: 3,
-          assistantMessageId: 'assistant-message-1',
-          content: conversationContrastMarkdown,
-        ),
-      );
-      repository.emit(
-        ConversationDoneStreamEvent(
-          sequence: 4,
-          assistantMessageId: 'assistant-message-1',
-          completedAt: DateTime.utc(2026, 9, 16, 1, 2),
-        ),
-      );
-      await _pumpFrames(tester);
+    expect(repository.renderedReads, isNot(contains('assistant-message-1')));
+    repository.emit(
+      const ConversationStatusStreamEvent(
+        sequence: 2,
+        assistantMessageId: 'assistant-message-1',
+        status: ConversationMessageStatus.generating,
+      ),
+    );
+    repository.emit(
+      const ConversationTextDeltaStreamEvent(
+        sequence: 3,
+        assistantMessageId: 'assistant-message-1',
+        content: conversationContrastMarkdown,
+      ),
+    );
+    repository.emit(
+      ConversationDoneStreamEvent(
+        sequence: 4,
+        assistantMessageId: 'assistant-message-1',
+        completedAt: DateTime.utc(2026, 9, 16, 1, 2),
+      ),
+    );
+    await _pumpFrames(tester);
 
-      expect(
-        find.byKey(ConversationDetailKey.messageContent('assistant-message-1')),
-        findsOneWidget,
+    expect(
+      find.byKey(ConversationDetailKey.messageContent('assistant-message-1')),
+      findsOneWidget,
+    );
+    expect(repository.latestAssistant?.isComplete, isTrue);
+    await expectClampedChatTranscript(tester, ConversationDetailKey.scrollable);
+    if (const bool.fromEnvironment('CAPTURE_CHAT_CLAMPING')) {
+      final stamp = DateTime.now()
+          .toIso8601String()
+          .substring(0, 19)
+          .replaceAll('-', '')
+          .replaceAll(':', '')
+          .replaceAll('T', '-');
+      await binding.takeScreenshot(
+        'conversation-detail--after-clamped-stream-complete--iphone-14-pro-max--en--western--$stamp',
       );
-      expect(repository.latestAssistant?.isComplete, isTrue);
-      await expectClampedChatTranscript(
-        tester,
-        ConversationDetailKey.scrollable,
-      );
-      if (const bool.fromEnvironment('CAPTURE_CHAT_CLAMPING')) {
-        final stamp = DateTime.now()
-            .toIso8601String()
-            .substring(0, 19)
-            .replaceAll('-', '')
-            .replaceAll(':', '')
-            .replaceAll('T', '-');
-        await binding.takeScreenshot(
-          'conversation-detail--after-clamped-stream-complete--iphone-14-pro-max--en--western--$stamp',
-        );
-      }
-      final completedRoot = ConversationDetailKey.messageContent(
-        'assistant-message-1',
-      );
-      await _pumpUntil(
-        tester,
-        () => markdownTextSamples(
-          tester,
-          completedRoot,
-          background: tester
-              .element(find.byKey(completedRoot))
-              .appColors
-              .surface
-              .assistantBubble,
-        ).map((sample) => sample.text).join().contains('rhythm'),
-      );
-      expectMarkdownContrast(
+    }
+    final completedRoot = ConversationDetailKey.messageContent(
+      'assistant-message-1',
+    );
+    await _pumpUntil(
+      tester,
+      () => markdownTextSamples(
         tester,
         completedRoot,
         background: tester
@@ -206,220 +209,229 @@ void main() {
             .appColors
             .surface
             .assistantBubble,
-        expectedTokens: conversationContrastVisibleText,
+      ).map((sample) => sample.text).join().contains('rhythm'),
+    );
+    expectMarkdownContrast(
+      tester,
+      completedRoot,
+      background: tester
+          .element(find.byKey(completedRoot))
+          .appColors
+          .surface
+          .assistantBubble,
+      expectedTokens: conversationContrastVisibleText,
+    );
+    if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) {
+      final stamp = DateTime.now().toIso8601String().replaceAll(
+        RegExp(r'[^0-9]'),
+        '',
       );
-      if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) {
-        final stamp = DateTime.now().toIso8601String().replaceAll(
-          RegExp(r'[^0-9]'),
-          '',
-        );
-        await binding.takeScreenshot(
-          'markdown-contrast--conversation-stream-complete--iphone-14-pro-max--en--western--$stamp',
-        );
-      }
-      await _pumpUntil(
-        tester,
-        () => repository.renderedReads.contains('assistant-message-1'),
+      await binding.takeScreenshot(
+        'markdown-contrast--conversation-stream-complete--iphone-14-pro-max--en--western--$stamp',
       );
+    }
+    expectMarkdownTablesFit(tester, completedRoot, expectWrappedText: true);
+    await _pumpUntil(
+      tester,
+      () => repository.renderedReads.contains('assistant-message-1'),
+    );
 
-      await _pumpUntil(
-        tester,
-        () =>
-            tester
-                .element(find.byKey(ConversationDetailKey.screen))
-                .read<ConversationDetailBloc>()
-                .state
-                .canSubmit &&
-            find.byKey(ConversationComposeKey.sendLoading).evaluate().isEmpty,
-      );
-      await tester.tap(find.byKey(ConversationComposeKey.questionField));
-      await _pumpFrames(tester);
-      await tester.enterText(
-        find.byKey(ConversationComposeKey.questionField),
-        'Can you explain that further?',
-      );
-      await _pumpUntil(
-        tester,
-        () =>
-            tester
-                .widget<TextField>(
-                  find.byKey(ConversationComposeKey.questionField),
-                )
-                .controller!
-                .text ==
-            'Can you explain that further?',
-      );
-      final composerField = tester.widget<TextField>(
-        find.byKey(ConversationComposeKey.questionField),
-      );
-      expect(composerField.enabled, isTrue);
-      expect(composerField.controller!.text, 'Can you explain that further?');
-      await tester.testTextInput.receiveAction(TextInputAction.send);
-      await _pumpUntil(tester, () => repository.sentInputs.isNotEmpty);
-      expect(repository.sentInputs, hasLength(1));
-      await _pumpUntil(tester, () => repository.streamAfter.length == 2);
-      expect(repository.streamAfter, [1, 1]);
-      expect(
-        sharedList.state.conversations.single.latestMessagePreview,
-        'Can you explain that further?',
-      );
+    await _pumpUntil(
+      tester,
+      () =>
+          tester
+              .element(find.byKey(ConversationDetailKey.screen))
+              .read<ConversationDetailBloc>()
+              .state
+              .canSubmit &&
+          find.byKey(ConversationComposeKey.sendLoading).evaluate().isEmpty,
+    );
+    await tester.tap(find.byKey(ConversationComposeKey.questionField));
+    await _pumpFrames(tester);
+    await tester.enterText(
+      find.byKey(ConversationComposeKey.questionField),
+      'Can you explain that further?',
+    );
+    await _pumpUntil(
+      tester,
+      () =>
+          tester
+              .widget<TextField>(
+                find.byKey(ConversationComposeKey.questionField),
+              )
+              .controller!
+              .text ==
+          'Can you explain that further?',
+    );
+    final composerField = tester.widget<TextField>(
+      find.byKey(ConversationComposeKey.questionField),
+    );
+    expect(composerField.enabled, isTrue);
+    expect(composerField.controller!.text, 'Can you explain that further?');
+    await tester.testTextInput.receiveAction(TextInputAction.send);
+    await _pumpUntil(tester, () => repository.sentInputs.isNotEmpty);
+    expect(repository.sentInputs, hasLength(1));
+    await _pumpUntil(tester, () => repository.streamAfter.length == 2);
+    expect(repository.streamAfter, [1, 1]);
+    expect(
+      sharedList.state.conversations.single.latestMessagePreview,
+      'Can you explain that further?',
+    );
 
-      repository.emit(
-        const ConversationStatusStreamEvent(
-          sequence: 2,
-          assistantMessageId: 'assistant-message-2',
-          status: ConversationMessageStatus.generating,
-        ),
-      );
-      repository.emit(
-        const ConversationTextDeltaStreamEvent(
-          sequence: 3,
-          assistantMessageId: 'assistant-message-2',
-          content: 'Here is the next detail.',
-        ),
-      );
-      await _pumpFrames(tester);
+    repository.emit(
+      const ConversationStatusStreamEvent(
+        sequence: 2,
+        assistantMessageId: 'assistant-message-2',
+        status: ConversationMessageStatus.generating,
+      ),
+    );
+    repository.emit(
+      const ConversationTextDeltaStreamEvent(
+        sequence: 3,
+        assistantMessageId: 'assistant-message-2',
+        content: 'Here is the next detail.',
+      ),
+    );
+    await _pumpFrames(tester);
 
-      final detailContext = tester.element(
-        find.byKey(ConversationDetailKey.screen),
-      );
-      detailContext.read<ConversationDetailBloc>().add(
-        const ConversationDetailEvent.appLifecycleChanged(
-          AppLifecycleState.paused,
-        ),
-      );
-      await _pumpFrames(tester);
-      expect(repository.streamCancelCount, greaterThanOrEqualTo(1));
+    final detailContext = tester.element(
+      find.byKey(ConversationDetailKey.screen),
+    );
+    detailContext.read<ConversationDetailBloc>().add(
+      const ConversationDetailEvent.appLifecycleChanged(
+        AppLifecycleState.paused,
+      ),
+    );
+    await _pumpFrames(tester);
+    expect(repository.streamCancelCount, greaterThanOrEqualTo(1));
 
-      repository.completeLatestAssistant();
-      final detailRequestCountBeforeResume = repository.detailRequests.length;
-      detailContext.read<ConversationDetailBloc>().add(
-        const ConversationDetailEvent.appLifecycleChanged(
-          AppLifecycleState.resumed,
-        ),
-      );
-      await _pumpUntil(
-        tester,
-        () => repository.detailRequests.length > detailRequestCountBeforeResume,
-      );
-      await _pumpUntil(
-        tester,
-        () => !detailContext.read<ConversationDetailBloc>().state.isRefreshing,
-      );
-      expect(repository.detailRequests.last, isNull);
-      expect(repository.latestAssistant?.isComplete, isTrue);
-      final detailState = detailContext.read<ConversationDetailBloc>().state;
-      expect(detailState.hasOlderMessages, isTrue);
-      expect(detailState.olderCursor, 'older-1');
-      final alreadyLoadedOlder = detailState.conversation!.messages.messages
-          .any((message) => message.id == 'older-user-1');
-      if (!alreadyLoadedOlder) {
-        await tester.drag(
-          find.byKey(ConversationDetailKey.scrollable),
-          const Offset(0, -500),
-        );
-        await _pumpFrames(tester);
-      }
-      final olderRequestCountBeforeScroll = repository.detailRequests
-          .where((cursor) => cursor == 'older-1')
-          .length;
-
-      for (
-        var attempt = 0;
-        attempt < 8 &&
-            !alreadyLoadedOlder &&
-            repository.detailRequests
-                    .where((cursor) => cursor == 'older-1')
-                    .length <=
-                olderRequestCountBeforeScroll;
-        attempt++
-      ) {
-        await tester.drag(
-          find.byKey(ConversationDetailKey.scrollable),
-          const Offset(0, 600),
-        );
-        await _pumpFrames(tester);
-      }
-
-      if (!alreadyLoadedOlder) {
-        expect(
-          repository.detailRequests
-              .where((cursor) => cursor == 'older-1')
-              .length,
-          greaterThan(olderRequestCountBeforeScroll),
-        );
-      }
-      expect(
-        repository.detailRequests.where((cursor) => cursor == 'older-1'),
-        isNotEmpty,
-      );
-      await _pumpUntil(
-        tester,
-        () => detailContext
-            .read<ConversationDetailBloc>()
-            .state
-            .conversation!
-            .messages
-            .messages
-            .any((message) => message.id == 'older-user-1'),
-      );
-      expect(
-        detailContext
-            .read<ConversationDetailBloc>()
-            .state
-            .conversation!
-            .messages
-            .messages,
-        contains(
-          isA<ConversationMessage>().having(
-            (message) => message.id,
-            'id',
-            'older-user-1',
-          ),
-        ),
-      );
-      for (
-        var attempt = 0;
-        attempt < 4 &&
-            find
-                .byKey(ConversationDetailKey.messageRow('older-user-1'))
-                .evaluate()
-                .isEmpty;
-        attempt++
-      ) {
-        await tester.drag(
-          find.byKey(ConversationDetailKey.scrollable),
-          const Offset(0, 600),
-        );
-        await _pumpFrames(tester);
-      }
-      expect(
-        find.byKey(ConversationDetailKey.messageRow('older-user-1')),
-        findsOneWidget,
-      );
-      final historyRoot = ConversationDetailKey.messageContent(
-        'older-assistant-1',
-      );
-      await tester.dragUntilVisible(
-        find.byKey(historyRoot),
+    repository.completeLatestAssistant();
+    final detailRequestCountBeforeResume = repository.detailRequests.length;
+    detailContext.read<ConversationDetailBloc>().add(
+      const ConversationDetailEvent.appLifecycleChanged(
+        AppLifecycleState.resumed,
+      ),
+    );
+    await _pumpUntil(
+      tester,
+      () => repository.detailRequests.length > detailRequestCountBeforeResume,
+    );
+    await _pumpUntil(
+      tester,
+      () => !detailContext.read<ConversationDetailBloc>().state.isRefreshing,
+    );
+    expect(repository.detailRequests.last, isNull);
+    expect(repository.latestAssistant?.isComplete, isTrue);
+    final detailState = detailContext.read<ConversationDetailBloc>().state;
+    expect(detailState.hasOlderMessages, isTrue);
+    expect(detailState.olderCursor, 'older-1');
+    final alreadyLoadedOlder = detailState.conversation!.messages.messages.any(
+      (message) => message.id == 'older-user-1',
+    );
+    if (!alreadyLoadedOlder) {
+      await tester.drag(
         find.byKey(ConversationDetailKey.scrollable),
-        const Offset(0, 300),
+        const Offset(0, -500),
       );
       await _pumpFrames(tester);
-      expect(find.byKey(historyRoot), findsOneWidget);
-      expectMarkdownContrast(
-        tester,
-        historyRoot,
-        background: tester
-            .element(find.byKey(historyRoot))
-            .appColors
-            .surface
-            .assistantBubble,
-        expectedTokens: conversationContrastVisibleText,
+    }
+    final olderRequestCountBeforeScroll = repository.detailRequests
+        .where((cursor) => cursor == 'older-1')
+        .length;
+
+    for (
+      var attempt = 0;
+      attempt < 8 &&
+          !alreadyLoadedOlder &&
+          repository.detailRequests
+                  .where((cursor) => cursor == 'older-1')
+                  .length <=
+              olderRequestCountBeforeScroll;
+      attempt++
+    ) {
+      await tester.drag(
+        find.byKey(ConversationDetailKey.scrollable),
+        const Offset(0, 600),
       );
-      expect(tester.takeException(), isNull);
-    },
-  );
+      await _pumpFrames(tester);
+    }
+
+    if (!alreadyLoadedOlder) {
+      expect(
+        repository.detailRequests.where((cursor) => cursor == 'older-1').length,
+        greaterThan(olderRequestCountBeforeScroll),
+      );
+    }
+    expect(
+      repository.detailRequests.where((cursor) => cursor == 'older-1'),
+      isNotEmpty,
+    );
+    await _pumpUntil(
+      tester,
+      () => detailContext
+          .read<ConversationDetailBloc>()
+          .state
+          .conversation!
+          .messages
+          .messages
+          .any((message) => message.id == 'older-user-1'),
+    );
+    expect(
+      detailContext
+          .read<ConversationDetailBloc>()
+          .state
+          .conversation!
+          .messages
+          .messages,
+      contains(
+        isA<ConversationMessage>().having(
+          (message) => message.id,
+          'id',
+          'older-user-1',
+        ),
+      ),
+    );
+    for (
+      var attempt = 0;
+      attempt < 4 &&
+          find
+              .byKey(ConversationDetailKey.messageRow('older-user-1'))
+              .evaluate()
+              .isEmpty;
+      attempt++
+    ) {
+      await tester.drag(
+        find.byKey(ConversationDetailKey.scrollable),
+        const Offset(0, 600),
+      );
+      await _pumpFrames(tester);
+    }
+    expect(
+      find.byKey(ConversationDetailKey.messageRow('older-user-1')),
+      findsOneWidget,
+    );
+    final historyRoot = ConversationDetailKey.messageContent(
+      'older-assistant-1',
+    );
+    await tester.dragUntilVisible(
+      find.byKey(historyRoot),
+      find.byKey(ConversationDetailKey.scrollable),
+      const Offset(0, 300),
+    );
+    await _pumpFrames(tester);
+    expect(find.byKey(historyRoot), findsOneWidget);
+    expectMarkdownContrast(
+      tester,
+      historyRoot,
+      background: tester
+          .element(find.byKey(historyRoot))
+          .appColors
+          .surface
+          .assistantBubble,
+      expectedTokens: conversationContrastVisibleText,
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('asks the Priest about a passage of a Home transit', (
     tester,

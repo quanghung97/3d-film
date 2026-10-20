@@ -127,30 +127,6 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('identical tables have independent scrolling ownership', (
-    tester,
-  ) async {
-    const table = '| A | B |\n|---|---|\n| one | two |';
-    await tester.pumpWidget(
-      const MaterialApp(home: LifelightMarkdown('$table\n\n$table')),
-    );
-    // Found through the scroll views, not through `Scrollbar`: a table only
-    // draws a bar on pointer platforms, and the ownership this guards is the
-    // controller, which exists either way.
-    final views =
-        tester
-            .widgetList<SingleChildScrollView>(
-              find.ancestor(
-                of: find.byType(Table),
-                matching: find.byType(SingleChildScrollView),
-              ),
-            )
-            .toList();
-    expect(views, hasLength(2));
-    expect(identical(views[0].controller, views[1].controller), isFalse);
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets('identical formulas can be mounted together', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(

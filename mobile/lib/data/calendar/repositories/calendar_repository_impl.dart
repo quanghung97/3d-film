@@ -29,13 +29,14 @@ class CalendarRepositoryImpl implements ICalendarRepository {
     required double latitude,
     required double longitude,
     required String timezone,
+    String? languageCode,
   }) => guardFailure(() async {
     final response = await _api.getMuhurta(
       MuhurtaRequest(
         date: day.toYYYYMMDD(),
         purpose: purpose,
         mode: mode,
-        language: _language.languageCode,
+        language: languageCode ?? _language.languageCode,
         currentLatitude: latitude,
         currentLongitude: longitude,
         currentTimezone: timezone,

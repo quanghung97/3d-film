@@ -20,7 +20,8 @@ mixin _$PratyantardashaRequest {
  AstrologyPlanet get antarPlanet;/// Inclusive parent start, copied from the chart as YYYY-MM-DD.
  String get antarStartDate;/// Exclusive parent end, copied from the chart as YYYY-MM-DD.
  String get antarEndDate;/// Explicit output vocabulary; never rely on the endpoint's Vedic default.
- AstrologyMode get mode;
+ AstrologyMode get mode;/// Active app content language (`en` or `vi`), overriding the saved account language.
+ String get language;
 /// Create a copy of PratyantardashaRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -34,20 +35,20 @@ $PratyantardashaRequestCopyWith<PratyantardashaRequest> get copyWith => _$Pratya
 @override
 bool operator ==(Object other) {
   final _this = this as PratyantardashaRequest;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PratyantardashaRequest&&(identical(other.antarPlanet, _this.antarPlanet) || other.antarPlanet == _this.antarPlanet)&&(identical(other.antarStartDate, _this.antarStartDate) || other.antarStartDate == _this.antarStartDate)&&(identical(other.antarEndDate, _this.antarEndDate) || other.antarEndDate == _this.antarEndDate)&&(identical(other.mode, _this.mode) || other.mode == _this.mode));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PratyantardashaRequest&&(identical(other.antarPlanet, _this.antarPlanet) || other.antarPlanet == _this.antarPlanet)&&(identical(other.antarStartDate, _this.antarStartDate) || other.antarStartDate == _this.antarStartDate)&&(identical(other.antarEndDate, _this.antarEndDate) || other.antarEndDate == _this.antarEndDate)&&(identical(other.mode, _this.mode) || other.mode == _this.mode)&&(identical(other.language, _this.language) || other.language == _this.language));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PratyantardashaRequest;
-  return Object.hash(runtimeType,_this.antarPlanet,_this.antarStartDate,_this.antarEndDate,_this.mode);
+  return Object.hash(runtimeType,_this.antarPlanet,_this.antarStartDate,_this.antarEndDate,_this.mode,_this.language);
 }
 
 @override
 String toString() {
   final _this = this as PratyantardashaRequest;
-  return 'PratyantardashaRequest(antarPlanet: ${_this.antarPlanet}, antarStartDate: ${_this.antarStartDate}, antarEndDate: ${_this.antarEndDate}, mode: ${_this.mode})';
+  return 'PratyantardashaRequest(antarPlanet: ${_this.antarPlanet}, antarStartDate: ${_this.antarStartDate}, antarEndDate: ${_this.antarEndDate}, mode: ${_this.mode}, language: ${_this.language})';
 }
 
 
@@ -58,7 +59,7 @@ abstract mixin class $PratyantardashaRequestCopyWith<$Res>  {
   factory $PratyantardashaRequestCopyWith(PratyantardashaRequest value, $Res Function(PratyantardashaRequest) _then) = _$PratyantardashaRequestCopyWithImpl;
 @useResult
 $Res call({
- AstrologyPlanet antarPlanet, String antarStartDate, String antarEndDate, AstrologyMode mode
+ AstrologyPlanet antarPlanet, String antarStartDate, String antarEndDate, AstrologyMode mode, String language
 });
 
 
@@ -75,13 +76,14 @@ class _$PratyantardashaRequestCopyWithImpl<$Res>
 
 /// Create a copy of PratyantardashaRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? antarPlanet = null,Object? antarStartDate = null,Object? antarEndDate = null,Object? mode = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? antarPlanet = null,Object? antarStartDate = null,Object? antarEndDate = null,Object? mode = null,Object? language = null,}) {
   return _then(PratyantardashaRequest(
 antarPlanet: null == antarPlanet ? _self.antarPlanet : antarPlanet // ignore: cast_nullable_to_non_nullable
 as AstrologyPlanet,antarStartDate: null == antarStartDate ? _self.antarStartDate : antarStartDate // ignore: cast_nullable_to_non_nullable
 as String,antarEndDate: null == antarEndDate ? _self.antarEndDate : antarEndDate // ignore: cast_nullable_to_non_nullable
 as String,mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
-as AstrologyMode,
+as AstrologyMode,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 
@@ -166,10 +168,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AstrologyPlanet antarPlanet,  String antarStartDate,  String antarEndDate,  AstrologyMode mode)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AstrologyPlanet antarPlanet,  String antarStartDate,  String antarEndDate,  AstrologyMode mode,  String language)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PratyantardashaRequest() when $default != null:
-return $default(_that.antarPlanet,_that.antarStartDate,_that.antarEndDate,_that.mode);case _:
+return $default(_that.antarPlanet,_that.antarStartDate,_that.antarEndDate,_that.mode,_that.language);case _:
   return orElse();
 
 }
@@ -187,10 +189,10 @@ return $default(_that.antarPlanet,_that.antarStartDate,_that.antarEndDate,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AstrologyPlanet antarPlanet,  String antarStartDate,  String antarEndDate,  AstrologyMode mode)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AstrologyPlanet antarPlanet,  String antarStartDate,  String antarEndDate,  AstrologyMode mode,  String language)  $default,) {final _that = this;
 switch (_that) {
 case _PratyantardashaRequest():
-return $default(_that.antarPlanet,_that.antarStartDate,_that.antarEndDate,_that.mode);case _:
+return $default(_that.antarPlanet,_that.antarStartDate,_that.antarEndDate,_that.mode,_that.language);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -207,10 +209,10 @@ return $default(_that.antarPlanet,_that.antarStartDate,_that.antarEndDate,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AstrologyPlanet antarPlanet,  String antarStartDate,  String antarEndDate,  AstrologyMode mode)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AstrologyPlanet antarPlanet,  String antarStartDate,  String antarEndDate,  AstrologyMode mode,  String language)?  $default,) {final _that = this;
 switch (_that) {
 case _PratyantardashaRequest() when $default != null:
-return $default(_that.antarPlanet,_that.antarStartDate,_that.antarEndDate,_that.mode);case _:
+return $default(_that.antarPlanet,_that.antarStartDate,_that.antarEndDate,_that.mode,_that.language);case _:
   return null;
 
 }
@@ -222,7 +224,7 @@ return $default(_that.antarPlanet,_that.antarStartDate,_that.antarEndDate,_that.
 @JsonSerializable()
 
 class _PratyantardashaRequest implements PratyantardashaRequest {
-  const _PratyantardashaRequest({required this.antarPlanet, required this.antarStartDate, required this.antarEndDate, required this.mode});
+  const _PratyantardashaRequest({required this.antarPlanet, required this.antarStartDate, required this.antarEndDate, required this.mode, required this.language});
   factory _PratyantardashaRequest.fromJson(Map<String, dynamic> json) => _$PratyantardashaRequestFromJson(json);
 
 /// Ruler of the containing Antardasha; canonical Rahu/Ketu are accepted in either mode.
@@ -233,6 +235,8 @@ class _PratyantardashaRequest implements PratyantardashaRequest {
 @override final  String antarEndDate;
 /// Explicit output vocabulary; never rely on the endpoint's Vedic default.
 @override final  AstrologyMode mode;
+/// Active app content language (`en` or `vi`), overriding the saved account language.
+@override final  String language;
 
 /// Create a copy of PratyantardashaRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -247,18 +251,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PratyantardashaRequest&&(identical(other.antarPlanet, antarPlanet) || other.antarPlanet == antarPlanet)&&(identical(other.antarStartDate, antarStartDate) || other.antarStartDate == antarStartDate)&&(identical(other.antarEndDate, antarEndDate) || other.antarEndDate == antarEndDate)&&(identical(other.mode, mode) || other.mode == mode));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PratyantardashaRequest&&(identical(other.antarPlanet, antarPlanet) || other.antarPlanet == antarPlanet)&&(identical(other.antarStartDate, antarStartDate) || other.antarStartDate == antarStartDate)&&(identical(other.antarEndDate, antarEndDate) || other.antarEndDate == antarEndDate)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.language, language) || other.language == language));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,antarPlanet,antarStartDate,antarEndDate,mode);
+    return Object.hash(runtimeType,antarPlanet,antarStartDate,antarEndDate,mode,language);
 }
 
 @override
 String toString() {
-    return 'PratyantardashaRequest(antarPlanet: $antarPlanet, antarStartDate: $antarStartDate, antarEndDate: $antarEndDate, mode: $mode)';
+    return 'PratyantardashaRequest(antarPlanet: $antarPlanet, antarStartDate: $antarStartDate, antarEndDate: $antarEndDate, mode: $mode, language: $language)';
 }
 
 
@@ -269,7 +273,7 @@ abstract mixin class _$PratyantardashaRequestCopyWith<$Res> implements $Pratyant
   factory _$PratyantardashaRequestCopyWith(_PratyantardashaRequest value, $Res Function(_PratyantardashaRequest) _then) = __$PratyantardashaRequestCopyWithImpl;
 @override @useResult
 $Res call({
- AstrologyPlanet antarPlanet, String antarStartDate, String antarEndDate, AstrologyMode mode
+ AstrologyPlanet antarPlanet, String antarStartDate, String antarEndDate, AstrologyMode mode, String language
 });
 
 
@@ -286,13 +290,14 @@ class __$PratyantardashaRequestCopyWithImpl<$Res>
 
 /// Create a copy of PratyantardashaRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? antarPlanet = null,Object? antarStartDate = null,Object? antarEndDate = null,Object? mode = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? antarPlanet = null,Object? antarStartDate = null,Object? antarEndDate = null,Object? mode = null,Object? language = null,}) {
   return _then(_PratyantardashaRequest(
 antarPlanet: null == antarPlanet ? _self.antarPlanet : antarPlanet // ignore: cast_nullable_to_non_nullable
 as AstrologyPlanet,antarStartDate: null == antarStartDate ? _self.antarStartDate : antarStartDate // ignore: cast_nullable_to_non_nullable
 as String,antarEndDate: null == antarEndDate ? _self.antarEndDate : antarEndDate // ignore: cast_nullable_to_non_nullable
 as String,mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
-as AstrologyMode,
+as AstrologyMode,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 

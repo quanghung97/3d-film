@@ -24,6 +24,7 @@ class CalendarMuhurtaState {
   const CalendarMuhurtaState({
     required this.purpose,
     this.day,
+    this.languageCode,
     this.windows = const {},
     this.failures = const {},
   });
@@ -33,6 +34,9 @@ class CalendarMuhurtaState {
 
   /// The shown day at local midnight; null before the first [show].
   final DateTime? day;
+
+  /// The app language of every cached purpose; null before the first [show].
+  final String? languageCode;
 
   /// Every purpose already read for [day], so switching chips back shows
   /// them at once instead of reading again.
@@ -55,6 +59,7 @@ class CalendarMuhurtaState {
   }) => CalendarMuhurtaState(
     purpose: purpose ?? this.purpose,
     day: day ?? this.day,
+    languageCode: languageCode,
     windows: windows ?? this.windows,
     failures: failures ?? this.failures,
   );
@@ -64,18 +69,20 @@ class CalendarMuhurtaState {
       other is CalendarMuhurtaState &&
       other.purpose == purpose &&
       other.day == day &&
+      other.languageCode == languageCode &&
       mapEquals(other.windows, windows) &&
       mapEquals(other.failures, failures);
 
   @override
-  int get hashCode => Object.hash(purpose, day, windows, failures);
+  int get hashCode =>
+      Object.hash(purpose, day, languageCode, windows, failures);
 }
 
 /// Owns the Personalized Calendar's good and bad hours: the selected purpose
 /// chip, and every purpose read for the shown day.
 ///
 /// Reads are lazy and kept per purpose for the day, so flipping between chips
-/// never reads twice; a new day, astrology mode or manual refresh starts over.
+/// never reads twice; a new day, astrology mode, language or refresh starts over.
 ///
 /// `@injectable` (factory), resolved at the Home route composition boundary
 /// (`HomeDependencies.createCalendarMuhurta`) and provided by the shell, so
@@ -90,23 +97,35 @@ class CalendarMuhurtaCubit extends Cubit<CalendarMuhurtaState> {
 
   UserEntity? _user;
 
-  /// Bumped whenever the cache is dropped, so an answer for the old day or
-  /// mode can neither show nor be stored.
+  /// Bumped whenever the cache is dropped, so an answer for the old day,
+  /// mode or language can neither show nor be stored.
   int _generation = 0;
   final _inFlight = <MuhurtaPurpose, Future<void>>{};
   ({double latitude, double longitude})? _place;
 
-  /// Shows [day] for [user]; keeps what is cached unless the day or the
-  /// astrology mode changed.
-  void show({required DateTime day, required UserEntity user}) {
+  /// Shows [day] for [user] in [languageCode]; keeps what is cached unless
+  /// the day, astrology mode or language changed.
+  void show({
+    required DateTime day,
+    required UserEntity user,
+    required String languageCode,
+  }) {
     final picked = DateTime(day.year, day.month, day.day);
     final previousMode = _user?.astrologyMode;
     _user = user;
-    if (picked != state.day || previousMode != user.astrologyMode) {
+    if (picked != state.day ||
+        previousMode != user.astrologyMode ||
+        languageCode != state.languageCode) {
       _generation++;
       _inFlight.clear();
       _place = null;
-      emit(CalendarMuhurtaState(purpose: state.purpose, day: picked));
+      emit(
+        CalendarMuhurtaState(
+          purpose: state.purpose,
+          day: picked,
+          languageCode: languageCode,
+        ),
+      );
     }
     _ensureLoaded(state.purpose);
   }
@@ -132,26 +151,42 @@ class CalendarMuhurtaCubit extends Cubit<CalendarMuhurtaState> {
     _generation++;
     _inFlight.clear();
     _place = null;
-    emit(CalendarMuhurtaState(purpose: state.purpose, day: state.day));
+    emit(
+      CalendarMuhurtaState(
+        purpose: state.purpose,
+        day: state.day,
+        languageCode: state.languageCode,
+      ),
+    );
     return _ensureLoaded(state.purpose);
   }
 
   Future<void> _ensureLoaded(MuhurtaPurpose purpose) {
     final day = state.day;
     final user = _user;
-    if (day == null || user == null) return Future.value();
+    final languageCode = state.languageCode;
+    if (day == null || user == null || languageCode == null) {
+      return Future.value();
+    }
     if (_inFlight[purpose] case final pending?) return pending;
     if (state.windows.containsKey(purpose) ||
         state.failures.containsKey(purpose)) {
       return Future.value();
     }
-    return _inFlight[purpose] = _load(purpose, day, user, _generation);
+    return _inFlight[purpose] = _load(
+      purpose,
+      day,
+      user,
+      languageCode,
+      _generation,
+    );
   }
 
   Future<void> _load(
     MuhurtaPurpose purpose,
     DateTime day,
     UserEntity user,
+    String languageCode,
     int generation,
   ) async {
     CalendarMuhurtaFailure? failure;
@@ -169,6 +204,7 @@ class CalendarMuhurtaCubit extends Cubit<CalendarMuhurtaState> {
           latitude: place.latitude,
           longitude: place.longitude,
           timezone: timezone,
+          languageCode: languageCode,
         );
       } on AppFailure catch (e) {
         if (!e.isCancelled) appTalker.error(e.toString());

@@ -37,12 +37,34 @@ void main() {
     if (!cubit.isClosed) await cubit.close();
   });
 
-  Future<void> load({String context = ''}) => cubit.load(
+  Future<void> load({
+    String context = '',
+    String language = 'en',
+    bool forceRefresh = false,
+  }) => cubit.load(
     ownerUserId: _key.$1,
     mode: _key.$2,
-    languageCode: _key.$3,
+    languageCode: language,
     contextKey: context,
+    forceRefresh: forceRefresh,
   );
+
+  void cacheFor(List<TransitEvent> transits, {String language = 'en'}) {
+    final key = (_key.$1, _key.$2, language);
+    cache.entries[key] = transits;
+    cache.fetchedAt[key] = now;
+    cache.contextKeys[key] = 'chart-a';
+  }
+
+  Future<void> recreate() async {
+    await cubit.close();
+    cubit = HomeUpcomingTransitsCubit.withClock(
+      repository,
+      cache,
+      () => now,
+      refreshJitter: () => Duration.zero,
+    );
+  }
 
   TransitEvent interval({required DateTime start, required DateTime end}) =>
       UpcomingTransitFixtures.transits.first.copyWith(
@@ -102,6 +124,209 @@ void main() {
     cubit = HomeUpcomingTransitsCubit.withClock(repository, cache, () => now);
     await load(context: 'chart-a');
     expect(repository.upcomingCallCount, 1);
+  });
+
+  test('ordinary cold start reuses fresh matching-language cards', () async {
+    build();
+    final cached = [UpcomingTransitFixtures.transits.last];
+    cacheFor(cached);
+    await load(context: 'chart-a');
+    expect(cubit.state, HomeUpcomingTransitsState.success(cached));
+    expect(repository.upcomingCallCount, 0);
+    expect(cache.writeCount, 0);
+  });
+
+  test(
+    'forced recreation retains fresh cached cards during its request',
+    () async {
+      build();
+      final cached = [UpcomingTransitFixtures.transits.last];
+      final updated = [cached.single.copyWith(title: 'Fresh English reading')];
+      cacheFor(cached);
+      await load(context: 'chart-a');
+      await recreate();
+      final gate = Completer<void>();
+      repository
+        ..pendingUpcoming = gate.future
+        ..upcoming = updated;
+      final loading = load(context: 'chart-a', forceRefresh: true);
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state, HomeUpcomingTransitsState.success(cached));
+      expect(repository.upcomingLanguages, ['en']);
+      expect(cache.writeCount, 0);
+      gate.complete();
+      await loading;
+      expect(cubit.state, HomeUpcomingTransitsState.success(updated));
+      expect(cache.entries[_key], updated);
+      expect(cache.fetchedAt[_key], now);
+      expect(cache.contextKeys[_key], 'chart-a');
+    },
+  );
+
+  test(
+    'EN to VI to EN forced recreations refresh only the selected cache',
+    () async {
+      build();
+      final english = [
+        UpcomingTransitFixtures.transits.last.copyWith(title: 'Cached English'),
+      ];
+      final vietnamese = [
+        english.single.copyWith(title: 'Nội dung tiếng Việt đã lưu'),
+      ];
+      cacheFor(english);
+      cacheFor(vietnamese, language: 'vi');
+      const viKey = ('user-1', AstrologyMode.western, 'vi');
+      final requestedLanguages = <String>[];
+      for (final language in ['en', 'vi', 'en']) {
+        await recreate();
+        final key = (_key.$1, _key.$2, language);
+        final otherKey = language == 'en' ? viKey : _key;
+        final cached = cache.entries[key]!;
+        final otherCached = cache.entries[otherKey]!;
+        final updated = [
+          cached.single.copyWith(description: 'Fresh $language reading'),
+        ];
+        final gate = Completer<void>();
+        repository
+          ..pendingUpcoming = gate.future
+          ..upcoming = updated;
+        final loading = load(
+          context: 'chart-a',
+          language: language,
+          forceRefresh: true,
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(cubit.state, HomeUpcomingTransitsState.success(cached));
+        requestedLanguages.add(language);
+        expect(repository.upcomingLanguages, requestedLanguages);
+        gate.complete();
+        await loading;
+        expect(cubit.state, HomeUpcomingTransitsState.success(updated));
+        expect(cache.entries[key], updated);
+        expect(cache.entries[otherKey], otherCached);
+        expect(cache.fetchedAt[otherKey], now);
+        expect(cache.contextKeys[otherKey], 'chart-a');
+      }
+      expect(repository.upcomingLanguages, ['en', 'vi', 'en']);
+      expect(cache.writeCount, 3);
+      expect(cache.clearedOwners, isEmpty);
+    },
+  );
+
+  test('forced failure retains only matching-language fallback', () async {
+    build();
+    final english = [UpcomingTransitFixtures.transits.last];
+    final vietnamese = [english.single.copyWith(title: 'Vận trình tiếng Việt')];
+    cacheFor(english);
+    cacheFor(vietnamese, language: 'vi');
+    await load(context: 'chart-a');
+    await recreate();
+    repository.upcomingFailure = const AppFailure(AppFailureReason.network);
+    await load(context: 'chart-a', language: 'vi', forceRefresh: true);
+    expect(repository.upcomingLanguages, ['vi']);
+    expect(cubit.state, HomeUpcomingTransitsState.success(vietnamese));
+    expect(cache.entries[_key], english);
+    expect(cache.entries[(_key.$1, _key.$2, 'vi')], vietnamese);
+    expect(cache.writeCount, 0);
+  });
+
+  test(
+    'parallel forced loads coalesce but a completed load can refresh',
+    () async {
+      build();
+      cacheFor([UpcomingTransitFixtures.transits.last]);
+      final gate = Completer<void>();
+      repository.pendingUpcoming = gate.future;
+      final first = load(context: 'chart-a', forceRefresh: true);
+      final second = load(context: 'chart-a', forceRefresh: true);
+      expect(identical(first, second), isTrue);
+      await Future<void>.delayed(Duration.zero);
+      final third = load(context: 'chart-a', forceRefresh: true);
+      expect(identical(first, third), isTrue);
+      expect(repository.upcomingCallCount, 1);
+      gate.complete();
+      await Future.wait([first, second, third]);
+      expect(cache.writeCount, 1);
+      repository.pendingUpcoming = null;
+      await load(context: 'chart-a', forceRefresh: true);
+      expect(repository.upcomingCallCount, 2);
+      expect(cache.writeCount, 2);
+    },
+  );
+
+  testWidgets(
+    'background forced recreation revalidates fresh cache once on resume',
+    (tester) async {
+      build();
+      final cached = [UpcomingTransitFixtures.transits.last];
+      cacheFor(cached);
+      await recreate();
+      cubit.setForeground(false);
+      await load(context: 'chart-a', forceRefresh: true);
+      expect(cubit.state, HomeUpcomingTransitsState.success(cached));
+      expect(repository.upcomingCallCount, 0);
+      await advance(tester, const Duration(hours: 1));
+      await load(context: 'chart-a');
+      final gate = Completer<void>();
+      repository.pendingUpcoming = gate.future;
+      cubit.setForeground(true);
+      cubit.setForeground(true);
+      await tester.pump(Duration.zero);
+      expect(repository.upcomingLanguages, ['en']);
+      final loading = load(context: 'chart-a', forceRefresh: true);
+      expect(repository.upcomingCallCount, 1);
+      repository.pendingUpcoming = null;
+      gate.complete();
+      await tester.pump(Duration.zero);
+      await loading;
+      cubit.setForeground(false);
+      cubit.setForeground(true);
+      await tester.pump(Duration.zero);
+      expect(repository.upcomingCallCount, 1);
+      unawaited(cubit.close());
+      await tester.pump(Duration.zero);
+    },
+  );
+
+  testWidgets('forced same-context background load waits for resume', (
+    tester,
+  ) async {
+    build();
+    cacheFor([UpcomingTransitFixtures.transits.last]);
+    await load(context: 'chart-a');
+    cubit.setForeground(false);
+    await load(context: 'chart-a', forceRefresh: true);
+    await advance(tester, const Duration(hours: 1));
+    expect(repository.upcomingCallCount, 0);
+    cubit.setForeground(true);
+    await tester.pump(Duration.zero);
+    expect(repository.upcomingCallCount, 1);
+    unawaited(cubit.close());
+    await tester.pump(Duration.zero);
+  });
+
+  testWidgets('forced failure keeps the existing automatic retry budget', (
+    tester,
+  ) async {
+    build();
+    final cached = [UpcomingTransitFixtures.transits.last];
+    cacheFor(cached);
+    repository.upcomingFailure = const AppFailure(AppFailureReason.network);
+    await load(context: 'chart-a', forceRefresh: true);
+    expect(repository.upcomingCallCount, 1);
+    expect(cubit.state, HomeUpcomingTransitsState.success(cached));
+    await advance(tester, const Duration(seconds: 29));
+    expect(repository.upcomingCallCount, 1);
+    await advance(tester, const Duration(seconds: 1));
+    expect(repository.upcomingCallCount, 2);
+    await advance(tester, const Duration(hours: 1));
+    expect(repository.upcomingCallCount, 2);
+    repository.upcomingFailure = null;
+    await load(context: 'chart-a', forceRefresh: true);
+    expect(repository.upcomingCallCount, 3);
+    expect(cubit.state, const HomeUpcomingTransitsState.empty());
+    unawaited(cubit.close());
+    await tester.pump(Duration.zero);
   });
 
   test('mismatched chart cache is never shown as stale fallback', () async {

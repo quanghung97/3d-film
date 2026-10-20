@@ -8,6 +8,13 @@ class AppLanguageManager {
   static const defaultLanguageCode = 'vi';
 
   String _languageCode = defaultLanguageCode;
+  int _contentRevision = 0;
+
+  /// Cache revalidation epoch for explicit language changes, not restoration.
+  int get contentRevision => _contentRevision;
+
+  /// Invalidates localized API freshness while retaining language cache entries.
+  void invalidateContent() => _contentRevision++;
 
   /// The active language code used by backend request interceptors.
   String get languageCode => _languageCode;

@@ -217,8 +217,8 @@ class _PersonalizedSection extends StatefulWidget {
 
 class _PersonalizedSectionState extends State<_PersonalizedSection> {
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
     _show();
   }
 
@@ -231,12 +231,17 @@ class _PersonalizedSectionState extends State<_PersonalizedSection> {
   void _show() {
     final user = context.read<AuthBloc>().state.user;
     if (user == null) return;
-    context.read<CalendarMuhurtaCubit>().show(day: widget.day, user: user);
+    context.read<CalendarMuhurtaCubit>().show(
+      day: widget.day,
+      user: user,
+      languageCode: Localizations.localeOf(context).languageCode,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final languageCode = Localizations.localeOf(context).languageCode;
     return BlocListener<AuthBloc, AuthState>(
       // The engine answers in the reader's astrology mode.
       listenWhen: (previous, current) =>
@@ -245,6 +250,9 @@ class _PersonalizedSectionState extends State<_PersonalizedSection> {
       child: BlocBuilder<CalendarMuhurtaCubit, CalendarMuhurtaState>(
         buildWhen: (p, c) => p != c,
         builder: (context, state) {
+          if (state.languageCode != languageCode) {
+            return const CalendarPersonalizedPlaceholder();
+          }
           if (state.selectedFailure case final failure?) {
             return _MuhurtaMessage(
               message: switch (failure) {

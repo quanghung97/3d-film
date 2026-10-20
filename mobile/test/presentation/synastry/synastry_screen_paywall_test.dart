@@ -164,6 +164,7 @@ void main() {
         ..tier = SynastryTier.free;
       await _mount(tester, repository);
 
+      expect(find.byKey(SynastryKey.profileCapUpgrade), findsOneWidget);
       await tester.dragUntilVisible(
         find.byKey(SynastryKey.profileCapUpgrade),
         find.byKey(SynastryKey.screen),
@@ -397,7 +398,7 @@ final class _Repository implements ISynastryRepository {
     return SynastryWallet(
       turnsRemaining: remaining,
       turnGrant: 4,
-      profilesUsed: withProfiles ? 1 : 0,
+      profilesUsed: capReached ? 4 : (withProfiles ? 1 : 0),
       profileCap: 4,
       tier: tier,
       canCreateProfile: !capReached,

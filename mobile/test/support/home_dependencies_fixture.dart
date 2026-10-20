@@ -13,6 +13,7 @@ import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
 import 'package:lifelight/domain/journal/entities/journal_pin_status.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/domain/astrology/i_life_map_chart_repository.dart';
+import 'package:lifelight/domain/calendar/i_calendar_repository.dart';
 import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
 import 'package:lifelight/domain/notification/entities/notification_permission_state.dart';
 import 'package:lifelight/domain/notification/i_notification_permission_manager.dart';
@@ -74,6 +75,8 @@ HomeDependencies homeDependenciesFixture({
   IInterpretationPreferencesRepository? preferencesRepository,
   ILifeMapChartRepository? lifeMapChartRepository,
   IUpcomingTransitCache? upcomingTransitCache,
+  ICalendarRepository? calendarRepository,
+  bool forceLocalizedRefresh = false,
 }) {
   final notifications = notificationRepository ?? InertNotificationRepository();
   final transits = transitRepository ?? FakeTransitRepository();
@@ -90,9 +93,10 @@ HomeDependencies homeDependenciesFixture({
       transits,
       upcomingTransitCache ?? FakeUpcomingTransitCache(),
     ),
-    createCalendarMonth: () => CalendarMonthCubit(FakeCalendarRepository()),
+    createCalendarMonth: () =>
+        CalendarMonthCubit(calendarRepository ?? FakeCalendarRepository()),
     createCalendarMuhurta: () => CalendarMuhurtaCubit(
-      FakeCalendarRepository(),
+      calendarRepository ?? FakeCalendarRepository(),
       FakeLocationManager(testCoordinate()),
     ),
     createDeepDive: (domain) => InterpretationDeepDiveBloc(
@@ -117,6 +121,7 @@ HomeDependencies homeDependenciesFixture({
       lifeMapChartRepository ?? FakeLifeMapChartRepository(),
     ),
     journalRepository: journalRepository,
+    forceLocalizedRefresh: forceLocalizedRefresh,
   );
 }
 

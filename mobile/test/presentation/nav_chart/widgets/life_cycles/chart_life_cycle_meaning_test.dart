@@ -194,27 +194,64 @@ void main() {
     );
   });
 
-  testWidgets('sole server-selected meaning survives a different app locale', (
-    tester,
-  ) async {
-    _viewport(tester);
-    await tester.pumpWidget(
-      _harness([
-        _period(meaning: {'vi': 'Nội dung do máy chủ chọn.'}),
-      ]),
+  for (final locale in [const Locale('en'), const Locale('vi')]) {
+    testWidgets(
+      'missing ${locale.languageCode} meaning hides other-language text',
+      (tester) async {
+        _viewport(tester);
+        final otherLanguage = locale.languageCode == 'en' ? 'vi' : 'en';
+        await tester.pumpWidget(
+          _harness([
+            _period(meaning: {otherLanguage: 'Wrong-language meaning.'}),
+          ], locale: locale),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(ChartKey.cycleMeaning), findsNothing);
+        expect(find.byKey(ChartKey.cycleMeaningText), findsNothing);
+        expect(find.byKey(ChartKey.cycleMeaningMarkdown), findsNothing);
+        expect(find.byKey(ChartKey.cycleAskPriest), findsOneWidget);
+        await _prepareCapture(tester);
+        await tester.runAsync(
+          () => captureUiEvidence(
+            tester,
+            ChartKey.cyclesEvidence,
+            screen: 'chart-cycles',
+            state: 'after-missing-current-language-meaning-hidden',
+            locale: locale.languageCode,
+            theme: 'western',
+          ),
+        );
+      },
     );
-    await tester.pumpAndSettle();
-    expect(_plain(tester), 'Nội dung do máy chủ chọn.');
-  });
+  }
+
+  testWidgets(
+    'blank current-language meaning does not expose another language',
+    (tester) async {
+      _viewport(tester);
+      await tester.pumpWidget(
+        _harness([
+          _period(meaning: {'en': ' \n ', 'vi': 'Wrong-language meaning.'}),
+        ]),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(ChartKey.cycleMeaning), findsNothing);
+      expect(find.byKey(ChartKey.cycleAskPriest), findsOneWidget);
+    },
+  );
 
   testWidgets('Markdown meaning remains readable with the Vedic app theme', (
     tester,
   ) async {
     _viewport(tester);
     await tester.pumpWidget(
-      _harness([
-        _period(meaning: {'vi': '**Chú tâm** và nghỉ ngơi.'}),
-      ], vedicTheme: true),
+      _harness(
+        [
+          _period(meaning: {'vi': '**Chú tâm** và nghỉ ngơi.'}),
+        ],
+        locale: const Locale('vi'),
+        vedicTheme: true,
+      ),
     );
     await tester.pumpAndSettle();
     final context = tester.element(find.byKey(ChartKey.cycleMeaning));

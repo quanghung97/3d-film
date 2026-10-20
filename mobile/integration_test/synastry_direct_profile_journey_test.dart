@@ -275,6 +275,7 @@ void main() {
           path: Routes.home,
           builder: (_, _) => const Scaffold(body: SynastryScreen()),
         ),
+        GoRoute(path: Routes.paywall, builder: (_, _) => const Scaffold()),
         ShellRoute(
           observers: [observer],
           builder: (_, _, child) => MultiBlocProvider(
@@ -292,6 +293,9 @@ void main() {
               builder: (context, state) => SynastrySealedEnvelopeScreen(
                 turnId: state.pathParameters['turnId']!,
                 onOpened: (turn) {
+                  (state.extra as SynastrySealedEnvelopeArgs?)?.onOpened?.call(
+                    turn,
+                  );
                   observer.handoffs++;
                   context.pushReplacement(
                     Routes.synastryReading,
@@ -397,6 +401,32 @@ void main() {
     expect(find.byKey(SynastryKey.readingScreen), findsNothing);
     expect(find.byKey(SynastryKey.sealedScreen), findsNothing);
     expect(find.byKey(SynastryKey.screen), findsOneWidget);
+    expect(
+      workflow.state.latestTurnFor('p1')?.status,
+      SynastryTurnStatus.answeredOpened,
+      reason: 'returning from the reading must refresh opened-letter metadata',
+    );
+    await tester.dragUntilVisible(
+      find.byKey(SynastryKey.profileStatus('p1')),
+      find.byKey(SynastryKey.screen),
+      const Offset(0, -200),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(find.byKey(SynastryKey.profileStatus('p1'))).data,
+      '25/09/2026',
+      reason: 'an opened letter must not retain the analyzing label',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(SynastryKey.profileCapBanner)).data,
+      "You've reached the 1-profile limit (Free).",
+    );
+    await tester.ensureVisible(find.byKey(SynastryKey.profileCapUpgrade));
+    await tester.tap(find.byKey(SynastryKey.profileCapUpgrade));
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, Routes.paywall);
+    router.pop();
+    await tester.pumpAndSettle();
     await tester.drag(find.byKey(SynastryKey.screen), const Offset(0, 600));
     await tester.pumpAndSettle();
     expect(find.byKey(SynastryKey.partnerChart), findsNothing);
@@ -506,6 +536,7 @@ final class _Repository implements ISynastryRepository {
   int openCount = 0;
   int submitCount = 0;
   CreateSynastryProfile? createdProfile;
+  bool hasOpened = false;
 
   @override
   Future<List<SynastryProfile>> getProfiles() async => [_profile];
@@ -523,7 +554,10 @@ final class _Repository implements ISynastryRepository {
 
   @override
   Future<SynastryTurnPage> getTurns({int page = 1, int limit = 20}) async =>
-      const SynastryTurnPage(turns: [], hasNextPage: false);
+      SynastryTurnPage(
+        turns: hasOpened ? [_openedTurn] : const [],
+        hasNextPage: false,
+      );
 
   @override
   Future<SynastryTurn> submitTurn({
@@ -559,9 +593,11 @@ final class _Repository implements ISynastryRepository {
   Future<SynastryTurn> getTurn(String turnId) => throw UnimplementedError();
 
   @override
-  Future<SynastryTurn> openTurn(String turnId) {
+  Future<SynastryTurn> openTurn(String turnId) async {
     openCount++;
-    return openGate.future;
+    final turn = await openGate.future;
+    hasOpened = true;
+    return turn;
   }
 }
 

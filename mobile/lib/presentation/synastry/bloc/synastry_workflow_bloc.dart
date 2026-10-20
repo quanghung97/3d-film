@@ -222,7 +222,9 @@ class SynastryWorkflowBloc
       profileId: event.profileId,
       intent: _defaultIntent,
       mode: state.astrologyMode,
-      window: state.windowPreset,
+      window:
+          state.latestTurnFor(event.profileId)?.dashaWindowPreset ??
+          state.windowPreset,
     );
   }
 
@@ -307,6 +309,7 @@ class SynastryWorkflowBloc
         state.copyWith(
           submitStatus: AppBlocStatus.success,
           pendingTurn: pending,
+          latestTurns: {...state.latestTurns, profileId: pending},
           relationshipIntent: intent,
           windowPreset: window,
         ),
@@ -415,7 +418,12 @@ class SynastryWorkflowBloc
       // its response; do not resurrect a turn the state already cleared.
       if (state.pendingTurn?.id != pending.id) return;
       if (turn.status != SynastryTurnStatus.pending) _stopPendingPoll();
-      emit(state.copyWith(pendingTurn: turn));
+      emit(
+        state.copyWith(
+          pendingTurn: turn,
+          latestTurns: {...state.latestTurns, turn.profileId: turn},
+        ),
+      );
     } on Object {
       // Keep polling; the next tick retries.
     } finally {

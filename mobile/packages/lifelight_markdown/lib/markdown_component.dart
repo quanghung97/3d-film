@@ -1520,118 +1520,113 @@ class TableMd extends BlockMd {
       );
     }
 
-    return _TableViewport(
-      child: Table(
-        textDirection: config.textDirection,
-        defaultColumnWidth:
-            tableStyle.columnWidth ?? const CustomTableColumnWidth(),
-        defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-        border: TableBorder.all(
-          width: tableStyle.borderWidth ?? 1,
-          color:
-              tableStyle.borderColor ?? Theme.of(context).colorScheme.onSurface,
-          borderRadius:
-              tableRadius == null
-                  ? BorderRadius.zero
-                  : BorderRadius.all(tableRadius),
-        ),
-        children:
-            value
-                .asMap()
-                .entries
-                .where((entry) {
-                  // Skip the separator row (second row) from rendering
-                  if (hasHeader && entry.key == 1) {
-                    return false;
-                  }
-                  return true;
-                })
-                .map<TableRow>((entry) {
-                  final isHeader = hasHeader && entry.key == 0;
-                  // Stripes count data rows, so the header never takes one
-                  // and the first row under it is always unstriped. The
-                  // separator row is already filtered out above, so the key
-                  // is the source row index: data rows start at 2 with a
-                  // header and at 0 without.
-                  final stripe = tableStyle.rowStripeColor;
-                  final dataIndex = hasHeader ? entry.key - 2 : entry.key;
-                  return TableRow(
-                    decoration:
-                        isHeader
-                            ? BoxDecoration(
-                              color:
-                                  tableStyle.headerBackground ??
-                                  Theme.of(
-                                    context,
-                                  ).colorScheme.surfaceContainerHighest,
-                            )
-                            : (stripe != null && dataIndex.isOdd)
-                            ? BoxDecoration(color: stripe)
-                            : null,
-                    children: List.generate(maxCol, (index) {
-                      var e = entry.value;
-                      String data = e[index] ?? "";
-                      if (RegExp(r"^:?--+:?$").hasMatch(data.trim()) ||
-                          data.trim().isEmpty) {
-                        return const SizedBox();
-                      }
+    return Table(
+      textDirection: config.textDirection,
+      defaultColumnWidth: tableStyle.columnWidth ?? const FlexColumnWidth(),
+      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+      border: TableBorder.all(
+        width: tableStyle.borderWidth ?? 1,
+        color:
+            tableStyle.borderColor ?? Theme.of(context).colorScheme.onSurface,
+        borderRadius:
+            tableRadius == null
+                ? BorderRadius.zero
+                : BorderRadius.all(tableRadius),
+      ),
+      children:
+          value
+              .asMap()
+              .entries
+              .where((entry) {
+                // Skip the separator row (second row) from rendering
+                if (hasHeader && entry.key == 1) {
+                  return false;
+                }
+                return true;
+              })
+              .map<TableRow>((entry) {
+                final isHeader = hasHeader && entry.key == 0;
+                // Stripes count data rows, so the header never takes one
+                // and the first row under it is always unstriped. The
+                // separator row is already filtered out above, so the key
+                // is the source row index: data rows start at 2 with a
+                // header and at 0 without.
+                final stripe = tableStyle.rowStripeColor;
+                final dataIndex = hasHeader ? entry.key - 2 : entry.key;
+                return TableRow(
+                  decoration:
+                      isHeader
+                          ? BoxDecoration(
+                            color:
+                                tableStyle.headerBackground ??
+                                Theme.of(
+                                  context,
+                                ).colorScheme.surfaceContainerHighest,
+                          )
+                          : (stripe != null && dataIndex.isOdd)
+                          ? BoxDecoration(color: stripe)
+                          : null,
+                  children: List.generate(maxCol, (index) {
+                    var e = entry.value;
+                    String data = e[index] ?? "";
+                    if (RegExp(r"^:?--+:?$").hasMatch(data.trim()) ||
+                        data.trim().isEmpty) {
+                      return const SizedBox();
+                    }
 
-                      // Apply alignment based on column alignment
-                      Widget content = Padding(
-                        padding:
-                            tableStyle.cellPadding ??
-                            const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                        child: MdWidget(
-                          context,
-                          (e[index] ?? "").trim(),
-                          false,
-                          config: config.copyWith(
-                            scope: MarkdownScope.tableCell,
+                    // Apply alignment based on column alignment
+                    Widget content = Padding(
+                      padding:
+                          tableStyle.cellPadding ??
+                          const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
                           ),
-                        ),
+                      child: MdWidget(
+                        context,
+                        (e[index] ?? "").trim(),
+                        false,
+                        config: config.copyWith(scope: MarkdownScope.tableCell),
+                      ),
+                    );
+                    // Merged into the ambient style rather than replacing
+                    // it, so setting only `fontWeight` keeps the document's
+                    // family, size and colour.
+                    final headerStyle = tableStyle.headerTextStyle;
+                    if (isHeader && headerStyle != null) {
+                      content = DefaultTextStyle.merge(
+                        style: headerStyle,
+                        child: content,
                       );
-                      // Merged into the ambient style rather than replacing
-                      // it, so setting only `fontWeight` keeps the document's
-                      // family, size and colour.
-                      final headerStyle = tableStyle.headerTextStyle;
-                      if (isHeader && headerStyle != null) {
-                        content = DefaultTextStyle.merge(
-                          style: headerStyle,
+                    }
+
+                    // Only a column that pulls its content off the leading
+                    // edge needs an alignment box. A left-aligned cell is
+                    // already flush left: the table hands it a tight width
+                    // and the text starts at the leading edge on its own.
+                    // The box is not free — content-sized columns lay every
+                    // cell out twice, once to measure and once for real, so
+                    // a redundant wrapper is two extra layouts per cell.
+                    switch (columnAlignments[index]) {
+                      case TextAlign.center:
+                        content = Center(child: content);
+                        break;
+                      case TextAlign.right:
+                        content = Align(
+                          alignment: Alignment.centerRight,
                           child: content,
                         );
-                      }
+                        break;
+                      case TextAlign.left:
+                      default:
+                        break;
+                    }
 
-                      // Only a column that pulls its content off the leading
-                      // edge needs an alignment box. A left-aligned cell is
-                      // already flush left: the table hands it a tight width
-                      // and the text starts at the leading edge on its own.
-                      // The box is not free — content-sized columns lay every
-                      // cell out twice, once to measure and once for real, so
-                      // a redundant wrapper is two extra layouts per cell.
-                      switch (columnAlignments[index]) {
-                        case TextAlign.center:
-                          content = Center(child: content);
-                          break;
-                        case TextAlign.right:
-                          content = Align(
-                            alignment: Alignment.centerRight,
-                            child: content,
-                          );
-                          break;
-                        case TextAlign.left:
-                        default:
-                          break;
-                      }
-
-                      return content;
-                    }),
-                  );
-                })
-                .toList(),
-      ),
+                    return content;
+                  }),
+                );
+              })
+              .toList(),
     );
   }
 }

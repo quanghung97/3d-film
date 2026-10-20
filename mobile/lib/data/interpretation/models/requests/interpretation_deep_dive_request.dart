@@ -2,6 +2,7 @@ import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_language.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_persona.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation_time_scope.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
@@ -17,6 +18,7 @@ final class InterpretationDeepDiveRequest {
     this.scope,
     this.date,
     this.mode,
+    this.language,
   });
 
   /// Creates a date-independent Chart reading request for [domain]. The
@@ -24,9 +26,11 @@ final class InterpretationDeepDiveRequest {
   factory InterpretationDeepDiveRequest.fromUser(
     InterpretationDomain domain, {
     required UserEntity userEntity,
+    ConversationLanguage? language,
   }) => InterpretationDeepDiveRequest(
     domain: domain,
     mode: userEntity.mode,
+    language: language,
     personaId: switch (userEntity.readingVoice) {
       ReadingVoiceEnum.digitalSoulmate ||
       null => ConversationPersona.digitalSoulmate,
@@ -60,6 +64,12 @@ final class InterpretationDeepDiveRequest {
   /// `western`). When absent, the backend applies its default.
   @JsonKey(includeIfNull: false)
   final AstrologyMode? mode;
+
+  /// Optional engine-supported ISO content language under `language` (including
+  /// `en` and `vi`), overriding the saved account language. Omitted when null,
+  /// allowing the backend to use the account language for legacy callers.
+  @JsonKey(includeIfNull: false)
+  final ConversationLanguage? language;
 
   Map<String, dynamic> toJson() => _$InterpretationDeepDiveRequestToJson(this);
 }

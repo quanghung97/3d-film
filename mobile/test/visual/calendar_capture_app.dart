@@ -240,6 +240,7 @@ final class _FixtureCalendarRepository implements ICalendarRepository {
     required double latitude,
     required double longitude,
     required String timezone,
+    String? languageCode,
   }) => guardFailure(() async {
     if (state == 'refresh' && _hourReads++ > 0) {
       await Future<void>.delayed(const Duration(seconds: 2));

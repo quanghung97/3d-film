@@ -14,6 +14,7 @@ import 'package:lifelight/data/calendar/models/responses/muhurta_response.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/domain/calendar/entities/muhurta_purpose.dart';
 import 'package:lifelight/domain/calendar/entities/calendar_day_summary.dart';
+import 'package:lifelight/domain/calendar/entities/calendar_time_window.dart';
 import 'package:lifelight/shared/enums/astrology_tag.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_month_cubit.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
@@ -94,6 +95,104 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('locale changes clear prior hours and reload EN to VI to EN', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final harness = _Harness();
+    addTearDown(harness.locale.dispose);
+    await tester.pumpWidget(harness);
+    await tester.pump();
+    await tester.pump();
+    final window = find.byKey(
+      CalendarKey.timeWindow(_todayId(MuhurtaPurpose.fallback)),
+    );
+    expect(window, findsOneWidget);
+    expect(harness.calendarRepository.calls, hasLength(1));
+
+    for (final language in ['vi', 'en']) {
+      harness.calendarRepository.hold = true;
+      harness.locale.value = Locale(language);
+      await tester.pump();
+      expect(window, findsNothing);
+      await tester.pump();
+
+      expect(window, findsNothing);
+      expect(find.byKey(CalendarKey.muhurtaLoading), findsOneWidget);
+      expect(
+        harness.calendarRepository.calls,
+        hasLength(language == 'vi' ? 2 : 3),
+      );
+      expect(harness.calendarRepository.calls.last.languageCode, language);
+      expect(
+        harness.calendarRepository.monthCalls.map((call) => call.languageCode),
+        language == 'vi' ? ['en', 'vi'] : ['en', 'vi', 'en'],
+      );
+
+      harness.calendarRepository.release();
+      await tester.pump();
+      await tester.pump();
+      expect(window, findsOneWidget);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('old-language completion never renders after a locale switch', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final harness = _Harness();
+    addTearDown(harness.locale.dispose);
+    CalendarTimeWindow window(String id, String description) =>
+        CalendarTimeWindow(
+          id: id,
+          start: _today().add(const Duration(hours: 10)),
+          end: _today().add(const Duration(hours: 11)),
+          polarity: CalendarWindowPolarity.lucky,
+          description: description,
+        );
+    harness.calendarRepository
+      ..hold = true
+      ..windows = [window('old-en', 'English hours')];
+    await tester.pumpWidget(harness);
+    await tester.pump();
+    expect(harness.calendarRepository.calls, hasLength(1));
+    harness.calendarRepository
+      ..hold = false
+      ..windows = [window('current-vi', 'Vietnamese hours')];
+
+    harness.locale.value = const Locale('vi');
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(CalendarKey.timeWindowDescription('current-vi')),
+          )
+          .data,
+      'Vietnamese hours',
+    );
+
+    harness.calendarRepository.release();
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(CalendarKey.timeWindow('old-en')), findsNothing);
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(CalendarKey.timeWindowDescription('current-vi')),
+          )
+          .data,
+      'Vietnamese hours',
+    );
+    expect(harness.calendarRepository.calls.map((call) => call.languageCode), [
+      'en',
+      'vi',
+    ]);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'pull to refresh reloads the month and selected hours, then waits '
@@ -940,8 +1039,9 @@ class _Harness extends StatelessWidget {
     CalendarTab tab = CalendarTab.personalized,
     bool unlocked = false,
     FakeLocationManager? location,
-    this.locale = const Locale('en'),
-  }) : calendar = CalendarViewCubit(initialTab: tab, now: _now),
+    Locale locale = const Locale('en'),
+  }) : locale = ValueNotifier(locale),
+       calendar = CalendarViewCubit(initialTab: tab, now: _now),
        gate = JournalTabCubit() {
     if (unlocked) gate.unlocked(gate.entered());
     journal = JournalListBloc(repository);
@@ -952,7 +1052,7 @@ class _Harness extends StatelessWidget {
     month = CalendarMonthCubit(calendarRepository);
   }
 
-  final Locale locale;
+  final ValueNotifier<Locale> locale;
   final repository = _JournalRepository();
   final calendarRepository = FakeCalendarRepository();
   final auth = TestAuthBloc();
@@ -981,12 +1081,15 @@ class _Harness extends StatelessWidget {
     if (Router.maybeOf(context) != null) return screen;
     return ScreenUtilPlusInit(
       designSize: const Size(390, 844),
-      builder: (context, _) => MaterialApp(
-        theme: AppTheme.western,
-        locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: screen,
+      builder: (context, _) => ValueListenableBuilder<Locale>(
+        valueListenable: locale,
+        builder: (context, locale, _) => MaterialApp(
+          theme: AppTheme.western,
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: screen,
+        ),
       ),
     );
   }

@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/interpretation/datasources/interpretation_stream_data_source.dart';
 import 'package:lifelight/data/interpretation/models/requests/interpretation_deep_dive_request.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_language.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation_stream_event.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 
@@ -45,6 +46,7 @@ void main() {
       'domain': 'summary',
       'personaId': 'digital-soulmate',
       'mode': 'western',
+      'language': 'vi',
     });
     expect(adapter.request?.headers['Accept'], 'text/event-stream');
   });
@@ -142,12 +144,13 @@ void main() {
 InterpretationDeepDiveRequest _request() =>
     InterpretationDeepDiveRequest.fromUser(
       InterpretationDomain.summary,
+      language: ConversationLanguage.vi,
       userEntity: const UserEntity(
         mode: AstrologyMode.western,
         id: '',
         isNewUser: false,
         hasCompletedOnboarding: true,
-        language: '',
+        language: 'en',
       ),
     );
 

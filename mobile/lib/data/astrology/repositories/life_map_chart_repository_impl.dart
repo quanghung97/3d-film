@@ -2,8 +2,10 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 import 'package:injectable/injectable.dart';
+import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/data/astrology/apis/life_map_chart_api.dart';
 import 'package:lifelight/data/astrology/datasources/life_map_chart_isar_data_source.dart';
+import 'package:lifelight/data/astrology/models/requests/life_map_chart_request.dart';
 import 'package:lifelight/data/astrology/models/requests/pratyantardasha_request.dart';
 import 'package:lifelight/data/astrology/models/responses/life_map_chart_response.dart';
 import 'package:lifelight/data/astrology/models/responses/pratyantardasha_response.dart';
@@ -26,14 +28,18 @@ class LifeMapChartRepositoryImpl implements ILifeMapChartRepository {
     this._api, {
     required LifeMapChartIsarDataSource cache,
     required LocalAuthSessionStore sessionStore,
+    required AppLanguageManager languageManager,
     // ignore: prefer_initializing_formals
   }) : _cache = cache,
        // ignore: prefer_initializing_formals
-       _sessionStore = sessionStore;
+       _sessionStore = sessionStore,
+       // ignore: prefer_initializing_formals
+       _languageManager = languageManager;
 
   final LifeMapChartApi _api;
   final LifeMapChartIsarDataSource _cache;
   final LocalAuthSessionStore _sessionStore;
+  final AppLanguageManager _languageManager;
   static const _cancelled = AppFailure(AppFailureReason.cancelled);
 
   @override
@@ -73,7 +79,8 @@ class LifeMapChartRepositoryImpl implements ILifeMapChartRepository {
         antarPlanet: parent.planet,
         antarStartDate: parent.start.toYYYYMMDD(),
         antarEndDate: parent.end.toYYYYMMDD(),
-        mode: mode,
+        mode: scope.mode,
+        language: scope.languageCode,
       ),
     )).requireData();
     await _ensureCurrent(scope);
@@ -91,7 +98,9 @@ class LifeMapChartRepositoryImpl implements ILifeMapChartRepository {
   @override
   Future<PartnerChartResult?> loadChart() => guardFailure(() async {
     final scope = await _captureScope();
-    final response = (await _api.getChart()).requireData();
+    final response = (await _api.getChart(
+      LifeMapChartRequest(language: scope.languageCode, mode: scope.mode),
+    )).requireData();
     await _ensureCurrent(scope);
     final chart = response.toEntity();
     if (chart != null && chart.mode != scope.mode) throw _cancelled;
@@ -107,13 +116,17 @@ class LifeMapChartRepositoryImpl implements ILifeMapChartRepository {
   });
 
   Future<_ChartCacheScope> _captureScope({AstrologyMode? mode}) async {
+    final languageCode = _languageManager.languageCode;
+    final contentRevision = _languageManager.contentRevision;
     final sessionRevision = _sessionStore.sessionRevision;
     final cacheRevision = _cache.revision;
     final session = await _sessionStore.read();
     if (session == null ||
         session.cachedUser.id.isEmpty ||
         sessionRevision != _sessionStore.sessionRevision ||
-        cacheRevision != _cache.revision) {
+        cacheRevision != _cache.revision ||
+        languageCode != _languageManager.languageCode ||
+        contentRevision != _languageManager.contentRevision) {
       throw _cancelled;
     }
     final user = session.cachedUser;
@@ -122,38 +135,45 @@ class LifeMapChartRepositoryImpl implements ILifeMapChartRepository {
       ownerUserId: user.id,
       sessionRevision: sessionRevision,
       ownerGeneration: _cache.ownerGeneration(user.id),
-      fingerprint: _fingerprint(user),
+      fingerprint: _fingerprint(user, languageCode),
       mode: user.astrologyMode,
+      languageCode: languageCode,
+      contentRevision: contentRevision,
     );
   }
 
   Future<bool> _isCurrent(_ChartCacheScope scope) async {
     bool revisionMatches() =>
         _sessionStore.sessionRevision == scope.sessionRevision &&
-        _cache.ownerGeneration(scope.ownerUserId) == scope.ownerGeneration;
+        _cache.ownerGeneration(scope.ownerUserId) == scope.ownerGeneration &&
+        _languageManager.languageCode == scope.languageCode &&
+        _languageManager.contentRevision == scope.contentRevision;
     if (!revisionMatches()) return false;
     final session = await _sessionStore.read();
     return revisionMatches() &&
         session != null &&
-        _fingerprint(session.cachedUser) == scope.fingerprint;
+        _fingerprint(session.cachedUser, scope.languageCode) ==
+            scope.fingerprint;
   }
 
   Future<void> _ensureCurrent(_ChartCacheScope scope) async {
     if (!await _isCurrent(scope)) throw _cancelled;
   }
 
-  String _fingerprint(UserEntity user) => sha256
+  String _fingerprint(UserEntity user, String languageCode) => sha256
       .convert(
         utf8.encode(
           jsonEncode([
-            user.id, user.astrologyMode.name, user.birthDate?.toIso8601String(),
+            user.id,
+            user.astrologyMode.name,
+            user.birthDate?.toIso8601String(),
             user.birthCity,
             user.birthTimezone,
             user.birthLatitude,
             user.birthLongitude,
-            user.birthHour, user.birthMinute,
-            // These APIs project meaning maps to the saved account content language.
-            user.language == 'vi' ? 'vi' : 'en',
+            user.birthHour,
+            user.birthMinute,
+            languageCode,
           ]),
         ),
       )
@@ -171,6 +191,8 @@ final class _ChartCacheScope {
     required this.ownerGeneration,
     required this.fingerprint,
     required this.mode,
+    required this.languageCode,
+    required this.contentRevision,
   });
 
   final String ownerUserId;
@@ -178,4 +200,6 @@ final class _ChartCacheScope {
   final int ownerGeneration;
   final String fingerprint;
   final AstrologyMode mode;
+  final String languageCode;
+  final int contentRevision;
 }

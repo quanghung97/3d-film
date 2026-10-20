@@ -34,6 +34,7 @@ import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 import 'package:lifelight/presentation/home_page_view.dart';
+import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 
 import '../test/support/home_dependencies_fixture.dart';
@@ -47,6 +48,7 @@ void main() {
   testWidgets('opens the composer from the empty conversation list', (
     tester,
   ) async {
+    final journalRepository = InertJournalRepository();
     final router = GoRouter(
       navigatorKey: rootNavigatorKey,
       initialLocation: Routes.home,
@@ -56,6 +58,7 @@ void main() {
           builder: (context, state) => MultiBlocProvider(
             providers: [
               BlocProvider<AuthBloc>(create: (_) => TestAuthBloc()),
+              BlocProvider(create: (_) => JournalListBloc(journalRepository)),
               BlocProvider(
                 create: (_) => ConversationListBloc(
                   _EmptyConversationRepository(),
@@ -70,7 +73,7 @@ void main() {
             ],
             child: HomePageView(
               dependencies: homeDependenciesFixture(
-                journalRepository: InertJournalRepository(),
+                journalRepository: journalRepository,
               ),
             ),
           ),
@@ -124,13 +127,23 @@ void main() {
     expect(find.byKey(ConversationListKey.screen), findsOneWidget);
     await binding.takeScreenshot('conversation_list_empty');
 
-    final startAsking = find.byKey(ConversationListKey.startAskingButton);
-    await tester.ensureVisible(startAsking);
-    await tester.tap(startAsking);
+    final compose = find.byKey(ConversationListKey.composeButton);
+    await tester.ensureVisible(compose);
+    await tester.tap(compose);
     await tester.pumpAndSettle();
 
     expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
     expect(find.byKey(ConversationComposeKey.content), findsOneWidget);
+    await tester.tap(find.byKey(ConversationComposeKey.topic('love')));
+    await tester.pump();
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(ConversationComposeKey.suggestionText('love.deepLove')),
+          )
+          .data,
+      'What season of my life is most open to finding deep love?',
+    );
     final field = tester.getRect(
       find.byKey(ConversationComposeKey.questionField),
     );

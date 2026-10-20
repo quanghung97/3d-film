@@ -109,6 +109,28 @@ void main() {
     },
   );
 
+  test(
+    'loadMuhurta uses the explicit language instead of the manager',
+    () async {
+      final api = _FakeCalendarApi();
+      final language = AppLanguageManager()..updateLanguage('en');
+      final repository = CalendarRepositoryImpl(api, language);
+
+      await repository.loadMuhurta(
+        day: DateTime(2026, 10, 3),
+        purpose: MuhurtaPurpose.business,
+        mode: AstrologyMode.western,
+        latitude: 21,
+        longitude: 105.8,
+        timezone: 'Asia/Ho_Chi_Minh',
+        languageCode: 'vi',
+      );
+
+      expect(api.request?.language, 'vi');
+      expect(language.languageCode, 'en');
+    },
+  );
+
   test('turns a failed read into an app failure', () async {
     final api = _FakeCalendarApi()
       ..error = ApiException.customError(errorMessage: 'engine down');

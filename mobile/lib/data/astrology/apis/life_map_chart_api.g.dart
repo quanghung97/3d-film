@@ -21,13 +21,16 @@ class _LifeMapChartApi implements LifeMapChartApi {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<ApiResponse<LifeMapChartResponse>> getChart() async {
+  Future<ApiResponse<LifeMapChartResponse>> getChart(
+    LifeMapChartRequest request,
+  ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
-    const Map<String, dynamic>? _data = null;
+    final _data = <String, dynamic>{};
+    _data.addAll(request.toJson());
     final _options = _setStreamType<ApiResponse<LifeMapChartResponse>>(
-      Options(method: 'GET', headers: _headers, extra: _extra)
+      Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
             '/home/lifemap/chart',

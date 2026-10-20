@@ -26,6 +26,7 @@ import 'package:lifelight_markdown/custom_widgets/custom_error_image.dart';
 import 'package:lifelight_markdown/lifelight_markdown.dart';
 
 import '../../../support/markdown_contrast.dart';
+import '../../../support/markdown_table_expectations.dart';
 import '../../../visual/ui_evidence_capture.dart';
 
 const _dark = Color(0xFF111118);
@@ -153,6 +154,63 @@ void main() {
       )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
     }
   });
+
+  for (final (width, scale) in [
+    (320.0, 1.0),
+    (390.0, 1.0),
+    (390.0, 1.8),
+    (900.0, 1.0),
+  ]) {
+    for (final streaming in [false, true]) {
+      testWidgets(
+        'tables fit max width $width scale=$scale streaming=$streaming',
+        (tester) async {
+          const table = '''
+| Chủ đề | Diễn giải chi tiết | Thực hành |
+| :--- | :---: | ---: |
+| **Sự tập trung** | Nội dung dài cần tự xuống dòng trong chiều rộng của bảng hiện tại. | Dành thời gian nghỉ ngơi và lắng nghe bản thân. |
+| Liên kết | https://example.com/a-very-long-unbroken-table-reference | `rest` |
+''';
+          await _pump(
+            tester,
+            streaming
+                ? const AppStreamingMarkdownV2(
+                    text: table,
+                    bodyKey: AppMarkdownKey.body,
+                    surface: AppMarkdownSurface.dark,
+                    revealText: false,
+                  )
+                : const AppMarkdown(
+                    table,
+                    rendererKey: AppMarkdownKey.body,
+                    surface: AppMarkdownSurface.dark,
+                  ),
+            width: width,
+            scale: scale,
+          );
+          if (!streaming) {
+            await tester.runAsync(
+              () => captureUiEvidence(
+                tester,
+                AppMarkdownKey.evidence,
+                screen: 'markdown-table',
+                state:
+                    '${const String.fromEnvironment('UI_EVIDENCE_STATE', defaultValue: 'after')}-wrapped-scale-$scale',
+                locale: 'vi',
+                theme: 'western-dark',
+              ),
+            );
+          }
+          expectMarkdownTablesFit(
+            tester,
+            AppMarkdownKey.body,
+            expectWrappedText: true,
+          );
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+  }
 
   for (final vedic in [false, true]) {
     for (final surface in AppMarkdownSurface.values) {

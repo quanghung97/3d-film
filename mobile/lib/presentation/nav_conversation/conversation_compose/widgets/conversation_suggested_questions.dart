@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_compose/conversation_suggestion_topic.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
 
-/// New-conversation suggestions from Figma frame `2174:24097`.
-///
-/// The topic strip is descriptive; the design supplies one fixed question set,
-/// not per-topic variants or a remote recommendation contract.
-class ConversationSuggestedQuestions extends StatelessWidget {
+/// Localized new-conversation questions grouped by topic.
+class ConversationSuggestedQuestions extends StatefulWidget {
   const ConversationSuggestedQuestions({
     required this.onQuestionSelected,
     this.scrollable = true,
@@ -22,22 +22,18 @@ class ConversationSuggestedQuestions extends StatelessWidget {
   final bool scrollable;
 
   @override
+  State<ConversationSuggestedQuestions> createState() =>
+      _ConversationSuggestedQuestionsState();
+}
+
+class _ConversationSuggestedQuestionsState
+    extends State<ConversationSuggestedQuestions> {
+  ConversationSuggestionTopic _topic = ConversationSuggestionTopic.general;
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final questions = [
-      ('communication', l10n.conversationSuggestionCommunication, 4.0),
-      ('travel', l10n.conversationSuggestionTravel, 11.0),
-      ('relationship', l10n.conversationSuggestionRelationship, 2.0),
-      ('activity', l10n.conversationSuggestionActivity, 2.0),
-      ('focus', l10n.conversationSuggestionFocus, 2.0),
-    ];
-    final topics = [
-      ('general', l10n.conversationSuggestionTopicGeneral),
-      ('self', l10n.conversationSuggestionTopicSelf),
-      ('love', l10n.conversationSuggestionTopicLove),
-      ('social', l10n.conversationSuggestionTopicSocial),
-      ('work', l10n.conversationSuggestionTopicWork),
-    ];
+    final questions = _topic.questions(l10n);
     final body = context.textTheme.body;
     final white = context.appColors.text.base.white;
 
@@ -48,46 +44,63 @@ class ConversationSuggestedQuestions extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 600),
         child: _scrollContent(
           Padding(
-            padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.xl,
+              AppSpacing.md,
+              AppSpacing.xl,
+              AppSpacing.xl,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                //* Question Topics Section: Show the design's fixed topic labels.
                 Wrap(
-                  spacing: 16,
-                  runSpacing: 12,
+                  key: ConversationComposeKey.topics,
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.md,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    for (final topic in topics) ...[
-                      Text(
-                        topic.$2,
-                        key: ConversationComposeKey.topic(topic.$1),
-                        style: body.text4Intrinsic.copyWith(
-                          color: white,
-                          decorationColor: white,
-                          decoration: topic.$1 == 'general'
-                              ? TextDecoration.underline
-                              : TextDecoration.none,
+                    for (final topic in ConversationSuggestionTopic.values) ...[
+                      TextButton(
+                        key: ConversationComposeKey.topic(topic.name),
+                        style: TextButton.styleFrom(
+                          foregroundColor: white,
+                          padding: EdgeInsets.zero,
+                          minimumSize: Size.square(48.r),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        onPressed: () => setState(() => _topic = topic),
+                        child: Semantics(
+                          selected: topic == _topic,
+                          child: Text(
+                            topic.label(l10n),
+                            key: ConversationComposeKey.topicText(topic.name),
+                            style: body.text4Intrinsic.copyWith(
+                              color: white,
+                              decorationColor: white,
+                              decoration: topic == _topic
+                                  ? TextDecoration.underline
+                                  : TextDecoration.none,
+                            ),
+                          ),
                         ),
                       ),
-                      if (topic.$1 != 'work')
+                      if (topic != ConversationSuggestionTopic.work)
                         Assets.icons.conversationCategorySeparator.svg(
-                          width: 3,
-                          height: 3,
+                          width: 3.r,
+                          height: 3.r,
                         ),
                     ],
                   ],
                 ),
-                const SizedBox(height: 24),
-                //* Suggested Questions Section: Send the selected question to chat.
+                SizedBox(height: AppSpacing.xl),
                 for (final question in questions) ...[
                   _SuggestedQuestion(
                     id: question.$1,
                     question: question.$2,
-                    gap: question.$3,
-                    onSelected: onQuestionSelected,
+                    onSelected: widget.onQuestionSelected,
                   ),
-                  if (question.$1 != 'focus') const SizedBox(height: 4),
+                  if (question != questions.last)
+                    SizedBox(height: AppSpacing.xs),
                 ],
               ],
             ),
@@ -97,7 +110,7 @@ class ConversationSuggestedQuestions extends StatelessWidget {
     );
   }
 
-  Widget _scrollContent(Widget child) => scrollable
+  Widget _scrollContent(Widget child) => widget.scrollable
       ? SingleChildScrollView(
           key: ConversationComposeKey.suggestionsScrollable,
           physics: const ClampingScrollPhysics(),
@@ -110,13 +123,11 @@ class _SuggestedQuestion extends StatelessWidget {
   const _SuggestedQuestion({
     required this.id,
     required this.question,
-    required this.gap,
     required this.onSelected,
   });
 
   final String id;
   final String question;
-  final double gap;
   final ValueChanged<String>? onSelected;
 
   @override
@@ -127,8 +138,8 @@ class _SuggestedQuestion extends StatelessWidget {
       onPressed: onSelected == null ? null : () => onSelected!(question),
       style: TextButton.styleFrom(
         foregroundColor: colors.text.base.white,
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        minimumSize: const Size(48, 40),
+        padding: EdgeInsets.symmetric(vertical: 10.r),
+        minimumSize: Size(48.r, 40.r),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         alignment: Alignment.centerLeft,
       ),
@@ -147,10 +158,10 @@ class _SuggestedQuestion extends StatelessWidget {
               ),
             ),
           ),
-          SizedBox(width: gap),
+          SizedBox(width: AppSpacing.xs),
           Assets.icons.conversationSuggestionArrow.svg(
-            width: 16,
-            height: 16,
+            width: 16.r,
+            height: 16.r,
             colorFilter: ColorFilter.mode(
               colors.text.base.white,
               BlendMode.srcIn,

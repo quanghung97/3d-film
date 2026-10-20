@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 /// Stable selectors for the Synastry tab, profile form and letters.
 abstract final class SynastryKey {
   static const screen = ValueKey<String>('synastry.screen');
+  static const captureBoundary = ValueKey<String>('synastry.captureBoundary');
 
   /// Closes Synastry back to the Chart tab it was opened from.
   static const backButton = ValueKey<String>('synastry.backButton');

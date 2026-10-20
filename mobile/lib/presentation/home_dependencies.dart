@@ -37,7 +37,11 @@ class HomeDependencies {
     required this.createInterpretationPreferences,
     required this.createLifeMapChart,
     required this.journalRepository,
+    this.forceLocalizedRefresh = false,
   });
+
+  /// Revalidate language-keyed API content after an explicit locale switch.
+  final bool forceLocalizedRefresh;
 
   /// Shell-owned: Profile's notification setting state, loaded on entry.
   final NotificationStatusCubit Function() createNotificationStatus;

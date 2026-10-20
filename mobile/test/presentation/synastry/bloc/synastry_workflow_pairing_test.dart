@@ -46,6 +46,78 @@ void main() {
     },
   );
 
+  for (final (profileId, expectedWindow) in [
+    ('p1', SynastryWindowPreset.sevenYears),
+    ('p2', SynastryWindowPreset.oneYear),
+    ('p3', SynastryWindowPreset.threeYears),
+  ]) {
+    test(
+      'fresh workflow reopens $profileId with its saved range or default',
+      () async {
+        final repository = _SynastryRepository()
+          ..savedTurns = [
+            _turn(
+              't-seven',
+              'p1',
+              SynastryTurnStatus.answeredOpened,
+              DateTime.utc(2026, 9, 23),
+              window: SynastryWindowPreset.sevenYears,
+            ),
+            _turn(
+              't-one',
+              'p2',
+              SynastryTurnStatus.answeredOpened,
+              DateTime.utc(2026, 9, 23),
+              window: SynastryWindowPreset.oneYear,
+            ),
+          ];
+        final bloc = SynastryWorkflowBloc(repository);
+        addTearDown(bloc.close);
+        bloc.add(const SynastryWorkflowEvent.started());
+        await bloc.stream.firstWhere((state) => state.status.isSuccess);
+
+        bloc.add(SynastryWorkflowEvent.profileOpened(profileId));
+        await bloc.stream.firstWhere((state) => state.submitStatus.isSuccess);
+
+        expect(repository.lastWindow, expectedWindow);
+        bloc.add(const SynastryWorkflowEvent.submissionHandled());
+        await bloc.stream.firstWhere((state) => state.pendingTurn == null);
+      },
+    );
+  }
+
+  test('accepted and polled turns keep the partner pairing current', () async {
+    final repository = _SynastryRepository();
+    final bloc = SynastryWorkflowBloc(repository);
+    addTearDown(bloc.close);
+    bloc.add(const SynastryWorkflowEvent.started());
+    await bloc.stream.firstWhere((state) => state.status.isSuccess);
+
+    bloc.add(const SynastryWorkflowEvent.profileOpened('p3'));
+    final accepted = await bloc.stream.firstWhere(
+      (state) => state.submitStatus.isSuccess,
+    );
+    expect(accepted.latestTurnFor('p3')?.id, 't-accepted');
+    expect(accepted.latestTurnFor('p1')?.id, 't-new');
+
+    bloc.add(const SynastryWorkflowEvent.pendingTurnPolled());
+    final answered = await bloc.stream.firstWhere(
+      (state) => state.pendingTurn?.status == SynastryTurnStatus.answeredSealed,
+    );
+    expect(
+      answered.latestTurnFor('p3')?.status,
+      SynastryTurnStatus.answeredSealed,
+    );
+    bloc.add(const SynastryWorkflowEvent.submissionHandled());
+    final dismissed = await bloc.stream.firstWhere(
+      (state) => state.pendingTurn == null,
+    );
+    expect(
+      dismissed.latestTurnFor('p3')?.status,
+      SynastryTurnStatus.answeredSealed,
+    );
+  });
+
   test('a failed reading load still surfaces partners and wallet', () async {
     final repository = _SynastryRepository()..turnsFail = true;
     final bloc = SynastryWorkflowBloc(repository);
@@ -186,13 +258,14 @@ SynastryTurn _turn(
   String id,
   String profileId,
   SynastryTurnStatus status,
-  DateTime createdAt,
-) => SynastryTurn(
+  DateTime createdAt, {
+  SynastryWindowPreset window = SynastryWindowPreset.threeYears,
+}) => SynastryTurn(
   id: id,
   profileId: profileId,
   relationshipIntent: SynastryRelationshipIntent.love,
   astrologyMode: AstrologyMode.western,
-  dashaWindowPreset: SynastryWindowPreset.threeYears,
+  dashaWindowPreset: window,
   status: status,
   createdAt: createdAt,
 );
@@ -205,6 +278,9 @@ final class _SynastryRepository implements ISynastryRepository {
   bool createFails = false;
   final pagesFetched = <int>[];
   Future<SynastryProfile>? createFuture;
+  List<SynastryTurn>? savedTurns;
+  SynastryWindowPreset? lastWindow;
+  SynastryTurn? acceptedTurn;
 
   SynastryProfile get createdProfile => _profile('p-new', 'Thanh Ha');
 
@@ -228,6 +304,9 @@ final class _SynastryRepository implements ISynastryRepository {
 
   @override
   Future<SynastryTurnPage> getTurns({int page = 1, int limit = 20}) async {
+    if (savedTurns case final turns?) {
+      return SynastryTurnPage(turns: turns, hasNextPage: false);
+    }
     if (turnsFail) {
       throw ApiException.customError(errorMessage: 'turns unavailable');
     }
@@ -330,14 +409,29 @@ final class _SynastryRepository implements ISynastryRepository {
     required SynastryRelationshipIntent relationshipIntent,
     AstrologyMode astrologyMode = AstrologyMode.western,
     SynastryWindowPreset windowPreset = SynastryWindowPreset.threeYears,
-  }) => throw UnimplementedError();
+  }) async {
+    lastWindow = windowPreset;
+    return acceptedTurn = _turn(
+      't-accepted',
+      profileId,
+      SynastryTurnStatus.pending,
+      DateTime.utc(2026, 9, 24),
+      window: windowPreset,
+    );
+  }
 
   @override
   Stream<SynastryStreamEvent> streamTurn(String turnId, {int after = 0}) =>
       throw UnimplementedError();
 
   @override
-  Future<SynastryTurn> getTurn(String turnId) => throw UnimplementedError();
+  Future<SynastryTurn> getTurn(String turnId) async => _turn(
+    turnId,
+    acceptedTurn!.profileId,
+    SynastryTurnStatus.answeredSealed,
+    acceptedTurn!.createdAt,
+    window: acceptedTurn!.dashaWindowPreset,
+  );
 
   @override
   Future<SynastryTurn> openTurn(String turnId) => throw UnimplementedError();

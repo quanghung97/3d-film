@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -19,10 +22,13 @@ import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/synastry_screen.dart';
 
+import '../../visual/ui_evidence_capture.dart';
 import 'support/synastry_auth_bloc.dart';
 
 /// Flow F frames F-01 (empty), F-03 (saved partners) and F-04 (ready).
 void main() {
+  setUpAll(loadUiEvidenceFonts);
+
   group('F-01 empty state', () {
     testWidgets('introduces the pair of charts and what a reading covers', (
       tester,
@@ -131,7 +137,9 @@ void main() {
       expect(find.byKey(SynastryKey.addProfile), findsNothing);
     });
 
-    testWidgets('a reached Free cap points at the upgrade', (tester) async {
+    testWidgets('a reached Free cap identifies the plan and limit', (
+      tester,
+    ) async {
       await _mount(
         tester,
         _Repository()
@@ -143,7 +151,119 @@ void main() {
       final banner = tester.widget<Text>(
         find.byKey(SynastryKey.profileCapBanner),
       );
-      expect(banner.data!.toLowerCase(), contains('upgrade'));
+      expect(banner.data, "You've reached the 4-profile limit (Free).");
+    });
+  });
+
+  group('profile cap response and design contract', () {
+    for (final (tier, cap) in const [
+      (SynastryTier.pro, 4),
+      (SynastryTier.free, 2),
+    ]) {
+      testWidgets('shows the API $tier profile limit in Vietnamese', (
+        tester,
+      ) async {
+        await _mount(
+          tester,
+          _Repository()
+            ..withProfiles = true
+            ..capReached = true
+            ..tier = tier
+            ..profileCap = cap,
+          locale: const Locale('vi'),
+        );
+        await tester.dragUntilVisible(
+          find.byKey(SynastryKey.profileCapBanner),
+          find.byKey(SynastryKey.screen),
+          const Offset(0, -150),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.runAsync(
+          () => captureUiEvidence(
+            tester,
+            SynastryKey.captureBoundary,
+            screen: 'synastry-profiles',
+            state:
+                '${const String.fromEnvironment('UI_EVIDENCE_REVISION', defaultValue: 'after')}-${tier.name}-limit',
+            locale: 'vi',
+            theme: 'western',
+          ),
+        );
+        final label = tester.widget<Text>(
+          find.byKey(SynastryKey.profileCapBanner),
+        );
+        expect(
+          label.data,
+          'Đã đạt giới hạn $cap profile (${tier == SynastryTier.pro ? 'Pro' : 'Free'})',
+        );
+        expect(label.textAlign, TextAlign.center);
+        expect(label.style!.fontFamily, 'Lora');
+        expect(label.style!.fontWeight, FontWeight.w400);
+        expect(label.style!.fontSize, 12);
+        expect(label.style!.height, closeTo(1.28, 0.001));
+        expect(label.style!.color, const Color(0xFFF4DFBA));
+        final bannerRect = tester.getRect(
+          find.byKey(SynastryKey.profileCapBanner),
+        );
+        final listRect = tester.getRect(find.byKey(SynastryKey.profileList));
+        if (tier == SynastryTier.pro) {
+          expect(bannerRect.center.dx, closeTo(listRect.center.dx, 0.1));
+          expect(find.byKey(SynastryKey.profileCapUpgrade), findsNothing);
+        } else {
+          final action = tester.getRect(
+            find.byKey(SynastryKey.profileCapUpgrade),
+          );
+          if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) {
+            expect(action.left, greaterThan(bannerRect.right));
+            expect(action.center.dy, closeTo(bannerRect.center.dy, 1));
+          }
+          expect(action.height, greaterThanOrEqualTo(44));
+          expect(tester.takeException(), isNull);
+        }
+        if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) {
+          final rect = tester.getRect(find.byKey(SynastryKey.profileCapBanner));
+          final boundary = tester.getTopLeft(
+            find.byKey(SynastryKey.captureBoundary),
+          );
+          File(
+            '../.ui-workspace/synastry-language-status-limits/reports/${tier.name}-label-capture-bounds.json',
+          ).writeAsStringSync(
+            jsonEncode({
+              'left': rect.left - boundary.dx,
+              'top': rect.top - boundary.dy,
+              'width': rect.width,
+              'height': rect.height,
+              'pixelRatio': tester.view.devicePixelRatio,
+            }),
+          );
+        }
+      });
+    }
+
+    testWidgets('shows a reached cap even when the profile list is empty', (
+      tester,
+    ) async {
+      await _mount(
+        tester,
+        _Repository()..capReached = true,
+        locale: const Locale('vi'),
+      );
+      expect(find.byKey(SynastryKey.profileCapBanner), findsOneWidget);
+    });
+
+    testWidgets('does not call a content lock a reached profile cap', (
+      tester,
+    ) async {
+      await _mount(
+        tester,
+        _Repository()
+          ..withProfiles = true
+          ..profileCap = 4
+          ..profilesUsed = 1
+          ..contentLocked = true,
+      );
+      expect(find.byKey(SynastryKey.profileCapBanner), findsNothing);
     });
   });
 
@@ -180,8 +300,9 @@ void main() {
 
 Future<SynastryWorkflowBloc> _mount(
   WidgetTester tester,
-  _Repository repository,
-) async {
+  _Repository repository, {
+  Locale locale = const Locale('en'),
+}) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -194,7 +315,7 @@ Future<SynastryWorkflowBloc> _mount(
       designSize: const Size(390, 844),
       builder: (_, _) => MaterialApp(
         theme: AppTheme.western,
-        locale: const Locale('en'),
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: MultiBlocProvider(
@@ -203,13 +324,34 @@ Future<SynastryWorkflowBloc> _mount(
             BlocProvider.value(value: bloc),
             BlocProvider.value(value: search),
           ],
-          child: const Scaffold(body: SynastryScreen()),
+          child: const Scaffold(
+            body: RepaintBoundary(
+              key: SynastryKey.captureBoundary,
+              child: SynastryScreen(),
+            ),
+          ),
         ),
       ),
     ),
   );
   bloc.add(const SynastryWorkflowEvent.started());
   await tester.pumpAndSettle();
+  if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) {
+    await tester.runAsync(() async {
+      final root = tester.element(find.byKey(SynastryKey.captureBoundary));
+      final images = <ImageProvider>[];
+      void collect(Element element) {
+        if (element.widget case Image(:final image)) images.add(image);
+        element.visitChildren(collect);
+      }
+
+      collect(root);
+      for (final image in images) {
+        await precacheImage(image, root).timeout(const Duration(seconds: 5));
+      }
+    });
+    await tester.pumpAndSettle();
+  }
   return bloc;
 }
 
@@ -231,6 +373,9 @@ final class _Repository implements ISynastryRepository {
   bool withProfiles = false;
   bool capReached = false;
   SynastryTier tier = SynastryTier.pro;
+  int profileCap = 4;
+  int? profilesUsed;
+  bool contentLocked = false;
 
   @override
   Future<List<SynastryProfile>> getProfiles() async => withProfiles
@@ -245,11 +390,12 @@ final class _Repository implements ISynastryRepository {
   Future<SynastryWallet> getWallet() async => SynastryWallet(
     turnsRemaining: 3,
     turnGrant: 4,
-    profilesUsed: withProfiles ? 3 : 0,
-    profileCap: 4,
+    profilesUsed:
+        profilesUsed ?? (capReached ? profileCap : (withProfiles ? 3 : 0)),
+    profileCap: profileCap,
     tier: tier,
-    canCreateProfile: !capReached,
-    contentLocked: false,
+    canCreateProfile: !capReached && !contentLocked,
+    contentLocked: contentLocked,
   );
 
   @override

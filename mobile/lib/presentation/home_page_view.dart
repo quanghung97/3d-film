@@ -512,6 +512,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
         ),
       ],
       child: _UpcomingTransitsLocaleLoader(
+        forceRefresh: widget.dependencies.forceLocalizedRefresh,
         child: MultiBlocListener(
           listeners: [
             BlocListener<JournalListBloc, JournalListState>(
@@ -674,9 +675,13 @@ class _HomeScreenViewState extends State<_HomeScreenView>
 
 /// Keeps the orbit tied to the current chart, rendered locale and app lifecycle.
 class _UpcomingTransitsLocaleLoader extends StatefulWidget {
-  const _UpcomingTransitsLocaleLoader({required this.child});
+  const _UpcomingTransitsLocaleLoader({
+    required this.child,
+    required this.forceRefresh,
+  });
 
   final Widget child;
+  final bool forceRefresh;
 
   @override
   State<_UpcomingTransitsLocaleLoader> createState() =>
@@ -724,6 +729,7 @@ class _UpcomingTransitsLocaleLoaderState
         mode: user.astrologyMode,
         languageCode: Localizations.localeOf(context).languageCode,
         contextKey: _contextKey(user),
+        forceRefresh: widget.forceRefresh,
       ),
     );
   }

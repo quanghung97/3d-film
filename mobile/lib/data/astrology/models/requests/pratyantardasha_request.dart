@@ -19,6 +19,9 @@ abstract class PratyantardashaRequest with _$PratyantardashaRequest {
 
     /// Explicit output vocabulary; never rely on the endpoint's Vedic default.
     required AstrologyMode mode,
+
+    /// Active app content language (`en` or `vi`), overriding the saved account language.
+    required String language,
   }) = _PratyantardashaRequest;
 
   factory PratyantardashaRequest.fromJson(Map<String, dynamic> json) =>

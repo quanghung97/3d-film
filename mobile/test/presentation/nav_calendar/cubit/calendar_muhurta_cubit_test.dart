@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/calendar/entities/muhurta_purpose.dart';
+import 'package:lifelight/domain/calendar/entities/calendar_time_window.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
 
 import '../../../support/conversation_location_test_doubles.dart';
@@ -34,7 +35,11 @@ void main() {
       );
       addTearDown(cubit.close);
 
-      cubit.show(day: DateTime(2026, 10, 14, 18, 30), user: _user);
+      cubit.show(
+        day: DateTime(2026, 10, 14, 18, 30),
+        user: _user,
+        languageCode: 'en',
+      );
       expect(cubit.state.selectedWindows, isNull);
       await settle();
 
@@ -45,6 +50,7 @@ void main() {
         day: day,
         purpose: MuhurtaPurpose.fallback,
         mode: AstrologyMode.western,
+        languageCode: 'en',
         latitude: 21.0,
         longitude: 105.8,
         timezone: 'Asia/Tokyo',
@@ -60,7 +66,11 @@ void main() {
     );
     addTearDown(cubit.close);
 
-    cubit.show(day: day, user: _user.copyWith(timezone: null));
+    cubit.show(
+      day: day,
+      user: _user.copyWith(timezone: null),
+      languageCode: 'en',
+    );
     await settle();
 
     expect(repository.calls.single.timezone, 'Asia/Ho_Chi_Minh');
@@ -77,6 +87,7 @@ void main() {
     cubit.show(
       day: day,
       user: _user.copyWith(timezone: null, birthTimezone: null),
+      languageCode: 'en',
     );
     await settle();
 
@@ -94,13 +105,13 @@ void main() {
       );
       addTearDown(cubit.close);
 
-      cubit.show(day: day, user: _user);
+      cubit.show(day: day, user: _user, languageCode: 'en');
       await settle();
       cubit.purposeSelected(MuhurtaPurpose.property);
       await settle();
       cubit.purposeSelected(MuhurtaPurpose.fallback);
       cubit.purposeSelected(MuhurtaPurpose.property);
-      cubit.show(day: day, user: _user);
+      cubit.show(day: day, user: _user, languageCode: 'en');
       // Shown at once, before any read could answer.
       expect(cubit.state.selectedWindows?.single.id, 'property-2026-10-14');
       await settle();
@@ -112,6 +123,105 @@ void main() {
     },
   );
 
+  test('same-language shows deduplicate pending and completed reads', () async {
+    final repository = FakeCalendarRepository()..hold = true;
+    final cubit = CalendarMuhurtaCubit(
+      repository,
+      FakeLocationManager(testCoordinate()),
+    );
+    addTearDown(cubit.close);
+
+    cubit.show(day: day, user: _user, languageCode: 'vi');
+    cubit.show(day: day, user: _user, languageCode: 'vi');
+    await settle();
+    expect(repository.calls, hasLength(1));
+    expect(repository.calls.single.languageCode, 'vi');
+    repository.release();
+    await settle();
+    cubit.show(day: day, user: _user, languageCode: 'vi');
+    await settle();
+
+    expect(repository.calls, hasLength(1));
+    expect(cubit.state.selectedWindows, isNotEmpty);
+  });
+
+  test('EN to VI to EN clears cached purposes and reads fresh hours', () async {
+    final repository = FakeCalendarRepository();
+    final cubit = CalendarMuhurtaCubit(
+      repository,
+      FakeLocationManager(testCoordinate()),
+    );
+    addTearDown(cubit.close);
+
+    cubit.show(day: day, user: _user, languageCode: 'en');
+    await settle();
+    cubit.purposeSelected(MuhurtaPurpose.property);
+    await settle();
+    for (final language in ['vi', 'en']) {
+      cubit.show(day: day, user: _user, languageCode: language);
+      expect(cubit.state.windows, isEmpty);
+      await settle();
+      expect(cubit.state.windows.keys, [MuhurtaPurpose.property]);
+      cubit.purposeSelected(MuhurtaPurpose.fallback);
+      await settle();
+      cubit.purposeSelected(MuhurtaPurpose.property);
+    }
+
+    expect(repository.calls.map((call) => call.languageCode), [
+      'en',
+      'en',
+      'vi',
+      'vi',
+      'en',
+      'en',
+    ]);
+  });
+
+  test(
+    'old-language success cannot replace the current-language hours',
+    () async {
+      final oldWindows = <CalendarTimeWindow>[
+        CalendarTimeWindow(
+          id: 'old-en',
+          start: day.add(const Duration(hours: 10)),
+          end: day.add(const Duration(hours: 11)),
+          polarity: CalendarWindowPolarity.lucky,
+          description: 'English hours',
+        ),
+      ];
+      final newWindows = <CalendarTimeWindow>[
+        CalendarTimeWindow(
+          id: 'current-vi',
+          start: day.add(const Duration(hours: 10)),
+          end: day.add(const Duration(hours: 11)),
+          polarity: CalendarWindowPolarity.lucky,
+          description: 'Vietnamese hours',
+        ),
+      ];
+      final repository = FakeCalendarRepository()
+        ..hold = true
+        ..windows = oldWindows;
+      final cubit = CalendarMuhurtaCubit(
+        repository,
+        FakeLocationManager(testCoordinate()),
+      );
+      addTearDown(cubit.close);
+      cubit.show(day: day, user: _user, languageCode: 'en');
+      await settle();
+      repository
+        ..hold = false
+        ..windows = newWindows;
+      cubit.show(day: day, user: _user, languageCode: 'vi');
+      await settle();
+      expect(cubit.state.selectedWindows?.single.id, 'current-vi');
+
+      repository.release();
+      await settle();
+      expect(cubit.state.selectedWindows?.single.id, 'current-vi');
+      expect(repository.calls.map((call) => call.languageCode), ['en', 'vi']);
+    },
+  );
+
   test('a new day drops the cache and reads only the selected chip', () async {
     final repository = FakeCalendarRepository();
     final cubit = CalendarMuhurtaCubit(
@@ -120,12 +230,12 @@ void main() {
     );
     addTearDown(cubit.close);
 
-    cubit.show(day: day, user: _user);
+    cubit.show(day: day, user: _user, languageCode: 'en');
     await settle();
     cubit.purposeSelected(MuhurtaPurpose.business);
     await settle();
 
-    cubit.show(day: DateTime(2026, 10, 15), user: _user);
+    cubit.show(day: DateTime(2026, 10, 15), user: _user, languageCode: 'en');
     expect(cubit.state.windows, isEmpty);
     await settle();
 
@@ -143,9 +253,9 @@ void main() {
     );
     addTearDown(cubit.close);
 
-    cubit.show(day: day, user: _user);
+    cubit.show(day: day, user: _user, languageCode: 'en');
     await settle();
-    cubit.show(day: DateTime(2026, 10, 15), user: _user);
+    cubit.show(day: DateTime(2026, 10, 15), user: _user, languageCode: 'en');
     await settle();
     repository.release();
     await settle();
@@ -162,11 +272,12 @@ void main() {
     );
     addTearDown(cubit.close);
 
-    cubit.show(day: day, user: _user);
+    cubit.show(day: day, user: _user, languageCode: 'en');
     await settle();
     cubit.show(
       day: day,
       user: _user.copyWith(mode: AstrologyMode.vedic),
+      languageCode: 'en',
     );
     await settle();
 
@@ -183,7 +294,7 @@ void main() {
       final cubit = CalendarMuhurtaCubit(repository, FakeLocationManager());
       addTearDown(cubit.close);
 
-      cubit.show(day: day, user: _user);
+      cubit.show(day: day, user: _user, languageCode: 'en');
       await settle();
 
       expect(repository.calls.single.latitude, 18.66);
@@ -199,6 +310,7 @@ void main() {
     cubit.show(
       day: day,
       user: _user.copyWith(birthLatitude: null, birthLongitude: null),
+      languageCode: 'en',
     );
     await settle();
 
@@ -215,7 +327,7 @@ void main() {
         FakeLocationManager(testCoordinate()),
       );
       addTearDown(cubit.close);
-      cubit.show(day: day, user: _user);
+      cubit.show(day: day, user: _user, languageCode: 'en');
       await settle();
       cubit.purposeSelected(MuhurtaPurpose.weddings);
       await settle();
@@ -249,11 +361,11 @@ void main() {
       FakeLocationManager(testCoordinate()),
     );
     addTearDown(cubit.close);
-    cubit.show(day: day, user: _user);
+    cubit.show(day: day, user: _user, languageCode: 'en');
     await settle();
     repository.hold = true;
     final refresh = cubit.refresh();
-    cubit.show(day: DateTime(2026, 10, 15), user: _user);
+    cubit.show(day: DateTime(2026, 10, 15), user: _user, languageCode: 'en');
     await settle();
     repository.release();
     await refresh;
@@ -270,7 +382,7 @@ void main() {
       FakeLocationManager(testCoordinate()),
     );
     addTearDown(cubit.close);
-    cubit.show(day: day, user: _user);
+    cubit.show(day: day, user: _user, languageCode: 'en');
     await settle();
     repository.fail = true;
     await cubit.refresh();
@@ -289,10 +401,10 @@ void main() {
     );
     addTearDown(cubit.close);
 
-    cubit.show(day: day, user: _user);
+    cubit.show(day: day, user: _user, languageCode: 'en');
     await settle();
     expect(cubit.state.selectedFailure, CalendarMuhurtaFailure.loadFailed);
-    cubit.show(day: day, user: _user);
+    cubit.show(day: day, user: _user, languageCode: 'en');
     await settle();
     expect(repository.calls, hasLength(1));
 

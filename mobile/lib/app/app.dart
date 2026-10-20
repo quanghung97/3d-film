@@ -128,6 +128,7 @@ class _LifelightAppState extends State<LifelightApp>
       _activeLanguage = languageCode;
       _appLanguageManager.updateLanguage(languageCode);
       if (previousLanguage == null || previousLanguage == languageCode) return;
+      _appLanguageManager.invalidateContent();
       _restartUi();
     }
   }

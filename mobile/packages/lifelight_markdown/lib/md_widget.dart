@@ -122,7 +122,7 @@ class _MdWidgetState extends State<MdWidget> {
 /// cell on every rebuild — a full extra layout pass per cell, for a table that
 /// has not changed.
 class CustomTableColumnWidth extends TableColumnWidth {
-  /// Creates the default column width.
+  /// Creates an opt-in content-sized column width.
   const CustomTableColumnWidth();
 
   @override

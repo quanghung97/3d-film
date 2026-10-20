@@ -3888,35 +3888,605 @@ abstract class AppLocalizations {
   /// **'Work'**
   String get conversationSuggestionTopicWork;
 
-  /// Fixed suggested question on the new conversation screen; tapping sends this question immediately. Figma 2476:19613.
+  /// No description provided for @conversationSuggestionGeneralUnexpectedTurns.
   ///
   /// In en, this message translates to:
-  /// **'Should I text or meet in person today to achieve my goal?'**
-  String get conversationSuggestionCommunication;
+  /// **'What unexpected turns might show up in my week, and how can I prepare for them?'**
+  String get conversationSuggestionGeneralUnexpectedTurns;
 
-  /// No description provided for @conversationSuggestionTravel.
+  /// No description provided for @conversationSuggestionGeneralImportantDay.
   ///
   /// In en, this message translates to:
-  /// **'Should I travel/save money in the near future?'**
-  String get conversationSuggestionTravel;
+  /// **'I have something important on my plate today. What energy is on my side?'**
+  String get conversationSuggestionGeneralImportantDay;
 
-  /// No description provided for @conversationSuggestionRelationship.
+  /// No description provided for @conversationSuggestionGeneralPlanWeek.
   ///
   /// In en, this message translates to:
-  /// **'Could my ex come back?'**
-  String get conversationSuggestionRelationship;
+  /// **'How should I plan my week to make the most of my best days?'**
+  String get conversationSuggestionGeneralPlanWeek;
 
-  /// No description provided for @conversationSuggestionActivity.
+  /// No description provided for @conversationSuggestionGeneralTomorrowFocus.
   ///
   /// In en, this message translates to:
-  /// **'Is there a sport or physical activity that suits me?'**
-  String get conversationSuggestionActivity;
+  /// **'What one thing should I focus on to make tomorrow go well?'**
+  String get conversationSuggestionGeneralTomorrowFocus;
 
-  /// No description provided for @conversationSuggestionFocus.
+  /// No description provided for @conversationSuggestionGeneralWeeklyTheme.
   ///
   /// In en, this message translates to:
-  /// **'What should I focus on most this week?'**
-  String get conversationSuggestionFocus;
+  /// **'What theme is running through my week, and where should my attention go?'**
+  String get conversationSuggestionGeneralWeeklyTheme;
+
+  /// No description provided for @conversationSuggestionGeneralTurningPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking at the rest of this year, where are my turning points?'**
+  String get conversationSuggestionGeneralTurningPoints;
+
+  /// No description provided for @conversationSuggestionGeneralMajorChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m weighing a major life choice. When will I have the clearest head for it?'**
+  String get conversationSuggestionGeneralMajorChoice;
+
+  /// No description provided for @conversationSuggestionGeneralGetaway.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m craving a getaway. Which part of the year is best for a trip?'**
+  String get conversationSuggestionGeneralGetaway;
+
+  /// No description provided for @conversationSuggestionGeneralNewCity.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m thinking about starting fresh in a new city. Is my timing right?'**
+  String get conversationSuggestionGeneralNewCity;
+
+  /// No description provided for @conversationSuggestionGeneralOwnHome.
+  ///
+  /// In en, this message translates to:
+  /// **'What should I consider before putting down roots in a home of my own?'**
+  String get conversationSuggestionGeneralOwnHome;
+
+  /// No description provided for @conversationSuggestionGeneralBigPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve been eyeing a big purchase. Should I go ahead or hold off for now?'**
+  String get conversationSuggestionGeneralBigPurchase;
+
+  /// No description provided for @conversationSuggestionGeneralRefreshLook.
+  ///
+  /// In en, this message translates to:
+  /// **'I want to refresh my look. Is this a good moment for a change?'**
+  String get conversationSuggestionGeneralRefreshLook;
+
+  /// No description provided for @conversationSuggestionGeneralGrowthChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Which chapter of my life holds the most growth and reward?'**
+  String get conversationSuggestionGeneralGrowthChapter;
+
+  /// No description provided for @conversationSuggestionGeneralRepeatingPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'I keep running into the same situation. What pattern am I meant to break?'**
+  String get conversationSuggestionGeneralRepeatingPattern;
+
+  /// No description provided for @conversationSuggestionGeneralRoughPatch.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve been in a rough patch. What will help me turn the corner?'**
+  String get conversationSuggestionGeneralRoughPatch;
+
+  /// No description provided for @conversationSuggestionGeneralAnchor.
+  ///
+  /// In en, this message translates to:
+  /// **'So much in my life is shifting right now. What can anchor me?'**
+  String get conversationSuggestionGeneralAnchor;
+
+  /// No description provided for @conversationSuggestionGeneralGoodSeason.
+  ///
+  /// In en, this message translates to:
+  /// **'Things are going well for me. How do I protect this good season?'**
+  String get conversationSuggestionGeneralGoodSeason;
+
+  /// No description provided for @conversationSuggestionGeneralDream.
+  ///
+  /// In en, this message translates to:
+  /// **'A dream from last night is still on my mind. What message could it hold?'**
+  String get conversationSuggestionGeneralDream;
+
+  /// No description provided for @conversationSuggestionGeneralRituals.
+  ///
+  /// In en, this message translates to:
+  /// **'What small rituals or lucky symbols could lift my energy this week?'**
+  String get conversationSuggestionGeneralRituals;
+
+  /// No description provided for @conversationSuggestionGeneralYearLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'What is this year asking me to learn?'**
+  String get conversationSuggestionGeneralYearLesson;
+
+  /// No description provided for @conversationSuggestionSelfTrueSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Who am I at my core, beneath the roles I play every day?'**
+  String get conversationSuggestionSelfTrueSelf;
+
+  /// No description provided for @conversationSuggestionSelfNaturalGifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Which of my natural gifts am I underusing, and what habits hold me back?'**
+  String get conversationSuggestionSelfNaturalGifts;
+
+  /// No description provided for @conversationSuggestionSelfSelfTrust.
+  ///
+  /// In en, this message translates to:
+  /// **'What would help me trust myself more and stand firm in who I am?'**
+  String get conversationSuggestionSelfSelfTrust;
+
+  /// No description provided for @conversationSuggestionSelfSelfAcceptance.
+  ///
+  /// In en, this message translates to:
+  /// **'There are parts of me I struggle to like. How can I make peace with them?'**
+  String get conversationSuggestionSelfSelfAcceptance;
+
+  /// No description provided for @conversationSuggestionSelfNextGrowth.
+  ///
+  /// In en, this message translates to:
+  /// **'Which area of my life is ready for me to grow next?'**
+  String get conversationSuggestionSelfNextGrowth;
+
+  /// No description provided for @conversationSuggestionSelfJoy.
+  ///
+  /// In en, this message translates to:
+  /// **'What truly brings me joy, and how can I make more room for it?'**
+  String get conversationSuggestionSelfJoy;
+
+  /// No description provided for @conversationSuggestionSelfOverthinking.
+  ///
+  /// In en, this message translates to:
+  /// **'I tend to overthink my choices. How can I decide with more ease?'**
+  String get conversationSuggestionSelfOverthinking;
+
+  /// No description provided for @conversationSuggestionSelfIntuition.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I tell the difference between my intuition and my fears?'**
+  String get conversationSuggestionSelfIntuition;
+
+  /// No description provided for @conversationSuggestionSelfQuietPractice.
+  ///
+  /// In en, this message translates to:
+  /// **'What kind of quiet practice would calm my mind the most?'**
+  String get conversationSuggestionSelfQuietPractice;
+
+  /// No description provided for @conversationSuggestionSelfCenteredTime.
+  ///
+  /// In en, this message translates to:
+  /// **'When during the day do I naturally feel most centered?'**
+  String get conversationSuggestionSelfCenteredTime;
+
+  /// No description provided for @conversationSuggestionSelfSteadyMood.
+  ///
+  /// In en, this message translates to:
+  /// **'My mood swings from high to low. What can keep me steady day to day?'**
+  String get conversationSuggestionSelfSteadyMood;
+
+  /// No description provided for @conversationSuggestionSelfMotivation.
+  ///
+  /// In en, this message translates to:
+  /// **'My energy for getting things done has dipped. What can reignite my drive?'**
+  String get conversationSuggestionSelfMotivation;
+
+  /// No description provided for @conversationSuggestionSelfLighterLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'I feel weighed down by everything I have to handle. How can I lighten the load?'**
+  String get conversationSuggestionSelfLighterLoad;
+
+  /// No description provided for @conversationSuggestionSelfDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve lost my sense of direction lately. What small step could help me find it again?'**
+  String get conversationSuggestionSelfDirection;
+
+  /// No description provided for @conversationSuggestionSelfUnwind.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s the healthiest way for me to unwind after a tense day?'**
+  String get conversationSuggestionSelfUnwind;
+
+  /// No description provided for @conversationSuggestionSelfDailyRoutine.
+  ///
+  /// In en, this message translates to:
+  /// **'What daily routine would help me feel my best?'**
+  String get conversationSuggestionSelfDailyRoutine;
+
+  /// No description provided for @conversationSuggestionSelfMoneyRelationship.
+  ///
+  /// In en, this message translates to:
+  /// **'What is my relationship with money really about, deep down?'**
+  String get conversationSuggestionSelfMoneyRelationship;
+
+  /// No description provided for @conversationSuggestionSelfEmotionalNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'What does my birth chart say about my emotional needs?'**
+  String get conversationSuggestionSelfEmotionalNeeds;
+
+  /// No description provided for @conversationSuggestionSelfSelfKindness.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I be kinder to myself when I make mistakes?'**
+  String get conversationSuggestionSelfSelfKindness;
+
+  /// No description provided for @conversationSuggestionSelfSelfCare.
+  ///
+  /// In en, this message translates to:
+  /// **'Which self-care habits match my chart best?'**
+  String get conversationSuggestionSelfSelfCare;
+
+  /// No description provided for @conversationSuggestionLoveDeepLove.
+  ///
+  /// In en, this message translates to:
+  /// **'What season of my life is most open to finding deep love?'**
+  String get conversationSuggestionLoveDeepLove;
+
+  /// No description provided for @conversationSuggestionLoveComingLove.
+  ///
+  /// In en, this message translates to:
+  /// **'Is love on its way to me in the coming months?'**
+  String get conversationSuggestionLoveComingLove;
+
+  /// No description provided for @conversationSuggestionLoveYearAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s in store for my heart over the next twelve months?'**
+  String get conversationSuggestionLoveYearAhead;
+
+  /// No description provided for @conversationSuggestionLoveRightPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'What might be keeping me from finding the right person?'**
+  String get conversationSuggestionLoveRightPerson;
+
+  /// No description provided for @conversationSuggestionLoveUnnoticedFeelings.
+  ///
+  /// In en, this message translates to:
+  /// **'Could someone around me have feelings I haven\'t noticed?'**
+  String get conversationSuggestionLoveUnnoticedFeelings;
+
+  /// No description provided for @conversationSuggestionLoveNewConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'I just met someone who caught my attention. Is this worth exploring?'**
+  String get conversationSuggestionLoveNewConnection;
+
+  /// No description provided for @conversationSuggestionLoveFuturePartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Could my future partner already be part of my circle?'**
+  String get conversationSuggestionLoveFuturePartner;
+
+  /// No description provided for @conversationSuggestionLoveOpenUp.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve been holding back my feelings for someone. How should I open up?'**
+  String get conversationSuggestionLoveOpenUp;
+
+  /// No description provided for @conversationSuggestionLoveDate.
+  ///
+  /// In en, this message translates to:
+  /// **'What kind of date would help me make a real connection?'**
+  String get conversationSuggestionLoveDate;
+
+  /// No description provided for @conversationSuggestionLovePartnerQualities.
+  ///
+  /// In en, this message translates to:
+  /// **'What qualities should I look for in a life partner?'**
+  String get conversationSuggestionLovePartnerQualities;
+
+  /// No description provided for @conversationSuggestionLoveCompatibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Where do my partner and I naturally click, and where do we clash?'**
+  String get conversationSuggestionLoveCompatibility;
+
+  /// No description provided for @conversationSuggestionLoveGrowCloser.
+  ///
+  /// In en, this message translates to:
+  /// **'How can we grow closer and build something deeper together?'**
+  String get conversationSuggestionLoveGrowCloser;
+
+  /// No description provided for @conversationSuggestionLoveHarmfulHabits.
+  ///
+  /// In en, this message translates to:
+  /// **'What habits could quietly hurt my relationship?'**
+  String get conversationSuggestionLoveHarmfulHabits;
+
+  /// No description provided for @conversationSuggestionLoveSharedFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'Do my partner and I share the kind of future we both want?'**
+  String get conversationSuggestionLoveSharedFuture;
+
+  /// No description provided for @conversationSuggestionLoveReconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Things feel different between us lately. How can I reconnect with my partner?'**
+  String get conversationSuggestionLoveReconnect;
+
+  /// No description provided for @conversationSuggestionLovePushPull.
+  ///
+  /// In en, this message translates to:
+  /// **'Our closeness seems to come and go. What\'s behind this push and pull?'**
+  String get conversationSuggestionLovePushPull;
+
+  /// No description provided for @conversationSuggestionLoveSharedHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Are we ready to share a home together?'**
+  String get conversationSuggestionLoveSharedHome;
+
+  /// No description provided for @conversationSuggestionLoveMarriage.
+  ///
+  /// In en, this message translates to:
+  /// **'When might marriage become part of my path?'**
+  String get conversationSuggestionLoveMarriage;
+
+  /// No description provided for @conversationSuggestionLovePastRelationship.
+  ///
+  /// In en, this message translates to:
+  /// **'What can my last relationship teach me about what I need in love?'**
+  String get conversationSuggestionLovePastRelationship;
+
+  /// No description provided for @conversationSuggestionLoveBreakupHealing.
+  ///
+  /// In en, this message translates to:
+  /// **'My heart is still hurting from a breakup. What will help me heal?'**
+  String get conversationSuggestionLoveBreakupHealing;
+
+  /// No description provided for @conversationSuggestionSocialSupportiveRelationships.
+  ///
+  /// In en, this message translates to:
+  /// **'Which relationships in my life lift me up, and which ones wear me down?'**
+  String get conversationSuggestionSocialSupportiveRelationships;
+
+  /// No description provided for @conversationSuggestionSocialExpectations.
+  ///
+  /// In en, this message translates to:
+  /// **'I often feel let down by others. Are my expectations realistic?'**
+  String get conversationSuggestionSocialExpectations;
+
+  /// No description provided for @conversationSuggestionSocialFirstImpression.
+  ///
+  /// In en, this message translates to:
+  /// **'How do others see me when they first meet me?'**
+  String get conversationSuggestionSocialFirstImpression;
+
+  /// No description provided for @conversationSuggestionSocialGathering.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve been invited to a gathering. Will it be worth showing up?'**
+  String get conversationSuggestionSocialGathering;
+
+  /// No description provided for @conversationSuggestionSocialFriendMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I handle money matters with friends without hurting the friendship?'**
+  String get conversationSuggestionSocialFriendMoney;
+
+  /// No description provided for @conversationSuggestionSocialAskSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'I need support but find it hard to ask. How should I reach out?'**
+  String get conversationSuggestionSocialAskSupport;
+
+  /// No description provided for @conversationSuggestionSocialFamilyExpectations.
+  ///
+  /// In en, this message translates to:
+  /// **'My family has plans for me that don\'t fit who I am. How can I share my own path with them?'**
+  String get conversationSuggestionSocialFamilyExpectations;
+
+  /// No description provided for @conversationSuggestionSocialNewFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I make new friends more easily?'**
+  String get conversationSuggestionSocialNewFriends;
+
+  /// No description provided for @conversationSuggestionSocialCompatibleFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'What kind of people am I most compatible with as friends?'**
+  String get conversationSuggestionSocialCompatibleFriends;
+
+  /// No description provided for @conversationSuggestionSocialBetterFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I be a better friend to the people I care about?'**
+  String get conversationSuggestionSocialBetterFriend;
+
+  /// No description provided for @conversationSuggestionSocialMakeAmends.
+  ///
+  /// In en, this message translates to:
+  /// **'A close friend and I had a falling out. How can we make things right?'**
+  String get conversationSuggestionSocialMakeAmends;
+
+  /// No description provided for @conversationSuggestionSocialFamilyRelationship.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I improve my relationship with my family?'**
+  String get conversationSuggestionSocialFamilyRelationship;
+
+  /// No description provided for @conversationSuggestionSocialRelatives.
+  ///
+  /// In en, this message translates to:
+  /// **'How should I handle tension with relatives or in-laws?'**
+  String get conversationSuggestionSocialRelatives;
+
+  /// No description provided for @conversationSuggestionSocialBoundaries.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I set boundaries without hurting the people I love?'**
+  String get conversationSuggestionSocialBoundaries;
+
+  /// No description provided for @conversationSuggestionSocialLoneliness.
+  ///
+  /// In en, this message translates to:
+  /// **'Why do I sometimes feel lonely even when I\'m surrounded by people?'**
+  String get conversationSuggestionSocialLoneliness;
+
+  /// No description provided for @conversationSuggestionSocialExpression.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I express my thoughts and feelings more clearly to others?'**
+  String get conversationSuggestionSocialExpression;
+
+  /// No description provided for @conversationSuggestionSocialGentleRejection.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone keeps showing interest in me, but I don\'t feel the same. How can I let them down gently?'**
+  String get conversationSuggestionSocialGentleRejection;
+
+  /// No description provided for @conversationSuggestionSocialCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Is now a good time to join a new community, club, or group?'**
+  String get conversationSuggestionSocialCommunity;
+
+  /// No description provided for @conversationSuggestionSocialReunion.
+  ///
+  /// In en, this message translates to:
+  /// **'When is a good time to plan a family gathering or reunion with old friends?'**
+  String get conversationSuggestionSocialReunion;
+
+  /// No description provided for @conversationSuggestionSocialGiveBack.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I give back to the people and community around me?'**
+  String get conversationSuggestionSocialGiveBack;
+
+  /// No description provided for @conversationSuggestionWorkCareerGrowth.
+  ///
+  /// In en, this message translates to:
+  /// **'What can I do this year to move up in my career?'**
+  String get conversationSuggestionWorkCareerGrowth;
+
+  /// No description provided for @conversationSuggestionWorkRaise.
+  ///
+  /// In en, this message translates to:
+  /// **'Is this a good time to ask for a raise?'**
+  String get conversationSuggestionWorkRaise;
+
+  /// No description provided for @conversationSuggestionWorkMeaningfulWork.
+  ///
+  /// In en, this message translates to:
+  /// **'My current role doesn\'t excite me anymore. What kind of work would feel meaningful?'**
+  String get conversationSuggestionWorkMeaningfulWork;
+
+  /// No description provided for @conversationSuggestionWorkStayOrLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m torn between staying and leaving my job. What should I weigh?'**
+  String get conversationSuggestionWorkStayOrLeave;
+
+  /// No description provided for @conversationSuggestionWorkJobSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I make my next job search go smoothly?'**
+  String get conversationSuggestionWorkJobSearch;
+
+  /// No description provided for @conversationSuggestionWorkBossRelationship.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I build a better working relationship with my boss?'**
+  String get conversationSuggestionWorkBossRelationship;
+
+  /// No description provided for @conversationSuggestionWorkBiggerRole.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve been offered a bigger role but worry about how my team will react. How should I approach it?'**
+  String get conversationSuggestionWorkBiggerRole;
+
+  /// No description provided for @conversationSuggestionWorkLeadership.
+  ///
+  /// In en, this message translates to:
+  /// **'What kind of leader am I naturally, and how can I bring out the best in my team?'**
+  String get conversationSuggestionWorkLeadership;
+
+  /// No description provided for @conversationSuggestionWorkHeardIdeas.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I get my ideas heard at work?'**
+  String get conversationSuggestionWorkHeardIdeas;
+
+  /// No description provided for @conversationSuggestionWorkCareerDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s the overall direction of my career this year?'**
+  String get conversationSuggestionWorkCareerDirection;
+
+  /// No description provided for @conversationSuggestionWorkNaturalTalents.
+  ///
+  /// In en, this message translates to:
+  /// **'What kind of work fits my natural talents?'**
+  String get conversationSuggestionWorkNaturalTalents;
+
+  /// No description provided for @conversationSuggestionWorkOwnBoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Do I have what it takes to be my own boss?'**
+  String get conversationSuggestionWorkOwnBoss;
+
+  /// No description provided for @conversationSuggestionWorkBusinessLaunch.
+  ///
+  /// In en, this message translates to:
+  /// **'I have a business idea. Is the timing right to launch it?'**
+  String get conversationSuggestionWorkBusinessLaunch;
+
+  /// No description provided for @conversationSuggestionWorkBusinessPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'What should I think through before going into business with someone I know?'**
+  String get conversationSuggestionWorkBusinessPartner;
+
+  /// No description provided for @conversationSuggestionWorkBusinessRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'My business is going through a slow period. What can help it bounce back?'**
+  String get conversationSuggestionWorkBusinessRecovery;
+
+  /// No description provided for @conversationSuggestionWorkBackToSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'Would going back to school give my career the boost I\'m looking for?'**
+  String get conversationSuggestionWorkBackToSchool;
+
+  /// No description provided for @conversationSuggestionWorkStudyStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I study in a way that suits how my mind works?'**
+  String get conversationSuggestionWorkStudyStyle;
+
+  /// No description provided for @conversationSuggestionWorkExam.
+  ///
+  /// In en, this message translates to:
+  /// **'A big test is coming up. How can I stay calm and do my best?'**
+  String get conversationSuggestionWorkExam;
+
+  /// No description provided for @conversationSuggestionWorkFinancialSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'What steps would help me feel more secure with money?'**
+  String get conversationSuggestionWorkFinancialSecurity;
+
+  /// No description provided for @conversationSuggestionWorkGrowSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve put some money aside. How should I approach growing it?'**
+  String get conversationSuggestionWorkGrowSavings;
 
   /// Supporting copy shown in the empty conversation composer
   ///
@@ -4979,16 +5549,22 @@ abstract class AppLocalizations {
   /// **'Partners you\'ve checked'**
   String get synastryHistoryTitle;
 
-  /// Free-tier saved-partner cap; tapping this opens the paywall
+  /// Informational Free-tier saved-profile cap from the wallet response
   ///
   /// In en, this message translates to:
-  /// **'You\'ve reached the {count}-profile limit on the Free plan. Upgrade to add more.'**
+  /// **'You\'ve reached the {count}-profile limit (Free).'**
   String synastryProfileCapFree(int count);
+
+  /// Inline action after the Free saved-profile limit notice; opens the subscription paywall
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to Pro'**
+  String get synastryProfileCapUpgrade;
 
   /// Pro-tier saved-partner cap; informational only, must not imply a purchasable slot
   ///
   /// In en, this message translates to:
-  /// **'You\'ve reached the {count}-profile limit on the Pro plan.'**
+  /// **'You\'ve reached the {count}-profile limit (Pro).'**
   String synastryProfileCapPro(int count);
 
   /// No description provided for @synastryReadingPendingLabel.

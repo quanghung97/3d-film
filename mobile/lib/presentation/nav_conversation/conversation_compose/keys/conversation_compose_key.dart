@@ -37,9 +37,12 @@ abstract final class ConversationComposeKey {
   static ValueKey<String> suggestionText(String id) =>
       ValueKey<String>('conversationCompose.suggestionText.$id');
 
-  /// The static topic labels shown above the suggested questions.
+  /// The topic actions and localized labels above the suggested questions.
   static ValueKey<String> topic(String id) =>
       ValueKey<String>('conversationCompose.topic.$id');
+  static ValueKey<String> topicText(String id) =>
+      ValueKey<String>('conversationCompose.topicText.$id');
+  static const topics = ValueKey<String>('conversationCompose.topics');
 
   /// Controlled visual capture of the new-conversation screen.
   static const evidence = ValueKey<String>('conversationCompose.evidence');

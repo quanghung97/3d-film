@@ -71,7 +71,7 @@ void main() {
     await tester.pumpWidget(_harness(router));
     await _pumpFrames(tester);
     expect(
-      find.byKey(ConversationComposeKey.suggestion('focus')),
+      find.byKey(ConversationComposeKey.suggestion('general.weeklyTheme')),
       findsOneWidget,
     );
     if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) {
@@ -241,13 +241,15 @@ void main() {
       expect(find.byKey(ConversationListKey.screen), findsOneWidget);
       expect(find.byKey(ConversationListKey.emptyState), findsOneWidget);
       final action = find.byKey(
-        ConversationComposeKey.suggestion('communication'),
+        ConversationComposeKey.suggestion('general.unexpectedTurns'),
       );
       expect(action, findsOneWidget);
       expect(find.byKey(ConversationListKey.emptyIllustration), findsNothing);
       final question = tester
           .widget<Text>(
-            find.byKey(ConversationComposeKey.suggestionText('communication')),
+            find.byKey(
+              ConversationComposeKey.suggestionText('general.unexpectedTurns'),
+            ),
           )
           .data;
 

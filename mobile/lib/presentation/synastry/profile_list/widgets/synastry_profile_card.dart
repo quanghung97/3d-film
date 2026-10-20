@@ -75,22 +75,22 @@ class SynastryProfileCard extends StatelessWidget {
                         children: [
                           Flexible(
                             child: Text(
-                              '${_intentLabel(l10n, reading?.relationshipIntent ?? SynastryRelationshipIntent.love)} · ',
+                              '${_intentLabel(l10n, reading?.relationshipIntent ?? SynastryRelationshipIntent.love)}${reading == null ? '' : ' · '}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: metaStyle,
                             ),
                           ),
-                          Text(
-                            (reading?.status == SynastryTurnStatus.pending ||
-                                    reading?.createdAt.toDDMMYYYY == null)
-                                ? l10n.synastryReadingPendingLabel
-                                : reading!.createdAt.toDDMMYYYY,
-                            key: SynastryKey.profileStatus(profile.id),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: metaStyle,
-                          ),
+                          if (reading != null)
+                            Text(
+                              reading.status == SynastryTurnStatus.pending
+                                  ? l10n.synastryReadingPendingLabel
+                                  : reading.createdAt.toDDMMYYYY,
+                              key: SynastryKey.profileStatus(profile.id),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: metaStyle,
+                            ),
                         ],
                       ),
                     ],

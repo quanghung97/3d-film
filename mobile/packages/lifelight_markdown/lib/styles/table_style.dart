@@ -40,9 +40,9 @@ class TableStyle {
   /// Header text style. Defaults to the body style.
   final TextStyle? headerTextStyle;
 
-  /// Optional width policy for every column. FixedColumnWidth skips content
-  /// measurement and is useful for large streaming tables. Null preserves
-  /// content-sized columns. Flex widths require a bounded table width.
+  /// Optional width policy for every column. Defaults to equal flex widths
+  /// within the available table width, so cell text wraps instead of scrolling.
+  /// FixedColumnWidth skips content measurement and keeps explicit widths.
   final TableColumnWidth? columnWidth;
 
   /// Fill for alternating rows. Defaults to none.

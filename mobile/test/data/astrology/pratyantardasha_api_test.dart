@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/i18n/app_language_manager.dart';
+import 'package:lifelight/data/astrology/models/responses/life_map_chart_response.dart';
 import 'package:lifelight/data/astrology/apis/life_map_chart_api.dart';
 import 'package:lifelight/data/astrology/datasources/life_map_chart_isar_data_source.dart';
 import 'package:lifelight/data/astrology/models/responses/pratyantardasha_response.dart';
@@ -42,6 +44,7 @@ void main() {
         'antarStartDate': '2026-01-01',
         'antarEndDate': '2027-01-01',
         'mode': 'western',
+        'language': 'vi',
       });
       expect(result, hasLength(2));
       expect(result.first.planet, AstrologyPlanet.rahu);
@@ -50,6 +53,42 @@ void main() {
       expect(result.every((period) => period.meaning == null), isTrue);
     },
   );
+
+  test('chart POST explicitly sends active language and saved mode', () async {
+    for (final mode in AstrologyMode.values) {
+      final adapter = _Adapter();
+      final dio = Dio(BaseOptions(baseUrl: 'https://fixture.invalid/api/v1'))
+        ..httpClientAdapter = adapter;
+      addTearDown(dio.close);
+      final languageManager = AppLanguageManager()..updateLanguage('en');
+      final repository = LifeMapChartRepositoryImpl(
+        LifeMapChartApi(dio),
+        cache: _UnusedCache(),
+        sessionStore: _ApiSession(mode),
+        languageManager: languageManager,
+      );
+      for (final language in ['en', 'vi', 'en']) {
+        languageManager.updateLanguage(language);
+        await repository.loadChart();
+        final request = adapter.requests.last;
+        expect(request.uri.path, '/api/v1/home/lifemap/chart');
+        expect(request.method, 'POST');
+        expect(request.data, {'language': language, 'mode': mode.wireValue});
+        await repository.loadMinorPeriods(
+          parent: ChartLifePeriod(
+            planet: AstrologyPlanet.moon,
+            start: DateTime.utc(2026),
+            end: DateTime.utc(2027),
+          ),
+          mode: mode,
+        );
+        expect(
+          (adapter.requests.last.data as Map<String, dynamic>)['language'],
+          language,
+        );
+      }
+    }
+  });
 
   test(
     'retains localized minor-period meaning through the API in both modes',
@@ -109,6 +148,7 @@ LifeMapChartRepositoryImpl _repository(Dio dio, AstrologyMode mode) =>
       LifeMapChartApi(dio),
       cache: _UnusedCache(),
       sessionStore: _ApiSession(mode),
+      languageManager: AppLanguageManager()..updateLanguage('vi'),
     );
 
 class _ApiSession extends LocalAuthSessionStore {
@@ -118,7 +158,11 @@ class _ApiSession extends LocalAuthSessionStore {
   Future<LocalAuthSession?> read() async => LocalAuthSession(
     accessToken: 'access',
     refreshToken: 'refresh',
-    cachedUser: UserEntity.empty().copyWith(id: 'api-owner', mode: mode),
+    cachedUser: UserEntity.empty().copyWith(
+      id: 'api-owner',
+      mode: mode,
+      language: 'en',
+    ),
   );
 }
 
@@ -132,6 +176,14 @@ class _UnusedCache implements LifeMapChartIsarDataSource {
     required String ownerUserId,
     required String cacheKey,
     required PratyantardashaResponse response,
+    required int ownerGeneration,
+    Future<bool> Function()? isCurrent,
+  }) async {}
+  @override
+  Future<void> writeChart({
+    required String ownerUserId,
+    required String cacheKey,
+    required LifeMapChartResponse response,
     required int ownerGeneration,
     Future<bool> Function()? isCurrent,
   }) async {}
@@ -156,21 +208,23 @@ class _Adapter implements HttpClientAdapter {
       jsonEncode({
         'success': status == 200,
         'message': status == 200 ? 'OK' : 'Gateway failure',
-        'data': {
-          'pratyantardasas': [
-            {
-              'planet': 'North Node',
-              'startDate': '2026-01-01',
-              'endDate': '2026-06-01',
-              if (meaning != null) 'meaning': meaning,
-            },
-            {
-              'planet': 'South Node',
-              'startDate': '2026-06-01',
-              'endDate': '2027-01-01',
-            },
-          ],
-        },
+        'data': options.path.endsWith('/home/lifemap/chart')
+            ? {'chartResult': null}
+            : {
+                'pratyantardasas': [
+                  {
+                    'planet': 'North Node',
+                    'startDate': '2026-01-01',
+                    'endDate': '2026-06-01',
+                    if (meaning != null) 'meaning': meaning,
+                  },
+                  {
+                    'planet': 'South Node',
+                    'startDate': '2026-06-01',
+                    'endDate': '2027-01-01',
+                  },
+                ],
+              },
         if (status != 200) 'error': {'code': 'SRV-001'},
       }),
       status,

@@ -7,7 +7,7 @@ const conversationContrastMarkdown = '''
 
 | Answer | Practice |
 | --- | --- |
-| **Focus** | [Table link](https://example.com/practice) and `rest` |
+| **Focus** | [Table link](https://example.com/practice) and `rest` with a longer explanation that wraps within the message width. |
 
 ```dart
 final rhythm = "rest";

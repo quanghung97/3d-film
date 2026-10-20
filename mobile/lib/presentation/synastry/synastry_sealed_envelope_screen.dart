@@ -135,8 +135,10 @@ class SynastrySealedEnvelopeArgs {
   const SynastrySealedEnvelopeArgs({
     required this.relationshipIntent,
     this.partnerName,
+    this.onOpened,
   });
 
   final SynastryRelationshipIntent relationshipIntent;
   final String? partnerName;
+  final ValueChanged<SynastryTurn>? onOpened;
 }

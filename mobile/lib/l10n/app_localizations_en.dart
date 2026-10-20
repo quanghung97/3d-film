@@ -2608,23 +2608,404 @@ class AppLocalizationsEn extends AppLocalizations {
   String get conversationSuggestionTopicWork => 'Work';
 
   @override
-  String get conversationSuggestionCommunication =>
-      'Should I text or meet in person today to achieve my goal?';
+  String get conversationSuggestionGeneralUnexpectedTurns =>
+      'What unexpected turns might show up in my week, and how can I prepare for them?';
 
   @override
-  String get conversationSuggestionTravel =>
-      'Should I travel/save money in the near future?';
+  String get conversationSuggestionGeneralImportantDay =>
+      'I have something important on my plate today. What energy is on my side?';
 
   @override
-  String get conversationSuggestionRelationship => 'Could my ex come back?';
+  String get conversationSuggestionGeneralPlanWeek =>
+      'How should I plan my week to make the most of my best days?';
 
   @override
-  String get conversationSuggestionActivity =>
-      'Is there a sport or physical activity that suits me?';
+  String get conversationSuggestionGeneralTomorrowFocus =>
+      'What one thing should I focus on to make tomorrow go well?';
 
   @override
-  String get conversationSuggestionFocus =>
-      'What should I focus on most this week?';
+  String get conversationSuggestionGeneralWeeklyTheme =>
+      'What theme is running through my week, and where should my attention go?';
+
+  @override
+  String get conversationSuggestionGeneralTurningPoints =>
+      'Looking at the rest of this year, where are my turning points?';
+
+  @override
+  String get conversationSuggestionGeneralMajorChoice =>
+      'I\'m weighing a major life choice. When will I have the clearest head for it?';
+
+  @override
+  String get conversationSuggestionGeneralGetaway =>
+      'I\'m craving a getaway. Which part of the year is best for a trip?';
+
+  @override
+  String get conversationSuggestionGeneralNewCity =>
+      'I\'m thinking about starting fresh in a new city. Is my timing right?';
+
+  @override
+  String get conversationSuggestionGeneralOwnHome =>
+      'What should I consider before putting down roots in a home of my own?';
+
+  @override
+  String get conversationSuggestionGeneralBigPurchase =>
+      'I\'ve been eyeing a big purchase. Should I go ahead or hold off for now?';
+
+  @override
+  String get conversationSuggestionGeneralRefreshLook =>
+      'I want to refresh my look. Is this a good moment for a change?';
+
+  @override
+  String get conversationSuggestionGeneralGrowthChapter =>
+      'Which chapter of my life holds the most growth and reward?';
+
+  @override
+  String get conversationSuggestionGeneralRepeatingPattern =>
+      'I keep running into the same situation. What pattern am I meant to break?';
+
+  @override
+  String get conversationSuggestionGeneralRoughPatch =>
+      'I\'ve been in a rough patch. What will help me turn the corner?';
+
+  @override
+  String get conversationSuggestionGeneralAnchor =>
+      'So much in my life is shifting right now. What can anchor me?';
+
+  @override
+  String get conversationSuggestionGeneralGoodSeason =>
+      'Things are going well for me. How do I protect this good season?';
+
+  @override
+  String get conversationSuggestionGeneralDream =>
+      'A dream from last night is still on my mind. What message could it hold?';
+
+  @override
+  String get conversationSuggestionGeneralRituals =>
+      'What small rituals or lucky symbols could lift my energy this week?';
+
+  @override
+  String get conversationSuggestionGeneralYearLesson =>
+      'What is this year asking me to learn?';
+
+  @override
+  String get conversationSuggestionSelfTrueSelf =>
+      'Who am I at my core, beneath the roles I play every day?';
+
+  @override
+  String get conversationSuggestionSelfNaturalGifts =>
+      'Which of my natural gifts am I underusing, and what habits hold me back?';
+
+  @override
+  String get conversationSuggestionSelfSelfTrust =>
+      'What would help me trust myself more and stand firm in who I am?';
+
+  @override
+  String get conversationSuggestionSelfSelfAcceptance =>
+      'There are parts of me I struggle to like. How can I make peace with them?';
+
+  @override
+  String get conversationSuggestionSelfNextGrowth =>
+      'Which area of my life is ready for me to grow next?';
+
+  @override
+  String get conversationSuggestionSelfJoy =>
+      'What truly brings me joy, and how can I make more room for it?';
+
+  @override
+  String get conversationSuggestionSelfOverthinking =>
+      'I tend to overthink my choices. How can I decide with more ease?';
+
+  @override
+  String get conversationSuggestionSelfIntuition =>
+      'How can I tell the difference between my intuition and my fears?';
+
+  @override
+  String get conversationSuggestionSelfQuietPractice =>
+      'What kind of quiet practice would calm my mind the most?';
+
+  @override
+  String get conversationSuggestionSelfCenteredTime =>
+      'When during the day do I naturally feel most centered?';
+
+  @override
+  String get conversationSuggestionSelfSteadyMood =>
+      'My mood swings from high to low. What can keep me steady day to day?';
+
+  @override
+  String get conversationSuggestionSelfMotivation =>
+      'My energy for getting things done has dipped. What can reignite my drive?';
+
+  @override
+  String get conversationSuggestionSelfLighterLoad =>
+      'I feel weighed down by everything I have to handle. How can I lighten the load?';
+
+  @override
+  String get conversationSuggestionSelfDirection =>
+      'I\'ve lost my sense of direction lately. What small step could help me find it again?';
+
+  @override
+  String get conversationSuggestionSelfUnwind =>
+      'What\'s the healthiest way for me to unwind after a tense day?';
+
+  @override
+  String get conversationSuggestionSelfDailyRoutine =>
+      'What daily routine would help me feel my best?';
+
+  @override
+  String get conversationSuggestionSelfMoneyRelationship =>
+      'What is my relationship with money really about, deep down?';
+
+  @override
+  String get conversationSuggestionSelfEmotionalNeeds =>
+      'What does my birth chart say about my emotional needs?';
+
+  @override
+  String get conversationSuggestionSelfSelfKindness =>
+      'How can I be kinder to myself when I make mistakes?';
+
+  @override
+  String get conversationSuggestionSelfSelfCare =>
+      'Which self-care habits match my chart best?';
+
+  @override
+  String get conversationSuggestionLoveDeepLove =>
+      'What season of my life is most open to finding deep love?';
+
+  @override
+  String get conversationSuggestionLoveComingLove =>
+      'Is love on its way to me in the coming months?';
+
+  @override
+  String get conversationSuggestionLoveYearAhead =>
+      'What\'s in store for my heart over the next twelve months?';
+
+  @override
+  String get conversationSuggestionLoveRightPerson =>
+      'What might be keeping me from finding the right person?';
+
+  @override
+  String get conversationSuggestionLoveUnnoticedFeelings =>
+      'Could someone around me have feelings I haven\'t noticed?';
+
+  @override
+  String get conversationSuggestionLoveNewConnection =>
+      'I just met someone who caught my attention. Is this worth exploring?';
+
+  @override
+  String get conversationSuggestionLoveFuturePartner =>
+      'Could my future partner already be part of my circle?';
+
+  @override
+  String get conversationSuggestionLoveOpenUp =>
+      'I\'ve been holding back my feelings for someone. How should I open up?';
+
+  @override
+  String get conversationSuggestionLoveDate =>
+      'What kind of date would help me make a real connection?';
+
+  @override
+  String get conversationSuggestionLovePartnerQualities =>
+      'What qualities should I look for in a life partner?';
+
+  @override
+  String get conversationSuggestionLoveCompatibility =>
+      'Where do my partner and I naturally click, and where do we clash?';
+
+  @override
+  String get conversationSuggestionLoveGrowCloser =>
+      'How can we grow closer and build something deeper together?';
+
+  @override
+  String get conversationSuggestionLoveHarmfulHabits =>
+      'What habits could quietly hurt my relationship?';
+
+  @override
+  String get conversationSuggestionLoveSharedFuture =>
+      'Do my partner and I share the kind of future we both want?';
+
+  @override
+  String get conversationSuggestionLoveReconnect =>
+      'Things feel different between us lately. How can I reconnect with my partner?';
+
+  @override
+  String get conversationSuggestionLovePushPull =>
+      'Our closeness seems to come and go. What\'s behind this push and pull?';
+
+  @override
+  String get conversationSuggestionLoveSharedHome =>
+      'Are we ready to share a home together?';
+
+  @override
+  String get conversationSuggestionLoveMarriage =>
+      'When might marriage become part of my path?';
+
+  @override
+  String get conversationSuggestionLovePastRelationship =>
+      'What can my last relationship teach me about what I need in love?';
+
+  @override
+  String get conversationSuggestionLoveBreakupHealing =>
+      'My heart is still hurting from a breakup. What will help me heal?';
+
+  @override
+  String get conversationSuggestionSocialSupportiveRelationships =>
+      'Which relationships in my life lift me up, and which ones wear me down?';
+
+  @override
+  String get conversationSuggestionSocialExpectations =>
+      'I often feel let down by others. Are my expectations realistic?';
+
+  @override
+  String get conversationSuggestionSocialFirstImpression =>
+      'How do others see me when they first meet me?';
+
+  @override
+  String get conversationSuggestionSocialGathering =>
+      'I\'ve been invited to a gathering. Will it be worth showing up?';
+
+  @override
+  String get conversationSuggestionSocialFriendMoney =>
+      'How can I handle money matters with friends without hurting the friendship?';
+
+  @override
+  String get conversationSuggestionSocialAskSupport =>
+      'I need support but find it hard to ask. How should I reach out?';
+
+  @override
+  String get conversationSuggestionSocialFamilyExpectations =>
+      'My family has plans for me that don\'t fit who I am. How can I share my own path with them?';
+
+  @override
+  String get conversationSuggestionSocialNewFriends =>
+      'How can I make new friends more easily?';
+
+  @override
+  String get conversationSuggestionSocialCompatibleFriends =>
+      'What kind of people am I most compatible with as friends?';
+
+  @override
+  String get conversationSuggestionSocialBetterFriend =>
+      'How can I be a better friend to the people I care about?';
+
+  @override
+  String get conversationSuggestionSocialMakeAmends =>
+      'A close friend and I had a falling out. How can we make things right?';
+
+  @override
+  String get conversationSuggestionSocialFamilyRelationship =>
+      'How can I improve my relationship with my family?';
+
+  @override
+  String get conversationSuggestionSocialRelatives =>
+      'How should I handle tension with relatives or in-laws?';
+
+  @override
+  String get conversationSuggestionSocialBoundaries =>
+      'How can I set boundaries without hurting the people I love?';
+
+  @override
+  String get conversationSuggestionSocialLoneliness =>
+      'Why do I sometimes feel lonely even when I\'m surrounded by people?';
+
+  @override
+  String get conversationSuggestionSocialExpression =>
+      'How can I express my thoughts and feelings more clearly to others?';
+
+  @override
+  String get conversationSuggestionSocialGentleRejection =>
+      'Someone keeps showing interest in me, but I don\'t feel the same. How can I let them down gently?';
+
+  @override
+  String get conversationSuggestionSocialCommunity =>
+      'Is now a good time to join a new community, club, or group?';
+
+  @override
+  String get conversationSuggestionSocialReunion =>
+      'When is a good time to plan a family gathering or reunion with old friends?';
+
+  @override
+  String get conversationSuggestionSocialGiveBack =>
+      'How can I give back to the people and community around me?';
+
+  @override
+  String get conversationSuggestionWorkCareerGrowth =>
+      'What can I do this year to move up in my career?';
+
+  @override
+  String get conversationSuggestionWorkRaise =>
+      'Is this a good time to ask for a raise?';
+
+  @override
+  String get conversationSuggestionWorkMeaningfulWork =>
+      'My current role doesn\'t excite me anymore. What kind of work would feel meaningful?';
+
+  @override
+  String get conversationSuggestionWorkStayOrLeave =>
+      'I\'m torn between staying and leaving my job. What should I weigh?';
+
+  @override
+  String get conversationSuggestionWorkJobSearch =>
+      'How can I make my next job search go smoothly?';
+
+  @override
+  String get conversationSuggestionWorkBossRelationship =>
+      'How can I build a better working relationship with my boss?';
+
+  @override
+  String get conversationSuggestionWorkBiggerRole =>
+      'I\'ve been offered a bigger role but worry about how my team will react. How should I approach it?';
+
+  @override
+  String get conversationSuggestionWorkLeadership =>
+      'What kind of leader am I naturally, and how can I bring out the best in my team?';
+
+  @override
+  String get conversationSuggestionWorkHeardIdeas =>
+      'How can I get my ideas heard at work?';
+
+  @override
+  String get conversationSuggestionWorkCareerDirection =>
+      'What\'s the overall direction of my career this year?';
+
+  @override
+  String get conversationSuggestionWorkNaturalTalents =>
+      'What kind of work fits my natural talents?';
+
+  @override
+  String get conversationSuggestionWorkOwnBoss =>
+      'Do I have what it takes to be my own boss?';
+
+  @override
+  String get conversationSuggestionWorkBusinessLaunch =>
+      'I have a business idea. Is the timing right to launch it?';
+
+  @override
+  String get conversationSuggestionWorkBusinessPartner =>
+      'What should I think through before going into business with someone I know?';
+
+  @override
+  String get conversationSuggestionWorkBusinessRecovery =>
+      'My business is going through a slow period. What can help it bounce back?';
+
+  @override
+  String get conversationSuggestionWorkBackToSchool =>
+      'Would going back to school give my career the boost I\'m looking for?';
+
+  @override
+  String get conversationSuggestionWorkStudyStyle =>
+      'How can I study in a way that suits how my mind works?';
+
+  @override
+  String get conversationSuggestionWorkExam =>
+      'A big test is coming up. How can I stay calm and do my best?';
+
+  @override
+  String get conversationSuggestionWorkFinancialSecurity =>
+      'What steps would help me feel more secure with money?';
+
+  @override
+  String get conversationSuggestionWorkGrowSavings =>
+      'I\'ve put some money aside. How should I approach growing it?';
 
   @override
   String get conversationComposeDescription =>
@@ -3243,12 +3624,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String synastryProfileCapFree(int count) {
-    return 'You\'ve reached the $count-profile limit on the Free plan. Upgrade to add more.';
+    return 'You\'ve reached the $count-profile limit (Free).';
   }
 
   @override
+  String get synastryProfileCapUpgrade => 'Upgrade to Pro';
+
+  @override
   String synastryProfileCapPro(int count) {
-    return 'You\'ve reached the $count-profile limit on the Pro plan.';
+    return 'You\'ve reached the $count-profile limit (Pro).';
   }
 
   @override

@@ -47,15 +47,17 @@ class HomeUpcomingTransitsCubit extends Cubit<HomeUpcomingTransitsState> {
   Future<void>? _inFlight;
   Timer? _timer;
   bool _foreground = true;
+  bool _forceRefreshPending = false;
   int _failures = 0;
   DateTime? _retryAt;
 
-  /// Coalesces repeated triggers and reuses a matching, fresh snapshot.
+  /// Coalesces repeated triggers; [forceRefresh] bypasses snapshot freshness.
   Future<void> load({
     required String ownerUserId,
     required AstrologyMode mode,
     required String languageCode,
     String contextKey = '',
+    bool forceRefresh = false,
   }) {
     if (!_isCurrent) return Future.value();
     final identity = (ownerUserId, mode, languageCode, contextKey);
@@ -66,11 +68,17 @@ class HomeUpcomingTransitsCubit extends Cubit<HomeUpcomingTransitsState> {
       _inFlight = null;
       _retryAt = null;
       _failures = 0;
+      _forceRefreshPending = false;
       if (_identity != null) emit(const HomeUpcomingTransitsState.loading());
       _identity = identity;
-      return _start(readCache: true);
+      return _start(readCache: true, forceRefresh: forceRefresh);
     }
     if (_inFlight case final pending?) return pending;
+    if (forceRefresh) {
+      _failures = 0;
+      _retryAt = null;
+      return _start(forceRefresh: true);
+    }
     if (_failures >= 2) return Future.value();
     if (_retryAt?.isAfter(_now()) ?? false) {
       _schedule();
@@ -92,7 +100,7 @@ class HomeUpcomingTransitsCubit extends Cubit<HomeUpcomingTransitsState> {
     return _start();
   }
 
-  /// Backgrounding cancels the sole timer. Resuming only refreshes when due.
+  /// Backgrounding cancels the timer; resume honors due or forced refreshes.
   void setForeground(bool foreground) {
     if (!_isCurrent || _foreground == foreground) return;
     _foreground = foreground;
@@ -100,12 +108,18 @@ class HomeUpcomingTransitsCubit extends Cubit<HomeUpcomingTransitsState> {
     if (foreground) _schedule();
   }
 
-  Future<void> _start({bool readCache = false}) {
+  Future<void> _start({bool readCache = false, bool forceRefresh = false}) {
     final identity = _identity!;
     final load = _load;
     _timer?.cancel();
-    final pending = _readOrFetch(load, identity, readCache: readCache)
-        .whenComplete(() {
+    _forceRefreshPending |= forceRefresh;
+    final pending =
+        _readOrFetch(
+          load,
+          identity,
+          readCache: readCache,
+          forceRefresh: _forceRefreshPending,
+        ).whenComplete(() {
           if (!_isCurrent || load != _load) return;
           _inFlight = null;
           _schedule();
@@ -118,6 +132,7 @@ class HomeUpcomingTransitsCubit extends Cubit<HomeUpcomingTransitsState> {
     int load,
     (String, AstrologyMode, String, String) identity, {
     required bool readCache,
+    required bool forceRefresh,
   }) async {
     final (owner, mode, language, contextKey) = identity;
     bool current() => _isCurrent && load == _load;
@@ -135,7 +150,11 @@ class HomeUpcomingTransitsCubit extends Cubit<HomeUpcomingTransitsState> {
     }
     if (!current()) return;
     if (_snapshot == null) emit(const HomeUpcomingTransitsState.loading());
-    if (!_foreground || (_snapshot != null && !_isDue && readCache)) return;
+    if (!_foreground ||
+        (!forceRefresh && _snapshot != null && !_isDue && readCache)) {
+      return;
+    }
+    _forceRefreshPending = false;
 
     // Start time is conservative: a transition crossed during the request
     // remains due instead of being hidden by its eventual completion time.
@@ -210,7 +229,9 @@ class HomeUpcomingTransitsCubit extends Cubit<HomeUpcomingTransitsState> {
     final now = _now();
     final due =
         _retryAt ??
-        (_snapshot == null || _snapshot!.fetchedAt.isAfter(now)
+        (_forceRefreshPending ||
+                _snapshot == null ||
+                _snapshot!.fetchedAt.isAfter(now)
             ? now
             : _nextRefreshAt(_snapshot!));
     final delay = due.isAfter(now) ? due.difference(now) : Duration.zero;

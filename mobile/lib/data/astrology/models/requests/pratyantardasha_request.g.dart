@@ -13,6 +13,7 @@ _PratyantardashaRequest _$PratyantardashaRequestFromJson(
   antarStartDate: json['antarStartDate'] as String,
   antarEndDate: json['antarEndDate'] as String,
   mode: $enumDecode(_$AstrologyModeEnumMap, json['mode']),
+  language: json['language'] as String,
 );
 
 Map<String, dynamic> _$PratyantardashaRequestToJson(
@@ -22,6 +23,7 @@ Map<String, dynamic> _$PratyantardashaRequestToJson(
   'antarStartDate': instance.antarStartDate,
   'antarEndDate': instance.antarEndDate,
   'mode': _$AstrologyModeEnumMap[instance.mode]!,
+  'language': instance.language,
 };
 
 const _$AstrologyPlanetEnumMap = {

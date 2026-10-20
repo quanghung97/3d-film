@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:isar_community/isar.dart';
+import 'package:lifelight/core/i18n/app_language_manager.dart';
+import 'package:lifelight/data/astrology/models/requests/life_map_chart_request.dart';
 import 'package:lifelight/core/storage/conversation_cache_cipher.dart';
 import 'package:lifelight/data/astrology/apis/life_map_chart_api.dart';
 import 'package:lifelight/data/astrology/datasources/life_map_chart_isar_data_source.dart';
@@ -13,6 +15,7 @@ import 'package:lifelight/data/astrology/repositories/life_map_chart_repository_
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/astrology/entities/chart_life_period.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import '../test/data/astrology/life_map_chart_cache_fixtures.dart';
 
@@ -37,7 +40,9 @@ class _CachedCyclesApi implements LifeMapChartApi {
   Completer<void>? minorGate;
 
   @override
-  Future<ApiResponse<LifeMapChartResponse>> getChart() async {
+  Future<ApiResponse<LifeMapChartResponse>> getChart(
+    LifeMapChartRequest request,
+  ) async {
     await chartGate?.future;
     return ApiResponse(
       success: true,
@@ -97,6 +102,7 @@ void main() {
             ),
           ),
           sessionStore: session,
+          languageManager: AppLanguageManager()..updateLanguage('vi'),
         );
     final initial = repositoryFor(isar);
     final chart = (await initial.loadChart())!;
@@ -323,5 +329,35 @@ void main() {
     expect(find.byKey(ChartKey.cycleSummary), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('cycles hide meaning unavailable in the active UI language', (
+    tester,
+  ) async {
+    final fixture = sampleLifePeriods().first;
+    final repository = FakeLifeMapChartRepository(
+      chart: WesternPartnerChartResult(
+        lifePeriods: [
+          ChartLifePeriod(
+            planet: fixture.planet,
+            start: fixture.start,
+            end: fixture.end,
+            meaning: {
+              'en': 'English-only meaning must not appear in Vietnamese.',
+            },
+          ),
+        ],
+      ),
+    );
+    await tester.pumpWidget(LifeCyclesCaptureApp(repository: repository));
+    await tester.pumpAndSettle();
+    expect(find.byKey(ChartKey.cycleSummary), findsOneWidget);
+    expect(find.byKey(ChartKey.cycleMeaning), findsNothing);
+    expect(find.byKey(ChartKey.cycleMeaningText), findsNothing);
+    expect(find.byKey(ChartKey.cycleMeaningMarkdown), findsNothing);
+    expect(find.byKey(ChartKey.cycleAskPriest), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
   });
 }

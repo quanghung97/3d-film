@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isar_community/isar.dart';
+import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/core/storage/conversation_cache_cipher.dart';
 import 'package:lifelight/data/astrology/apis/life_map_chart_api.dart';
 import 'package:lifelight/data/astrology/datasources/life_map_chart_isar_data_source.dart';
@@ -34,6 +35,12 @@ void main() {
   late Dio dio;
   late _Adapter adapter;
   late LifeMapChartRepositoryImpl repository;
+  late AppLanguageManager languageManager;
+  void switchLanguage(String code) {
+    languageManager.invalidateContent();
+    languageManager.updateLanguage(code);
+  }
+
   final user = UserEntity.empty().copyWith(
     id: 'owner-a',
     language: 'en',
@@ -78,10 +85,12 @@ void main() {
     adapter = _Adapter();
     dio = Dio(BaseOptions(baseUrl: 'https://fixture.invalid/api/v1'))
       ..httpClientAdapter = adapter;
+    languageManager = AppLanguageManager()..updateLanguage('en');
     repository = LifeMapChartRepositoryImpl(
       LifeMapChartApi(dio),
       cache: cache,
       sessionStore: session,
+      languageManager: languageManager,
     );
   });
   tearDown(() async {
@@ -143,39 +152,198 @@ void main() {
     },
   );
 
+  test('cache scope isolates owner, mode and every birth input', () async {
+    await repository.loadChart();
+    final variants = [
+      user.copyWith(id: 'owner-b'),
+      user.copyWith(mode: AstrologyMode.western),
+      user.copyWith(birthDate: DateTime.utc(1990, 5, 16)),
+      user.copyWith(birthCity: 'Different'),
+      user.copyWith(birthTimezone: 'UTC'),
+      user.copyWith(birthLatitude: 22),
+      user.copyWith(birthLongitude: 104),
+      user.copyWith(birthHour: 11),
+      user.copyWith(birthMinute: 31),
+    ];
+    for (final variant in variants) {
+      await session.updateCachedUser(variant);
+      expect(
+        await repository.readCachedChart(),
+        isNull,
+        reason: 'Changed scope must miss: $variant',
+      );
+    }
+    await session.updateCachedUser(user);
+    expect(await repository.readCachedChart(), isNotNull);
+    final record =
+        (await isar.lifeMapChartCacheRecords.where().findAll()).single;
+    expect(record.cacheKey, isNot(contains('PRIVATE_BIRTH_CITY')));
+    expect(record.cacheKey, isNot(contains('1990-05-15')));
+    expect(record.cacheKey, isNot(contains('Asia/Ho_Chi_Minh')));
+  });
+
+  test('active EN VI EN retains separate chart and minor cache rows', () async {
+    final englishChart = await repository.loadChart();
+    final englishMinors = await repository.loadMinorPeriods(
+      parent: parent,
+      mode: AstrologyMode.vedic,
+    );
+    switchLanguage('vi');
+    expect(await repository.readCachedChart(), isNull);
+    expect(
+      await repository.readCachedMinorPeriods(
+        parent: parent,
+        mode: AstrologyMode.vedic,
+      ),
+      isNull,
+    );
+    adapter.chart = chartCacheFixture('vedic', meaning: 'Vietnamese chart');
+    adapter.minors = {'pratyantardasas': []};
+    final vietnameseChart = await repository.loadChart();
+    await repository.loadMinorPeriods(
+      parent: parent,
+      mode: AstrologyMode.vedic,
+    );
+    expect((await session.read())!.cachedUser.language, 'en');
+    expect(await isar.lifeMapChartCacheRecords.count(), 4);
+    expect(
+      chartContentEquals(
+        (await repository.readCachedChart())!.chart,
+        vietnameseChart,
+      ),
+      isTrue,
+    );
+    expect(
+      await repository.readCachedMinorPeriods(
+        parent: parent,
+        mode: AstrologyMode.vedic,
+      ),
+      isEmpty,
+    );
+    switchLanguage('en');
+    expect(
+      chartContentEquals(
+        (await repository.readCachedChart())!.chart,
+        englishChart,
+      ),
+      isTrue,
+    );
+    expect(
+      lifePeriodsContentEquals(
+        (await repository.readCachedMinorPeriods(
+          parent: parent,
+          mode: AstrologyMode.vedic,
+        ))!,
+        englishMinors,
+      ),
+      isTrue,
+    );
+    expect(await isar.lifeMapChartCacheRecords.count(), 4);
+    expect(adapter.requests, hasLength(4));
+  });
+
   test(
-    'cache scope isolates owner, mode, every birth input and account content language',
+    'account language changes do not replace the active language cache',
     () async {
       await repository.loadChart();
-      final variants = [
-        user.copyWith(id: 'owner-b'),
-        user.copyWith(mode: AstrologyMode.western),
-        user.copyWith(birthDate: DateTime.utc(1990, 5, 16)),
-        user.copyWith(birthCity: 'Different'),
-        user.copyWith(birthTimezone: 'UTC'),
-        user.copyWith(birthLatitude: 22),
-        user.copyWith(birthLongitude: 104),
-        user.copyWith(birthHour: 11),
-        user.copyWith(birthMinute: 31),
-        user.copyWith(language: 'vi'),
-      ];
-      for (final variant in variants) {
-        await session.updateCachedUser(variant);
-        expect(
-          await repository.readCachedChart(),
-          isNull,
-          reason: 'Changed scope must miss: $variant',
-        );
-      }
-      await session.updateCachedUser(user);
+      await repository.loadMinorPeriods(
+        parent: parent,
+        mode: AstrologyMode.vedic,
+      );
+      await session.updateCachedUser(user.copyWith(language: 'vi'));
       expect(await repository.readCachedChart(), isNotNull);
-      final record =
-          (await isar.lifeMapChartCacheRecords.where().findAll()).single;
-      expect(record.cacheKey, isNot(contains('PRIVATE_BIRTH_CITY')));
-      expect(record.cacheKey, isNot(contains('1990-05-15')));
-      expect(record.cacheKey, isNot(contains('Asia/Ho_Chi_Minh')));
+      expect(
+        await repository.readCachedMinorPeriods(
+          parent: parent,
+          mode: AstrologyMode.vedic,
+        ),
+        isNotNull,
+      );
+      expect(languageManager.languageCode, 'en');
+      expect(await isar.lifeMapChartCacheRecords.count(), 2);
     },
   );
+
+  for (final minor in [false, true]) {
+    test(
+      'pre-switch ${minor ? 'minor' : 'chart'} response is rejected after EN VI EN',
+      () async {
+        final started = Completer<void>();
+        final release = Completer<void>();
+        adapter.beforeResponse = () async {
+          started.complete();
+          await release.future;
+        };
+        final pending = minor
+            ? repository.loadMinorPeriods(
+                parent: parent,
+                mode: AstrologyMode.vedic,
+              )
+            : repository.loadChart();
+        await started.future;
+        switchLanguage('vi');
+        switchLanguage('en');
+        final rejected = expectLater(
+          pending,
+          throwsA(
+            isA<AppFailure>().having(
+              (failure) => failure.isCancelled,
+              'cancelled',
+              isTrue,
+            ),
+          ),
+        );
+        release.complete();
+        await rejected;
+        expect(await isar.lifeMapChartCacheRecords.count(), 0);
+        expect((await session.read())!.cachedUser.language, 'en');
+      },
+    );
+  }
+
+  for (final operation in ['chart', 'minor', 'cached chart', 'cached minor']) {
+    test(
+      'captures app language and revision before first await for $operation',
+      () async {
+        final entered = Completer<void>();
+        final release = Completer<void>();
+        session.afterRead = () async {
+          entered.complete();
+          await release.future;
+        };
+        final pending = switch (operation) {
+          'chart' => repository.loadChart(),
+          'minor' => repository.loadMinorPeriods(
+            parent: parent,
+            mode: AstrologyMode.vedic,
+          ),
+          'cached chart' => repository.readCachedChart(),
+          _ => repository.readCachedMinorPeriods(
+            parent: parent,
+            mode: AstrologyMode.vedic,
+          ),
+        };
+        await entered.future;
+        switchLanguage('vi');
+        switchLanguage('en');
+        final rejected = expectLater(
+          pending,
+          throwsA(
+            isA<AppFailure>().having(
+              (failure) => failure.isCancelled,
+              'cancelled',
+              isTrue,
+            ),
+          ),
+        );
+        session.afterRead = null;
+        release.complete();
+        await rejected;
+        expect(adapter.requests, isEmpty);
+        expect(await isar.lifeMapChartCacheRecords.count(), 0);
+      },
+    );
+  }
 
   test(
     'cleanup before auth clear cancels old chart and tier three responses',
@@ -243,7 +411,7 @@ void main() {
           case 'birth':
             await session.updateCachedUser(user.copyWith(birthMinute: 31));
           case 'language':
-            await session.updateCachedUser(user.copyWith(language: 'vi'));
+            switchLanguage('vi');
           case 'mode':
             await session.updateCachedUser(
               user.copyWith(mode: AstrologyMode.western),

@@ -789,7 +789,7 @@ void main() {
     expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
     expect(find.byKey(ConversationComposeKey.content), findsOneWidget);
     expect(
-      find.byKey(ConversationComposeKey.suggestion('communication')),
+      find.byKey(ConversationComposeKey.suggestion('general.unexpectedTurns')),
       findsOneWidget,
     );
     expect(find.byKey(ConversationComposeKey.sendAction), findsOneWidget);

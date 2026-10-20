@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,6 +11,7 @@ import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
@@ -37,15 +39,21 @@ import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/c
 
 import '../../support/conversation_location_test_doubles.dart';
 import '../../support/conversation_repository_test_stubs.dart';
+import '../../support/conversation_suggestion_fixtures.dart';
 import '../../support/test_auth_bloc.dart';
 import '../../visual/ui_evidence_capture.dart';
 
 const _questions = {
-  'communication': 'Should I text or meet in person today to achieve my goal?',
-  'travel': 'Should I travel/save money in the near future?',
-  'relationship': 'Could my ex come back?',
-  'activity': 'Is there a sport or physical activity that suits me?',
-  'focus': 'What should I focus on most this week?',
+  'general.unexpectedTurns':
+      'What unexpected turns might show up in my week, and how can I prepare for them?',
+  'general.importantDay':
+      'I have something important on my plate today. What energy is on my side?',
+  'general.planWeek':
+      'How should I plan my week to make the most of my best days?',
+  'general.tomorrowFocus':
+      'What one thing should I focus on to make tomorrow go well?',
+  'general.weeklyTheme':
+      'What theme is running through my week, and where should my attention go?',
 };
 
 void main() {
@@ -68,6 +76,7 @@ void main() {
               .data,
           question.value,
         );
+        await tester.ensureVisible(action);
         await tester.tap(action);
         await tester.tap(action);
         await _pumpFrames(tester);
@@ -93,7 +102,12 @@ void main() {
     tester,
   ) async {
     final fixture = await _pumpDraft(tester);
-    await tester.tap(find.byKey(ConversationComposeKey.suggestion('focus')));
+    await tester.ensureVisible(
+      find.byKey(ConversationComposeKey.suggestion('general.weeklyTheme')),
+    );
+    await tester.tap(
+      find.byKey(ConversationComposeKey.suggestion('general.weeklyTheme')),
+    );
     await _pumpFrames(tester);
     expect(fixture.repository.inputs, hasLength(1));
     fixture.repository.accept();
@@ -103,7 +117,7 @@ void main() {
     expect(fixture.bloc.state.conversationId, 'suggested-conversation');
     expect(
       fixture.list.state.conversations.single.latestMessagePreview,
-      _questions['focus'],
+      _questions['general.weeklyTheme'],
     );
     expect(
       find.byKey(ConversationDetailKey.messageContent('suggested-user')),
@@ -118,7 +132,7 @@ void main() {
     (tester) async {
       final fixture = await _pumpDraft(tester);
       await tester.tap(
-        find.byKey(ConversationComposeKey.suggestion('relationship')),
+        find.byKey(ConversationComposeKey.suggestion('general.planWeek')),
       );
       await _pumpFrames(tester);
       fixture.repository.pending.completeError(
@@ -166,9 +180,19 @@ void main() {
     }.entries) {
       expect(
         tester
-            .widget<Text>(find.byKey(ConversationComposeKey.topic(topic.key)))
+            .widget<Text>(
+              find.byKey(ConversationComposeKey.topicText(topic.key)),
+            )
             .data,
         topic.value,
+      );
+    }
+    if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) {
+      expect(
+        tester.getCenter(find.byKey(ConversationComposeKey.topic('work'))).dy,
+        tester
+            .getCenter(find.byKey(ConversationComposeKey.topic('general')))
+            .dy,
       );
     }
     await tester.runAsync(
@@ -176,12 +200,67 @@ void main() {
         tester,
         ConversationComposeKey.evidence,
         screen: 'priest-new-conversation',
-        state: 'empty-suggestions',
+        state: 'after-general-default',
         locale: 'en',
         theme: 'western',
       ),
     );
   });
+
+  final sourceCopy = loadConversationSuggestionCopy();
+  for (final locale in ['en', 'vi']) {
+    testWidgets('all 100 suggestions match the source document in $locale', (
+      tester,
+    ) async {
+      final fixture = await _pumpDraft(tester, locale: locale);
+      for (final topic in conversationSuggestionIds.entries) {
+        final topicFinder = find.byKey(ConversationComposeKey.topic(topic.key));
+        await tester.ensureVisible(topicFinder);
+        await tester.tap(topicFinder);
+        await tester.pump();
+        expect(
+          tester
+              .getSemantics(topicFinder)
+              .getSemanticsData()
+              .flagsCollection
+              .isSelected,
+          Tristate.isTrue,
+        );
+        final copy = sourceCopy[topic.key]![locale]!;
+        expect(copy, hasLength(20));
+        for (var i = 0; i < topic.value.length; i++) {
+          final id = '${topic.key}.${topic.value[i]}';
+          final text = find.byKey(ConversationComposeKey.suggestionText(id));
+          await tester.ensureVisible(text);
+          await tester.pump();
+          expect(tester.widget<Text>(text).data, copy[i]);
+        }
+        expect(fixture.repository.inputs, isEmpty);
+        await tester.ensureVisible(topicFinder);
+        await tester.pump();
+        await tester.runAsync(
+          () => captureUiEvidence(
+            tester,
+            ConversationComposeKey.evidence,
+            screen: 'priest-new-conversation',
+            state: 'after-${topic.key}-questions',
+            locale: locale,
+            theme: 'western',
+          ),
+        );
+      }
+      final last = find.byKey(
+        ConversationComposeKey.suggestion('work.growSavings'),
+      );
+      await tester.ensureVisible(last);
+      await tester.tap(last);
+      await _pumpFrames(tester);
+      expect(
+        fixture.repository.inputs.single.message,
+        sourceCopy['work']![locale]!.last,
+      );
+    });
+  }
 
   for (final scenario in const [
     (Size(320, 568), 1.5, 'vi', 0.0),
@@ -199,19 +278,36 @@ void main() {
           locale: scenario.$3,
           keyboard: scenario.$4,
         );
+        final topics = tester.widget<Wrap>(
+          find.byKey(ConversationComposeKey.topics),
+        );
+        expect(topics.spacing, AppSpacing.sm);
+        expect(topics.runSpacing, AppSpacing.md);
         await tester.ensureVisible(
-          find.byKey(ConversationComposeKey.suggestion('focus')),
+          find.byKey(ConversationComposeKey.suggestion('general.weeklyTheme')),
         );
         await tester.pump();
         expect(tester.takeException(), isNull);
         final text = tester.widget<Text>(
-          find.byKey(ConversationComposeKey.suggestionText('focus')),
+          find.byKey(
+            ConversationComposeKey.suggestionText('general.weeklyTheme'),
+          ),
         );
         expect(
           text.data,
           scenario.$3 == 'vi'
-              ? 'Tuần này tôi nên tập trung vào điều gì nhất?'
-              : _questions['focus'],
+              ? 'Tuần này xoay quanh chủ đề gì, và mình nên dồn sự chú ý vào đâu?'
+              : _questions['general.weeklyTheme'],
+        );
+        await tester.runAsync(
+          () => captureUiEvidence(
+            tester,
+            ConversationComposeKey.evidence,
+            screen: 'priest-new-conversation',
+            state: 'after-general-scale-${scenario.$2}-keyboard-${scenario.$4}',
+            locale: scenario.$3,
+            theme: 'western',
+          ),
         );
       },
     );

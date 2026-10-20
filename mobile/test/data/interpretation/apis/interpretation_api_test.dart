@@ -7,6 +7,7 @@ import 'package:lifelight/data/interpretation/apis/interpretation_api.dart';
 import 'package:lifelight/data/interpretation/models/requests/interpretation_deep_dive_request.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_language.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 
 void main() {
@@ -35,13 +36,14 @@ void main() {
     final response = await api.getInterpretation(
       InterpretationDeepDiveRequest.fromUser(
         InterpretationDomain.career,
+        language: ConversationLanguage.en,
         userEntity: const UserEntity(
           readingVoice: ReadingVoiceEnum.beginnerFriendly,
           readingLength: ReadingDepthEnum.brief,
           id: '',
           isNewUser: false,
           hasCompletedOnboarding: true,
-          language: '',
+          language: 'vi',
         ),
       ),
     );
@@ -49,6 +51,7 @@ void main() {
     expect(adapter.queryParameters, {
       'domain': 'career',
       'personaId': 'beginner-friendly',
+      'language': 'en',
     });
     expect(response.data?.content, 'Career reading');
   });

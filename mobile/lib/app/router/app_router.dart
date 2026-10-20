@@ -7,6 +7,7 @@ import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/core/analytics/event_tracking_manager.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/presentation/component_audit/component_audit_screen.dart';
 import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
 import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
@@ -436,13 +437,16 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
                 // Replace rather than push: the envelope has been opened, so
                 // going "back" to an unopened seal would be a lie, and the
                 // shared bloc survives the replacement.
-                onOpened: (turn) => context.pushReplacement(
-                  Routes.synastryReading,
-                  extra: SynastryReadingArgs(
-                    turn: turn,
-                    partnerName: args?.partnerName,
-                  ),
-                ),
+                onOpened: (turn) {
+                  args?.onOpened?.call(turn);
+                  context.pushReplacement(
+                    Routes.synastryReading,
+                    extra: SynastryReadingArgs(
+                      turn: turn,
+                      partnerName: args?.partnerName,
+                    ),
+                  );
+                },
               );
             },
           ),
@@ -730,6 +734,7 @@ HomeDependencies _homeDependencies() => HomeDependencies(
   createLifeMapChart: sl.call<LifeMapChartBloc>,
   createUserProfile: sl.call<UserProfileBloc>,
   journalRepository: sl<IJournalRepository>(),
+  forceLocalizedRefresh: sl<AppLanguageManager>().contentRevision > 0,
 );
 
 /// Pure redirect decision, extracted so it is unit-testable without a widget.
