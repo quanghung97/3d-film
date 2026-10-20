@@ -206,6 +206,81 @@ void main() {
     expect(cubit.state.selectedFailure, CalendarMuhurtaFailure.noLocation);
   });
 
+  test(
+    'refresh clears cached purposes and waits for the selected hours',
+    () async {
+      final repository = FakeCalendarRepository();
+      final cubit = CalendarMuhurtaCubit(
+        repository,
+        FakeLocationManager(testCoordinate()),
+      );
+      addTearDown(cubit.close);
+      cubit.show(day: day, user: _user);
+      await settle();
+      cubit.purposeSelected(MuhurtaPurpose.weddings);
+      await settle();
+      repository.hold = true;
+      var finished = false;
+      final refresh = cubit.refresh()..then((_) => finished = true);
+      final duplicate = cubit.refresh();
+      await settle();
+
+      expect(repository.calls, hasLength(3));
+      expect(repository.calls.last.purpose, MuhurtaPurpose.weddings);
+      expect(cubit.state.windows, isEmpty);
+      expect(cubit.state.day, day);
+      expect(finished, isFalse);
+      expect(identical(refresh, duplicate), isTrue);
+      repository.release();
+      await refresh;
+
+      expect(finished, isTrue);
+      expect(cubit.state.windows.keys, [MuhurtaPurpose.weddings]);
+      cubit.purposeSelected(MuhurtaPurpose.fallback);
+      await settle();
+      expect(repository.calls, hasLength(4));
+    },
+  );
+
+  test('a refresh for the old day cannot replace a newer day', () async {
+    final repository = FakeCalendarRepository();
+    final cubit = CalendarMuhurtaCubit(
+      repository,
+      FakeLocationManager(testCoordinate()),
+    );
+    addTearDown(cubit.close);
+    cubit.show(day: day, user: _user);
+    await settle();
+    repository.hold = true;
+    final refresh = cubit.refresh();
+    cubit.show(day: DateTime(2026, 10, 15), user: _user);
+    await settle();
+    repository.release();
+    await refresh;
+    await settle();
+
+    expect(cubit.state.day, DateTime(2026, 10, 15));
+    expect(cubit.state.selectedWindows?.single.id, 'finance-2026-10-15');
+  });
+
+  test('refresh completes on failure and recovers on the next pull', () async {
+    final repository = FakeCalendarRepository();
+    final cubit = CalendarMuhurtaCubit(
+      repository,
+      FakeLocationManager(testCoordinate()),
+    );
+    addTearDown(cubit.close);
+    cubit.show(day: day, user: _user);
+    await settle();
+    repository.fail = true;
+    await cubit.refresh();
+    expect(cubit.state.selectedFailure, CalendarMuhurtaFailure.loadFailed);
+    repository.fail = false;
+    await cubit.refresh();
+    expect(cubit.state.selectedFailure, isNull);
+    expect(cubit.state.selectedWindows, isNotEmpty);
+  });
+
   test('a failed chip stays failed until retried, then reads again', () async {
     final repository = FakeCalendarRepository()..fail = true;
     final cubit = CalendarMuhurtaCubit(

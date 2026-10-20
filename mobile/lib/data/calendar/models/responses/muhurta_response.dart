@@ -75,10 +75,9 @@ abstract class MuhurtaWindowResponse with _$MuhurtaWindowResponse {
 }
 
 extension MuhurtaResponseMapping on MuhurtaResponse {
-  /// All five ratings on [day], in response order; none on unavailable days.
-  List<CalendarTimeWindow> toEntities(DateTime day) => available
-      ? windows.map((window) => window.toEntity(day)).toList(growable: false)
-      : const [];
+  /// Every returned window on [day], in response order, regardless of availability.
+  List<CalendarTimeWindow> toEntities(DateTime day) =>
+      windows.map((window) => window.toEntity(day)).toList(growable: false);
 }
 
 extension MuhurtaWindowResponseMapping on MuhurtaWindowResponse {
@@ -97,8 +96,8 @@ extension MuhurtaWindowResponseMapping on MuhurtaWindowResponse {
     },
     description: [
       ...infoTags,
-      ...supportiveReasons,
-      ...cautionReasons,
+      for (final reason in supportiveReasons) '+ $reason',
+      for (final reason in cautionReasons) '- $reason',
     ].join('\n'),
   );
 

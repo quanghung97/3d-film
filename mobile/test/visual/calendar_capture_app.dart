@@ -44,7 +44,7 @@ import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 import '../support/test_auth_bloc.dart';
 
 // --dart-define=CALENDAR_CAPTURE_LOCALE=vi|en,
-// CALENDAR_CAPTURE_STATE=all|partial|none|error|legacy|loading|five-tiers
+// CALENDAR_CAPTURE_STATE=all|partial|none|error|legacy|loading|five-tiers|refresh
 void main() {
   const state = String.fromEnvironment(
     'CALENDAR_CAPTURE_STATE',
@@ -178,6 +178,8 @@ final class _FixtureCalendarRepository implements ICalendarRepository {
   _FixtureCalendarRepository({required this.state});
 
   final String state;
+  int _monthReads = 0;
+  int _hourReads = 0;
 
   @override
   Future<List<CalendarDaySummary>> loadMonth({
@@ -186,6 +188,9 @@ final class _FixtureCalendarRepository implements ICalendarRepository {
     required String languageCode,
     String? timezone,
   }) => guardFailure(() async {
+    if (state == 'refresh' && _monthReads++ > 0) {
+      await Future<void>.delayed(const Duration(seconds: 2));
+    }
     if (state == 'error') {
       throw ApiException.customError(errorMessage: 'fixture month failure');
     }
@@ -236,6 +241,9 @@ final class _FixtureCalendarRepository implements ICalendarRepository {
     required double longitude,
     required String timezone,
   }) => guardFailure(() async {
+    if (state == 'refresh' && _hourReads++ > 0) {
+      await Future<void>.delayed(const Duration(seconds: 2));
+    }
     if (state == 'error') {
       throw ApiException.customError(errorMessage: 'fixture hours failure');
     }

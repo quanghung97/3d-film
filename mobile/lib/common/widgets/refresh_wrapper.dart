@@ -11,6 +11,7 @@ class RefreshWrapper extends StatefulWidget {
     this.onLoadMore,
     this.isLoadingMore = false,
     this.canLoadMore = true,
+    this.notificationPredicate = defaultScrollNotificationPredicate,
     super.key,
   });
 
@@ -18,6 +19,9 @@ class RefreshWrapper extends StatefulWidget {
 
   final Widget child;
   final RefreshCallback onRefresh;
+
+  /// Selects the scrollable whose overscroll triggers refresh.
+  final ScrollNotificationPredicate notificationPredicate;
   final VoidCallback? onLoadMore;
   final bool isLoadingMore;
 
@@ -77,6 +81,7 @@ class _RefreshWrapperState extends State<RefreshWrapper> {
       children: [
         RefreshIndicator.noSpinner(
           onRefresh: _refresh,
+          notificationPredicate: widget.notificationPredicate,
           onStatusChange: _onRefreshStatusChange,
           child: NotificationListener<ScrollNotification>(
             onNotification: _onScroll,

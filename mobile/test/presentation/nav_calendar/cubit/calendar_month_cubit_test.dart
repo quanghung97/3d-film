@@ -134,6 +134,74 @@ void main() {
     expect(cubit.state.days, _days);
   });
 
+  test(
+    'refresh reloads the shown month and coalesces pending requests',
+    () async {
+      show();
+      await settle();
+      repository
+        ..holdMonth = true
+        ..monthDays = const [];
+      var finished = false;
+      final refresh = cubit.refresh()..then((_) => finished = true);
+      final duplicate = cubit.refresh();
+      await settle();
+
+      expect(repository.monthCalls, hasLength(2));
+      expect(cubit.state.status, CalendarMonthStatus.loading);
+      expect(finished, isFalse);
+      expect(identical(refresh, duplicate), isTrue);
+      repository.releaseMonths();
+      await refresh;
+
+      expect(finished, isTrue);
+      expect(cubit.state.status, CalendarMonthStatus.loaded);
+      expect(cubit.state.days, isEmpty);
+    },
+  );
+
+  test('a refreshed answer cannot overwrite a newly selected month', () async {
+    show();
+    await settle();
+    repository.holdMonth = true;
+    final refresh = cubit.refresh();
+    repository.monthDays = const [];
+    show(month: _nov);
+    repository.releaseMonths();
+    await refresh;
+    await settle();
+
+    expect(cubit.state.month, _nov);
+    expect(cubit.state.days, isEmpty);
+    expect(cubit.state.status, CalendarMonthStatus.loaded);
+  });
+
+  test(
+    'refresh completes on failure and can recover on the next pull',
+    () async {
+      show();
+      await settle();
+      repository.failMonth = true;
+      await cubit.refresh();
+      expect(cubit.state.status, CalendarMonthStatus.failed);
+      repository.failMonth = false;
+      await cubit.refresh();
+      expect(cubit.state.status, CalendarMonthStatus.loaded);
+      expect(repository.monthCalls, hasLength(3));
+    },
+  );
+
+  test('refresh before show or after reset reads nothing', () async {
+    await cubit.refresh();
+    expect(repository.monthCalls, isEmpty);
+    show();
+    await settle();
+    cubit.reset();
+    await cubit.refresh();
+    expect(repository.monthCalls, hasLength(1));
+    expect(cubit.state.status, CalendarMonthStatus.initial);
+  });
+
   test('retry does nothing unless failed', () async {
     show();
     await settle();

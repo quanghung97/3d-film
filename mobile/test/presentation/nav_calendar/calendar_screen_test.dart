@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
+import 'package:lifelight/common/widgets/keys/refresh_wrapper_key.dart';
 import 'package:lifelight/common/widgets/keys/app_bar_wrapper_key.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
@@ -93,6 +94,100 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'pull to refresh reloads the month and selected hours, then waits '
+    'for both reads',
+    (tester) async {
+      _setViewport(tester);
+      final harness = _Harness();
+      await tester.pumpWidget(harness);
+      await tester.pump();
+      await tester.pump();
+      final day = DateTime(2026, 10, 14);
+      await tester.tap(find.byKey(CalendarKey.day(day)));
+      await tester.pump();
+      await tester.tap(find.byKey(CalendarKey.purposeChip('weddings')));
+      await tester.pump();
+      await tester.pump();
+      final monthCalls = harness.calendarRepository.monthCalls.length;
+      final hourCalls = harness.calendarRepository.calls.length;
+      harness.calendarRepository
+        ..holdMonth = true
+        ..hold = true
+        ..monthDays = [
+          CalendarDaySummary(date: day, tag: AstrologyTag.caution),
+        ];
+
+      await tester.drag(find.byKey(CalendarKey.month), const Offset(0, 350));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump();
+
+      expect(harness.calendarRepository.monthCalls, hasLength(monthCalls + 1));
+      expect(harness.calendarRepository.calls, hasLength(hourCalls + 1));
+      expect(harness.calendarRepository.calls.last.day, day);
+      expect(
+        harness.calendarRepository.calls.last.purpose,
+        MuhurtaPurpose.weddings,
+      );
+      expect(find.byKey(RefreshWrapperKey.indicator), findsOneWidget);
+      expect(harness.calendar.state.selectedDay, day);
+      expect(harness.calendar.state.month, DateTime(2026, 10));
+
+      harness.calendarRepository.releaseMonths();
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(RefreshWrapperKey.indicator), findsOneWidget);
+      final dot = tester.widget<DecoratedBox>(
+        find.byKey(CalendarKey.statusMarker(day)),
+      );
+      expect(
+        (dot.decoration as BoxDecoration).color,
+        AppColors.calendarCaution,
+      );
+
+      harness.calendarRepository.release();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      expect(find.byKey(RefreshWrapperKey.indicator), findsNothing);
+      expect(harness.muhurta.state.purpose, MuhurtaPurpose.weddings);
+      expect(harness.muhurta.state.selectedWindows, isNotEmpty);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('pull to refresh recovers from month and hours errors', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final harness = _Harness();
+    harness.calendarRepository
+      ..failMonth = true
+      ..fail = true;
+    await tester.pumpWidget(harness);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(CalendarKey.monthMessage), findsOneWidget);
+    expect(find.byKey(CalendarKey.muhurtaMessage), findsOneWidget);
+    harness.calendarRepository
+      ..failMonth = false
+      ..fail = false;
+
+    await tester.drag(find.byKey(CalendarKey.month), const Offset(0, 350));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+
+    expect(harness.calendarRepository.monthCalls, hasLength(2));
+    expect(harness.calendarRepository.calls, hasLength(2));
+    expect(find.byKey(CalendarKey.monthMessage), findsNothing);
+    expect(find.byKey(CalendarKey.muhurtaMessage), findsNothing);
+    expect(find.byKey(RefreshWrapperKey.indicator), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('guidance arrays determine day dots and the present legend', (
     tester,
@@ -191,63 +286,90 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('all five Muhurta qualities remain visible in Calendar', (
-    tester,
-  ) async {
-    _setViewport(tester);
-    final harness = _Harness();
-    harness.calendarRepository.windows = MuhurtaResponse.fromJson({
-      'available': true,
-      'windows': [
-        for (final (index, quality) in [
-          'HighlySuitable',
-          'Suitable',
-          'Mixed',
-          'Caution',
-          'NotRecommended',
-        ].indexed)
-          {
-            'startTime': '${index + 10}:05',
-            'endTime': '${index + 10}:55',
-            'quality': quality,
-            'infoTags': ['Purpose timing'],
-            'supportiveReasons': <String>[],
-            'cautionReasons': <String>[],
-          },
-      ],
-    }).toEntities(_now);
-    await tester.pumpWidget(harness);
-    await tester.pump();
-    await tester.pump();
-    final labels = [
-      en.calendarWindowVeryLucky,
-      en.calendarWindowLucky,
-      en.calendarWindowNeutral,
-      en.calendarWindowCaution,
-      en.calendarWindowBadLuck,
-    ];
-    for (var index = 0; index < labels.length; index++) {
-      final id = '${index + 10}:05-${index + 10}:55';
-      await tester.dragUntilVisible(
-        find.byKey(CalendarKey.timeWindowBadge(id)),
-        find.byKey(CalendarKey.personalizedView),
-        const Offset(0, -100),
-      );
-      expect(
-        tester
-            .widget<Semantics>(find.byKey(CalendarKey.timeWindowBadge(id)))
-            .properties
-            .label,
-        labels[index],
-      );
-      expect(
-        tester.widget<Text>(find.byKey(CalendarKey.timeWindowRange(id))).data,
-        '${index + 10}:05 – ${index + 10}:55',
-      );
-    }
-    expect(harness.calendarRepository.calls, hasLength(1));
-    expect(tester.takeException(), isNull);
-  });
+  for (final available in [true, false]) {
+    testWidgets(
+      'all five Muhurta qualities and every description line remain visible '
+      'with available=$available',
+      (tester) async {
+        _setViewport(tester);
+        final harness = _Harness();
+        harness.calendarRepository.windows = MuhurtaResponse.fromJson({
+          'available': available,
+          'windows': [
+            for (final (index, quality) in [
+              'HighlySuitable',
+              'Suitable',
+              'Mixed',
+              'Caution',
+              'NotRecommended',
+            ].indexed)
+              {
+                'startTime': '${index + 10}:05',
+                'endTime': '${index + 10}:55',
+                'quality': quality,
+                'infoTags': ['Purpose timing', 'Another named hour'],
+                'supportiveReasons': [
+                  'Support one',
+                  'Support two',
+                  'Support one',
+                ],
+                'cautionReasons': ['Caution one', 'Caution two', 'Caution one'],
+              },
+          ],
+        }).toEntities(_now);
+        await tester.pumpWidget(harness);
+        await tester.pump();
+        await tester.pump();
+        final labels = [
+          en.calendarWindowVeryLucky,
+          en.calendarWindowLucky,
+          en.calendarWindowNeutral,
+          en.calendarWindowCaution,
+          en.calendarWindowBadLuck,
+        ];
+        for (var index = 0; index < labels.length; index++) {
+          final id = '${index + 10}:05-${index + 10}:55';
+          await tester.dragUntilVisible(
+            find.byKey(CalendarKey.timeWindowBadge(id)),
+            find.byKey(CalendarKey.personalizedView),
+            const Offset(0, -100),
+          );
+          expect(
+            tester
+                .widget<Semantics>(find.byKey(CalendarKey.timeWindowBadge(id)))
+                .properties
+                .label,
+            labels[index],
+          );
+          expect(
+            tester
+                .widget<Text>(find.byKey(CalendarKey.timeWindowRange(id)))
+                .data,
+            '${index + 10}:05 – ${index + 10}:55',
+          );
+          final description = tester.widget<Text>(
+            find.byKey(CalendarKey.timeWindowDescription(id)),
+          );
+          expect(
+            description.data,
+            [
+              'Purpose timing',
+              'Another named hour',
+              '+ Support one',
+              '+ Support two',
+              '+ Support one',
+              '- Caution one',
+              '- Caution two',
+              '- Caution one',
+            ].join('\n'),
+          );
+          expect(description.maxLines, isNull);
+        }
+        expect(harness.calendarRepository.calls, hasLength(1));
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
 
   testWidgets('Priest footer uses the wide action above its caption', (
     tester,

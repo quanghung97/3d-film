@@ -91,8 +91,8 @@ void main() {
     expect(
       window.description,
       'The Midnight Hour\n'
-      'Lunar Strength: house 1 from natal Moon (favorable)\n'
-      "Day's lunar-mansion lord Mars rules a dusthana house",
+      '+ Lunar Strength: house 1 from natal Moon (favorable)\n'
+      "- Day's lunar-mansion lord Mars rules a dusthana house",
     );
   });
 
@@ -133,12 +133,40 @@ void main() {
     expect(polarityOf('SomethingNew'), CalendarWindowPolarity.badLuck);
   });
 
-  test('an unavailable day has no windows', () {
-    final windows = MuhurtaResponse.fromJson({
-      'available': false,
-      'windows': [_window()],
-    }).toEntities(day);
+  test(
+    'keeps returned windows even when the engine marks the day unavailable',
+    () {
+      final windows = MuhurtaResponse.fromJson({
+        'available': false,
+        'windows': [_window()],
+      }).toEntities(day);
 
-    expect(windows, isEmpty);
+      expect(windows, hasLength(1));
+      expect(windows.single.id, '00:00-00:15');
+    },
+  );
+
+  test('keeps all tags and reasons, including repeats, with tags first', () {
+    final window = MuhurtaWindowResponse.fromJson({
+      ..._window(),
+      'infoTags': ['Named hour', 'Another named hour', 'Named hour'],
+      'supportiveReasons': ['Support one', 'Support two', 'Support one'],
+      'cautionReasons': ['Caution one', 'Caution two', 'Caution one'],
+    }).toEntity(day);
+
+    expect(
+      window.description,
+      [
+        'Named hour',
+        'Another named hour',
+        'Named hour',
+        '+ Support one',
+        '+ Support two',
+        '+ Support one',
+        '- Caution one',
+        '- Caution two',
+        '- Caution one',
+      ].join('\n'),
+    );
   });
 }

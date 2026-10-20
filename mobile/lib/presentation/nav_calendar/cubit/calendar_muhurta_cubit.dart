@@ -75,7 +75,7 @@ class CalendarMuhurtaState {
 /// chip, and every purpose read for the shown day.
 ///
 /// Reads are lazy and kept per purpose for the day, so flipping between chips
-/// never reads twice; only a new day, or a new astrology mode, starts over.
+/// never reads twice; a new day, astrology mode or manual refresh starts over.
 ///
 /// `@injectable` (factory), resolved at the Home route composition boundary
 /// (`HomeDependencies.createCalendarMuhurta`) and provided by the shell, so
@@ -93,7 +93,7 @@ class CalendarMuhurtaCubit extends Cubit<CalendarMuhurtaState> {
   /// Bumped whenever the cache is dropped, so an answer for the old day or
   /// mode can neither show nor be stored.
   int _generation = 0;
-  final _inFlight = <MuhurtaPurpose>{};
+  final _inFlight = <MuhurtaPurpose, Future<void>>{};
   ({double latitude, double longitude})? _place;
 
   /// Shows [day] for [user]; keeps what is cached unless the day or the
@@ -125,16 +125,27 @@ class CalendarMuhurtaCubit extends Cubit<CalendarMuhurtaState> {
     _ensureLoaded(purpose);
   }
 
-  void _ensureLoaded(MuhurtaPurpose purpose) {
+  /// Drops the day's cached hours and reads the selected purpose again.
+  Future<void> refresh() {
+    if (isClosed || state.day == null || _user == null) return Future.value();
+    if (_inFlight[state.purpose] case final pending?) return pending;
+    _generation++;
+    _inFlight.clear();
+    _place = null;
+    emit(CalendarMuhurtaState(purpose: state.purpose, day: state.day));
+    return _ensureLoaded(state.purpose);
+  }
+
+  Future<void> _ensureLoaded(MuhurtaPurpose purpose) {
     final day = state.day;
     final user = _user;
-    if (day == null || user == null) return;
+    if (day == null || user == null) return Future.value();
+    if (_inFlight[purpose] case final pending?) return pending;
     if (state.windows.containsKey(purpose) ||
-        state.failures.containsKey(purpose) ||
-        !_inFlight.add(purpose)) {
-      return;
+        state.failures.containsKey(purpose)) {
+      return Future.value();
     }
-    _load(purpose, day, user, _generation);
+    return _inFlight[purpose] = _load(purpose, day, user, _generation);
   }
 
   Future<void> _load(
@@ -175,9 +186,7 @@ class CalendarMuhurtaCubit extends Cubit<CalendarMuhurtaState> {
           }));
     emit(
       orderedWindows != null
-          ? state.copyWith(
-              windows: {...state.windows, purpose: orderedWindows},
-            )
+          ? state.copyWith(windows: {...state.windows, purpose: orderedWindows})
           : state.copyWith(failures: {...state.failures, purpose: failure!}),
     );
   }

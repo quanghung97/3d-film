@@ -66,7 +66,7 @@ final class AppColors extends ThemeExtension<AppColors> {
   /// Calendar day status "Caution" dot (Figma `2548:27162`). Raw unbound fill
   /// RGB(0.9215686321, 0.5607843399, 0.0745098069); same manifest gap as
   /// [calendarSupportive].
-  static const calendarCaution = Color(0xFFEB8F13);
+  static const calendarCaution = Color(0xFFC23526);
 
   const AppColors({
     required this.bg,

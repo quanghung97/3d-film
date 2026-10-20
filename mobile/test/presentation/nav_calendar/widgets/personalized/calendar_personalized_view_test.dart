@@ -118,7 +118,7 @@ void main() {
           tester
               .widget<Text>(find.byKey(CalendarKey.timeWindowDescription(id)))
               .data,
-          'Named hour\nPurpose-specific support\nPurpose-specific caution',
+          'Named hour\n+ Purpose-specific support\n- Purpose-specific caution',
         );
         final size = tester.getSize(badgeFinder);
         expect(
@@ -135,7 +135,7 @@ void main() {
           '24/10/2026',
           for (var index = 0; index < _qualities.length; index++)
             '${index + 10}:05 – ${index + 10}:55 · ${labels[index]}: '
-                'Named hour\nPurpose-specific support\nPurpose-specific caution',
+                'Named hour\n+ Purpose-specific support\n- Purpose-specific caution',
         ].join('\n'),
       );
       expect(tester.takeException(), isNull);

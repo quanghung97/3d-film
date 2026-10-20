@@ -74,7 +74,7 @@ class CalendarMonthCubit extends Cubit<CalendarMonthState> {
   int _generation = 0;
 
   /// The request in flight for the current context, if any.
-  Object? _pending;
+  Future<void>? _pending;
   late _MonthRequest _request;
 
   /// Shows [month] (any day within it) for [user] in [languageCode].
@@ -114,7 +114,7 @@ class CalendarMonthCubit extends Cubit<CalendarMonthState> {
       timezone: timezone,
     );
     emit(CalendarMonthState(status: CalendarMonthStatus.loading, month: first));
-    _load();
+    _pending = _load();
   }
 
   /// Forgets the month, its data and any pending read, e.g. on sign-out.
@@ -128,6 +128,13 @@ class CalendarMonthCubit extends Cubit<CalendarMonthState> {
   /// Reads the shown month again after a failure.
   void retry() {
     if (state.status != CalendarMonthStatus.failed) return;
+    refresh();
+  }
+
+  /// Reads the shown month again, joining an existing read if one is pending.
+  Future<void> refresh() {
+    if (isClosed || _key == null) return Future.value();
+    if (_pending case final pending?) return pending;
     _generation++;
     emit(
       CalendarMonthState(
@@ -135,12 +142,11 @@ class CalendarMonthCubit extends Cubit<CalendarMonthState> {
         month: state.month,
       ),
     );
-    _load();
+    return _pending = _load();
   }
 
   Future<void> _load() async {
     final generation = _generation;
-    final token = _pending = Object();
     final request = _request;
     CalendarMonthState? next;
     try {
@@ -162,7 +168,7 @@ class CalendarMonthCubit extends Cubit<CalendarMonthState> {
         month: request.month,
       );
     } finally {
-      if (identical(_pending, token)) _pending = null;
+      if (generation == _generation) _pending = null;
     }
     if (isClosed || generation != _generation) return;
     emit(next);

@@ -47,7 +47,7 @@ void main() {
         );
         expect(
           value.description,
-          'Named hour\nPurpose-specific support\nPurpose-specific caution',
+          'Named hour\n+ Purpose-specific support\n- Purpose-specific caution',
         );
       }
     },
@@ -70,14 +70,18 @@ void main() {
     );
   });
 
-  test('unavailable day still hides every quality', () {
-    expect(
-      MuhurtaResponse.fromJson({
-        'available': false,
-        'windows': [for (final tier in tiers) window(tier.$1, 9)],
-      }).toEntities(day),
-      isEmpty,
-    );
+  test('unavailable flag does not hide any returned quality', () {
+    final windows = MuhurtaResponse.fromJson({
+      'available': false,
+      'windows': [
+        for (var index = 0; index < tiers.length; index++)
+          window(tiers[index].$1, index + 7),
+      ],
+    }).toEntities(day);
+
+    expect(windows.map((value) => value.polarity.name), [
+      for (final tier in tiers) tier.$2,
+    ]);
   });
 
   test('local date, midnight and end-of-day interpretation are unchanged', () {
