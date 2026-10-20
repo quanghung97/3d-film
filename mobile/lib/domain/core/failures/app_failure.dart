@@ -102,6 +102,7 @@ class AppFailure implements Exception {
 
     AppFailureReason.identityConflict ||
     AppFailureReason.accountDeletionInProgress ||
+    AppFailureReason.accountReactivationRequired ||
     AppFailureReason.quotaIdentityConflict ||
     AppFailureReason.providerAlreadyLinked ||
     AppFailureReason.lastSignInMethod ||

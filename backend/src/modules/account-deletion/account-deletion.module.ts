@@ -12,6 +12,7 @@ import { SessionService } from '@/modules/auth/services/session.service';
 import { subscriptionLineageSchema } from '@/modules/payment/entities/subscription-lineage.entity';
 import { quotaSubjectSchema } from '@common/quota/entities';
 import { AccountDeletionService } from './services/account-deletion.service';
+import { AccountRecoveryService } from './services/account-recovery.service';
 import { PurgeExecutorService } from './services/purge-executor.service';
 import { ResidueCheckerService } from './services/residue-checker.service';
 import { RevocationEnqueueService } from './services/revocation-enqueue.service';
@@ -27,8 +28,8 @@ import {
 } from './interfaces';
 
 /**
- * Permanent account deletion — synchronous erasure plus the legacy worker
- * entry point. Both reuse the same transactional purge and residue checker.
+ * Account deactivation, explicit recovery and deferred permanent erasure.
+ * Final erasure reuses the transactional purge and residue checker.
  *
  * Collaborators are bound by token rather than imported directly: auth, quota
  * and payment all participate in a deletion, and importing their services here
@@ -56,6 +57,7 @@ import {
   ],
   providers: [
     AccountDeletionService,
+    AccountRecoveryService,
     PurgeExecutorService,
     ResidueCheckerService,
     RevocationEnqueueService,
@@ -67,7 +69,9 @@ import {
     { provide: LINEAGE_DETACHER, useClass: LineageDetacherAdapter },
   ],
   exports: [
+    OUTBOX,
     AccountDeletionService,
+    AccountRecoveryService,
     RevocationEnqueueService,
     PurgeExecutorService,
     ResidueCheckerService,

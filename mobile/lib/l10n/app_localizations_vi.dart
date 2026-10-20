@@ -3196,7 +3196,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get deleteAccountConfirmDescription =>
-      'Hành động này không thể hoàn tác. Bạn sẽ mất vĩnh viễn quyền truy cập vào:';
+      'Tài khoản sẽ ngừng hoạt động ngay và bị xóa vĩnh viễn sau 30 ngày. Trước thời hạn này, hãy đăng nhập và xác nhận kích hoạt lại để hủy xóa. Sau 30 ngày, bạn sẽ mất:';
 
   @override
   String get deleteAccountJournalData => 'Toàn bộ nhật ký và ghi chú cá nhân';
@@ -3208,14 +3208,27 @@ class AppLocalizationsVi extends AppLocalizations {
   String get deleteAccountSubscriptionData => 'Dữ liệu gói đăng ký';
 
   @override
-  String get deleteAccountPermanently => 'Xóa tài khoản vĩnh viễn';
+  String get deleteAccountPermanently => 'Xóa tài khoản sau 30 ngày';
+
+  @override
+  String get reactivateAccountTitle => 'Kích hoạt lại tài khoản?';
+
+  @override
+  String get reactivateAccountDescription =>
+      'Tài khoản đang chờ xóa. Tiếp tục sẽ kích hoạt lại tài khoản, hủy yêu cầu xóa và dừng đếm ngược 30 ngày. Nhật ký và các bài luận giải của bạn vẫn được giữ nguyên.';
+
+  @override
+  String get reactivateAccountConfirm => 'Kích hoạt lại và đăng nhập';
+
+  @override
+  String get reactivateAccountCancel => 'Tiếp tục chờ xóa';
 
   @override
   String get commonCancel => 'Hủy';
 
   @override
   String get deleteAccountSuccess =>
-      'Tài khoản của bạn đã được xóa thành công.';
+      'Tài khoản đã ngừng hoạt động và sẽ được xóa sau 30 ngày.';
 
   @override
   String get logoutSuccess => 'Bạn đã đăng xuất thành công.';

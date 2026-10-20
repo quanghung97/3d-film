@@ -1483,6 +1483,7 @@ final class _UnusedAuthRepository implements IAuthRepository {
     String? timezone,
     String? authorizationCode,
     String? fullName,
+    bool reactivateAccount = false,
   }) => throw UnimplementedError();
 
   @override
@@ -1738,6 +1739,7 @@ final class _LogoutAuthRepository implements IAuthRepository {
     String? timezone,
     String? authorizationCode,
     String? fullName,
+    bool reactivateAccount = false,
   }) => throw UnimplementedError();
 }
 
@@ -1759,6 +1761,7 @@ final class _PendingLogoutAuthRepository implements IAuthRepository {
     String? timezone,
     String? authorizationCode,
     String? fullName,
+    bool reactivateAccount = false,
   }) => throw UnimplementedError();
 }
 
@@ -1775,6 +1778,7 @@ final class _FailingLogoutAuthRepository implements IAuthRepository {
     String? timezone,
     String? authorizationCode,
     String? fullName,
+    bool reactivateAccount = false,
   }) => throw UnimplementedError();
 }
 
@@ -1820,6 +1824,7 @@ final class _SessionAuthRepository implements IAuthRepository {
     String? timezone,
     String? authorizationCode,
     String? fullName,
+    bool reactivateAccount = false,
   }) async => user;
   @override
   Future<void> logout() async {}

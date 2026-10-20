@@ -31,21 +31,35 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
        _deviceTimezoneService = deviceTimezoneService,
        super(const LoginState()) {
     on<LoginSocialRequested>(_onSocialRequested);
+    on<LoginReactivationChosen>(_onReactivationChosen);
   }
 
   final ISocialAuthService _socialAuthService;
   final IAuthRepository _authRepository;
   final IAnalyticsService _analytics;
   final DeviceTimezoneService? _deviceTimezoneService;
+  ({
+    LoginSocialRequested request,
+    SocialSignInResult credential,
+    String? timezone,
+  })?
+  _pendingReactivation;
 
   Future<void> _onSocialRequested(
     LoginSocialRequested event,
     Emitter<LoginState> emit,
   ) async {
+    if (state.status.isLoading || state.requiresReactivation) return;
+    _pendingReactivation = null;
     emit(state.copyWith(status: AppBlocStatus.loading, error: null));
     try {
       final result = await _socialAuthService.signIn(event.provider);
       final timezone = await _deviceTimezoneService?.getCurrentTimezone();
+      _pendingReactivation = (
+        request: event,
+        credential: result,
+        timezone: timezone ?? event.timezone,
+      );
       final user = await _authRepository.loginWithSocial(
         provider: event.provider,
         idToken: result.idToken,
@@ -54,6 +68,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
         authorizationCode: result.authorizationCode,
         fullName: result.fullName,
       );
+      _pendingReactivation = null;
       _reportSignIn(user, event.provider);
       emit(state.copyWith(status: AppBlocStatus.success, user: user));
     } on SocialSignInCancelledException {
@@ -61,11 +76,72 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       // idle without an error for the screen to announce.
       emit(state.copyWith(status: AppBlocStatus.initial, error: null));
     } on AppFailure catch (failure) {
+      if (failure.reason == AppFailureReason.accountReactivationRequired &&
+          _pendingReactivation != null) {
+        emit(
+          state.copyWith(
+            status: AppBlocStatus.initial,
+            requiresReactivation: true,
+            error: null,
+          ),
+        );
+        return;
+      }
+      _pendingReactivation = null;
       emit(state.copyWith(status: AppBlocStatus.failure, error: failure));
     } catch (_) {
+      _pendingReactivation = null;
       // A native SDK fault (missing id token, misconfigured client) reaches
       // here. It is a genuine failure and must stay visible, so it gets the
       // announced `unknown` reason rather than the silent `cancelled` one.
+      emit(
+        state.copyWith(
+          status: AppBlocStatus.failure,
+          error: const AppFailure(AppFailureReason.unknown),
+        ),
+      );
+    }
+  }
+
+  Future<void> _onReactivationChosen(
+    LoginReactivationChosen event,
+    Emitter<LoginState> emit,
+  ) async {
+    final pending = _pendingReactivation;
+    if (pending == null || !state.requiresReactivation) return;
+    _pendingReactivation = null;
+    if (!event.reactivate) {
+      emit(
+        state.copyWith(
+          status: AppBlocStatus.initial,
+          requiresReactivation: false,
+          error: null,
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(
+        status: AppBlocStatus.loading,
+        requiresReactivation: false,
+        error: null,
+      ),
+    );
+    try {
+      final user = await _authRepository.loginWithSocial(
+        provider: pending.request.provider,
+        idToken: pending.credential.idToken,
+        language: pending.request.language,
+        timezone: pending.timezone,
+        fullName: pending.credential.fullName,
+        authorizationCode: pending.credential.authorizationCode,
+        reactivateAccount: true,
+      );
+      _reportSignIn(user, pending.request.provider);
+      emit(state.copyWith(status: AppBlocStatus.success, user: user));
+    } on AppFailure catch (failure) {
+      emit(state.copyWith(status: AppBlocStatus.failure, error: failure));
+    } catch (_) {
       emit(
         state.copyWith(
           status: AppBlocStatus.failure,

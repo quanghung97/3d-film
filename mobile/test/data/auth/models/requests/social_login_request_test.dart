@@ -3,6 +3,20 @@ import 'package:lifelight/data/auth/models/requests/social_login_request.dart';
 import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 
 void main() {
+  test('only sends reactivation consent when explicitly supplied', () {
+    final ordinary = SocialLoginRequest.fromEntity(
+      provider: SocialAuthProvider.google,
+      idToken: 'provider-token',
+    );
+    final confirmed = SocialLoginRequest.fromEntity(
+      provider: SocialAuthProvider.google,
+      idToken: 'provider-token',
+      reactivateAccount: true,
+    );
+    expect(ordinary.toJson().containsKey('reactivate_account'), isFalse);
+    expect(confirmed.toJson()['reactivate_account'], isTrue);
+  });
+
   test('redacts provider credentials from diagnostics', () {
     const request = SocialLoginRequest(
       provider: SocialAuthProvider.google,

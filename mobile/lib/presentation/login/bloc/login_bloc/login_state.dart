@@ -9,5 +9,6 @@ abstract class LoginState with _$LoginState {
     @Default(AppBlocStatus.initial) AppBlocStatus status,
     AppFailure? error,
     UserEntity? user,
+    @Default(false) bool requiresReactivation,
   }) = _LoginState;
 }

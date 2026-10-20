@@ -166,6 +166,9 @@ class AppCalendarMonth extends StatelessWidget {
       isSelected: isSelected,
       hasJournal: hasJournal,
       journalMarkerKey: journalMarkerKeyBuilder?.call(day),
+      dayNumberKey: AppCalendarMonthKey.dayNumber(day),
+      todayMarkerKey: AppCalendarMonthKey.todayMarker(day),
+      journalSelectedItemKey: AppCalendarMonthKey.selectedMarker(day),
       status: status,
       statusMarkerKey: statusMarkerKeyBuilder?.call(day),
       statusSemanticLabel: status == null

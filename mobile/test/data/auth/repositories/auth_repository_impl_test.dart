@@ -85,6 +85,48 @@ void main() {
     },
   );
 
+  test('forwards explicit reactivation consent to the backend', () async {
+    final api = _RecordingAuthApi();
+    final store = _MemoryStore();
+    final repository = AuthRepositoryImpl(
+      api,
+      AuthSessionCoordinator(LocalAuthSessionStore(store)),
+      InstallationId(store),
+    );
+    await repository.loginWithSocial(
+      provider: SocialAuthProvider.google,
+      idToken: 'provider-id-token',
+      language: 'en',
+      reactivateAccount: true,
+    );
+    expect(api.request?.toJson()['reactivate_account'], isTrue);
+  });
+
+  test(
+    'successful sign-in clears a stale deletion retry key before another deletion',
+    () async {
+      final api = _RecordingAuthApi();
+      final store = _MemoryStore();
+      store.values['app.deleteAccount.idempotencyKey'] =
+          'old-cancelled-request-key';
+      final repository = AuthRepositoryImpl(
+        api,
+        AuthSessionCoordinator(LocalAuthSessionStore(store)),
+        InstallationId(store),
+      );
+      await repository.loginWithSocial(
+        provider: SocialAuthProvider.google,
+        idToken: 'provider-id-token',
+        language: 'en',
+        reactivateAccount: true,
+      );
+      expect(
+        store.values.containsKey('app.deleteAccount.idempotencyKey'),
+        isFalse,
+      );
+    },
+  );
+
   test('calls the backend logout endpoint', () async {
     final api = _RecordingAuthApi();
     final store = _MemoryStore();

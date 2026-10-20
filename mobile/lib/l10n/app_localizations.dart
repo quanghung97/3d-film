@@ -4888,7 +4888,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountConfirmDescription.
   ///
   /// In en, this message translates to:
-  /// **'This action cannot be undone. You will lose permanent access to:'**
+  /// **'Your account will be deactivated now and permanently deleted after 30 days. Sign in before then and confirm reactivation to cancel deletion. After 30 days, you will lose:'**
   String get deleteAccountConfirmDescription;
 
   /// No description provided for @deleteAccountJournalData.
@@ -4912,8 +4912,32 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountPermanently.
   ///
   /// In en, this message translates to:
-  /// **'Permanently Delete Account'**
+  /// **'Delete Account in 30 Days'**
   String get deleteAccountPermanently;
+
+  /// No description provided for @reactivateAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactivate your account?'**
+  String get reactivateAccountTitle;
+
+  /// No description provided for @reactivateAccountDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is scheduled for deletion. Continuing will reactivate it, cancel the deletion request, and stop the 30-day countdown. Your journal and readings will remain available.'**
+  String get reactivateAccountDescription;
+
+  /// No description provided for @reactivateAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactivate and sign in'**
+  String get reactivateAccountConfirm;
+
+  /// No description provided for @reactivateAccountCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep deletion scheduled'**
+  String get reactivateAccountCancel;
 
   /// No description provided for @commonCancel.
   ///
@@ -4924,7 +4948,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountSuccess.
   ///
   /// In en, this message translates to:
-  /// **'Your account has been successfully deleted.'**
+  /// **'Your account is deactivated and scheduled for deletion in 30 days.'**
   String get deleteAccountSuccess;
 
   /// No description provided for @logoutSuccess.

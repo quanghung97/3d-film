@@ -1,24 +1,9 @@
 /**
- * Lifecycle of an account through permanent deletion.
- *
- * `ACTIVE -> DELETION_PENDING -> PURGING -> (row deleted)`. There is no path
- * back to ACTIVE: deletion is irreversible by design, enforced by the
- * `users_deletion_state_check` CHECK constraint plus the absence of any
- * transition that writes ACTIVE.
- *
- * This is the AUTHORITATIVE permanence signal — NOT `deletedAt`. The two carry
- * different meanings and both are set on a permanent deletion:
- *
- *   deletedAt set + deletionState ACTIVE  -> legacy soft delete, still
- *                                            restorable by signing in inside
- *                                            the original 30-day window
- *   deletionState <> ACTIVE               -> permanent, no restore, auth fails
- *                                            immediately
- *
- * A permanent deletion sets `deletedAt` too, purely so the existing global
- * softDelete filter hides the account from ordinary application reads while the
- * purge runs. The legacy restore branch must therefore test `deletionState`,
- * never `deletedAt` alone.
+ * ACTIVE -> DELETION_PENDING -> PURGING -> (row deleted).
+ * A pending request with a future restoreUntil may return to ACTIVE only
+ * after verified social sign-in and explicit reactivation consent.
+ * Legacy requests without a deadline and final purge states remain irreversible.
+ * deletedAt also hides deactivated accounts from ordinary application reads.
  */
 export enum AccountDeletionState {
   ACTIVE = 'active',
@@ -36,6 +21,7 @@ export enum AccountDeletionState {
  */
 export enum DeletionRequestState {
   PENDING = 'pending',
+  CANCELLED = 'cancelled',
   PURGING = 'purging',
   RESIDUE_FAILED = 'residue_failed',
   PURGED = 'purged',

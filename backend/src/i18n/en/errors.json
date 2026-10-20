@@ -11,6 +11,7 @@
   "AUTH-010": "Your session could not be verified. Please sign in again",
   "AUTH-011": "This account is being deleted. Please try again later",
   "AUTH-014": "You do not have permission to perform this action",
+  "AUTH-015": "This account is scheduled for deletion. Confirm reactivation to sign in and cancel deletion",
   "AUTH-012": "This sign-in method is already linked to another account",
   "AUTH-013": "Your journal is locked. Enter your PIN to continue",
   "INTERNAL": "Internal server error",

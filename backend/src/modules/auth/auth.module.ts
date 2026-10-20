@@ -13,6 +13,7 @@ import { AuthService } from './services/auth.service';
 import { SocialVerifierService } from './services/social-verifier.service';
 import { ProviderCredentialService } from './services/provider-credential.service';
 import { SessionModule } from './session.module';
+import { AccountDeletionModule } from '@/modules/account-deletion/account-deletion.module';
 
 @Module({
   imports: [
@@ -35,6 +36,7 @@ import { SessionModule } from './session.module';
     // build the entitlement snapshot returned alongside the auth envelope.
     PaymentModule,
     UsersModule,
+    AccountDeletionModule,
   ],
   controllers: [AuthController],
   // SessionService is provided by SessionModule (the leaf that also serves

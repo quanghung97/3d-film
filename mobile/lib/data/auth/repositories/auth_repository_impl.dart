@@ -33,6 +33,7 @@ class AuthRepositoryImpl implements IAuthRepository {
     String? timezone,
     String? authorizationCode,
     String? fullName,
+    bool reactivateAccount = false,
   }) async => guardFailure(() async {
     final response = await _api.login(
       SocialLoginRequest.fromEntity(
@@ -43,6 +44,7 @@ class AuthRepositoryImpl implements IAuthRepository {
         installationId: await _installationId.get(),
         authorizationCode: authorizationCode,
         fullName: fullName,
+        reactivateAccount: reactivateAccount ? true : null,
       ),
     );
     final session = await _sessionCoordinator.persist(response.requireData());

@@ -65,6 +65,9 @@ enum AppFailureReason {
   /// `AUTH-011` — the identity's account is still being purged.
   accountDeletionInProgress,
 
+  /// `AUTH-015` — pending deletion can be cancelled only with explicit consent.
+  accountReactivationRequired,
+
   /// `AUTH-012` — the quota identity belongs to another active account.
   quotaIdentityConflict,
 

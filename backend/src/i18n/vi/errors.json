@@ -11,6 +11,7 @@
   "AUTH-010": "Không thể xác minh phiên đăng nhập của bạn. Vui lòng đăng nhập lại",
   "AUTH-011": "Tài khoản này đang được xóa. Vui lòng thử lại sau",
   "AUTH-014": "Bạn không có quyền thực hiện thao tác này",
+  "AUTH-015": "Tài khoản đang chờ xóa. Xác nhận kích hoạt lại để đăng nhập và hủy yêu cầu xóa",
   "AUTH-012": "Phương thức đăng nhập này đã được liên kết với một tài khoản khác",
   "AUTH-013": "Nhật ký đang khoá. Nhập mã PIN để tiếp tục",
   "INTERNAL": "Đã có lỗi xảy ra, vui lòng thử lại",

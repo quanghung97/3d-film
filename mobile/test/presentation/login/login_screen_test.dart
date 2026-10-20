@@ -18,8 +18,14 @@ import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
 import 'package:lifelight/presentation/login/login_screen.dart';
 import 'package:lifelight/presentation/login/keys/login_keys.dart';
+import 'package:lifelight/gen/assets.gen.dart';
+
+import '../../visual/ui_evidence_capture.dart';
+import '../../support/test_auth_bloc.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 
 void main() {
+  setUpAll(loadUiEvidenceFonts);
   setUp(() {
     final view =
         TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
@@ -115,6 +121,156 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
   });
 
+  testWidgets('confirmed reactivation adopts the returned account', (
+    tester,
+  ) async {
+    final repository = _RecoverableAuthRepository()
+      ..succeedOnReactivation = true;
+    final login = LoginBloc(
+      _SuccessfulSocialAuthService(),
+      repository,
+      const NoopAnalyticsService(),
+    );
+    final auth = TestAuthBloc();
+    addTearDown(login.close);
+    addTearDown(auth.close);
+    await tester.pumpWidget(
+      BlocProvider<AuthBloc>.value(value: auth, child: _harness(login)),
+    );
+    login.add(
+      const LoginEvent.socialRequested(
+        provider: SocialAuthProvider.google,
+        language: 'en',
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(LoginKey.reactivateAccount));
+    await tester.pumpAndSettle();
+    expect(repository.choices, [false, true]);
+    expect(
+      auth.dispatchedEvents.whereType<AuthLoginSucceeded>().single.user.id,
+      'reactivated-user',
+    );
+    expect(find.byKey(LoginKey.reactivationDialog), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final reactivate in [false, true]) {
+    testWidgets(
+      'pending deletion dialog asks before reactivating: $reactivate',
+      (tester) async {
+        final repository = _RecoverableAuthRepository();
+        final bloc = LoginBloc(
+          _SuccessfulSocialAuthService(),
+          repository,
+          const NoopAnalyticsService(),
+        );
+        addTearDown(bloc.close);
+        await tester.pumpWidget(_harness(bloc));
+        bloc.add(
+          const LoginEvent.socialRequested(
+            provider: SocialAuthProvider.google,
+            language: 'en',
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(LoginKey.reactivationDialog), findsOneWidget);
+        expect(repository.choices, [false]);
+        await tester.runAsync(
+          () => precacheImage(
+            Assets.images.ornamentalDialogBackground.provider(),
+            tester.element(find.byKey(LoginKey.reactivationDialog)),
+          ),
+        );
+        await tester.pump();
+        await tester.runAsync(
+          () => captureUiEvidence(
+            tester,
+            LoginKey.captureBoundary,
+            screen: 'login-reactivation',
+            state: 'after-awaiting-choice-$reactivate',
+            locale: 'en',
+            theme: 'western',
+          ),
+        );
+        final description = tester.widget<Text>(
+          find.byKey(LoginKey.reactivationDescription),
+        );
+        expect(description.data, contains('30-day countdown'));
+        // Let the confirmed request fail deliberately: this checks the choice
+        // without needing the app-wide auth router in this component fixture.
+        await tester.ensureVisible(
+          find.byKey(
+            reactivate ? LoginKey.reactivateAccount : LoginKey.keepDeletion,
+          ),
+        );
+        await tester.tap(
+          find.byKey(
+            reactivate ? LoginKey.reactivateAccount : LoginKey.keepDeletion,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(repository.choices, reactivate ? [false, true] : [false]);
+        expect(find.byKey(LoginKey.reactivationDialog), findsNothing);
+        await tester.pump(const Duration(seconds: 4));
+      },
+    );
+  }
+
+  testWidgets(
+    'Vietnamese recovery choices fit a narrow phone with large text',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 700);
+      final bloc = LoginBloc(
+        _SuccessfulSocialAuthService(),
+        _RecoverableAuthRepository(),
+        const NoopAnalyticsService(),
+      );
+      addTearDown(bloc.close);
+      await tester.pumpWidget(
+        _harness(
+          bloc,
+          locale: const Locale('vi'),
+          textScaler: const TextScaler.linear(1.3),
+        ),
+      );
+      bloc.add(
+        const LoginEvent.socialRequested(
+          provider: SocialAuthProvider.google,
+          language: 'vi',
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => precacheImage(
+          Assets.images.ornamentalDialogBackground.provider(),
+          tester.element(find.byKey(LoginKey.reactivationDialog)),
+        ),
+      );
+      await tester.pump();
+      expect(
+        tester.widget<Text>(find.byKey(LoginKey.reactivationDescription)).data,
+        contains('30 ngày'),
+      );
+      expect(find.byKey(LoginKey.reactivateAccount), findsOneWidget);
+      await tester.ensureVisible(find.byKey(LoginKey.keepDeletion));
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          LoginKey.captureBoundary,
+          screen: 'login-reactivation',
+          state: 'after-narrow-text1.3x',
+          locale: 'vi',
+          theme: 'western',
+        ),
+      );
+      await tester.tap(find.byKey(LoginKey.keepDeletion));
+      await tester.pumpAndSettle();
+      expect(find.byKey(LoginKey.reactivationDialog), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   for (final locale in const [Locale('en'), Locale('vi')]) {
     testWidgets(
       'welcome title uses semantic typography without overflow in ${locale.languageCode}',
@@ -163,9 +319,12 @@ Widget _harness(
     locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    builder: (context, child) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(textScaler: textScaler),
-      child: child!,
+    builder: (context, child) => RepaintBoundary(
+      key: LoginKey.captureBoundary,
+      child: MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+        child: child!,
+      ),
     ),
     home: BlocProvider.value(value: loginBloc, child: const LoginScreen()),
   ),
@@ -179,6 +338,47 @@ LoginBloc _loginBlocWithRawError(Object error) => LoginBloc(
   _UnusedAuthRepository(),
   const NoopAnalyticsService(),
 );
+
+final class _SuccessfulSocialAuthService implements ISocialAuthService {
+  @override
+  Future<SocialSignInResult> signIn(SocialAuthProvider provider) async =>
+      const SocialSignInResult(idToken: 'verified-token-fixture');
+  @override
+  Future<void> signOut() async {}
+}
+
+final class _RecoverableAuthRepository implements IAuthRepository {
+  bool succeedOnReactivation = false;
+  final choices = <bool>[];
+  @override
+  Future<UserEntity> loginWithSocial({
+    required SocialAuthProvider provider,
+    required String idToken,
+    required String language,
+    String? timezone,
+    String? authorizationCode,
+    String? fullName,
+    bool reactivateAccount = false,
+  }) async {
+    choices.add(reactivateAccount);
+    if (reactivateAccount && succeedOnReactivation) {
+      return const UserEntity(
+        id: 'reactivated-user',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'en',
+      );
+    }
+    throw AppFailure(
+      reactivateAccount
+          ? AppFailureReason.network
+          : AppFailureReason.accountReactivationRequired,
+    );
+  }
+
+  @override
+  Future<void> logout() async {}
+}
 
 final class _FailingSocialAuthService implements ISocialAuthService {
   const _FailingSocialAuthService(this.error);
@@ -205,5 +405,6 @@ final class _UnusedAuthRepository implements IAuthRepository {
     String? timezone,
     String? authorizationCode,
     String? fullName,
+    bool reactivateAccount = false,
   }) => throw UnimplementedError();
 }

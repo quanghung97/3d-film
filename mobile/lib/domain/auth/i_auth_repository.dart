@@ -22,6 +22,7 @@ abstract interface class IAuthRepository {
     String? timezone,
     String? authorizationCode,
     String? fullName,
+    bool reactivateAccount = false,
   });
 
   /// Ask the backend to acknowledge logout for the current session.

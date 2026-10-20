@@ -19,6 +19,19 @@ abstract final class AppCalendarMonthKey {
   /// Default next-month chevron, used when the caller passes no key.
   static const nextMonth = ValueKey<String>('common.appCalendarMonth.next');
 
+  /// The day number and its today/selection background, one per date.
+  static ValueKey<String> dayNumber(DateTime day) => ValueKey<String>(
+    'common.appCalendarMonth.dayNumber.${day.toIso8601String()}',
+  );
+
+  static ValueKey<String> todayMarker(DateTime day) => ValueKey<String>(
+    'common.appCalendarMonth.todayMarker.${day.toIso8601String()}',
+  );
+
+  static ValueKey<String> selectedMarker(DateTime day) => ValueKey<String>(
+    'common.appCalendarMonth.selectedMarker.${day.toIso8601String()}',
+  );
+
   /// A day cell's status dot, one per date.
   static ValueKey<String> statusMarker(DateTime day) => ValueKey<String>(
     'common.appCalendarMonth.statusMarker.${day.toIso8601String()}',

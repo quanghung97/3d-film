@@ -5,6 +5,7 @@ import { EntityManager } from '@mikro-orm/postgresql';
 
 import { PurgeExecutorService } from '@/modules/account-deletion/services/purge-executor.service';
 import { ResidueCheckerService } from '@/modules/account-deletion/services/residue-checker.service';
+import { RevocationEnqueueService } from '@/modules/account-deletion/services/revocation-enqueue.service';
 import { PurgePhase } from '@/modules/account-deletion/registry/data-disposition.registry';
 import { DeletionRequestState } from '@/modules/account-deletion/enums';
 import { AccountDeletionRequest } from '@/modules/account-deletion/entities/account-deletion-request.entity';
@@ -89,6 +90,21 @@ describe('PurgeExecutorService.purge', () => {
         { provide: EntityManager, useValue: em },
         { provide: ResidueCheckerService, useValue: residue },
         {
+          provide: RevocationEnqueueService,
+          useValue: { enqueueForUser: jest.fn(async () => 0) },
+        },
+        {
+          provide: 'QUOTA_IDENTITY',
+          useValue: {
+            resolveForUser: jest.fn(async () => ''),
+            scheduleExpiry: jest.fn(async () => {}),
+          },
+        },
+        {
+          provide: 'LINEAGE_DETACHER',
+          useValue: { detachOwner: jest.fn(async () => {}) },
+        },
+        {
           provide: 'APP_CONFIG',
           useValue: { accountDeletion: { purgeEnabled: enabled } },
         },
@@ -102,6 +118,32 @@ describe('PurgeExecutorService.purge', () => {
     residue = {
       verify: jest.fn(() => Promise.resolve({ clean: true, residues: [] })),
     };
+  });
+
+  it('does not erase a recoverable request before its deadline', async () => {
+    const { em, deletedTables, row } = buildEm({
+      id: REQUEST_ID,
+      userId: USER_ID,
+      state: DeletionRequestState.PENDING,
+      restoreUntil: new Date(Date.now() + 86400000),
+      attempts: 0,
+    });
+    const service = await buildService(em);
+    await service.purge(REQUEST_ID);
+    expect(deletedTables).toEqual([]);
+    expect(row.state).toBe(DeletionRequestState.PENDING);
+  });
+
+  it('ignores a stale queued purge after the user cancels deletion', async () => {
+    const { em, deletedTables } = buildEm({
+      id: REQUEST_ID,
+      userId: null,
+      state: DeletionRequestState.CANCELLED,
+    });
+    const service = await buildService(em);
+    await service.purge(REQUEST_ID);
+    expect(deletedTables).toEqual([]);
+    expect(residue.verify).not.toHaveBeenCalled();
   });
 
   it('rejects synchronous deletion when purge is disabled', async () => {
@@ -376,6 +418,21 @@ describe('PurgeExecutorService.purge — quota subject merge', () => {
       providers: [
         PurgeExecutorService,
         ResidueCheckerService,
+        {
+          provide: RevocationEnqueueService,
+          useValue: { enqueueForUser: jest.fn(async () => 0) },
+        },
+        {
+          provide: 'QUOTA_IDENTITY',
+          useValue: {
+            resolveForUser: jest.fn(async () => ''),
+            scheduleExpiry: jest.fn(async () => {}),
+          },
+        },
+        {
+          provide: 'LINEAGE_DETACHER',
+          useValue: { detachOwner: jest.fn(async () => {}) },
+        },
         { provide: EntityManager, useValue: em },
         {
           provide: 'APP_CONFIG',

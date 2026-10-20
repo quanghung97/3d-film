@@ -36,7 +36,14 @@ describe('AuthService — provider credential capture', () => {
   function buildEm() {
     const created: { entity: unknown; data: Record<string, unknown> }[] = [];
     const txEm = {
-      findOne: jest.fn(() => Promise.resolve(null)),
+      findOne: jest.fn((entity) =>
+        Promise.resolve(
+          entity === UserOAuthIdentity && created.length > 0
+            ? (created.find((row) => row.entity === UserOAuthIdentity)?.data ??
+                null)
+            : null,
+        ),
+      ),
       create: jest.fn((entity: unknown, data: Record<string, unknown>) => {
         const instance = {
           ...(entity === User ? { id: 'new-user-uuid' } : {}),

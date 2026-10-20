@@ -1,4 +1,3 @@
-
 /// Backend business error codes returned by the LifeLight API.
 ///
 /// Runtime error envelope:
@@ -74,6 +73,9 @@ abstract final class AppErrorCodeConstants {
   /// wait for the purge to finish, after which the identity can create a
   /// brand-new account.
   static const String accountDeletionInProgress = 'AUTH-011';
+
+  /// Recoverable deactivation needs explicit confirmation before social sign-in.
+  static const String accountReactivationRequired = 'AUTH-015';
 
   /// The quota identity being linked already belongs to another active
   /// account.

@@ -27,6 +27,37 @@ const bodyFor = (dto: unknown, provider: unknown) => {
   }
 };
 
+describe('SocialAuthDto reactivation consent', () => {
+  it.each([true, false, undefined])(
+    'accepts explicit boolean or absent consent: %p',
+    async (reactivate_account) => {
+      const errors = await validate(
+        plainToInstance(SocialAuthDto, {
+          ...bodyFor(SocialAuthDto, 'google'),
+          reactivate_account,
+        }),
+      );
+      expect(
+        errors.filter((error) => error.property === 'reactivate_account'),
+      ).toEqual([]);
+    },
+  );
+  it.each(['true', 'false', 1, {}])(
+    'rejects non-boolean consent: %p',
+    async (reactivate_account) => {
+      const errors = await validate(
+        plainToInstance(SocialAuthDto, {
+          ...bodyFor(SocialAuthDto, 'google'),
+          reactivate_account,
+        }),
+      );
+      expect(
+        errors.some((error) => error.property === 'reactivate_account'),
+      ).toBe(true);
+    },
+  );
+});
+
 describe.each([
   ['SocialAuthDto', SocialAuthDto],
   ['LinkProviderDto', LinkProviderDto],

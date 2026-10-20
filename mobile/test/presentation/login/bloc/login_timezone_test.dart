@@ -61,6 +61,7 @@ class _Repository implements IAuthRepository {
     String? timezone,
     String? authorizationCode,
     String? fullName,
+    bool reactivateAccount = false,
   }) async {
     this.timezone = timezone;
     return UserEntity(

@@ -83,6 +83,9 @@ extension ApiExceptionFailureMapping on ApiException {
     AppErrorCodeConstants.accountDeletionInProgress =>
       AppFailureReason.accountDeletionInProgress,
 
+    AppErrorCodeConstants.accountReactivationRequired =>
+      AppFailureReason.accountReactivationRequired,
+
     AppErrorCodeConstants.quotaIdentityConflict =>
       AppFailureReason.quotaIdentityConflict,
 

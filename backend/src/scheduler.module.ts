@@ -24,6 +24,8 @@ import { outboxMessageSchema } from './common/outbox/entities/outbox-message.ent
 import { OutboxRelayTask } from './common/outbox/schedules/outbox-relay.task';
 import { OutboxCleanupTask } from './common/outbox/schedules/outbox-cleanup.task';
 import { ProviderRevocationTask } from '@/modules/account-deletion/schedules/provider-revocation.task';
+import { AccountDeletionTask } from '@/modules/account-deletion/schedules/account-deletion.task';
+import { AccountDeletionModule } from '@/modules/account-deletion/account-deletion.module';
 import { ProviderCredentialService } from '@/modules/auth/services/provider-credential.service';
 import { QuotaCleanupTask } from './common/quota/schedules/quota-cleanup.task';
 import { QuotaSubjectRetentionTask } from './common/quota/schedules/quota-subject-retention.task';
@@ -108,6 +110,7 @@ import { StreamEventCleanupTask } from './modules/conversation/schedules/stream-
     VedicModule,
     QuotaModule,
     SynastryWalletModule,
+    AccountDeletionModule,
     ScheduleModule.forRoot(),
   ],
   providers: [
@@ -126,6 +129,7 @@ import { StreamEventCleanupTask } from './modules/conversation/schedules/stream-
     OutboxCleanupTask,
     SynastrySubscriptionSyncTask,
     AccountAnonymizeTask,
+    AccountDeletionTask,
     QuotaCleanupTask,
     // Calls Apple to revoke grants collected during account deletion.
     ProviderRevocationTask,

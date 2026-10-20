@@ -444,6 +444,7 @@ final class _FakeAuthRepository implements IAuthRepository {
     String? timezone,
     String? authorizationCode,
     String? fullName,
+    bool reactivateAccount = false,
   }) async => _userFor('reauth-user');
 }
 

@@ -417,6 +417,7 @@ final class _UnusedAuthRepository implements IAuthRepository {
     String? timezone,
     String? authorizationCode,
     String? fullName,
+    bool reactivateAccount = false,
   }) => throw UnimplementedError();
 
   @override

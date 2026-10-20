@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
+  IsBoolean,
   IsEnum,
   IsNotEmpty,
   IsOptional,
@@ -64,6 +65,15 @@ export class SocialAuthDto {
   @IsNotEmpty()
   @MaxLength(255)
   installationId?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Explicit consent to reactivate an account within its 30-day deletion window',
+    example: true,
+  })
+  @IsOptional()
+  @IsBoolean()
+  reactivate_account?: boolean;
 
   @IsEnum(Language)
   language!: Language;

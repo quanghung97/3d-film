@@ -1983,6 +1983,7 @@ final class _UnusedAuthRepository implements IAuthRepository {
     String? timezone,
     String? authorizationCode,
     String? fullName,
+    bool reactivateAccount = false,
   }) => throw UnimplementedError();
 
   @override
@@ -2005,6 +2006,7 @@ final class _LogoutTrackingAuthRepository implements IAuthRepository {
     String? timezone,
     String? authorizationCode,
     String? fullName,
+    bool reactivateAccount = false,
   }) => throw UnimplementedError();
 }
 

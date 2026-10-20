@@ -23,6 +23,7 @@ import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_calendar/calendar_screen.dart';
+import 'package:lifelight/presentation/nav_calendar/widgets/calendar_background.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_view_cubit.dart';
 import 'package:lifelight/presentation/nav_calendar/keys/calendar_key.dart';
@@ -35,6 +36,7 @@ import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 import '../../support/conversation_location_test_doubles.dart';
 import '../../support/test_auth_bloc.dart';
 import '../../support/fake_calendar_repository.dart';
+import '../../visual/ui_evidence_capture.dart';
 
 /// October 2026, with the 24th as today — the month Figma draws.
 final _now = DateTime(2026, 10, 24, 9, 41);
@@ -43,6 +45,7 @@ void main() {
   late AppLocalizations en;
 
   setUpAll(() async {
+    await loadUiEvidenceFonts();
     en = await AppLocalizations.delegate.load(const Locale('en'));
   });
 
@@ -942,6 +945,109 @@ void main() {
     );
   });
 
+  testWidgets('Journal entries and month share one scroll without moving '
+      'the Personalized Calendar position', (tester) async {
+    _setViewport(tester);
+    final harness = _Harness(tab: CalendarTab.journal, unlocked: true);
+    harness.repository.entries = [
+      for (var index = 0; index < 12; index++)
+        JournalEntry(
+          id: 'scroll-$index',
+          calendarDayId: 'day-$index',
+          body: 'A controlled journal entry for the scrolling journey.',
+          title: 'Journal entry $index',
+          entryTimestamp: _now,
+          createdAt: _now,
+          updatedAt: _now,
+        ),
+    ];
+    await tester.pumpWidget(harness);
+    await tester.pump();
+    await tester.pump();
+
+    await tester.runAsync(() async {
+      final root = tester.element(find.byKey(CalendarKey.captureBoundary));
+      final images = <ImageProvider>[];
+      void collectImages(Element element) {
+        if (element.widget case Image(:final image)) images.add(image);
+        element.visitChildren(collectImages);
+      }
+
+      collectImages(root);
+      for (final image in images) {
+        await precacheImage(image, root).timeout(const Duration(seconds: 5));
+      }
+    });
+    await tester.pump();
+    final month = find.byKey(CalendarKey.month);
+    final initialMonthTop = tester.getTopLeft(month).dy;
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        CalendarKey.captureBoundary,
+        screen: 'calendar-journal',
+        state: 'after-initial',
+        locale: 'en',
+        theme: 'western',
+      ),
+    );
+    await tester.drag(
+      find.byKey(NavJournalKey.listScrollable),
+      const Offset(0, -160),
+    );
+    await tester.pumpAndSettle();
+    final journalMonthTop = tester.getTopLeft(month).dy;
+    expect(journalMonthTop, lessThan(initialMonthTop - 80));
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        CalendarKey.captureBoundary,
+        screen: 'calendar-journal',
+        state: 'after-shared-scroll',
+        locale: 'en',
+        theme: 'western',
+      ),
+    );
+
+    harness.calendar.tabSelected(CalendarTab.personalized);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(month).dy, closeTo(initialMonthTop, 1));
+    expect(find.byKey(CalendarKey.journalView), findsNothing);
+
+    await tester.drag(find.byKey(CalendarKey.month), const Offset(0, -80));
+    await tester.pumpAndSettle();
+    final personalizedMonthTop = tester.getTopLeft(month).dy;
+    harness.calendar.tabSelected(CalendarTab.journal);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(month).dy, closeTo(journalMonthTop, 1));
+
+    harness.calendar.tabSelected(CalendarTab.personalized);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(month).dy, closeTo(personalizedMonthTop, 1));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('empty Journal content scrolls with the month grid', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    tester.view.physicalSize = const Size(390, 600);
+    final harness = _Harness(tab: CalendarTab.journal, unlocked: true);
+    await tester.pumpWidget(harness);
+    await tester.pumpAndSettle();
+    final before = tester.getTopLeft(find.byKey(CalendarKey.month)).dy;
+    await tester.drag(
+      find.byKey(NavJournalKey.emptyState),
+      const Offset(0, -120),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.byKey(CalendarKey.month)).dy,
+      lessThan(before - 50),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Personalized Calendar never shows the journal\'s markers', (
     tester,
   ) async {
@@ -1072,7 +1178,15 @@ class _Harness extends StatelessWidget {
       BlocProvider.value(value: muhurta),
       BlocProvider.value(value: month),
     ],
-    child: Scaffold(body: CalendarScreen(onJournalUnlock: () {})),
+    child: Scaffold(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const CalendarBackground(),
+          CalendarScreen(onJournalUnlock: () {}),
+        ],
+      ),
+    ),
   );
 
   @override
@@ -1088,7 +1202,10 @@ class _Harness extends StatelessWidget {
           locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: screen,
+          home: RepaintBoundary(
+            key: CalendarKey.captureBoundary,
+            child: screen,
+          ),
         ),
       ),
     );
@@ -1098,6 +1215,7 @@ class _Harness extends StatelessWidget {
 final class _JournalRepository implements IJournalRepository {
   int getEntriesCalls = 0;
   final calendarMonths = <String>[];
+  List<JournalEntry> entries = const [];
 
   @override
   Future<JournalEntryPage> getEntries({
@@ -1106,12 +1224,12 @@ final class _JournalRepository implements IJournalRepository {
     String? day,
   }) async {
     getEntriesCalls++;
-    return const JournalEntryPage(
-      entries: <JournalEntry>[],
+    return JournalEntryPage(
+      entries: entries,
       page: 1,
       limit: 20,
-      total: 0,
-      totalPages: 0,
+      total: entries.length,
+      totalPages: entries.isEmpty ? 0 : 1,
       hasNextPage: false,
       hasPrevPage: false,
     );

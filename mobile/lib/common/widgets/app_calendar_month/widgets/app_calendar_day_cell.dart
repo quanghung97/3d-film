@@ -25,6 +25,7 @@ class AppCalendarDayCell extends StatelessWidget {
     required this.hasJournal,
     this.onTap,
     this.journalMarkerKey,
+    this.dayNumberKey,
     this.todayMarkerKey,
     this.journalSelectedItemKey,
     this.status,
@@ -54,7 +55,10 @@ class AppCalendarDayCell extends StatelessWidget {
   /// Key on the star marker, supplied by the owning feature for tests.
   final Key? journalMarkerKey;
 
-  /// Key on the today ornate frame, supplied by the owning feature for tests.
+  /// Key on the day number, supplied by the owning feature for tests.
+  final Key? dayNumberKey;
+
+  /// Key on the today background, supplied by the owning feature for tests.
   final Key? todayMarkerKey;
 
   /// Key on the selected day ornate frame, supplied by the owning feature for tests.
@@ -78,13 +82,8 @@ class AppCalendarDayCell extends StatelessWidget {
         ? colors.text.base.white
         : colors.text.base.whiteSecondary;
 
-    // Figma `calendar-type` (`363:12256`): a 32pt cell on the night sky,
-    // the number's 20pt line box centred in it and the journal star 23pt from
-    // the cell's top (Figma `363:12249`). The grid lays out the 32pt cell only; what it shows
-    // — the number, plus the star on a journal day — is the content the
-    // selected circle and today's frame stretch to wrap and centre on, so a
-    // journal day does not leave its star hanging off a circle drawn around
-    // the number alone.
+    // The grid keeps a 32pt cell; the background wraps only the number and
+    // the markers actually shown underneath it.
     final cell = 32.r;
     final numberHeight = 20.r;
     final starSize = 17.r;
@@ -92,15 +91,15 @@ class AppCalendarDayCell extends StatelessWidget {
     final statusDotSize = 4.r;
     final statusDotTop = 26.r;
     final contentTop = (cell - numberHeight) / 2;
-    final contentHeight = hasJournal
-        ? 23.r + starSize - contentTop
-        : numberHeight;
+    final hasStatus = isCurrentMonth && status != null;
+    final contentBottom = hasJournal
+        ? 23.r + starSize
+        : hasStatus
+        ? statusDotTop + statusDotSize
+        : contentTop + numberHeight;
+    final contentHeight = contentBottom - contentTop;
     final contentCenterY = contentTop + contentHeight / 2;
     final selectedSize = math.max(cell, contentHeight + 6.r);
-    // The frame artwork's oval opening is 50/86 of its height; it stays at the
-    // Figma 34x43 unless the content needs a taller opening.
-    final frameHeight = math.max(43.r, contentHeight / (50 / 86));
-    final frameWidth = frameHeight * 34 / 43;
 
     return InkWell(
       onTap: onTap,
@@ -125,15 +124,18 @@ class AppCalendarDayCell extends StatelessWidget {
                   ),
                 ),
               ),
-            if (isToday)
+            if (isToday && !isSelected)
               Positioned(
                 key: todayMarkerKey,
-                left: (cell - frameWidth) / 2,
-                top: contentCenterY - frameHeight / 2,
-                width: frameWidth,
-                height: frameHeight,
-                child: Assets.icons.iconJournalCalendarToday.image(
-                  fit: BoxFit.fill,
+                left: (cell - selectedSize) / 2,
+                top: contentCenterY - selectedSize / 2,
+                width: selectedSize,
+                height: selectedSize,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: colors.stroke.strokeColor3,
+                  ),
                 ),
               ),
             Positioned(
@@ -144,12 +146,13 @@ class AppCalendarDayCell extends StatelessWidget {
               child: Center(
                 child: Text(
                   '$day',
+                  key: dayNumberKey,
                   style: context.textTheme.body.text4Normal140.fontNormal
                       .copyWith(color: textColor),
                 ),
               ),
             ),
-            if (isCurrentMonth && status != null)
+            if (hasStatus)
               Positioned(
                 left: (cell - statusDotSize) / 2,
                 top: statusDotTop,

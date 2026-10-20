@@ -8,8 +8,16 @@ import { EntityManager } from '@mikro-orm/postgresql';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 
 import type { AppConfig } from '@/config/app.config';
+import { User } from '@/modules/users/entities/user.entity';
 import { AccountDeletionRequest } from '../entities/account-deletion-request.entity';
 import { DeletionRequestState } from '../enums';
+import { RevocationEnqueueService } from './revocation-enqueue.service';
+import {
+  QUOTA_IDENTITY,
+  LINEAGE_DETACHER,
+  type QuotaIdentityResolver,
+  type LineageDetacher,
+} from '../interfaces';
 import {
   DATA_DISPOSITION_REGISTRY,
   DataDisposition,
@@ -44,8 +52,8 @@ const TOMBSTONE_RETENTION_DAYS = 30;
  *    succeeds and silently orphans 33 tables. Ordering plus the residue gate
  *    is the entire safety mechanism.
  *
- * 3. FAILURE ROLLS BACK. The HTTP caller also rolls back session revocation;
- *    a legacy worker request remains in its previously committed state.
+ * 3. FAILURE ROLLS BACK. The worker retains the committed deactivation and
+ *    retries erasure without exposing partial domain deletion.
  */
 @Injectable()
 export class PurgeExecutorService {
@@ -55,6 +63,9 @@ export class PurgeExecutorService {
     @Inject('APP_CONFIG') private readonly config: AppConfig,
     @InjectPinoLogger(PurgeExecutorService.name)
     private readonly logger: PinoLogger,
+    private readonly revocation: RevocationEnqueueService,
+    @Inject(QUOTA_IDENTITY) private readonly quota: QuotaIdentityResolver,
+    @Inject(LINEAGE_DETACHER) private readonly lineage: LineageDetacher,
   ) {}
 
   async purge(deletionRequestId: string): Promise<void> {
@@ -97,15 +108,35 @@ export class PurgeExecutorService {
     }
 
     // SQS is at-least-once. A redelivery after completion must do nothing.
-    if (request.state === DeletionRequestState.PURGED) {
+    if (
+      request.state === DeletionRequestState.PURGED ||
+      request.state === DeletionRequestState.CANCELLED
+    ) {
       this.logger.info(
-        `deletion request ${deletionRequestId} already purged; no-op`,
+        `deletion request ${deletionRequestId} is ${request.state}; no-op`,
       );
       return;
     }
 
+    if (request.restoreUntil && request.restoreUntil.getTime() > Date.now())
+      return;
+
     const userId = request.userId;
     if (!userId) throw new Error('Unfinished deletion request has no user');
+    if (request.restoreUntil) {
+      await em.findOne(
+        User,
+        { id: userId },
+        {
+          filters: { softDelete: false },
+          lockMode: LockMode.PESSIMISTIC_WRITE,
+        },
+      );
+      await this.quota.resolveForUser(em, userId);
+      await this.quota.scheduleExpiry(em, userId, new Date());
+      await this.lineage.detachOwner(em, userId);
+      await this.revocation.enqueueForUser(em, userId, request.id);
+    }
     request.state = DeletionRequestState.PURGING;
     request.attempts += 1;
     await em.flush();

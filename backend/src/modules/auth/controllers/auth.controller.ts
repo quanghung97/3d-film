@@ -49,6 +49,11 @@ export class AuthController {
   @ApiResponse({ status: 401, description: 'AUTH-005 — invalid/expired token' })
   @ApiResponse({
     status: 409,
+    description:
+      'AUTH-015 — pending deletion requires explicit reactivate_account=true; AUTH-011 — deletion is irreversible or the recovery deadline has passed',
+  })
+  @ApiResponse({
+    status: 409,
     description: 'AUTH-002 — email linked to another provider',
   })
   @ApiResponse({

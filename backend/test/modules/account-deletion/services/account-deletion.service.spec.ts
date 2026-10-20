@@ -112,38 +112,26 @@ describe('AccountDeletionService.requestDeletion', () => {
     lineage = { detachOwner: jest.fn(() => Promise.resolve()) };
   });
 
-  it('waits for physical erasure inside the transaction before reporting success', async () => {
-    const { em, txEm } = buildEm();
+  it('deactivates now but preserves data for exactly 30 days', async () => {
+    const { em, created } = buildEm();
     const service = await buildService(em);
-    let finish;
-    purge.purgeInTransaction.mockImplementation(
-      () =>
-        new Promise((resolve) => {
-          finish = resolve;
-        }),
+    const now = new Date('2026-10-20T10:00:00Z');
+    const result = await service.requestDeletion(USER_ID, KEY, now);
+    expect(created[0].data.restoreUntil).toEqual(
+      new Date('2026-11-19T10:00:00Z'),
     );
-    let completed = false;
-    const deletion = service.requestDeletion(USER_ID, KEY).then(() => {
-      completed = true;
-    });
-    await new Promise((resolve) => setImmediate(resolve));
-    expect(purge.purgeInTransaction).toHaveBeenCalledWith(
-      'request-uuid-1',
-      txEm,
-    );
-    expect(completed).toBe(false);
-    finish();
-    await deletion;
-    expect(completed).toBe(true);
+    expect(result.scheduledDeletionAt).toBe('2026-11-19T10:00:00.000Z');
+    expect(purge.purgeInTransaction).not.toHaveBeenCalled();
   });
 
-  it('rejects the transaction when physical erasure fails', async () => {
+  it('does not depend on immediate physical erasure to accept deactivation', async () => {
     const { em } = buildEm();
     const service = await buildService(em);
     purge.purgeInTransaction.mockRejectedValue(new Error('purge failed'));
-    await expect(service.requestDeletion(USER_ID, KEY)).rejects.toThrow(
-      'purge failed',
-    );
+    await expect(service.requestDeletion(USER_ID, KEY)).resolves.toMatchObject({
+      status: UserActionStatus.ACCOUNT_DELETED,
+    });
+    expect(purge.purgeInTransaction).not.toHaveBeenCalled();
   });
 
   it('marks the account deletion_pending and also sets deletedAt', async () => {
@@ -174,34 +162,12 @@ describe('AccountDeletionService.requestDeletion', () => {
     );
   });
 
-  it('resolves the quota subject BEFORE anything can touch the identity rows', async () => {
-    // The provider subject is the only input to the quota alias. Today's
-    // anonymize task rewrites provider_user_id to 'del_'||id, so if that ran
-    // first the stable subject would be gone forever and quota carryover would
-    // become permanently unimplementable for this user.
+  it('keeps quota ownership and subscription lineage through the grace period', async () => {
     const { em } = buildEm();
     const service = await buildService(em);
-
     await service.requestDeletion(USER_ID, KEY);
-
-    const resolveOrder =
-      quotaIdentity.resolveForUser.mock.invocationCallOrder[0];
-    const enqueueOrder = outbox.enqueue.mock.invocationCallOrder[0];
-    expect(resolveOrder).toBeLessThan(enqueueOrder);
-  });
-
-  it('detaches the subscription lineage immediately, not at final purge', async () => {
-    // A webhook arriving during the purge must not treat a deleting account as
-    // the current application owner.
-    const { em } = buildEm();
-    const service = await buildService(em);
-
-    await service.requestDeletion(USER_ID, KEY);
-
-    expect(lineage.detachOwner).toHaveBeenCalledWith(
-      expect.anything(),
-      USER_ID,
-    );
+    expect(quotaIdentity.scheduleExpiry).not.toHaveBeenCalled();
+    expect(lineage.detachOwner).not.toHaveBeenCalled();
   });
 
   it('deletes device tokens so no push can reach the device after deletion', async () => {
@@ -213,17 +179,11 @@ describe('AccountDeletionService.requestDeletion', () => {
     expect(calls).toContain('deleteDeviceTokens');
   });
 
-  it('enqueues the purge carrying the deletionRequestId ONLY — never the userId', async () => {
-    // Durable infra payloads must not re-introduce the identifier the purge
-    // exists to remove; a failure would copy it into worker_failed_jobs.
+  it('leaves purge dispatch to the due-request scheduler', async () => {
     const { em } = buildEm();
     const service = await buildService(em);
-
     await service.requestDeletion(USER_ID, KEY);
-
-    const [, , payload] = outbox.enqueue.mock.calls[0];
-    expect(payload).toEqual({ deletionRequestId: 'request-uuid-1' });
-    expect(JSON.stringify(payload)).not.toContain(USER_ID);
+    expect(outbox.enqueue).not.toHaveBeenCalled();
   });
 
   it('stores only a hash of the idempotency key, never the raw key', async () => {

@@ -1,6 +1,7 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { UniqueConstraintViolationException } from '@mikro-orm/core';
+import { AccountRecoveryService } from '@/modules/account-deletion/services/account-recovery.service';
 import ms from 'ms';
 
 import { TokenService } from '@common/security/services/token.service';
@@ -85,6 +86,9 @@ export class AuthService {
     @Optional()
     @Inject(QuotaIdentityService)
     private readonly quotaIdentity: QuotaIdentityService | null,
+    @Optional()
+    @Inject(AccountRecoveryService)
+    private readonly recovery: AccountRecoveryService | null,
   ) {}
 
   /**
@@ -133,14 +137,6 @@ export class AuthService {
     }
     const email = this.normalizeEmail(identity.email);
 
-    // Exchanged BEFORE the transaction opens: this is a provider round trip and
-    // must never hold a DB transaction open for its duration.
-    const credential = await this.captureProviderCredential(
-      dto.provider,
-      dto.authorization_code,
-      now,
-    );
-
     const { user, isNewUser } = await this.em.transactional(async (tx) => {
       // 1) This exact (provider, subject) identity already exists → same USER.
       const existingIdentity = await tx.findOne(
@@ -158,6 +154,15 @@ export class AuthService {
         // Owner gone (shouldn't happen — identities are never orphaned) → fall
         // through to create a fresh account below.
         if (owner) {
+          if (owner.deletionState === AccountDeletionState.DELETION_PENDING) {
+            if (!this.recovery) throw new AppException('AUTH-011', 409);
+            await this.recovery.confirmRecovery(
+              tx,
+              owner,
+              dto.reactivate_account === true,
+              now,
+            );
+          }
           let shouldFlush = false;
 
           // Permanent deletion sets BOTH deletionState and deletedAt (the
@@ -253,18 +258,6 @@ export class AuthService {
             // Stamp lastUsedAt on every legitimate re-auth.
             existingIdentity.lastUsedAt = now;
             shouldFlush = true;
-
-            // Refresh the revocation credential on re-auth. This is how the
-            // historical gap closes: identities that predate capture become
-            // revocable the next time their owner signs in. Only overwrite when
-            // we actually captured something — a failed exchange must never
-            // erase a credential we already hold.
-            if (credential.providerRefreshToken) {
-              existingIdentity.providerRefreshToken =
-                credential.providerRefreshToken;
-              existingIdentity.providerRefreshTokenCapturedAt =
-                credential.providerRefreshTokenCapturedAt;
-            }
 
             // Task 3/3c: opportunistically resolve/backfill the quota
             // subject on every active sign-in — covers accounts that predate
@@ -372,7 +365,6 @@ export class AuthService {
             provider: dto.provider,
             providerUserId,
             ...this.snapshotIdentity(identity, now),
-            ...credential,
           },
           { partial: true },
         );
@@ -420,6 +412,28 @@ export class AuthService {
 
     if (user.deletedAt) {
       throw new AppException('AUTH-006', 401);
+    }
+
+    // Exchange only after consent commits: an unconfirmed Apple sign-in must
+    // not consume its one-time code or discard a freshly rotated credential.
+    const credential = await this.captureProviderCredential(
+      dto.provider,
+      dto.authorization_code,
+      now,
+    );
+    if (credential.providerRefreshToken) {
+      await this.em.transactional(async (tx) => {
+        const row = await tx.findOne(UserOAuthIdentity, {
+          userId: user.id,
+          provider: dto.provider,
+          providerUserId,
+        });
+        if (!row) return;
+        row.providerRefreshToken = credential.providerRefreshToken;
+        row.providerRefreshTokenCapturedAt =
+          credential.providerRefreshTokenCapturedAt;
+        await tx.flush();
+      });
     }
 
     const refresh_token = this.tokenService.generateRefreshToken({

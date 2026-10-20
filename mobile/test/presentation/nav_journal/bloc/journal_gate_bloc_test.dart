@@ -873,6 +873,7 @@ final class _UnusedAuthRepository implements IAuthRepository {
     String? timezone,
     String? authorizationCode,
     String? fullName,
+    bool reactivateAccount = false,
   }) => throw UnimplementedError();
 }
 
@@ -1112,6 +1113,7 @@ final class _FakeAuthRepository implements IAuthRepository {
     String? timezone,
     String? authorizationCode,
     String? fullName,
+    bool reactivateAccount = false,
   }) async {
     loginCalls++;
     return user ?? _userFor('reauth-user');

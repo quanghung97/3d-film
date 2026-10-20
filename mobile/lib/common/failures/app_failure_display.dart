@@ -47,6 +47,8 @@ extension AppFailureDisplay on AppFailure {
     AppFailureReason.identityConflict => l10n.apiErrorAuthIdentityConflict,
     AppFailureReason.accountDeletionInProgress =>
       l10n.apiErrorAuthDeletionInProgress,
+    AppFailureReason.accountReactivationRequired =>
+      l10n.reactivateAccountDescription,
     AppFailureReason.quotaIdentityConflict =>
       l10n.apiErrorAuthQuotaIdentityConflict,
     AppFailureReason.providerAlreadyLinked =>

@@ -41,6 +41,10 @@ abstract class SocialLoginRequest with _$SocialLoginRequest {
     /// Omitted from the body entirely when absent: the backend validates with
     /// `forbidNonWhitelisted`, so an explicit null would be rejected.
     @JsonKey(name: 'full_name', includeIfNull: false) String? fullName,
+
+    /// Explicit consent to cancel pending deletion; absent on ordinary sign-in.
+    @JsonKey(name: 'reactivate_account', includeIfNull: false)
+    bool? reactivateAccount,
   }) = _SocialLoginRequest;
 
   factory SocialLoginRequest.fromJson(Map<String, dynamic> json) =>
@@ -65,6 +69,7 @@ abstract class SocialLoginRequest with _$SocialLoginRequest {
     String? installationId,
     String? authorizationCode,
     String? fullName,
+    bool? reactivateAccount,
   }) => SocialLoginRequest(
     provider: provider,
     idToken: idToken,
@@ -73,5 +78,6 @@ abstract class SocialLoginRequest with _$SocialLoginRequest {
     installationId: installationId,
     authorizationCode: authorizationCode,
     fullName: fullName,
+    reactivateAccount: reactivateAccount,
   );
 }

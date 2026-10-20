@@ -8,6 +8,8 @@ import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/scaffold/app_scaffold.dart';
 import 'package:lifelight/common/failures/app_failure_display.dart';
 import 'package:lifelight/common/widgets/loading/app_loading.dart';
+import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
+import 'package:lifelight/presentation/login/widgets/reactivate_account_content.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
@@ -49,13 +51,28 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  void _loginListener(BuildContext context, LoginState state) {
+  Future<void> _loginListener(BuildContext context, LoginState state) async {
     if (state.status == AppBlocStatus.loading) {
       AppLoading.show();
       return;
     }
     AppLoading.dismiss(context);
     if (!context.mounted) return;
+    if (state.requiresReactivation) {
+      final loginBloc = context.read<LoginBloc>();
+      final choice = await AppDialogWrapper.showOrnamentalDialog<bool>(
+        context: context,
+        content: (dialogContext) => ReactivateAccountContent(
+          onChoice: (reactivate) => Navigator.of(dialogContext).pop(reactivate),
+        ),
+      );
+      if (!loginBloc.isClosed) {
+        loginBloc.add(
+          LoginEvent.reactivationChosen(reactivate: choice == true),
+        );
+      }
+      return;
+    }
     if (state.status == AppBlocStatus.success && state.user != null) {
       final authBloc = context.read<AuthBloc>();
       authBloc.add(AuthEvent.loginSucceeded(state.user!));
@@ -83,12 +100,18 @@ class _LoginScreenState extends State<LoginScreen> {
       padding: EdgeInsets.all(AppSpacing.xl),
       backgroundImage: Assets.images.imageWelcomeBackground.provider(),
       body: BlocConsumer<LoginBloc, LoginState>(
-        buildWhen: (previous, current) => previous.status != current.status,
-        listenWhen: (previous, current) => previous.status != current.status,
+        buildWhen: (previous, current) =>
+            previous.status != current.status ||
+            previous.requiresReactivation != current.requiresReactivation,
+        listenWhen: (previous, current) =>
+            previous.status != current.status ||
+            previous.requiresReactivation != current.requiresReactivation,
         listener: _loginListener,
         builder: (context, state) {
           final l10n = AppLocalizations.of(context)!;
-          final isLoading = state.status == AppBlocStatus.loading;
+          final isLoading =
+              state.status == AppBlocStatus.loading ||
+              state.requiresReactivation;
           return SingleChildScrollView(
             child: ConstrainedBox(
               constraints: BoxConstraints(

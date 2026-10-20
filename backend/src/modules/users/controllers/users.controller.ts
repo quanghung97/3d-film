@@ -21,10 +21,8 @@ import {
 
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import { CurrentUserId } from '@common/decorators/current-user.decorator';
-import {
-  AccountDeletionService,
-  type DeletionAcceptedResponse,
-} from '@/modules/account-deletion/services/account-deletion.service';
+import { AccountDeletionService } from '@/modules/account-deletion/services/account-deletion.service';
+import type { DeletionAcceptedResponse } from '@/modules/account-deletion/interfaces';
 import { UsersService } from '../services/users.service';
 import { UpdateInterpretationPreferencesDto } from '../dto';
 import type { CanonicalUserSnapshot } from '../interfaces';
@@ -51,13 +49,14 @@ export class UsersController {
   @Delete('me')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Permanently delete the signed-in account',
+    summary:
+      'Deactivate the signed-in account and schedule deletion in 30 days',
     description:
-      'Irreversible. When this returns the account is already unusable: every ' +
-      'session is revoked, the account cannot be restored by signing in again, ' +
-      'and application data (journal, conversations, birth data, synastry) is ' +
-      'permanently erased in the same transaction before success is returned. ' +
-      'A failed purge rolls back deletion; signing in after success creates a new account.\n\n' +
+      'Every session is revoked immediately. Application data is retained for ' +
+      '30 days, until scheduledDeletionAt. Signing in during that window requires ' +
+      'explicit reactivation consent; confirmation cancels the deletion request. ' +
+      'Without confirmation, the account remains inactive and the deadline is unchanged. ' +
+      'After the deadline the scheduler and worker permanently erase application data.\n\n' +
       'Deleting does NOT cancel an active App Store / Google Play subscription ' +
       '— the store owns that billing relationship and the user must cancel it ' +
       'there. Quota consumption survives within its current window, so ' +

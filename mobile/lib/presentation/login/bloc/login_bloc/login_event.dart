@@ -9,4 +9,8 @@ sealed class LoginEvent with _$LoginEvent {
     required String language,
     String? timezone,
   }) = LoginSocialRequested;
+
+  /// Applies the explicit choice made on the pending-deletion dialog.
+  const factory LoginEvent.reactivationChosen({required bool reactivate}) =
+      LoginReactivationChosen;
 }

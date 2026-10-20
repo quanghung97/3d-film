@@ -172,10 +172,16 @@ class CalendarScreen extends StatelessWidget {
                 },
               );
               if (view.tab == CalendarTab.journal) {
-                return NestedScrollView(
+                return KeyedSubtree(
                   key: CalendarKey.screen,
-                  headerSliverBuilder: (context, _) => [header],
-                  body: content,
+                  child: NestedScrollView(
+                    key: const PageStorageKey(CalendarTab.journal),
+                    headerSliverBuilder: (context, _) => [header],
+                    body: KeyedSubtree(
+                      key: const PageStorageKey('calendar.journalContent'),
+                      child: content,
+                    ),
+                  ),
                 );
               }
               return RefreshWrapper(
@@ -185,13 +191,16 @@ class CalendarScreen extends StatelessWidget {
                     context.read<CalendarMuhurtaCubit>().refresh(),
                   ]);
                 },
-                child: CustomScrollView(
+                child: KeyedSubtree(
                   key: CalendarKey.screen,
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  slivers: [
-                    header,
-                    SliverToBoxAdapter(child: content),
-                  ],
+                  child: CustomScrollView(
+                    key: const PageStorageKey(CalendarTab.personalized),
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      header,
+                      SliverToBoxAdapter(child: content),
+                    ],
+                  ),
                 ),
               );
             },

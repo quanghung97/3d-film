@@ -129,6 +129,7 @@ final class _StubAuthRepository implements IAuthRepository {
     String? timezone,
     String? authorizationCode,
     String? fullName,
+    bool reactivateAccount = false,
   }) async => UserEntity(
     id: 'user-1',
     isNewUser: isNewUser,
@@ -149,5 +150,6 @@ final class _FailingAuthRepository implements IAuthRepository {
     String? timezone,
     String? authorizationCode,
     String? fullName,
+    bool reactivateAccount = false,
   }) async => throw const AppFailure(AppFailureReason.unknown);
 }

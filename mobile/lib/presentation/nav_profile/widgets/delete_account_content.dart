@@ -5,6 +5,7 @@ import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
+import 'package:lifelight/presentation/nav_profile/keys/nav_profile_key.dart';
 
 class DeleteAccountContent extends StatelessWidget {
   const DeleteAccountContent({required this.onDeleteConfirmed, super.key});
@@ -17,44 +18,51 @@ class DeleteAccountContent extends StatelessWidget {
     final defaultColor = context.appColors.text.base.white;
 
     return Container(
+      key: NavProfileKey.deleteAccountDialog,
       padding: EdgeInsets.symmetric(horizontal: 24.w),
-      child: Column(
-        mainAxisAlignment: .center,
-        children: [
-          100.verticalSpace,
-          Text(
-            l10n.deleteAccountConfirmTitle,
-            style: context.textTheme.body.text1.semibold.copyWith(
-              color: defaultColor,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisAlignment: .center,
+          children: [
+            90.verticalSpace,
+            Text(
+              l10n.deleteAccountConfirmTitle,
+              style: context.textTheme.body.text1.semibold.copyWith(
+                color: defaultColor,
+              ),
+              textAlign: .center,
             ),
-            textAlign: .center,
-          ),
-          12.verticalSpace,
-          Text(
-            l10n.deleteAccountConfirmDescription,
-            style: context.textTheme.body.text4.copyWith(color: defaultColor),
-            textAlign: .center,
-          ),
-          12.verticalSpace,
-          _CheckListItem.journalData(l10n),
-          8.verticalSpace,
-          _CheckListItem.askHistory(l10n),
-          8.verticalSpace,
-          _CheckListItem.subscriptions(l10n),
-          24.verticalSpace,
-          AppButton(
-            label: l10n.deleteAccountPermanently,
-            onPressed: onDeleteConfirmed,
-          ),
-          8.verticalSpace,
-          AppButton(
-            label: l10n.commonCancel,
-            variant: AppButtonVariant.link,
-            onPressed: () {
-              Navigator.of(context).pop();
-            },
-          ),
-        ],
+            12.verticalSpace,
+            Text(
+              l10n.deleteAccountConfirmDescription,
+              key: NavProfileKey.deleteAccountDescription,
+              style: context.textTheme.body.text5.copyWith(color: defaultColor),
+              textAlign: .center,
+            ),
+            12.verticalSpace,
+            _CheckListItem.journalData(l10n),
+            8.verticalSpace,
+            _CheckListItem.askHistory(l10n),
+            8.verticalSpace,
+            _CheckListItem.subscriptions(l10n),
+            24.verticalSpace,
+            AppButton(
+              buttonKey: NavProfileKey.deleteAccountConfirm,
+              label: l10n.deleteAccountPermanently,
+              onPressed: onDeleteConfirmed,
+            ),
+            8.verticalSpace,
+            AppButton(
+              buttonKey: NavProfileKey.deleteAccountCancel,
+              label: l10n.commonCancel,
+              variant: AppButtonVariant.link,
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+            24.verticalSpace,
+          ],
+        ),
       ),
     );
   }
@@ -84,10 +92,12 @@ class _CheckListItem extends StatelessWidget {
         children: [
           Assets.icons.iconCheck.svg(height: 10.r, width: 10.r),
           8.horizontalSpace,
-          Text(
-            text,
-            style: context.textTheme.body.text5.copyWith(
-              color: context.appColors.text.base.white,
+          Expanded(
+            child: Text(
+              text,
+              style: context.textTheme.body.text5.copyWith(
+                color: context.appColors.text.base.white,
+              ),
             ),
           ),
         ],

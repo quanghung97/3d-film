@@ -79,6 +79,8 @@ class LocalAuthSessionStore {
         _userKey,
         jsonEncode(UserLocal.fromEntity(user).toJson()),
       );
+      // A fresh session ends any unresolved deletion attempt from an old visit.
+      await _secureStore.delete('app.deleteAccount.idempotencyKey');
     } catch (_) {
       await clear();
       rethrow;

@@ -133,6 +133,22 @@ abstract final class NavProfileKey {
   static const username = ValueKey<String>('profile.username');
   static const userEmail = ValueKey<String>('profile.userEmail');
   static const journalPinTitle = ValueKey<String>('profile.journalPinTitle');
+  static const deleteAccountDialog = ValueKey<String>(
+    'profile.deleteAccountDialog',
+  );
+  static const deleteAccountDescription = ValueKey<String>(
+    'profile.deleteAccountDescription',
+  );
+  static const deleteAccountConfirm = ValueKey<String>(
+    'profile.deleteAccountConfirm',
+  );
+  static const deleteAccountCancel = ValueKey<String>(
+    'profile.deleteAccountCancel',
+  );
+  static const deleteAccountCapture = ValueKey<String>(
+    'profile.deleteAccountCapture',
+  );
+
   static const deleteAccountTitle = ValueKey<String>(
     'profile.deleteAccountTitle',
   );

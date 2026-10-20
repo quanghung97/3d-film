@@ -161,6 +161,23 @@
           "enumItems": [],
           "mappedType": "json"
         },
+        "restore_until": {
+          "name": "restore_until",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
         "state": {
           "name": "state",
           "type": "text",
@@ -175,14 +192,8 @@
           "default": null,
           "comment": null,
           "collation": null,
-          "enumItems": [
-            "pending",
-            "purging",
-            "residue_failed",
-            "purged",
-            "failed"
-          ],
-          "mappedType": "enum"
+          "enumItems": [],
+          "mappedType": "text"
         },
         "user_id": {
           "name": "user_id",
@@ -245,6 +256,17 @@
         },
         {
           "columnNames": [
+            "state",
+            "restore_until"
+          ],
+          "composite": true,
+          "constraint": false,
+          "keyName": "account_deletion_requests_state_restore_until_index",
+          "primary": false,
+          "unique": false
+        },
+        {
+          "columnNames": [
             "user_id"
           ],
           "composite": false,
@@ -252,15 +274,14 @@
           "keyName": "account_deletion_requests_user_id_unique",
           "primary": false,
           "unique": true,
-          "where": "user_id IS NOT NULL"
+          "where": "\"user_id\" is not null"
         }
       ],
       "checks": [
         {
           "name": "account_deletion_requests_state_check",
-          "expression": "\"state\" in ('pending', 'purging', 'residue_failed', 'purged', 'failed')",
-          "definition": "check (\"state\" in ('pending', 'purging', 'residue_failed', 'purged', 'failed'))",
-          "columnName": "state"
+          "expression": "\"state\" in ('pending', 'cancelled', 'purging', 'residue_failed', 'purged', 'failed')",
+          "definition": "check (\"state\" in ('pending', 'cancelled', 'purging', 'residue_failed', 'purged', 'failed'))"
         }
       ],
       "triggers": [],

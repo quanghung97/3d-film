@@ -33,7 +33,8 @@ mixin _$SocialLoginRequest {
 /// without this the backend has no name to store for an Apple account.
 /// Omitted from the body entirely when absent: the backend validates with
 /// `forbidNonWhitelisted`, so an explicit null would be rejected.
-@JsonKey(name: 'full_name', includeIfNull: false) String? get fullName;
+@JsonKey(name: 'full_name', includeIfNull: false) String? get fullName;/// Explicit consent to cancel pending deletion; absent on ordinary sign-in.
+@JsonKey(name: 'reactivate_account', includeIfNull: false) bool? get reactivateAccount;
 /// Create a copy of SocialLoginRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -47,14 +48,14 @@ $SocialLoginRequestCopyWith<SocialLoginRequest> get copyWith => _$SocialLoginReq
 @override
 bool operator ==(Object other) {
   final _this = this as SocialLoginRequest;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SocialLoginRequest&&(identical(other.provider, _this.provider) || other.provider == _this.provider)&&(identical(other.idToken, _this.idToken) || other.idToken == _this.idToken)&&(identical(other.language, _this.language) || other.language == _this.language)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.installationId, _this.installationId) || other.installationId == _this.installationId)&&(identical(other.authorizationCode, _this.authorizationCode) || other.authorizationCode == _this.authorizationCode)&&(identical(other.fullName, _this.fullName) || other.fullName == _this.fullName));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SocialLoginRequest&&(identical(other.provider, _this.provider) || other.provider == _this.provider)&&(identical(other.idToken, _this.idToken) || other.idToken == _this.idToken)&&(identical(other.language, _this.language) || other.language == _this.language)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.installationId, _this.installationId) || other.installationId == _this.installationId)&&(identical(other.authorizationCode, _this.authorizationCode) || other.authorizationCode == _this.authorizationCode)&&(identical(other.fullName, _this.fullName) || other.fullName == _this.fullName)&&(identical(other.reactivateAccount, _this.reactivateAccount) || other.reactivateAccount == _this.reactivateAccount));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SocialLoginRequest;
-  return Object.hash(runtimeType,_this.provider,_this.idToken,_this.language,_this.timezone,_this.installationId,_this.authorizationCode,_this.fullName);
+  return Object.hash(runtimeType,_this.provider,_this.idToken,_this.language,_this.timezone,_this.installationId,_this.authorizationCode,_this.fullName,_this.reactivateAccount);
 }
 
 
@@ -66,7 +67,7 @@ abstract mixin class $SocialLoginRequestCopyWith<$Res>  {
   factory $SocialLoginRequestCopyWith(SocialLoginRequest value, $Res Function(SocialLoginRequest) _then) = _$SocialLoginRequestCopyWithImpl;
 @useResult
 $Res call({
- SocialAuthProvider provider,@JsonKey(name: 'id_token') String idToken, String language, String? timezone,@JsonKey(includeIfNull: false) String? installationId,@JsonKey(name: 'authorization_code', includeIfNull: false) String? authorizationCode,@JsonKey(name: 'full_name', includeIfNull: false) String? fullName
+ SocialAuthProvider provider,@JsonKey(name: 'id_token') String idToken, String language, String? timezone,@JsonKey(includeIfNull: false) String? installationId,@JsonKey(name: 'authorization_code', includeIfNull: false) String? authorizationCode,@JsonKey(name: 'full_name', includeIfNull: false) String? fullName,@JsonKey(name: 'reactivate_account', includeIfNull: false) bool? reactivateAccount
 });
 
 
@@ -83,7 +84,7 @@ class _$SocialLoginRequestCopyWithImpl<$Res>
 
 /// Create a copy of SocialLoginRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? provider = null,Object? idToken = null,Object? language = null,Object? timezone = freezed,Object? installationId = freezed,Object? authorizationCode = freezed,Object? fullName = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? provider = null,Object? idToken = null,Object? language = null,Object? timezone = freezed,Object? installationId = freezed,Object? authorizationCode = freezed,Object? fullName = freezed,Object? reactivateAccount = freezed,}) {
   return _then(SocialLoginRequest(
 provider: null == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
 as SocialAuthProvider,idToken: null == idToken ? _self.idToken : idToken // ignore: cast_nullable_to_non_nullable
@@ -92,7 +93,8 @@ as String,timezone: freezed == timezone ? _self.timezone : timezone // ignore: c
 as String?,installationId: freezed == installationId ? _self.installationId : installationId // ignore: cast_nullable_to_non_nullable
 as String?,authorizationCode: freezed == authorizationCode ? _self.authorizationCode : authorizationCode // ignore: cast_nullable_to_non_nullable
 as String?,fullName: freezed == fullName ? _self.fullName : fullName // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,reactivateAccount: freezed == reactivateAccount ? _self.reactivateAccount : reactivateAccount // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 
@@ -177,10 +179,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SocialAuthProvider provider, @JsonKey(name: 'id_token')  String idToken,  String language,  String? timezone, @JsonKey(includeIfNull: false)  String? installationId, @JsonKey(name: 'authorization_code', includeIfNull: false)  String? authorizationCode, @JsonKey(name: 'full_name', includeIfNull: false)  String? fullName)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SocialAuthProvider provider, @JsonKey(name: 'id_token')  String idToken,  String language,  String? timezone, @JsonKey(includeIfNull: false)  String? installationId, @JsonKey(name: 'authorization_code', includeIfNull: false)  String? authorizationCode, @JsonKey(name: 'full_name', includeIfNull: false)  String? fullName, @JsonKey(name: 'reactivate_account', includeIfNull: false)  bool? reactivateAccount)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SocialLoginRequest() when $default != null:
-return $default(_that.provider,_that.idToken,_that.language,_that.timezone,_that.installationId,_that.authorizationCode,_that.fullName);case _:
+return $default(_that.provider,_that.idToken,_that.language,_that.timezone,_that.installationId,_that.authorizationCode,_that.fullName,_that.reactivateAccount);case _:
   return orElse();
 
 }
@@ -198,10 +200,10 @@ return $default(_that.provider,_that.idToken,_that.language,_that.timezone,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SocialAuthProvider provider, @JsonKey(name: 'id_token')  String idToken,  String language,  String? timezone, @JsonKey(includeIfNull: false)  String? installationId, @JsonKey(name: 'authorization_code', includeIfNull: false)  String? authorizationCode, @JsonKey(name: 'full_name', includeIfNull: false)  String? fullName)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SocialAuthProvider provider, @JsonKey(name: 'id_token')  String idToken,  String language,  String? timezone, @JsonKey(includeIfNull: false)  String? installationId, @JsonKey(name: 'authorization_code', includeIfNull: false)  String? authorizationCode, @JsonKey(name: 'full_name', includeIfNull: false)  String? fullName, @JsonKey(name: 'reactivate_account', includeIfNull: false)  bool? reactivateAccount)  $default,) {final _that = this;
 switch (_that) {
 case _SocialLoginRequest():
-return $default(_that.provider,_that.idToken,_that.language,_that.timezone,_that.installationId,_that.authorizationCode,_that.fullName);case _:
+return $default(_that.provider,_that.idToken,_that.language,_that.timezone,_that.installationId,_that.authorizationCode,_that.fullName,_that.reactivateAccount);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -218,10 +220,10 @@ return $default(_that.provider,_that.idToken,_that.language,_that.timezone,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SocialAuthProvider provider, @JsonKey(name: 'id_token')  String idToken,  String language,  String? timezone, @JsonKey(includeIfNull: false)  String? installationId, @JsonKey(name: 'authorization_code', includeIfNull: false)  String? authorizationCode, @JsonKey(name: 'full_name', includeIfNull: false)  String? fullName)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SocialAuthProvider provider, @JsonKey(name: 'id_token')  String idToken,  String language,  String? timezone, @JsonKey(includeIfNull: false)  String? installationId, @JsonKey(name: 'authorization_code', includeIfNull: false)  String? authorizationCode, @JsonKey(name: 'full_name', includeIfNull: false)  String? fullName, @JsonKey(name: 'reactivate_account', includeIfNull: false)  bool? reactivateAccount)?  $default,) {final _that = this;
 switch (_that) {
 case _SocialLoginRequest() when $default != null:
-return $default(_that.provider,_that.idToken,_that.language,_that.timezone,_that.installationId,_that.authorizationCode,_that.fullName);case _:
+return $default(_that.provider,_that.idToken,_that.language,_that.timezone,_that.installationId,_that.authorizationCode,_that.fullName,_that.reactivateAccount);case _:
   return null;
 
 }
@@ -233,7 +235,7 @@ return $default(_that.provider,_that.idToken,_that.language,_that.timezone,_that
 @JsonSerializable()
 
 class _SocialLoginRequest extends SocialLoginRequest {
-  const _SocialLoginRequest({required this.provider, @JsonKey(name: 'id_token') required this.idToken, required this.language, this.timezone, @JsonKey(includeIfNull: false) this.installationId, @JsonKey(name: 'authorization_code', includeIfNull: false) this.authorizationCode, @JsonKey(name: 'full_name', includeIfNull: false) this.fullName}): super._();
+  const _SocialLoginRequest({required this.provider, @JsonKey(name: 'id_token') required this.idToken, required this.language, this.timezone, @JsonKey(includeIfNull: false) this.installationId, @JsonKey(name: 'authorization_code', includeIfNull: false) this.authorizationCode, @JsonKey(name: 'full_name', includeIfNull: false) this.fullName, @JsonKey(name: 'reactivate_account', includeIfNull: false) this.reactivateAccount}): super._();
   factory _SocialLoginRequest.fromJson(Map<String, dynamic> json) => _$SocialLoginRequestFromJson(json);
 
 /// Identity provider that issued [idToken], serialized as its exact wire
@@ -260,6 +262,8 @@ class _SocialLoginRequest extends SocialLoginRequest {
 /// Omitted from the body entirely when absent: the backend validates with
 /// `forbidNonWhitelisted`, so an explicit null would be rejected.
 @override@JsonKey(name: 'full_name', includeIfNull: false) final  String? fullName;
+/// Explicit consent to cancel pending deletion; absent on ordinary sign-in.
+@override@JsonKey(name: 'reactivate_account', includeIfNull: false) final  bool? reactivateAccount;
 
 /// Create a copy of SocialLoginRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -274,13 +278,13 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SocialLoginRequest&&(identical(other.provider, provider) || other.provider == provider)&&(identical(other.idToken, idToken) || other.idToken == idToken)&&(identical(other.language, language) || other.language == language)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.installationId, installationId) || other.installationId == installationId)&&(identical(other.authorizationCode, authorizationCode) || other.authorizationCode == authorizationCode)&&(identical(other.fullName, fullName) || other.fullName == fullName));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SocialLoginRequest&&(identical(other.provider, provider) || other.provider == provider)&&(identical(other.idToken, idToken) || other.idToken == idToken)&&(identical(other.language, language) || other.language == language)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.installationId, installationId) || other.installationId == installationId)&&(identical(other.authorizationCode, authorizationCode) || other.authorizationCode == authorizationCode)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.reactivateAccount, reactivateAccount) || other.reactivateAccount == reactivateAccount));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,provider,idToken,language,timezone,installationId,authorizationCode,fullName);
+    return Object.hash(runtimeType,provider,idToken,language,timezone,installationId,authorizationCode,fullName,reactivateAccount);
 }
 
 
@@ -292,7 +296,7 @@ abstract mixin class _$SocialLoginRequestCopyWith<$Res> implements $SocialLoginR
   factory _$SocialLoginRequestCopyWith(_SocialLoginRequest value, $Res Function(_SocialLoginRequest) _then) = __$SocialLoginRequestCopyWithImpl;
 @override @useResult
 $Res call({
- SocialAuthProvider provider,@JsonKey(name: 'id_token') String idToken, String language, String? timezone,@JsonKey(includeIfNull: false) String? installationId,@JsonKey(name: 'authorization_code', includeIfNull: false) String? authorizationCode,@JsonKey(name: 'full_name', includeIfNull: false) String? fullName
+ SocialAuthProvider provider,@JsonKey(name: 'id_token') String idToken, String language, String? timezone,@JsonKey(includeIfNull: false) String? installationId,@JsonKey(name: 'authorization_code', includeIfNull: false) String? authorizationCode,@JsonKey(name: 'full_name', includeIfNull: false) String? fullName,@JsonKey(name: 'reactivate_account', includeIfNull: false) bool? reactivateAccount
 });
 
 
@@ -309,7 +313,7 @@ class __$SocialLoginRequestCopyWithImpl<$Res>
 
 /// Create a copy of SocialLoginRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? provider = null,Object? idToken = null,Object? language = null,Object? timezone = freezed,Object? installationId = freezed,Object? authorizationCode = freezed,Object? fullName = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? provider = null,Object? idToken = null,Object? language = null,Object? timezone = freezed,Object? installationId = freezed,Object? authorizationCode = freezed,Object? fullName = freezed,Object? reactivateAccount = freezed,}) {
   return _then(_SocialLoginRequest(
 provider: null == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
 as SocialAuthProvider,idToken: null == idToken ? _self.idToken : idToken // ignore: cast_nullable_to_non_nullable
@@ -318,7 +322,8 @@ as String,timezone: freezed == timezone ? _self.timezone : timezone // ignore: c
 as String?,installationId: freezed == installationId ? _self.installationId : installationId // ignore: cast_nullable_to_non_nullable
 as String?,authorizationCode: freezed == authorizationCode ? _self.authorizationCode : authorizationCode // ignore: cast_nullable_to_non_nullable
 as String?,fullName: freezed == fullName ? _self.fullName : fullName // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,reactivateAccount: freezed == reactivateAccount ? _self.reactivateAccount : reactivateAccount // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 

@@ -5,9 +5,54 @@ import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
 
 void main() {
+  for (final reactivate in [false, true]) {
+    test('pending deletion waits for choice: reactivate=$reactivate', () async {
+      final native = _StubSocialAuthService(
+        const SocialSignInResult(idToken: 'same-verified-provider-token'),
+      );
+      final repository = _RecordingAuthRepository()..needsReactivation = true;
+      final bloc = LoginBloc(native, repository, const NoopAnalyticsService());
+      addTearDown(bloc.close);
+      bloc.add(
+        const LoginEvent.socialRequested(
+          provider: SocialAuthProvider.google,
+          language: 'vi',
+        ),
+      );
+      final pending = await bloc.stream.firstWhere(
+        (state) => state.status != AppBlocStatus.loading,
+      );
+      expect(pending.requiresReactivation, isTrue);
+      expect(pending.user, isNull);
+      expect(repository.reactivationChoices, [false]);
+      expect(
+        pending.toString(),
+        isNot(contains('same-verified-provider-token')),
+      );
+
+      bloc.add(LoginEvent.reactivationChosen(reactivate: reactivate));
+      final result = await bloc.stream.firstWhere(
+        (state) =>
+            !state.requiresReactivation &&
+            state.status != AppBlocStatus.loading,
+      );
+      expect(
+        repository.reactivationChoices,
+        reactivate ? [false, true] : [false],
+      );
+      expect(
+        result.status,
+        reactivate ? AppBlocStatus.success : AppBlocStatus.initial,
+      );
+      expect(native.signInCalls, 1);
+    });
+  }
+
   test('redacts native provider credentials from diagnostics', () {
     const result = SocialSignInResult(
       idToken: 'provider-id-token-secret',
@@ -155,9 +200,11 @@ final class _StubSocialAuthService implements ISocialAuthService {
   final SocialSignInResult result;
 
   SocialAuthProvider? receivedProvider;
+  int signInCalls = 0;
 
   @override
   Future<SocialSignInResult> signIn(SocialAuthProvider provider) async {
+    signInCalls++;
     receivedProvider = provider;
     return result;
   }
@@ -167,6 +214,8 @@ final class _StubSocialAuthService implements ISocialAuthService {
 }
 
 final class _RecordingAuthRepository implements IAuthRepository {
+  bool needsReactivation = false;
+  final reactivationChoices = <bool>[];
   SocialAuthProvider? receivedProvider;
   String? receivedAuthorizationCode;
   String? receivedFullName;
@@ -182,7 +231,12 @@ final class _RecordingAuthRepository implements IAuthRepository {
     String? timezone,
     String? authorizationCode,
     String? fullName,
+    bool reactivateAccount = false,
   }) async {
+    reactivationChoices.add(reactivateAccount);
+    if (needsReactivation && !reactivateAccount) {
+      throw const AppFailure(AppFailureReason.accountReactivationRequired);
+    }
     receivedProvider = provider;
     receivedAuthorizationCode = authorizationCode;
     receivedFullName = fullName;

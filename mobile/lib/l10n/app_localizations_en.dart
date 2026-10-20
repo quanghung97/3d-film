@@ -3230,7 +3230,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountConfirmDescription =>
-      'This action cannot be undone. You will lose permanent access to:';
+      'Your account will be deactivated now and permanently deleted after 30 days. Sign in before then and confirm reactivation to cancel deletion. After 30 days, you will lose:';
 
   @override
   String get deleteAccountJournalData => 'All custom journal logs & notes';
@@ -3242,14 +3242,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAccountSubscriptionData => 'Subscription data';
 
   @override
-  String get deleteAccountPermanently => 'Permanently Delete Account';
+  String get deleteAccountPermanently => 'Delete Account in 30 Days';
+
+  @override
+  String get reactivateAccountTitle => 'Reactivate your account?';
+
+  @override
+  String get reactivateAccountDescription =>
+      'Your account is scheduled for deletion. Continuing will reactivate it, cancel the deletion request, and stop the 30-day countdown. Your journal and readings will remain available.';
+
+  @override
+  String get reactivateAccountConfirm => 'Reactivate and sign in';
+
+  @override
+  String get reactivateAccountCancel => 'Keep deletion scheduled';
 
   @override
   String get commonCancel => 'Cancel';
 
   @override
   String get deleteAccountSuccess =>
-      'Your account has been successfully deleted.';
+      'Your account is deactivated and scheduled for deletion in 30 days.';
 
   @override
   String get logoutSuccess => 'You have been successfully logged out.';

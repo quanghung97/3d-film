@@ -8,6 +8,12 @@ import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 
 void main() {
+  test('AUTH-015 requires reactivation consent, not session teardown', () {
+    final failure = _failureFor(status: 409, code: 'AUTH-015');
+    expect(failure.reason, AppFailureReason.accountReactivationRequired);
+    expect(failure.requiresSignOut, isFalse);
+  });
+
   group('transport', () {
     test('a connection error maps to network', () {
       final failure = ApiException.error(

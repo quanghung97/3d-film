@@ -127,30 +127,27 @@ void main() {
     expect(tapped, isTrue);
   });
 
-  testWidgets(
-    'composes hasJournal with selected and today rather than forking a '
-    'widget per Figma variant — Figma does not draw this combination, but '
-    'the calendar can legitimately select today\'s date once it has an entry',
-    (tester) async {
-      await tester.pumpWidget(
-        _wrap(
-          const AppCalendarDayCell(
-            day: 19,
-            isCurrentMonth: true,
-            isToday: true,
-            isSelected: true,
-            hasJournal: true,
-            journalMarkerKey: ValueKey('star'),
-            todayMarkerKey: ValueKey('today-frame'),
-          ),
+  testWidgets('keeps the journal star when today uses the selected style', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        const AppCalendarDayCell(
+          day: 19,
+          isCurrentMonth: true,
+          isToday: true,
+          isSelected: true,
+          hasJournal: true,
+          journalMarkerKey: ValueKey('star'),
+          todayMarkerKey: ValueKey('today-frame'),
         ),
-      );
+      ),
+    );
 
-      expect(find.text('19'), findsOneWidget);
-      expect(find.byKey(const ValueKey('star')), findsOneWidget);
-      expect(find.byKey(const ValueKey('today-frame')), findsOneWidget);
-    },
-  );
+    expect(find.text('19'), findsOneWidget);
+    expect(find.byKey(const ValueKey('star')), findsOneWidget);
+    expect(find.byKey(const ValueKey('today-frame')), findsNothing);
+  });
 
   group('the selected circle and today frame wrap what the cell shows', () {
     Future<Map<String, Rect>> pumpCell(
@@ -215,6 +212,106 @@ void main() {
           expect(decoration.width, greaterThanOrEqualTo(content.width));
         });
       }
+    }
+  });
+
+  group('today background', () {
+    final date = DateTime(2026, 10, 20);
+    final todayKey = AppCalendarMonthKey.todayMarker(date);
+    final selectedKey = AppCalendarMonthKey.selectedMarker(date);
+    final numberKey = AppCalendarMonthKey.dayNumber(date);
+    final dotKey = AppCalendarMonthKey.statusMarker(date);
+    final starKey = AppCalendarMonthKey.journalMarker(date);
+
+    Future<void> pumpToday(
+      WidgetTester tester, {
+      bool selected = false,
+      bool journal = false,
+      AstrologyTag? status,
+    }) async {
+      tester.view
+        ..physicalSize = const Size(390, 844)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _wrap(
+          Center(
+            child: AppCalendarDayCell(
+              day: date.day,
+              isCurrentMonth: true,
+              isToday: true,
+              isSelected: selected,
+              hasJournal: journal,
+              status: status,
+              dayNumberKey: numberKey,
+              todayMarkerKey: todayKey,
+              journalSelectedItemKey: selectedKey,
+              statusMarkerKey: dotKey,
+              journalMarkerKey: starKey,
+            ),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('uses stroke-color-3 instead of the ornate image', (
+      tester,
+    ) async {
+      await pumpToday(tester);
+      final marker = tester.widget<Positioned>(find.byKey(todayKey));
+      expect(marker.child, isA<DecoratedBox>());
+      final decoration =
+          (marker.child as DecoratedBox).decoration as BoxDecoration;
+      final colors = tester.element(find.byKey(numberKey)).appColors;
+      expect(decoration.color, colors.stroke.strokeColor3);
+      expect(decoration.color, const Color(0x33FFFFFF));
+      expect(decoration.shape, BoxShape.circle);
+    });
+
+    testWidgets('keeps the selected gradient when today is selected', (
+      tester,
+    ) async {
+      await pumpToday(tester, selected: true);
+      expect(find.byKey(todayKey), findsNothing);
+      final selected = tester.widget<Positioned>(find.byKey(selectedKey));
+      expect(
+        ((selected.child as DecoratedBox).decoration as BoxDecoration).gradient,
+        AppGradients.subtleCardBorder,
+      );
+    });
+
+    for (final selected in [false, true]) {
+      testWidgets(
+        '${selected ? 'selected' : 'today'} moves up without a dot or star',
+        (tester) async {
+          final backgroundKey = selected ? selectedKey : todayKey;
+          await pumpToday(
+            tester,
+            selected: selected,
+            status: AstrologyTag.supportive,
+          );
+          final withDot = tester.getRect(find.byKey(backgroundKey));
+          final content = tester
+              .getRect(find.byKey(numberKey))
+              .expandToInclude(tester.getRect(find.byKey(dotKey)));
+          expect(withDot.center.dy, closeTo(content.center.dy, 0.5));
+
+          await pumpToday(tester, selected: selected);
+          final withoutMarker = tester.getRect(find.byKey(backgroundKey));
+          final number = tester.getRect(find.byKey(numberKey));
+          expect(withoutMarker.center.dy, closeTo(number.center.dy, 0.5));
+          expect(withoutMarker.top, lessThan(withDot.top));
+
+          await pumpToday(tester, selected: selected, journal: true);
+          final withStar = tester.getRect(find.byKey(backgroundKey));
+          final journalContent = tester
+              .getRect(find.byKey(numberKey))
+              .expandToInclude(tester.getRect(find.byKey(starKey)));
+          expect(withStar.center.dy, closeTo(journalContent.center.dy, 0.5));
+          expect(withStar.height, greaterThan(withoutMarker.height));
+          expect(tester.takeException(), isNull);
+        },
+      );
     }
   });
 

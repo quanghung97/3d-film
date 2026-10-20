@@ -15,6 +15,7 @@ _SocialLoginRequest _$SocialLoginRequestFromJson(Map<String, dynamic> json) =>
       installationId: json['installationId'] as String?,
       authorizationCode: json['authorization_code'] as String?,
       fullName: json['full_name'] as String?,
+      reactivateAccount: json['reactivate_account'] as bool?,
     );
 
 Map<String, dynamic> _$SocialLoginRequestToJson(_SocialLoginRequest instance) =>
@@ -26,6 +27,7 @@ Map<String, dynamic> _$SocialLoginRequestToJson(_SocialLoginRequest instance) =>
       'installationId': ?instance.installationId,
       'authorization_code': ?instance.authorizationCode,
       'full_name': ?instance.fullName,
+      'reactivate_account': ?instance.reactivateAccount,
     };
 
 const _$SocialAuthProviderEnumMap = {

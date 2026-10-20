@@ -34,6 +34,8 @@ export class AccountDeletionRequest {
    */
   state!: DeletionRequestState;
   requestedAt!: Date;
+  /** Null only for legacy irreversible requests; new requests allow recovery until this instant. */
+  restoreUntil?: Date | null;
   completedAt?: Date | null;
   expiresAt?: Date | null;
   attempts: number = 0;
@@ -49,7 +51,7 @@ export const accountDeletionRequestSchema =
     checks: [
       {
         name: 'account_deletion_requests_state_check',
-        expression: `"state" in ('pending', 'purging', 'residue_failed', 'purged', 'failed')`,
+        expression: `"state" in ('pending', 'cancelled', 'purging', 'residue_failed', 'purged', 'failed')`,
       },
     ],
     uniques: [
@@ -71,6 +73,10 @@ export const accountDeletionRequestSchema =
         properties: ['state'],
       },
       {
+        name: 'account_deletion_requests_state_restore_until_index',
+        properties: ['state', 'restoreUntil'],
+      },
+      {
         name: 'account_deletion_requests_expires_at_index',
         properties: ['expiresAt'],
       },
@@ -84,6 +90,12 @@ export const accountDeletionRequestSchema =
       },
       state: { type: 'text' },
       requestedAt: { type: 'Date', fieldName: 'requested_at' },
+      restoreUntil: {
+        type: 'Date',
+        columnType: 'timestamptz',
+        fieldName: 'restore_until',
+        nullable: true,
+      },
       completedAt: {
         type: 'Date',
         fieldName: 'completed_at',
