@@ -329,9 +329,10 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
           },
         ),
         BlocListener<ConversationDetailBloc, ConversationDetailState>(
-          // Creating the Conversation consumed one entitlement.
+          // Every accepted question reserves quota, including follow-ups/retries.
           listenWhen: (previous, current) =>
-              previous.isDraft && !current.isDraft,
+              current.acceptedSeed != null &&
+              previous.acceptedSeed != current.acceptedSeed,
           listener: (context, state) => context.read<AuthBloc>().add(
             const AuthEvent.entitlementRefreshRequested(),
           ),
@@ -379,6 +380,10 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
               return;
             }
             _listRefreshedForAssistantId = assistantId;
+            // A failed generation refunds its reservation on the server.
+            context.read<AuthBloc>().add(
+              const AuthEvent.entitlementRefreshRequested(),
+            );
             context.read<ConversationListBloc>().add(
               const ConversationListEvent.refreshed(),
             );

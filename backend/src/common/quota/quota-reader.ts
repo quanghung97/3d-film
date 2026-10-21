@@ -24,5 +24,7 @@ export interface QuotaReader {
   remaining(
     user: { userId: string },
     taskType: 'conversation-daily',
+    now?: Date,
+    tz?: string,
   ): Promise<QuotaRemaining>;
 }

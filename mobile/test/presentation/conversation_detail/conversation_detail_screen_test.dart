@@ -18,6 +18,10 @@ import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/gen/assets.gen.dart';
+import 'package:lifelight/common/widgets/keys/app_bar_wrapper_key.dart';
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
@@ -499,6 +503,128 @@ void main() {
     await _settle(tester);
 
     expect(listRepository.requestCount, 1);
+  });
+
+  testWidgets('refreshes the displayed quota after an accepted follow-up and '
+      'a terminal refund', (tester) async {
+    _setViewport(tester);
+    final repository = _Repository(
+      _detail(messages: [_message('assistant-previous')]),
+    )..pendingSend = Completer<SendMessageResult>();
+    final payments = _QuotaPaymentRepository();
+    final auth = TestAuthBloc(
+      paymentState: payments.snapshot,
+      paymentRepository: payments,
+    );
+    final bloc = _bloc(repository);
+    addTearDown(() async {
+      await bloc.close();
+      unawaited(repository.closeStream());
+      await auth.close();
+    });
+    await tester.pumpWidget(_harness(bloc, authBloc: auth));
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle(tester);
+    expect(
+      _text(tester, AppBarWrapperKey.description),
+      '3 of 3 remaining today',
+    );
+    payments.requests = 0;
+    if (_captureEvidence) {
+      await tester.runAsync(
+        () => precacheImage(
+          Assets.images.transitOrbit.backgroundMoon.provider(),
+          tester.element(find.byKey(ConversationDetailKey.screen)),
+        ),
+      );
+      await tester.pump();
+      await tester.runAsync(() => _capture(tester, 'before-follow-up-quota-3'));
+    }
+
+    await tester.enterText(
+      find.byKey(ConversationComposeKey.questionField),
+      'A follow-up question',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(ConversationComposeKey.sendAction));
+    await _settle(tester);
+    expect(repository.sentInputs, hasLength(1));
+    payments.remaining = 2;
+    repository.detail = _detail(
+      messages: [
+        _message('assistant-previous'),
+        _message(
+          'user-follow-up',
+          role: ConversationMessageRole.user,
+          createdAt: 2,
+        ),
+        _message(
+          'assistant-follow-up',
+          createdAt: 3,
+          status: ConversationMessageStatus.queued,
+          isComplete: false,
+          content: '',
+          latestSequence: 1,
+          replyToMessageId: 'user-follow-up',
+        ),
+      ],
+    );
+    repository.pendingSend!.complete(
+      const SendMessageResult(
+        conversationId: 'conversation-1',
+        userMessageId: 'user-follow-up',
+        assistantMessageId: 'assistant-follow-up',
+        generationStatus: ConversationGenerationStatus.queued,
+        latestEventSequence: 1,
+      ),
+    );
+    await _settle(tester);
+
+    expect(payments.requests, 1);
+    expect(
+      _text(tester, AppBarWrapperKey.description),
+      '2 of 3 remaining today',
+    );
+    if (_captureEvidence) {
+      await tester.runAsync(() => _capture(tester, 'after-follow-up-quota-2'));
+    }
+
+    payments.remaining = 3;
+    repository.streamController.add(
+      const ConversationErrorStreamEvent(
+        assistantMessageId: 'assistant-follow-up',
+        sequence: 2,
+        code: 'CONV-001',
+        partial: false,
+        refunded: true,
+      ),
+    );
+    await _settle(tester);
+    expect(payments.requests, 2);
+    expect(
+      _text(tester, AppBarWrapperKey.description),
+      '3 of 3 remaining today',
+    );
+    await tester.pump(const Duration(seconds: 4));
+    repository.streamController.add(
+      const ConversationErrorStreamEvent(
+        assistantMessageId: 'assistant-follow-up',
+        sequence: 2,
+        code: 'CONV-001',
+        partial: false,
+        refunded: true,
+      ),
+    );
+    await _settle(tester);
+    expect(
+      payments.requests,
+      2,
+      reason: 'duplicate terminal frames do not refresh',
+    );
+    await tester.pump(const Duration(seconds: 1));
+    if (_captureEvidence) {
+      await tester.runAsync(() => _capture(tester, 'after-refund-quota-3'));
+    }
   });
 
   testWidgets('offers a retry for an unanswered user message', (tester) async {
@@ -1370,6 +1496,7 @@ ConversationDetailBloc _bloc(
 Widget _harness(
   ConversationDetailBloc bloc, {
   ConversationListBloc? listBloc,
+  AuthBloc? authBloc,
   String? initialMessage,
   bool autoSubmitInitialMessage = false,
   bool isDraft = false,
@@ -1393,9 +1520,12 @@ Widget _harness(
       providers: [
         BlocProvider.value(value: bloc),
         // The composer gates its send action on a resolved entitlement.
-        BlocProvider<AuthBloc>(
-          create: (_) => TestAuthBloc.withQuota(remaining: 1, limit: 1),
-        ),
+        if (authBloc != null)
+          BlocProvider<AuthBloc>.value(value: authBloc)
+        else
+          BlocProvider<AuthBloc>(
+            create: (_) => TestAuthBloc.withQuota(remaining: 1, limit: 1),
+          ),
         // Production provides this from the shell route enclosing both
         // the list and the detail, so the harness always supplies one.
         // A caller-owned bloc is passed by value: `create` would make the
@@ -1419,6 +1549,36 @@ Widget _harness(
     ),
   ),
 );
+
+final class _QuotaPaymentRepository implements IPaymentRepository {
+  int remaining = 3;
+  int requests = 0;
+
+  PaymentStateSnapshotEntity get snapshot => PaymentStateSnapshotEntity(
+    entitlement: const PaymentEntitlementEntity(plan: PaymentPlan.free),
+    conversationQuota: ConversationQuotaEntity(remaining: remaining, limit: 3),
+  );
+
+  @override
+  Future<PaymentStateSnapshotEntity> getEntitlement() async {
+    requests++;
+    return snapshot;
+  }
+
+  @override
+  Future<PaymentStateSnapshotEntity> restore({
+    required StorePaymentProvider provider,
+    required StoreProductId productRef,
+    required String receiptData,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<PaymentStateSnapshotEntity> verify({
+    required StorePaymentProvider provider,
+    required StoreProductId productRef,
+    required String receiptData,
+  }) => throw UnimplementedError();
+}
 
 final class _ListRepository
     with ConversationRepositoryTestStubs
@@ -1499,7 +1659,7 @@ ConversationMessage _message(
 final class _Repository implements IConversationRepository {
   _Repository(this.detail);
 
-  final ConversationDetail detail;
+  ConversationDetail detail;
   final streamController = StreamController<ConversationStreamEvent>(
     onCancel: () {},
   );

@@ -14,6 +14,9 @@ import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/analytics/event_tracking_manager.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/common/widgets/keys/app_bar_wrapper_key.dart';
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
@@ -79,8 +82,9 @@ void main() {
     tester,
   ) async {
     final repository = _RealtimeConversationRepository();
+    final payments = _QuotaPaymentRepository(repository);
     final cache = _ConversationCache();
-    final router = _buildRouter(repository, cache);
+    final router = _buildRouter(repository, cache, paymentRepository: payments);
     addTearDown(() async {
       router.dispose();
       await repository.dispose();
@@ -281,6 +285,10 @@ void main() {
     expect(repository.sentInputs, hasLength(1));
     await _pumpUntil(tester, () => repository.streamAfter.length == 2);
     expect(repository.streamAfter, [1, 1]);
+    expect(
+      tester.widget<Text>(find.byKey(AppBarWrapperKey.description)).data,
+      '3 of 5 remaining today',
+    );
     expect(
       sharedList.state.conversations.single.latestMessagePreview,
       'Can you explain that further?',
@@ -595,6 +603,7 @@ GoRouter _buildRouter(
   _RealtimeConversationRepository repository,
   _ConversationCache cache, {
   String initialLocation = Routes.conversationList,
+  IPaymentRepository? paymentRepository,
 }) => GoRouter(
   initialLocation: initialLocation,
   routes: [
@@ -663,7 +672,20 @@ GoRouter _buildRouter(
               providers: [
                 // The composer gates its send action on a resolved entitlement.
                 BlocProvider<AuthBloc>(
-                  create: (_) => TestAuthBloc.withQuota(remaining: 5, limit: 5),
+                  create: (_) => paymentRepository == null
+                      ? TestAuthBloc.withQuota(remaining: 5, limit: 5)
+                      : TestAuthBloc(
+                          paymentState: const PaymentStateSnapshotEntity(
+                            entitlement: PaymentEntitlementEntity(
+                              plan: PaymentPlan.free,
+                            ),
+                            conversationQuota: ConversationQuotaEntity(
+                              remaining: 5,
+                              limit: 5,
+                            ),
+                          ),
+                          paymentRepository: paymentRepository,
+                        ),
                 ),
                 BlocProvider(
                   create: (_) => ConversationDetailBloc(
@@ -740,6 +762,39 @@ Future<void> _pumpUntil(
     await tester.pump(frame);
     elapsed += frame;
   }
+}
+
+final class _QuotaPaymentRepository implements IPaymentRepository {
+  _QuotaPaymentRepository(this.repository);
+
+  final _RealtimeConversationRepository repository;
+
+  @override
+  Future<PaymentStateSnapshotEntity> getEntitlement() async =>
+      PaymentStateSnapshotEntity(
+        entitlement: const PaymentEntitlementEntity(plan: PaymentPlan.free),
+        conversationQuota: ConversationQuotaEntity(
+          remaining:
+              5 -
+              repository.createdInputs.length -
+              repository.sentInputs.length,
+          limit: 5,
+        ),
+      );
+
+  @override
+  Future<PaymentStateSnapshotEntity> restore({
+    required StorePaymentProvider provider,
+    required StoreProductId productRef,
+    required String receiptData,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<PaymentStateSnapshotEntity> verify({
+    required StorePaymentProvider provider,
+    required StoreProductId productRef,
+    required String receiptData,
+  }) => throw UnimplementedError();
 }
 
 final class _RealtimeConversationRepository

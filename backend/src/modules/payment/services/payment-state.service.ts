@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 
 import { QUOTA_READER, type QuotaReader } from '@common/quota/quota-reader';
+import { User } from '@/modules/users/entities/user.entity';
 import { Subscription } from '../entities/subscription.entity';
 import type {
   PaymentStateSnapshotDto,
@@ -45,11 +46,18 @@ export class PaymentStateService {
       null,
     );
 
-    // Read after the entitlement rows above: the quota limit depends on the
-    // caller's tier, which the entitlement reader resolves from that same state.
+    const user = await this.em.findOne(
+      User,
+      { id: userId },
+      { fields: ['timezone'] },
+    );
+    // Match the timezone used when chat reserves its daily slot. Reading UTC
+    // would show another day's counter around the user's local midnight.
     const conversationQuota = await this.quota.remaining(
       { userId },
       'conversation-daily',
+      new Date(),
+      user?.timezone ?? 'UTC',
     );
 
     return {
