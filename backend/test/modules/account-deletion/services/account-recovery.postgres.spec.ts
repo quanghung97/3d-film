@@ -195,7 +195,9 @@ describeDatabase('Account recovery PostgreSQL', () => {
         { id: userId },
         { filters: { softDelete: false } },
       );
-      await new AccountRecoveryService().confirmRecovery(tx, user, true, now);
+      await new AccountRecoveryService({
+        accountDeletion: { gracePeriodInSeconds: 2592000 },
+      }).confirmRecovery(tx, user, true, now);
     });
     const [user] = await sql(
       'select deletion_state, deleted_at, deletion_requested_at from users where id = ?',

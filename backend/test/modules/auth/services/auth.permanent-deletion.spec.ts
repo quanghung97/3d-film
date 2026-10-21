@@ -89,7 +89,13 @@ describe('AuthService.social — permanent vs legacy deletion', () => {
         { provide: SessionService, useValue: sessions },
         { provide: ProviderCredentialService, useValue: credentials },
         { provide: EntityManager, useValue: em },
-        { provide: 'APP_CONFIG', useValue: { jwt: { expiresIn: 3600 } } },
+        {
+          provide: 'APP_CONFIG',
+          useValue: {
+            jwt: { expiresIn: 3600 },
+            accountDeletion: { gracePeriodInSeconds: 2592000 },
+          },
+        },
         { provide: UsersService, useValue: users },
         ...mockPinoLoggers('AuthService'),
       ],

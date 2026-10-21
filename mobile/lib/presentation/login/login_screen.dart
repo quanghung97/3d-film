@@ -143,7 +143,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             : () =>
                                   _dispatch(context, SocialAuthProvider.apple),
                       ),
-                      16.verticalSpace,
+                      10.verticalSpace,
                     ],
                     SocialLoginButton(
                       label: l10n.loginContinueWithGoogle,
@@ -152,7 +152,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ? null
                           : () => _dispatch(context, SocialAuthProvider.google),
                     ),
-                    16.verticalSpace,
+                    10.verticalSpace,
                     SocialLoginButton(
                       label: l10n.loginContinueWithFacebook,
                       icon: Assets.icons.iconAppFacebook,

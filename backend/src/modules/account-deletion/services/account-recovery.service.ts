@@ -1,8 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { LockMode } from '@mikro-orm/core';
 import type { EntityManager } from '@mikro-orm/postgresql';
 
 import { AppException } from '@common/exceptions';
+import type { AppConfig } from '@/config/app.config';
 import { User } from '@/modules/users/entities/user.entity';
 import { AccountDeletionRequest } from '../entities/account-deletion-request.entity';
 import { AccountDeletionState, DeletionRequestState } from '../enums';
@@ -11,6 +12,8 @@ import { ACCOUNT_DELETION_GRACE_PERIOD_MS } from '../constants';
 /** A verified provider identifies the account; request -> user locks match purge. */
 @Injectable()
 export class AccountRecoveryService {
+  constructor(@Inject('APP_CONFIG') private readonly config: AppConfig) {}
+
   async confirmRecovery(
     tx: EntityManager,
     user: User,
@@ -37,7 +40,12 @@ export class AccountRecoveryService {
     ) {
       throw new AppException('AUTH-011', 409);
     }
-    if (!confirmed) throw new AppException('AUTH-015', 409);
+    if (!confirmed) {
+      throw new AppException('AUTH-015', 409, {
+        ACCOUNT_DELETION_GRACE_PERIOD_IN_SECONDS:
+          this.config.accountDeletion.gracePeriodInSeconds,
+      });
+    }
 
     request.state = DeletionRequestState.CANCELLED;
     request.userId = null;
