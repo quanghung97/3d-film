@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
@@ -95,59 +94,14 @@ class _OnboardingCarouselState extends State<OnboardingCarousel> {
     final l10n = AppLocalizations.of(context)!;
     final slides = _slides(l10n);
 
-    return PageView.builder(
-      key: OnboardingKey.carousel,
-      controller: _pageController,
-      itemCount: slides.length,
-      onPageChanged: _onPageChanged,
-      itemBuilder: (context, index) {
-        final slide = slides[index];
-        //* Onboarding Carousel Section: Introduce each feature before Profile.
-        return _OnboardingCarouselPage(
-          slide: slide,
-          index: index,
-          slideCount: slides.length,
-          currentPageListenable: _currentPage,
-          skipLabel: l10n.onboardingSkip,
-          continueLabel: index == slides.length - 1
-              ? l10n.onboardingGetStarted
-              : l10n.onboardingContinue,
-          onSkip: widget.onComplete,
-          onContinue: () => _onContinue(slides.length),
-        );
-      },
-    );
-  }
-}
-
-final class _OnboardingCarouselPage extends StatelessWidget {
-  const _OnboardingCarouselPage({
-    required this.slide,
-    required this.index,
-    required this.slideCount,
-    required this.currentPageListenable,
-    required this.skipLabel,
-    required this.continueLabel,
-    required this.onSkip,
-    required this.onContinue,
-  });
-
-  final _CarouselSlideData slide;
-  final int index;
-  final int slideCount;
-  final ValueListenable<int> currentPageListenable;
-  final String skipLabel;
-  final String continueLabel;
-  final VoidCallback onSkip;
-  final VoidCallback onContinue;
-
-  @override
-  Widget build(BuildContext context) {
     return Stack(
       fit: StackFit.expand,
       children: [
         Positioned.fill(
-          child: Assets.images.imageWelcomeBackground.image(fit: BoxFit.cover),
+          child: Assets.images.imageWelcomeBackground.image(
+            key: OnboardingKey.carouselBackground,
+            fit: BoxFit.cover,
+          ),
         ),
         Column(
           children: [
@@ -160,7 +114,7 @@ final class _OnboardingCarouselPage extends StatelessWidget {
                   alignment: Alignment.topRight,
                   child: TextButton(
                     key: OnboardingKey.carouselSkipButton,
-                    onPressed: onSkip,
+                    onPressed: widget.onComplete,
                     style: TextButton.styleFrom(
                       foregroundColor: AppColors.colorA39E93,
                       minimumSize: Size.zero,
@@ -168,7 +122,7 @@ final class _OnboardingCarouselPage extends StatelessWidget {
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     child: Text(
-                      skipLabel,
+                      l10n.onboardingSkip,
                       style: AppTypography.of(context).body.compact.copyWith(
                         color: AppColors.colorA39E93,
                         fontWeight: FontWeight.w500,
@@ -182,41 +136,64 @@ final class _OnboardingCarouselPage extends StatelessWidget {
             ),
             Expanded(
               child: Padding(
-                padding: EdgeInsets.fromLTRB(24.w, 12.h, 24.w, 48.h),
+                padding: EdgeInsets.only(top: 12.h, bottom: 48.h),
                 child: Column(
                   children: [
                     Expanded(
-                      child: _OnboardingCarouselSlide(
-                        artwork: slide.artwork,
-                        artworkSize: _OnboardingCarouselState._artworkSize,
-                        title: slide.title,
-                        description: slide.description,
-                        titleKey: OnboardingKey.carouselTitle(index),
-                        descriptionKey: OnboardingKey.carouselDescription(
-                          index,
-                        ),
-                        artworkKey: OnboardingKey.carouselArtwork(index),
+                      child: PageView.builder(
+                        key: OnboardingKey.carousel,
+                        controller: _pageController,
+                        itemCount: slides.length,
+                        onPageChanged: _onPageChanged,
+                        itemBuilder: (context, index) {
+                          final slide = slides[index];
+                          return Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 24.w),
+                            child: _OnboardingCarouselSlide(
+                              artwork: slide.artwork,
+                              artworkSize: _artworkSize,
+                              title: slide.title,
+                              description: slide.description,
+                              titleKey: OnboardingKey.carouselTitle(index),
+                              descriptionKey: OnboardingKey.carouselDescription(
+                                index,
+                              ),
+                              artworkKey: OnboardingKey.carouselArtwork(index),
+                            ),
+                          );
+                        },
                       ),
                     ),
                     SizedBox(height: AppSpacing.xl),
                     Column(
                       children: [
                         ValueListenableBuilder<int>(
-                          valueListenable: currentPageListenable,
+                          valueListenable: _currentPage,
                           builder: (context, currentPage, child) =>
                               OnboardingPageIndicator(
-                                pageCount: slideCount,
+                                key: OnboardingKey.carouselIndicator,
+                                pageCount: slides.length,
                                 currentPage: currentPage,
                               ),
                         ),
                         SizedBox(height: AppSpacing.xl),
-                        SizedBox(
-                          width: double.infinity,
-                          child: AppButton(
-                            label: continueLabel,
-                            buttonKey: OnboardingKey.carouselContinueButton,
-                            size: AppButtonSize.l,
-                            onPressed: onContinue,
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 24.w),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: ValueListenableBuilder<int>(
+                              valueListenable: _currentPage,
+                              builder: (context, currentPage, child) =>
+                                  AppButton(
+                                    label: currentPage == slides.length - 1
+                                        ? l10n.onboardingGetStarted
+                                        : l10n.onboardingContinue,
+                                    buttonKey:
+                                        OnboardingKey.carouselContinueButton,
+                                    size: AppButtonSize.l,
+                                    onPressed: () => _onContinue(slides.length),
+                                  ),
+                            ),
                           ),
                         ),
                       ],

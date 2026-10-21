@@ -109,6 +109,37 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
     expect(find.byKey(OnboardingKey.nameField), findsNothing);
   });
 
+  for (final permission in [
+    LocationPermissionState.whileInUse,
+    LocationPermissionState.always,
+  ]) {
+    for (final skip in [true, false]) {
+      testWidgets(
+        'already granted $permission bypasses location gate on skip=$skip',
+        (tester) async {
+          final location = FakeLocationManager()
+            ..checkedPermission = permission;
+          await tester.pumpWidget(_harness(locationManager: location));
+          await tester.pumpAndSettle();
+          if (skip) {
+            await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
+          } else {
+            for (var index = 0; index < 6; index++) {
+              await tester.tap(
+                find.byKey(OnboardingKey.carouselContinueButton),
+              );
+              await tester.pumpAndSettle();
+            }
+          }
+          await tester.pumpAndSettle();
+          expect(find.byKey(OnboardingKey.locationPermission), findsNothing);
+          expect(find.byKey(OnboardingKey.nameField), findsOneWidget);
+          expect(location.ensurePermissionCalls, 0);
+        },
+      );
+    }
+  }
+
   testWidgets('shows location permission after the final carousel slide', (
     tester,
   ) async {

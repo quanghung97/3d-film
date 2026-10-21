@@ -13,6 +13,26 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final now = DateTime.utc(2026, 9, 16, 1, 2, 3);
 
+  for (final permission in LocationPermissionState.values) {
+    test(
+      'checks $permission without requesting permission or a position',
+      () async {
+        final adapter = _FakeLocationAdapter(permission: permission);
+        final manager = LocationManager.forTesting(
+          adapter,
+          _MemorySecureStore(),
+          () => now,
+        );
+        addTearDown(manager.dispose);
+
+        expect(await manager.checkLocationPermission(), permission);
+        expect(adapter.requestPermissionCalls, 0);
+        expect(adapter.currentPositionCalls, 0);
+        expect(adapter.lastKnownPositionCalls, 0);
+      },
+    );
+  }
+
   test('uses a fresh current position and persists it', () async {
     final current = _coordinate(now, latitude: 10, longitude: 20);
     final adapter = _FakeLocationAdapter(currentPosition: current);

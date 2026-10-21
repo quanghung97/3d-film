@@ -33,6 +33,9 @@ final class FakeLocationManager implements ILocationManager {
   /// State returned by [ensureLocationPermission].
   LocationPermissionState permission;
 
+  /// Existing OS permission, separate from the result of requesting it.
+  LocationPermissionState checkedPermission = LocationPermissionState.denied;
+
   /// Failure raised instead of answering, mimicking a GPS/permission error.
   Object? error;
 
@@ -60,6 +63,10 @@ final class FakeLocationManager implements ILocationManager {
     if (error case final failure?) throw failure;
     return coordinate;
   }
+
+  @override
+  Future<LocationPermissionState> checkLocationPermission() async =>
+      checkedPermission;
 
   @override
   Future<LocationPermissionState> ensureLocationPermission() async {
@@ -93,6 +100,10 @@ final class DelayedLocationManager implements ILocationManager {
     await Future<void>.delayed(delay);
     return testCoordinate();
   }
+
+  @override
+  Future<LocationPermissionState> checkLocationPermission() async =>
+      LocationPermissionState.whileInUse;
 
   @override
   Future<LocationPermissionState> ensureLocationPermission() async =>

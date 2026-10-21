@@ -4,6 +4,12 @@ import 'package:flutter/foundation.dart';
 abstract final class OnboardingKey {
   static const screen = ValueKey<String>('onboarding.screen');
   static const carousel = ValueKey<String>('onboarding.carousel');
+  static const carouselBackground = ValueKey<String>(
+    'onboarding.carouselBackground',
+  );
+  static const carouselIndicator = ValueKey<String>(
+    'onboarding.carouselIndicator',
+  );
   static const captureBoundary = ValueKey<String>('onboarding.captureBoundary');
   static const locationPermission = ValueKey<String>(
     'onboarding.locationPermission',

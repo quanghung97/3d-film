@@ -84,7 +84,69 @@ void main() {
             'assets/images/image_onboarding_letters.webp',
             'assets/images/image_onboarding_letters.webp',
           ];
+          final carouselRect = tester.getRect(
+            find.byKey(OnboardingKey.carousel),
+          );
+          expect(carouselRect.left, 0);
+          expect(carouselRect.width, scenario.size.width);
+          final fixedControls = [
+            OnboardingKey.carouselSkipButton,
+            OnboardingKey.carouselContinueButton,
+          ];
+          final fixedElements = {
+            for (final key in fixedControls)
+              key: tester.element(find.byKey(key)),
+          };
+          final fixedRects = {
+            for (final key in fixedControls)
+              key: tester.getRect(find.byKey(key)),
+          };
+          final gesture = await tester.startGesture(
+            tester.getCenter(find.byKey(OnboardingKey.carousel)),
+          );
+          await gesture.moveBy(const Offset(-120, 0));
+          await tester.pump();
+          for (final key in fixedControls) {
+            expect(find.byKey(key), findsOneWidget);
+            expect(tester.getRect(find.byKey(key)), fixedRects[key]);
+            expect(tester.element(find.byKey(key)), same(fixedElements[key]));
+          }
+          await gesture.moveBy(const Offset(120, 0));
+          await gesture.up();
+          await tester.pumpAndSettle();
+          final background = tester.element(
+            find.byKey(OnboardingKey.carouselBackground),
+          );
+          final backgroundRect = tester.getRect(
+            find.byKey(OnboardingKey.carouselBackground),
+          );
+          final indicator = tester.element(
+            find.byKey(OnboardingKey.carouselIndicator),
+          );
+          final indicatorRect = tester.getRect(
+            find.byKey(OnboardingKey.carouselIndicator),
+          );
           for (var index = 0; index < titles.length; index++) {
+            for (final key in fixedControls) {
+              expect(tester.element(find.byKey(key)), same(fixedElements[key]));
+              expect(tester.getRect(find.byKey(key)), fixedRects[key]);
+            }
+            expect(
+              tester.element(find.byKey(OnboardingKey.carouselBackground)),
+              same(background),
+            );
+            expect(
+              tester.getRect(find.byKey(OnboardingKey.carouselBackground)),
+              backgroundRect,
+            );
+            expect(
+              tester.element(find.byKey(OnboardingKey.carouselIndicator)),
+              same(indicator),
+            );
+            expect(
+              tester.getRect(find.byKey(OnboardingKey.carouselIndicator)),
+              indicatorRect,
+            );
             expect(completed, 0);
             expect(
               tester

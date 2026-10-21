@@ -287,6 +287,10 @@ final class _FixtureLocation implements ILocationManager {
   );
 
   @override
+  Future<LocationPermissionState> checkLocationPermission() async =>
+      LocationPermissionState.whileInUse;
+
+  @override
   Future<LocationPermissionState> ensureLocationPermission() =>
       throw UnimplementedError();
 

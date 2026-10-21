@@ -362,6 +362,30 @@ void main() {
       // A login without a submitted Profile starts at the intro carousel.
       expect(find.byKey(OnboardingKey.carousel), findsOneWidget);
       expect(find.byKey(OnboardingKey.nameField), findsNothing);
+      final skipRect = tester.getRect(
+        find.byKey(OnboardingKey.carouselSkipButton),
+      );
+      final continueRect = tester.getRect(
+        find.byKey(OnboardingKey.carouselContinueButton),
+      );
+      final swipe = await tester.startGesture(
+        tester.getCenter(find.byKey(OnboardingKey.carousel)),
+      );
+      await swipe.moveBy(const Offset(-120, 0));
+      await tester.pump();
+      expect(find.byKey(OnboardingKey.carouselSkipButton), findsOneWidget);
+      expect(find.byKey(OnboardingKey.carouselContinueButton), findsOneWidget);
+      expect(
+        tester.getRect(find.byKey(OnboardingKey.carouselSkipButton)),
+        skipRect,
+      );
+      expect(
+        tester.getRect(find.byKey(OnboardingKey.carouselContinueButton)),
+        continueRect,
+      );
+      await swipe.moveBy(const Offset(120, 0));
+      await swipe.up();
+      await tester.pumpAndSettle();
       const carouselTitles = [
         'Meet The Priest',
         'Discover Your Destiny',

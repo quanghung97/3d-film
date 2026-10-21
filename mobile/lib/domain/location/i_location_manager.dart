@@ -9,6 +9,9 @@ abstract interface class ILocationManager {
   /// Returns a recent coordinate or obtains one bounded fresh reading.
   Future<LocationCoordinate?> getLocationForMessage({String? ownerUserId});
 
+  /// Reads current foreground permission without prompting or starting tracking.
+  Future<LocationPermissionState> checkLocationPermission();
+
   /// Resolves foreground permission, prompting when the OS still allows it.
   ///
   /// Returns the resulting state so callers can tell an ordinary refusal from

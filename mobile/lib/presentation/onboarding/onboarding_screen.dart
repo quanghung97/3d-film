@@ -23,6 +23,7 @@ import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/domain/location/i_location_manager.dart';
+import 'package:lifelight/domain/location/entities/location_permission_state.dart';
 import 'package:lifelight/presentation/onboarding/address/onboarding_address.dart';
 import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time.dart';
 import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time_picker.dart';
@@ -59,6 +60,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   late final bool _shouldLogout;
   int? _programmaticPageTarget;
   bool _showLocationPermission = false;
+  bool _checkingLocationPermission = false;
 
   @override
   void initState() {
@@ -124,8 +126,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _onboardingBloc.add(const OnboardingEvent.continueRequested());
   }
 
-  void _onCarouselComplete() {
-    _showLocationPermission = true;
+  Future<void> _onCarouselComplete() async {
+    if (_checkingLocationPermission) return;
+    _checkingLocationPermission = true;
+    final permission = await widget.locationManager.checkLocationPermission();
+    if (!mounted) return;
+    _showLocationPermission = !permission.isGranted;
     _showCarousel.value = false;
   }
 

@@ -108,6 +108,16 @@ final class LocationManager
   }
 
   @override
+  Future<LocationPermissionState> checkLocationPermission() async {
+    if (_isDisposed) return LocationPermissionState.unableToDetermine;
+    try {
+      return await _adapter.checkPermission();
+    } catch (_) {
+      return LocationPermissionState.unableToDetermine;
+    }
+  }
+
+  @override
   Future<LocationPermissionState> ensureLocationPermission() async {
     if (_isDisposed) return LocationPermissionState.unableToDetermine;
     final permission = await _ensurePermission();

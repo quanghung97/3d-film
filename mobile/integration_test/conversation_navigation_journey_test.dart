@@ -248,6 +248,10 @@ final class _LocationManager implements ILocationManager {
   }) async => null;
 
   @override
+  Future<LocationPermissionState> checkLocationPermission() async =>
+      LocationPermissionState.whileInUse;
+
+  @override
   Future<LocationPermissionState> ensureLocationPermission() async =>
       LocationPermissionState.whileInUse;
 
