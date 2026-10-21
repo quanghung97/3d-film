@@ -13,6 +13,7 @@ import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:lifelight/core/design_system/tokens/generated/app_token_font_families.g.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/common/widgets/keys/app_ornamental_dialog_key.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
@@ -42,6 +43,57 @@ void main() {
       view.resetDevicePixelRatio();
     });
   });
+
+  testWidgets(
+    'delete account dialog keeps description below its header separator',
+    (tester) async {
+      await tester.pumpWidget(
+        ScreenUtilPlusInit(
+          designSize: const Size(390, 844),
+          builder: (_, _) => MaterialApp(
+            navigatorKey: rootNavigatorKey,
+            theme: AppTheme.western,
+            locale: const Locale('vi'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const Scaffold(
+              body: _ProfileHarness(
+                user: UserEntity(
+                  id: 'test-user',
+                  isNewUser: false,
+                  hasCompletedOnboarding: true,
+                  language: 'vi',
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final deleteAccount = find.byKey(NavProfileKey.deleteAccountTitle);
+      await tester.ensureVisible(deleteAccount);
+      await tester.tap(deleteAccount);
+      await tester.pumpAndSettle();
+      final card = tester.getRect(find.byKey(AppOrnamentalDialogKey.surface));
+      final dividerY = card.top + 252 * card.width / 712;
+      expect(
+        tester
+            .getTopLeft(find.byKey(NavProfileKey.deleteAccountDescription))
+            .dy,
+        greaterThanOrEqualTo(dividerY + 16),
+      );
+      final descriptionStyle = tester
+          .widget<Text>(find.byKey(NavProfileKey.deleteAccountDescription))
+          .style!;
+      expect(descriptionStyle.height, greaterThanOrEqualTo(1.25));
+      await tester.ensureVisible(find.byKey(NavProfileKey.deleteAccountCancel));
+      await tester.tap(find.byKey(NavProfileKey.deleteAccountCancel));
+      await tester.pumpAndSettle();
+      expect(find.byKey(NavProfileKey.deleteAccountDialog), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
   testWidgets('Create PIN opens setup instead of the change-PIN route', (
     tester,

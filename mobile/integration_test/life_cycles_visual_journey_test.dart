@@ -30,6 +30,7 @@ import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
 import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight_markdown/lifelight_markdown.dart';
+import 'package:lifelight/common/widgets/app_segmented_tabs.dart';
 
 import '../test/visual/life_cycles_capture_app.dart';
 import '../test/support/chart_life_period_fixtures.dart';
@@ -66,6 +67,27 @@ class _CachedCyclesApi implements LifeMapChartApi {
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('cycles open on the first minor tab without a duplicate title', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const LifeCyclesCaptureApp());
+    await tester.pumpAndSettle();
+    final tabs = tester.widget<AppSegmentedTabs>(
+      find.byKey(ChartKey.cyclesTabs),
+    );
+    expect(tabs.selectedIndex, 0);
+    expect(tabs.items.first.itemKey, ChartKey.cycleTab('praty'));
+    expect(tabs.items.last.itemKey, ChartKey.cycleTab('maha'));
+    expect(find.byKey(ChartKey.cyclesTitle), findsNothing);
+    expect(
+      tester.widget<Text>(find.byKey(ChartKey.cycleMeaningText)).data,
+      'Chọn một bước nhỏ để bắt đầu hôm nay.',
+    );
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
 
   testWidgets('Isar cycles reopen before equal server refresh at every tier', (
     tester,
@@ -153,6 +175,8 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(const LifeCyclesCaptureApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ChartKey.cycleTab('maha')));
     await tester.pumpAndSettle();
     final context = tester.element(find.byKey(ChartKey.cyclesSection));
     await tester.runAsync(
@@ -311,10 +335,9 @@ void main() {
           ..pendingMinorLoad = gate.future
           ..minorFailure = const AppFailure(AppFailureReason.network);
     await tester.pumpWidget(LifeCyclesCaptureApp(repository: repository));
-    await tester.pumpAndSettle();
-    expect(repository.minorRequests, isEmpty);
-    await tester.tap(find.byKey(ChartKey.cycleTab('praty')));
     await tester.pump();
+    await tester.pump();
+    expect(repository.minorRequests, hasLength(1));
     expect(find.byKey(ChartKey.cyclesLoading), findsOneWidget);
     gate.complete();
     await tester.pumpAndSettle();
@@ -350,6 +373,8 @@ void main() {
       ),
     );
     await tester.pumpWidget(LifeCyclesCaptureApp(repository: repository));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ChartKey.cycleTab('maha')));
     await tester.pumpAndSettle();
     expect(find.byKey(ChartKey.cycleSummary), findsOneWidget);
     expect(find.byKey(ChartKey.cycleMeaning), findsNothing);

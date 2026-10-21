@@ -136,6 +136,15 @@ abstract final class NavProfileKey {
   static const deleteAccountDialog = ValueKey<String>(
     'profile.deleteAccountDialog',
   );
+  static const deleteAccountDialogTitle = ValueKey<String>(
+    'profile.deleteAccountDialogTitle',
+  );
+  static const deleteAccountTitleViewport = ValueKey<String>(
+    'profile.deleteAccountTitleViewport',
+  );
+  static const deleteAccountBodyScroll = ValueKey<String>(
+    'profile.deleteAccountBodyScroll',
+  );
   static const deleteAccountDescription = ValueKey<String>(
     'profile.deleteAccountDescription',
   );

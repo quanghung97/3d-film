@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/common/widgets/app_segmented_tabs.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/chart_life_period.dart';
@@ -40,7 +41,7 @@ void main() {
     final repository = _repo()
       ..cachedChart = (chart: _repo().chart)
       ..pendingLoad = remote.future;
-    await tester.pumpWidget(_harness(repository));
+    await _pumpMajor(tester, _harness(repository));
     await tester.pumpAndSettle();
     expect(find.byKey(ChartKey.cyclesLoading), findsNothing);
     expect(_text(tester, ChartKey.cycleSummaryTitle), 'Venus');
@@ -56,15 +57,38 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('defaults to current major without requesting minors', (
+  testWidgets('opens minor cycles first without a duplicate section title', (
+    tester,
+  ) async {
+    _viewport(tester);
+    final repository = _repo()..minorPeriods = manyLifePeriods(9);
+    await tester.pumpWidget(_harness(repository, locale: const Locale('vi')));
+    await tester.pumpAndSettle();
+    await _captureCyclesCache(tester, 'after-minor-default');
+    final tabs = tester.widget<AppSegmentedTabs>(
+      find.byKey(ChartKey.cyclesTabs),
+    );
+    expect(tabs.items.map((item) => item.label), [
+      'Tiểu tiểu vận',
+      'Tiểu vận',
+      'Đại vận',
+    ]);
+    expect(tabs.selectedIndex, 0);
+    expect(find.byKey(ChartKey.cyclesTitle), findsNothing);
+    expect(repository.minorRequests.single.parent.id, moon.id);
+    expect(find.byKey(ChartKey.cycleSummary), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('major tab retains current-period selection and geometry', (
     tester,
   ) async {
     _viewport(tester);
     final repository = _repo();
-    await tester.pumpWidget(_harness(repository));
+    await _pumpMajor(tester, _harness(repository));
     await tester.pumpAndSettle();
-    expect(repository.minorRequests, isEmpty);
-    expect(_text(tester, ChartKey.cyclesTitle), 'Life cycles');
+    expect(repository.minorRequests.single.parent.id, moon.id);
+    expect(find.byKey(ChartKey.cyclesTitle), findsNothing);
     expect(_text(tester, ChartKey.cycleSummaryTitle), 'Venus');
     expect(_text(tester, ChartKey.cycleSummaryYears), '2010–2030');
     expect(
@@ -100,7 +124,8 @@ void main() {
     'uses responsive planet sizes and places neighbors nearer corners',
     (tester) async {
       _viewport(tester, size: const Size(430, 932));
-      await tester.pumpWidget(
+      await _pumpMajor(
+        tester,
         _harness(_repo(manyLifePeriods(5)), now: DateTime(2021)),
       );
       await tester.pumpAndSettle();
@@ -141,7 +166,7 @@ void main() {
           end: DateTime.utc(2040),
         ),
       ];
-      await tester.pumpWidget(_harness(_repo(items), now: DateTime(2015)));
+      await _pumpMajor(tester, _harness(_repo(items), now: DateTime(2015)));
       await tester.pumpAndSettle();
       double size() =>
           tester.getSize(find.byKey(ChartKey.cycleArt(saturn.id))).width;
@@ -167,7 +192,7 @@ void main() {
     tester,
   ) async {
     _viewport(tester);
-    await tester.pumpWidget(_harness(_repo()));
+    await _pumpMajor(tester, _harness(_repo()));
     await tester.pumpAndSettle();
     for (final period in periods) {
       expect(
@@ -187,7 +212,7 @@ void main() {
     'period name years dates and countdown follow an unfinished swipe',
     (tester) async {
       _viewport(tester);
-      await tester.pumpWidget(_harness(_repo()));
+      await _pumpMajor(tester, _harness(_repo()));
       await tester.pumpAndSettle();
       final keys = [
         ChartKey.cycleSummaryTitle,
@@ -245,7 +270,7 @@ void main() {
     tester,
   ) async {
     _viewport(tester);
-    await tester.pumpWidget(_harness(_repo()));
+    await _pumpMajor(tester, _harness(_repo()));
     await tester.pumpAndSettle();
     await tester.drag(
       find.byKey(ChartKey.cyclesTimeline),
@@ -285,7 +310,7 @@ void main() {
     'side tap interpolates before settling with unique summary keys',
     (tester) async {
       _viewport(tester);
-      await tester.pumpWidget(_harness(_repo()));
+      await _pumpMajor(tester, _harness(_repo()));
       await tester.pumpAndSettle();
       final side = tester.getRect(find.byKey(ChartKey.cycleItem(sun2030.id)));
       await tester.tapAt(Offset(side.left + 12, side.center.dy));
@@ -308,7 +333,7 @@ void main() {
     (tester) async {
       _viewport(tester);
       final many = manyLifePeriods(5);
-      await tester.pumpWidget(_harness(_repo(many), now: DateTime(2001)));
+      await _pumpMajor(tester, _harness(_repo(many), now: DateTime(2001)));
       await tester.pumpAndSettle();
       expect(find.byKey(ChartKey.cyclePrevious), findsNothing);
       final titleX = tester
@@ -361,7 +386,8 @@ void main() {
     tester,
   ) async {
     _viewport(tester);
-    await tester.pumpWidget(
+    await _pumpMajor(
+      tester,
       _harness(_repo(manyLifePeriods(5)), now: DateTime(2021)),
     );
     await tester.pumpAndSettle();
@@ -388,7 +414,7 @@ void main() {
     tester,
   ) async {
     _viewport(tester);
-    await tester.pumpWidget(_harness(_repo([venus, ...venus.children])));
+    await _pumpMajor(tester, _harness(_repo([venus, ...venus.children])));
     await tester.pumpAndSettle();
     expect(_text(tester, ChartKey.cycleSummaryTitle), 'Moon');
     expect(tester.getSize(find.byKey(ChartKey.cycleArt(moon.id))).width, 100);
@@ -396,7 +422,7 @@ void main() {
 
   testWidgets('single period is centered and cannot advance', (tester) async {
     _viewport(tester);
-    await tester.pumpWidget(_harness(_repo([venus])));
+    await _pumpMajor(tester, _harness(_repo([venus])));
     await tester.pumpAndSettle();
     expect(find.byKey(ChartKey.cyclePrevious), findsNothing);
     expect(find.byKey(ChartKey.cycleNext), findsNothing);
@@ -417,8 +443,7 @@ void main() {
         ..pendingMinorLoad = gate.future
         ..minorFailure = const AppFailure(AppFailureReason.network);
       await tester.pumpWidget(_harness(repository));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(ChartKey.cycleTab('praty')));
+      await tester.pump();
       await tester.pump();
       expect(repository.minorRequests.single.parent.id, moon.id);
       expect(repository.minorRequests.single.mode, AstrologyMode.western);
@@ -444,7 +469,7 @@ void main() {
     (tester) async {
       _viewport(tester);
       final repository = _repo()..minorPeriods = manyLifePeriods(9);
-      await tester.pumpWidget(_harness(repository));
+      await _pumpMajor(tester, _harness(repository));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(ChartKey.cycleTab('praty')));
       await tester.pumpAndSettle();
@@ -464,7 +489,7 @@ void main() {
     tester,
   ) async {
     _viewport(tester);
-    await tester.pumpWidget(_harness(_repo()));
+    await _pumpMajor(tester, _harness(_repo()));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(ChartKey.cycleNext));
     await tester.pumpAndSettle();
@@ -479,16 +504,17 @@ void main() {
   ) async {
     _viewport(tester);
     final repository = _repo()..minorPeriods = manyLifePeriods(9);
-    await tester.pumpWidget(_harness(repository));
+    await _pumpMajor(tester, _harness(repository));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(ChartKey.cycleTab('antar')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(ChartKey.cyclePrevious));
     await tester.pumpAndSettle();
-    expect(repository.minorRequests, isEmpty);
+    expect(repository.minorRequests.single.parent.id, moon.id);
     await tester.tap(find.byKey(ChartKey.cycleTab('praty')));
     await tester.pumpAndSettle();
-    expect(repository.minorRequests.single.parent.id, venus.children.first.id);
+    expect(repository.minorRequests, hasLength(2));
+    expect(repository.minorRequests.last.parent.id, venus.children.first.id);
   });
 
   testWidgets('chart loading failure retry and empty states remain available', (
@@ -520,7 +546,8 @@ void main() {
 
   testWidgets('past status and empty subperiod are localized', (tester) async {
     _viewport(tester);
-    await tester.pumpWidget(
+    await _pumpMajor(
+      tester,
       _harness(
         _repo([
           ChartLifePeriod(
@@ -534,7 +561,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(_text(tester, ChartKey.cyclesTitle), 'Chu kỳ cuộc đời');
+    expect(find.byKey(ChartKey.cyclesTitle), findsNothing);
     expect(_text(tester, ChartKey.cycleCountdown), isNotEmpty);
     await tester.tap(find.byKey(ChartKey.cycleTab('antar')));
     await tester.pumpAndSettle();
@@ -547,17 +574,18 @@ void main() {
     (tester) async {
       _viewport(tester);
       final repository = _repo();
-      await tester.pumpWidget(_harness(repository, reducedMotion: true));
+      await _pumpMajor(tester, _harness(repository, reducedMotion: true));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(ChartKey.cycleNext));
       await tester.pump();
       expect(_text(tester, ChartKey.cycleSummaryTitle), 'Sun');
-      await tester.pumpWidget(
+      await _pumpMajor(
+        tester,
         _harness(repository, reducedMotion: true, locale: const Locale('vi')),
       );
       await tester.pumpAndSettle();
       expect(_text(tester, ChartKey.cycleSummaryYears), '2030–2036');
-      expect(_text(tester, ChartKey.cyclesTitle), 'Chu kỳ cuộc đời');
+      expect(find.byKey(ChartKey.cyclesTitle), findsNothing);
     },
   );
 
@@ -571,7 +599,8 @@ void main() {
       tester,
     ) async {
       _viewport(tester, size: size);
-      await tester.pumpWidget(
+      await _pumpMajor(
+        tester,
         _harness(
           _repo(),
           textScaler: const TextScaler.linear(1.8),
@@ -588,6 +617,14 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     });
+  }
+}
+
+Future<void> _pumpMajor(WidgetTester tester, Widget widget) async {
+  await tester.pumpWidget(widget);
+  await tester.pumpAndSettle();
+  if (find.byKey(ChartKey.cycleTab('maha')).evaluate().isNotEmpty) {
+    await tester.tap(find.byKey(ChartKey.cycleTab('maha')));
   }
 }
 
@@ -664,7 +701,9 @@ Future<void> _captureCyclesCache(WidgetTester tester, String state) async {
       _cyclesCacheEvidence,
       screen: 'life-cycles',
       state: state,
-      locale: 'en',
+      locale: Localizations.localeOf(
+        tester.element(find.byKey(_cyclesCacheEvidence)),
+      ).languageCode,
       theme: 'western',
     ),
   );

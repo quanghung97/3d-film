@@ -277,6 +277,7 @@ class ProfileScreen extends StatelessWidget {
   void _onDeleteAccountPressed(BuildContext context) {
     AppDialogWrapper.showOrnamentalDialog(
       context: context,
+      fitContent: true,
       content: (dialogCtx) => DeleteAccountContent(
         onDeleteConfirmed: () {
           context.read<AuthBloc>().add(const AuthEvent.deleteAccount());

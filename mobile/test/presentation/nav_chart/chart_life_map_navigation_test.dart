@@ -156,6 +156,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byKey(ChartKey.cyclesSection), findsOneWidget);
+      await tester.tap(find.byKey(ChartKey.cycleTab('maha')));
+      await tester.pumpAndSettle();
       await tester.dragUntilVisible(
         find.byKey(ChartKey.cycleAskPriest),
         find.byKey(ChartKey.screen),
@@ -176,6 +178,8 @@ void main() {
       expect(draft!.question, isNotEmpty);
       expect(router.canPop(), isFalse);
       router.go('/chart-fixture');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ChartKey.cycleTab('maha')));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(ChartKey.cycleNext));
       await tester.tap(find.byKey(ChartKey.cycleNext));

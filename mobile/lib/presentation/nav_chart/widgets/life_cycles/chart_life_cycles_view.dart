@@ -18,11 +18,11 @@ import 'package:lifelight/presentation/nav_chart/widgets/life_cycles/chart_life_
 import 'package:lifelight/presentation/nav_chart/widgets/life_cycles/chart_life_cycle_timeline.dart';
 import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 
-/// Tabs run from the coarsest tier to the finest.
+/// Tabs run from the finest tier to the coarsest.
 const _tiers = [
-  TransitDashaTier.maha,
-  TransitDashaTier.antar,
   TransitDashaTier.praty,
+  TransitDashaTier.antar,
+  TransitDashaTier.maha,
 ];
 
 class ChartLifeCyclesView extends StatefulWidget {
@@ -35,7 +35,7 @@ class ChartLifeCyclesView extends StatefulWidget {
 }
 
 class _ChartLifeCyclesViewState extends State<ChartLifeCyclesView> {
-  TransitDashaTier _tier = TransitDashaTier.maha;
+  TransitDashaTier _tier = TransitDashaTier.praty;
 
   /// Major whose sub-periods the middle tier lists; null follows the current.
   String? _majorId;
@@ -73,7 +73,6 @@ class _ChartLifeCyclesViewState extends State<ChartLifeCyclesView> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = context.appColors;
     final state = context.watch<LifeMapChartBloc>().state;
     final chart = state.chart;
 
@@ -88,14 +87,6 @@ class _ChartLifeCyclesViewState extends State<ChartLifeCyclesView> {
           key: ChartKey.cyclesSection,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              l10n.chartLifeCyclesTitle,
-              key: ChartKey.cyclesTitle,
-              style: context.textTheme.title.small.copyWith(
-                color: colors.text.yellow.primary,
-              ),
-            ),
-            SizedBox(height: 12.h),
             _body(context, l10n, state, chart),
             SizedBox(height: 24.h),
           ],

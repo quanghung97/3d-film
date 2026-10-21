@@ -17,53 +17,85 @@ class DeleteAccountContent extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final defaultColor = context.appColors.text.base.white;
 
-    return Container(
-      key: NavProfileKey.deleteAccountDialog,
-      padding: EdgeInsets.symmetric(horizontal: 24.w),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisAlignment: .center,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final artworkScale = constraints.maxWidth / 712;
+        return Column(
+          key: NavProfileKey.deleteAccountDialog,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            90.verticalSpace,
-            Text(
-              l10n.deleteAccountConfirmTitle,
-              style: context.textTheme.body.text1.semibold.copyWith(
-                color: defaultColor,
+            // The title stays above the artwork divider; only the body scrolls.
+            SizedBox(
+              height: 252 * artworkScale,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(32, 104 * artworkScale, 32, 12),
+                child: Center(
+                  child: SizedBox(
+                    key: NavProfileKey.deleteAccountTitleViewport,
+                    width: double.infinity,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: SizedBox(
+                        width: constraints.maxWidth - 64,
+                        child: Text(
+                          l10n.deleteAccountConfirmTitle,
+                          key: NavProfileKey.deleteAccountDialogTitle,
+                          style: context.textTheme.body.text2.semibold.copyWith(
+                            color: defaultColor,
+                          ),
+                          textAlign: .center,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
-              textAlign: .center,
             ),
-            12.verticalSpace,
-            Text(
-              l10n.deleteAccountConfirmDescription,
-              key: NavProfileKey.deleteAccountDescription,
-              style: context.textTheme.body.text5.copyWith(color: defaultColor),
-              textAlign: .center,
+            Flexible(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(32, 20, 32, 60),
+                child: SingleChildScrollView(
+                  key: NavProfileKey.deleteAccountBodyScroll,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        l10n.deleteAccountConfirmDescription,
+                        key: NavProfileKey.deleteAccountDescription,
+                        style: context.textTheme.body.text4Intrinsic.copyWith(
+                          color: defaultColor,
+                        ),
+                        textAlign: .center,
+                      ),
+                      const SizedBox(height: 12),
+                      _CheckListItem.journalData(l10n),
+                      const SizedBox(height: 8),
+                      _CheckListItem.askHistory(l10n),
+                      const SizedBox(height: 8),
+                      _CheckListItem.subscriptions(l10n),
+                      const SizedBox(height: 24),
+                      AppButton(
+                        buttonKey: NavProfileKey.deleteAccountConfirm,
+                        label: l10n.deleteAccountPermanently,
+                        wrapLabel: true,
+                        onPressed: onDeleteConfirmed,
+                      ),
+                      const SizedBox(height: 4),
+                      AppButton(
+                        buttonKey: NavProfileKey.deleteAccountCancel,
+                        label: l10n.commonCancel,
+                        wrapLabel: true,
+                        variant: AppButtonVariant.link,
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
-            12.verticalSpace,
-            _CheckListItem.journalData(l10n),
-            8.verticalSpace,
-            _CheckListItem.askHistory(l10n),
-            8.verticalSpace,
-            _CheckListItem.subscriptions(l10n),
-            24.verticalSpace,
-            AppButton(
-              buttonKey: NavProfileKey.deleteAccountConfirm,
-              label: l10n.deleteAccountPermanently,
-              onPressed: onDeleteConfirmed,
-            ),
-            8.verticalSpace,
-            AppButton(
-              buttonKey: NavProfileKey.deleteAccountCancel,
-              label: l10n.commonCancel,
-              variant: AppButtonVariant.link,
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-            ),
-            24.verticalSpace,
           ],
-        ),
-      ),
+        );
+      },
     );
   }
 }

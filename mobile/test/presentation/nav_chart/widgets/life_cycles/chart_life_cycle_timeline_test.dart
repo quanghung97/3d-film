@@ -34,6 +34,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ChartKey.cycleTab('maha')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(ChartKey.cycleNext));
     await tester.pump(const Duration(milliseconds: 30));
     await tester.tap(find.byKey(ChartKey.cycleTab('antar')));

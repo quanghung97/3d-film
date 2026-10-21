@@ -38,7 +38,8 @@ void main() {
   ) async {
     _viewport(tester);
     const prose = 'A steady rhythm costs \$5. Keep file_name and punctuation!';
-    await tester.pumpWidget(
+    await _pumpMajor(
+      tester,
       _harness([
         _period(meaning: {'en': prose}),
       ]),
@@ -81,7 +82,8 @@ void main() {
       tester,
     ) async {
       _viewport(tester);
-      await tester.pumpWidget(
+      await _pumpMajor(
+        tester,
         _harness([
           _period(meaning: {'en': source}),
         ]),
@@ -131,7 +133,7 @@ void main() {
       tester,
     ) async {
       _viewport(tester);
-      await tester.pumpWidget(_harness([_period(meaning: meaning)]));
+      await _pumpMajor(tester, _harness([_period(meaning: meaning)]));
       await tester.pumpAndSettle();
       expect(find.byKey(ChartKey.cycleMeaning), findsNothing);
       expect(find.byKey(ChartKey.cycleAskPriest), findsOneWidget);
@@ -147,7 +149,8 @@ void main() {
     'meaning stays paired with the committed period during a partial swipe',
     (tester) async {
       _viewport(tester);
-      await tester.pumpWidget(
+      await _pumpMajor(
+        tester,
         _harness([
           _period(meaning: {'en': 'First meaning.'}),
           _period(start: 2030, meaning: {'en': 'Second meaning.'}),
@@ -180,10 +183,11 @@ void main() {
     final repository = FakeLifeMapChartRepository(
       chart: WesternPartnerChartResult(lifePeriods: items),
     );
-    await tester.pumpWidget(_harness(items, repository: repository));
+    await _pumpMajor(tester, _harness(items, repository: repository));
     await tester.pumpAndSettle();
     expect(_plain(tester), 'English meaning.');
-    await tester.pumpWidget(
+    await _pumpMajor(
+      tester,
       _harness(items, repository: repository, locale: const Locale('vi')),
     );
     await tester.pumpAndSettle();
@@ -200,7 +204,8 @@ void main() {
       (tester) async {
         _viewport(tester);
         final otherLanguage = locale.languageCode == 'en' ? 'vi' : 'en';
-        await tester.pumpWidget(
+        await _pumpMajor(
+          tester,
           _harness([
             _period(meaning: {otherLanguage: 'Wrong-language meaning.'}),
           ], locale: locale),
@@ -229,7 +234,8 @@ void main() {
     'blank current-language meaning does not expose another language',
     (tester) async {
       _viewport(tester);
-      await tester.pumpWidget(
+      await _pumpMajor(
+        tester,
         _harness([
           _period(meaning: {'en': ' \n ', 'vi': 'Wrong-language meaning.'}),
         ]),
@@ -244,7 +250,8 @@ void main() {
     tester,
   ) async {
     _viewport(tester);
-    await tester.pumpWidget(
+    await _pumpMajor(
+      tester,
       _harness(
         [
           _period(meaning: {'vi': '**Chú tâm** và nghỉ ngơi.'}),
@@ -274,7 +281,7 @@ void main() {
         ],
       ),
     );
-    await tester.pumpWidget(_harness(const [], repository: repository));
+    await _pumpMajor(tester, _harness(const [], repository: repository));
     await tester.pumpAndSettle();
     final bloc = tester
         .element(find.byKey(ChartKey.cyclesSection))
@@ -314,7 +321,7 @@ void main() {
             ..minorPeriods = [
               _period(meaning: {'en': '**Minor** focus.'}),
             ];
-      await tester.pumpWidget(_harness([major], repository: repository));
+      await _pumpMajor(tester, _harness([major], repository: repository));
       await tester.pumpAndSettle();
       expect(find.byKey(ChartKey.cycleMeaningMarkdown), findsOneWidget);
       await tester.tap(find.byKey(ChartKey.cycleNext));
@@ -363,7 +370,8 @@ void main() {
         8,
         'Giữ **chú tâm**, lắng nghe và quan sát nhịp sống.',
       ).join('\n\n');
-      await tester.pumpWidget(
+      await _pumpMajor(
+        tester,
         _harness(
           [
             _period(meaning: {'vi': content}),
@@ -387,6 +395,12 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+}
+
+Future<void> _pumpMajor(WidgetTester tester, Widget widget) async {
+  await tester.pumpWidget(widget);
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(ChartKey.cycleTab('maha')));
 }
 
 Future<void> _prepareCapture(WidgetTester tester) async {
