@@ -1,8 +1,12 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show PageStorageKey;
 
 /// Test keys for the Calendar tab.
 abstract final class CalendarKey {
   /// The Calendar tab's scrolling body.
+  static const personalizedScroll = PageStorageKey<String>(
+    'calendar.personalizedScroll',
+  );
   static const screen = ValueKey<String>('calendar.screen');
   static const background = ValueKey<String>('calendar.background');
   static const backgroundShade = ValueKey<String>('calendar.backgroundShade');
@@ -19,7 +23,16 @@ abstract final class CalendarKey {
   static const monthLoading = ValueKey<String>('calendar.monthLoading');
   static const monthMessage = ValueKey<String>('calendar.monthMessage');
   static const monthRetry = ValueKey<String>('calendar.monthRetry');
+  static const phaseNotes = ValueKey<String>('calendar.phaseNotes');
   static const statusLegend = ValueKey<String>('calendar.statusLegend');
+  static const phaseOrderExplanation = ValueKey<String>(
+    'calendar.phaseOrderExplanation',
+  );
+  static const personalReading = ValueKey<String>('calendar.personalReading');
+  static ValueKey<String> phaseMarker(DateTime day, String startAt) =>
+      ValueKey<String>('calendar.phaseMarker.$day.$startAt');
+  static ValueKey<String> phaseLabel(String startAt) =>
+      ValueKey<String>('calendar.phaseLabel.$startAt');
   static ValueKey<String> statusLegendItem(String status) =>
       ValueKey<String>('calendar.statusLegend.$status');
   static ValueKey<String> statusMarker(DateTime day) =>
@@ -68,6 +81,7 @@ abstract final class CalendarKey {
       ValueKey<String>('calendar.timeWindowPlaceholder.$index');
 
   /// Why the selected purpose's hours could not be shown.
+  static const muhurtaEmpty = ValueKey<String>('calendar.muhurtaEmpty');
   static const muhurtaMessage = ValueKey<String>('calendar.muhurtaMessage');
 
   /// Reads the selected purpose's hours again.

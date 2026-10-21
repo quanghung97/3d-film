@@ -6,7 +6,6 @@ import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/shared/enums/astrology_tag.dart';
 
 /// One cell of `AppCalendarMonth` (N-3, Figma component-set `363:12256`).
 ///
@@ -28,9 +27,7 @@ class AppCalendarDayCell extends StatelessWidget {
     this.dayNumberKey,
     this.todayMarkerKey,
     this.journalSelectedItemKey,
-    this.status,
-    this.statusMarkerKey,
-    this.statusSemanticLabel,
+    this.marker,
     super.key,
   });
 
@@ -64,14 +61,8 @@ class AppCalendarDayCell extends StatelessWidget {
   /// Key on the selected day ornate frame, supplied by the owning feature for tests.
   final Key? journalSelectedItemKey;
 
-  /// Backend reading of the day, or `null` when unknown (nothing is drawn).
-  final AstrologyTag? status;
-
-  /// Key on the status dot, supplied by the caller for tests.
-  final Key? statusMarkerKey;
-
-  /// Localized accessibility label for the status dot, supplied by the caller.
-  final String? statusSemanticLabel;
+  /// Caller-owned markers under the number, independent of calendar domains.
+  final Widget? marker;
 
   @override
   Widget build(BuildContext context) {
@@ -91,7 +82,7 @@ class AppCalendarDayCell extends StatelessWidget {
     final statusDotSize = 4.r;
     final statusDotTop = 26.r;
     final contentTop = (cell - numberHeight) / 2;
-    final hasStatus = isCurrentMonth && status != null;
+    final hasStatus = isCurrentMonth && marker != null;
     final contentBottom = hasJournal
         ? 23.r + starSize
         : hasStatus
@@ -154,25 +145,11 @@ class AppCalendarDayCell extends StatelessWidget {
             ),
             if (hasStatus)
               Positioned(
-                left: (cell - statusDotSize) / 2,
+                left: 0,
+                right: 0,
                 top: statusDotTop,
-                width: statusDotSize,
                 height: statusDotSize,
-                child: Semantics(
-                  container: true,
-                  label: statusSemanticLabel,
-                  child: DecoratedBox(
-                    key: statusMarkerKey,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: switch (status!) {
-                        AstrologyTag.supportive => AppColors.calendarSupportive,
-                        AstrologyTag.neutral => AppColors.calendarNeutral,
-                        AstrologyTag.caution => AppColors.calendarCaution,
-                      },
-                    ),
-                  ),
-                ),
+                child: marker!,
               ),
             if (hasJournal)
               Positioned(

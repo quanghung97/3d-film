@@ -1839,7 +1839,7 @@ abstract class AppLocalizations {
   /// Names an unfavourable time window; read out for the BAD LUCK badge and used in the Ask Priest quote
   ///
   /// In en, this message translates to:
-  /// **'Unlucky hour'**
+  /// **'Less suitable hour'**
   String get calendarWindowBadLuck;
 
   /// Button under the Personalized Calendar that asks The Priest about the shown day
@@ -6059,6 +6059,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get tryAgain;
+
+  /// No description provided for @calendarPersonalPhases.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal phases'**
+  String get calendarPersonalPhases;
+
+  /// No description provided for @calendarPersonalIntervals.
+  ///
+  /// In en, this message translates to:
+  /// **'Original personal intervals'**
+  String get calendarPersonalIntervals;
+
+  /// No description provided for @calendarMuhurtaWindows.
+  ///
+  /// In en, this message translates to:
+  /// **'Purpose-specific hours'**
+  String get calendarMuhurtaWindows;
+
+  /// No description provided for @calendarQuoteOmittedHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} time windows omitted from quote.'**
+  String calendarQuoteOmittedHours(int count);
+
+  /// No description provided for @calendarQuoteOmittedIntervals.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} intervals omitted from quote.'**
+  String calendarQuoteOmittedIntervals(int count);
 }
 
 class _AppLocalizationsDelegate

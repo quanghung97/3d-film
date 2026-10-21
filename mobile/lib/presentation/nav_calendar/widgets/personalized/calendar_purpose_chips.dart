@@ -5,6 +5,7 @@ import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/domain/calendar/entities/muhurta_purpose.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_calendar/keys/calendar_key.dart';
+import 'package:lifelight/presentation/nav_calendar/extensions/muhurta_purpose_display.dart';
 
 const _priorityPurposes = <MuhurtaPurpose>[
   MuhurtaPurpose.finance,
@@ -63,21 +64,4 @@ class CalendarPurposeChips extends StatelessWidget {
       ),
     );
   }
-}
-
-extension on MuhurtaPurpose {
-  String label(AppLocalizations l10n) => switch (this) {
-    MuhurtaPurpose.contract => l10n.calendarPurposeContract,
-    MuhurtaPurpose.construction => l10n.calendarPurposeConstruction,
-    MuhurtaPurpose.business => l10n.calendarPurposeBusiness,
-    MuhurtaPurpose.property => l10n.calendarPurposeProperty,
-    MuhurtaPurpose.weddings => l10n.calendarPurposeWeddings,
-    MuhurtaPurpose.grandOpening => l10n.calendarPurposeGrandOpening,
-    MuhurtaPurpose.longTravel => l10n.calendarPurposeLongTravel,
-    MuhurtaPurpose.litigation => l10n.calendarPurposeLitigation,
-    MuhurtaPurpose.medicalTreatment => l10n.calendarPurposeMedicalTreatment,
-    MuhurtaPurpose.study => l10n.calendarPurposeStudy,
-    MuhurtaPurpose.finance => l10n.calendarPurposeFinance,
-    MuhurtaPurpose.other => l10n.calendarPurposeOther,
-  };
 }

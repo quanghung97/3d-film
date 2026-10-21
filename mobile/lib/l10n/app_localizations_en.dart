@@ -1461,7 +1461,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarWindowCaution => 'Caution hour';
 
   @override
-  String get calendarWindowBadLuck => 'Unlucky hour';
+  String get calendarWindowBadLuck => 'Less suitable hour';
 
   @override
   String get calendarAskPriest => 'Ask The Priest';
@@ -3913,4 +3913,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tryAgain => 'Try again';
+
+  @override
+  String get calendarPersonalPhases => 'Personal phases';
+
+  @override
+  String get calendarPersonalIntervals => 'Original personal intervals';
+
+  @override
+  String get calendarMuhurtaWindows => 'Purpose-specific hours';
+
+  @override
+  String calendarQuoteOmittedHours(int count) {
+    return '$count time windows omitted from quote.';
+  }
+
+  @override
+  String calendarQuoteOmittedIntervals(int count) {
+    return '$count intervals omitted from quote.';
+  }
 }

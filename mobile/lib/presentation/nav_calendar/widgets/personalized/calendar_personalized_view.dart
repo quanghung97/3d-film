@@ -24,33 +24,44 @@ class CalendarPersonalizedView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return ListView.builder(
       key: CalendarKey.personalizedView,
       primary: false,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       padding: EdgeInsets.only(bottom: 24.r),
-      itemCount: windows.length + 1, // +1 for the Ask Priest button
+      itemCount: windows.length + 1,
       itemBuilder: (context, index) {
         if (index < windows.length) {
-          final window = windows[index];
           return Column(
             children: [
-              _TimeWindowRow(window: window),
-              // Figma spaces the windows 16pt apart.
+              _TimeWindowRow(window: windows[index]),
               SizedBox(height: 16.r),
             ],
           );
         }
-        final l10n = AppLocalizations.of(context)!;
-        //* Priest Action Section: Ask about the displayed day's actual hours.
-        return AppAskPriestButton.guidance(
-          actionKey: CalendarKey.askPriest,
-          artKey: CalendarKey.askPriestArt,
-          label: l10n.calendarAskPriest,
-          description: l10n.calendarAskPriestCaption,
-          descriptionKey: CalendarKey.askPriestCaption,
-          onPressed: onAskPriest,
+        return Column(
+          children: [
+            if (windows.isEmpty) ...[
+              Text(
+                l10n.calendarMuhurtaEmpty,
+                key: CalendarKey.muhurtaEmpty,
+                style: context.textTheme.body.text4Intrinsic.copyWith(
+                  color: context.appColors.text.base.whiteSecondary,
+                ),
+              ),
+              SizedBox(height: 16.r),
+            ],
+            AppAskPriestButton.guidance(
+              actionKey: CalendarKey.askPriest,
+              artKey: CalendarKey.askPriestArt,
+              label: l10n.calendarAskPriest,
+              description: l10n.calendarAskPriestCaption,
+              descriptionKey: CalendarKey.askPriestCaption,
+              onPressed: onAskPriest,
+            ),
+          ],
         );
       },
     );
@@ -104,11 +115,14 @@ class _TimeWindowRow extends StatelessWidget {
                 ),
               ),
               SizedBox(width: 10.w),
-              Text(
-                window.timeRange,
-                key: CalendarKey.timeWindowRange(window.id),
-                style: body.text4Intrinsic.semibold.copyWith(
-                  color: colors.text.yellow.primary,
+              Flexible(
+                child: Text(
+                  window.timeRange,
+                  key: CalendarKey.timeWindowRange(window.id),
+                  textDirection: TextDirection.ltr,
+                  style: body.text4Intrinsic.semibold.copyWith(
+                    color: colors.text.yellow.primary,
+                  ),
                 ),
               ),
             ],

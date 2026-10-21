@@ -1420,7 +1420,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get calendarWindowCaution => 'Giờ cần thận trọng';
 
   @override
-  String get calendarWindowBadLuck => 'Giờ xấu';
+  String get calendarWindowBadLuck => 'Giờ chưa phù hợp';
 
   @override
   String get calendarAskPriest => 'Hỏi The Priest';
@@ -3869,4 +3869,23 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get tryAgain => 'Thử lại';
+
+  @override
+  String get calendarPersonalPhases => 'Các giai đoạn cá nhân';
+
+  @override
+  String get calendarPersonalIntervals => 'Các khoảng thời gian cá nhân gốc';
+
+  @override
+  String get calendarMuhurtaWindows => 'Khung giờ theo mục đích';
+
+  @override
+  String calendarQuoteOmittedHours(int count) {
+    return '$count khung giờ được lược bớt khỏi trích dẫn.';
+  }
+
+  @override
+  String calendarQuoteOmittedIntervals(int count) {
+    return '$count khoảng thời gian được lược bớt khỏi trích dẫn.';
+  }
 }

@@ -7,6 +7,7 @@ import {
   VedicGrpcTimeoutError,
   JYOTISH_CLIENT,
 } from '@/modules/vedic/services/vedic-grpc-client.service';
+import { personalizedCalendarFixture } from '../fixtures/personalized-calendar.fixture';
 
 // HIGH-25 (report2.md §5.11): kept small so a deliberately-hung mock call
 // (see the timeout specs below) fails fast instead of hitting Jest's own
@@ -174,19 +175,7 @@ describe('VedicGrpcClient', () => {
   });
 
   it('personalizedCalendar() returns the client result unchanged', async () => {
-    const result = {
-      days: [
-        {
-          date: '2026-08-01',
-          panchanga: {} as never,
-          personal: {} as never,
-          transits: [],
-          natalActivations: [],
-          transitAspects: [],
-          dasha: {} as never,
-        },
-      ],
-    };
+    const result = personalizedCalendarFixture();
     mockClient.personalizedCalendar.mockResolvedValue(result);
 
     const req = {

@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/domain/location/entities/location_coordinate.dart';
+import 'package:lifelight/domain/location/i_location_manager.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/calendar/entities/muhurta_purpose.dart';
@@ -416,4 +420,248 @@ void main() {
     expect(cubit.state.selectedWindows, hasLength(1));
     expect(repository.calls, hasLength(2));
   });
+  for (final (name, changed) in [
+    ('owner', _user.copyWith(id: 'u2')),
+    ('timezone', _user.copyWith(timezone: 'UTC')),
+    ('birth timezone', _user.copyWith(birthTimezone: 'UTC')),
+    ('birth date', _user.copyWith(birthDate: DateTime(1995, 1, 2))),
+    ('birth hour', _user.copyWith(birthHour: 7)),
+    ('birth minute', _user.copyWith(birthMinute: 31)),
+    ('birth coordinates', _user.copyWith(birthLatitude: 40)),
+  ]) {
+    test('same-day $name change drops all cached purposes', () async {
+      final repository = FakeCalendarRepository();
+      final cubit = CalendarMuhurtaCubit(repository, FakeLocationManager());
+      addTearDown(cubit.close);
+      cubit.show(day: day, user: _user, languageCode: 'en');
+      await settle();
+      cubit.purposeSelected(MuhurtaPurpose.property);
+      await settle();
+      cubit.show(day: day, user: changed, languageCode: 'en');
+      expect(cubit.state.windows, isEmpty);
+      await settle();
+      expect(repository.calls, hasLength(3));
+      expect(cubit.state.windows.keys, [MuhurtaPurpose.property]);
+      expect(repository.calls.last.timezone, changed.timezone);
+      expect(repository.calls.last.latitude, changed.birthLatitude);
+    });
+  }
+
+  test(
+    'a stale location cannot dispatch or poison the current purpose cache',
+    () async {
+      final repository = FakeCalendarRepository();
+      final location = _PendingLocation();
+      final cubit = CalendarMuhurtaCubit(repository, location);
+      addTearDown(cubit.close);
+      cubit.show(day: day, user: _user, languageCode: 'en');
+      cubit.show(
+        day: day.add(const Duration(days: 1)),
+        user: _user,
+        languageCode: 'en',
+      );
+      expect(location.answers, hasLength(2));
+      location.answers[1].complete(testCoordinate(latitude: 20));
+      await settle();
+      location.answers[0].complete(testCoordinate());
+      await settle();
+      cubit.purposeSelected(MuhurtaPurpose.property);
+      await settle();
+      expect(repository.calls, hasLength(2));
+      expect(repository.calls.map((call) => call.latitude), [20, 20]);
+      expect(
+        repository.calls.every(
+          (call) => call.day == day.add(const Duration(days: 1)),
+        ),
+        isTrue,
+      );
+    },
+  );
+
+  test(
+    'rapid purpose changes share the pending location for their context',
+    () async {
+      final repository = FakeCalendarRepository();
+      final location = _PendingLocation();
+      final cubit = CalendarMuhurtaCubit(repository, location);
+      addTearDown(cubit.close);
+      cubit.show(day: day, user: _user, languageCode: 'en');
+      cubit.purposeSelected(MuhurtaPurpose.property);
+      expect(location.answers, hasLength(1));
+      location.answers.single.complete(testCoordinate(latitude: 21));
+      await settle();
+      expect(repository.calls, hasLength(2));
+      expect(repository.calls.map((call) => call.latitude), [21, 21]);
+    },
+  );
+
+  test('session revision invalidates even the same owner and day', () async {
+    final repository = FakeCalendarRepository();
+    final cubit = CalendarMuhurtaCubit(repository, FakeLocationManager());
+    addTearDown(cubit.close);
+    cubit.show(day: day, user: _user, languageCode: 'en');
+    await settle();
+    cubit.show(day: day, user: _user, languageCode: 'en', sessionRevision: 1);
+    expect(cubit.state.windows, isEmpty);
+    await settle();
+    expect(repository.calls, hasLength(2));
+  });
+
+  test(
+    'reset discards a pending owner lookup and ignores later updates',
+    () async {
+      final repository = FakeCalendarRepository();
+      final location = _PendingLocation();
+      final cubit = CalendarMuhurtaCubit(repository, location);
+      addTearDown(cubit.close);
+      cubit.show(day: day, user: _user, languageCode: 'en');
+      cubit.reset();
+      location.answers.single.complete(testCoordinate());
+      await settle();
+      expect(cubit.state.day, isNull);
+      expect(cubit.state.windows, isEmpty);
+      expect(repository.calls, isEmpty);
+      await cubit.refresh();
+      expect(location.answers, hasLength(1));
+    },
+  );
+
+  test('a stale owner answer cannot replace the new owner windows', () async {
+    final repository = FakeCalendarRepository()..hold = true;
+    final cubit = CalendarMuhurtaCubit(repository, FakeLocationManager());
+    addTearDown(cubit.close);
+    cubit.show(day: day, user: _user, languageCode: 'en');
+    await settle();
+    repository.hold = false;
+    repository.windows = [
+      CalendarTimeWindow(
+        id: 'new-owner',
+        start: day,
+        end: day,
+        polarity: CalendarWindowPolarity.lucky,
+        description: 'New owner',
+      ),
+    ];
+    cubit.show(
+      day: day,
+      user: _user.copyWith(id: 'u2'),
+      languageCode: 'en',
+    );
+    await settle();
+    repository.release();
+    await settle();
+    expect(cubit.state.selectedWindows?.single.id, 'new-owner');
+  });
+
+  test('position updates keep cached hours until one user refresh', () async {
+    final repository = FakeCalendarRepository();
+    final location = _StreamingLocation();
+    final cubit = CalendarMuhurtaCubit(repository, location);
+    addTearDown(location.close);
+    addTearDown(cubit.close);
+    cubit.show(day: day, user: _user, languageCode: 'en');
+    await settle();
+    cubit.purposeSelected(MuhurtaPurpose.property);
+    await settle();
+    for (var latitude = 11; latitude <= 20; latitude++) {
+      location.updates.add(testCoordinate(latitude: latitude.toDouble()));
+    }
+    await settle();
+    expect(repository.calls, hasLength(2));
+    expect(location.reads, 1);
+    expect(cubit.state.windows, hasLength(2));
+
+    location.coordinate = testCoordinate(latitude: 21);
+    repository.hold = true;
+    final refreshed = cubit.refresh();
+    final duplicate = cubit.refresh();
+    await settle();
+    expect(identical(refreshed, duplicate), isTrue);
+    expect(repository.calls, hasLength(3));
+    expect(repository.calls.last.latitude, 21);
+    expect(location.reads, 2);
+    expect(cubit.state.windows, isEmpty);
+    repository.release();
+    await refreshed;
+    expect(cubit.state.windows.keys, [MuhurtaPurpose.property]);
+    cubit.purposeSelected(MuhurtaPurpose.fallback);
+    await settle();
+    expect(repository.calls, hasLength(4));
+    expect(repository.calls.last.latitude, 21);
+    expect(location.reads, 2);
+  });
+
+  test(
+    'an old API answer cannot replace manually refreshed position',
+    () async {
+      final repository = FakeCalendarRepository();
+      final location = _StreamingLocation();
+      final cubit = CalendarMuhurtaCubit(repository, location);
+      addTearDown(location.close);
+      addTearDown(cubit.close);
+      cubit.show(day: day, user: _user, languageCode: 'en');
+      await settle();
+      repository.hold = true;
+      cubit.purposeSelected(MuhurtaPurpose.property);
+      await settle();
+      cubit.purposeSelected(MuhurtaPurpose.fallback);
+      location.coordinate = testCoordinate(latitude: 21);
+      repository.hold = false;
+      repository.windows = [
+        CalendarTimeWindow(
+          id: 'new-place',
+          start: day,
+          end: day,
+          polarity: CalendarWindowPolarity.lucky,
+          description: 'New place',
+        ),
+      ];
+      await cubit.refresh();
+      repository.release();
+      await settle();
+      expect(cubit.state.windows.keys, [MuhurtaPurpose.fallback]);
+      expect(cubit.state.selectedWindows?.single.id, 'new-place');
+      expect(repository.calls.last.latitude, 21);
+      expect(location.reads, 2);
+    },
+  );
+}
+
+final class _PendingLocation implements ILocationManager {
+  final answers = <Completer<LocationCoordinate?>>[];
+
+  @override
+  Stream<LocationCoordinate> get positionUpdates => const Stream.empty();
+
+  @override
+  Future<LocationCoordinate?> getLocationForMessage({String? ownerUserId}) {
+    final answer = Completer<LocationCoordinate?>();
+    answers.add(answer);
+    return answer.future;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+final class _StreamingLocation implements ILocationManager {
+  final updates = StreamController<LocationCoordinate>.broadcast();
+  LocationCoordinate coordinate = testCoordinate();
+  int reads = 0;
+
+  Future<void> close() => updates.close();
+
+  @override
+  Stream<LocationCoordinate> get positionUpdates => updates.stream;
+
+  @override
+  Future<LocationCoordinate?> getLocationForMessage({
+    String? ownerUserId,
+  }) async {
+    reads++;
+    return coordinate;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

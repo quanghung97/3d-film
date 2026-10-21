@@ -9,6 +9,7 @@ import { VedicController } from '@/modules/vedic/controllers/vedic.controller';
 import { VedicGrpcClient } from '@/modules/vedic/services/vedic-grpc-client.service';
 import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
+import { personalizedCalendarFixture } from '../fixtures/personalized-calendar.fixture';
 
 const USER_ID = '11111111-1111-1111-1111-111111111111';
 
@@ -105,20 +106,7 @@ describe('VedicController — personalized calendar / muhurta', () => {
         customerId: 'cust-1',
         chartId: 'ch-1',
       });
-      const raw = {
-        days: [
-          {
-            date: '2026-08-01',
-            personal: {
-              taraBala: { taraName: 'Janma', nature: 'neutral' },
-              chandraBala: { houseFromNatalMoon: 3, favorable: true },
-              supportive: ['a'],
-              cautions: [],
-              explanation: 'e',
-            },
-          },
-        ],
-      };
+      const raw = personalizedCalendarFixture();
       vedic.personalizedCalendar.mockResolvedValue(raw);
 
       const dto = { from: '2026-08-01', to: '2026-08-31' };
@@ -134,19 +122,20 @@ describe('VedicController — personalized calendar / muhurta', () => {
         language: 'vi',
         currentTimezone: undefined,
       });
-      expect(out.days[0].personal.tag).toBe('supportive');
-      expect(out.days[0].personal.explanation).toBe('e');
-      expect(raw.days[0].personal).not.toHaveProperty('tag');
+      expect(JSON.parse(JSON.stringify(out))).toEqual(raw);
+      expect(out.days[0].dayTags).toEqual(raw.days[0].dayTags);
+      expect(out.days[0].personalPeriods).toEqual(raw.days[0].personalPeriods);
+      expect(out.days[0]).not.toHaveProperty('personal');
+      expect(out.days[0]).not.toHaveProperty('dayTag');
     });
 
-    it('forwards explicit mode/language/timezone and omits tag for incomplete factors', async () => {
+    it('forwards explicit mode/language/timezone and every Western personal factor', async () => {
       identity.getOrHeal.mockResolvedValue({
         customerId: 'cust-1',
         chartId: 'ch-1',
       });
-      vedic.personalizedCalendar.mockResolvedValue({
-        days: [{ date: '2026-08-01' }],
-      });
+      const raw = personalizedCalendarFixture('western');
+      vedic.personalizedCalendar.mockResolvedValue(raw);
       const out = await controller.personalizedCalendar(USER_ID, {
         from: '2026-08-01',
         to: '2026-08-02',
@@ -161,7 +150,16 @@ describe('VedicController — personalized calendar / muhurta', () => {
           currentTimezone: 'Asia/Tokyo',
         }),
       );
-      expect(out).toEqual({ days: [{ date: '2026-08-01' }] });
+      expect(JSON.parse(JSON.stringify(out))).toEqual(raw);
+      expect(out.days[0].personalPeriods[0]).toEqual(
+        expect.objectContaining({
+          moonSign: 'Aries',
+          nakshatra: '',
+          nakshatraLord: '',
+          lunarMansion: 'The Red One',
+          mansionLord: 'Moon',
+        }),
+      );
     });
   });
 

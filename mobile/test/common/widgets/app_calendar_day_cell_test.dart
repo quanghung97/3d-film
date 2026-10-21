@@ -242,11 +242,10 @@ void main() {
               isToday: true,
               isSelected: selected,
               hasJournal: journal,
-              status: status,
+              marker: _marker(status, dotKey),
               dayNumberKey: numberKey,
               todayMarkerKey: todayKey,
               journalSelectedItemKey: selectedKey,
-              statusMarkerKey: dotKey,
               journalMarkerKey: starKey,
             ),
           ),
@@ -342,9 +341,7 @@ void main() {
               isToday: isToday,
               isSelected: isSelected,
               hasJournal: hasJournal,
-              status: status,
-              statusMarkerKey: marker,
-              statusSemanticLabel: label,
+              marker: _marker(status, marker, label: label),
             ),
           ),
         ),
@@ -420,3 +417,28 @@ void main() {
     });
   });
 }
+
+Widget? _marker(AstrologyTag? status, Key markerKey, {String? label}) =>
+    status == null
+    ? null
+    : Semantics(
+        container: true,
+        label: label,
+        child: Center(
+          child: SizedBox(
+            width: 4,
+            height: 4,
+            child: DecoratedBox(
+              key: markerKey,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: switch (status) {
+                  AstrologyTag.supportive => AppColors.calendarSupportive,
+                  AstrologyTag.neutral => AppColors.calendarNeutral,
+                  AstrologyTag.caution => AppColors.calendarCaution,
+                },
+              ),
+            ),
+          ),
+        ),
+      );

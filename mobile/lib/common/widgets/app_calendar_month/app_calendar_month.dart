@@ -8,7 +8,6 @@ import 'package:lifelight/common/widgets/keys/app_calendar_month_key.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/shared/enums/astrology_tag.dart';
 
 /// Month calendar grid (Figma `calendar` in the Calendar tab, `2174:26658`):
 /// a header with prev/next chevrons, a weekday row, and a day grid built from
@@ -28,9 +27,7 @@ class AppCalendarMonth extends StatelessWidget {
     this.gridKey,
     this.dayKeyBuilder,
     this.journalMarkerKeyBuilder,
-    this.statuses,
-    this.statusMarkerKeyBuilder,
-    this.statusSemanticLabelBuilder,
+    this.markerBuilder,
     super.key,
   });
 
@@ -60,16 +57,8 @@ class AppCalendarMonth extends StatelessWidget {
   /// Builds the key on a day's journal marker, supplied by the owning feature.
   final Key Function(DateTime day)? journalMarkerKeyBuilder;
 
-  /// Known day status by date-only day; days absent from the map show none.
-  final Map<DateTime, AstrologyTag>? statuses;
-
-  /// Builds the key on a day's status dot, supplied by the caller.
-  final Key Function(DateTime day)? statusMarkerKeyBuilder;
-
-  /// Builds a day's localized status semantics label, supplied by the caller
-  /// so this common widget stays free of feature localization.
-  final String? Function(DateTime day, AstrologyTag status)?
-  statusSemanticLabelBuilder;
+  /// Optional caller-owned day markers; adjacent-month cells remain undecorated.
+  final Widget? Function(BuildContext context, DateTime day)? markerBuilder;
 
   /// The 42 (6x7) dates shown in the grid, including the leading/trailing
   /// days from the adjacent months needed to fill whole weeks.
@@ -132,7 +121,11 @@ class AppCalendarMonth extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       for (var col = 0; col < 7; col++)
-                        _dayCell(gridDays[row * 7 + col], todayDateOnly),
+                        _dayCell(
+                          context,
+                          gridDays[row * 7 + col],
+                          todayDateOnly,
+                        ),
                     ],
                   ),
                 ],
@@ -144,18 +137,11 @@ class AppCalendarMonth extends StatelessWidget {
     );
   }
 
-  Widget _dayCell(DateTime day, DateTime todayDateOnly) {
+  Widget _dayCell(BuildContext context, DateTime day, DateTime todayDateOnly) {
     final isCurrentMonth = day.month == month.month && day.year == month.year;
     final isToday = day == todayDateOnly;
     final isSelected = selectedDay != null && day == selectedDay;
     final hasJournal = hasJournalDays.contains(day);
-    final AstrologyTag? status;
-    if (isCurrentMonth) {
-      status = statuses?[day];
-    } else {
-      status = null;
-    }
-
     return AppCalendarDayCell(
       key:
           dayKeyBuilder?.call(day) ??
@@ -169,11 +155,7 @@ class AppCalendarMonth extends StatelessWidget {
       dayNumberKey: AppCalendarMonthKey.dayNumber(day),
       todayMarkerKey: AppCalendarMonthKey.todayMarker(day),
       journalSelectedItemKey: AppCalendarMonthKey.selectedMarker(day),
-      status: status,
-      statusMarkerKey: statusMarkerKeyBuilder?.call(day),
-      statusSemanticLabel: status == null
-          ? null
-          : statusSemanticLabelBuilder?.call(day, status),
+      marker: isCurrentMonth ? markerBuilder?.call(context, day) : null,
       onTap: () => onDaySelected(day),
     );
   }

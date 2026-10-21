@@ -15,7 +15,7 @@
   "calendarWindowLucky": "Giờ tốt",
   "calendarWindowNeutral": "Giờ trung tính",
   "calendarWindowCaution": "Giờ cần thận trọng",
-  "calendarWindowBadLuck": "Giờ xấu",
+  "calendarWindowBadLuck": "Giờ chưa phù hợp",
   "calendarAskPriest": "Hỏi The Priest",
   "calendarAskPriestCaption": "Hỏi về lịch cá nhân hoá của bạn và nhận lời khuyên từ The Priest",
   "calendarStatusSupportive": "Thuận lợi",
@@ -2381,5 +2381,12 @@
   },
   "contentReadingLoadFailedTitle": "Không thể tải nội dung luận giải",
   "contentReadingLoadFailedDescription": "Đã xảy ra lỗi. Vui lòng thử lại.",
-  "tryAgain": "Thử lại"
+  "tryAgain": "Thử lại",
+  "calendarPersonalPhases": "Các giai đoạn cá nhân",
+  "calendarPersonalIntervals": "Các khoảng thời gian cá nhân gốc",
+  "calendarMuhurtaWindows": "Khung giờ theo mục đích",
+  "calendarQuoteOmittedHours": "{count} khung giờ được lược bớt khỏi trích dẫn.",
+  "@calendarQuoteOmittedHours": {"placeholders": {"count": {"type": "int"}}},
+  "calendarQuoteOmittedIntervals": "{count} khoảng thời gian được lược bớt khỏi trích dẫn.",
+  "@calendarQuoteOmittedIntervals": {"placeholders": {"count": {"type": "int"}}}
 }

@@ -15,9 +15,11 @@ final class TestAuthBloc extends AuthBloc {
     PaymentStateSnapshotEntity? paymentState,
     IPaymentRepository? paymentRepository,
     this.ignoreStartup = false,
+    IAuthRepository? authRepository,
+    LocalAuthSessionStore? localAuthSession,
   }) : super(
-         _UnusedAuthRepository(),
-         LocalAuthSessionStore(_InMemorySecureStore()),
+         authRepository ?? _UnusedAuthRepository(),
+         localAuthSession ?? LocalAuthSessionStore(_InMemorySecureStore()),
          _UnusedUserRepository(user),
          paymentRepository ?? _UnusedPaymentRepository(),
        ) {

@@ -75,7 +75,7 @@ void main() {
       }
       if (state == 'loading') {
         expect(find.byKey(CalendarKey.monthLoading), findsOneWidget);
-        expect(find.byKey(CalendarKey.statusLegend), findsNothing);
+        expect(find.byKey(CalendarKey.statusLegend), findsOneWidget);
       }
 
       await tester.runAsync(

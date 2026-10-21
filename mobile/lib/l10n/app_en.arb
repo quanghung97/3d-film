@@ -1494,7 +1494,7 @@
   "@calendarWindowCaution": {
     "description": "Accessible label and Ask Priest quote for the Caution Muhurta badge"
   },
-  "calendarWindowBadLuck": "Unlucky hour",
+  "calendarWindowBadLuck": "Less suitable hour",
   "@calendarWindowBadLuck": {
     "description": "Names an unfavourable time window; read out for the BAD LUCK badge and used in the Ask Priest quote"
   },
@@ -3293,5 +3293,12 @@
   },
   "contentReadingLoadFailedTitle": "Unable to load your reading",
   "contentReadingLoadFailedDescription": "Something went wrong. Please try again.",
-  "tryAgain": "Try again"
+  "tryAgain": "Try again",
+  "calendarPersonalPhases": "Personal phases",
+  "calendarPersonalIntervals": "Original personal intervals",
+  "calendarMuhurtaWindows": "Purpose-specific hours",
+  "calendarQuoteOmittedHours": "{count} time windows omitted from quote.",
+  "@calendarQuoteOmittedHours": {"placeholders": {"count": {"type": "int"}}},
+  "calendarQuoteOmittedIntervals": "{count} intervals omitted from quote.",
+  "@calendarQuoteOmittedIntervals": {"placeholders": {"count": {"type": "int"}}}
 }

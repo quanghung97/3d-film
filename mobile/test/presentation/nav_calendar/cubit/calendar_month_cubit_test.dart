@@ -19,9 +19,7 @@ const _user = UserEntity(
 
 final _oct = DateTime(2026, 10);
 final _nov = DateTime(2026, 11);
-final _days = [
-  CalendarDaySummary(date: DateTime(2026, 10), tag: AstrologyTag.caution),
-];
+final _days = [_summary(DateTime(2026, 10), AstrologyTag.caution)];
 
 void main() {
   Future<void> settle() => Future<void>.delayed(Duration.zero);
@@ -258,7 +256,7 @@ void main() {
       show(); // A, answers with _days
       await settle();
       repository.monthDays = [
-        CalendarDaySummary(date: DateTime(2026, 11), tag: AstrologyTag.neutral),
+        _summary(DateTime(2026, 11), AstrologyTag.neutral),
       ];
       show(month: _nov); // B
       await settle();
@@ -268,7 +266,7 @@ void main() {
       await settle();
 
       expect(cubit.state.month, _nov);
-      expect(cubit.state.days.single.tag, AstrologyTag.neutral);
+      expect(cubit.state.days.single.dayTags.single.tag, AstrologyTag.neutral);
       show(month: _nov);
       await settle();
       expect(repository.monthCalls, hasLength(2), reason: 'B is loaded');
@@ -366,3 +364,26 @@ void main() {
     expect(repository.monthCalls, hasLength(2));
   });
 }
+
+CalendarDaySummary _summary(DateTime date, AstrologyTag tag) =>
+    CalendarDaySummary(
+      date: date,
+      dayTags: [
+        CalendarDayTagPeriod(
+          tag: tag,
+          startTime: '00:00:00',
+          endTime: '24:00:00',
+          startAt: DateTime.utc(
+            date.year,
+            date.month,
+            date.day,
+          ).toIso8601String(),
+          endAt: DateTime.utc(
+            date.year,
+            date.month,
+            date.day + 1,
+          ).toIso8601String(),
+        ),
+      ],
+      personalPeriods: const [],
+    );

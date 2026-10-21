@@ -89,14 +89,14 @@ void main() {
               'Lucky hour',
               'Neutral hour',
               'Caution hour',
-              'Unlucky hour',
+              'Less suitable hour',
             ]
           : [
               'Giờ rất tốt',
               'Giờ tốt',
               'Giờ trung tính',
               'Giờ cần thận trọng',
-              'Giờ xấu',
+              'Giờ chưa phù hợp',
             ];
       for (var index = 0; index < _qualities.length; index++) {
         final id = '${index + 10}:05-${index + 10}:55';
@@ -133,9 +133,10 @@ void main() {
         windows.askPriestQuote(day: day, l10n: l10n),
         [
           '24/10/2026',
+          l10n.calendarPurposeFinance,
+          l10n.calendarMuhurtaWindows,
           for (var index = 0; index < _qualities.length; index++)
-            '${index + 10}:05 – ${index + 10}:55 · ${labels[index]}: '
-                'Named hour\n+ Purpose-specific support\n- Purpose-specific caution',
+            '${index + 10}:05 – ${index + 10}:55 · ${labels[index]}',
         ].join('\n'),
       );
       expect(tester.takeException(), isNull);

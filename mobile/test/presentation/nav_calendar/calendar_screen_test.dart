@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,11 +12,13 @@ import 'package:lifelight/common/widgets/keys/refresh_wrapper_key.dart';
 import 'package:lifelight/common/widgets/keys/app_bar_wrapper_key.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/data/calendar/models/responses/personalized_calendar_response.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/data/calendar/models/responses/muhurta_response.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/storage/secure_store.dart';
+import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
+import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/calendar/entities/muhurta_purpose.dart';
-import 'package:lifelight/domain/calendar/entities/calendar_day_summary.dart';
 import 'package:lifelight/domain/calendar/entities/calendar_time_window.dart';
 import 'package:lifelight/shared/enums/astrology_tag.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_month_cubit.dart';
@@ -36,6 +41,7 @@ import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 import '../../support/conversation_location_test_doubles.dart';
 import '../../support/test_auth_bloc.dart';
 import '../../support/fake_calendar_repository.dart';
+import '../../support/calendar_phase_fixtures.dart';
 import '../../visual/ui_evidence_capture.dart';
 
 /// October 2026, with the 24th as today — the month Figma draws.
@@ -50,20 +56,16 @@ void main() {
   });
 
   testWidgets(
-    'selector precedes month and legend shows only present statuses',
+    'selector precedes month and legend always shows all three statuses',
     (tester) async {
       _setViewport(tester);
       final harness = _Harness();
       harness.calendarRepository.monthDays = [
-        CalendarDaySummary(
+        calendarDayFixture(
           date: DateTime(2026, 10),
           tag: AstrologyTag.supportive,
         ),
-        CalendarDaySummary(
-          date: DateTime(2026, 10, 2),
-          tag: AstrologyTag.caution,
-        ),
-        CalendarDaySummary(date: DateTime(2026, 10, 3)),
+        calendarDayFixture(date: DateTime(2026, 10, 3)),
       ];
       await tester.pumpWidget(harness);
       await tester.pump();
@@ -81,7 +83,20 @@ void main() {
         find.byKey(CalendarKey.statusLegendItem('caution')),
         findsOneWidget,
       );
-      expect(find.byKey(CalendarKey.statusLegendItem('neutral')), findsNothing);
+      expect(
+        find.byKey(CalendarKey.statusLegendItem('neutral')),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .getTopLeft(find.byKey(CalendarKey.statusLegendItem('supportive')))
+            .dx,
+        closeTo(
+          tester.getTopLeft(find.byKey(CalendarKey.month)).dx + 6.r + 4.w,
+          0.01,
+        ),
+      );
+      expect(find.byKey(CalendarKey.phaseOrderExplanation), findsNothing);
       expect(
         find.byKey(CalendarKey.statusMarker(DateTime(2026, 10))),
         findsOneWidget,
@@ -96,6 +111,257 @@ void main() {
       );
       expect(harness.calendarRepository.monthCalls.single.languageCode, 'en');
       expect(tester.takeException(), isNull);
+    },
+  );
+
+  for (final (locale, width, scale, direction) in [
+    ('en', 390.0, 1.0, TextDirection.ltr),
+    ('vi', 320.0, 1.5, TextDirection.rtl),
+  ]) {
+    testWidgets(
+      'selected day shows simple canonical phase notes without factor cards in $locale at $width',
+      (tester) async {
+        tester.view
+          ..physicalSize = Size(width, 844)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final harness = _Harness(
+          locale: Locale(locale),
+          textScale: scale,
+          direction: direction,
+        );
+        final summary = calendarMultiPhaseFixture(DateTime(2026, 10, 24));
+        harness.calendarRepository.monthDays = [summary];
+        await tester.pumpWidget(harness);
+        await tester.pump();
+        await tester.pump();
+        await _precacheCalendarImages(tester);
+        for (final phase in summary.dayTags) {
+          expect(
+            find.byKey(CalendarKey.phaseMarker(summary.date, phase.startAt)),
+            findsOneWidget,
+          );
+        }
+        await tester.tap(find.byKey(CalendarKey.day(summary.date)));
+        await tester.pump();
+        await tester.pump();
+        final expected = locale == 'en'
+            ? [
+                'Supportive: 00:00 – 08:00',
+                'Caution: 08:00 – 16:00',
+                'Supportive: 16:00 – 24:00',
+              ]
+            : [
+                'Thuận lợi: 00:00 – 08:00',
+                'Thận trọng: 08:00 – 16:00',
+                'Thuận lợi: 16:00 – 24:00',
+              ];
+        double? previousY;
+        for (final (index, phase) in summary.dayTags.indexed) {
+          final note = find.byKey(CalendarKey.phaseLabel(phase.startAt));
+          expect(tester.widget<Text>(note).data, expected[index]);
+          final noteStyle = tester.widget<Text>(note).style!;
+          final legendStyle = tester
+              .widget<Text>(
+                find.byKey(CalendarKey.statusLegendItem(phase.tag.name)),
+              )
+              .style!;
+          expect(noteStyle.fontSize, lessThan(legendStyle.fontSize!));
+          expect(
+            noteStyle,
+            tester
+                .element(note)
+                .textTheme
+                .body
+                .text6
+                .copyWith(color: AppColors.colorC4C4C4),
+          );
+          expect(
+            Color.alphaBlend(noteStyle.color!, Colors.black).computeLuminance(),
+            lessThan(
+              Color.alphaBlend(
+                legendStyle.color!,
+                Colors.black,
+              ).computeLuminance(),
+            ),
+          );
+          final top = tester.getTopLeft(note).dy;
+          if (previousY != null) expect(top, greaterThan(previousY));
+          previousY = top;
+        }
+        expect(find.byKey(CalendarKey.personalReading), findsNothing);
+        expect(find.byKey(CalendarKey.phaseOrderExplanation), findsNothing);
+        expect(find.byKey(CalendarKey.phaseNotes), findsOneWidget);
+        final contentBounds = tester.getRect(find.byKey(CalendarKey.month));
+        final notesBounds = tester.getRect(find.byKey(CalendarKey.phaseNotes));
+        expect(notesBounds.left, closeTo(contentBounds.left, 0.01));
+        expect(notesBounds.width, closeTo(contentBounds.width, 0.01));
+        expect(
+          tester
+              .getTopLeft(
+                find.byKey(CalendarKey.statusLegendItem('supportive')),
+              )
+              .dx,
+          closeTo(contentBounds.left + 6.r + 4.w, 0.01),
+        );
+        for (final phase in summary.dayTags) {
+          final note = find.byKey(CalendarKey.phaseLabel(phase.startAt));
+          final paragraph = tester.renderObject<RenderParagraph>(note);
+          expect(tester.getTopLeft(note).dx, closeTo(contentBounds.left, 0.01));
+          expect(paragraph.textAlign, TextAlign.left);
+          expect(paragraph.textDirection, TextDirection.ltr);
+          expect(
+            paragraph.textScaler.scale(
+              tester.widget<Text>(note).style!.fontSize!,
+            ),
+            closeTo(tester.widget<Text>(note).style!.fontSize! * scale, 0.01),
+          );
+        }
+        expect(
+          Directionality.of(tester.element(find.byKey(CalendarKey.phaseNotes))),
+          direction,
+        );
+        for (final status in AstrologyTag.values) {
+          expect(
+            find.byKey(CalendarKey.statusLegendItem(status.name)),
+            findsOneWidget,
+          );
+        }
+        final window = harness.muhurta.state.selectedWindows!.single;
+        expect(
+          tester
+              .renderObject<RenderParagraph>(
+                find.byKey(CalendarKey.timeWindowRange(window.id)),
+              )
+              .textDirection,
+          TextDirection.ltr,
+        );
+        await tester.runAsync(
+          () => captureUiEvidence(
+            tester,
+            CalendarKey.captureBoundary,
+            screen: 'calendar-personalized',
+            state: 'simple-phase-notes-text${scale}x-${direction.name}',
+            locale: locale,
+            theme: 'western',
+          ),
+        );
+        await tester.ensureVisible(find.byKey(CalendarKey.askPriest));
+        await tester.pump();
+        await tester.runAsync(
+          () => captureUiEvidence(
+            tester,
+            CalendarKey.captureBoundary,
+            screen: 'calendar-personalized',
+            state: 'simple-notes-and-muhurta-text${scale}x-${direction.name}',
+            locale: locale,
+            theme: 'western',
+          ),
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  testWidgets(
+    'same-mode account changes clear both old calendars before late completion',
+    (tester) async {
+      _setViewport(tester);
+      final harness = _Harness();
+      CalendarTimeWindow hours(String id) => CalendarTimeWindow(
+        id: id,
+        start: _today().add(const Duration(hours: 10)),
+        end: _today().add(const Duration(hours: 11)),
+        polarity: CalendarWindowPolarity.lucky,
+        description: id,
+      );
+      harness.calendarRepository
+        ..hold = true
+        ..holdMonth = true
+        ..windows = [hours('old-account')]
+        ..monthDays = [
+          calendarDayFixture(
+            date: DateTime(2026, 10, 24),
+            tag: AstrologyTag.caution,
+          ),
+        ];
+      await tester.pumpWidget(harness);
+      await tester.pump();
+      harness.calendarRepository
+        ..hold = false
+        ..holdMonth = false
+        ..windows = [hours('new-account')]
+        ..monthDays = [];
+      final previousUser = harness.auth.state.user!;
+      harness.auth.add(
+        AuthEvent.userUpdated(user: previousUser.copyWith(id: 'other-account')),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(harness.calendarRepository.calls, hasLength(2));
+      expect(harness.calendarRepository.monthCalls, hasLength(2));
+      harness.calendarRepository
+        ..release()
+        ..releaseMonths();
+      await tester.pump();
+      await tester.pump();
+      expect(harness.month.state.days, isEmpty);
+      expect(harness.muhurta.state.selectedWindows?.single.id, 'new-account');
+      expect(find.byKey(CalendarKey.timeWindow('old-account')), findsNothing);
+      expect(find.byKey(CalendarKey.timeWindow('new-account')), findsOneWidget);
+      expect(harness.auth.state.user?.id, 'other-account');
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'logout clears both calendars while remote logout and old reads are held',
+    (tester) async {
+      _setViewport(tester);
+      final remote = _HeldLogoutRepository();
+      final auth = TestAuthBloc(
+        authRepository: remote,
+        localAuthSession: _PresentSessionStore(),
+      );
+      final harness = _Harness(auth: auth);
+      harness.calendarRepository
+        ..hold = true
+        ..holdMonth = true
+        ..monthDays = [
+          calendarDayFixture(
+            date: DateTime(2026, 10, 24),
+            tag: AstrologyTag.supportive,
+          ),
+        ];
+      await tester.pumpWidget(harness);
+      await tester.pump();
+      expect(harness.calendarRepository.calls, hasLength(1));
+      expect(harness.calendarRepository.monthCalls, hasLength(1));
+      auth.add(const AuthEvent.loggedOut());
+      await tester.pump();
+      await tester.pump();
+      expect(auth.isEndingSession, isTrue);
+      expect(harness.month.state.status, CalendarMonthStatus.initial);
+      expect(harness.muhurta.state.day, isNull);
+      expect(harness.calendarRepository.calls, hasLength(1));
+      expect(harness.calendarRepository.monthCalls, hasLength(1));
+      harness.calendarRepository
+        ..release()
+        ..releaseMonths();
+      await tester.pump();
+      await tester.pump();
+      expect(harness.month.state.days, isEmpty);
+      expect(harness.muhurta.state.windows, isEmpty);
+      expect(find.byKey(CalendarKey.askPriest), findsNothing);
+      remote.completion.complete();
+      await tester.pump();
+      await tester.pump();
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.runAsync(() async {
+        await auth.close();
+        await harness.month.close();
+        await harness.muhurta.close();
+      });
     },
   );
 
@@ -218,7 +484,7 @@ void main() {
         ..holdMonth = true
         ..hold = true
         ..monthDays = [
-          CalendarDaySummary(date: day, tag: AstrologyTag.caution),
+          calendarDayFixture(date: day, tag: AstrologyTag.caution),
         ];
 
       await tester.drag(find.byKey(CalendarKey.month), const Offset(0, 350));
@@ -291,41 +557,30 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('guidance arrays determine day dots and the present legend', (
+  testWidgets('canonical phase tags determine dots independently of reasons', (
     tester,
   ) async {
     _setViewport(tester);
     final harness = _Harness();
-    harness.calendarRepository.monthDays =
-        PersonalizedCalendarResponse.fromJson({
-          'days': [
-            for (final (day, supportive, cautions) in [
-              (1, ['Chandra support'], <String>[]),
-              (2, <String>[], ['Chandra caution']),
-              (3, ['Tara support'], ['Chandra caution']),
-              (4, <String>[], <String>[]),
-            ])
-              {
-                'date': DateTime(2026, 10, day).toYYYYMMDD(),
-                'personal': {
-                  'tag': 'caution',
-                  'supportive': supportive,
-                  'cautions': cautions,
-                  'taraBala': {'taraName': 'Janma', 'nature': 'neutral'},
-                  'chandraBala': {'favorable': true},
-                },
-              },
-          ],
-        }).toEntities();
+    harness.calendarRepository.monthDays = [
+      for (final (day, tag) in [
+        (1, AstrologyTag.supportive),
+        (2, AstrologyTag.caution),
+        (3, AstrologyTag.neutral),
+      ])
+        calendarDayFixture(
+          date: DateTime(2026, 10, day),
+          tag: tag,
+          periods: [calendarPersonalFixture],
+        ),
+    ];
     await tester.pumpWidget(harness);
     await tester.pump();
     await tester.pump();
-
     for (final (day, color) in [
       (1, AppColors.calendarSupportive),
       (2, AppColors.calendarCaution),
       (3, AppColors.calendarNeutral),
-      (4, AppColors.calendarNeutral),
     ]) {
       final dot = tester.widget<DecoratedBox>(
         find.byKey(CalendarKey.statusMarker(DateTime(2026, 10, day))),
@@ -349,15 +604,15 @@ void main() {
     harness.calendarRepository
       ..holdMonth = true
       ..monthDays = [
-        CalendarDaySummary(
+        calendarDayFixture(
           date: DateTime(2026, 10),
           tag: AstrologyTag.supportive,
         ),
-        CalendarDaySummary(
+        calendarDayFixture(
           date: DateTime(2026, 10, 2),
           tag: AstrologyTag.neutral,
         ),
-        CalendarDaySummary(
+        calendarDayFixture(
           date: DateTime(2026, 10, 3),
           tag: AstrologyTag.caution,
         ),
@@ -368,7 +623,7 @@ void main() {
       tester.widget(find.byKey(CalendarKey.monthLoading)),
       isA<AppShimmerV2>(),
     );
-    expect(find.byKey(CalendarKey.statusLegend), findsNothing);
+    expect(find.byKey(CalendarKey.statusLegend), findsOneWidget);
     harness.calendarRepository.releaseMonths();
     await tester.pump();
     await tester.pump();
@@ -500,7 +755,7 @@ void main() {
     _setViewport(tester);
     final harness = _Harness(unlocked: true);
     harness.calendarRepository.monthDays = [
-      CalendarDaySummary(
+      calendarDayFixture(
         date: DateTime(2026, 10),
         tag: AstrologyTag.supportive,
       ),
@@ -527,11 +782,11 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(find.byKey(CalendarKey.monthMessage), findsOneWidget);
-    expect(find.byKey(CalendarKey.statusLegend), findsNothing);
+    expect(find.byKey(CalendarKey.statusLegend), findsOneWidget);
     expect(harness.calendarRepository.calls, hasLength(1));
     harness.calendarRepository.failMonth = false;
     harness.calendarRepository.monthDays = [
-      CalendarDaySummary(
+      calendarDayFixture(
         date: DateTime(2026, 10, 2),
         tag: AstrologyTag.neutral,
       ),
@@ -550,7 +805,7 @@ void main() {
     _setViewport(tester);
     final harness = _Harness(unlocked: true);
     harness.calendarRepository.monthDays = [
-      CalendarDaySummary(
+      calendarDayFixture(
         date: DateTime(2026, 10, 14),
         tag: AstrologyTag.supportive,
       ),
@@ -870,10 +1125,14 @@ void main() {
   ) async {
     _setViewport(tester);
     Object? draftExtra;
+    final harness = _Harness();
+    harness.calendarRepository.monthDays = [
+      calendarMultiPhaseFixture(DateTime(2026, 10, 14)),
+    ];
     final router = GoRouter(
       initialLocation: '/calendar',
       routes: [
-        GoRoute(path: '/calendar', builder: (context, state) => _Harness()),
+        GoRoute(path: '/calendar', builder: (context, state) => harness),
         GoRoute(
           path: Routes.conversationDraft,
           builder: (context, state) {
@@ -891,11 +1150,6 @@ void main() {
     await tester.pump();
     await tester.pump();
     final askPriest = find.byKey(CalendarKey.askPriest);
-    await tester.dragUntilVisible(
-      askPriest,
-      find.byKey(CalendarKey.personalizedView),
-      const Offset(0, -200),
-    );
     await tester.ensureVisible(askPriest);
     await tester.pumpAndSettle();
     await tester.tap(askPriest);
@@ -904,7 +1158,11 @@ void main() {
     expect(find.byKey(_draftKey), findsOneWidget);
     final args = draftExtra! as ConversationDraftArgs;
     expect(args.transit, isNull);
-    expect(args.quote, startsWith('14/10/2026\n10:55 – 11:55 · '));
+    expect(args.quote, startsWith('14/10/2026\n'));
+    expect(args.quote, contains('10:55 – 11:55 · '));
+    expect(args.quote, contains('18:00:00 – 24:00:00'));
+    expect(args.quote!.length, lessThanOrEqualTo(500));
+    expect(args.quote, isNot(endsWith('…')));
   });
 
   testWidgets('switching to Journal builds nothing of the journal before the '
@@ -1066,22 +1324,53 @@ void main() {
     );
   });
 
-  testWidgets('tapping a day picks it and tapping it again clears it', (
+  testWidgets('clearing the selected day restores today notes and Muhurta', (
     tester,
   ) async {
     _setViewport(tester);
     final harness = _Harness();
+    final today = _today();
+    final picked = DateTime(today.year, today.month, today.day == 1 ? 2 : 1);
+    final todaySummary = calendarDayFixture(
+      date: today,
+      tag: AstrologyTag.neutral,
+    );
+    final pickedSummary = calendarDayFixture(
+      date: picked,
+      tag: AstrologyTag.supportive,
+    );
+    final todayNote = find.byKey(
+      CalendarKey.phaseLabel(todaySummary.dayTags.single.startAt),
+    );
+    final pickedNote = find.byKey(
+      CalendarKey.phaseLabel(pickedSummary.dayTags.single.startAt),
+    );
+    harness.calendar.monthChanged(
+      (today.year - _now.year) * 12 + today.month - _now.month,
+    );
+    harness.calendarRepository.monthDays = [todaySummary, pickedSummary];
     await tester.pumpWidget(harness);
     await tester.pump();
+    await tester.pump();
+    expect(tester.widget<Text>(todayNote).data, 'Neutral: 00:00 – 24:00');
+    expect(harness.muhurta.state.day, today);
 
-    final day = find.byKey(CalendarKey.day(DateTime(2026, 10, 14)));
+    final day = find.byKey(CalendarKey.day(picked));
     await tester.tap(day);
     await tester.pump();
-    expect(harness.calendar.state.selectedDay, DateTime(2026, 10, 14));
+    await tester.pump();
+    expect(harness.calendar.state.selectedDay, picked);
+    expect(tester.widget<Text>(pickedNote).data, 'Supportive: 00:00 – 24:00');
+    expect(todayNote, findsNothing);
+    expect(harness.muhurta.state.day, picked);
 
     await tester.tap(day);
+    await tester.pump();
     await tester.pump();
     expect(harness.calendar.state.selectedDay, isNull);
+    expect(tester.widget<Text>(todayNote).data, 'Neutral: 00:00 – 24:00');
+    expect(pickedNote, findsNothing);
+    expect(harness.muhurta.state.day, today);
   });
 
   testWidgets('the chevrons turn the month', (tester) async {
@@ -1146,7 +1435,11 @@ class _Harness extends StatelessWidget {
     bool unlocked = false,
     FakeLocationManager? location,
     Locale locale = const Locale('en'),
-  }) : locale = ValueNotifier(locale),
+    TestAuthBloc? auth,
+    this.textScale = 1,
+    this.direction = TextDirection.ltr,
+  }) : auth = auth ?? TestAuthBloc(),
+       locale = ValueNotifier(locale),
        calendar = CalendarViewCubit(initialTab: tab, now: _now),
        gate = JournalTabCubit() {
     if (unlocked) gate.unlocked(gate.entered());
@@ -1161,7 +1454,9 @@ class _Harness extends StatelessWidget {
   final ValueNotifier<Locale> locale;
   final repository = _JournalRepository();
   final calendarRepository = FakeCalendarRepository();
-  final auth = TestAuthBloc();
+  final TestAuthBloc auth;
+  final double textScale;
+  final TextDirection direction;
   final CalendarViewCubit calendar;
   final JournalTabCubit gate;
   late final JournalListBloc journal;
@@ -1202,6 +1497,15 @@ class _Harness extends StatelessWidget {
           locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => Directionality(
+            textDirection: direction,
+            child: MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaler.linear(textScale)),
+              child: child!,
+            ),
+          ),
           home: RepaintBoundary(
             key: CalendarKey.captureBoundary,
             child: screen,
@@ -1244,4 +1548,46 @@ final class _JournalRepository implements IJournalRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName}');
+}
+
+final class _HeldLogoutRepository implements IAuthRepository {
+  final completion = Completer<void>();
+  @override
+  Future<void> logout() => completion.future;
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+final class _PresentSessionStore extends LocalAuthSessionStore {
+  _PresentSessionStore() : super(_CalendarSecureStore());
+  @override
+  Future<bool> hasSession() async => true;
+  @override
+  Future<void> clear() async {}
+}
+
+final class _CalendarSecureStore implements SecureStore {
+  @override
+  Future<String?> read(String key) async => null;
+  @override
+  Future<void> write(String key, String value) async {}
+  @override
+  Future<void> delete(String key) async {}
+}
+
+Future<void> _precacheCalendarImages(WidgetTester tester) async {
+  await tester.runAsync(() async {
+    final root = tester.element(find.byKey(CalendarKey.captureBoundary));
+    final images = <ImageProvider>[];
+    void walk(Element element) {
+      if (element.widget case Image(:final image)) images.add(image);
+      element.visitChildren(walk);
+    }
+
+    walk(root);
+    for (final image in images) {
+      await precacheImage(image, root);
+    }
+  });
+  await tester.pump();
 }

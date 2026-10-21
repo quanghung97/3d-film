@@ -86,6 +86,11 @@ extension MuhurtaWindowResponseMapping on MuhurtaWindowResponse {
     id: '$startTime-$endTime',
     start: _at(day, startTime),
     end: _at(day, endTime),
+    startTime: startTime,
+    endTime: endTime,
+    supportiveReasons: List.unmodifiable(supportiveReasons),
+    cautionReasons: List.unmodifiable(cautionReasons),
+    infoTags: List.unmodifiable(infoTags),
     polarity: switch (quality) {
       MuhurtaQuality.highlySuitable => CalendarWindowPolarity.veryLucky,
       MuhurtaQuality.suitable => CalendarWindowPolarity.lucky,
@@ -102,12 +107,14 @@ extension MuhurtaWindowResponseMapping on MuhurtaWindowResponse {
   );
 
   static DateTime _at(DateTime day, String hhmm) {
-    final parts = hhmm.split(':');
-    final hour = parts.length == 2 ? int.tryParse(parts[0]) : null;
-    final minute = parts.length == 2 ? int.tryParse(parts[1]) : null;
-    if (hour == null || minute == null) {
+    if (!_localClock.hasMatch(hhmm)) {
       throw FormatException('Invalid HH:mm time: $hhmm');
     }
+    final parts = hhmm.split(':');
+    final hour = int.parse(parts[0]);
+    final minute = int.parse(parts[1]);
     return DateTime(day.year, day.month, day.day, hour, minute);
   }
 }
+
+final _localClock = RegExp(r'^(?:[01]\d|2[0-3]):[0-5]\d$|^24:00$');

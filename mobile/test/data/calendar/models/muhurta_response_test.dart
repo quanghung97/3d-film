@@ -169,4 +169,28 @@ void main() {
       ].join('\n'),
     );
   });
+  test('preserves raw midnight labels and each reason array', () {
+    final window = MuhurtaWindowResponse.fromJson({
+      ..._window(start: '23:45', end: '24:00'),
+      'supportiveReasons': ['Support', 'Support'],
+      'cautionReasons': ['Caution'],
+      'infoTags': ['Named hour', 'Named hour'],
+    }).toEntity(day);
+    expect(window.startTime, '23:45');
+    expect(window.endTime, '24:00');
+    expect(window.end, DateTime(2026, 10, 4));
+    expect(window.supportiveReasons, ['Support', 'Support']);
+    expect(window.cautionReasons, ['Caution']);
+    expect(window.infoTags, ['Named hour', 'Named hour']);
+  });
+
+  for (final invalid in ['25:00', '24:01', '12:60', '-1:10', '12:00:00']) {
+    test('rejects an invalid Muhurta local clock $invalid', () {
+      expect(
+        () =>
+            MuhurtaWindowResponse.fromJson(_window(end: invalid)).toEntity(day),
+        throwsFormatException,
+      );
+    });
+  }
 }

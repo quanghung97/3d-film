@@ -29,7 +29,8 @@ abstract interface class ICalendarRepository {
   /// [mode]'s vocabulary and the reader's app [languageCode], worked out for
   /// the effective IANA [timezone] when known.
   ///
-  /// Needs no device location. Days the engine did not judge carry no tag.
+  /// Needs no device location. Preserves the engine's ordered representative
+  /// phases and every original personal interval for each returned day.
   Future<List<CalendarDaySummary>> loadMonth({
     required DateTime month,
     required AstrologyMode mode,

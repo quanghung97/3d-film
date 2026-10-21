@@ -141,11 +141,16 @@ void main() {
       onDaySelected: (_) {},
       onPrevMonth: () {},
       onNextMonth: () {},
-      statuses: statuses,
-      statusMarkerKeyBuilder: AppCalendarMonthKey.statusMarker,
-      statusSemanticLabelBuilder: (day, status) {
+      markerBuilder: (context, day) {
+        final status = statuses[day];
+        if (status == null) return null;
         calls?.add((day, status));
-        return '${status.name} ${day.day}';
+        return Semantics(
+          container: true,
+          key: AppCalendarMonthKey.statusMarker(day),
+          label: '${status.name} ${day.day}',
+          child: const SizedBox(width: 4, height: 4),
+        );
       },
     );
 

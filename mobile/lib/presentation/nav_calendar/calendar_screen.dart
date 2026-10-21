@@ -12,13 +12,12 @@ import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/calendar/entities/muhurta_purpose.dart';
-import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_month_cubit.dart';
-import 'package:lifelight/presentation/nav_calendar/extensions/calendar_status_display.dart';
-import 'package:lifelight/shared/enums/astrology_tag.dart';
+import 'package:lifelight/domain/calendar/entities/calendar_day_summary.dart';
+import 'package:lifelight/presentation/nav_calendar/widgets/personalized/calendar_phase_markers.dart';
 import 'package:lifelight/presentation/nav_calendar/widgets/personalized/calendar_month_guidance.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_view_cubit.dart';
 import 'package:lifelight/presentation/nav_calendar/extensions/calendar_time_window_display.dart';
@@ -119,8 +118,11 @@ class CalendarScreen extends StatelessWidget {
                       //* Month Section: personalized statuses or authorized Journal markers.
                       _CalendarMonthSection(view: view),
                       if (view.tab == CalendarTab.personalized)
-                        //* Status Legend Section: only statuses present in this month.
-                        CalendarMonthGuidance(month: view.month),
+                        //* Status legend and selected-day phase times.
+                        CalendarMonthGuidance(
+                          month: view.month,
+                          selectedDay: view.selectedDay ?? _today(),
+                        ),
                       //* Purpose Filter Section: the muhurta purpose chips,
                       //* Personalized Calendar only.
                       if (view.tab == CalendarTab.personalized) ...[
@@ -195,7 +197,7 @@ class CalendarScreen extends StatelessWidget {
                 child: KeyedSubtree(
                   key: CalendarKey.screen,
                   child: CustomScrollView(
-                    key: const PageStorageKey(CalendarTab.personalized),
+                    key: CalendarKey.personalizedScroll,
                     physics: const AlwaysScrollableScrollPhysics(),
                     slivers: [
                       header,
@@ -243,11 +245,16 @@ class _PersonalizedSectionState extends State<_PersonalizedSection> {
   }
 
   void _show() {
-    final user = context.read<AuthBloc>().state.user;
-    if (user == null) return;
+    final auth = context.read<AuthBloc>();
+    final user = auth.state.user;
+    if (user == null || auth.isEndingSession) {
+      context.read<CalendarMuhurtaCubit>().reset();
+      return;
+    }
     context.read<CalendarMuhurtaCubit>().show(
       day: widget.day,
       user: user,
+      sessionRevision: auth.cacheSessionRevision,
       languageCode: Localizations.localeOf(context).languageCode,
     );
   }
@@ -256,10 +263,16 @@ class _PersonalizedSectionState extends State<_PersonalizedSection> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final languageCode = Localizations.localeOf(context).languageCode;
+    final user = context.read<AuthBloc>().state.user;
+    final currentTimezone = user?.timezone?.trim();
+    final timezone = currentTimezone == null || currentTimezone.isEmpty
+        ? user?.birthTimezone?.trim()
+        : currentTimezone;
+    final summary = context.select<CalendarMonthCubit, CalendarDaySummary?>(
+      (cubit) =>
+          cubit.state.days.where((day) => day.date == widget.day).firstOrNull,
+    );
     return BlocListener<AuthBloc, AuthState>(
-      // The engine answers in the reader's astrology mode.
-      listenWhen: (previous, current) =>
-          previous.user?.mode != current.user?.mode,
       listener: (context, _) => _show(),
       child: BlocBuilder<CalendarMuhurtaCubit, CalendarMuhurtaState>(
         buildWhen: (previous, current) =>
@@ -292,8 +305,12 @@ class _PersonalizedSectionState extends State<_PersonalizedSection> {
             onAskPriest: () => context.go(
               Routes.conversationDraft,
               extra: ConversationDraftArgs(
-                quote: CreateConversationInput.quoteFromSelection(
-                  windows.askPriestQuote(day: widget.day, l10n: l10n),
+                quote: windows.askPriestQuote(
+                  day: widget.day,
+                  l10n: l10n,
+                  summary: summary,
+                  purpose: state.purpose,
+                  timezone: timezone,
                 ),
               ),
             ),
@@ -371,7 +388,7 @@ class _CalendarMonthSectionState extends State<_CalendarMonthSection> {
   void _showMonth() {
     final auth = context.read<AuthBloc>();
     final user = auth.state.user;
-    if (user == null) {
+    if (user == null || auth.isEndingSession) {
       context.read<CalendarMonthCubit>().reset();
       return;
     }
@@ -412,14 +429,17 @@ class _CalendarMonthSectionState extends State<_CalendarMonthSection> {
             for (final day in journalDays)
               if (day.hasJournal) ?_parseDay(day.day),
           },
-          statuses:
-              view.tab == CalendarTab.personalized &&
-                  monthState.month == view.month
-              ? {for (final day in monthState.days) day.date: ?day.tag}
-              : const <DateTime, AstrologyTag>{},
-          statusMarkerKeyBuilder: CalendarKey.statusMarker,
-          statusSemanticLabelBuilder: (_, tag) =>
-              tag.calendarLabel(AppLocalizations.of(context)!),
+          markerBuilder: (context, day) {
+            if (view.tab != CalendarTab.personalized ||
+                monthState.month != view.month) {
+              return null;
+            }
+            final summary = monthState.days
+                .where((item) => item.date == day)
+                .firstOrNull;
+            if (summary == null || summary.dayTags.isEmpty) return null;
+            return CalendarPhaseMarkers(summary: summary);
+          },
           selectedDay: view.selectedDay,
           onDaySelected: cubit.dayTapped,
           onPrevMonth: () => cubit.monthChanged(-1),

@@ -10,7 +10,6 @@ import 'package:lifelight/data/calendar/repositories/calendar_repository_impl.da
 import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/calendar/entities/muhurta_purpose.dart';
-import 'package:lifelight/domain/calendar/entities/calendar_day_summary.dart';
 import 'package:lifelight/domain/core/failures/app_failure.dart';
 import 'package:lifelight/shared/enums/astrology_tag.dart';
 
@@ -38,12 +37,18 @@ void main() {
         'language': 'vi',
         'currentTimezone': 'Asia/Tokyo',
       });
-      expect(days, [
-        CalendarDaySummary(
-          date: DateTime(2028, 2),
-          tag: AstrologyTag.supportive,
-        ),
-        CalendarDaySummary(date: DateTime(2028, 2, 2)),
+      expect(days.map((day) => day.date), [
+        DateTime(2028, 2),
+        DateTime(2028, 2, 2),
+      ]);
+      expect(days.map((day) => day.dayTags.single.tag), [
+        AstrologyTag.supportive,
+        AstrologyTag.neutral,
+      ]);
+      expect(days.first.dayTags.single.endTime, '24:00:00');
+      expect(days.first.personalPeriods.single.personal.supportive, [
+        'Support one',
+        'Support two',
       ]);
     },
   );
@@ -165,11 +170,8 @@ final class _FakeCalendarApi implements CalendarApi {
       message: 'OK',
       data: PersonalizedCalendarResponse.fromJson({
         'days': [
-          {
-            'date': '2028-02-01',
-            'personal': {'tag': 'supportive'},
-          },
-          {'date': '2028-02-02'},
+          _dayResponse('2028-02-01', 'supportive'),
+          _dayResponse('2028-02-02', 'neutral'),
         ],
       }),
     );
@@ -193,3 +195,36 @@ final class _FakeCalendarApi implements CalendarApi {
     );
   }
 }
+
+Map<String, dynamic> _dayResponse(String date, String tag) => {
+  'date': date,
+  'dayTags': [
+    {
+      'tag': tag,
+      'startTime': '00:00:00',
+      'endTime': '24:00:00',
+      'startAt': '${date}T00:00:00+09:00',
+      'endAt':
+          '${DateTime.parse(date).add(const Duration(days: 1)).toIso8601String().substring(0, 10)}T00:00:00+09:00',
+    },
+  ],
+  'personalPeriods': [
+    {
+      'tag': tag,
+      'startTime': '00:00:00',
+      'endTime': '24:00:00',
+      'moonSign': 'Aries',
+      'nakshatra': '',
+      'nakshatraLord': '',
+      'lunarMansion': 'The Fertile One',
+      'mansionLord': 'Venus',
+      'personal': {
+        'taraBala': {'taraName': 'Janma', 'nature': 'neutral'},
+        'chandraBala': {'houseFromNatalMoon': 1, 'favorable': true},
+        'supportive': ['Support one', 'Support two'],
+        'cautions': ['Caution one'],
+        'explanation': 'Complete explanation',
+      },
+    },
+  ],
+};

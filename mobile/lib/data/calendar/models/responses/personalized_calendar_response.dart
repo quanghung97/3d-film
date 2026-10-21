@@ -6,93 +6,221 @@ import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 part 'personalized_calendar_response.freezed.dart';
 part 'personalized_calendar_response.g.dart';
 
-/// Wire shape of `POST /vedic/personalized-calendar`. Only the fields the
-/// month overview reads are modelled; the rest of each day is ignored.
+/// Calendar timeline fields consumed from `POST /vedic/personalized-calendar`.
 @freezed
 abstract class PersonalizedCalendarResponse
     with _$PersonalizedCalendarResponse {
+  @JsonSerializable(explicitToJson: true)
   const factory PersonalizedCalendarResponse({
-    /// The requested range's days under `days`; absent days are simply absent.
-    @Default(<PersonalizedCalendarDayResponse>[])
-    List<PersonalizedCalendarDayResponse> days,
+    /// Requested range's days under `days`, in response order.
+    required List<PersonalizedCalendarDayResponse> days,
   }) = _PersonalizedCalendarResponse;
 
   factory PersonalizedCalendarResponse.fromJson(Map<String, dynamic> json) =>
       _$PersonalizedCalendarResponseFromJson(json);
 }
 
-/// Wire shape of one `PersonalizedCalendarDay`.
 @freezed
 abstract class PersonalizedCalendarDayResponse
     with _$PersonalizedCalendarDayResponse {
+  @JsonSerializable(explicitToJson: true)
   const factory PersonalizedCalendarDayResponse({
-    /// The day under `date` as `yyyy-MM-dd`.
+    /// Calendar day under `date` as yyyy-MM-dd.
     required String date,
 
-    /// The reader-specific part of the day under `personal`; null or absent
-    /// when the engine had no personal factors.
-    PersonalizedCalendarPersonalResponse? personal,
+    /// Required one to three chronological representative phases under `dayTags`.
+    required List<CalendarDayTagPeriodResponse> dayTags,
+
+    /// Every original personal interval under `personalPeriods`.
+    required List<PersonalCalendarPeriodResponse> personalPeriods,
   }) = _PersonalizedCalendarDayResponse;
 
   factory PersonalizedCalendarDayResponse.fromJson(Map<String, dynamic> json) =>
       _$PersonalizedCalendarDayResponseFromJson(json);
 }
 
-/// Wire shape of a day's `personal` block.
 @freezed
-abstract class PersonalizedCalendarPersonalResponse
-    with _$PersonalizedCalendarPersonalResponse {
-  const factory PersonalizedCalendarPersonalResponse({
-    /// Optional server reading, used only when guidance arrays are unavailable.
-    /// Known `tag` values are `supportive`, `neutral` and `caution`.
-    @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
-    AstrologyTag? tag,
+abstract class CalendarDayTagPeriodResponse
+    with _$CalendarDayTagPeriodResponse {
+  const factory CalendarDayTagPeriodResponse({
+    /// Canonical required `tag`: supportive, neutral or caution.
+    required AstrologyTag tag,
 
-    /// Favorable signals under `supportive`; an empty list means no signals.
-    /// Null or absent means the server did not supply this guidance array.
-    List<String>? supportive,
+    /// Inclusive local `startTime`, HH:mm:ss.
+    required String startTime,
 
-    /// Cautionary signals under `cautions`; an empty list means no signals.
-    /// Null or absent means the server did not supply this guidance array.
-    List<String>? cautions,
-  }) = _PersonalizedCalendarPersonalResponse;
+    /// Exclusive local `endTime`, HH:mm:ss; final phase ends at 24:00:00.
+    required String endTime,
 
-  factory PersonalizedCalendarPersonalResponse.fromJson(
-    Map<String, dynamic> json,
-  ) => _$PersonalizedCalendarPersonalResponseFromJson(json);
+    /// Inclusive offset-bearing ISO `startAt`, retained verbatim.
+    required String startAt,
+
+    /// Exclusive offset-bearing ISO `endAt`, retained verbatim.
+    required String endAt,
+  }) = _CalendarDayTagPeriodResponse;
+
+  factory CalendarDayTagPeriodResponse.fromJson(Map<String, dynamic> json) =>
+      _$CalendarDayTagPeriodResponseFromJson(json);
 }
 
-extension PersonalizedCalendarPersonalMapping
-    on PersonalizedCalendarPersonalResponse {
-  AstrologyTag? get resolvedTag {
-    final support = supportive;
-    final caution = cautions;
-    if (support == null || caution == null) return tag;
-    if (support.isNotEmpty && caution.isEmpty) return AstrologyTag.supportive;
-    if (support.isEmpty && caution.isNotEmpty) return AstrologyTag.caution;
-    return AstrologyTag.neutral;
-  }
+@freezed
+abstract class PersonalCalendarPeriodResponse
+    with _$PersonalCalendarPeriodResponse {
+  @JsonSerializable(explicitToJson: true)
+  const factory PersonalCalendarPeriodResponse({
+    /// Canonical required `tag`, independent of translated reason counts.
+    required AstrologyTag tag,
+
+    /// Inclusive local `startTime`, HH:mm:ss.
+    required String startTime,
+
+    /// Exclusive local `endTime`, HH:mm:ss; final interval ends at 24:00:00.
+    required String endTime,
+
+    /// Canonical zodiac sign under `moonSign`.
+    required String moonSign,
+
+    /// Vedic `nakshatra`; empty in Western mode.
+    required String nakshatra,
+
+    /// Vedic `nakshatraLord`; empty in Western mode.
+    required String nakshatraLord,
+
+    /// Western `lunarMansion`; empty in Vedic mode.
+    required String lunarMansion,
+
+    /// Western `mansionLord`; empty in Vedic mode.
+    required String mansionLord,
+
+    /// Complete factors and localized guidance under `personal`.
+    required CalendarPersonalFactorsResponse personal,
+  }) = _PersonalCalendarPeriodResponse;
+
+  factory PersonalCalendarPeriodResponse.fromJson(Map<String, dynamic> json) =>
+      _$PersonalCalendarPeriodResponseFromJson(json);
+}
+
+@freezed
+abstract class CalendarPersonalFactorsResponse
+    with _$CalendarPersonalFactorsResponse {
+  @JsonSerializable(explicitToJson: true)
+  const factory CalendarPersonalFactorsResponse({
+    /// Required Tara Bala under `taraBala`.
+    required CalendarTaraBalaResponse taraBala,
+
+    /// Required Chandra Bala under `chandraBala`.
+    required CalendarChandraBalaResponse chandraBala,
+
+    /// Every localized supportive reason under `supportive`, preserving repeats.
+    required List<String> supportive,
+
+    /// Every localized cautionary reason under `cautions`, preserving repeats.
+    required List<String> cautions,
+
+    /// Complete localized guidance under `explanation`.
+    required String explanation,
+  }) = _CalendarPersonalFactorsResponse;
+
+  factory CalendarPersonalFactorsResponse.fromJson(Map<String, dynamic> json) =>
+      _$CalendarPersonalFactorsResponseFromJson(json);
+}
+
+@freezed
+abstract class CalendarTaraBalaResponse with _$CalendarTaraBalaResponse {
+  const factory CalendarTaraBalaResponse({
+    /// Canonical Tara name under `taraName`.
+    required String taraName,
+
+    /// Required `nature`: favorable, unfavorable or neutral.
+    required TaraNature nature,
+  }) = _CalendarTaraBalaResponse;
+
+  factory CalendarTaraBalaResponse.fromJson(Map<String, dynamic> json) =>
+      _$CalendarTaraBalaResponseFromJson(json);
+}
+
+@freezed
+abstract class CalendarChandraBalaResponse with _$CalendarChandraBalaResponse {
+  const factory CalendarChandraBalaResponse({
+    /// Transit Moon's whole-sign house from natal Moon, under `houseFromNatalMoon`.
+    required int houseFromNatalMoon,
+
+    /// Canonical favorable flag under `favorable`.
+    required bool favorable,
+  }) = _CalendarChandraBalaResponse;
+
+  factory CalendarChandraBalaResponse.fromJson(Map<String, dynamic> json) =>
+      _$CalendarChandraBalaResponseFromJson(json);
 }
 
 extension PersonalizedCalendarResponseMapping on PersonalizedCalendarResponse {
-  /// The days as date-only summaries, in the order the server sent them.
+  /// Preserves the days and all their intervals in response order.
   List<CalendarDaySummary> toEntities() =>
       days.map((day) => day.toEntity()).toList(growable: false);
 }
 
 extension PersonalizedCalendarDayResponseMapping
     on PersonalizedCalendarDayResponse {
-  /// Throws [FormatException] unless `date` is a real `yyyy-MM-dd` day.
   CalendarDaySummary toEntity() => CalendarDaySummary(
     date: _parseDateOnly(date),
-    tag: personal?.resolvedTag,
+    dayTags: List.unmodifiable(dayTags.map((phase) => phase.toEntity())),
+    personalPeriods: List.unmodifiable(
+      personalPeriods.map((period) => period.toEntity()),
+    ),
+  );
+}
+
+extension CalendarDayTagPeriodResponseMapping on CalendarDayTagPeriodResponse {
+  CalendarDayTagPeriod toEntity() => CalendarDayTagPeriod(
+    tag: tag,
+    startTime: startTime,
+    endTime: endTime,
+    startAt: startAt,
+    endAt: endAt,
+  );
+}
+
+extension PersonalCalendarPeriodResponseMapping
+    on PersonalCalendarPeriodResponse {
+  PersonalCalendarPeriod toEntity() => PersonalCalendarPeriod(
+    tag: tag,
+    startTime: startTime,
+    endTime: endTime,
+    moonSign: moonSign,
+    nakshatra: nakshatra,
+    nakshatraLord: nakshatraLord,
+    lunarMansion: lunarMansion,
+    mansionLord: mansionLord,
+    personal: personal.toEntity(),
+  );
+}
+
+extension CalendarPersonalFactorsResponseMapping
+    on CalendarPersonalFactorsResponse {
+  CalendarPersonalFactors toEntity() => CalendarPersonalFactors(
+    taraBala: taraBala.toEntity(),
+    chandraBala: chandraBala.toEntity(),
+    supportive: List.unmodifiable(supportive),
+    cautions: List.unmodifiable(cautions),
+    explanation: explanation,
+  );
+}
+
+extension CalendarTaraBalaResponseMapping on CalendarTaraBalaResponse {
+  CalendarTaraBala toEntity() =>
+      CalendarTaraBala(taraName: taraName, nature: nature);
+}
+
+extension CalendarChandraBalaResponseMapping on CalendarChandraBalaResponse {
+  CalendarChandraBala toEntity() => CalendarChandraBala(
+    houseFromNatalMoon: houseFromNatalMoon,
+    favorable: favorable,
   );
 }
 
 final _dateOnly = RegExp(r'^\d{4}-\d{2}-\d{2}$');
 
-/// Strict `yyyy-MM-dd`: rejects timestamps and days that [DateTime] would
-/// roll over (`2026-02-31` becoming March 3).
+/// Strict yyyy-MM-dd: rejects timestamps and normalized invalid dates.
 DateTime _parseDateOnly(String value) {
   if (_dateOnly.hasMatch(value)) {
     final parsed = DateTime.tryParse(value);

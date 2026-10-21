@@ -1,9 +1,10 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsDateString, IsIn, IsOptional, IsString } from 'class-validator';
 import { IsValidTimezone } from '@common/validators';
-import type { PersonalizedCalendarDay } from 'public-vedic-sdk';
-
-import { CalendarDayTag } from '../enums';
+import type {
+  PersonalizedCalendarDay,
+  PersonalizedCalendarResponse,
+} from 'public-vedic-sdk';
 
 /**
  * POST /vedic/personalized-calendar body — proxied verbatim to the core-vedic
@@ -39,59 +40,17 @@ export class PersonalizedCalendarDto {
   currentTimezone?: string;
 }
 
-/** SDK personal block plus the optional derived `tag`. */
-type PersonalWithTag = PersonalizedCalendarDay['personal'] & {
-  /** Present only when supportive and cautions are both arrays. */
-  tag?: CalendarDayTag;
-};
+/** Canonical SDK day, including summary dayTags and every raw personal period. */
+export type PersonalizedCalendarDayDto = PersonalizedCalendarDay;
 
-/** SDK day with `personal` extended by the optional derived `tag`. */
-export type PersonalizedCalendarDayDto = Omit<
-  PersonalizedCalendarDay,
-  'personal'
-> & { personal?: PersonalWithTag };
-
-/**
- * Pure classifier: supportive/caution when only that SDK array is nonempty,
- * neutral when both are nonempty or both explicitly empty.
- * Missing/non-array inputs => undefined (no tag); Tara/Chandra are not consulted.
- */
-export function classifyCalendarDayTag(
-  personal: unknown,
-): CalendarDayTag | undefined {
-  const p = personal as any;
-  const supportive = p?.supportive;
-  const cautions = p?.cautions;
-  if (!Array.isArray(supportive) || !Array.isArray(cautions)) return undefined;
-  if (supportive.length > 0 && cautions.length === 0) {
-    return CalendarDayTag.SUPPORTIVE;
-  }
-  if (supportive.length === 0 && cautions.length > 0) {
-    return CalendarDayTag.CAUTION;
-  }
-  return CalendarDayTag.NEUTRAL;
-}
-
-/** POST /vedic/personalized-calendar response — the SDK
- *  `PersonalizedCalendarResponse` with each day's `personal.tag` added when
- *  derivable. Reuses the SDK `PersonalizedCalendarDay` type (via Omit) rather
- *  than re-declaring its nested shape. */
+/** POST /vedic/personalized-calendar response — verbatim SDK calendar facts. */
 export class PersonalizedCalendarResponseDto {
   days!: PersonalizedCalendarDayDto[];
 
-  /** Projects the raw SDK response without mutating it. */
-  static fromSdk(response: {
-    days: PersonalizedCalendarDay[];
-  }): PersonalizedCalendarResponseDto {
-    return {
-      days: response.days.map((day) => {
-        if (!day.personal) return { ...day };
-        const tag = classifyCalendarDayTag(day.personal);
-        return {
-          ...day,
-          personal: tag ? { ...day.personal, tag } : { ...day.personal },
-        };
-      }),
-    };
+  /** Core owns classification, summary grouping, and complete personal factors. */
+  static fromSdk(
+    response: PersonalizedCalendarResponse,
+  ): PersonalizedCalendarResponseDto {
+    return response;
   }
 }
