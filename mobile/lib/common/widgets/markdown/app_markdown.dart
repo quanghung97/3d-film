@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lifelight/common/widgets/markdown/app_markdown_surface.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight_markdown/lifelight_markdown.dart';
 
@@ -98,7 +99,11 @@ class AppMarkdown extends StatelessWidget {
       table: TableStyle(
         borderColor: ink,
         headerBackground: tableFill,
-        headerTextStyle: TextStyle(color: ink, fontWeight: FontWeight.w600),
+        headerTextStyle: TextStyle(color: ink, fontWeight: FontWeight.bold),
+        cellPadding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
+        ),
         rowStripeColor: ink.withValues(alpha: 0.04),
       ),
       // The stock light highlighter has low-contrast tokens. Keep its stock

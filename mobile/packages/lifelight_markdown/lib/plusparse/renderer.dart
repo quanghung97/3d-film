@@ -446,8 +446,16 @@ class PlusparseRenderer {
               if (cell == null || cell.content.isEmpty) {
                 return const SizedBox();
               }
-              final cellConfig =
+              var cellConfig =
                   columnAlignments[col] == TextAlign.left ? leftConfig : config;
+              final headerStyle = tableStyle.headerTextStyle;
+              if (isHeader && headerStyle != null) {
+                cellConfig = cellConfig.copyWith(
+                  style: (cellConfig.style ?? const TextStyle()).merge(
+                    headerStyle,
+                  ),
+                );
+              }
               Widget content = Padding(
                 padding:
                     tableStyle.cellPadding ??
@@ -459,12 +467,8 @@ class PlusparseRenderer {
                   ),
                 ),
               );
-              // Merged into the ambient style rather than replacing it, so
-              // setting only `fontWeight` keeps the document's family, size
-              // and colour. `getRich` renders the span as given and does not
-              // apply `config.style`, so the header style has to arrive as
-              // an inherited default rather than through the config.
-              final headerStyle = tableStyle.headerTextStyle;
+              // Keep both explicit inline styles and ambient text defaults
+              // in sync; a body's explicit weight overrides inheritance.
               if (isHeader && headerStyle != null) {
                 content = DefaultTextStyle.merge(
                   style: headerStyle,

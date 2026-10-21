@@ -44,6 +44,8 @@ import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/presentation/nav_chart/widgets/life_aspects/chart_life_aspect_tabs.dart';
 
+import '../../../../support/markdown_contrast.dart';
+import '../../../../support/markdown_table_expectations.dart';
 import '../../../../support/test_auth_bloc.dart';
 
 void main() {
@@ -57,7 +59,11 @@ void main() {
     tester,
   ) async {
     final bloc = InterpretationDeepDiveBloc(
-      _FakeInterpretationRepository(),
+      _FakeInterpretationRepository(
+        content:
+            '| Thời gian | Điều dễ nhận ra |\n| --- | --- |\n'
+            '| Cuối tháng 10/2026 | Một chặng ấm. |',
+      ),
       InterpretationDomain.summary,
       const NoopAnalyticsService(),
     )..add(InterpretationDeepDiveEvent.started(user: UserEntity.empty()));
@@ -110,6 +116,18 @@ void main() {
     expect(style.blockQuote!.backgroundColor, isNull);
     expect(style.table!.headerBackground, colors.surface.assistantBubble);
     expect(style.table!.borderColor, colors.border.secondary);
+    final samples = markdownTextSamples(
+      tester,
+      AppStreamingMarkdownV2Key.body,
+      background: colors.bg.scaffold,
+    );
+    for (final label in ['Thời gian', 'Điều dễ nhận ra']) {
+      expect(
+        samples.singleWhere((sample) => sample.text == label).style.fontWeight,
+        FontWeight.bold,
+      );
+    }
+    expectMarkdownTablesFit(tester, AppStreamingMarkdownV2Key.body);
     final foreground = style.table!.headerTextStyle!.color!;
     final background = style.table!.headerBackground!;
     expect(

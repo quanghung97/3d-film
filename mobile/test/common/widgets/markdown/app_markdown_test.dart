@@ -16,6 +16,7 @@ import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:highlight/highlight.dart' show Mode, highlight;
 import 'package:lifelight/common/widgets/keys/app_markdown_key.dart';
 import 'package:lifelight/common/widgets/markdown/app_markdown.dart';
+import 'package:lifelight/common/widgets/markdown/app_reading_markdown_style.dart';
 import 'package:lifelight/common/widgets/markdown/app_streaming_markdown_v2.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
@@ -154,6 +155,63 @@ void main() {
       )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
     }
   });
+
+  for (final reading in [false, true]) {
+    for (final surface in AppMarkdownSurface.values) {
+      testWidgets(
+        'table headers are bold with comfortable cell padding reading=$reading surface=$surface',
+        (tester) async {
+          await _pump(
+            tester,
+            Builder(
+              builder: (context) => AppMarkdown(
+                '| Thời gian | Điều dễ nhận ra |\n| --- | --- |\n'
+                '| Cuối tháng 10/2026 | Một chặng ấm. |',
+                rendererKey: AppMarkdownKey.body,
+                surface: surface,
+                style: reading ? AppReadingMarkdownStyle.body(context) : null,
+                styleSheet: reading
+                    ? AppReadingMarkdownStyle.styleSheet(context)
+                    : null,
+              ),
+            ),
+          );
+          final samples = markdownTextSamples(
+            tester,
+            AppMarkdownKey.body,
+            background: _dark,
+          );
+          for (final label in ['Thời gian', 'Điều dễ nhận ra']) {
+            expect(
+              samples
+                  .singleWhere((sample) => sample.text == label)
+                  .style
+                  .fontWeight,
+              FontWeight.bold,
+            );
+          }
+          expect(
+            samples
+                .singleWhere((sample) => sample.text == 'Một chặng ấm.')
+                .style
+                .fontWeight,
+            FontWeight.normal,
+          );
+          final cellPadding = EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          );
+          final cells = _elements(tester)
+              .map((element) => element.widget)
+              .whereType<Padding>()
+              .where((cell) => cell.padding == cellPadding);
+          expect(cells, hasLength(4));
+          expectMarkdownTablesFit(tester, AppMarkdownKey.body);
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+  }
 
   for (final (width, scale) in [
     (320.0, 1.0),

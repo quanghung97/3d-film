@@ -62,7 +62,7 @@ abstract final class AppReadingMarkdownStyle {
       table: TableStyle(
         borderColor: colors.border.secondary,
         headerBackground: colors.surface.assistantBubble,
-        headerTextStyle: heading,
+        headerTextStyle: text.bold,
       ),
       link: LinkStyle(
         color: colors.text.base.white,
