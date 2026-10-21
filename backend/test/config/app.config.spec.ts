@@ -37,6 +37,23 @@ describe('appConfigFactory', () => {
     expect(config.stripe.cancelUrl).toBe('https://example.com/cancel');
   });
 
+  it('defaults the account deletion grace period to 30 days in seconds', () => {
+    const config = appConfigFactory(makeConfig({}));
+
+    expect(config.accountDeletion.gracePeriodInSeconds).toBe(2592000);
+  });
+
+  it.each([15, 1296000])(
+    'uses the configured account deletion grace period of %i seconds',
+    (seconds) => {
+      const config = appConfigFactory(
+        makeConfig({ ACCOUNT_DELETION_GRACE_PERIOD_IN_SECONDS: seconds }),
+      );
+
+      expect(config.accountDeletion.gracePeriodInSeconds).toBe(seconds);
+    },
+  );
+
   it('returns env values when set', () => {
     const config = appConfigFactory(
       makeConfig({

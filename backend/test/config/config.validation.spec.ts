@@ -101,6 +101,40 @@ describe('config.validation - validate()', () => {
   });
 });
 
+describe('config.validation - account deletion grace period', () => {
+  it('defaults to 30 days in seconds when omitted', () => {
+    const result = validate({ ...fullValidFixture });
+
+    expect(result.ACCOUNT_DELETION_GRACE_PERIOD_IN_SECONDS).toBe(2592000);
+  });
+
+  it.each(['15', '1296000'])(
+    'converts the configured seconds %s to a number',
+    (seconds) => {
+      const result = validate({
+        ...fullValidFixture,
+        ACCOUNT_DELETION_GRACE_PERIOD_IN_SECONDS: seconds,
+      });
+
+      expect(result.ACCOUNT_DELETION_GRACE_PERIOD_IN_SECONDS).toBe(
+        Number(seconds),
+      );
+    },
+  );
+
+  it.each(['', 'abc', '0', '-1', '1.5', 'Infinity'])(
+    'rejects invalid duration %j at startup',
+    (seconds) => {
+      expect(() =>
+        validate({
+          ...fullValidFixture,
+          ACCOUNT_DELETION_GRACE_PERIOD_IN_SECONDS: seconds,
+        }),
+      ).toThrow(/ACCOUNT_DELETION_GRACE_PERIOD_IN_SECONDS/);
+    },
+  );
+});
+
 describe('config.validation - FIREBASE_CREDENTIALS_BASE64 (optional)', () => {
   it('passes when FIREBASE_CREDENTIALS_BASE64 is absent (optional, Firebase gracefully skips)', () => {
     expect(() =>

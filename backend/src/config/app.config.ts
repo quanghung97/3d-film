@@ -69,6 +69,8 @@ export interface AppConfig {
 
   // Permanent account deletion
   accountDeletion: {
+    /** Recovery window for new deletion requests, in seconds. */
+    gracePeriodInSeconds: number;
     /** Master switch for the DESTRUCTIVE purge. Off until Task 3a is reviewed. */
     purgeEnabled: boolean;
     /** Rollback lever for server-side session enforcement. */
@@ -238,6 +240,11 @@ export const appConfigFactory = (
     },
 
     accountDeletion: {
+      gracePeriodInSeconds: getEnvVar(
+        configService,
+        'ACCOUNT_DELETION_GRACE_PERIOD_IN_SECONDS',
+        30 * 24 * 60 * 60,
+      ),
       // Defaults false. Stays false until the Task 3a production discovery has
       // been reviewed and every UNRESOLVABLE infrastructure shape triaged.
       purgeEnabled: getEnvVar(configService, 'ACCOUNT_PURGE_ENABLED', false),

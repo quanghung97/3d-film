@@ -1,6 +1,8 @@
 import { plainToInstance } from 'class-transformer';
 import {
   IsEnum,
+  IsInt,
+  Min,
   IsNotEmpty,
   IsNumber,
   IsString,
@@ -208,6 +210,12 @@ export class EnvironmentVariables {
   @IsString()
   @IsNotEmpty()
   QUOTA_ALIAS_HMAC_SECRET: string = '';
+
+  /** Recovery window for new deletion requests; defaults to 30 days. */
+  @IsInt()
+  @Min(1)
+  @IsOptional()
+  ACCOUNT_DELETION_GRACE_PERIOD_IN_SECONDS: number = 30 * 24 * 60 * 60;
 
   /**
    * Master switch for the DESTRUCTIVE account purge. Defaults to false and must

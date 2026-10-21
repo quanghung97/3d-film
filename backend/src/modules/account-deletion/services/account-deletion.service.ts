@@ -4,11 +4,11 @@ import { EntityManager } from '@mikro-orm/postgresql';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 import { createHash } from 'crypto';
 
+import type { AppConfig } from '@/config/app.config';
 import { DeviceToken } from '@/modules/notifications/entities/device-token.entity';
 import { User } from '@/modules/users/entities/user.entity';
 import { UserActionStatus } from '@/modules/users/enums';
 import { AccountDeletionRequest } from '../entities/account-deletion-request.entity';
-import { ACCOUNT_DELETION_GRACE_PERIOD_MS } from '../constants';
 import { AccountDeletionState, DeletionRequestState } from '../enums';
 import {
   SESSION_REVOKER,
@@ -18,7 +18,7 @@ import {
 
 /**
  * Deactivates an account and revokes sessions immediately. Data stays intact
- * during the 30-day recovery window; the scheduler dispatches final erasure.
+ * during the configured recovery window; the scheduler dispatches final erasure.
  */
 @Injectable()
 export class AccountDeletionService {
@@ -27,6 +27,7 @@ export class AccountDeletionService {
     @Inject(SESSION_REVOKER) private readonly sessions: SessionRevoker,
     @InjectPinoLogger(AccountDeletionService.name)
     private readonly logger: PinoLogger,
+    @Inject('APP_CONFIG') private readonly config: AppConfig,
   ) {}
 
   /**
@@ -77,7 +78,7 @@ export class AccountDeletionService {
       }
 
       const restoreUntil = new Date(
-        now.getTime() + ACCOUNT_DELETION_GRACE_PERIOD_MS,
+        now.getTime() + this.config.accountDeletion.gracePeriodInSeconds * 1000,
       );
       // Hide the inactive account from ordinary reads without erasing its data.
       // Ownership and provider credentials remain intact until final purge.
@@ -119,7 +120,7 @@ export class AccountDeletionService {
   }
 
   /**
-   * Replay the accepted deadline without restarting the 30-day countdown.
+   * Replay the accepted deadline without restarting the recovery countdown.
    * A completed purge retains only the request id.
    */
   private replay(request: AccountDeletionRequest): DeletionAcceptedResponse {

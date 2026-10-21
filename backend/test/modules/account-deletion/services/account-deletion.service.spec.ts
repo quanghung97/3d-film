@@ -2,6 +2,8 @@
 import { jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
 import { EntityManager } from '@mikro-orm/postgresql';
+import { appConfigFactory } from '@/config/app.config';
+import { validate } from '@/config/config.validation';
 
 import { PurgeExecutorService } from '@/modules/account-deletion/services/purge-executor.service';
 import { AccountDeletionService } from '@/modules/account-deletion/services/account-deletion.service';
@@ -81,12 +83,29 @@ describe('AccountDeletionService.requestDeletion', () => {
     return { em, txEm, calls, created, deleted, row };
   }
 
-  const buildService = async (em: unknown) => {
+  const buildService = async (em: unknown, gracePeriodInSeconds?: string) => {
+    const values = validate({
+      AWS_REGION: 'ap-southeast-1',
+      JWT_SECRET: 'test-jwt-secret',
+      JWT_REFRESH_SECRET: 'test-refresh-secret',
+      ENCRYPTION_KEY: 'a'.repeat(64),
+      QUOTA_ALIAS_HMAC_SECRET: 'b'.repeat(64),
+      STORAGE_ENDPOINT: 'http://localhost:9000',
+      STORAGE_BUCKET: 'test-bucket',
+      GRPC_TARGET_HOST: 'grpc.example.com',
+      PARTNER_API_KEY: 'test-key',
+      REST_TARGET_BASE_URL: 'https://rest.example.com',
+      ...(gracePeriodInSeconds === undefined
+        ? {}
+        : { ACCOUNT_DELETION_GRACE_PERIOD_IN_SECONDS: gracePeriodInSeconds }),
+    });
+    const config = appConfigFactory({ get: (key: string) => values[key] });
     const moduleRef = await Test.createTestingModule({
       providers: [
         AccountDeletionService,
         { provide: PurgeExecutorService, useValue: purge },
         { provide: EntityManager, useValue: em },
+        { provide: 'APP_CONFIG', useValue: config },
         { provide: 'SESSION_REVOKER', useValue: sessions },
         { provide: 'QUOTA_IDENTITY', useValue: quotaIdentity },
         { provide: 'OUTBOX', useValue: outbox },
@@ -122,6 +141,46 @@ describe('AccountDeletionService.requestDeletion', () => {
     );
     expect(result.scheduledDeletionAt).toBe('2026-11-19T10:00:00.000Z');
     expect(purge.purgeInTransaction).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['15', '2026-10-20T10:00:15.000Z'],
+    ['1296000', '2026-11-04T10:00:00.000Z'],
+  ])('schedules deletion after %s seconds', async (seconds, deadline) => {
+    const { em, created } = buildEm();
+    const service = await buildService(em, seconds);
+
+    const result = await service.requestDeletion(
+      USER_ID,
+      KEY,
+      new Date('2026-10-20T10:00:00Z'),
+    );
+
+    expect(created[0].data.restoreUntil).toEqual(new Date(deadline));
+    expect(result.scheduledDeletionAt).toBe(deadline);
+    expect(purge.purgeInTransaction).not.toHaveBeenCalled();
+  });
+
+  it('preserves the accepted deadline on retry after configuration changes', async () => {
+    const first = buildEm();
+    const service = await buildService(first.em, '1296000');
+    const accepted = await service.requestDeletion(
+      USER_ID,
+      KEY,
+      new Date('2026-10-20T10:00:00Z'),
+    );
+    const retry = buildEm({ ...first.created[0].data, responseBody: accepted });
+    const redeployed = await buildService(retry.em, '15');
+
+    const result = await redeployed.requestDeletion(
+      USER_ID,
+      KEY,
+      new Date('2026-10-21T10:00:00Z'),
+    );
+
+    expect(result).toEqual(accepted);
+    expect(result.scheduledDeletionAt).toBe('2026-11-04T10:00:00.000Z');
+    expect(retry.created).toHaveLength(0);
   });
 
   it('does not depend on immediate physical erasure to accept deactivation', async () => {
