@@ -6,6 +6,10 @@ abstract final class LoginKey {
   static const reactivationDialog = ValueKey<String>(
     'login.reactivationDialog',
   );
+  static const reactivationTitle = ValueKey<String>('login.reactivationTitle');
+  static const reactivationTitleViewport = ValueKey<String>(
+    'login.reactivationTitleViewport',
+  );
   static const reactivationDescription = ValueKey<String>(
     'login.reactivationDescription',
   );

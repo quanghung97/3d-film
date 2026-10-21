@@ -29,6 +29,7 @@ class AppButton extends StatelessWidget {
     this.enabled = true,
     this.textColor,
     this.buttonKey,
+    this.wrapLabel = false,
     super.key,
   });
 
@@ -45,6 +46,9 @@ class AppButton extends StatelessWidget {
 
   /// Optional key for the inner actionable control.
   final Key? buttonKey;
+
+  /// Allows long localized actions to wrap and grow beyond the preset height.
+  final bool wrapLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -133,8 +137,8 @@ class AppButton extends StatelessWidget {
               key: AppButtonKey.label,
               style: textStyle,
               textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              maxLines: wrapLabel ? null : 1,
+              overflow: wrapLabel ? TextOverflow.clip : TextOverflow.ellipsis,
             ),
           ),
         if (trailing != null) ...[
@@ -156,8 +160,13 @@ class AppButton extends StatelessWidget {
           decoration: BoxDecoration(color: fill, borderRadius: borderRadius),
           child: Padding(
             key: AppButtonKey.contentPadding,
-            padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-            child: Center(child: content),
+            padding: EdgeInsets.symmetric(
+              horizontal: horizontalPadding,
+              vertical: wrapLabel ? AppSpacing.sm : 0,
+            ),
+            child: wrapLabel
+                ? Center(heightFactor: 1, child: content)
+                : Center(child: content),
           ),
         ),
       ),
@@ -188,7 +197,12 @@ class AppButton extends StatelessWidget {
 
     return Opacity(
       opacity: isEnabled ? 1 : 0.5,
-      child: SizedBox(height: size.height.r, child: surface),
+      child: wrapLabel
+          ? ConstrainedBox(
+              constraints: BoxConstraints(minHeight: size.height.r),
+              child: surface,
+            )
+          : SizedBox(height: size.height.r, child: surface),
     );
   }
 }

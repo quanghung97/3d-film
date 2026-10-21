@@ -62,6 +62,7 @@ class _LoginScreenState extends State<LoginScreen> {
       final loginBloc = context.read<LoginBloc>();
       final choice = await AppDialogWrapper.showOrnamentalDialog<bool>(
         context: context,
+        fitContent: true,
         content: (dialogContext) => ReactivateAccountContent(
           onChoice: (reactivate) => Navigator.of(dialogContext).pop(reactivate),
         ),

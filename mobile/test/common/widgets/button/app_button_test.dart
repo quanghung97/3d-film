@@ -110,6 +110,39 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('wrapped localized action grows without truncating large text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _harness(
+        Center(
+          child: SizedBox(
+            width: 224,
+            child: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
+              child: AppButton(
+                label: 'Kích hoạt lại và đăng nhập',
+                wrapLabel: true,
+                onPressed: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final label = tester.widget<Text>(find.byKey(AppButtonKey.label));
+    expect(label.maxLines, isNull);
+    expect(label.overflow, isNot(TextOverflow.ellipsis));
+    expect(
+      tester.getSize(find.byKey(AppButtonKey.button)).height,
+      greaterThan(48),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('dims the disabled button to half opacity', (tester) async {
     await tester.pumpWidget(
       _harness(AppButton(label: 'Continue', enabled: false, onPressed: () {})),

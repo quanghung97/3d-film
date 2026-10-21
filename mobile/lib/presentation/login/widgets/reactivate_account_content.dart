@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -15,43 +14,78 @@ class ReactivateAccountContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final color = context.appColors.text.base.white;
-    return Padding(
-      key: LoginKey.reactivationDialog,
-      padding: EdgeInsets.fromLTRB(24.w, 90.h, 24.w, 24.h),
-      child: SingleChildScrollView(
-        child: Column(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final artworkScale = constraints.maxWidth / 712;
+        return Column(
+          key: LoginKey.reactivationDialog,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              l10n.reactivateAccountTitle,
-              textAlign: TextAlign.center,
-              style: context.textTheme.body.text1.semibold.copyWith(
-                color: color,
+            // Keep the title inside the artwork header, above its divider.
+            SizedBox(
+              height: 252 * artworkScale,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(32, 104 * artworkScale, 32, 12),
+                child: Center(
+                  child: SizedBox(
+                    key: LoginKey.reactivationTitleViewport,
+                    width: double.infinity,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: SizedBox(
+                        width: constraints.maxWidth - 64,
+                        child: Text(
+                          l10n.reactivateAccountTitle,
+                          key: LoginKey.reactivationTitle,
+                          textAlign: TextAlign.center,
+                          style: context.textTheme.body.text2.semibold.copyWith(
+                            color: color,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
-            12.verticalSpace,
-            Text(
-              l10n.reactivateAccountDescription,
-              key: LoginKey.reactivationDescription,
-              textAlign: TextAlign.center,
-              style: context.textTheme.body.text4.copyWith(color: color),
-            ),
-            24.verticalSpace,
-            AppButton(
-              buttonKey: LoginKey.reactivateAccount,
-              label: l10n.reactivateAccountConfirm,
-              onPressed: () => onChoice(true),
-            ),
-            8.verticalSpace,
-            AppButton(
-              buttonKey: LoginKey.keepDeletion,
-              label: l10n.reactivateAccountCancel,
-              variant: AppButtonVariant.link,
-              onPressed: () => onChoice(false),
+            Flexible(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(32, 20, 32, 60),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        l10n.reactivateAccountDescription,
+                        key: LoginKey.reactivationDescription,
+                        textAlign: TextAlign.center,
+                        style: context.textTheme.body.text4Intrinsic.copyWith(
+                          color: color,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      AppButton(
+                        buttonKey: LoginKey.reactivateAccount,
+                        label: l10n.reactivateAccountConfirm,
+                        wrapLabel: true,
+                        onPressed: () => onChoice(true),
+                      ),
+                      const SizedBox(height: 4),
+                      AppButton(
+                        buttonKey: LoginKey.keepDeletion,
+                        label: l10n.reactivateAccountCancel,
+                        wrapLabel: true,
+                        variant: AppButtonVariant.link,
+                        onPressed: () => onChoice(false),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ],
-        ),
-      ),
+        );
+      },
     );
   }
 }

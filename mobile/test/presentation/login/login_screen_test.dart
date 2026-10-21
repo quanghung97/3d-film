@@ -4,6 +4,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
+import 'package:lifelight/common/widgets/keys/app_ornamental_dialog_key.dart';
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
@@ -18,7 +19,6 @@ import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
 import 'package:lifelight/presentation/login/login_screen.dart';
 import 'package:lifelight/presentation/login/keys/login_keys.dart';
-import 'package:lifelight/gen/assets.gen.dart';
 
 import '../../visual/ui_evidence_capture.dart';
 import '../../support/test_auth_bloc.dart';
@@ -31,10 +31,9 @@ void main() {
         TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
     view.devicePixelRatio = 1.0;
     view.physicalSize = const Size(390, 844);
-    addTearDown(() {
-      view.resetPhysicalSize();
-      view.resetDevicePixelRatio();
-    });
+    view.padding = const FakeViewPadding();
+    view.viewPadding = const FakeViewPadding();
+    addTearDown(view.reset);
   });
 
   testWidgets('does not show a toast for a cancelled sign-in', (tester) async {
@@ -178,7 +177,9 @@ void main() {
         expect(repository.choices, [false]);
         await tester.runAsync(
           () => precacheImage(
-            Assets.images.ornamentalDialogBackground.provider(),
+            tester
+                .widget<Image>(find.byKey(AppOrnamentalDialogKey.artwork))
+                .image,
             tester.element(find.byKey(LoginKey.reactivationDialog)),
           ),
         );
@@ -197,6 +198,7 @@ void main() {
           find.byKey(LoginKey.reactivationDescription),
         );
         expect(description.data, contains('30-day countdown'));
+        _expectBalancedRecoveryCard(tester);
         // Let the confirmed request fail deliberately: this checks the choice
         // without needing the app-wide auth router in this component fixture.
         await tester.ensureVisible(
@@ -243,7 +245,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.runAsync(
         () => precacheImage(
-          Assets.images.ornamentalDialogBackground.provider(),
+          tester
+              .widget<Image>(find.byKey(AppOrnamentalDialogKey.artwork))
+              .image,
           tester.element(find.byKey(LoginKey.reactivationDialog)),
         ),
       );
@@ -253,7 +257,12 @@ void main() {
         contains('30 ngày'),
       );
       expect(find.byKey(LoginKey.reactivateAccount), findsOneWidget);
+      _expectBalancedRecoveryCard(tester, allowScroll: true);
       await tester.ensureVisible(find.byKey(LoginKey.keepDeletion));
+      await tester.pumpAndSettle();
+      final card = tester.getRect(find.byKey(AppOrnamentalDialogKey.surface));
+      final secondary = tester.getRect(find.byKey(LoginKey.keepDeletion));
+      expect(card.bottom - secondary.bottom, inInclusiveRange(44, 72));
       await tester.runAsync(
         () => captureUiEvidence(
           tester,
@@ -270,6 +279,81 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  for (final (viewport, scale) in [
+    (const Size(390, 844), 1.0),
+    (const Size(844, 390), 1.0),
+    (const Size(768, 1024), 1.0),
+    (const Size(320, 568), 2.0),
+  ]) {
+    testWidgets('recovery card keeps both actions reachable at '
+        '${viewport.width}x${viewport.height} text $scale', (tester) async {
+      tester.view.physicalSize = viewport;
+      final bloc = LoginBloc(
+        _SuccessfulSocialAuthService(),
+        _RecoverableAuthRepository(),
+        const NoopAnalyticsService(),
+      );
+      addTearDown(bloc.close);
+      await tester.pumpWidget(
+        _harness(
+          bloc,
+          locale: const Locale('vi'),
+          textScaler: TextScaler.linear(scale),
+        ),
+      );
+      bloc.add(
+        const LoginEvent.socialRequested(
+          provider: SocialAuthProvider.google,
+          language: 'vi',
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => precacheImage(
+          tester
+              .widget<Image>(find.byKey(AppOrnamentalDialogKey.artwork))
+              .image,
+          tester.element(find.byKey(LoginKey.reactivationDialog)),
+        ),
+      );
+      await tester.pump();
+      final card = tester.getRect(find.byKey(AppOrnamentalDialogKey.surface));
+      expect(card.width, lessThanOrEqualTo(353));
+      expect(card.top, greaterThanOrEqualTo(16));
+      expect(card.bottom, lessThanOrEqualTo(viewport.height - 16));
+      _expectBalancedRecoveryCard(tester, allowScroll: true);
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          LoginKey.captureBoundary,
+          screen: 'login-reactivation',
+          state: 'after-adaptive-card-top-text${scale}x',
+          locale: 'vi',
+          theme: 'western',
+        ),
+      );
+      for (final key in [LoginKey.reactivateAccount, LoginKey.keepDeletion]) {
+        await tester.ensureVisible(find.byKey(key));
+        await tester.pumpAndSettle();
+        expect(card.contains(tester.getCenter(find.byKey(key))), isTrue);
+      }
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          LoginKey.captureBoundary,
+          screen: 'login-reactivation',
+          state: 'after-adaptive-card-actions-text${scale}x',
+          locale: 'vi',
+          theme: 'western',
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.byKey(LoginKey.keepDeletion));
+      await tester.pumpAndSettle();
+      expect(find.byKey(LoginKey.reactivationDialog), findsNothing);
+    });
+  }
 
   for (final locale in const [Locale('en'), Locale('vi')]) {
     testWidgets(
@@ -305,6 +389,36 @@ void main() {
       },
     );
   }
+}
+
+void _expectBalancedRecoveryCard(
+  WidgetTester tester, {
+  bool allowScroll = false,
+}) {
+  final card = tester.getRect(find.byKey(AppOrnamentalDialogKey.surface));
+  final title = tester.getRect(find.byKey(LoginKey.reactivationTitleViewport));
+  final titleText = tester.getRect(find.byKey(LoginKey.reactivationTitle));
+  expect(titleText.top, greaterThanOrEqualTo(title.top));
+  expect(titleText.bottom, lessThanOrEqualTo(title.bottom));
+  final primary = tester.getRect(find.byKey(LoginKey.reactivateAccount));
+  final secondary = tester.getRect(find.byKey(LoginKey.keepDeletion));
+  final dividerY = card.top + 252 * card.width / 712;
+  final description = tester.getRect(
+    find.byKey(LoginKey.reactivationDescription),
+  );
+  expect(title.bottom, lessThanOrEqualTo(dividerY - 8));
+  expect(
+    title.top,
+    greaterThanOrEqualTo(card.top + 104 * card.width / 712 - 0.01),
+  );
+  expect(description.top, greaterThanOrEqualTo(dividerY + 12));
+  if (!allowScroll) {
+    expect(card.bottom - secondary.bottom, inInclusiveRange(44, 72));
+    expect(secondary.bottom, lessThan(card.bottom));
+  }
+  expect(primary.left - card.left, greaterThanOrEqualTo(28));
+  expect(primary.right, lessThanOrEqualTo(card.right - 28));
+  expect(tester.takeException(), isNull);
 }
 
 Widget _harness(
