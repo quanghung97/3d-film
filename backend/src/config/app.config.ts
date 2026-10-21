@@ -69,7 +69,7 @@ export interface AppConfig {
 
   // Permanent account deletion
   accountDeletion: {
-    /** Recovery window for new deletion requests, in seconds. */
+    /** Recovery window in seconds; exactly 15 opts into immediate erasure. */
     gracePeriodInSeconds: number;
     /** Master switch for the DESTRUCTIVE purge. Off until Task 3a is reviewed. */
     purgeEnabled: boolean;

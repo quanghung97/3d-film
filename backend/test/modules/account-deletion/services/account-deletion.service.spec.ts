@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
+import { ServiceUnavailableException } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { appConfigFactory } from '@/config/app.config';
 import { validate } from '@/config/config.validation';
@@ -20,10 +21,9 @@ import { mockPinoLoggers } from '../../../config/logger-stub';
 /**
  * The synchronous half of permanent deletion.
  *
- * The contract this enforces: when `DELETE /users/me` returns 200, the account
- * is ALREADY unusable. Not "scheduled for deletion" — unusable. Everything that
- * makes it inaccessible happens inside one transaction before the response, and
- * physical data removal must finish in that same transaction.
+ * Every accepted deletion makes the account unusable in one transaction.
+ * The special 15-second configuration also completes physical erasure inside
+ * that transaction; other values retain data through the recovery deadline.
  */
 describe('AccountDeletionService.requestDeletion', () => {
   const USER_ID = 'user-uuid-1';
@@ -83,7 +83,11 @@ describe('AccountDeletionService.requestDeletion', () => {
     return { em, txEm, calls, created, deleted, row };
   }
 
-  const buildService = async (em: unknown, gracePeriodInSeconds?: string) => {
+  const buildService = async (
+    em: unknown,
+    gracePeriodInSeconds?: string,
+    purgeEnabled = true,
+  ) => {
     const values = validate({
       AWS_REGION: 'ap-southeast-1',
       JWT_SECRET: 'test-jwt-secret',
@@ -100,6 +104,7 @@ describe('AccountDeletionService.requestDeletion', () => {
         : { ACCOUNT_DELETION_GRACE_PERIOD_IN_SECONDS: gracePeriodInSeconds }),
     });
     const config = appConfigFactory({ get: (key: string) => values[key] });
+    config.accountDeletion.purgeEnabled = purgeEnabled;
     const moduleRef = await Test.createTestingModule({
       providers: [
         AccountDeletionService,
@@ -144,7 +149,8 @@ describe('AccountDeletionService.requestDeletion', () => {
   });
 
   it.each([
-    ['15', '2026-10-20T10:00:15.000Z'],
+    ['14', '2026-10-20T10:00:14.000Z'],
+    ['16', '2026-10-20T10:00:16.000Z'],
     ['1296000', '2026-11-04T10:00:00.000Z'],
   ])('schedules deletion after %s seconds', async (seconds, deadline) => {
     const { em, created } = buildEm();
@@ -159,6 +165,77 @@ describe('AccountDeletionService.requestDeletion', () => {
     expect(created[0].data.restoreUntil).toEqual(new Date(deadline));
     expect(result.scheduledDeletionAt).toBe(deadline);
     expect(purge.purgeInTransaction).not.toHaveBeenCalled();
+  });
+
+  it('erases immediately in the acceptance transaction only when configured as 15', async () => {
+    const { em, txEm, created, row } = buildEm();
+    const service = await buildService(em, '15');
+    const now = new Date('2026-10-20T10:00:00Z');
+    let finishPurge: () => void;
+    let startPurge: () => void;
+    const started = new Promise<void>((resolve) => {
+      startPurge = resolve;
+    });
+    const purging = new Promise<void>((resolve) => {
+      finishPurge = resolve;
+    });
+    purge.purgeInTransaction.mockImplementation(async () => {
+      expect(row.deletionState).toBe(AccountDeletionState.DELETION_PENDING);
+      expect(sessions.revokeAllForUser).toHaveBeenCalledWith(USER_ID, txEm);
+      startPurge();
+      await purging;
+    });
+    let responded = false;
+    const deletion = service
+      .requestDeletion(USER_ID, KEY, now)
+      .then((result) => {
+        responded = true;
+        return result;
+      });
+    await started;
+    expect(purge.purgeInTransaction).toHaveBeenCalledWith(
+      'request-uuid-1',
+      txEm,
+    );
+    expect(created[0].data.restoreUntil).toEqual(now);
+    expect(responded).toBe(false);
+    expect(outbox.enqueue).not.toHaveBeenCalled();
+
+    finishPurge();
+    await expect(deletion).resolves.toEqual({
+      status: UserActionStatus.ACCOUNT_DELETED,
+      deletionRequestId: 'request-uuid-1',
+    });
+    expect(created[0].data.responseBody).toBeUndefined();
+  });
+
+  it('rejects immediate deletion before any writes when purge is disabled', async () => {
+    const { em, txEm, row } = buildEm();
+    const service = await buildService(em, '15', false);
+
+    await expect(service.requestDeletion(USER_ID, KEY)).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
+
+    expect(row.deletionState).toBe(AccountDeletionState.ACTIVE);
+    expect(sessions.revokeAllForUser).not.toHaveBeenCalled();
+    expect(txEm.nativeDelete).not.toHaveBeenCalled();
+    expect(txEm.persist).not.toHaveBeenCalled();
+    expect(purge.purgeInTransaction).not.toHaveBeenCalled();
+    expect(outbox.enqueue).not.toHaveBeenCalled();
+  });
+
+  it('propagates immediate purge failure without reporting deletion success', async () => {
+    const { em } = buildEm();
+    const service = await buildService(em, '15');
+    purge.purgeInTransaction.mockRejectedValue(
+      new Error('residue check failed'),
+    );
+
+    await expect(service.requestDeletion(USER_ID, KEY)).rejects.toThrow(
+      'residue check failed',
+    );
+    expect(outbox.enqueue).not.toHaveBeenCalled();
   });
 
   it('preserves the accepted deadline on retry after configuration changes', async () => {
@@ -181,6 +258,7 @@ describe('AccountDeletionService.requestDeletion', () => {
     expect(result).toEqual(accepted);
     expect(result.scheduledDeletionAt).toBe('2026-11-04T10:00:00.000Z');
     expect(retry.created).toHaveLength(0);
+    expect(purge.purgeInTransaction).not.toHaveBeenCalled();
   });
 
   it('does not depend on immediate physical erasure to accept deactivation', async () => {

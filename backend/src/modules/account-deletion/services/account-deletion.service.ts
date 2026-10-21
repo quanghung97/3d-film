@@ -1,4 +1,8 @@
-import { Inject, Injectable } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { LockMode } from '@mikro-orm/core';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
@@ -10,6 +14,7 @@ import { User } from '@/modules/users/entities/user.entity';
 import { UserActionStatus } from '@/modules/users/enums';
 import { AccountDeletionRequest } from '../entities/account-deletion-request.entity';
 import { AccountDeletionState, DeletionRequestState } from '../enums';
+import { PurgeExecutorService } from './purge-executor.service';
 import {
   SESSION_REVOKER,
   type SessionRevoker,
@@ -18,7 +23,8 @@ import {
 
 /**
  * Deactivates an account and revokes sessions immediately. Data stays intact
- * during the configured recovery window; the scheduler dispatches final erasure.
+ * during the configured recovery window unless the value is 15, which opts
+ * into immediate transactional erasure without scheduler or queue dispatch.
  */
 @Injectable()
 export class AccountDeletionService {
@@ -28,6 +34,7 @@ export class AccountDeletionService {
     @InjectPinoLogger(AccountDeletionService.name)
     private readonly logger: PinoLogger,
     @Inject('APP_CONFIG') private readonly config: AppConfig,
+    private readonly purgeExecutor: PurgeExecutorService,
   ) {}
 
   /**
@@ -77,9 +84,19 @@ export class AccountDeletionService {
         throw new Error('Deleting account has no deletion request');
       }
 
-      const restoreUntil = new Date(
-        now.getTime() + this.config.accountDeletion.gracePeriodInSeconds * 1000,
-      );
+      // Exactly 15 is the explicit immediate-delete mode; all other values
+      // retain their configured recovery window and scheduler dispatch.
+      const deleteImmediately =
+        this.config.accountDeletion.gracePeriodInSeconds === 15;
+      if (deleteImmediately && !this.config.accountDeletion.purgeEnabled) {
+        throw new ServiceUnavailableException();
+      }
+      const restoreUntil = deleteImmediately
+        ? now
+        : new Date(
+            now.getTime() +
+              this.config.accountDeletion.gracePeriodInSeconds * 1000,
+          );
       // Hide the inactive account from ordinary reads without erasing its data.
       // Ownership and provider credentials remain intact until final purge.
       user.deletionState = AccountDeletionState.DELETION_PENDING;
@@ -105,6 +122,14 @@ export class AccountDeletionService {
       );
       tx.persist(request);
       await tx.flush();
+
+      if (deleteImmediately) {
+        await this.purgeExecutor.purgeInTransaction(request.id, tx);
+        return {
+          status: UserActionStatus.ACCOUNT_DELETED,
+          deletionRequestId: request.id,
+        };
+      }
 
       const body: DeletionAcceptedResponse = {
         status: UserActionStatus.ACCOUNT_DELETED,

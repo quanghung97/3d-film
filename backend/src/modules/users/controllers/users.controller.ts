@@ -50,13 +50,18 @@ export class UsersController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary:
-      'Deactivate the signed-in account and schedule deletion in 30 days',
+      'Delete the signed-in account using the configured recovery policy',
     description:
-      'Every session is revoked immediately. Application data is retained for ' +
-      '30 days, until scheduledDeletionAt. Signing in during that window requires ' +
-      'explicit reactivation consent; confirmation cancels the deletion request. ' +
-      'Without confirmation, the account remains inactive and the deadline is unchanged. ' +
-      'After the deadline the scheduler and worker permanently erase application data.\n\n' +
+      'Every accepted deletion revokes all sessions. By default, application data ' +
+      'is retained for 30 days, until scheduledDeletionAt. Other positive grace-period ' +
+      'values use that many seconds, except exactly 15: this value performs permanent ' +
+      'erasure in the request transaction without a recovery window, scheduler or queue. ' +
+      'Immediate deletion returns 200 only after erasure and residue certification; ' +
+      'it omits scheduledDeletionAt. If ACCOUNT_PURGE_ENABLED is false it returns 503 ' +
+      'without deactivating the account. Any erasure failure rolls back the transaction. ' +
+      'For deferred deletion, signing in before the deadline requires explicit ' +
+      'reactivation consent; confirmation cancels deletion. Otherwise the account ' +
+      'remains inactive until the scheduler and worker permanently erase its data.\n\n' +
       'Deleting does NOT cancel an active App Store / Google Play subscription ' +
       '— the store owns that billing relationship and the user must cancel it ' +
       'there. Quota consumption survives within its current window, so ' +
@@ -81,6 +86,11 @@ export class UsersController {
     description: 'Idempotency-Key supplied but shorter than 22 characters',
   })
   @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
+  @ApiResponse({
+    status: 503,
+    description:
+      'Immediate deletion requested while ACCOUNT_PURGE_ENABLED is false',
+  })
   deleteAccount(
     @CurrentUserId() userId: string,
     @Headers('idempotency-key') idempotencyKey?: string,
