@@ -5,10 +5,12 @@ abstract final class CalendarKey {
   /// The Calendar tab's scrolling body.
   static const screen = ValueKey<String>('calendar.screen');
   static const background = ValueKey<String>('calendar.background');
+  static const backgroundShade = ValueKey<String>('calendar.backgroundShade');
   static const captureBoundary = ValueKey<String>('calendar.captureBoundary');
 
   /// The top bar carrying the tab's title and subtitle.
   static const header = ValueKey<String>('calendar.header');
+  static const headerRegion = ValueKey<String>('calendar.headerRegion');
 
   //* Month Section keys.
   static const month = ValueKey<String>('calendar.month');

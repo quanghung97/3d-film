@@ -22,6 +22,7 @@ import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.
 import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/domain/location/i_location_manager.dart';
 import 'package:lifelight/presentation/onboarding/address/onboarding_address.dart';
 import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time.dart';
 import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time_picker.dart';
@@ -36,11 +37,14 @@ import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_d
 import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_voice.dart';
 import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
 import 'package:lifelight/presentation/onboarding/profile/onboarding_profile.dart';
+import 'package:lifelight/presentation/onboarding/location/onboarding_location_permission.dart';
 import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
 
 /// The entry point for the eight-step astrology onboarding flow.
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key});
+  const OnboardingScreen({required this.locationManager, super.key});
+
+  final ILocationManager locationManager;
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -54,6 +58,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   late final int _initialPageCount;
   late final bool _shouldLogout;
   int? _programmaticPageTarget;
+  bool _showLocationPermission = false;
 
   @override
   void initState() {
@@ -120,7 +125,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _onCarouselComplete() {
+    _showLocationPermission = true;
     _showCarousel.value = false;
+  }
+
+  void _onLocationComplete() {
+    setState(() => _showLocationPermission = false);
   }
 
   bool _shouldSkipBirthTimePickerForUser(UserEntity? user) =>
@@ -348,6 +358,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 valueListenable: _showCarousel,
                 builder: (context, showCarousel, child) => showCarousel
                     ? OnboardingCarousel(onComplete: _onCarouselComplete)
+                    : _showLocationPermission
+                    ? OnboardingLocationPermission(
+                        locationManager: widget.locationManager,
+                        onComplete: _onLocationComplete,
+                      )
                     : child!,
                 child: Column(
                   children: [

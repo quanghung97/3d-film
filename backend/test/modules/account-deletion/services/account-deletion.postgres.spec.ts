@@ -16,6 +16,9 @@ import { DeletionRequestState } from '@/modules/account-deletion/enums';
 import { SessionService } from '@/modules/auth/services/session.service';
 import { AuthSession } from '@/modules/auth/entities/auth-session.entity';
 import { User } from '@/modules/users/entities/user.entity';
+import { UserOAuthIdentity } from '@/modules/users/entities/user-oauth-identity.entity';
+import { AuthService } from '@/modules/auth/services/auth.service';
+import { Language } from '@common/enums';
 import { DeviceToken } from '@/modules/notifications/entities/device-token.entity';
 import { Interest } from '@/modules/onboarding/entities/interest.entity';
 import { OutboxMessage } from '@common/outbox/entities/outbox-message.entity';
@@ -69,6 +72,13 @@ describeDatabase('Immediate account deletion PostgreSQL', () => {
     );
     em.persist(
       em.create(
+        UserOAuthIdentity,
+        { userId, provider: 'google', providerUserId: userId },
+        { partial: true },
+      ),
+    );
+    em.persist(
+      em.create(
         DeviceToken,
         { userId, token: randomUUID(), platform: 'ios' },
         { partial: true },
@@ -93,11 +103,14 @@ describeDatabase('Immediate account deletion PostgreSQL', () => {
     return { userId, key: randomBytes(32).toString('base64url') };
   }
 
-  function service(residue = new ResidueCheckerService(orm.em, logger)) {
+  function service(
+    residue = new ResidueCheckerService(orm.em, logger),
+    deletionConfig = config,
+  ) {
     const executor = new PurgeExecutorService(
       orm.em,
       residue,
-      config,
+      deletionConfig,
       logger,
       new RevocationEnqueueService(logger),
       new QuotaIdentityResolverAdapter(),
@@ -107,7 +120,7 @@ describeDatabase('Immediate account deletion PostgreSQL', () => {
       orm.em.fork(),
       new SessionService(orm.em, logger),
       logger,
-      config,
+      deletionConfig,
       executor,
     );
   }
@@ -140,6 +153,95 @@ describeDatabase('Immediate account deletion PostgreSQL', () => {
     await expect(service().requestDeletion(userId, key)).resolves.toEqual(
       result,
     );
+  });
+
+  it('purges a previously deferred request on retry and permits a fresh social account', async () => {
+    const { userId, key } = await fixture();
+    const accepted = await service(undefined, {
+      accountDeletion: { gracePeriodInSeconds: 2592000, purgeEnabled: true },
+    }).requestDeletion(userId, key);
+    expect(accepted.scheduledDeletionAt).toBeDefined();
+
+    const result = await service().requestDeletion(userId, key);
+    expect(result).toEqual({
+      status: 'account_deleted',
+      deletionRequestId: accepted.deletionRequestId,
+    });
+    const read = orm.em.fork();
+    expect(await read.count(UserOAuthIdentity, { userId })).toBe(0);
+    expect(await read.count(AuthSession, { userId })).toBe(0);
+    expect(await read.count(Interest, { userId })).toBe(0);
+    expect(
+      await read.count(
+        User,
+        { id: userId },
+        { filters: { softDelete: false } },
+      ),
+    ).toBe(0);
+    expect(
+      (
+        await read.findOneOrFail(AccountDeletionRequest, {
+          id: accepted.deletionRequestId,
+        })
+      ).state,
+    ).toBe(DeletionRequestState.PURGED);
+
+    const sessions = new SessionService(orm.em.fork(), logger);
+    const auth = new AuthService(
+      { verify: jest.fn(async () => ({ providerUserId: userId })) },
+      {
+        generateToken: jest.fn(() => 'new-access-token'),
+        generateRefreshToken: jest.fn(() => randomBytes(32).toString('hex')),
+      },
+      sessions,
+      orm.em.fork(),
+      { jwt: { expiresIn: 3600, refreshTokenTtl: '30d' } },
+      null,
+      { getCanonicalSnapshot: jest.fn(async (id) => ({ user: { id } })) },
+      null,
+      null,
+      null,
+    );
+    const login = await auth.social({
+      provider: 'google',
+      id_token: 'verified-by-fixture',
+      language: Language.EN,
+    });
+    expect(login.user.is_new_user).toBe(true);
+    const identity = await orm.em.fork().findOneOrFail(UserOAuthIdentity, {
+      provider: 'google',
+      providerUserId: userId,
+    });
+    expect(identity.userId).not.toBe(userId);
+  });
+
+  it('preserves the saved pending deadline and data when immediate retry certification fails', async () => {
+    const { userId, key } = await fixture();
+    const accepted = await service(undefined, {
+      accountDeletion: { gracePeriodInSeconds: 2592000, purgeEnabled: true },
+    }).requestDeletion(userId, key);
+    const residue = {
+      verify: jest.fn(async () => ({
+        clean: false,
+        residues: [{ table: 'journal_entries', rows: 1 }],
+      })),
+    };
+
+    await expect(service(residue).requestDeletion(userId, key)).rejects.toThrow(
+      'Account deletion residue check failed',
+    );
+
+    const em = orm.em.fork();
+    const request = await em.findOneOrFail(AccountDeletionRequest, {
+      id: accepted.deletionRequestId,
+    });
+    expect(request.state).toBe(DeletionRequestState.PENDING);
+    expect(request.restoreUntil.toISOString()).toBe(
+      accepted.scheduledDeletionAt,
+    );
+    expect(request.responseBody).toEqual(accepted);
+    expect(await em.count(UserOAuthIdentity, { userId })).toBe(1);
+    expect(await em.count(Interest, { userId })).toBe(1);
   });
 
   it('rolls back deactivation, revoked sessions, token removal and the request if certification fails', async () => {

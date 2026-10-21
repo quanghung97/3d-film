@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:io';
+import 'package:flutter/services.dart' show FontLoader;
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
@@ -31,6 +33,11 @@ import 'package:lifelight/domain/onboarding/entities/onboarding_submit_result.da
 import 'package:lifelight/domain/onboarding/i_onboarding_repository.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/gen/assets.gen.dart';
+import 'package:lifelight/domain/location/i_location_manager.dart';
+import 'package:lifelight/domain/location/entities/location_permission_state.dart';
+import '../../support/conversation_location_test_doubles.dart';
+import '../../visual/ui_evidence_capture.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
 import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_depth_options.dart';
@@ -43,8 +50,24 @@ import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
 import 'package:lifelight/presentation/aha_moment/keys/aha_moment_key.dart';
 
-void main() {
+void main() => onboardingScreenTests();
+
+void onboardingScreenTests({bool locationJourneyOnly = false}) {
   late BlocObserver originalBlocObserver;
+  setUpAll(() async {
+    await loadUiEvidenceFonts();
+    if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) {
+      final systemFont = File('/System/Library/Fonts/SFNS.ttf');
+      if (systemFont.existsSync()) {
+        await (FontLoader('CupertinoSystemText')..addFont(
+              systemFont.readAsBytes().then(
+                (bytes) => bytes.buffer.asByteData(),
+              ),
+            ))
+            .load();
+      }
+    }
+  });
 
   setUp(() {
     originalBlocObserver = Bloc.observer;
@@ -54,8 +77,7 @@ void main() {
     view.physicalSize = const Size(390, 844);
     addTearDown(() {
       Bloc.observer = originalBlocObserver;
-      view.resetPhysicalSize();
-      view.resetDevicePixelRatio();
+      view.reset();
     });
   });
 
@@ -87,7 +109,7 @@ void main() {
     expect(find.byKey(OnboardingKey.nameField), findsNothing);
   });
 
-  testWidgets('enters the onboarding steps after the final carousel slide', (
+  testWidgets('shows location permission after the final carousel slide', (
     tester,
   ) async {
     await tester.pumpWidget(_harness());
@@ -123,6 +145,10 @@ void main() {
 
     expect(find.byKey(OnboardingKey.carousel), findsNothing);
     expect(find.byKey(OnboardingKey.carouselContinueButton), findsNothing);
+    expect(find.byKey(OnboardingKey.locationPermission), findsOneWidget);
+    expect(find.byKey(OnboardingKey.nameField), findsNothing);
+    await tester.tap(find.byKey(OnboardingKey.locationSkip));
+    await tester.pumpAndSettle();
     expect(find.byKey(OnboardingKey.nameField), findsOneWidget);
     expect(
       tester.widget<Text>(find.byKey(OnboardingKey.title)).data,
@@ -130,7 +156,7 @@ void main() {
     );
   });
 
-  testWidgets('skipping the carousel enters the first onboarding step', (
+  testWidgets('skipping the carousel offers location before Profile', (
     tester,
   ) async {
     await tester.pumpWidget(_harness());
@@ -140,8 +166,190 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(OnboardingKey.carousel), findsNothing);
+    expect(find.byKey(OnboardingKey.locationPermission), findsOneWidget);
+    expect(find.byKey(OnboardingKey.nameField), findsNothing);
+    await tester.tap(find.byKey(OnboardingKey.locationSkip));
+    await tester.pumpAndSettle();
     expect(find.byKey(OnboardingKey.nameField), findsOneWidget);
   });
+
+  testWidgets(
+    'location permission is requested only on Allow and grants advance',
+    (tester) async {
+      final location = FakeLocationManager();
+      await tester.pumpWidget(_harness(locationManager: location));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
+      await tester.pumpAndSettle();
+      expect(location.ensurePermissionCalls, 0);
+      await tester.tap(find.byKey(OnboardingKey.locationAllow));
+      await tester.pumpAndSettle();
+      expect(location.ensurePermissionCalls, 1);
+      expect(find.byKey(OnboardingKey.nameField), findsOneWidget);
+      expect(find.byKey(OnboardingKey.locationSettingsDialog), findsNothing);
+    },
+  );
+
+  for (final permission in [
+    LocationPermissionState.deniedForever,
+    LocationPermissionState.unableToDetermine,
+  ]) {
+    testWidgets(
+      'location $permission offers ornamental Settings and rechecks on return',
+      (tester) async {
+        final location = FakeLocationManager(null, permission);
+        await tester.pumpWidget(_harness(locationManager: location));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(OnboardingKey.locationAllow));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(OnboardingKey.locationSettingsDialog),
+          findsOneWidget,
+        );
+        expect(location.openSettingsCalls, 0);
+        await tester.runAsync(
+          () => precacheImage(
+            Assets.images.ornamentalDialogBackground.provider(),
+            tester.element(find.byKey(OnboardingKey.locationSettingsDialog)),
+          ),
+        );
+        await tester.pump();
+        await tester.runAsync(
+          () => captureUiEvidence(
+            tester,
+            OnboardingKey.captureBoundary,
+            screen: 'onboarding-location',
+            state: 'settings-$permission',
+            locale: 'en',
+            theme: 'western',
+          ),
+        );
+        await tester.tap(find.byKey(OnboardingKey.locationSettingsOpen));
+        await tester.pumpAndSettle();
+        expect(location.openSettingsCalls, 1);
+        location.permission = LocationPermissionState.whileInUse;
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(OnboardingKey.nameField), findsOneWidget);
+      },
+    );
+  }
+
+  testWidgets(
+    'ordinary location denial stays skippable without forcing Settings',
+    (tester) async {
+      final location = FakeLocationManager(
+        null,
+        LocationPermissionState.denied,
+      );
+      await tester.pumpWidget(_harness(locationManager: location));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.locationAllow));
+      await tester.pumpAndSettle();
+      expect(find.byKey(OnboardingKey.locationSettingsDialog), findsNothing);
+      expect(find.byKey(OnboardingKey.locationPermission), findsOneWidget);
+      await tester.tap(find.byKey(OnboardingKey.locationSkip));
+      await tester.pumpAndSettle();
+      expect(find.byKey(OnboardingKey.nameField), findsOneWidget);
+      expect(location.openSettingsCalls, 0);
+    },
+  );
+
+  testWidgets(
+    'duplicate Allow and stale permission completion do not advance twice',
+    (tester) async {
+      final pending = Completer<LocationPermissionState>();
+      final location = FakeLocationManager()..pendingPermission = pending;
+      await tester.pumpWidget(_harness(locationManager: location));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.locationAllow));
+      await tester.pump();
+      await tester.tap(find.byKey(OnboardingKey.locationAllow));
+      await tester.pump();
+      expect(location.ensurePermissionCalls, 1);
+      await tester.tap(find.byKey(OnboardingKey.locationSkip));
+      await tester.pumpAndSettle();
+      pending.complete(LocationPermissionState.deniedForever);
+      await tester.pumpAndSettle();
+      expect(find.byKey(OnboardingKey.nameField), findsOneWidget);
+      expect(find.byKey(OnboardingKey.locationSettingsDialog), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  for (final (size, locale, scale) in [
+    (const Size(390, 844), const Locale('en'), 1.0),
+    (const Size(320, 700), const Locale('vi'), 1.3),
+    (const Size(844, 390), const Locale('en'), 1.0),
+    (const Size(768, 1024), const Locale('vi'), 1.0),
+  ]) {
+    testWidgets(
+      'location layout fits $size ${locale.languageCode} text $scale',
+      (tester) async {
+        tester.view
+          ..padding = const FakeViewPadding(top: 44, bottom: 34)
+          ..viewPadding = const FakeViewPadding(top: 44, bottom: 34);
+        final location = FakeLocationManager();
+        await tester.pumpWidget(
+          _harness(
+            locationManager: location,
+            locale: locale,
+            textScaler: TextScaler.linear(scale),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
+        await tester.pumpAndSettle();
+        tester.view.physicalSize = size;
+        await tester.pumpAndSettle();
+        expect(
+          tester.getTopLeft(find.byKey(OnboardingKey.locationTitle)).dy,
+          greaterThanOrEqualTo(44),
+        );
+        expect(
+          tester.getBottomLeft(find.byKey(OnboardingKey.locationSkip)).dy,
+          lessThanOrEqualTo(size.height - 34),
+        );
+        await tester.runAsync(() async {
+          final root = tester.element(
+            find.byKey(OnboardingKey.locationPermission),
+          );
+          for (final image in [
+            Assets.images.onboardingLocationBackground.provider(),
+            Assets.images.onboardingLocationIllustration.provider(),
+          ]) {
+            await precacheImage(image, root);
+          }
+        });
+        await tester.pump();
+        await tester.runAsync(
+          () => captureUiEvidence(
+            tester,
+            OnboardingKey.captureBoundary,
+            screen: 'onboarding-location',
+            state: 'permission-text${scale}x',
+            locale: locale.languageCode,
+            theme: 'western',
+          ),
+        );
+        expect(location.ensurePermissionCalls, 0);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  if (locationJourneyOnly) return;
 
   testWidgets(
     'renders the completed prefix and first incomplete checkpoint only',
@@ -1570,6 +1778,8 @@ void _expectPaidReadingLengthsUnlocked() {
 Future<void> _skipCarousel(WidgetTester tester) async {
   await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
   await tester.pumpAndSettle();
+  await tester.tap(find.byKey(OnboardingKey.locationSkip));
+  await tester.pumpAndSettle();
 }
 
 Future<void> _fillValidProfile(WidgetTester tester) async {
@@ -1644,13 +1854,23 @@ Widget _harness({
   AuthBloc? authBloc,
   IOnboardingRepository? onboardingRepository,
   bool paywallResult = false,
+  ILocationManager? locationManager,
+  Locale locale = const Locale('en'),
+  TextScaler textScaler = TextScaler.noScaling,
 }) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp.router(
     theme: AppTheme.western,
-    locale: const Locale('en'),
+    locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
+    builder: (context, child) => RepaintBoundary(
+      key: OnboardingKey.captureBoundary,
+      child: MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+        child: child!,
+      ),
+    ),
     routerConfig: GoRouter(
       navigatorKey: rootNavigatorKey,
       initialLocation: Routes.onboarding,
@@ -1677,7 +1897,9 @@ Widget _harness({
                 ),
               ),
             ],
-            child: const OnboardingScreen(),
+            child: OnboardingScreen(
+              locationManager: locationManager ?? FakeLocationManager(),
+            ),
           ),
         ),
         GoRoute(

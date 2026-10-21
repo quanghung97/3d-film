@@ -3283,6 +3283,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Location access is turned off for Lifelight. Enable it in Settings, then return to continue. Your question and its description will stay here until access is granted.';
 
   @override
+  String get onboardingLocationTitle => 'Before we begin';
+
+  @override
+  String get onboardingLocationDescription =>
+      'We may occasionally ask for your location to make your readings more accurate. We will never share or sell your location to any third party.';
+
+  @override
+  String get onboardingLocationAllow => 'Allow';
+
+  @override
+  String get onboardingLocationSkip => 'Skip for now';
+
+  @override
   String get locationPermissionSettingsTitle => 'Turn on location access';
 
   @override

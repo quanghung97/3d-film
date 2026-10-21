@@ -60,6 +60,7 @@ class CalendarScreen extends StatelessWidget {
       children: [
         //* Header Section: the tab's title and subtitle.
         Padding(
+          key: CalendarKey.headerRegion,
           padding: EdgeInsets.symmetric(horizontal: 24.w),
           child: AppBarWrapper(
             key: CalendarKey.header,

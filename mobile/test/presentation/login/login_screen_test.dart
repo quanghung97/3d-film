@@ -16,6 +16,7 @@ import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
 import 'package:lifelight/presentation/login/login_screen.dart';
 import 'package:lifelight/presentation/login/keys/login_keys.dart';
@@ -34,6 +35,44 @@ void main() {
     view.padding = const FakeViewPadding();
     view.viewPadding = const FakeViewPadding();
     addTearDown(view.reset);
+  });
+
+  testWidgets('welcome content starts below the top safe area', (tester) async {
+    tester.view
+      ..padding = const FakeViewPadding(top: 59, bottom: 34)
+      ..viewPadding = const FakeViewPadding(top: 59, bottom: 34);
+    final bloc = _loginBlocWithError(
+      const AppFailure(AppFailureReason.unknown),
+    );
+    addTearDown(bloc.close);
+    await tester.pumpWidget(_harness(bloc));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      final root = tester.element(find.byKey(LoginKey.captureBoundary));
+      final images = <ImageProvider>[
+        Assets.images.imageWelcomeBackground.provider(),
+        Assets.images.imageWelcomeHero.provider(),
+      ];
+      for (final image in images) {
+        await precacheImage(image, root);
+      }
+    });
+    await tester.pump();
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        LoginKey.captureBoundary,
+        screen: 'login',
+        state: 'safe-area',
+        locale: 'en',
+        theme: 'western',
+      ),
+    );
+    expect(
+      tester.getTopLeft(find.byKey(LoginKey.welcomeHero)).dy,
+      greaterThanOrEqualTo(59 + 24),
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('does not show a toast for a cancelled sign-in', (tester) async {

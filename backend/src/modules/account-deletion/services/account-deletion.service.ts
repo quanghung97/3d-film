@@ -54,10 +54,11 @@ export class AccountDeletionService {
     return this.em.transactional(async (tx) => {
       // 1. Idempotency first. A retry arrives with a revoked access token, so
       //    the key hash is the only handle it has on the original request.
-      const existing = await tx.findOne(AccountDeletionRequest, {
-        idempotencyKeyHash: keyHash,
-      });
-      if (existing) return this.replay(existing);
+      const existing =
+        (await tx.findOne(AccountDeletionRequest, {
+          idempotencyKeyHash: keyHash,
+        })) ?? (await tx.findOne(AccountDeletionRequest, { userId }));
+      if (existing) return this.replay(existing, tx, now);
 
       // The soft-delete filter would hide an already-deleting user, and we must
       // see that row to decide whether this is a duplicate.
@@ -77,7 +78,7 @@ export class AccountDeletionService {
       //    critically must not enqueue a second purge.
       if (user.deletionState !== AccountDeletionState.ACTIVE) {
         const inFlight = await tx.findOne(AccountDeletionRequest, { userId });
-        if (inFlight) return this.replay(inFlight);
+        if (inFlight) return this.replay(inFlight, tx, now);
         this.logger.warn(
           `account ${userId} is ${user.deletionState} with no deletion request; not re-enqueuing`,
         );
@@ -145,10 +146,33 @@ export class AccountDeletionService {
   }
 
   /**
-   * Replay the accepted deadline without restarting the recovery countdown.
-   * A completed purge retains only the request id.
+   * Immediate mode finishes pending requests too; deferred retries keep their
+   * original deadline. Completed purges retain only the request id.
    */
-  private replay(request: AccountDeletionRequest): DeletionAcceptedResponse {
+  private async replay(
+    request: AccountDeletionRequest,
+    tx: EntityManager,
+    now: Date,
+  ): Promise<DeletionAcceptedResponse> {
+    if (this.config.accountDeletion.gracePeriodInSeconds === 15) {
+      await tx.refresh(request, { lockMode: LockMode.PESSIMISTIC_WRITE });
+      if (request.state !== DeletionRequestState.PURGED) {
+        if (
+          !this.config.accountDeletion.purgeEnabled ||
+          request.state !== DeletionRequestState.PENDING
+        ) {
+          throw new ServiceUnavailableException();
+        }
+        request.restoreUntil = now;
+        request.responseBody = null;
+        await tx.flush();
+        await this.purgeExecutor.purgeInTransaction(request.id, tx);
+        return {
+          status: UserActionStatus.ACCOUNT_DELETED,
+          deletionRequestId: request.id,
+        };
+      }
+    }
     const stored = request.responseBody as DeletionAcceptedResponse | null;
     if (stored) return stored;
     return {

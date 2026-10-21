@@ -57,7 +57,10 @@ export class UsersController {
       'values use that many seconds, except exactly 15: this value performs permanent ' +
       'erasure in the request transaction without a recovery window, scheduler or queue. ' +
       'Immediate deletion returns 200 only after erasure and residue certification; ' +
-      'it omits scheduledDeletionAt. If ACCOUNT_PURGE_ENABLED is false it returns 503 ' +
+      'it omits scheduledDeletionAt. Retrying a pending deferred request in this mode ' +
+      'erases it immediately instead of replaying its old deadline. Unfinished non-pending ' +
+      'requests return 503 rather than reporting completed erasure. ' +
+      'If ACCOUNT_PURGE_ENABLED is false it returns 503 ' +
       'without deactivating the account. Any erasure failure rolls back the transaction. ' +
       'For deferred deletion, signing in before the deadline requires explicit ' +
       'reactivation consent; confirmation cancels deletion. Otherwise the account ' +

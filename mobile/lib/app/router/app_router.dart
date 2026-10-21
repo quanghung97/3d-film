@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/go_router_refresh_stream.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/domain/location/i_location_manager.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/core/analytics/event_tracking_manager.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
@@ -164,7 +165,7 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
               create: (_) => sl<AddressSearchBloc>(),
             ),
           ],
-          child: const OnboardingScreen(),
+          child: OnboardingScreen(locationManager: sl<ILocationManager>()),
         ),
       ),
       GoRoute(

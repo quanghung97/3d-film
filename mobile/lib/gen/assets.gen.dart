@@ -445,6 +445,19 @@ class $AssetsImagesGen {
     'assets/images/notification_notice_board_background.png',
   );
 
+  /// File path: assets/images/onboarding_location_arrow.svg
+  SvgGenImage get onboardingLocationArrow =>
+      const SvgGenImage('assets/images/onboarding_location_arrow.svg');
+
+  /// File path: assets/images/onboarding_location_background.webp
+  AssetGenImage get onboardingLocationBackground =>
+      const AssetGenImage('assets/images/onboarding_location_background.webp');
+
+  /// File path: assets/images/onboarding_location_illustration.webp
+  AssetGenImage get onboardingLocationIllustration => const AssetGenImage(
+    'assets/images/onboarding_location_illustration.webp',
+  );
+
   /// File path: assets/images/ornamental_dialog_background.webp
   AssetGenImage get ornamentalDialogBackground =>
       const AssetGenImage('assets/images/ornamental_dialog_background.webp');
@@ -518,6 +531,9 @@ class $AssetsImagesGen {
     notificationEnvelopeOpened,
     notificationEnvelopeSealed,
     notificationNoticeBoardBackground,
+    onboardingLocationArrow,
+    onboardingLocationBackground,
+    onboardingLocationIllustration,
     ornamentalDialogBackground,
     ornamentalDialogBackgroundVedic,
     pinSetupBackground,

@@ -3249,6 +3249,19 @@ class AppLocalizationsVi extends AppLocalizations {
       'Quyền vị trí của Lifelight đang tắt. Hãy bật trong Cài đặt rồi quay lại để tiếp tục. Câu hỏi và phần mô tả sẽ được giữ ở đây cho đến khi bạn cấp quyền.';
 
   @override
+  String get onboardingLocationTitle => 'Trước khi bắt đầu';
+
+  @override
+  String get onboardingLocationDescription =>
+      'Đôi khi, chúng tôi sẽ xin quyền truy cập vị trí để nội dung dành cho bạn chính xác hơn. Chúng tôi không bao giờ chia sẻ hay bán vị trí của bạn cho bất kỳ bên thứ ba nào.';
+
+  @override
+  String get onboardingLocationAllow => 'Cho phép';
+
+  @override
+  String get onboardingLocationSkip => 'Bỏ qua lúc này';
+
+  @override
   String get locationPermissionSettingsTitle => 'Bật quyền vị trí';
 
   @override

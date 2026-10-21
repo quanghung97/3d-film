@@ -884,6 +884,53 @@ void main() {
 
   group('delete account', () {
     test(
+      'keeps the session and owner caches until remote deletion completes',
+      () async {
+        final deletion = _PendingDeleteAccountUserRepository();
+        final store = LocalAuthSessionStore(_MutableSecureStore({}));
+        final cache = _TrackingConversationCache();
+        final transitCache = FakeUpcomingTransitCache();
+        const user = UserEntity(
+          id: 'owner-to-delete',
+          isNewUser: false,
+          hasCompletedOnboarding: true,
+          language: 'en',
+        );
+        await store.save(
+          accessToken: 'access',
+          refreshToken: 'refresh',
+          user: user,
+        );
+        final bloc = _bloc(
+          store: store,
+          userRepository: deletion,
+          conversationCache: cache,
+          upcomingTransitCache: transitCache,
+        );
+        bloc.add(const AuthEvent.loginSucceeded(user));
+        await bloc.stream.firstWhere((state) => state is AuthAuthenticated);
+        bloc.add(const AuthEvent.deleteAccount());
+        await deletion.started.future;
+
+        expect(bloc.state, isA<AuthAuthenticated>());
+        expect(bloc.state.deleteAccountStatus, AppBlocStatus.loading);
+        expect((await store.read())?.cachedUser.id, user.id);
+        expect(cache.clearedOwners, isEmpty);
+        expect(transitCache.clearedOwners, isEmpty);
+
+        final loggedOut = bloc.stream.firstWhere(
+          (state) => state is AuthUnauthenticated,
+        );
+        deletion.completed.complete();
+        await loggedOut;
+        expect(await store.read(), isNull);
+        expect(cache.clearedOwners, [user.id]);
+        expect(transitCache.clearedOwners, [user.id]);
+        await bloc.close();
+      },
+    );
+
+    test(
       'lets the server remove push tokens during account deletion',
       () async {
         final events = <String>[];

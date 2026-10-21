@@ -4981,6 +4981,30 @@ abstract class AppLocalizations {
   /// **'Location access is turned off for Lifelight. Enable it in Settings, then return to continue. Your question and its description will stay here until access is granted.'**
   String get conversationLocationSettingsDescription;
 
+  /// No description provided for @onboardingLocationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before we begin'**
+  String get onboardingLocationTitle;
+
+  /// No description provided for @onboardingLocationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'We may occasionally ask for your location to make your readings more accurate. We will never share or sell your location to any third party.'**
+  String get onboardingLocationDescription;
+
+  /// No description provided for @onboardingLocationAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get onboardingLocationAllow;
+
+  /// No description provided for @onboardingLocationSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip for now'**
+  String get onboardingLocationSkip;
+
   /// No description provided for @locationPermissionSettingsTitle.
   ///
   /// In en, this message translates to:

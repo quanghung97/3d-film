@@ -29,6 +29,7 @@ import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
 import 'package:lifelight/domain/onboarding/i_onboarding_repository.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import '../test/support/conversation_location_test_doubles.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
 import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
@@ -328,7 +329,7 @@ void main() {
                   create: (_) => AddressSearchBloc(birthPlaceRepository),
                 ),
               ],
-              child: const OnboardingScreen(),
+              child: OnboardingScreen(locationManager: FakeLocationManager()),
             ),
           ),
           // The journey ends at authentication; Home's unrelated repositories
@@ -393,6 +394,10 @@ void main() {
         await tester.pumpAndSettle();
       }
       expect(find.byKey(OnboardingKey.carousel), findsNothing);
+      expect(find.byKey(OnboardingKey.locationPermission), findsOneWidget);
+      expect(find.byKey(OnboardingKey.nameField), findsNothing);
+      await tester.tap(find.byKey(OnboardingKey.locationSkip));
+      await tester.pumpAndSettle();
       expect(find.byKey(OnboardingKey.nameField), findsOneWidget);
 
       await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
@@ -602,7 +607,7 @@ Widget _harness({
           create: (_) => AddressSearchBloc(birthPlaceRepository),
         ),
       ],
-      child: const OnboardingScreen(),
+      child: OnboardingScreen(locationManager: FakeLocationManager()),
     ),
   ),
 );

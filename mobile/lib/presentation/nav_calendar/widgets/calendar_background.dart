@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/core/theme/app_gradients.dart';
+import 'package:lifelight/presentation/nav_calendar/keys/calendar_key.dart';
 
-/// Exact sky layers from Figma `2174:26630`–`2174:26634`, scaled uniformly
-/// from the 390pt canvas independently of the scrolling calendar content.
+/// Sky layers from Figma `2174:26630`–`2174:26634`, scaled uniformly
+/// from the 390pt canvas with the shade extended behind the status bar.
 class CalendarBackground extends StatelessWidget {
   const CalendarBackground({super.key});
 
@@ -39,10 +40,11 @@ class CalendarBackground extends StatelessWidget {
               ),
               Positioned(
                 left: -128 * scale,
-                top: 28 * scale,
+                top: 0,
                 width: 644 * scale,
                 height: 1115 * scale,
                 child: Assets.images.calendar.calendarSkyShade.image(
+                  key: CalendarKey.backgroundShade,
                   fit: BoxFit.fill,
                 ),
               ),

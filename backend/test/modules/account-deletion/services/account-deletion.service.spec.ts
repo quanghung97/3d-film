@@ -3,6 +3,7 @@ import { jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
 import { ServiceUnavailableException } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
+import { LockMode } from '@mikro-orm/core';
 import { appConfigFactory } from '@/config/app.config';
 import { validate } from '@/config/config.validation';
 
@@ -69,6 +70,7 @@ describe('AccountDeletionService.requestDeletion', () => {
         return this;
       }),
       flush: jest.fn(() => Promise.resolve()),
+      refresh: jest.fn(async () => {}),
       nativeDelete: jest.fn((entity: unknown, where: unknown) => {
         calls.push('deleteDeviceTokens');
         deleted.push({ entity, where });
@@ -238,7 +240,7 @@ describe('AccountDeletionService.requestDeletion', () => {
     expect(outbox.enqueue).not.toHaveBeenCalled();
   });
 
-  it('preserves the accepted deadline on retry after configuration changes', async () => {
+  it('finishes a pending deletion before responding after switching to immediate mode', async () => {
     const first = buildEm();
     const service = await buildService(first.em, '1296000');
     const accepted = await service.requestDeletion(
@@ -246,18 +248,137 @@ describe('AccountDeletionService.requestDeletion', () => {
       KEY,
       new Date('2026-10-20T10:00:00Z'),
     );
-    const retry = buildEm({ ...first.created[0].data, responseBody: accepted });
+    const pending = { ...first.created[0].data, responseBody: accepted };
+    const retry = buildEm(pending);
     const redeployed = await buildService(retry.em, '15');
-
-    const result = await redeployed.requestDeletion(
-      USER_ID,
-      KEY,
-      new Date('2026-10-21T10:00:00Z'),
+    const now = new Date('2026-10-21T10:00:00Z');
+    let finishPurge: () => void;
+    const purging = new Promise<void>((resolve) => {
+      finishPurge = resolve;
+    });
+    purge.purgeInTransaction.mockImplementation(async () => {
+      expect(pending.restoreUntil).toEqual(now);
+      expect(pending.responseBody).toBeNull();
+      await purging;
+    });
+    let responded = false;
+    const deletion = redeployed
+      .requestDeletion(USER_ID, KEY, now)
+      .then((result) => {
+        responded = true;
+        return result;
+      });
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(purge.purgeInTransaction).toHaveBeenCalledWith(
+      pending.id,
+      retry.txEm,
     );
+    expect(responded).toBe(false);
 
-    expect(result).toEqual(accepted);
-    expect(result.scheduledDeletionAt).toBe('2026-11-04T10:00:00.000Z');
+    finishPurge();
+    await expect(deletion).resolves.toEqual({
+      status: UserActionStatus.ACCOUNT_DELETED,
+      deletionRequestId: pending.id,
+    });
     expect(retry.created).toHaveLength(0);
+    expect(outbox.enqueue).not.toHaveBeenCalled();
+  });
+
+  it('finishes a pending deletion submitted again under a different key in immediate mode', async () => {
+    const pending = {
+      id: 'request-uuid-1',
+      userId: USER_ID,
+      state: DeletionRequestState.PENDING,
+      restoreUntil: new Date('2026-11-19T10:00:00Z'),
+      responseBody: { scheduledDeletionAt: '2026-11-19T10:00:00.000Z' },
+    };
+    const { em, txEm, created } = buildEm(pending, {
+      id: USER_ID,
+      deletionState: AccountDeletionState.DELETION_PENDING,
+    });
+    txEm.findOne.mockResolvedValueOnce(null);
+    const service = await buildService(em, '15');
+
+    await expect(
+      service.requestDeletion(USER_ID, 'a-different-key'),
+    ).resolves.toEqual({
+      status: UserActionStatus.ACCOUNT_DELETED,
+      deletionRequestId: pending.id,
+    });
+    expect(purge.purgeInTransaction).toHaveBeenCalledWith(pending.id, txEm);
+    expect(txEm.findOne).not.toHaveBeenCalledWith(
+      User,
+      expect.anything(),
+      expect.anything(),
+    );
+    expect(txEm.refresh).toHaveBeenCalledWith(pending, {
+      lockMode: LockMode.PESSIMISTIC_WRITE,
+    });
+    expect(created).toHaveLength(0);
+  });
+
+  it.each([
+    DeletionRequestState.PURGING,
+    DeletionRequestState.FAILED,
+    DeletionRequestState.RESIDUE_FAILED,
+    DeletionRequestState.CANCELLED,
+  ])(
+    'refuses to report immediate success for a %s request that cannot be certified',
+    async (state) => {
+      const pending = {
+        id: 'request-uuid-1',
+        userId: USER_ID,
+        state,
+        restoreUntil: new Date('2026-11-19T10:00:00Z'),
+        responseBody: { scheduledDeletionAt: '2026-11-19T10:00:00.000Z' },
+      };
+      const { em } = buildEm(pending);
+      const service = await buildService(em, '15');
+
+      await expect(
+        service.requestDeletion(USER_ID, KEY),
+      ).rejects.toBeInstanceOf(ServiceUnavailableException);
+      expect(purge.purgeInTransaction).not.toHaveBeenCalled();
+    },
+  );
+
+  it('rejects a pending immediate deletion without reporting success when purge is disabled', async () => {
+    const pending = {
+      id: 'request-uuid-1',
+      userId: USER_ID,
+      state: DeletionRequestState.PENDING,
+      restoreUntil: new Date('2026-11-19T10:00:00Z'),
+      responseBody: { scheduledDeletionAt: '2026-11-19T10:00:00.000Z' },
+    };
+    const { em } = buildEm(pending);
+    const service = await buildService(em, '15', false);
+
+    await expect(service.requestDeletion(USER_ID, KEY)).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
+    expect(pending.restoreUntil).toEqual(new Date('2026-11-19T10:00:00Z'));
+    expect(purge.purgeInTransaction).not.toHaveBeenCalled();
+  });
+
+  it('preserves the accepted deadline when switching between deferred configurations', async () => {
+    const stored = {
+      id: 'request-uuid-1',
+      userId: USER_ID,
+      state: DeletionRequestState.PENDING,
+      restoreUntil: new Date('2026-11-19T10:00:00Z'),
+      responseBody: {
+        status: UserActionStatus.ACCOUNT_DELETED,
+        deletionRequestId: 'request-uuid-1',
+        scheduledDeletionAt: '2026-11-19T10:00:00.000Z',
+      },
+    };
+    const { em } = buildEm(stored);
+    const service = await buildService(em, '16');
+
+    await expect(service.requestDeletion(USER_ID, KEY)).resolves.toEqual(
+      stored.responseBody,
+    );
+    expect(stored.restoreUntil).toEqual(new Date('2026-11-19T10:00:00Z'));
     expect(purge.purgeInTransaction).not.toHaveBeenCalled();
   });
 
