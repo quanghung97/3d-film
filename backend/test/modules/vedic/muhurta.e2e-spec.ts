@@ -85,13 +85,21 @@ describe('POST /api/v1/vedic/muhurta — unfiltered SDK response', () => {
     { mode: 'western', available: true },
     { mode: 'vedic', available: true },
     { mode: 'western', available: false },
+    { mode: 'western', available: true, exactInstants: true },
+    { mode: 'vedic', available: true, exactInstants: true },
   ])(
-    'preserves every window and field for mode=$mode, available=$available',
-    async ({ mode, available }) => {
+    'preserves every window and field for mode=$mode, available=$available, exactInstants=$exactInstants',
+    async ({ mode, available, exactInstants }) => {
       const result = {
         available,
         sunriseTime: '05:30',
         sunsetTime: '18:45',
+        ...(exactInstants
+          ? {
+              sunriseAt: '2026-08-15T05:30:16.017+07:00',
+              sunsetAt: '2026-08-15T18:45:43.250+07:00',
+            }
+          : {}),
         windows: [
           'Mixed',
           'NotRecommended',
@@ -100,7 +108,13 @@ describe('POST /api/v1/vedic/muhurta — unfiltered SDK response', () => {
           'Suitable',
         ].map((quality) => ({
           startTime: '08:00',
-          endTime: '09:00',
+          endTime: exactInstants ? '08:00' : '09:00',
+          ...(exactInstants
+            ? {
+                startAt: '2026-08-15T08:00:01.125+07:00',
+                endAt: '2026-08-15T08:00:10.375+07:00',
+              }
+            : {}),
           quality,
           supportiveReasons: ['supportive reason'],
           cautionReasons: ['caution reason'],

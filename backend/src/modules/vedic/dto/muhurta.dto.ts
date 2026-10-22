@@ -85,4 +85,9 @@ export class MuhurtaResponseDto {
 
   /** HH:mm, local to `currentTimezone`. */
   sunsetTime!: string;
+
+  /** Exact ISO 8601 solar instants with local offsets; absent from older servers. */
+  sunriseAt?: string;
+
+  sunsetAt?: string;
 }

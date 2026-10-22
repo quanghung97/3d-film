@@ -63,21 +63,23 @@ once by an admin on the main backend, independent of lifelight's own end-user
 
 ---
 
-## 2. Compatibility check (as of 2026-10-18)
+## 2. Compatibility check (as of 2026-10-22)
 
 | Surface | Result | Notes |
 |---|---|---|
-| Dependency declared | ✅ | `public-vedic-sdk` is pinned in [`package.json`](../package.json) to npm version `0.2.5`, with matching resolution and integrity in `package-lock.json`. Upcoming-transit cards expose `chatQuestions: string[]` instead of `chatQuestion`. |
-| Native transport lifecycle | ✅ included in release | Official `public-vedic-sdk@0.2.5` provides per-call `signal`/`deadline`, native gRPC cancellation, bounded stream consumption, and errors retained before the first stream read. Lifelight uses the published artifact directly; the transitional `0.2.4` patch, `patch-package` dependency, and its `postinstall` hook are removed. |
-| Official source | ✅ located | `ssh://git@gitlab.kaopiz.com:7999/ksopr/public-vedic-sdk.git`, branch `main`, identifies its package as `public-vedic-sdk@0.2.5`. This is the official SDK source repository. |
+| Dependency declared | ✅ | `public-vedic-sdk` is pinned in [`package.json`](../package.json) to npm version `0.2.7`, with matching resolution and integrity in `package-lock.json`. Upcoming-transit cards expose `chatQuestions: string[]` instead of `chatQuestion`. |
+| Native transport lifecycle | ✅ included in release | Official `public-vedic-sdk@0.2.7` provides per-call `signal`/`deadline`, native gRPC cancellation, bounded stream consumption, and errors retained before the first stream read. Lifelight uses the published artifact directly; the transitional `0.2.4` patch, `patch-package` dependency, and its `postinstall` hook are removed. |
+| Muhurta exact instants | ✅ additive | Optional response `sunriseAt`/`sunsetAt` and window `startAt`/`endAt` carry exact ISO instants with local offsets and milliseconds. The backend passes them through unchanged alongside legacy `HH:mm` labels; window starts are inclusive and ends exclusive. Older servers omit the fields. |
+| Raw gRPC error details | ✅ additive | Optional `JyotishError.details` preserves raw gRPC details such as `UPCOMING_CURSOR_STALE` separately from the formatted `message`; `VedicGrpcClient` retains the original SDK error for ordinary upstream failures. |
+| Official source | ✅ located | `ssh://git@gitlab.kaopiz.com:7999/ksopr/public-vedic-sdk.git`, branch `main`, is the official SDK source repository. Lifelight consumes `public-vedic-sdk@0.2.7` from npm. |
 | Import name | ✅ | In lifelight/backend, use `import { JyotishClient } from 'public-vedic-sdk'`. The official source README uses this package name too. |
 | Node.js | ✅ | SDK requires Node 18+; lifelight/backend runs Node 24. |
 | NestJS | ✅ | Both lifelight/backend and core-vedic/backend_demo are on NestJS 11. |
 | TypeScript | ✅ | SDK devDependency is `^5.8`; lifelight/backend is also `^5.8`. |
 | Module format | ✅ | SDK is CommonJS (`main: dist/index.js`, ships its own `.d.ts`) — no `@types` package or ESM interop needed. |
 | Transitive deps | ✅ no conflict | SDK bundles `@grpc/grpc-js` + `@grpc/proto-loader` as its **own** dependencies (not peers). lifelight/backend has no existing gRPC packages, so nothing to reconcile. |
-| Semver stance | ⚠️ pre-1.0 | Package is `0.2.5`. Treat any re-pin as a manual compatibility check of the published artifact and its consumer behavior. |
-| Source versus release | ✅ published release adopted | Lifecycle fixes are included in the published `0.2.5` artifact and its declarations. `package-lock.json` resolves the official npm tarball; no local SDK checkout or install-time patch is required. |
+| Semver stance | ⚠️ pre-1.0 | Package is `0.2.7`. Treat any re-pin as a manual compatibility check of the published artifact and its consumer behavior. |
+| Source versus release | ✅ published release adopted | Lifecycle fixes and additive Muhurta/error fields are included in the published `0.2.7` artifact and its declarations. `package-lock.json` resolves the official npm tarball; no local SDK checkout or install-time patch is required. |
 
 ### Current implementation and deployment prerequisites
 

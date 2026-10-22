@@ -62,7 +62,7 @@ describe('VedicGrpcClient', () => {
   it('chat() lets the underlying JyotishError throw out of the for-await…of loop', async () => {
     async function* fakeStream() {
       yield { kind: 'session_started', event: { sessionId: 's1' } };
-      throw new JyotishError(14, 'transport failure');
+      throw new JyotishError(14, 'transport failure', 'MODEL_UNAVAILABLE');
     }
     mockClient.chat.mockImplementation(fakeStream);
 
@@ -84,6 +84,7 @@ describe('VedicGrpcClient', () => {
 
     expect(caught).toBeInstanceOf(JyotishError);
     expect((caught as Error).message).toBe('transport failure');
+    expect((caught as JyotishError).details).toBe('MODEL_UNAVAILABLE');
     expect(mockClient.chat).toHaveBeenCalledWith(
       {
         customerId: 'cust-1',
@@ -219,6 +220,30 @@ describe('VedicGrpcClient', () => {
       req,
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     );
+  });
+
+  it('upcomingTransits() preserves the SDK error and stale cursor details', async () => {
+    const error = new JyotishError(
+      3,
+      '3 INVALID_ARGUMENT: UPCOMING_CURSOR_STALE',
+      'UPCOMING_CURSOR_STALE',
+    );
+    mockClient.upcomingTransits.mockRejectedValue(error);
+
+    const result = service.upcomingTransits({
+      customerId: 'cust-6',
+      chartId: 'chart-6',
+      horizonDays: 90,
+      cursor: 'stale-cursor',
+    });
+
+    await expect(result).rejects.toBe(error);
+    await expect(result).rejects.toMatchObject({
+      code: 3,
+      message: '3 INVALID_ARGUMENT: UPCOMING_CURSOR_STALE',
+      details: 'UPCOMING_CURSOR_STALE',
+    });
+    expect(mockClient.upcomingTransits).toHaveBeenCalledTimes(1);
   });
 
   it('muhurta() returns the client result unchanged', async () => {

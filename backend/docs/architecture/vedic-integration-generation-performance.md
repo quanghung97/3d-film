@@ -13,7 +13,7 @@ related:
   - src/modules/life-map/services/life-map-generation-lease.service.ts
   - src/modules/conversation/services/conversation-generation.service.ts
   - src/modules/vedic/services/vedic-grpc-client.service.ts
-last-updated: 2026-10-18
+last-updated: 2026-10-22
 ---
 
 # Vedic integration generation performance and recovery
@@ -44,7 +44,7 @@ Line numbers below were checked against the source on 2026-10-18. Paths are rela
 | Durable text | [conversation-generation.service.ts:768](../../src/modules/conversation/services/conversation-generation.service.ts#L768) | `appendTextDelta` | Commit answer text, renewed lease, and replay event together. |
 | Conversation SSE | [conversation.controller.ts:184](../../src/modules/conversation/controllers/conversation.controller.ts#L184) | `ConversationController.streamEvents` | Read durable events independently of worker generation. |
 | RPC wrapper | [vedic-grpc-client.service.ts:171](../../src/modules/vedic/services/vedic-grpc-client.service.ts#L171) | `withUnaryTimeout`, `withStreamIdleTimeout` | Bound unary and stream waits and forward cancellation. |
-| SDK install | [package.json:74](../../package.json#L74), [package-lock.json:12409](../../package-lock.json#L12409) | `public-vedic-sdk@0.2.5`, `JyotishCallOptions` | Install the official published transport lifecycle implementation. |
+| SDK install | [package.json:74](../../package.json#L74), [package-lock.json:12409](../../package-lock.json#L12409) | `public-vedic-sdk@0.2.7`, `JyotishCallOptions` | Install the official published transport lifecycle implementation. |
 | Schema | [Migration20261018090100.ts:3](../../src/migrations/Migration20261018090100.ts#L3), [Migration20261018090200.ts:4](../../src/migrations/Migration20261018090200.ts#L4), [Migration20261018090300.ts:3](../../src/migrations/Migration20261018090300.ts#L3) | Migration classes | Add Synastry ownership, LifeMap leases, and outbox ownership. |
 
 ## Runtime flow
@@ -169,9 +169,9 @@ Each `appendTextDelta` transaction checks generating status and attempt ownershi
 
 ## Transport cancellation and deadlines
 
-[`package.json`](../../package.json) pins **`public-vedic-sdk@0.2.5`**, with the official npm tarball and integrity recorded in [`package-lock.json`](../../package-lock.json). The published SDK provides per-call `JyotishCallOptions.signal` and `deadline`, cancels the native RPC on abort or iterator teardown, and consumes the bounded Node readable stream rather than an unbounded flowing-event queue. It retains transport errors that arrive before the first iterator read. Cancellation affects one RPC and keeps the shared channel available.
+[`package.json`](../../package.json) pins **`public-vedic-sdk@0.2.7`**, with the official npm tarball and integrity recorded in [`package-lock.json`](../../package-lock.json). The published SDK provides per-call `JyotishCallOptions.signal` and `deadline`, cancels the native RPC on abort or iterator teardown, and consumes the bounded Node readable stream rather than an unbounded flowing-event queue. It retains transport errors that arrive before the first iterator read. Cancellation affects one RPC and keeps the shared channel available.
 
-The official SDK source is `ssh://git@gitlab.kaopiz.com:7999/ksopr/public-vedic-sdk.git` on `main`, with package identity `public-vedic-sdk@0.2.5`. Lifelight now consumes that published release directly. The transitional `0.2.4` patch, `patch-package` dependency, and its `postinstall` hook are removed; deployment uses the pinned dependency without an SDK patch step.
+The official SDK source is `ssh://git@gitlab.kaopiz.com:7999/ksopr/public-vedic-sdk.git` on `main`. Lifelight consumes the published `public-vedic-sdk@0.2.7` npm release directly. The transitional `0.2.4` patch, `patch-package` dependency, and its `postinstall` hook are removed; deployment uses the pinned dependency without an SDK patch step.
 
 `VedicGrpcClient.withUnaryTimeout` uses the earlier of the configured deadline and an explicit caller deadline. It forwards both the native deadline and a linked abort signal; native gRPC deadline errors map to `VedicGrpcTimeoutError`. The configuration fallback for `VEDIC_GRPC_UNARY_TIMEOUT_MS` is 30,000 ms; `.env.example` explicitly suggests 10,000 ms. `withStreamIdleTimeout` bounds each pending `next()` wait with `VEDIC_GRPC_STREAM_IDLE_TIMEOUT_MS` (120,000 ms by default). It forwards a caller's absolute deadline when supplied and cancels/closes the iterator on timeout, abort, early return, or throw. The idle timeout is not a fixed total generation deadline.
 
@@ -205,7 +205,7 @@ stateDiagram-v2
 
 ## Rollout and recovery limits
 
-Roll out in this order: **migrations → workers/relay → API**. The worker must understand empty compatibility sentinels before the API starts creating them. Old API replicas do not acquire the new request-shape lock; avoid overlapping old and new reservation behavior if deduplication across the rollout is required. Install dependencies from the updated lockfile before starting either API or workers so both use SDK `0.2.5`.
+Roll out in this order: **migrations → workers/relay → API**. The worker must understand empty compatibility sentinels before the API starts creating them. Old API replicas do not acquire the new request-shape lock; avoid overlapping old and new reservation behavior if deduplication across the rollout is required. Install dependencies from the updated lockfile before starting either API or workers so both use SDK `0.2.7`.
 
 Core creation has no upstream idempotency key. If Core accepts `createCompatibility` and the worker crashes before persisting its returned ID, a retry can create another remote compatibility record. Core's returned `partnerBChartId` is reused for the timeline, avoiding a second chart creation. The timeline remains best effort: a crash after compatibility persistence and before timeline persistence leaves a gap, because retry skips preparation once `compatibilityId` is saved. Neither local ownership fencing nor the outbox removes these remote crash windows.
 

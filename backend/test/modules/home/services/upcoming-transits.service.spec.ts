@@ -234,6 +234,39 @@ describe('UpcomingTransitsService.getUpcoming', () => {
     ).rejects.toThrow('continuation unavailable');
   });
 
+  it('preserves stale cursor details without returning a partial planning timeline', async () => {
+    const error = new JyotishError(
+      3,
+      '3 INVALID_ARGUMENT: UPCOMING_CURSOR_STALE',
+      'UPCOMING_CURSOR_STALE',
+    );
+    const { service, vedic } = await setup({
+      upcomingTransits: jest
+        .fn()
+        .mockResolvedValueOnce(page(cardsNumbered(20), 'cursor-1'))
+        .mockRejectedValueOnce(error),
+    });
+
+    const result = service.getForPlanning(
+      {
+        id: 'u1',
+        timezone: 'UTC',
+        conversationMode: 'vedic',
+        language: 'vi',
+      },
+      { customerId: 'cust-1', chartId: 'chart-1' },
+    );
+
+    await expect(result).rejects.toBe(error);
+    await expect(result).rejects.toMatchObject({
+      details: 'UPCOMING_CURSOR_STALE',
+    });
+    expect(vedic.upcomingTransits).toHaveBeenCalledTimes(2);
+    expect(vedic.upcomingTransits).toHaveBeenLastCalledWith(
+      expect.objectContaining({ cursor: 'cursor-1' }),
+    );
+  });
+
   it('rejects repeated planning cursors instead of returning an incomplete timeline', async () => {
     const { service, vedic } = await setup({
       upcomingTransits: jest
