@@ -125,7 +125,8 @@ void main() {
     await tester.tap(find.byKey(AppBottomNavKey.tab('ask')));
     await tester.pumpAndSettle();
     expect(find.byKey(ConversationListKey.screen), findsOneWidget);
-    await binding.takeScreenshot('conversation_list_empty');
+    await _captureSuggestions(binding, 'conversation-list', 'general');
+    _expectCenteredCategorySeparators(tester);
     final inboxTopics = find.byKey(ConversationComposeKey.topics);
     final initialInboxTopics = tester.getRect(inboxTopics);
     await tester.drag(
@@ -134,7 +135,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.getRect(inboxTopics), initialInboxTopics);
-    await binding.takeScreenshot('conversation_list_categories_pinned');
+    await _captureSuggestions(binding, 'conversation-list', 'general-scrolled');
 
     final compose = find.byKey(ConversationListKey.composeButton);
     await tester.ensureVisible(compose);
@@ -143,6 +144,7 @@ void main() {
 
     expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
     expect(find.byKey(ConversationComposeKey.content), findsOneWidget);
+    _expectCenteredCategorySeparators(tester);
     final topics = find.byKey(ConversationComposeKey.topics);
     final initialTopics = tester.getRect(topics);
     await tester.drag(
@@ -151,7 +153,11 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.getRect(topics), initialTopics);
-    await binding.takeScreenshot('conversation_draft_categories_pinned');
+    await _captureSuggestions(
+      binding,
+      'conversation-draft',
+      'general-scrolled',
+    );
     await tester.tap(find.byKey(ConversationComposeKey.topic('love')));
     await tester.pump();
     expect(
@@ -162,14 +168,66 @@ void main() {
           .data,
       'What season of my life is most open to finding deep love?',
     );
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(ConversationComposeKey.suggestionText('love.deepLove')),
+          )
+          .style!
+          .decoration,
+      TextDecoration.none,
+    );
+    final underline = tester.widget<Container>(
+      find.byKey(ConversationComposeKey.suggestionUnderline('love.deepLove')),
+    );
+    final border = (underline.decoration! as BoxDecoration).border! as Border;
+    expect(border.bottom.style, BorderStyle.solid);
     final field = tester.getRect(
       find.byKey(ConversationComposeKey.questionField),
     );
     final send = tester.getRect(find.byKey(ConversationComposeKey.sendSurface));
     expect(send.height, lessThan(field.height));
     expect(send.center.dy, closeTo(field.center.dy, 0.5));
-    await binding.takeScreenshot('conversation_draft_empty');
+    await _captureSuggestions(binding, 'conversation-draft', 'love');
   });
+}
+
+Future<void> _captureSuggestions(
+  IntegrationTestWidgetsFlutterBinding binding,
+  String screen,
+  String state,
+) async {
+  const revision = String.fromEnvironment(
+    'EVIDENCE_STATE',
+    defaultValue: 'after',
+  );
+  final timestamp = DateTime.now().toIso8601String().replaceAll(
+    RegExp(r'[^0-9]'),
+    '',
+  );
+  await binding.takeScreenshot(
+    '$screen--$revision-$state--lifelight-qa-iphone-14-pro-max--en--vedic--$timestamp',
+  );
+}
+
+void _expectCenteredCategorySeparators(WidgetTester tester) {
+  const topics = ['general', 'self', 'love', 'social', 'work'];
+  for (var index = 0; index < topics.length - 1; index++) {
+    final before = tester.getRect(
+      find.byKey(ConversationComposeKey.topicText(topics[index])),
+    );
+    final after = tester.getRect(
+      find.byKey(ConversationComposeKey.topicText(topics[index + 1])),
+    );
+    final separator = tester.getRect(
+      find.byKey(ConversationComposeKey.topicSeparator(topics[index])),
+    );
+    expect(
+      separator.center.dx,
+      closeTo((before.right + after.left) / 2, 0.5),
+      reason: 'Separator after ${topics[index]} must bisect the label gap',
+    );
+  }
 }
 
 final class _EmptyConversationRepository

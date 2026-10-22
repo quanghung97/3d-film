@@ -63,15 +63,16 @@ class _ConversationSuggestedQuestionsState
               ),
               child: Row(
                 key: ConversationComposeKey.topics,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   for (final topic in ConversationSuggestionTopic.values) ...[
-                    Expanded(
+                    Flexible(
                       child: TextButton(
                         key: ConversationComposeKey.topic(topic.name),
                         style: TextButton.styleFrom(
                           foregroundColor: white,
                           padding: EdgeInsets.zero,
-                          minimumSize: Size(0, 48.r),
+                          minimumSize: Size(0, context.r(48)),
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
                         onPressed: () {
@@ -97,8 +98,9 @@ class _ConversationSuggestedQuestionsState
                     ),
                     if (topic != ConversationSuggestionTopic.work)
                       Assets.icons.conversationCategorySeparator.svg(
-                        width: 3.r,
-                        height: 3.r,
+                        key: ConversationComposeKey.topicSeparator(topic.name),
+                        width: context.r(3),
+                        height: context.r(3),
                       ),
                   ],
                 ],
@@ -174,13 +176,24 @@ class _SuggestedQuestion extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Flexible(
-            child: Text(
-              question,
-              key: ConversationComposeKey.suggestionText(id),
-              style: context.textTheme.body.text4Normal140.fontNormal.copyWith(
-                color: colors.text.base.white,
-                decorationColor: colors.text.base.white,
-                decoration: TextDecoration.underline,
+            child: Container(
+              key: ConversationComposeKey.suggestionUnderline(id),
+              padding: EdgeInsets.only(bottom: context.h(2)),
+              decoration: BoxDecoration(
+                border: Border(
+                  // Intentional one-logical-pixel underline, independent of font.
+                  bottom: BorderSide(color: colors.text.base.white),
+                ),
+              ),
+              child: Text(
+                question,
+                key: ConversationComposeKey.suggestionText(id),
+                textWidthBasis: TextWidthBasis.longestLine,
+                style: context.textTheme.body.text4Normal140.fontNormal
+                    .copyWith(
+                      color: colors.text.base.white,
+                      decoration: TextDecoration.none,
+                    ),
               ),
             ),
           ),

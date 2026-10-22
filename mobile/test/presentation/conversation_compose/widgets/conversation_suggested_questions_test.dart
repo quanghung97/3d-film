@@ -69,9 +69,63 @@ void main() {
     },
   );
 
+  testWidgets('draws the question underline below the whole text block', (
+    tester,
+  ) async {
+    await _pumpSuggestions(tester, locale: 'vi', size: const Size(320, 568));
+    const id = 'general.unexpectedTurns';
+    final textFinder = find.byKey(ConversationComposeKey.suggestionText(id));
+    final text = tester.widget<Text>(textFinder);
+    expect(text.style!.decoration, TextDecoration.none);
+    final underlineFinder = find.byKey(
+      ConversationComposeKey.suggestionUnderline(id),
+    );
+    final underline = tester.widget<Container>(underlineFinder);
+    final border = (underline.decoration! as BoxDecoration).border! as Border;
+    expect(border.bottom.style, BorderStyle.solid);
+    final textRect = tester.getRect(textFinder);
+    final underlineRect = tester.getRect(underlineFinder);
+    expect(underlineRect.left, closeTo(textRect.left, 0.01));
+    expect(underlineRect.right, closeTo(textRect.right, 0.01));
+    expect(
+      underlineRect.bottom - border.bottom.width,
+      greaterThan(textRect.bottom),
+    );
+  });
+
+  testWidgets('keeps separators centered when the mounted layout resizes', (
+    tester,
+  ) async {
+    await _pumpSuggestions(tester);
+    await tester.tap(find.byKey(ConversationComposeKey.topic('work')));
+    await tester.pump();
+    final content = tester.element(find.byKey(ConversationComposeKey.content));
+    for (final size in const [
+      Size(430, 932),
+      Size(320, 568),
+      Size(844, 390),
+      Size(390, 844),
+    ]) {
+      tester.view.physicalSize = size;
+      await tester.pumpAndSettle();
+      _expectCenteredSeparators(tester);
+      expect(
+        tester.element(find.byKey(ConversationComposeKey.content)),
+        same(content),
+      );
+      expect(
+        find.byKey(ConversationComposeKey.suggestion('work.careerGrowth')),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   for (final scenario in const [
     (Size(320, 568), 1.5, 'vi'),
     (Size(390, 844), 1.0, 'en'),
+    (Size(390, 844), 1.0, 'vi'),
+    (Size(430, 932), 1.0, 'en'),
     (Size(844, 390), 1.0, 'en'),
     (Size(768, 1024), 1.0, 'vi'),
   ]) {
@@ -86,6 +140,7 @@ void main() {
           locale: scenario.$3,
           onSelected: (question) => selected = question,
         );
+        _expectCenteredSeparators(tester);
         final topics = find.byKey(ConversationComposeKey.topics);
         final initialTopics = tester.getRect(topics);
         await tester.drag(
@@ -118,6 +173,33 @@ void main() {
   }
 }
 
+void _expectCenteredSeparators(WidgetTester tester) {
+  const topics = ['general', 'self', 'love', 'social', 'work'];
+  for (var index = 0; index < topics.length - 1; index++) {
+    final before = tester.getRect(
+      find.byKey(ConversationComposeKey.topicText(topics[index])),
+    );
+    final after = tester.getRect(
+      find.byKey(ConversationComposeKey.topicText(topics[index + 1])),
+    );
+    final separator = tester.getRect(
+      find.byKey(ConversationComposeKey.topicSeparator(topics[index])),
+    );
+    expect(
+      separator.center.dx,
+      closeTo((before.right + after.left) / 2, 0.5),
+      reason: 'Separator after ${topics[index]} must bisect the label gap',
+    );
+    final row = tester.getRect(find.byKey(ConversationComposeKey.topics));
+    expect(separator.center.dy, closeTo(row.center.dy, 0.5));
+    final context = tester.element(
+      find.byKey(ConversationComposeKey.topicSeparator(topics[index])),
+    );
+    expect(separator.width, closeTo(context.r(3), 0.01));
+    expect(separator.height, closeTo(context.r(3), 0.01));
+  }
+}
+
 Future<void> _pumpSuggestions(
   WidgetTester tester, {
   Size size = const Size(390, 844),
@@ -132,6 +214,8 @@ Future<void> _pumpSuggestions(
   await tester.pumpWidget(
     ScreenUtilPlusInit(
       designSize: const Size(390, 844),
+      minTextAdapt: true,
+      autoRebuild: false,
       builder: (_, _) => MaterialApp(
         theme: AppTheme.western,
         locale: Locale(locale),
