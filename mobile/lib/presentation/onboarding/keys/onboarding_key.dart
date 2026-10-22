@@ -45,6 +45,9 @@ abstract final class OnboardingKey {
     'onboarding.carouselSkipButton',
   );
 
+  static ValueKey<String> carouselIndicatorDot(int index) =>
+      ValueKey<String>('onboarding.carouselIndicatorDot.$index');
+
   static ValueKey<String> carouselArtwork(int index) =>
       ValueKey<String>('onboarding.carouselArtwork.$index');
 

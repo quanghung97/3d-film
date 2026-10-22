@@ -23,14 +23,13 @@ class OnboardingCarousel extends StatefulWidget {
 
 class _OnboardingCarouselState extends State<OnboardingCarousel> {
   final _pageController = PageController();
-  final _currentPage = ValueNotifier<int>(0);
+  int _currentPage = 0;
   bool _isChangingPage = false;
   bool _completed = false;
 
   @override
   void dispose() {
     _pageController.dispose();
-    _currentPage.dispose();
     super.dispose();
   }
 
@@ -77,14 +76,14 @@ class _OnboardingCarouselState extends State<OnboardingCarousel> {
     if (_isChangingPage || _pageController.position.isScrollingNotifier.value) {
       return;
     }
-    if (_currentPage.value == slideCount - 1) {
+    if (_currentPage == slideCount - 1) {
       _complete();
       return;
     }
     _isChangingPage = true;
     try {
       if (MediaQuery.disableAnimationsOf(context)) {
-        _pageController.jumpToPage(_currentPage.value + 1);
+        _pageController.jumpToPage(_currentPage + 1);
         await WidgetsBinding.instance.endOfFrame;
       } else {
         await _pageController.nextPage(
@@ -122,7 +121,7 @@ class _OnboardingCarouselState extends State<OnboardingCarousel> {
                   key: OnboardingKey.carousel,
                   controller: _pageController,
                   itemCount: slides.length,
-                  onPageChanged: (index) => _currentPage.value = index,
+                  onPageChanged: (index) => _currentPage = index,
                   itemBuilder: (context, index) => _OnboardingCarouselSlide(
                     slide: slides[index],
                     index: index,
@@ -158,15 +157,18 @@ class _OnboardingCarouselState extends State<OnboardingCarousel> {
                 bottom: bottomInset,
                 child: Column(
                   children: [
-                    ValueListenableBuilder<int>(
-                      valueListenable: _currentPage,
-                      builder: (context, currentPage, child) =>
-                          OnboardingPageIndicator(
-                            key: OnboardingKey.carouselIndicator,
-                            pageCount: slides.length,
-                            currentPage: currentPage,
-                            useCarouselDesign: true,
-                          ),
+                    AnimatedBuilder(
+                      animation: _pageController,
+                      builder: (context, child) => OnboardingPageIndicator(
+                        key: OnboardingKey.carouselIndicator,
+                        pageCount: slides.length,
+                        currentPage: _currentPage,
+                        page: _pageController.hasClients
+                            ? _pageController.page ?? 0
+                            : 0,
+                        useCarouselDesign: true,
+                        dotKeyBuilder: OnboardingKey.carouselIndicatorDot,
+                      ),
                     ),
                     const SizedBox(height: 24),
                     AppButton(

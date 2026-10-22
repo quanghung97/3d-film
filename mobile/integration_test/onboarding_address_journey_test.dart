@@ -373,6 +373,34 @@ void main() {
       );
       await swipe.moveBy(const Offset(-120, 0));
       await tester.pump();
+      await swipe.moveBy(const Offset(-40, 0));
+      await tester.pump();
+      expect(
+        tester.getSize(find.byKey(OnboardingKey.carouselIndicatorDot(0))).width,
+        inExclusiveRange(
+          tester.element(find.byKey(OnboardingKey.carouselIndicator)).w(6),
+          tester.element(find.byKey(OnboardingKey.carouselIndicator)).w(24),
+        ),
+      );
+      expect(
+        tester.getSize(find.byKey(OnboardingKey.carouselIndicatorDot(1))).width,
+        inExclusiveRange(
+          tester.element(find.byKey(OnboardingKey.carouselIndicator)).w(6),
+          tester.element(find.byKey(OnboardingKey.carouselIndicator)).w(24),
+        ),
+      );
+      if (const bool.fromEnvironment('CAPTURE_ONBOARDING_INDICATOR_UI')) {
+        final timestamp = DateTime.now()
+            .toUtc()
+            .toIso8601String()
+            .substring(0, 19)
+            .replaceAll('-', '')
+            .replaceAll(':', '')
+            .replaceAll('T', '-');
+        await binding.takeScreenshot(
+          'onboarding-indicator--mid-swipe--iphone-14-pro-max--en--western--$timestamp',
+        );
+      }
       expect(find.byKey(OnboardingKey.carouselSkipButton), findsOneWidget);
       expect(find.byKey(OnboardingKey.carouselContinueButton), findsOneWidget);
       expect(
@@ -383,7 +411,7 @@ void main() {
         tester.getRect(find.byKey(OnboardingKey.carouselContinueButton)),
         continueRect,
       );
-      await swipe.moveBy(const Offset(120, 0));
+      await swipe.moveBy(const Offset(160, 0));
       await swipe.up();
       await tester.pumpAndSettle();
       const carouselTitles = [

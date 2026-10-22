@@ -115,14 +115,37 @@ void main() {
           );
           await gesture.moveBy(const Offset(-120, 0));
           await tester.pump();
+          await gesture.moveBy(const Offset(-40, 0));
+          await tester.pump();
+          final firstDot = find.byKey(OnboardingKey.carouselIndicatorDot(0));
+          final nextDot = find.byKey(OnboardingKey.carouselIndicatorDot(1));
+          final indicatorContext = tester.element(firstDot);
+          expect(
+            tester.getSize(firstDot).width,
+            inExclusiveRange(indicatorContext.w(6), indicatorContext.w(24)),
+          );
+          expect(
+            tester.getSize(nextDot).width,
+            inExclusiveRange(indicatorContext.w(6), indicatorContext.w(24)),
+          );
+          expect(
+            tester.getSize(firstDot).width + tester.getSize(nextDot).width,
+            closeTo(indicatorContext.w(30), 0.01),
+          );
+          expect(
+            tester.getSize(firstDot).height,
+            closeTo(indicatorContext.h(6), 0.01),
+          );
           for (final key in fixedControls) {
             expect(find.byKey(key), findsOneWidget);
             expect(tester.getRect(find.byKey(key)), fixedRects[key]);
             expect(tester.element(find.byKey(key)), same(fixedElements[key]));
           }
-          await gesture.moveBy(const Offset(120, 0));
+          await gesture.moveBy(const Offset(160, 0));
           await gesture.up();
           await tester.pumpAndSettle();
+          expect(tester.getSize(firstDot).width, indicatorContext.w(24));
+          expect(tester.getSize(nextDot).width, indicatorContext.w(6));
           final background = tester.element(
             find.byKey(OnboardingKey.carouselBackground),
           );
@@ -231,6 +254,60 @@ void main() {
     );
   }
 
+  testWidgets(
+    'resizes indicator on the same mounted carousel without losing the page',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      await tester.pumpWidget(
+        ScreenUtilPlusInit(
+          designSize: const Size(390, 844),
+          minTextAdapt: true,
+          autoRebuild: false,
+          builder: (context, _) => MaterialApp(
+            theme: AppTheme.western,
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(body: OnboardingCarousel(onComplete: () {})),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.carouselContinueButton));
+      await tester.pumpAndSettle();
+      final carouselElement = tester.element(
+        find.byKey(OnboardingKey.carousel),
+      );
+      final active = find.byKey(OnboardingKey.carouselIndicatorDot(1));
+      for (final size in [
+        const Size(430, 932),
+        const Size(320, 568),
+        const Size(390, 844),
+      ]) {
+        tester.view.physicalSize = size;
+        await tester.pumpAndSettle();
+        final context = tester.element(active);
+        expect(
+          tester.element(find.byKey(OnboardingKey.carousel)),
+          same(carouselElement),
+        );
+        expect(
+          tester
+              .widget<PageView>(find.byKey(OnboardingKey.carousel))
+              .controller!
+              .page,
+          1,
+        );
+        expect(tester.getSize(active).width, closeTo(context.w(24), 0.01));
+        expect(tester.getSize(active).height, closeTo(context.h(6), 0.01));
+        expect(tester.takeException(), isNull);
+      }
+    },
+  );
+
   for (final reducedMotion in [false, true]) {
     testWidgets(
       'guards rapid Continue taps with reduced motion $reducedMotion',
@@ -274,6 +351,24 @@ void main() {
           await tester.pump(const Duration(milliseconds: 210));
           expect(page.controller!.page, greaterThan(0));
           expect(page.controller!.page, lessThan(1));
+          expect(
+            tester
+                .getSize(find.byKey(OnboardingKey.carouselIndicatorDot(0)))
+                .width,
+            inExclusiveRange(
+              tester.element(continueButton).w(6),
+              tester.element(continueButton).w(24),
+            ),
+          );
+          expect(
+            tester
+                .getSize(find.byKey(OnboardingKey.carouselIndicatorDot(1)))
+                .width,
+            inExclusiveRange(
+              tester.element(continueButton).w(6),
+              tester.element(continueButton).w(24),
+            ),
+          );
         }
         await tester.pumpAndSettle();
         expect(page.controller!.page, 1);
