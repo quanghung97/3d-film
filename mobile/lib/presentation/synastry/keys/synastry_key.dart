@@ -292,6 +292,10 @@ abstract final class SynastryKey {
       ValueKey<String>('synastry.intent.$id');
   static ValueKey<String> addressResult(int id) =>
       ValueKey<String>('synastry.addressResult.$id');
+  static ValueKey<String> addressResultLabel(int id) =>
+      ValueKey<String>('synastry.addressResultLabel.$id');
+  static ValueKey<String> addressResultSelect(int id) =>
+      ValueKey<String>('synastry.addressResultSelect.$id');
   static ValueKey<String> letter(String id) =>
       ValueKey<String>('synastry.letter.$id');
 

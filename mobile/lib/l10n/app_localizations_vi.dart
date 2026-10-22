@@ -1516,6 +1516,49 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chartSynastrySubtitle => 'Biểu đồ cặp đôi';
 
   @override
+  String chartReadingWaitingFocus(String domain) {
+    String _temp0 = intl.Intl.selectLogic(domain, {
+      'health': 'Đang khám phá các chủ đề về sức khỏe và sinh lực trong lá số',
+      'career': 'Đang khám phá thế mạnh và hướng phát triển sự nghiệp của bạn',
+      'finance': 'Đang khám phá cách bạn gắn kết với tiền bạc và các nguồn lực',
+      'love': 'Đang khám phá chủ đề cảm xúc và các mối quan hệ trong lá số',
+      'spiritual': 'Đang khám phá chủ đề về ý nghĩa và sự trưởng thành nội tâm',
+      'other': 'Đang khám phá bức tranh tổng thể trong bản đồ sao của bạn',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String chartReadingWaitingConnections(String domain) {
+    String _temp0 = intl.Intl.selectLogic(domain, {
+      'health': 'Đang kết nối các yếu tố trong lá số với sự cân bằng hằng ngày',
+      'career':
+          'Đang kết nối các yếu tố trong lá số với cơ hội phát triển công việc',
+      'finance':
+          'Đang kết nối các yếu tố trong lá số với ưu tiên tài chính của bạn',
+      'love':
+          'Đang kết nối các yếu tố trong lá số với cách bạn xây dựng mối quan hệ',
+      'spiritual':
+          'Đang kết nối các yếu tố trong lá số với hành trình khám phá bản thân',
+      'other': 'Đang kết nối những chủ đề chính trong lá số của bạn',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String chartReadingWaitingPreparing(String domain) {
+    String _temp0 = intl.Intl.selectLogic(domain, {
+      'health': 'Đang tổng hợp góc nhìn để bạn chăm sóc sức khỏe và nhịp sống',
+      'career': 'Đang tổng hợp góc nhìn cho hành trình sự nghiệp của bạn',
+      'finance': 'Đang tổng hợp góc nhìn về cách quản lý các nguồn lực của bạn',
+      'love': 'Đang tổng hợp góc nhìn về sự gắn kết và thấu hiểu',
+      'spiritual': 'Đang tổng hợp góc nhìn cho hành trình phát triển nội tâm',
+      'other': 'Đang tổng hợp góc nhìn cho phần luận giải của bạn',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get chartLifeAspectsTitle => 'Life Aspects';
 
   @override
@@ -1581,28 +1624,28 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingSlide1Description =>
-      'Nhà chiêm tinh đồng hành cùng bạn qua những lá thư luận giải cá nhân. Hỏi về tình yêu, sự nghiệp, mục đích sống hoặc điều bạn đang băn khoăn.';
+      'Nhà chiêm tinh riêng của bạn, luôn sẵn sàng qua những thông điệp thiêng liêng. Hỏi về định mệnh, tình yêu hoặc mục đích sống.';
 
   @override
   String get onboardingSlide2Title => 'Khám phá định mệnh';
 
   @override
   String get onboardingSlide2Description =>
-      'Trải nghiệm chiêm tinh cá nhân giúp bạn khám phá bản thân và nhìn rõ hơn những chủ đề đang định hình hành trình của mình.';
+      'Nắm bắt chuyển động của vũ trụ để định hướng cuộc sống, sự nghiệp và tình yêu của bạn.';
 
   @override
-  String get onboardingSlide3Title => 'Những lá thư luận giải';
+  String get onboardingSlide3Title => 'Những lá thư thiêng liêng';
 
   @override
   String get onboardingSlide3Description =>
-      'Nhận những lá thư luận giải được cá nhân hóa từ The Priest về tình yêu, sự nghiệp và mục đích sống.';
+      'Câu trả lời dành riêng cho câu hỏi của bạn, theo giọng văn bạn yêu thích.';
 
   @override
   String get onboardingSlide4Title => 'Tìm giờ sinh thật của bạn';
 
   @override
   String get onboardingSlide4Description =>
-      'Trả lời một vài câu hỏi theo trực giác để khám phá giờ sinh phù hợp nhất với câu chuyện cuộc đời bạn.';
+      '\"Vì sao chiêm tinh có vẻ không đúng với mình?\"\nCó thể giờ sinh của bạn chưa chính xác — hãy khám phá!';
 
   @override
   String get onboardingSlide5Title => 'Khám phá sự hòa hợp của hai bạn';
@@ -2053,6 +2096,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get paywallCta => 'Đăng ký';
+
+  @override
+  String paywallAnnualSavings(String amount) {
+    return 'Tiết kiệm $amount';
+  }
 
   @override
   String get paywallRestore => 'Khôi phục';
@@ -3012,11 +3060,90 @@ class AppLocalizationsVi extends AppLocalizations {
   String get conversationDetailPriestLabel => 'The Priest';
 
   @override
-  String get conversationDetailPriestReadingLabel => 'The Priest đang đọc...';
+  String get conversationDetailPriestReadingLabel => 'The Priest đang đọc';
 
   @override
   String get conversationDetailChartGuidanceLabel =>
       'Đang xem lá số của bạn để đưa ra góc nhìn và gợi ý';
+
+  @override
+  String get conversationWaitingReviewingShared =>
+      'Đang xem kỹ điều bạn vừa chia sẻ';
+
+  @override
+  String get conversationWaitingUnderstandingInterest =>
+      'Đang tìm hiểu điều bạn quan tâm';
+
+  @override
+  String get conversationWaitingConnectingInformation =>
+      'Đang kết nối những thông tin bạn cung cấp';
+
+  @override
+  String get conversationWaitingConsideringPerspectives =>
+      'Đang cân nhắc các góc nhìn cho câu hỏi của bạn';
+
+  @override
+  String get conversationWaitingGatheringHighlights =>
+      'Đang tổng hợp những điểm đáng chú ý';
+
+  @override
+  String get conversationWaitingPreparingAnswer =>
+      'Đang chuẩn bị câu trả lời dành cho bạn';
+
+  @override
+  String get conversationWaitingReadingChart => 'Đang đọc bản đồ sao của bạn';
+
+  @override
+  String get conversationWaitingQuestionInChart =>
+      'Đang xem câu hỏi trong bối cảnh lá số';
+
+  @override
+  String get conversationWaitingConnectingChartElements =>
+      'Đang kết nối các yếu tố trong bản đồ sao';
+
+  @override
+  String get conversationWaitingFindingChartConnections =>
+      'Đang tìm những điểm liên quan trong lá số';
+
+  @override
+  String get conversationWaitingExploringChartThemes =>
+      'Đang khám phá các chủ đề nổi bật trong bản đồ sao';
+
+  @override
+  String get conversationWaitingChartAndInterest =>
+      'Đang kết nối lá số với điều bạn quan tâm';
+
+  @override
+  String get conversationWaitingChartPerspectives =>
+      'Đang tìm thêm góc nhìn từ bản đồ sao của bạn';
+
+  @override
+  String get conversationWaitingChartConsiderations =>
+      'Đang xem lá số để gợi mở những điều bạn có thể cân nhắc';
+
+  @override
+  String get conversationWaitingDistillingUseful =>
+      'Đang chắt lọc những điều hữu ích với bạn';
+
+  @override
+  String get conversationWaitingConnectingContext =>
+      'Đang kết nối các góc nhìn với bối cảnh của bạn';
+
+  @override
+  String get conversationWaitingClearExplanation =>
+      'Đang tìm cách diễn giải rõ ràng và gần gũi';
+
+  @override
+  String get conversationWaitingSummarizingGuidance =>
+      'Đang tổng hợp góc nhìn và gợi ý dành cho bạn';
+
+  @override
+  String get conversationWaitingConsideringSuggestions =>
+      'Đang cân nhắc những gợi ý phù hợp với điều bạn chia sẻ';
+
+  @override
+  String get conversationWaitingOrganizingAnswer =>
+      'Đang sắp xếp những ý chính cho câu trả lời';
 
   @override
   String get conversationDetailIncomplete => 'Phản hồi chưa hoàn tất';

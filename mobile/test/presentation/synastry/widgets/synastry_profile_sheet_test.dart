@@ -74,6 +74,27 @@ void main() {
         isTrue,
         reason: 'Revealing results must not dismiss the keyboard',
       );
+      final select = find.byKey(SynastryKey.addressResultSelect(7));
+      expect(select, findsOneWidget);
+      expect(
+        tester.widget<Text>(select).data,
+        AppLocalizations.of(tester.element(field))!.onboardingAddressSelect,
+      );
+      final label = tester.widget<Text>(
+        find.byKey(SynastryKey.addressResultLabel(7)),
+      );
+      expect(label.data, 'Paris 7, France');
+      expect(label.maxLines, 1);
+      expect(label.overflow, TextOverflow.ellipsis);
+      expect(find.byKey(SynastryKey.addressResultSelect(8)), findsNothing);
+      await captureUiEvidence(
+        tester,
+        _captureBoundary,
+        screen: 'synastry-address-dropdown',
+        state: 'results-keyboard-open',
+        locale: locale.languageCode,
+        theme: 'western',
+      );
       await tester.drag(
         find.byKey(SynastryKey.addressResultList),
         const Offset(0, -500),
@@ -470,7 +491,7 @@ Widget _harness(
         alwaysUse24HourFormat: true,
         textScaler: TextScaler.linear(textScale),
       ),
-      child: child!,
+      child: RepaintBoundary(key: _captureBoundary, child: child),
     ),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
@@ -483,13 +504,10 @@ Widget _harness(
           create: (_) => SynastryWorkflowBloc(_InertSynastryRepository()),
         ),
       ],
-      child: RepaintBoundary(
-        key: _captureBoundary,
-        child: Scaffold(
-          // These tests drive every field themselves, so the debug autofill
-          // would make the form valid before they touch it.
-          body: SynastryProfileSheet(onSave: onSave, autofillInDebug: false),
-        ),
+      child: Scaffold(
+        // These tests drive every field themselves, so the debug autofill
+        // would make the form valid before they touch it.
+        body: SynastryProfileSheet(onSave: onSave, autofillInDebug: false),
       ),
     ),
   ),

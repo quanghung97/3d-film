@@ -5,6 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/search/app_search_dropdown.dart';
 import 'package:lifelight/common/widgets/search/app_search_field.dart';
+import 'package:lifelight/common/widgets/text_gradient.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
@@ -36,6 +39,10 @@ class SynastryProfileBirthPlaceSection extends StatelessWidget {
       label: l10n.onboardingAddressCityLabel,
       child: BlocConsumer<AddressSearchBloc, AddressSearchState>(
         bloc: search,
+        buildWhen: (previous, current) =>
+            previous.status != current.status ||
+            previous.query != current.query ||
+            previous.results != current.results,
         listener: (context, state) {
           if (state.status != AddressSearchStatus.success ||
               state.query != query) {
@@ -70,7 +77,7 @@ class SynastryProfileBirthPlaceSection extends StatelessWidget {
                 : MediaQuery.sizeOf(context).height -
                       MediaQuery.viewInsetsOf(context).bottom;
             final resultsHeight = min(
-              min(searchState.results.length * 40.h + 32.h, 3 * 40.h + 32.h),
+              min(searchState.results.length * 47.h + 1.h, 4 * 47.h + 1.h),
               max(0.0, viewportHeight - 54.h),
             );
 
@@ -103,36 +110,83 @@ class SynastryProfileBirthPlaceSection extends StatelessWidget {
                         message: l10n.onboardingAddressSearchError,
                       ),
                       AddressSearchStatus.idle => const SizedBox.shrink(),
-                      AddressSearchStatus.success => Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(AppRadius.xs),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.1),
-                          ),
-                        ),
+                      //* Address Results Section: Select a matching birth city.
+                      AddressSearchStatus.success => SizedBox(
                         height: resultsHeight,
-                        child: ListView.builder(
+                        child: ListView.separated(
                           key: SynastryKey.addressResultList,
                           primary: false,
                           shrinkWrap: true,
                           itemCount: searchState.results.length,
-                          padding: EdgeInsets.all(16.r),
+                          padding: EdgeInsets.all(1.r),
+                          separatorBuilder: (_, _) => SizedBox(height: 1.h),
                           itemBuilder: (context, index) {
                             final place = searchState.results[index];
-                            return InkWell(
-                              key: SynastryKey.addressResult(place.placeId),
-                              onTap: () {
-                                close();
-                                onPlaceSelected(place);
-                                search.add(const AddressSearchEvent.cleared());
-                              },
-                              child: Container(
-                                height: 40.h,
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  place.displayName,
-                                  style: context.textTheme.body.text4,
+                            final highlighted = index == 0;
+                            return Material(
+                              color: highlighted
+                                  ? context.appColors.surface.frame
+                                  : Colors.white.withValues(alpha: 10 / 255),
+                              borderRadius: highlighted
+                                  ? BorderRadius.vertical(
+                                      top: Radius.circular(AppRadius.xs),
+                                    )
+                                  : BorderRadius.zero,
+                              child: InkWell(
+                                key: SynastryKey.addressResult(place.placeId),
+                                onTap: () {
+                                  close();
+                                  onPlaceSelected(place);
+                                  search.add(
+                                    const AddressSearchEvent.cleared(),
+                                  );
+                                },
+                                child: Padding(
+                                  padding: EdgeInsets.all(14.r),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          place.displayName,
+                                          key: SynastryKey.addressResultLabel(
+                                            place.placeId,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: context
+                                              .textTheme
+                                              .body
+                                              .text4Intrinsic
+                                              .copyWith(
+                                                color: highlighted
+                                                    ? context
+                                                          .appColors
+                                                          .text
+                                                          .darkBlue
+                                                          .primary
+                                                    : context
+                                                          .appColors
+                                                          .text
+                                                          .muted,
+                                              ),
+                                        ),
+                                      ),
+                                      if (highlighted) ...[
+                                        SizedBox(width: 8.w),
+                                        TextGradient(
+                                          gradient: AppGradients.primaryBorder,
+                                          child: Text(
+                                            l10n.onboardingAddressSelect,
+                                            key:
+                                                SynastryKey.addressResultSelect(
+                                                  place.placeId,
+                                                ),
+                                            style: context.textTheme.body.text5,
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
                                 ),
                               ),
                             );

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -12,10 +13,11 @@ import 'package:lifelight/domain/conversation/entities/conversation_message.dart
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight_markdown/lifelight_markdown.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_waiting_phase.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 
 /// Renders one assistant markdown bubble aligned to the leading edge.
-class ConversationAssistantMessageRow extends StatelessWidget {
+class ConversationAssistantMessageRow extends StatefulWidget {
   /// Creates an assistant message row.
   const ConversationAssistantMessageRow({
     required this.message,
@@ -36,7 +38,97 @@ class ConversationAssistantMessageRow extends StatelessWidget {
   final VoidCallback? onRendered;
 
   @override
+  State<ConversationAssistantMessageRow> createState() =>
+      _ConversationAssistantMessageRowState();
+}
+
+class _ConversationAssistantMessageRowState
+    extends State<ConversationAssistantMessageRow> {
+  final _random = math.Random();
+  final _remainingMessages = <int>[];
+  Timer? _waitingTimer;
+  Duration _waitingElapsed = Duration.zero;
+  ConversationWaitingPhase _waitingPhase = ConversationWaitingPhase.general;
+  int _waitingMessage = -1;
+
+  bool get _isWaiting =>
+      widget.message.status.isActive && widget.message.content.isEmpty;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncWaiting();
+  }
+
+  @override
+  void didUpdateWidget(covariant ConversationAssistantMessageRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.message.id != widget.message.id) {
+      _waitingTimer?.cancel();
+      _waitingTimer = null;
+    }
+    _syncWaiting();
+  }
+
+  @override
+  void dispose() {
+    _waitingTimer?.cancel();
+    super.dispose();
+  }
+
+  void _syncWaiting() {
+    if (!_isWaiting) {
+      _waitingTimer?.cancel();
+      _waitingTimer = null;
+      return;
+    }
+    if (_waitingTimer != null) return;
+    _waitingElapsed = Duration.zero;
+    _waitingPhase = ConversationWaitingPhase.general;
+    _waitingMessage = -1;
+    _remainingMessages.clear();
+    _pickWaitingMessage();
+    _scheduleWaitingMessage();
+  }
+
+  void _pickWaitingMessage() {
+    if (_remainingMessages.isEmpty) {
+      _remainingMessages.addAll(
+        List.generate(_waitingPhase.messageCount, (index) => index)
+          ..shuffle(_random),
+      );
+      if (_remainingMessages.last == _waitingMessage) {
+        final first = _remainingMessages.first;
+        _remainingMessages[0] = _remainingMessages.last;
+        _remainingMessages[_remainingMessages.length - 1] = first;
+      }
+    }
+    _waitingMessage = _remainingMessages.removeLast();
+  }
+
+  void _scheduleWaitingMessage() {
+    final delay = Duration(milliseconds: 3500 + _random.nextInt(2001));
+    _waitingTimer = Timer(delay, () {
+      setState(() {
+        _waitingElapsed += delay;
+        final phase = ConversationWaitingPhase.at(_waitingElapsed);
+        if (phase != _waitingPhase) {
+          _waitingPhase = phase;
+          _waitingMessage = -1;
+          _remainingMessages.clear();
+        }
+        _pickWaitingMessage();
+      });
+      _scheduleWaitingMessage();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final message = widget.message;
+    final onRetry = widget.onRetry;
+    final onRendered = widget.onRendered;
+    final retryUserMessageId = widget.retryUserMessageId;
     final l10n = AppLocalizations.of(context)!;
     final colors = context.appColors;
     final typography = AppTypography.of(context);
@@ -111,8 +203,9 @@ class ConversationAssistantMessageRow extends StatelessWidget {
                           text: message.content,
                           isStreaming: message.status.isActive,
                           revealText: message.status.isActive,
-                          waitingLabel:
-                              l10n.conversationDetailChartGuidanceLabel,
+                          waitingLabel: _isWaiting
+                              ? _waitingPhase.messages(l10n)[_waitingMessage]
+                              : null,
                           bodyStyle: _markdownBodyStyle(context),
                           styleSheet: _markdownStyle(context),
                           isError: hasEmptyFailure,
@@ -149,7 +242,7 @@ class ConversationAssistantMessageRow extends StatelessWidget {
                         size: AppButtonSize.s,
                         variant: AppButtonVariant.link,
                         buttonKey: ConversationDetailKey.generationRetry(
-                          retryUserMessageId!,
+                          retryUserMessageId,
                         ),
                       ),
                     SizedBox(height: 4.h),

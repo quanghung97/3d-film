@@ -389,7 +389,7 @@ void main() {
       const carouselTitles = [
         'Meet The Priest',
         'Discover Your Destiny',
-        'Personalized Letters',
+        'Sacred Letters',
         'Find Your True Birth Time',
         'See How Your Stars Align',
         'Time It With the Stars',
@@ -401,6 +401,14 @@ void main() {
               .widget<Text>(find.byKey(OnboardingKey.carouselTitle(index)))
               .data,
           carouselTitles[index],
+        );
+        final fade = tester.widget<DecoratedBox>(
+          find.byKey(OnboardingKey.carouselArtworkFade(index)),
+        );
+        expect(
+          ((fade.decoration as BoxDecoration).gradient! as LinearGradient)
+              .colors,
+          const [Color(0x000A0A0A), Color(0xFF0A0A0A)],
         );
         if (const bool.fromEnvironment('CAPTURE_ONBOARDING_CAROUSEL_UI')) {
           final timestamp = DateTime.now()
@@ -475,6 +483,14 @@ void main() {
       expect(
         find.byKey(OnboardingKey.addressResult(hanoi.placeId)),
         findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(OnboardingKey.addressResultSelect(hanoi.placeId)),
+            )
+            .data,
+        'Select',
       );
       await tester.tap(find.byKey(OnboardingKey.addressResult(hanoi.placeId)));
       await tester.pump();

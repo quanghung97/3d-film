@@ -308,6 +308,11 @@ abstract final class ChartKey {
   static ValueKey<String> lifeAspectTab(String name) =>
       ValueKey<String>('chart.lifeAspects.${name}Tab');
 
+  /// Rendered reading capture boundary used by the feature test harness.
+  static const lifeAspectWaitingEvidence = ValueKey<String>(
+    'chart.lifeAspects.waitingEvidence',
+  );
+
   /// The selected tab's streamed reading.
   static const lifeAspectContent = ValueKey<String>(
     'chart.lifeAspects.content',

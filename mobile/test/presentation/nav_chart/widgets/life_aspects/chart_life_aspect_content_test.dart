@@ -47,9 +47,11 @@ import 'package:lifelight/presentation/nav_chart/widgets/life_aspects/chart_life
 import '../../../../support/markdown_contrast.dart';
 import '../../../../support/markdown_table_expectations.dart';
 import '../../../../support/test_auth_bloc.dart';
+import '../../../../visual/ui_evidence_capture.dart';
 
 void main() {
   lifeMapTabSwitchTests();
+  lifeAspectWaitingCopyJourneyTests();
   lifeMapStreamingIndicatorJourneyTests();
   lifeMapAnnualCacheJourneyTests();
   lifeAspectFreePreviewJourneyTests();
@@ -919,16 +921,18 @@ _pumpPreview(
   bool withTabs = false,
   double leadingHeight = 0,
   InterpretationDomain selectedInterest = InterpretationDomain.career,
+  Locale locale = const Locale('en'),
+  Size viewport = const Size(390, 844),
 }) async {
   if (tester.binding is AutomatedTestWidgetsFlutterBinding) {
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = viewport;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
   }
   final user = UserEntity.empty().copyWith(
     id: 'life-aspect-preview-reader',
-    language: 'en',
+    language: locale.languageCode,
     plan: plan,
     interests: [withTabs ? InterpretationDomain.health : selectedInterest],
   );
@@ -953,43 +957,46 @@ _pumpPreview(
     routes: [
       GoRoute(
         path: '/reading',
-        builder: (context, state) => HomeScaffold(
-          selectedIndex: AppBottomNavDestination.chart.index,
-          onNavigationTap: (_) {},
-          body: DecoratedBox(
-            decoration: BoxDecoration(
-              image: DecorationImage(
-                image: context.appThemeAssets.backgroundImage.provider(),
-                fit: BoxFit.cover,
+        builder: (context, state) => RepaintBoundary(
+          key: ChartKey.lifeAspectWaitingEvidence,
+          child: HomeScaffold(
+            selectedIndex: AppBottomNavDestination.chart.index,
+            onNavigationTap: (_) {},
+            body: DecoratedBox(
+              decoration: BoxDecoration(
+                image: DecorationImage(
+                  image: context.appThemeAssets.backgroundImage.provider(),
+                  fit: BoxFit.cover,
+                ),
               ),
-            ),
-            child: AppBlurUnlockViewport(
-              child: SingleChildScrollView(
-                key: ChartKey.lifeAspectScroll,
-                child: StatefulBuilder(
-                  builder: (context, setState) => Column(
-                    children: [
-                      SizedBox(height: leadingHeight),
-                      if (withTabs)
-                        ChartLifeAspectTabs(
-                          currentDomain: selected,
-                          onTabChanged: (next) {
-                            setState(() => selected = next);
-                            reading(next).add(
-                              InterpretationDeepDiveEvent.started(user: user),
-                            );
-                          },
-                        ),
-                      ChartLifeAspectContent(
-                        interpretationDeepDiveBloc: reading(selected),
-                        onRetry: () => reading(selected).add(
-                          InterpretationDeepDiveEvent.started(
-                            user: user,
-                            isRetry: true,
+              child: AppBlurUnlockViewport(
+                child: SingleChildScrollView(
+                  key: ChartKey.lifeAspectScroll,
+                  child: StatefulBuilder(
+                    builder: (context, setState) => Column(
+                      children: [
+                        SizedBox(height: leadingHeight),
+                        if (withTabs)
+                          ChartLifeAspectTabs(
+                            currentDomain: selected,
+                            onTabChanged: (next) {
+                              setState(() => selected = next);
+                              reading(next).add(
+                                InterpretationDeepDiveEvent.started(user: user),
+                              );
+                            },
+                          ),
+                        ChartLifeAspectContent(
+                          interpretationDeepDiveBloc: reading(selected),
+                          onRetry: () => reading(selected).add(
+                            InterpretationDeepDiveEvent.started(
+                              user: user,
+                              isRetry: true,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -1018,7 +1025,7 @@ _pumpPreview(
         designSize: const Size(390, 844),
         builder: (context, _) => MaterialApp.router(
           theme: AppTheme.western,
-          locale: const Locale('en'),
+          locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: router,
@@ -1209,6 +1216,127 @@ void lifeMapAnnualCacheJourneyTests() {
   });
 }
 
+/// Shared topic-aware waiting journey for widget and device execution.
+void lifeAspectWaitingCopyJourneyTests() {
+  setUpAll(loadUiEvidenceFonts);
+
+  for (final domain in InterpretationDomain.values) {
+    for (final locale in ['vi', 'en']) {
+      testWidgets('Life Aspects ${domain.name} rotates topic copy in $locale', (
+        tester,
+      ) async {
+        final events = StreamController<InterpretationStreamEvent>();
+        final repository = _FakeInterpretationRepository()
+          ..streamFactory = (_) => events.stream;
+        final harness = await _pumpPreview(
+          tester,
+          domain: domain,
+          plan: PaymentPlan.pro,
+          repository: repository,
+          locale: Locale(locale),
+          withTabs: true,
+          viewport: const Size(320, 700),
+          textScaler: const TextScaler.linear(1.5),
+        );
+        final label = find.byKey(AppStreamingMarkdownV2Key.waitingLabel);
+        final l10n = AppLocalizations.of(tester.element(label))!;
+        final expected = [
+          l10n.chartReadingWaitingFocus(domain.name),
+          l10n.chartReadingWaitingConnections(domain.name),
+          l10n.chartReadingWaitingPreparing(domain.name),
+        ];
+        String copy() => tester.widget<Text>(label).textSpan!.toPlainText();
+        final initial = copy();
+        expect(expected.any(initial.contains), isTrue);
+        expect(initial, isNot(contains('…')));
+        expect(initial, isNot(contains('...')));
+        expect(find.byKey(AppStreamingMarkdownV2Key.caret), findsOneWidget);
+        final seen = <String>{initial};
+        for (var rotation = 0; rotation < expected.length; rotation++) {
+          final previous = copy();
+          for (var tick = 0; tick < 60 && copy() == previous; tick++) {
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+          expect(copy(), isNot(previous));
+          expect(expected.any(copy().contains), isTrue);
+          if (seen.length < expected.length) expect(seen.add(copy()), isTrue);
+        }
+        expect(seen, hasLength(expected.length));
+        expect(harness.repository.requests, [domain]);
+        expect(find.byKey(ChartKey.lifeAspectUnlockButton), findsNothing);
+        expect(tester.takeException(), isNull);
+        if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) {
+          final context = tester.element(
+            find.byKey(ChartKey.lifeAspectContent),
+          );
+          await tester.runAsync(
+            () => precacheImage(
+              context.appThemeAssets.backgroundImage.provider(),
+              context,
+            ),
+          );
+          await tester.pump();
+        }
+        await tester.runAsync(
+          () => captureUiEvidence(
+            tester,
+            ChartKey.lifeAspectWaitingEvidence,
+            screen: 'cycles-life-aspects',
+            state: '${domain.name}-waiting-large-text',
+            locale: locale,
+            theme: 'western',
+          ),
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.runAsync(() async {
+          await harness.bloc.close();
+          await events.close();
+        });
+      });
+    }
+  }
+
+  testWidgets(
+    'Life Aspects resets waiting copy when switching the reading tab',
+    (tester) async {
+      final controllers = <StreamController<InterpretationStreamEvent>>[];
+      final repository = _FakeInterpretationRepository()
+        ..streamFactory = (_) {
+          final controller = StreamController<InterpretationStreamEvent>();
+          controllers.add(controller);
+          return controller.stream;
+        };
+      await _pumpPreview(
+        tester,
+        domain: InterpretationDomain.summary,
+        plan: PaymentPlan.pro,
+        repository: repository,
+        withTabs: true,
+      );
+      final label = find.byKey(AppStreamingMarkdownV2Key.waitingLabel);
+      final first = tester.widget<Text>(label).textSpan!.toPlainText();
+      await tester.tap(find.byKey(ChartKey.lifeAspectTab('health')));
+      await _pumpFrames(tester);
+      final l10n = AppLocalizations.of(tester.element(label))!;
+      final healthCopy = tester.widget<Text>(label).textSpan!.toPlainText();
+      expect(healthCopy, isNot(first));
+      expect(
+        [
+          l10n.chartReadingWaitingFocus('health'),
+          l10n.chartReadingWaitingConnections('health'),
+          l10n.chartReadingWaitingPreparing('health'),
+        ].any(healthCopy.contains),
+        isTrue,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+      for (final controller in controllers) {
+        await controller.close();
+      }
+      expect(tester.takeException(), isNull);
+    },
+  );
+}
+
 /// Shared active-to-finished Life Map streaming journey for widget and device execution.
 void lifeMapStreamingIndicatorJourneyTests() {
   testWidgets(
@@ -1255,6 +1383,17 @@ void lifeMapStreamingIndicatorJourneyTests() {
       expect(
         find.byKey(AppStreamingMarkdownV2Key.waitingLabel),
         findsOneWidget,
+      );
+
+      final label = find.byKey(AppStreamingMarkdownV2Key.waitingLabel);
+      final initialWaitingCopy = tester
+          .widget<Text>(label)
+          .textSpan!
+          .toPlainText();
+      await tester.pump(const Duration(seconds: 6));
+      expect(
+        tester.widget<Text>(label).textSpan!.toPlainText(),
+        isNot(initialWaitingCopy),
       );
 
       events.add(

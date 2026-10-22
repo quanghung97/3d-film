@@ -197,6 +197,10 @@ void main() {
       find.byKey(SynastryKey.addressResult(7)).hitTestable(),
       findsOneWidget,
     );
+    expect(
+      tester.widget<Text>(find.byKey(SynastryKey.addressResultSelect(7))).data,
+      AppLocalizations.of(sheetContext)!.onboardingAddressSelect,
+    );
     await tester.drag(
       find.byKey(SynastryKey.addressResultList),
       const Offset(0, -500),

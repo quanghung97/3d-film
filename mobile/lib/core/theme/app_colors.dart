@@ -20,6 +20,9 @@ final class AppColors extends ThemeExtension<AppColors> {
   /// Unbound title fill in First Glimpse (Figma `2452:18100`).
   static const firstGlimpseTitle = Color(0xFFE8E3D9);
 
+  /// Unbound canvas fill of the onboarding carousel (Figma `2740:25801`).
+  static const onboardingCarouselBackground = Color(0xFF0A0A0A);
+
   /// First Glimpse question, resolved from Figma variable `273:1097`.
   /// The cached chip-select export is stale for this card's binding.
   static const firstGlimpseQuestion = Color(0xFF704D23);
@@ -122,6 +125,7 @@ final class AppColors extends ThemeExtension<AppColors> {
       strong: tokens.stroke.strokeColor,
       secondary: tokens.stroke.strokeColor2,
       faint: tokens.stroke.strokeColor4,
+      onOverlay: tokens.stroke.strokeColor3,
     ),
     action: AppActionColors(
       primary: tokens.button.btPrimary,
@@ -436,23 +440,27 @@ final class AppBorderColors {
     required this.strong,
     required this.secondary,
     required this.faint,
+    required this.onOverlay,
   });
 
   final Color subtle;
   final Color strong;
   final Color secondary;
   final Color faint;
+  final Color onOverlay;
 
   AppBorderColors copyWith({
     Color? subtle,
     Color? strong,
     Color? secondary,
     Color? faint,
+    Color? onOverlay,
   }) => AppBorderColors(
     subtle: subtle ?? this.subtle,
     strong: strong ?? this.strong,
     secondary: secondary ?? this.secondary,
     faint: faint ?? this.faint,
+    onOverlay: onOverlay ?? this.onOverlay,
   );
 
   AppBorderColors lerp(AppBorderColors other, double t) => AppBorderColors(
@@ -460,6 +468,7 @@ final class AppBorderColors {
     strong: Color.lerp(strong, other.strong, t)!,
     secondary: Color.lerp(secondary, other.secondary, t)!,
     faint: Color.lerp(faint, other.faint, t)!,
+    onOverlay: Color.lerp(onOverlay, other.onOverlay, t)!,
   );
 }
 

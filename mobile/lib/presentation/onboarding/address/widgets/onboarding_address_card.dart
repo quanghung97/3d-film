@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/common/widgets/search/app_search_field.dart';
+import 'package:lifelight/common/widgets/text_gradient.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
@@ -138,6 +140,7 @@ class OnboardingAddressCard extends StatelessWidget {
       itemBuilder: (context, index) => _AddressResultRow(
         key: OnboardingKey.addressResult(searchState.results[index].placeId),
         place: searchState.results[index],
+        highlighted: index == 0,
         selectLabel: AppLocalizations.of(context)!.onboardingAddressSelect,
         onTap: () => onBirthPlaceSelected(searchState.results[index]),
       ),
@@ -149,18 +152,22 @@ class OnboardingAddressCard extends StatelessWidget {
 class _AddressResultRow extends StatelessWidget {
   const _AddressResultRow({
     required this.place,
+    required this.highlighted,
     required this.selectLabel,
     required this.onTap,
     super.key,
   });
 
   final BirthPlaceEntity place;
+  final bool highlighted;
   final String selectLabel;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.transparent,
+    color: highlighted
+        ? context.appColors.surface.frame
+        : Colors.white.withValues(alpha: 10 / 255),
     child: InkWell(
       onTap: onTap,
       child: SizedBox(
@@ -172,24 +179,27 @@ class _AddressResultRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   place.displayName,
+                  key: OnboardingKey.addressResultLabel(place.placeId),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.of(context).body.compact.copyWith(
-                    color: context.appColors.text.primary,
-                    fontSize: 14.sp,
-                    height: 20 / 14,
+                  style: context.textTheme.body.text4Intrinsic.copyWith(
+                    color: highlighted
+                        ? context.appColors.text.darkBlue.primary
+                        : context.appColors.text.muted,
                   ),
                 ),
               ),
-              SizedBox(width: 8.w),
-              Text(
-                selectLabel,
-                style: AppTypography.of(context).body.compact.semibold.copyWith(
-                  color: const Color(0xFFB47745),
-                  fontSize: 14.sp,
-                  height: 20 / 14,
+              if (highlighted) ...[
+                SizedBox(width: 8.w),
+                TextGradient(
+                  gradient: AppGradients.primaryBorder,
+                  child: Text(
+                    selectLabel,
+                    key: OnboardingKey.addressResultSelect(place.placeId),
+                    style: context.textTheme.body.text5,
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),

@@ -1,4 +1,7 @@
 import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show FontLoader;
@@ -25,6 +28,9 @@ void main() {
     (locale: 'vi', size: const Size(390, 844), textScale: 1.0),
     (locale: 'en', size: const Size(320, 568), textScale: 1.0),
     (locale: 'vi', size: const Size(390, 844), textScale: 1.5),
+    (locale: 'en', size: const Size(430, 932), textScale: 1.0),
+    (locale: 'en', size: const Size(844, 390), textScale: 1.0),
+    (locale: 'vi', size: const Size(768, 1024), textScale: 1.0),
   ]) {
     testWidgets(
       'renders all six slides in ${scenario.locale} at ${scenario.size} with text scale ${scenario.textScale}',
@@ -50,8 +56,11 @@ void main() {
                   ).copyWith(textScaler: TextScaler.linear(scenario.textScale)),
                   child: child!,
                 ),
-                home: Scaffold(
-                  body: OnboardingCarousel(onComplete: () => completed++),
+                home: RepaintBoundary(
+                  key: OnboardingKey.captureBoundary,
+                  child: Scaffold(
+                    body: OnboardingCarousel(onComplete: () => completed++),
+                  ),
                 ),
               ),
             ),
@@ -77,12 +86,12 @@ void main() {
             l10n.onboardingSlide6Description,
           ];
           const artwork = [
-            'assets/images/image_onboarding_priest.webp',
-            'assets/images/image_onboarding_destiny.webp',
-            'assets/images/image_onboarding_letters.webp',
-            'assets/images/image_onboarding_birth_time.webp',
-            'assets/images/image_onboarding_letters.webp',
-            'assets/images/image_onboarding_letters.webp',
+            'assets/images/onboarding_carousel_priest.webp',
+            'assets/images/onboarding_carousel_destiny.webp',
+            'assets/images/onboarding_carousel_letters.webp',
+            'assets/images/onboarding_carousel_birth_time.webp',
+            'assets/images/onboarding_carousel_compatibility.webp',
+            'assets/images/onboarding_carousel_timing.webp',
           ];
           final carouselRect = tester.getRect(
             find.byKey(OnboardingKey.carousel),
@@ -166,17 +175,49 @@ void main() {
               find.byKey(OnboardingKey.carouselArtwork(index)),
             );
             expect((image.image as AssetImage).assetName, artwork[index]);
+            final fadeFinder = find.byKey(
+              OnboardingKey.carouselArtworkFade(index),
+            );
+            expect(fadeFinder, findsOneWidget);
+            final fade = tester.widget<DecoratedBox>(fadeFinder);
+            final gradient =
+                (fade.decoration as BoxDecoration).gradient! as LinearGradient;
+            expect(gradient.begin, Alignment.topCenter);
+            expect(gradient.end, Alignment.bottomCenter);
+            expect(gradient.colors, const [
+              Color(0x000A0A0A),
+              Color(0xFF0A0A0A),
+            ]);
+            final artworkRect = tester.getRect(
+              find.byKey(OnboardingKey.carouselArtwork(index)),
+            );
+            final fadeRect = tester.getRect(fadeFinder);
+            expect(fadeRect.bottom, closeTo(artworkRect.bottom, 0.01));
+            expect(
+              fadeRect.height / artworkRect.height,
+              closeTo(145 / 504, 0.001),
+            );
+            if (scenario.locale == 'en' &&
+                scenario.size == const Size(430, 932)) {
+              expect(
+                tester
+                    .getSize(find.byKey(OnboardingKey.carouselArtwork(index)))
+                    .height,
+                closeTo(430 * 504 / 390, 0.01),
+              );
+            }
+            if (Platform.environment['CAPTURE_CAROUSEL_UI'] == 'true' &&
+                scenario.locale == 'en' &&
+                scenario.size == const Size(390, 844)) {
+              await _capture(tester, index);
+            }
             expect(
               tester
                   .getSemantics(
                     find.byKey(OnboardingKey.carouselContinueButton),
                   )
                   .label,
-              endsWith(
-                index == titles.length - 1
-                    ? l10n.onboardingGetStarted
-                    : l10n.onboardingContinue,
-              ),
+              endsWith(l10n.onboardingContinue),
             );
             expect(tester.takeException(), isNull, reason: 'Slide $index');
             await tester.tap(find.byKey(OnboardingKey.carouselContinueButton));
@@ -186,6 +227,63 @@ void main() {
         } finally {
           semantics.dispose();
         }
+      },
+    );
+  }
+
+  for (final reducedMotion in [false, true]) {
+    testWidgets(
+      'guards rapid Continue taps with reduced motion $reducedMotion',
+      (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(390, 844);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.view.resetPhysicalSize);
+        var completed = 0;
+        await tester.pumpWidget(
+          ScreenUtilPlusInit(
+            designSize: const Size(390, 844),
+            builder: (context, _) => MaterialApp(
+              theme: AppTheme.western,
+              locale: const Locale('en'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(disableAnimations: reducedMotion),
+                child: child!,
+              ),
+              home: Scaffold(
+                body: OnboardingCarousel(onComplete: () => completed++),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final continueButton = find.byKey(OnboardingKey.carouselContinueButton);
+        await tester.tap(continueButton);
+        await tester.tap(continueButton);
+        await tester.pump();
+        final page = tester.widget<PageView>(
+          find.byKey(OnboardingKey.carousel),
+        );
+        if (reducedMotion) {
+          expect(page.controller!.page, 1);
+        } else {
+          await tester.pump(const Duration(milliseconds: 210));
+          expect(page.controller!.page, greaterThan(0));
+          expect(page.controller!.page, lessThan(1));
+        }
+        await tester.pumpAndSettle();
+        expect(page.controller!.page, 1);
+        for (var index = 1; index < 6; index++) {
+          await tester.tap(continueButton);
+          await tester.pumpAndSettle();
+        }
+        await tester.tap(continueButton);
+        await tester.pump();
+        expect(completed, 1);
       },
     );
   }
@@ -221,5 +319,38 @@ void main() {
     await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
     await tester.pumpAndSettle();
     expect(completed, 1);
+  });
+}
+
+Future<void> _capture(WidgetTester tester, int index) async {
+  final artwork = find.byKey(OnboardingKey.carouselArtwork(index));
+  await tester.runAsync(
+    () => precacheImage(
+      tester.widget<Image>(artwork).image,
+      tester.element(artwork),
+    ),
+  );
+  await tester.pumpAndSettle();
+  final boundary = tester.renderObject<RenderRepaintBoundary>(
+    find.byKey(OnboardingKey.captureBoundary),
+  );
+  final bytes = await tester.runAsync(() async {
+    final image = await boundary.toImage();
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    return data;
+  });
+  final timestamp = DateTime.now().toUtc().toIso8601String().replaceAll(
+    RegExp(r'[^0-9]'),
+    '',
+  );
+  await tester.runAsync(() async {
+    final directory = Directory(
+      '../.ui-workspace/onboarding-carousel/app_screenshots',
+    );
+    await directory.create(recursive: true);
+    await File(
+      '${directory.path}/onboarding-carousel--after-slide-${index + 1}--390x844--en--western--$timestamp.png',
+    ).writeAsBytes(bytes!.buffer.asUint8List());
   });
 }

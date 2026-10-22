@@ -2016,6 +2016,24 @@ abstract class AppLocalizations {
   /// **'Couple chart'**
   String get chartSynastrySubtitle;
 
+  /// Topic-specific waiting copy for a Life Aspects reading. Local presentation only, not engine progress; animated dots are rendered separately.
+  ///
+  /// In en, this message translates to:
+  /// **'{domain, select, health {Exploring themes of energy and well-being in your chart} career {Exploring your strengths and career direction} finance {Exploring how you relate to money and resources} love {Exploring emotional themes and relationships in your chart} spiritual {Exploring themes of meaning and inner growth} other {Exploring the overall picture in your birth chart}}'**
+  String chartReadingWaitingFocus(String domain);
+
+  /// Second topic-specific Life Aspects waiting message; does not claim a prediction or medical/financial outcome.
+  ///
+  /// In en, this message translates to:
+  /// **'{domain, select, health {Connecting chart patterns with your everyday balance} career {Connecting chart patterns with opportunities to grow at work} finance {Connecting chart patterns with your financial priorities} love {Connecting chart patterns with how you build relationships} spiritual {Connecting chart patterns with your path of self-discovery} other {Bringing together the main themes in your chart}}'**
+  String chartReadingWaitingConnections(String domain);
+
+  /// Third topic-specific waiting message for a Life Aspects reading; no estimated completion time.
+  ///
+  /// In en, this message translates to:
+  /// **'{domain, select, health {Gathering perspectives on caring for your well-being} career {Gathering perspectives for your career journey} finance {Gathering perspectives on managing your resources} love {Gathering perspectives on connection and understanding} spiritual {Gathering perspectives for your inner journey} other {Gathering perspectives for your personal reading}}'**
+  String chartReadingWaitingPreparing(String domain);
+
   /// Heading above the Chart tab's per-domain readings
   ///
   /// In en, this message translates to:
@@ -2139,7 +2157,7 @@ abstract class AppLocalizations {
   /// Onboarding carousel slide 1 description
   ///
   /// In en, this message translates to:
-  /// **'Your personal astrologer, available through thoughtful, personalized letters. Ask about love, career, purpose, or whatever is on your mind.'**
+  /// **'Your personal astrologer, available anytime through sacred messages. Ask about destiny, love, or purpose.'**
   String get onboardingSlide1Description;
 
   /// Onboarding carousel slide 2 title
@@ -2151,19 +2169,19 @@ abstract class AppLocalizations {
   /// Onboarding carousel slide 2 description
   ///
   /// In en, this message translates to:
-  /// **'A personalized astrology experience designed to support self-discovery and reflection on the themes shaping your journey.'**
+  /// **'Be aware of cosmic movement and strategize your life, career and love life'**
   String get onboardingSlide2Description;
 
   /// Onboarding carousel slide 3 title
   ///
   /// In en, this message translates to:
-  /// **'Personalized Letters'**
+  /// **'Sacred Letters'**
   String get onboardingSlide3Title;
 
   /// Onboarding carousel slide 3 description
   ///
   /// In en, this message translates to:
-  /// **'Receive personalized readings from The Priest about love, career, and life purpose.'**
+  /// **'Answers tailored to your questions and your favorite tone.'**
   String get onboardingSlide3Description;
 
   /// Onboarding carousel birth-time discovery slide title
@@ -2175,7 +2193,7 @@ abstract class AppLocalizations {
   /// Onboarding carousel birth-time discovery slide description
   ///
   /// In en, this message translates to:
-  /// **'Answer a few intuitive questions to uncover the birth time that best aligns with your life story.'**
+  /// **'\"Why Astrology seems incorrect for me?\" \nMaybe your birth time is not true - find out!'**
   String get onboardingSlide4Description;
 
   /// Onboarding carousel relationship compatibility slide title
@@ -2993,6 +3011,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Subscribe'**
   String get paywallCta;
+
+  /// Annual plan savings compared with twelve monthly renewals, using current Store prices.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {amount}'**
+  String paywallAnnualSavings(String amount);
 
   /// Restore purchases button
   ///
@@ -4557,7 +4581,7 @@ abstract class AppLocalizations {
   /// Sender label for an assistant Conversation message that is still queued or generating
   ///
   /// In en, this message translates to:
-  /// **'The Priest is reading...'**
+  /// **'The Priest is reading'**
   String get conversationDetailPriestReadingLabel;
 
   /// Status label shown beside the animated dots before an assistant answer has produced any text
@@ -4565,6 +4589,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reviewing your chart for context and guidance'**
   String get conversationDetailChartGuidanceLabel;
+
+  /// General conversation waiting copy; rotated locally, not a server progress report.
+  ///
+  /// In en, this message translates to:
+  /// **'Taking a closer look at what you\'ve shared'**
+  String get conversationWaitingReviewingShared;
+
+  /// No description provided for @conversationWaitingUnderstandingInterest.
+  ///
+  /// In en, this message translates to:
+  /// **'Exploring what matters to you'**
+  String get conversationWaitingUnderstandingInterest;
+
+  /// No description provided for @conversationWaitingConnectingInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting the information you\'ve provided'**
+  String get conversationWaitingConnectingInformation;
+
+  /// No description provided for @conversationWaitingConsideringPerspectives.
+  ///
+  /// In en, this message translates to:
+  /// **'Considering different perspectives on your question'**
+  String get conversationWaitingConsideringPerspectives;
+
+  /// No description provided for @conversationWaitingGatheringHighlights.
+  ///
+  /// In en, this message translates to:
+  /// **'Bringing together the key points'**
+  String get conversationWaitingGatheringHighlights;
+
+  /// No description provided for @conversationWaitingPreparingAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing a response for you'**
+  String get conversationWaitingPreparingAnswer;
+
+  /// Waiting copy for the chart-backed conversation flow; rotated locally, not a server progress report.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading your birth chart'**
+  String get conversationWaitingReadingChart;
+
+  /// No description provided for @conversationWaitingQuestionInChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking at your question in the context of your chart'**
+  String get conversationWaitingQuestionInChart;
+
+  /// No description provided for @conversationWaitingConnectingChartElements.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting the elements in your birth chart'**
+  String get conversationWaitingConnectingChartElements;
+
+  /// No description provided for @conversationWaitingFindingChartConnections.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding relevant connections in your chart'**
+  String get conversationWaitingFindingChartConnections;
+
+  /// No description provided for @conversationWaitingExploringChartThemes.
+  ///
+  /// In en, this message translates to:
+  /// **'Exploring the prominent themes in your birth chart'**
+  String get conversationWaitingExploringChartThemes;
+
+  /// No description provided for @conversationWaitingChartAndInterest.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting your chart with what matters to you'**
+  String get conversationWaitingChartAndInterest;
+
+  /// No description provided for @conversationWaitingChartPerspectives.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding more perspectives in your birth chart'**
+  String get conversationWaitingChartPerspectives;
+
+  /// No description provided for @conversationWaitingChartConsiderations.
+  ///
+  /// In en, this message translates to:
+  /// **'Exploring your chart for things you might consider'**
+  String get conversationWaitingChartConsiderations;
+
+  /// Answer-oriented waiting copy; does not promise a completion time.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawing out what may be useful to you'**
+  String get conversationWaitingDistillingUseful;
+
+  /// No description provided for @conversationWaitingConnectingContext.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting perspectives with your situation'**
+  String get conversationWaitingConnectingContext;
+
+  /// No description provided for @conversationWaitingClearExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding a clear and approachable way to explain'**
+  String get conversationWaitingClearExplanation;
+
+  /// No description provided for @conversationWaitingSummarizingGuidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Bringing together perspectives and suggestions for you'**
+  String get conversationWaitingSummarizingGuidance;
+
+  /// No description provided for @conversationWaitingConsideringSuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Considering suggestions that fit what you\'ve shared'**
+  String get conversationWaitingConsideringSuggestions;
+
+  /// No description provided for @conversationWaitingOrganizingAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Organizing the key points for your answer'**
+  String get conversationWaitingOrganizingAnswer;
 
   /// Footer shown below an assistant response that ended before completion
   ///

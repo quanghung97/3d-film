@@ -1605,6 +1605,12 @@
   "@chartSynastrySubtitle": {
     "description": "Subtitle of the Chart tab card that opens Synastry"
   },
+  "chartReadingWaitingFocus": "{domain, select, health {Exploring themes of energy and well-being in your chart} career {Exploring your strengths and career direction} finance {Exploring how you relate to money and resources} love {Exploring emotional themes and relationships in your chart} spiritual {Exploring themes of meaning and inner growth} other {Exploring the overall picture in your birth chart}}",
+  "@chartReadingWaitingFocus": {"description": "Topic-specific waiting copy for a Life Aspects reading. Local presentation only, not engine progress; animated dots are rendered separately.", "placeholders": {"domain": {"type": "String"}}},
+  "chartReadingWaitingConnections": "{domain, select, health {Connecting chart patterns with your everyday balance} career {Connecting chart patterns with opportunities to grow at work} finance {Connecting chart patterns with your financial priorities} love {Connecting chart patterns with how you build relationships} spiritual {Connecting chart patterns with your path of self-discovery} other {Bringing together the main themes in your chart}}",
+  "@chartReadingWaitingConnections": {"description": "Second topic-specific Life Aspects waiting message; does not claim a prediction or medical/financial outcome.", "placeholders": {"domain": {"type": "String"}}},
+  "chartReadingWaitingPreparing": "{domain, select, health {Gathering perspectives on caring for your well-being} career {Gathering perspectives for your career journey} finance {Gathering perspectives on managing your resources} love {Gathering perspectives on connection and understanding} spiritual {Gathering perspectives for your inner journey} other {Gathering perspectives for your personal reading}}",
+  "@chartReadingWaitingPreparing": {"description": "Third topic-specific waiting message for a Life Aspects reading; no estimated completion time.", "placeholders": {"domain": {"type": "String"}}},
   "chartLifeAspectsTitle": "Life Aspects",
   "@chartLifeAspectsTitle": {
     "description": "Heading above the Chart tab's per-domain readings"
@@ -1701,7 +1707,7 @@
   "@onboardingSlide1Title": {
     "description": "Onboarding carousel slide 1 title"
   },
-  "onboardingSlide1Description": "Your personal astrologer, available through thoughtful, personalized letters. Ask about love, career, purpose, or whatever is on your mind.",
+  "onboardingSlide1Description": "Your personal astrologer, available anytime through sacred messages. Ask about destiny, love, or purpose.",
   "@onboardingSlide1Description": {
     "description": "Onboarding carousel slide 1 description"
   },
@@ -1709,15 +1715,15 @@
   "@onboardingSlide2Title": {
     "description": "Onboarding carousel slide 2 title"
   },
-  "onboardingSlide2Description": "A personalized astrology experience designed to support self-discovery and reflection on the themes shaping your journey.",
+  "onboardingSlide2Description": "Be aware of cosmic movement and strategize your life, career and love life",
   "@onboardingSlide2Description": {
     "description": "Onboarding carousel slide 2 description"
   },
-  "onboardingSlide3Title": "Personalized Letters",
+  "onboardingSlide3Title": "Sacred Letters",
   "@onboardingSlide3Title": {
     "description": "Onboarding carousel slide 3 title"
   },
-  "onboardingSlide3Description": "Receive personalized readings from The Priest about love, career, and life purpose.",
+  "onboardingSlide3Description": "Answers tailored to your questions and your favorite tone.",
   "@onboardingSlide3Description": {
     "description": "Onboarding carousel slide 3 description"
   },
@@ -1725,7 +1731,7 @@
   "@onboardingSlide4Title": {
     "description": "Onboarding carousel birth-time discovery slide title"
   },
-  "onboardingSlide4Description": "Answer a few intuitive questions to uncover the birth time that best aligns with your life story.",
+  "onboardingSlide4Description": "\"Why Astrology seems incorrect for me?\" \nMaybe your birth time is not true - find out!",
   "@onboardingSlide4Description": {
     "description": "Onboarding carousel birth-time discovery slide description"
   },
@@ -1976,6 +1982,13 @@
     "description": "Mock benefit 4 description, placeholder copy"
   },
   "paywallCta": "Subscribe",
+  "paywallAnnualSavings": "Save {amount}",
+  "@paywallAnnualSavings": {
+    "description": "Annual plan savings compared with twelve monthly renewals, using current Store prices.",
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
   "@paywallCta": {
     "description": "Primary purchase button"
   },
@@ -2583,7 +2596,7 @@
   "@conversationDetailPriestLabel": {
     "description": "Sender label for an assistant Conversation message"
   },
-  "conversationDetailPriestReadingLabel": "The Priest is reading...",
+  "conversationDetailPriestReadingLabel": "The Priest is reading",
   "@conversationDetailPriestReadingLabel": {
     "description": "Sender label for an assistant Conversation message that is still queued or generating"
   },
@@ -2591,6 +2604,29 @@
   "@conversationDetailChartGuidanceLabel": {
     "description": "Status label shown beside the animated dots before an assistant answer has produced any text"
   },
+  "conversationWaitingReviewingShared": "Taking a closer look at what you've shared",
+  "@conversationWaitingReviewingShared": {"description": "General conversation waiting copy; rotated locally, not a server progress report."},
+  "conversationWaitingUnderstandingInterest": "Exploring what matters to you",
+  "conversationWaitingConnectingInformation": "Connecting the information you've provided",
+  "conversationWaitingConsideringPerspectives": "Considering different perspectives on your question",
+  "conversationWaitingGatheringHighlights": "Bringing together the key points",
+  "conversationWaitingPreparingAnswer": "Preparing a response for you",
+  "conversationWaitingReadingChart": "Reading your birth chart",
+  "@conversationWaitingReadingChart": {"description": "Waiting copy for the chart-backed conversation flow; rotated locally, not a server progress report."},
+  "conversationWaitingQuestionInChart": "Looking at your question in the context of your chart",
+  "conversationWaitingConnectingChartElements": "Connecting the elements in your birth chart",
+  "conversationWaitingFindingChartConnections": "Finding relevant connections in your chart",
+  "conversationWaitingExploringChartThemes": "Exploring the prominent themes in your birth chart",
+  "conversationWaitingChartAndInterest": "Connecting your chart with what matters to you",
+  "conversationWaitingChartPerspectives": "Finding more perspectives in your birth chart",
+  "conversationWaitingChartConsiderations": "Exploring your chart for things you might consider",
+  "conversationWaitingDistillingUseful": "Drawing out what may be useful to you",
+  "@conversationWaitingDistillingUseful": {"description": "Answer-oriented waiting copy; does not promise a completion time."},
+  "conversationWaitingConnectingContext": "Connecting perspectives with your situation",
+  "conversationWaitingClearExplanation": "Finding a clear and approachable way to explain",
+  "conversationWaitingSummarizingGuidance": "Bringing together perspectives and suggestions for you",
+  "conversationWaitingConsideringSuggestions": "Considering suggestions that fit what you've shared",
+  "conversationWaitingOrganizingAnswer": "Organizing the key points for your answer",
   "conversationDetailIncomplete": "Incomplete response",
   "@conversationDetailIncomplete": {
     "description": "Footer shown below an assistant response that ended before completion"

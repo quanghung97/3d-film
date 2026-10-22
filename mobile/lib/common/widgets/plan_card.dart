@@ -17,6 +17,8 @@ class PlanCard extends StatelessWidget {
     required this.isActive,
     required this.priceDisplay,
     this.priceKey,
+    this.savingsLabel,
+    this.savingsKey,
     this.fullWidth = false,
     super.key,
   });
@@ -25,6 +27,8 @@ class PlanCard extends StatelessWidget {
   final bool isActive;
   final String priceDisplay;
   final Key? priceKey;
+  final String? savingsLabel;
+  final Key? savingsKey;
   final bool fullWidth;
   final VoidCallback onTap;
 
@@ -81,6 +85,16 @@ class PlanCard extends StatelessWidget {
                     fontFamily: AppTokenFontFamilies.serif,
                   ),
                 ),
+                if (savingsLabel != null) ...[
+                  8.verticalSpace,
+                  Text(
+                    savingsLabel!,
+                    key: savingsKey,
+                    style: context.textTheme.body.compact.copyWith(
+                      color: context.appColors.text.yellow.primary,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

@@ -168,6 +168,57 @@ void main() {
     });
   });
 
+  for (final (width, height, scale, locale) in [
+    (320.0, 700.0, 1.5, 'vi'),
+    (390.0, 844.0, 1.0, 'vi'),
+    (844.0, 390.0, 1.0, 'en'),
+    (1024.0, 768.0, 1.0, 'en'),
+  ]) {
+    testWidgets(
+      'waiting copy wraps at ${width}x$height, $locale, scale $scale',
+      (tester) async {
+        tester.view.physicalSize = Size(width, height);
+        await tester.pumpWidget(
+          _harness(
+            _message(
+              content: '',
+              status: ConversationMessageStatus.generating,
+              isComplete: false,
+            ),
+            locale: Locale(locale),
+            textScale: scale,
+          ),
+        );
+        for (final (state, seconds) in [
+          ('general', 0),
+          ('chart', 11),
+          ('answer', 15),
+        ]) {
+          for (var tick = 0; tick < seconds * 2; tick++) {
+            await tester.pump(const Duration(milliseconds: 500));
+          }
+          expect(
+            find.byKey(AppStreamingMarkdownV2Key.waitingLabel),
+            findsOneWidget,
+          );
+          expect(tester.takeException(), isNull);
+          await tester.pump(const Duration(milliseconds: 100));
+          await tester.runAsync(
+            () => captureUiEvidence(
+              tester,
+              _conversationMarkdownEvidence,
+              screen: 'conversation-waiting',
+              state: '$state-text-scale-$scale',
+              locale: locale,
+              theme: 'western',
+            ),
+          );
+        }
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+  }
+
   for (final (mode, western) in [('western', true), ('vedic', false)]) {
     testWidgets(
       'Conversation rendered table and code contrast on $mode bubble',
@@ -244,25 +295,157 @@ void main() {
       );
     });
 
-    testWidgets('pairs the animated dots with a chart-guidance label before '
-        'any answer text has arrived', (tester) async {
-      final message = _message(
+    testWidgets(
+      'starts with general waiting copy and rotates after 3.5–5.5 seconds',
+      (tester) async {
+        final message = _message(
+          content: '',
+          status: ConversationMessageStatus.queued,
+          isComplete: false,
+        );
+        await tester.pumpWidget(_harness(message, locale: const Locale('vi')));
+        await tester.pump();
+
+        final label = find.byKey(AppStreamingMarkdownV2Key.waitingLabel);
+        String copy() => tester.widget<Text>(label).textSpan!.toPlainText();
+        final initial = copy();
+        expect(_generalWaitingCopy.any(initial.contains), isTrue);
+        await tester.pump(const Duration(milliseconds: 3499));
+        expect(copy(), initial);
+        await tester.pump(const Duration(milliseconds: 2001));
+        expect(copy(), isNot(initial));
+        expect(_generalWaitingCopy.any(copy().contains), isTrue);
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+
+    testWidgets(
+      'moves through chart and answer copy without consecutive repeats',
+      (tester) async {
+        await tester.pumpWidget(
+          _harness(
+            _message(
+              content: '',
+              status: ConversationMessageStatus.queued,
+              isComplete: false,
+            ),
+            locale: const Locale('vi'),
+          ),
+        );
+        final label = find.byKey(AppStreamingMarkdownV2Key.waitingLabel);
+        String copy() => tester.widget<Text>(label).textSpan!.toPlainText();
+        for (var tick = 0; tick < 28; tick++) {
+          await tester.pump(const Duration(milliseconds: 500));
+          if (_chartWaitingCopy.any(copy().contains)) break;
+        }
+        expect(_chartWaitingCopy.any(copy().contains), isTrue);
+        for (var tick = 0; tick < 44; tick++) {
+          await tester.pump(const Duration(milliseconds: 500));
+          if (_answerWaitingCopy.any(copy().contains)) break;
+        }
+        expect(_answerWaitingCopy.any(copy().contains), isTrue);
+        var previous = copy();
+        final seen = <String>{previous};
+        for (var tick = 0; tick < 140; tick++) {
+          await tester.pump(const Duration(milliseconds: 500));
+          final current = copy();
+          if (current == previous) continue;
+          expect(_answerWaitingCopy.any(current.contains), isTrue);
+          if (seen.length < _answerWaitingCopy.length) {
+            expect(seen.add(current), isTrue);
+          }
+          previous = current;
+        }
+        expect(seen, hasLength(_answerWaitingCopy.length));
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(seconds: 6));
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'preserves the waiting session across queued-to-generating updates',
+      (tester) async {
+        final queued = _message(
+          content: '',
+          status: ConversationMessageStatus.queued,
+          isComplete: false,
+        );
+        await tester.pumpWidget(_harness(queued, locale: const Locale('vi')));
+        await tester.pump(const Duration(seconds: 3));
+        final label = find.byKey(AppStreamingMarkdownV2Key.waitingLabel);
+        final initial = tester.widget<Text>(label).textSpan!.toPlainText();
+        await tester.pumpWidget(
+          _harness(
+            queued.copyWith(status: ConversationMessageStatus.generating),
+            locale: const Locale('vi'),
+          ),
+        );
+        expect(tester.widget<Text>(label).textSpan!.toPlainText(), initial);
+        await tester.pump(const Duration(milliseconds: 2500));
+        expect(
+          tester.widget<Text>(label).textSpan!.toPlainText(),
+          isNot(initial),
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+
+    testWidgets(
+      'stops waiting immediately on text, failure, completion, and retry',
+      (tester) async {
+        final queued = _message(
+          content: '',
+          status: ConversationMessageStatus.queued,
+          isComplete: false,
+        );
+        final label = find.byKey(AppStreamingMarkdownV2Key.waitingLabel);
+        for (final next in [
+          queued.copyWith(
+            content: 'A streamed answer',
+            status: ConversationMessageStatus.generating,
+          ),
+          queued.copyWith(status: ConversationMessageStatus.failed),
+          queued.copyWith(
+            status: ConversationMessageStatus.completed,
+            isComplete: true,
+          ),
+        ]) {
+          await tester.pumpWidget(_harness(queued));
+          expect(label, findsOneWidget);
+          await tester.pumpWidget(_harness(next));
+          expect(label, findsNothing);
+          await tester.pump(const Duration(seconds: 6));
+          expect(label, findsNothing);
+          expect(tester.takeException(), isNull);
+        }
+        await tester.pumpWidget(_harness(queued, locale: const Locale('vi')));
+        expect(
+          _generalWaitingCopy.any(
+            tester.widget<Text>(label).textSpan!.toPlainText().contains,
+          ),
+          isTrue,
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+
+    testWidgets('updates waiting copy when the app locale changes', (
+      tester,
+    ) async {
+      final queued = _message(
         content: '',
         status: ConversationMessageStatus.queued,
         isComplete: false,
       );
-      await tester.pumpWidget(_harness(message));
-      await tester.pump();
-
-      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      await tester.pumpWidget(_harness(queued));
       final label = find.byKey(AppStreamingMarkdownV2Key.waitingLabel);
-      expect(label, findsOneWidget);
-      // The label and its trailing dots share one Text.rich so the dots wrap
-      // with the copy, which puts the words in `textSpan`, not in `data`.
-      expect(
-        tester.widget<Text>(label).textSpan!.toPlainText(),
-        contains(l10n.conversationDetailChartGuidanceLabel),
-      );
+      final english = tester.widget<Text>(label).textSpan!.toPlainText();
+      await tester.pumpWidget(_harness(queued, locale: const Locale('vi')));
+      final vietnamese = tester.widget<Text>(label).textSpan!.toPlainText();
+      expect(vietnamese, isNot(english));
+      expect(_generalWaitingCopy.any(vietnamese.contains), isTrue);
+      await tester.pumpWidget(const SizedBox.shrink());
     });
 
     testWidgets('drops the chart-guidance label once answer text streams in', (
@@ -276,11 +459,6 @@ void main() {
       await tester.pumpWidget(_harness(message));
       await tester.pump();
 
-      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
-      expect(
-        find.text(l10n.conversationDetailChartGuidanceLabel),
-        findsNothing,
-      );
       expect(find.byKey(AppStreamingMarkdownV2Key.waitingLabel), findsNothing);
     });
 
@@ -369,6 +547,35 @@ void main() {
   });
 }
 
+const _generalWaitingCopy = [
+  'Đang xem kỹ điều bạn vừa chia sẻ',
+  'Đang tìm hiểu điều bạn quan tâm',
+  'Đang kết nối những thông tin bạn cung cấp',
+  'Đang cân nhắc các góc nhìn cho câu hỏi của bạn',
+  'Đang tổng hợp những điểm đáng chú ý',
+  'Đang chuẩn bị câu trả lời dành cho bạn',
+];
+
+const _chartWaitingCopy = [
+  'Đang đọc bản đồ sao của bạn',
+  'Đang xem câu hỏi trong bối cảnh lá số',
+  'Đang kết nối các yếu tố trong bản đồ sao',
+  'Đang tìm những điểm liên quan trong lá số',
+  'Đang khám phá các chủ đề nổi bật trong bản đồ sao',
+  'Đang kết nối lá số với điều bạn quan tâm',
+  'Đang tìm thêm góc nhìn từ bản đồ sao của bạn',
+  'Đang xem lá số để gợi mở những điều bạn có thể cân nhắc',
+];
+
+const _answerWaitingCopy = [
+  'Đang chắt lọc những điều hữu ích với bạn',
+  'Đang kết nối các góc nhìn với bối cảnh của bạn',
+  'Đang tìm cách diễn giải rõ ràng và gần gũi',
+  'Đang tổng hợp góc nhìn và gợi ý dành cho bạn',
+  'Đang cân nhắc những gợi ý phù hợp với điều bạn chia sẻ',
+  'Đang sắp xếp những ý chính cho câu trả lời',
+];
+
 const _conversationMarkdownEvidence = ValueKey<String>(
   'test.conversationMarkdownEvidence',
 );
@@ -392,10 +599,19 @@ Widget _harness(
   String? retryUserMessageId,
   VoidCallback? onRetry,
   bool western = true,
+  Locale locale = const Locale('en'),
+  double textScale = 1,
 }) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
     theme: western ? AppTheme.western : AppTheme.vedic,
+    locale: locale,
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(
+        context,
+      ).copyWith(textScaler: TextScaler.linear(textScale)),
+      child: child!,
+    ),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: RepaintBoundary(

@@ -23,6 +23,7 @@ import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 import 'package:lifelight/presentation/paywall/keys/paywall_key.dart';
 import 'package:lifelight/presentation/paywall/widgets/paywall_feature_chips.dart';
+import 'package:lifelight/shared/extensions/iap_product_extensions.dart';
 
 /// Premium paywall screen shown at [Routes.paywall].
 ///
@@ -75,7 +76,8 @@ class _PaywallScreenState extends State<PaywallScreen> {
       AppToast.show(
         // Every reason's copy now lives in one mapper, so the two cases this
         // switch used to special-case are no longer the screen's business.
-        message: state.error?.displayMessage(l10n) ?? l10n.paywallPurchaseFailed,
+        message:
+            state.error?.displayMessage(l10n) ?? l10n.paywallPurchaseFailed,
         type: AppToastType.error,
         messageKey: PaywallKey.failureToast,
       );
@@ -115,57 +117,69 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 ),
 
                 SafeArea(
-                  child: Column(
-                    children: [
-                      240.verticalSpace,
-                      Text(
-                        l10n.deepenYourCosmicJourneyTitle,
-                        style: context.textTheme.title.large.regular.copyWith(
-                          color: context.appColors.text.base.white,
-                          fontFamily: AppTokenFontFamilies.serif,
-                          fontSize: 30.sp,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => SingleChildScrollView(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: constraints.maxHeight,
                         ),
-                        textAlign: TextAlign.center,
-                      ),
-                      16.verticalSpace,
-                      Text(
-                        l10n.deepenYourCosmicJourneyDescription,
-                        style: context.textTheme.body.compact.copyWith(
-                          color: context.appColors.text.base.white.withValues(
-                            alpha: 0.8,
+                        child: IntrinsicHeight(
+                          child: Column(
+                            children: [
+                              240.verticalSpace,
+                              Text(
+                                l10n.deepenYourCosmicJourneyTitle,
+                                style: context.textTheme.title.large.regular
+                                    .copyWith(
+                                      color: context.appColors.text.base.white,
+                                      fontFamily: AppTokenFontFamilies.serif,
+                                      fontSize: 30.sp,
+                                    ),
+                                textAlign: TextAlign.center,
+                              ),
+                              16.verticalSpace,
+                              Text(
+                                l10n.deepenYourCosmicJourneyDescription,
+                                style: context.textTheme.body.compact.copyWith(
+                                  color: context.appColors.text.base.white
+                                      .withValues(alpha: 0.8),
+                                  fontFamily: AppTokenFontFamilies.serif,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                              20.verticalSpace,
+                              //* Row chip can scoll horizontally
+                              PaywallFeatureChips(
+                                scrollKey: PaywallKey.featureChipsScroll,
+                                features: selectedPlanType.features(l10n),
+                              ),
+                              24.verticalSpace,
+                              _buildPlanCardRow(
+                                context: context,
+                                selectedPlanType: selectedPlanType,
+                                products: state.products,
+                              ),
+                              16.verticalSpace,
+                              const Spacer(),
+                              AppButton(
+                                label: l10n.paywallCta,
+                                buttonKey: PaywallKey.startTrialButton,
+                                onPressed: () => _requestPurchase(context),
+                              ),
+                              8.verticalSpace,
+                              AppButton(
+                                label: l10n.continueWithFree,
+                                variant: AppButtonVariant.secondary,
+                                buttonKey: PaywallKey.continueWithFreeButton,
+                                onPressed: () => context.pop(
+                                  PaywallResult.cancelled(trigger),
+                                ),
+                              ),
+                            ],
                           ),
-                          fontFamily: AppTokenFontFamilies.serif,
                         ),
-                        textAlign: TextAlign.center,
                       ),
-                      20.verticalSpace,
-                      //* Row chip can scoll horizontally
-                      PaywallFeatureChips(
-                        scrollKey: PaywallKey.featureChipsScroll,
-                        features: selectedPlanType.features(l10n),
-                      ),
-                      24.verticalSpace,
-                      _buildPlanCardRow(
-                        context: context,
-                        selectedPlanType: selectedPlanType,
-                        products: state.products,
-                      ),
-                      16.verticalSpace,
-                      const Spacer(),
-                      AppButton(
-                        label: l10n.paywallCta,
-                        buttonKey: PaywallKey.startTrialButton,
-                        onPressed: () => _requestPurchase(context),
-                      ),
-                      8.verticalSpace,
-                      AppButton(
-                        label: l10n.continueWithFree,
-                        variant: AppButtonVariant.secondary,
-                        buttonKey: PaywallKey.continueWithFreeButton,
-                        onPressed: () =>
-                            context.pop(PaywallResult.cancelled(trigger)),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
 
@@ -184,6 +198,10 @@ class _PaywallScreenState extends State<PaywallScreen> {
     required BuildContext context,
     required List<IapProduct> products,
   }) {
+    final savings = products.annualSavingsDisplay(
+      Localizations.localeOf(context).toString(),
+    );
+    final l10n = AppLocalizations.of(context)!;
     return SizedBox(
       width: double.infinity,
       child: IntrinsicHeight(
@@ -219,6 +237,11 @@ class _PaywallScreenState extends State<PaywallScreen> {
                             isActive: plan == selectedPlanType,
                             priceDisplay: product.priceDisplay,
                             priceKey: PaywallKey.planPrice(plan.wireValue),
+                            savingsLabel:
+                                plan == StoreProductId.annual && savings != null
+                                ? l10n.paywallAnnualSavings(savings)
+                                : null,
+                            savingsKey: PaywallKey.annualSavings,
                           ),
                         ),
                       );

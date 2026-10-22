@@ -1557,6 +1557,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chartSynastrySubtitle => 'Couple chart';
 
   @override
+  String chartReadingWaitingFocus(String domain) {
+    String _temp0 = intl.Intl.selectLogic(domain, {
+      'health': 'Exploring themes of energy and well-being in your chart',
+      'career': 'Exploring your strengths and career direction',
+      'finance': 'Exploring how you relate to money and resources',
+      'love': 'Exploring emotional themes and relationships in your chart',
+      'spiritual': 'Exploring themes of meaning and inner growth',
+      'other': 'Exploring the overall picture in your birth chart',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String chartReadingWaitingConnections(String domain) {
+    String _temp0 = intl.Intl.selectLogic(domain, {
+      'health': 'Connecting chart patterns with your everyday balance',
+      'career': 'Connecting chart patterns with opportunities to grow at work',
+      'finance': 'Connecting chart patterns with your financial priorities',
+      'love': 'Connecting chart patterns with how you build relationships',
+      'spiritual': 'Connecting chart patterns with your path of self-discovery',
+      'other': 'Bringing together the main themes in your chart',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String chartReadingWaitingPreparing(String domain) {
+    String _temp0 = intl.Intl.selectLogic(domain, {
+      'health': 'Gathering perspectives on caring for your well-being',
+      'career': 'Gathering perspectives for your career journey',
+      'finance': 'Gathering perspectives on managing your resources',
+      'love': 'Gathering perspectives on connection and understanding',
+      'spiritual': 'Gathering perspectives for your inner journey',
+      'other': 'Gathering perspectives for your personal reading',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get chartLifeAspectsTitle => 'Life Aspects';
 
   @override
@@ -1622,28 +1661,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingSlide1Description =>
-      'Your personal astrologer, available through thoughtful, personalized letters. Ask about love, career, purpose, or whatever is on your mind.';
+      'Your personal astrologer, available anytime through sacred messages. Ask about destiny, love, or purpose.';
 
   @override
   String get onboardingSlide2Title => 'Discover Your Destiny';
 
   @override
   String get onboardingSlide2Description =>
-      'A personalized astrology experience designed to support self-discovery and reflection on the themes shaping your journey.';
+      'Be aware of cosmic movement and strategize your life, career and love life';
 
   @override
-  String get onboardingSlide3Title => 'Personalized Letters';
+  String get onboardingSlide3Title => 'Sacred Letters';
 
   @override
   String get onboardingSlide3Description =>
-      'Receive personalized readings from The Priest about love, career, and life purpose.';
+      'Answers tailored to your questions and your favorite tone.';
 
   @override
   String get onboardingSlide4Title => 'Find Your True Birth Time';
 
   @override
   String get onboardingSlide4Description =>
-      'Answer a few intuitive questions to uncover the birth time that best aligns with your life story.';
+      '\"Why Astrology seems incorrect for me?\" \nMaybe your birth time is not true - find out!';
 
   @override
   String get onboardingSlide5Title => 'See How Your Stars Align';
@@ -2087,6 +2126,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paywallCta => 'Subscribe';
+
+  @override
+  String paywallAnnualSavings(String amount) {
+    return 'Save $amount';
+  }
 
   @override
   String get paywallRestore => 'Restore';
@@ -3046,11 +3090,90 @@ class AppLocalizationsEn extends AppLocalizations {
   String get conversationDetailPriestLabel => 'The Priest';
 
   @override
-  String get conversationDetailPriestReadingLabel => 'The Priest is reading...';
+  String get conversationDetailPriestReadingLabel => 'The Priest is reading';
 
   @override
   String get conversationDetailChartGuidanceLabel =>
       'Reviewing your chart for context and guidance';
+
+  @override
+  String get conversationWaitingReviewingShared =>
+      'Taking a closer look at what you\'ve shared';
+
+  @override
+  String get conversationWaitingUnderstandingInterest =>
+      'Exploring what matters to you';
+
+  @override
+  String get conversationWaitingConnectingInformation =>
+      'Connecting the information you\'ve provided';
+
+  @override
+  String get conversationWaitingConsideringPerspectives =>
+      'Considering different perspectives on your question';
+
+  @override
+  String get conversationWaitingGatheringHighlights =>
+      'Bringing together the key points';
+
+  @override
+  String get conversationWaitingPreparingAnswer =>
+      'Preparing a response for you';
+
+  @override
+  String get conversationWaitingReadingChart => 'Reading your birth chart';
+
+  @override
+  String get conversationWaitingQuestionInChart =>
+      'Looking at your question in the context of your chart';
+
+  @override
+  String get conversationWaitingConnectingChartElements =>
+      'Connecting the elements in your birth chart';
+
+  @override
+  String get conversationWaitingFindingChartConnections =>
+      'Finding relevant connections in your chart';
+
+  @override
+  String get conversationWaitingExploringChartThemes =>
+      'Exploring the prominent themes in your birth chart';
+
+  @override
+  String get conversationWaitingChartAndInterest =>
+      'Connecting your chart with what matters to you';
+
+  @override
+  String get conversationWaitingChartPerspectives =>
+      'Finding more perspectives in your birth chart';
+
+  @override
+  String get conversationWaitingChartConsiderations =>
+      'Exploring your chart for things you might consider';
+
+  @override
+  String get conversationWaitingDistillingUseful =>
+      'Drawing out what may be useful to you';
+
+  @override
+  String get conversationWaitingConnectingContext =>
+      'Connecting perspectives with your situation';
+
+  @override
+  String get conversationWaitingClearExplanation =>
+      'Finding a clear and approachable way to explain';
+
+  @override
+  String get conversationWaitingSummarizingGuidance =>
+      'Bringing together perspectives and suggestions for you';
+
+  @override
+  String get conversationWaitingConsideringSuggestions =>
+      'Considering suggestions that fit what you\'ve shared';
+
+  @override
+  String get conversationWaitingOrganizingAnswer =>
+      'Organizing the key points for your answer';
 
   @override
   String get conversationDetailIncomplete => 'Incomplete response';

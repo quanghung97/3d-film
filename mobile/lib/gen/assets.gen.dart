@@ -445,6 +445,31 @@ class $AssetsImagesGen {
     'assets/images/notification_notice_board_background.png',
   );
 
+  /// File path: assets/images/onboarding_carousel_birth_time.webp
+  AssetGenImage get onboardingCarouselBirthTime =>
+      const AssetGenImage('assets/images/onboarding_carousel_birth_time.webp');
+
+  /// File path: assets/images/onboarding_carousel_compatibility.webp
+  AssetGenImage get onboardingCarouselCompatibility => const AssetGenImage(
+    'assets/images/onboarding_carousel_compatibility.webp',
+  );
+
+  /// File path: assets/images/onboarding_carousel_destiny.webp
+  AssetGenImage get onboardingCarouselDestiny =>
+      const AssetGenImage('assets/images/onboarding_carousel_destiny.webp');
+
+  /// File path: assets/images/onboarding_carousel_letters.webp
+  AssetGenImage get onboardingCarouselLetters =>
+      const AssetGenImage('assets/images/onboarding_carousel_letters.webp');
+
+  /// File path: assets/images/onboarding_carousel_priest.webp
+  AssetGenImage get onboardingCarouselPriest =>
+      const AssetGenImage('assets/images/onboarding_carousel_priest.webp');
+
+  /// File path: assets/images/onboarding_carousel_timing.webp
+  AssetGenImage get onboardingCarouselTiming =>
+      const AssetGenImage('assets/images/onboarding_carousel_timing.webp');
+
   /// File path: assets/images/onboarding_location_arrow.svg
   SvgGenImage get onboardingLocationArrow =>
       const SvgGenImage('assets/images/onboarding_location_arrow.svg');
@@ -531,6 +556,12 @@ class $AssetsImagesGen {
     notificationEnvelopeOpened,
     notificationEnvelopeSealed,
     notificationNoticeBoardBackground,
+    onboardingCarouselBirthTime,
+    onboardingCarouselCompatibility,
+    onboardingCarouselDestiny,
+    onboardingCarouselLetters,
+    onboardingCarouselPriest,
+    onboardingCarouselTiming,
     onboardingLocationArrow,
     onboardingLocationBackground,
     onboardingLocationIllustration,

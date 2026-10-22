@@ -4,6 +4,18 @@ import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 
 void main() {
+  test('carousel overlay border preserves Figma binding 798:6666', () {
+    for (final theme in [AppTheme.western, AppTheme.vedic]) {
+      final colors = theme.extension<AppColors>()!;
+      expect(colors.border.onOverlay, const Color(0x33FFFFFF));
+      expect(colors.border.copyWith().onOverlay, colors.border.onOverlay);
+      expect(
+        colors.border.lerp(colors.border, 0.5).onOverlay,
+        colors.border.onOverlay,
+      );
+    }
+  });
+
   test('life-cycle status text preserves Figma binding 2296:18731', () {
     expect(AppColors.lifeCycleStatusText, const Color(0xFFF7DE92));
   });

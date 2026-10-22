@@ -48,6 +48,9 @@ abstract final class OnboardingKey {
   static ValueKey<String> carouselArtwork(int index) =>
       ValueKey<String>('onboarding.carouselArtwork.$index');
 
+  static ValueKey<String> carouselArtworkFade(int index) =>
+      ValueKey<String>('onboarding.carouselArtworkFade.$index');
+
   static ValueKey<String> carouselTitle(int index) =>
       ValueKey<String>('onboarding.carouselTitle.$index');
 
@@ -249,4 +252,8 @@ abstract final class OnboardingKey {
 
   static ValueKey<String> addressResult(int placeId) =>
       ValueKey<String>('onboarding.addressResult.$placeId');
+  static ValueKey<String> addressResultLabel(int placeId) =>
+      ValueKey<String>('onboarding.addressResultLabel.$placeId');
+  static ValueKey<String> addressResultSelect(int placeId) =>
+      ValueKey<String>('onboarding.addressResultSelect.$placeId');
 }

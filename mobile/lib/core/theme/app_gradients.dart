@@ -4,6 +4,13 @@ import 'package:flutter/material.dart';
 /// design file itself), so they live here as literals rather than in
 /// [AppColors]'s token-backed categories.
 abstract final class AppGradients {
+  /// Artwork's bottom fade, Figma `2740:26026` (145px on a 504px image).
+  static const onboardingArtworkFade = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0x000A0A0A), Color(0xFF0A0A0A)],
+  );
+
   /// Button/checkbox border (and checkbox "on" fill) gradient. #A5734A #E0B177
   static const primaryBorder = LinearGradient(
     colors: [Color(0xFFA5734A), Color(0xFFE0B177)],

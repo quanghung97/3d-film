@@ -15,6 +15,7 @@ import 'package:lifelight/core/analytics/event_tracking_manager.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/common/widgets/keys/app_bar_wrapper_key.dart';
+import 'package:lifelight/common/widgets/keys/app_streaming_markdown_v2_key.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
@@ -167,6 +168,25 @@ void main() {
       ConversationGenerationStatus.queued,
     );
 
+    final waiting = find.byKey(AppStreamingMarkdownV2Key.waitingLabel);
+    expect(waiting, findsOneWidget);
+    final firstWaitingCopy = tester
+        .widget<Text>(waiting)
+        .textSpan!
+        .toPlainText();
+    final l10n = AppLocalizations.of(tester.element(waiting))!;
+    expect(
+      firstWaitingCopy,
+      isNot(contains(l10n.conversationDetailChartGuidanceLabel)),
+    );
+    await _pumpUntil(
+      tester,
+      () =>
+          tester.widget<Text>(waiting).textSpan!.toPlainText() !=
+          firstWaitingCopy,
+      timeout: const Duration(seconds: 6),
+    );
+
     expect(repository.renderedReads, isNot(contains('assistant-message-1')));
     repository.emit(
       const ConversationStatusStreamEvent(
@@ -196,6 +216,7 @@ void main() {
       findsOneWidget,
     );
     expect(repository.latestAssistant?.isComplete, isTrue);
+    expect(waiting, findsNothing);
     await expectClampedChatTranscript(tester, ConversationDetailKey.scrollable);
     if (const bool.fromEnvironment('CAPTURE_CHAT_CLAMPING')) {
       final stamp = DateTime.now()

@@ -29,12 +29,10 @@ class IapProduct {
   /// Store-formatted price string including the currency symbol.
   final String priceDisplay;
 
-  /// Numeric price in [currencyCode] units, for revenue reporting only.
+  /// Numeric Store price in [currencyCode] units for revenue and savings.
   ///
-  /// Never rendered: [priceDisplay] is the Store's own localized string and
-  /// stays the single thing a user is shown. Defaults to `0` so the Store
-  /// remains the only source of a real amount — an analytics revenue event is
-  /// suppressed rather than reporting a guessed one.
+  /// Product prices use [priceDisplay]; comparative savings use this amount.
+  /// Defaults to `0` to suppress analytics and savings without a Store amount.
   final double rawPrice;
 
   /// ISO-4217 code matching [rawPrice], e.g. `USD`. Empty when the Store did

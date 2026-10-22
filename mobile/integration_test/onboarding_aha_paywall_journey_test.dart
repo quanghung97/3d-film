@@ -20,6 +20,7 @@ import 'package:lifelight/presentation/nav_profile/widgets/settings/bloc/interpr
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 import 'package:lifelight/core/iap/i_iap_service.dart';
+import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
@@ -121,6 +122,19 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(PaywallKey.continueWithFreeButton), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(PaywallKey.annualSavings)).data,
+        r'Save $15.89',
+      );
+      if (const bool.fromEnvironment('CAPTURE_PAYWALL_SAVINGS_UI')) {
+        final timestamp = DateTime.now().toUtc().toIso8601String().replaceAll(
+          RegExp(r'[^0-9]'),
+          '',
+        );
+        await IntegrationTestWidgetsFlutterBinding.instance.takeScreenshot(
+          'paywall--annual-savings--iphone-14-pro-max--en--western--$timestamp',
+        );
+      }
       await tester.tap(find.byKey(PaywallKey.continueWithFreeButton));
       await tester.pumpAndSettle();
 
@@ -190,7 +204,7 @@ void main() {
       );
       expect(
         tester.widget<Text>(find.byKey(CurrentSubscriptionKey.price)).data,
-        r'$0.00',
+        r'$79.99',
       );
     },
   );
@@ -230,6 +244,9 @@ Widget _routerHarness(AuthBloc authBloc, GoRouter router) => ScreenUtilPlusInit(
 /// Home's header reads this cubit from the container the moment the router
 /// builds the Home shell, so every journey here needs it registered.
 void _registerNotificationBadgeCubit() {
+  sl.registerSingleton<AppLanguageManager>(
+    AppLanguageManager()..updateLanguage('en'),
+  );
   // The Aha route reports Sheet 1 #6 through the analytics seam.
   sl.registerLazySingleton<IAnalyticsService>(NoopAnalyticsService.new);
   sl.registerLazySingleton<EventTrackingManager>(
@@ -369,7 +386,11 @@ final class _TestIapService implements IIapService {
       IapProduct(
         productId: productId,
         title: productId.wireValue,
-        priceDisplay: '\$0.00',
+        priceDisplay: productId == StoreProductId.monthly
+            ? r'$7.99'
+            : r'$79.99',
+        rawPrice: productId == StoreProductId.monthly ? 7.99 : 79.99,
+        currencyCode: 'USD',
       ),
   ];
 
