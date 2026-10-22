@@ -9,6 +9,12 @@ description: Diagnose and fix concrete Flutter constraint failures such as Rende
 **Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature or
 component keys, following the owning production structure. and `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
 
+Apply [responsive-screenutil-rule](../responsive-screenutil-rule/SKILL.md) when
+changing dimensions, together with
+[flutter-build-responsive-layout](../flutter-build-responsive-layout/SKILL.md).
+A constraint fix does not waive required ScreenUtil sizing or justify
+replacing responsive tokens with raw design pixels.
+
 ## Reproduce before editing
 
 1. Capture the exact exception, render-object message, device/window size, text scale, orientation, keyboard state, and widget path.

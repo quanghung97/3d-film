@@ -19,6 +19,16 @@ Read the matching references:
 - `references/localization.md` for user-facing copy.
 - `references/reusability-dry.md` for pragmatic extraction and App* tokens.
 
+## Mandatory local UI companions
+
+For UI dimensions/animated geometry, apply
+[responsive-screenutil-rule](../responsive-screenutil-rule/SKILL.md) and
+[flutter-build-responsive-layout](../flutter-build-responsive-layout/SKILL.md).
+For screens/section ownership, apply
+[feature-folder-structure-rule](../feature-folder-structure-rule/SKILL.md).
+Read the local canonical skills, not generic same-name examples using stale APIs.
+Review changed expressions/file paths for compliance; `skill loaded` is not evidence.
+
 ## Follow pattern-based file organization
 
 When a component or feature has multiple named responsibilities, follow the
@@ -32,9 +42,10 @@ neighboring files or `widgets/` folder.
   flatten it into one file to save lines.
 - Preserve the root import/export API where callers depend on it, and update
   callers and production-mirroring tests when files move.
-- Do not split trivial one-use helpers or create speculative layers when the
-  repository pattern does not call for it. Minimum code means the minimum
-  coherent structure, not one file by default.
+- Screen-only cohesive visual sections belong in the owning screen's `widgets/`,
+  even with one caller; feature-shared and cross-feature UI have distinct owners.
+  Keep trivial helpers local and do not create speculative layers. Minimum code
+  means the minimum coherent structure, not one file by default.
 
 ## Cross-cutting decisions
 

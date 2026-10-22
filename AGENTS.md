@@ -75,6 +75,26 @@ When work touches `backend/`, `frontend/`, `mobile/`, `infra/`, or `docs/`:
 - Do not accept a subagent implementation report for a subrepo if it omits this local-instruction/local-skill evidence. Re-dispatch or review/fix the work with the missing skills loaded.
 - Run commands from the owning subrepo unless root orchestration is required.
 
+### Apply skills, not just load them
+
+- Before implementation, map the actual changed concerns to the owning subrepo's
+  skills and required references. Record a compact `concern → skill → source API /
+  file decision`; reuse it during final diff review. Mark an item inapplicable
+  only with a concrete reason, not because the task is small or urgent.
+- For Flutter UI, the local `mobile/AGENTS.md` and canonical
+  `mobile/.agents/rules/ui-verification.md` select the required skills. ScreenUtil
+  sizing and screen/component ownership are mandatory for applicable edits;
+  generic constraint-based layout guidance does not waive either contract.
+- A skill being loaded, a passing test, or one screenshot is not proof that its
+  rules were applied. Review the changed sizing expressions, tokens, file tree,
+  state dependencies and tests against the selected rules before completion.
+- If instructions disagree, resolve the conflict before dependent code: prefer
+  the concrete repository contract over a generic example, preserve higher-level
+  instructions, and report a genuinely unresolved requirement rather than silently
+  choosing the faster approach. Do not rewrite policy merely to excuse existing code.
+- Delegated work must report both instruction/skill evidence and concrete
+  application evidence. Reject reports that say only `skill read` or `tests pass`.
+
 ## 6. Focused Discovery
 
 - Use the root CodeGraph index for unresolved architecture, ownership, dependency, and impact questions. There is only one index; never initialize inside a subrepo.

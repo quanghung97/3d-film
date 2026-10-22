@@ -55,6 +55,11 @@ Create only directories the feature needs.
 
 ## Prefer pattern-based file boundaries
 
+Apply the local [feature-folder-structure-rule](../feature-folder-structure-rule/SKILL.md)
+for new screens or changed UI ownership. The tree above describes layers, not
+permission to put every screen's widgets in one feature-wide bucket. UI sizing
+also follows [responsive-screenutil-rule](../responsive-screenutil-rule/SKILL.md).
+
 - Inspect the nearest representative module and any user-provided target tree
   before editing; the established/requested structure is part of the design
   contract.

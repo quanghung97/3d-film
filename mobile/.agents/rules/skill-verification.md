@@ -22,6 +22,12 @@ python3 -m unittest discover -s .agents/skills/figma-mcp/tests -p 'test_*.py'
 - For Dart examples involving version-sensitive APIs, verify against the installed SDK/package source or analyze a temporary fixture. Do not claim examples compile based only on prose review.
 - Check `git diff --check -- .agents AGENTS.md` and inspect the final scoped diff.
 - Rerun the baseline scenarios and report remaining blockers honestly. A static link/phrase check does not substitute for a behavioral pressure test.
+- For UI policy routing, include: a small animated indicator (scaled endpoints,
+  not raw6/24), a Figma screen under deadline (ScreenUtil plus screen-owned
+  sections, not one-viewport constants), an already-scaled token/MediaQuery inset
+  (no double scaling), same-mounted metric changes, and a backend/docs-only case
+  that must not trigger Flutter runtime work. Report static walkthroughs as static;
+  do not claim an agent obeyed the policy unless an actual trial ran.
 
 Do not require unrelated Flutter builds, native signing, Firebase access, or device launches to approve documentation-only changes. If a script generates runtime Dart/theme/assets, test the generated contract and applicable consuming widgets as well as the script.
 

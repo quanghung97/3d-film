@@ -1,6 +1,6 @@
 ---
 name: flutter-build-responsive-layout
-description: Design or revise Flutter layouts that deliberately adapt across constrained phones, tablets, desktop/web windows, orientation, text scaling, keyboard insets, safe areas, and foldable display features. Use for multi-size behavior and breakpoint decisions; use flutter-fix-layout-issues for a specific overflow or unbounded-constraint failure.
+description: Design or revise Lifelight Flutter layout dimensions and adaptation across phones, tablets, orientation, text scaling, keyboard insets and safe areas. Always pair applicable layout changes with the local responsive-screenutil-rule sizing contract; use flutter-fix-layout-issues for a specific overflow or unbounded-constraint failure.
 ---
 
 # Build Responsive Flutter Layouts
@@ -8,6 +8,14 @@ description: Design or revise Flutter layouts that deliberately adapt across con
 **Required repository context:** Read [current paths and APIs](../../rules/repository-context.md) before applying examples.
 **Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature or
 component keys, following the owning production structure. and `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
+
+## Required companion sizing contract
+
+Read and apply [responsive-screenutil-rule](../responsive-screenutil-rule/SKILL.md)
+for every changed design-space dimension, including animated endpoints.
+Lifelight already uses `flutter_screenutil_plus`; it is mandatory here, not a
+fallback. Constraints decide structure; ScreenUtil/App* tokens size the design
+values inside that structure. Do not substitute one for the other.
 
 ## Inspect and define behavior
 
@@ -24,7 +32,13 @@ component keys, following the owning production structure. and `find.byKey`. Pur
 - Constrain readable content width on wide windows; do not stretch every control edge to edge.
 - Preserve platform resize behavior and keyboard accessibility.
 
-Do not use root navigator context for responsive data. Do not scale every dimension from a single reference canvas. If ScreenUtil is already present, keep compatibility where needed but make structural decisions from constraints.
+Do not use root navigator context for responsive data. Use `AppSpacing` and
+`AppRadius` directly, `.w`/`.h`/`.r` for custom design dimensions, and semantic
+`AppTypography` variants for already-scaled text. Never rescale measured
+constraints/insets, ratios, or already-scaled tokens. Raw positive design-space
+layout literals require a documented exception, not a one-viewport Figma claim.
+Inspect `ScreenUtilPlusInit` and metric subscriptions; verify same-mounted
+resizing as well as initial sizes. See the companion skill for exact APIs.
 
 ## Test meaningful scenarios
 
@@ -44,4 +58,9 @@ Use widget tests with explicit surface sizes for deterministic layout assertions
 
 ## Finish
 
-Run format/analyze/tests and check for overflow logs. Confirm navigation, scroll position, state, accessibility order, and input focus remain correct when crossing layout modes.
+Review changed dimensions and scaling exceptions against the ScreenUtil contract,
+then run format/analyze/tests and check for overflow logs. Confirm navigation,
+scroll position, state, accessibility order, and input focus remain correct when
+crossing layout modes. Save and inspect affected rendered UI per
+[UI verification](../../rules/ui-verification.md). Passing no-overflow tests
+alone does not establish responsive compliance.
