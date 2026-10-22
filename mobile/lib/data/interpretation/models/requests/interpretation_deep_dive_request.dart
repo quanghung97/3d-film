@@ -21,8 +21,9 @@ final class InterpretationDeepDiveRequest {
     this.language,
   });
 
-  /// Creates a date-independent Chart reading request for [domain]. The
-  /// backend reuses a persisted generation for 365 days.
+  /// Creates an unscoped Chart reading request for [domain]. The backend reuses
+  /// the user's original stored topic content; mode, persona, and language
+  /// apply to its first generation.
   factory InterpretationDeepDiveRequest.fromUser(
     InterpretationDomain domain, {
     required UserEntity userEntity,
@@ -47,7 +48,7 @@ final class InterpretationDeepDiveRequest {
   final InterpretationDomain domain;
 
   /// Optional legacy horizon under `scope`; omitted with date for an
-  /// unscoped reading cached by the backend for 365 days.
+  /// unscoped reading that reuses the user's original stored topic content.
   @JsonKey(includeIfNull: false)
   final InterpretationTimeScope? scope;
 
@@ -58,16 +59,19 @@ final class InterpretationDeepDiveRequest {
 
   /// Engine voice sent under the `personaId` query key; defaults to the
   /// digital soulmate voice when the user has no saved reading preference.
+  /// For an unscoped topic, this applies only to its first generation.
   final ConversationPersona personaId;
 
   /// Optional astrology system under the `mode` query key (`vedic` or
   /// `western`). When absent, the backend applies its default.
+  /// For an unscoped topic, this applies only to its first generation.
   @JsonKey(includeIfNull: false)
   final AstrologyMode? mode;
 
   /// Optional engine-supported ISO content language under `language` (including
   /// `en` and `vi`), overriding the saved account language. Omitted when null,
   /// allowing the backend to use the account language for legacy callers.
+  /// For an unscoped topic, this applies only to its first generation.
   @JsonKey(includeIfNull: false)
   final ConversationLanguage? language;
 

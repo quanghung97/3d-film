@@ -10,8 +10,9 @@ import {
 
 /**
  * INTERPRETATION — a cached life-map deep-dive (F05, REQ-INTP-003). One row per
- * (user, domain, time_scope, scope_date, style, length, mode) — the unique
- * constraint makes the cache lookup deterministic. `mode` is the astrology-system
+ * (user, domain, time_scope, scope_date, style, length, mode, persona, language).
+ * All-time lookups reuse the latest stored row per user/domain across preferences.
+ * `mode` is the astrology-system
  * axis (vedic|western) the engine ran under. `content` is encrypted at rest
  * (PRIN-006). `source_cycle` snapshots the Dasha/cycle context the engine used.
  *
@@ -26,12 +27,12 @@ export class Interpretation extends BaseEntity {
   scopeDate!: Date;
   /** Astrology-system axis the engine ran under (vedic|western). */
   mode!: LifeMapMode;
-  /** Persona voice the deep-dive ran under (default digital-soulmate). Part of
-   *  the cache key — a different persona yields a different cached interpretation. */
+  /** Persona voice the deep-dive ran under (default digital-soulmate). A cache
+   *  axis for scoped readings; all-time topics retain their original voice. */
   personaId?: PersonaId;
   /** LLM response language the deep-dive ran under (defaults to the user profile
-   *  language). Part of the cache key — a different language yields a different
-   *  cached interpretation. */
+   *  language). A cache axis except for all-time topics, which retain their
+   *  original content across language changes. */
   language?: string;
   /** Mirror of the user's preferred style at generation time (denormalized). */
   interpretationStyle!: InterpretationStyle;

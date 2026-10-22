@@ -18,7 +18,8 @@ enum InterpretationTimeScope {
   @JsonValue('year')
   year,
 
-  /// Date-independent reading; the backend retains each generation for 365 days.
+  /// Date-independent reading that reuses the user's original stored
+  /// topic content.
   @JsonValue('all_time')
   allTime,
 }

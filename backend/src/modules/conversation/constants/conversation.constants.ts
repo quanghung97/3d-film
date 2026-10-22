@@ -14,9 +14,6 @@ export const CONVERSATION_TITLE_MAX = 120;
 /** Rolling history window exposed by the authenticated conversation list. */
 export const CONVERSATIONS_LIST_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 
-/** Memory window used by Conversation generation to build the 30-day context. */
-export const CONVERSATION_MEMORY_WINDOW_DAYS = 30;
-
 /** Transit reading length given to Conversation generation on every turn. */
 export const CONVERSATION_TRANSIT_DESCRIPTION_CONTEXT_MAX = 2000;
 

@@ -953,6 +953,34 @@ describe('ConversationGenerationService', () => {
       expect(sentMessage(harness)).toBe('Please help');
     });
 
+    it.each([
+      { turn: 'first turn', engineSessionId: undefined },
+      { turn: 'follow-up', engineSessionId: 'engine-1' },
+    ])(
+      'does not load or send journal and life-event memory for an opted-in $turn',
+      async ({ engineSessionId }) => {
+        const harness = makeHarness(ANSWERED);
+        harness.user.journalAiOptin = true;
+        harness.conversation.engineSessionId = engineSessionId;
+        harness.em.find.mockImplementation(async (entity) => {
+          if (entity === JournalEntry) return [{ body: 'Private journal body' }];
+          if (entity === LifeEvent) {
+            return [{ description: 'Private life event' }];
+          }
+          return [];
+        });
+
+        await serviceFor(harness).generate(harness.assistant.id);
+
+        expect(sentMessage(harness)).toBe(harness.userMessage.content);
+        expect(
+          harness.em.find.mock.calls.filter(
+            ([entity]) => entity === JournalEntry || entity === LifeEvent,
+          ),
+        ).toEqual([]);
+      },
+    );
+
     it('sends only the current question and engine session on a follow-up with local history', async () => {
       const harness = makeHarness(ANSWERED);
       harness.conversation.engineSessionId = 'engine-1';

@@ -53,7 +53,7 @@ export class InterpretationController {
   @SkipApiEnvelope()
   @ApiOperation({
     summary:
-      'Stream a cached-or-generated interpretation; omit scope/date for an all-time reading cached for 365 days',
+      'Stream a cached-or-generated interpretation; omit scope/date to reuse the original all-time topic reading until birth-chart invalidation',
   })
   @ApiResponse({ status: 200, description: 'text/event-stream' })
   async streamInterpretation(
@@ -138,7 +138,7 @@ export class InterpretationController {
   @Get()
   @ApiOperation({
     summary:
-      'Get a cached-or-generated life-map interpretation; omit scope/date for an all-time reading cached for 365 days',
+      'Get a cached-or-generated life-map interpretation; omit scope/date to reuse the original all-time topic reading until birth-chart invalidation',
   })
   @ApiResponse({
     status: 200,

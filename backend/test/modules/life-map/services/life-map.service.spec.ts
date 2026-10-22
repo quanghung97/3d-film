@@ -340,7 +340,7 @@ describe('LifeMapService', () => {
       const row = {
         id: 'concurrent-winner',
         content: 'Committed reading',
-        generatedAt: new Date(),
+        generatedAt: new Date(0),
       };
       let reads = 0;
       em.findOne.mockImplementation(async (entity) => {
@@ -365,11 +365,7 @@ describe('LifeMapService', () => {
     },
   );
 
-  it.each([
-    null,
-    { content: '' },
-    { content: 'Expired', generatedAt: new Date(0) },
-  ])(
+  it.each([null, { content: '' }])(
     'rejects an unusable lease-time cache and generates again',
     async (cache) => {
       em.findOne.mockImplementation(async (entity) =>
@@ -406,27 +402,48 @@ describe('LifeMapService', () => {
     },
   );
 
-  it('keeps independent language cache keys on separate generations', async () => {
-    em.findOne.mockImplementation(async (entity) =>
-      entity === BirthData ? defaultBirthData : entity === User ? user() : null,
-    );
-    vedic.deepDive.mockImplementation((request) =>
-      deepDiveStream([
-        { kind: 'text_delta', event: { content: request.language } },
-      ]),
-    );
-    const [en, vi] = await Promise.all(
-      ['en', 'vi'].map((language) =>
-        service.getOrGenerate('u1', {
-          domain: InterpretationDomain.SUMMARY,
-          language,
-        }),
-      ),
-    );
-    expect(en.content).toBe('en');
-    expect(vi.content).toBe('vi');
-    expect(vedic.deepDive).toHaveBeenCalledTimes(2);
-  });
+  it.each([
+    ...Object.values(InterpretationDomain).map((domain) => [
+      domain,
+      undefined,
+      1,
+    ]),
+    [InterpretationDomain.SUMMARY, TimeScope.DAY, 2],
+  ])(
+    'shares each all-time topic across concurrent mode/language changes (%s, %s)',
+    async (domain, scope, calls) => {
+      entitlement.getTier
+        .mockResolvedValueOnce('pro')
+        .mockResolvedValueOnce('pro');
+      em.findOne.mockImplementation(async (entity) =>
+        entity === BirthData
+          ? defaultBirthData
+          : entity === User
+            ? user()
+            : null,
+      );
+      vedic.deepDive.mockImplementation((request) =>
+        deepDiveStream([
+          { kind: 'text_delta', event: { content: request.language } },
+        ]),
+      );
+      const [en, vi] = await Promise.all(
+        ['en', 'vi'].map((language, index) =>
+          service.getOrGenerate('u1', {
+            domain,
+            scope,
+            language,
+            mode: index === 0 ? 'western' : 'vedic',
+          }),
+        ),
+      );
+      expect(en.content).toBe('en');
+      expect(vi.content).toBe(calls === 1 ? 'en' : 'vi');
+      expect(vi.mode).toBe(calls === 1 ? 'western' : 'vedic');
+      expect(vedic.deepDive).toHaveBeenCalledTimes(calls);
+      expect(generationLease.run).toHaveBeenCalledTimes(calls);
+    },
+  );
 
   describe('getOrGenerate — gating', () => {
     it('journal-mode user → AUTH-003 (REQ-INTP-001)', async () => {
@@ -1191,7 +1208,7 @@ describe('LifeMapService', () => {
     });
   });
 
-  describe('getOrGenerate — all-time annual cache', () => {
+  describe('getOrGenerate — permanent all-time topic cache', () => {
     const DAY_MS = 24 * 60 * 60 * 1000;
     let rows: any[];
     let profile: User;
@@ -1261,6 +1278,70 @@ describe('LifeMapService', () => {
       };
     }
 
+    it.each(Object.values(InterpretationDomain))(
+      'keeps a permanent %s topic cache across settings changes and service restarts',
+      async (domain) => {
+        const first = await service.getOrGenerate('u1', {
+          domain,
+          mode: 'western',
+          language: 'en',
+          personaId: 'warm-friend',
+        });
+        jest.setSystemTime(new Date('2030-01-01T00:00:00Z'));
+        profile.language = 'vi';
+        profile.preferredInterpretationStyle = 'technical';
+        profile.preferredInterpretationLength = 'deep';
+        const restarted = new LifeMapService(
+          em,
+          vedic,
+          identity,
+          notifications,
+          entitlement,
+          i18n,
+          generationLease,
+        );
+        const next = await restarted.getOrGenerate('u1', {
+          domain,
+          mode: 'vedic',
+          language: 'vi',
+          personaId: 'digital-soulmate',
+        });
+        expect(next).toBe(first);
+        expect(next.mode).toBe('western');
+        expect(next.language).toBe('en');
+        expect(next.personaId).toBe('warm-friend');
+        expect(next.interpretationStyle).toBe('beginner_friendly');
+        expect(next.interpretationLength).toBe('brief');
+        expect(rows).toHaveLength(1);
+        expect(vedic.deepDive).toHaveBeenCalledTimes(1);
+      },
+    );
+
+    it.each(['mode', 'language', 'profile language', 'mode and language'])(
+      'reuses the first summary after changing %s',
+      async (axis) => {
+        const first = await service.getOrGenerate('u1', {
+          ...args,
+          mode: 'western',
+          language: 'en',
+        });
+        if (axis === 'profile language') profile.language = 'vi';
+        const next = await service.getOrGenerate('u1', {
+          ...args,
+          mode: axis.includes('mode') ? 'vedic' : 'western',
+          ...(axis === 'profile language'
+            ? {}
+            : { language: axis.includes('language') ? 'vi' : 'en' }),
+        });
+        expect(next).toBe(first);
+        expect(next.mode).toBe('western');
+        expect(next.language).toBe('en');
+        expect(next.content).toBe(first.content);
+        expect(rows).toHaveLength(1);
+        expect(vedic.deepDive).toHaveBeenCalledTimes(1);
+      },
+    );
+
     it.each(['', '  \n'])(
       'regenerates an empty cached reading after changing the voice',
       async (content) => {
@@ -1279,6 +1360,28 @@ describe('LifeMapService', () => {
         expect(vedic.deepDive).toHaveBeenCalledTimes(1);
       },
     );
+
+    it('repairs a blank overview using its stored mode and language', async () => {
+      const poisoned = stored({ content: '', generatedAt: new Date() });
+      rows.push(poisoned);
+      const result = await service.getOrGenerate('u1', {
+        ...args,
+        mode: 'western',
+        language: 'en',
+      });
+      expect(result).toBe(poisoned);
+      expect(vedic.deepDive).toHaveBeenCalledWith(
+        expect.objectContaining({
+          mode: result.mode,
+          language: result.language,
+        }),
+        expect.anything(),
+      );
+      expect(result.mode).toBe('vedic');
+      expect(result.language).toBe('vi');
+      expect(result.content).toBe('new reading');
+      expect(rows).toHaveLength(1);
+    });
 
     it('repairs a blank scoped row without inserting a duplicate key', async () => {
       const poisoned = stored({
@@ -1337,7 +1440,7 @@ describe('LifeMapService', () => {
       expect(em.flush).not.toHaveBeenCalled();
     });
 
-    it('expires exactly at 365 days and inserts a new ID without changing the old row', async () => {
+    it('retains the same row after 365 days without changing the stored content', async () => {
       const old = stored();
       const snapshot = { ...old };
       rows.push(old);
@@ -1347,16 +1450,16 @@ describe('LifeMapService', () => {
         scope: 'all_time',
         date: new Date('2026-12-31'),
       });
-      expect(result.id).not.toBe(old.id);
+      expect(result).toBe(old);
       expect(result.timeScope).toBe('all_time');
-      expect(result.scopeDate).toEqual(new Date('2026-12-31'));
-      expect(result.generatedAt).toEqual(new Date());
-      expect(rows).toHaveLength(2);
+      expect(rows).toHaveLength(1);
       expect(old).toEqual(snapshot);
+      expect(vedic.deepDive).not.toHaveBeenCalled();
+      expect(em.create).not.toHaveBeenCalled();
       expect(em.nativeDelete).not.toHaveBeenCalled();
     });
 
-    it.each([InterpretationDomain.SUMMARY, InterpretationDomain.HEALTH])(
+    it.each(Object.values(InterpretationDomain))(
       'omitted scope/date reuses %s across midnight and year changes',
       async (domain) => {
         const first = await service.getOrGenerate('u1', { domain });
@@ -1372,7 +1475,7 @@ describe('LifeMapService', () => {
       },
     );
 
-    it('is fresh one millisecond before expiry and regenerates one millisecond after', async () => {
+    it('reuses content on both sides of the former annual expiry', async () => {
       const old = stored();
       rows.push(old);
       jest.setSystemTime(
@@ -1382,12 +1485,16 @@ describe('LifeMapService', () => {
       jest.setSystemTime(
         new Date(old.generatedAt.getTime() + 365 * DAY_MS + 1),
       );
-      expect((await service.getOrGenerate('u1', args)).id).not.toBe(old.id);
-      expect(vedic.deepDive).toHaveBeenCalledTimes(1);
+      expect(await service.getOrGenerate('u1', args)).toBe(old);
+      expect(vedic.deepDive).not.toHaveBeenCalled();
     });
 
     it('selects the latest non-date identity with deterministic descending order', async () => {
-      const older = stored({ generatedAt: new Date(Date.now() - DAY_MS) });
+      const older = stored({
+        generatedAt: new Date(Date.now() - DAY_MS),
+        mode: 'western',
+        language: 'en',
+      });
       const latest = stored({
         id: 'z',
         scopeDate: new Date('2026-12-30'),
@@ -1405,25 +1512,17 @@ describe('LifeMapService', () => {
           userId: 'u1',
           domain: InterpretationDomain.SUMMARY,
           timeScope: 'all_time',
-          mode: 'vedic',
-          interpretationStyle: 'beginner_friendly',
-          interpretationLength: 'brief',
-          personaId: 'digital-soulmate',
-          language: 'vi',
         },
         { orderBy: { scopeDate: 'DESC', generatedAt: 'DESC', id: 'DESC' } },
       );
     });
 
     it.each([
-      ['mode', { mode: 'western' }, {}],
       ['persona', { personaId: 'warm-friend' }, {}],
-      ['language', { language: 'en' }, {}],
-      ['domain', { domain: InterpretationDomain.HEALTH }, {}],
       ['style', {}, { preferredInterpretationStyle: 'technical' }],
       ['length', {}, { preferredInterpretationLength: 'deep' }],
     ])(
-      'isolates the %s identity axis',
+      'retains the cached reading after changing %s',
       async (_axis, overrides, preferences) => {
         rows.push(stored({ generatedAt: new Date() }));
         Object.assign(profile, preferences);
@@ -1431,30 +1530,60 @@ describe('LifeMapService', () => {
           ...args,
           ...overrides,
         });
-        expect(result.id).not.toBe('old-row');
-        expect(vedic.deepDive).toHaveBeenCalledTimes(1);
+        expect(result.id).toBe('old-row');
+        expect(vedic.deepDive).not.toHaveBeenCalled();
       },
     );
 
-    it('isolates users and scoped rows', async () => {
+    it.each([{ mode: 'western' }, { language: 'en' }])(
+      'reuses a non-summary topic across mode and language changes (%j)',
+      async (overrides) => {
+        rows.push(
+          stored({
+            domain: InterpretationDomain.HEALTH,
+            generatedAt: new Date(),
+          }),
+        );
+        const result = await service.getOrGenerate('u1', {
+          domain: InterpretationDomain.HEALTH,
+          ...overrides,
+        });
+        expect(result.id).toBe('old-row');
+        expect(vedic.deepDive).not.toHaveBeenCalled();
+      },
+    );
+
+    it('isolates users, domains, and scoped rows', async () => {
       rows.push(
         stored({ userId: 'u2', generatedAt: new Date() }),
+        stored({
+          domain: InterpretationDomain.HEALTH,
+          generatedAt: new Date(),
+        }),
         stored({ timeScope: 'day', generatedAt: new Date() }),
       );
       expect((await service.getOrGenerate('u1', args)).id).not.toBe('old-row');
       expect(vedic.deepDive).toHaveBeenCalledTimes(1);
     });
 
-    it('applies the effective free length before looking up cached content', async () => {
+    it('retains a previously generated reading after downgrading to free', async () => {
       entitlement.getTier.mockResolvedValue('free');
       profile.preferredInterpretationLength = 'deep';
-      const brief = stored({ generatedAt: new Date() });
-      rows.push(
-        stored({ interpretationLength: 'deep', generatedAt: new Date() }),
-        brief,
-      );
-      expect(await service.getOrGenerate('u1', args)).toBe(brief);
+      const original = stored({
+        interpretationLength: 'deep',
+        generatedAt: new Date(),
+      });
+      rows.push(original);
+      expect(await service.getOrGenerate('u1', args)).toBe(original);
       expect(vedic.deepDive).not.toHaveBeenCalled();
+    });
+
+    it('caps a first unscoped generation to brief for free users', async () => {
+      entitlement.getTier.mockResolvedValue('free');
+      profile.preferredInterpretationLength = 'deep';
+      const result = await service.getOrGenerate('u1', args);
+      expect(result.interpretationLength).toBe('brief');
+      expect(vedic.deepDive).toHaveBeenCalledTimes(1);
     });
 
     it.each(['journal', 'disallowed free domain'])(
@@ -1478,22 +1607,21 @@ describe('LifeMapService', () => {
       },
     );
 
-    it('failed regeneration retains the expired row without inserting', async () => {
+    it('returns an old cached reading without contacting an unavailable engine', async () => {
       const old = stored();
       rows.push(old);
       vedic.deepDive.mockImplementation(() => {
         throw new Error('engine unavailable');
       });
-      await expect(service.getOrGenerate('u1', args)).rejects.toMatchObject({
-        code: 'AI-001',
-      });
+      expect(await service.getOrGenerate('u1', args)).toBe(old);
       expect(rows).toEqual([old]);
+      expect(vedic.deepDive).not.toHaveBeenCalled();
       expect(em.create).not.toHaveBeenCalled();
       expect(em.persist).not.toHaveBeenCalled();
     });
 
     it.each([true, false])(
-      'conflict recovery returns a winner only when fresh=%s',
+      'conflict recovery returns a valid winner regardless of age (recent=%s)',
       async (fresh) => {
         const winner = stored({
           generatedAt: fresh ? new Date() : new Date(Date.now() - 365 * DAY_MS),
@@ -1508,11 +1636,7 @@ describe('LifeMapService', () => {
         });
         const conflict = new UniqueConstraintViolationException('duplicate');
         em.flush.mockRejectedValueOnce(conflict);
-        if (fresh) expect(await service.getOrGenerate('u1', args)).toBe(winner);
-        else
-          await expect(service.getOrGenerate('u1', args)).rejects.toBe(
-            conflict,
-          );
+        expect(await service.getOrGenerate('u1', args)).toBe(winner);
         const queries = em.findOne.mock.calls.filter(
           ([entity]) => entity === Interpretation,
         );

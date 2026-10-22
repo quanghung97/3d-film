@@ -17,6 +17,7 @@ import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
 import 'package:lifelight/common/widgets/keys/app_bar_wrapper_key.dart';
+import 'package:lifelight/common/widgets/keys/app_streaming_markdown_v2_key.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
@@ -76,6 +77,7 @@ import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_lis
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
+import 'package:lifelight_markdown/lifelight_markdown.dart';
 
 import '../../support/test_auth_bloc.dart';
 import '../../support/conversation_repository_test_stubs.dart';
@@ -92,6 +94,7 @@ const _homeHeaderCaptureBoundary = ValueKey<String>('homeHeader.evidence');
 void main() {
   setUpAll(loadUiEvidenceFonts);
   chartTabJourneyTests();
+  lifeMapTopicSettingsJourneyTests();
 
   /// The transit overview reads its feed through a bloc Home pulls from the
   /// container, the same way the rectification CTA does.
@@ -1057,6 +1060,191 @@ void chartTabJourneyTests() {
 
 const _frame = Duration(milliseconds: 50);
 
+void lifeMapTopicSettingsJourneyTests() {
+  testWidgets(
+    'keeps the first overview when language and astrology mode change',
+    (tester) async {
+      _setViewport(tester);
+      final authBloc = TestAuthBloc(user: _lifeMapUser);
+      final repository = _AccessModeInterpretationRepository();
+
+      Future<void> pumpChart(Locale locale) async {
+        await tester.pumpWidget(
+          _harness(
+            initialIndex: AppBottomNavDestination.chart.index,
+            authBloc: authBloc,
+            interpretationRepository: repository,
+            locale: locale,
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await pumpChart(const Locale('en'));
+      final reading = find.byKey(AppStreamingMarkdownV2Key.body);
+      expect(
+        tester.widget<LifelightMarkdown>(reading).data,
+        'Life Map summary reading',
+      );
+      expect(repository.requestedDomains, [InterpretationDomain.summary]);
+
+      await tester.ensureVisible(reading);
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          HomeKey.upcomingEvidenceBoundary,
+          screen: 'chart-overview',
+          state: 'before-settings-change',
+          locale: 'en',
+          theme: 'western',
+        ),
+      );
+
+      authBloc.add(
+        AuthEvent.userUpdated(
+          user: _lifeMapUser.copyWith(mode: AstrologyMode.vedic),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await pumpChart(const Locale('vi'));
+
+      expect(repository.requestedDomains, [InterpretationDomain.summary]);
+      expect(
+        tester.widget<LifelightMarkdown>(reading).data,
+        'Life Map summary reading',
+      );
+
+      await tester.ensureVisible(reading);
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          HomeKey.upcomingEvidenceBoundary,
+          screen: 'chart-overview',
+          state: 'after-settings-change-retained',
+          locale: 'vi',
+          theme: 'vedic',
+        ),
+      );
+
+      authBloc.add(const AuthEvent.userUpdated(user: _lifeMapUser));
+      await tester.pumpAndSettle();
+      await pumpChart(const Locale('en'));
+
+      expect(repository.requestedDomains, [InterpretationDomain.summary]);
+      expect(
+        tester.widget<LifelightMarkdown>(reading).data,
+        'Life Map summary reading',
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  for (final domain in InterpretationDomain.onboardingValues) {
+    testWidgets(
+      'reuses the ${domain.name} Life Map topic across language and astrology '
+      'mode changes',
+      (tester) async {
+        _setViewport(tester);
+        final user = _lifeMapUser.copyWith(interests: [domain]);
+        final authBloc = TestAuthBloc(user: user);
+        final repository = _AccessModeInterpretationRepository();
+
+        Future<void> pumpChart(Locale locale) async {
+          await tester.pumpWidget(
+            _harness(
+              initialIndex: AppBottomNavDestination.chart.index,
+              authBloc: authBloc,
+              interpretationRepository: repository,
+              locale: locale,
+            ),
+          );
+          await tester.pumpAndSettle();
+        }
+
+        Future<void> selectTopic(InterpretationDomain topic) async {
+          final tab = find.byKey(ChartKey.lifeAspectTab(topic.name));
+          await tester.ensureVisible(tab);
+          await tester.tap(tab);
+          await tester.pumpAndSettle();
+          expect(
+            tester
+                .widget<LifelightMarkdown>(
+                  find.byKey(AppStreamingMarkdownV2Key.body),
+                )
+                .data,
+            'Life Map ${topic.name} reading',
+          );
+        }
+
+        await pumpChart(const Locale('en'));
+        await selectTopic(domain);
+        expect(repository.requestedDomains, [
+          InterpretationDomain.summary,
+          domain,
+        ]);
+
+        authBloc.add(
+          AuthEvent.userUpdated(
+            user: user.copyWith(language: 'vi', mode: AstrologyMode.vedic),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await pumpChart(const Locale('vi'));
+        expect(repository.requestedDomains, [
+          InterpretationDomain.summary,
+          domain,
+        ]);
+
+        if (domain == InterpretationDomain.career) {
+          await tester.ensureVisible(
+            find.byKey(AppStreamingMarkdownV2Key.body),
+          );
+          await tester.pumpAndSettle();
+          await tester.runAsync(
+            () => captureUiEvidence(
+              tester,
+              HomeKey.upcomingEvidenceBoundary,
+              screen: 'chart-career-topic',
+              state: 'after-settings-change-retained',
+              locale: 'vi',
+              theme: 'vedic',
+            ),
+          );
+        }
+
+        await selectTopic(InterpretationDomain.summary);
+        await selectTopic(domain);
+        for (final destination in [
+          AppBottomNavDestination.home,
+          AppBottomNavDestination.chart,
+        ]) {
+          await tester.tap(find.byKey(AppBottomNavKey.tab(destination.name)));
+          await tester.pumpAndSettle();
+        }
+
+        authBloc.add(AuthEvent.userUpdated(user: user));
+        await tester.pumpAndSettle();
+        await pumpChart(const Locale('en'));
+        expect(repository.requestedDomains, [
+          InterpretationDomain.summary,
+          domain,
+        ]);
+        expect(
+          tester
+              .widget<LifelightMarkdown>(
+                find.byKey(AppStreamingMarkdownV2Key.body),
+              )
+              .data,
+          'Life Map ${domain.name} reading',
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+}
+
 /// Enters the journal tab and satisfies the PIN popup, leaving an authorized
 /// visit on screen with its keepalive running.
 Future<void> _authorizeJournalVisit(WidgetTester tester) async {
@@ -1317,6 +1505,7 @@ final class _NoReadingInterpretationRepository
 final class _AccessModeInterpretationRepository
     implements IInterpretationRepository {
   final requestedAccessModes = <AccessMode?>[];
+  final requestedDomains = <InterpretationDomain>[];
 
   @override
   Future<Interpretation> getDeepDive({
@@ -1330,6 +1519,7 @@ final class _AccessModeInterpretationRepository
     required UserEntity user,
   }) {
     requestedAccessModes.add(user.accessMode);
+    requestedDomains.add(domain);
     if (user.accessMode != AccessMode.lifeMap) {
       return Stream<InterpretationStreamEvent>.error(
         const AppFailure(AppFailureReason.unknown),
@@ -1346,7 +1536,7 @@ final class _AccessModeInterpretationRepository
           mode: AstrologyMode.western,
           interpretationStyle: ReadingVoiceEnum.beginnerFriendly,
           interpretationLength: ReadingDepthEnum.brief,
-          content: 'Life Map reading',
+          content: 'Life Map ${domain.name} reading',
           generatedAt: DateTime(2026, 9, 28),
         ),
       ),

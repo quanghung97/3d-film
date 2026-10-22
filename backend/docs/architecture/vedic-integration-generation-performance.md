@@ -20,11 +20,11 @@ last-updated: 2026-10-22
 
 ## Summary
 
-Lifelight reserves Synastry work before calling Core, shares concurrent LifeMap cache misses, and batches durable Conversation text. Short database transactions and ownership checks keep remote generation outside transaction lifetimes while preserving replay, retry, and publication boundaries.
+Lifelight reserves Synastry work before calling Core, generates each unscoped LifeMap topic once per user's birth chart and reuses its stored content, and batches durable Conversation text. Short database transactions and ownership checks keep remote generation outside transaction lifetimes while preserving replay, retry, and publication boundaries.
 
 ## Entry points and key files
 
-Line numbers below were checked against the source on 2026-10-18. Paths are relative to `backend/`.
+LifeMap line numbers below were checked against the source on 2026-10-22; other anchors retain their 2026-10-18 check. Paths are relative to `backend/`.
 
 | Layer | File and line | Symbol | Role |
 |---|---|---|---|
@@ -35,13 +35,14 @@ Line numbers below were checked against the source on 2026-10-18. Paths are rela
 | Queue execution | [sqs-worker.service.ts:487](../../src/common/sqs/services/sqs-worker.service.ts#L487) | `SqsWorkerService.runHandler` | Create an execution signal and abort it on job timeout. |
 | Busy delivery | [sqs-worker.service.ts:355](../../src/common/sqs/services/sqs-worker.service.ts#L355) | `SqsWorkerService.processOne` | Apply `JobLockBusyError.retryAfterSeconds` to message visibility. |
 | LifeMap HTTP | [interpretation.controller.ts:59](../../src/modules/life-map/controllers/interpretation.controller.ts#L59) | `InterpretationController.streamInterpretation` | Stream the owner generation or replay a shared result. |
-| LifeMap identity and flight | [life-map.service.ts:129](../../src/modules/life-map/services/life-map.service.ts#L129) | `LifeMapService.getOrGenerate` | Check access/cache, pin the chart, and select shared work. |
+| LifeMap identity and flight | [life-map.service.ts:125](../../src/modules/life-map/services/life-map.service.ts#L125) | `LifeMapService.getOrGenerate` | Check access/cache, pin the chart, and select shared work. |
 | LifeMap coordination | [life-map-generation-lease.service.ts:16](../../src/modules/life-map/services/life-map-generation-lease.service.ts#L16) | `LifeMapGenerationLeaseService.run` | Claim and renew the database lease; fence publication. |
-| LifeMap publication | [life-map.service.ts:296](../../src/modules/life-map/services/life-map.service.ts#L296) | Publication callback | Lock and recheck the source chart before saving. |
+| LifeMap publication | [life-map.service.ts:291](../../src/modules/life-map/services/life-map.service.ts#L291) | Publication callback | Lock and recheck the source chart before saving. |
 | Conversation worker | [conversation-generate-reply.job.ts:38](../../src/worker/jobs/handlers/conversation-generate-reply.job.ts#L38) | `ConversationGenerateReplyJob.handle` | Forward the SQS execution signal to generation. |
-| Conversation generation | [conversation-generation.service.ts:156](../../src/modules/conversation/services/conversation-generation.service.ts#L156) | `ConversationGenerationService.generate` | Claim an assistant message and consume the chat stream. |
-| Conversation batching | [conversation-generation.service.ts:288](../../src/modules/conversation/services/conversation-generation.service.ts#L288) | `batchTextDeltas` | Flush text at 1,024 UTF-16 units or 100 ms. |
-| Durable text | [conversation-generation.service.ts:768](../../src/modules/conversation/services/conversation-generation.service.ts#L768) | `appendTextDelta` | Commit answer text, renewed lease, and replay event together. |
+| Conversation generation | [conversation-generation.service.ts:153](../../src/modules/conversation/services/conversation-generation.service.ts#L153) | `ConversationGenerationService.generate` | Claim an assistant message and consume the chat stream. |
+| Conversation context | [conversation-generation.service.ts:468](../../src/modules/conversation/services/conversation-generation.service.ts#L468) | `resolveContext` | Assemble the current question with optional transit and quote context. |
+| Conversation batching | [conversation-generation.service.ts:285](../../src/modules/conversation/services/conversation-generation.service.ts#L285) | `batchTextDeltas` | Flush text at 1,024 UTF-16 units or 100 ms. |
+| Durable text | [conversation-generation.service.ts:692](../../src/modules/conversation/services/conversation-generation.service.ts#L692) | `appendTextDelta` | Commit answer text, renewed lease, and replay event together. |
 | Conversation SSE | [conversation.controller.ts:184](../../src/modules/conversation/controllers/conversation.controller.ts#L184) | `ConversationController.streamEvents` | Read durable events independently of worker generation. |
 | RPC wrapper | [vedic-grpc-client.service.ts:171](../../src/modules/vedic/services/vedic-grpc-client.service.ts#L171) | `withUnaryTimeout`, `withStreamIdleTimeout` | Bound unary and stream waits and forward cancellation. |
 | SDK install | [package.json:74](../../package.json#L74), [package-lock.json:12409](../../package-lock.json#L12409) | `public-vedic-sdk@0.2.7`, `JyotishCallOptions` | Install the official published transport lifecycle implementation. |
@@ -117,6 +118,12 @@ sequenceDiagram
 
 Every request passes its own access and entitlement checks before it joins work. A valid cache hit returns immediately. After a miss, `getOrGenerate` pins the chart once and hashes the full cache identity plus `chartId`. A chart change therefore selects a different local flight and database lease. Same-process followers share one promise; an SSE follower receives the completed content through its own callback.
 
+All six unscoped topics (`summary`, `health`, `career`, `finance`, `love`, and `spiritual`, requested without scope/date) use `userId + domain + all_time` for cache reads and both generation locks. The first request selects the engine mode, content language, and persona and snapshots the user's style/effective length. Later Western/Vedic, language, voice, style, or length changes return the stored topic and its original metadata. There is no calendar expiry. Concurrent requests with different settings share the same generation; a later service instance reuses the persisted row. The mobile shell retains every topic's BLoC on a mode/language-only change, including topic switches and Home/Chart navigation. Scoped day/week/month/year requests retain their existing date and preference-specific identities.
+
+Access checks run before cache access: Journal users remain blocked, and Free users can read only summary and their selected interest. A genuine first Free generation still uses brief length metadata. Previously generated valid content is reused after downgrade if the domain remains accessible. A blank row is not a valid cached result: repair uses its stored mode, language, persona, style, and length metadata, with request fallbacks for legacy missing persona/language; style and length are not SDK request parameters. The repair updates the same row rather than creating a new variant.
+
+Existing topic variants are selected with deterministic newest-first ordering (`scopeDate`, `generatedAt`, then `id` descending), so no history rewrite or schema migration is needed. Birth-chart updates still invalidate derived readings, and the mobile shell reloads after birth-input changes or a Journal-to-Life-Map access upgrade. This unscoped reuse policy implements the latest product instruction; older SRS statements about immediate preference changes apply differently to these retained topics and are not rewritten here.
+
 The database lease uses an atomic conditional `INSERT ... ON CONFLICT ... RETURNING` to claim a new key or replace an expired owner. A replica that loses the claim polls the interpretation cache every 250 ms and can claim after expiry. The owner rechecks the cache, starts generation outside a transaction, and renews its **120-second lease every 40 seconds**. Renewal failure or ownership loss aborts the provider signal.
 
 Publication uses a short transaction: lock the lease, check owner and expiry, then read-lock the current owned `BirthData` row and compare its chart with the pinned chart. A mismatch rejects with `AI-001`/503 before publication. This serializes publication with chart updates; a reading published before a chart switch is subsequently invalidated. A stale owner cannot delete a successor's lease. Existing interpretation storage and cache identity columns remain unchanged.
@@ -146,6 +153,8 @@ flowchart TD
 ### Conversation batching and durable output
 
 `ConversationGenerateReplyJob` has a 110-second timeout and delegates ownership to the assistant message's conditional claim. It does not use the SQS unique-job transaction wrapper. `generate(id, signal)` forwards the execution signal to `VedicGrpcClient.chat`.
+
+`resolveContext` builds `ChatRequest.message` from the current question, preceded by the conversation's transit context and the current message's quoted passage when present. Automatic journal and life-event memory is disabled on both first turns and follow-ups: generation does not query those records, even when `journalAiOptin` is true. The account preference remains stored. Core owns prior turns through its engine session, so an existing session can retain context sent before this change.
 
 ```mermaid
 flowchart TD
@@ -212,6 +221,12 @@ Core creation has no upstream idempotency key. If Core accepts `createCompatibil
 LifeMap's renewable lease and Synastry's fixed lease are different recovery mechanisms. A crashed LifeMap owner becomes replaceable on expiry; a new request triggers recovery. No background sweep generates missing LifeMap results. The outbox can also publish twice after a remote-send/local-commit crash. Consumers must continue using their durable claim and mutation fences.
 
 ## Verification evidence
+
+Conversation memory removal was checked on 2026-10-22: the opted-in first-turn and follow-up regressions failed with journal/life-event content in the outbound message before the change, then passed after automatic memory assembly was removed. The focused Conversation suite passed 144 tests across eight suites, with one test skipped. Generation-service coverage was 92.93% statements, 80.21% branches, 96.77% functions, and 95.78% lines.
+
+The six-topic retention regression was checked on 2026-10-22: 107 focused LifeMap/service-lease/controller tests passed. Coverage includes permanent reuse across settings and a fresh service instance for each domain, concurrent mixed mode/language requests, user/domain/scoped isolation, old lease-time and conflict winners, Free first-generation capping versus cached reuse, and blank-row repair under original metadata. The backend build passed on the widened implementation. The six-domain HTTP REST/SSE persistence regression is authored but not executed on this final state: its earlier launch stopped before assertions on missing local `QUOTA_ALIAS_HMAC_SECRET` configuration. Full backend coverage also stopped on that configuration and reported an unrelated Apple purchase fixture as expired. Commands and logs are recorded in the root `.ui-workspace/life-map-topic-cache/reports/backend-verification-20261022.md`.
+
+Mobile's eight focused Home cases passed (all six topics, access upgrade, and birth rectification); eight deep-dive BLoC cases passed, and static analysis found no issues. The earlier broader Home screen suite passed 41 cases and retained one unrelated Life Cycles request-count failure. Device execution requires iPhone Developer Mode/trust and remains unverified. Inspected Vietnamese/Vedic captures show retained summary and career content; commands and capture limitations are recorded in the root `.ui-workspace/life-map-topic-cache/reports/mobile-verification-20261022-1556.md`.
 
 Verification recorded on 2026-10-18 used local unit tests and disposable PostgreSQL databases, without production endpoints or live LLM calls.
 

@@ -465,15 +465,14 @@ class _HomeScreenViewState extends State<_HomeScreenView>
     );
   }
 
-  bool _hasChartInputsChanged(UserEntity previous, UserEntity current) =>
+  bool _hasBirthInputsChanged(UserEntity previous, UserEntity current) =>
       previous.birthDate != current.birthDate ||
       previous.birthCity != current.birthCity ||
       previous.birthTimezone != current.birthTimezone ||
       previous.birthLatitude != current.birthLatitude ||
       previous.birthLongitude != current.birthLongitude ||
       previous.birthHour != current.birthHour ||
-      previous.birthMinute != current.birthMinute ||
-      previous.mode != current.mode;
+      previous.birthMinute != current.birthMinute;
 
   @override
   Widget build(BuildContext context) {
@@ -574,7 +573,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
               return (previousUser.accessMode == AccessMode.journal &&
                       currentUser.accessMode == AccessMode.lifeMap) ||
                   (currentUser.accessMode == AccessMode.lifeMap &&
-                      _hasChartInputsChanged(previousUser, currentUser));
+                      _hasBirthInputsChanged(previousUser, currentUser));
             },
             listener: (context, state) {
               final user = state.user;

@@ -39,11 +39,7 @@ import { AhaMoment } from '../entities/aha-moment.entity';
 import { InterpretationDomain, TimeScope, LifeMapMode } from '../enums';
 import { InterpretationLength } from '@/modules/onboarding/enums';
 import { InterpretationSummaryDto, ListInterpretationsQueryDto } from '../dto';
-import {
-  ALL_TIME_CACHE_TTL_MS,
-  DOMAIN_TOPIC_MAP,
-  LIFE_MAP_PERSONA_ID,
-} from '../constants';
+import { DOMAIN_TOPIC_MAP, LIFE_MAP_PERSONA_ID } from '../constants';
 
 /** Arguments for a cached-or-generated interpretation lookup. */
 export interface GetInterpretationArgs {
@@ -174,13 +170,9 @@ export class LifeMapService {
         : user.preferredInterpretationLength;
     // Defaults to VEDIC when the client omits `mode` (backward compatible).
     const mode = args.mode ?? LifeMapMode.VEDIC;
-    // Personal-agent voice; defaults to LIFE_MAP_PERSONA_ID when the client
-    // omits it (backward compatible). Normalized up-front so the cache key and
-    // the engine call agree on one concrete value per request.
+    // New readings use the requested voice or the life-map default.
     const personaId = args.personaId ?? LIFE_MAP_PERSONA_ID;
-    // LLM response language; defaults to the profile language when the client
-    // omits it (backward compatible). Normalized up-front so the cache key and
-    // the engine call agree on one concrete value per request.
+    // New generations use the requested language or the profile default.
     const language = args.language ?? user.language;
     const scope =
       args.scope ?? (args.date == null ? TimeScope.ALL_TIME : TimeScope.WEEK);
@@ -199,11 +191,17 @@ export class LifeMapService {
       domain: args.domain,
       timeScope: scope,
       ...(scopedDate ? { scopeDate: scopedDate } : {}),
-      mode,
-      interpretationStyle: style,
-      interpretationLength: length,
-      personaId,
-      language,
+      // Each unscoped topic keeps its original reading and generation lease
+      // across language, system, and reading-preference changes.
+      ...(!allTime
+        ? {
+            mode,
+            interpretationStyle: style,
+            interpretationLength: length,
+            personaId,
+            language,
+          }
+        : {}),
     };
     // findOne bounds the latest lookup to one row. The existing
     // (userId,domain,scopeDate) index supports the equality prefix/date sort.
@@ -222,11 +220,7 @@ export class LifeMapService {
       cacheOptions,
     );
     const repairEmptyCache = cached != null && !cached.content?.trim();
-    if (
-      !repairEmptyCache &&
-      cached &&
-      (!allTime || this.isAllTimeFresh(cached))
-    ) {
+    if (!repairEmptyCache && cached) {
       if (!allTime) {
         await this.stripLegacyScopeContext(cached, language, scopedDate!);
       }
@@ -255,10 +249,7 @@ export class LifeMapService {
             cacheIdentity,
             cacheOptions,
           );
-          if (
-            !current?.content?.trim() ||
-            (allTime && !this.isAllTimeFresh(current))
-          ) {
+          if (!current?.content?.trim()) {
             return null;
           }
           if (!allTime)
@@ -277,11 +268,15 @@ export class LifeMapService {
                 userId,
                 user,
                 topic: DOMAIN_TOPIC_MAP[args.domain],
-                style,
-                length,
-                mode,
-                personaId,
-                language,
+                style: repairEmptyCache ? cached.interpretationStyle : style,
+                length: repairEmptyCache ? cached.interpretationLength : length,
+                mode: repairEmptyCache ? cached.mode : mode,
+                personaId: repairEmptyCache
+                  ? (cached.personaId ?? personaId)
+                  : personaId,
+                language: repairEmptyCache
+                  ? (cached.language ?? language)
+                  : language,
                 chartRef,
               },
               onTextDelta
@@ -365,10 +360,7 @@ export class LifeMapService {
           const existing = await this.em
             .fork()
             .findOne(Interpretation, cacheIdentity, cacheOptions);
-          if (
-            existing?.content?.trim() &&
-            (!allTime || this.isAllTimeFresh(existing))
-          ) {
+          if (existing?.content?.trim()) {
             return existing;
           }
         }
@@ -529,12 +521,6 @@ export class LifeMapService {
   }
 
   // --- helpers ---------------------------------------------------------------
-
-  private isAllTimeFresh(interpretation: Interpretation): boolean {
-    return (
-      Date.now() < interpretation.generatedAt.getTime() + ALL_TIME_CACHE_TTL_MS
-    );
-  }
 
   /** Resolve the tier through the optional entitlement reader (fails safe to 'free'). */
   private async resolveTier(userId: string): Promise<EntitlementTier> {

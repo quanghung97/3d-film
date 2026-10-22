@@ -10,13 +10,10 @@ import { NotificationService } from '@/modules/notifications/services/notificati
 
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
 import { resolveCurrentLocation } from '@/modules/identity/helpers/current-location.helper';
-import { LifeEvent } from '@/modules/rectification/entities/life-event.entity';
-import { JournalEntry } from '@/modules/journal/entities/journal-entry.entity';
 import { User } from '@/modules/users/entities/user.entity';
 import { VedicGrpcClient } from '@/modules/vedic/services/vedic-grpc-client.service';
 
 import {
-  CONVERSATION_MEMORY_WINDOW_DAYS,
   CONVERSATION_RESPONSE_LENGTH,
   CONVERSATION_TRANSIT_ASTRO_NOTE_CONTEXT_MAX,
   CONVERSATION_TRANSIT_DESCRIPTION_CONTEXT_MAX,
@@ -63,7 +60,6 @@ const EVENT_DONE = StreamEventKind.DONE;
 const EVENT_ERROR = StreamEventKind.ERROR;
 const AI_FAILURE_CODE = 'AI-001';
 const ENGINE_SESSION_NOT_FOUND: ChatErrorCode = 'SESSION_NOT_FOUND';
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 type MessageRecord = {
   id: string;
@@ -504,10 +500,8 @@ export class ConversationGenerationService {
     }
 
     // Core owns prior turns through its session; local history is not replayed.
-    const memory = await this.buildMemoryContext(em, user);
     // The quote frames only the question it was sent with, so it goes last.
     const prefix = [
-      memory,
       this.buildTransitContext(conversation.transitContext),
       this.buildQuoteContext(userMessage.quote),
     ]
@@ -611,47 +605,6 @@ export class ConversationGenerationService {
   ): string | undefined {
     return quote
       ? `The question below is about this passage the user quoted:\n"${quote}"`
-      : undefined;
-  }
-
-  /** Retains the existing 30-day opted-in journal/life-event memory behavior. */
-  private async buildMemoryContext(
-    em: EntityManager,
-    user: ConversationUserRecord,
-  ): Promise<string | undefined> {
-    if (!user.journalAiOptin) return undefined;
-    const since = new Date(
-      Date.now() - CONVERSATION_MEMORY_WINDOW_DAYS * MS_PER_DAY,
-    );
-    const blocks: string[] = [];
-
-    const journal = await em.find(
-      JournalEntry,
-      { userId: user.id, entryTimestamp: { $gte: since } },
-      { limit: 10, orderBy: { entryTimestamp: 'DESC' } },
-    );
-    if (journal.length) {
-      blocks.push(
-        'Recent journal reflections:\n' +
-          journal.map((row) => `- ${row.body}`).join('\n'),
-      );
-    }
-
-    const sinceDate = since.toISOString().slice(0, 10);
-    const lifeEvents = await em.find(
-      LifeEvent,
-      { userId: user.id, eventDate: { $gte: sinceDate } },
-      { limit: 10, orderBy: { eventDate: 'DESC' } },
-    );
-    if (lifeEvents.length) {
-      blocks.push(
-        'Significant life events:\n' +
-          lifeEvents.map((row) => `- ${row.description}`).join('\n'),
-      );
-    }
-
-    return blocks.length
-      ? `Context from the last ${CONVERSATION_MEMORY_WINDOW_DAYS} days:\n${blocks.join('\n\n')}`
       : undefined;
   }
 

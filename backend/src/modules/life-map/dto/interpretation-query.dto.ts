@@ -47,7 +47,7 @@ export const LLM_LANGUAGE_CODES: string[] = [
   'tr',
 ];
 
-/** REST/SSE query. Omit both scope and date for an all-time reading (365-day cache). */
+/** REST/SSE query. Omit scope/date to reuse the original all-time topic reading. */
 export class InterpretationQueryDto {
   @ApiPropertyOptional({
     enum: InterpretationDomain,
@@ -78,7 +78,7 @@ export class InterpretationQueryDto {
   @ApiPropertyOptional({
     enum: LifeMapMode,
     description:
-      'astrology-system axis the deep-dive runs under (vedic|western)',
+      'Astrology system for generation (vedic|western). Existing all-time topic content keeps its original system.',
   })
   @IsEnum(LifeMapMode)
   @IsOptional()
@@ -87,7 +87,8 @@ export class InterpretationQueryDto {
   // Personal-agent voice selected from the authenticated user's readingVoice.
   @ApiProperty({
     enum: PERSONA_IDS,
-    description: 'persona voice for the deep-dive',
+    description:
+      'Persona voice for generation. Existing all-time topic content keeps its original voice.',
   })
   @IsNotEmpty()
   @IsIn(PERSONA_IDS)
@@ -100,7 +101,7 @@ export class InterpretationQueryDto {
   @ApiPropertyOptional({
     enum: LLM_LANGUAGE_CODES,
     description:
-      'response language for the deep-dive (defaults to the user profile language)',
+      'Generation language (defaults to the user profile language). Existing all-time topic content keeps its original language.',
   })
   @IsOptional()
   @IsIn(LLM_LANGUAGE_CODES)

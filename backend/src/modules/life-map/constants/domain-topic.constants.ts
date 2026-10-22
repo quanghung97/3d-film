@@ -19,6 +19,3 @@ export const DOMAIN_TOPIC_MAP: Record<InterpretationDomain, string> = {
 
 /** Engine persona for all life-map deep-dives. */
 export const LIFE_MAP_PERSONA_ID = 'digital-soulmate';
-
-/** All-time readings expire after exactly 365 elapsed days, not a calendar year. */
-export const ALL_TIME_CACHE_TTL_MS = 365 * 24 * 60 * 60 * 1000;
