@@ -226,6 +226,13 @@ void main() {
     final labelStart = tester.getTopLeft(
       find.byKey(ChartKey.cycleSummaryTitle),
     );
+    expect(
+      tester
+          .widget<LifelightMarkdown>(find.byKey(ChartKey.cycleMeaningMarkdown))
+          .textAlign,
+      TextAlign.center,
+    );
+    final meaningStart = tester.getTopLeft(find.byKey(ChartKey.cycleMeaning));
     final gesture = await tester.startGesture(
       tester.getCenter(find.byKey(ChartKey.cyclesTimeline)),
     );
@@ -237,9 +244,20 @@ void main() {
       tester.getTopLeft(find.byKey(ChartKey.cycleSummaryTitle)).dx,
       lessThan(labelStart.dx),
     );
+    expect(
+      tester.getTopLeft(find.byKey(ChartKey.cycleMeaning)).dx - meaningStart.dx,
+      closeTo(
+        tester.getTopLeft(find.byKey(ChartKey.cycleSummaryTitle)).dx -
+            labelStart.dx,
+        .01,
+      ),
+    );
     await tester.pumpAndSettle();
     await capture('text-motion-mid-swipe');
     await gesture.moveBy(const Offset(-125, 0));
+    await tester.pump();
+    expect(text(ChartKey.cycleMeaningText), contains('Một giai đoạn'));
+    expect(find.byKey(ChartKey.cycleMeaningMarkdown), findsNothing);
     await gesture.up();
     await tester.pumpAndSettle();
     expect(text(ChartKey.cycleSummaryYears), isNot(initialYears));
@@ -275,10 +293,21 @@ void main() {
     expect(find.byKey(ChartKey.cyclePrevious), findsNothing);
     expect(find.byKey(ChartKey.cycleNext), findsOneWidget);
     await capture('first-period-previous-hidden');
-    for (var step = 0; step < 8; step++) {
+    for (var step = 0; step < 7; step++) {
       await tester.tap(find.byKey(ChartKey.cycleNext));
       await tester.pumpAndSettle();
     }
+    final endpointGesture = await tester.startGesture(
+      tester.getCenter(find.byKey(ChartKey.cyclesTimeline)),
+    );
+    await endpointGesture.moveBy(const Offset(-20, 0));
+    await tester.pump();
+    await endpointGesture.moveBy(const Offset(-160, 0));
+    await tester.pump();
+    expect(find.byKey(ChartKey.cycleNext), findsNothing);
+    await capture('last-period-next-hidden-before-release');
+    await endpointGesture.up();
+    await tester.pumpAndSettle();
     expect(find.byKey(ChartKey.cycleNext), findsNothing);
     expect(find.byKey(ChartKey.cyclePrevious), findsOneWidget);
     await capture('last-period-next-hidden');

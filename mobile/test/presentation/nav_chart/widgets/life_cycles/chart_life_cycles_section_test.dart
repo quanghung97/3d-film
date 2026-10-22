@@ -266,6 +266,26 @@ void main() {
     },
   );
 
+  testWidgets('endpoint chevrons follow the live page before release', (
+    tester,
+  ) async {
+    _viewport(tester);
+    await _pumpMajor(tester, _harness(_repo()));
+    await tester.pumpAndSettle();
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byKey(ChartKey.cyclesTimeline)),
+    );
+    await gesture.moveBy(const Offset(-20, 0));
+    await tester.pump();
+    await gesture.moveBy(const Offset(-140, 0));
+    await tester.pump();
+    expect(_text(tester, ChartKey.cycleSummaryTitle), 'Sun');
+    expect(find.byKey(ChartKey.cycleNext), findsNothing);
+    expect(find.byKey(ChartKey.cyclePrevious), findsOneWidget);
+    await gesture.up();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('swipe snaps, enlarges new center and synchronizes details', (
     tester,
   ) async {

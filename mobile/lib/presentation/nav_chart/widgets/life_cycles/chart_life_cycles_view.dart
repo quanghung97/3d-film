@@ -142,7 +142,7 @@ class _ChartLifeCyclesViewState extends State<ChartLifeCyclesView> {
         });
     final minorStatus = state.minorStatuses[minorKey];
     final selected = _selectedIn(items, now, _tier);
-    final meaning = selected?.meaningText(Localizations.localeOf(context));
+    final locale = Localizations.localeOf(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -200,19 +200,25 @@ class _ChartLifeCyclesViewState extends State<ChartLifeCyclesView> {
             selectedId: selected.id,
             mode: chart.mode,
             onSelected: _select,
-            detailsBuilder: (period) =>
-                ChartLifeCycleSummary(period: period, now: now),
+            detailsBuilder: (period) {
+              final meaning = period.meaningText(locale);
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ChartLifeCycleSummary(period: period, now: now),
+                  if (meaning != null) ...[
+                    SizedBox(height: context.h(18)),
+                    ChartLifeCycleMeaning(
+                      key: ChartKey.cycleMeaning,
+                      text: meaning,
+                    ),
+                  ],
+                ],
+              );
+            },
             action: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                //* Period meaning Section: Explanation paired with the settled action.
-                if (meaning != null) ...[
-                  ChartLifeCycleMeaning(
-                    key: ChartKey.cycleMeaning,
-                    text: meaning,
-                  ),
-                  const SizedBox(height: 18),
-                ],
                 //* Priest consultation Section: Ask about this selected period.
                 Align(
                   child: ChartLifeCyclePriestCard(

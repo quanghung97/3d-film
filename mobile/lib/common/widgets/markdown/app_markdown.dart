@@ -17,6 +17,7 @@ class AppMarkdown extends StatelessWidget {
     this.style,
     this.styleSheet,
     this.textAlign,
+    this.incremental = true,
     this.maxLines,
     this.overflow,
     this.inlineCodeStyle,
@@ -36,6 +37,7 @@ class AppMarkdown extends StatelessWidget {
   final TextStyle? style;
   final LifelightMarkdownStyleSheet? styleSheet;
   final TextAlign? textAlign;
+  final bool incremental;
   final int? maxLines;
   final TextOverflow? overflow;
   final InlineCodeStyle? inlineCodeStyle;
@@ -144,6 +146,10 @@ class AppMarkdown extends StatelessWidget {
           style: body,
           styleSheet: styleSheet?.merge(defaults) ?? defaults,
           textAlign: textAlign,
+          // Static centered documents need the single-paragraph layout until
+          // the incremental renderer honors alignment across block segments.
+          // ignore: deprecated_member_use
+          incremental: incremental,
           maxLines: maxLines,
           overflow: overflow,
           inlineCodeStyle: inlineCodeStyle,

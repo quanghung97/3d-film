@@ -156,6 +156,45 @@ void main() {
     }
   });
 
+  for (final incremental in [true, false]) {
+    testWidgets(
+      'forwards optional incremental rendering=$incremental without changing default',
+      (tester) async {
+        await _pump(
+          tester,
+          AppMarkdown(
+            'Static **narrative**.',
+            rendererKey: AppMarkdownKey.body,
+            incremental: incremental,
+          ),
+        );
+        expect(
+          tester
+              .widget<LifelightMarkdown>(find.byKey(AppMarkdownKey.body))
+              // Verify the temporary compatibility switch forwarded by AppMarkdown.
+              // ignore: deprecated_member_use
+              .incremental,
+          incremental,
+        );
+        await _pump(
+          tester,
+          const AppMarkdown(
+            'Default **narrative**.',
+            rendererKey: AppMarkdownKey.body,
+          ),
+        );
+        expect(
+          tester
+              .widget<LifelightMarkdown>(find.byKey(AppMarkdownKey.body))
+              // Verify the temporary compatibility switch forwarded by AppMarkdown.
+              // ignore: deprecated_member_use
+              .incremental,
+          isTrue,
+        );
+      },
+    );
+  }
+
   for (final reading in [false, true]) {
     for (final surface in AppMarkdownSurface.values) {
       testWidgets(

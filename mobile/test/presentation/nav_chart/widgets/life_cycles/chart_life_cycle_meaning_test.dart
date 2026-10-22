@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -146,7 +147,7 @@ void main() {
   }
 
   testWidgets(
-    'meaning stays paired with the committed period during a partial swipe',
+    'meaning follows live page motion and endpoint arrows before settling',
     (tester) async {
       _viewport(tester);
       await _pumpMajor(
@@ -157,6 +158,21 @@ void main() {
         ]),
       );
       await tester.pumpAndSettle();
+      await _prepareCapture(tester);
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          ChartKey.cyclesEvidence,
+          screen: 'life-cycles',
+          state: 'after-live-description-before-swipe',
+          locale: 'en',
+          theme: 'western',
+        ),
+      );
+      final meaningStart = tester.getTopLeft(find.byKey(ChartKey.cycleMeaning));
+      final datesStart = tester.getTopLeft(
+        find.byKey(ChartKey.cycleSummaryDates),
+      );
       final gesture = await tester.startGesture(
         tester.getCenter(find.byKey(ChartKey.cyclesTimeline)),
       );
@@ -165,13 +181,321 @@ void main() {
       await gesture.moveBy(const Offset(-60, 0));
       await tester.pump();
       expect(_plain(tester), 'First meaning.');
-      await gesture.moveBy(const Offset(-130, 0));
+      final meaningDelta =
+          tester.getTopLeft(find.byKey(ChartKey.cycleMeaning)).dx -
+          meaningStart.dx;
+      expect(meaningDelta, lessThan(0));
+      expect(
+        meaningDelta,
+        closeTo(
+          tester.getTopLeft(find.byKey(ChartKey.cycleSummaryDates)).dx -
+              datesStart.dx,
+          .01,
+        ),
+      );
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          ChartKey.cyclesEvidence,
+          screen: 'life-cycles',
+          state: 'after-live-description-mid-swipe',
+          locale: 'en',
+          theme: 'western',
+        ),
+      );
+      await gesture.moveBy(const Offset(-70, 0));
+      await tester.pump();
+      expect(_plain(tester), 'Second meaning.');
+      expect(find.byKey(ChartKey.cyclePrevious), findsOneWidget);
+      expect(find.byKey(ChartKey.cycleNext), findsNothing);
+      await gesture.moveBy(const Offset(130, 0));
+      await tester.pump();
+      expect(_plain(tester), 'First meaning.');
+      expect(find.byKey(ChartKey.cyclePrevious), findsNothing);
+      expect(find.byKey(ChartKey.cycleNext), findsOneWidget);
+      await gesture.moveBy(const Offset(-190, 0));
       await gesture.up();
       await tester.pumpAndSettle();
       expect(_plain(tester), 'Second meaning.');
       expect(find.byKey(ChartKey.cycleNext), findsNothing);
     },
   );
+
+  testWidgets('live description geometry adapts on the same mounted resize', (
+    tester,
+  ) async {
+    _viewport(tester);
+    await _pumpMajor(
+      tester,
+      _harness([
+        _period(meaning: {'en': 'First meaning.'}),
+        _period(start: 2030, meaning: {'en': 'Second meaning.'}),
+      ]),
+    );
+    await tester.pumpAndSettle();
+    for (final size in [
+      const Size(320, 640),
+      const Size(844, 390),
+      const Size(1024, 768),
+    ]) {
+      tester.view.physicalSize = size;
+      await tester.pumpAndSettle();
+      expect(_plain(tester), 'First meaning.');
+      final context = tester.element(find.byKey(ChartKey.cycleMeaning));
+      expect(
+        tester.getTopLeft(find.byKey(ChartKey.cycleMeaning)).dy -
+            tester.getBottomLeft(find.byKey(ChartKey.cycleSummary)).dy,
+        closeTo(context.h(18), .01),
+      );
+      final start = tester.getTopLeft(find.byKey(ChartKey.cycleMeaning));
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byKey(ChartKey.cyclesTimeline)),
+      );
+      await gesture.moveBy(const Offset(-20, 0));
+      await tester.pump();
+      await gesture.moveBy(Offset(-size.width / 8, 0));
+      await tester.pump();
+      final page = tester
+          .widget<PageView>(find.byKey(ChartKey.cyclesTimeline))
+          .controller!
+          .page!;
+      expect(
+        tester.getTopLeft(find.byKey(ChartKey.cycleMeaning)).dx - start.dx,
+        closeTo(-context.w(24) * page, .01),
+      );
+      await gesture.moveBy(Offset(size.width / 8, 0));
+      await tester.pump();
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  for (final formatted in [false, true]) {
+    testWidgets(
+      'meaning is centered and inset during both swipe directions formatted=$formatted',
+      (tester) async {
+        _viewport(tester);
+        final text = formatted ? '**Centered** meaning.' : 'Centered meaning.';
+        await _pumpMajor(
+          tester,
+          _harness([
+            for (final start in [2010, 2020, 2030])
+              _period(start: start, meaning: {'en': text}),
+          ]),
+        );
+        await tester.pumpAndSettle();
+        await _prepareCapture(tester);
+        final key = formatted
+            ? ChartKey.cycleMeaningMarkdown
+            : ChartKey.cycleMeaningText;
+        final finder = find.byKey(key);
+        if (formatted) {
+          expect(
+            tester.widget<LifelightMarkdown>(finder).textAlign,
+            TextAlign.center,
+          );
+        } else {
+          expect(tester.widget<Text>(finder).textAlign, TextAlign.center);
+        }
+        final viewport = tester.getRect(find.byKey(ChartKey.cyclesTimeline));
+        void expectRenderedTextCentered() {
+          final paragraphs = <RenderParagraph>[];
+          void visit(RenderObject object) {
+            if (object is RenderParagraph) paragraphs.add(object);
+            object.visitChildren(visit);
+          }
+
+          visit(tester.renderObject(finder));
+          expect(paragraphs, isNotEmpty);
+          for (final paragraph in paragraphs) {
+            final boxes = paragraph.getBoxesForSelection(
+              TextSelection(
+                baseOffset: 0,
+                extentOffset: paragraph.text.toPlainText().length,
+              ),
+            );
+            expect(boxes, isNotEmpty);
+            final inkLeft = boxes
+                .map((box) => box.left)
+                .reduce((a, b) => a < b ? a : b);
+            final inkRight = boxes
+                .map((box) => box.right)
+                .reduce((a, b) => a > b ? a : b);
+            final inkCenter = paragraph
+                .localToGlobal(Offset((inkLeft + inkRight) / 2, 0))
+                .dx;
+            expect(inkCenter, closeTo(tester.getCenter(finder).dx, 1));
+          }
+        }
+
+        expectRenderedTextCentered();
+        void expectInset() {
+          final rect = tester.getRect(finder);
+          expect(rect.left, greaterThanOrEqualTo(viewport.left + 12.w - .01));
+          expect(rect.right, lessThanOrEqualTo(viewport.right - 12.w + .01));
+        }
+
+        expect(tester.getCenter(finder).dx, closeTo(viewport.center.dx, .01));
+        expectInset();
+        for (final direction in [-1.0, 1.0]) {
+          final gesture = await tester.startGesture(
+            tester.getCenter(find.byKey(ChartKey.cyclesTimeline)),
+          );
+          await gesture.moveBy(Offset(20 * direction, 0));
+          await tester.pump();
+          await gesture.moveBy(Offset(65 * direction, 0));
+          await tester.pump();
+          expectInset();
+          await tester.runAsync(
+            () => captureUiEvidence(
+              tester,
+              ChartKey.cyclesEvidence,
+              screen: 'life-cycles',
+              state:
+                  'after-centered-${formatted ? 'markdown' : 'plain'}-${direction < 0 ? 'left' : 'right'}-swipe',
+              locale: 'en',
+              theme: 'western',
+            ),
+          );
+          await gesture.moveBy(Offset(-65 * direction, 0));
+          await tester.pump();
+          await gesture.up();
+          await tester.pumpAndSettle();
+        }
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  for (final source in [
+    List.filled(12, 'A long centered explanation remains readable.').join(' '),
+    '- **Centered** list item\n- Another centered item',
+  ]) {
+    testWidgets(
+      'long or list meaning stays inset through either drag: ${source.substring(0, 10)}',
+      (tester) async {
+        _viewport(tester);
+        await _pumpMajor(
+          tester,
+          _harness([
+            for (final start in [2010, 2020, 2030])
+              _period(start: start, meaning: {'en': source}),
+          ]),
+        );
+        await tester.pumpAndSettle();
+        final key = source.startsWith('-')
+            ? ChartKey.cycleMeaningMarkdown
+            : ChartKey.cycleMeaningText;
+        final finder = find.byKey(key);
+        final viewport = tester.getRect(find.byKey(ChartKey.cyclesTimeline));
+        for (final direction in [-1.0, 1.0]) {
+          final gesture = await tester.startGesture(
+            tester.getCenter(find.byKey(ChartKey.cyclesTimeline)),
+          );
+          await gesture.moveBy(Offset(20 * direction, 0));
+          await tester.pump();
+          await gesture.moveBy(Offset(95 * direction, 0));
+          await tester.pump();
+          final rect = tester.getRect(finder);
+          expect(rect.left, greaterThan(viewport.left));
+          expect(rect.right, lessThan(viewport.right));
+          if (source.startsWith('-')) {
+            final paragraphs = <RenderParagraph>[];
+            void visit(RenderObject object) {
+              if (object is RenderParagraph) paragraphs.add(object);
+              object.visitChildren(visit);
+            }
+
+            visit(tester.renderObject(finder));
+            expect(paragraphs, isNotEmpty);
+            for (final paragraph in paragraphs) {
+              expect(paragraph.textAlign, TextAlign.center);
+            }
+          }
+          await gesture.moveBy(Offset(-95 * direction, 0));
+          await tester.pump();
+          await gesture.up();
+          await tester.pumpAndSettle();
+        }
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  testWidgets('multiblock Vietnamese meaning centers every rendered paragraph', (
+    tester,
+  ) async {
+    _viewport(tester, size: const Size(430, 932));
+    const source =
+        '**Định hướng của chu kỳ**\n\nDành thời gian cho những lựa chọn có ý nghĩa.\n\n- Lắng nghe nhu cầu của bạn.\n- Giữ nhịp sinh hoạt phù hợp.';
+    await _pumpMajor(
+      tester,
+      _harness([
+        _period(meaning: {'vi': source}),
+      ], locale: const Locale('vi')),
+    );
+    await tester.pumpAndSettle();
+    await _prepareCapture(tester);
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        ChartKey.cyclesEvidence,
+        screen: 'life-cycles',
+        state: 'after-centered-multiblock-vietnamese',
+        locale: 'vi',
+        theme: 'western',
+      ),
+    );
+    final finder = find.byKey(ChartKey.cycleMeaningMarkdown);
+    final paragraphs = <RenderParagraph>[];
+    void visit(RenderObject object) {
+      if (object is RenderParagraph) paragraphs.add(object);
+      object.visitChildren(visit);
+    }
+
+    visit(tester.renderObject(finder));
+    final center = tester.getCenter(finder).dx;
+    expect(paragraphs.length, greaterThan(1));
+    for (final paragraph in paragraphs) {
+      final plain = paragraph.text.toPlainText();
+      for (final line in [
+        'Định hướng của chu kỳ',
+        'Dành thời gian cho những lựa chọn có ý nghĩa.',
+        'Lắng nghe nhu cầu của bạn.',
+        'Giữ nhịp sinh hoạt phù hợp.',
+      ]) {
+        final start = plain.indexOf(line);
+        if (start < 0) continue;
+        final boxes = paragraph.getBoxesForSelection(
+          TextSelection(baseOffset: start, extentOffset: start + line.length),
+        );
+        expect(boxes, isNotEmpty);
+        final left = boxes
+            .map((box) => box.left)
+            .reduce((a, b) => a < b ? a : b);
+        final right = boxes
+            .map((box) => box.right)
+            .reduce((a, b) => a > b ? a : b);
+        expect(paragraph.textAlign, TextAlign.center, reason: line);
+        if (line == 'Định hướng của chu kỳ') {
+          expect(
+            paragraph.localToGlobal(Offset((left + right) / 2, 0)).dx,
+            closeTo(center, 1),
+            reason: line,
+          );
+        }
+        // List text is centered within its content box, beside the marker.
+        if (line.startsWith('Lắng') || line.startsWith('Giữ')) {
+          expect(
+            (left + right) / 2,
+            closeTo(paragraph.size.width / 2, paragraph.text.style!.fontSize!),
+            reason: line,
+          );
+        }
+      }
+    }
+  });
 
   testWidgets('UI locale wins when both translations are returned', (
     tester,
@@ -439,6 +763,8 @@ Widget _harness(
   bool vedicTheme = false,
 }) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
+  minTextAdapt: true,
+  autoRebuild: false,
   builder: (_, _) => MaterialApp(
     theme: vedicTheme ? AppTheme.vedic : AppTheme.western,
     locale: locale,

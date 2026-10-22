@@ -84,6 +84,9 @@ class _PlanetPagerState extends State<_PlanetPager> {
     widget.periods.indexWhere((period) => period.id == widget.selectedId),
   );
   double get _pitch => widget.width / 2 + 16;
+  double get _page => _controller.hasClients
+      ? _controller.page ?? _selectedIndex.toDouble()
+      : _selectedIndex.toDouble();
   bool get _reduceMotion => MediaQuery.disableAnimationsOf(context);
 
   @override
@@ -167,15 +170,13 @@ class _PlanetPagerState extends State<_PlanetPager> {
       AnimatedBuilder(
         animation: _controller,
         builder: (_, _) {
-          final page = _controller.hasClients
-              ? _controller.page ?? _selectedIndex.toDouble()
-              : _selectedIndex.toDouble();
+          final page = _page;
           final index = page.round().clamp(0, widget.periods.length - 1);
           final offset = (page - index).clamp(-.5, .5);
           return Opacity(
             opacity: _reduceMotion ? 1 : 1 - 2 * offset.abs(),
             child: Transform.translate(
-              offset: Offset(_reduceMotion ? 0 : -24 * offset, 0),
+              offset: Offset(_reduceMotion ? 0 : -context.w(24) * offset, 0),
               child: builder(widget.periods[index]),
             ),
           );
@@ -184,7 +185,6 @@ class _PlanetPagerState extends State<_PlanetPager> {
 
   @override
   Widget build(BuildContext context) {
-    final target = _target ?? _selectedIndex;
     final colors = context.appColors.text.base;
     final body = context.textTheme.body;
     final material = MaterialLocalizations.of(context);
@@ -267,80 +267,87 @@ class _PlanetPagerState extends State<_PlanetPager> {
           ),
         ),
         const SizedBox(height: 18),
-        //* Period Navigation Section: Name and year range follow the settled page.
-        SizedBox(
-          width: math.min(284, widget.width),
-          child: Row(
-            children: [
-              if (target > 0)
-                IconButton(
-                  key: ChartKey.cyclePrevious,
-                  tooltip: material.previousPageTooltip,
-                  onPressed: () => _goTo(target - 1),
-                  icon: Assets.images.lifeCycles.chevronLeft.svg(
-                    width: 24,
-                    height: 24,
-                    colorFilter: ColorFilter.mode(
-                      colors.white,
-                      BlendMode.srcIn,
+        //* Period Navigation Section: Controls follow the same live page as the copy.
+        AnimatedBuilder(
+          animation: _controller,
+          builder: (_, _) {
+            final target =
+                _target ?? _page.round().clamp(0, widget.periods.length - 1);
+            return SizedBox(
+              width: math.min(context.w(284), widget.width),
+              child: Row(
+                children: [
+                  if (target > 0)
+                    IconButton(
+                      key: ChartKey.cyclePrevious,
+                      tooltip: material.previousPageTooltip,
+                      onPressed: () => _goTo(target - 1),
+                      icon: Assets.images.lifeCycles.chevronLeft.svg(
+                        width: 24,
+                        height: 24,
+                        colorFilter: ColorFilter.mode(
+                          colors.white,
+                          BlendMode.srcIn,
+                        ),
+                      ),
+                    )
+                  else
+                    const SizedBox(width: kMinInteractiveDimension),
+                  Expanded(
+                    child: _informationMotion(
+                      (period) => Column(
+                        children: [
+                          Text(
+                            period.planet.displayName(
+                              AppLocalizations.of(context)!,
+                              mode: widget.mode,
+                            ),
+                            key: ChartKey.cycleSummaryTitle,
+                            textAlign: TextAlign.center,
+                            style: body.text4Intrinsic.copyWith(
+                              color: colors.whiteSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            period.yearsLabel(),
+                            key: ChartKey.cycleSummaryYears,
+                            textAlign: TextAlign.center,
+                            style: body.text2Intrinsic.copyWith(
+                              color: colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                )
-              else
-                const SizedBox(width: kMinInteractiveDimension),
-              Expanded(
-                child: _informationMotion(
-                  (period) => Column(
-                    children: [
-                      Text(
-                        period.planet.displayName(
-                          AppLocalizations.of(context)!,
-                          mode: widget.mode,
-                        ),
-                        key: ChartKey.cycleSummaryTitle,
-                        textAlign: TextAlign.center,
-                        style: body.text4Intrinsic.copyWith(
-                          color: colors.whiteSecondary,
+                  if (target < widget.periods.length - 1)
+                    IconButton(
+                      key: ChartKey.cycleNext,
+                      tooltip: material.nextPageTooltip,
+                      onPressed: () => _goTo(target + 1),
+                      icon: Assets.images.lifeCycles.chevronRight.svg(
+                        width: 24,
+                        height: 24,
+                        colorFilter: ColorFilter.mode(
+                          colors.white,
+                          BlendMode.srcIn,
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        period.yearsLabel(),
-                        key: ChartKey.cycleSummaryYears,
-                        textAlign: TextAlign.center,
-                        style: body.text2Intrinsic.copyWith(
-                          color: colors.white,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                    )
+                  else
+                    const SizedBox(width: kMinInteractiveDimension),
+                ],
               ),
-              if (target < widget.periods.length - 1)
-                IconButton(
-                  key: ChartKey.cycleNext,
-                  tooltip: material.nextPageTooltip,
-                  onPressed: () => _goTo(target + 1),
-                  icon: Assets.images.lifeCycles.chevronRight.svg(
-                    width: 24,
-                    height: 24,
-                    colorFilter: ColorFilter.mode(
-                      colors.white,
-                      BlendMode.srcIn,
-                    ),
-                  ),
-                )
-              else
-                const SizedBox(width: kMinInteractiveDimension),
-            ],
-          ),
+            );
+          },
         ),
         if (widget.detailsBuilder != null) ...[
-          const SizedBox(height: 18),
+          SizedBox(height: context.h(18)),
           _informationMotion(widget.detailsBuilder!),
         ],
         if (widget.action != null) ...[
-          const SizedBox(height: 18),
+          SizedBox(height: context.h(18)),
           widget.action!,
         ],
       ],
