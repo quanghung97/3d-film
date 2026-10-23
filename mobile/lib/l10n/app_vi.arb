@@ -1764,6 +1764,14 @@
   "@deleteJournalLabel": {
     "description": "Nhãn cho hành động xoá nhật ký"
   },
+  "conversationAskTitle": "Hỏi The Priest",
+  "conversationAskDescription": "Hãy chia sẻ điều bạn đang băn khoăn. The Priest sẽ xem lá số của bạn để đưa ra góc nhìn và lời hướng dẫn.",
+  "conversationAskPlaceholder": "Nhập câu hỏi của bạn...",
+  "conversationAskSuggestions": "Bạn chưa biết nên hỏi gì?",
+  "conversationAskSendSemantics": "Gửi câu hỏi",
+  "conversationAskHistoryUnreadSemantics": "Lịch sử, có phản hồi chưa đọc",
+  "conversationHistoryTitle": "Lịch sử",
+  "conversationQuestionsTitle": "Câu hỏi",
   "askLetterListTitle": "Những lá thư của bạn",
   "@askLetterListTitle": {
     "description": "Tiêu đề hộp thư Ask"

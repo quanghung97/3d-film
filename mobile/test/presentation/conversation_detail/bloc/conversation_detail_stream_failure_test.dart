@@ -252,6 +252,9 @@ Future<void> _settle() async {
 }
 
 final class _Repository implements IConversationRepository {
+  @override
+  Future<bool> hasUnreadReplies() async => false;
+
   // Closed by the test tear-down after the EOF assertion.
   // ignore: close_sinks
   final controller = StreamController<ConversationStreamEvent>();
@@ -307,6 +310,9 @@ final class _Repository implements IConversationRepository {
 
 /// Yields a fresh stream per subscribe so reconnects can actually reopen.
 final class _ReopeningRepository implements IConversationRepository {
+  @override
+  Future<bool> hasUnreadReplies() async => false;
+
   int streamOpenCount = 0;
 
   /// Number of detail GETs served.

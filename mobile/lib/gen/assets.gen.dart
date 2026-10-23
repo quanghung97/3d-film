@@ -273,6 +273,10 @@ class $AssetsImagesGen {
   /// Directory path: assets/images/chart
   $AssetsImagesChartGen get chart => const $AssetsImagesChartGen();
 
+  /// File path: assets/images/conversation_background.webp
+  AssetGenImage get conversationBackground =>
+      const AssetGenImage('assets/images/conversation_background.webp');
+
   /// File path: assets/images/conversation_compose_empty.webp
   AssetGenImage get conversationComposeEmpty =>
       const AssetGenImage('assets/images/conversation_compose_empty.webp');
@@ -281,6 +285,10 @@ class $AssetsImagesGen {
   AssetGenImage get conversationComposePaperPlane => const AssetGenImage(
     'assets/images/conversation_compose_paper_plane.webp',
   );
+
+  /// File path: assets/images/conversation_history_clock.webp
+  AssetGenImage get conversationHistoryClock =>
+      const AssetGenImage('assets/images/conversation_history_clock.webp');
 
   /// File path: assets/images/conversation_list_empty.webp
   AssetGenImage get conversationListEmpty =>
@@ -517,8 +525,10 @@ class $AssetsImagesGen {
     askLetterSealedEnvelope,
     bookPin,
     cardBgActive,
+    conversationBackground,
     conversationComposeEmpty,
     conversationComposePaperPlane,
+    conversationHistoryClock,
     conversationListEmpty,
     dialogBgDark,
     dialogBgDarkSynastry,

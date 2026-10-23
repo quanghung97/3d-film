@@ -69,28 +69,15 @@ void main() {
     },
   );
 
-  testWidgets('draws the question underline below the whole text block', (
+  testWidgets('underlines suggested questions with text decoration', (
     tester,
   ) async {
     await _pumpSuggestions(tester, locale: 'vi', size: const Size(320, 568));
     const id = 'general.unexpectedTurns';
     final textFinder = find.byKey(ConversationComposeKey.suggestionText(id));
     final text = tester.widget<Text>(textFinder);
-    expect(text.style!.decoration, TextDecoration.none);
-    final underlineFinder = find.byKey(
-      ConversationComposeKey.suggestionUnderline(id),
-    );
-    final underline = tester.widget<Container>(underlineFinder);
-    final border = (underline.decoration! as BoxDecoration).border! as Border;
-    expect(border.bottom.style, BorderStyle.solid);
-    final textRect = tester.getRect(textFinder);
-    final underlineRect = tester.getRect(underlineFinder);
-    expect(underlineRect.left, closeTo(textRect.left, 0.01));
-    expect(underlineRect.right, closeTo(textRect.right, 0.01));
-    expect(
-      underlineRect.bottom - border.bottom.width,
-      greaterThan(textRect.bottom),
-    );
+    expect(text.style!.decoration, TextDecoration.underline);
+    expect(text.style!.decorationColor, text.style!.color);
   });
 
   testWidgets('keeps separators centered when the mounted layout resizes', (

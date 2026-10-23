@@ -1,5 +1,5 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { EntityManager, LockMode } from '@mikro-orm/postgresql';
+import { EntityManager, LockMode, sql } from '@mikro-orm/postgresql';
 import { randomUUID } from 'node:crypto';
 
 import { EncryptedType } from '@common/database/encrypted.type';
@@ -29,6 +29,7 @@ import {
 import {
   ConversationDetailDto,
   ConversationSummaryDto,
+  ConversationUnreadStatusDto,
   MessageDto,
   MessageReportDto,
   ConversationDetailQueryDto,
@@ -401,6 +402,44 @@ export class ConversationService {
     );
   }
 
+  async getUnreadStatus(userId: string): Promise<ConversationUnreadStatusDto> {
+    const since = new Date(Date.now() - CONVERSATIONS_LIST_WINDOW_MS);
+    // Match latestMessages: latest USER ordinal, including soft-deleted message
+    // rows (that existing raw list query does not apply message filters).
+    const latestUser = this.em
+      .createQueryBuilder(Message, 'u')
+      .select('u.id')
+      .where({ conversationId: sql.ref('c.id'), role: MessageRole.USER })
+      .orderBy({ ordinal: 'DESC' })
+      .limit(1);
+    const unreadReply = this.em
+      .createQueryBuilder(Message, 'a')
+      .select('a.conversationId')
+      .where({
+        conversationId: sql.ref('c.id'),
+        replyToMessageId: { $in: latestUser },
+        role: MessageRole.ASSISTANT,
+        status: MessageStatus.COMPLETED,
+        $or: [
+          { [sql.ref('c.last_read_at')]: null },
+          { completedAt: { $gt: sql.ref('c.last_read_at') } },
+        ],
+      });
+    const query = this.em
+      .createQueryBuilder(Conversation, 'c')
+      .select('c.id')
+      .where({
+        userId,
+        lastMessageAt: { $gte: since },
+        id: { $in: unreadReply },
+      })
+      .limit(1);
+    // QueryBuilder does not automatically apply the list's inherited filter.
+    await query.applyFilters();
+    const row = await query.execute<{ id: string } | undefined>('get');
+    return { hasUnreadReply: !!row };
+  }
+
   async getConversation(
     userId: string,
     conversationId: string,
@@ -724,7 +763,11 @@ export class ConversationService {
 
     const placeholders = conversationIds.map(() => '?').join(', ');
 
-    const rows = await this.em.getConnection().execute<LatestMessageRow[]>(
+    const rows = await this.em.getConnection().execute<
+      (Omit<LatestMessageRow, 'assistantCompletedAt'> & {
+        assistantCompletedAt: Date | string | null;
+      })[]
+    >(
       `
       select distinct on (u.conversation_id)
         u.conversation_id as "conversationId",
@@ -750,6 +793,11 @@ export class ConversationService {
         row.conversationId,
         {
           ...row,
+          // Raw PostgreSQL timestamps are strings; compare Dates to lastReadAt.
+          assistantCompletedAt:
+            row.assistantCompletedAt == null
+              ? null
+              : new Date(row.assistantCompletedAt),
           userContent: this.decryptRawText(row.userContent),
           assistantContent:
             row.assistantContent == null

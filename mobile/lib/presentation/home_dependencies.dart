@@ -1,4 +1,5 @@
 import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_ask/cubit/conversation_ask_cubit.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
@@ -25,6 +26,7 @@ import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart
 class HomeDependencies {
   const HomeDependencies({
     required this.createNotificationStatus,
+    required this.createConversationAsk,
     required this.createHomeTransit,
     required this.createUpcomingTransits,
     required this.createCalendarMuhurta,
@@ -42,6 +44,9 @@ class HomeDependencies {
 
   /// Revalidate language-keyed API content after an explicit locale switch.
   final bool forceLocalizedRefresh;
+
+  /// Ask tab: unread status and location consent, retained across tab visits.
+  final ConversationAskCubit Function() createConversationAsk;
 
   /// Shell-owned: Profile's notification setting state, loaded on entry.
   final NotificationStatusCubit Function() createNotificationStatus;

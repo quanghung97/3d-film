@@ -2406,6 +2406,14 @@
     "description": "Message shown when the journal title is empty"
   },
   "deleteJournalLabel": "Delete Journal",
+  "conversationAskTitle": "Ask the Priest",
+  "conversationAskDescription": "Share what you’re wondering about. The Priest will look to your chart for insight and guidance.",
+  "conversationAskPlaceholder": "Ask your question...",
+  "conversationAskSuggestions": "Don’t know what to ask?",
+  "conversationAskSendSemantics": "Send question",
+  "conversationAskHistoryUnreadSemantics": "History, unread reply",
+  "conversationHistoryTitle": "History",
+  "conversationQuestionsTitle": "Question",
   "askLetterListTitle": "Your Letters",
   "@askLetterListTitle": {
     "description": "Ask letter inbox title"

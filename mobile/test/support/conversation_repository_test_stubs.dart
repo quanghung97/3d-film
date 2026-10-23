@@ -5,6 +5,9 @@ import 'package:lifelight/domain/conversation/entities/send_message_result.dart'
 
 /// Unused realtime operations for tests that exercise list/compose only.
 mixin ConversationRepositoryTestStubs {
+  /// Defaults unrelated consumers to an empty/read conversation history.
+  Future<bool> hasUnreadReplies() async => false;
+
   /// Fails loudly if a test unexpectedly requests detail.
   Future<ConversationDetail> getConversation(
     String conversationId, {

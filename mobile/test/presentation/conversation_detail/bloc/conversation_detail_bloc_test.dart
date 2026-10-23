@@ -1412,6 +1412,9 @@ final class _FakeConversationRepository
 
 mixin _ConversationRepositoryTestStubs implements IConversationRepository {
   @override
+  Future<bool> hasUnreadReplies() async => false;
+
+  @override
   Future<ConversationPage> getConversations({
     String? after,
     int limit = IConversationRepository.defaultPageSize,

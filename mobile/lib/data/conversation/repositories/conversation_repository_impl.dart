@@ -44,6 +44,11 @@ class ConversationRepositoryImpl implements IConversationRepository {
   });
 
   @override
+  Future<bool> hasUnreadReplies() => guardFailure(() async {
+    return (await _api.getUnreadStatus()).requireData().hasUnreadReply;
+  });
+
+  @override
   Future<SendMessageResult> createConversation(
     CreateConversationInput input,
   ) async => guardFailure(() async {

@@ -4,6 +4,11 @@ import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 
 void main() {
+  test('Ask composer preserves its unbound Figma fills', () {
+    expect(AppColors.conversationComposerFieldFill, const Color(0xFF1D1F20));
+    expect(AppColors.conversationComposerPlaceholder, const Color(0xFF8E8E93));
+  });
+
   test('carousel overlay border preserves Figma binding 798:6666', () {
     for (final theme in [AppTheme.western, AppTheme.vedic]) {
       final colors = theme.extension<AppColors>()!;

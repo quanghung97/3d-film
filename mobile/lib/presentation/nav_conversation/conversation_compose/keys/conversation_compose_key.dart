@@ -2,6 +2,40 @@ import 'package:flutter/foundation.dart';
 
 /// Stable widget keys for the Conversation compose presentation components.
 abstract final class ConversationComposeKey {
+  static const askScreen = ValueKey<String>('conversationCompose.askScreen');
+  static const askTitle = ValueKey<String>('conversationCompose.askTitle');
+  static const askDescription = ValueKey<String>(
+    'conversationCompose.askDescription',
+  );
+  static const askHistory = ValueKey<String>('conversationCompose.askHistory');
+  static const askHistoryBadge = ValueKey<String>(
+    'conversationCompose.askHistoryBadge',
+  );
+  static const askQuestionField = ValueKey<String>(
+    'conversationCompose.askQuestionField',
+  );
+  static const askSend = ValueKey<String>('conversationCompose.askSend');
+  static const askSuggestions = ValueKey<String>(
+    'conversationCompose.askSuggestions',
+  );
+  static const askContent = ValueKey<String>('conversationCompose.askContent');
+  static const askEvidence = ValueKey<String>(
+    'conversationCompose.askEvidence',
+  );
+  static const questionsScreen = ValueKey<String>(
+    'conversationCompose.questionsScreen',
+  );
+  static const questionsBack = ValueKey<String>(
+    'conversationCompose.questionsBack',
+  );
+  static const questionsEvidence = ValueKey<String>(
+    'conversationCompose.questionsEvidence',
+  );
+
+  static const questionsBackground = ValueKey<String>(
+    'conversationCompose.questionsBackground',
+  );
+
   /// The Figma-sized bottom input bar.
   static const inputBar = ValueKey<String>('conversationCompose.inputBar');
 
@@ -36,8 +70,6 @@ abstract final class ConversationComposeKey {
       ValueKey<String>('conversationCompose.suggestion.$id');
   static ValueKey<String> suggestionText(String id) =>
       ValueKey<String>('conversationCompose.suggestionText.$id');
-  static ValueKey<String> suggestionUnderline(String id) =>
-      ValueKey<String>('conversationCompose.suggestionUnderline.$id');
 
   /// The topic actions and localized labels above the suggested questions.
   static ValueKey<String> topic(String id) =>

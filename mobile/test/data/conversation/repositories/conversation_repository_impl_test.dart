@@ -8,6 +8,7 @@ import 'package:lifelight/data/conversation/models/requests/mark_conversation_re
 import 'package:lifelight/data/conversation/models/requests/report_message_request.dart';
 import 'package:lifelight/data/conversation/models/responses/conversation_detail_response.dart';
 import 'package:lifelight/data/conversation/models/responses/conversation_summary_response.dart';
+import 'package:lifelight/data/conversation/models/responses/conversation_unread_status_response.dart';
 import 'package:lifelight/data/conversation/models/responses/send_message_result_response.dart';
 import 'package:lifelight/data/conversation/repositories/conversation_repository_impl.dart';
 import 'package:lifelight/data/core/api_response.dart';
@@ -18,6 +19,97 @@ import 'package:lifelight/domain/conversation/entities/create_conversation_input
 import 'package:lifelight/domain/conversation/entities/send_message_input.dart';
 
 void main() {
+  for (final hasUnreadReply in [true, false]) {
+    test(
+      'returns aggregate unread status $hasUnreadReply without listing',
+      () async {
+        final api = _ConversationApi()
+          ..unreadStatusResponse = ApiResponse(
+            success: true,
+            message: 'OK',
+            data: ConversationUnreadStatusResponse(
+              hasUnreadReply: hasUnreadReply,
+            ),
+          );
+        final repository = ConversationRepositoryImpl(
+          api,
+          ConversationStreamDataSource(Dio()),
+        );
+
+        expect(await repository.hasUnreadReplies(), hasUnreadReply);
+        expect(api.unreadStatusRequests, 1);
+        expect(api.requestedLimit, isNull);
+      },
+    );
+  }
+
+  test(
+    'translates an unread error envelope into the existing typed failure',
+    () async {
+      final api = _ConversationApi()
+        ..unreadStatusResponse = const ApiResponse(
+          success: false,
+          message: 'Session invalid',
+          error: ApiError(code: 'AUTH-001'),
+        );
+      final repository = ConversationRepositoryImpl(
+        api,
+        ConversationStreamDataSource(Dio()),
+      );
+
+      await expectLater(
+        repository.hasUnreadReplies(),
+        throwsA(
+          isA<AppFailure>().having(
+            (failure) => failure.reason,
+            'reason',
+            AppFailureReason.invalidSession,
+          ),
+        ),
+      );
+    },
+  );
+
+  test('rejects a successful unread envelope without data', () async {
+    final api = _ConversationApi()
+      ..unreadStatusResponse = const ApiResponse(success: true, message: 'OK');
+    final repository = ConversationRepositoryImpl(
+      api,
+      ConversationStreamDataSource(Dio()),
+    );
+
+    await expectLater(
+      repository.hasUnreadReplies(),
+      throwsA(isA<AppFailure>()),
+    );
+  });
+
+  test(
+    'translates unread transport failures instead of returning false',
+    () async {
+      final api = _ConversationApi()
+        ..unreadStatusError = DioException(
+          requestOptions: RequestOptions(path: '/conversations/unread-status'),
+          type: DioExceptionType.connectionError,
+        );
+      final repository = ConversationRepositoryImpl(
+        api,
+        ConversationStreamDataSource(Dio()),
+      );
+
+      await expectLater(
+        repository.hasUnreadReplies(),
+        throwsA(
+          isA<AppFailure>().having(
+            (failure) => failure.reason,
+            'reason',
+            AppFailureReason.network,
+          ),
+        ),
+      );
+    },
+  );
+
   test(
     'maps a cursor-paginated conversation envelope to domain values',
     () async {
@@ -168,35 +260,50 @@ void main() {
     },
   );
 
-  test('translates an unsuccessful conversation envelope to a typed failure', () {
-    final repository = ConversationRepositoryImpl(
-      _ConversationApi()
-        ..listResponse = const ApiResponse(
-          success: false,
-          message: 'Conversation quota exhausted',
-          error: ApiError(code: 'QUOTA-001'),
-        ),
-      ConversationStreamDataSource(Dio()),
-    );
+  test(
+    'translates an unsuccessful conversation envelope to a typed failure',
+    () {
+      final repository = ConversationRepositoryImpl(
+        _ConversationApi()
+          ..listResponse = const ApiResponse(
+            success: false,
+            message: 'Conversation quota exhausted',
+            error: ApiError(code: 'QUOTA-001'),
+          ),
+        ConversationStreamDataSource(Dio()),
+      );
 
-    expect(
-      repository.getConversations,
-      throwsA(
-        // The quota condition survives as a typed reason; the backend's own
-        // sentence does not cross the boundary.
-        isA<AppFailure>()
-            .having(
-              (failure) => failure.reason,
-              'reason',
-              AppFailureReason.quotaExceeded,
-            )
-            .having((failure) => failure.isQuotaExceeded, 'isQuota', isTrue),
-      ),
-    );
-  });
+      expect(
+        repository.getConversations,
+        throwsA(
+          // The quota condition survives as a typed reason; the backend's own
+          // sentence does not cross the boundary.
+          isA<AppFailure>()
+              .having(
+                (failure) => failure.reason,
+                'reason',
+                AppFailureReason.quotaExceeded,
+              )
+              .having((failure) => failure.isQuotaExceeded, 'isQuota', isTrue),
+        ),
+      );
+    },
+  );
 }
 
 final class _ConversationApi implements ConversationApi {
+  int unreadStatusRequests = 0;
+  ApiResponse<ConversationUnreadStatusResponse>? unreadStatusResponse;
+  Object? unreadStatusError;
+
+  @override
+  Future<ApiResponse<ConversationUnreadStatusResponse>>
+  getUnreadStatus() async {
+    unreadStatusRequests++;
+    if (unreadStatusError case final error?) throw error;
+    return unreadStatusResponse ?? (throw UnimplementedError());
+  }
+
   String? requestedAfter;
   int? requestedLimit;
   CreateConversationRequest? createdRequest;

@@ -16,3 +16,4 @@ export * from './stream-event.dto';
 export * from './send-message-result.dto';
 export * from './message-report.dto';
 export * from './mark-conversation-read.dto';
+export * from './conversation-unread-status.dto';

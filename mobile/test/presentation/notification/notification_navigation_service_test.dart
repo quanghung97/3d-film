@@ -172,7 +172,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byKey(_askKey), findsOneWidget);
-    expect(router.state.uri.path, Routes.conversationList);
+    expect(router.state.uri.path, Routes.conversationHistory);
     expect(repository.requestedIds, ['n1']);
     expect(repository.readIds, isEmpty);
   });
@@ -198,7 +198,7 @@ void main() {
         ..notification = _notice('ask-answered', {'type': 'letters'});
       await tester.tap(find.byKey(NotificationKey.actionRetry));
       await tester.pumpAndSettle();
-      expect(router.state.uri.path, Routes.conversationList);
+      expect(router.state.uri.path, Routes.conversationHistory);
       expect(repository.requestedIds, ['n1', 'n1']);
     },
   );
@@ -418,7 +418,7 @@ Future<GoRouter> _pump(
         builder: (_, _) => const Scaffold(key: _homeKey),
       ),
       GoRoute(
-        path: Routes.conversationList,
+        path: Routes.conversationHistory,
         builder: (_, _) => const Scaffold(key: _askKey),
       ),
       GoRoute(

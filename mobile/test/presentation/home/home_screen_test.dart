@@ -63,7 +63,7 @@ import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
 import 'package:lifelight/presentation/home_page_view.dart';
 import 'package:lifelight/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_view_cubit.dart';
@@ -735,7 +735,7 @@ void main() {
         findsOneWidget,
       );
       if (destination == AppBottomNavDestination.ask) {
-        expect(find.byKey(ConversationListKey.screen), findsOneWidget);
+        expect(find.byKey(ConversationComposeKey.askScreen), findsOneWidget);
       }
       expect(tester.takeException(), isNull);
     });

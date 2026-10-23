@@ -203,8 +203,8 @@ class NotificationNavigationService {
     if (!context.mounted || sessionVersion != _sessionVersion) return;
     final router = GoRouter.of(context);
     if (location == Routes.conversationList) {
-      // go retains the session's shell/list BLoC, including when already on Ask.
-      router.go(location, extra: ConversationListArrival());
+      // Without a retained Home, open the same history that the Ask clock uses.
+      router.go(Routes.conversationHistory, extra: ConversationListArrival());
       return;
     }
     if (router.state.uri.toString() == location) {

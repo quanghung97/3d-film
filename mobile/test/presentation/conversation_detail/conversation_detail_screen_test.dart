@@ -1657,6 +1657,9 @@ ConversationMessage _message(
 );
 
 final class _Repository implements IConversationRepository {
+  @override
+  Future<bool> hasUnreadReplies() async => false;
+
   _Repository(this.detail);
 
   ConversationDetail detail;

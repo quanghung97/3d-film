@@ -204,7 +204,7 @@ Future<NotificationActionJourneyHarness> pumpNotificationActionJourney(
             builder: (_, _) => const Scaffold(key: HomeKey.screen),
           ),
           GoRoute(
-            path: Routes.conversationList,
+            path: Routes.conversationHistory,
             builder: (_, state) => RefreshConversationListOnArrival(
               arrival: state.extra is ConversationListArrival
                   ? state.extra! as ConversationListArrival

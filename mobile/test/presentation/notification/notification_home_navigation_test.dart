@@ -15,6 +15,10 @@ import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/core/i18n/app_language_manager.dart';
+import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
+import 'package:lifelight/domain/location/i_location_manager.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
@@ -50,6 +54,7 @@ import 'package:lifelight/presentation/notification/keys/notification_key.dart';
 import 'package:lifelight/presentation/notification/notification_navigation_service.dart';
 
 import '../../support/home_dependencies_fixture.dart';
+import '../../support/conversation_location_test_doubles.dart';
 import '../../support/notification_action_journey_harness.dart';
 import '../../support/notification_repository_test_stubs.dart';
 import '../../support/test_auth_bloc.dart';
@@ -144,6 +149,11 @@ void notificationHomeNavigationJourneyTests() {
       await _frames(tester);
       _expectRetainedHome(tester, harness, AppBottomNavDestination.ask);
       expect(harness.conversations.listCalls, refreshed + 1);
+      expect(harness.router.state.uri.path, Routes.conversationHistory);
+      await tester.tap(find.byKey(ConversationListKey.backButton));
+      await _frames(tester);
+      expect(find.byKey(ConversationComposeKey.askScreen), findsOneWidget);
+      expect(harness.router.canPop(), isFalse);
     });
   }
 
@@ -166,6 +176,11 @@ void notificationHomeNavigationJourneyTests() {
     );
     await _frames(tester);
     _expectRetainedHome(tester, harness, AppBottomNavDestination.ask);
+    expect(harness.router.state.uri.path, Routes.conversationHistory);
+    expect(harness.router.canPop(), isTrue);
+    await tester.tap(find.byKey(ConversationListKey.backButton));
+    await _frames(tester);
+    expect(find.byKey(ConversationComposeKey.askScreen), findsOneWidget);
     expect(harness.router.canPop(), isFalse);
   });
 
@@ -220,12 +235,13 @@ void notificationHomeNavigationJourneyTests() {
     expect(find.byKey(HomeKey.screen, skipOffstage: false), findsNothing);
     await tester.tap(find.byKey(NotificationKey.turnItem('letters-notice')));
     await _frames(tester);
-    expect(find.byKey(HomeKey.screen), findsOneWidget);
+    expect(find.byKey(ConversationListKey.screen), findsOneWidget);
+    expect(harness.router.state.uri.path, Routes.conversationHistory);
+    expect(find.byKey(HomeKey.screen, skipOffstage: false), findsNothing);
+    await tester.tap(find.byKey(ConversationListKey.backButton));
+    await _frames(tester);
+    expect(find.byKey(ConversationComposeKey.askScreen), findsOneWidget);
     expect(harness.router.state.uri.path, Routes.conversationList);
-    expect(
-      tester.widget<PageView>(find.byKey(HomeKey.content)).controller!.page,
-      AppBottomNavDestination.ask.index.toDouble(),
-    );
   });
 }
 
@@ -644,7 +660,7 @@ void _expectRetainedHome(
   _Harness harness,
   AppBottomNavDestination destination,
 ) {
-  final content = find.byKey(HomeKey.content);
+  final content = find.byKey(HomeKey.content, skipOffstage: false);
   expect(content, findsOneWidget);
   expect(find.byKey(HomeKey.screen, skipOffstage: false), findsOneWidget);
   expect(tester.widget<PageView>(content).controller, same(harness.controller));
@@ -692,6 +708,9 @@ Future<_Harness> _pump(
   }
   final navigation = NotificationNavigationService(notifications);
   final conversations = JourneyConversations();
+  sl.registerSingleton<AppLanguageManager>(testLanguageManager('en'));
+  sl.registerSingleton<IConversationRepository>(conversations);
+  sl.registerSingleton<ILocationManager>(FakeLocationManager(testCoordinate()));
   final journal = _Journal();
   final auth = TestAuthBloc(
     user: const UserEntity(

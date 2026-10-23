@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/presentation/notification/notification_navigation_service.dart';
 import 'package:lifelight/common/scaffold/home_scaffold.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
@@ -17,7 +18,7 @@ import 'package:lifelight/domain/auth/entities/access_mode.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/conversation_list_screen.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_ask/conversation_ask_screen.dart';
 import 'package:lifelight/presentation/nav_calendar/calendar_screen.dart';
 import 'package:lifelight/presentation/nav_calendar/widgets/calendar_background.dart';
 import 'package:lifelight/presentation/nav_calendar/keys/calendar_key.dart';
@@ -127,13 +128,11 @@ class _HomeScreenViewState extends State<_HomeScreenView>
     with WidgetsBindingObserver {
   late final PageController _pageController;
 
-  bool isFirstBuild = true;
   bool _backgrounded = false;
   bool _pinOpen = false;
   bool _journalEntryPending = false;
   Timer? _journalKeepalive;
   VoidCallback? _unbindNotificationNavigation;
-  bool _skipNotificationAskRefresh = false;
 
   IJournalRepository get _journal => widget.dependencies.journalRepository;
   JournalTabCubit get _journalTab => context.read<JournalTabCubit>();
@@ -232,13 +231,11 @@ class _HomeScreenViewState extends State<_HomeScreenView>
       }
       if (!mounted || !isSessionCurrent() || !isActive()) return true;
       if (location == Routes.conversationList) {
-        _skipNotificationAskRefresh =
-            context.read<HomePageControllerCubit>().state.page !=
-            AppBottomNavDestination.ask.index;
+        _onNavigationTap(AppBottomNavDestination.ask.index);
         context.read<ConversationListBloc>().add(
           const ConversationListEvent.refreshed(),
         );
-        _onNavigationTap(AppBottomNavDestination.ask.index);
+        unawaited(router.push<void>(Routes.conversationHistory));
       } else {
         _onNavigationTap(AppBottomNavDestination.calendar.index);
         // Finish the page change before the sub-tab listener enters Journal.
@@ -283,16 +280,6 @@ class _HomeScreenViewState extends State<_HomeScreenView>
       _concealJournal();
     } else if (nowOnJournal && !wasOnJournal && !_journalEntryPending) {
       _enterJournal();
-    }
-
-    if (index == AppBottomNavDestination.ask.index) {
-      if (!isFirstBuild && !_skipNotificationAskRefresh) {
-        context.read<ConversationListBloc>().add(
-          const ConversationListEvent.refreshed(),
-        );
-      }
-      isFirstBuild = false;
-      _skipNotificationAskRefresh = false;
     }
   }
 
@@ -580,6 +567,9 @@ class _HomeScreenViewState extends State<_HomeScreenView>
               if (user != null) _reloadSelectedLifeMapReading(user);
             },
             child: BlocConsumer<HomePageControllerCubit, HomePageControllerState>(
+              buildWhen: (previous, current) =>
+                  previous.page != current.page ||
+                  previous.busyIndex != current.busyIndex,
               listenWhen: (previous, current) => previous.page != current.page,
               listener: (context, state) {
                 if (!_pageController.hasClients ||
@@ -603,7 +593,11 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                   ),
                   KeyedSubtree(
                     key: HomeKey.tabBody(AppBottomNavDestination.ask.name),
-                    child: const ConversationListScreen(),
+                    child: ConversationAskScreen(
+                      createCubit: widget.dependencies.createConversationAsk,
+                      isActive:
+                          pageState.page == AppBottomNavDestination.ask.index,
+                    ),
                   ),
                   KeyedSubtree(
                     key: HomeKey.tabBody(AppBottomNavDestination.chart.name),
@@ -661,6 +655,11 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                   background:
                       pageState.page == AppBottomNavDestination.calendar.index
                       ? const CalendarBackground(key: CalendarKey.background)
+                      : pageState.page == AppBottomNavDestination.ask.index
+                      ? Assets.images.conversationBackground.image(
+                          key: HomeKey.background,
+                          fit: BoxFit.cover,
+                        )
                       : null,
                 );
               },

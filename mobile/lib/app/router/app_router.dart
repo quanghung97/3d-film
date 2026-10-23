@@ -5,6 +5,10 @@ import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/go_router_refresh_stream.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/domain/location/i_location_manager.dart';
+import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_ask/cubit/conversation_ask_cubit.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/conversation_list_screen.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_questions/conversation_questions_page.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/core/analytics/event_tracking_manager.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
@@ -112,6 +116,8 @@ const Set<String> _authenticatedReachable = {
   Routes.lifeMapHouseDetail,
   Routes.lifeMapPlanetDetail,
   Routes.conversationList,
+  Routes.conversationHistory,
+  Routes.conversationQuestions,
   Routes.notifications,
   Routes.synastryLetters,
   Routes.synastryReading,
@@ -259,7 +265,8 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
           GoRoute(
             path: Routes.home,
             name: Routes.home,
-            builder: (context, state) => _homeRoute(user: authBloc.state.user),
+            builder: (context, state) =>
+                _homeRoute(authBloc: authBloc, user: authBloc.state.user),
           ),
           GoRoute(
             path: Routes.conversationList,
@@ -269,6 +276,7 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
                   ? state.extra! as ConversationListArrival
                   : null,
               child: _homeRoute(
+                authBloc: authBloc,
                 initialIndex: AppBottomNavDestination.ask.index,
                 user: authBloc.state.user,
               ),
@@ -282,11 +290,44 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
             ],
           ),
           GoRoute(
+            path: Routes.conversationHistory,
+            name: Routes.conversationHistory,
+            builder: (context, state) => RefreshConversationListOnArrival(
+              arrival: state.extra is ConversationListArrival
+                  ? state.extra! as ConversationListArrival
+                  : null,
+              child: ConversationListScreen(
+                onBack: () => context.canPop()
+                    ? context.pop()
+                    : context.go(Routes.conversationList),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: Routes.conversationQuestions,
+            name: Routes.conversationQuestions,
+            builder: (context, state) => ConversationQuestionsPage(
+              onBack: () =>
+                  context.canPop() ? context.pop() : context.go(Routes.home),
+              onQuestionSelected: (question) async {
+                if (!(ModalRoute.isCurrentOf(context) ?? true)) return;
+                await context.push<void>(
+                  Routes.conversationDraft,
+                  extra: ConversationDraftArgs(
+                    question: question,
+                    submitImmediately: true,
+                  ),
+                );
+              },
+            ),
+          ),
+          GoRoute(
             path: Routes.journalTab,
             name: Routes.journalTab,
             // Practice reminders land on the journal: the Calendar tab,
             // opened on its PIN-locked Journal sub-tab.
             builder: (context, state) => _homeRoute(
+              authBloc: authBloc,
               initialIndex: AppBottomNavDestination.calendar.index,
               initialCalendarTab: CalendarTab.journal,
               user: authBloc.state.user,
@@ -696,11 +737,12 @@ Widget _conversationDetailRoute(BuildContext context, GoRouterState state) {
 /// route; everything the five tabs own is resolved here, in [_homeDependencies],
 /// so nothing below this boundary touches the container.
 Widget _homeRoute({
+  required AuthBloc authBloc,
   int initialIndex = 0,
   CalendarTab initialCalendarTab = CalendarTab.personalized,
   UserEntity? user,
 }) => HomePageView(
-  dependencies: _homeDependencies(),
+  dependencies: _homeDependencies(authBloc),
   notificationNavigation: sl.isRegistered<NotificationNavigationService>()
       ? sl<NotificationNavigationService>()
       : null,
@@ -715,8 +757,20 @@ Widget _homeRoute({
 /// lifetimes, and each provider still decides when to create and close what it
 /// owns. `IJournalRepository` is the exception — a lazy singleton holding the
 /// session's lease, which the journal tab renews rather than re-creates.
-HomeDependencies _homeDependencies() => HomeDependencies(
+HomeDependencies _homeDependencies(AuthBloc auth) => HomeDependencies(
   createNotificationStatus: sl.call<NotificationStatusCubit>,
+  createConversationAsk: () {
+    final owner = auth.state.user?.id;
+    final revision = auth.cacheSessionRevision;
+    return ConversationAskCubit(
+      sl<IConversationRepository>(),
+      sl<ILocationManager>(),
+      isSessionCurrent: () =>
+          !auth.isEndingSession &&
+          auth.state.user?.id == owner &&
+          auth.cacheSessionRevision == revision,
+    );
+  },
   createHomeTransit: sl.call<HomeTransitBloc>,
   createUpcomingTransits: sl.call<HomeUpcomingTransitsCubit>,
   createCalendarMuhurta: sl.call<CalendarMuhurtaCubit>,

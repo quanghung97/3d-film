@@ -2,6 +2,9 @@ import 'package:flutter/foundation.dart';
 
 /// Stable selectors for the conversation-list presentation widgets.
 abstract final class ConversationListKey {
+  static const backButton = ValueKey<String>('conversationList.backButton');
+  static const header = ValueKey<String>('conversationList.header');
+
   /// The route-level conversation list screen.
   static const screen = ValueKey<String>('conversationList.screen');
 

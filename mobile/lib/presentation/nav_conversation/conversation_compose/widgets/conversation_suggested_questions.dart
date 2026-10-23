@@ -176,24 +176,14 @@ class _SuggestedQuestion extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Flexible(
-            child: Container(
-              key: ConversationComposeKey.suggestionUnderline(id),
-              padding: EdgeInsets.only(bottom: context.h(2)),
-              decoration: BoxDecoration(
-                border: Border(
-                  // Intentional one-logical-pixel underline, independent of font.
-                  bottom: BorderSide(color: colors.text.base.white),
-                ),
-              ),
-              child: Text(
-                question,
-                key: ConversationComposeKey.suggestionText(id),
-                textWidthBasis: TextWidthBasis.longestLine,
-                style: context.textTheme.body.text4Normal140.fontNormal
-                    .copyWith(
-                      color: colors.text.base.white,
-                      decoration: TextDecoration.none,
-                    ),
+            child: Text(
+              question,
+              key: ConversationComposeKey.suggestionText(id),
+              textWidthBasis: TextWidthBasis.longestLine,
+              style: context.textTheme.body.text4Normal140.fontNormal.copyWith(
+                color: colors.text.base.white,
+                decoration: TextDecoration.underline,
+                decorationColor: colors.text.base.white,
               ),
             ),
           ),

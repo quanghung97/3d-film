@@ -57,6 +57,12 @@ final class AppColors extends ThemeExtension<AppColors> {
   /// `#464A58@50%` that is unreadable on the dark composer.
   static const rectificationComposerPlaceholder = Color(0xFF8E8E93);
 
+  /// Ask landing field fill, unbound in Figma `2830:7113`.
+  static const conversationComposerFieldFill = Color(0xFF1D1F20);
+
+  /// Ask landing placeholder, unbound in Figma `2830:7115`.
+  static const conversationComposerPlaceholder = Color(0xFF8E8E93);
+
   /// Calendar day status "Supportive" dot (Figma `2548:26768`, component set
   /// `363:12256`). Raw unbound fill RGB(0, 0.7953288555, 0.4273408949); no
   /// bound variable or generated token exists, so it stays a documented literal.

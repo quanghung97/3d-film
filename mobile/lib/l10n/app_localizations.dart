@@ -3828,6 +3828,54 @@ abstract class AppLocalizations {
   /// **'Delete Journal'**
   String get deleteJournalLabel;
 
+  /// No description provided for @conversationAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the Priest'**
+  String get conversationAskTitle;
+
+  /// No description provided for @conversationAskDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Share what you’re wondering about. The Priest will look to your chart for insight and guidance.'**
+  String get conversationAskDescription;
+
+  /// No description provided for @conversationAskPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask your question...'**
+  String get conversationAskPlaceholder;
+
+  /// No description provided for @conversationAskSuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Don’t know what to ask?'**
+  String get conversationAskSuggestions;
+
+  /// No description provided for @conversationAskSendSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Send question'**
+  String get conversationAskSendSemantics;
+
+  /// No description provided for @conversationAskHistoryUnreadSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'History, unread reply'**
+  String get conversationAskHistoryUnreadSemantics;
+
+  /// No description provided for @conversationHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get conversationHistoryTitle;
+
+  /// No description provided for @conversationQuestionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get conversationQuestionsTitle;
+
   /// Ask letter inbox title
   ///
   /// In en, this message translates to:

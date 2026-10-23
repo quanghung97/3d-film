@@ -33,6 +33,12 @@ import 'package:lifelight/domain/transit/i_upcoming_transit_cache.dart';
 import 'package:lifelight/domain/user/i_interpretation_preferences_repository.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/presentation/home_dependencies.dart';
+import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
+import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
+import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
+import 'package:lifelight/domain/location/i_location_manager.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_ask/cubit/conversation_ask_cubit.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
 import 'package:lifelight/presentation/nav_calendar/cubit/calendar_month_cubit.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
@@ -46,6 +52,7 @@ import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cu
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 
 import 'conversation_location_test_doubles.dart';
+import 'conversation_repository_test_stubs.dart';
 import 'fake_calendar_repository.dart';
 import 'fake_rectification_repository.dart';
 import 'fake_lifemap_chart_repository.dart';
@@ -76,6 +83,8 @@ HomeDependencies homeDependenciesFixture({
   ILifeMapChartRepository? lifeMapChartRepository,
   IUpcomingTransitCache? upcomingTransitCache,
   ICalendarRepository? calendarRepository,
+  IConversationRepository? conversationRepository,
+  ILocationManager? locationManager,
   bool forceLocalizedRefresh = false,
 }) {
   final notifications = notificationRepository ?? InertNotificationRepository();
@@ -84,6 +93,10 @@ HomeDependencies homeDependenciesFixture({
       interpretationRepository ?? InertInterpretationRepository();
 
   return HomeDependencies(
+    createConversationAsk: () => ConversationAskCubit(
+      conversationRepository ?? _InertConversationRepository(),
+      locationManager ?? FakeLocationManager(testCoordinate()),
+    ),
     createNotificationStatus: () => NotificationStatusCubit(
       notificationPermissionManager ?? GrantedNotificationPermissionManager(),
       notifications,
@@ -123,6 +136,18 @@ HomeDependencies homeDependenciesFixture({
     journalRepository: journalRepository,
     forceLocalizedRefresh: forceLocalizedRefresh,
   );
+}
+
+final class _InertConversationRepository
+    with ConversationRepositoryTestStubs
+    implements IConversationRepository {
+  @override
+  Future<ConversationPage> getConversations({String? after, int limit = 20}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<SendMessageResult> createConversation(CreateConversationInput input) =>
+      throw UnimplementedError();
 }
 
 final class InertNotificationRepository

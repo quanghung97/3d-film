@@ -16,6 +16,9 @@ abstract interface class IConversationRepository {
     int limit = defaultPageSize,
   });
 
+  /// Whether the authenticated user has any unread latest completed reply.
+  Future<bool> hasUnreadReplies();
+
   /// Creates a conversation and queues its first user message.
   Future<SendMessageResult> createConversation(CreateConversationInput input);
 

@@ -27,6 +27,7 @@ import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 
 import {
   ConversationDetailDto,
+  ConversationUnreadStatusDto,
   AssistantMessageIdParamDto,
   ConversationDetailQueryDto,
   ConversationIdParamDto,
@@ -75,6 +76,26 @@ export class ConversationController {
     @Query() query: ListConversationsQueryDto,
   ) {
     return this.conversation.listConversations(userId, query);
+  }
+
+  @Get('conversations/unread-status')
+  @ApiOperation({
+    summary: 'Check for an unread completed reply in recent history',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Unread reply status (wrapped in the standard API envelope)',
+    schema: {
+      type: 'object',
+      required: ['hasUnreadReply'],
+      properties: { hasUnreadReply: { type: 'boolean' } },
+    },
+  })
+  @ApiResponse({ status: 401, description: 'Invalid or missing JWT' })
+  getUnreadStatus(
+    @CurrentUserId() userId: string,
+  ): Promise<ConversationUnreadStatusDto> {
+    return this.conversation.getUnreadStatus(userId);
   }
 
   @Get('conversations/:conversationId')

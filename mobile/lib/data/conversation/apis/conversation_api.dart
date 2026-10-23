@@ -7,6 +7,7 @@ import 'package:lifelight/data/conversation/models/requests/mark_conversation_re
 import 'package:lifelight/data/conversation/models/requests/report_message_request.dart';
 import 'package:lifelight/data/conversation/models/responses/conversation_detail_response.dart';
 import 'package:lifelight/data/conversation/models/responses/conversation_summary_response.dart';
+import 'package:lifelight/data/conversation/models/responses/conversation_unread_status_response.dart';
 import 'package:lifelight/data/conversation/models/responses/send_message_result_response.dart';
 import 'package:lifelight/data/core/api_response.dart';
 import 'package:retrofit/retrofit.dart';
@@ -26,6 +27,10 @@ abstract class ConversationApi {
     @Query('limit') required int limit,
     @Query('after') String? after,
   });
+
+  /// Reads aggregate unread status scoped by the authenticated user's token.
+  @GET('/conversations/unread-status')
+  Future<ApiResponse<ConversationUnreadStatusResponse>> getUnreadStatus();
 
   /// Queues the first message and returns the accepted Conversation result.
   @POST('/conversations')

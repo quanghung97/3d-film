@@ -2579,6 +2579,32 @@ class AppLocalizationsVi extends AppLocalizations {
   String get deleteJournalLabel => 'Xoá nhật ký';
 
   @override
+  String get conversationAskTitle => 'Hỏi The Priest';
+
+  @override
+  String get conversationAskDescription =>
+      'Hãy chia sẻ điều bạn đang băn khoăn. The Priest sẽ xem lá số của bạn để đưa ra góc nhìn và lời hướng dẫn.';
+
+  @override
+  String get conversationAskPlaceholder => 'Nhập câu hỏi của bạn...';
+
+  @override
+  String get conversationAskSuggestions => 'Bạn chưa biết nên hỏi gì?';
+
+  @override
+  String get conversationAskSendSemantics => 'Gửi câu hỏi';
+
+  @override
+  String get conversationAskHistoryUnreadSemantics =>
+      'Lịch sử, có phản hồi chưa đọc';
+
+  @override
+  String get conversationHistoryTitle => 'Lịch sử';
+
+  @override
+  String get conversationQuestionsTitle => 'Câu hỏi';
+
+  @override
   String get askLetterListTitle => 'Những lá thư của bạn';
 
   @override

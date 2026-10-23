@@ -20,7 +20,14 @@ abstract final class Routes {
 
   static const String lifeMapPlanetDetail = '/life-map/planet-detail';
 
+  /// Ask-tab entry retained as the parent of the existing chat routes.
   static const String conversationList = '/conversations';
+
+  /// Full-screen history reusing the existing conversation list.
+  static const String conversationHistory = '/conversation-history';
+
+  /// Suggested questions without a proactive chat composer.
+  static const String conversationQuestions = '/conversation-questions';
 
   /// Id segment that opens the detail route as an unsent draft.
   static const String draftConversationId = 'new';

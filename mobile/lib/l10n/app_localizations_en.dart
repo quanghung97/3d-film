@@ -2609,6 +2609,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteJournalLabel => 'Delete Journal';
 
   @override
+  String get conversationAskTitle => 'Ask the Priest';
+
+  @override
+  String get conversationAskDescription =>
+      'Share what you’re wondering about. The Priest will look to your chart for insight and guidance.';
+
+  @override
+  String get conversationAskPlaceholder => 'Ask your question...';
+
+  @override
+  String get conversationAskSuggestions => 'Don’t know what to ask?';
+
+  @override
+  String get conversationAskSendSemantics => 'Send question';
+
+  @override
+  String get conversationAskHistoryUnreadSemantics => 'History, unread reply';
+
+  @override
+  String get conversationHistoryTitle => 'History';
+
+  @override
+  String get conversationQuestionsTitle => 'Question';
+
+  @override
   String get askLetterListTitle => 'Your Letters';
 
   @override

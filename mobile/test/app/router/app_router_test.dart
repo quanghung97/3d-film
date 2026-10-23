@@ -24,6 +24,7 @@ import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
 import 'package:lifelight/domain/notification/entities/notification_permission_state.dart';
 import 'package:lifelight/domain/location/entities/location_permission_state.dart';
+import 'package:lifelight/domain/location/i_location_manager.dart';
 import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
 import 'package:lifelight/domain/notification/i_notification_permission_manager.dart';
 import 'package:lifelight/core/iap/i_iap_service.dart';
@@ -628,6 +629,144 @@ void main() {
     );
   });
 
+  for (final location in [
+    Routes.conversationHistory,
+    Routes.conversationQuestions,
+  ]) {
+    testWidgets('$location is registered and requires authentication', (
+      tester,
+    ) async {
+      final auth = _TestAuthBloc();
+      final router = buildAppRouter(auth);
+      final context = await _buildContext(tester);
+      addTearDown(auth.close);
+      addTearDown(router.dispose);
+      auth.setState(const AuthState.authenticated(_user));
+      expect(await _redirectFor(router, context, location), isNull);
+      expect(
+        _shellContaining(
+          router,
+          location,
+        ).routes.whereType<GoRoute>().where((route) => route.path == location),
+        hasLength(1),
+      );
+      auth.setState(const AuthState.unauthenticated());
+      expect(await _redirectFor(router, context, location), Routes.login);
+    });
+  }
+
+  testWidgets('Ask clock opens standalone History and Back retains Ask', (
+    tester,
+  ) async {
+    await sl.reset();
+    _registerNotificationBadgeCubit();
+    _registerConversationListBloc();
+    addTearDown(sl.reset);
+    final auth = _TestAuthBloc();
+    final router = buildAppRouter(auth);
+    addTearDown(auth.close);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(_routerHarness(router, auth));
+    auth.setState(const AuthState.authenticated(_user));
+    await tester.pumpAndSettle();
+    router.go(Routes.conversationList);
+    await tester.pumpAndSettle();
+    expect(find.byKey(ConversationComposeKey.askScreen), findsOneWidget);
+    await tester.tap(find.byKey(ConversationComposeKey.askHistory));
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, Routes.conversationHistory);
+    expect(find.byKey(ConversationListKey.screen), findsOneWidget);
+    expect(find.byKey(AppBottomNavKey.tab('ask')), findsNothing);
+    expect(find.byKey(ConversationListKey.composeButton), findsNothing);
+    await tester.tap(find.byKey(ConversationListKey.backButton));
+    await tester.pumpAndSettle();
+    expect(find.byKey(ConversationComposeKey.askScreen), findsOneWidget);
+    expect(find.byKey(AppBottomNavKey.tab('ask')), findsOneWidget);
+    expect(router.canPop(), isFalse);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets(
+    'Questions selection waits for permission then automatically submits once',
+    (tester) async {
+      await sl.reset();
+      _registerNotificationBadgeCubit();
+      _registerConversationListBloc();
+      final repository = _EmptyConversationRepository(acceptCreates: true);
+      final location = FakeLocationManager(
+        testCoordinate(),
+        LocationPermissionState.deniedForever,
+      );
+      _registerConversationDetailBloc(
+        repository: repository,
+        location: location,
+      );
+      addTearDown(sl.reset);
+      final auth = _TestAuthBloc();
+      final router = buildAppRouter(auth);
+      addTearDown(auth.close);
+      addTearDown(router.dispose);
+      await tester.pumpWidget(_routerHarness(router, auth));
+      auth.setState(
+        const AuthState.authenticated(
+          _user,
+          paymentState: _readyConversationEntitlement,
+        ),
+      );
+      await tester.pumpAndSettle();
+      router.go(Routes.conversationList);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(ConversationComposeKey.askSuggestions),
+      );
+      await tester.tap(find.byKey(ConversationComposeKey.askSuggestions));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, Routes.conversationQuestions);
+      expect(
+        find.byKey(ConversationComposeKey.questionsScreen),
+        findsOneWidget,
+      );
+      expect(find.byKey(ConversationComposeKey.questionField), findsNothing);
+      final suggestion = find.byKey(
+        ConversationComposeKey.suggestion('general.weeklyTheme'),
+      );
+      await tester.tap(suggestion);
+      await tester.tap(suggestion);
+      await tester.pumpAndSettle();
+      expect(repository.createdInputs, isEmpty);
+      expect(
+        find.byKey(ConversationDetailKey.locationPermissionAction),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(ConversationDetailKey.locationPermissionAction),
+      );
+      await tester.pumpAndSettle();
+      expect(location.openSettingsCalls, 1);
+      location.permission = LocationPermissionState.whileInUse;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(repository.createdInputs, hasLength(1));
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(
+        router.state.uri.path,
+        Routes.conversationQuestions,
+        reason: 'one Back must remove the only draft route',
+      );
+      expect(
+        find.byKey(ConversationComposeKey.questionsScreen),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(ConversationComposeKey.questionsBack));
+      await tester.pumpAndSettle();
+      expect(find.byKey(ConversationComposeKey.askScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
   testWidgets('journal detail without its entry redirects to the gate', (
     tester,
   ) async {
@@ -1014,7 +1153,7 @@ void lifeMapPriestQuestionRoutingTests() {
         router.pop();
         await tester.pumpAndSettle();
         expect(router.state.uri.path, Routes.conversationList);
-        expect(find.byKey(ConversationListKey.screen), findsOneWidget);
+        expect(find.byKey(ConversationComposeKey.askScreen), findsOneWidget);
         expect(
           tester.widget<PageView>(find.byKey(HomeKey.content)).controller!.page,
           2,
@@ -1102,7 +1241,7 @@ void lifeMapPriestQuestionRoutingTests() {
       await tester.pumpAndSettle();
       expect(router.state.uri.path, Routes.conversationList);
       expect(find.byKey(ChartKey.planetDetail), findsNothing);
-      expect(find.byKey(ConversationListKey.screen), findsOneWidget);
+      expect(find.byKey(ConversationComposeKey.askScreen), findsOneWidget);
       expect(router.canPop(), isFalse);
       await tester.pumpWidget(const SizedBox.shrink());
     });
@@ -1510,6 +1649,8 @@ Future<String?> _redirectFor(
 
 void _registerNotificationBadgeCubit() {
   sl.registerSingleton<AppLanguageManager>(testLanguageManager('en'));
+  sl.registerSingleton<IConversationRepository>(_EmptyConversationRepository());
+  sl.registerSingleton<ILocationManager>(FakeLocationManager(testCoordinate()));
   final home = homeDependenciesFixture(
     journalRepository: InertJournalRepository(),
   );

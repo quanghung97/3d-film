@@ -13,6 +13,67 @@ import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
 
 void main() {
+  test('gets unread status without pagination or a user identifier', () async {
+    final adapter = _RecordingAdapter(
+      responseBody: {
+        'success': true,
+        'message': 'OK',
+        'data': {'hasUnreadReply': true},
+      },
+    );
+    final api = ConversationApi(
+      Dio(BaseOptions(baseUrl: 'https://api.example.test'))
+        ..httpClientAdapter = adapter,
+    );
+
+    final response = await api.getUnreadStatus();
+
+    expect(response.data?.hasUnreadReply, isTrue);
+    expect(adapter.request?.method, 'GET');
+    expect(adapter.request?.path, '/conversations/unread-status');
+    expect(adapter.request?.queryParameters, isEmpty);
+  });
+
+  test(
+    'parses false unread status without treating it as missing data',
+    () async {
+      final adapter = _RecordingAdapter(
+        responseBody: {
+          'success': true,
+          'message': 'OK',
+          'data': {'hasUnreadReply': false},
+        },
+      );
+      final api = ConversationApi(
+        Dio(BaseOptions(baseUrl: 'https://api.example.test'))
+          ..httpClientAdapter = adapter,
+      );
+
+      expect((await api.getUnreadStatus()).data?.hasUnreadReply, isFalse);
+    },
+  );
+
+  for (final data in <Map<String, dynamic>>[
+    {},
+    {'hasUnreadReply': null},
+    {'hasUnreadReply': 'false'},
+  ]) {
+    test(
+      'rejects malformed unread status $data through the API parser',
+      () async {
+        final adapter = _RecordingAdapter(
+          responseBody: {'success': true, 'message': 'OK', 'data': data},
+        );
+        final api = ConversationApi(
+          Dio(BaseOptions(baseUrl: 'https://api.example.test'))
+            ..httpClientAdapter = adapter,
+        );
+
+        await expectLater(api.getUnreadStatus(), throwsA(isA<TypeError>()));
+      },
+    );
+  }
+
   test('gets conversations with the cursor query parameters', () async {
     final adapter = _RecordingAdapter(
       responseBody: {

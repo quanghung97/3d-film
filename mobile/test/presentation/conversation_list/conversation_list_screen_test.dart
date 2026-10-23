@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart' show FontLoader;
 import 'package:lifelight/common/widgets/keys/refresh_wrapper_key.dart';
+import 'package:lifelight/common/widgets/keys/app_bar_wrapper_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -135,7 +136,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('header compose action uses the Figma paper plane', (
+  testWidgets('history header shows back and no compose action', (
     tester,
   ) async {
     _setFigmaViewport(tester);
@@ -150,13 +151,13 @@ void main() {
     await tester.pumpWidget(_harness(router));
     await _pumpFrames(tester);
 
-    final icon = find.byKey(ConversationListKey.composeIcon);
-    expect(icon, findsOneWidget);
+    expect(find.byKey(ConversationListKey.backButton), findsOneWidget);
+    expect(find.byKey(ConversationListKey.composeButton), findsNothing);
+    expect(find.byKey(AppBarWrapperKey.title), findsOneWidget);
     expect(
-      (tester.widget<Image>(icon).image as AssetImage).assetName,
-      'assets/images/conversation_compose_paper_plane.webp',
+      tester.widget<Text>(find.byKey(AppBarWrapperKey.title)).data,
+      'History',
     );
-    expect(tester.getSize(icon), const Size.square(42));
   });
 
   for (final startsWithError in [false, true]) {
@@ -429,7 +430,9 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    final action = find.byKey(ConversationListKey.composeButton);
+    final action = find.byKey(
+      ConversationComposeKey.suggestion('general.weeklyTheme'),
+    );
     await tester.ensureVisible(action);
     await tester.tap(action);
     await tester.pumpAndSettle();

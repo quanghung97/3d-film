@@ -1,0 +1,168 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/domain/location/entities/location_permission_state.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_ask/conversation_ask_page.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_ask/cubit/conversation_ask_cubit.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_location_permission.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
+
+/// Owns Ask's controller for the lifetime of its mounted Home tab.
+class ConversationAskScreen extends StatelessWidget {
+  const ConversationAskScreen({
+    required this.createCubit,
+    required this.isActive,
+    super.key,
+  });
+
+  final ConversationAskCubit Function() createCubit;
+  final bool isActive;
+
+  @override
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => createCubit(),
+    child: _ConversationAskBody(isActive: isActive),
+  );
+}
+
+class _ConversationAskBody extends StatefulWidget {
+  const _ConversationAskBody({required this.isActive});
+
+  final bool isActive;
+
+  @override
+  State<_ConversationAskBody> createState() => _ConversationAskBodyState();
+}
+
+class _ConversationAskBodyState extends State<_ConversationAskBody>
+    with WidgetsBindingObserver, AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  bool _navigating = false;
+  int _activation = 0;
+
+  bool get _isCurrent =>
+      mounted &&
+      widget.isActive &&
+      (ModalRoute.of(context)?.isCurrent ?? true) &&
+      context.read<ConversationAskCubit>().isCurrent;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    if (widget.isActive) _scheduleEntry();
+  }
+
+  @override
+  void didUpdateWidget(covariant _ConversationAskBody oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isActive != oldWidget.isActive) {
+      ++_activation;
+      if (widget.isActive) _scheduleEntry();
+    }
+  }
+
+  void _scheduleEntry() {
+    final activation = _activation;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_isCurrent || activation != _activation) return;
+      unawaited(
+        context.read<ConversationAskCubit>().entered(
+          canPrompt: () => _isCurrent && activation == _activation,
+        ),
+      );
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _isCurrent) _refresh();
+  }
+
+  void _refresh() {
+    if (!_isCurrent) return;
+    final cubit = context.read<ConversationAskCubit>();
+    unawaited(cubit.refreshUnread());
+    unawaited(cubit.refreshPermission());
+  }
+
+  Future<void> _open(String location, {Object? extra}) async {
+    if (!_isCurrent || _navigating) return;
+    _navigating = true;
+    try {
+      await context.push<void>(location, extra: extra);
+      if (_isCurrent) _refresh();
+    } finally {
+      _navigating = false;
+    }
+  }
+
+  void _openHistory() {
+    if (!_isCurrent || _navigating) return;
+    context.read<ConversationListBloc>().add(
+      const ConversationListEvent.refreshed(),
+    );
+    unawaited(_open(Routes.conversationHistory));
+  }
+
+  void _submit(String question) {
+    final text = question.trim();
+    if (!_isCurrent) return;
+    final state = context.read<ConversationAskCubit>().state;
+    if (text.isEmpty ||
+        state.isRequestingLocation ||
+        state.permission?.isGranted != true) {
+      return;
+    }
+    unawaited(
+      _open(
+        Routes.conversationDraft,
+        extra: ConversationDraftArgs(question: text, submitImmediately: true),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return BlocBuilder<ConversationAskCubit, ConversationAskState>(
+      buildWhen: (previous, current) =>
+          previous.hasUnreadReply != current.hasUnreadReply ||
+          previous.permission != current.permission ||
+          previous.isRequestingLocation != current.isRequestingLocation,
+      builder: (context, state) => ConversationAskPage(
+        hasUnreadReply: state.hasUnreadReply,
+        canAsk:
+            state.permission?.isGranted == true && !state.isRequestingLocation,
+        permissionGate: ConversationLocationPermission(
+          permission: state.permission,
+          isRequesting: state.isRequestingLocation,
+          onPressed: () {
+            if (!_isCurrent) return;
+            final cubit = context.read<ConversationAskCubit>();
+            unawaited(
+              cubit.state.permission?.requiresSettingsRedirect == true
+                  ? cubit.openSettings()
+                  : cubit.requestPermission(retry: true),
+            );
+          },
+        ),
+        onQuestionSubmitted: _submit,
+        onHistory: _openHistory,
+        onSuggestions: () => unawaited(_open(Routes.conversationQuestions)),
+      ),
+    );
+  }
+}
