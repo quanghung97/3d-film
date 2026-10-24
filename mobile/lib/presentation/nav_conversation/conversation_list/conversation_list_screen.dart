@@ -10,7 +10,6 @@ import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/widgets/conversation_list_body.dart';
@@ -33,6 +32,11 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final actions = _actions;
+    final onBack =
+        widget.onBack ??
+        () => context.canPop()
+            ? context.pop()
+            : context.go(Routes.conversationList);
 
     return BlocListener<ConversationListBloc, ConversationListState>(
       key: ConversationListKey.screen,
@@ -57,13 +61,10 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
               child: Column(
                 children: [
                   //* History Header Section: localized title and back, without compose.
-                  ConversationListHeader(
-                    onBack: widget.onBack ?? () => context.pop(),
-                  ),
+                  ConversationListHeader(onBack: onBack),
                   //* Conversation List Section: preserve load, empty, and paging states.
                   Expanded(
                     child: ConversationListBody(
-                      onQuestionSelected: actions.askQuestion,
                       onOpenConversation: actions.openConversation,
                       onRefresh: actions.refresh,
                       onLoadMore: actions.loadMore,
@@ -83,24 +84,6 @@ class _ConversationListActions {
   _ConversationListActions(this._context);
 
   final BuildContext _context;
-  bool _isOpeningQuestion = false;
-
-  Future<void> askQuestion(String question) async {
-    if (_isOpeningQuestion || !(ModalRoute.isCurrentOf(_context) ?? true)) {
-      return;
-    }
-    _isOpeningQuestion = true;
-    final bloc = _context.read<ConversationListBloc>();
-    await _context.push<void>(
-      Routes.conversationDraft,
-      extra: ConversationDraftArgs(question: question, submitImmediately: true),
-    );
-    _isOpeningQuestion = false;
-    if (!bloc.isClosed) {
-      bloc.add(const ConversationListEvent.refreshed());
-    }
-  }
-
   void loadMore() {
     _context.read<ConversationListBloc>().add(
       const ConversationListEvent.loadMoreRequested(),

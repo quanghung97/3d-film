@@ -25,7 +25,8 @@ import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
+import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_ask/conversation_ask_page.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/conversation_list_screen.dart';
@@ -59,82 +60,110 @@ void main() {
 
   setUpAll(loadUiEvidenceFonts);
 
-  testWidgets('captures the empty inbox question surface', (tester) async {
-    _setFigmaViewport(tester);
-    final bloc = ConversationListBloc(
-      _EmptyConversationRepository(),
-      _ConversationListCache(),
-      'user-1',
-    )..add(const ConversationListEvent.started());
-    addTearDown(bloc.close);
-    final router = _listRouter(bloc);
-    addTearDown(router.dispose);
-    await tester.pumpWidget(_harness(router));
-    await _pumpFrames(tester);
-    expect(
-      find.byKey(ConversationComposeKey.suggestion('general.weeklyTheme')),
-      findsOneWidget,
-    );
-    if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) {
-      final context = tester.element(find.byKey(ConversationListKey.screen));
-      await tester.runAsync(
-        () => precacheImage(
-          Assets.images.transitOrbit.backgroundMoon.provider(),
-          context,
-        ),
+  testWidgets(
+    'empty History shows the localized empty state, not suggestions',
+    (tester) async {
+      _setFigmaViewport(tester);
+      final bloc = ConversationListBloc(
+        _EmptyConversationRepository(),
+        _ConversationListCache(),
+        'user-1',
+      )..add(const ConversationListEvent.started());
+      addTearDown(bloc.close);
+      final router = _listRouter(bloc);
+      addTearDown(router.dispose);
+      await tester.pumpWidget(_harness(router));
+      await _pumpFrames(tester);
+      expect(find.byKey(ConversationListKey.emptyIllustration), findsOneWidget);
+      expect(find.byKey(ConversationListKey.startAskingButton), findsNothing);
+      expect(
+        tester.widget<Text>(find.byKey(ConversationListKey.emptyTitle)).data,
+        'Your mailbox is quiet.',
       );
-      await tester.pump();
-      await tester.runAsync(
-        () => captureUiEvidence(
-          tester,
-          _listCaptureKey,
-          screen: 'priest-empty-inbox',
-          state: 'suggested-questions',
-          locale: 'en',
-          theme: 'vedic',
-        ),
+      expect(
+        tester
+            .widget<Text>(find.byKey(ConversationListKey.emptyDescription))
+            .data,
+        'Send your first question to receive a response from The Priest.',
       );
-    }
-  });
+      expect(find.byKey(ConversationComposeKey.topics), findsNothing);
+      expect(
+        find.byKey(ConversationComposeKey.suggestion('general.weeklyTheme')),
+        findsNothing,
+      );
+      if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) {
+        final context = tester.element(find.byKey(ConversationListKey.screen));
+        await tester.runAsync(
+          () => precacheImage(
+            Assets.images.conversationBackground.provider(),
+            context,
+          ),
+        );
+        await tester.pump();
+        await tester.runAsync(
+          () => captureUiEvidence(
+            tester,
+            _listCaptureKey,
+            screen: 'history',
+            state: 'after-empty-without-action',
+            locale: 'en',
+            theme: 'vedic',
+          ),
+        );
+      }
+    },
+  );
 
-  testWidgets('inbox pins categories while scrolling questions', (
-    tester,
-  ) async {
-    _setFigmaViewport(tester);
-    final bloc = ConversationListBloc(
-      _EmptyConversationRepository(),
-      _ConversationListCache(),
-      'user-1',
-    )..add(const ConversationListEvent.started());
-    addTearDown(bloc.close);
-    final router = _listRouter(bloc);
-    addTearDown(router.dispose);
-    await tester.pumpWidget(_harness(router));
-    await _pumpFrames(tester);
+  testWidgets(
+    'empty History remains usable across resize and large Vietnamese text',
+    (tester) async {
+      _setFigmaViewport(tester);
+      final bloc = ConversationListBloc(
+        _EmptyConversationRepository(),
+        _ConversationListCache(),
+        'user-1',
+      )..add(const ConversationListEvent.started());
+      addTearDown(bloc.close);
+      final router = _listRouter(bloc);
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        _harness(router, locale: const Locale('vi'), textScale: 1.6),
+      );
+      await _pumpFrames(tester);
 
-    final topics = find.byKey(ConversationComposeKey.topics);
-    final initialTopics = tester.getRect(topics);
-    final question = find.byKey(
-      ConversationComposeKey.suggestion('general.unexpectedTurns'),
-    );
-    final initialQuestion = tester.getTopLeft(question);
-    await tester.drag(
-      find.byKey(ConversationListKey.scrollable),
-      const Offset(0, -350),
-    );
-    await tester.pumpAndSettle();
-    expect(tester.getRect(topics), initialTopics);
-    expect(tester.getTopLeft(question).dy, lessThan(initialQuestion.dy));
-    await tester.tap(find.byKey(ConversationComposeKey.topic('work')));
-    await tester.pump();
-    expect(
-      find
-          .byKey(ConversationComposeKey.suggestion('work.careerGrowth'))
-          .hitTestable(),
-      findsOneWidget,
-    );
-    expect(tester.takeException(), isNull);
-  });
+      for (final size in const [
+        Size(320, 568),
+        Size(844, 390),
+        Size(1024, 768),
+        Size(390, 844),
+      ]) {
+        tester.view.physicalSize = size;
+        await tester.pumpAndSettle();
+        final description = find.byKey(ConversationListKey.emptyDescription);
+        await tester.ensureVisible(description);
+        expect(description.hitTestable(), findsOneWidget);
+        expect(find.byKey(ConversationListKey.startAskingButton), findsNothing);
+        expect(
+          tester.widget<Text>(find.byKey(ConversationListKey.emptyTitle)).data,
+          'Hộp thư của bạn đang yên ắng.',
+        );
+        expect(find.byKey(ConversationComposeKey.topics), findsNothing);
+        expect(tester.takeException(), isNull);
+        if (size == const Size(320, 568)) {
+          await tester.runAsync(
+            () => captureUiEvidence(
+              tester,
+              _listCaptureKey,
+              screen: 'history',
+              state: 'after-empty-without-action-large-text',
+              locale: 'vi',
+              theme: 'vedic',
+            ),
+          );
+        }
+      }
+    },
+  );
 
   testWidgets('history header shows back and no compose action', (
     tester,
@@ -270,67 +299,59 @@ void main() {
   );
 
   testWidgets(
-    'empty inbox suggestion opens an immediately submitted draft once',
+    'empty History has no action and Back returns to Ask without creating chat',
     (tester) async {
       _setFigmaViewport(tester);
+      final repository = _EmptyConversationRepository();
       final bloc = ConversationListBloc(
-        _EmptyConversationRepository(),
+        repository,
         _ConversationListCache(),
         'user-1',
       )..add(const ConversationListEvent.started());
       addTearDown(bloc.close);
       final router = GoRouter(
-        initialLocation: '/conversations',
+        initialLocation: Routes.conversationList,
         routes: [
           GoRoute(
-            path: '/conversations',
-            builder: (context, state) => BlocProvider.value(
-              value: bloc,
-              child: const Scaffold(body: ConversationListScreen()),
+            path: Routes.conversationList,
+            builder: (_, _) => Scaffold(
+              body: ConversationAskPage(
+                hasUnreadReply: false,
+                canAsk: true,
+                permissionGate: const SizedBox.shrink(),
+                onQuestionSubmitted: (_) {},
+                onHistory: () {},
+                onSuggestions: () {},
+              ),
             ),
           ),
           GoRoute(
-            path: '/conversations/new',
-            builder: (context, state) =>
-                const Scaffold(key: ConversationDetailKey.screen),
+            path: Routes.conversationHistory,
+            builder: (_, _) => BlocProvider.value(
+              value: bloc,
+              child: const ConversationListScreen(),
+            ),
           ),
         ],
       );
       addTearDown(router.dispose);
-
       await tester.pumpWidget(_harness(router));
-      await tester.pump();
-      await tester.pump();
-
-      expect(find.byKey(ConversationListKey.screen), findsOneWidget);
-      expect(find.byKey(ConversationListKey.emptyState), findsOneWidget);
-      final action = find.byKey(
-        ConversationComposeKey.suggestion('general.unexpectedTurns'),
-      );
-      expect(action, findsOneWidget);
-      expect(find.byKey(ConversationListKey.emptyIllustration), findsNothing);
-      final question = tester
-          .widget<Text>(
-            find.byKey(
-              ConversationComposeKey.suggestionText('general.unexpectedTurns'),
-            ),
-          )
-          .data;
-
-      await tester.ensureVisible(action);
-      await tester.tap(action);
-      await tester.tap(action);
+      await tester.pumpAndSettle();
+      final history = router.push<void>(Routes.conversationHistory);
       await tester.pumpAndSettle();
 
-      expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
-      expect(router.routerDelegate.currentConfiguration.matches, hasLength(2));
-      final args =
-          GoRouterState.of(
-                tester.element(find.byKey(ConversationDetailKey.screen)),
-              ).extra!
-              as ConversationDraftArgs;
-      expect(args.question, question);
-      expect(args.submitImmediately, isTrue);
+      expect(find.byKey(ConversationListKey.startAskingButton), findsNothing);
+      await tester.tap(find.byKey(ConversationListKey.backButton));
+      await tester.pumpAndSettle();
+      await history;
+
+      expect(router.state.uri.path, Routes.conversationList);
+      expect(
+        find.byKey(ConversationComposeKey.askQuestionField),
+        findsOneWidget,
+      );
+      expect(find.byKey(ConversationDetailKey.screen), findsNothing);
+      expect(router.canPop(), isFalse);
     },
   );
 
@@ -380,7 +401,7 @@ void main() {
     expect(find.byKey(ConversationListKey.emptyState), findsOneWidget);
   });
 
-  testWidgets('shows a conversation created in the composer after going back', (
+  testWidgets('shows a conversation created from Ask when History reopens', (
     tester,
   ) async {
     _setFigmaViewport(tester);
@@ -391,54 +412,21 @@ void main() {
       'user-1',
     )..add(const ConversationListEvent.started());
     addTearDown(bloc.close);
-    final router = GoRouter(
-      initialLocation: '/conversations',
-      routes: [
-        GoRoute(
-          path: '/conversations',
-          builder: (context, state) => BlocProvider.value(
-            value: bloc,
-            child: const Scaffold(body: ConversationListScreen()),
-          ),
-        ),
-        GoRoute(
-          path: '/conversations/new',
-          builder: (context, state) => Scaffold(
-            key: ConversationDetailKey.screen,
-            body: TextButton(
-              // Stands in for the composer's first send, which persists the
-              // accepted seed before the user navigates back.
-              onPressed: () {
-                cache.cachedEntries = [
-                  ConversationCacheEntry(
-                    conversationId: 'conversation-new',
-                    updatedAt: DateTime.utc(2026, 9, 16, 10),
-                    acceptedSeed: _acceptedSeed,
-                  ),
-                ];
-                context.pop();
-              },
-              child: const Text('send'),
-            ),
-          ),
-        ),
-      ],
-    );
+    final router = _listRouter(bloc);
     addTearDown(router.dispose);
-
     await tester.pumpWidget(_harness(router));
-    await tester.pump();
-    await tester.pump();
+    await _pumpFrames(tester);
 
-    final action = find.byKey(
-      ConversationComposeKey.suggestion('general.weeklyTheme'),
-    );
-    await tester.ensureVisible(action);
-    await tester.tap(action);
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('send'));
-    await tester.pumpAndSettle();
+    // Ask/chat persists this accepted seed before History is reopened.
+    cache.cachedEntries = [
+      ConversationCacheEntry(
+        conversationId: 'conversation-new',
+        updatedAt: DateTime.utc(2026, 9, 16, 10),
+        acceptedSeed: _acceptedSeed,
+      ),
+    ];
+    bloc.add(const ConversationListEvent.refreshed());
+    await _pumpFrames(tester);
 
     expect(
       find.byKey(ConversationListKey.openedItem('conversation-new')),
@@ -489,7 +477,7 @@ void main() {
       (detailMatch as ImperativeRouteMatch).matches.uri.path,
       '/conversations/conversation-1',
     );
-    expect(find.text('conversation-1'), findsOneWidget);
+    expect(router.state.uri.path, '/conversations/conversation-1');
   });
 }
 
@@ -585,14 +573,26 @@ void _setFigmaViewport(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
-Widget _harness(GoRouter router) => ScreenUtilPlusInit(
+Widget _harness(
+  GoRouter router, {
+  Locale locale = const Locale('en'),
+  double textScale = 1,
+}) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
+  minTextAdapt: true,
+  autoRebuild: false,
   builder: (context, _) => MaterialApp.router(
     theme: AppTheme.vedic,
-    locale: const Locale('en'),
+    locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     routerConfig: router,
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(
+        context,
+      ).copyWith(textScaler: TextScaler.linear(textScale)),
+      child: child!,
+    ),
   ),
 );
 

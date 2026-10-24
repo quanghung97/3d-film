@@ -108,6 +108,59 @@ void main() {
   });
 
   testWidgets(
+    'clock opens empty History directly while its refresh is pending',
+    (tester) async {
+      final fixture = _JourneyFixture(
+        permission: LocationPermissionState.denied,
+      );
+      fixture.repository
+        ..emptyHistory = true
+        ..unread = false;
+      addTearDown(fixture.dispose);
+      await tester.pumpWidget(fixture.app);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppBottomNavKey.tab('ask')));
+      await tester.pumpAndSettle();
+      final pending = Completer<ConversationPage>();
+      fixture.repository.pendingHistory = pending;
+      await tester.tap(find.byKey(ConversationComposeKey.askHistory));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(fixture.router.state.uri.path, Routes.conversationHistory);
+      expect(find.byKey(ConversationListKey.screen), findsOneWidget);
+      expect(find.byKey(ConversationComposeKey.questionsScreen), findsNothing);
+      expect(fixture.location.ensurePermissionCalls, 1);
+      pending.complete(
+        const ConversationPage(
+          conversations: [],
+          endCursor: null,
+          hasNextPage: false,
+        ),
+      );
+      fixture.repository.pendingHistory = null;
+      await tester.pumpAndSettle();
+      expect(find.byKey(ConversationListKey.emptyTitle), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(ConversationListKey.emptyTitle)).data,
+        'Your mailbox is quiet.',
+      );
+      expect(find.byKey(ConversationComposeKey.topics), findsNothing);
+      expect(find.byKey(ConversationListKey.composeButton), findsNothing);
+      expect(fixture.repository.createdInputs, isEmpty);
+      expect(find.byKey(ConversationListKey.startAskingButton), findsNothing);
+      await _capture(binding, 'history', 'empty-without-action');
+      await tester.tap(find.byKey(ConversationListKey.backButton));
+      await tester.pumpAndSettle();
+      expect(find.byKey(ConversationComposeKey.askScreen), findsOneWidget);
+      expect(
+        find.byKey(ConversationDetailKey.locationPermissionGate),
+        findsOneWidget,
+      );
+      expect(fixture.repository.createdInputs, isEmpty);
+    },
+  );
+
+  testWidgets(
     'suggestions have no chat box and selection starts existing chat once',
     (tester) async {
       final fixture = _JourneyFixture();
@@ -214,9 +267,24 @@ void main() {
       find.byKey(ConversationComposeKey.askQuestionField),
       'What should I focus on today?',
     );
-    await tester.pump();
+    final send = find.byKey(ConversationComposeKey.askSend);
+    for (var frame = 0; frame < 40; frame++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      if (tester.widget<IconButton>(send).onPressed != null) break;
+    }
+    expect(tester.widget<IconButton>(send).onPressed, isNotNull);
+    expect(
+      tester
+          .widget<TextField>(
+            find.byKey(ConversationComposeKey.askQuestionField),
+          )
+          .controller
+          ?.text,
+      'What should I focus on today?',
+    );
+    await tester.ensureVisible(send);
     await _capture(binding, 'ask', 'typed-keyboard');
-    await tester.tap(find.byKey(ConversationComposeKey.askSend));
+    await tester.tap(send);
     await tester.pumpAndSettle();
     expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
     await _waitForSubmission(tester, fixture);
@@ -410,6 +478,8 @@ final class _JourneyRepository
     with ConversationRepositoryTestStubs
     implements IConversationRepository {
   bool unread = true;
+  bool emptyHistory = false;
+  Completer<ConversationPage>? pendingHistory;
   int unreadRequests = 0;
   final acknowledgements = <String>[];
   final createdInputs = <CreateConversationInput>[];
@@ -424,21 +494,28 @@ final class _JourneyRepository
   Future<ConversationPage> getConversations({
     String? after,
     int limit = 20,
-  }) async => ConversationPage(
-    conversations: [
-      ConversationSummary(
-        id: 'history-1',
-        title: 'Career Alignment',
-        latestMessagePreview: 'Be as a mountain. Steady during the storm.',
-        latestGenerationStatus: ConversationGenerationStatus.completed,
-        hasUnreadReply: unread,
-        lastMessageAt: now,
-        createdAt: now,
-      ),
-    ],
-    endCursor: null,
-    hasNextPage: false,
-  );
+  }) async {
+    if (pendingHistory case final pending?) return pending.future;
+    return ConversationPage(
+      conversations: emptyHistory
+          ? []
+          : [
+              ConversationSummary(
+                id: 'history-1',
+                title: 'Career Alignment',
+                latestMessagePreview:
+                    'Be as a mountain. Steady during the storm.',
+                latestGenerationStatus: ConversationGenerationStatus.completed,
+                hasUnreadReply: unread,
+                lastMessageAt: now,
+                createdAt: now,
+              ),
+            ],
+      endCursor: null,
+      hasNextPage: false,
+    );
+  }
+
   @override
   Future<ConversationDetail> getConversation(
     String conversationId, {

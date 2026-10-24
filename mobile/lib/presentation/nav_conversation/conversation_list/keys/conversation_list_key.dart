@@ -40,7 +40,7 @@ abstract final class ConversationListKey {
     'conversationList.emptyDescription',
   );
 
-  /// The actionable Start Asking button surface.
+  /// Legacy action key retained to assert History does not render this button.
   static const startAskingButton = ValueKey<String>(
     'conversationList.startAskingButton',
   );

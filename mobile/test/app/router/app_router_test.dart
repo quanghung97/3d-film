@@ -678,11 +678,43 @@ void main() {
     expect(find.byKey(ConversationListKey.screen), findsOneWidget);
     expect(find.byKey(AppBottomNavKey.tab('ask')), findsNothing);
     expect(find.byKey(ConversationListKey.composeButton), findsNothing);
+    expect(find.byKey(ConversationListKey.emptyIllustration), findsOneWidget);
+    expect(find.byKey(ConversationComposeKey.topics), findsNothing);
+    expect(find.byKey(ConversationListKey.startAskingButton), findsNothing);
     await tester.tap(find.byKey(ConversationListKey.backButton));
     await tester.pumpAndSettle();
     expect(find.byKey(ConversationComposeKey.askScreen), findsOneWidget);
     expect(find.byKey(AppBottomNavKey.tab('ask')), findsOneWidget);
     expect(router.canPop(), isFalse);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('direct empty History Back reconstructs the Ask landing', (
+    tester,
+  ) async {
+    await sl.reset();
+    _registerNotificationBadgeCubit();
+    _registerConversationListBloc();
+    addTearDown(sl.reset);
+    final auth = _TestAuthBloc();
+    final router = buildAppRouter(auth);
+    addTearDown(auth.close);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(_routerHarness(router, auth));
+    auth.setState(const AuthState.authenticated(_user));
+    await tester.pumpAndSettle();
+    router.go(Routes.conversationHistory);
+    await tester.pumpAndSettle();
+    expect(router.canPop(), isFalse);
+    expect(find.byKey(ConversationListKey.emptyIllustration), findsOneWidget);
+    expect(find.byKey(ConversationComposeKey.topics), findsNothing);
+    expect(find.byKey(ConversationListKey.startAskingButton), findsNothing);
+    await tester.tap(find.byKey(ConversationListKey.backButton));
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, Routes.conversationList);
+    expect(find.byKey(ConversationComposeKey.askScreen), findsOneWidget);
+    expect(find.byKey(ConversationDetailKey.screen), findsNothing);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });

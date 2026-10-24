@@ -2,28 +2,22 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 
 /// The reusable empty conversation-list visual.
 class ConversationListEmptyState extends StatelessWidget {
   const ConversationListEmptyState({
     required this.illustration,
-    required this.onStartAsking,
     required this.title,
     required this.description,
-    required this.startAskingLabel,
     super.key,
   });
 
   final Widget illustration;
-  final VoidCallback onStartAsking;
   final String title;
   final String description;
-  final String startAskingLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -34,18 +28,17 @@ class ConversationListEmptyState extends StatelessWidget {
       key: ConversationListKey.emptyState,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final horizontalInset = 16.w;
+          final horizontalInset = context.w(16);
           final availableWidth = math.max(
             0.0,
             constraints.maxWidth - (horizontalInset * 2),
           );
-          final contentWidth = math.min(358.w, availableWidth);
-          final illustrationWidth = math.min(140.w, contentWidth);
+          final contentWidth = math.min(context.w(358), availableWidth);
+          final illustrationWidth = math.min(context.w(140), contentWidth);
           final illustrationHeight = illustrationWidth * (170.545455 / 140);
-          final buttonWidth = math.min(290.w, contentWidth);
 
           return Container(
-            padding: EdgeInsets.only(bottom: 60.h),
+            padding: EdgeInsets.only(bottom: context.h(60)),
             constraints: BoxConstraints(maxWidth: contentWidth),
             child: Column(
               mainAxisAlignment: .center,
@@ -57,7 +50,7 @@ class ConversationListEmptyState extends StatelessWidget {
                   height: illustrationHeight,
                   child: illustration,
                 ),
-                SizedBox(height: 12.h),
+                SizedBox(height: context.h(12)),
                 //* Empty State Copy Section: title and supporting description.
                 Text(
                   title,
@@ -67,9 +60,9 @@ class ConversationListEmptyState extends StatelessWidget {
                     color: colors.text.base.white,
                   ),
                 ),
-                SizedBox(height: 12.h),
+                SizedBox(height: context.h(12)),
                 ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: 308.w),
+                  constraints: BoxConstraints(maxWidth: context.w(308)),
                   child: Text(
                     description,
                     key: ConversationListKey.emptyDescription,
@@ -77,23 +70,6 @@ class ConversationListEmptyState extends StatelessWidget {
                     style: typography.text4Intrinsic.copyWith(
                       color: colors.text.base.whiteSecondary,
                     ),
-                  ),
-                ),
-                SizedBox(height: 12.h),
-                //* Start Asking Section: primary action supplied by the screen.
-                SizedBox(
-                  width: buttonWidth,
-                  child: AppButton(
-                    label: startAskingLabel,
-                    onPressed: onStartAsking,
-                    size: AppButtonSize.l,
-                    leading: Assets.images.askLetterCompose.image(
-                      width: 24.r,
-                      height: 24.r,
-                      fit: BoxFit.contain,
-                      excludeFromSemantics: true,
-                    ),
-                    buttonKey: ConversationListKey.startAskingButton,
                   ),
                 ),
               ],

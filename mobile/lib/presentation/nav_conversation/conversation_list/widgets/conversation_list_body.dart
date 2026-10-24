@@ -4,7 +4,8 @@ import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
 import 'package:lifelight/common/widgets/refresh_wrapper.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_compose/widgets/conversation_suggested_questions.dart';
+import 'package:lifelight/gen/assets.gen.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/widgets/conversation_list_empty_state.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/widgets/conversation_list_content.dart';
@@ -13,14 +14,12 @@ import 'package:lifelight/presentation/nav_conversation/conversation_list/widget
 /// Selects the loading, empty, and cursor-paginated Conversation list views.
 class ConversationListBody extends StatelessWidget {
   const ConversationListBody({
-    required this.onQuestionSelected,
     required this.onOpenConversation,
     required this.onRefresh,
     required this.onLoadMore,
     super.key,
   });
 
-  final ValueChanged<String> onQuestionSelected;
   final ValueChanged<String> onOpenConversation;
   final RefreshCallback onRefresh;
   final VoidCallback onLoadMore;
@@ -54,12 +53,23 @@ class ConversationListBody extends StatelessWidget {
         }
         Widget? placeholder;
         if (state.status.isSuccess || state.status.isRefreshing) {
-          placeholder = KeyedSubtree(
-            key: ConversationListKey.emptyState,
-            child: ConversationSuggestedQuestions(
-              scrollPhysics: const AlwaysScrollableScrollPhysics(),
-              scrollableKey: ConversationListKey.scrollable,
-              onQuestionSelected: onQuestionSelected,
+          placeholder = LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              key: ConversationListKey.scrollable,
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Center(
+                  child: ConversationListEmptyState(
+                    illustration: Assets.images.conversationListEmpty.image(
+                      fit: BoxFit.contain,
+                      excludeFromSemantics: true,
+                    ),
+                    title: l10n.conversationListEmptyTitle,
+                    description: l10n.conversationListEmptyDescription,
+                  ),
+                ),
+              ),
             ),
           );
         }
