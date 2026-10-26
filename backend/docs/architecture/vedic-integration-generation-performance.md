@@ -13,7 +13,7 @@ related:
   - src/modules/life-map/services/life-map-generation-lease.service.ts
   - src/modules/conversation/services/conversation-generation.service.ts
   - src/modules/vedic/services/vedic-grpc-client.service.ts
-last-updated: 2026-10-22
+last-updated: 2026-10-26
 ---
 
 # Vedic integration generation performance and recovery
@@ -24,7 +24,7 @@ Lifelight reserves Synastry work before calling Core, generates each unscoped Li
 
 ## Entry points and key files
 
-LifeMap line numbers below were checked against the source on 2026-10-22; other anchors retain their 2026-10-18 check. Paths are relative to `backend/`.
+LifeMap line numbers below were checked against the source on 2026-10-26; other anchors retain their 2026-10-18 check. Paths are relative to `backend/`.
 
 | Layer | File and line | Symbol | Role |
 |---|---|---|---|
@@ -37,7 +37,7 @@ LifeMap line numbers below were checked against the source on 2026-10-22; other 
 | LifeMap HTTP | [interpretation.controller.ts:59](../../src/modules/life-map/controllers/interpretation.controller.ts#L59) | `InterpretationController.streamInterpretation` | Stream the owner generation or replay a shared result. |
 | LifeMap identity and flight | [life-map.service.ts:125](../../src/modules/life-map/services/life-map.service.ts#L125) | `LifeMapService.getOrGenerate` | Check access/cache, pin the chart, and select shared work. |
 | LifeMap coordination | [life-map-generation-lease.service.ts:16](../../src/modules/life-map/services/life-map-generation-lease.service.ts#L16) | `LifeMapGenerationLeaseService.run` | Claim and renew the database lease; fence publication. |
-| LifeMap publication | [life-map.service.ts:291](../../src/modules/life-map/services/life-map.service.ts#L291) | Publication callback | Lock and recheck the source chart before saving. |
+| LifeMap publication | [life-map.service.ts:287](../../src/modules/life-map/services/life-map.service.ts#L287) | Publication callback | Lock and recheck the source chart before saving. |
 | Conversation worker | [conversation-generate-reply.job.ts:38](../../src/worker/jobs/handlers/conversation-generate-reply.job.ts#L38) | `ConversationGenerateReplyJob.handle` | Forward the SQS execution signal to generation. |
 | Conversation generation | [conversation-generation.service.ts:153](../../src/modules/conversation/services/conversation-generation.service.ts#L153) | `ConversationGenerationService.generate` | Claim an assistant message and consume the chat stream. |
 | Conversation context | [conversation-generation.service.ts:468](../../src/modules/conversation/services/conversation-generation.service.ts#L468) | `resolveContext` | Assemble the current question with optional transit and quote context. |
@@ -118,9 +118,9 @@ sequenceDiagram
 
 Every request passes its own access and entitlement checks before it joins work. A valid cache hit returns immediately. After a miss, `getOrGenerate` pins the chart once and hashes the full cache identity plus `chartId`. A chart change therefore selects a different local flight and database lease. Same-process followers share one promise; an SSE follower receives the completed content through its own callback.
 
-All six unscoped topics (`summary`, `health`, `career`, `finance`, `love`, and `spiritual`, requested without scope/date) use `userId + domain + all_time` for cache reads and both generation locks. The first request selects the engine mode, content language, and persona and snapshots the user's style/effective length. Later Western/Vedic, language, voice, style, or length changes return the stored topic and its original metadata. There is no calendar expiry. Concurrent requests with different settings share the same generation; a later service instance reuses the persisted row. The mobile shell retains every topic's BLoC on a mode/language-only change, including topic switches and Home/Chart navigation. Scoped day/week/month/year requests retain their existing date and preference-specific identities.
+All six unscoped topics (`summary`, `health`, `career`, `finance`, `love`, and `spiritual`, requested without scope/date) use `userId + domain + all_time` for cache reads and both generation locks. The first request selects the engine mode and content language and snapshots the user's style/effective length. Every new LifeMap deep-dive, including AHA generation, uses the fixed `beginner-friendly` persona. The REST/SSE `personaId` input remains required and validated for client compatibility, but does not select the generation voice. Later Western/Vedic, language, voice, style, or length changes return the stored topic and its original metadata, including valid content generated with an older persona. There is no calendar expiry. Concurrent requests with different settings share the same generation; a later service instance reuses the persisted row. The mobile shell retains every topic's BLoC on a mode/language-only change, including topic switches and Home/Chart navigation. Scoped day/week/month/year requests retain their date and preference-specific identities with `beginner-friendly` as the persona axis.
 
-Access checks run before cache access: Journal users remain blocked, and Free users can read only summary and their selected interest. A genuine first Free generation still uses brief length metadata. Previously generated valid content is reused after downgrade if the domain remains accessible. A blank row is not a valid cached result: repair uses its stored mode, language, persona, style, and length metadata, with request fallbacks for legacy missing persona/language; style and length are not SDK request parameters. The repair updates the same row rather than creating a new variant.
+Access checks run before cache access: Journal users remain blocked, and Free users can read only summary and their selected interest. A genuine first Free generation still uses brief length metadata. Previously generated valid content is reused after downgrade if the domain remains accessible. A blank row is not a valid cached result: repair retains its stored mode, language, style, and length metadata, with a request fallback for legacy missing language, and regenerates with `beginner-friendly`; style and length are not SDK request parameters. The repair updates the same row's content while preserving its unique cache key, including any legacy persona metadata, so it cannot collide with another historical voice variant. Newly inserted rows record `beginner-friendly`.
 
 Existing topic variants are selected with deterministic newest-first ordering (`scopeDate`, `generatedAt`, then `id` descending), so no history rewrite or schema migration is needed. Birth-chart updates still invalidate derived readings, and the mobile shell reloads after birth-input changes or a Journal-to-Life-Map access upgrade. This unscoped reuse policy implements the latest product instruction; older SRS statements about immediate preference changes apply differently to these retained topics and are not rewritten here.
 

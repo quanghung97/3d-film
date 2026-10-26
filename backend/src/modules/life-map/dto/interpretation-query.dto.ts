@@ -84,11 +84,11 @@ export class InterpretationQueryDto {
   @IsOptional()
   mode?: LifeMapMode;
 
-  // Personal-agent voice selected from the authenticated user's readingVoice.
+  // Retained for compatibility with clients that send their readingVoice.
   @ApiProperty({
     enum: PERSONA_IDS,
     description:
-      'Persona voice for generation. Existing all-time topic content keeps its original voice.',
+      'Accepted for compatibility. New readings always use beginner-friendly. Existing all-time topic content keeps its original voice.',
   })
   @IsNotEmpty()
   @IsIn(PERSONA_IDS)

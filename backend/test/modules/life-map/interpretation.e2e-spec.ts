@@ -176,6 +176,9 @@ describe('Life Map — interpretations (e2e, F05)', () => {
 
     expect(res.body.data.domain).toBe('health');
     expect(res.body.data.content).toContain('health reading');
+    expect(grpcMock.deepDive.mock.calls.at(-1)[0].personaId).toBe(
+      'beginner-friendly',
+    );
 
     // Second call with the same (user,domain,scope,date,style,length) hits the
     // cache — same content, no regeneration.
@@ -188,7 +191,7 @@ describe('Life Map — interpretations (e2e, F05)', () => {
     expect(cached.body.data.content).toBe(res.body.data.content);
   });
 
-  it('returns an SSE error for a failed new voice and repairs a poisoned cache on retry', async () => {
+  it('returns an SSE error on generation failure and repairs a poisoned cache with beginner-friendly on retry', async () => {
     const preference = await request(app.getHttpServer())
       .patch('/api/v1/users/me/interpretation-preferences')
       .set('Authorization', `Bearer ${tokens.main}`)
@@ -245,9 +248,15 @@ describe('Life Map — interpretations (e2e, F05)', () => {
       .expect(200);
     expect(repaired.text).toContain('"kind":"done"');
     expect(repaired.text).toContain('Recovered career reading');
-    const cached = await orm.em.fork().findOneOrFail(Interpretation, key);
+    const cached = await orm.em
+      .fork()
+      .findOneOrFail(Interpretation, { id: poisoned.id });
     expect(cached.id).toBe(poisoned.id);
     expect(cached.content).toBe('Recovered career reading');
+    expect(cached.personaId).toBe(key.personaId);
+    expect(grpcMock.deepDive.mock.calls.at(-1)[0].personaId).toBe(
+      'beginner-friendly',
+    );
     await request(app.getHttpServer())
       .patch('/api/v1/users/me/interpretation-preferences')
       .set('Authorization', `Bearer ${tokens.main}`)

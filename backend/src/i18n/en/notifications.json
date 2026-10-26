@@ -1,15 +1,15 @@
 {
   "ask-answered": {
-    "title": "✉️ A note from your advisor",
-    "body": "Your answer is ready in Letters. Tap to see your conversations."
+    "title": "A note from The Priest",
+    "body": "Your answer is ready in Ask History. Tap to see your conversations."
   },
   "ask-failed": {
     "title": "Your Ask Couldn't Be Answered",
     "body": "We couldn't generate an answer for \"{{preview}}\" this time. Your daily Ask quota has been returned."
   },
   "synastry-answered": {
-    "title": "✉️ Your Synastry letter is ready",
-    "body": "A new compatibility letter is waiting in Letters."
+    "title": "Your Synastry letter is ready",
+    "body": "A new compatibility letter is waiting in Synastry."
   },
   "synastry-failed": {
     "title": "Your Synastry Reading Couldn't Be Generated",
@@ -21,7 +21,7 @@
   },
   "pro-upsell": {
     "title": "Discover more with LifeLight Pro",
-    "body": "Explore your full reading with Pro for $4.99/month. Tap to see what is included."
+    "body": "Explore your full reading with Pro. Tap to see what is included."
   },
   "career-update": {
     "title": "Your Career & Finance Outlook",

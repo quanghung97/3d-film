@@ -18,4 +18,4 @@ export const DOMAIN_TOPIC_MAP: Record<InterpretationDomain, string> = {
 };
 
 /** Engine persona for all life-map deep-dives. */
-export const LIFE_MAP_PERSONA_ID = 'digital-soulmate';
+export const LIFE_MAP_PERSONA_ID = 'beginner-friendly' as const;

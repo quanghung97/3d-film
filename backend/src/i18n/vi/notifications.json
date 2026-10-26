@@ -1,31 +1,31 @@
 {
   "ask-answered": {
-    "title": "✉️ Lời nhắn từ người tư vấn",
-    "body": "Câu trả lời đã sẵn sàng trong Thư. Chạm để xem các cuộc trò chuyện của bạn."
+    "title": "Lời nhắn từ The Priest",
+    "body": "Câu trả lời của bạn đã sẵn sàng trong Lịch sử câu hỏi. Chạm để xem các cuộc trò chuyện của bạn."
   },
   "ask-failed": {
     "title": "Không thể trả lời câu hỏi của bạn",
-    "body": "Lần này chúng tôi chưa tạo được câu trả lời cho \"{{preview}}\". Hạn mức Ask hằng ngày của bạn đã được hoàn lại."
+    "body": "Lần này chúng tôi chưa thể tạo câu trả lời cho \"{{preview}}\". Hạn mức Ask hằng ngày của bạn đã được hoàn lại."
   },
   "synastry-answered": {
-    "title": "✉️ Lá thư Synastry đã sẵn sàng",
-    "body": "Một lá thư tương hợp mới đang chờ bạn trong Thư."
+    "title": "Lá thư Synastry của bạn đã sẵn sàng",
+    "body": "Một lá thư tương hợp mới đang chờ bạn trong Synastry."
   },
   "synastry-failed": {
-    "title": "Không thể tạo bài xem bói Cung hoàng đạo",
-    "body": "Lần này chúng tôi chưa tạo được bài xem tương hợp. Lượt xem Synastry của bạn đã được hoàn lại."
+    "title": "Không thể tạo luận giải Synastry của bạn",
+    "body": "Lần này chúng tôi chưa thể tạo luận giải về sự tương hợp của bạn. Lượt xem Synastry của bạn đã được hoàn lại."
   },
   "aha-moment-ready": {
-    "title": "Góc nhìn đầu tiên đã sẵn sàng",
-    "body": "Luận giải riêng cho bạn đã sẵn sàng. Khám phá ngay."
+    "title": "Góc nhìn đầu tiên của bạn đã sẵn sàng",
+    "body": "Luận giải được viết riêng cho bạn đã sẵn sàng. Mở ngay."
   },
   "pro-upsell": {
     "title": "Khám phá thêm cùng LifeLight Pro",
-    "body": "Khám phá toàn bộ luận giải với Pro chỉ 4,99 USD/tháng. Chạm để xem quyền lợi."
+    "body": "Khám phá toàn bộ luận giải với Pro. Chạm để xem các quyền lợi đi kèm."
   },
   "career-update": {
-    "title": "Sự nghiệp & Tài chính của bạn",
-    "body": "Có chuyển động mới đáng đọc trong bản đồ sự nghiệp và tài chính của bạn."
+    "title": "Triển vọng sự nghiệp & tài chính của bạn",
+    "body": "Có chuyển động mới đáng chú ý trong lá số sự nghiệp và tài chính của bạn."
   },
   "vedic-tip": {
     "title": "🔭 Bạn có biết?",
@@ -37,6 +37,6 @@
   },
   "upcoming-event": {
     "title": "{eventTitle} diễn ra vào ngày mai",
-    "body": "Khám phá ý nghĩa của chuyển động này với bạn. Chạm để đọc thêm."
+    "body": "Khám phá xem chuyển động này có thể mang ý nghĩa gì với bạn. Chạm để đọc thêm."
   }
 }

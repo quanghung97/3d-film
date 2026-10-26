@@ -746,7 +746,7 @@ describe('LifeMapService', () => {
       expect(req.topic).toBe(DOMAIN_TOPIC_MAP[InterpretationDomain.HEALTH]); // 'health'
       expect(req.customerId).toBe('c1');
       expect(req.chartId).toBe('chart1');
-      expect(req.personaId).toBe('digital-soulmate');
+      expect(req.personaId).toBe('beginner-friendly');
       expect(em.persist).toHaveBeenCalled();
 
       // Second call: cache hit (findOne returns the row), no second deepDive.
@@ -778,7 +778,7 @@ describe('LifeMapService', () => {
       });
     });
 
-    it('user-selected persona: forwarded to the engine, folded into the cache key + persisted row', async () => {
+    it('uses beginner-friendly for generation, scoped cache identity and storage despite the requested persona', async () => {
       entitlement.getTier.mockResolvedValue('pro');
       const capturedWhere: any[] = [];
       em.findOne.mockImplementation((entity: any, where: any) => {
@@ -804,25 +804,22 @@ describe('LifeMapService', () => {
         personaId: 'classical-jyotishi',
       });
 
-      // The engine call carries the user's chosen persona (not the default).
       expect(vedic.deepDive.mock.calls[0][0].personaId).toBe(
-        'classical-jyotishi',
+        'beginner-friendly',
       );
-      // The cache lookup keyed the row by personaId so a different voice won't
-      // be served a cached interpretation generated under another persona.
       const interpLookup = capturedWhere.find(
         (c) => c.entity === Interpretation,
       );
       expect(interpLookup.where).toMatchObject({
-        personaId: 'classical-jyotishi',
+        personaId: 'beginner-friendly',
       });
       // The generated row persists the persona.
       expect(em.create).toHaveBeenCalledWith(
         Interpretation,
-        expect.objectContaining({ personaId: 'classical-jyotishi' }),
+        expect.objectContaining({ personaId: 'beginner-friendly' }),
         expect.any(Object),
       );
-      expect(res.personaId).toBe('classical-jyotishi');
+      expect(res.personaId).toBe('beginner-friendly');
     });
 
     it('user-selected language: forwarded to the engine, folded into the cache key + persisted row', async () => {
@@ -1309,7 +1306,7 @@ describe('LifeMapService', () => {
         expect(next).toBe(first);
         expect(next.mode).toBe('western');
         expect(next.language).toBe('en');
-        expect(next.personaId).toBe('warm-friend');
+        expect(next.personaId).toBe('beginner-friendly');
         expect(next.interpretationStyle).toBe('beginner_friendly');
         expect(next.interpretationLength).toBe('brief');
         expect(rows).toHaveLength(1);
@@ -1361,31 +1358,42 @@ describe('LifeMapService', () => {
       },
     );
 
-    it('repairs a blank overview using its stored mode and language', async () => {
+    it('repairs a blank overview with beginner-friendly while retaining its stored mode and language', async () => {
       const poisoned = stored({ content: '', generatedAt: new Date() });
-      rows.push(poisoned);
+      const previous = stored({
+        id: 'previous-beginner-row',
+        personaId: 'beginner-friendly',
+      });
+      rows.push(previous, poisoned);
       const result = await service.getOrGenerate('u1', {
         ...args,
         mode: 'western',
         language: 'en',
+        personaId: 'classical-jyotishi',
       });
       expect(result).toBe(poisoned);
       expect(vedic.deepDive).toHaveBeenCalledWith(
         expect.objectContaining({
           mode: result.mode,
           language: result.language,
+          personaId: 'beginner-friendly',
         }),
         expect.anything(),
       );
       expect(result.mode).toBe('vedic');
       expect(result.language).toBe('vi');
       expect(result.content).toBe('new reading');
-      expect(rows).toHaveLength(1);
+      // Preserve the unique cache key when a prior beginner-friendly variant exists.
+      expect(result.personaId).toBe('digital-soulmate');
+      expect(previous.content).toBe('old reading');
+      expect(rows).toHaveLength(2);
+      expect(em.create).not.toHaveBeenCalled();
     });
 
     it('repairs a blank scoped row without inserting a duplicate key', async () => {
       const poisoned = stored({
         content: '',
+        personaId: 'beginner-friendly',
         timeScope: TimeScope.DAY,
         scopeDate: new Date('2026-12-31'),
         generatedAt: new Date(),
@@ -1666,6 +1674,7 @@ describe('LifeMapService', () => {
 
     it('scoped daily readings keep their existing cache behavior without annual expiry', async () => {
       const old = stored({
+        personaId: 'beginner-friendly',
         timeScope: TimeScope.DAY,
         scopeDate: new Date('2025-12-31'),
       });
@@ -1715,6 +1724,9 @@ describe('LifeMapService', () => {
       expect(res).toBeInstanceOf(AhaMoment);
       expect(res.content).toBe('aha!');
       expect(vedic.deepDive).toHaveBeenCalledTimes(1);
+      expect(vedic.deepDive.mock.calls[0][0].personaId).toBe(
+        'beginner-friendly',
+      );
       // topic maps selected_interest (love → 'relationship')
       expect(vedic.deepDive.mock.calls[0][0].topic).toBe(
         DOMAIN_TOPIC_MAP[InterpretationDomain.LOVE],

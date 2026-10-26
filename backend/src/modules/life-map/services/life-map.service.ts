@@ -49,7 +49,7 @@ export interface GetInterpretationArgs {
   date?: Date;
   /** Astrology-system axis; defaults to VEDIC when omitted (backward compatible). */
   mode?: LifeMapMode;
-  /** Personal-agent voice; defaults to LIFE_MAP_PERSONA_ID when omitted. */
+  /** Accepted for compatibility; generation always uses LIFE_MAP_PERSONA_ID. */
   personaId?: PersonaId;
   /** LLM response language; defaults to the user profile language when omitted. */
   language?: string;
@@ -170,8 +170,7 @@ export class LifeMapService {
         : user.preferredInterpretationLength;
     // Defaults to VEDIC when the client omits `mode` (backward compatible).
     const mode = args.mode ?? LifeMapMode.VEDIC;
-    // New readings use the requested voice or the life-map default.
-    const personaId = args.personaId ?? LIFE_MAP_PERSONA_ID;
+    const personaId = LIFE_MAP_PERSONA_ID;
     // New generations use the requested language or the profile default.
     const language = args.language ?? user.language;
     const scope =
@@ -271,9 +270,6 @@ export class LifeMapService {
                 style: repairEmptyCache ? cached.interpretationStyle : style,
                 length: repairEmptyCache ? cached.interpretationLength : length,
                 mode: repairEmptyCache ? cached.mode : mode,
-                personaId: repairEmptyCache
-                  ? (cached.personaId ?? personaId)
-                  : personaId,
                 language: repairEmptyCache
                   ? (cached.language ?? language)
                   : language,
@@ -675,8 +671,6 @@ export class LifeMapService {
       style: string;
       length: string;
       mode: LifeMapMode;
-      /** Personal-agent voice; defaults to LIFE_MAP_PERSONA_ID. */
-      personaId?: PersonaId;
       /** LLM response language; defaults to the user profile language. */
       language?: string;
       /** Source pinned before selecting a generation flight. AHA resolves on demand. */
@@ -685,7 +679,7 @@ export class LifeMapService {
     onTextDelta?: InterpretationTextDeltaHandler,
     signal?: AbortSignal,
   ): Promise<string> {
-    const { userId, user, topic, mode, personaId, language } = params;
+    const { userId, user, topic, mode, language } = params;
 
     const ref = params.chartRef ?? (await this.resolveChartRef(userId));
     // The engine's `DeepDiveRequest.mode` is the astrology-system axis
@@ -703,9 +697,7 @@ export class LifeMapService {
       customerId: ref.customerId,
       chartId: ref.chartId,
       mode: engineMode,
-      // User-selected persona (from the listPersonas catalog) when supplied,
-      // else the life-map default voice. The AHA path omits it → default.
-      personaId: personaId ?? LIFE_MAP_PERSONA_ID,
+      personaId: LIFE_MAP_PERSONA_ID,
       currentTimezone: user.timezone,
       // Forward the user's chosen language (or, absent that, the profile
       // language) so the engine replies in-language. The engine resolves the

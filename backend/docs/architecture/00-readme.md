@@ -4,4 +4,4 @@ These documents describe implemented runtime behavior. For the transport API ove
 
 | Flow | Scope | Updated |
 |---|---|---|
-| [Vedic integration generation performance and recovery](vedic-integration-generation-performance.md) | Synastry reservation/outbox, permanent LifeMap topic reuse across language/mode/preference changes, Conversation context without automatic journal/life-event memory, batching, cancellation, and rollout | 2026-10-22 |
+| [Vedic integration generation performance and recovery](vedic-integration-generation-performance.md) | Synastry reservation/outbox, permanent LifeMap topic reuse and fixed beginner-friendly generation, Conversation context without automatic journal/life-event memory, batching, cancellation, and rollout | 2026-10-26 |
