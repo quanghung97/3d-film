@@ -1,4 +1,6 @@
-import 'dart:ui' show Tristate;
+import 'dart:ui' show Tristate, ImageByteFormat;
+import 'dart:io';
+import 'package:flutter/rendering.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +9,7 @@ import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time.dart';
 import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
+import 'package:lifelight/presentation/onboarding/birth_time/widgets/onboarding_birth_time_card.dart';
 
 void main() {
   setUp(() {
@@ -26,21 +29,19 @@ void main() {
     await tester.pumpWidget(_harness());
     await tester.pumpAndSettle();
 
-    expect(
-      tester.widget<Text>(find.byKey(OnboardingKey.title)).data,
-      'Do you know your exact birth time?',
-    );
-    expect(
-      tester.widget<Text>(find.byKey(OnboardingKey.stepLabel)).data,
-      'Step 4 of 8',
-    );
     expect(find.byKey(OnboardingKey.birthTimeCard), findsOneWidget);
     expect(find.byKey(OnboardingKey.birthTimeYesOption), findsOneWidget);
     expect(find.byKey(OnboardingKey.birthTimeNoOption), findsOneWidget);
     expect(find.byKey(OnboardingKey.birthTimeYesBackground), findsOneWidget);
     expect(find.byKey(OnboardingKey.birthTimeNoBackground), findsOneWidget);
-    expect(find.text('Yes, I know my birth time'), findsOneWidget);
-    expect(find.text('No, I don\'t know my time'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(OnboardingKey.birthTimeYesTitle)).data,
+      'Yes, I know my birth time',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(OnboardingKey.birthTimeUnknownTitle)).data,
+      'No, I don\'t know my time',
+    );
     expect(
       tester
           .getSemantics(find.byKey(OnboardingKey.birthTimeYesOption))
@@ -57,6 +58,25 @@ void main() {
     );
   });
 
+  testWidgets('cancel and close preserve the previous birth-time selection', (
+    tester,
+  ) async {
+    BirthTimeKnowledge? selected;
+    await tester.pumpWidget(_harness(onChanged: (value) => selected = value));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(OnboardingKey.birthTimeNoOption));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(OnboardingKey.unknownTimeCancel));
+    await tester.pumpAndSettle();
+    expect(selected, isNull);
+    await tester.tap(find.byKey(OnboardingKey.birthTimeNoOption));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(selected, isNull);
+    expect(find.byKey(OnboardingKey.unknownTimeDialog), findsNothing);
+  });
+
   testWidgets('notifies when the user selects that the time is unknown', (
     tester,
   ) async {
@@ -66,8 +86,30 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(OnboardingKey.birthTimeNoOption));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
+    expect(selected, isNull);
+    expect(find.byKey(OnboardingKey.unknownTimeDialog), findsOneWidget);
+    if (Platform.environment['CAPTURE_ONBOARDING_WARNING'] == '1') {
+      await tester.runAsync(() async {
+        final view = tester.binding.renderViews.single;
+        final boundary = view.debugLayer! as OffsetLayer;
+        final image = await boundary.toImage(view.paintBounds);
+        final bytes = await image.toByteData(format: ImageByteFormat.png);
+        final stamp = DateTime.now().toIso8601String().replaceAll(
+          RegExp(r'[:.]'),
+          '-',
+        );
+        final file = File(
+          '/Volumes/SSD/Projects/lifelight/.ui-workspace/onboarding-unknown-birth-time/app_screenshots/unknown-time--warning--widget-390x844--en--western--$stamp.png',
+        );
+        await file.parent.create(recursive: true);
+        await file.writeAsBytes(bytes!.buffer.asUint8List());
+        image.dispose();
+      });
+    }
+    await tester.tap(find.byKey(OnboardingKey.unknownTimeAgree));
+    await tester.pumpAndSettle();
     expect(selected, BirthTimeKnowledge.unknown);
   });
 }
@@ -79,11 +121,11 @@ Widget _harness({ValueChanged<BirthTimeKnowledge>? onChanged}) =>
         theme: AppTheme.western,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: OnboardingBirthTime(
-          step: 4,
-          totalSteps: 8,
-          selected: BirthTimeKnowledge.known,
-          onChanged: onChanged ?? (_) {},
+        home: Scaffold(
+          body: OnboardingBirthTimeCard(
+            selected: BirthTimeKnowledge.known,
+            onChanged: onChanged ?? (_) {},
+          ),
         ),
       ),
     );

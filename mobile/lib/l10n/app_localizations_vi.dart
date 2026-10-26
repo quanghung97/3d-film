@@ -4041,4 +4041,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String calendarQuoteOmittedIntervals(int count) {
     return '$count khoảng thời gian được lược bớt khỏi trích dẫn.';
   }
+
+  @override
+  String get onboardingUnknownTimeWarningTitle =>
+      'Tiếp tục khi chưa biết giờ sinh?';
+
+  @override
+  String get onboardingUnknownTimeWarningDescription =>
+      'Giờ sinh của bạn sẽ mặc định là nửa đêm, 00:00 (12:00 AM). Dữ liệu dự đoán sẽ không chính xác cho đến khi bạn cập nhật giờ sinh. Sau khi vào Trang chủ, bạn có thể sử dụng Hiệu chỉnh giờ sinh trong Chu kỳ để tìm giờ sinh của mình.';
+
+  @override
+  String get onboardingUnknownTimeAgree => 'Đồng ý';
 }

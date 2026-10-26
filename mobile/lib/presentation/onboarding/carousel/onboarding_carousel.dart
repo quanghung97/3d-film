@@ -7,6 +7,7 @@ import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/onboarding/carousel/widgets/onboarding_carousel_video.dart';
 import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
 import 'package:lifelight/presentation/onboarding/widgets/onboarding_page_indicator.dart';
 
@@ -35,32 +36,32 @@ class _OnboardingCarouselState extends State<OnboardingCarousel> {
 
   List<_CarouselSlideData> _slides(AppLocalizations l10n) => [
     _CarouselSlideData(
-      artwork: Assets.images.onboardingCarouselPriest,
+      artwork: Assets.videos.onboardingCarouselPriest,
       title: l10n.onboardingSlide1Title,
       description: l10n.onboardingSlide1Description,
     ),
     _CarouselSlideData(
-      artwork: Assets.images.onboardingCarouselDestiny,
+      artwork: Assets.videos.onboardingCarouselDestiny,
       title: l10n.onboardingSlide2Title,
       description: l10n.onboardingSlide2Description,
     ),
     _CarouselSlideData(
-      artwork: Assets.images.onboardingCarouselLetters,
+      artwork: Assets.videos.onboardingCarouselLetters,
       title: l10n.onboardingSlide3Title,
       description: l10n.onboardingSlide3Description,
     ),
     _CarouselSlideData(
-      artwork: Assets.images.onboardingCarouselBirthTime,
+      artwork: Assets.videos.onboardingCarouselBirthTime,
       title: l10n.onboardingSlide4Title,
       description: l10n.onboardingSlide4Description,
     ),
     _CarouselSlideData(
-      artwork: Assets.images.onboardingCarouselCompatibility,
+      artwork: Assets.videos.onboardingCarouselCompatibility,
       title: l10n.onboardingSlide5Title,
       description: l10n.onboardingSlide5Description,
     ),
     _CarouselSlideData(
-      artwork: Assets.images.onboardingCarouselTiming,
+      artwork: Assets.videos.onboardingCarouselTiming,
       title: l10n.onboardingSlide6Title,
       description: l10n.onboardingSlide6Description,
     ),
@@ -121,10 +122,12 @@ class _OnboardingCarouselState extends State<OnboardingCarousel> {
                   key: OnboardingKey.carousel,
                   controller: _pageController,
                   itemCount: slides.length,
-                  onPageChanged: (index) => _currentPage = index,
+                  onPageChanged: (index) =>
+                      setState(() => _currentPage = index),
                   itemBuilder: (context, index) => _OnboardingCarouselSlide(
                     slide: slides[index],
                     index: index,
+                    active: index == _currentPage,
                     viewportHeight: constraints.maxHeight,
                   ),
                 ),
@@ -195,7 +198,7 @@ final class _CarouselSlideData {
     required this.description,
   });
 
-  final AssetGenImage artwork;
+  final String artwork;
   final String title;
   final String description;
 }
@@ -204,11 +207,13 @@ final class _OnboardingCarouselSlide extends StatelessWidget {
   const _OnboardingCarouselSlide({
     required this.slide,
     required this.index,
+    required this.active,
     required this.viewportHeight,
   });
 
   final _CarouselSlideData slide;
   final int index;
+  final bool active;
   final double viewportHeight;
 
   @override
@@ -230,10 +235,11 @@ final class _OnboardingCarouselSlide extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      slide.artwork.image(
+                      OnboardingCarouselVideo(
                         key: OnboardingKey.carouselArtwork(index),
-                        fit: BoxFit.cover,
-                        excludeFromSemantics: true,
+                        videoReadyKey: OnboardingKey.carouselVideoReady(index),
+                        asset: slide.artwork,
+                        active: active,
                       ),
                       Positioned(
                         left: 0,

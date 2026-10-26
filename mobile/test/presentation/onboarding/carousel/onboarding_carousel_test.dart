@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/onboarding/carousel/onboarding_carousel.dart';
+import 'package:lifelight/presentation/onboarding/carousel/widgets/onboarding_carousel_video.dart';
 import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
 
 void main() {
@@ -86,12 +87,12 @@ void main() {
             l10n.onboardingSlide6Description,
           ];
           const artwork = [
-            'assets/images/onboarding_carousel_priest.webp',
-            'assets/images/onboarding_carousel_destiny.webp',
-            'assets/images/onboarding_carousel_letters.webp',
-            'assets/images/onboarding_carousel_birth_time.webp',
-            'assets/images/onboarding_carousel_compatibility.webp',
-            'assets/images/onboarding_carousel_timing.webp',
+            'assets/videos/onboarding_carousel_priest.mp4',
+            'assets/videos/onboarding_carousel_destiny.mp4',
+            'assets/videos/onboarding_carousel_letters.mp4',
+            'assets/videos/onboarding_carousel_birth_time.mp4',
+            'assets/videos/onboarding_carousel_compatibility.mp4',
+            'assets/videos/onboarding_carousel_timing.mp4',
           ];
           final carouselRect = tester.getRect(
             find.byKey(OnboardingKey.carousel),
@@ -194,10 +195,11 @@ void main() {
                   .data,
               descriptions[index],
             );
-            final image = tester.widget<Image>(
+            final image = tester.widget<OnboardingCarouselVideo>(
               find.byKey(OnboardingKey.carouselArtwork(index)),
             );
-            expect((image.image as AssetImage).assetName, artwork[index]);
+            expect(image.asset, artwork[index]);
+            expect(image.active, isTrue);
             final fadeFinder = find.byKey(
               OnboardingKey.carouselArtworkFade(index),
             );
@@ -418,14 +420,7 @@ void main() {
 }
 
 Future<void> _capture(WidgetTester tester, int index) async {
-  final artwork = find.byKey(OnboardingKey.carouselArtwork(index));
-  await tester.runAsync(
-    () => precacheImage(
-      tester.widget<Image>(artwork).image,
-      tester.element(artwork),
-    ),
-  );
-  await tester.pumpAndSettle();
+  await tester.pump();
   final boundary = tester.renderObject<RenderRepaintBoundary>(
     find.byKey(OnboardingKey.captureBoundary),
   );
@@ -441,7 +436,7 @@ Future<void> _capture(WidgetTester tester, int index) async {
   );
   await tester.runAsync(() async {
     final directory = Directory(
-      '../.ui-workspace/onboarding-carousel/app_screenshots',
+      '../.ui-workspace/onboarding-carousel-video/app_screenshots',
     );
     await directory.create(recursive: true);
     await File(

@@ -3344,5 +3344,8 @@
   "calendarQuoteOmittedHours": "{count} time windows omitted from quote.",
   "@calendarQuoteOmittedHours": {"placeholders": {"count": {"type": "int"}}},
   "calendarQuoteOmittedIntervals": "{count} intervals omitted from quote.",
-  "@calendarQuoteOmittedIntervals": {"placeholders": {"count": {"type": "int"}}}
+  "@calendarQuoteOmittedIntervals": {"placeholders": {"count": {"type": "int"}}},
+  "onboardingUnknownTimeWarningTitle": "Continue without your birth time?",
+  "onboardingUnknownTimeWarningDescription": "Your birth time will default to midnight, 00:00 (12:00 AM). Prediction data will not be accurate until you update your birth time. After reaching Home, you can use Rectification in Cycles to find your birth time.",
+  "onboardingUnknownTimeAgree": "Agree"
 }

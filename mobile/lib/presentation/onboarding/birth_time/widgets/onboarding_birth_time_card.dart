@@ -4,6 +4,7 @@ import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time_options.dart';
+import 'package:lifelight/presentation/onboarding/birth_time/widgets/onboarding_unknown_time_dialog.dart';
 import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
 
 /// Renders the birth-time choices using the active and inactive dialog frames.
@@ -52,7 +53,12 @@ class OnboardingBirthTimeCard extends StatelessWidget {
               title: l10n.onboardingBirthTimeUnknownTitle,
               description: l10n.onboardingBirthTimeUnknownDescription,
               selected: selected == BirthTimeKnowledge.unknown,
-              onTap: () => onChanged(BirthTimeKnowledge.unknown),
+              onTap: () async {
+                if (await OnboardingUnknownTimeDialog.confirm(context) &&
+                    context.mounted) {
+                  onChanged(BirthTimeKnowledge.unknown);
+                }
+              },
             ),
           ],
         ),

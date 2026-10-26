@@ -125,6 +125,7 @@ dependencies:
   # Audited AES-GCM implementation for field-encrypted Conversation cache text.
   cryptography: 2.9.0
   lat_lng_to_timezone: ^0.2.0
+  video_player: ^2.14.1
 
 flutter_gen:
   output: lib/gen/
@@ -165,6 +166,7 @@ dev_dependencies:
   retrofit_generator: ^10.2.11
   injectable_generator: ^3.1.3
   flutter_gen_runner: ^5.15.0
+  video_player_platform_interface: ^6.9.0
   # `isar_community_generator` 3.3.2 requires analyzer <11 and cannot run on
   # Flutter 3.47/Dart 3.13. The checked-in schema remains valid until Isar
   # Community publishes a compatible generator.
@@ -193,6 +195,7 @@ flutter:
     - assets/icons/zodiac/
     - assets/icons/zodiac/lifemap/
     - assets/images/
+    - assets/videos/
     - assets/images/rectification/
     - assets/images/calendar/
     - assets/images/chart/

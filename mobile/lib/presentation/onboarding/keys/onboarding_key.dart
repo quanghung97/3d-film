@@ -51,6 +51,9 @@ abstract final class OnboardingKey {
   static ValueKey<String> carouselArtwork(int index) =>
       ValueKey<String>('onboarding.carouselArtwork.$index');
 
+  static ValueKey<String> carouselVideoReady(int index) =>
+      ValueKey<String>('onboarding.carouselVideoReady.$index');
+
   static ValueKey<String> carouselArtworkFade(int index) =>
       ValueKey<String>('onboarding.carouselArtworkFade.$index');
 
@@ -243,6 +246,22 @@ abstract final class OnboardingKey {
   static const birthTimePickerUnknownDescription = ValueKey<String>(
     'onboarding.birthTimePickerUnknownDescription',
   );
+  static const unknownTimeDialog = ValueKey<String>(
+    'onboarding.unknownTimeDialog',
+  );
+  static const unknownTimeDialogTitle = ValueKey<String>(
+    'onboarding.unknownTimeDialogTitle',
+  );
+  static const unknownTimeDialogDescription = ValueKey<String>(
+    'onboarding.unknownTimeDialogDescription',
+  );
+  static const unknownTimeAgree = ValueKey<String>(
+    'onboarding.unknownTimeAgree',
+  );
+  static const unknownTimeCancel = ValueKey<String>(
+    'onboarding.unknownTimeCancel',
+  );
+  static const unknownTimeBody = ValueKey<String>('onboarding.unknownTimeBody');
   static const journalModeToast = ValueKey<String>(
     'onboarding.journalModeToast',
   );

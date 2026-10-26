@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -91,7 +93,32 @@ void main() {
       expect(find.byKey(OnboardingKey.birthTimePickerCard), findsOneWidget);
 
       await tester.tap(find.byKey(OnboardingKey.birthTimePickerUnknownChip));
-      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(onboardingBloc.state.birthTimeKnowledge, BirthTimeKnowledge.known);
+      if (const bool.fromEnvironment('CAPTURE_ONBOARDING_WARNING')) {
+        await binding.convertFlutterSurfaceToImage();
+        await tester.pump();
+        final bytes = await binding.takeScreenshot(
+          'onboarding-unknown-time-warning',
+        );
+        final stamp = DateTime.now().toIso8601String().replaceAll(
+          RegExp(r'[:.]'),
+          '-',
+        );
+        final file = File(
+          '${Directory.systemTemp.path}/unknown-time--warning--android-emulator--en--western--$stamp.png',
+        );
+        await file.parent.create(recursive: true);
+        await file.writeAsBytes(bytes);
+      }
+      expect(onboardingRepository.submissions, isEmpty);
+      await tester.tap(find.byKey(OnboardingKey.unknownTimeCancel));
+      await tester.pumpAndSettle();
+      expect(onboardingBloc.state.birthTimeKnowledge, BirthTimeKnowledge.known);
+      await tester.tap(find.byKey(OnboardingKey.birthTimePickerUnknownChip));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.unknownTimeAgree));
+      await tester.pumpAndSettle();
 
       expect(onboardingRepository.submissions, isEmpty);
       expect(
@@ -169,6 +196,9 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(OnboardingKey.birthTimeNoOption));
+      await tester.pumpAndSettle();
+      expect(onboardingRepository.submissions, isEmpty);
+      await tester.tap(find.byKey(OnboardingKey.unknownTimeAgree));
       await tester.pumpAndSettle();
 
       expect(onboardingRepository.submissions, hasLength(1));
@@ -438,7 +468,20 @@ void main() {
               .colors,
           const [Color(0x000A0A0A), Color(0xFF0A0A0A)],
         );
+        final ready = find.byKey(OnboardingKey.carouselVideoReady(index));
+        final deadline = DateTime.now().add(const Duration(seconds: 10));
+        while (ready.evaluate().isEmpty && DateTime.now().isBefore(deadline)) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 50)),
+          );
+          await tester.pump();
+        }
+        expect(ready, findsOneWidget);
         if (const bool.fromEnvironment('CAPTURE_ONBOARDING_CAROUSEL_UI')) {
+          if (Platform.isAndroid && index == 0) {
+            await binding.convertFlutterSurfaceToImage();
+            await tester.pump();
+          }
           final timestamp = DateTime.now()
               .toUtc()
               .toIso8601String()

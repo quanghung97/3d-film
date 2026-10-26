@@ -933,6 +933,8 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
 
     await tester.tap(find.byKey(OnboardingKey.birthTimeNoOption));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(OnboardingKey.unknownTimeAgree));
+    await tester.pumpAndSettle();
 
     expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
     expect(find.byKey(OnboardingKey.birthTimeCard), findsNothing);
@@ -1054,6 +1056,8 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
 
       await tester.tap(find.byKey(OnboardingKey.birthTimeNoOption));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.unknownTimeAgree));
+      await tester.pumpAndSettle();
       expect(find.byKey(OnboardingKey.birthTimePickerCard), findsNothing);
       expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
       expect(find.byKey(OnboardingKey.birthTimePickerCard), findsNothing);
@@ -1174,6 +1178,8 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
       expect(find.byKey(OnboardingKey.birthTimePickerCard), findsOneWidget);
 
       await tester.tap(find.byKey(OnboardingKey.birthTimePickerUnknownChip));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.unknownTimeAgree));
       await tester.pump();
 
       expect(onboardingRepository.submissions, isEmpty);
@@ -1757,6 +1763,8 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
       await tester.tap(find.byKey(OnboardingKey.continueButton));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(OnboardingKey.birthTimeNoOption));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.unknownTimeAgree));
       await tester.pumpAndSettle();
 
       final bloc = tester

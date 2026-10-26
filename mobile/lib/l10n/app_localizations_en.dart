@@ -4080,4 +4080,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String calendarQuoteOmittedIntervals(int count) {
     return '$count intervals omitted from quote.';
   }
+
+  @override
+  String get onboardingUnknownTimeWarningTitle =>
+      'Continue without your birth time?';
+
+  @override
+  String get onboardingUnknownTimeWarningDescription =>
+      'Your birth time will default to midnight, 00:00 (12:00 AM). Prediction data will not be accurate until you update your birth time. After reaching Home, you can use Rectification in Cycles to find your birth time.';
+
+  @override
+  String get onboardingUnknownTimeAgree => 'Agree';
 }

@@ -541,28 +541,24 @@ export class OnboardingService {
 
     // The partner calls may take seconds. Keep them outside the final database
     // lock, then revalidate every persisted prerequisite after acquiring it.
-    let bootstrapInput: BootstrapBirthInput | null = null;
-    if (snapshot.birth_time_knowledge === 'known') {
-      bootstrapInput = {
-        name: snapshot.name!,
-        gender: mapGender(
-          (snapshot.gender as ProfileGender | null) ?? ProfileGender.OTHER,
-        ),
-        mode: snapshot.mode,
-        birthDate: snapshot.birth_date!,
-        birthTime: this.formatBirthTime(
-          snapshot.birth_hour,
-          snapshot.birth_minute,
-        ),
-        birthCity: snapshot.birth_city!,
-        timezone: snapshot.birth_timezone!,
-        latitude: snapshot.birth_latitude ?? undefined,
-        longitude: snapshot.birth_longitude ?? undefined,
-      };
-    }
-    const chartRef = bootstrapInput
-      ? await this.identity.bootstrap(userId, bootstrapInput)
-      : null;
+    const bootstrapInput: BootstrapBirthInput = {
+      name: snapshot.name!,
+      gender: mapGender(
+        (snapshot.gender as ProfileGender | null) ?? ProfileGender.OTHER,
+      ),
+      mode: snapshot.mode,
+      birthDate: snapshot.birth_date!,
+      // Temporary calculation time only; unknown birth data stays unset.
+      birthTime:
+        snapshot.birth_time_knowledge === 'known'
+          ? this.formatBirthTime(snapshot.birth_hour, snapshot.birth_minute)
+          : '00:00:00',
+      birthCity: snapshot.birth_city!,
+      timezone: snapshot.birth_timezone!,
+      latitude: snapshot.birth_latitude ?? undefined,
+      longitude: snapshot.birth_longitude ?? undefined,
+    };
+    const chartRef = await this.identity.bootstrap(userId, bootstrapInput);
 
     await this.em.transactional(async (tx) => {
       // PostgreSQL advisory locks are the narrowest way to serialize this
@@ -588,19 +584,12 @@ export class OnboardingService {
       if (!onboarding || !birthData) {
         throw new AppException('VAL-001', 400);
       }
-      if (bootstrapInput) {
-        if (
-          !chartRef ||
-          !this.matchesBootstrapInput(
-            user,
-            onboarding,
-            birthData,
-            bootstrapInput,
-          )
-        ) {
-          throw new AppException('VAL-001', 400);
-        }
-      } else if (onboarding.birthTimeKnown) {
+      if (
+        !chartRef ||
+        onboarding.birthTimeKnown !==
+          (snapshot.birth_time_knowledge === 'known') ||
+        !this.matchesBootstrapInput(user, onboarding, birthData, bootstrapInput)
+      ) {
         throw new AppException('VAL-001', 400);
       }
 
@@ -713,13 +702,14 @@ export class OnboardingService {
     input: BootstrapBirthInput,
   ): boolean {
     return (
-      onboarding.birthTimeKnown === true &&
+      (onboarding.birthTimeKnown === true
+        ? birthData.birthTime === input.birthTime
+        : !birthData.birthTime && input.birthTime === '00:00:00') &&
       user.name === input.name &&
       mapGender(
         (user.gender as ProfileGender | null) ?? ProfileGender.OTHER,
       ) === input.gender &&
       birthData.birthDate === input.birthDate &&
-      birthData.birthTime === input.birthTime &&
       birthData.birthCity === input.birthCity &&
       birthData.timezone === input.timezone &&
       birthData.latitude === input.latitude &&

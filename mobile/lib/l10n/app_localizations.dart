@@ -6281,6 +6281,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} intervals omitted from quote.'**
   String calendarQuoteOmittedIntervals(int count);
+
+  /// No description provided for @onboardingUnknownTimeWarningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue without your birth time?'**
+  String get onboardingUnknownTimeWarningTitle;
+
+  /// No description provided for @onboardingUnknownTimeWarningDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your birth time will default to midnight, 00:00 (12:00 AM). Prediction data will not be accurate until you update your birth time. After reaching Home, you can use Rectification in Cycles to find your birth time.'**
+  String get onboardingUnknownTimeWarningDescription;
+
+  /// No description provided for @onboardingUnknownTimeAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree'**
+  String get onboardingUnknownTimeAgree;
 }
 
 class _AppLocalizationsDelegate
