@@ -249,6 +249,15 @@ void main() {
       expect(args?.submitImmediately, isTrue);
       router.pop();
       await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<TextField>(
+              find.byKey(ConversationComposeKey.askQuestionField),
+            )
+            .controller
+            ?.text,
+        isEmpty,
+      );
 
       await tester.tap(find.byKey(ConversationComposeKey.askSuggestions));
       await tester.pumpAndSettle();

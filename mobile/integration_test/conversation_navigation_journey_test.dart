@@ -292,6 +292,18 @@ void main() {
       fixture.repository.createdInputs.single.message,
       'What should I focus on today?',
     );
+    fixture.router.pop();
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<TextField>(
+            find.byKey(ConversationComposeKey.askQuestionField),
+          )
+          .controller
+          ?.text,
+      isEmpty,
+    );
+    await _capture(binding, 'ask', 'submitted-return-cleared');
   });
 }
 

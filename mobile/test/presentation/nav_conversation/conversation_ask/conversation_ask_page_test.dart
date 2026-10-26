@@ -77,7 +77,12 @@ void main() {
   ) async {
     _viewport(tester);
     final submitted = <String>[];
-    await tester.pumpWidget(_harness(_page(onSubmit: submitted.add)));
+    bool record(String question) {
+      submitted.add(question);
+      return true;
+    }
+
+    await tester.pumpWidget(_harness(_page(onSubmit: record)));
     final field = find.byKey(ConversationComposeKey.askQuestionField);
     final send = find.byKey(ConversationComposeKey.askSend);
     expect(field, findsOneWidget);
@@ -97,22 +102,60 @@ void main() {
     expect(submitted, ['What should I focus on?']);
   });
 
+  testWidgets('clears the question only after the submission is accepted', (
+    tester,
+  ) async {
+    _viewport(tester);
+    final submitted = <String>[];
+    var accepted = false;
+    await tester.pumpWidget(
+      _harness(
+        _page(
+          onSubmit: (question) {
+            submitted.add(question);
+            return accepted;
+          },
+        ),
+      ),
+    );
+    final field = find.byKey(ConversationComposeKey.askQuestionField);
+    final send = find.byKey(ConversationComposeKey.askSend);
+    await tester.enterText(field, 'Ask me later');
+    await tester.pump();
+    await tester.tap(send);
+    await tester.pump();
+    expect(submitted, ['Ask me later']);
+    expect(tester.widget<TextField>(field).controller!.text, 'Ask me later');
+
+    accepted = true;
+    await tester.tap(send);
+    await tester.pump();
+    expect(submitted, ['Ask me later', 'Ask me later']);
+    expect(tester.widget<TextField>(field).controller!.text, isEmpty);
+    expect(tester.widget<IconButton>(send).onPressed, isNull);
+  });
+
   testWidgets('retains text across permission denial and unread rebuilds', (
     tester,
   ) async {
     _viewport(tester);
     final submitted = <String>[];
-    await tester.pumpWidget(_harness(_page(onSubmit: submitted.add)));
+    bool record(String question) {
+      submitted.add(question);
+      return true;
+    }
+
+    await tester.pumpWidget(_harness(_page(onSubmit: record)));
     final field = find.byKey(ConversationComposeKey.askQuestionField);
     await tester.enterText(field, 'Keep my question');
     await tester.pumpWidget(
-      _harness(_page(canAsk: false, unread: true, onSubmit: submitted.add)),
+      _harness(_page(canAsk: false, unread: true, onSubmit: record)),
     );
     expect(field, findsNothing);
     expect(find.byKey(ConversationComposeKey.askHistoryBadge), findsOneWidget);
     expect(find.byKey(ConversationComposeKey.askSuggestions), findsOneWidget);
     expect(submitted, isEmpty);
-    await tester.pumpWidget(_harness(_page(onSubmit: submitted.add)));
+    await tester.pumpWidget(_harness(_page(onSubmit: record)));
     expect(
       tester.widget<TextField>(field).controller!.text,
       'Keep my question',
@@ -132,7 +175,7 @@ void main() {
           hasUnreadReply: true,
           canAsk: false,
           permissionGate: const SizedBox.shrink(),
-          onQuestionSubmitted: (_) {},
+          onQuestionSubmitted: (_) => false,
           onHistory: () => histories++,
           onSuggestions: () => suggestions++,
         ),
@@ -199,12 +242,12 @@ void main() {
 ConversationAskPage _page({
   bool canAsk = true,
   bool unread = false,
-  ValueChanged<String>? onSubmit,
+  bool Function(String question)? onSubmit,
 }) => ConversationAskPage(
   hasUnreadReply: unread,
   canAsk: canAsk,
   permissionGate: const SizedBox.shrink(),
-  onQuestionSubmitted: onSubmit ?? (_) {},
+  onQuestionSubmitted: onSubmit ?? (_) => false,
   onHistory: () {},
   onSuggestions: () {},
 );

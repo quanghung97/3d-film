@@ -319,7 +319,7 @@ void main() {
                 hasUnreadReply: false,
                 canAsk: true,
                 permissionGate: const SizedBox.shrink(),
-                onQuestionSubmitted: (_) {},
+                onQuestionSubmitted: (_) => false,
                 onHistory: () {},
                 onSuggestions: () {},
               ),

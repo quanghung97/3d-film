@@ -25,7 +25,9 @@ class ConversationAskPage extends StatefulWidget {
   final bool hasUnreadReply;
   final bool canAsk;
   final Widget permissionGate;
-  final ValueChanged<String> onQuestionSubmitted;
+
+  /// Returns whether the question was accepted; only then is the draft cleared.
+  final bool Function(String question) onQuestionSubmitted;
   final VoidCallback onHistory;
   final VoidCallback onSuggestions;
 
@@ -94,7 +96,11 @@ class _ConversationAskPageState extends State<ConversationAskPage> {
                               ConversationAskQuestionCard(
                                 controller: _controller,
                                 canAsk: widget.canAsk,
-                                onSubmitted: widget.onQuestionSubmitted,
+                                onSubmitted: (question) {
+                                  if (widget.onQuestionSubmitted(question)) {
+                                    _controller.clear();
+                                  }
+                                },
                               ),
                               _suggestions(context, l10n),
                             ],

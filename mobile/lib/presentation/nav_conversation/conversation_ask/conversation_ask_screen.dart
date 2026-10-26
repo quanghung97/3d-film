@@ -111,14 +111,14 @@ class _ConversationAskBodyState extends State<_ConversationAskBody>
     unawaited(_open(Routes.conversationHistory));
   }
 
-  void _submit(String question) {
+  bool _submit(String question) {
     final text = question.trim();
-    if (!_isCurrent) return;
+    if (!_isCurrent || _navigating) return false;
     final state = context.read<ConversationAskCubit>().state;
     if (text.isEmpty ||
         state.isRequestingLocation ||
         state.permission?.isGranted != true) {
-      return;
+      return false;
     }
     unawaited(
       _open(
@@ -126,6 +126,7 @@ class _ConversationAskBodyState extends State<_ConversationAskBody>
         extra: ConversationDraftArgs(question: text, submitImmediately: true),
       ),
     );
+    return true;
   }
 
   @override
