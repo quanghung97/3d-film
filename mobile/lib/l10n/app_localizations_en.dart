@@ -1734,6 +1734,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingContinue => 'Continue';
 
   @override
+  String get onboardingCreateBirthChart => 'Create your birth chart';
+
+  @override
   String get onboardingCompleteFailed =>
       'We couldn\'t complete your profile. Please check your connection and try again.';
 
@@ -2617,6 +2620,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get conversationAskPlaceholder => 'Ask your question...';
+
+  @override
+  String get conversationAskQuotaExhausted =>
+      'You\'ve used all your questions for today. Please come back tomorrow.';
+
+  @override
+  String conversationAskQuota(int remaining, int total) {
+    return '$remaining/$total questions remaining today';
+  }
 
   @override
   String get conversationAskSuggestions => 'Don’t know what to ask?';

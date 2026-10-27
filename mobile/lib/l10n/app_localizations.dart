@@ -2286,6 +2286,12 @@ abstract class AppLocalizations {
   /// **'Continue'**
   String get onboardingContinue;
 
+  /// Primary action on the final onboarding carousel slide.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your birth chart'**
+  String get onboardingCreateBirthChart;
+
   /// No description provided for @onboardingCompleteFailed.
   ///
   /// In en, this message translates to:
@@ -3845,6 +3851,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ask your question...'**
   String get conversationAskPlaceholder;
+
+  /// No description provided for @conversationAskQuotaExhausted.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve used all your questions for today. Please come back tomorrow.'**
+  String get conversationAskQuotaExhausted;
+
+  /// Authoritative remaining and total daily Ask allowance below the question field
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining}/{total} questions remaining today'**
+  String conversationAskQuota(int remaining, int total);
 
   /// No description provided for @conversationAskSuggestions.
   ///

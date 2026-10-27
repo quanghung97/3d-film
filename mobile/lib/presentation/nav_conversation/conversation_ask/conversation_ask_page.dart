@@ -6,6 +6,7 @@ import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_ask/widgets/conversation_ask_history_action.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_ask/widgets/conversation_ask_intro.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_ask/widgets/conversation_ask_question_card.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_ask/widgets/conversation_ask_quota.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -102,6 +103,7 @@ class _ConversationAskPageState extends State<ConversationAskPage> {
                                   }
                                 },
                               ),
+                              const ConversationAskQuota(),
                               _suggestions(context, l10n),
                             ],
                           ),

@@ -34,7 +34,11 @@ class LegalsSection extends StatelessWidget {
           title: l10n.settingsPrivacyPolicyTitle,
           onTap: onPrivacyPressed,
         ),
-        SettingsTile(title: l10n.settingsLogoutTitle, onTap: onLogoutPressed),
+        SettingsTile(
+          key: NavProfileKey.logoutTile,
+          title: l10n.settingsLogoutTitle,
+          onTap: onLogoutPressed,
+        ),
         SettingsTile(
           title: l10n.settingsDeleteAccountTitle,
           titleKey: NavProfileKey.deleteAccountTitle,

@@ -13,6 +13,7 @@ import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
@@ -392,9 +393,24 @@ void main() {
       // A login without a submitted Profile starts at the intro carousel.
       expect(find.byKey(OnboardingKey.carousel), findsOneWidget);
       expect(find.byKey(OnboardingKey.nameField), findsNothing);
-      final skipRect = tester.getRect(
-        find.byKey(OnboardingKey.carouselSkipButton),
+      final skip = find.byKey(OnboardingKey.carouselSkipButton);
+      expect(
+        tester.widget<TextButton>(skip).style!.backgroundColor?.resolve({}),
+        tester
+            .element(skip)
+            .appColors
+            .surface
+            .assistantBubble
+            .withValues(alpha: 0.65),
       );
+      expect(
+        tester.widget<TextButton>(skip).style!.padding!.resolve({}),
+        EdgeInsets.symmetric(
+          horizontal: tester.element(skip).w(12),
+          vertical: tester.element(skip).h(6),
+        ),
+      );
+      final skipRect = tester.getRect(skip);
       final continueRect = tester.getRect(
         find.byKey(OnboardingKey.carouselContinueButton),
       );
@@ -467,6 +483,12 @@ void main() {
           ((fade.decoration as BoxDecoration).gradient! as LinearGradient)
               .colors,
           const [Color(0x000A0A0A), Color(0xFF0A0A0A)],
+        );
+        expect(
+          tester
+              .getSemantics(find.byKey(OnboardingKey.carouselContinueButton))
+              .label,
+          endsWith(index == 5 ? 'Create your birth chart' : 'Continue'),
         );
         final ready = find.byKey(OnboardingKey.carouselVideoReady(index));
         final deadline = DateTime.now().add(const Duration(seconds: 10));

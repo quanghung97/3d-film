@@ -1,4 +1,9 @@
 import 'dart:async';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/common/widgets/toast/app_toast.dart';
+import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,8 +13,8 @@ import 'package:lifelight/domain/location/entities/location_permission_state.dar
 import 'package:lifelight/presentation/nav_conversation/conversation_ask/conversation_ask_page.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_ask/cubit/conversation_ask_cubit.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/conversation_list_arrival.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_location_permission.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 
 /// Owns Ask's controller for the lifetime of its mounted Home tab.
 class ConversationAskScreen extends StatelessWidget {
@@ -43,7 +48,6 @@ class _ConversationAskBodyState extends State<_ConversationAskBody>
   @override
   bool get wantKeepAlive => true;
 
-  bool _navigating = false;
   int _activation = 0;
 
   bool get _isCurrent =>
@@ -93,31 +97,30 @@ class _ConversationAskBodyState extends State<_ConversationAskBody>
   }
 
   Future<void> _open(String location, {Object? extra}) async {
-    if (!_isCurrent || _navigating) return;
-    _navigating = true;
-    try {
-      await context.push<void>(location, extra: extra);
-      if (_isCurrent) _refresh();
-    } finally {
-      _navigating = false;
-    }
+    if (!_isCurrent) return;
+    await context.push<void>(location, extra: extra);
+    if (_isCurrent) _refresh();
   }
 
-  void _openHistory() {
-    if (!_isCurrent || _navigating) return;
-    context.read<ConversationListBloc>().add(
-      const ConversationListEvent.refreshed(),
-    );
-    unawaited(_open(Routes.conversationHistory));
-  }
+  Future<void> _openHistory() =>
+      _open(Routes.conversationHistory, extra: ConversationListArrival());
 
   bool _submit(String question) {
     final text = question.trim();
-    if (!_isCurrent || _navigating) return false;
+    if (!_isCurrent) return false;
     final state = context.read<ConversationAskCubit>().state;
     if (text.isEmpty ||
         state.isRequestingLocation ||
         state.permission?.isGranted != true) {
+      return false;
+    }
+    final quota = context.read<AuthBloc>().state.paymentState?.conversationQuota;
+    if (quota != null && quota.limit > 0 && quota.remaining == 0) {
+      AppToast.show(
+        message: AppLocalizations.of(context)!.conversationAskQuotaExhausted,
+        type: AppToastType.error,
+        messageKey: ConversationComposeKey.askQuotaToast,
+      );
       return false;
     }
     unawaited(

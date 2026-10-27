@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import '../../../support/test_auth_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -207,10 +209,16 @@ void main() {
     expect(find.byKey(ConversationComposeKey.askHistoryBadge), findsOneWidget);
     expect(list.events, isEmpty);
 
-    await tester.tap(find.byKey(ConversationComposeKey.askHistory));
+    await tester.tapAt(
+      tester.getCenter(find.byKey(ConversationComposeKey.askHistoryBadge)),
+    );
+    expect(
+      list.events,
+      isEmpty,
+      reason: 'Ask must navigate before destination-owned loading starts',
+    );
     await tester.pumpAndSettle();
     expect(router.state.uri.path, Routes.conversationHistory);
-    expect(list.events, [isA<ConversationListRefreshed>()]);
     final calls = repository.requests;
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
@@ -243,10 +251,27 @@ void main() {
       );
       await tester.pump();
       await tester.tap(find.byKey(ConversationComposeKey.askSend));
+      await tester.tap(find.byKey(ConversationComposeKey.askSend));
       await tester.pumpAndSettle();
       expect(router.state.uri.path, Routes.conversationDraft);
       expect(args?.question, 'A question');
       expect(args?.submitImmediately, isTrue);
+      router.pop();
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(ConversationComposeKey.askQuestionField),
+        'Another question',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(ConversationComposeKey.askSend));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, Routes.conversationDraft);
+      expect(args?.question, 'Another question');
+      router.pop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ConversationComposeKey.askHistory));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, Routes.conversationHistory);
       router.pop();
       await tester.pumpAndSettle();
       expect(
@@ -274,7 +299,10 @@ Widget _harness(Widget child) => ScreenUtilPlusInit(
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: Scaffold(body: child),
+    home: BlocProvider<AuthBloc>(
+      create: (_) => TestAuthBloc.withQuota(remaining: 3, limit: 3),
+      child: Scaffold(body: child),
+    ),
   ),
 );
 
@@ -286,6 +314,10 @@ Widget _routerHarness(GoRouter router) => ScreenUtilPlusInit(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     routerConfig: router,
+    builder: (_, child) => BlocProvider<AuthBloc>(
+      create: (_) => TestAuthBloc.withQuota(remaining: 3, limit: 3),
+      child: child,
+    ),
   ),
 );
 

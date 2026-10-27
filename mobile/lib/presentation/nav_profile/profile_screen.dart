@@ -268,6 +268,7 @@ class ProfileScreen extends StatelessWidget {
       context: context,
       content: (dialogCtx) => LogoutConfirmContent(
         onLogoutConfirmed: () {
+          Navigator.of(dialogCtx).pop();
           context.read<AuthBloc>().add(const AuthEvent.loggedOut());
         },
       ),

@@ -1,4 +1,14 @@
 import 'dart:async';
+import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
+import 'package:lifelight/core/notifications/push_notification_service.dart';
+import 'package:lifelight/app/app.dart';
+import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
+import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
+import 'package:lifelight/presentation/nav_profile/keys/nav_profile_key.dart';
+import 'package:lifelight/presentation/login/keys/login_keys.dart';
+import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
+import 'package:lifelight/core/bloc/app_bloc_status.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -108,6 +118,7 @@ import '../../support/conversation_repository_test_stubs.dart';
 import '../../support/notification_repository_test_stubs.dart';
 
 void main() {
+  registerLogoutJourney();
   testWidgets('Life Map is registered and reachable only when authenticated', (
     tester,
   ) async {
@@ -660,7 +671,8 @@ void main() {
   ) async {
     await sl.reset();
     _registerNotificationBadgeCubit();
-    _registerConversationListBloc();
+    final repository = _EmptyConversationRepository();
+    _registerConversationListBloc(repository: repository);
     addTearDown(sl.reset);
     final auth = _TestAuthBloc();
     final router = buildAppRouter(auth);
@@ -672,9 +684,22 @@ void main() {
     router.go(Routes.conversationList);
     await tester.pumpAndSettle();
     expect(find.byKey(ConversationComposeKey.askScreen), findsOneWidget);
+    final pending = Completer<ConversationPage>();
+    repository.pendingHistory = pending;
     await tester.tap(find.byKey(ConversationComposeKey.askHistory));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(router.state.uri.path, Routes.conversationHistory);
+    expect(find.byKey(ConversationListKey.screen), findsOneWidget);
+    expect(pending.isCompleted, isFalse);
+    pending.complete(
+      const ConversationPage(
+        conversations: [],
+        endCursor: null,
+        hasNextPage: false,
+      ),
+    );
+    await tester.pumpAndSettle();
     expect(find.byKey(ConversationListKey.screen), findsOneWidget);
     expect(find.byKey(AppBottomNavKey.tab('ask')), findsNothing);
     expect(find.byKey(ConversationListKey.composeButton), findsNothing);
@@ -686,7 +711,114 @@ void main() {
     expect(find.byKey(ConversationComposeKey.askScreen), findsOneWidget);
     expect(find.byKey(AppBottomNavKey.tab('ask')), findsOneWidget);
     expect(router.canPop(), isFalse);
+    for (var cycle = 0; cycle < 2; cycle++) {
+      await tester.tap(find.byKey(ConversationComposeKey.askHistory));
+      await tester.pumpAndSettle();
+      expect(find.byKey(ConversationListKey.screen), findsOneWidget);
+      await tester.tap(find.byKey(ConversationListKey.backButton));
+      await tester.pumpAndSettle();
+      expect(find.byKey(ConversationComposeKey.askScreen), findsOneWidget);
+    }
     expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('exhausted Ask keeps composer and shows quota toast without navigation', (tester) async {
+    await sl.reset();
+    _registerNotificationBadgeCubit();
+    _registerConversationListBloc();
+    addTearDown(sl.reset);
+    final auth = _TestAuthBloc();
+    final router = buildAppRouter(auth);
+    addTearDown(auth.close);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(_routerHarness(router, auth));
+    auth.setState(AuthState.authenticated(_user,
+      paymentState: _readyConversationEntitlement.copyWith(
+        conversationQuota: const ConversationQuotaEntity(remaining: 0, limit: 3),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    router.go(Routes.conversationList);
+    await tester.pumpAndSettle();
+    final field = find.byKey(ConversationComposeKey.askQuestionField);
+    await tester.enterText(field, 'Keep this question');
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(ConversationComposeKey.askSend));
+    await tester.tap(find.byKey(ConversationComposeKey.askSend));
+    await tester.pump();
+    expect(find.byKey(ConversationComposeKey.askQuotaToast), findsOneWidget);
+    expect(router.state.uri.path, Routes.conversationList);
+    expect(tester.widget<TextField>(field).controller!.text, 'Keep this question');
+    expect(find.byKey(ConversationComposeKey.askTitle), findsOneWidget);
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('typed Ask submits once through the production detail route', (
+    tester,
+  ) async {
+    await sl.reset();
+    _registerNotificationBadgeCubit();
+    _registerConversationListBloc();
+    final repository = _EmptyConversationRepository(acceptCreates: true);
+    _registerConversationDetailBloc(
+      repository: repository,
+      location: FakeLocationManager(testCoordinate()),
+    );
+    addTearDown(sl.reset);
+    final auth = _TestAuthBloc(paymentRepository: _AvailableAskPaymentRepository());
+    final router = buildAppRouter(auth);
+    addTearDown(auth.close);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(_routerHarness(router, auth));
+    auth.setState(
+      const AuthState.authenticated(
+        _user,
+        paymentState: _readyConversationEntitlement,
+      ),
+    );
+    await tester.pumpAndSettle();
+    router.go(Routes.conversationList);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(ConversationComposeKey.askQuestionField),
+      'What should I focus on today?',
+    );
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(ConversationComposeKey.askSend));
+    await tester.tap(find.byKey(ConversationComposeKey.askSend));
+    await tester.tap(find.byKey(ConversationComposeKey.askSend));
+    await tester.pumpAndSettle();
+    expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
+    expect(find.byKey(ConversationComposeKey.questionsScreen), findsNothing);
+    expect(repository.createdInputs, hasLength(1));
+    expect(
+      repository.createdInputs.single.message,
+      'What should I focus on today?',
+    );
+    router.pop();
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(ConversationComposeKey.askQuestionField),
+      'What should I focus on tomorrow?',
+    );
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(ConversationComposeKey.askSend));
+    await tester.tap(find.byKey(ConversationComposeKey.askSend));
+    await tester.tap(find.byKey(ConversationComposeKey.askSend));
+    await tester.pumpAndSettle();
+    expect(repository.createdInputs, hasLength(2));
+    expect(
+      repository.createdInputs.last.message,
+      'What should I focus on tomorrow?',
+    );
+    expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
+    router.pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ConversationComposeKey.askHistory));
+    await tester.pumpAndSettle();
+    expect(find.byKey(ConversationListKey.screen), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -1761,10 +1893,10 @@ final class _RouterInterpretationRepository
   }) => const Stream.empty();
 }
 
-void _registerConversationListBloc() {
+void _registerConversationListBloc({IConversationRepository? repository}) {
   sl.registerFactoryParam<ConversationListBloc, String, void>(
     (ownerUserId, _) => ConversationListBloc(
-      _EmptyConversationRepository(),
+      repository ?? _EmptyConversationRepository(),
       _EmptyConversationCache(),
       ownerUserId,
     ),
@@ -1794,17 +1926,20 @@ final class _EmptyConversationRepository
   _EmptyConversationRepository({this.acceptCreates = false});
 
   final bool acceptCreates;
+  Completer<ConversationPage>? pendingHistory;
   final createdInputs = <CreateConversationInput>[];
 
   @override
   Future<ConversationPage> getConversations({
     String? after,
     int limit = 20,
-  }) async => const ConversationPage(
-    conversations: [],
-    endCursor: null,
-    hasNextPage: false,
-  );
+  }) async => pendingHistory != null
+      ? pendingHistory!.future
+      : const ConversationPage(
+          conversations: [],
+          endCursor: null,
+          hasNextPage: false,
+        );
 
   @override
   Future<SendMessageResult> createConversation(CreateConversationInput input) {
@@ -1963,13 +2098,241 @@ final class _RedirectCase {
   final String? expectedRedirect;
 }
 
+void registerLogoutJourney({
+  Future<void> Function(WidgetTester, String)? capture,
+}) {
+  for (final remoteFails in [false, true]) {
+    testWidgets(
+      'Profile logout clears the session and paints sampled transition frames (remote failure: $remoteFails)',
+      (tester) async {
+        await sl.reset();
+        _registerNotificationBadgeCubit();
+        _registerConversationListBloc();
+        sl.registerFactory<LoginBloc>(
+          () => LoginBloc(
+            _UnusedSocialAuthService(),
+            _UnusedAuthRepository(),
+            const NoopAnalyticsService(),
+          ),
+        );
+        addTearDown(sl.reset);
+        final storage = _LogoutStore();
+        final session = LocalAuthSessionStore(storage);
+        await session.save(
+          accessToken: 'fixture-access',
+          refreshToken: 'fixture-refresh',
+          user: _user,
+        );
+        final remote = _LogoutRepository();
+        final provider = _LogoutProvider();
+        final push = _LogoutPush();
+        final cache = _LogoutCache();
+        final auth = AuthBloc(
+          remote,
+          session,
+          _LogoutUserRepository(),
+          _UnusedPaymentRepository(),
+          socialAuthService: provider,
+          pushNotificationService: push,
+          conversationCache: cache,
+        );
+        addTearDown(auth.close);
+        addTearDown(() async {
+          for (final pending in [
+            remote.completed,
+            push.completed,
+            provider.completed,
+            cache.completed,
+          ]) {
+            if (!pending.isCompleted) pending.complete();
+          }
+          await tester.pump(const Duration(seconds: 3));
+        });
+        auth.add(const AuthEvent.loginSucceeded(_user));
+        await tester.runAsync(
+          () => auth.stream.firstWhere((state) => state is AuthAuthenticated),
+        );
+        final router = buildAppRouter(auth);
+        addTearDown(router.dispose);
+        final language = AppLanguageBloc(storage);
+        addTearDown(language.close);
+        // Establish the journal route lifetime used by the production shell.
+        _routerHarness(router, auth);
+        await tester.pumpWidget(
+          LifelightApp(
+            authBloc: auth,
+            appLanguageBloc: language,
+            appLanguageManager: sl<AppLanguageManager>(),
+            routerConfig: router,
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.profile.name)),
+        );
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.byKey(NavProfileKey.logoutTile));
+        await tester.tap(find.byKey(NavProfileKey.logoutTile));
+        await tester.pumpAndSettle();
+        await capture?.call(tester, 'before-confirm');
+        await tester.tap(find.byKey(NavProfileKey.logoutConfirm));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 250));
+        expect(
+          find.byKey(NavProfileKey.logoutConfirm),
+          findsNothing,
+          reason:
+              'Confirmation must close before loading adds another modal barrier',
+        );
+        expect(auth.state.logoutStatus, AppBlocStatus.loading);
+        expect(remote.calls, 1);
+        if (remoteFails) {
+          remote.completed.completeError(
+            const AppFailure(AppFailureReason.unknown),
+          );
+        } else {
+          remote.completed.complete();
+        }
+        await tester.pump();
+        await tester.pump();
+        expect(push.calls, 1);
+        expect(await session.hasSession(), isTrue);
+        await capture?.call(tester, 'after-http200-unregister-pending');
+        push.completed.complete();
+        await tester.pump();
+        await tester.pump();
+        expect(provider.calls, 1);
+        expect(await session.hasSession(), isFalse);
+        await capture?.call(tester, 'after-http200-provider-pending');
+        provider.completed.complete();
+        await tester.pump();
+        await tester.pump();
+        expect(cache.owners, [_user.id]);
+        expect(await session.hasSession(), isFalse);
+        await capture?.call(tester, 'after-http200-cache-pending');
+        cache.completed.complete();
+        for (var frame = 0; frame < 24; frame++) {
+          await tester.pump(const Duration(milliseconds: 16));
+          await capture?.call(
+            tester,
+            'transition-${frame.toString().padLeft(2, '0')}',
+          );
+        }
+        await tester.pump(const Duration(seconds: 3));
+        expect(auth.state, isA<AuthUnauthenticated>());
+        expect(router.state.uri.path, Routes.login);
+        expect(find.byKey(LoginKey.content), findsOneWidget);
+        expect(await session.hasSession(), isFalse);
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+  }
+}
+
+final class _LogoutUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> fetchMe() async => _user;
+  @override
+  Future<UserEntity> updateTimezone(
+    String timezone, {
+    bool Function()? isSessionCurrent,
+  }) async => _user;
+  @override
+  Future<void> deleteAccount() => throw UnimplementedError();
+}
+
+final class _LogoutStore implements SecureStore {
+  final values = <String, String>{};
+  @override
+  Future<void> delete(String key) async {
+    values.remove(key);
+  }
+
+  @override
+  Future<String?> read(String key) async => values[key];
+  @override
+  Future<void> write(String key, String value) async {
+    values[key] = value;
+  }
+}
+
+final class _LogoutRepository implements IAuthRepository {
+  final completed = Completer<void>();
+  int calls = 0;
+  @override
+  Future<void> logout() {
+    calls++;
+    return completed.future;
+  }
+
+  @override
+  Future<UserEntity> loginWithSocial({
+    required SocialAuthProvider provider,
+    required String idToken,
+    required String language,
+    String? timezone,
+    String? authorizationCode,
+    String? fullName,
+    bool reactivateAccount = false,
+  }) => throw UnimplementedError();
+}
+
+final class _LogoutCache implements IConversationCache {
+  final completed = Completer<void>();
+  final owners = <String>[];
+  @override
+  Future<void> clearOwner({required String ownerUserId}) {
+    owners.add(ownerUserId);
+    return completed.future;
+  }
+
+  @override
+  Future<List<ConversationCacheEntry>> readRecent({
+    required String ownerUserId,
+  }) async => [];
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError(invocation.memberName.toString());
+}
+
+final class _LogoutPush implements PushNotificationService {
+  final completed = Completer<void>();
+  int calls = 0;
+  @override
+  Future<void> registerCurrentToken() async {}
+  @override
+  Future<void> unregisterCurrentToken() {
+    calls++;
+    return completed.future;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError(invocation.memberName.toString());
+}
+
+final class _LogoutProvider implements ISocialAuthService {
+  final completed = Completer<void>();
+  int calls = 0;
+  @override
+  Future<void> signOut() {
+    calls++;
+    return completed.future;
+  }
+
+  @override
+  Future<SocialSignInResult> signIn(SocialAuthProvider provider) =>
+      throw UnimplementedError();
+}
+
 final class _TestAuthBloc extends AuthBloc {
-  _TestAuthBloc()
+  _TestAuthBloc({IPaymentRepository? paymentRepository})
     : super(
         _UnusedAuthRepository(),
         LocalAuthSessionStore(_InMemorySecureStore()),
         _UnusedUserRepository(),
-        _UnusedPaymentRepository(),
+        paymentRepository ?? _UnusedPaymentRepository(),
       );
 
   void setState(AuthState state) => emit(state);
@@ -2100,6 +2463,13 @@ final class _EmptySynastryRepository implements ISynastryRepository {
     AstrologyMode astrologyMode = AstrologyMode.western,
     SynastryWindowPreset windowPreset = SynastryWindowPreset.threeYears,
   }) => throw UnimplementedError();
+}
+
+final class _AvailableAskPaymentRepository implements IPaymentRepository {
+  @override
+  Future<PaymentStateSnapshotEntity> getEntitlement() async => _readyConversationEntitlement;
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 final class _UnusedPaymentRepository implements IPaymentRepository {

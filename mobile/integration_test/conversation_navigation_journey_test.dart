@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/app/router/app_router.dart' show rootNavigatorKey;
 import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
 import 'package:lifelight/core/analytics/event_tracking_manager.dart';
 import 'package:lifelight/core/analytics/noop_analytics_service.dart';
@@ -29,6 +31,8 @@ import 'package:lifelight/domain/conversation/entities/send_message_result.dart'
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
 import 'package:lifelight/domain/location/entities/location_permission_state.dart';
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/home_page_view.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
@@ -38,6 +42,7 @@ import 'package:lifelight/presentation/nav_conversation/conversation_detail/conv
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/conversation_list_screen.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/conversation_list_arrival.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_questions/conversation_questions_page.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
@@ -51,11 +56,18 @@ import '../test/support/test_auth_bloc.dart';
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
+  setUp(() async {
+    await binding.convertFlutterSurfaceToImage();
+  });
+
   testWidgets('Ask checks unread on entry and history reuses read flow', (
     tester,
   ) async {
     final fixture = _JourneyFixture();
-    addTearDown(fixture.dispose);
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await fixture.dispose();
+    });
     await tester.pumpWidget(fixture.app);
     await tester.pumpAndSettle();
     expect(fixture.location.ensurePermissionCalls, 0);
@@ -76,7 +88,9 @@ void main() {
     );
     await _capture(binding, 'ask', 'unread-ready');
 
-    await tester.tap(find.byKey(ConversationComposeKey.askHistory));
+    await tester.tapAt(
+      tester.getCenter(find.byKey(ConversationComposeKey.askHistoryBadge)),
+    );
     await tester.pumpAndSettle();
     expect(find.byKey(ConversationListKey.screen), findsOneWidget);
     expect(find.byKey(ConversationListKey.composeButton), findsNothing);
@@ -87,6 +101,13 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
+    for (
+      var frame = 0;
+      frame < 40 && fixture.repository.acknowledgements.isEmpty;
+      frame++
+    ) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
     expect(fixture.repository.acknowledgements, [
       'history-1:history-assistant',
     ]);
@@ -116,7 +137,10 @@ void main() {
       fixture.repository
         ..emptyHistory = true
         ..unread = false;
-      addTearDown(fixture.dispose);
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await fixture.dispose();
+      });
       await tester.pumpWidget(fixture.app);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(AppBottomNavKey.tab('ask')));
@@ -130,6 +154,7 @@ void main() {
       expect(find.byKey(ConversationListKey.screen), findsOneWidget);
       expect(find.byKey(ConversationComposeKey.questionsScreen), findsNothing);
       expect(fixture.location.ensurePermissionCalls, 1);
+      await _capture(binding, 'history', 'refresh-pending');
       pending.complete(
         const ConversationPage(
           conversations: [],
@@ -164,7 +189,10 @@ void main() {
     'suggestions have no chat box and selection starts existing chat once',
     (tester) async {
       final fixture = _JourneyFixture();
-      addTearDown(fixture.dispose);
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await fixture.dispose();
+      });
       await tester.pumpWidget(fixture.app);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(AppBottomNavKey.tab('ask')));
@@ -220,7 +248,10 @@ void main() {
       final fixture = _JourneyFixture(
         permission: LocationPermissionState.denied,
       );
-      addTearDown(fixture.dispose);
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await fixture.dispose();
+      });
       await tester.pumpWidget(fixture.app);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(AppBottomNavKey.tab('ask')));
@@ -254,15 +285,85 @@ void main() {
     },
   );
 
-  testWidgets('typed Ask opens the existing draft with one initial send', (
+  testWidgets('exhausted Ask retains the form and shows a toast', (
     tester,
   ) async {
     final fixture = _JourneyFixture();
-    addTearDown(fixture.dispose);
+    fixture.repository.createdInputs.addAll([
+      for (var i = 0; i < 3; i++)
+        CreateConversationInput(
+          message: 'Earlier question',
+          clientMessageId: '00000000-0000-4000-8000-00000000000$i',
+          mode: AstrologyMode.vedic,
+          language: 'en',
+        ),
+    ]);
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await fixture.dispose();
+    });
     await tester.pumpWidget(fixture.app);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(AppBottomNavKey.tab('ask')));
     await tester.pumpAndSettle();
+    fixture.auth.add(const AuthEvent.entitlementRefreshRequested());
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(find.byKey(ConversationComposeKey.askQuota)).data,
+      '0/3 questions remaining today',
+    );
+    final field = find.byKey(ConversationComposeKey.askQuestionField);
+    await tester.enterText(field, 'Keep this question');
+    for (var frame = 0; frame < 40; frame++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      if (tester
+              .widget<IconButton>(find.byKey(ConversationComposeKey.askSend))
+              .onPressed !=
+          null) {
+        break;
+      }
+    }
+    expect(
+      tester
+          .widget<IconButton>(find.byKey(ConversationComposeKey.askSend))
+          .onPressed,
+      isNotNull,
+    );
+    await tester.ensureVisible(find.byKey(ConversationComposeKey.askSend));
+    await tester.tap(find.byKey(ConversationComposeKey.askSend));
+    await tester.pump();
+    expect(find.byKey(ConversationComposeKey.askQuotaToast), findsOneWidget);
+    expect(find.byKey(ConversationComposeKey.askScreen), findsOneWidget);
+    expect(
+      tester.widget<TextField>(field).controller!.text,
+      'Keep this question',
+    );
+    expect(fixture.repository.createdInputs, hasLength(3));
+    await _capture(binding, 'ask', 'quota-exhausted-toast');
+    await tester.pump(const Duration(seconds: 4));
+    await tester.tap(find.byKey(ConversationComposeKey.askHistory));
+    await tester.pumpAndSettle();
+    expect(find.byKey(ConversationListKey.screen), findsOneWidget);
+  });
+
+  testWidgets('typed Ask opens the existing draft with one initial send', (
+    tester,
+  ) async {
+    final fixture = _JourneyFixture();
+    fixture.repository.keepCreatedPending = true;
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await fixture.dispose();
+    });
+    await tester.pumpWidget(fixture.app);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppBottomNavKey.tab('ask')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(ConversationComposeKey.askQuota), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(ConversationComposeKey.askQuota)).data,
+      '3/3 questions remaining today',
+    );
     await tester.enterText(
       find.byKey(ConversationComposeKey.askQuestionField),
       'What should I focus on today?',
@@ -285,9 +386,21 @@ void main() {
     await tester.ensureVisible(send);
     await _capture(binding, 'ask', 'typed-keyboard');
     await tester.tap(send);
-    await tester.pumpAndSettle();
+    await tester.tap(send);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byKey(ConversationComposeKey.questionsScreen), findsNothing);
     expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
     await _waitForSubmission(tester, fixture);
+    expect(
+      tester
+          .element(find.byKey(ConversationDetailKey.screen))
+          .read<ConversationDetailBloc>()
+          .state
+          .hasActiveGeneration,
+      isTrue,
+    );
+    await _capture(binding, 'conversation', 'typed-immediate-result');
     expect(
       fixture.repository.createdInputs.single.message,
       'What should I focus on today?',
@@ -303,7 +416,63 @@ void main() {
           ?.text,
       isEmpty,
     );
+    expect(
+      tester.widget<Text>(find.byKey(ConversationComposeKey.askQuota)).data,
+      '2/3 questions remaining today',
+    );
     await _capture(binding, 'ask', 'submitted-return-cleared');
+    await tester.enterText(
+      find.byKey(ConversationComposeKey.askQuestionField),
+      'What should I focus on tomorrow?',
+    );
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(ConversationComposeKey.askSend));
+    await tester.tap(find.byKey(ConversationComposeKey.askSend));
+    await tester.tap(find.byKey(ConversationComposeKey.askSend));
+    for (
+      var frame = 0;
+      frame < 100 && fixture.repository.createdInputs.length < 2;
+      frame++
+    ) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(fixture.repository.createdInputs, hasLength(2));
+    expect(
+      fixture.repository.createdInputs.last.message,
+      'What should I focus on tomorrow?',
+    );
+    expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
+    await _capture(binding, 'conversation', 'second-typed-result');
+    fixture.router.pop();
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(find.byKey(ConversationComposeKey.askQuota)).data,
+      '1/3 questions remaining today',
+    );
+    FocusManager.instance.primaryFocus?.unfocus();
+    await SystemChannels.textInput.invokeMethod<void>('TextInput.hide');
+    await tester.pumpAndSettle();
+    await _capture(binding, 'ask', 'after-two-sends-quota');
+    for (var cycle = 0; cycle < 3; cycle++) {
+      final history = find.byKey(ConversationComposeKey.askHistory);
+      for (
+        var frame = 0;
+        frame < 100 && history.hitTestable().evaluate().isEmpty;
+        frame++
+      ) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(history.hitTestable(), findsOneWidget);
+      await tester.tap(history);
+      await tester.pumpAndSettle();
+      expect(find.byKey(ConversationListKey.screen), findsOneWidget);
+      if (cycle < 2) {
+        await tester.tap(find.byKey(ConversationListKey.backButton));
+        await tester.pumpAndSettle();
+      }
+    }
+    expect(fixture.repository.createdInputs, hasLength(2));
+    await _capture(binding, 'history', 'after-typed-send');
   });
 }
 
@@ -339,7 +508,7 @@ Future<void> _capture(
     '',
   );
   await binding.takeScreenshot(
-    '$screen--after-$state--lifelight-qa-iphone-14-pro-max--en--vedic--$timestamp',
+    '$screen--after-$state--emulator-5554--en--vedic--$timestamp',
   );
 }
 
@@ -365,10 +534,15 @@ final class _JourneyFixture {
   }) {
     location = FakeLocationManager(testCoordinate(), permission)
       ..checkedPermission = permission;
-    auth = TestAuthBloc.withQuota(remaining: 1, limit: 1);
+    final payment = _JourneyPayment(repository);
+    auth = TestAuthBloc(
+      paymentState: payment.snapshot,
+      paymentRepository: payment,
+    );
     list = ConversationListBloc(repository, cache, 'test-user')
       ..add(const ConversationListEvent.started());
     router = GoRouter(
+      navigatorKey: rootNavigatorKey,
       initialLocation: Routes.home,
       routes: [
         ShellRoute(
@@ -410,7 +584,12 @@ final class _JourneyFixture {
             ),
             GoRoute(
               path: Routes.conversationHistory,
-              builder: (_, _) => const ConversationListScreen(),
+              builder: (_, state) => RefreshConversationListOnArrival(
+                arrival: state.extra is ConversationListArrival
+                    ? state.extra! as ConversationListArrival
+                    : null,
+                child: const ConversationListScreen(),
+              ),
             ),
             GoRoute(
               path: Routes.conversationList,
@@ -491,6 +670,7 @@ final class _JourneyRepository
     implements IConversationRepository {
   bool unread = true;
   bool emptyHistory = false;
+  bool keepCreatedPending = false;
   Completer<ConversationPage>? pendingHistory;
   int unreadRequests = 0;
   final acknowledgements = <String>[];
@@ -546,9 +726,14 @@ final class _JourneyRepository
         ConversationMessage(
           id: 'history-assistant',
           role: ConversationMessageRole.assistant,
-          content: 'Be as a mountain. Steady during the storm.',
-          status: ConversationMessageStatus.completed,
-          isComplete: true,
+          content: keepCreatedPending && conversationId.startsWith('created-')
+              ? ''
+              : 'Be as a mountain. Steady during the storm.',
+          status: keepCreatedPending && conversationId.startsWith('created-')
+              ? ConversationMessageStatus.queued
+              : ConversationMessageStatus.completed,
+          isComplete:
+              !(keepCreatedPending && conversationId.startsWith('created-')),
           createdAt: now,
           latestEventSequence: 2,
         ),
@@ -619,6 +804,25 @@ final class _JourneyCache implements IConversationCache {
     required ConversationAcceptedSeed seed,
     required DateTime updatedAt,
   }) async {}
+}
+
+final class _JourneyPayment implements IPaymentRepository {
+  _JourneyPayment(this.repository);
+  final _JourneyRepository repository;
+
+  PaymentStateSnapshotEntity get snapshot => PaymentStateSnapshotEntity(
+    entitlement: const PaymentEntitlementEntity(plan: PaymentPlan.free),
+    conversationQuota: ConversationQuotaEntity(
+      remaining: 3 - repository.createdInputs.length,
+      limit: 3,
+    ),
+  );
+
+  @override
+  Future<PaymentStateSnapshotEntity> getEntitlement() async => snapshot;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 final class _ClientMessageIdGenerator implements IClientMessageIdGenerator {

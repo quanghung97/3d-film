@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lifelight/presentation/nav_profile/keys/nav_profile_key.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
@@ -36,6 +37,7 @@ class LogoutConfirmContent extends StatelessWidget {
           ),
           24.verticalSpace,
           AppButton(
+            key: NavProfileKey.logoutConfirm,
             label: l10n.settingsLogoutTitle,
             onPressed: onLogoutConfirmed,
           ),

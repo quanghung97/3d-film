@@ -1773,6 +1773,10 @@
   "onboardingGenderOther": "Other",
   "onboardingGenderPreferNotToSay": "Prefer not to say",
   "onboardingContinue": "Continue",
+  "onboardingCreateBirthChart": "Create your birth chart",
+  "@onboardingCreateBirthChart": {
+    "description": "Primary action on the final onboarding carousel slide."
+  },
   "onboardingCompleteFailed": "We couldn't complete your profile. Please check your connection and try again.",
   "onboardingConsentTitle": "Before we begin",
   "onboardingConsentCardTitle": "Vedic Wisdom & Guidance",
@@ -2409,6 +2413,15 @@
   "conversationAskTitle": "Ask the Priest",
   "conversationAskDescription": "Share what you’re wondering about. The Priest will look to your chart for insight and guidance.",
   "conversationAskPlaceholder": "Ask your question...",
+  "conversationAskQuotaExhausted": "You've used all your questions for today. Please come back tomorrow.",
+  "conversationAskQuota": "{remaining}/{total} questions remaining today",
+  "@conversationAskQuota": {
+    "description": "Authoritative remaining and total daily Ask allowance below the question field",
+    "placeholders": {
+      "remaining": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
   "conversationAskSuggestions": "Don’t know what to ask?",
   "conversationAskSendSemantics": "Send question",
   "conversationAskHistoryUnreadSemantics": "History, unread reply",

@@ -14,6 +14,8 @@ abstract final class ConversationComposeKey {
   static const askQuestionField = ValueKey<String>(
     'conversationCompose.askQuestionField',
   );
+  static const askQuotaToast = ValueKey<String>('conversationCompose.askQuotaToast');
+  static const askQuota = ValueKey<String>('conversationCompose.askQuota');
   static const askSend = ValueKey<String>('conversationCompose.askSend');
   static const askSuggestions = ValueKey<String>(
     'conversationCompose.askSuggestions',

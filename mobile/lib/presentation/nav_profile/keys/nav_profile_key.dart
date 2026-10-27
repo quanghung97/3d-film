@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 /// Widget test keys for the `nav_profile` feature. One key utility per
 /// feature — see `.agents/rules/testing.md`.
 abstract final class NavProfileKey {
+  static const logoutTile = ValueKey<String>('profile.logoutTile');
+  static const logoutConfirm = ValueKey<String>('profile.logoutConfirm');
   // -- language preference -------------------------------------------------
   static const languagePreferenceTile = ValueKey<String>(
     'profile.languagePreferenceTile',

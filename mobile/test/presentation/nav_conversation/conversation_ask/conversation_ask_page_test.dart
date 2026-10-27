@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import '../../../support/test_auth_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
@@ -13,6 +16,65 @@ import 'package:lifelight/presentation/nav_conversation/conversation_compose/key
 
 void main() {
   setUpAll(loadUiEvidenceFonts);
+
+  testWidgets('shows authoritative remaining quota below Ask field', (
+    tester,
+  ) async {
+    _viewport(tester);
+    final auth = TestAuthBloc.withQuota(remaining: 2, limit: 3);
+    addTearDown(auth.close);
+    await tester.pumpWidget(
+      BlocProvider<AuthBloc>.value(
+        value: auth,
+        child: _harness(_page(), auth: auth),
+      ),
+    );
+    expect(find.byKey(ConversationComposeKey.askQuota), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(ConversationComposeKey.askQuota)).data,
+      '2/3 questions remaining today',
+    );
+    expect(
+      tester.getRect(find.byKey(ConversationComposeKey.askQuota)).top,
+      greaterThan(
+        tester
+            .getRect(find.byKey(ConversationComposeKey.askQuestionField))
+            .bottom,
+      ),
+    );
+    auth.emit(
+      AuthState.authenticated(
+        auth.state.user!,
+        paymentState: auth.state.paymentState!.copyWith(
+          conversationQuota: auth.state.paymentState!.conversationQuota
+              .copyWith(remaining: 0),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(
+      tester.widget<Text>(find.byKey(ConversationComposeKey.askQuota)).data,
+      '0/3 questions remaining today',
+    );
+    tester.view.physicalSize = const Size(320, 568);
+    await tester.pumpWidget(
+      BlocProvider<AuthBloc>.value(
+        value: auth,
+        child: _harness(
+          _page(),
+          locale: const Locale('vi'),
+          textScale: 1.6,
+          auth: auth,
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(
+      tester.widget<Text>(find.byKey(ConversationComposeKey.askQuota)).data,
+      'Còn 0/3 lượt trong hôm nay',
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   for (final narrow in [false, true]) {
     testWidgets(
@@ -262,6 +324,7 @@ Widget _harness(
   Widget page, {
   Locale locale = const Locale('en'),
   double textScale = 1,
+  AuthBloc? auth,
 }) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   minTextAdapt: true,
@@ -277,6 +340,14 @@ Widget _harness(
       ).copyWith(textScaler: TextScaler.linear(textScale)),
       child: child!,
     ),
-    home: Scaffold(body: page),
+    home: auth == null
+        ? BlocProvider<AuthBloc>(
+            create: (_) => TestAuthBloc.withQuota(remaining: 2, limit: 3),
+            child: Scaffold(body: page),
+          )
+        : BlocProvider<AuthBloc>.value(
+            value: auth,
+            child: Scaffold(body: page),
+          ),
   ),
 );

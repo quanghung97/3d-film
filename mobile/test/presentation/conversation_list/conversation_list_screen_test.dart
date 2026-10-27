@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import '../../support/test_auth_bloc.dart';
 import 'dart:io';
 import 'dart:ui' show ImageByteFormat;
 
@@ -591,7 +593,10 @@ Widget _harness(
       data: MediaQuery.of(
         context,
       ).copyWith(textScaler: TextScaler.linear(textScale)),
-      child: child!,
+      child: BlocProvider<AuthBloc>(
+        create: (_) => TestAuthBloc.withQuota(remaining: 3, limit: 3),
+        child: child,
+      ),
     ),
   ),
 );

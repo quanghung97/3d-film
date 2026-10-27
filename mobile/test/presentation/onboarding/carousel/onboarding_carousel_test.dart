@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/onboarding/carousel/onboarding_carousel.dart';
@@ -242,7 +243,13 @@ void main() {
                     find.byKey(OnboardingKey.carouselContinueButton),
                   )
                   .label,
-              endsWith(l10n.onboardingContinue),
+              endsWith(
+                index == 5
+                    ? (scenario.locale == 'en'
+                          ? 'Create your birth chart'
+                          : 'Tạo bản đồ sao của bạn')
+                    : l10n.onboardingContinue,
+              ),
             );
             expect(tester.takeException(), isNull, reason: 'Slide $index');
             await tester.tap(find.byKey(OnboardingKey.carouselContinueButton));
@@ -413,7 +420,44 @@ void main() {
       await tester.pumpAndSettle();
     }
     expect(find.byKey(OnboardingKey.carouselTitle(3)), findsOneWidget);
-    await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
+    final skip = find.byKey(OnboardingKey.carouselSkipButton);
+    final skipStyle = tester.widget<TextButton>(skip).style!;
+    expect(
+      skipStyle.padding!.resolve({}),
+      EdgeInsets.symmetric(
+        horizontal: tester.element(skip).w(12),
+        vertical: tester.element(skip).h(6),
+      ),
+    );
+    expect(skipStyle.shape!.resolve({}), isA<RoundedRectangleBorder>());
+    final originalRect = tester.getRect(skip);
+    tester.view.physicalSize = const Size(320, 568);
+    await tester.pumpAndSettle();
+    final resizedStyle = tester.widget<TextButton>(skip).style!;
+    expect(
+      resizedStyle.padding!.resolve({}),
+      EdgeInsets.symmetric(
+        horizontal: tester.element(skip).w(12),
+        vertical: tester.element(skip).h(6),
+      ),
+    );
+    expect(tester.getRect(skip).right, 320 - 24);
+    expect(tester.getRect(skip).width, lessThan(originalRect.width));
+    final background = tester
+        .widget<TextButton>(skip)
+        .style!
+        .backgroundColor
+        ?.resolve({});
+    expect(
+      background,
+      tester
+          .element(skip)
+          .appColors
+          .surface
+          .assistantBubble
+          .withValues(alpha: 0.65),
+    );
+    await tester.tap(skip);
     await tester.pumpAndSettle();
     expect(completed, 1);
   });

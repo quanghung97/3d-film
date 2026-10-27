@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_gradients.dart';
@@ -141,8 +143,16 @@ class _OnboardingCarouselState extends State<OnboardingCarousel> {
                   onPressed: _complete,
                   style: TextButton.styleFrom(
                     foregroundColor: context.appColors.text.onOverlaySecondary,
+                    backgroundColor: context.appColors.surface.assistantBubble
+                        .withValues(alpha: 0.65),
                     minimumSize: Size.zero,
-                    padding: EdgeInsets.zero,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: context.w(12),
+                      vertical: context.h(6),
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.full),
+                    ),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                   child: Text(
@@ -175,7 +185,9 @@ class _OnboardingCarouselState extends State<OnboardingCarousel> {
                     ),
                     const SizedBox(height: 24),
                     AppButton(
-                      label: l10n.onboardingContinue,
+                      label: _currentPage == slides.length - 1
+                          ? l10n.onboardingCreateBirthChart
+                          : l10n.onboardingContinue,
                       buttonKey: OnboardingKey.carouselContinueButton,
                       size: AppButtonSize.l,
                       onPressed: () => _onContinue(slides.length),

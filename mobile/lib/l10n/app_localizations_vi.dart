@@ -1697,6 +1697,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get onboardingContinue => 'Tiếp tục';
 
   @override
+  String get onboardingCreateBirthChart => 'Tạo bản đồ sao của bạn';
+
+  @override
   String get onboardingCompleteFailed =>
       'Không thể hoàn tất hồ sơ của bạn. Vui lòng kiểm tra kết nối và thử lại.';
 
@@ -2587,6 +2590,15 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get conversationAskPlaceholder => 'Nhập câu hỏi của bạn...';
+
+  @override
+  String get conversationAskQuotaExhausted =>
+      'Bạn đã dùng hết lượt hỏi hôm nay. Vui lòng quay lại vào ngày mai.';
+
+  @override
+  String conversationAskQuota(int remaining, int total) {
+    return 'Còn $remaining/$total lượt trong hôm nay';
+  }
 
   @override
   String get conversationAskSuggestions => 'Bạn chưa biết nên hỏi gì?';
