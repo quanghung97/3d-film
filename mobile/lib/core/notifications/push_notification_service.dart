@@ -75,6 +75,17 @@ class PushNotificationService implements INotificationPermissionManager {
   /// when registering could only earn a 401. Gating on this keeps the refresh
   /// listener from issuing doomed requests.
   bool _hasSession = false;
+  int _sessionRevision = 0;
+  Future<void> _tokenOperation = Future<void>.value();
+
+  Future<void> _queueTokenOperation(Future<void> Function() operation) {
+    final next = _tokenOperation.then((_) => operation());
+    _tokenOperation = next.catchError((Object _) {});
+    return next;
+  }
+
+  bool _ownsSession(int revision) =>
+      _hasSession && revision == _sessionRevision;
 
   /// Initializes FCM: requests authorization and subscribes to token refresh +
   /// foreground/tap messages. Safe to call at bootstrap; never throws, and a
@@ -137,6 +148,8 @@ class PushNotificationService implements INotificationPermissionManager {
   /// FCM's static streams.
   @disposeMethod
   Future<void> dispose() async {
+    _hasSession = false;
+    ++_sessionRevision;
     await _tokenRefreshSub?.cancel();
     await _onMessageSub?.cancel();
     await _onMessageOpenedSub?.cancel();
@@ -156,9 +169,13 @@ class PushNotificationService implements INotificationPermissionManager {
   ///
   /// Call once a session exists. Best-effort: a failure costs the user push
   /// notifications, not their sign-in.
-  Future<void> registerCurrentToken() async {
+  Future<void> registerCurrentToken() {
     _hasSession = true;
-    await _register(await _currentToken());
+    final revision = ++_sessionRevision;
+    return _queueTokenOperation(() async {
+      final token = await _currentToken();
+      if (_ownsSession(revision)) await _register(token);
+    });
   }
 
   /// Unregisters this device's token so a signed-out device stops receiving
@@ -166,18 +183,38 @@ class PushNotificationService implements INotificationPermissionManager {
   ///
   /// Must run BEFORE the local session is cleared — the request needs the
   /// bearer token to authenticate.
-  Future<void> unregisterCurrentToken() async {
+  Future<void> unregisterCurrentToken() {
     _hasSession = false;
-    final token = await _currentToken();
-    if (token == null) return;
-    try {
-      await _notificationRepository.unregisterDeviceToken(token);
-    } on Exception catch (e, st) {
-      // The session is going away regardless. A row left behind is pruned
-      // server-side once FCM reports the token dead on a later send.
-      if (!_isCancelled(e)) {
-        appTalker.error('Failed to unregister FCM device token', e, st);
+    ++_sessionRevision;
+    return _queueTokenOperation(() async {
+      try {
+        final token = await _currentToken();
+        if (token != null) {
+          await _notificationRepository.unregisterDeviceToken(token);
+        }
+      } on Exception catch (e, st) {
+        if (!_isCancelled(e)) {
+          appTalker.error('Failed to unregister FCM device token', e, st);
+        }
+      } finally {
+        await _deleteNativeToken();
       }
+    });
+  }
+
+  /// Invalidates the native token after the server has already removed it,
+  /// for example when account deletion revoked the departing credentials.
+  Future<void> deleteCurrentToken() {
+    _hasSession = false;
+    ++_sessionRevision;
+    return _queueTokenOperation(_deleteNativeToken);
+  }
+
+  Future<void> _deleteNativeToken() async {
+    try {
+      await _messaging.deleteToken();
+    } on Exception catch (e, st) {
+      appTalker.error('Failed to delete native FCM token', e, st);
     }
   }
 
@@ -213,7 +250,12 @@ class PushNotificationService implements INotificationPermissionManager {
     // FCM rotated the token: the previous one is dead, so the new one must be
     // registered or this device silently stops receiving pushes.
     if (!_hasSession) return;
-    unawaited(_register(token));
+    final revision = _sessionRevision;
+    unawaited(
+      _queueTokenOperation(() async {
+        if (_ownsSession(revision)) await _register(token);
+      }),
+    );
   }
 
   Future<String?> _currentToken() async {

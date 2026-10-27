@@ -16,16 +16,153 @@ import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/notification/notification_navigation_service.dart';
 
+import '../../visual/ui_evidence_capture.dart';
+
 /// The app, not the FCM transport, decides what a push does: a toast for one
 /// received in the foreground and a route for one the user tapped.
 void main() {
+  setUpAll(loadUiEvidenceFonts);
+  for (final recipient in <String?>['a', null, '']) {
+    testWidgets(
+      'foreign or legacy foreground and tapped pushes are ignored: $recipient',
+      (tester) async {
+        final navigation = _SlowNavigationService();
+        addTearDown(navigation.release);
+        final harness = await _pump(
+          tester,
+          navigationService: navigation,
+          readAuthState: () => AuthState.authenticated(_user('b')),
+        );
+        final message = PushMessage(
+          data: {
+            'type': 'dasha-upcoming',
+            'notificationId': 'old-a',
+            'recipientUserId': ?recipient,
+          },
+          title: 'Account A private preview',
+        );
+        harness.foreground(message);
+        harness.tap(message);
+        await _settleToast(tester);
+        await tester.pumpAndSettle();
+        expect(find.byKey(AppToastKey.message), findsNothing);
+        expect(navigation.followedPayloads, isEmpty);
+        await _dismissToast(tester);
+      },
+    );
+  }
+
+  testWidgets('a cold tap for A is discarded after B signs in', (tester) async {
+    var state = const AuthState.loading();
+    final states = StreamController<AuthState>.broadcast();
+    addTearDown(states.close);
+    final navigation = _SlowNavigationService();
+    addTearDown(navigation.release);
+    final harness = await _pump(
+      tester,
+      navigationService: navigation,
+      readAuthState: () => state,
+      authChanges: states.stream,
+    );
+    harness.tap(
+      const PushMessage(
+        data: {
+          'recipientUserId': 'a',
+          'type': 'dasha-upcoming',
+          'notificationId': 'cold-a',
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+    state = AuthState.authenticated(_user('b'));
+    states.add(state);
+    await tester.pumpAndSettle();
+    expect(navigation.followedPayloads, isEmpty);
+  });
+
+  testWidgets('foreground pushes stay hidden while signed out', (tester) async {
+    final harness = await _pump(
+      tester,
+      readAuthState: () => const AuthState.unauthenticated(),
+    );
+    harness.foreground(
+      const PushMessage(
+        data: {'recipientUserId': 'a'},
+        title: 'Private preview',
+      ),
+    );
+    await _settleToast(tester);
+    expect(find.byKey(AppToastKey.message), findsNothing);
+    await _dismissToast(tester);
+  });
+
+  for (final (locale, body) in [
+    ('en', 'Open LifeLight to view your updates.'),
+    ('vi', 'Mở LifeLight để xem các cập nhật của bạn.'),
+  ]) {
+    testWidgets('owned generic push renders safely in $locale', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final harness = await _pump(tester, locale: Locale(locale));
+      harness.foreground(
+        PushMessage(
+          data: const {'recipientUserId': 'a'},
+          title: 'LifeLight',
+          body: body,
+        ),
+      );
+      await _settleToast(tester);
+      expect(
+        tester.widget<Text>(find.byKey(AppToastKey.message)).data,
+        'LifeLight — $body',
+      );
+      expect(tester.takeException(), isNull);
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          _captureKey,
+          screen: 'push-toast',
+          state: 'owned-generic-preview',
+          locale: locale,
+          theme: 'western',
+        ),
+      );
+      await _dismissToast(tester);
+      harness.foreground(
+        const PushMessage(
+          data: {'recipientUserId': 'previous-user'},
+          title: 'Old account preview',
+        ),
+      );
+      await _settleToast(tester);
+      expect(find.byKey(AppToastKey.message), findsNothing);
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          _captureKey,
+          screen: 'push-toast',
+          state: 'foreign-recipient-ignored',
+          locale: locale,
+          theme: 'western',
+        ),
+      );
+      await _dismissToast(tester);
+    });
+  }
+
   group('a tapped push', () {
     testWidgets('navigates to the destination named in the data payload', (
       tester,
     ) async {
       final harness = await _pump(tester);
 
-      harness.tap(const PushMessage(data: {'type': 'aha-moment-ready'}));
+      harness.tap(
+        const PushMessage(
+          data: {'recipientUserId': 'a', 'type': 'aha-moment-ready'},
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.byKey(_ahaKey), findsOneWidget);
@@ -36,7 +173,9 @@ void main() {
     ) async {
       final harness = await _pump(tester);
 
-      const message = PushMessage(data: {'type': 'aha-moment-ready'});
+      const message = PushMessage(
+        data: {'recipientUserId': 'a', 'type': 'aha-moment-ready'},
+      );
       harness
         ..tap(message)
         ..tap(message);
@@ -62,7 +201,11 @@ void main() {
       final harness = await _pump(tester, navigationService: navigation);
 
       const message = PushMessage(
-        data: {'type': 'synastry-answered', 'turnId': 't1'},
+        data: {
+          'recipientUserId': 'a',
+          'type': 'synastry-answered',
+          'turnId': 't1',
+        },
       );
       harness
         ..tap(message)
@@ -77,7 +220,9 @@ void main() {
     ) async {
       final harness = await _pump(tester);
 
-      harness.tap(const PushMessage(data: {'type': 'vedic-tip'}));
+      harness.tap(
+        const PushMessage(data: {'recipientUserId': 'a', 'type': 'vedic-tip'}),
+      );
       await tester.pumpAndSettle();
 
       expect(find.byKey(_homeKey), findsOneWidget);
@@ -89,7 +234,11 @@ void main() {
     ) async {
       final harness = await _pump(tester);
 
-      harness.tap(const PushMessage(data: {'type': 'invented-by-the-server'}));
+      harness.tap(
+        const PushMessage(
+          data: {'recipientUserId': 'a', 'type': 'invented-by-the-server'},
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.byKey(_homeKey), findsOneWidget);
@@ -108,7 +257,11 @@ void main() {
       )..start();
       addTearDown(coordinator.dispose);
 
-      service.emitOpened(const PushMessage(data: {'type': 'aha-moment-ready'}));
+      service.emitOpened(
+        const PushMessage(
+          data: {'recipientUserId': 'a', 'type': 'aha-moment-ready'},
+        ),
+      );
       await tester.pump();
 
       expect(tester.takeException(), isNull);
@@ -127,11 +280,16 @@ void main() {
       service: harness.service,
       resolveContext: () => ready ? rootNavigatorKey.currentContext : null,
       navigationService: navigation,
+      readAuthState: () => AuthState.authenticated(_user('a')),
     )..start();
     addTearDown(coordinator.dispose);
     harness.tap(
       const PushMessage(
-        data: {'type': 'dasha-upcoming', 'notificationId': 'n1'},
+        data: {
+          'recipientUserId': 'a',
+          'type': 'dasha-upcoming',
+          'notificationId': 'n1',
+        },
       ),
     );
     await tester.pumpAndSettle();
@@ -153,7 +311,11 @@ void main() {
       harness.tap(
         const PushMessage(
           messageId: 'fcm-first',
-          data: {'type': 'dasha-upcoming', 'notificationId': 'n1'},
+          data: {
+            'recipientUserId': 'a',
+            'type': 'dasha-upcoming',
+            'notificationId': 'n1',
+          },
         ),
       );
       await tester.pumpAndSettle();
@@ -162,7 +324,11 @@ void main() {
       harness.tap(
         const PushMessage(
           messageId: 'fcm-repeated',
-          data: {'type': 'dasha-upcoming', 'notificationId': 'n1'},
+          data: {
+            'recipientUserId': 'a',
+            'type': 'dasha-upcoming',
+            'notificationId': 'n1',
+          },
         ),
       );
       await tester.pumpAndSettle();
@@ -176,7 +342,11 @@ void main() {
     final harness = await _pump(tester, navigationService: navigation);
     harness.tap(
       const PushMessage(
-        data: {'type': 'dasha-upcoming', 'notificationId': 'n1'},
+        data: {
+          'recipientUserId': 'a',
+          'type': 'dasha-upcoming',
+          'notificationId': 'n1',
+        },
       ),
     );
     await tester.pumpAndSettle();
@@ -198,7 +368,11 @@ void main() {
         authChanges: states.stream,
       );
       const tap = PushMessage(
-        data: {'type': 'dasha-upcoming', 'notificationId': 'n1'},
+        data: {
+          'recipientUserId': 'a',
+          'type': 'dasha-upcoming',
+          'notificationId': 'n1',
+        },
       );
       harness
         ..tap(tap)
@@ -238,7 +412,11 @@ void main() {
     );
     harness.tap(
       const PushMessage(
-        data: {'type': 'upcoming-event', 'notificationId': 'n1'},
+        data: {
+          'recipientUserId': 'a',
+          'type': 'upcoming-event',
+          'notificationId': 'n1',
+        },
       ),
     );
     await tester.pumpAndSettle();
@@ -264,6 +442,7 @@ void main() {
         harness.foreground(
           const PushMessage(
             data: {
+              'recipientUserId': 'a',
               'type': 'ask-answered',
               'conversationId': 'different-conversation',
             },
@@ -274,7 +453,10 @@ void main() {
         expect(find.byKey(AppToastKey.message), findsNothing);
         visible = false;
         harness.foreground(
-          const PushMessage(data: {'type': 'ask-answered'}, title: 'Ready'),
+          const PushMessage(
+            data: {'recipientUserId': 'a', 'type': 'ask-answered'},
+            title: 'Ready',
+          ),
         );
         await _settleToast(tester);
         expect(
@@ -293,7 +475,10 @@ void main() {
         isConversationDetailVisible: () => true,
       );
       harness.foreground(
-        const PushMessage(data: {'type': 'ask-failed'}, title: 'Try again'),
+        const PushMessage(
+          data: {'recipientUserId': 'a', 'type': 'ask-failed'},
+          title: 'Try again',
+        ),
       );
       await _settleToast(tester);
       expect(
@@ -307,7 +492,7 @@ void main() {
 
       harness.foreground(
         const PushMessage(
-          data: {'type': 'ask-answered'},
+          data: {'recipientUserId': 'a', 'type': 'ask-answered'},
           title: 'Your answer is ready',
           body: 'Open it now',
         ),
@@ -325,7 +510,11 @@ void main() {
       // A silent data push has no copy to show, only a payload to react to.
       final harness = await _pump(tester);
 
-      harness.foreground(const PushMessage(data: {'type': 'ask-answered'}));
+      harness.foreground(
+        const PushMessage(
+          data: {'recipientUserId': 'a', 'type': 'ask-answered'},
+        ),
+      );
       await _settleToast(tester);
 
       expect(find.byKey(AppToastKey.message), findsNothing);
@@ -336,7 +525,7 @@ void main() {
 
       harness.foreground(
         const PushMessage(
-          data: {'type': 'aha-moment-ready'},
+          data: {'recipientUserId': 'a', 'type': 'aha-moment-ready'},
           title: 'A new insight',
         ),
       );
@@ -357,7 +546,7 @@ void main() {
         harness.coordinator.start();
         harness.foreground(
           const PushMessage(
-            data: {'type': 'ask-answered'},
+            data: {'recipientUserId': 'a', 'type': 'ask-answered'},
             title: 'Your answer is ready',
           ),
         );
@@ -374,7 +563,11 @@ void main() {
       final harness = await _pump(tester);
 
       harness.coordinator.dispose();
-      harness.tap(const PushMessage(data: {'type': 'aha-moment-ready'}));
+      harness.tap(
+        const PushMessage(
+          data: {'recipientUserId': 'a', 'type': 'aha-moment-ready'},
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.byKey(_homeKey), findsOneWidget);
@@ -383,6 +576,7 @@ void main() {
   });
 }
 
+const _captureKey = ValueKey<String>('test.pushCapture');
 const _homeKey = ValueKey<String>('test.home');
 const _ahaKey = ValueKey<String>('test.aha');
 
@@ -403,6 +597,7 @@ Future<_Harness> _pump(
   AuthState Function()? readAuthState,
   Stream<AuthState>? authChanges,
   bool Function()? isConversationDetailVisible,
+  Locale locale = const Locale('en'),
 }) async {
   final router = GoRouter(
     // The real app router owns this key, and `AppToast` inserts its overlay
@@ -431,7 +626,7 @@ Future<_Harness> _pump(
     // rather than the transport holding a static context.
     resolveContext: () => rootNavigatorKey.currentContext,
     navigationService: navigationService,
-    readAuthState: readAuthState,
+    readAuthState: readAuthState ?? () => AuthState.authenticated(_user('a')),
     authChanges: authChanges,
     isConversationDetailVisible: isConversationDetailVisible,
   )..start();
@@ -442,12 +637,16 @@ Future<_Harness> _pump(
     // harness composes the same wrappers the real app does.
     ScreenUtilPlusInit(
       designSize: const Size(390, 844),
-      builder: (context, _) => MaterialApp.router(
-        theme: AppTheme.western,
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        routerConfig: router,
+      builder: (context, _) => RepaintBoundary(
+        key: _captureKey,
+        child: MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.western,
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
       ),
     ),
   );

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/notifications/push_message.dart';
 import 'package:lifelight/core/notifications/push_notification_service.dart';
 import 'package:lifelight/presentation/notification/notification_navigation_service.dart';
@@ -39,7 +40,7 @@ class PushNotificationCoordinator {
   /// static route mapping is needed.
   final NotificationNavigationService? navigationService;
 
-  /// App-owned auth boundary; absent in isolated static-route harnesses.
+  /// App-owned auth boundary. Without it, push ownership cannot be verified.
   final AuthState Function()? readAuthState;
   final Stream<AuthState>? authChanges;
   final bool Function()? isConversationDetailVisible;
@@ -88,7 +89,17 @@ class PushNotificationCoordinator {
     _disposed = true;
   }
 
+  bool _isAuthenticatedOwner(PushMessage message) {
+    final state = readAuthState?.call();
+    return state is AuthAuthenticated &&
+        state.logoutStatus != AppBlocStatus.loading &&
+        state.deleteAccountStatus != AppBlocStatus.loading &&
+        message.recipientUserId != null &&
+        message.recipientUserId == state.user.id;
+  }
+
   void _onForegroundMessage(PushMessage message) {
+    if (!_isAuthenticatedOwner(message)) return;
     if (message.data['type'] == 'ask-answered' &&
         isConversationDetailVisible?.call() == true) {
       return;
@@ -106,6 +117,10 @@ class PushNotificationCoordinator {
   /// that this build does not recognise) is a no-op: the notification itself
   /// was the whole message.
   void _onOpenedMessage(PushMessage message) {
+    final auth = readAuthState?.call();
+    if (auth == null || message.recipientUserId == null) return;
+    final userId = auth.user?.id;
+    if (userId != null && message.recipientUserId != userId) return;
     final location = NotificationRouteMapper.locationForPushData(message.data);
     if (navigationService == null && location == null) return;
     final messageKey = _messageKey(message);
@@ -136,17 +151,19 @@ class PushNotificationCoordinator {
   /// Called after the app navigator mounts and whenever auth becomes ready.
   void navigationReady() {
     if (_disposed || _drainScheduled || _pendingMessage == null) return;
-    if (readAuthState != null && readAuthState!() is! AuthAuthenticated) return;
+    if (readAuthState?.call() is! AuthAuthenticated) return;
     _drainScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _drainScheduled = false;
-      if (_disposed ||
-          readAuthState != null && readAuthState!() is! AuthAuthenticated) {
+      if (_disposed || readAuthState?.call() is! AuthAuthenticated) return;
+      final message = _pendingMessage;
+      if (message == null) return;
+      if (!_isAuthenticatedOwner(message)) {
+        _pendingMessage = null;
         return;
       }
       final context = resolveContext();
-      final message = _pendingMessage;
-      if (context == null || message == null) return;
+      if (context == null) return;
       _pendingMessage = null;
       final messageKey = _messageKey(message);
       if (!_activeMessageKeys.add(messageKey)) return;

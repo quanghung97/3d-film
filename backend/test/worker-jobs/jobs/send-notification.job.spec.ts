@@ -59,6 +59,37 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
     );
   });
 
+  it('overrides caller recipient and never sends private previews', async () => {
+    findByUser.mockResolvedValue([{ token: 'tok-1' }]);
+    sendEach.mockResolvedValue({ responses: [{ success: true }] });
+    translate.mockImplementation((key) =>
+      key === 'push.updateAvailable.title'
+        ? 'LifeLight'
+        : key === 'push.updateAvailable.body'
+          ? 'Open LifeLight to view your updates.'
+          : 'private secret',
+    );
+    await job.handle({
+      ...command,
+      args: { preview: 'private secret' },
+      data: { recipientUserId: 'attacker', preview: 'private secret' },
+    });
+    expect(sendEach).toHaveBeenCalledWith([
+      {
+        token: 'tok-1',
+        notification: {
+          title: 'LifeLight',
+          body: 'Open LifeLight to view your updates.',
+        },
+        data: { recipientUserId: 'user-1' },
+      },
+    ]);
+    expect(translate).toHaveBeenCalledWith('push.updateAvailable.body', {
+      lang: 'vi',
+    });
+    expect(JSON.stringify(sendEach.mock.calls)).not.toContain('private secret');
+  });
+
   it('declares a notification payload schema that preserves optional push fields', () => {
     const schema = getSqsJobMetadata(SendNotificationJob).payloadSchema;
     const commandWithData = {
@@ -85,23 +116,23 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
 
     await job.handle(command);
 
-    expect(translate).toHaveBeenCalledWith('hello', {
+    expect(translate).toHaveBeenCalledWith('push.updateAvailable.title', {
       lang: 'vi',
-      args: { name: 'Test' },
     });
-    expect(translate).toHaveBeenCalledWith('world', {
+    expect(translate).toHaveBeenCalledWith('push.updateAvailable.body', {
       lang: 'vi',
-      args: { name: 'Test' },
     });
     expect(findByUser).toHaveBeenCalledWith('user-1');
     expect(sendEach).toHaveBeenCalledWith([
       {
         token: 'tok-1',
         notification: { title: 'Localized', body: 'Localized' },
+        data: { recipientUserId: 'user-1' },
       },
       {
         token: 'tok-2',
         notification: { title: 'Localized', body: 'Localized' },
+        data: { recipientUserId: 'user-1' },
       },
     ]);
   });
@@ -123,13 +154,16 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
       {
         token: 'tok-1',
         notification: { title: 'Localized', body: 'Localized' },
-        data: { type: 'aha-moment-ready', notificationId: 'notif-1' },
+        data: {
+          type: 'aha-moment-ready',
+          notificationId: 'notif-1',
+          recipientUserId: 'user-1',
+        },
       },
     ]);
   });
 
-  it('omits data entirely when the command carries an empty bag', async () => {
-    // An empty `data: {}` on the wire must not become `data: {}` on the message.
+  it('includes the trusted recipient when routing data is empty', async () => {
     findByUser.mockResolvedValue([{ token: 'tok-1' }]);
     sendEach.mockResolvedValue({
       successCount: 1,
@@ -143,6 +177,7 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
       {
         token: 'tok-1',
         notification: { title: 'Localized', body: 'Localized' },
+        data: { recipientUserId: 'user-1' },
       },
     ]);
   });
@@ -209,7 +244,12 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
         {
           token: 'tok-1',
           notification: { title: 'Localized', body: 'Localized' },
-          data: { type, notificationId: 'notif-1', turnId: 'turn-1' },
+          data: {
+            type,
+            notificationId: 'notif-1',
+            turnId: 'turn-1',
+            recipientUserId: 'user-1',
+          },
         },
       ]);
     },
@@ -239,18 +279,14 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
 
     await job.handle(synastryCommand);
 
-    expect(translate).toHaveBeenCalledWith(
-      'notifications.synastry-answered.body',
-      {
-        lang: 'en',
-        args: { turnId: 'turn-1' },
-      },
-    );
+    expect(translate).toHaveBeenCalledWith('push.updateAvailable.body', {
+      lang: 'en',
+    });
     expect(sendEach).toHaveBeenCalledWith([
       {
         token: 'tok-1',
         notification: { title: 'Localized', body: 'Localized' },
-        data: synastryCommand.data,
+        data: { ...synastryCommand.data, recipientUserId: 'user-1' },
       },
     ]);
   });
@@ -269,13 +305,9 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
 
     await expect(job.handle(synastryCommand)).resolves.toBeUndefined();
 
-    expect(translate).toHaveBeenCalledWith(
-      'notifications.synastry-failed.body',
-      {
-        lang: 'en',
-        args: { turnId: 'turn-ghost' },
-      },
-    );
+    expect(translate).toHaveBeenCalledWith('push.updateAvailable.body', {
+      lang: 'en',
+    });
     expect(sendEach).toHaveBeenCalled();
   });
 });

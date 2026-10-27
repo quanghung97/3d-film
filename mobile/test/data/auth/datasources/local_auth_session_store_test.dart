@@ -136,6 +136,69 @@ void main() {
       ]),
     );
   });
+  test(
+    'rotation retains the session identity and accepts an omitted replacement refresh token',
+    () async {
+      final store = LocalAuthSessionStore(_MemorySecureStore());
+      await _save(store, userName: 'Linh');
+      final revision = store.sessionRevision;
+
+      expect(
+        await store.rotateTokens(
+          expectedRevision: revision,
+          accessToken: 'rotated-access',
+          refreshToken: '',
+        ),
+        isTrue,
+      );
+
+      final session = await store.read();
+      expect(store.sessionRevision, revision);
+      expect(session?.accessToken, 'rotated-access');
+      expect(session?.refreshToken, 'refresh-token');
+      expect(session?.cachedUser.name, 'Linh');
+    },
+  );
+
+  test(
+    'stale rotation and credential deletion cannot mutate a new session',
+    () async {
+      final store = LocalAuthSessionStore(_MemorySecureStore());
+      await _save(store, userName: 'Old');
+      final revision = store.sessionRevision;
+      await store.clear();
+      await _save(store, userName: 'Replacement');
+
+      expect(
+        await store.rotateTokens(
+          expectedRevision: revision,
+          accessToken: 'old-rotated',
+          refreshToken: 'old-rotated-refresh',
+        ),
+        isFalse,
+      );
+      expect(await store.clearTokens(expectedRevision: revision), isFalse);
+
+      final session = await store.read();
+      expect(session?.accessToken, 'access-token');
+      expect(session?.refreshToken, 'refresh-token');
+      expect(session?.cachedUser.name, 'Replacement');
+    },
+  );
+
+  test(
+    'a failed save does not block the replacement session storage queue',
+    () async {
+      final secureStore = _MemorySecureStore()..failOnWrite = 2;
+      final store = LocalAuthSessionStore(secureStore);
+      await expectLater(_save(store, userName: 'Old'), throwsStateError);
+
+      await _save(store, userName: 'Replacement');
+
+      expect((await store.read())?.cachedUser.name, 'Replacement');
+      expect(await store.hasSession(), isTrue);
+    },
+  );
 }
 
 Future<void> _save(LocalAuthSessionStore store, {required String userName}) =>

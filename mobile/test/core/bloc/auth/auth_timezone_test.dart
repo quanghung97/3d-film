@@ -180,6 +180,59 @@ void main() {
   );
 
   test(
+    'foreign profile update cannot replace the active owner or cache',
+    () async {
+      final harness = await _Harness.create();
+      harness.detector.zone = null;
+      harness.bloc.add(const AuthEvent.loginSucceeded(_user));
+      await _flush();
+      harness.bloc.add(
+        AuthEvent.userUpdated(
+          user: _user.copyWith(id: 'user-2', name: 'Foreign'),
+        ),
+      );
+      await _flush();
+
+      expect(harness.bloc.state.user?.id, _user.id);
+      expect((await harness.store.read())?.cachedUser.id, _user.id);
+      await harness.bloc.close();
+    },
+  );
+
+  test('late profile update cannot restore the previous bloc owner', () async {
+    final secureStore = _Store();
+    final harness = await _Harness.create(secureStore: secureStore);
+    harness.detector.zone = null;
+    harness.bloc.add(const AuthEvent.loginSucceeded(_user));
+    await _flush();
+    final writeStarted = Completer<void>();
+    final releaseWrite = Completer<void>();
+    secureStore.beforeWrite = (key, value) async {
+      if (key != 'app.user') return;
+      secureStore.beforeWrite = null;
+      writeStarted.complete();
+      await releaseWrite.future;
+    };
+    harness.bloc.add(
+      AuthEvent.userUpdated(user: _user.copyWith(name: 'Old profile')),
+    );
+    await writeStarted.future;
+    harness.bloc.add(
+      AuthEvent.loginSucceeded(
+        _user.copyWith(id: 'user-2', name: 'New profile'),
+      ),
+    );
+    await _flush();
+    expect(harness.bloc.state.user?.id, 'user-2');
+    releaseWrite.complete();
+    await _flush();
+
+    expect(harness.bloc.state.user?.id, 'user-2');
+    expect(harness.bloc.state.user?.name, 'New profile');
+    await harness.bloc.close();
+  });
+
+  test(
     'credential replacement invalidates PATCH before bloc adoption',
     () async {
       final harness = await _Harness.create();
@@ -330,10 +383,15 @@ class _PaymentRepository implements IPaymentRepository {
 
 class _Store implements SecureStore {
   final values = <String, String>{};
+  Future<void> Function(String, String)? beforeWrite;
   @override
   Future<String?> read(String key) async => values[key];
   @override
-  Future<void> write(String key, String value) async => values[key] = value;
+  Future<void> write(String key, String value) async {
+    await beforeWrite?.call(key, value);
+    values[key] = value;
+  }
+
   @override
   Future<void> delete(String key) async => values.remove(key);
 }
@@ -349,8 +407,9 @@ class _Harness {
   static Future<_Harness> create({
     UserEntity user = _user,
     bool signedIn = true,
+    _Store? secureStore,
   }) async {
-    final store = LocalAuthSessionStore(_Store());
+    final store = LocalAuthSessionStore(secureStore ?? _Store());
     if (signedIn) {
       await store.save(
         accessToken: 'test-access',

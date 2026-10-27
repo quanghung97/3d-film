@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/network/token_interceptor.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
+import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 
 void main() {
   test(
@@ -568,7 +569,7 @@ TokenInterceptor _interceptor({
 }) => TokenInterceptor(
   dio: dio,
   refreshDio: refreshDio,
-  store: store,
+  sessionTokens: LocalAuthSessionStore(store),
   onSessionExpired: (code) => expiredCodes?.add(code),
 );
 

@@ -2185,6 +2185,13 @@ void registerLogoutJourney({
               'Confirmation must close before loading adds another modal barrier',
         );
         expect(auth.state.logoutStatus, AppBlocStatus.loading);
+        expect(push.calls, 1);
+        expect(remote.calls, 0);
+        expect(await session.hasSession(), isTrue);
+        await capture?.call(tester, 'unregister-pending-before-logout');
+        push.completed.complete();
+        await tester.pump();
+        await tester.pump();
         expect(remote.calls, 1);
         if (remoteFails) {
           remote.completed.completeError(
@@ -2193,12 +2200,6 @@ void registerLogoutJourney({
         } else {
           remote.completed.complete();
         }
-        await tester.pump();
-        await tester.pump();
-        expect(push.calls, 1);
-        expect(await session.hasSession(), isTrue);
-        await capture?.call(tester, 'after-http200-unregister-pending');
-        push.completed.complete();
         await tester.pump();
         await tester.pump();
         expect(provider.calls, 1);

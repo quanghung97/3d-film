@@ -556,6 +556,50 @@ void main() {
       await bloc.close();
     });
 
+    for (final pushFails in [false, true]) {
+      for (final logoutFails in [false, true]) {
+        test(
+          'unregisters before logout with push failure=$pushFails and logout failure=$logoutFails',
+          () async {
+            final repository = _PendingLogoutAuthRepository();
+            final push = _RecordingPushNotificationService(
+              onUnregister: () {
+                if (pushFails) throw StateError('push unavailable');
+                return true;
+              },
+            );
+            final storage = _MutableSecureStore({
+              TokenInterceptor.accessTokenKey: 'access',
+              TokenInterceptor.refreshTokenKey: 'refresh',
+            });
+            final bloc = AuthBloc(
+              repository,
+              LocalAuthSessionStore(storage),
+              _UnusedUserRepository(),
+              _PaymentRepository(),
+              pushNotificationService: push,
+            );
+            addTearDown(bloc.close);
+            bloc.add(const AuthEvent.loggedOut());
+            await repository.started.future;
+            expect(push.unregisterCalls, 1);
+            if (logoutFails) {
+              repository.completed.completeError(
+                const AppFailure(AppFailureReason.network),
+              );
+            } else {
+              repository.completed.complete();
+            }
+            await bloc.stream.firstWhere(
+              (state) => state is AuthUnauthenticated,
+            );
+            expect(push.unregisterCalls, 1);
+            expect(storage.values, isEmpty);
+          },
+        );
+      }
+    }
+
     test('logout still completes when unregistering fails', () async {
       // A push/backend fault must never strand the user signed in.
       final secureStore = _MutableSecureStore({
@@ -956,6 +1000,7 @@ void main() {
 
         expect(events, ['delete']);
         expect(push.unregisterCalls, 0);
+        expect(push.nativeTokenDeletions, 1);
         await bloc.close();
       },
     );
@@ -1441,11 +1486,17 @@ final class _RecordingPushNotificationService
 
   int registerCalls = 0;
   int unregisterCalls = 0;
+  int nativeTokenDeletions = 0;
   bool? sessionWasLiveOnUnregister;
 
   @override
   Future<void> registerCurrentToken() async {
     registerCalls++;
+  }
+
+  @override
+  Future<void> deleteCurrentToken() async {
+    nativeTokenDeletions++;
   }
 
   @override

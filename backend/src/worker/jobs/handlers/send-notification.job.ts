@@ -221,18 +221,26 @@ export class SendNotificationJob implements SqsJobHandler {
       await finish();
       return;
     }
-    const options = { lang: command.lang, args: command.args };
+    // The OS may display this payload without running app auth checks.
+    // Keep previews generic even if a stale device token survives sign-out.
+    const options = { lang: command.lang };
     const title = this.i18n.translate<string, string>(
-      command.titleKey,
+      'push.updateAvailable.title',
       options,
     );
-    const body = this.i18n.translate<string, string>(command.bodyKey, options);
-    const data = this.identifiers(command.data);
+    const body = this.i18n.translate<string, string>(
+      'push.updateAvailable.body',
+      options,
+    );
+    const data = {
+      ...this.identifiers(command.data),
+      recipientUserId: command.userId,
+    };
     const result = await this.firebase.messaging().sendEach(
       tokens.map((token) => ({
         token,
         notification: { title, body },
-        ...(Object.keys(data).length ? { data } : {}),
+        data,
       })),
     );
     const dead = result.responses.flatMap((response, index) =>

@@ -390,6 +390,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     if (state case final AuthAuthenticated current) {
       if (event.user != null) {
+        if (event.user!.id != current.user.id) return;
         final revision = _localAuthSession.sessionRevision;
         await _localAuthSession.updateCachedUser(event.user!);
         if (emit.isDone ||
@@ -397,7 +398,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
             revision != _localAuthSession.sessionRevision) {
           return;
         }
-        emit(current.copyWith(user: event.user!));
+        if (state case final AuthAuthenticated latest
+            when latest.user.id == current.user.id) {
+          emit(latest.copyWith(user: event.user!));
+        }
       }
     }
 
@@ -467,6 +471,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           // A malformed cached profile must not prevent remote logout.
         }
       }
+      // The backend revokes the bearer on logout, so unregister first.
+      await _unregisterPushToken();
       if (await _localAuthSession.hasSession()) {
         await _authRepository.logout();
       }
@@ -505,6 +511,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
     }
 
+    await _unregisterPushToken();
     await _clearAllDataAndLogout(
       ownerId,
       emit,
@@ -540,12 +547,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
       await _userRepository.deleteAccount();
       ++_cacheSessionRevision;
+      try {
+        await _pushNotificationService?.deleteCurrentToken();
+      } catch (_) {
+        // A native token failure must not strand a deleted account locally.
+      }
 
       await _clearAllDataAndLogout(
         ownerId,
         emit,
         reason: AppErrorCodeConstants.deleteAccountReason,
-        unregisterPushToken: false,
       );
     } on AppFailure catch (e) {
       _accountDeletionInProgress = false;
@@ -583,13 +594,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     String? ownerId,
     Emitter<AuthState> emit, {
     required String reason,
-    bool unregisterPushToken = true,
   }) async {
-    if (unregisterPushToken) {
-      // BEFORE the session is cleared: the unregister call authenticates with
-      // the very tokens the next line drops, so the order is load-bearing.
-      await _unregisterPushToken();
-    }
     _pushRegisteredForUserId = null;
     try {
       await _localAuthSession.clear();

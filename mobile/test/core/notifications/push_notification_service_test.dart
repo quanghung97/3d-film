@@ -31,6 +31,89 @@ void main() {
     expect(repository.unregistered, ['tok-1']);
   });
 
+  for (final serverFails in [false, true]) {
+    test(
+      'deletes the native token when unregister fails=$serverFails',
+      () async {
+        final messaging = _FakeMessaging(token: 'tok-1');
+        final service = _service(
+          token: 'tok-1',
+          messaging: messaging,
+          repository: serverFails
+              ? _FailingRepository()
+              : _RecordingRepository(),
+        );
+        await service.unregisterCurrentToken();
+        expect(messaging.tokenDeletions, 1);
+      },
+    );
+  }
+
+  test('deletes the native token even when reading it fails', () async {
+    final messaging = _FakeMessaging(token: null)
+      ..tokenError = Exception('offline');
+    final service = _service(
+      token: null,
+      messaging: messaging,
+      repository: _RecordingRepository(),
+    );
+    await service.unregisterCurrentToken();
+    expect(messaging.tokenDeletions, 1);
+  });
+
+  test('a delayed token read cannot register after logout', () async {
+    final token = Completer<String?>();
+    final messaging = _FakeMessaging(token: 'tok-1')
+      ..pendingToken = token.future;
+    final repository = _RecordingRepository();
+    final service = _service(
+      token: 'tok-1',
+      messaging: messaging,
+      repository: repository,
+    );
+    final registering = service.registerCurrentToken();
+    await Future<void>.delayed(Duration.zero);
+    final unregistering = service.unregisterCurrentToken();
+    token.complete('tok-1');
+    await Future.wait([registering, unregistering]);
+    expect(repository.registered, isEmpty);
+    expect(messaging.tokenDeletions, 1);
+  });
+
+  test('new account registration waits for native token deletion', () async {
+    final deleted = Completer<void>();
+    final messaging = _FakeMessaging(token: 'tok-1')
+      ..pendingDeletion = deleted.future;
+    final repository = _RecordingRepository();
+    final service = _service(
+      token: 'tok-1',
+      messaging: messaging,
+      repository: repository,
+    );
+    final unregistering = service.unregisterCurrentToken();
+    await Future<void>.delayed(Duration.zero);
+    final registering = service.registerCurrentToken();
+    await Future<void>.delayed(Duration.zero);
+    expect(repository.registered, isEmpty);
+    deleted.complete();
+    await Future.wait([unregistering, registering]);
+    expect(repository.registered, ['tok-1']);
+  });
+
+  test('native deletion failure does not block teardown', () async {
+    final messaging = _FakeMessaging(token: 'tok-1')
+      ..deletionError = Exception('native offline');
+    final repository = _RecordingRepository();
+    final service = _service(
+      token: 'tok-1',
+      messaging: messaging,
+      repository: repository,
+    );
+    await expectLater(service.unregisterCurrentToken(), completes);
+    expect(repository.unregistered, ['tok-1']);
+    expect(messaging.tokenDeletions, 1);
+  });
+
   test('a failed registration never escapes to the caller', () async {
     // Push is best effort: a backend fault must not break sign-in.
     final service = _service(token: 'tok-1', repository: _FailingRepository());
@@ -317,12 +400,27 @@ final class _FakeMessaging implements FirebaseMessaging {
   int tokenRefreshCancellations = 0;
   int permissionRequests = 0;
   int initialMessageReads = 0;
+  int tokenDeletions = 0;
+  Future<String?>? pendingToken;
+  Future<void>? pendingDeletion;
+  Exception? tokenError;
+  Exception? deletionError;
+
+  @override
+  Future<void> deleteToken() async {
+    tokenDeletions++;
+    if (deletionError != null) throw deletionError!;
+    await pendingDeletion;
+  }
 
   @override
   Future<String?> getToken({
     String? vapidKey,
     String? serviceWorkerScriptPath,
-  }) async => token;
+  }) async {
+    if (tokenError != null) throw tokenError!;
+    return pendingToken == null ? token : await pendingToken!;
+  }
 
   @override
   Stream<String> get onTokenRefresh {

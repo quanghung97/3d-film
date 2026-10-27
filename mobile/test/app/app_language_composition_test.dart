@@ -181,7 +181,11 @@ void main() {
           ),
         );
         const message = PushMessage(
-          data: {'type': 'dasha-upcoming', 'notificationId': 'delayed-notice'},
+          data: {
+            'type': 'dasha-upcoming',
+            'notificationId': 'delayed-notice',
+            'recipientUserId': 'test-user',
+          },
         );
         push.opened.add(message);
         await tester.pumpAndSettle();

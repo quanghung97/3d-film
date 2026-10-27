@@ -633,18 +633,18 @@ export class ConversationService {
       });
       if (!assistant)
         throw new NotFoundException(`Conversation message not found`);
-      if (
-        assistant.status !== MessageStatus.COMPLETED &&
-        assistant.status !== MessageStatus.FAILED
-      ) {
-        throw new AppException('RES-002', 409);
-      }
       const conversation = await tx.findOne(Conversation, {
         id: assistant.conversationId,
         userId,
       });
       if (!conversation)
         throw new NotFoundException(`Conversation message not found`);
+      if (
+        assistant.status !== MessageStatus.COMPLETED &&
+        assistant.status !== MessageStatus.FAILED
+      ) {
+        throw new AppException('RES-002', 409);
+      }
       const report = tx.create(
         MessageReport,
         { assistantMessageId, reason: dto.reason },

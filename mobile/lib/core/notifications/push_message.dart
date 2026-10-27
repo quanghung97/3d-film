@@ -22,6 +22,13 @@ class PushMessage {
   /// because an older client must tolerate a newer server's unknown keys.
   final Map<String, dynamic> data;
 
+  /// The trusted recipient set by the backend. Missing or malformed legacy
+  /// ownership is unknown, so the app must not display or follow the push.
+  String? get recipientUserId {
+    final value = data['recipientUserId'];
+    return value is String && value.isNotEmpty ? value : null;
+  }
+
   /// FCM's identifier for this delivery (`RemoteMessage.messageId`), or `null`
   /// when the platform supplies none.
   ///

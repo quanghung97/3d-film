@@ -11,6 +11,8 @@ import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/keys/app_toast_key.dart';
 import 'package:lifelight/core/notifications/push_message.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/core/notifications/push_notification_service.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/notification/entities/notification_entity.dart';
@@ -201,6 +203,14 @@ void main() {
       service: push,
       resolveContext: () => rootNavigatorKey.currentContext,
       isConversationDetailVisible: () => detailVisible,
+      readAuthState: () => const AuthState.authenticated(
+        UserEntity(
+          id: 'current-user',
+          isNewUser: false,
+          hasCompletedOnboarding: true,
+          language: 'en',
+        ),
+      ),
     )..start();
     addTearDown(coordinator.dispose);
 
@@ -222,6 +232,7 @@ void main() {
     push.emitForeground(
       const PushMessage(
         data: {
+          'recipientUserId': 'current-user',
           'type': 'ask-answered',
           'conversationId': 'another-conversation',
         },
@@ -236,7 +247,7 @@ void main() {
     // A push outside conversation detail still surfaces copy.
     push.emitForeground(
       const PushMessage(
-        data: {'type': 'ask-failed'},
+        data: {'type': 'ask-failed', 'recipientUserId': 'current-user'},
         title: 'We could not reach your advisor',
         body: 'Please try again',
       ),
@@ -255,8 +266,23 @@ void main() {
     // Let the toast expire so it does not outlive this journey.
     await tester.pump(const Duration(seconds: 4));
 
+    // Delayed delivery for the previous account must neither toast nor navigate.
+    const stale = PushMessage(
+      data: {'type': 'ask-failed', 'recipientUserId': 'previous-user'},
+      title: 'Old account preview',
+    );
+    push.emitForeground(stale);
+    push.emitOpened(stale);
+    await tester.pumpAndSettle();
+    expect(find.byKey(AppToastKey.message), findsNothing);
+    expect(find.byKey(_askListKey), findsNothing);
+
     // The same payload, this time tapped, is what navigates.
-    push.emitOpened(const PushMessage(data: {'type': 'ask-failed'}));
+    push.emitOpened(
+      const PushMessage(
+        data: {'type': 'ask-failed', 'recipientUserId': 'current-user'},
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byKey(_askListKey), findsOneWidget);

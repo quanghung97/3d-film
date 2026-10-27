@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/network/token_interceptor.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
+import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/data/auth/models/responses/auth_user_response.dart';
 import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/data/user/apis/user_api.dart';
@@ -283,7 +284,7 @@ final class _Harness {
       TokenInterceptor(
         dio: dio,
         refreshDio: refreshDio,
-        store: store,
+        sessionTokens: LocalAuthSessionStore(store),
         onSessionExpired: expiredCodes.add,
       ),
     );

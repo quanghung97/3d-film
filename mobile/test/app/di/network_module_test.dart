@@ -4,6 +4,7 @@ import 'package:lifelight/app/di/network_module.dart';
 import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/core/network/journal_lease_interceptor.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
+import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:talker_dio_logger/talker_dio_logger.dart';
 
 void main() {
@@ -47,9 +48,12 @@ void main() {
   });
 }
 
-Dio _mainDio({required bool debugDiagnosticsEnabled}) => _TestNetworkModule(
-  debugDiagnosticsEnabled,
-).mainDio(_MemorySecureStore(), AppLanguageManager(), JournalLeaseStore());
+Dio _mainDio({required bool debugDiagnosticsEnabled}) =>
+    _TestNetworkModule(debugDiagnosticsEnabled).mainDio(
+      LocalAuthSessionStore(_MemorySecureStore()),
+      AppLanguageManager(),
+      JournalLeaseStore(),
+    );
 
 final class _TestNetworkModule extends NetworkModule {
   _TestNetworkModule(this.debugDiagnosticsEnabled);

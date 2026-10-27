@@ -122,13 +122,16 @@ describe('notification-id delivery commands', () => {
       data: undefined,
     });
     await ctx.job.handle({ notificationId: 'n1' });
-    expect(ctx.translate).toHaveBeenCalledWith(ctx.row.title, {
+    expect(ctx.translate).toHaveBeenCalledWith('push.updateAvailable.title', {
       lang: 'vi',
-      args: {},
     });
     expect(ctx.sendEach).toHaveBeenCalledWith([
       expect.objectContaining({
-        data: { type: NotificationType.UPCOMING_EVENT, notificationId: 'n1' },
+        data: {
+          type: NotificationType.UPCOMING_EVENT,
+          notificationId: 'n1',
+          recipientUserId: 'u1',
+        },
       }),
     ]);
   });
@@ -179,14 +182,18 @@ describe('notification-id delivery commands', () => {
     const { job, row, sendEach, translate, em } = harness();
     row.data.action.question = 'private question';
     row.data.secret = 'private narrative';
+    row.data.recipientUserId = 'attacker';
     await job.handle({ notificationId: 'n1' });
-    expect(translate).toHaveBeenCalledWith(row.title, { lang: 'vi', args: {} });
+    expect(translate).toHaveBeenCalledWith('push.updateAvailable.title', {
+      lang: 'vi',
+    });
     expect(sendEach).toHaveBeenCalledWith([
       expect.objectContaining({
         data: {
           type: NotificationType.ASK_ANSWERED,
           notificationId: 'n1',
           conversationId: 'c1',
+          recipientUserId: 'u1',
         },
       }),
     ]);

@@ -13,7 +13,7 @@ import 'package:lifelight/core/network/accept_language_interceptor.dart';
 import 'package:lifelight/core/network/dio_scope.dart';
 import 'package:lifelight/core/network/journal_lease_interceptor.dart';
 import 'package:lifelight/core/network/token_interceptor.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
+import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:talker_dio_logger/talker_dio_logger.dart';
 
 /// Injectable module providing storage and separate backend/public API clients.
@@ -47,7 +47,7 @@ abstract class NetworkModule {
   @Named(DioScope.main)
   @lazySingleton
   Dio mainDio(
-    SecureStore store,
+    LocalAuthSessionStore sessionStore,
     AppLanguageManager appLanguageManager,
     JournalLeaseStore journalLeaseStore,
   ) {
@@ -63,7 +63,7 @@ abstract class NetworkModule {
       TokenInterceptor(
         dio: dio,
         refreshDio: dio,
-        store: store,
+        sessionTokens: sessionStore,
         // Resolved lazily: the bloc reaches this Dio through its own
         // repositories, so reading it eagerly here would close a cycle.
         onSessionExpired: (code) {

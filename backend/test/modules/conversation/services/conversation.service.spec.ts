@@ -965,61 +965,114 @@ describe('ConversationService realtime conversations', () => {
     });
   });
 
-  it('rejects reporting a missing or non-owned assistant message', async () => {
-    em.findOne.mockResolvedValue(null);
+  it('rejects reporting a missing assistant message', async () => {
+    em.tx.findOne.mockResolvedValue(null);
     await expect(
       service.report(USER.id, 'missing', { reason: 'not relevant' }),
-    ).rejects.toBeInstanceOf(NotFoundException);
+    ).rejects.toMatchObject({
+      status: 404,
+      message: 'Conversation message not found',
+    });
     expect(em.tx.create).not.toHaveBeenCalled();
+    expect(em.tx.persist).not.toHaveBeenCalled();
+    expect(em.tx.flush).not.toHaveBeenCalled();
   });
 
-  it('rejects reporting an assistant message that is still queued or generating', async () => {
-    em.tx.findOne.mockResolvedValue({
-      id: 'assistant-1',
-      conversationId: 'conversation-1',
-      role: MessageRole.ASSISTANT,
-      status: MessageStatus.GENERATING,
-    });
+  it.each([
+    MessageStatus.QUEUED,
+    MessageStatus.GENERATING,
+    MessageStatus.COMPLETED,
+    MessageStatus.FAILED,
+  ])('hides a foreign %s assistant message when reporting', async (status) => {
+    em.tx.findOne.mockImplementation((entity: unknown) =>
+      Promise.resolve(
+        entity === Message
+          ? {
+              id: 'foreign-assistant',
+              conversationId: 'foreign-conversation',
+              role: MessageRole.ASSISTANT,
+              status,
+            }
+          : null,
+      ),
+    );
 
     await expect(
-      service.report(USER.id, 'assistant-1', { reason: 'not relevant' }),
-    ).rejects.toMatchObject({ code: 'RES-002', status: 409 });
+      service.report(USER.id, 'foreign-assistant', { reason: 'not relevant' }),
+    ).rejects.toMatchObject({
+      status: 404,
+      message: 'Conversation message not found',
+    });
+    expect(em.tx.findOne).toHaveBeenCalledWith(Conversation, {
+      id: 'foreign-conversation',
+      userId: USER.id,
+    });
     expect(em.tx.create).not.toHaveBeenCalled();
+    expect(em.tx.persist).not.toHaveBeenCalled();
+    expect(em.tx.flush).not.toHaveBeenCalled();
   });
 
-  it('creates an owner-scoped report for a completed assistant message', async () => {
-    const assistant = {
-      id: 'assistant-1',
-      conversationId: 'conversation-1',
-      role: MessageRole.ASSISTANT,
-      status: MessageStatus.COMPLETED,
-    };
-    em.tx.findOne.mockImplementation((entity: unknown) => {
-      if (entity === Message) return Promise.resolve(assistant);
-      if (entity === Conversation) {
-        return Promise.resolve({
-          id: assistant.conversationId,
-          userId: USER.id,
-        });
-      }
-      return Promise.resolve(null);
-    });
-    em.tx.create.mockImplementation((_Entity: unknown, data: any) => ({
-      id: 'report-1',
-      createdAt: new Date(),
-      ...data,
-    }));
+  it.each([MessageStatus.QUEUED, MessageStatus.GENERATING])(
+    'rejects reporting an owned %s assistant message with RES-002',
+    async (status) => {
+      em.tx.findOne.mockImplementation((entity: unknown) =>
+        Promise.resolve(
+          entity === Message
+            ? {
+                id: 'assistant-1',
+                conversationId: 'conversation-1',
+                role: MessageRole.ASSISTANT,
+                status,
+              }
+            : { id: 'conversation-1', userId: USER.id },
+        ),
+      );
 
-    const result = await service.report(USER.id, assistant.id, {
-      reason: 'not relevant',
-    });
+      await expect(
+        service.report(USER.id, 'assistant-1', { reason: 'not relevant' }),
+      ).rejects.toMatchObject({ code: 'RES-002', status: 409 });
+      expect(em.tx.create).not.toHaveBeenCalled();
+      expect(em.tx.persist).not.toHaveBeenCalled();
+      expect(em.tx.flush).not.toHaveBeenCalled();
+    },
+  );
 
-    expect(result).toMatchObject({
-      id: 'report-1',
-      assistantMessageId: assistant.id,
-      reason: 'not relevant',
-    });
-  });
+  it.each([MessageStatus.COMPLETED, MessageStatus.FAILED])(
+    'creates an owner-scoped report for a %s assistant message',
+    async (status) => {
+      const assistant = {
+        id: 'assistant-1',
+        conversationId: 'conversation-1',
+        role: MessageRole.ASSISTANT,
+        status,
+      };
+      em.tx.findOne.mockImplementation((entity: unknown) => {
+        if (entity === Message) return Promise.resolve(assistant);
+        if (entity === Conversation) {
+          return Promise.resolve({
+            id: assistant.conversationId,
+            userId: USER.id,
+          });
+        }
+        return Promise.resolve(null);
+      });
+      em.tx.create.mockImplementation((_Entity: unknown, data: any) => ({
+        id: 'report-1',
+        createdAt: new Date(),
+        ...data,
+      }));
+
+      const result = await service.report(USER.id, assistant.id, {
+        reason: 'not relevant',
+      });
+
+      expect(result).toMatchObject({
+        id: 'report-1',
+        assistantMessageId: assistant.id,
+        reason: 'not relevant',
+      });
+    },
+  );
 
   it('requeues a failed assistant message and re-reserves its refunded quota', async () => {
     const assistant = {
