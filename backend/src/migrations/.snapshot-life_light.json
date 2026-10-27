@@ -8652,14 +8652,14 @@
         },
         {
           "name": "subscriptions_pending_product_effective_at_check",
-          "expression": "(lineage_id IS NULL) OR ((pending_product_id IS NULL) AND (pending_effective_at IS NULL)) OR ((pending_product_id IS NOT NULL) AND (pending_effective_at IS NOT NULL) AND ((pending_product_id = 'com.geniport.lifelight.monthly'::text) OR (pending_product_id = 'com.geniport.lifelight.annual'::text)))",
-          "definition": "CHECK (((lineage_id IS NULL) OR ((pending_product_id IS NULL) AND (pending_effective_at IS NULL)) OR ((pending_product_id IS NOT NULL) AND (pending_effective_at IS NOT NULL) AND ((pending_product_id = 'com.geniport.lifelight.monthly'::text) OR (pending_product_id = 'com.geniport.lifelight.annual'::text)))))",
+          "expression": "(lineage_id IS NULL) OR ((pending_product_id IS NULL) AND (pending_effective_at IS NULL)) OR ((pending_product_id IS NOT NULL) AND (pending_effective_at IS NOT NULL) AND ((pending_product_id = 'com.geniport.astara.monthly'::text) OR (pending_product_id = 'com.geniport.astara.annual'::text)))",
+          "definition": "CHECK (((lineage_id IS NULL) OR ((pending_product_id IS NULL) AND (pending_effective_at IS NULL)) OR ((pending_product_id IS NOT NULL) AND (pending_effective_at IS NOT NULL) AND ((pending_product_id = 'com.geniport.astara.monthly'::text) OR (pending_product_id = 'com.geniport.astara.annual'::text)))))",
           "columnName": "pending_effective_at"
         },
         {
           "name": "subscriptions_store_product_period_check",
-          "expression": "(lineage_id IS NULL) OR ((current_product_id IS NOT NULL) AND (billing_period IS NOT NULL) AND (((current_product_id = 'com.geniport.lifelight.monthly'::text) AND (billing_period = 'monthly'::text)) OR ((current_product_id = 'com.geniport.lifelight.annual'::text) AND (billing_period = 'yearly'::text))))",
-          "definition": "CHECK (((lineage_id IS NULL) OR ((current_product_id IS NOT NULL) AND (billing_period IS NOT NULL) AND (((current_product_id = 'com.geniport.lifelight.monthly'::text) AND (billing_period = 'monthly'::text)) OR ((current_product_id = 'com.geniport.lifelight.annual'::text) AND (billing_period = 'yearly'::text))))))",
+          "expression": "(lineage_id IS NULL) OR ((current_product_id IS NOT NULL) AND (billing_period IS NOT NULL) AND (((current_product_id = 'com.geniport.astara.monthly'::text) AND (billing_period = 'monthly'::text)) OR ((current_product_id = 'com.geniport.astara.annual'::text) AND (billing_period = 'yearly'::text))))",
+          "definition": "CHECK (((lineage_id IS NULL) OR ((current_product_id IS NOT NULL) AND (billing_period IS NOT NULL) AND (((current_product_id = 'com.geniport.astara.monthly'::text) AND (billing_period = 'monthly'::text)) OR ((current_product_id = 'com.geniport.astara.annual'::text) AND (billing_period = 'yearly'::text))))))",
           "columnName": "lineage_id"
         },
         {
