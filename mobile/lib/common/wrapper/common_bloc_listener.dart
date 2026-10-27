@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/widgets/loading/app_loading.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:astara/common/widgets/loading/app_loading.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
 
 class CommonBlocListener {
   const CommonBlocListener._();

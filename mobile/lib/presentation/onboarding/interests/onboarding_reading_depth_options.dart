@@ -1,7 +1,7 @@
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
 
-export 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
+export 'package:astara/domain/auth/entities/interpretation_preferences.dart';
 
 /// The reading lengths available after a user chooses their reading voice.
 extension OnboardingReadingDepthDisplay on ReadingDepthEnum {

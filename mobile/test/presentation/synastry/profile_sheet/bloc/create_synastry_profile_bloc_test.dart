@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/presentation/synastry/profile_sheet/bloc/create_synastry_profile_bloc.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/onboarding/entities/birth_place_entity.dart';
+import 'package:astara/domain/synastry/entities/synastry_profile.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/presentation/synastry/profile_sheet/bloc/create_synastry_profile_bloc.dart';
 
 void main() {
   test('the form no longer asks for a goal and defaults it to love', () async {

@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/conversation/models/responses/conversation_detail_response.dart';
-import 'package:lifelight/data/conversation/models/responses/conversation_message_response.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_language.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_persona.dart';
+import 'package:astara/data/conversation/models/responses/conversation_detail_response.dart';
+import 'package:astara/data/conversation/models/responses/conversation_message_response.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/conversation/entities/conversation_language.dart';
+import 'package:astara/domain/conversation/entities/conversation_message.dart';
+import 'package:astara/domain/conversation/entities/conversation_persona.dart';
 
 void main() {
   test(

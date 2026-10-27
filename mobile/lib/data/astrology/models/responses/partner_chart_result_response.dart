@@ -1,11 +1,11 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/data/astrology/models/responses/chart_life_period_mapping.dart';
-import 'package:lifelight/domain/astrology/entities/partner_chart_options.dart';
-import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/data/astrology/models/responses/chart_life_period_mapping.dart';
+import 'package:astara/domain/astrology/entities/partner_chart_options.dart';
+import 'package:astara/domain/astrology/entities/partner_chart_result.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/synastry/entities/synastry_profile.dart';
 
 part 'partner_chart_result_response.freezed.dart';
 part 'partner_chart_result_response.g.dart';

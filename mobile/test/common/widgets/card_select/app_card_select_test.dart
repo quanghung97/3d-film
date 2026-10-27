@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/card_select/app_card_select.dart';
-import 'package:lifelight/common/widgets/keys/app_card_select_key.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:astara/common/widgets/card_select/app_card_select.dart';
+import 'package:astara/common/widgets/keys/app_card_select_key.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/l10n/app_localizations.dart';
 
 void main() {
   testWidgets('renders title and description', (tester) async {

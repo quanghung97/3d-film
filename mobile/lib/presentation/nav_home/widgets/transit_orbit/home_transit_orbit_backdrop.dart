@@ -2,11 +2,11 @@ import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_scope.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_planet_art.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_sky.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/presentation/nav_home/keys/home_key.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_scope.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_orbit/transit_orbit_planet_art.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_orbit/transit_orbit_sky.dart';
 
 /// The sky behind Home, coloured by the focused transit's planet.
 ///

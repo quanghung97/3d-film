@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_transit.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/conversation/entities/conversation_transit.dart';
 
 /// What a new conversation is asked about, carried as the draft route's
 /// `extra`: the Home transit it starts from, if any, and the passage the

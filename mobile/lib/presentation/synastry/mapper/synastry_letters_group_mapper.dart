@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
 
 /// Groups Synastry letters by their device-local calendar date, mirroring
 /// `ConversationGroupMapper`.

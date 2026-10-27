@@ -2,21 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/journal/entities/journal_entry.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
-import 'package:lifelight/presentation/nav_journal/journal_list/widgets/journal_list_content.dart';
-import 'package:lifelight/presentation/nav_journal/journal_list/widgets/journal_list_empty_state.dart';
-import 'package:lifelight/presentation/nav_journal/journal_list/widgets/journal_load_failed.dart';
-import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/common/widgets/loading/app_circular_progress.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/journal/entities/journal_entry.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
+import 'package:astara/presentation/nav_journal/journal_list/widgets/journal_list_content.dart';
+import 'package:astara/presentation/nav_journal/journal_list/widgets/journal_list_empty_state.dart';
+import 'package:astara/presentation/nav_journal/journal_list/widgets/journal_load_failed.dart';
+import 'package:astara/presentation/nav_journal/keys/nav_journal_key.dart';
 
 /// The Calendar tab's Journal sub-tab (Figma `2174:26374` empty, `2174:26499`
 /// with entries): every entry, or only the picked day's, then the way to

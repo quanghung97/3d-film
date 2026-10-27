@@ -1,30 +1,30 @@
-import 'package:lifelight/presentation/nav_chart/life_map_screen.dart';
-import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
+import 'package:astara/presentation/nav_chart/life_map_screen.dart';
+import 'package:astara/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 import '../support/fake_lifemap_chart_repository.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_house.dart';
-import 'package:lifelight/domain/astrology/entities/life_map_basic_info.dart';
+import 'package:astara/domain/astrology/entities/astrology_house.dart';
+import 'package:astara/domain/astrology/entities/life_map_basic_info.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lifelight/presentation/nav_chart/cubit/life_map_basic_info_cubit.dart';
+import 'package:astara/presentation/nav_chart/cubit/life_map_basic_info_cubit.dart';
 import '../support/fake_life_map_basic_info_repository.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/astrology/entities/life_map_house_detail.dart';
-import 'package:lifelight/domain/astrology/entities/partner_chart_options.dart';
-import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
-import 'package:lifelight/presentation/nav_chart/life_map_house_detail_screen.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/life_map_house_detail.dart';
+import 'package:astara/domain/astrology/entities/partner_chart_options.dart';
+import 'package:astara/domain/astrology/entities/partner_chart_result.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_chart/keys/chart_key.dart';
+import 'package:astara/presentation/nav_chart/life_map_house_detail_screen.dart';
 
 const _boundary = ValueKey<String>('houseDetail.capture');
 const _fixture = LifeMapHouseDetail(

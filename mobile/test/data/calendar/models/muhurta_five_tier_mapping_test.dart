@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/calendar/models/responses/muhurta_response.dart';
+import 'package:astara/data/calendar/models/responses/muhurta_response.dart';
 
 void main() {
   final day = DateTime(2026, 10, 24);

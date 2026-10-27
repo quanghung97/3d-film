@@ -2,36 +2,36 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lifelight/common/widgets/loading/app_loading_dialog.dart';
-import 'package:lifelight/app/router/app_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
+import 'package:astara/common/widgets/loading/app_loading_dialog.dart';
+import 'package:astara/app/router/app_router.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/presentation/nav_home/keys/home_key.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/app.dart';
-import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/i18n/app_language_manager.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/core/notifications/push_message.dart';
-import 'package:lifelight/core/notifications/push_notification_service.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
-import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/auth/i_auth_repository.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/payment/i_payment_repository.dart';
-import 'package:lifelight/domain/user/i_user_repository.dart';
-import 'package:lifelight/presentation/app_language/keys/app_language_key.dart';
-import 'package:lifelight/presentation/notification/notification_navigation_service.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn_page.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
-import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
-import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
+import 'package:astara/app/app.dart';
+import 'package:astara/core/bloc/app_language/app_language_bloc.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/i18n/app_language_manager.dart';
+import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/core/notifications/push_message.dart';
+import 'package:astara/core/notifications/push_notification_service.dart';
+import 'package:astara/core/storage/secure_store.dart';
+import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/auth/i_auth_repository.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/payment/i_payment_repository.dart';
+import 'package:astara/domain/user/i_user_repository.dart';
+import 'package:astara/presentation/app_language/keys/app_language_key.dart';
+import 'package:astara/presentation/notification/notification_navigation_service.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/synastry/entities/synastry_profile.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn_page.dart';
+import 'package:astara/domain/synastry/entities/synastry_wallet.dart';
+import 'package:astara/domain/synastry/i_synastry_repository.dart';
+import 'package:astara/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 
 void main() {
   testWidgets('language restart retains saved Synastry seven-year request', (
@@ -97,7 +97,7 @@ void main() {
       await tester.tap(find.byKey(HomeKey.transitRetryButton));
       await tester.pump();
 
-      LifelightApp.restartUi(tester.element(find.byKey(HomeKey.screen)));
+      AstaraApp.restartUi(tester.element(find.byKey(HomeKey.screen)));
       await tester.pumpAndSettle();
 
       expect(rootNavigatorKey.currentState, isNot(same(navigator)));
@@ -131,7 +131,7 @@ void main() {
     addTearDown(authBloc.close);
 
     await tester.pumpWidget(
-      LifelightApp(
+      AstaraApp(
         authBloc: authBloc,
         appLanguageBloc: languageBloc,
         appLanguageManager: manager,
@@ -171,7 +171,7 @@ void main() {
         final navigation = _NavigationRecorder();
         addTearDown(push.close);
         await tester.pumpWidget(
-          LifelightApp(
+          AstaraApp(
             authBloc: harness.authBloc,
             appLanguageBloc: harness.languageBloc,
             appLanguageManager: harness.manager,
@@ -469,7 +469,7 @@ final class _RestartHarness {
   final closedControllers = <Cubit<int>>[];
   late final GoRouter router;
 
-  LifelightApp get app => LifelightApp(
+  AstaraApp get app => AstaraApp(
     authBloc: authBloc,
     appLanguageBloc: languageBloc,
     appLanguageManager: manager,

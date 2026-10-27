@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/input/app_input.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/rectification/bloc/rectification_screening_bloc/rectification_screening_bloc.dart';
-import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
-import 'package:lifelight/presentation/rectification/screening/widgets/rectification_range_field.dart';
+import 'package:astara/common/widgets/input/app_input.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/rectification/bloc/rectification_screening_bloc/rectification_screening_bloc.dart';
+import 'package:astara/presentation/rectification/keys/rectification_key.dart';
+import 'package:astara/presentation/rectification/screening/widgets/rectification_range_field.dart';
 
 /// Screen E2's screening question: the birth-time window the user remembers
 /// (From / To, at most 4 hours) plus one optional note.

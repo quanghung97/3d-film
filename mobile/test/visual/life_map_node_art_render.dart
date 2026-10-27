@@ -4,17 +4,17 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:astara/core/theme/app_theme.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
-import 'package:lifelight/domain/transit/entities/transit_event.dart';
-import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_detail/transit_detail_planet.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
-import 'package:lifelight/presentation/nav_chart/life_map_planet_detail/widgets/life_map_planet_detail_header.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_planet_art.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/presentation/nav_home/keys/home_key.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_detail/transit_detail_planet.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_chart/keys/chart_key.dart';
+import 'package:astara/presentation/nav_chart/life_map_planet_detail/widgets/life_map_planet_detail_header.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_orbit/transit_orbit_planet_art.dart';
 
 void main() {
   testWidgets(

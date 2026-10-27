@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/domain/conversation/entities/send_message_input.dart';
+import 'package:astara/domain/conversation/entities/send_message_input.dart';
 
 void main() {
   const clientMessageId = '550e8400-e29b-41d4-a716-446655440000';

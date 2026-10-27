@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
-import 'package:lifelight/common/widgets/shimmer/app_shimmer_box.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
+import 'package:astara/common/widgets/app_dialog_bg.dart';
+import 'package:astara/common/widgets/shimmer/app_shimmer_box.dart';
+import 'package:astara/core/theme/app_spacing.dart';
 
 /// One transit row standing in for a reading that has not arrived yet.
 ///

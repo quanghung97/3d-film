@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_back_button.dart';
-import 'package:lifelight/common/widgets/text_gradient.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
+import 'package:astara/common/widgets/app_back_button.dart';
+import 'package:astara/common/widgets/text_gradient.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_gradients.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/presentation/nav_journal/keys/nav_journal_key.dart';
 
 /// Header actions for the journal write/edit screen.
 class JournalComposeHeader extends StatelessWidget {

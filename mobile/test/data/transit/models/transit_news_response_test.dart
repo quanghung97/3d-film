@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/transit/models/responses/transit_news_response.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
-import 'package:lifelight/domain/transit/entities/transit_event.dart';
-import 'package:lifelight/domain/transit/entities/western_equivalent_aspect_type.dart';
+import 'package:astara/data/transit/models/responses/transit_news_response.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/domain/transit/entities/western_equivalent_aspect_type.dart';
 
 void main() {
   Map<String, dynamic> eventJson({

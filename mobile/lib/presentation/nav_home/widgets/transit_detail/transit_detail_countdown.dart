@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
-import 'package:lifelight/shared/extensions/datetime_extensions.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_home/keys/home_key.dart';
+import 'package:astara/shared/extensions/datetime_extensions.dart';
 
 /// Counts down to the transit (`Active next 5 days`: Manjari 400/14 at 140%
 /// in `tx-base-white secondary`, start-aligned): days while its date is

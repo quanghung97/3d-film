@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/scaffold/app_scaffold.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
-import 'package:lifelight/presentation/synastry/synastry_sealed_envelope_screen.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/common/scaffold/app_scaffold.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/synastry/bloc/synastry_workflow_bloc.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/presentation/synastry/synastry_sealed_envelope_screen.dart';
 
 /// F-05 (`412:5668`): full-screen progress view pushed once a reading is
 /// accepted.

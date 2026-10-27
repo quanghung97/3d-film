@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_segmented_tabs.dart';
-import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_dasha_timeline_card.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_reading_divider_ornament.dart';
-import 'package:lifelight/presentation/synastry/reading/widgets/synastry_reading_narrative.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_reading_header.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_reading_koota_card.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_reading_koota_panel.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_reading_overview_card.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_reading_tight_conjunctions_card.dart';
+import 'package:astara/common/widgets/app_segmented_tabs.dart';
+import 'package:astara/common/widgets/shimmer/app_shimmer.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_dasha_timeline_card.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_reading_divider_ornament.dart';
+import 'package:astara/presentation/synastry/reading/widgets/synastry_reading_narrative.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_reading_header.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_reading_koota_card.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_reading_koota_panel.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_reading_overview_card.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_reading_tight_conjunctions_card.dart';
 
 /// Full Synastry reading with the overview and Ashta Koota tabs.
 class SynastryReadingFull extends StatelessWidget {

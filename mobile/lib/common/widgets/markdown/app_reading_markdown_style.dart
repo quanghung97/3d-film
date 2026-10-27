@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight_markdown/lifelight_markdown.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara_markdown/astara_markdown.dart';
 
 /// The night-sky reading styles shared by Chart/Life Map and transit detail.
 abstract final class AppReadingMarkdownStyle {
@@ -13,7 +13,7 @@ abstract final class AppReadingMarkdownStyle {
       .text4Intrinsic
       .copyWith(color: context.appColors.text.base.whiteSecondary);
 
-  static LifelightMarkdownStyleSheet styleSheet(BuildContext context) {
+  static AstaraMarkdownStyleSheet styleSheet(BuildContext context) {
     final colors = context.appColors;
     final text = body(context);
     final heading = text.semibold;
@@ -21,7 +21,7 @@ abstract final class AppReadingMarkdownStyle {
     EdgeInsets headingPadding(double top) =>
         EdgeInsets.only(top: top, bottom: AppSpacing.xs);
 
-    return LifelightMarkdownStyleSheet(
+    return AstaraMarkdownStyleSheet(
       blockSpacing: AppSpacing.sm,
       strongStyle: text.bold,
       emphasisStyle: text.italic,

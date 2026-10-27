@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/shared/extensions/datetime_extensions.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/onboarding/entities/birth_place_entity.dart';
+import 'package:astara/domain/synastry/entities/synastry_profile.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/shared/extensions/datetime_extensions.dart';
 
 part 'create_synastry_profile_bloc.freezed.dart';
 part 'create_synastry_profile_event.dart';

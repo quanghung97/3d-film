@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/transit/entities/transit_event.dart';
-import 'package:lifelight/domain/transit/entities/upcoming_transit_timing.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/shared/extensions/datetime_extensions.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/domain/transit/entities/upcoming_transit_timing.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/shared/extensions/datetime_extensions.dart';
 
 /// The orbit's ongoing item can show a localized "Today" label; otherwise
 /// this is the two-line month over day date (`Mar 12`).

@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/scaffold/app_scaffold.dart';
-import 'package:lifelight/common/widgets/app_segmented_tabs.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
-import 'package:lifelight/presentation/nav_chart/widgets/life_map/widgets/chart_life_map_table.dart';
-import 'package:lifelight/presentation/nav_chart/widgets/life_map/widgets/life_map_planet_rows.dart';
-import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/common/scaffold/app_scaffold.dart';
+import 'package:astara/common/widgets/app_segmented_tabs.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_chart/keys/chart_key.dart';
+import 'package:astara/presentation/nav_chart/widgets/life_map/widgets/chart_life_map_table.dart';
+import 'package:astara/presentation/nav_chart/widgets/life_map/widgets/life_map_planet_rows.dart';
+import 'package:astara/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 
 /// The reader's actual chart houses and planetary placements.
 class LifeMapScreen extends StatefulWidget {

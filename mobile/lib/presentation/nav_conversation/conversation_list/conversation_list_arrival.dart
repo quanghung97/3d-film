@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
+import 'package:astara/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 
 /// A distinct arrival asks the retained list to revalidate without opening it.
 final class ConversationListArrival {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/gen/assets.gen.dart';
 
 /// One planet's artwork on the Home orbit and the tint it gives the sky.
 ///

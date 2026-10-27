@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/keys/app_card_select_key.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:astara/common/widgets/keys/app_card_select_key.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_gradients.dart';
+import 'package:astara/core/theme/app_radius.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/l10n/app_localizations.dart';
 
 /// The gated-tier badge displayed by [AppCardSelect].
 class AppCardSelectProBadge extends StatelessWidget {

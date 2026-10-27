@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/gen/assets.gen.dart';
 
 /// Cold-start placeholder shown while `AuthBloc` resolves the stored
 /// session.

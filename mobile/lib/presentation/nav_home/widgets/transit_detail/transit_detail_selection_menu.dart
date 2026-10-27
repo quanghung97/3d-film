@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_selection_toolbar.dart';
-import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
+import 'package:astara/common/widgets/app_selection_toolbar.dart';
+import 'package:astara/presentation/nav_home/keys/home_key.dart';
 
 /// Holds the selection toolbar 12px under the selection, as Figma does, or
 /// above it when the screen has no room below; centred on the selection and

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
 
 /// The first-session-free line under Screen E1's Start button (Figma
 /// `2174:24797`).

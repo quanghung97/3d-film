@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Lifelight",
+  "appTitle": "Astara",
   "@appTitle": {
     "description": "Application title shown by the platform"
   },
@@ -1780,7 +1780,7 @@
   "onboardingCompleteFailed": "We couldn't complete your profile. Please check your connection and try again.",
   "onboardingConsentTitle": "Before we begin",
   "onboardingConsentCardTitle": "Vedic Wisdom & Guidance",
-  "onboardingConsentDescription": "Lifelight provides astrological calculations and interpretations based on the Sidereal Astrology system.\n\nThis content is intended for self-reflection and personal exploration only. Astrology is not a substitute for medical, legal, or financial advice.",
+  "onboardingConsentDescription": "Astara provides astrological calculations and interpretations based on the Sidereal Astrology system.\n\nThis content is intended for self-reflection and personal exploration only. Astrology is not a substitute for medical, legal, or financial advice.",
   "onboardingConsentAcknowledgement": "I understand how these calculations are used and agree to the terms for personalized spiritual guidance.",
   "onboardingConsentReadOur": "Read our ",
   "onboardingTermsOfService": "Terms of Service",
@@ -1789,7 +1789,7 @@
   "ahaMomentEyebrow": "Your Free Celestial Reading",
   "ahaMomentTitle": "Your First Glimpse",
   "ahaMomentQuestionPrefix": "Q:",
-  "ahaMomentEmpty": "Your first insights aren’t available yet. You can continue and explore Lifelight.",
+  "ahaMomentEmpty": "Your first insights aren’t available yet. You can continue and explore Astara.",
   "@ahaMomentEmpty": {
     "description": "Shown when onboarding returns no chart signatures, including unknown birth time."
   },
@@ -2785,17 +2785,17 @@
   "conversationLocationPermissionTitle": "Allow location to ask the Priest",
   "conversationLocationPermissionDescription": "Your location helps the Priest give guidance for where you are. Your question and its description are saved here and will not be sent until you allow location access.",
   "conversationLocationPermissionAction": "Allow location",
-  "conversationLocationSettingsDescription": "Location access is turned off for Lifelight. Enable it in Settings, then return to continue. Your question and its description will stay here until access is granted.",
+  "conversationLocationSettingsDescription": "Location access is turned off for Astara. Enable it in Settings, then return to continue. Your question and its description will stay here until access is granted.",
   "onboardingLocationTitle": "Before we begin",
   "onboardingLocationDescription": "We may occasionally ask for your location to make your readings more accurate. We will never share or sell your location to any third party.",
   "onboardingLocationAllow": "Allow",
   "onboardingLocationSkip": "Skip for now",
   "locationPermissionSettingsTitle": "Turn on location access",
-  "locationPermissionSettingsDescription": "Location is off for Lifelight. Turn it on in Settings so your readings reflect where you are.",
+  "locationPermissionSettingsDescription": "Location is off for Astara. Turn it on in Settings so your readings reflect where you are.",
   "locationPermissionSettingsOpenAction": "Open Settings",
   "locationPermissionSettingsDismiss": "Not now",
   "notificationPermissionSettingsTitle": "Turn on notifications",
-  "notificationPermissionSettingsDescription": "Notifications are off for Lifelight. Turn them on in Settings to stay up to date.",
+  "notificationPermissionSettingsDescription": "Notifications are off for Astara. Turn them on in Settings to stay up to date.",
   "notificationPermissionSettingsOpenAction": "Open Settings",
   "rectificationScreenTitle": "Birth Time Rectification",
   "@rectificationScreenTitle": {
@@ -3044,7 +3044,7 @@
   "@currentSubscriptionPerYear": {
     "description": "Billing-period suffix beside the price for the annual product (Figma 601:10139)"
   },
-  "currentSubscriptionThanks": "Your Pro access is fully active. Thanks for being part of Lifelight.",
+  "currentSubscriptionThanks": "Your Pro access is fully active. Thanks for being part of Astara.",
   "@currentSubscriptionThanks": {
     "description": "Closing note inside the subscription card (Figma 601:10140)"
   },
@@ -3174,7 +3174,7 @@
   "synastrySaveProfile": "Save partner",
   "synastryPendingTitle": "Analyzing compatibility...",
   "synastryPendingSubtitle": "The Priest is reading both birth charts. You'll be notified when it's ready.",
-  "welcomeToPro": "Welcome to Lifelight Pro",
+  "welcomeToPro": "Welcome to Astara Pro",
   "@welcomeToPro": {
     "description": "Message shown to the user when they successfully purchase a Pro plan."
   },

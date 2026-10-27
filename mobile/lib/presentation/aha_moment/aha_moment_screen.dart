@@ -3,19 +3,19 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/core/analytics/event_tracking_manager.dart';
-import 'package:lifelight/core/analytics/i_analytics_service.dart';
-import 'package:lifelight/core/analytics/noop_analytics_service.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_signature.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/aha_moment/keys/aha_moment_key.dart';
-import 'package:lifelight/presentation/aha_moment/widgets/aha_moment_signature_card.dart';
-import 'package:lifelight/presentation/onboarding/widgets/onboarding_page_indicator.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/core/analytics/event_tracking_manager.dart';
+import 'package:astara/core/analytics/i_analytics_service.dart';
+import 'package:astara/core/analytics/noop_analytics_service.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_signature.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/aha_moment/keys/aha_moment_key.dart';
+import 'package:astara/presentation/aha_moment/widgets/aha_moment_signature_card.dart';
+import 'package:astara/presentation/onboarding/widgets/onboarding_page_indicator.dart';
 
 /// Route arguments for the post-onboarding first-reading transition.
 final class AhaMomentRouteArgs {

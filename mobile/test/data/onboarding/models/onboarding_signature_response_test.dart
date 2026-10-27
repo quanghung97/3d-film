@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/auth/models/responses/auth_session_response.dart';
-import 'package:lifelight/data/onboarding/models/responses/onboarding_signature_response.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_signature.dart';
+import 'package:astara/data/auth/models/responses/auth_session_response.dart';
+import 'package:astara/data/onboarding/models/responses/onboarding_signature_response.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_signature.dart';
 
 void main() {
   final longInsight =

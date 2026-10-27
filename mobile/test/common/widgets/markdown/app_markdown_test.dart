@@ -14,17 +14,17 @@ import 'package:flutter_math_fork/flutter_math.dart';
 // Drive every stock renderer syntax class without duplicating its palette.
 // ignore: depend_on_referenced_packages
 import 'package:highlight/highlight.dart' show Mode, highlight;
-import 'package:lifelight/common/widgets/keys/app_markdown_key.dart';
-import 'package:lifelight/common/widgets/markdown/app_markdown.dart';
-import 'package:lifelight/common/widgets/markdown/app_reading_markdown_style.dart';
-import 'package:lifelight/common/widgets/markdown/app_streaming_markdown_v2.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight_markdown/custom_widgets/bidi_rich_text.dart';
-import 'package:lifelight_markdown/custom_widgets/code_field.dart';
-import 'package:lifelight_markdown/custom_widgets/custom_error_image.dart';
-import 'package:lifelight_markdown/lifelight_markdown.dart';
+import 'package:astara/common/widgets/keys/app_markdown_key.dart';
+import 'package:astara/common/widgets/markdown/app_markdown.dart';
+import 'package:astara/common/widgets/markdown/app_reading_markdown_style.dart';
+import 'package:astara/common/widgets/markdown/app_streaming_markdown_v2.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara_markdown/custom_widgets/bidi_rich_text.dart';
+import 'package:astara_markdown/custom_widgets/code_field.dart';
+import 'package:astara_markdown/custom_widgets/custom_error_image.dart';
+import 'package:astara_markdown/astara_markdown.dart';
 
 import '../../../support/markdown_contrast.dart';
 import '../../../support/markdown_table_expectations.dart';
@@ -140,8 +140,8 @@ void main() {
     if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) {
       for (final (family, path) in const [
         (
-          'packages/lifelight_markdown/JetBrainsMono',
-          'packages/lifelight_markdown/lib/fonts/JetBrainsMono-Regular.ttf',
+          'packages/astara_markdown/JetBrainsMono',
+          'packages/astara_markdown/lib/fonts/JetBrainsMono-Regular.ttf',
         ),
       ]) {
         final loader = FontLoader(family)
@@ -170,7 +170,7 @@ void main() {
         );
         expect(
           tester
-              .widget<LifelightMarkdown>(find.byKey(AppMarkdownKey.body))
+              .widget<AstaraMarkdown>(find.byKey(AppMarkdownKey.body))
               // Verify the temporary compatibility switch forwarded by AppMarkdown.
               // ignore: deprecated_member_use
               .incremental,
@@ -185,7 +185,7 @@ void main() {
         );
         expect(
           tester
-              .widget<LifelightMarkdown>(find.byKey(AppMarkdownKey.body))
+              .widget<AstaraMarkdown>(find.byKey(AppMarkdownKey.body))
               // Verify the temporary compatibility switch forwarded by AppMarkdown.
               // ignore: deprecated_member_use
               .incremental,
@@ -743,7 +743,7 @@ void main() {
         ),
       );
       final root = tester.element(find.byKey(AppMarkdownKey.body));
-      final stock = LifelightMarkdownTheme.of(root);
+      final stock = AstaraMarkdownTheme.of(root);
       final levels = [
         stock.h1,
         stock.h2,
@@ -771,7 +771,7 @@ void main() {
         expect(style.letterSpacing, levels[index]?.letterSpacing);
       }
       final sheet = tester
-          .widget<LifelightMarkdown>(find.byKey(AppMarkdownKey.body))
+          .widget<AstaraMarkdown>(find.byKey(AppMarkdownKey.body))
           .styleSheet!;
       expect(sheet.blockSpacing, isNull);
       expect(sheet.heading?.levelPaddings, isNull);
@@ -808,7 +808,7 @@ void main() {
         ),
       );
       final sheet = tester
-          .widget<LifelightMarkdown>(find.byKey(AppMarkdownKey.body))
+          .widget<AstaraMarkdown>(find.byKey(AppMarkdownKey.body))
           .styleSheet!;
       final samples = markdownTextSamples(
         tester,
@@ -843,7 +843,7 @@ void main() {
           '# Headingtoken',
           rendererKey: AppMarkdownKey.body,
           surface: AppMarkdownSurface.dark,
-          styleSheet: LifelightMarkdownStyleSheet(
+          styleSheet: AstaraMarkdownStyleSheet(
             heading: HeadingStyle(
               textStyle: TextStyle(fontSize: 31, fontWeight: FontWeight.w400),
             ),
@@ -870,7 +870,7 @@ void main() {
         rendererKey: AppMarkdownKey.body,
         surface: AppMarkdownSurface.dark,
         style: TextStyle(fontSize: 23, letterSpacing: 0.7),
-        styleSheet: LifelightMarkdownStyleSheet(
+        styleSheet: AstaraMarkdownStyleSheet(
           blockSpacing: 17,
           heading: HeadingStyle(levelTextStyles: {1: TextStyle(fontSize: 29)}),
           blockQuote: BlockQuoteStyle(
@@ -879,7 +879,7 @@ void main() {
         ),
       ),
     );
-    final renderer = tester.widget<LifelightMarkdown>(
+    final renderer = tester.widget<AstaraMarkdown>(
       find.byKey(AppMarkdownKey.body),
     );
     expect(renderer.style?.fontSize, 23);
@@ -950,14 +950,14 @@ void main() {
           inlineCodeStyle: inline,
         ),
       );
-      final renderer = tester.widget<LifelightMarkdown>(
+      final renderer = tester.widget<AstaraMarkdown>(
         find.byKey(AppMarkdownKey.body),
       );
       expect(renderer.maxLines, 2);
       expect(renderer.overflow, TextOverflow.ellipsis);
       expect(renderer.textAlign, TextAlign.center);
       expect(renderer.inlineCodeStyle, inline);
-      expect(renderer.animation, LifelightMarkdownAnimation.none);
+      expect(renderer.animation, AstaraMarkdownAnimation.none);
       expect(renderer.codeBuilder, isNull);
     },
   );
@@ -1096,7 +1096,7 @@ void main() {
       await tester.pump();
       expect(
         tester
-            .widget<LifelightMarkdown>(find.byKey(AppMarkdownKey.body))
+            .widget<AstaraMarkdown>(find.byKey(AppMarkdownKey.body))
             .isStreaming,
         isFalse,
       );
@@ -1163,7 +1163,7 @@ void main() {
           '| Badheadtoken |\n| --- |\n| Celltoken |\n\n`Badchiptoken`',
           rendererKey: AppMarkdownKey.body,
           surface: AppMarkdownSurface.dark,
-          styleSheet: LifelightMarkdownStyleSheet(
+          styleSheet: AstaraMarkdownStyleSheet(
             table: TableStyle(headerBackground: Colors.white),
             inlineCode: InlineCodeStyle(backgroundColor: Colors.white),
           ),

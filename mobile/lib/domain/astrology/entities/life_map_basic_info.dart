@@ -1,4 +1,4 @@
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 
 /// Localized name and meaning of one house or planet.
 final class LifeMapBasicInfo<T> {

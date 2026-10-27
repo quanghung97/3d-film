@@ -1,10 +1,10 @@
 import 'dart:convert';
 
-import 'package:lifelight/core/storage/secure_store.dart';
-import 'package:lifelight/data/conversation/models/responses/conversation_summary_response.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
-import 'package:lifelight/domain/conversation/i_conversation_list_cache.dart';
+import 'package:astara/core/storage/secure_store.dart';
+import 'package:astara/data/conversation/models/responses/conversation_summary_response.dart';
+import 'package:astara/domain/conversation/entities/conversation_page.dart';
+import 'package:astara/domain/conversation/entities/conversation_summary.dart';
+import 'package:astara/domain/conversation/i_conversation_list_cache.dart';
 
 /// Local Conversation list cache data source.
 /// Legacy SecureStore reader used only for one-time migration into Isar.

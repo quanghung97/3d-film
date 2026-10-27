@@ -1,4 +1,4 @@
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
 
 /// Repository interface for user-related operations. Methods throw `AppFailure` on failure;
 abstract interface class IUserRepository {

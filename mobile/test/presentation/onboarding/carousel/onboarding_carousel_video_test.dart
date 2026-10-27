@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/presentation/onboarding/carousel/widgets/onboarding_carousel_video.dart';
-import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
+import 'package:astara/presentation/onboarding/carousel/widgets/onboarding_carousel_video.dart';
+import 'package:astara/presentation/onboarding/keys/onboarding_key.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
 void main() {

@@ -1,11 +1,11 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/analytics/analytics_event.dart';
-import 'package:lifelight/core/analytics/analytics_param.dart';
-import 'package:lifelight/core/analytics/analytics_user_property.dart';
-import 'package:lifelight/core/analytics/analytics_value.dart';
-import 'package:lifelight/core/analytics/i_analytics_service.dart';
+import 'package:astara/core/analytics/analytics_event.dart';
+import 'package:astara/core/analytics/analytics_param.dart';
+import 'package:astara/core/analytics/analytics_user_property.dart';
+import 'package:astara/core/analytics/analytics_value.dart';
+import 'package:astara/core/analytics/i_analytics_service.dart';
 
 /// Firebase-backed [IAnalyticsService].
 ///

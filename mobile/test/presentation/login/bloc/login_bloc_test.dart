@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/analytics/noop_analytics_service.dart';
-import 'package:lifelight/core/auth/i_social_auth_service.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/auth/i_auth_repository.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
-import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
+import 'package:astara/core/analytics/noop_analytics_service.dart';
+import 'package:astara/core/auth/i_social_auth_service.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/auth/i_auth_repository.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/presentation/login/bloc/login_bloc/login_bloc.dart';
 
 void main() {
   for (final reactivate in [false, true]) {

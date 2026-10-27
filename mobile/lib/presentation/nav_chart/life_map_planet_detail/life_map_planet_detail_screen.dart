@@ -1,25 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/display/astrology_display.dart';
-import 'package:lifelight/common/scaffold/app_scaffold.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/astrology/entities/life_map_planet_detail.dart';
-import 'package:lifelight/domain/astrology/entities/partner_chart_options.dart';
-import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_chart/cubit/life_map_basic_info_cubit.dart';
-import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
-import 'package:lifelight/presentation/nav_chart/life_map_planet_detail/widgets/life_map_planet_detail_background.dart';
-import 'package:lifelight/presentation/nav_chart/life_map_planet_detail/widgets/life_map_planet_detail_cards.dart';
-import 'package:lifelight/presentation/nav_chart/life_map_planet_detail/widgets/life_map_planet_detail_header.dart';
-import 'package:lifelight/presentation/nav_chart/widgets/life_map/life_map_basic_info_context.dart';
-import 'package:lifelight/presentation/nav_chart/widgets/life_map/life_map_priest_question.dart';
-import 'package:lifelight/presentation/nav_chart/widgets/life_map/widgets/life_map_basic_info_description.dart';
-import 'package:lifelight/presentation/nav_chart/widgets/life_map/widgets/life_map_theme_decoration.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/common/display/astrology_display.dart';
+import 'package:astara/common/scaffold/app_scaffold.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/life_map_planet_detail.dart';
+import 'package:astara/domain/astrology/entities/partner_chart_options.dart';
+import 'package:astara/domain/astrology/entities/partner_chart_result.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_chart/cubit/life_map_basic_info_cubit.dart';
+import 'package:astara/presentation/nav_chart/keys/chart_key.dart';
+import 'package:astara/presentation/nav_chart/life_map_planet_detail/widgets/life_map_planet_detail_background.dart';
+import 'package:astara/presentation/nav_chart/life_map_planet_detail/widgets/life_map_planet_detail_cards.dart';
+import 'package:astara/presentation/nav_chart/life_map_planet_detail/widgets/life_map_planet_detail_header.dart';
+import 'package:astara/presentation/nav_chart/widgets/life_map/life_map_basic_info_context.dart';
+import 'package:astara/presentation/nav_chart/widgets/life_map/life_map_priest_question.dart';
+import 'package:astara/presentation/nav_chart/widgets/life_map/widgets/life_map_basic_info_description.dart';
+import 'package:astara/presentation/nav_chart/widgets/life_map/widgets/life_map_theme_decoration.dart';
 
 /// One Life Map body: its general keywords and API description, then its
 /// placement facts as charted. It never interprets the sign or house.

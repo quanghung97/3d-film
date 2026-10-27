@@ -1,20 +1,20 @@
 import 'dart:async';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/common/widgets/toast/app_toast.dart';
-import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/common/widgets/toast/app_toast.dart';
+import 'package:astara/common/widgets/toast/app_toast_type.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/domain/location/entities/location_permission_state.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_ask/conversation_ask_page.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_ask/cubit/conversation_ask_cubit.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/conversation_list_arrival.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_location_permission.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/domain/location/entities/location_permission_state.dart';
+import 'package:astara/presentation/nav_conversation/conversation_ask/conversation_ask_page.dart';
+import 'package:astara/presentation/nav_conversation/conversation_ask/cubit/conversation_ask_cubit.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
+import 'package:astara/presentation/nav_conversation/conversation_list/conversation_list_arrival.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_location_permission.dart';
 
 /// Owns Ask's controller for the lifetime of its mounted Home tab.
 class ConversationAskScreen extends StatelessWidget {

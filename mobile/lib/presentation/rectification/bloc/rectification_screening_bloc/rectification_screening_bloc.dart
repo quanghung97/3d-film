@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/domain/rectification/rectification_constants.dart';
+import 'package:astara/domain/rectification/rectification_constants.dart';
 
 part 'rectification_screening_event.dart';
 part 'rectification_screening_state.dart';

@@ -1,6 +1,6 @@
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/transit/entities/transit_event.dart';
-import 'package:lifelight/domain/transit/entities/upcoming_transit_snapshot.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/domain/transit/entities/upcoming_transit_snapshot.dart';
 
 /// Keeps the last upcoming transits Home showed, per signed-in user and
 /// astrology mode and app language, including their freshness metadata.

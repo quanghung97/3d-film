@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
 
 /// F-07's `locked` content-access state: the account's access has expired
 /// since this turn was answered, so none of what it once showed renders —

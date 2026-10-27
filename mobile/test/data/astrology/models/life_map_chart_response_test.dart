@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/astrology/models/responses/life_map_chart_response.dart';
-import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
+import 'package:astara/data/astrology/models/responses/life_map_chart_response.dart';
+import 'package:astara/domain/astrology/entities/partner_chart_result.dart';
 
 void main() {
   test('maps the dedicated Life Map chart wrapper and preserves meaning', () {

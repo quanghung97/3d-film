@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
-import 'package:lifelight/data/location/location_adapter.dart';
-import 'package:lifelight/data/location/location_local_data_source.dart';
-import 'package:lifelight/domain/location/entities/location_coordinate.dart';
-import 'package:lifelight/domain/location/i_location_manager.dart';
+import 'package:astara/core/storage/secure_store.dart';
+import 'package:astara/data/location/location_adapter.dart';
+import 'package:astara/data/location/location_local_data_source.dart';
+import 'package:astara/domain/location/entities/location_coordinate.dart';
+import 'package:astara/domain/location/i_location_manager.dart';
 
 /// App-scoped foreground location manager.
 @LazySingleton(as: ILocationManager)

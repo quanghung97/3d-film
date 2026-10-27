@@ -3,14 +3,14 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/storage/conversation_cache_cipher.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
-import 'package:lifelight/data/transit/datasources/upcoming_transit_file_cache.dart';
-import 'package:lifelight/data/transit/models/local/upcoming_transit_cache_record.dart';
-import 'package:lifelight/data/transit/models/responses/upcoming_transits_response.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/transit/entities/transit_event.dart';
-import 'package:lifelight/domain/transit/entities/upcoming_transit_timing.dart';
+import 'package:astara/core/storage/conversation_cache_cipher.dart';
+import 'package:astara/core/storage/secure_store.dart';
+import 'package:astara/data/transit/datasources/upcoming_transit_file_cache.dart';
+import 'package:astara/data/transit/models/local/upcoming_transit_cache_record.dart';
+import 'package:astara/data/transit/models/responses/upcoming_transits_response.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/domain/transit/entities/upcoming_transit_timing.dart';
 
 import '../../../support/upcoming_transit_fixtures.dart';
 

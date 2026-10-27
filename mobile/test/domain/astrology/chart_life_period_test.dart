@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/astrology/entities/chart_life_period.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/chart_life_period.dart';
 
 import '../../support/chart_life_period_fixtures.dart';
 

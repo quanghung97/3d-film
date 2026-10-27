@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/scaffold/app_scaffold.dart';
-import 'package:lifelight/core/design_system/tokens/generated/app_token_font_families.g.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_theme_assets.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/common/display/subscription_display.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/current_subscription/keys/current_subscription_key.dart';
-import 'package:lifelight/presentation/current_subscription/widgets/subscription_feature_list.dart';
-import 'package:lifelight/presentation/current_subscription/widgets/subscription_summary_card.dart';
-import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
-import 'package:lifelight/shared/extensions/datetime_extensions.dart';
+import 'package:astara/common/scaffold/app_scaffold.dart';
+import 'package:astara/core/design_system/tokens/generated/app_token_font_families.g.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_theme_assets.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/common/display/subscription_display.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/current_subscription/keys/current_subscription_key.dart';
+import 'package:astara/presentation/current_subscription/widgets/subscription_feature_list.dart';
+import 'package:astara/presentation/current_subscription/widgets/subscription_summary_card.dart';
+import 'package:astara/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
+import 'package:astara/shared/extensions/datetime_extensions.dart';
 
 /// Shown at `Routes.paywall` instead of the paywall once the backend reports
 /// a Pro entitlement (Figma `601:9947` western, `669:8632` vedic — identical

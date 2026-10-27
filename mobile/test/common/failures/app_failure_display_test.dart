@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/failures/app_failure_display.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/l10n/app_localizations_en.dart';
-import 'package:lifelight/l10n/app_localizations_vi.dart';
+import 'package:astara/common/failures/app_failure_display.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/l10n/app_localizations_en.dart';
+import 'package:astara/l10n/app_localizations_vi.dart';
 
 void main() {
   final en = AppLocalizationsEn();

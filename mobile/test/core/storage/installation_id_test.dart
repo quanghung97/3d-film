@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/storage/installation_id.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
-import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
+import 'package:astara/core/storage/installation_id.dart';
+import 'package:astara/core/storage/secure_store.dart';
+import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
 
 void main() {
   test(

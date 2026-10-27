@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/network/dio_scope.dart';
-import 'package:lifelight/data/astrology/models/responses/life_map_basic_info_response.dart';
-import 'package:lifelight/data/core/api_response.dart';
+import 'package:astara/core/network/dio_scope.dart';
+import 'package:astara/data/astrology/models/responses/life_map_basic_info_response.dart';
+import 'package:astara/data/core/api_response.dart';
 import 'package:retrofit/retrofit.dart';
 
 part 'life_map_basic_info_api.g.dart';

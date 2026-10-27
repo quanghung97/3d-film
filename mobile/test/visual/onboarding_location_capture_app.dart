@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/location/entities/location_permission_state.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/onboarding/location/onboarding_location_permission.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/location/entities/location_permission_state.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/onboarding/location/onboarding_location_permission.dart';
 
 import '../support/conversation_location_test_doubles.dart';
 

@@ -1,16 +1,16 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/analytics/analytics_event.dart';
-import 'package:lifelight/core/analytics/analytics_user_property.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/iap/i_iap_service.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/payment/i_payment_repository.dart';
-import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
-import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
+import 'package:astara/core/analytics/analytics_event.dart';
+import 'package:astara/core/analytics/analytics_user_property.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/iap/i_iap_service.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/payment/i_payment_repository.dart';
+import 'package:astara/domain/paywall/entities/paywall_result.dart';
+import 'package:astara/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 
 import '../../../core/analytics/fake_analytics_service.dart';
 

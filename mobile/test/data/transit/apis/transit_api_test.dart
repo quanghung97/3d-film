@@ -3,8 +3,8 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/transit/apis/transit_api.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/data/transit/apis/transit_api.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 
 void main() {
   test('serializes every astrology mode with its exact wire value', () async {

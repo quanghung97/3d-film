@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
-import 'package:lifelight/common/display/astrology_display.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/common/display/astrology_display.dart';
+import 'package:astara/gen/assets.gen.dart';
 
 /// The gold-ring avatar disc used for both the chart-pair cells (140x136)
 /// and the small F-03 partner rows (~44pt): a filled circle, the gold ring

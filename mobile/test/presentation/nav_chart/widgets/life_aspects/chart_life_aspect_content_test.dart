@@ -2,47 +2,47 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:lifelight/core/analytics/noop_analytics_service.dart';
-import 'package:lifelight/core/i18n/app_language_manager.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/core/analytics/noop_analytics_service.dart';
+import 'package:astara/core/i18n/app_language_manager.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:lifelight/core/theme/app_theme_assets.dart';
+import 'package:astara/core/theme/app_theme_assets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
-import 'package:lifelight/common/scaffold/home_scaffold.dart';
-import 'package:lifelight/common/widgets/app_blur_unlock_viewport.dart';
-import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
-import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
-import 'package:lifelight/common/widgets/keys/app_dialog_bg_key.dart';
-import 'package:lifelight/common/widgets/keys/app_streaming_markdown_v2_key.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/data/interpretation/apis/interpretation_api.dart';
-import 'package:lifelight/data/interpretation/datasources/interpretation_stream_data_source.dart';
-import 'package:lifelight/data/interpretation/repositories/interpretation_repository_impl.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/interpretation/entities/interpretation.dart';
-import 'package:lifelight/domain/interpretation/entities/interpretation_stream_event.dart';
-import 'package:lifelight/domain/interpretation/entities/interpretation_time_scope.dart';
-import 'package:lifelight/domain/interpretation/i_interpretation_repository.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
-import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
-import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
-import 'package:lifelight/presentation/nav_chart/widgets/life_aspects/chart_life_aspect_content.dart';
-import 'package:lifelight_markdown/lifelight_markdown.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/paywall/entities/paywall_result.dart';
+import 'package:astara/common/scaffold/home_scaffold.dart';
+import 'package:astara/common/widgets/app_blur_unlock_viewport.dart';
+import 'package:astara/common/widgets/bottom_nav/app_bottom_nav.dart';
+import 'package:astara/common/widgets/keys/app_bottom_nav_key.dart';
+import 'package:astara/common/widgets/keys/app_dialog_bg_key.dart';
+import 'package:astara/common/widgets/keys/app_streaming_markdown_v2_key.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/data/interpretation/apis/interpretation_api.dart';
+import 'package:astara/data/interpretation/datasources/interpretation_stream_data_source.dart';
+import 'package:astara/data/interpretation/repositories/interpretation_repository_impl.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/interpretation/entities/interpretation.dart';
+import 'package:astara/domain/interpretation/entities/interpretation_stream_event.dart';
+import 'package:astara/domain/interpretation/entities/interpretation_time_scope.dart';
+import 'package:astara/domain/interpretation/i_interpretation_repository.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
+import 'package:astara/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
+import 'package:astara/presentation/nav_chart/keys/chart_key.dart';
+import 'package:astara/presentation/nav_chart/widgets/life_aspects/chart_life_aspect_content.dart';
+import 'package:astara_markdown/astara_markdown.dart';
 
-import 'package:lifelight/app/router/app_router.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/presentation/nav_chart/widgets/life_aspects/chart_life_aspect_tabs.dart';
+import 'package:astara/app/router/app_router.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/presentation/nav_chart/widgets/life_aspects/chart_life_aspect_tabs.dart';
 
 import '../../../../support/markdown_contrast.dart';
 import '../../../../support/markdown_table_expectations.dart';
@@ -103,7 +103,7 @@ void main() {
       reason: 'Figma `2174:27435` sets the reading on the page, not a card',
     );
 
-    final markdown = tester.widget<LifelightMarkdown>(
+    final markdown = tester.widget<AstaraMarkdown>(
       find.byKey(AppStreamingMarkdownV2Key.body),
     );
     final style = markdown.styleSheet!;
@@ -263,14 +263,14 @@ void main() {
       await tester.pump(const Duration(milliseconds: 33));
     }
 
-    final partial = tester.widget<LifelightMarkdown>(
+    final partial = tester.widget<AstaraMarkdown>(
       find.byKey(AppStreamingMarkdownV2Key.body),
     );
     expect(partial.data, 'Streaming first chunk');
     expect(partial.isStreaming, isTrue);
     await tester.pump(const Duration(seconds: 2));
 
-    final markdown = tester.widget<LifelightMarkdown>(
+    final markdown = tester.widget<AstaraMarkdown>(
       find.byKey(AppStreamingMarkdownV2Key.body),
     );
     expect(markdown.data, contains('Streaming first chunk'));
@@ -301,7 +301,7 @@ void main() {
     expect(find.byKey(AppStreamingMarkdownV2Key.caret), findsNothing);
     expect(
       tester
-          .widget<LifelightMarkdown>(find.byKey(AppStreamingMarkdownV2Key.body))
+          .widget<AstaraMarkdown>(find.byKey(AppStreamingMarkdownV2Key.body))
           .data,
       'Streaming first chunk',
     );
@@ -344,7 +344,7 @@ void _lifeAspectFreePreviewTests() {
           findsOneWidget,
           reason: 'Keep one streaming Markdown body',
         );
-        expect(tester.widget<LifelightMarkdown>(body).data, content);
+        expect(tester.widget<AstaraMarkdown>(body).data, content);
         expect(find.byKey(ChartKey.lifeAspectPreview), findsOneWidget);
         expect(find.byKey(ChartKey.lifeAspectBlurredContent), findsOneWidget);
         expect(find.byKey(ChartKey.lifeAspectUnlockButton), findsOneWidget);
@@ -392,7 +392,7 @@ void _lifeAspectFreePreviewTests() {
         );
         final body = find.byKey(AppStreamingMarkdownV2Key.body);
         expect(body, findsOneWidget);
-        expect(tester.widget<LifelightMarkdown>(body).data, content);
+        expect(tester.widget<AstaraMarkdown>(body).data, content);
         expect(find.byKey(ChartKey.lifeAspectBlurredContent), findsNothing);
         expect(find.byKey(ChartKey.lifeAspectUnlockButton), findsNothing);
         await tester.ensureVisible(body);
@@ -410,7 +410,7 @@ void _lifeAspectFreePreviewTests() {
         await _pumpPreview(tester, content: content);
         expect(
           tester
-              .widget<LifelightMarkdown>(
+              .widget<AstaraMarkdown>(
                 find.byKey(AppStreamingMarkdownV2Key.body),
               )
               .data,
@@ -487,7 +487,7 @@ void _lifeAspectFreePreviewTests() {
           textScaler: TextScaler.linear(scale),
         );
         final body = find.byKey(AppStreamingMarkdownV2Key.body);
-        final markdown = tester.widget<LifelightMarkdown>(body);
+        final markdown = tester.widget<AstaraMarkdown>(body);
         final style = markdown.style!;
         final lineHeight = TextPainter(
           text: TextSpan(text: 'A body line', style: style),
@@ -577,7 +577,7 @@ void _lifeAspectFreePreviewTests() {
       expect(find.byKey(AppStreamingMarkdownV2Key.caret), findsNothing);
       final body = find.byKey(AppStreamingMarkdownV2Key.body);
       expect(body, findsOneWidget);
-      expect(tester.widget<LifelightMarkdown>(body).data, content);
+      expect(tester.widget<AstaraMarkdown>(body).data, content);
       expect(harness.repository.requests, requests);
       expect(tester.takeException(), isNull);
     },
@@ -680,7 +680,7 @@ void lifeAspectFreePreviewJourneyTests({
         withTabs: true,
       );
       final body = find.byKey(AppStreamingMarkdownV2Key.body);
-      expect(tester.widget<LifelightMarkdown>(body).data, content);
+      expect(tester.widget<AstaraMarkdown>(body).data, content);
       expect(find.byKey(ChartKey.lifeAspectUnlockButton), findsNothing);
       await capture?.call(tester, 'summary-full');
 
@@ -693,7 +693,7 @@ void lifeAspectFreePreviewJourneyTests({
       expect(find.byKey(ChartKey.lifeAspectPaywallScreen), findsNothing);
       expect(find.byKey(ChartKey.lifeAspectBlurredContent), findsOneWidget);
       expect(find.byKey(ChartKey.lifeAspectUnlockButton), findsOneWidget);
-      expect(tester.widget<LifelightMarkdown>(body).data, content);
+      expect(tester.widget<AstaraMarkdown>(body).data, content);
       final selectedUnlock = find.byKey(ChartKey.lifeAspectUnlockButton);
       await tester.ensureVisible(selectedUnlock);
       await tester.pump();
@@ -733,7 +733,7 @@ void lifeAspectFreePreviewJourneyTests({
       );
       expect(
         tester
-            .widget<LifelightMarkdown>(
+            .widget<AstaraMarkdown>(
               find.byKey(AppStreamingMarkdownV2Key.body, skipOffstage: false),
             )
             .data,
@@ -745,7 +745,7 @@ void lifeAspectFreePreviewJourneyTests({
       expect(find.byKey(ChartKey.lifeAspectPaywallScreen), findsNothing);
       expect(harness.repository.requests, requestsBeforePaywall);
       expect(find.byKey(ChartKey.lifeAspectBlurredContent), findsNothing);
-      expect(tester.widget<LifelightMarkdown>(body).data, content);
+      expect(tester.widget<AstaraMarkdown>(body).data, content);
 
       await tester.ensureVisible(career);
       await tester.tap(career);
@@ -768,7 +768,7 @@ void lifeAspectFreePreviewJourneyTests({
       ]);
       expect(find.byKey(ChartKey.lifeAspectBlurredContent), findsNothing);
       expect(find.byKey(ChartKey.lifeAspectUnlockButton), findsNothing);
-      expect(tester.widget<LifelightMarkdown>(body).data, content);
+      expect(tester.widget<AstaraMarkdown>(body).data, content);
       await capture?.call(tester, 'pro-full');
 
       final requestsBeforeDowngrade = List.of(harness.repository.requests);
@@ -784,7 +784,7 @@ void lifeAspectFreePreviewJourneyTests({
         reason: 'Downgrade protects cached content without another request',
       );
       expect(find.byKey(ChartKey.lifeAspectBlurredContent), findsOneWidget);
-      expect(tester.widget<LifelightMarkdown>(body).data, content);
+      expect(tester.widget<AstaraMarkdown>(body).data, content);
       final unlock = find.byKey(ChartKey.lifeAspectUnlockButton);
       await tester.ensureVisible(unlock);
       await tester.pump();
@@ -848,7 +848,7 @@ void lifeAspectFreePreviewJourneyTests({
       expect(find.byKey(ChartKey.lifeAspectUnlockButton), findsNothing);
       expect(
         tester
-            .widget<LifelightMarkdown>(
+            .widget<AstaraMarkdown>(
               find.byKey(AppStreamingMarkdownV2Key.body),
             )
             .data,
@@ -1207,7 +1207,7 @@ void lifeMapAnnualCacheJourneyTests() {
     expect(bloc.state.interpretation?.content, 'Cached annual health reading');
     expect(
       tester
-          .widget<LifelightMarkdown>(find.byKey(AppStreamingMarkdownV2Key.body))
+          .widget<AstaraMarkdown>(find.byKey(AppStreamingMarkdownV2Key.body))
           .data,
       'Cached annual health reading',
     );
@@ -1404,7 +1404,7 @@ void lifeMapStreamingIndicatorJourneyTests() {
         frame < 20 &&
             (find.byKey(AppStreamingMarkdownV2Key.body).evaluate().isEmpty ||
                 tester
-                        .widget<LifelightMarkdown>(
+                        .widget<AstaraMarkdown>(
                           find.byKey(AppStreamingMarkdownV2Key.body),
                         )
                         .data !=
@@ -1416,7 +1416,7 @@ void lifeMapStreamingIndicatorJourneyTests() {
       await tester.pump(const Duration(milliseconds: 33));
       final body = find.byKey(AppStreamingMarkdownV2Key.body);
       final dots = find.byKey(AppStreamingMarkdownV2Key.caret);
-      expect(tester.widget<LifelightMarkdown>(body).data, 'Hello');
+      expect(tester.widget<AstaraMarkdown>(body).data, 'Hello');
       expect(dots, findsOneWidget);
       expect(
         tester.getTopLeft(dots).dx,
@@ -1435,7 +1435,7 @@ void lifeMapStreamingIndicatorJourneyTests() {
       }
       await tester.pump();
       expect(find.byKey(AppStreamingMarkdownV2Key.caret), findsNothing);
-      expect(tester.widget<LifelightMarkdown>(body).data, 'Hello');
+      expect(tester.widget<AstaraMarkdown>(body).data, 'Hello');
       expect(tester.takeException(), isNull);
     },
   );

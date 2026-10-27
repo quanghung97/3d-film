@@ -1,9 +1,9 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
-import 'package:lifelight/domain/transit/entities/transit_why.dart';
-import 'package:lifelight/domain/transit/entities/upcoming_transit_timing.dart';
-import 'package:lifelight/domain/transit/entities/transit_narrative_window.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/transit/entities/transit_why.dart';
+import 'package:astara/domain/transit/entities/upcoming_transit_timing.dart';
+import 'package:astara/domain/transit/entities/transit_narrative_window.dart';
 
 part 'transit_event.freezed.dart';
 

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_house.dart';
-import 'package:lifelight/data/astrology/models/responses/life_map_basic_info_response.dart';
+import 'package:astara/domain/astrology/entities/astrology_house.dart';
+import 'package:astara/data/astrology/models/responses/life_map_basic_info_response.dart';
 
 void main() {
   test('all twelve numeric house IDs round-trip through generated JSON', () {

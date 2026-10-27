@@ -3,18 +3,18 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/search/app_search_dropdown.dart';
-import 'package:lifelight/common/widgets/search/app_search_field.dart';
-import 'package:lifelight/common/widgets/text_gradient.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
-import 'package:lifelight/presentation/synastry/profile_sheet/widgets/synastry_profile_sheet_field.dart';
+import 'package:astara/common/widgets/search/app_search_dropdown.dart';
+import 'package:astara/common/widgets/search/app_search_field.dart';
+import 'package:astara/common/widgets/text_gradient.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_gradients.dart';
+import 'package:astara/core/theme/app_radius.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/onboarding/entities/birth_place_entity.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/presentation/synastry/profile_sheet/widgets/synastry_profile_sheet_field.dart';
 
 /// City search input and the address result dropdown.
 class SynastryProfileBirthPlaceSection extends StatelessWidget {

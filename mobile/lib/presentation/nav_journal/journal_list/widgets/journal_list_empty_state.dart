@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/presentation/nav_journal/keys/nav_journal_key.dart';
 
 /// Empty-state block (`Frame 42`, G-11/G-12): shown for both the Chronicle
 /// List and Time Wheel tabs when there is nothing to show yet.

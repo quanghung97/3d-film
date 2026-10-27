@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
 
 class MansionPathDetailSheetTitle extends StatelessWidget {
   const MansionPathDetailSheetTitle({super.key});

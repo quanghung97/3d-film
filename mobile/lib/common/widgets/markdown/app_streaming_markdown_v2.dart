@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/keys/app_streaming_markdown_v2_key.dart';
-import 'package:lifelight/common/widgets/markdown/app_markdown.dart';
-import 'package:lifelight/common/widgets/markdown/streaming_error.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight_markdown/lifelight_markdown.dart';
+import 'package:astara/common/widgets/keys/app_streaming_markdown_v2_key.dart';
+import 'package:astara/common/widgets/markdown/app_markdown.dart';
+import 'package:astara/common/widgets/markdown/streaming_error.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara_markdown/astara_markdown.dart';
 
 export 'app_markdown_surface.dart';
 export 'streaming_error.dart' show StreamingErrorSurface;
@@ -16,9 +16,9 @@ export 'streaming_error.dart' show StreamingErrorSurface;
 typedef AppStreamingMarkdownV2TapLinkCallback =
     void Function(String text, String? href, String title);
 
-/// Renders an app-styled answer with the local Lifelight Markdown renderer.
+/// Renders an app-styled answer with the local Astara Markdown renderer.
 class AppStreamingMarkdownV2 extends StatefulWidget {
-  /// Creates a streaming Markdown view backed by `lifelight_markdown`.
+  /// Creates a streaming Markdown view backed by `astara_markdown`.
   const AppStreamingMarkdownV2({
     super.key,
     this.bodyKey,
@@ -67,7 +67,7 @@ class AppStreamingMarkdownV2 extends StatefulWidget {
   final TextAlign textAlign;
 
   /// Overrides for the local renderer's style sheet.
-  final LifelightMarkdownStyleSheet? styleSheet;
+  final AstaraMarkdownStyleSheet? styleSheet;
 
   /// Whether new text is revealed progressively.
   final bool revealText;
@@ -247,8 +247,8 @@ class _AppStreamingMarkdownV2State extends State<AppStreamingMarkdownV2> {
       textAlign: widget.textAlign,
       onLinkTap: (url, label) => widget.onTapLink?.call(label, url, label),
       animation: widget.revealText
-          ? LifelightMarkdownAnimation.typewriter
-          : LifelightMarkdownAnimation.none,
+          ? AstaraMarkdownAnimation.typewriter
+          : AstaraMarkdownAnimation.none,
       isStreaming: isStreaming,
       charactersPerSecond:
           widget.charsPerTick /
@@ -266,14 +266,14 @@ class _AppStreamingMarkdownV2State extends State<AppStreamingMarkdownV2> {
     return widget.selectable ? SelectionArea(child: markdown) : markdown;
   }
 
-  LifelightMarkdownStyleSheet _defaultStyleSheet(
+  AstaraMarkdownStyleSheet _defaultStyleSheet(
     BuildContext context,
     TextStyle body,
   ) {
     final heading = body.copyWith(fontWeight: FontWeight.w600);
     EdgeInsets headingPadding(double top) =>
         EdgeInsets.only(top: top, bottom: AppSpacing.xs);
-    return LifelightMarkdownStyleSheet(
+    return AstaraMarkdownStyleSheet(
       blockSpacing: 4.h,
       heading: HeadingStyle(
         showDivider: false,

@@ -2,13 +2,13 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/transit/models/local/upcoming_transit_cache_record.dart';
-import 'package:lifelight/data/transit/models/responses/upcoming_transits_response.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
-import 'package:lifelight/domain/transit/entities/transit_event.dart';
-import 'package:lifelight/domain/transit/entities/transit_why.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/data/transit/models/local/upcoming_transit_cache_record.dart';
+import 'package:astara/data/transit/models/responses/upcoming_transits_response.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/domain/transit/entities/transit_why.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 
 import '../../../support/fake_transit_api.dart';
 

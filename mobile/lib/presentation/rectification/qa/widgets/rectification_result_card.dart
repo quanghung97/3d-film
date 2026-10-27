@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/common/widgets/message_bubble/app_message_bubble.dart';
-import 'package:lifelight/common/widgets/message_bubble/app_message_bubble_alignment.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/common/widgets/message_bubble/app_message_bubble.dart';
+import 'package:astara/common/widgets/message_bubble/app_message_bubble_alignment.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/rectification/entities/proposed_time.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/rectification/keys/rectification_key.dart';
 
 /// Screen E6's terminal result (Figma `2174:25278`): the preliminary
 /// recommendation — [proposedTime] is the session's top (highest confidence)

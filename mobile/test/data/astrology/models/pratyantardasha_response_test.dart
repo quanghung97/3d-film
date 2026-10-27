@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/astrology/models/responses/pratyantardasha_response.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/data/astrology/models/responses/pratyantardasha_response.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
 
 Map<String, dynamic> _body(List<Object?> rows) => {'pratyantardasas': rows};
 

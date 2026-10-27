@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_compose/widgets/conversation_suggested_questions.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
+import 'package:astara/presentation/nav_conversation/conversation_compose/widgets/conversation_suggested_questions.dart';
 
 import '../../../visual/ui_evidence_capture.dart';
 

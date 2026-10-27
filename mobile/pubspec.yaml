@@ -1,5 +1,5 @@
-name: lifelight
-description: "Lifelight Vedic mobile project"
+name: astara
+description: "Astara Vedic mobile project"
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -76,8 +76,8 @@ dependencies:
   # ==========================================
   cupertino_icons: ^1.0.8
   flutter_screenutil_plus: ^1.6.0
-  lifelight_markdown:
-    path: packages/lifelight_markdown
+  astara_markdown:
+    path: packages/astara_markdown
   flutter_svg: ^2.3.0
   share_plus: ^13.3.0
   in_app_purchase: ^3.3.0

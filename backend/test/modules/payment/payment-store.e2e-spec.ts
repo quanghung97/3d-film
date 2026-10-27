@@ -47,7 +47,7 @@ describeStoreDatabase('Store subscription schema (e2e)', () => {
   };
 
   const createNormalizedState = (overrides: Record<string, unknown> = {}) => ({
-    currentProductId: 'com.geniport.lifelight.monthly',
+    currentProductId: 'com.geniport.astara.monthly',
     billingPeriod: 'monthly',
     status: 'active',
     currentPeriodStart: '2026-09-13T00:00:00.000Z',
@@ -109,7 +109,7 @@ describeStoreDatabase('Store subscription schema (e2e)', () => {
     lineage,
     provider = lineage?.provider ?? 'apple',
     status = 'active',
-    currentProductId = 'com.geniport.lifelight.monthly',
+    currentProductId = 'com.geniport.astara.monthly',
     billingPeriod = 'monthly',
     pendingProductId = null,
     pendingEffectiveAt = null,
@@ -193,7 +193,7 @@ describeStoreDatabase('Store subscription schema (e2e)', () => {
         "store_snapshot_hash", "revoked_at", "revocation_reason"
       ) values (
         $1, now(), now(), $2, $3, $4, $5, 'active', now(), now() + interval '30 days',
-        true, $6, 'com.geniport.lifelight.monthly', 'monthly', null, null, $7, now(), $8,
+        true, $6, 'com.geniport.astara.monthly', 'monthly', null, null, $7, now(), $8,
         $9, null, null
       )`,
       [
@@ -371,7 +371,7 @@ describeStoreDatabase('Store subscription schema (e2e)', () => {
     await expect(
       insertProjection({
         lineage: invalidSkuLineage,
-        currentProductId: 'com.geniport.lifelight.annual',
+        currentProductId: 'com.geniport.astara.annual',
         billingPeriod: 'monthly',
       }),
     ).rejects.toThrow();
@@ -391,7 +391,7 @@ describeStoreDatabase('Store subscription schema (e2e)', () => {
     await expect(
       insertProjection({
         lineage,
-        currentProductId: 'com.geniport.lifelight.annual',
+        currentProductId: 'com.geniport.astara.annual',
         billingPeriod: 'yearly',
       }),
     ).resolves.toBeDefined();
@@ -411,7 +411,7 @@ describeStoreDatabase('Store subscription schema (e2e)', () => {
     await expect(
       insertProjection({
         lineage,
-        pendingProductId: 'com.geniport.lifelight.annual',
+        pendingProductId: 'com.geniport.astara.annual',
         pendingEffectiveAt: new Date(Date.now() + 86_400_000),
       }),
     ).resolves.toBeDefined();
@@ -436,7 +436,7 @@ describeStoreDatabase('Store subscription schema (e2e)', () => {
     await expect(
       insertProjection({
         lineage,
-        currentProductId: 'com.geniport.lifelight.monthly',
+        currentProductId: 'com.geniport.astara.monthly',
         billingPeriod: 'yearly',
       }),
     ).rejects.toThrow();
@@ -448,7 +448,7 @@ describeStoreDatabase('Store subscription schema (e2e)', () => {
     await expect(
       insertProjection({
         lineage,
-        pendingProductId: 'com.geniport.lifelight.monthly',
+        pendingProductId: 'com.geniport.astara.monthly',
       }),
     ).rejects.toThrow();
   });
@@ -459,7 +459,7 @@ describeStoreDatabase('Store subscription schema (e2e)', () => {
     await expect(
       insertProjection({
         lineage,
-        pendingProductId: 'com.geniport.lifelight.weekly',
+        pendingProductId: 'com.geniport.astara.weekly',
         pendingEffectiveAt: new Date(Date.now() + 86_400_000),
       }),
     ).rejects.toThrow();
@@ -483,7 +483,7 @@ describeStoreDatabase('Store subscription schema (e2e)', () => {
     await expect(
       insertProjection({
         lineage,
-        currentProductId: 'com.geniport.lifelight.monthly',
+        currentProductId: 'com.geniport.astara.monthly',
         billingPeriod: null,
       }),
     ).rejects.toThrow();

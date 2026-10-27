@@ -1,10 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/network/dio_scope.dart';
-import 'package:lifelight/data/auth/models/responses/auth_session_response.dart';
-import 'package:lifelight/data/auth/models/responses/auth_user_response.dart';
-import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/data/onboarding/models/requests/onboarding_checkpoint_request.dart';
+import 'package:astara/core/network/dio_scope.dart';
+import 'package:astara/data/auth/models/responses/auth_session_response.dart';
+import 'package:astara/data/auth/models/responses/auth_user_response.dart';
+import 'package:astara/data/core/api_response.dart';
+import 'package:astara/data/onboarding/models/requests/onboarding_checkpoint_request.dart';
 import 'package:retrofit/retrofit.dart';
 
 part 'onboarding_api.g.dart';

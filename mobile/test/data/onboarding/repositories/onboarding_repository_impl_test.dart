@@ -1,22 +1,22 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/data/auth/auth_session_coordinator.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
-import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/data/auth/models/responses/auth_session_response.dart';
-import 'package:lifelight/data/auth/models/responses/auth_user_response.dart';
-import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/data/onboarding/apis/onboarding_api.dart';
-import 'package:lifelight/data/onboarding/models/requests/onboarding_checkpoint_request.dart';
-import 'package:lifelight/data/onboarding/repositories/onboarding_repository_impl.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_signature.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_submit_result.dart';
+import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/data/auth/auth_session_coordinator.dart';
+import 'package:astara/core/storage/secure_store.dart';
+import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
+import 'package:astara/data/auth/models/responses/auth_session_response.dart';
+import 'package:astara/data/auth/models/responses/auth_user_response.dart';
+import 'package:astara/data/core/api_response.dart';
+import 'package:astara/data/onboarding/apis/onboarding_api.dart';
+import 'package:astara/data/onboarding/models/requests/onboarding_checkpoint_request.dart';
+import 'package:astara/data/onboarding/repositories/onboarding_repository_impl.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_signature.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_submit_result.dart';
 
 void main() {
   test(

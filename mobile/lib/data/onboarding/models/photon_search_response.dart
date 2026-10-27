@@ -1,6 +1,6 @@
 import 'package:json_annotation/json_annotation.dart';
 import 'package:lat_lng_to_timezone/lat_lng_to_timezone.dart';
-import 'package:lifelight/data/onboarding/models/birth_place_response.dart';
+import 'package:astara/data/onboarding/models/birth_place_response.dart';
 
 part 'photon_search_response.g.dart';
 

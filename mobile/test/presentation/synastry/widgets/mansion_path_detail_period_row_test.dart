@@ -4,14 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
-import 'package:lifelight/presentation/synastry/widgets/mansions_path_detail_sheet.dart';
-import 'package:lifelight_markdown/lifelight_markdown.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/presentation/synastry/widgets/mansions_path_detail_sheet.dart';
+import 'package:astara_markdown/astara_markdown.dart';
 import '../../../support/markdown_contrast.dart';
 import '../../../visual/ui_evidence_capture.dart';
 
@@ -31,10 +31,10 @@ void main() {
   setUpAll(() async {
     await loadUiEvidenceFonts();
     if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) {
-      final loader = FontLoader('packages/lifelight_markdown/JetBrainsMono')
+      final loader = FontLoader('packages/astara_markdown/JetBrainsMono')
         ..addFont(
           File(
-            'packages/lifelight_markdown/lib/fonts/JetBrainsMono-Regular.ttf',
+            'packages/astara_markdown/lib/fonts/JetBrainsMono-Regular.ttf',
           ).readAsBytes().then((bytes) => bytes.buffer.asByteData()),
         );
       await loader.load();
@@ -125,7 +125,7 @@ void main() {
           SynastryKey.readingDashaSheetMeaningMarkdown(_date),
         );
         expect(renderer, findsOneWidget);
-        expect(tester.widget<LifelightMarkdown>(renderer).data, source);
+        expect(tester.widget<AstaraMarkdown>(renderer).data, source);
         final event = find.byKey(
           SynastryKey.readingDashaSheetEvent(
             _date,

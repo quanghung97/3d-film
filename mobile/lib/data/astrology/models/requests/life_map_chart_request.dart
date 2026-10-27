@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 
 part 'life_map_chart_request.freezed.dart';
 part 'life_map_chart_request.g.dart';

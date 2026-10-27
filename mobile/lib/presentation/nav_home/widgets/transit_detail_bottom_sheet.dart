@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_parchment_sheet.dart';
-import 'package:lifelight/common/widgets/markdown/app_markdown.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/transit/entities/transit_aspect.dart';
-import 'package:lifelight/domain/transit/entities/transit_event.dart';
-import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
-import 'package:lifelight_markdown/lifelight_markdown.dart';
+import 'package:astara/common/widgets/dialog_bottom_sheet/app_parchment_sheet.dart';
+import 'package:astara/common/widgets/markdown/app_markdown.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/transit/entities/transit_aspect.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/presentation/nav_home/keys/home_key.dart';
+import 'package:astara_markdown/astara_markdown.dart';
 
 /// Detail of the event or Drishti aspect tapped on Home. Figma `1154:11364`
 /// defines the parchment/close shell only; the main content comes from the
@@ -73,7 +73,7 @@ class TransitDetailBottomSheet extends StatelessWidget {
                 description,
                 rendererKey: HomeKey.transitDetailDescription,
                 style: descriptionStyle,
-                styleSheet: LifelightMarkdownStyleSheet(
+                styleSheet: AstaraMarkdownStyleSheet(
                   blockSpacing: AppSpacing.md,
                   strongStyle: descriptionStyle.bold,
                   emphasisStyle: descriptionStyle.copyWith(

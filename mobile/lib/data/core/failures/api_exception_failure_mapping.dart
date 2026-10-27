@@ -1,10 +1,10 @@
 import 'dart:io';
 
-import 'package:lifelight/core/constants/app_error_code_constants.dart';
-import 'package:lifelight/core/constants/app_status_code_constants.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/core/constants/app_error_code_constants.dart';
+import 'package:astara/core/constants/app_status_code_constants.dart';
+import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
 
 /// The one place a transport-level [ApiException] becomes the typed
 /// [AppFailure] that leaves the data layer.

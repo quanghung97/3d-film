@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/auth/models/requests/social_login_request.dart';
-import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/data/auth/models/requests/social_login_request.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
 
 void main() {
   test('only sends reactivation consent when explicitly supplied', () {

@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:in_app_purchase_android/billing_client_wrappers.dart';
-import 'package:lifelight/core/iap/i_iap_service.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/core/iap/i_iap_service.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 
 /// The small platform boundary needed to keep Store behavior testable.
 abstract interface class IapStoreClient {
@@ -78,7 +78,7 @@ final class IapStoreException implements Exception {
 /// Real Store-backed implementation of [IIapService].
 final class InAppPurchaseService implements IIapService {
   static const _googleSubscriptionId =
-      'com.geniport.lifelight.pro.subscription';
+      'com.geniport.astara.pro.subscription';
 
   InAppPurchaseService({IapStoreClient? client, TargetPlatform? platform})
     : _client = client ?? InAppPurchaseStoreClient(InAppPurchase.instance),

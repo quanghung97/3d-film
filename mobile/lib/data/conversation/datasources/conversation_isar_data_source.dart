@@ -1,20 +1,20 @@
 import 'package:isar_community/isar.dart';
-import 'package:lifelight/core/storage/conversation_cache_cipher.dart';
-import 'package:lifelight/core/storage/owner_write_fence.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/data/conversation/datasources/conversation_list_local_data_source.dart';
-import 'package:lifelight/data/conversation/models/local/conversation_cache_record.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_language.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_message_page.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_persona.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_transit.dart';
-import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
+import 'package:astara/core/storage/conversation_cache_cipher.dart';
+import 'package:astara/core/storage/owner_write_fence.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/data/conversation/datasources/conversation_list_local_data_source.dart';
+import 'package:astara/data/conversation/models/local/conversation_cache_record.dart';
+import 'package:astara/domain/conversation/entities/conversation_accepted_seed.dart';
+import 'package:astara/domain/conversation/entities/conversation_cache_entry.dart';
+import 'package:astara/domain/conversation/entities/conversation_detail.dart';
+import 'package:astara/domain/conversation/entities/conversation_language.dart';
+import 'package:astara/domain/conversation/entities/conversation_message.dart';
+import 'package:astara/domain/conversation/entities/conversation_message_page.dart';
+import 'package:astara/domain/conversation/entities/conversation_persona.dart';
+import 'package:astara/domain/conversation/entities/conversation_summary.dart';
+import 'package:astara/domain/conversation/entities/conversation_transit.dart';
+import 'package:astara/domain/conversation/i_conversation_cache.dart';
 
 /// Isar-backed owner-scoped Conversation cache.
 ///

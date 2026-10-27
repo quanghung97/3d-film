@@ -1,4 +1,4 @@
-import 'package:lifelight_markdown/plusparse/plusparse.dart';
+import 'package:astara_markdown/plusparse/plusparse.dart';
 
 /// Uses the renderer's dialect without mistaking plain prose for formatting.
 extension MarkdownText on String {

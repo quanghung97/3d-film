@@ -1,15 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn_page.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
-import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
-import 'package:lifelight/presentation/synastry/bloc/synastry_letters_bloc.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/synastry/entities/synastry_profile.dart';
+import 'package:astara/domain/synastry/entities/synastry_stream_event.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn_page.dart';
+import 'package:astara/domain/synastry/entities/synastry_wallet.dart';
+import 'package:astara/domain/synastry/i_synastry_repository.dart';
+import 'package:astara/presentation/synastry/bloc/synastry_letters_bloc.dart';
 
 void main() {
   group('loading the inbox', () {

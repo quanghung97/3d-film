@@ -1,10 +1,10 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/astrology/models/responses/life_map_chart_response.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/astrology/entities/chart_content_equality.dart';
-import 'package:lifelight/domain/astrology/entities/chart_life_period.dart';
+import 'package:astara/data/astrology/models/responses/life_map_chart_response.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/chart_content_equality.dart';
+import 'package:astara/domain/astrology/entities/chart_life_period.dart';
 
 import 'life_map_chart_cache_fixtures.dart';
 

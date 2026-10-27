@@ -1,4 +1,4 @@
-import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
+import 'package:astara/domain/onboarding/entities/birth_place_entity.dart';
 
 /// Searches geocoded cities for the onboarding birth chart.
 abstract interface class IBirthPlaceRepository {

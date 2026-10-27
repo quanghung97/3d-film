@@ -1,7 +1,7 @@
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 
-export 'package:lifelight/domain/onboarding/entities/onboarding_options.dart'
+export 'package:astara/domain/onboarding/entities/onboarding_options.dart'
     show BirthTimeKnowledge;
 
 extension BirthTimeKnowledgeDisplayName on BirthTimeKnowledge {

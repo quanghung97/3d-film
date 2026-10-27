@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_transit.dart';
-import 'package:lifelight/shared/extensions/string_extensions.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/conversation/entities/conversation_transit.dart';
+import 'package:astara/shared/extensions/string_extensions.dart';
 
 part 'conversation_transit_request.freezed.dart';
 part 'conversation_transit_request.g.dart';

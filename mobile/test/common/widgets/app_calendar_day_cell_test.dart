@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/app_calendar_month/widgets/app_calendar_day_cell.dart';
-import 'package:lifelight/common/widgets/keys/app_calendar_month_key.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/shared/enums/astrology_tag.dart';
+import 'package:astara/common/widgets/app_calendar_month/widgets/app_calendar_day_cell.dart';
+import 'package:astara/common/widgets/keys/app_calendar_month_key.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_gradients.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/shared/enums/astrology_tag.dart';
 
 Widget _wrap(Widget child) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),

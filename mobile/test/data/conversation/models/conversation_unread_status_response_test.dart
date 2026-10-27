@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/conversation/models/responses/conversation_unread_status_response.dart';
+import 'package:astara/data/conversation/models/responses/conversation_unread_status_response.dart';
 
 void main() {
   for (final hasUnreadReply in [true, false]) {

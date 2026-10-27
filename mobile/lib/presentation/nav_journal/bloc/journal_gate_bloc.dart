@@ -2,15 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lifelight/core/analytics/event_tracking_manager.dart';
-import 'package:lifelight/core/analytics/i_analytics_service.dart';
-import 'package:lifelight/core/auth/i_social_auth_service.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/constants/app_constants.dart';
-import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
-import 'package:lifelight/domain/journal/i_journal_repository.dart';
+import 'package:astara/core/analytics/event_tracking_manager.dart';
+import 'package:astara/core/analytics/i_analytics_service.dart';
+import 'package:astara/core/auth/i_social_auth_service.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/constants/app_constants.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/journal/i_journal_repository.dart';
 import 'package:injectable/injectable.dart';
 
 part 'journal_gate_event.dart';

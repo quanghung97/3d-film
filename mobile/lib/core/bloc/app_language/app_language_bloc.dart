@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/i18n/app_language_manager.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:astara/core/i18n/app_language_manager.dart';
+import 'package:astara/core/storage/secure_store.dart';
+import 'package:astara/l10n/app_localizations.dart';
 
 part 'app_language_event.dart';
 part 'app_language_state.dart';

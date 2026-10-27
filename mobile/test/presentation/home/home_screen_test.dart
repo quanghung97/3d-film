@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter/material.dart';
-import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
+import 'package:astara/domain/astrology/entities/partner_chart_result.dart';
 
 import '../../support/fake_lifemap_chart_repository.dart';
 import '../../support/chart_life_period_fixtures.dart';
@@ -12,72 +12,72 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/app_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
-import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
-import 'package:lifelight/common/widgets/keys/app_bar_wrapper_key.dart';
-import 'package:lifelight/common/widgets/keys/app_streaming_markdown_v2_key.dart';
-import 'package:lifelight/core/auth/i_social_auth_service.dart';
-import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
-import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
-import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
-import 'package:lifelight/core/constants/app_constants.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/auth/entities/access_mode.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/journal/entities/journal_pin_status.dart';
-import 'package:lifelight/domain/interpretation/entities/interpretation.dart';
-import 'package:lifelight/domain/interpretation/entities/interpretation_stream_event.dart';
-import 'package:lifelight/domain/interpretation/entities/interpretation_time_scope.dart';
-import 'package:lifelight/domain/interpretation/i_interpretation_repository.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
-import 'package:lifelight/domain/rectification/i_rectification_repository.dart';
-import 'package:lifelight/domain/transit/i_transit_repository.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
-import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
-import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
-import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
-import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
-import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
-import 'package:lifelight/domain/journal/entities/journal_entry.dart';
-import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
-import 'package:lifelight/domain/journal/i_journal_repository.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
-import 'package:lifelight/domain/notification/entities/notification_permission_state.dart';
-import 'package:lifelight/domain/notification/i_notification_permission_manager.dart';
-import 'package:lifelight/domain/notification/i_notification_repository.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn_page.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
-import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
-import 'package:lifelight/presentation/home_page_view.dart';
-import 'package:lifelight/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
-import 'package:lifelight/presentation/nav_calendar/cubit/calendar_view_cubit.dart';
-import 'package:lifelight/presentation/nav_calendar/keys/calendar_key.dart';
-import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
-import 'package:lifelight/presentation/nav_home/home_transit_orbit_screen.dart';
-import 'package:lifelight/presentation/nav_home/widgets/home_header.dart';
-import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
-import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
-import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
-import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
-import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
-import 'package:lifelight_markdown/lifelight_markdown.dart';
+import 'package:astara/app/router/app_router.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/common/widgets/bottom_nav/app_bottom_nav.dart';
+import 'package:astara/common/widgets/keys/app_bottom_nav_key.dart';
+import 'package:astara/common/widgets/keys/app_bar_wrapper_key.dart';
+import 'package:astara/common/widgets/keys/app_streaming_markdown_v2_key.dart';
+import 'package:astara/core/auth/i_social_auth_service.dart';
+import 'package:astara/core/bloc/app_language/app_language_bloc.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
+import 'package:astara/presentation/synastry/bloc/synastry_workflow_bloc.dart';
+import 'package:astara/core/constants/app_constants.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/auth/entities/access_mode.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/journal/entities/journal_pin_status.dart';
+import 'package:astara/domain/interpretation/entities/interpretation.dart';
+import 'package:astara/domain/interpretation/entities/interpretation_stream_event.dart';
+import 'package:astara/domain/interpretation/entities/interpretation_time_scope.dart';
+import 'package:astara/domain/interpretation/i_interpretation_repository.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
+import 'package:astara/domain/rectification/i_rectification_repository.dart';
+import 'package:astara/domain/transit/i_transit_repository.dart';
+import 'package:astara/domain/conversation/entities/conversation_accepted_seed.dart';
+import 'package:astara/domain/conversation/entities/conversation_cache_entry.dart';
+import 'package:astara/domain/conversation/entities/conversation_page.dart';
+import 'package:astara/domain/conversation/entities/conversation_summary.dart';
+import 'package:astara/domain/conversation/entities/create_conversation_input.dart';
+import 'package:astara/domain/conversation/entities/send_message_result.dart';
+import 'package:astara/domain/conversation/i_conversation_cache.dart';
+import 'package:astara/domain/conversation/i_conversation_repository.dart';
+import 'package:astara/domain/journal/entities/journal_calendar_day.dart';
+import 'package:astara/domain/journal/entities/journal_entry.dart';
+import 'package:astara/domain/journal/entities/journal_entry_page.dart';
+import 'package:astara/domain/journal/i_journal_repository.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/notification/entities/notification_page_entity.dart';
+import 'package:astara/domain/notification/entities/notification_permission_state.dart';
+import 'package:astara/domain/notification/i_notification_permission_manager.dart';
+import 'package:astara/domain/notification/i_notification_repository.dart';
+import 'package:astara/domain/synastry/entities/synastry_profile.dart';
+import 'package:astara/domain/synastry/entities/synastry_stream_event.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn_page.dart';
+import 'package:astara/domain/synastry/entities/synastry_wallet.dart';
+import 'package:astara/domain/synastry/i_synastry_repository.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
+import 'package:astara/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
+import 'package:astara/presentation/home_page_view.dart';
+import 'package:astara/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
+import 'package:astara/presentation/nav_calendar/cubit/calendar_view_cubit.dart';
+import 'package:astara/presentation/nav_calendar/keys/calendar_key.dart';
+import 'package:astara/presentation/nav_chart/keys/chart_key.dart';
+import 'package:astara/presentation/nav_home/home_transit_orbit_screen.dart';
+import 'package:astara/presentation/nav_home/widgets/home_header.dart';
+import 'package:astara/presentation/nav_home/keys/home_key.dart';
+import 'package:astara/presentation/nav_journal/bloc/journal_gate_bloc.dart';
+import 'package:astara/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
+import 'package:astara/presentation/nav_journal/keys/nav_journal_key.dart';
+import 'package:astara/presentation/notification/cubit/notification_badge_cubit.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara_markdown/astara_markdown.dart';
 
 import '../../support/test_auth_bloc.dart';
 import '../../support/conversation_repository_test_stubs.dart';
@@ -1083,7 +1083,7 @@ void lifeMapTopicSettingsJourneyTests() {
       await pumpChart(const Locale('en'));
       final reading = find.byKey(AppStreamingMarkdownV2Key.body);
       expect(
-        tester.widget<LifelightMarkdown>(reading).data,
+        tester.widget<AstaraMarkdown>(reading).data,
         'Life Map summary reading',
       );
       expect(repository.requestedDomains, [InterpretationDomain.summary]);
@@ -1111,7 +1111,7 @@ void lifeMapTopicSettingsJourneyTests() {
 
       expect(repository.requestedDomains, [InterpretationDomain.summary]);
       expect(
-        tester.widget<LifelightMarkdown>(reading).data,
+        tester.widget<AstaraMarkdown>(reading).data,
         'Life Map summary reading',
       );
 
@@ -1134,7 +1134,7 @@ void lifeMapTopicSettingsJourneyTests() {
 
       expect(repository.requestedDomains, [InterpretationDomain.summary]);
       expect(
-        tester.widget<LifelightMarkdown>(reading).data,
+        tester.widget<AstaraMarkdown>(reading).data,
         'Life Map summary reading',
       );
       expect(tester.takeException(), isNull);
@@ -1170,7 +1170,7 @@ void lifeMapTopicSettingsJourneyTests() {
           await tester.pumpAndSettle();
           expect(
             tester
-                .widget<LifelightMarkdown>(
+                .widget<AstaraMarkdown>(
                   find.byKey(AppStreamingMarkdownV2Key.body),
                 )
                 .data,
@@ -1233,7 +1233,7 @@ void lifeMapTopicSettingsJourneyTests() {
         ]);
         expect(
           tester
-              .widget<LifelightMarkdown>(
+              .widget<AstaraMarkdown>(
                 find.byKey(AppStreamingMarkdownV2Key.body),
               )
               .data,

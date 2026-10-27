@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lifelight/common/scaffold/app_scaffold.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_sealed_envelope.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_sealed_error_state.dart';
+import 'package:astara/common/scaffold/app_scaffold.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_sealed_envelope.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_sealed_error_state.dart';
 
 /// F-06 (`415:6636`): the sealed envelope for one answered Synastry turn.
 ///

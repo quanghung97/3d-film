@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/logging/app_talker.dart';
-import 'package:lifelight/domain/transit/entities/transit_aspect.dart';
-import 'package:lifelight/domain/transit/i_transit_repository.dart';
-import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/logging/app_talker.dart';
+import 'package:astara/domain/transit/entities/transit_aspect.dart';
+import 'package:astara/domain/transit/i_transit_repository.dart';
+import 'package:astara/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 
 import '../../../support/fake_transit_repository.dart';
 

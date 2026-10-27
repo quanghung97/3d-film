@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_compose/widgets/conversation_compose_input_bar.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
+import 'package:astara/presentation/nav_conversation/conversation_compose/widgets/conversation_compose_input_bar.dart';
 
 void main() {
   testWidgets('keeps send disabled while the question is empty', (

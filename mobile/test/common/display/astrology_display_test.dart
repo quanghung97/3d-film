@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/display/astrology_display.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/common/display/astrology_display.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/gen/assets.gen.dart';
 
 void main() {
   test('zodiac extension maps all twelve signs to existing artwork', () {

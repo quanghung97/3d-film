@@ -1,21 +1,21 @@
 import 'dart:async';
 
-import 'package:lifelight/core/analytics/noop_analytics_service.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/core/analytics/noop_analytics_service.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/logging/app_talker.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
-import 'package:lifelight/domain/interpretation/entities/interpretation.dart';
-import 'package:lifelight/domain/interpretation/entities/interpretation_stream_event.dart';
-import 'package:lifelight/domain/interpretation/entities/interpretation_time_scope.dart';
-import 'package:lifelight/domain/interpretation/i_interpretation_repository.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
-import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/logging/app_talker.dart';
+import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/interpretation/entities/interpretation.dart';
+import 'package:astara/domain/interpretation/entities/interpretation_stream_event.dart';
+import 'package:astara/domain/interpretation/entities/interpretation_time_scope.dart';
+import 'package:astara/domain/interpretation/i_interpretation_repository.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
+import 'package:astara/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 
 void main() {
   group('InterpretationDeepDiveBloc', () {

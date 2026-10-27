@@ -3,14 +3,14 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/common/widgets/toast/app_toast.dart';
-import 'package:lifelight/core/logging/app_talker.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/notifications/push_message.dart';
-import 'package:lifelight/core/notifications/push_notification_service.dart';
-import 'package:lifelight/presentation/notification/notification_navigation_service.dart';
-import 'package:lifelight/presentation/notification/notification_route_mapper.dart';
+import 'package:astara/common/widgets/toast/app_toast.dart';
+import 'package:astara/core/logging/app_talker.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/notifications/push_message.dart';
+import 'package:astara/core/notifications/push_notification_service.dart';
+import 'package:astara/presentation/notification/notification_navigation_service.dart';
+import 'package:astara/presentation/notification/notification_route_mapper.dart';
 
 /// Turns the push transport's events into app behavior: a toast for a push
 /// received in the foreground, a route for one the user tapped.

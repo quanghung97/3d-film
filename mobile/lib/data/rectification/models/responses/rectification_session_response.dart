@@ -1,10 +1,10 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/data/rectification/models/responses/proposed_time_response.dart';
-import 'package:lifelight/data/rectification/models/responses/rectification_event_response.dart';
-import 'package:lifelight/data/rectification/models/responses/time_window_response.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_session.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_status.dart';
-import 'package:lifelight/shared/extensions/string_extensions.dart';
+import 'package:astara/data/rectification/models/responses/proposed_time_response.dart';
+import 'package:astara/data/rectification/models/responses/rectification_event_response.dart';
+import 'package:astara/data/rectification/models/responses/time_window_response.dart';
+import 'package:astara/domain/rectification/entities/rectification_session.dart';
+import 'package:astara/domain/rectification/entities/rectification_status.dart';
+import 'package:astara/shared/extensions/string_extensions.dart';
 
 part 'rectification_session_response.freezed.dart';
 part 'rectification_session_response.g.dart';

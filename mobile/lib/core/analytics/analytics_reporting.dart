@@ -1,11 +1,11 @@
-import 'package:lifelight/core/analytics/analytics_value.dart';
-import 'package:lifelight/domain/auth/entities/access_mode.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
-import 'package:lifelight/domain/interpretation/entities/interpretation_time_scope.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/core/analytics/analytics_value.dart';
+import 'package:astara/domain/auth/entities/access_mode.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/domain/interpretation/entities/interpretation_time_scope.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 
 /// How each closed domain value is named in analytics.
 ///

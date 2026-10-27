@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
-import 'package:lifelight/core/theme/app_theme_assets.dart';
+import 'package:astara/common/widgets/bottom_nav/app_bottom_nav.dart';
+import 'package:astara/core/theme/app_theme_assets.dart';
 
 /// Shared visual frame for the authenticated Home tab shell.
 class HomeScaffold extends StatelessWidget {

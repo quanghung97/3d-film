@@ -1,7 +1,7 @@
-import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_stream_event.dart';
-import 'package:lifelight/domain/conversation/entities/send_message_input.dart';
-import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
+import 'package:astara/domain/conversation/entities/conversation_detail.dart';
+import 'package:astara/domain/conversation/entities/conversation_stream_event.dart';
+import 'package:astara/domain/conversation/entities/send_message_input.dart';
+import 'package:astara/domain/conversation/entities/send_message_result.dart';
 
 /// Unused realtime operations for tests that exercise list/compose only.
 mixin ConversationRepositoryTestStubs {

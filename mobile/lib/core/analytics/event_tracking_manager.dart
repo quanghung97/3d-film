@@ -1,23 +1,23 @@
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/analytics/analytics_event.dart';
-import 'package:lifelight/core/analytics/analytics_param.dart';
-import 'package:lifelight/core/analytics/analytics_reporting.dart';
-import 'package:lifelight/core/analytics/analytics_user_property.dart';
-import 'package:lifelight/core/analytics/analytics_value.dart';
-import 'package:lifelight/core/analytics/i_analytics_service.dart';
-import 'package:lifelight/core/constants/app_constants.dart';
-import 'package:lifelight/domain/auth/entities/access_mode.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/interpretation/entities/interpretation.dart';
-import 'package:lifelight/domain/journal/entities/journal_entry.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_session.dart';
+import 'package:astara/core/analytics/analytics_event.dart';
+import 'package:astara/core/analytics/analytics_param.dart';
+import 'package:astara/core/analytics/analytics_reporting.dart';
+import 'package:astara/core/analytics/analytics_user_property.dart';
+import 'package:astara/core/analytics/analytics_value.dart';
+import 'package:astara/core/analytics/i_analytics_service.dart';
+import 'package:astara/core/constants/app_constants.dart';
+import 'package:astara/domain/auth/entities/access_mode.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/interpretation/entities/interpretation.dart';
+import 'package:astara/domain/journal/entities/journal_entry.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/rectification/entities/rectification_session.dart';
 
 /// Reports product events using the typed Firebase Analytics seam.
 ///

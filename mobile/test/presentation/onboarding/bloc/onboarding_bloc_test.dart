@@ -2,22 +2,22 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/analytics/noop_analytics_service.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/constants/app_constants.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_signature.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_submit_result.dart';
-import 'package:lifelight/domain/onboarding/i_onboarding_repository.dart';
-import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
-import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_checkpoint_page.dart';
+import 'package:astara/core/analytics/noop_analytics_service.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/constants/app_constants.dart';
+import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/onboarding/entities/birth_place_entity.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_signature.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_submit_result.dart';
+import 'package:astara/domain/onboarding/i_onboarding_repository.dart';
+import 'package:astara/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
+import 'package:astara/presentation/onboarding/bloc/onboarding_bloc/onboarding_checkpoint_page.dart';
 
 void main() {
   test('maps only server checkpoints to physical onboarding pages', () {

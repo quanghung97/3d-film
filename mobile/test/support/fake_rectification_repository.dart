@@ -1,19 +1,19 @@
-import 'package:lifelight/core/constants/app_error_code_constants.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/data/core/failures/api_exception_failure_mapping.dart';
-import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_recommendation.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_confidence_tier.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_message.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_session.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_status.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_turn_event.dart';
-import 'package:lifelight/domain/rectification/entities/time_window.dart';
-import 'package:lifelight/domain/rectification/i_rectification_repository.dart';
-import 'package:lifelight/domain/rectification/rectification_constants.dart';
+import 'package:astara/core/constants/app_error_code_constants.dart';
+import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/data/core/failures/api_exception_failure_mapping.dart';
+import 'package:astara/data/core/api_response.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/rectification/entities/proposed_time.dart';
+import 'package:astara/domain/rectification/entities/rectification_recommendation.dart';
+import 'package:astara/domain/rectification/entities/rectification_confidence_tier.dart';
+import 'package:astara/domain/rectification/entities/rectification_message.dart';
+import 'package:astara/domain/rectification/entities/rectification_session.dart';
+import 'package:astara/domain/rectification/entities/rectification_status.dart';
+import 'package:astara/domain/rectification/entities/rectification_turn_event.dart';
+import 'package:astara/domain/rectification/entities/time_window.dart';
+import 'package:astara/domain/rectification/i_rectification_repository.dart';
+import 'package:astara/domain/rectification/rectification_constants.dart';
 import 'package:meta/meta.dart';
 
 /// Deterministic, scripted stand-in for the real rectification backend

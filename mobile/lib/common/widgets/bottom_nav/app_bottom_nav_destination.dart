@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/l10n/app_localizations.dart';
 
 /// The five destinations in the bottom navigation bar, in Figma's order
 /// (`665:6455`). [calendar] hosts the journal as a PIN-locked sub-tab.

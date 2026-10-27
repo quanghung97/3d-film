@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
 
 /// F-06's open-failed visual, mirroring `SynastryLettersErrorState`'s layout
 /// and typography for the same feature.

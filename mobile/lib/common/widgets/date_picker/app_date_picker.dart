@@ -3,10 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/date_picker/cubit/app_date_picker_cubit.dart';
-import 'package:lifelight/common/widgets/date_picker/widgets/app_date_picker_wheel.dart';
-import 'package:lifelight/common/widgets/keys/app_date_picker_key.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:astara/common/widgets/date_picker/cubit/app_date_picker_cubit.dart';
+import 'package:astara/common/widgets/date_picker/widgets/app_date_picker_wheel.dart';
+import 'package:astara/common/widgets/keys/app_date_picker_key.dart';
+import 'package:astara/l10n/app_localizations.dart';
 
 /// A reusable date picker made of three synchronized wheel columns.
 class AppDatePicker extends StatefulWidget {

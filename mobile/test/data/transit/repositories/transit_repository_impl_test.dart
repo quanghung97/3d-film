@@ -1,9 +1,9 @@
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/transit/repositories/transit_repository_impl.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:astara/data/transit/repositories/transit_repository_impl.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
 
 import '../../../support/fake_transit_api.dart';
 

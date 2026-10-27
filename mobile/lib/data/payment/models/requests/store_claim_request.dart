@@ -1,5 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 
 part 'store_claim_request.g.dart';
 

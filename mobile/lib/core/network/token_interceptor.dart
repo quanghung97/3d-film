@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:lifelight/core/constants/app_error_code_constants.dart';
-import 'package:lifelight/core/constants/app_status_code_constants.dart';
-import 'package:lifelight/core/storage/auth_session_tokens.dart';
-import 'package:lifelight/data/auth/models/responses/auth_session_response.dart';
-import 'package:lifelight/data/core/api_response.dart';
+import 'package:astara/core/constants/app_error_code_constants.dart';
+import 'package:astara/core/constants/app_status_code_constants.dart';
+import 'package:astara/core/storage/auth_session_tokens.dart';
+import 'package:astara/data/auth/models/responses/auth_session_response.dart';
+import 'package:astara/data/core/api_response.dart';
 
 /// Adds the current access token to authenticated requests.
 ///

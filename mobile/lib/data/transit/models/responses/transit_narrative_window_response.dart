@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/transit/entities/transit_narrative_window.dart';
-import 'package:lifelight/shared/extensions/string_extensions.dart';
+import 'package:astara/domain/transit/entities/transit_narrative_window.dart';
+import 'package:astara/shared/extensions/string_extensions.dart';
 
 part 'transit_narrative_window_response.freezed.dart';
 part 'transit_narrative_window_response.g.dart';

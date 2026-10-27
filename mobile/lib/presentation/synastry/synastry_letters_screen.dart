@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/scaffold/app_scaffold.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/synastry/bloc/synastry_letters_bloc.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
-import 'package:lifelight/presentation/synastry/synastry_reading_screen.dart';
-import 'package:lifelight/presentation/synastry/synastry_sealed_envelope_screen.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_letters_body.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/common/scaffold/app_scaffold.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/synastry/bloc/synastry_letters_bloc.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/presentation/synastry/synastry_reading_screen.dart';
+import 'package:astara/presentation/synastry/synastry_sealed_envelope_screen.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_letters_body.dart';
 
 /// S-10-02: the Synastry letters inbox. Lists turns that already have a
 /// result (sealed/opened/locked); S-10-01/F-05 owns pending turns.

@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/analytics/analytics_event.dart';
-import 'package:lifelight/core/analytics/analytics_user_property.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_message.dart';
-import 'package:lifelight/domain/rectification/entities/time_window.dart';
-import 'package:lifelight/presentation/rectification/bloc/rectification_qa_bloc/rectification_qa_bloc.dart';
-import 'package:lifelight/presentation/rectification/bloc/rectification_swap_bloc/rectification_swap_bloc.dart';
-import 'package:lifelight/presentation/rectification/qa/rectification_qa_start_args.dart';
+import 'package:astara/core/analytics/analytics_event.dart';
+import 'package:astara/core/analytics/analytics_user_property.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/rectification/entities/rectification_message.dart';
+import 'package:astara/domain/rectification/entities/time_window.dart';
+import 'package:astara/presentation/rectification/bloc/rectification_qa_bloc/rectification_qa_bloc.dart';
+import 'package:astara/presentation/rectification/bloc/rectification_swap_bloc/rectification_swap_bloc.dart';
+import 'package:astara/presentation/rectification/qa/rectification_qa_start_args.dart';
 
 import '../../../core/analytics/fake_analytics_service.dart';
 import '../../../support/fake_rectification_repository.dart';

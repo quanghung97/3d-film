@@ -2,21 +2,21 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
-import 'package:lifelight/common/widgets/setting_card/setting_card.dart';
-import 'package:lifelight/common/widgets/setting_card/setting_tile.dart';
-import 'package:lifelight/common/wrapper/auth_user_wrapper.dart';
-import 'package:lifelight/core/bloc/app_language/app_language_bloc_wrapper.dart';
-import 'package:lifelight/core/i18n/app_language_manager.dart';
-import 'package:lifelight/common/display/astrology_mode_display.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/notification/entities/notification_permission_state.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_profile/keys/nav_profile_key.dart';
-import 'package:lifelight/presentation/nav_profile/widgets/notification_permission_content.dart';
-import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_depth_options.dart';
-import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_voice_options.dart';
-import 'package:lifelight/presentation/notification/cubit/notification_status_cubit.dart';
+import 'package:astara/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
+import 'package:astara/common/widgets/setting_card/setting_card.dart';
+import 'package:astara/common/widgets/setting_card/setting_tile.dart';
+import 'package:astara/common/wrapper/auth_user_wrapper.dart';
+import 'package:astara/core/bloc/app_language/app_language_bloc_wrapper.dart';
+import 'package:astara/core/i18n/app_language_manager.dart';
+import 'package:astara/common/display/astrology_mode_display.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/notification/entities/notification_permission_state.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_profile/keys/nav_profile_key.dart';
+import 'package:astara/presentation/nav_profile/widgets/notification_permission_content.dart';
+import 'package:astara/presentation/onboarding/interests/onboarding_reading_depth_options.dart';
+import 'package:astara/presentation/onboarding/interests/onboarding_reading_voice_options.dart';
+import 'package:astara/presentation/notification/cubit/notification_status_cubit.dart';
 
 class PreferencesSection extends StatelessWidget {
   const PreferencesSection({

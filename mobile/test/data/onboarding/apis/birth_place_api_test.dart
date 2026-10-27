@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/onboarding/apis/birth_place_api.dart';
+import 'package:astara/data/onboarding/apis/birth_place_api.dart';
 
 void main() {
   test('gets birthplace candidates directly from Photon', () async {

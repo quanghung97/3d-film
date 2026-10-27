@@ -3,8 +3,8 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_detail/transit_detail_rahu_art.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_detail/transit_detail_rahu_art.dart';
 
 import '../../visual/ui_evidence_capture.dart';
 

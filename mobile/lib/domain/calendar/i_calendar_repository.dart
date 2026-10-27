@@ -1,7 +1,7 @@
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/calendar/entities/calendar_day_summary.dart';
-import 'package:lifelight/domain/calendar/entities/calendar_time_window.dart';
-import 'package:lifelight/domain/calendar/entities/muhurta_purpose.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/calendar/entities/calendar_day_summary.dart';
+import 'package:astara/domain/calendar/entities/calendar_time_window.dart';
+import 'package:astara/domain/calendar/entities/muhurta_purpose.dart';
 
 /// Reads the Personalized Calendar's good and bad hours.
 ///

@@ -1,15 +1,15 @@
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/data/core/failures/repository_failure_guard.dart';
-import 'package:lifelight/data/core/api_response_extensions.dart';
-import 'package:lifelight/data/notification/apis/notification_api.dart';
-import 'package:lifelight/data/notification/models/requests/register_device_token_request.dart';
-import 'package:lifelight/data/notification/models/requests/update_notification_preferences_request.dart';
-import 'package:lifelight/data/notification/models/requests/unregister_device_token_request.dart';
-import 'package:lifelight/data/notification/models/responses/notification_response.dart';
-import 'package:lifelight/domain/notification/i_notification_repository.dart';
-import 'package:lifelight/domain/notification/entities/device_platform.dart';
-import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
-import 'package:lifelight/domain/notification/entities/notification_entity.dart';
+import 'package:astara/data/core/failures/repository_failure_guard.dart';
+import 'package:astara/data/core/api_response_extensions.dart';
+import 'package:astara/data/notification/apis/notification_api.dart';
+import 'package:astara/data/notification/models/requests/register_device_token_request.dart';
+import 'package:astara/data/notification/models/requests/update_notification_preferences_request.dart';
+import 'package:astara/data/notification/models/requests/unregister_device_token_request.dart';
+import 'package:astara/data/notification/models/responses/notification_response.dart';
+import 'package:astara/domain/notification/i_notification_repository.dart';
+import 'package:astara/domain/notification/entities/device_platform.dart';
+import 'package:astara/domain/notification/entities/notification_page_entity.dart';
+import 'package:astara/domain/notification/entities/notification_entity.dart';
 
 @LazySingleton(as: INotificationRepository)
 class NotificationRepositoryImpl implements INotificationRepository {

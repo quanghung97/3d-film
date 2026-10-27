@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/domain/notification/entities/notification_permission_state.dart';
-import 'package:lifelight/domain/notification/i_notification_permission_manager.dart';
-import 'package:lifelight/domain/notification/i_notification_repository.dart';
+import 'package:astara/domain/notification/entities/notification_permission_state.dart';
+import 'package:astara/domain/notification/i_notification_permission_manager.dart';
+import 'package:astara/domain/notification/i_notification_repository.dart';
 
 @injectable
 class NotificationStatusCubit extends Cubit<NotificationStatusState> {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
-import 'package:lifelight/core/theme/generated/app_colors.g.dart' as generated;
+import 'package:astara/core/theme/app_gradients.dart';
+import 'package:astara/core/theme/generated/app_colors.g.dart' as generated;
 
 /// Application semantics. Only this layer knows the exported Figma names.
 @immutable

@@ -1,7 +1,7 @@
 /// In-app purchase abstraction over the platform Store.
 library;
 
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 
 /// The lifecycle state of a single store purchase.
 enum IapPurchaseStatus { pending, purchased, restored, error, canceled }

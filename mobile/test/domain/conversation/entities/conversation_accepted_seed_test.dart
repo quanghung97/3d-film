@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
-import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
+import 'package:astara/domain/conversation/entities/conversation_accepted_seed.dart';
+import 'package:astara/domain/conversation/entities/conversation_summary.dart';
+import 'package:astara/domain/conversation/entities/send_message_result.dart';
 
 void main() {
   test('builds a seed from an accepted result without a timestamp', () {

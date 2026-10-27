@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/rectification/models/responses/recommended_rectification_response.dart';
+import 'package:astara/data/rectification/models/responses/recommended_rectification_response.dart';
 
 void main() {
   test('keeps the optional current birth date in the recommended response', () {

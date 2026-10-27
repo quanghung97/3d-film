@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
-import 'package:lifelight/common/widgets/search/app_search_field.dart';
-import 'package:lifelight/common/widgets/text_gradient.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
-import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
+import 'package:astara/common/widgets/app_dialog_bg.dart';
+import 'package:astara/common/widgets/search/app_search_field.dart';
+import 'package:astara/common/widgets/text_gradient.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_gradients.dart';
+import 'package:astara/core/theme/app_radius.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/onboarding/entities/birth_place_entity.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
+import 'package:astara/presentation/onboarding/keys/onboarding_key.dart';
 
 /// Displays the birthplace card with scrollable suggestions below the field.
 class OnboardingAddressCard extends StatelessWidget {

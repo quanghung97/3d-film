@@ -1,11 +1,11 @@
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/auth/models/local/user_local.dart';
-import 'package:lifelight/data/auth/models/responses/auth_user_response.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/auth/entities/access_mode.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
+import 'package:astara/data/auth/models/local/user_local.dart';
+import 'package:astara/data/auth/models/responses/auth_user_response.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/auth/entities/access_mode.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 
 void main() {
   test('preserves device timezone independently of the birthplace zone', () {

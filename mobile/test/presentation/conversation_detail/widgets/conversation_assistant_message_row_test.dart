@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/keys/app_streaming_markdown_v2_key.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_assistant_message_row.dart';
-import 'package:lifelight_markdown/lifelight_markdown.dart';
+import 'package:astara/common/widgets/keys/app_streaming_markdown_v2_key.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/conversation/entities/conversation_message.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_assistant_message_row.dart';
+import 'package:astara_markdown/astara_markdown.dart';
 
 import '../../../support/markdown_contrast.dart';
 import '../../../visual/ui_evidence_capture.dart';
@@ -21,18 +21,18 @@ void main() {
     if (!const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) return;
     for (final (family, asset) in const [
       (
-        'packages/lifelight_markdown/JetBrainsMono',
-        'packages/lifelight_markdown/lib/fonts/JetBrainsMono-Regular.ttf',
+        'packages/astara_markdown/JetBrainsMono',
+        'packages/astara_markdown/lib/fonts/JetBrainsMono-Regular.ttf',
       ),
       ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
     ]) {
       await (FontLoader(family)..addFont(rootBundle.load(asset))).load();
     }
   });
-  LifelightMarkdown markdown(WidgetTester tester) => tester
-      .widget<LifelightMarkdown>(find.byKey(AppStreamingMarkdownV2Key.body));
+  AstaraMarkdown markdown(WidgetTester tester) => tester
+      .widget<AstaraMarkdown>(find.byKey(AppStreamingMarkdownV2Key.body));
 
-  LifelightMarkdownStyleSheet sheet(WidgetTester tester) =>
+  AstaraMarkdownStyleSheet sheet(WidgetTester tester) =>
       markdown(tester).styleSheet!;
 
   setUp(() {

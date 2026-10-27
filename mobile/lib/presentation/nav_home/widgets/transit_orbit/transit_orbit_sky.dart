@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/gen/assets.gen.dart';
 
 /// A sky image placed as the Figma frame places it: 490 × 849 design px
 /// over a 390 × 849 frame, top-aligned and centred, scaled with the screen

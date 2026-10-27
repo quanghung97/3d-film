@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/data/notification/models/responses/notification_action_response.dart';
-import 'package:lifelight/domain/notification/entities/notification_action.dart';
-import 'package:lifelight/domain/notification/entities/notification_entity.dart';
+import 'package:astara/data/notification/models/responses/notification_action_response.dart';
+import 'package:astara/domain/notification/entities/notification_action.dart';
+import 'package:astara/domain/notification/entities/notification_entity.dart';
 
 part 'notification_response.freezed.dart';
 part 'notification_response.g.dart';

@@ -2,23 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/di/injection.dart';
-import 'package:lifelight/app/notifications/push_notification_coordinator.dart';
-import 'package:lifelight/app/router/app_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/widgets/toast/app_toast.dart';
-import 'package:lifelight/common/widgets/loading/app_loading_dialog.dart';
-import 'package:lifelight/common/failures/sign_out_reason_display.dart';
-import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
-import 'package:lifelight/core/bloc/app_language/app_language_bloc_wrapper.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/i18n/app_language_manager.dart';
-import 'package:lifelight/core/notifications/push_notification_service.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/app_language/keys/app_language_key.dart';
-import 'package:lifelight/presentation/notification/notification_navigation_service.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_detail_visibility.dart';
+import 'package:astara/app/di/injection.dart';
+import 'package:astara/app/notifications/push_notification_coordinator.dart';
+import 'package:astara/app/router/app_router.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/common/widgets/toast/app_toast.dart';
+import 'package:astara/common/widgets/loading/app_loading_dialog.dart';
+import 'package:astara/common/failures/sign_out_reason_display.dart';
+import 'package:astara/core/bloc/app_language/app_language_bloc.dart';
+import 'package:astara/core/bloc/app_language/app_language_bloc_wrapper.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/i18n/app_language_manager.dart';
+import 'package:astara/core/notifications/push_notification_service.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/app_language/keys/app_language_key.dart';
+import 'package:astara/presentation/notification/notification_navigation_service.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/conversation_detail_visibility.dart';
 
 /// Root widget of the app.
 ///
@@ -26,15 +26,15 @@ import 'package:lifelight/presentation/nav_conversation/conversation_detail/conv
 /// 390×844 design size, then boots `MaterialApp.router` with the central
 /// GoRouter. The app-scoped [AuthBloc] is provided once here and reused
 /// across every route.
-class LifelightApp extends StatefulWidget {
+class AstaraApp extends StatefulWidget {
   /// Recreates route-owned UI at Home while retaining the app session.
   static void restartUi(BuildContext context, {VoidCallback? onRestarted}) {
-    context.findAncestorStateOfType<_LifelightAppState>()!._restartUi(
+    context.findAncestorStateOfType<_AstaraAppState>()!._restartUi(
       onRestarted: onRestarted,
     );
   }
 
-  const LifelightApp({
+  const AstaraApp({
     super.key,
     this.authBloc,
     this.appLanguageBloc,
@@ -59,10 +59,10 @@ class LifelightApp extends StatefulWidget {
   final NotificationNavigationService? notificationNavigationService;
 
   @override
-  State<LifelightApp> createState() => _LifelightAppState();
+  State<AstaraApp> createState() => _AstaraAppState();
 }
 
-class _LifelightAppState extends State<LifelightApp>
+class _AstaraAppState extends State<AstaraApp>
     with WidgetsBindingObserver {
   // App-scoped @lazySingleton — its lifecycle is owned by DI, so it is
   // provided (not created/closed) here and lives for the whole app.

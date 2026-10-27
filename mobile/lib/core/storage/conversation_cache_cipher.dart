@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:cryptography/cryptography.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
+import 'package:astara/core/storage/secure_store.dart';
 
 /// Authenticated field encryption for owner-scoped Conversation cache text.
 final class ConversationCacheCipher {

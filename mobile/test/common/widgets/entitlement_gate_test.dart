@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/entitlement_gate.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/common/widgets/entitlement_gate.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
 
 import '../../support/test_auth_bloc.dart';
 

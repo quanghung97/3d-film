@@ -68,7 +68,7 @@ Iterable<File> _dartFiles(String directory) => Directory(directory)
     });
 
 bool _importsServiceLocator(String source) =>
-    source.contains('lifelight/app/di/injection.dart') ||
+    source.contains('astara/app/di/injection.dart') ||
     source.contains('package:get_it/get_it.dart');
 
 String _relative(File file) {

@@ -4,16 +4,16 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/app/di/injection.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/config/app_config.dart';
-import 'package:lifelight/core/i18n/app_language_manager.dart';
-import 'package:lifelight/core/logging/app_talker.dart';
-import 'package:lifelight/core/network/accept_language_interceptor.dart';
-import 'package:lifelight/core/network/dio_scope.dart';
-import 'package:lifelight/core/network/journal_lease_interceptor.dart';
-import 'package:lifelight/core/network/token_interceptor.dart';
-import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
+import 'package:astara/app/di/injection.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/config/app_config.dart';
+import 'package:astara/core/i18n/app_language_manager.dart';
+import 'package:astara/core/logging/app_talker.dart';
+import 'package:astara/core/network/accept_language_interceptor.dart';
+import 'package:astara/core/network/dio_scope.dart';
+import 'package:astara/core/network/journal_lease_interceptor.dart';
+import 'package:astara/core/network/token_interceptor.dart';
+import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
 import 'package:talker_dio_logger/talker_dio_logger.dart';
 
 /// Injectable module providing storage and separate backend/public API clients.
@@ -36,7 +36,7 @@ abstract class NetworkModule {
         headers: {
           Headers.acceptHeader: Headers.jsonContentType,
           // Photon rejects the default Dart user agent with nginx 403.
-          'User-Agent': 'LifeLightMobile/1.0',
+          'User-Agent': 'AstaraMobile/1.0',
         },
       ),
     );

@@ -1,8 +1,8 @@
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/data/auth/models/responses/auth_session_response.dart';
-import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
+import 'package:astara/data/auth/models/responses/auth_session_response.dart';
+import 'package:astara/domain/auth/entities/auth_session_entity.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
 
 /// Owns the credential-bearing transition from an auth response to local state.
 @lazySingleton

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/presentation/nav_calendar/cubit/calendar_view_cubit.dart';
+import 'package:astara/presentation/nav_calendar/cubit/calendar_view_cubit.dart';
 
 /// What the Calendar tab is showing: its sub-tab, month and picked day.
 void main() {

@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:lifelight/core/i18n/app_language_manager.dart';
-import 'package:lifelight/domain/location/entities/location_coordinate.dart';
-import 'package:lifelight/domain/location/entities/location_permission_state.dart';
-import 'package:lifelight/domain/location/i_location_manager.dart';
+import 'package:astara/core/i18n/app_language_manager.dart';
+import 'package:astara/domain/location/entities/location_coordinate.dart';
+import 'package:astara/domain/location/entities/location_permission_state.dart';
+import 'package:astara/domain/location/i_location_manager.dart';
 
 /// Builds a deterministic coordinate for message-creation assertions.
 LocationCoordinate testCoordinate({

@@ -1,14 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
-import 'package:lifelight/domain/location/entities/location_permission_state.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_ask/cubit/conversation_ask_cubit.dart';
+import 'package:astara/domain/conversation/i_conversation_repository.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/location/entities/location_permission_state.dart';
+import 'package:astara/presentation/nav_conversation/conversation_ask/cubit/conversation_ask_cubit.dart';
 
 import '../../../../support/conversation_location_test_doubles.dart';
-import 'package:lifelight/domain/location/i_location_manager.dart';
+import 'package:astara/domain/location/i_location_manager.dart';
 
 void main() {
   test('entry refreshes unread and resolves permission once', () async {

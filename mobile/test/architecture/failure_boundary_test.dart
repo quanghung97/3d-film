@@ -83,8 +83,8 @@ void main() {
           _dartFiles('lib/domain')
               .where((file) {
                 final source = file.readAsStringSync();
-                return source.contains('lifelight/l10n/') ||
-                    source.contains('lifelight/core/i18n/');
+                return source.contains('astara/l10n/') ||
+                    source.contains('astara/core/i18n/');
               })
               .map(_relative)
               .toList()
@@ -106,9 +106,9 @@ void main() {
           _dartFiles('lib/domain')
               .where((file) {
                 final source = file.readAsStringSync();
-                return source.contains('lifelight/core/') ||
-                    source.contains('lifelight/presentation/') ||
-                    source.contains('lifelight/data/');
+                return source.contains('astara/core/') ||
+                    source.contains('astara/presentation/') ||
+                    source.contains('astara/data/');
               })
               .map(_relative)
               .toList()
@@ -139,7 +139,7 @@ void main() {
           _dartFiles('lib/core')
               .where(
                 (file) =>
-                    file.readAsStringSync().contains('lifelight/presentation/'),
+                    file.readAsStringSync().contains('astara/presentation/'),
               )
               .map(_relative)
               .toList()

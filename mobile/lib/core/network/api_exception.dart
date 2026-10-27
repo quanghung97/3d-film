@@ -3,9 +3,9 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:lifelight/core/constants/app_error_code_constants.dart';
-import 'package:lifelight/core/constants/app_status_code_constants.dart';
-import 'package:lifelight/data/core/api_response.dart';
+import 'package:astara/core/constants/app_error_code_constants.dart';
+import 'package:astara/core/constants/app_status_code_constants.dart';
+import 'package:astara/data/core/api_response.dart';
 
 /// Coarse category used to pick a UI-safe message and to drive UI branching
 /// (retry button, login prompt, field errors, ...). The UI must switch on

@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/wrapper/auth_user_wrapper.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
-import 'package:lifelight/shared/extensions/datetime_extensions.dart';
-import 'package:lifelight/shared/extensions/num_extensions.dart';
+import 'package:astara/common/wrapper/auth_user_wrapper.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/shared/extensions/datetime_extensions.dart';
+import 'package:astara/shared/extensions/num_extensions.dart';
 
 /// F-07 header (Figma `454:8502` + `435:8310`): the Ashta Koota score badge
 /// over the pair identity row.

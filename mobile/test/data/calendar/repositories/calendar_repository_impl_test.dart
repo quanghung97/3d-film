@@ -1,17 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/i18n/app_language_manager.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/data/calendar/apis/calendar_api.dart';
-import 'package:lifelight/data/calendar/models/requests/muhurta_request.dart';
-import 'package:lifelight/data/calendar/models/requests/personalized_calendar_request.dart';
-import 'package:lifelight/data/calendar/models/responses/muhurta_response.dart';
-import 'package:lifelight/data/calendar/models/responses/personalized_calendar_response.dart';
-import 'package:lifelight/data/calendar/repositories/calendar_repository_impl.dart';
-import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/calendar/entities/muhurta_purpose.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/shared/enums/astrology_tag.dart';
+import 'package:astara/core/i18n/app_language_manager.dart';
+import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/data/calendar/apis/calendar_api.dart';
+import 'package:astara/data/calendar/models/requests/muhurta_request.dart';
+import 'package:astara/data/calendar/models/requests/personalized_calendar_request.dart';
+import 'package:astara/data/calendar/models/responses/muhurta_response.dart';
+import 'package:astara/data/calendar/models/responses/personalized_calendar_response.dart';
+import 'package:astara/data/calendar/repositories/calendar_repository_impl.dart';
+import 'package:astara/data/core/api_response.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/calendar/entities/muhurta_purpose.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/shared/enums/astrology_tag.dart';
 
 void main() {
   test(

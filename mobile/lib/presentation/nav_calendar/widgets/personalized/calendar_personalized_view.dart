@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/button/app_ask_priest_button.dart';
-import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/calendar/entities/calendar_time_window.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_calendar/extensions/calendar_time_window_display.dart';
-import 'package:lifelight/presentation/nav_calendar/keys/calendar_key.dart';
+import 'package:astara/common/widgets/button/app_ask_priest_button.dart';
+import 'package:astara/common/widgets/shimmer/app_shimmer.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/calendar/entities/calendar_time_window.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_calendar/extensions/calendar_time_window_display.dart';
+import 'package:astara/presentation/nav_calendar/keys/calendar_key.dart';
 
 /// The Personalized Calendar sub-tab (Figma `Frame 1000004513`): the shown
 /// day's lucky and unlucky windows, then Ask Priest.

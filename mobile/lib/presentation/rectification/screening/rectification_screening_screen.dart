@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/scaffold/app_scaffold.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/rectification/bloc/rectification_screening_bloc/rectification_screening_bloc.dart';
-import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
-import 'package:lifelight/domain/rectification/entities/time_window.dart';
-import 'package:lifelight/presentation/rectification/qa/rectification_qa_start_args.dart';
-import 'package:lifelight/presentation/rectification/screening/widgets/rectification_time_sheet.dart';
-import 'package:lifelight/presentation/rectification/screening/widgets/rectification_screening_card.dart';
-import 'package:lifelight/presentation/rectification/screening/widgets/rectification_screening_step_indicator.dart';
-import 'package:lifelight/shared/extensions/datetime_extensions.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/common/scaffold/app_scaffold.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/rectification/bloc/rectification_screening_bloc/rectification_screening_bloc.dart';
+import 'package:astara/presentation/rectification/keys/rectification_key.dart';
+import 'package:astara/domain/rectification/entities/time_window.dart';
+import 'package:astara/presentation/rectification/qa/rectification_qa_start_args.dart';
+import 'package:astara/presentation/rectification/screening/widgets/rectification_time_sheet.dart';
+import 'package:astara/presentation/rectification/screening/widgets/rectification_screening_card.dart';
+import 'package:astara/presentation/rectification/screening/widgets/rectification_screening_step_indicator.dart';
+import 'package:astara/shared/extensions/datetime_extensions.dart';
 
 /// Screen E2 of the rectification flow: the screening question, answered as a
 /// From / To birth-time window of at most 4 hours plus an optional note.

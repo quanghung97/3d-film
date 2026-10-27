@@ -1,13 +1,13 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
-import 'package:lifelight/domain/journal/entities/journal_entry.dart';
-import 'package:lifelight/domain/journal/i_journal_repository.dart';
-import 'package:lifelight/shared/extensions/datetime_extensions.dart';
-import 'package:lifelight/shared/extensions/num_extensions.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/journal/entities/journal_calendar_day.dart';
+import 'package:astara/domain/journal/entities/journal_entry.dart';
+import 'package:astara/domain/journal/i_journal_repository.dart';
+import 'package:astara/shared/extensions/datetime_extensions.dart';
+import 'package:astara/shared/extensions/num_extensions.dart';
 
 part 'journal_list_bloc.freezed.dart';
 part 'journal_list_event.dart';

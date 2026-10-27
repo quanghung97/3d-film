@@ -1,11 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/network/dio_scope.dart';
-import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/data/rectification/models/requests/select_proposed_time_request.dart';
-import 'package:lifelight/data/rectification/models/responses/recommended_rectification_response.dart';
-import 'package:lifelight/data/rectification/models/responses/rectification_mutation_response.dart';
-import 'package:lifelight/data/rectification/models/responses/rectification_session_response.dart';
+import 'package:astara/core/network/dio_scope.dart';
+import 'package:astara/data/core/api_response.dart';
+import 'package:astara/data/rectification/models/requests/select_proposed_time_request.dart';
+import 'package:astara/data/rectification/models/responses/recommended_rectification_response.dart';
+import 'package:astara/data/rectification/models/responses/rectification_mutation_response.dart';
+import 'package:astara/data/rectification/models/responses/rectification_session_response.dart';
 import 'package:retrofit/retrofit.dart';
 
 part 'rectification_api.g.dart';

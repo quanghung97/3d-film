@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_layout.dart';
+import 'package:astara/common/widgets/shimmer/app_shimmer.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/presentation/nav_home/keys/home_key.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_orbit/home_transit_orbit.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_orbit/transit_orbit_layout.dart';
 
 /// The orbit before its first transits arrive: the real ring, and shimmering
 /// stand-ins where the focused planet, its dot, date, headline, reading and

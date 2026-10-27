@@ -1,6 +1,6 @@
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/shared/extensions/string_extensions.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/shared/extensions/string_extensions.dart';
 
 /// Explanatory copy for each astrology system, shown when the user picks one.
 ///

@@ -1,20 +1,20 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/widgets/app_blur_unlock_viewport.dart';
+import 'package:astara/common/widgets/app_blur_unlock_viewport.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/common/widgets/markdown/app_streaming_markdown_v2.dart';
-import 'package:lifelight/common/wrapper/auth_user_wrapper.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
-import 'package:lifelight/shared/utils/app_utils.dart';
-import 'package:lifelight_markdown/lifelight_markdown.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/common/widgets/markdown/app_streaming_markdown_v2.dart';
+import 'package:astara/common/wrapper/auth_user_wrapper.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/shared/utils/app_utils.dart';
+import 'package:astara_markdown/astara_markdown.dart';
 
 /// Which ground [SynastryReadingNarrative] is painted on.
 enum SynastryNarrativeSurface { dark, light }
@@ -157,7 +157,7 @@ class SynastryReadingNarrative extends StatelessWidget {
     context,
   ).body.text4Intrinsic.copyWith(color: _bodyColor(context), height: 1.4);
 
-  LifelightMarkdownStyleSheet _styleSheet(BuildContext context) {
+  AstaraMarkdownStyleSheet _styleSheet(BuildContext context) {
     final body = _bodyStyle(context);
 
     final heading = body.copyWith(fontWeight: FontWeight.w600);
@@ -165,7 +165,7 @@ class SynastryReadingNarrative extends StatelessWidget {
     EdgeInsets headingPadding(double top) =>
         EdgeInsets.only(top: top, bottom: AppSpacing.xs);
 
-    return LifelightMarkdownStyleSheet(
+    return AstaraMarkdownStyleSheet(
       strongStyle: body.bold,
       emphasisStyle: body.copyWith(fontStyle: FontStyle.italic),
       heading: HeadingStyle(

@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_confidence_tier.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_recommendation.dart';
+import 'package:astara/domain/rectification/entities/proposed_time.dart';
+import 'package:astara/domain/rectification/entities/rectification_confidence_tier.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/rectification/entities/rectification_recommendation.dart';
 
 /// A recommendation for a subscriber who still has an unused monthly
 /// allowance and no applied session — the plain "go rectify" case. Each test

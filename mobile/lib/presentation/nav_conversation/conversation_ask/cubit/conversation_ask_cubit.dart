@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/location/entities/location_permission_state.dart';
-import 'package:lifelight/domain/location/i_location_manager.dart';
+import 'package:astara/domain/conversation/i_conversation_repository.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/location/entities/location_permission_state.dart';
+import 'package:astara/domain/location/i_location_manager.dart';
 
 @immutable
 class ConversationAskState {

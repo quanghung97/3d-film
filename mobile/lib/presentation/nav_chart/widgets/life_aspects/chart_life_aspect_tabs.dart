@@ -1,15 +1,15 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/common/widgets/app_segmented_tabs.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
-import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
-import 'package:lifelight/presentation/onboarding/interests/onboarding_interests_options.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/common/widgets/app_segmented_tabs.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/paywall/entities/paywall_result.dart';
+import 'package:astara/presentation/nav_chart/keys/chart_key.dart';
+import 'package:astara/presentation/onboarding/interests/onboarding_interests_options.dart';
 
 /// The Life Aspects reading tabs (Figma `tabs-container` `2174:27421`).
 class ChartLifeAspectTabs extends StatelessWidget {

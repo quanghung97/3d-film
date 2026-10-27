@@ -4,13 +4,13 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/logging/app_talker.dart';
-import 'package:lifelight/core/notifications/push_message.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/notification/entities/device_platform.dart';
-import 'package:lifelight/domain/notification/entities/notification_permission_state.dart';
-import 'package:lifelight/domain/notification/i_notification_permission_manager.dart';
-import 'package:lifelight/domain/notification/i_notification_repository.dart';
+import 'package:astara/core/logging/app_talker.dart';
+import 'package:astara/core/notifications/push_message.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/notification/entities/device_platform.dart';
+import 'package:astara/domain/notification/entities/notification_permission_state.dart';
+import 'package:astara/domain/notification/i_notification_permission_manager.dart';
+import 'package:astara/domain/notification/i_notification_repository.dart';
 
 /// The FCM transport: permission, this device's token, and the push events
 /// Firebase delivers.

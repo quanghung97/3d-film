@@ -1,15 +1,15 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/data/core/failures/repository_failure_guard.dart';
-import 'package:lifelight/core/storage/installation_id.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
-import 'package:lifelight/data/core/api_response_extensions.dart';
-import 'package:lifelight/data/auth/apis/auth_api.dart';
-import 'package:lifelight/data/auth/auth_session_coordinator.dart';
-import 'package:lifelight/data/auth/models/requests/social_login_request.dart';
-import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/auth/i_auth_repository.dart';
+import 'package:astara/data/core/failures/repository_failure_guard.dart';
+import 'package:astara/core/storage/installation_id.dart';
+import 'package:astara/core/storage/secure_store.dart';
+import 'package:astara/data/core/api_response_extensions.dart';
+import 'package:astara/data/auth/apis/auth_api.dart';
+import 'package:astara/data/auth/auth_session_coordinator.dart';
+import 'package:astara/data/auth/models/requests/social_login_request.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/auth/i_auth_repository.dart';
 
 @LazySingleton(as: IAuthRepository)
 class AuthRepositoryImpl implements IAuthRepository {

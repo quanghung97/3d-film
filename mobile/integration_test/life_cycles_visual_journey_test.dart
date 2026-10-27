@@ -2,35 +2,35 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:isar_community/isar.dart';
-import 'package:lifelight/core/i18n/app_language_manager.dart';
-import 'package:lifelight/data/astrology/models/requests/life_map_chart_request.dart';
-import 'package:lifelight/core/storage/conversation_cache_cipher.dart';
-import 'package:lifelight/data/astrology/apis/life_map_chart_api.dart';
-import 'package:lifelight/data/astrology/datasources/life_map_chart_isar_data_source.dart';
-import 'package:lifelight/data/astrology/models/local/life_map_chart_cache_record.dart';
-import 'package:lifelight/data/astrology/models/requests/pratyantardasha_request.dart';
-import 'package:lifelight/data/astrology/models/responses/life_map_chart_response.dart';
-import 'package:lifelight/data/astrology/models/responses/pratyantardasha_response.dart';
-import 'package:lifelight/data/astrology/repositories/life_map_chart_repository_impl.dart';
-import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/astrology/entities/chart_life_period.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:astara/core/i18n/app_language_manager.dart';
+import 'package:astara/data/astrology/models/requests/life_map_chart_request.dart';
+import 'package:astara/core/storage/conversation_cache_cipher.dart';
+import 'package:astara/data/astrology/apis/life_map_chart_api.dart';
+import 'package:astara/data/astrology/datasources/life_map_chart_isar_data_source.dart';
+import 'package:astara/data/astrology/models/local/life_map_chart_cache_record.dart';
+import 'package:astara/data/astrology/models/requests/pratyantardasha_request.dart';
+import 'package:astara/data/astrology/models/responses/life_map_chart_response.dart';
+import 'package:astara/data/astrology/models/responses/pratyantardasha_response.dart';
+import 'package:astara/data/astrology/repositories/life_map_chart_repository_impl.dart';
+import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
+import 'package:astara/data/core/api_response.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/chart_life_period.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
 import '../test/data/astrology/life_map_chart_cache_fixtures.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:lifelight/common/widgets/keys/app_bar_wrapper_key.dart';
-import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
+import 'package:astara/common/widgets/keys/app_bar_wrapper_key.dart';
+import 'package:astara/domain/astrology/entities/partner_chart_result.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
-import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight_markdown/lifelight_markdown.dart';
-import 'package:lifelight/common/widgets/app_segmented_tabs.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/presentation/nav_chart/keys/chart_key.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara_markdown/astara_markdown.dart';
+import 'package:astara/common/widgets/app_segmented_tabs.dart';
 
 import '../test/visual/life_cycles_capture_app.dart';
 import '../test/support/chart_life_period_fixtures.dart';
@@ -215,7 +215,7 @@ void main() {
     expect(find.byKey(ChartKey.cycleMeaningMarkdown), findsOneWidget);
     expect(
       tester
-          .widget<LifelightMarkdown>(find.byKey(ChartKey.cycleMeaningMarkdown))
+          .widget<AstaraMarkdown>(find.byKey(ChartKey.cycleMeaningMarkdown))
           .data,
       contains('**Định hướng của chu kỳ**'),
     );
@@ -228,7 +228,7 @@ void main() {
     );
     expect(
       tester
-          .widget<LifelightMarkdown>(find.byKey(ChartKey.cycleMeaningMarkdown))
+          .widget<AstaraMarkdown>(find.byKey(ChartKey.cycleMeaningMarkdown))
           .textAlign,
       TextAlign.center,
     );
@@ -320,7 +320,7 @@ void main() {
     expect(find.byKey(ChartKey.cycleSummaryDates), findsOneWidget);
     expect(
       tester
-          .widget<LifelightMarkdown>(find.byKey(ChartKey.cycleMeaningMarkdown))
+          .widget<AstaraMarkdown>(find.byKey(ChartKey.cycleMeaningMarkdown))
           .data,
       contains('**chú tâm**'),
     );

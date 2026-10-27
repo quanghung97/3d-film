@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/calendar/entities/calendar_day_summary.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_calendar/cubit/calendar_month_cubit.dart';
-import 'package:lifelight/presentation/nav_calendar/extensions/calendar_status_display.dart';
-import 'package:lifelight/presentation/nav_calendar/keys/calendar_key.dart';
-import 'package:lifelight/shared/enums/astrology_tag.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/common/widgets/shimmer/app_shimmer.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/calendar/entities/calendar_day_summary.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_calendar/cubit/calendar_month_cubit.dart';
+import 'package:astara/presentation/nav_calendar/extensions/calendar_status_display.dart';
+import 'package:astara/presentation/nav_calendar/keys/calendar_key.dart';
+import 'package:astara/shared/enums/astrology_tag.dart';
 
 /// The fixed status legend and selected day's canonical phase times.
 class CalendarMonthGuidance extends StatelessWidget {

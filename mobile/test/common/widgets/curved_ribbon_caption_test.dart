@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/curved_ribbon_caption.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/common/widgets/curved_ribbon_caption.dart';
+import 'package:astara/gen/assets.gen.dart';
 
 /// One measured column of the ribbon's cream writing panel: `x` is the
 /// fraction of the ribbon's width, `top`/`bottom` are the panel's opaque

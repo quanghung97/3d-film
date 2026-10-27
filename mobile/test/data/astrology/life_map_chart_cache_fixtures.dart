@@ -3,7 +3,7 @@ import 'dart:ffi';
 import 'dart:io';
 
 import 'package:isar_community/isar.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
+import 'package:astara/core/storage/secure_store.dart';
 
 Future<void> initializeChartCacheIsar() async {
   final config =

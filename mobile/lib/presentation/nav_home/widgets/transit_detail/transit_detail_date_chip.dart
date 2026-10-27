@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
-import 'package:lifelight/domain/transit/entities/transit_event.dart';
-import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_hero.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_date_label.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_radius.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/presentation/nav_home/keys/home_key.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_orbit/transit_orbit_hero.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_orbit/transit_orbit_date_label.dart';
 
 /// The date chip (`Frame 1000004545`): its label and `bg-unactive` frame with
 /// `stroke-color-4` border fly together from the orbit.

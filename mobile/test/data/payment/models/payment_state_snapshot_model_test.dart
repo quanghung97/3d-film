@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/payment/models/responses/payment_state_snapshot_model.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/data/payment/models/responses/payment_state_snapshot_model.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 
 void main() {
   test(
@@ -10,13 +10,13 @@ void main() {
         'entitlement': {'plan': 'pro'},
         'subscription': {
           'provider': 'google',
-          'currentProductId': 'com.geniport.lifelight.annual',
+          'currentProductId': 'com.geniport.astara.annual',
           'billingPeriod': 'yearly',
           'status': 'active',
           'currentPeriodStart': '2026-09-12T00:00:00.000Z',
           'currentPeriodEnd': '2027-09-12T00:00:00.000Z',
           'autoRenewing': false,
-          'pendingProductId': 'com.geniport.lifelight.monthly',
+          'pendingProductId': 'com.geniport.astara.monthly',
           'pendingEffectiveAt': '2027-09-12T00:00:00.000Z',
         },
       });
@@ -48,7 +48,7 @@ void main() {
       'entitlement': {'plan': 'free'},
       'subscription': {
         'provider': 'google',
-        'currentProductId': 'com.geniport.lifelight.annual',
+        'currentProductId': 'com.geniport.astara.annual',
         'billingPeriod': 'yearly',
         'status': 'active',
         'currentPeriodStart': '2026-09-12T00:00:00.000Z',

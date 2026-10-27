@@ -1,5 +1,5 @@
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
+import 'package:astara/core/i18n/l10n.dart';
 
 /// Holds the active application language for runtime-only consumers.
 @lazySingleton

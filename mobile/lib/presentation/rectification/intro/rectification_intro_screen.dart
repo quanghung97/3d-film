@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/scaffold/app_scaffold.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/rectification/intro/widgets/rectification_intro_content.dart';
-import 'package:lifelight/presentation/rectification/intro/widgets/rectification_intro_promo_box.dart';
-import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/common/scaffold/app_scaffold.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/rectification/intro/widgets/rectification_intro_content.dart';
+import 'package:astara/presentation/rectification/intro/widgets/rectification_intro_promo_box.dart';
+import 'package:astara/presentation/rectification/keys/rectification_key.dart';
 
 /// Screen E1 of the rectification flow: explains what birth-time
 /// rectification is and lets the user start the screening step (Figma

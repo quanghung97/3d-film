@@ -1,4 +1,4 @@
-import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:astara/l10n/app_localizations.dart';
 
 enum ConversationWaitingPhase {
   general(6),

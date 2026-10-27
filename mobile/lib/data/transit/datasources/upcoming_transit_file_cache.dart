@@ -1,14 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:lifelight/core/logging/app_talker.dart';
-import 'package:lifelight/core/storage/conversation_cache_cipher.dart';
-import 'package:lifelight/core/storage/owner_write_fence.dart';
-import 'package:lifelight/data/transit/models/local/upcoming_transit_cache_record.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/transit/entities/transit_event.dart';
-import 'package:lifelight/domain/transit/entities/upcoming_transit_snapshot.dart';
-import 'package:lifelight/domain/transit/i_upcoming_transit_cache.dart';
+import 'package:astara/core/logging/app_talker.dart';
+import 'package:astara/core/storage/conversation_cache_cipher.dart';
+import 'package:astara/core/storage/owner_write_fence.dart';
+import 'package:astara/data/transit/models/local/upcoming_transit_cache_record.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/domain/transit/entities/upcoming_transit_snapshot.dart';
+import 'package:astara/domain/transit/i_upcoming_transit_cache.dart';
 
 /// Keeps the last upcoming transits as one small file per user, mode and language
 /// under [_directory], each holding a JSON record sealed in the owner-scoped

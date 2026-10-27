@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_planet_art.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_orbit/transit_orbit_planet_art.dart';
 
 /// Dynamic ruler art with the exported halos from Figma 2448:18125.
 class ChartLifeCyclePlanetArt extends StatelessWidget {

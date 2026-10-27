@@ -1,18 +1,18 @@
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/data/synastry/models/requests/create_synastry_turn_request.dart';
-import 'package:lifelight/data/synastry/models/requests/create_synastry_profile_request.dart';
-import 'package:lifelight/data/synastry/models/responses/synastry_profile_response.dart';
-import 'package:lifelight/data/synastry/models/responses/synastry_dasha_timeline_response.dart';
-import 'package:lifelight/data/synastry/models/responses/synastry_result_response.dart';
-import 'package:lifelight/data/synastry/models/responses/synastry_turn_response.dart';
-import 'package:lifelight/data/synastry/models/responses/synastry_wallet_response.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/data/synastry/models/requests/create_synastry_turn_request.dart';
+import 'package:astara/data/synastry/models/requests/create_synastry_profile_request.dart';
+import 'package:astara/data/synastry/models/responses/synastry_profile_response.dart';
+import 'package:astara/data/synastry/models/responses/synastry_dasha_timeline_response.dart';
+import 'package:astara/data/synastry/models/responses/synastry_result_response.dart';
+import 'package:astara/data/synastry/models/responses/synastry_turn_response.dart';
+import 'package:astara/data/synastry/models/responses/synastry_wallet_response.dart';
+import 'package:astara/domain/synastry/entities/synastry_profile.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/domain/synastry/entities/synastry_wallet.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
 
 void main() {
   test(

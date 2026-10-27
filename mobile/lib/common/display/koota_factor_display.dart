@@ -1,6 +1,6 @@
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/synastry/entities/enums/koota_factor_enum.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/synastry/entities/enums/koota_factor_enum.dart';
+import 'package:astara/l10n/app_localizations.dart';
 
 /// Labels for the Vedic compatibility factors.
 ///

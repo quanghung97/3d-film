@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_colors.dart';
 
 /// Which surface an [AppInput] is drawn for.
 ///

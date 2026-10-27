@@ -1,4 +1,4 @@
-import 'package:lifelight/domain/transit/entities/transit_event.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
 
 /// One upcoming-transit response together with the context that produced it.
 final class UpcomingTransitSnapshot {

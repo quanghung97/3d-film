@@ -1,8 +1,8 @@
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/gen/assets.gen.dart';
 
 /// Localized names for the astrology value sets.
 ///

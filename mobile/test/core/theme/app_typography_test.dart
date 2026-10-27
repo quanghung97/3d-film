@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/design_system/tokens/generated/app_token_font_families.g.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:astara/core/design_system/tokens/generated/app_token_font_families.g.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/core/theme/app_typography.dart';
 
 void main() {
   testWidgets('every semantic text style resolves to the serif family', (

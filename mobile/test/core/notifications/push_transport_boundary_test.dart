@@ -20,9 +20,9 @@ void main() {
           .where(_isImport)
           .where(
             (line) =>
-                line.contains('package:lifelight/presentation/') ||
-                line.contains('package:lifelight/app/router/') ||
-                line.contains('package:lifelight/common/widgets/toast/') ||
+                line.contains('package:astara/presentation/') ||
+                line.contains('package:astara/app/router/') ||
+                line.contains('package:astara/common/widgets/toast/') ||
                 line.contains('package:go_router/'),
           )
           .toList();

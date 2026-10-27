@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/button/switch/app_switch.dart';
-import 'package:lifelight/common/widgets/card_select/widgets/app_card_select_pro_badge.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/common/widgets/button/switch/app_switch.dart';
+import 'package:astara/common/widgets/card_select/widgets/app_card_select_pro_badge.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/gen/assets.gen.dart';
 
 class SettingsTile extends StatelessWidget {
   const SettingsTile({

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
 
 /// Optionally refreshes the payment entitlement and reports when it is ready.
 ///

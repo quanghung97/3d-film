@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/onboarding/consent/widgets/onboarding_consent_card.dart';
-import 'package:lifelight/presentation/onboarding/profile/widgets/onboarding_profile_header.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/onboarding/consent/widgets/onboarding_consent_card.dart';
+import 'package:astara/presentation/onboarding/profile/widgets/onboarding_profile_header.dart';
 
 /// Final onboarding page where the user accepts the calculation disclaimer.
 class OnboardingConsent extends StatelessWidget {

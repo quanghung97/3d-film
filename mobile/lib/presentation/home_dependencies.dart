@@ -1,18 +1,18 @@
-import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_ask/cubit/conversation_ask_cubit.dart';
-import 'package:lifelight/domain/journal/i_journal_repository.dart';
-import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
-import 'package:lifelight/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
-import 'package:lifelight/presentation/nav_calendar/cubit/calendar_month_cubit.dart';
-import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
-import 'package:lifelight/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
-import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
-import 'package:lifelight/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
-import 'package:lifelight/presentation/notification/cubit/notification_status_cubit.dart';
-import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
-import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
-import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
+import 'package:astara/core/bloc/user_profile/user_profile_bloc.dart';
+import 'package:astara/presentation/nav_conversation/conversation_ask/cubit/conversation_ask_cubit.dart';
+import 'package:astara/domain/journal/i_journal_repository.dart';
+import 'package:astara/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
+import 'package:astara/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
+import 'package:astara/presentation/nav_calendar/cubit/calendar_month_cubit.dart';
+import 'package:astara/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
+import 'package:astara/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
+import 'package:astara/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
+import 'package:astara/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
+import 'package:astara/presentation/notification/cubit/notification_status_cubit.dart';
+import 'package:astara/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
+import 'package:astara/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
+import 'package:astara/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 
 /// Everything the Home shell and its five tabs need from the container,
 /// resolved once at the route composition boundary in `app_router.dart`.

@@ -1,5 +1,5 @@
-import 'package:lifelight/domain/astrology/entities/astrology_house.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:astara/domain/astrology/entities/astrology_house.dart';
+import 'package:astara/l10n/app_localizations.dart';
 
 extension AstrologyHouseDisplayX on AstrologyHouse {
   String displayName(AppLocalizations l10n) => this == AstrologyHouse.unknown

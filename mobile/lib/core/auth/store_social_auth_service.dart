@@ -6,9 +6,9 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:lifelight/core/auth/i_social_auth_service.dart';
-import 'package:lifelight/core/config/app_config.dart';
-import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/core/auth/i_social_auth_service.dart';
+import 'package:astara/core/config/app_config.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 /// Real [ISocialAuthService] backed by the native social sign-in SDKs.

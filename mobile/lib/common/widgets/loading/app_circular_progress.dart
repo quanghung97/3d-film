@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/widgets/loading/widgets/app_circular_progress_painter.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:astara/common/widgets/loading/widgets/app_circular_progress_painter.dart';
+import 'package:astara/core/theme/app_colors.dart';
 
 /// An animated circular progress indicator with an optional determinate value.
 ///

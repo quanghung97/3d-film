@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/date_picker/cubit/app_date_picker_cubit.dart';
+import 'package:astara/common/widgets/date_picker/cubit/app_date_picker_cubit.dart';
 
 void main() {
   test('clamps the initial date to the selectable range', () {

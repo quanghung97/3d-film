@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/keys/app_streaming_markdown_v2_key.dart';
-import 'package:lifelight/common/widgets/markdown/app_streaming_markdown_v2.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight_markdown/lifelight_markdown.dart';
+import 'package:astara/common/widgets/keys/app_streaming_markdown_v2_key.dart';
+import 'package:astara/common/widgets/markdown/app_streaming_markdown_v2.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara_markdown/astara_markdown.dart';
 
 import '../../support/markdown_contrast.dart';
 
@@ -70,7 +70,7 @@ void main() {
   });
 
   testWidgets(
-    'renders streamed Markdown with the Lifelight renderer and dots',
+    'renders streamed Markdown with the Astara renderer and dots',
     (tester) async {
       const text = 'Your **Life Map** reveals a grounded direction.';
       await tester.pumpWidget(
@@ -80,7 +80,7 @@ void main() {
 
       final body = find.byKey(AppStreamingMarkdownV2Key.body);
       expect(body, findsOneWidget);
-      expect(tester.widget<LifelightMarkdown>(body).data, text);
+      expect(tester.widget<AstaraMarkdown>(body).data, text);
       expect(find.byKey(AppStreamingMarkdownV2Key.caret), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
@@ -99,7 +99,7 @@ void main() {
       ),
     );
 
-    final markdown = tester.widget<LifelightMarkdown>(
+    final markdown = tester.widget<AstaraMarkdown>(
       find.byKey(AppStreamingMarkdownV2Key.body),
     );
     expect(markdown.data, 'Lời khuyên quan tr');
@@ -198,12 +198,12 @@ void main() {
           text: 'A custom styled answer.',
           revealText: false,
           bodyStyle: bodyStyle,
-          styleSheet: LifelightMarkdownStyleSheet(blockSpacing: 0),
+          styleSheet: AstaraMarkdownStyleSheet(blockSpacing: 0),
         ),
       ),
     );
 
-    final markdown = tester.widget<LifelightMarkdown>(
+    final markdown = tester.widget<AstaraMarkdown>(
       find.byKey(AppStreamingMarkdownV2Key.body),
     );
     expect(markdown.style?.fontSize, bodyStyle.fontSize);
@@ -255,13 +255,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     final body = find.byKey(AppStreamingMarkdownV2Key.body);
-    expect(tester.widget<LifelightMarkdown>(body).data, 'A streamed answer');
+    expect(tester.widget<AstaraMarkdown>(body).data, 'A streamed answer');
     expect(find.byKey(AppStreamingMarkdownV2Key.caret), findsOneWidget);
     await chunks.close();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(tester.widget<LifelightMarkdown>(body).isStreaming, isFalse);
+    expect(tester.widget<AstaraMarkdown>(body).isStreaming, isFalse);
     expect(find.byKey(AppStreamingMarkdownV2Key.caret), findsNothing);
     expect(tester.takeException(), isNull);
   });

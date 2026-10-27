@@ -2,18 +2,18 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/display/transit_event_display.dart';
-import 'package:lifelight/core/theme/app_theme_assets.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/transit/entities/transit_event.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_scope.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_drag_recognizer.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_hero.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_layout.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_planet_art.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_section_view.dart';
+import 'package:astara/common/display/transit_event_display.dart';
+import 'package:astara/core/theme/app_theme_assets.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_home/keys/home_key.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_scope.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_orbit/transit_orbit_drag_recognizer.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_orbit/transit_orbit_hero.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_orbit/transit_orbit_layout.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_orbit/transit_orbit_planet_art.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_orbit/transit_orbit_section_view.dart';
 
 /// Home's transits as an orbital timeline (Figma `2174:27972`): the focused
 /// transit's planet sits inside a ring, with the previous transit above it

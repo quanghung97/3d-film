@@ -185,8 +185,8 @@ describe('GoogleAdapter', () => {
           latestOrderId: 'GPA.1234-5678',
           lineItems: [
             {
-              productId: 'com.geniport.lifelight.pro.subscription',
-              offerDetails: { basePlanId: 'lifelight-pro-annual' },
+              productId: 'com.geniport.astara.pro.subscription',
+              offerDetails: { basePlanId: 'astara-pro-annual' },
               expiryTime: '2027-09-01T00:00:00.000Z',
               latestSuccessfulOrderId: 'GPA.1234-5678',
             },
@@ -198,7 +198,7 @@ describe('GoogleAdapter', () => {
         receiptData: 'current-verified-token',
       });
       expect(result).toMatchObject({
-        currentProductId: 'com.geniport.lifelight.annual',
+        currentProductId: 'com.geniport.astara.annual',
         billingPeriod: 'yearly',
       });
     });
@@ -211,7 +211,7 @@ describe('GoogleAdapter', () => {
           latestOrderId: 'GPA.1234-5678',
           lineItems: [
             {
-              productId: 'com.geniport.lifelight.pro.subscription',
+              productId: 'com.geniport.astara.pro.subscription',
               offerDetails: { basePlanId: 'unknown-plan' },
               expiryTime: '2027-09-01T00:00:00.000Z',
             },
@@ -221,7 +221,7 @@ describe('GoogleAdapter', () => {
       await expect(
         adapter.verifyStorePurchase({
           receiptData: 'current-verified-token',
-          productRef: 'com.geniport.lifelight.annual',
+          productRef: 'com.geniport.astara.annual',
         }),
       ).rejects.toMatchObject({ code: 'PAY-001', status: 400 });
     });
@@ -234,8 +234,8 @@ describe('GoogleAdapter', () => {
           latestOrderId: 'GPA.1234-5678',
           lineItems: [
             {
-              productId: 'com.geniport.lifelight.pro.subscription',
-              offerDetails: { basePlanId: 'lifelight-pro-annual' },
+              productId: 'com.geniport.astara.pro.subscription',
+              offerDetails: { basePlanId: 'astara-pro-annual' },
               expiryTime: '2027-09-01T00:00:00.000Z',
             },
           ],
@@ -243,10 +243,10 @@ describe('GoogleAdapter', () => {
       });
       const result = await adapter.verifyStorePurchase({
         receiptData: 'current-verified-token',
-        productRef: 'com.geniport.lifelight.monthly',
+        productRef: 'com.geniport.astara.monthly',
       });
       expect(result).toMatchObject({
-        currentProductId: 'com.geniport.lifelight.annual',
+        currentProductId: 'com.geniport.astara.annual',
         billingPeriod: 'yearly',
       });
     });
@@ -259,10 +259,10 @@ describe('GoogleAdapter', () => {
           latestOrderId: 'GPA.1234-5678',
           lineItems: [
             {
-              productId: 'com.geniport.lifelight.pro.subscription',
-              offerDetails: { basePlanId: 'lifelight-pro-monthly' },
+              productId: 'com.geniport.astara.pro.subscription',
+              offerDetails: { basePlanId: 'astara-pro-monthly' },
               deferredItemReplacement: {
-                productId: 'com.geniport.lifelight.pro.subscription',
+                productId: 'com.geniport.astara.pro.subscription',
               },
               expiryTime: '2026-10-01T00:00:00.000Z',
             },
@@ -271,7 +271,7 @@ describe('GoogleAdapter', () => {
       });
       const result = await adapter.refetchStoreSubscription('rtdn-token');
       expect(result).toMatchObject({
-        currentProductId: 'com.geniport.lifelight.monthly',
+        currentProductId: 'com.geniport.astara.monthly',
         billingPeriod: 'monthly',
         pendingProductId: null,
         pendingEffectiveAt: null,
@@ -286,7 +286,7 @@ describe('GoogleAdapter', () => {
           latestOrderId: 'GPA.1234-5678',
           lineItems: [
             {
-              productId: 'com.geniport.lifelight.pro.subscription',
+              productId: 'com.geniport.astara.pro.subscription',
               expiryTime: '2026-10-01T00:00:00.000Z',
             },
           ],
@@ -309,7 +309,7 @@ describe('GoogleAdapter', () => {
       await expect(
         a.verifyStorePurchase({
           receiptData: 'current-verified-token',
-          productRef: 'com.geniport.lifelight.monthly',
+          productRef: 'com.geniport.astara.monthly',
         }),
       ).rejects.toMatchObject({ code: 'PAY-001', status: 503 });
     });
@@ -322,7 +322,7 @@ describe('GoogleAdapter', () => {
       await expect(
         adapter.verifyStorePurchase({
           receiptData: 'current-verified-token',
-          productRef: 'com.geniport.lifelight.monthly',
+          productRef: 'com.geniport.astara.monthly',
         }),
       ).rejects.toMatchObject({ code: 'PAY-003', status: 409 });
     });
@@ -336,7 +336,7 @@ describe('GoogleAdapter', () => {
           linkedPurchaseToken: 'older-verified-token',
           lineItems: [
             {
-              productId: 'com.geniport.lifelight.annual',
+              productId: 'com.geniport.astara.annual',
               expiryTime: '2027-09-01T00:00:00.000Z',
               latestSuccessfulOrderId: 'GPA.1234-5678',
               autoRenewingPlan: { autoRenewEnabled: true },
@@ -347,7 +347,7 @@ describe('GoogleAdapter', () => {
 
       const result = await adapter.verifyStorePurchase({
         receiptData: 'current-verified-token',
-        productRef: 'com.geniport.lifelight.annual',
+        productRef: 'com.geniport.astara.annual',
       });
 
       expect(subscriptionsV2Get).toHaveBeenCalledWith({
@@ -364,7 +364,7 @@ describe('GoogleAdapter', () => {
         provider: 'google',
         providerSubscriptionId: 'GPA.1234-5678',
         providerLineageKey: expectedProviderLineageKey,
-        currentProductId: 'com.geniport.lifelight.annual',
+        currentProductId: 'com.geniport.astara.annual',
         billingPeriod: 'yearly',
         status: 'active',
         isEntitling: true,
@@ -392,7 +392,7 @@ describe('GoogleAdapter', () => {
           latestOrderId: 'GPA.1234-5678',
           lineItems: [
             {
-              productId: 'com.geniport.lifelight.monthly',
+              productId: 'com.geniport.astara.monthly',
               expiryTime: '2026-10-01T00:00:00.000Z',
               latestSuccessfulOrderId: 'GPA.1234-5678',
               autoRenewingPlan: { autoRenewEnabled: true },
@@ -403,7 +403,7 @@ describe('GoogleAdapter', () => {
 
       const result = await adapter.verifyStorePurchase({
         receiptData: 'current-verified-token',
-        productRef: 'com.geniport.lifelight.monthly',
+        productRef: 'com.geniport.astara.monthly',
       });
 
       expect(result.inAppOwnershipType).toBeNull();
@@ -417,7 +417,7 @@ describe('GoogleAdapter', () => {
           latestOrderId: 'GPA.1234-5678',
           lineItems: [
             {
-              productId: 'com.geniport.lifelight.monthly',
+              productId: 'com.geniport.astara.monthly',
               expiryTime: '2026-10-01T00:00:00.000Z',
             },
           ],
@@ -427,7 +427,7 @@ describe('GoogleAdapter', () => {
       await expect(
         adapter.verifyStorePurchase({
           receiptData: 'current-verified-token',
-          productRef: 'com.geniport.lifelight.annual',
+          productRef: 'com.geniport.astara.annual',
         }),
       ).rejects.toMatchObject({ code: 'PAY-001', status: 400 });
     });
@@ -441,7 +441,7 @@ describe('GoogleAdapter', () => {
           linkedPurchaseToken: 'older-verified-token',
           lineItems: [
             {
-              productId: 'com.geniport.lifelight.monthly',
+              productId: 'com.geniport.astara.monthly',
               expiryTime: '2026-10-01T00:00:00.000Z',
               latestSuccessfulOrderId: 'GPA.1234-5678',
               autoRenewingPlan: { autoRenewEnabled: true },
@@ -458,7 +458,7 @@ describe('GoogleAdapter', () => {
       });
       expect(result).toMatchObject({
         provider: 'google',
-        currentProductId: 'com.geniport.lifelight.monthly',
+        currentProductId: 'com.geniport.astara.monthly',
         googleTokenAliases: expect.arrayContaining([
           { purchaseToken: 'rtdn-token', isCurrent: true },
           { purchaseToken: 'older-verified-token', isCurrent: false },
@@ -512,7 +512,7 @@ describe('GoogleAdapter', () => {
             subscriptionNotification: {
               notificationType: 2,
               purchaseToken: 'tok-1',
-              subscriptionId: 'com.geniport.lifelight.monthly',
+              subscriptionId: 'com.geniport.astara.monthly',
             },
           }),
           headers: { authorization: 'Bearer signed.oidc.jwt' },
@@ -604,7 +604,7 @@ describe('GoogleAdapter', () => {
           body: rtdnBody({
             subscriptionNotification: {
               notificationType: 2,
-              subscriptionId: 'com.geniport.lifelight.monthly',
+              subscriptionId: 'com.geniport.astara.monthly',
             },
           }),
           headers: { authorization: 'Bearer signed.oidc.jwt' },

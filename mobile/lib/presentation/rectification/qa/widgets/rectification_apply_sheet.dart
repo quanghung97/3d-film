@@ -1,24 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/app/app.dart';
-import 'package:lifelight/common/failures/app_failure_display.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/common/widgets/text_gradient.dart';
-import 'package:lifelight/common/widgets/toast/app_toast.dart';
-import 'package:lifelight/common/wrapper/common_bloc_listener.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/rectification/bloc/rectification_qa_bloc/rectification_qa_bloc.dart';
-import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
+import 'package:astara/app/app.dart';
+import 'package:astara/common/failures/app_failure_display.dart';
+import 'package:astara/common/widgets/app_dialog_bg.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/common/widgets/text_gradient.dart';
+import 'package:astara/common/widgets/toast/app_toast.dart';
+import 'package:astara/common/wrapper/common_bloc_listener.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_gradients.dart';
+import 'package:astara/core/theme/app_radius.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/rectification/entities/proposed_time.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/rectification/bloc/rectification_qa_bloc/rectification_qa_bloc.dart';
+import 'package:astara/presentation/rectification/keys/rectification_key.dart';
 
 /// Screen E7's apply confirm sheet (Figma `2174:25159`): confirms
 /// [proposedTime] as the session's selected
@@ -152,7 +152,7 @@ class RectificationApplySheet extends StatelessWidget {
       status: state.applyStatus,
       onSuccess: () {
         context.read<AuthBloc>().add(const AuthEvent.userUpdated());
-        LifelightApp.restartUi(
+        AstaraApp.restartUi(
           context,
           onRestarted: () => AppToast.show(message: l10n.updateSuccess),
         );

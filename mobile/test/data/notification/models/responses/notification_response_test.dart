@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/notification/models/responses/notification_response.dart';
-import 'package:lifelight/domain/notification/entities/notification_entity.dart';
+import 'package:astara/data/notification/models/responses/notification_response.dart';
+import 'package:astara/domain/notification/entities/notification_entity.dart';
 
 void main() {
   test('maps the notification wire contract to its domain entity', () {

@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/journal/models/responses/journal_ai_optin_response.dart';
-import 'package:lifelight/data/journal/models/responses/journal_delete_entry_response.dart';
-import 'package:lifelight/data/journal/models/responses/journal_pin_reset_response.dart';
-import 'package:lifelight/data/journal/models/responses/journal_pin_set_response.dart';
-import 'package:lifelight/data/journal/models/responses/journal_unlock_response.dart';
+import 'package:astara/data/journal/models/responses/journal_ai_optin_response.dart';
+import 'package:astara/data/journal/models/responses/journal_delete_entry_response.dart';
+import 'package:astara/data/journal/models/responses/journal_pin_reset_response.dart';
+import 'package:astara/data/journal/models/responses/journal_pin_set_response.dart';
+import 'package:astara/data/journal/models/responses/journal_unlock_response.dart';
 
 /// These trivial single-boolean-flag response shapes are not captured in
 /// `contracts/journal/wire-golden.json` (the e2e capture only asserted the

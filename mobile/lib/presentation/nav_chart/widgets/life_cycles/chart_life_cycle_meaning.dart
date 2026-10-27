@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/markdown/app_markdown.dart';
-import 'package:lifelight/common/widgets/markdown/markdown_text.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
+import 'package:astara/common/widgets/markdown/app_markdown.dart';
+import 'package:astara/common/widgets/markdown/markdown_text.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/presentation/nav_chart/keys/chart_key.dart';
 
 /// The server-authored explanation for the previewed cycle, above its action.
 class ChartLifeCycleMeaning extends StatefulWidget {

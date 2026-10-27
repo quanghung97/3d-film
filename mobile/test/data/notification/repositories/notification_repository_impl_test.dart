@@ -1,18 +1,18 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/data/notification/apis/notification_api.dart';
-import 'package:lifelight/data/notification/models/requests/register_device_token_request.dart';
-import 'package:lifelight/data/notification/models/requests/unregister_device_token_request.dart';
-import 'package:lifelight/data/notification/models/requests/update_notification_preferences_request.dart';
-import 'package:lifelight/data/notification/models/responses/notification_badge_response.dart';
-import 'package:lifelight/data/notification/models/responses/notification_preferences_response.dart';
-import 'package:lifelight/data/notification/models/responses/notification_response.dart';
-import 'package:lifelight/data/notification/repositories/notification_repository_impl.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/notification/entities/device_platform.dart';
-import 'package:lifelight/domain/notification/entities/notification_entity.dart';
+import 'package:astara/data/core/api_response.dart';
+import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/data/notification/apis/notification_api.dart';
+import 'package:astara/data/notification/models/requests/register_device_token_request.dart';
+import 'package:astara/data/notification/models/requests/unregister_device_token_request.dart';
+import 'package:astara/data/notification/models/requests/update_notification_preferences_request.dart';
+import 'package:astara/data/notification/models/responses/notification_badge_response.dart';
+import 'package:astara/data/notification/models/responses/notification_preferences_response.dart';
+import 'package:astara/data/notification/models/responses/notification_response.dart';
+import 'package:astara/data/notification/repositories/notification_repository_impl.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/notification/entities/device_platform.dart';
+import 'package:astara/domain/notification/entities/notification_entity.dart';
 
 void main() {
   test(

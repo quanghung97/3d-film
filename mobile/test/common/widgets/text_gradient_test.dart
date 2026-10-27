@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/text_gradient.dart';
+import 'package:astara/common/widgets/text_gradient.dart';
 
 void main() {
   testWidgets('keeps the text child and configurable shader settings', (

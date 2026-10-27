@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/progress/app_segmented_progress.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
+import 'package:astara/common/widgets/progress/app_segmented_progress.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/presentation/rectification/keys/rectification_key.dart';
 
 /// Progress indicator for the rectification Q&A step.
 class RectificationQaStepIndicator extends StatelessWidget {

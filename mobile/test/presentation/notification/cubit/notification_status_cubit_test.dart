@@ -1,11 +1,11 @@
-import 'package:lifelight/domain/notification/entities/notification_entity.dart';
+import 'package:astara/domain/notification/entities/notification_entity.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/domain/notification/entities/notification_permission_state.dart';
-import 'package:lifelight/domain/notification/entities/device_platform.dart';
-import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
-import 'package:lifelight/domain/notification/i_notification_permission_manager.dart';
-import 'package:lifelight/domain/notification/i_notification_repository.dart';
-import 'package:lifelight/presentation/notification/cubit/notification_status_cubit.dart';
+import 'package:astara/domain/notification/entities/notification_permission_state.dart';
+import 'package:astara/domain/notification/entities/device_platform.dart';
+import 'package:astara/domain/notification/entities/notification_page_entity.dart';
+import 'package:astara/domain/notification/i_notification_permission_manager.dart';
+import 'package:astara/domain/notification/i_notification_repository.dart';
+import 'package:astara/presentation/notification/cubit/notification_status_cubit.dart';
 
 void main() {
   test('loads the current notification permission state', () async {

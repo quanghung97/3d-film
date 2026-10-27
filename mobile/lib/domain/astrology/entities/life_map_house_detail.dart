@@ -1,7 +1,7 @@
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_house.dart';
-import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_house.dart';
+import 'package:astara/domain/astrology/entities/partner_chart_result.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
 
 /// Facts captured from the selected house, independent of table order or locale.
 final class LifeMapHouseDetail {

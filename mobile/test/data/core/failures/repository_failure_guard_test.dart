@@ -2,10 +2,10 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/logging/app_talker.dart';
-import 'package:lifelight/data/core/failures/repository_failure_guard.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/core/logging/app_talker.dart';
+import 'package:astara/data/core/failures/repository_failure_guard.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
 
 void main() {
   setUp(appTalker.cleanHistory);

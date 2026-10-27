@@ -1,10 +1,10 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/data/transit/models/responses/upcoming_transit_why_response.dart';
-import 'package:lifelight/data/transit/models/responses/transit_narrative_window_response.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
-import 'package:lifelight/domain/transit/entities/transit_event.dart';
-import 'package:lifelight/domain/transit/entities/upcoming_transit_timing.dart';
+import 'package:astara/data/transit/models/responses/upcoming_transit_why_response.dart';
+import 'package:astara/data/transit/models/responses/transit_narrative_window_response.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/domain/transit/entities/upcoming_transit_timing.dart';
 
 part 'upcoming_transit_cache_record.freezed.dart';
 part 'upcoming_transit_cache_record.g.dart';

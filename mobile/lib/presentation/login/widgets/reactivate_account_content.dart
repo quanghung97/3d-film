@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/login/keys/login_keys.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/login/keys/login_keys.dart';
 
 class ReactivateAccountContent extends StatelessWidget {
   const ReactivateAccountContent({required this.onChoice, super.key});

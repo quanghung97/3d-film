@@ -297,7 +297,7 @@ describe('AppleAdapter', () => {
       verifyAndDecodeTransaction.mockResolvedValue({
         originalTransactionId: 'orig-tx-1',
         transactionId: 'direct-tx-1',
-        productId: 'com.geniport.lifelight.monthly',
+        productId: 'com.geniport.astara.monthly',
         purchaseDate: now - 1000,
         signedDate: now,
         expiresDate: now + 30 * 24 * 60 * 60 * 1000,
@@ -305,13 +305,13 @@ describe('AppleAdapter', () => {
 
       const result = await adapter.verifyStorePurchase({
         receiptData: 'direct-transaction-jws',
-        productRef: 'com.geniport.lifelight.monthly',
+        productRef: 'com.geniport.astara.monthly',
       });
 
       expect(result).toMatchObject({
         provider: 'apple',
         providerLineageKey: 'orig-tx-1',
-        currentProductId: 'com.geniport.lifelight.monthly',
+        currentProductId: 'com.geniport.astara.monthly',
         billingPeriod: 'monthly',
         status: 'active',
         isEntitling: true,
@@ -326,7 +326,7 @@ describe('AppleAdapter', () => {
       verifyAndDecodeTransaction.mockResolvedValue({
         originalTransactionId: 'orig-tx-1',
         transactionId: 'direct-tx-1',
-        productId: 'com.geniport.lifelight.monthly',
+        productId: 'com.geniport.astara.monthly',
         purchaseDate: Date.UTC(2026, 8, 12),
         signedDate: Date.UTC(2026, 8, 12),
         expiresDate: Date.UTC(2026, 9, 12),
@@ -335,7 +335,7 @@ describe('AppleAdapter', () => {
 
       const result = await adapter.verifyStorePurchase({
         receiptData: 'direct-transaction-jws',
-        productRef: 'com.geniport.lifelight.monthly',
+        productRef: 'com.geniport.astara.monthly',
       });
 
       expect(result.inAppOwnershipType).toBe('FAMILY_SHARED');
@@ -345,7 +345,7 @@ describe('AppleAdapter', () => {
       verifyAndDecodeTransaction.mockResolvedValue({
         originalTransactionId: 'orig-tx-1',
         transactionId: 'direct-tx-1',
-        productId: 'com.geniport.lifelight.monthly',
+        productId: 'com.geniport.astara.monthly',
         purchaseDate: Date.UTC(2026, 8, 12),
         signedDate: Date.UTC(2026, 8, 12),
         expiresDate: Date.UTC(2026, 9, 12),
@@ -354,7 +354,7 @@ describe('AppleAdapter', () => {
 
       const result = await adapter.verifyStorePurchase({
         receiptData: 'direct-transaction-jws',
-        productRef: 'com.geniport.lifelight.monthly',
+        productRef: 'com.geniport.astara.monthly',
       });
 
       expect(result.inAppOwnershipType).toBe('PURCHASED');
@@ -364,7 +364,7 @@ describe('AppleAdapter', () => {
       const baseTransaction = {
         originalTransactionId: 'orig-tx-1',
         transactionId: 'direct-tx-1',
-        productId: 'com.geniport.lifelight.monthly',
+        productId: 'com.geniport.astara.monthly',
         purchaseDate: Date.UTC(2026, 8, 12),
         signedDate: Date.UTC(2026, 8, 12),
         expiresDate: Date.UTC(2026, 9, 12),
@@ -376,7 +376,7 @@ describe('AppleAdapter', () => {
       });
       const purchased = await adapter.verifyStorePurchase({
         receiptData: 'direct-transaction-jws',
-        productRef: 'com.geniport.lifelight.monthly',
+        productRef: 'com.geniport.astara.monthly',
       });
 
       verifyAndDecodeTransaction.mockResolvedValue({
@@ -385,7 +385,7 @@ describe('AppleAdapter', () => {
       });
       const familyShared = await adapter.verifyStorePurchase({
         receiptData: 'direct-transaction-jws',
-        productRef: 'com.geniport.lifelight.monthly',
+        productRef: 'com.geniport.astara.monthly',
       });
 
       expect(familyShared.storeSnapshotHash).toBe(purchased.storeSnapshotHash);
@@ -395,7 +395,7 @@ describe('AppleAdapter', () => {
       verifyAndDecodeTransaction.mockResolvedValue({
         originalTransactionId: 'orig-tx-1',
         transactionId: 'direct-tx-1',
-        productId: 'com.geniport.lifelight.monthly',
+        productId: 'com.geniport.astara.monthly',
         purchaseDate: Date.UTC(2026, 7, 1),
         signedDate: Date.UTC(2026, 7, 1),
         expiresDate: Date.UTC(2026, 7, 2), // long past
@@ -403,7 +403,7 @@ describe('AppleAdapter', () => {
 
       const result = await adapter.verifyStorePurchase({
         receiptData: 'direct-transaction-jws',
-        productRef: 'com.geniport.lifelight.monthly',
+        productRef: 'com.geniport.astara.monthly',
       });
 
       expect(result.status).toBe('expired');
@@ -414,7 +414,7 @@ describe('AppleAdapter', () => {
       verifyAndDecodeTransaction.mockResolvedValue({
         originalTransactionId: 'orig-tx-1',
         transactionId: 'direct-tx-1',
-        productId: 'com.geniport.lifelight.monthly',
+        productId: 'com.geniport.astara.monthly',
         purchaseDate: Date.UTC(2026, 8, 1),
         signedDate: Date.UTC(2026, 8, 1),
         expiresDate: Date.UTC(2027, 8, 1),
@@ -424,7 +424,7 @@ describe('AppleAdapter', () => {
 
       const result = await adapter.verifyStorePurchase({
         receiptData: 'direct-transaction-jws',
-        productRef: 'com.geniport.lifelight.monthly',
+        productRef: 'com.geniport.astara.monthly',
       });
 
       expect(result.status).toBe('revoked');
@@ -436,7 +436,7 @@ describe('AppleAdapter', () => {
       verifyAndDecodeTransaction.mockResolvedValue({
         originalTransactionId: 'orig-tx-1',
         transactionId: 'direct-tx-1',
-        productId: 'com.geniport.lifelight.monthly',
+        productId: 'com.geniport.astara.monthly',
         purchaseDate: Date.UTC(2026, 8, 12),
         expiresDate: Date.UTC(2026, 9, 12),
       });
@@ -444,14 +444,14 @@ describe('AppleAdapter', () => {
       await expect(
         adapter.verifyStorePurchase({
           receiptData: 'direct-transaction-jws',
-          productRef: 'com.geniport.lifelight.annual',
+          productRef: 'com.geniport.astara.annual',
         }),
       ).rejects.toMatchObject({ code: 'PAY-001', status: 400 });
     });
 
     it('rejects a transaction missing its originalTransactionId', async () => {
       verifyAndDecodeTransaction.mockResolvedValue({
-        productId: 'com.geniport.lifelight.monthly',
+        productId: 'com.geniport.astara.monthly',
         purchaseDate: Date.UTC(2026, 8, 12),
         expiresDate: Date.UTC(2026, 9, 12),
       });
@@ -459,7 +459,7 @@ describe('AppleAdapter', () => {
       await expect(
         adapter.verifyStorePurchase({
           receiptData: 'direct-transaction-jws',
-          productRef: 'com.geniport.lifelight.monthly',
+          productRef: 'com.geniport.astara.monthly',
         }),
       ).rejects.toMatchObject({ code: 'PAY-001', status: 400 });
     });
@@ -472,7 +472,7 @@ describe('AppleAdapter', () => {
       await expect(
         adapter.verifyStorePurchase({
           receiptData: 'forged.jws.token',
-          productRef: 'com.geniport.lifelight.monthly',
+          productRef: 'com.geniport.astara.monthly',
         }),
       ).rejects.toMatchObject({ code: 'PAY-001', status: 400 });
     });
@@ -626,7 +626,7 @@ describe('AppleAdapter', () => {
       verifyAndDecodeTransaction.mockResolvedValue({
         originalTransactionId: 'orig-tx-1',
         transactionId: 'server-tx-1',
-        productId: 'com.geniport.lifelight.monthly',
+        productId: 'com.geniport.astara.monthly',
         purchaseDate: now - 1000,
         signedDate: now,
         expiresDate: now + 30 * 24 * 60 * 60 * 1000,
@@ -660,14 +660,14 @@ describe('AppleAdapter', () => {
       verifyAndDecodeTransaction.mockResolvedValue({
         originalTransactionId: 'orig-tx-1',
         transactionId: 'server-tx-1',
-        productId: 'com.geniport.lifelight.monthly',
+        productId: 'com.geniport.astara.monthly',
         purchaseDate: now - 1000,
         signedDate: now,
         expiresDate: now + 30 * 24 * 60 * 60 * 1000,
       });
       verifyAndDecodeRenewalInfo.mockResolvedValue({
         autoRenewStatus: 1,
-        autoRenewProductId: 'com.geniport.lifelight.annual',
+        autoRenewProductId: 'com.geniport.astara.annual',
         signedDate: now,
       });
 
@@ -680,11 +680,11 @@ describe('AppleAdapter', () => {
       expect(event.verifiedSnapshot).toMatchObject({
         provider: 'apple',
         providerLineageKey: 'orig-tx-1',
-        currentProductId: 'com.geniport.lifelight.monthly',
+        currentProductId: 'com.geniport.astara.monthly',
         status: 'active',
         isEntitling: true,
         autoRenewing: true,
-        pendingProductId: 'com.geniport.lifelight.annual',
+        pendingProductId: 'com.geniport.astara.annual',
       });
     });
 
@@ -696,7 +696,7 @@ describe('AppleAdapter', () => {
       });
       verifyAndDecodeTransaction.mockResolvedValue({
         originalTransactionId: 'orig-tx-1',
-        productId: 'com.geniport.lifelight.monthly',
+        productId: 'com.geniport.astara.monthly',
       });
 
       const event = await adapter.parseWebhook({
@@ -719,7 +719,7 @@ describe('AppleAdapter', () => {
       });
       verifyAndDecodeTransaction.mockResolvedValue({
         originalTransactionId: 'orig-tx-1',
-        productId: 'com.geniport.lifelight.monthly',
+        productId: 'com.geniport.astara.monthly',
       });
       verifyAndDecodeRenewalInfo.mockRejectedValue(new Error('bad signature'));
 

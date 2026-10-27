@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_reading_koota_row.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_reading_koota_row.dart';
 
 /// F-07b Ashta Koota panel (Figma `2174:29853`, 358x420): every factor as a
 /// [SynastryReadingKootaRow], straight off [SynastryAshtaKoota.scores].

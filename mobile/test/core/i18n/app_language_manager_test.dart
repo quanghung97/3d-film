@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/i18n/app_language_manager.dart';
+import 'package:astara/core/i18n/app_language_manager.dart';
 
 void main() {
   test(

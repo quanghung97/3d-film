@@ -65,6 +65,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.7.0"
+  astara_markdown:
+    dependency: "direct main"
+    description:
+      path: "packages/astara_markdown"
+      relative: true
+    source: path
+    version: "0.1.0"
   async:
     dependency: transitive
     description:
@@ -1100,13 +1107,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.2.2"
-  lifelight_markdown:
-    dependency: "direct main"
-    description:
-      path: "packages/lifelight_markdown"
-      relative: true
-    source: path
-    version: "0.1.0"
   lints:
     dependency: transitive
     description:

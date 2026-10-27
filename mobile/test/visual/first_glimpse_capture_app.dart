@@ -1,10 +1,10 @@
 // Controlled production-screen fixture for simulator inspection; no network.
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_signature.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_signature.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/aha_moment/aha_moment_screen.dart';
 
 void main() => runApp(const FirstGlimpseCaptureApp());
 

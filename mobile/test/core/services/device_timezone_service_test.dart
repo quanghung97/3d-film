@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/services/device_timezone_service.dart';
+import 'package:astara/core/services/device_timezone_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

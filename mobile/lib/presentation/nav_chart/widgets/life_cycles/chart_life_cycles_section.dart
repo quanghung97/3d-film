@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lifelight/presentation/nav_chart/widgets/life_cycles/chart_life_cycles_view.dart';
-import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
+import 'package:astara/presentation/nav_chart/widgets/life_cycles/chart_life_cycles_view.dart';
+import 'package:astara/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 
 /// The "Life cycles" section of the Chart tab: a tiered period timeline with
 /// a summary of the selected period.

@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/astrology/entities/chart_life_period.dart';
-import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
-import 'package:lifelight/domain/transit/entities/transit_why.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
-import 'package:lifelight/common/widgets/app_segmented_tabs.dart';
-import 'package:lifelight/presentation/nav_chart/widgets/life_cycles/chart_life_cycle_summary.dart';
-import 'package:lifelight/presentation/nav_chart/widgets/life_cycles/chart_life_cycle_display.dart';
-import 'package:lifelight/presentation/nav_chart/widgets/life_cycles/chart_life_cycle_meaning.dart';
-import 'package:lifelight/presentation/nav_chart/widgets/life_cycles/chart_life_cycle_priest_card.dart';
-import 'package:lifelight/presentation/nav_chart/widgets/life_cycles/chart_life_cycles_skeleton.dart';
-import 'package:lifelight/presentation/nav_chart/widgets/life_cycles/chart_life_cycle_timeline.dart';
-import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/astrology/entities/chart_life_period.dart';
+import 'package:astara/domain/astrology/entities/partner_chart_result.dart';
+import 'package:astara/domain/transit/entities/transit_why.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_chart/keys/chart_key.dart';
+import 'package:astara/common/widgets/app_segmented_tabs.dart';
+import 'package:astara/presentation/nav_chart/widgets/life_cycles/chart_life_cycle_summary.dart';
+import 'package:astara/presentation/nav_chart/widgets/life_cycles/chart_life_cycle_display.dart';
+import 'package:astara/presentation/nav_chart/widgets/life_cycles/chart_life_cycle_meaning.dart';
+import 'package:astara/presentation/nav_chart/widgets/life_cycles/chart_life_cycle_priest_card.dart';
+import 'package:astara/presentation/nav_chart/widgets/life_cycles/chart_life_cycles_skeleton.dart';
+import 'package:astara/presentation/nav_chart/widgets/life_cycles/chart_life_cycle_timeline.dart';
+import 'package:astara/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 
 /// Tabs run from the finest tier to the coarsest.
 const _tiers = [

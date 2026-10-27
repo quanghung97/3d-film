@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
-import 'package:lifelight/domain/notification/entities/notification_entity.dart';
-import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
-import 'package:lifelight/domain/notification/i_notification_repository.dart';
-import 'package:lifelight/presentation/notification/bloc/notification_list_bloc.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/notification/entities/notification_entity.dart';
+import 'package:astara/domain/notification/entities/notification_page_entity.dart';
+import 'package:astara/domain/notification/i_notification_repository.dart';
+import 'package:astara/presentation/notification/bloc/notification_list_bloc.dart';
 import '../../../support/notification_repository_test_stubs.dart';
 
 void main() {

@@ -1,4 +1,4 @@
-/// Backend business error codes returned by the LifeLight API.
+/// Backend business error codes returned by the Astara API.
 ///
 /// Runtime error envelope:
 ///

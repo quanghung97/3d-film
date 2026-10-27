@@ -1,5 +1,5 @@
-import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
 
 /// Social login + token lifecycle. Methods throw `AppFailure` on failure;
 /// they never return null to signal an error.

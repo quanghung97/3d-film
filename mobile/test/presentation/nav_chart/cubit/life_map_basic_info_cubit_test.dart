@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_house.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/astrology/entities/life_map_basic_info.dart';
-import 'package:lifelight/presentation/nav_chart/cubit/life_map_basic_info_cubit.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/domain/astrology/entities/astrology_house.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/life_map_basic_info.dart';
+import 'package:astara/presentation/nav_chart/cubit/life_map_basic_info_cubit.dart';
 
 import '../../../support/fake_life_map_basic_info_repository.dart';
 

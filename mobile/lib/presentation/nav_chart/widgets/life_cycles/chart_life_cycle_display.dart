@@ -1,10 +1,10 @@
 import 'package:flutter/widgets.dart';
-import 'package:lifelight/shared/extensions/datetime_extensions.dart';
-import 'package:lifelight/common/display/astrology_display.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/astrology/entities/chart_life_period.dart';
-import 'package:lifelight/domain/transit/entities/transit_why.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:astara/shared/extensions/datetime_extensions.dart';
+import 'package:astara/common/display/astrology_display.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/chart_life_period.dart';
+import 'package:astara/domain/transit/entities/transit_why.dart';
+import 'package:astara/l10n/app_localizations.dart';
 
 extension ChartLifeCycleDisplay on ChartLifePeriod {
   /// Show only meaning authored in the current UI language.

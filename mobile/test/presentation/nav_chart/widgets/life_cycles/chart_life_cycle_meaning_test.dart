@@ -3,17 +3,17 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/astrology/entities/chart_life_period.dart';
-import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
-import 'package:lifelight/presentation/nav_chart/widgets/life_cycles/chart_life_cycles_section.dart';
-import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
-import 'package:lifelight_markdown/lifelight_markdown.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/chart_life_period.dart';
+import 'package:astara/domain/astrology/entities/partner_chart_result.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/presentation/nav_chart/keys/chart_key.dart';
+import 'package:astara/presentation/nav_chart/widgets/life_cycles/chart_life_cycles_section.dart';
+import 'package:astara/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
+import 'package:astara_markdown/astara_markdown.dart';
 
 import '../../../../support/fake_lifemap_chart_repository.dart';
 import '../../../../support/markdown_contrast.dart';
@@ -93,7 +93,7 @@ void main() {
       expect(find.byKey(ChartKey.cycleMeaningMarkdown), findsOneWidget);
       expect(
         tester
-            .widget<LifelightMarkdown>(
+            .widget<AstaraMarkdown>(
               find.byKey(ChartKey.cycleMeaningMarkdown),
             )
             .data,
@@ -292,7 +292,7 @@ void main() {
         final finder = find.byKey(key);
         if (formatted) {
           expect(
-            tester.widget<LifelightMarkdown>(finder).textAlign,
+            tester.widget<AstaraMarkdown>(finder).textAlign,
             TextAlign.center,
           );
         } else {
@@ -660,7 +660,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         tester
-            .widget<LifelightMarkdown>(
+            .widget<AstaraMarkdown>(
               find.byKey(ChartKey.cycleMeaningMarkdown),
             )
             .data,
@@ -670,7 +670,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         tester
-            .widget<LifelightMarkdown>(
+            .widget<AstaraMarkdown>(
               find.byKey(ChartKey.cycleMeaningMarkdown),
             )
             .data,

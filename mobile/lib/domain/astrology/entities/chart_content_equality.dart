@@ -1,5 +1,5 @@
-import 'package:lifelight/domain/astrology/entities/chart_life_period.dart';
-import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
+import 'package:astara/domain/astrology/entities/chart_life_period.dart';
+import 'package:astara/domain/astrology/entities/partner_chart_result.dart';
 
 bool _contentEquals(Object? a, Object? b) {
   if (identical(a, b)) return true;

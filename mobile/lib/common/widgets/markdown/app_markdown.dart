@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/widgets/markdown/app_markdown_surface.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight_markdown/lifelight_markdown.dart';
+import 'package:astara/common/widgets/markdown/app_markdown_surface.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara_markdown/astara_markdown.dart';
 
 export 'app_markdown_surface.dart';
 
@@ -22,7 +22,7 @@ class AppMarkdown extends StatelessWidget {
     this.overflow,
     this.inlineCodeStyle,
     this.onLinkTap,
-    this.animation = LifelightMarkdownAnimation.none,
+    this.animation = AstaraMarkdownAnimation.none,
     this.isStreaming = true,
     this.charactersPerSecond = 300,
     this.trailingIndicator,
@@ -35,14 +35,14 @@ class AppMarkdown extends StatelessWidget {
   final Key? rendererKey;
   final AppMarkdownSurface surface;
   final TextStyle? style;
-  final LifelightMarkdownStyleSheet? styleSheet;
+  final AstaraMarkdownStyleSheet? styleSheet;
   final TextAlign? textAlign;
   final bool incremental;
   final int? maxLines;
   final TextOverflow? overflow;
   final InlineCodeStyle? inlineCodeStyle;
   final void Function(String url, String title)? onLinkTap;
-  final LifelightMarkdownAnimation animation;
+  final AstaraMarkdownAnimation animation;
   final bool isStreaming;
   final double charactersPerSecond;
   final Widget? trailingIndicator;
@@ -67,7 +67,7 @@ class AppMarkdown extends StatelessWidget {
     final codeSecondary = colors.text.base.whiteSecondary;
     final tableFill = dark ? controlPanel : ink.withValues(alpha: 0.08);
     final markerFill = dark ? colors.text.base.white : colors.text.onPrimary;
-    final defaults = LifelightMarkdownStyleSheet(
+    final defaults = AstaraMarkdownStyleSheet(
       strongStyle: TextStyle(color: ink, fontWeight: FontWeight.bold),
       emphasisStyle: TextStyle(color: ink, fontStyle: FontStyle.italic),
       heading: HeadingStyle(
@@ -140,7 +140,7 @@ class AppMarkdown extends StatelessWidget {
       ),
       child: DefaultTextStyle.merge(
         style: body,
-        child: LifelightMarkdown(
+        child: AstaraMarkdown(
           data,
           key: rendererKey,
           style: body,

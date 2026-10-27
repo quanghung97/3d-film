@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/display/astrology_display.dart';
-import 'package:lifelight/common/display/transit_why_display.dart';
-import 'package:lifelight/common/widgets/markdown/app_markdown.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/transit/entities/transit_why.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
-import 'package:lifelight_markdown/lifelight_markdown.dart';
+import 'package:astara/common/display/astrology_display.dart';
+import 'package:astara/common/display/transit_why_display.dart';
+import 'package:astara/common/widgets/markdown/app_markdown.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/transit/entities/transit_why.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_home/keys/home_key.dart';
+import 'package:astara_markdown/astara_markdown.dart';
 
 /// Chart connections from the detail's Figma frames `2262:17914`–`2262:17940`.
 class TransitDetailChartConnection extends StatelessWidget {
@@ -59,7 +59,7 @@ class TransitDetailChartConnection extends StatelessWidget {
                   ),
                   surface: AppMarkdownSurface.dark,
                   style: factStyle,
-                  styleSheet: LifelightMarkdownStyleSheet(
+                  styleSheet: AstaraMarkdownStyleSheet(
                     strongStyle: factStyle.bold,
                   ),
                 ),

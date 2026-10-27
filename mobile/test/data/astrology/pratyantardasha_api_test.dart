@@ -3,19 +3,19 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/i18n/app_language_manager.dart';
-import 'package:lifelight/data/astrology/models/responses/life_map_chart_response.dart';
-import 'package:lifelight/data/astrology/apis/life_map_chart_api.dart';
-import 'package:lifelight/data/astrology/datasources/life_map_chart_isar_data_source.dart';
-import 'package:lifelight/data/astrology/models/responses/pratyantardasha_response.dart';
-import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:astara/core/i18n/app_language_manager.dart';
+import 'package:astara/data/astrology/models/responses/life_map_chart_response.dart';
+import 'package:astara/data/astrology/apis/life_map_chart_api.dart';
+import 'package:astara/data/astrology/datasources/life_map_chart_isar_data_source.dart';
+import 'package:astara/data/astrology/models/responses/pratyantardasha_response.dart';
+import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
 import 'life_map_chart_cache_fixtures.dart';
-import 'package:lifelight/data/astrology/repositories/life_map_chart_repository_impl.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/astrology/entities/chart_life_period.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:astara/data/astrology/repositories/life_map_chart_repository_impl.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/chart_life_period.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
 
 void main() {
   test(

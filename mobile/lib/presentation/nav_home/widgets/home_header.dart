@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
-import 'package:lifelight/common/widgets/notification_badge.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
-import 'package:lifelight/shared/extensions/datetime_extensions.dart';
-import 'package:lifelight/shared/extensions/string_extensions.dart';
+import 'package:astara/common/widgets/app_bar_wrapper.dart';
+import 'package:astara/common/widgets/notification_badge.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/notification/cubit/notification_badge_cubit.dart';
+import 'package:astara/shared/extensions/datetime_extensions.dart';
+import 'package:astara/shared/extensions/string_extensions.dart';
 
 /// Home greeting and notification-center entry point.
 class HomeHeader extends StatelessWidget {

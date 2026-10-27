@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/keys/app_message_bubble_key.dart';
-import 'package:lifelight/common/widgets/message_bubble/app_message_bubble_alignment.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:astara/common/widgets/keys/app_message_bubble_key.dart';
+import 'package:astara/common/widgets/message_bubble/app_message_bubble_alignment.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_radius.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
 
 /// A chat bubble for the rectification Q&A conversation (Figma `2174:25039`
 /// `bubble-ai` / `2174:25276` `bubble-user`), with an optional caption outside

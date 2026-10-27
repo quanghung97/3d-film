@@ -4,14 +4,14 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/core/network/dio_scope.dart';
-import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/data/rectification/models/requests/rectify_turn_request.dart';
-import 'package:lifelight/data/rectification/models/responses/proposed_time_response.dart';
-import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_message.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_turn_event.dart';
+import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/core/network/dio_scope.dart';
+import 'package:astara/data/core/api_response.dart';
+import 'package:astara/data/rectification/models/requests/rectify_turn_request.dart';
+import 'package:astara/data/rectification/models/responses/proposed_time_response.dart';
+import 'package:astara/domain/rectification/entities/proposed_time.dart';
+import 'package:astara/domain/rectification/entities/rectification_message.dart';
+import 'package:astara/domain/rectification/entities/rectification_turn_event.dart';
 import 'package:uuid/uuid.dart';
 
 /// Streams one rectification turn over `POST /rectification/sessions`

@@ -3,13 +3,13 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/i18n/app_language_manager.dart';
-import 'package:lifelight/core/network/accept_language_interceptor.dart';
-import 'package:lifelight/data/synastry/apis/synastry_api.dart';
-import 'package:lifelight/data/synastry/models/requests/create_synastry_turn_request.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/core/i18n/app_language_manager.dart';
+import 'package:astara/core/network/accept_language_interceptor.dart';
+import 'package:astara/data/synastry/apis/synastry_api.dart';
+import 'package:astara/data/synastry/models/requests/create_synastry_turn_request.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
 
 void main() {
   test(

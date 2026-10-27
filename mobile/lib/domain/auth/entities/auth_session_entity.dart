@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/auth/entities/entitlement_entity.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/auth/entities/entitlement_entity.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
 
 part 'auth_session_entity.freezed.dart';
 

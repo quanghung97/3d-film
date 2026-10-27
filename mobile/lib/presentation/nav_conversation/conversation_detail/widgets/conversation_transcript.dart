@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_detail_body.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_detail_body.dart';
 
 /// Owns transcript scroll behavior for the Conversation detail route.
 ///

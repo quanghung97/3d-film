@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
+import 'package:astara/domain/conversation/entities/conversation_detail.dart';
 
 import 'conversation_message_page_response.dart';
 import 'conversation_settings_response.dart';

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
 
-import 'package:lifelight/shared/extensions/num_extensions.dart';
-import 'package:lifelight/shared/extensions/string_extensions.dart';
+import 'package:astara/shared/extensions/num_extensions.dart';
+import 'package:astara/shared/extensions/string_extensions.dart';
 
 /// Central formatting extensions for [DateTime]. All display/wire date
 /// formatting goes through here — never inline `padLeft`/manual

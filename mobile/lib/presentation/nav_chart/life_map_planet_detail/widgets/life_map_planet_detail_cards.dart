@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/widgets/button/app_ask_priest_button.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
+import 'package:astara/common/widgets/button/app_ask_priest_button.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_chart/keys/chart_key.dart';
 
 /// Unframed reading section from Figma `2538:25710` / `2538:25711`.
 class LifeMapPlanetDetailCard extends StatelessWidget {

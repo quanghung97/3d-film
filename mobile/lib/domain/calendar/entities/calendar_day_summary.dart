@@ -1,8 +1,8 @@
-import 'package:lifelight/shared/enums/astrology_tag.dart';
-import 'package:lifelight/shared/enums/tara_nature.dart';
+import 'package:astara/shared/enums/astrology_tag.dart';
+import 'package:astara/shared/enums/tara_nature.dart';
 import 'package:meta/meta.dart';
 
-export 'package:lifelight/shared/enums/tara_nature.dart';
+export 'package:astara/shared/enums/tara_nature.dart';
 
 /// The engine's ordered representative phases and complete personal intervals.
 @immutable

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/presentation/app_language/keys/app_language_key.dart';
+import 'package:astara/presentation/app_language/keys/app_language_key.dart';
 
 import '../../integration_test/app_language_restart_journey_test.dart'
     as journey;

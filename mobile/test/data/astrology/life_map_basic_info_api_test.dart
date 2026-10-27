@@ -3,13 +3,13 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/astrology/apis/life_map_basic_info_api.dart';
-import 'package:lifelight/data/astrology/repositories/life_map_basic_info_repository_impl.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_house.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/data/astrology/models/responses/life_map_basic_info_response.dart';
+import 'package:astara/data/astrology/apis/life_map_basic_info_api.dart';
+import 'package:astara/data/astrology/repositories/life_map_basic_info_repository_impl.dart';
+import 'package:astara/domain/astrology/entities/astrology_house.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/data/astrology/models/responses/life_map_basic_info_response.dart';
 
 void main() {
   test(

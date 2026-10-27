@@ -1,4 +1,4 @@
-import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
 import 'package:meta/meta.dart';
 
 /// Coarse category of an [AppFailure], derived from its

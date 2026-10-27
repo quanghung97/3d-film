@@ -1,10 +1,10 @@
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/common/display/astrology_display.dart';
-import 'package:lifelight/domain/astrology/entities/life_map_house_detail.dart';
-import 'package:lifelight/domain/astrology/entities/partner_chart_options.dart';
-import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/common/display/astrology_display.dart';
+import 'package:astara/domain/astrology/entities/life_map_house_detail.dart';
+import 'package:astara/domain/astrology/entities/partner_chart_options.dart';
+import 'package:astara/domain/astrology/entities/partner_chart_result.dart';
+import 'package:astara/l10n/app_localizations.dart';
 
 extension LifeMapHouseDetailDisplayX on LifeMapHouseDetail {
   String title(AppLocalizations l10n) => name?.trim().isNotEmpty == true

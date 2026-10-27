@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/conversation/models/responses/conversation_summary_response.dart';
-import 'package:lifelight/data/conversation/models/responses/send_message_result_response.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
+import 'package:astara/data/conversation/models/responses/conversation_summary_response.dart';
+import 'package:astara/data/conversation/models/responses/send_message_result_response.dart';
+import 'package:astara/domain/conversation/entities/conversation_summary.dart';
 
 void main() {
   test('maps the conversation summary wire contract to its domain entity', () {

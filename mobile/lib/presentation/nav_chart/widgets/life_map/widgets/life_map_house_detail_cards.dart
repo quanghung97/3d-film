@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/widgets/button/app_ask_priest_button.dart';
-import 'package:lifelight/presentation/nav_chart/widgets/life_map/widgets/life_map_theme_decoration.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
+import 'package:astara/common/widgets/button/app_ask_priest_button.dart';
+import 'package:astara/presentation/nav_chart/widgets/life_map/widgets/life_map_theme_decoration.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_chart/keys/chart_key.dart';
 
 /// Theme pills and ornamental divider from Figma `2538:25823` / `2538:25828`.
 class LifeMapHouseThemes extends StatelessWidget {

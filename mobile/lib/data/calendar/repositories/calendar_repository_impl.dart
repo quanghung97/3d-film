@@ -1,18 +1,18 @@
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/i18n/app_language_manager.dart';
-import 'package:lifelight/data/calendar/apis/calendar_api.dart';
-import 'package:lifelight/data/calendar/models/requests/muhurta_request.dart';
-import 'package:lifelight/data/calendar/models/requests/personalized_calendar_request.dart';
-import 'package:lifelight/data/calendar/models/responses/muhurta_response.dart';
-import 'package:lifelight/data/calendar/models/responses/personalized_calendar_response.dart';
-import 'package:lifelight/data/core/api_response_extensions.dart';
-import 'package:lifelight/data/core/failures/repository_failure_guard.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/calendar/entities/calendar_day_summary.dart';
-import 'package:lifelight/domain/calendar/entities/calendar_time_window.dart';
-import 'package:lifelight/domain/calendar/entities/muhurta_purpose.dart';
-import 'package:lifelight/domain/calendar/i_calendar_repository.dart';
-import 'package:lifelight/shared/extensions/datetime_extensions.dart';
+import 'package:astara/core/i18n/app_language_manager.dart';
+import 'package:astara/data/calendar/apis/calendar_api.dart';
+import 'package:astara/data/calendar/models/requests/muhurta_request.dart';
+import 'package:astara/data/calendar/models/requests/personalized_calendar_request.dart';
+import 'package:astara/data/calendar/models/responses/muhurta_response.dart';
+import 'package:astara/data/calendar/models/responses/personalized_calendar_response.dart';
+import 'package:astara/data/core/api_response_extensions.dart';
+import 'package:astara/data/core/failures/repository_failure_guard.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/calendar/entities/calendar_day_summary.dart';
+import 'package:astara/domain/calendar/entities/calendar_time_window.dart';
+import 'package:astara/domain/calendar/entities/muhurta_purpose.dart';
+import 'package:astara/domain/calendar/i_calendar_repository.dart';
+import 'package:astara/shared/extensions/datetime_extensions.dart';
 
 @LazySingleton(as: ICalendarRepository)
 class CalendarRepositoryImpl implements ICalendarRepository {

@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/common/widgets/keys/app_ornamental_dialog_key.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/common/widgets/keys/app_ornamental_dialog_key.dart';
 
 typedef DialogContentBuilder = Widget Function(BuildContext context);
 

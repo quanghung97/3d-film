@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
+import 'package:astara/core/identifiers/client_message_id_generator.dart';
 
 void main() {
   test('generates a version-four UUID', () {

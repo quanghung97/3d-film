@@ -1,10 +1,10 @@
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/conversation/models/requests/create_conversation_request.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_transit.dart';
-import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
+import 'package:astara/data/conversation/models/requests/create_conversation_request.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/conversation/entities/conversation_transit.dart';
+import 'package:astara/domain/conversation/entities/create_conversation_input.dart';
 
 void main() {
   test('serializes every create-conversation field under its wire key', () {

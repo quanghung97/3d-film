@@ -4,17 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/notifications/push_notification_coordinator.dart';
-import 'package:lifelight/app/router/app_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/widgets/keys/app_toast_key.dart';
-import 'package:lifelight/core/notifications/push_message.dart';
-import 'package:lifelight/core/notifications/push_notification_service.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/notification/notification_navigation_service.dart';
+import 'package:astara/app/notifications/push_notification_coordinator.dart';
+import 'package:astara/app/router/app_router.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/common/widgets/keys/app_toast_key.dart';
+import 'package:astara/core/notifications/push_message.dart';
+import 'package:astara/core/notifications/push_notification_service.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/notification/notification_navigation_service.dart';
 
 import '../../visual/ui_evidence_capture.dart';
 

@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/network/dio_scope.dart';
-import 'package:lifelight/data/onboarding/models/photon_search_response.dart';
+import 'package:astara/core/network/dio_scope.dart';
+import 'package:astara/data/onboarding/models/photon_search_response.dart';
 import 'package:retrofit/retrofit.dart';
 
 part 'birth_place_api.g.dart';

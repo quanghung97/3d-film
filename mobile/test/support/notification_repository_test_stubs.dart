@@ -1,6 +1,6 @@
-import 'package:lifelight/domain/notification/entities/device_platform.dart';
-import 'package:lifelight/domain/notification/i_notification_repository.dart';
-import 'package:lifelight/domain/notification/entities/notification_entity.dart';
+import 'package:astara/domain/notification/entities/device_platform.dart';
+import 'package:astara/domain/notification/i_notification_repository.dart';
+import 'package:astara/domain/notification/entities/notification_entity.dart';
 
 /// No-op implementations of the push-control half of [INotificationRepository].
 ///

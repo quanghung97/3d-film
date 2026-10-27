@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
-import 'package:lifelight/common/widgets/time_picker/app_time_picker.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time_options.dart';
-import 'package:lifelight/presentation/onboarding/birth_time/widgets/onboarding_unknown_time_dialog.dart';
-import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
+import 'package:astara/common/widgets/app_dialog_bg.dart';
+import 'package:astara/common/widgets/time_picker/app_time_picker.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/onboarding/birth_time/onboarding_birth_time_options.dart';
+import 'package:astara/presentation/onboarding/birth_time/widgets/onboarding_unknown_time_dialog.dart';
+import 'package:astara/presentation/onboarding/keys/onboarding_key.dart';
 
 /// Figma-mapped content card for onboarding's exact birth-time step.
 class OnboardingBirthTimePickerCard extends StatelessWidget {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:lifelight/shared/extensions/datetime_extensions.dart';
+import 'package:astara/shared/extensions/datetime_extensions.dart';
 
 void main() {
   setUpAll(() async {

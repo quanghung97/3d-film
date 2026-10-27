@@ -1,13 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/network/dio_scope.dart';
-import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/data/notification/models/requests/register_device_token_request.dart';
-import 'package:lifelight/data/notification/models/requests/update_notification_preferences_request.dart';
-import 'package:lifelight/data/notification/models/requests/unregister_device_token_request.dart';
-import 'package:lifelight/data/notification/models/responses/notification_badge_response.dart';
-import 'package:lifelight/data/notification/models/responses/notification_preferences_response.dart';
-import 'package:lifelight/data/notification/models/responses/notification_response.dart';
+import 'package:astara/core/network/dio_scope.dart';
+import 'package:astara/data/core/api_response.dart';
+import 'package:astara/data/notification/models/requests/register_device_token_request.dart';
+import 'package:astara/data/notification/models/requests/update_notification_preferences_request.dart';
+import 'package:astara/data/notification/models/requests/unregister_device_token_request.dart';
+import 'package:astara/data/notification/models/responses/notification_badge_response.dart';
+import 'package:astara/data/notification/models/responses/notification_preferences_response.dart';
+import 'package:astara/data/notification/models/responses/notification_response.dart';
 import 'package:retrofit/retrofit.dart';
 
 part 'notification_api.g.dart';

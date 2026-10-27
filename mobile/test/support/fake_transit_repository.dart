@@ -1,12 +1,12 @@
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
-import 'package:lifelight/domain/transit/entities/transit_aspect.dart';
-import 'package:lifelight/domain/transit/entities/transit_event.dart';
-import 'package:lifelight/domain/transit/entities/transit_feed.dart';
-import 'package:lifelight/domain/transit/entities/western_equivalent_aspect_type.dart';
-import 'package:lifelight/domain/transit/i_transit_repository.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/transit/entities/transit_aspect.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/domain/transit/entities/transit_feed.dart';
+import 'package:astara/domain/transit/entities/western_equivalent_aspect_type.dart';
+import 'package:astara/domain/transit/i_transit_repository.dart';
 
 import 'upcoming_transit_fixtures.dart';
 

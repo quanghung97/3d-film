@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lifelight/core/analytics/noop_analytics_service.dart';
-import 'package:lifelight/domain/onboarding/i_onboarding_repository.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_submit_result.dart';
+import 'package:astara/core/analytics/noop_analytics_service.dart';
+import 'package:astara/domain/onboarding/i_onboarding_repository.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_submit_result.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
-import 'package:lifelight/presentation/onboarding/profile/widgets/onboarding_profile_card.dart';
-import 'package:lifelight/l10n/app_localizations_en.dart';
-import 'package:lifelight/l10n/app_localizations_vi.dart';
-import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
-import 'package:lifelight/presentation/onboarding/profile/onboarding_profile.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/onboarding/keys/onboarding_key.dart';
+import 'package:astara/presentation/onboarding/profile/widgets/onboarding_profile_card.dart';
+import 'package:astara/l10n/app_localizations_en.dart';
+import 'package:astara/l10n/app_localizations_vi.dart';
+import 'package:astara/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
+import 'package:astara/presentation/onboarding/profile/onboarding_profile.dart';
 
 void main() {
   final l10n = AppLocalizationsEn();

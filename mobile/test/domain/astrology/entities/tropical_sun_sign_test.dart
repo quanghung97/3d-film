@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
-import 'package:lifelight/shared/extensions/datetime_extensions.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/shared/extensions/datetime_extensions.dart';
 
 void main() {
   group('tropical sun sign from a birth date', () {

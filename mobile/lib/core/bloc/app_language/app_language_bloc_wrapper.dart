@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
+import 'package:astara/core/bloc/app_language/app_language_bloc.dart';
 
 typedef AppLanguageBuilder =
     Widget Function(BuildContext context, String selectedLanguage);

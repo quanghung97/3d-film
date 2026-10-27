@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
+import 'package:astara/common/widgets/shimmer/app_shimmer.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/presentation/nav_chart/keys/chart_key.dart';
 
 /// Placeholder geometry follows the planet carousel and compact period details.
 class ChartLifeCyclesSkeleton extends StatelessWidget {

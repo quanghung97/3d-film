@@ -2,15 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:lifelight/core/theme/app_theme_assets.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/transit/entities/transit_event.dart';
-import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_hero.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_detail/transit_detail_backdrop.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_detail/transit_detail_body.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_detail/transit_detail_planet.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_detail/transit_detail_top_bar.dart';
+import 'package:astara/core/theme/app_theme_assets.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/presentation/nav_home/keys/home_key.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_orbit/transit_orbit_hero.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_detail/transit_detail_backdrop.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_detail/transit_detail_body.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_detail/transit_detail_planet.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_detail/transit_detail_top_bar.dart';
 
 /// One transit's full reading (Figma `2174:28058`), opened from the orbit's
 /// "View detail" link.

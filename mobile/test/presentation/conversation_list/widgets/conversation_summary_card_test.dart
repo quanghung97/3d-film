@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/widgets/conversation_summary_card.dart';
-import 'package:lifelight_markdown/lifelight_markdown.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/conversation/entities/conversation_summary.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
+import 'package:astara/presentation/nav_conversation/conversation_list/widgets/conversation_summary_card.dart';
+import 'package:astara_markdown/astara_markdown.dart';
 
 import '../../../visual/ui_evidence_capture.dart';
 
@@ -116,7 +116,7 @@ void main() {
     ) async {
       await tester.pumpWidget(_harness(_card('A very long answer. ' * 40)));
 
-      final preview = tester.widget<LifelightMarkdown>(
+      final preview = tester.widget<AstaraMarkdown>(
         find.byKey(ConversationListKey.conversationPreview('c1')),
       );
 
@@ -130,7 +130,7 @@ void main() {
       await tester.pumpWidget(
         _harness(_card('A `code` preview'), theme: AppTheme.western),
       );
-      final markdown = tester.widget<LifelightMarkdown>(
+      final markdown = tester.widget<AstaraMarkdown>(
         find.byKey(ConversationListKey.conversationPreview('c1')),
       );
       final context = tester.element(
@@ -173,7 +173,7 @@ void main() {
 List<TextStyle> _previewStyles(WidgetTester tester) {
   final rendered = tester.widgetList<RichText>(
     find.descendant(
-      of: find.byType(LifelightMarkdown),
+      of: find.byType(AstaraMarkdown),
       matching: find.byWidgetPredicate((widget) => widget is RichText),
     ),
   );
@@ -186,7 +186,7 @@ List<TextStyle> _previewStyles(WidgetTester tester) {
 String _previewText(WidgetTester tester) {
   final rendered = tester.widgetList<RichText>(
     find.descendant(
-      of: find.byType(LifelightMarkdown),
+      of: find.byType(AstaraMarkdown),
       matching: find.byWidgetPredicate((widget) => widget is RichText),
     ),
   );

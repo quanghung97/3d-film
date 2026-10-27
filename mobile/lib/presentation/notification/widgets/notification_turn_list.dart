@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
-import 'package:lifelight/common/widgets/refresh_wrapper.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/notification/bloc/notification_list_bloc.dart';
-import 'package:lifelight/presentation/notification/keys/notification_key.dart';
-import 'package:lifelight/presentation/notification/widgets/notification_card.dart';
+import 'package:astara/common/widgets/loading/app_circular_progress.dart';
+import 'package:astara/common/widgets/refresh_wrapper.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/notification/bloc/notification_list_bloc.dart';
+import 'package:astara/presentation/notification/keys/notification_key.dart';
+import 'package:astara/presentation/notification/widgets/notification_card.dart';
 
 /// Loads, refreshes, and paginates the notification feed.
 class NotificationTurnList extends StatelessWidget {

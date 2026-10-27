@@ -49,7 +49,7 @@ import '../../data/auth/repositories/auth_repository_impl.dart' as _i388;
 import '../../data/calendar/apis/calendar_api.dart' as _i533;
 import '../../data/calendar/repositories/calendar_repository_impl.dart'
     as _i1047;
-import '../../data/conversation/apis/conversation_api.dart' as _i668;
+import '../../data/conversation/apis/conversation_api.dart' as _i669;
 import '../../data/conversation/datasources/conversation_stream_data_source.dart'
     as _i809;
 import '../../data/conversation/repositories/conversation_repository_impl.dart'
@@ -105,7 +105,7 @@ import '../../domain/notification/i_notification_permission_manager.dart'
     as _i163;
 import '../../domain/notification/i_notification_repository.dart' as _i886;
 import '../../domain/onboarding/entities/onboarding_options.dart' as _i734;
-import '../../domain/onboarding/i_birth_place_repository.dart' as _i669;
+import '../../domain/onboarding/i_birth_place_repository.dart' as _i668;
 import '../../domain/onboarding/i_onboarding_repository.dart' as _i746;
 import '../../domain/payment/i_payment_repository.dart' as _i46;
 import '../../domain/rectification/i_rectification_repository.dart' as _i605;
@@ -215,23 +215,17 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i287.DeviceTimezoneService>(
       () => _i287.DeviceTimezoneService(),
     );
-    gh.lazySingleton<_i844.LocationPlatformAdapter>(
-      () => _i1065.GeolocatorLocationAdapter(),
-    );
     gh.lazySingleton<_i571.SecureStore>(
       () => _i571.FlutterSecureStore(gh<_i558.FlutterSecureStorage>()),
-    );
-    gh.lazySingleton<_i644.IAnalyticsService>(
-      () => _i630.FirebaseAnalyticsService(),
-    );
-    gh.lazySingleton<_i541.LocalAuthSessionStore>(
-      () => _i541.LocalAuthSessionStore(gh<_i571.SecureStore>()),
     );
     gh.lazySingleton<_i396.IClientMessageIdGenerator>(
       () => const _i396.UuidClientMessageIdGenerator(),
     );
-    gh.lazySingleton<_i419.EventTrackingManager>(
-      () => _i419.EventTrackingManager(gh<_i644.IAnalyticsService>()),
+    gh.lazySingleton<_i844.LocationPlatformAdapter>(
+      () => _i1065.GeolocatorLocationAdapter(),
+    );
+    gh.lazySingleton<_i644.IAnalyticsService>(
+      () => _i630.FirebaseAnalyticsService(),
     );
     gh.lazySingleton<_i361.Dio>(
       () => networkModule.photonDio,
@@ -243,6 +237,46 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i191.InstallationId>(
       () => _i191.InstallationId(gh<_i571.SecureStore>()),
     );
+    gh.lazySingleton<_i443.ILocationManager>(
+      () => _i570.LocationManager(
+        gh<_i844.LocationPlatformAdapter>(),
+        gh<_i571.SecureStore>(),
+      ),
+    );
+    gh.lazySingleton<_i682.IUpcomingTransitCache>(
+      () => upcomingTransitCacheModule.upcomingTransitCache(
+        gh<_i571.SecureStore>(),
+      ),
+    );
+    gh.lazySingleton<_i541.LocalAuthSessionStore>(
+      () => _i541.LocalAuthSessionStore(gh<_i571.SecureStore>()),
+    );
+    gh.lazySingleton<_i419.EventTrackingManager>(
+      () => _i419.EventTrackingManager(gh<_i644.IAnalyticsService>()),
+    );
+    gh.lazySingleton<_i194.LifeMapChartIsarDataSource>(
+      () => conversationCacheModule.lifeMapChartDataSource(
+        gh<_i214.Isar>(),
+        gh<_i571.SecureStore>(),
+      ),
+    );
+    gh.lazySingleton<_i355.IConversationCache>(
+      () => conversationCacheModule.conversationCache(
+        gh<_i214.Isar>(),
+        gh<_i571.SecureStore>(),
+      ),
+    );
+    gh.factory<_i779.BirthPlaceApi>(
+      () => _i779.BirthPlaceApi(gh<_i361.Dio>(instanceName: 'dio.photon')),
+    );
+    gh.lazySingleton<_i86.AuthSessionCoordinator>(
+      () => _i86.AuthSessionCoordinator(gh<_i541.LocalAuthSessionStore>()),
+    );
+    gh.lazySingleton<_i1056.ILifeMapChartCache>(
+      () => conversationCacheModule.lifeMapChartCache(
+        gh<_i194.LifeMapChartIsarDataSource>(),
+      ),
+    );
     gh.lazySingleton<_i361.Dio>(
       () => networkModule.mainDio(
         gh<_i541.LocalAuthSessionStore>(),
@@ -250,6 +284,32 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i442.JournalLeaseStore>(),
       ),
       instanceName: 'dio.main',
+    );
+    gh.lazySingleton<_i668.IBirthPlaceRepository>(
+      () => _i1003.BirthPlaceRepositoryImpl(gh<_i779.BirthPlaceApi>()),
+    );
+    gh.factory<_i742.AddressSearchBloc>(
+      () => _i742.AddressSearchBloc(gh<_i668.IBirthPlaceRepository>()),
+    );
+    gh.factory<_i809.ConversationStreamDataSource>(
+      () => _i809.ConversationStreamDataSource(
+        gh<_i361.Dio>(instanceName: 'dio.main'),
+      ),
+    );
+    gh.factory<_i732.InterpretationStreamDataSource>(
+      () => _i732.InterpretationStreamDataSource(
+        gh<_i361.Dio>(instanceName: 'dio.main'),
+      ),
+    );
+    gh.factory<_i437.RectificationStreamDataSource>(
+      () => _i437.RectificationStreamDataSource(
+        gh<_i361.Dio>(instanceName: 'dio.main'),
+      ),
+    );
+    gh.factory<_i756.SynastryStreamDataSource>(
+      () => _i756.SynastryStreamDataSource(
+        gh<_i361.Dio>(instanceName: 'dio.main'),
+      ),
     );
     gh.factory<_i97.LifeMapBasicInfoApi>(
       () => _i97.LifeMapBasicInfoApi(gh<_i361.Dio>(instanceName: 'dio.main')),
@@ -263,8 +323,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i533.CalendarApi>(
       () => _i533.CalendarApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
-    gh.factory<_i668.ConversationApi>(
-      () => _i668.ConversationApi(gh<_i361.Dio>(instanceName: 'dio.main')),
+    gh.factory<_i669.ConversationApi>(
+      () => _i669.ConversationApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
     gh.factory<_i816.InterpretationApi>(
       () => _i816.InterpretationApi(gh<_i361.Dio>(instanceName: 'dio.main')),
@@ -293,157 +353,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i802.UserApi>(
       () => _i802.UserApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
-    gh.lazySingleton<_i886.INotificationRepository>(
-      () => _i110.NotificationRepositoryImpl(gh<_i810.NotificationApi>()),
-    );
-    gh.lazySingleton<_i682.IUpcomingTransitCache>(
-      () => upcomingTransitCacheModule.upcomingTransitCache(
-        gh<_i571.SecureStore>(),
-      ),
-    );
-    gh.factory<_i779.BirthPlaceApi>(
-      () => _i779.BirthPlaceApi(gh<_i361.Dio>(instanceName: 'dio.photon')),
-    );
-    gh.lazySingleton<_i669.IBirthPlaceRepository>(
-      () => _i1003.BirthPlaceRepositoryImpl(gh<_i779.BirthPlaceApi>()),
-    );
-    gh.lazySingleton<_i242.IInterpretationPreferencesRepository>(
-      () => _i156.InterpretationPreferencesRepository(gh<_i802.UserApi>()),
-    );
-    gh.lazySingleton<_i194.LifeMapChartIsarDataSource>(
-      () => conversationCacheModule.lifeMapChartDataSource(
-        gh<_i214.Isar>(),
-        gh<_i571.SecureStore>(),
-      ),
-    );
-    gh.lazySingleton<_i355.IConversationCache>(
-      () => conversationCacheModule.conversationCache(
-        gh<_i214.Isar>(),
-        gh<_i571.SecureStore>(),
-      ),
-    );
-    gh.lazySingleton<_i8.ITransitRepository>(
-      () => _i263.TransitRepositoryImpl(gh<_i404.TransitApi>()),
-    );
-    gh.lazySingleton<_i443.ILocationManager>(
-      () => _i570.LocationManager(
-        gh<_i844.LocationPlatformAdapter>(),
-        gh<_i571.SecureStore>(),
-      ),
-    );
-    gh.lazySingleton<_i794.IJournalRepository>(
-      () => _i100.JournalRepositoryImpl(
-        gh<_i478.JournalApi>(),
-        gh<_i442.JournalLeaseStore>(),
-      ),
-    );
     gh.lazySingleton<_i46.IPaymentRepository>(
       () => _i583.PaymentRepositoryImpl(gh<_i538.PaymentApi>()),
-    );
-    gh.lazySingleton<_i86.AuthSessionCoordinator>(
-      () => _i86.AuthSessionCoordinator(gh<_i541.LocalAuthSessionStore>()),
-    );
-    gh.lazySingleton<_i1056.ILifeMapChartCache>(
-      () => conversationCacheModule.lifeMapChartCache(
-        gh<_i194.LifeMapChartIsarDataSource>(),
-      ),
-    );
-    gh.factory<_i989.InterpretationPreferencesBloc>(
-      () => _i989.InterpretationPreferencesBloc(
-        gh<_i242.IInterpretationPreferencesRepository>(),
-        gh<_i644.IAnalyticsService>(),
-      ),
-    );
-    gh.lazySingleton<_i940.ILifeMapBasicInfoRepository>(
-      () => _i55.LifeMapBasicInfoRepositoryImpl(gh<_i97.LifeMapBasicInfoApi>()),
-    );
-    gh.factory<_i454.NotificationListBloc>(
-      () => _i454.NotificationListBloc(gh<_i886.INotificationRepository>()),
-    );
-    gh.lazySingleton<_i1040.ILifeMapChartRepository>(
-      () => _i338.LifeMapChartRepositoryImpl(
-        gh<_i1053.LifeMapChartApi>(),
-        cache: gh<_i194.LifeMapChartIsarDataSource>(),
-        sessionStore: gh<_i541.LocalAuthSessionStore>(),
-        languageManager: gh<_i741.AppLanguageManager>(),
-      ),
-    );
-    gh.factory<_i815.HomeUpcomingTransitsCubit>(
-      () => _i815.HomeUpcomingTransitsCubit(
-        gh<_i8.ITransitRepository>(),
-        gh<_i682.IUpcomingTransitCache>(),
-      ),
-    );
-    gh.factory<_i751.HomeTransitBloc>(
-      () => _i751.HomeTransitBloc(gh<_i8.ITransitRepository>()),
-    );
-    gh.lazySingleton<_i553.IUserRepository>(
-      () => _i677.UserRepositoryImpl(
-        gh<_i802.UserApi>(),
-        gh<_i571.SecureStore>(),
-      ),
-    );
-    gh.factory<_i40.LifeMapChartBloc>(
-      () => _i40.LifeMapChartBloc(gh<_i1040.ILifeMapChartRepository>()),
-    );
-    gh.factory<_i809.ConversationStreamDataSource>(
-      () => _i809.ConversationStreamDataSource(
-        gh<_i361.Dio>(instanceName: 'dio.main'),
-      ),
-    );
-    gh.factory<_i732.InterpretationStreamDataSource>(
-      () => _i732.InterpretationStreamDataSource(
-        gh<_i361.Dio>(instanceName: 'dio.main'),
-      ),
-    );
-    gh.factory<_i437.RectificationStreamDataSource>(
-      () => _i437.RectificationStreamDataSource(
-        gh<_i361.Dio>(instanceName: 'dio.main'),
-      ),
-    );
-    gh.factory<_i756.SynastryStreamDataSource>(
-      () => _i756.SynastryStreamDataSource(
-        gh<_i361.Dio>(instanceName: 'dio.main'),
-      ),
-    );
-    gh.factory<_i118.JournalListBloc>(
-      () => _i118.JournalListBloc(gh<_i794.IJournalRepository>()),
-    );
-    gh.factory<_i1038.JournalChangePinBloc>(
-      () => _i1038.JournalChangePinBloc(gh<_i794.IJournalRepository>()),
-    );
-    gh.lazySingleton<_i367.IAuthRepository>(
-      () => _i388.AuthRepositoryImpl(
-        gh<_i555.AuthApi>(),
-        gh<_i86.AuthSessionCoordinator>(),
-        gh<_i191.InstallationId>(),
-      ),
-    );
-    gh.factory<_i912.PaywallBloc>(
-      () => _i912.PaywallBloc(
-        gh<_i525.IIapService>(),
-        gh<_i46.IPaymentRepository>(),
-        gh<_i644.IAnalyticsService>(),
-      ),
-    );
-    gh.factory<_i742.AddressSearchBloc>(
-      () => _i742.AddressSearchBloc(gh<_i669.IBirthPlaceRepository>()),
-    );
-    gh.lazySingleton<_i422.ICalendarRepository>(
-      () => _i1047.CalendarRepositoryImpl(
-        gh<_i533.CalendarApi>(),
-        gh<_i741.AppLanguageManager>(),
-      ),
-    );
-    gh.factory<_i277.LifeMapBasicInfoCubit>(
-      () =>
-          _i277.LifeMapBasicInfoCubit(gh<_i940.ILifeMapBasicInfoRepository>()),
-    );
-    gh.factory<_i95.JournalComposeBloc>(
-      () => _i95.JournalComposeBloc(
-        gh<_i794.IJournalRepository>(),
-        gh<_i644.IAnalyticsService>(),
-      ),
     );
     gh.lazySingleton<_i63.ISynastryRepository>(
       () => _i873.SynastryRepositoryImpl(
@@ -453,20 +364,35 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i741.AppLanguageManager>(),
       ),
     );
-    gh.lazySingleton<_i393.PushNotificationService>(
-      () => _i393.PushNotificationService(
-        gh<_i892.FirebaseMessaging>(),
-        gh<_i886.INotificationRepository>(),
-      ),
-      dispose: (i) => i.dispose(),
-    );
-    gh.lazySingleton<_i162.NotificationNavigationService>(
-      () => _i162.NotificationNavigationService(
-        gh<_i886.INotificationRepository>(),
+    gh.factory<_i912.PaywallBloc>(
+      () => _i912.PaywallBloc(
+        gh<_i525.IIapService>(),
+        gh<_i46.IPaymentRepository>(),
+        gh<_i644.IAnalyticsService>(),
       ),
     );
-    gh.factory<_i201.NotificationBadgeCubit>(
-      () => _i201.NotificationBadgeCubit(gh<_i886.INotificationRepository>()),
+    gh.lazySingleton<_i367.IAuthRepository>(
+      () => _i388.AuthRepositoryImpl(
+        gh<_i555.AuthApi>(),
+        gh<_i86.AuthSessionCoordinator>(),
+        gh<_i191.InstallationId>(),
+      ),
+    );
+    gh.lazySingleton<_i746.IOnboardingRepository>(
+      () => _i733.OnboardingRepositoryImpl(
+        gh<_i435.OnboardingApi>(),
+        gh<_i86.AuthSessionCoordinator>(),
+      ),
+    );
+    gh.lazySingleton<_i8.ITransitRepository>(
+      () => _i263.TransitRepositoryImpl(gh<_i404.TransitApi>()),
+    );
+    gh.lazySingleton<_i605.IRectificationRepository>(
+      () => _i363.RectificationRepositoryImpl(
+        gh<_i1002.RectificationApi>(),
+        gh<_i437.RectificationStreamDataSource>(),
+        gh<_i541.LocalAuthSessionStore>(),
+      ),
     );
     gh.factory<_i507.LoginBloc>(
       () => _i507.LoginBloc(
@@ -476,12 +402,147 @@ extension GetItInjectableX on _i174.GetIt {
         deviceTimezoneService: gh<_i287.DeviceTimezoneService>(),
       ),
     );
-    gh.lazySingleton<_i605.IRectificationRepository>(
-      () => _i363.RectificationRepositoryImpl(
-        gh<_i1002.RectificationApi>(),
-        gh<_i437.RectificationStreamDataSource>(),
-        gh<_i541.LocalAuthSessionStore>(),
+    gh.factory<_i621.RectificationQaBloc>(
+      () => _i621.RectificationQaBloc(
+        gh<_i605.IRectificationRepository>(),
+        gh<_i644.IAnalyticsService>(),
       ),
+    );
+    gh.factory<_i1021.RectificationSwapBloc>(
+      () => _i1021.RectificationSwapBloc(
+        gh<_i605.IRectificationRepository>(),
+        gh<_i644.IAnalyticsService>(),
+      ),
+    );
+    gh.factory<_i402.OnboardingBloc>(
+      () => _i402.OnboardingBloc(
+        gh<_i746.IOnboardingRepository>(),
+        gh<_i644.IAnalyticsService>(),
+      ),
+    );
+    gh.factory<_i234.RectificationEntryCubit>(
+      () => _i234.RectificationEntryCubit(gh<_i605.IRectificationRepository>()),
+    );
+    gh.lazySingleton<_i422.ICalendarRepository>(
+      () => _i1047.CalendarRepositoryImpl(
+        gh<_i533.CalendarApi>(),
+        gh<_i741.AppLanguageManager>(),
+      ),
+    );
+    gh.lazySingleton<_i242.IInterpretationPreferencesRepository>(
+      () => _i156.InterpretationPreferencesRepository(gh<_i802.UserApi>()),
+    );
+    gh.factory<_i815.HomeUpcomingTransitsCubit>(
+      () => _i815.HomeUpcomingTransitsCubit(
+        gh<_i8.ITransitRepository>(),
+        gh<_i682.IUpcomingTransitCache>(),
+      ),
+    );
+    gh.lazySingleton<_i261.IInterpretationRepository>(
+      () => _i61.InterpretationRepositoryImpl(
+        gh<_i816.InterpretationApi>(),
+        gh<_i732.InterpretationStreamDataSource>(),
+        gh<_i741.AppLanguageManager>(),
+      ),
+    );
+    gh.lazySingleton<_i940.ILifeMapBasicInfoRepository>(
+      () => _i55.LifeMapBasicInfoRepositoryImpl(gh<_i97.LifeMapBasicInfoApi>()),
+    );
+    gh.factoryParam<
+      _i1046.InterpretationDeepDiveBloc,
+      _i734.InterpretationDomain,
+      dynamic
+    >(
+      (domain, _) => _i1046.InterpretationDeepDiveBloc(
+        gh<_i261.IInterpretationRepository>(),
+        domain,
+        gh<_i644.IAnalyticsService>(),
+      ),
+    );
+    gh.factory<_i277.LifeMapBasicInfoCubit>(
+      () =>
+          _i277.LifeMapBasicInfoCubit(gh<_i940.ILifeMapBasicInfoRepository>()),
+    );
+    gh.lazySingleton<_i553.IUserRepository>(
+      () => _i677.UserRepositoryImpl(
+        gh<_i802.UserApi>(),
+        gh<_i571.SecureStore>(),
+      ),
+    );
+    gh.factory<_i989.InterpretationPreferencesBloc>(
+      () => _i989.InterpretationPreferencesBloc(
+        gh<_i242.IInterpretationPreferencesRepository>(),
+        gh<_i644.IAnalyticsService>(),
+      ),
+    );
+    gh.lazySingleton<_i130.IConversationRepository>(
+      () => _i111.ConversationRepositoryImpl(
+        gh<_i669.ConversationApi>(),
+        gh<_i809.ConversationStreamDataSource>(),
+      ),
+    );
+    gh.factory<_i171.SynastryLettersBloc>(
+      () => _i171.SynastryLettersBloc(gh<_i63.ISynastryRepository>()),
+    );
+    gh.factory<_i919.SynastryReadingFlowBloc>(
+      () => _i919.SynastryReadingFlowBloc(gh<_i63.ISynastryRepository>()),
+    );
+    gh.lazySingleton<_i886.INotificationRepository>(
+      () => _i110.NotificationRepositoryImpl(gh<_i810.NotificationApi>()),
+    );
+    gh.factory<_i778.UserProfileBloc>(
+      () => _i778.UserProfileBloc(gh<_i553.IUserRepository>()),
+    );
+    gh.lazySingleton<_i1040.ILifeMapChartRepository>(
+      () => _i338.LifeMapChartRepositoryImpl(
+        gh<_i1053.LifeMapChartApi>(),
+        cache: gh<_i194.LifeMapChartIsarDataSource>(),
+        sessionStore: gh<_i541.LocalAuthSessionStore>(),
+        languageManager: gh<_i741.AppLanguageManager>(),
+      ),
+    );
+    gh.factoryParam<_i252.ConversationListBloc, String, _i138.AuthBloc?>(
+      (_ownerUserId, _authBloc) => _i252.ConversationListBloc(
+        gh<_i130.IConversationRepository>(),
+        gh<_i355.IConversationCache>(),
+        _ownerUserId,
+        _authBloc,
+      ),
+    );
+    gh.lazySingleton<_i794.IJournalRepository>(
+      () => _i100.JournalRepositoryImpl(
+        gh<_i478.JournalApi>(),
+        gh<_i442.JournalLeaseStore>(),
+      ),
+    );
+    gh.factory<_i817.SynastryWorkflowBloc>(
+      () => _i817.SynastryWorkflowBloc(
+        gh<_i63.ISynastryRepository>(),
+        pushNotificationService: gh<_i393.PushNotificationService>(),
+        eventTracking: gh<_i419.EventTrackingManager>(),
+      ),
+    );
+    gh.factory<_i454.NotificationListBloc>(
+      () => _i454.NotificationListBloc(gh<_i886.INotificationRepository>()),
+    );
+    gh.lazySingleton<_i393.PushNotificationService>(
+      () => _i393.PushNotificationService(
+        gh<_i892.FirebaseMessaging>(),
+        gh<_i886.INotificationRepository>(),
+      ),
+      dispose: (i) => i.dispose(),
+    );
+    gh.factory<_i701.CalendarMuhurtaCubit>(
+      () => _i701.CalendarMuhurtaCubit(
+        gh<_i422.ICalendarRepository>(),
+        gh<_i443.ILocationManager>(),
+      ),
+    );
+    gh.factory<_i6.CalendarMonthCubit>(
+      () => _i6.CalendarMonthCubit(gh<_i422.ICalendarRepository>()),
+    );
+    gh.factory<_i751.HomeTransitBloc>(
+      () => _i751.HomeTransitBloc(gh<_i8.ITransitRepository>()),
     );
     gh.lazySingleton<_i138.AuthBloc>(
       () => _i138.AuthBloc(
@@ -497,59 +558,6 @@ extension GetItInjectableX on _i174.GetIt {
         deviceTimezoneService: gh<_i287.DeviceTimezoneService>(),
       ),
     );
-    gh.factory<_i6.CalendarMonthCubit>(
-      () => _i6.CalendarMonthCubit(gh<_i422.ICalendarRepository>()),
-    );
-    gh.lazySingleton<_i746.IOnboardingRepository>(
-      () => _i733.OnboardingRepositoryImpl(
-        gh<_i435.OnboardingApi>(),
-        gh<_i86.AuthSessionCoordinator>(),
-      ),
-    );
-    gh.lazySingleton<_i261.IInterpretationRepository>(
-      () => _i61.InterpretationRepositoryImpl(
-        gh<_i816.InterpretationApi>(),
-        gh<_i732.InterpretationStreamDataSource>(),
-        gh<_i741.AppLanguageManager>(),
-      ),
-    );
-    gh.factory<_i701.CalendarMuhurtaCubit>(
-      () => _i701.CalendarMuhurtaCubit(
-        gh<_i422.ICalendarRepository>(),
-        gh<_i443.ILocationManager>(),
-      ),
-    );
-    gh.factoryParam<
-      _i1046.InterpretationDeepDiveBloc,
-      _i734.InterpretationDomain,
-      dynamic
-    >(
-      (domain, _) => _i1046.InterpretationDeepDiveBloc(
-        gh<_i261.IInterpretationRepository>(),
-        domain,
-        gh<_i644.IAnalyticsService>(),
-      ),
-    );
-    gh.factory<_i171.SynastryLettersBloc>(
-      () => _i171.SynastryLettersBloc(gh<_i63.ISynastryRepository>()),
-    );
-    gh.factory<_i919.SynastryReadingFlowBloc>(
-      () => _i919.SynastryReadingFlowBloc(gh<_i63.ISynastryRepository>()),
-    );
-    gh.factory<_i778.UserProfileBloc>(
-      () => _i778.UserProfileBloc(gh<_i553.IUserRepository>()),
-    );
-    gh.lazySingleton<_i163.INotificationPermissionManager>(
-      () => notificationPermissionModule.notificationPermissionManager(
-        gh<_i393.PushNotificationService>(),
-      ),
-    );
-    gh.lazySingleton<_i130.IConversationRepository>(
-      () => _i111.ConversationRepositoryImpl(
-        gh<_i668.ConversationApi>(),
-        gh<_i809.ConversationStreamDataSource>(),
-      ),
-    );
     gh.factory<_i237.JournalGateBloc>(
       () => _i237.JournalGateBloc(
         gh<_i794.IJournalRepository>(),
@@ -558,38 +566,17 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i644.IAnalyticsService>(),
       ),
     );
-    gh.factory<_i621.RectificationQaBloc>(
-      () => _i621.RectificationQaBloc(
-        gh<_i605.IRectificationRepository>(),
-        gh<_i644.IAnalyticsService>(),
-      ),
-    );
-    gh.factory<_i1021.RectificationSwapBloc>(
-      () => _i1021.RectificationSwapBloc(
-        gh<_i605.IRectificationRepository>(),
-        gh<_i644.IAnalyticsService>(),
-      ),
-    );
-    gh.factory<_i817.SynastryWorkflowBloc>(
-      () => _i817.SynastryWorkflowBloc(
-        gh<_i63.ISynastryRepository>(),
-        pushNotificationService: gh<_i393.PushNotificationService>(),
-        eventTracking: gh<_i419.EventTrackingManager>(),
-      ),
-    );
-    gh.factory<_i234.RectificationEntryCubit>(
-      () => _i234.RectificationEntryCubit(gh<_i605.IRectificationRepository>()),
-    );
-    gh.factory<_i402.OnboardingBloc>(
-      () => _i402.OnboardingBloc(
-        gh<_i746.IOnboardingRepository>(),
-        gh<_i644.IAnalyticsService>(),
-      ),
-    );
-    gh.factory<_i265.NotificationStatusCubit>(
-      () => _i265.NotificationStatusCubit(
-        gh<_i163.INotificationPermissionManager>(),
+    gh.lazySingleton<_i162.NotificationNavigationService>(
+      () => _i162.NotificationNavigationService(
         gh<_i886.INotificationRepository>(),
+      ),
+    );
+    gh.factory<_i201.NotificationBadgeCubit>(
+      () => _i201.NotificationBadgeCubit(gh<_i886.INotificationRepository>()),
+    );
+    gh.lazySingleton<_i163.INotificationPermissionManager>(
+      () => notificationPermissionModule.notificationPermissionManager(
+        gh<_i393.PushNotificationService>(),
       ),
     );
     gh.factoryParam<_i699.ConversationDetailBloc, String, _i138.AuthBloc?>(
@@ -604,12 +591,25 @@ extension GetItInjectableX on _i174.GetIt {
         _authBloc,
       ),
     );
-    gh.factoryParam<_i252.ConversationListBloc, String, _i138.AuthBloc?>(
-      (_ownerUserId, _authBloc) => _i252.ConversationListBloc(
-        gh<_i130.IConversationRepository>(),
-        gh<_i355.IConversationCache>(),
-        _ownerUserId,
-        _authBloc,
+    gh.factory<_i40.LifeMapChartBloc>(
+      () => _i40.LifeMapChartBloc(gh<_i1040.ILifeMapChartRepository>()),
+    );
+    gh.factory<_i118.JournalListBloc>(
+      () => _i118.JournalListBloc(gh<_i794.IJournalRepository>()),
+    );
+    gh.factory<_i1038.JournalChangePinBloc>(
+      () => _i1038.JournalChangePinBloc(gh<_i794.IJournalRepository>()),
+    );
+    gh.factory<_i95.JournalComposeBloc>(
+      () => _i95.JournalComposeBloc(
+        gh<_i794.IJournalRepository>(),
+        gh<_i644.IAnalyticsService>(),
+      ),
+    );
+    gh.factory<_i265.NotificationStatusCubit>(
+      () => _i265.NotificationStatusCubit(
+        gh<_i163.INotificationPermissionManager>(),
+        gh<_i886.INotificationRepository>(),
       ),
     );
     return this;

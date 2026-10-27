@@ -3,11 +3,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/physics.dart';
 import 'package:flutter/widgets.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/transit/entities/transit_event.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_detail/transit_detail_rahu_art.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_layout.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_planet_art.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_detail/transit_detail_rahu_art.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_orbit/transit_orbit_layout.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_orbit/transit_orbit_planet_art.dart';
 
 /// Owns where the Home transit orbit is turned to, for every widget that
 /// follows it — the orbit itself and the backdrop behind the whole screen,

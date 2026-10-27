@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/conversation/entities/send_message_input.dart';
+import 'package:astara/domain/conversation/entities/send_message_input.dart';
 
 part 'create_message_request.freezed.dart';
 part 'create_message_request.g.dart';

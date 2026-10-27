@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/presentation/rectification/bloc/rectification_screening_bloc/rectification_screening_bloc.dart';
+import 'package:astara/presentation/rectification/bloc/rectification_screening_bloc/rectification_screening_bloc.dart';
 
 RectificationScreeningState _range(TimeOfDay start, TimeOfDay end) =>
     RectificationScreeningState(rangeStart: start, rangeEnd: end);

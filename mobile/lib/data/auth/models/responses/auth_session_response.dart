@@ -1,8 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/data/auth/models/responses/auth_user_response.dart';
-import 'package:lifelight/data/auth/models/responses/entitlement_response.dart';
-import 'package:lifelight/data/onboarding/models/responses/onboarding_signature_response.dart';
-import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
+import 'package:astara/data/auth/models/responses/auth_user_response.dart';
+import 'package:astara/data/auth/models/responses/entitlement_response.dart';
+import 'package:astara/data/onboarding/models/responses/onboarding_signature_response.dart';
+import 'package:astara/domain/auth/entities/auth_session_entity.dart';
 
 part 'auth_session_response.freezed.dart';
 part 'auth_session_response.g.dart';

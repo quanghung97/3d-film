@@ -1,5 +1,5 @@
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/l10n/app_localizations.dart';
 
 /// Marketing copy for a Store plan.
 ///

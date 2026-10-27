@@ -1,5 +1,5 @@
-import 'package:lifelight/domain/location/entities/location_coordinate.dart';
-import 'package:lifelight/domain/location/entities/location_permission_state.dart';
+import 'package:astara/domain/location/entities/location_coordinate.dart';
+import 'package:astara/domain/location/entities/location_permission_state.dart';
 
 /// Provides the current device coordinate for a user-authored message.
 ///

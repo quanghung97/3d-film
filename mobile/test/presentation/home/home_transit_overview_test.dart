@@ -1,27 +1,27 @@
 import 'dart:async';
 
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/app/router/app_router.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
-import 'package:lifelight/domain/transit/entities/transit_aspect.dart';
-import 'package:lifelight/domain/transit/entities/transit_event.dart';
-import 'package:lifelight/domain/transit/i_transit_repository.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight_markdown/lifelight_markdown.dart';
-import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
-import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
-import 'package:lifelight/presentation/nav_home/widgets/home_transit_overview.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_detail_bottom_sheet.dart';
+import 'package:astara/app/router/app_router.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/transit/entities/transit_aspect.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/domain/transit/i_transit_repository.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara_markdown/astara_markdown.dart';
+import 'package:astara/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
+import 'package:astara/presentation/nav_home/keys/home_key.dart';
+import 'package:astara/presentation/nav_home/widgets/home_transit_overview.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_detail_bottom_sheet.dart';
 
 import '../../support/fake_transit_repository.dart';
 import '../../support/markdown_contrast.dart';
@@ -158,7 +158,7 @@ void main() {
       );
       expect(
         tester
-            .widget<LifelightMarkdown>(
+            .widget<AstaraMarkdown>(
               find.byKey(HomeKey.transitDetailDescription),
             )
             .data,
@@ -208,7 +208,7 @@ void main() {
         root.textTheme.body.text3.semibold.fontSize,
       );
     }
-    final heading = (root.widget as LifelightMarkdown).styleSheet!.heading!;
+    final heading = (root.widget as AstaraMarkdown).styleSheet!.heading!;
     for (var level = 1; level <= 6; level++) {
       expect(
         heading.levelPaddings?[level] ?? heading.padding ?? EdgeInsets.zero,

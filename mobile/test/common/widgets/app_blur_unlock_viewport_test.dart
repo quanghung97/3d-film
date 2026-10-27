@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/app_blur_unlock_viewport.dart';
-import 'package:lifelight/common/widgets/keys/app_blur_unlock_viewport_key.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:astara/common/widgets/app_blur_unlock_viewport.dart';
+import 'package:astara/common/widgets/keys/app_blur_unlock_viewport_key.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/core/theme/app_colors.dart';
 
 void main() {
   for (final size in [

@@ -72,8 +72,8 @@ const _$StorePaymentProviderEnumMap = {
 };
 
 const _$StoreProductIdEnumMap = {
-  StoreProductId.monthly: 'com.geniport.lifelight.monthly',
-  StoreProductId.annual: 'com.geniport.lifelight.annual',
+  StoreProductId.monthly: 'com.geniport.astara.monthly',
+  StoreProductId.annual: 'com.geniport.astara.annual',
 };
 
 const _$StoreBillingPeriodEnumMap = {

@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
 
 part 'social_login_request.freezed.dart';
 part 'social_login_request.g.dart';

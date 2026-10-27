@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/shared/extensions/num_extensions.dart';
+import 'package:astara/shared/extensions/num_extensions.dart';
 
 void main() {
   const en = Locale('en');

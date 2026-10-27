@@ -1,4 +1,4 @@
-import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
 
 import 'entities/journal_calendar_day.dart';
 import 'entities/journal_entry.dart';

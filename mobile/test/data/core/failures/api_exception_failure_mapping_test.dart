@@ -2,10 +2,10 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/data/core/failures/api_exception_failure_mapping.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/data/core/failures/api_exception_failure_mapping.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
 
 void main() {
   test('AUTH-015 requires reactivation consent, not session teardown', () {

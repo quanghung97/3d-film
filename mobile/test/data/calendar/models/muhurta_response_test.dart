@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/calendar/models/requests/muhurta_request.dart';
-import 'package:lifelight/data/calendar/models/responses/muhurta_response.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/calendar/entities/calendar_time_window.dart';
-import 'package:lifelight/domain/calendar/entities/muhurta_purpose.dart';
+import 'package:astara/data/calendar/models/requests/muhurta_request.dart';
+import 'package:astara/data/calendar/models/responses/muhurta_response.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/calendar/entities/calendar_time_window.dart';
+import 'package:astara/domain/calendar/entities/muhurta_purpose.dart';
 
 /// Trimmed from a real `POST /calendar/muhurta` answer (purpose `Contract`).
 Map<String, dynamic> _window({

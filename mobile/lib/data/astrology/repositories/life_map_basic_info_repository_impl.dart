@@ -1,14 +1,14 @@
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/data/astrology/apis/life_map_basic_info_api.dart';
-import 'package:lifelight/data/astrology/models/responses/life_map_basic_info_response.dart';
-import 'package:lifelight/data/core/api_response_extensions.dart';
-import 'package:lifelight/data/core/failures/repository_failure_guard.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_house.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/astrology/entities/life_map_basic_info.dart';
-import 'package:lifelight/domain/astrology/i_life_map_basic_info_repository.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/data/astrology/apis/life_map_basic_info_api.dart';
+import 'package:astara/data/astrology/models/responses/life_map_basic_info_response.dart';
+import 'package:astara/data/core/api_response_extensions.dart';
+import 'package:astara/data/core/failures/repository_failure_guard.dart';
+import 'package:astara/domain/astrology/entities/astrology_house.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/life_map_basic_info.dart';
+import 'package:astara/domain/astrology/i_life_map_basic_info_repository.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
 
 /// Backend-backed implementation of the basic-info catalogs.
 @LazySingleton(as: ILifeMapBasicInfoRepository)

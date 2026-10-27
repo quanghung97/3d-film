@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_status.dart';
+import 'package:astara/domain/rectification/entities/rectification_status.dart';
 
 void main() {
   group('RectificationStatusWire', () {

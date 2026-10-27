@@ -1,8 +1,8 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:lifelight/presentation/nav_journal/journal_list/widgets/journal_locked_prompt.dart';
-import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
+import 'package:astara/presentation/nav_journal/journal_list/widgets/journal_locked_prompt.dart';
+import 'package:astara/presentation/nav_journal/keys/nav_journal_key.dart';
 
 /// Never mounts [child], the journal content, until the PIN route grants the
 /// Journal sub-tab access.

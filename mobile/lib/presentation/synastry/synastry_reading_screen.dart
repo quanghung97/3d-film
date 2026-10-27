@@ -1,23 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/scaffold/app_scaffold.dart';
-import 'package:lifelight/common/widgets/app_blur_unlock_viewport.dart';
-import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
-import 'package:lifelight/presentation/synastry/cubit/synastry_reading_tab_cubit.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
-import 'package:lifelight/presentation/synastry/reading/widgets/synastry_reading_full.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_reading_locked_state.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_sealed_error_state.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/common/scaffold/app_scaffold.dart';
+import 'package:astara/common/widgets/app_blur_unlock_viewport.dart';
+import 'package:astara/common/widgets/loading/app_circular_progress.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/domain/paywall/entities/paywall_result.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
+import 'package:astara/presentation/synastry/cubit/synastry_reading_tab_cubit.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/presentation/synastry/reading/widgets/synastry_reading_full.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_reading_locked_state.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_sealed_error_state.dart';
 
 /// F-07 (`431:8136` overview / `461:9427` Koota detail): the opened Synastry
 /// reading, replacing F-06's envelope once it opens (see [SynastryReadingArgs]

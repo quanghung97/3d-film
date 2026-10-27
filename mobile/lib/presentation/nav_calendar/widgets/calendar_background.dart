@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
-import 'package:lifelight/presentation/nav_calendar/keys/calendar_key.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/core/theme/app_gradients.dart';
+import 'package:astara/presentation/nav_calendar/keys/calendar_key.dart';
 
 /// Sky layers from Figma `2174:26630`–`2174:26634`, scaled uniformly
 /// from the 390pt canvas with the shade extended behind the status bar.

@@ -3,12 +3,12 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/data/rectification/datasources/rectification_stream_data_source.dart';
-import 'package:lifelight/data/rectification/models/requests/rectify_turn_request.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_confidence_tier.dart'
+import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/data/rectification/datasources/rectification_stream_data_source.dart';
+import 'package:astara/data/rectification/models/requests/rectify_turn_request.dart';
+import 'package:astara/domain/rectification/entities/rectification_confidence_tier.dart'
     show RectificationConfidenceTierWire;
-import 'package:lifelight/domain/rectification/entities/rectification_turn_event.dart';
+import 'package:astara/domain/rectification/entities/rectification_turn_event.dart';
 
 import '../../../support/rectification_wire_golden.dart';
 

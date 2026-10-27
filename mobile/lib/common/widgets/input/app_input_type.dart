@@ -1,4 +1,4 @@
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/gen/assets.gen.dart';
 
 /// The field shapes in Figma's `input` component set.
 enum AppInputType {

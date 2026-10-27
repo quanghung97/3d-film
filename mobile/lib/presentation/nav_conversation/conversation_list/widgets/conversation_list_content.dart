@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
-import 'package:lifelight/common/widgets/refresh_wrapper.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/mapper/conversation_group_mapper.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/widgets/conversation_list_group.dart';
+import 'package:astara/common/widgets/loading/app_circular_progress.dart';
+import 'package:astara/common/widgets/refresh_wrapper.dart';
+import 'package:astara/domain/conversation/entities/conversation_summary.dart';
+import 'package:astara/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
+import 'package:astara/presentation/nav_conversation/conversation_list/mapper/conversation_group_mapper.dart';
+import 'package:astara/presentation/nav_conversation/conversation_list/widgets/conversation_list_group.dart';
 
 /// Scrollable conversation summaries with refresh and cursor pagination.
 class ConversationListContent extends StatelessWidget {

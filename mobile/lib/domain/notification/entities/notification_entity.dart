@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/notification/entities/notification_action.dart';
+import 'package:astara/domain/notification/entities/notification_action.dart';
 
 part 'notification_entity.freezed.dart';
 

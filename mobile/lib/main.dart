@@ -6,12 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:lifelight/app/app.dart';
-import 'package:lifelight/app/di/injection.dart';
-import 'package:lifelight/core/logging/app_bloc_observer.dart';
-import 'package:lifelight/core/notifications/push_notification_service.dart';
-import 'package:lifelight/firebase_options.dart';
-import 'package:lifelight/presentation/notification/notification_navigation_service.dart';
+import 'package:astara/app/app.dart';
+import 'package:astara/app/di/injection.dart';
+import 'package:astara/core/logging/app_bloc_observer.dart';
+import 'package:astara/core/notifications/push_notification_service.dart';
+import 'package:astara/firebase_options.dart';
+import 'package:astara/presentation/notification/notification_navigation_service.dart';
 
 /// Handles a data push that arrives while the app is backgrounded.
 ///
@@ -38,7 +38,7 @@ Future<void> main() async {
   final pushService = sl<PushNotificationService>();
   unawaited(pushService.init());
   runApp(
-    LifelightApp(
+    AstaraApp(
       // The transport publishes events; the app decides the toast and route.
       pushNotificationService: pushService,
       notificationNavigationService: sl<NotificationNavigationService>(),

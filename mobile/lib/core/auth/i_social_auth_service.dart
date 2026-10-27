@@ -5,7 +5,7 @@
 /// the backend can exchange server-side for a provider refresh token.
 library;
 
-import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
 
 /// Outcome of a native social sign-in.
 class SocialSignInResult {

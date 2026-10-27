@@ -4,20 +4,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
-import 'package:lifelight/domain/transit/entities/transit_event.dart';
-import 'package:lifelight/domain/transit/entities/upcoming_transit_timing.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_detail/transit_detail_rahu_art.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_backdrop.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_scope.dart';
-import 'package:lifelight_markdown/lifelight_markdown.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/domain/transit/entities/upcoming_transit_timing.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/presentation/nav_home/keys/home_key.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_detail/transit_detail_rahu_art.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_orbit/home_transit_orbit.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_backdrop.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_scope.dart';
+import 'package:astara_markdown/astara_markdown.dart';
 import '../../visual/ui_evidence_capture.dart';
 import '../../support/markdown_contrast.dart';
 
@@ -218,7 +218,7 @@ void main() {
     expect(_text(tester, HomeKey.transitOrbitSectionTitle('moon-1')), 'moon-1');
     expect(
       tester
-          .widget<LifelightMarkdown>(
+          .widget<AstaraMarkdown>(
             find.byKey(HomeKey.transitOrbitSectionDescription('moon-1')),
           )
           .data,
@@ -262,7 +262,7 @@ void main() {
     );
     final key = HomeKey.transitOrbitSectionDescription(fadedMars.id);
     final background = tester.element(find.byKey(key)).appColors.bg.scaffold;
-    final renderer = tester.widget<LifelightMarkdown>(find.byKey(key));
+    final renderer = tester.widget<AstaraMarkdown>(find.byKey(key));
     final preview = markdownTextSamples(tester, key, background: background);
     expect(
       preview.map((sample) => sample.text).join(),
@@ -289,7 +289,7 @@ void main() {
     await tester.drag(find.byKey(HomeKey.transitOrbit), const Offset(0, -300));
     await tester.pumpAndSettle();
     final focused = markdownTextSamples(tester, key, background: background);
-    final focusedRenderer = tester.widget<LifelightMarkdown>(find.byKey(key));
+    final focusedRenderer = tester.widget<AstaraMarkdown>(find.byKey(key));
     for (final sample in focused) {
       expect(
         sample.foreground,
@@ -381,7 +381,7 @@ void main() {
       final root = tester.element(
         find.byKey(HomeKey.transitOrbitSectionDescription(section.id)),
       );
-      final markdown = root.widget as LifelightMarkdown;
+      final markdown = root.widget as AstaraMarkdown;
       final headings = markdownTextSamples(
         tester,
         HomeKey.transitOrbitSectionDescription(section.id),
@@ -422,7 +422,7 @@ void main() {
       inScrollingPage: false,
     );
 
-    final description = tester.widget<LifelightMarkdown>(
+    final description = tester.widget<AstaraMarkdown>(
       find.byKey(HomeKey.transitOrbitSectionDescription(quotedMoon.id)),
     );
     expect(description.data, quotedMoon.description);

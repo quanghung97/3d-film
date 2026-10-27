@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/iap/i_iap_service.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/shared/extensions/iap_product_extensions.dart';
+import 'package:astara/core/iap/i_iap_service.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/shared/extensions/iap_product_extensions.dart';
 
 IapProduct product(
   StoreProductId id,

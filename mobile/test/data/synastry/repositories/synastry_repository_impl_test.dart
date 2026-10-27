@@ -1,24 +1,24 @@
-import 'package:lifelight/core/i18n/app_language_manager.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/core/i18n/app_language_manager.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/data/synastry/apis/synastry_api.dart';
-import 'package:lifelight/data/synastry/datasources/synastry_stream_data_source.dart';
-import 'package:lifelight/data/synastry/models/requests/create_synastry_profile_request.dart';
-import 'package:lifelight/data/synastry/models/requests/create_synastry_turn_request.dart';
-import 'package:lifelight/data/synastry/models/responses/synastry_profile_response.dart';
-import 'package:lifelight/data/synastry/models/responses/synastry_turn_response.dart';
-import 'package:lifelight/data/synastry/models/responses/synastry_wallet_response.dart';
-import 'package:lifelight/data/synastry/repositories/synastry_repository_impl.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
+import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/data/core/api_response.dart';
+import 'package:astara/data/synastry/apis/synastry_api.dart';
+import 'package:astara/data/synastry/datasources/synastry_stream_data_source.dart';
+import 'package:astara/data/synastry/models/requests/create_synastry_profile_request.dart';
+import 'package:astara/data/synastry/models/requests/create_synastry_turn_request.dart';
+import 'package:astara/data/synastry/models/responses/synastry_profile_response.dart';
+import 'package:astara/data/synastry/models/responses/synastry_turn_response.dart';
+import 'package:astara/data/synastry/models/responses/synastry_wallet_response.dart';
+import 'package:astara/data/synastry/repositories/synastry_repository_impl.dart';
+import 'package:astara/domain/synastry/entities/synastry_profile.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/domain/synastry/entities/synastry_wallet.dart';
 
 void main() {
   test(

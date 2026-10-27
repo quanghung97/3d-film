@@ -3,21 +3,21 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/failures/app_failure_display.dart';
-import 'package:lifelight/common/widgets/app_back_button.dart';
-import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
-import 'package:lifelight/common/widgets/toast/app_toast.dart';
-import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/domain/notification/entities/notification_entity.dart';
-import 'package:lifelight/presentation/notification/bloc/notification_list_bloc.dart';
-import 'package:lifelight/presentation/notification/keys/notification_key.dart';
-import 'package:lifelight/presentation/notification/notification_navigation_service.dart';
-import 'package:lifelight/presentation/notification/notification_route_mapper.dart';
-import 'package:lifelight/presentation/notification/widgets/notification_detail_sheet.dart';
-import 'package:lifelight/presentation/notification/widgets/notification_turn_list.dart';
+import 'package:astara/common/failures/app_failure_display.dart';
+import 'package:astara/common/widgets/app_back_button.dart';
+import 'package:astara/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
+import 'package:astara/common/widgets/toast/app_toast.dart';
+import 'package:astara/common/widgets/toast/app_toast_type.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/domain/notification/entities/notification_entity.dart';
+import 'package:astara/presentation/notification/bloc/notification_list_bloc.dart';
+import 'package:astara/presentation/notification/keys/notification_key.dart';
+import 'package:astara/presentation/notification/notification_navigation_service.dart';
+import 'package:astara/presentation/notification/notification_route_mapper.dart';
+import 'package:astara/presentation/notification/widgets/notification_detail_sheet.dart';
+import 'package:astara/presentation/notification/widgets/notification_turn_list.dart';
 
 /// Notification-center route showing the user's in-app notices.
 ///

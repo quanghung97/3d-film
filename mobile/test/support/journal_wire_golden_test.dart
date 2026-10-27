@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/core/api_response.dart';
+import 'package:astara/data/core/api_response.dart';
 
 import 'journal_wire_golden.dart';
 

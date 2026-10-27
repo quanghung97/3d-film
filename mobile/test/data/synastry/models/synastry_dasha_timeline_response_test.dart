@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/synastry/models/responses/synastry_dasha_timeline_response.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/data/synastry/models/responses/synastry_dasha_timeline_response.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
 
 void main() {
   test(

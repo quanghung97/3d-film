@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/markdown/app_streaming_markdown_v2.dart';
-import 'package:lifelight/common/widgets/message_bubble/app_message_bubble.dart';
-import 'package:lifelight/common/widgets/message_bubble/app_message_bubble_alignment.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
+import 'package:astara/common/widgets/markdown/app_streaming_markdown_v2.dart';
+import 'package:astara/common/widgets/message_bubble/app_message_bubble.dart';
+import 'package:astara/common/widgets/message_bubble/app_message_bubble_alignment.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/rectification/keys/rectification_key.dart';
 
 /// The placeholder assistant bubble shown while a rectification turn is
 /// streaming but has yielded no text yet.

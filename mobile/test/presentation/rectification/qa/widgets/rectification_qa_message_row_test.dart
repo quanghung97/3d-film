@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/keys/app_message_bubble_key.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_message.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
-import 'package:lifelight/presentation/rectification/qa/widgets/rectification_qa_message_row.dart';
+import 'package:astara/common/widgets/keys/app_message_bubble_key.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/rectification/entities/rectification_message.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/rectification/keys/rectification_key.dart';
+import 'package:astara/presentation/rectification/qa/widgets/rectification_qa_message_row.dart';
 
 /// Guards the Figma `2174:25036` restyle: the conversation moved off the
 /// light `AppDialogBg` card onto the dark app background, so the bubbles and

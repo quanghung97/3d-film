@@ -3,8 +3,8 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/user/apis/user_api.dart';
-import 'package:lifelight/data/user/models/update_user_timezone_request.dart';
+import 'package:astara/data/user/apis/user_api.dart';
+import 'package:astara/data/user/models/update_user_timezone_request.dart';
 
 void main() {
   test(

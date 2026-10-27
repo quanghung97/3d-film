@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/mapper/conversation_group_mapper.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/widgets/conversation_summary_card.dart';
+import 'package:astara/presentation/nav_conversation/conversation_list/mapper/conversation_group_mapper.dart';
+import 'package:astara/presentation/nav_conversation/conversation_list/widgets/conversation_summary_card.dart';
 import 'package:intl/intl.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/conversation/entities/conversation_summary.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 
 /// Renders one local-date heading and its opened or sealed letter cards.
 class ConversationDateGroupSection extends StatelessWidget {

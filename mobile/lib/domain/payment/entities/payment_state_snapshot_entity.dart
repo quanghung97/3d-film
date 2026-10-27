@@ -20,17 +20,17 @@ enum StorePaymentProvider {
 
 /// The two Store products accepted by the server.
 enum StoreProductId {
-  @JsonValue('com.geniport.lifelight.monthly')
-  monthly('com.geniport.lifelight.monthly'),
-  @JsonValue('com.geniport.lifelight.annual')
-  annual('com.geniport.lifelight.annual');
+  @JsonValue('com.geniport.astara.monthly')
+  monthly('com.geniport.astara.monthly'),
+  @JsonValue('com.geniport.astara.annual')
+  annual('com.geniport.astara.annual');
 
   const StoreProductId(this.wireValue);
 
   /// Google Play base plan belonging to the shared Android subscription SKU.
   String get googleBasePlanId => switch (this) {
-    StoreProductId.monthly => 'lifelight-pro-monthly',
-    StoreProductId.annual => 'lifelight-pro-annual',
+    StoreProductId.monthly => 'astara-pro-monthly',
+    StoreProductId.annual => 'astara-pro-annual',
   };
 
   /// Exact Store product identifier used by the client and backend contract.
@@ -38,8 +38,8 @@ enum StoreProductId {
 
   /// Resolves only the two approved Store product identifiers.
   static StoreProductId? fromWireValue(String value) => switch (value) {
-    'com.geniport.lifelight.monthly' => StoreProductId.monthly,
-    'com.geniport.lifelight.annual' => StoreProductId.annual,
+    'com.geniport.astara.monthly' => StoreProductId.monthly,
+    'com.geniport.astara.annual' => StoreProductId.annual,
     _ => null,
   };
 }

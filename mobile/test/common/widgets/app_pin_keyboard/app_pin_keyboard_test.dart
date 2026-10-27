@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/app_pin_keyboard/app_pin_keyboard.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:astara/common/widgets/app_pin_keyboard/app_pin_keyboard.dart';
+import 'package:astara/core/theme/app_theme.dart';
 
 void main() {
   const deleteKey = ValueKey<String>('test.pinKeyboard.delete');

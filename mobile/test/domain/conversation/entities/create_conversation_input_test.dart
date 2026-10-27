@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_transit.dart';
-import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/conversation/entities/conversation_transit.dart';
+import 'package:astara/domain/conversation/entities/create_conversation_input.dart';
 
 void main() {
   const validClientMessageId = '550e8400-e29b-41d4-a716-446655440000';

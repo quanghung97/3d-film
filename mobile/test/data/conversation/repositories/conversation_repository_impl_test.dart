@@ -1,22 +1,22 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/conversation/apis/conversation_api.dart';
-import 'package:lifelight/data/conversation/datasources/conversation_stream_data_source.dart';
-import 'package:lifelight/data/conversation/models/requests/create_conversation_request.dart';
-import 'package:lifelight/data/conversation/models/requests/create_message_request.dart';
-import 'package:lifelight/data/conversation/models/requests/mark_conversation_read_request.dart';
-import 'package:lifelight/data/conversation/models/requests/report_message_request.dart';
-import 'package:lifelight/data/conversation/models/responses/conversation_detail_response.dart';
-import 'package:lifelight/data/conversation/models/responses/conversation_summary_response.dart';
-import 'package:lifelight/data/conversation/models/responses/conversation_unread_status_response.dart';
-import 'package:lifelight/data/conversation/models/responses/send_message_result_response.dart';
-import 'package:lifelight/data/conversation/repositories/conversation_repository_impl.dart';
-import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
-import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
-import 'package:lifelight/domain/conversation/entities/send_message_input.dart';
+import 'package:astara/data/conversation/apis/conversation_api.dart';
+import 'package:astara/data/conversation/datasources/conversation_stream_data_source.dart';
+import 'package:astara/data/conversation/models/requests/create_conversation_request.dart';
+import 'package:astara/data/conversation/models/requests/create_message_request.dart';
+import 'package:astara/data/conversation/models/requests/mark_conversation_read_request.dart';
+import 'package:astara/data/conversation/models/requests/report_message_request.dart';
+import 'package:astara/data/conversation/models/responses/conversation_detail_response.dart';
+import 'package:astara/data/conversation/models/responses/conversation_summary_response.dart';
+import 'package:astara/data/conversation/models/responses/conversation_unread_status_response.dart';
+import 'package:astara/data/conversation/models/responses/send_message_result_response.dart';
+import 'package:astara/data/conversation/repositories/conversation_repository_impl.dart';
+import 'package:astara/data/core/api_response.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/conversation/entities/conversation_summary.dart';
+import 'package:astara/domain/conversation/entities/create_conversation_input.dart';
+import 'package:astara/domain/conversation/entities/send_message_input.dart';
 
 void main() {
   for (final hasUnreadReply in [true, false]) {

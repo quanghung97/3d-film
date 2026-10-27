@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:lifelight/common/widgets/keys/app_parchment_sheet_key.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_dasha_timeline_card.dart';
-import 'package:lifelight_markdown/lifelight_markdown.dart';
+import 'package:astara/common/widgets/keys/app_parchment_sheet_key.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_dasha_timeline_card.dart';
+import 'package:astara_markdown/astara_markdown.dart';
 
 /// Covers the timeline-to-parchment journey on a device/emulator: a period
 /// opens its detail state and a year opens every period in that year.
@@ -49,7 +49,7 @@ void main() {
     );
     expect(meaning, findsOneWidget);
     expect(
-      tester.widget<LifelightMarkdown>(meaning).data,
+      tester.widget<AstaraMarkdown>(meaning).data,
       '**Understand each other** before responding.',
     );
 

@@ -1,10 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/app/di/network_module.dart';
-import 'package:lifelight/core/i18n/app_language_manager.dart';
-import 'package:lifelight/core/network/journal_lease_interceptor.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
-import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
+import 'package:astara/app/di/network_module.dart';
+import 'package:astara/core/i18n/app_language_manager.dart';
+import 'package:astara/core/network/journal_lease_interceptor.dart';
+import 'package:astara/core/storage/secure_store.dart';
+import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
 import 'package:talker_dio_logger/talker_dio_logger.dart';
 
 void main() {

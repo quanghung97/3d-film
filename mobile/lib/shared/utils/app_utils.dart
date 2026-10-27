@@ -1,5 +1,5 @@
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/shared/utils/date_time_formatters.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/shared/utils/date_time_formatters.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class AppUtils {

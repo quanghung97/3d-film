@@ -1,6 +1,6 @@
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/l10n/app_localizations.dart';
 
 /// Copy the Current Subscription screen derives from a verified Store
 /// snapshot. Each accessor takes the caller's [AppLocalizations] so the

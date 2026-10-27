@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/journal/models/responses/journal_pin_status_response.dart';
+import 'package:astara/data/journal/models/responses/journal_pin_status_response.dart';
 
 void main() {
   test('parses the PIN status and its optional lockout deadline', () {

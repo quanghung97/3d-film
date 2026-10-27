@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/keys/app_markdown_key.dart';
-import 'package:lifelight/common/widgets/markdown/app_markdown.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:astara/common/widgets/keys/app_markdown_key.dart';
+import 'package:astara/common/widgets/markdown/app_markdown.dart';
+import 'package:astara/core/theme/app_theme.dart';
 
 /// Controlled native capture entry point; does not mount feature state/services.
 void main() => runApp(

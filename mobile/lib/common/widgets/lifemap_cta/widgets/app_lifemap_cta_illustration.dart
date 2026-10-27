@@ -1,8 +1,8 @@
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/keys/app_lifemap_cta_key.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/common/widgets/keys/app_lifemap_cta_key.dart';
+import 'package:astara/gen/assets.gen.dart';
 
 /// Selects the mode-specific artwork for [AppLifemapCta].
 class AppLifemapCtaIllustration extends StatelessWidget {

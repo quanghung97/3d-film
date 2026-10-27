@@ -1,13 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/logging/app_talker.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/calendar/entities/calendar_time_window.dart';
-import 'package:lifelight/domain/calendar/entities/muhurta_purpose.dart';
-import 'package:lifelight/domain/calendar/i_calendar_repository.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/location/i_location_manager.dart';
+import 'package:astara/core/logging/app_talker.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/calendar/entities/calendar_time_window.dart';
+import 'package:astara/domain/calendar/entities/muhurta_purpose.dart';
+import 'package:astara/domain/calendar/i_calendar_repository.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/location/i_location_manager.dart';
 
 /// Why a purpose's windows could not be shown.
 enum CalendarMuhurtaFailure {

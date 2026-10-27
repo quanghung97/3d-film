@@ -1,16 +1,16 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/conversation/apis/conversation_api.dart';
-import 'package:lifelight/data/conversation/models/requests/create_conversation_request.dart';
-import 'package:lifelight/data/conversation/models/requests/create_message_request.dart';
-import 'package:lifelight/data/conversation/models/requests/mark_conversation_read_request.dart';
-import 'package:lifelight/data/conversation/models/requests/report_message_request.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
+import 'package:astara/data/conversation/apis/conversation_api.dart';
+import 'package:astara/data/conversation/models/requests/create_conversation_request.dart';
+import 'package:astara/data/conversation/models/requests/create_message_request.dart';
+import 'package:astara/data/conversation/models/requests/mark_conversation_read_request.dart';
+import 'package:astara/data/conversation/models/requests/report_message_request.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/conversation/entities/create_conversation_input.dart';
 
 void main() {
   test('gets unread status without pagination or a user identifier', () async {

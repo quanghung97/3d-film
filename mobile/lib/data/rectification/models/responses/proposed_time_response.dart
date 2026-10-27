@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/data/rectification/models/responses/time_window_response.dart';
-import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_confidence_tier.dart';
+import 'package:astara/data/rectification/models/responses/time_window_response.dart';
+import 'package:astara/domain/rectification/entities/proposed_time.dart';
+import 'package:astara/domain/rectification/entities/rectification_confidence_tier.dart';
 
 part 'proposed_time_response.freezed.dart';
 part 'proposed_time_response.g.dart';

@@ -9,7 +9,7 @@ class AppLocalizationsVi extends AppLocalizations {
   AppLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
-  String get appTitle => 'Lifelight';
+  String get appTitle => 'Astara';
 
   @override
   String get homeTitle => 'Trang chủ';
@@ -1711,7 +1711,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingConsentDescription =>
-      'Lifelight cung cấp các phép tính và luận giải chiêm tinh dựa trên hệ Sidereal Astrology.\n\nNội dung chỉ nhằm mục đích tự suy ngẫm và khám phá bản thân. Chiêm tinh không thay thế cho tư vấn y tế, pháp lý hoặc tài chính.';
+      'Astara cung cấp các phép tính và luận giải chiêm tinh dựa trên hệ Sidereal Astrology.\n\nNội dung chỉ nhằm mục đích tự suy ngẫm và khám phá bản thân. Chiêm tinh không thay thế cho tư vấn y tế, pháp lý hoặc tài chính.';
 
   @override
   String get onboardingConsentAcknowledgement =>
@@ -1740,7 +1740,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get ahaMomentEmpty =>
-      'Hiện chưa có góc nhìn đầu tiên dành cho bạn. Bạn có thể tiếp tục khám phá Lifelight.';
+      'Hiện chưa có góc nhìn đầu tiên dành cho bạn. Bạn có thể tiếp tục khám phá Astara.';
 
   @override
   String get ahaMomentCardTitle => 'Luận giải chiêm tinh';
@@ -3411,7 +3411,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get conversationLocationSettingsDescription =>
-      'Quyền vị trí của Lifelight đang tắt. Hãy bật trong Cài đặt rồi quay lại để tiếp tục. Câu hỏi và phần mô tả sẽ được giữ ở đây cho đến khi bạn cấp quyền.';
+      'Quyền vị trí của Astara đang tắt. Hãy bật trong Cài đặt rồi quay lại để tiếp tục. Câu hỏi và phần mô tả sẽ được giữ ở đây cho đến khi bạn cấp quyền.';
 
   @override
   String get onboardingLocationTitle => 'Trước khi bắt đầu';
@@ -3431,7 +3431,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get locationPermissionSettingsDescription =>
-      'Lifelight chưa được cấp quyền vị trí. Hãy bật trong Cài đặt để nội dung phản ánh đúng nơi bạn đang ở.';
+      'Astara chưa được cấp quyền vị trí. Hãy bật trong Cài đặt để nội dung phản ánh đúng nơi bạn đang ở.';
 
   @override
   String get locationPermissionSettingsOpenAction => 'Mở Cài đặt';
@@ -3444,7 +3444,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get notificationPermissionSettingsDescription =>
-      'Thông báo của Lifelight đang tắt. Hãy bật trong Cài đặt để không bỏ lỡ cập nhật.';
+      'Thông báo của Astara đang tắt. Hãy bật trong Cài đặt để không bỏ lỡ cập nhật.';
 
   @override
   String get notificationPermissionSettingsOpenAction => 'Mở Cài đặt';
@@ -3638,7 +3638,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get currentSubscriptionThanks =>
-      'Quyền truy cập Pro của bạn đã được kích hoạt đầy đủ. Cảm ơn bạn đã đồng hành cùng Lifelight.';
+      'Quyền truy cập Pro của bạn đã được kích hoạt đầy đủ. Cảm ơn bạn đã đồng hành cùng Astara.';
 
   @override
   String get currentSubscriptionIncludedFeatures => 'TÍNH NĂNG PRO ĐÃ MỞ';
@@ -3833,7 +3833,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'The Priest đang đọc hai bản đồ sao. Bạn sẽ nhận thông báo khi hoàn tất.';
 
   @override
-  String get welcomeToPro => 'Chào mừng bạn đến với Lifelight Pro';
+  String get welcomeToPro => 'Chào mừng bạn đến với Astara Pro';
 
   @override
   String get synastryViewLabel => 'Xem tương hợp';

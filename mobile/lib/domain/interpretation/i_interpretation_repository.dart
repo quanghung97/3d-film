@@ -1,7 +1,7 @@
-import 'package:lifelight/domain/interpretation/entities/interpretation.dart';
-import 'package:lifelight/domain/interpretation/entities/interpretation_stream_event.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/interpretation/entities/interpretation.dart';
+import 'package:astara/domain/interpretation/entities/interpretation_stream_event.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
 
 /// Domain boundary for Home's life-map interpretation reads.
 abstract interface class IInterpretationRepository {

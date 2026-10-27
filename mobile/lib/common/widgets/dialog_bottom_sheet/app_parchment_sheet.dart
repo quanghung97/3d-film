@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/keys/app_parchment_sheet_key.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/common/widgets/keys/app_parchment_sheet_key.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/gen/assets.gen.dart';
 
 /// The reusable torn-parchment bottom-sheet shell (Figma `1154:11479`).
 ///

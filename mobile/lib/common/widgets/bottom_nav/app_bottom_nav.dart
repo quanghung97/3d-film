@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav_destination.dart';
-import 'package:lifelight/common/widgets/bottom_nav/widgets/app_bottom_nav_tab.dart';
-import 'package:lifelight/common/widgets/bottom_nav/widgets/app_bottom_nav_top_flourish.dart';
-import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
+import 'package:astara/common/widgets/bottom_nav/app_bottom_nav_destination.dart';
+import 'package:astara/common/widgets/bottom_nav/widgets/app_bottom_nav_tab.dart';
+import 'package:astara/common/widgets/bottom_nav/widgets/app_bottom_nav_top_flourish.dart';
+import 'package:astara/common/widgets/keys/app_bottom_nav_key.dart';
+import 'package:astara/core/theme/app_gradients.dart';
 
 export 'app_bottom_nav_destination.dart';
 

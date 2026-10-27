@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
-import 'package:lifelight/common/widgets/refresh_wrapper.dart';
-import 'package:lifelight/common/widgets/scroll_to_item_controller.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
-import 'package:lifelight/presentation/synastry/mapper/synastry_letters_group_mapper.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_letters_date_group_section.dart';
+import 'package:astara/common/widgets/loading/app_circular_progress.dart';
+import 'package:astara/common/widgets/refresh_wrapper.dart';
+import 'package:astara/common/widgets/scroll_to_item_controller.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/presentation/synastry/mapper/synastry_letters_group_mapper.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_letters_date_group_section.dart';
 
 /// Scrollable, grouped letters list with refresh/pagination and a one-time
 /// scroll to the focused (notified) turn once it is present.

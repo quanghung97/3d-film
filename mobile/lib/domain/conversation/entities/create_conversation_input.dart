@@ -1,7 +1,7 @@
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_transit.dart';
-import 'package:lifelight/shared/extensions/string_extensions.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/conversation/entities/conversation_transit.dart';
+import 'package:astara/shared/extensions/string_extensions.dart';
 
 /// Validated input for creating a conversation and its first user message.
 final class CreateConversationInput {

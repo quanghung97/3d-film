@@ -1,7 +1,7 @@
-import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/data/transit/apis/transit_api.dart';
-import 'package:lifelight/data/transit/models/responses/transit_news_response.dart';
-import 'package:lifelight/data/transit/models/responses/upcoming_transits_response.dart';
+import 'package:astara/data/core/api_response.dart';
+import 'package:astara/data/transit/apis/transit_api.dart';
+import 'package:astara/data/transit/models/responses/transit_news_response.dart';
+import 'package:astara/data/transit/models/responses/upcoming_transits_response.dart';
 
 /// Scripted stand-in for [TransitApi], faking the wire **as JSON** rather than
 /// as already-built entities.

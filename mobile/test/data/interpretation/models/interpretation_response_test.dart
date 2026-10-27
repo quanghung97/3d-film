@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/analytics/analytics_value.dart';
-import 'package:lifelight/core/analytics/analytics_reporting.dart';
-import 'package:lifelight/data/interpretation/models/responses/interpretation_response.dart';
-import 'package:lifelight/domain/interpretation/entities/interpretation_time_scope.dart';
+import 'package:astara/core/analytics/analytics_value.dart';
+import 'package:astara/core/analytics/analytics_reporting.dart';
+import 'package:astara/data/interpretation/models/responses/interpretation_response.dart';
+import 'package:astara/domain/interpretation/entities/interpretation_time_scope.dart';
 
 void main() {
   test(

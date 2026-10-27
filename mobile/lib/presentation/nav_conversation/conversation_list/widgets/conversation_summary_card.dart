@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
-import 'package:lifelight/common/widgets/markdown/app_markdown.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
-import 'package:lifelight/shared/extensions/datetime_extensions.dart';
-import 'package:lifelight_markdown/lifelight_markdown.dart';
+import 'package:astara/common/widgets/app_dialog_bg.dart';
+import 'package:astara/common/widgets/markdown/app_markdown.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/conversation/entities/conversation_summary.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
+import 'package:astara/shared/extensions/datetime_extensions.dart';
+import 'package:astara_markdown/astara_markdown.dart';
 
 class ConversationSummaryCard extends StatelessWidget {
   const ConversationSummaryCard({
@@ -102,7 +102,7 @@ class ConversationSummaryCard extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               textAlign: TextAlign.start,
-                              styleSheet: LifelightMarkdownStyleSheet(
+                              styleSheet: AstaraMarkdownStyleSheet(
                                 blockSpacing: 0,
                                 heading: HeadingStyle(
                                   textStyle: TextStyle(

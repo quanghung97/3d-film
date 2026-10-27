@@ -1,5 +1,5 @@
-import 'package:lifelight/domain/calendar/entities/muhurta_purpose.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:astara/domain/calendar/entities/muhurta_purpose.dart';
+import 'package:astara/l10n/app_localizations.dart';
 
 extension CalendarPurposeDisplay on MuhurtaPurpose {
   String label(AppLocalizations l10n) => switch (this) {

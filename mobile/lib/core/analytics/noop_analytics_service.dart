@@ -1,8 +1,8 @@
-import 'package:lifelight/core/analytics/analytics_event.dart';
-import 'package:lifelight/core/analytics/analytics_param.dart';
-import 'package:lifelight/core/analytics/analytics_user_property.dart';
-import 'package:lifelight/core/analytics/analytics_value.dart';
-import 'package:lifelight/core/analytics/i_analytics_service.dart';
+import 'package:astara/core/analytics/analytics_event.dart';
+import 'package:astara/core/analytics/analytics_param.dart';
+import 'package:astara/core/analytics/analytics_user_property.dart';
+import 'package:astara/core/analytics/analytics_value.dart';
+import 'package:astara/core/analytics/i_analytics_service.dart';
 
 /// Records nothing.
 ///

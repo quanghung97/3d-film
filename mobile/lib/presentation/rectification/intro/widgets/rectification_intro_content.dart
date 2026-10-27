@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_theme_assets.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/rectification/intro/widgets/rectification_intro_paragraph.dart';
-import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_theme_assets.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/rectification/intro/widgets/rectification_intro_paragraph.dart';
+import 'package:astara/presentation/rectification/keys/rectification_key.dart';
 
 /// Scrollable content for the rectification intro screen (Figma `2174:24789`
 /// `Frame`: a 266-tall illustration container over the `intro-copy` block).

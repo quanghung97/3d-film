@@ -1,11 +1,11 @@
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/data/core/failures/repository_failure_guard.dart';
-import 'package:lifelight/data/core/api_response_extensions.dart';
-import 'package:lifelight/data/payment/apis/payment_api.dart';
-import 'package:lifelight/data/payment/models/requests/store_claim_request.dart';
-import 'package:lifelight/data/payment/models/responses/payment_state_snapshot_model.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/payment/i_payment_repository.dart';
+import 'package:astara/data/core/failures/repository_failure_guard.dart';
+import 'package:astara/data/core/api_response_extensions.dart';
+import 'package:astara/data/payment/apis/payment_api.dart';
+import 'package:astara/data/payment/models/requests/store_claim_request.dart';
+import 'package:astara/data/payment/models/responses/payment_state_snapshot_model.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/payment/i_payment_repository.dart';
 
 /// Maps the payment HTTP boundary into server-authoritative domain snapshots.
 @LazySingleton(as: IPaymentRepository)

@@ -1,5 +1,5 @@
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/astrology/entities/life_map_planet_detail.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/life_map_planet_detail.dart';
 
 /// Presentation data needed to render one Life Map planet row.
 final class LifeMapPlanetRowData {

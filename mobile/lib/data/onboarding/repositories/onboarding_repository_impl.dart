@@ -1,15 +1,15 @@
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/data/core/failures/repository_failure_guard.dart';
-import 'package:lifelight/data/core/api_response_extensions.dart';
-import 'package:lifelight/data/auth/auth_session_coordinator.dart';
-import 'package:lifelight/data/auth/models/responses/auth_user_response.dart';
-import 'package:lifelight/data/onboarding/apis/onboarding_api.dart';
-import 'package:lifelight/data/onboarding/models/requests/onboarding_checkpoint_request.dart';
-import 'package:lifelight/data/onboarding/models/responses/onboarding_signature_response.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_submit_result.dart';
-import 'package:lifelight/domain/onboarding/i_onboarding_repository.dart';
+import 'package:astara/data/core/failures/repository_failure_guard.dart';
+import 'package:astara/data/core/api_response_extensions.dart';
+import 'package:astara/data/auth/auth_session_coordinator.dart';
+import 'package:astara/data/auth/models/responses/auth_user_response.dart';
+import 'package:astara/data/onboarding/apis/onboarding_api.dart';
+import 'package:astara/data/onboarding/models/requests/onboarding_checkpoint_request.dart';
+import 'package:astara/data/onboarding/models/responses/onboarding_signature_response.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_submit_result.dart';
+import 'package:astara/domain/onboarding/i_onboarding_repository.dart';
 
 @LazySingleton(as: IOnboardingRepository)
 class OnboardingRepositoryImpl implements IOnboardingRepository {

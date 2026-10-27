@@ -1,15 +1,15 @@
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/network/dio_scope.dart';
-import 'package:lifelight/data/conversation/models/requests/create_conversation_request.dart';
-import 'package:lifelight/data/conversation/models/requests/create_message_request.dart';
-import 'package:lifelight/data/conversation/models/requests/mark_conversation_read_request.dart';
-import 'package:lifelight/data/conversation/models/requests/report_message_request.dart';
-import 'package:lifelight/data/conversation/models/responses/conversation_detail_response.dart';
-import 'package:lifelight/data/conversation/models/responses/conversation_summary_response.dart';
-import 'package:lifelight/data/conversation/models/responses/conversation_unread_status_response.dart';
-import 'package:lifelight/data/conversation/models/responses/send_message_result_response.dart';
-import 'package:lifelight/data/core/api_response.dart';
+import 'package:astara/core/network/dio_scope.dart';
+import 'package:astara/data/conversation/models/requests/create_conversation_request.dart';
+import 'package:astara/data/conversation/models/requests/create_message_request.dart';
+import 'package:astara/data/conversation/models/requests/mark_conversation_read_request.dart';
+import 'package:astara/data/conversation/models/requests/report_message_request.dart';
+import 'package:astara/data/conversation/models/responses/conversation_detail_response.dart';
+import 'package:astara/data/conversation/models/responses/conversation_summary_response.dart';
+import 'package:astara/data/conversation/models/responses/conversation_unread_status_response.dart';
+import 'package:astara/data/conversation/models/responses/send_message_result_response.dart';
+import 'package:astara/data/core/api_response.dart';
 import 'package:retrofit/retrofit.dart';
 
 part 'conversation_api.g.dart';

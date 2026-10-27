@@ -1,4 +1,4 @@
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 
 /// Identifies the workflow that opened the paywall.
 enum PaywallTrigger { ordinary, onboarding }

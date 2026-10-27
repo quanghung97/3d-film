@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/wrapper/auth_user_wrapper.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/synastry/chart_pair/widgets/synastry_chart_column.dart';
-import 'package:lifelight/presentation/synastry/chart_pair/widgets/synastry_chart_pair_connector.dart';
-import 'package:lifelight/presentation/synastry/chart_pair/widgets/synastry_empty_partner_column.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
-import 'package:lifelight/shared/extensions/datetime_extensions.dart';
+import 'package:astara/common/wrapper/auth_user_wrapper.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/domain/synastry/entities/synastry_profile.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/synastry/chart_pair/widgets/synastry_chart_column.dart';
+import 'package:astara/presentation/synastry/chart_pair/widgets/synastry_chart_pair_connector.dart';
+import 'package:astara/presentation/synastry/chart_pair/widgets/synastry_empty_partner_column.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/shared/extensions/datetime_extensions.dart';
 
 /// Figma `Frame 45`: the "Your chart" / "Their chart" pair with a 32x32
 /// connector between them.

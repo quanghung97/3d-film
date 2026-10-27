@@ -1,9 +1,9 @@
 import 'package:json_annotation/json_annotation.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
-import 'package:lifelight/domain/synastry/entities/enums/koota_factor_enum.dart';
-import 'package:lifelight/shared/enums/astrology_tag.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/synastry/entities/enums/koota_factor_enum.dart';
+import 'package:astara/shared/enums/astrology_tag.dart';
 
 /// Relationship context selected independently of the astrology engine.
 enum SynastryRelationshipIntent {

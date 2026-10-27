@@ -1,10 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/app/router/app_router.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:astara/app/router/app_router.dart';
+import 'package:astara/core/i18n/l10n.dart';
+import 'package:astara/l10n/app_localizations.dart';
 
 void main() {
+  for (final locale in AppLocalizations.supportedLocales) {
+    test('uses Astara branding for ${locale.languageCode}', () async {
+      final messages = await AppLocalizations.delegate.load(locale);
+      expect(messages.appTitle, 'Astara');
+      expect(messages.welcomeToPro, contains('Astara Pro'));
+      expect(messages.onboardingConsentDescription, startsWith('Astara'));
+    });
+  }
+
   testWidgets('resolves l10n from the root navigator context', (tester) async {
     await tester.pumpWidget(
       MaterialApp(

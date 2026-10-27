@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/notification/entities/notification_entity.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/notification/keys/notification_key.dart';
-import 'package:lifelight/presentation/notification/widgets/notification_detail_sheet.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/notification/entities/notification_entity.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/notification/keys/notification_key.dart';
+import 'package:astara/presentation/notification/widgets/notification_detail_sheet.dart';
 
 void main() {
   testWidgets('renders the notification title and body on the sheet', (

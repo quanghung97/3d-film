@@ -1,16 +1,16 @@
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/auth/entities/social_auth_provider.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/auth/apis/auth_api.dart';
-import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/data/auth/models/requests/social_login_request.dart';
-import 'package:lifelight/data/auth/models/responses/auth_session_response.dart';
-import 'package:lifelight/data/auth/repositories/auth_repository_impl.dart';
-import 'package:lifelight/data/auth/auth_session_coordinator.dart';
-import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/core/storage/installation_id.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
+import 'package:astara/data/auth/apis/auth_api.dart';
+import 'package:astara/data/core/api_response.dart';
+import 'package:astara/data/auth/models/requests/social_login_request.dart';
+import 'package:astara/data/auth/models/responses/auth_session_response.dart';
+import 'package:astara/data/auth/repositories/auth_repository_impl.dart';
+import 'package:astara/data/auth/auth_session_coordinator.dart';
+import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
+import 'package:astara/core/storage/installation_id.dart';
+import 'package:astara/core/storage/secure_store.dart';
 
 void main() {
   test('sends the backend social auth payload and maps the session', () async {

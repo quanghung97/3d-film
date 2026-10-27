@@ -1,4 +1,4 @@
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'entities/synastry_profile.dart';
 import 'entities/synastry_stream_event.dart';
 import 'entities/synastry_turn.dart';

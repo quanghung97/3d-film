@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/domain/calendar/entities/calendar_day_summary.dart';
-import 'package:lifelight/shared/enums/astrology_tag.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/domain/calendar/entities/calendar_day_summary.dart';
+import 'package:astara/shared/enums/astrology_tag.dart';
 
 extension CalendarStatusDisplay on AstrologyTag {
   String calendarLabel(AppLocalizations l10n) => switch (this) {

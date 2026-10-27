@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Lifelight';
+  String get appTitle => 'Astara';
 
   @override
   String get homeTitle => 'Home';
@@ -1748,7 +1748,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingConsentDescription =>
-      'Lifelight provides astrological calculations and interpretations based on the Sidereal Astrology system.\n\nThis content is intended for self-reflection and personal exploration only. Astrology is not a substitute for medical, legal, or financial advice.';
+      'Astara provides astrological calculations and interpretations based on the Sidereal Astrology system.\n\nThis content is intended for self-reflection and personal exploration only. Astrology is not a substitute for medical, legal, or financial advice.';
 
   @override
   String get onboardingConsentAcknowledgement =>
@@ -1777,7 +1777,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ahaMomentEmpty =>
-      'Your first insights aren’t available yet. You can continue and explore Lifelight.';
+      'Your first insights aren’t available yet. You can continue and explore Astara.';
 
   @override
   String get ahaMomentCardTitle => 'Astrology Interpretation';
@@ -3440,7 +3440,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get conversationLocationSettingsDescription =>
-      'Location access is turned off for Lifelight. Enable it in Settings, then return to continue. Your question and its description will stay here until access is granted.';
+      'Location access is turned off for Astara. Enable it in Settings, then return to continue. Your question and its description will stay here until access is granted.';
 
   @override
   String get onboardingLocationTitle => 'Before we begin';
@@ -3460,7 +3460,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locationPermissionSettingsDescription =>
-      'Location is off for Lifelight. Turn it on in Settings so your readings reflect where you are.';
+      'Location is off for Astara. Turn it on in Settings so your readings reflect where you are.';
 
   @override
   String get locationPermissionSettingsOpenAction => 'Open Settings';
@@ -3473,7 +3473,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationPermissionSettingsDescription =>
-      'Notifications are off for Lifelight. Turn them on in Settings to stay up to date.';
+      'Notifications are off for Astara. Turn them on in Settings to stay up to date.';
 
   @override
   String get notificationPermissionSettingsOpenAction => 'Open Settings';
@@ -3667,7 +3667,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get currentSubscriptionThanks =>
-      'Your Pro access is fully active. Thanks for being part of Lifelight.';
+      'Your Pro access is fully active. Thanks for being part of Astara.';
 
   @override
   String get currentSubscriptionIncludedFeatures => 'INCLUDED PRO FEATURES';
@@ -3872,7 +3872,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The Priest is reading both birth charts. You\'ll be notified when it\'s ready.';
 
   @override
-  String get welcomeToPro => 'Welcome to Lifelight Pro';
+  String get welcomeToPro => 'Welcome to Astara Pro';
 
   @override
   String get synastryViewLabel => 'View synastry';

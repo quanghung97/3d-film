@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/domain/notification/entities/notification_entity.dart';
-import 'package:lifelight/domain/notification/entities/notification_action.dart';
-import 'package:lifelight/presentation/notification/notification_route_mapper.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/domain/notification/entities/notification_entity.dart';
+import 'package:astara/domain/notification/entities/notification_action.dart';
+import 'package:astara/presentation/notification/notification_route_mapper.dart';
 
 void main() {
   test(

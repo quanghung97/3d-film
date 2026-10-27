@@ -4,29 +4,29 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/widgets/keys/app_streaming_markdown_v2_key.dart';
-import 'package:lifelight/common/widgets/markdown/app_streaming_markdown_v2.dart';
-import 'package:lifelight/common/widgets/text_gradient.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/synastry/entities/enums/koota_factor_enum.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/common/widgets/app_btn_bg.dart';
-import 'package:lifelight/common/widgets/keys/app_btn_bg_key.dart';
-import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
-import 'package:lifelight/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
-import 'package:lifelight/presentation/synastry/cubit/synastry_reading_tab_cubit.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
-import 'package:lifelight/presentation/synastry/synastry_reading_screen.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/common/widgets/keys/app_streaming_markdown_v2_key.dart';
+import 'package:astara/common/widgets/markdown/app_streaming_markdown_v2.dart';
+import 'package:astara/common/widgets/text_gradient.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/synastry/entities/enums/koota_factor_enum.dart';
+import 'package:astara/domain/synastry/entities/synastry_stream_event.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/common/widgets/app_btn_bg.dart';
+import 'package:astara/common/widgets/keys/app_btn_bg_key.dart';
+import 'package:astara/domain/synastry/i_synastry_repository.dart';
+import 'package:astara/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
+import 'package:astara/presentation/synastry/cubit/synastry_reading_tab_cubit.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/presentation/synastry/synastry_reading_screen.dart';
 
 import '../../support/markdown_contrast.dart';
 import '../../visual/ui_evidence_capture.dart';
@@ -43,8 +43,8 @@ void main() {
     if (!const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) return;
     for (final (family, asset) in const [
       (
-        'packages/lifelight_markdown/JetBrainsMono',
-        'packages/lifelight_markdown/lib/fonts/JetBrainsMono-Regular.ttf',
+        'packages/astara_markdown/JetBrainsMono',
+        'packages/astara_markdown/lib/fonts/JetBrainsMono-Regular.ttf',
       ),
       ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
     ]) {

@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/domain/astrology/entities/life_map_house_detail.dart';
-import 'package:lifelight/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
-import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
-import 'package:lifelight/presentation/nav_chart/widgets/life_map/extensions/partner_chart_result_life_map.dart';
-import 'package:lifelight/presentation/nav_chart/widgets/life_map/models/life_map_house_row_data.dart';
-import 'package:lifelight/presentation/nav_chart/widgets/life_map/widgets/life_map_house_row.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/domain/astrology/entities/life_map_house_detail.dart';
+import 'package:astara/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
+import 'package:astara/presentation/nav_chart/keys/chart_key.dart';
+import 'package:astara/presentation/nav_chart/widgets/life_map/extensions/partner_chart_result_life_map.dart';
+import 'package:astara/presentation/nav_chart/widgets/life_map/models/life_map_house_row_data.dart';
+import 'package:astara/presentation/nav_chart/widgets/life_map/widgets/life_map_house_row.dart';
 
 /// The chart-house table (Figma `Table` `2174:27252`), or its loading,
 /// failure and empty states.

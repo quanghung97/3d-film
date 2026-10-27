@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
-import 'package:lifelight/common/widgets/markdown/app_markdown.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_signature.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/aha_moment/keys/aha_moment_key.dart';
-import 'package:lifelight_markdown/lifelight_markdown.dart';
+import 'package:astara/common/widgets/app_dialog_bg.dart';
+import 'package:astara/common/widgets/markdown/app_markdown.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_signature.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/aha_moment/keys/aha_moment_key.dart';
+import 'package:astara_markdown/astara_markdown.dart';
 
 /// Personal insight and question in Figma card `2522:20244`.
 class AhaMomentSignatureCard extends StatelessWidget {
@@ -71,7 +71,7 @@ class AhaMomentSignatureCard extends StatelessWidget {
                   rendererKey: AhaMomentKey.signatureContent(signature.id),
                   style: bodyStyle,
                   isStreaming: false,
-                  styleSheet: LifelightMarkdownStyleSheet(
+                  styleSheet: AstaraMarkdownStyleSheet(
                     blockSpacing: 16,
                     strongStyle: bodyStyle.bold,
                     emphasisStyle: bodyStyle.italic,

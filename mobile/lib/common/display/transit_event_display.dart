@@ -1,7 +1,7 @@
-import 'package:lifelight/common/display/astrology_display.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/transit/entities/transit_event.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:astara/common/display/astrology_display.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/l10n/app_localizations.dart';
 
 /// Localized wording for a [TransitEvent], shared by the Home transit list,
 /// the transit orbit and its detail.

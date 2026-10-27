@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
-import 'package:lifelight/common/widgets/refresh_wrapper.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/widgets/conversation_list_empty_state.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/widgets/conversation_list_content.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/widgets/conversation_list_error_state.dart';
+import 'package:astara/common/widgets/loading/app_circular_progress.dart';
+import 'package:astara/common/widgets/refresh_wrapper.dart';
+import 'package:astara/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/presentation/nav_conversation/conversation_list/widgets/conversation_list_empty_state.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
+import 'package:astara/presentation/nav_conversation/conversation_list/widgets/conversation_list_content.dart';
+import 'package:astara/presentation/nav_conversation/conversation_list/widgets/conversation_list_error_state.dart';
 
 /// Selects the loading, empty, and cursor-paginated Conversation list views.
 class ConversationListBody extends StatelessWidget {

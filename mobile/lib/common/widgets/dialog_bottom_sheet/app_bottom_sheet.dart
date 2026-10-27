@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
+import 'package:astara/common/widgets/app_dialog_bg.dart';
 
 class AppBottomSheet {
   const AppBottomSheet._();

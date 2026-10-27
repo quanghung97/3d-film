@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/calendar/models/requests/personalized_calendar_request.dart';
-import 'package:lifelight/data/calendar/models/responses/personalized_calendar_response.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/shared/enums/astrology_tag.dart';
-import 'package:lifelight/domain/calendar/entities/calendar_day_summary.dart';
+import 'package:astara/data/calendar/models/requests/personalized_calendar_request.dart';
+import 'package:astara/data/calendar/models/responses/personalized_calendar_response.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/shared/enums/astrology_tag.dart';
+import 'package:astara/domain/calendar/entities/calendar_day_summary.dart';
 
 Map<String, dynamic> _phase(
   String tag,

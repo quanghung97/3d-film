@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/keys/refresh_wrapper_key.dart';
-import 'package:lifelight/presentation/nav_calendar/keys/calendar_key.dart';
+import 'package:astara/common/widgets/keys/refresh_wrapper_key.dart';
+import 'package:astara/presentation/nav_calendar/keys/calendar_key.dart';
 
 import 'calendar_capture_app.dart';
 import 'ui_evidence_capture.dart';

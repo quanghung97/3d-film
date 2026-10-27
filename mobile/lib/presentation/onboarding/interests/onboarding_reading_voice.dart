@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_voice_options.dart'
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/onboarding/interests/onboarding_reading_voice_options.dart'
     as reading_voice;
-import 'package:lifelight/presentation/onboarding/interests/widgets/onboarding_reading_voice_card.dart';
-import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
-import 'package:lifelight/presentation/onboarding/profile/widgets/onboarding_profile_header.dart';
+import 'package:astara/presentation/onboarding/interests/widgets/onboarding_reading_voice_card.dart';
+import 'package:astara/presentation/onboarding/keys/onboarding_key.dart';
+import 'package:astara/presentation/onboarding/profile/widgets/onboarding_profile_header.dart';
 
 /// The technical seventh onboarding page, labeled as step six in the UI.
 class OnboardingReadingVoiceStep extends StatelessWidget {

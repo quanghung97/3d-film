@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_colors.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_radius.dart';
+import 'package:astara/core/theme/app_gradients.dart';
+import 'package:astara/core/theme/app_spacing.dart';
 
 /// A row of dots marking the current page of the onboarding carousel.
 class OnboardingPageIndicator extends StatelessWidget {

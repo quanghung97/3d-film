@@ -1,12 +1,12 @@
 import 'dart:convert';
 
 import 'package:isar_community/isar.dart';
-import 'package:lifelight/core/storage/conversation_cache_cipher.dart';
-import 'package:lifelight/core/storage/owner_write_fence.dart';
-import 'package:lifelight/data/astrology/models/local/life_map_chart_cache_record.dart';
-import 'package:lifelight/data/astrology/models/responses/life_map_chart_response.dart';
-import 'package:lifelight/data/astrology/models/responses/pratyantardasha_response.dart';
-import 'package:lifelight/domain/astrology/i_life_map_chart_cache.dart';
+import 'package:astara/core/storage/conversation_cache_cipher.dart';
+import 'package:astara/core/storage/owner_write_fence.dart';
+import 'package:astara/data/astrology/models/local/life_map_chart_cache_record.dart';
+import 'package:astara/data/astrology/models/responses/life_map_chart_response.dart';
+import 'package:astara/data/astrology/models/responses/pratyantardasha_response.dart';
+import 'package:astara/domain/astrology/i_life_map_chart_cache.dart';
 
 /// Encrypted DTO cache sharing the app's existing Isar database.
 class LifeMapChartIsarDataSource implements ILifeMapChartCache {

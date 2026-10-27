@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/presentation/nav_home/keys/home_key.dart';
 
 /// Shared immutable inputs; the Home scope retains the decoded asset handle.
 class RahuSphereResources {

@@ -1,10 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/domain/calendar/entities/calendar_time_window.dart';
-import 'package:lifelight/domain/calendar/entities/calendar_day_summary.dart';
+import 'package:astara/domain/calendar/entities/calendar_time_window.dart';
+import 'package:astara/domain/calendar/entities/calendar_day_summary.dart';
 import '../../../support/calendar_phase_fixtures.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_calendar/extensions/calendar_time_window_display.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_calendar/extensions/calendar_time_window_display.dart';
 
 void main() {
   late AppLocalizations en;

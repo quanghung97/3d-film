@@ -1,8 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/data/rectification/models/responses/proposed_time_response.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_recommendation.dart';
-import 'package:lifelight/shared/extensions/string_extensions.dart';
+import 'package:astara/data/rectification/models/responses/proposed_time_response.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/rectification/entities/rectification_recommendation.dart';
+import 'package:astara/shared/extensions/string_extensions.dart';
 
 part 'recommended_rectification_response.freezed.dart';
 part 'recommended_rectification_response.g.dart';

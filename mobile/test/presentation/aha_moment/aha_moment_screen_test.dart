@@ -5,13 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_signature.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
-import 'package:lifelight/presentation/aha_moment/keys/aha_moment_key.dart';
-import 'package:lifelight/presentation/onboarding/widgets/onboarding_page_indicator.dart';
-import 'package:lifelight_markdown/lifelight_markdown.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_signature.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/aha_moment/aha_moment_screen.dart';
+import 'package:astara/presentation/aha_moment/keys/aha_moment_key.dart';
+import 'package:astara/presentation/onboarding/widgets/onboarding_page_indicator.dart';
+import 'package:astara_markdown/astara_markdown.dart';
 
 import '../../support/markdown_contrast.dart';
 import '../../visual/ui_evidence_capture.dart';
@@ -36,10 +36,10 @@ void main() {
   setUpAll(() async {
     await loadUiEvidenceFonts();
     if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) {
-      final loader = FontLoader('packages/lifelight_markdown/JetBrainsMono')
+      final loader = FontLoader('packages/astara_markdown/JetBrainsMono')
         ..addFont(
           File(
-            'packages/lifelight_markdown/lib/fonts/JetBrainsMono-Regular.ttf',
+            'packages/astara_markdown/lib/fonts/JetBrainsMono-Regular.ttf',
           ).readAsBytes().then((bytes) => bytes.buffer.asByteData()),
         );
       await loader.load();
@@ -72,7 +72,7 @@ void main() {
           .data,
       'Your working life',
     );
-    final content = tester.widget<LifelightMarkdown>(
+    final content = tester.widget<AstaraMarkdown>(
       find.byKey(AhaMomentKey.signatureContent('career')),
     );
     expect(content.data, contains('**Strengths**'));
@@ -295,7 +295,7 @@ void main() {
       if (insight.startsWith('A **') ||
           insight.startsWith('- ') ||
           insight.startsWith('[')) {
-        expect(tester.widget(finder), isA<LifelightMarkdown>());
+        expect(tester.widget(finder), isA<AstaraMarkdown>());
       } else {
         expect(tester.widget(finder), isA<Text>());
       }

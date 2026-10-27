@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/button/app_ask_priest_button.dart';
-import 'package:lifelight/common/widgets/keys/app_ask_priest_button_key.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_chart/cubit/life_map_basic_info_cubit.dart';
-import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
-import 'package:lifelight/presentation/nav_chart/life_map_house_detail_screen.dart';
-import 'package:lifelight/presentation/nav_chart/life_map_planet_detail/life_map_planet_detail_screen.dart';
+import 'package:astara/common/widgets/button/app_ask_priest_button.dart';
+import 'package:astara/common/widgets/keys/app_ask_priest_button_key.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_chart/cubit/life_map_basic_info_cubit.dart';
+import 'package:astara/presentation/nav_chart/keys/chart_key.dart';
+import 'package:astara/presentation/nav_chart/life_map_house_detail_screen.dart';
+import 'package:astara/presentation/nav_chart/life_map_planet_detail/life_map_planet_detail_screen.dart';
 
 import '../presentation/nav_chart/life_map_house_detail_screen_test.dart'
     show houseDetailFixture;

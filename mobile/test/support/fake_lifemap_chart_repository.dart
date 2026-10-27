@@ -1,7 +1,7 @@
-import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/astrology/entities/chart_life_period.dart';
-import 'package:lifelight/domain/astrology/i_life_map_chart_repository.dart';
+import 'package:astara/domain/astrology/entities/partner_chart_result.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/chart_life_period.dart';
+import 'package:astara/domain/astrology/i_life_map_chart_repository.dart';
 
 final class FakeLifeMapChartRepository implements ILifeMapChartRepository {
   FakeLifeMapChartRepository({PartnerChartResult? chart})

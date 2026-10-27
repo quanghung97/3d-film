@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/markdown/markdown_text.dart';
+import 'package:astara/common/widgets/markdown/markdown_text.dart';
 
 void main() {
   test('ordinary paragraphs and line breaks are not formatted Markdown', () {

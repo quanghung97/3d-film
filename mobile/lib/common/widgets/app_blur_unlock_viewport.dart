@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_colors.dart';
 
 /// Keeps a reading's unlock action outside its scrollable and clipped content.
 class AppBlurUnlockViewport extends StatefulWidget {

@@ -1,4 +1,4 @@
-import 'package:lifelight/domain/notification/entities/notification_permission_state.dart';
+import 'package:astara/domain/notification/entities/notification_permission_state.dart';
 
 /// Platform-neutral contract for reading and changing notification access.
 abstract interface class INotificationPermissionManager {

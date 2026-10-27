@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/core/bloc/app_language/app_language_bloc_wrapper.dart';
+import 'package:astara/core/bloc/app_language/app_language_bloc_wrapper.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
-import 'package:lifelight/core/i18n/app_language_manager.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_profile/keys/nav_profile_key.dart';
+import 'package:astara/common/widgets/app_dialog_bg.dart';
+import 'package:astara/core/i18n/app_language_manager.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_gradients.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_profile/keys/nav_profile_key.dart';
 
 class LanguageBottomSheet extends StatelessWidget {
   const LanguageBottomSheet({required this.onChanged, super.key});

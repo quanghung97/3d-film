@@ -4,12 +4,12 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/data/calendar/models/responses/muhurta_response.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_calendar/extensions/calendar_time_window_display.dart';
-import 'package:lifelight/presentation/nav_calendar/keys/calendar_key.dart';
-import 'package:lifelight/presentation/nav_calendar/widgets/personalized/calendar_personalized_view.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/data/calendar/models/responses/muhurta_response.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_calendar/extensions/calendar_time_window_display.dart';
+import 'package:astara/presentation/nav_calendar/keys/calendar_key.dart';
+import 'package:astara/presentation/nav_calendar/widgets/personalized/calendar_personalized_view.dart';
 
 import '../../../../visual/ui_evidence_capture.dart';
 

@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:lifelight/core/storage/secure_store.dart';
-import 'package:lifelight/domain/location/entities/location_coordinate.dart';
+import 'package:astara/core/storage/secure_store.dart';
+import 'package:astara/domain/location/entities/location_coordinate.dart';
 
 /// Encrypted device-local persistence for the latest accepted coordinate.
 final class LocationLocalDataSource {

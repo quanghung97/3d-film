@@ -5,22 +5,22 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
-import 'package:lifelight/domain/transit/entities/transit_event.dart';
-import 'package:lifelight/domain/transit/entities/transit_narrative_window.dart';
-import 'package:lifelight/domain/transit/entities/upcoming_transit_timing.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
-import 'package:lifelight/presentation/nav_home/transit_orbit_detail_screen.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_detail/transit_detail_rahu_art.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_scope.dart';
-import 'package:lifelight/presentation/nav_home/widgets/transit_orbit/transit_orbit_hero.dart';
-import 'package:lifelight_markdown/lifelight_markdown.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/domain/transit/entities/transit_narrative_window.dart';
+import 'package:astara/domain/transit/entities/upcoming_transit_timing.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_home/keys/home_key.dart';
+import 'package:astara/presentation/nav_home/transit_orbit_detail_screen.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_detail/transit_detail_rahu_art.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_orbit/home_transit_orbit.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_scope.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_orbit/transit_orbit_hero.dart';
+import 'package:astara_markdown/astara_markdown.dart';
 
 import '../../support/markdown_contrast.dart';
 import '../../visual/ui_evidence_capture.dart';
@@ -32,8 +32,8 @@ void main() {
     if (!const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) return;
     for (final (family, asset) in const [
       (
-        'packages/lifelight_markdown/JetBrainsMono',
-        'packages/lifelight_markdown/lib/fonts/JetBrainsMono-Regular.ttf',
+        'packages/astara_markdown/JetBrainsMono',
+        'packages/astara_markdown/lib/fonts/JetBrainsMono-Regular.ttf',
       ),
       ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
     ]) {
@@ -110,7 +110,7 @@ void main() {
       expect(_text(tester, HomeKey.transitOrbitDetailTitle), moon.title);
       expect(
         tester
-            .widget<LifelightMarkdown>(
+            .widget<AstaraMarkdown>(
               find.byKey(HomeKey.transitOrbitDetailDescription),
             )
             .data,
@@ -147,7 +147,7 @@ void main() {
         HomeKey.transitOrbitDetailAstroNote,
       ]) {
         final finder = find.byKey(key);
-        final markdown = tester.widget<LifelightMarkdown>(finder);
+        final markdown = tester.widget<AstaraMarkdown>(finder);
         final context = tester.element(finder);
         final colors = context.appColors;
         final style = markdown.styleSheet;
@@ -211,14 +211,14 @@ void main() {
         await tester.pumpAndSettle();
 
         final reading = find.byKey(HomeKey.transitOrbitDetailDescription);
-        expect(tester.widget<LifelightMarkdown>(reading).data, content);
+        expect(tester.widget<AstaraMarkdown>(reading).data, content);
         expect(tester.getRect(reading).left, greaterThanOrEqualTo(0));
         expect(tester.getRect(reading).right, lessThanOrEqualTo(size.width));
         final note = find.byKey(HomeKey.transitOrbitDetailAstroNote);
         await tester.ensureVisible(note);
         await tester.pumpAndSettle();
-        expect(tester.widget<LifelightMarkdown>(note).data, content);
-        final markdown = tester.widget<LifelightMarkdown>(note);
+        expect(tester.widget<AstaraMarkdown>(note).data, content);
+        final markdown = tester.widget<AstaraMarkdown>(note);
         final header = markdown.styleSheet!.table!;
         final background = header.headerBackground!;
         final foreground = Color.alphaBlend(

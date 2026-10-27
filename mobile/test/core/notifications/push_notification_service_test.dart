@@ -1,16 +1,16 @@
-import 'package:lifelight/domain/notification/entities/notification_entity.dart';
+import 'package:astara/domain/notification/entities/notification_entity.dart';
 import 'dart:async';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/logging/app_talker.dart';
-import 'package:lifelight/core/notifications/push_message.dart';
-import 'package:lifelight/core/notifications/push_notification_service.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
-import 'package:lifelight/domain/notification/entities/device_platform.dart';
-import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
-import 'package:lifelight/domain/notification/i_notification_repository.dart';
+import 'package:astara/core/logging/app_talker.dart';
+import 'package:astara/core/notifications/push_message.dart';
+import 'package:astara/core/notifications/push_notification_service.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/notification/entities/device_platform.dart';
+import 'package:astara/domain/notification/entities/notification_page_entity.dart';
+import 'package:astara/domain/notification/i_notification_repository.dart';
 
 void main() {
   test('registers the current token against the signed-in user', () async {

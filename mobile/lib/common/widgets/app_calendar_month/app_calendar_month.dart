@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:intl/intl.dart';
-import 'package:lifelight/common/widgets/app_calendar_month/widgets/app_calendar_day_cell.dart';
-import 'package:lifelight/common/widgets/app_calendar_month/widgets/week_day_label_row.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/common/widgets/keys/app_calendar_month_key.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/common/widgets/app_calendar_month/widgets/app_calendar_day_cell.dart';
+import 'package:astara/common/widgets/app_calendar_month/widgets/week_day_label_row.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/common/widgets/keys/app_calendar_month_key.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/gen/assets.gen.dart';
 
 /// Month calendar grid (Figma `calendar` in the Calendar tab, `2174:26658`):
 /// a header with prev/next chevrons, a weekday row, and a day grid built from

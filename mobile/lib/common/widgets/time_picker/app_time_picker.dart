@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/date_picker/widgets/app_date_picker_wheel.dart';
-import 'package:lifelight/common/widgets/keys/app_time_picker_key.dart';
-import 'package:lifelight/common/widgets/time_picker/app_time_picker_tone.dart';
-import 'package:lifelight/common/widgets/time_picker/cubit/app_time_picker_cubit.dart';
-import 'package:lifelight/shared/extensions/num_extensions.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:astara/common/widgets/date_picker/widgets/app_date_picker_wheel.dart';
+import 'package:astara/common/widgets/keys/app_time_picker_key.dart';
+import 'package:astara/common/widgets/time_picker/app_time_picker_tone.dart';
+import 'package:astara/common/widgets/time_picker/cubit/app_time_picker_cubit.dart';
+import 'package:astara/shared/extensions/num_extensions.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/l10n/app_localizations.dart';
 
 /// Reusable smooth 24-hour picker with hour and minute wheels.
 class AppTimePicker extends StatefulWidget {

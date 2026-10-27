@@ -1,7 +1,7 @@
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/auth/models/responses/auth_session_response.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/data/auth/models/responses/auth_session_response.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
 
 void main() {
   test('redacts credentials from response and mapped-session diagnostics', () {

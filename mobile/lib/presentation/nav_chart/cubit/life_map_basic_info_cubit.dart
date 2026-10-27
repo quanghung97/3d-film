@@ -1,13 +1,13 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_house.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
-import 'package:lifelight/domain/astrology/entities/life_map_basic_info.dart';
-import 'package:lifelight/domain/astrology/i_life_map_basic_info_repository.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/domain/astrology/entities/astrology_house.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/astrology/entities/life_map_basic_info.dart';
+import 'package:astara/domain/astrology/i_life_map_basic_info_repository.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
 
 // Enum identities refer to catalog resources, not localized description prose.
 enum LifeMapBasicInfoKind { houses, signs, planets }

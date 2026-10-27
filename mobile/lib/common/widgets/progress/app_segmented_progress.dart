@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/keys/app_segmented_progress_key.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:astara/common/widgets/keys/app_segmented_progress_key.dart';
+import 'package:astara/core/theme/app_colors.dart';
 
 /// A row of segment bars marking step progress.
 class AppSegmentedProgress extends StatelessWidget {

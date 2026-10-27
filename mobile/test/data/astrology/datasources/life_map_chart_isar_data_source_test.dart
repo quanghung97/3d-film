@@ -4,12 +4,12 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isar_community/isar.dart';
-import 'package:lifelight/core/storage/conversation_cache_cipher.dart';
-import 'package:lifelight/data/astrology/datasources/life_map_chart_isar_data_source.dart';
-import 'package:lifelight/data/astrology/models/local/life_map_chart_cache_record.dart';
-import 'package:lifelight/data/astrology/models/responses/life_map_chart_response.dart';
-import 'package:lifelight/data/astrology/models/responses/pratyantardasha_response.dart';
-import 'package:lifelight/data/conversation/models/local/conversation_cache_record.dart';
+import 'package:astara/core/storage/conversation_cache_cipher.dart';
+import 'package:astara/data/astrology/datasources/life_map_chart_isar_data_source.dart';
+import 'package:astara/data/astrology/models/local/life_map_chart_cache_record.dart';
+import 'package:astara/data/astrology/models/responses/life_map_chart_response.dart';
+import 'package:astara/data/astrology/models/responses/pratyantardasha_response.dart';
+import 'package:astara/data/conversation/models/local/conversation_cache_record.dart';
 import '../life_map_chart_cache_fixtures.dart';
 
 void main() {

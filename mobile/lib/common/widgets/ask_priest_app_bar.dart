@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:astara/common/widgets/app_bar_wrapper.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/l10n/app_localizations.dart';
 
 /// The Ask The Priest header, showing asks left from the app-wide auth state.
 ///

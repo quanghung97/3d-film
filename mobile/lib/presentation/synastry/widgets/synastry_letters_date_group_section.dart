@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/presentation/synastry/mapper/synastry_letters_group_mapper.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_letter_row.dart';
-import 'package:lifelight/shared/extensions/datetime_extensions.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/presentation/synastry/mapper/synastry_letters_group_mapper.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_letter_row.dart';
+import 'package:astara/shared/extensions/datetime_extensions.dart';
 
 /// Renders one local-date heading and its letters, mirroring
 /// `ConversationDateGroupSection`.

@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// Application title shown by the platform
   ///
   /// In en, this message translates to:
-  /// **'Lifelight'**
+  /// **'Astara'**
   String get appTitle;
 
   /// Home screen title
@@ -2313,7 +2313,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingConsentDescription.
   ///
   /// In en, this message translates to:
-  /// **'Lifelight provides astrological calculations and interpretations based on the Sidereal Astrology system.\n\nThis content is intended for self-reflection and personal exploration only. Astrology is not a substitute for medical, legal, or financial advice.'**
+  /// **'Astara provides astrological calculations and interpretations based on the Sidereal Astrology system.\n\nThis content is intended for self-reflection and personal exploration only. Astrology is not a substitute for medical, legal, or financial advice.'**
   String get onboardingConsentDescription;
 
   /// No description provided for @onboardingConsentAcknowledgement.
@@ -2367,7 +2367,7 @@ abstract class AppLocalizations {
   /// Shown when onboarding returns no chart signatures, including unknown birth time.
   ///
   /// In en, this message translates to:
-  /// **'Your first insights aren’t available yet. You can continue and explore Lifelight.'**
+  /// **'Your first insights aren’t available yet. You can continue and explore Astara.'**
   String get ahaMomentEmpty;
 
   /// No description provided for @ahaMomentCardTitle.
@@ -5188,7 +5188,7 @@ abstract class AppLocalizations {
   /// No description provided for @conversationLocationSettingsDescription.
   ///
   /// In en, this message translates to:
-  /// **'Location access is turned off for Lifelight. Enable it in Settings, then return to continue. Your question and its description will stay here until access is granted.'**
+  /// **'Location access is turned off for Astara. Enable it in Settings, then return to continue. Your question and its description will stay here until access is granted.'**
   String get conversationLocationSettingsDescription;
 
   /// No description provided for @onboardingLocationTitle.
@@ -5224,7 +5224,7 @@ abstract class AppLocalizations {
   /// No description provided for @locationPermissionSettingsDescription.
   ///
   /// In en, this message translates to:
-  /// **'Location is off for Lifelight. Turn it on in Settings so your readings reflect where you are.'**
+  /// **'Location is off for Astara. Turn it on in Settings so your readings reflect where you are.'**
   String get locationPermissionSettingsDescription;
 
   /// No description provided for @locationPermissionSettingsOpenAction.
@@ -5248,7 +5248,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationPermissionSettingsDescription.
   ///
   /// In en, this message translates to:
-  /// **'Notifications are off for Lifelight. Turn them on in Settings to stay up to date.'**
+  /// **'Notifications are off for Astara. Turn them on in Settings to stay up to date.'**
   String get notificationPermissionSettingsDescription;
 
   /// No description provided for @notificationPermissionSettingsOpenAction.
@@ -5582,7 +5582,7 @@ abstract class AppLocalizations {
   /// Closing note inside the subscription card (Figma 601:10140)
   ///
   /// In en, this message translates to:
-  /// **'Your Pro access is fully active. Thanks for being part of Lifelight.'**
+  /// **'Your Pro access is fully active. Thanks for being part of Astara.'**
   String get currentSubscriptionThanks;
 
   /// Section heading above the Pro feature list (Figma 601:10144)
@@ -5918,7 +5918,7 @@ abstract class AppLocalizations {
   /// Message shown to the user when they successfully purchase a Pro plan.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to Lifelight Pro'**
+  /// **'Welcome to Astara Pro'**
   String get welcomeToPro;
 
   /// No description provided for @synastryViewLabel.

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/gen/assets.gen.dart';
 
 /// An outlined, icon-led sign-in button used for each social provider on the
 /// login screen.

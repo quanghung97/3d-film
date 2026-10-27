@@ -1,5 +1,5 @@
-import 'package:lifelight/domain/astrology/entities/life_map_house_detail.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/astrology/entities/life_map_house_detail.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
 
 /// Presentation data needed to render one Life Map house row.
 final class LifeMapHouseRowData {

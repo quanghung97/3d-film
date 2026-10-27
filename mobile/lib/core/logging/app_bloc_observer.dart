@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lifelight/core/logging/app_talker.dart';
+import 'package:astara/core/logging/app_talker.dart';
 
 /// Routes every bloc lifecycle callback through [appTalker] so triggered
 /// events, state transitions, and errors surface in the in-app debug screen.

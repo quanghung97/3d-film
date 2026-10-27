@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/network/journal_lease_interceptor.dart';
+import 'package:astara/core/network/journal_lease_interceptor.dart';
 
 void main() {
   test('adds current lease only on journal content requests', () {

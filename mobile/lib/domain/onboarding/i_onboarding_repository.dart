@@ -1,5 +1,5 @@
-import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_submit_result.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_submit_result.dart';
 
 /// Backend operations owned by the onboarding flow.
 abstract interface class IOnboardingRepository {

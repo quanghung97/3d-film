@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time_options.dart';
-import 'package:lifelight/presentation/onboarding/birth_time/widgets/onboarding_birth_time_card.dart';
-import 'package:lifelight/presentation/onboarding/profile/widgets/onboarding_profile_header.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/onboarding/birth_time/onboarding_birth_time_options.dart';
+import 'package:astara/presentation/onboarding/birth_time/widgets/onboarding_birth_time_card.dart';
+import 'package:astara/presentation/onboarding/profile/widgets/onboarding_profile_header.dart';
 
 export 'onboarding_birth_time_options.dart';
 

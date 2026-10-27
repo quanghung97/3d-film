@@ -1,6 +1,6 @@
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
 
 part 'entitlement_entity.freezed.dart';
 

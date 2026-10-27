@@ -1,5 +1,5 @@
-import 'package:lifelight/domain/transit/entities/upcoming_transit_timing.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:astara/domain/transit/entities/upcoming_transit_timing.dart';
+import 'package:astara/l10n/app_localizations.dart';
 
 extension UpcomingTransitTimingDisplayX on UpcomingTransitTiming {
   String? displayName(AppLocalizations l10n) => switch (this) {

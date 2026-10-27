@@ -3,10 +3,10 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/data/core/api_response_extensions.dart';
-import 'package:lifelight/data/rectification/apis/rectification_api.dart';
-import 'package:lifelight/data/rectification/models/requests/select_proposed_time_request.dart';
+import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/data/core/api_response_extensions.dart';
+import 'package:astara/data/rectification/apis/rectification_api.dart';
+import 'package:astara/data/rectification/models/requests/select_proposed_time_request.dart';
 
 void main() {
   test('lists the caller\'s sessions from the canonical path', () async {

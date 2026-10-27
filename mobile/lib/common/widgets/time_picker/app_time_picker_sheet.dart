@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/common/widgets/time_picker/app_time_picker.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/common/widgets/time_picker/app_time_picker.dart';
+import 'package:astara/core/theme/app_typography.dart';
 
 class AppTimePickerSheet extends StatefulWidget {
   final ValueChanged<TimeOfDay> onSaved;

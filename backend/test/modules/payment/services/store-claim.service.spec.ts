@@ -23,8 +23,8 @@ function verifiedSnapshot(overrides = {}) {
     provider: 'apple',
     providerSubscriptionId: 'original-transaction-1',
     providerLineageKey: 'original-transaction-1',
-    productRef: 'com.geniport.lifelight.monthly',
-    currentProductId: 'com.geniport.lifelight.monthly',
+    productRef: 'com.geniport.astara.monthly',
+    currentProductId: 'com.geniport.astara.monthly',
     billingPeriod: 'monthly',
     status: 'active',
     isEntitling: true,
@@ -142,7 +142,7 @@ function buildHarness({
 function claimDto() {
   return {
     provider: 'apple',
-    productRef: 'com.geniport.lifelight.monthly',
+    productRef: 'com.geniport.astara.monthly',
     receiptData: 'opaque-proof',
     orderId: 'correlation-only',
   };
@@ -178,8 +178,8 @@ describe('StoreClaimService', () => {
     const harness = buildHarness({
       snapshot: verifiedSnapshot({
         provider: 'google',
-        productRef: 'com.geniport.lifelight.annual',
-        currentProductId: 'com.geniport.lifelight.annual',
+        productRef: 'com.geniport.astara.annual',
+        currentProductId: 'com.geniport.astara.annual',
         billingPeriod: 'yearly',
         providerLineageKey: 'google-lineage',
         storeSnapshotAt: null,
@@ -208,9 +208,9 @@ describe('StoreClaimService', () => {
     );
     expect(harness.planService.mapProductToPlan).toHaveBeenCalledWith(
       'google',
-      'com.geniport.lifelight.annual',
+      'com.geniport.astara.annual',
     );
-    expect(result.productRef).toBe('com.geniport.lifelight.annual');
+    expect(result.productRef).toBe('com.geniport.astara.annual');
   });
 
   it('passes the Free→Pro claim transition to the port inside the projection transaction', async () => {
@@ -696,7 +696,7 @@ describe('StoreClaimService', () => {
       harness.registry.resolveStore.mock.results[0].value.verifyPurchase,
     ).toHaveBeenCalledWith({
       receiptData: 'opaque-proof',
-      productRef: 'com.geniport.lifelight.monthly',
+      productRef: 'com.geniport.astara.monthly',
       orderId: 'correlation-only',
     });
     expect(harness.persisted).toEqual(
@@ -885,7 +885,7 @@ describe('StoreClaimService', () => {
 
     expect(adapter.verifyStorePurchase).toHaveBeenCalledWith({
       receiptData: 'opaque-proof',
-      productRef: 'com.geniport.lifelight.monthly',
+      productRef: 'com.geniport.astara.monthly',
       orderId: 'correlation-only',
     });
   });
@@ -2727,7 +2727,7 @@ describe('StoreClaimService', () => {
     if (!module) return;
 
     const snapshot = verifiedSnapshot({
-      currentProductId: 'com.geniport.lifelight.monthly',
+      currentProductId: 'com.geniport.astara.monthly',
       billingPeriod: 'monthly',
       status: 'active',
       pendingProductId: null,
@@ -2740,10 +2740,10 @@ describe('StoreClaimService', () => {
       id: 'subscription-1',
       lineageId: 'lineage-1',
       userId: 'owner-1',
-      currentProductId: 'com.geniport.lifelight.annual',
+      currentProductId: 'com.geniport.astara.annual',
       billingPeriod: 'yearly',
       status: 'grace_period',
-      pendingProductId: 'com.geniport.lifelight.monthly',
+      pendingProductId: 'com.geniport.astara.monthly',
       pendingEffectiveAt: new Date('2026-10-13T00:00:00.000Z'),
       currentPeriodEnd: new Date('2027-09-13T00:00:00.000Z'),
       storeSnapshotAt: new Date('2026-09-13T00:00:00.000Z'),
@@ -2774,10 +2774,10 @@ describe('StoreClaimService', () => {
     );
 
     expect(projection).toMatchObject({
-      currentProductId: 'com.geniport.lifelight.annual',
+      currentProductId: 'com.geniport.astara.annual',
       billingPeriod: 'yearly',
       status: 'grace_period',
-      pendingProductId: 'com.geniport.lifelight.monthly',
+      pendingProductId: 'com.geniport.astara.monthly',
       pendingEffectiveAt: new Date('2026-10-13T00:00:00.000Z'),
       currentPeriodEnd: new Date('2027-09-13T00:00:00.000Z'),
       storeSnapshotHash: 'b'.repeat(64),

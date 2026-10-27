@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/common/failures/app_failure_display.dart';
-import 'package:lifelight/common/widgets/app_pin_keyboard/app_pin_keyboard.dart';
-import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
-import 'package:lifelight/common/widgets/loading/app_loading.dart';
-import 'package:lifelight/common/widgets/toast/app_toast.dart';
-import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
-import 'package:lifelight/core/theme/app_theme_assets.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
-import 'package:lifelight/presentation/nav_journal/journal_pin/journal_pin_entry_view.dart';
-import 'package:lifelight/presentation/nav_journal/journal_pin/widgets/journal_pin_forgot_view.dart';
-import 'package:lifelight/presentation/nav_journal/journal_pin/widgets/journal_pin_locked_view.dart';
-import 'package:lifelight/presentation/nav_journal/journal_pin/widgets/journal_pin_success_content.dart';
-import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
+import 'package:astara/common/failures/app_failure_display.dart';
+import 'package:astara/common/widgets/app_pin_keyboard/app_pin_keyboard.dart';
+import 'package:astara/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
+import 'package:astara/common/widgets/loading/app_loading.dart';
+import 'package:astara/common/widgets/toast/app_toast.dart';
+import 'package:astara/common/widgets/toast/app_toast_type.dart';
+import 'package:astara/core/theme/app_theme_assets.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_journal/bloc/journal_gate_bloc.dart';
+import 'package:astara/presentation/nav_journal/journal_pin/journal_pin_entry_view.dart';
+import 'package:astara/presentation/nav_journal/journal_pin/widgets/journal_pin_forgot_view.dart';
+import 'package:astara/presentation/nav_journal/journal_pin/widgets/journal_pin_locked_view.dart';
+import 'package:astara/presentation/nav_journal/journal_pin/widgets/journal_pin_success_content.dart';
+import 'package:astara/presentation/nav_journal/keys/nav_journal_key.dart';
 
 /// Full-screen route (`Routes.journalPin`) hosting G-01..G-06, gated by
 /// [JournalGateBloc]. Q-8: PIN screens have no bottom-nav in Figma, so they

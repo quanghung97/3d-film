@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/keys/app_search_icon_key.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/common/widgets/keys/app_search_icon_key.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/gen/assets.gen.dart';
 
 /// The search glyph (Figma `search`), tinted with [AppIconColors.secondary].
 class AppSearchIcon extends StatelessWidget {

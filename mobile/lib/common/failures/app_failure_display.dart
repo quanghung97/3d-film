@@ -1,6 +1,6 @@
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/l10n/app_localizations.dart';
 
 /// Localized, UI-ready copy for an [AppFailure].
 ///

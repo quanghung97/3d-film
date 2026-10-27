@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_message.dart';
+import 'package:astara/domain/rectification/entities/rectification_message.dart';
 
 part 'rectification_event_response.freezed.dart';
 part 'rectification_event_response.g.dart';

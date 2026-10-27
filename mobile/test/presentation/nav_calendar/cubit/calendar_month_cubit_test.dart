@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/calendar/entities/calendar_day_summary.dart';
-import 'package:lifelight/presentation/nav_calendar/cubit/calendar_month_cubit.dart';
-import 'package:lifelight/shared/enums/astrology_tag.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/calendar/entities/calendar_day_summary.dart';
+import 'package:astara/presentation/nav_calendar/cubit/calendar_month_cubit.dart';
+import 'package:astara/shared/enums/astrology_tag.dart';
 
 import '../../../support/fake_calendar_repository.dart';
 

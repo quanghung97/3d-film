@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/presentation/synastry/bloc/synastry_turn_push.dart';
+import 'package:astara/presentation/synastry/bloc/synastry_turn_push.dart';
 
 /// Pure decoding logic, kept separate from [SynastryWorkflowBloc] so the
 /// "which push matters" question is unit-testable without a bloc, a stream,

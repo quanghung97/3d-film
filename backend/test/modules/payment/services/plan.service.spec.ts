@@ -21,8 +21,8 @@ describe('PlanService', () => {
       slug: 'monthly',
       sortOrder: 1,
       productRefs: {
-        apple: ['com.geniport.lifelight.monthly'],
-        google: ['com.geniport.lifelight.monthly'],
+        apple: ['com.geniport.astara.monthly'],
+        google: ['com.geniport.astara.monthly'],
       },
     } as Plan,
     {
@@ -34,8 +34,8 @@ describe('PlanService', () => {
       slug: 'yearly',
       sortOrder: 2,
       productRefs: {
-        apple: ['com.geniport.lifelight.annual'],
-        google: ['com.geniport.lifelight.annual'],
+        apple: ['com.geniport.astara.annual'],
+        google: ['com.geniport.astara.annual'],
       },
     } as Plan,
   ];
@@ -104,7 +104,7 @@ describe('PlanService', () => {
 
       const result = await service.mapProductToPlan(
         'apple',
-        'com.geniport.lifelight.annual',
+        'com.geniport.astara.annual',
       );
 
       expect(result).toEqual(plansFixture[1]);
@@ -115,19 +115,19 @@ describe('PlanService', () => {
         {
           ...plansFixture[0],
           productRefs: {
-            apple: ['com.geniport.lifelight.monthly'],
+            apple: ['com.geniport.astara.monthly'],
             google: [],
           },
         },
       ]);
 
       await expect(
-        service.mapProductToPlan('google', 'com.geniport.lifelight.monthly'),
+        service.mapProductToPlan('google', 'com.geniport.astara.monthly'),
       ).rejects.toMatchObject({ code: 'PAY-005' });
     });
 
     it.each([
-      ['apple', 'com.geniport.lifelight.weekly'],
+      ['apple', 'com.geniport.astara.weekly'],
       ['google', 'lifetime_unlock'],
       ['apple', 'mock_product'],
     ])(

@@ -1,7 +1,7 @@
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/transit/entities/transit_event.dart';
-import 'package:lifelight/domain/transit/entities/upcoming_transit_snapshot.dart';
-import 'package:lifelight/domain/transit/i_upcoming_transit_cache.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/domain/transit/entities/upcoming_transit_snapshot.dart';
+import 'package:astara/domain/transit/i_upcoming_transit_cache.dart';
 
 /// In-memory stand-in for the upcoming-transit cache, recording what Home
 /// stores and clears.

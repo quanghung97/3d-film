@@ -2,14 +2,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_ask/widgets/conversation_ask_history_action.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_ask/widgets/conversation_ask_intro.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_ask/widgets/conversation_ask_question_card.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_ask/widgets/conversation_ask_quota.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_conversation/conversation_ask/widgets/conversation_ask_history_action.dart';
+import 'package:astara/presentation/nav_conversation/conversation_ask/widgets/conversation_ask_intro.dart';
+import 'package:astara/presentation/nav_conversation/conversation_ask/widgets/conversation_ask_question_card.dart';
+import 'package:astara/presentation/nav_conversation/conversation_ask/widgets/conversation_ask_quota.dart';
+import 'package:astara/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
 
 /// Ask tab content. Home owns its background, top safe area and navigation.
 class ConversationAskPage extends StatefulWidget {

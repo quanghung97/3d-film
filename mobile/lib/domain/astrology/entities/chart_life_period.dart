@@ -1,4 +1,4 @@
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
 
 /// Where a period sits relative to a reference day.
 enum ChartLifePeriodPhase { past, current, upcoming }

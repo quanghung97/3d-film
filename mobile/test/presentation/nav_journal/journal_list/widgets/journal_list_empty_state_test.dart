@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/presentation/nav_journal/journal_list/widgets/journal_list_empty_state.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/presentation/nav_journal/journal_list/widgets/journal_list_empty_state.dart';
 
 Widget _wrap(Widget child) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),

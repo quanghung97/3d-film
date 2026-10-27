@@ -1,7 +1,7 @@
-import 'package:lifelight/domain/location/entities/location_coordinate.dart';
-import 'package:lifelight/domain/location/entities/location_permission_state.dart';
+import 'package:astara/domain/location/entities/location_coordinate.dart';
+import 'package:astara/domain/location/entities/location_permission_state.dart';
 
-export 'package:lifelight/domain/location/entities/location_permission_state.dart';
+export 'package:astara/domain/location/entities/location_permission_state.dart';
 
 /// Accuracy modes understood by the platform adapter.
 enum LocationAccuracyMode {

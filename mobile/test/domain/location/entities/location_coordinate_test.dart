@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/domain/location/entities/location_coordinate.dart';
+import 'package:astara/domain/location/entities/location_coordinate.dart';
 
 void main() {
   final capturedAt = DateTime.utc(2026, 9, 16, 1, 2, 3);

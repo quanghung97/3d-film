@@ -17,7 +17,7 @@ function canonicalSubscription(overrides = {}) {
     provider: 'apple',
     lineageId: 'lineage-1',
     userId: 'user-1',
-    currentProductId: 'com.geniport.lifelight.monthly',
+    currentProductId: 'com.geniport.astara.monthly',
     billingPeriod: 'monthly',
     status: 'active',
     currentPeriodStart: new Date('2026-09-01T00:00:00.000Z'),
@@ -53,7 +53,7 @@ describe('PaymentStateService', () => {
         }),
         canonicalSubscription({
           id: 'active',
-          currentProductId: 'com.geniport.lifelight.annual',
+          currentProductId: 'com.geniport.astara.annual',
           billingPeriod: 'yearly',
           isEntitling: true,
           storeSnapshotAt: new Date('2026-09-11T00:00:00.000Z'),
@@ -68,7 +68,7 @@ describe('PaymentStateService', () => {
       entitlement: { plan: 'pro' },
       subscription: {
         provider: 'apple',
-        currentProductId: 'com.geniport.lifelight.monthly',
+        currentProductId: 'com.geniport.astara.monthly',
         billingPeriod: 'monthly',
         status: 'expired',
         currentPeriodStart: '2026-09-01T00:00:00.000Z',

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/core/theme/generated/app_theme.g.dart' as generated;
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/generated/app_colors.g.dart' as tokens;
-import 'package:lifelight/core/theme/app_theme_assets.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:astara/core/theme/generated/app_theme.g.dart' as generated;
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/generated/app_colors.g.dart' as tokens;
+import 'package:astara/core/theme/app_theme_assets.dart';
+import 'package:astara/core/theme/app_typography.dart';
 
 /// Compose Material defaults and typography on top of the generated themes.
 /// Getters are evaluated inside ScreenUtilPlusInit at the app root.

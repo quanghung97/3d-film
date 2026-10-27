@@ -5,10 +5,10 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/services.dart';
 import 'package:isar_community/isar.dart';
-import 'package:lifelight/app/di/injection.dart';
-import 'package:lifelight/core/storage/installation_id.dart';
-import 'package:lifelight/domain/auth/i_auth_repository.dart';
-import 'package:lifelight/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
+import 'package:astara/app/di/injection.dart';
+import 'package:astara/core/storage/installation_id.dart';
+import 'package:astara/domain/auth/i_auth_repository.dart';
+import 'package:astara/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

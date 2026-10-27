@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
+import 'package:astara/domain/synastry/entities/synastry_wallet.dart';
 
 part 'synastry_wallet_response.freezed.dart';
 part 'synastry_wallet_response.g.dart';

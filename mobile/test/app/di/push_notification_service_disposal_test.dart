@@ -2,10 +2,10 @@ import 'dart:io';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/app/di/injection.dart';
-import 'package:lifelight/core/notifications/push_notification_service.dart';
-import 'package:lifelight/domain/notification/entities/device_platform.dart';
-import 'package:lifelight/domain/notification/i_notification_repository.dart';
+import 'package:astara/app/di/injection.dart';
+import 'package:astara/core/notifications/push_notification_service.dart';
+import 'package:astara/domain/notification/entities/device_platform.dart';
+import 'package:astara/domain/notification/i_notification_repository.dart';
 
 /// The push transport holds FCM subscriptions on Firebase's static streams, so
 /// a container teardown that forgot to dispose it would leak a listener still

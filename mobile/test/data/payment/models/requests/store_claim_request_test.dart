@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/payment/models/requests/store_claim_request.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/data/payment/models/requests/store_claim_request.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 
 void main() {
   test('serializes only the Store claim contract fields', () {
@@ -12,7 +12,7 @@ void main() {
 
     expect(request.toJson(), {
       'provider': 'apple',
-      'productRef': 'com.geniport.lifelight.monthly',
+      'productRef': 'com.geniport.astara.monthly',
       'receiptData': 'opaque-store-proof',
     });
   });

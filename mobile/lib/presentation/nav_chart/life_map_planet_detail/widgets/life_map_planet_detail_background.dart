@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/presentation/nav_chart/keys/chart_key.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/presentation/nav_chart/keys/chart_key.dart';
 
 /// Filtered sky and stellar layers from Figma `2538:21566` / `2504:20025`.
 class LifeMapPlanetDetailBackground extends StatelessWidget {

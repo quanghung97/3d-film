@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/design_system/tokens/generated/app_token_radius.g.dart';
+import 'package:astara/core/design_system/tokens/generated/app_token_radius.g.dart';
 
 /// Responsive border-radius scale.
 ///

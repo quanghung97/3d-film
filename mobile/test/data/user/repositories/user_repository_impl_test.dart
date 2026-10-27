@@ -1,14 +1,14 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
-import 'package:lifelight/data/auth/models/responses/auth_user_response.dart';
-import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/data/user/apis/user_api.dart';
-import 'package:lifelight/data/user/models/update_user_timezone_request.dart';
-import 'package:lifelight/data/user/repositories/user_repository_iml.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/domain/core/failures/app_failure_reason.dart';
-import 'package:lifelight/domain/user/i_user_repository.dart';
+import 'package:astara/core/storage/secure_store.dart';
+import 'package:astara/data/auth/models/responses/auth_user_response.dart';
+import 'package:astara/data/core/api_response.dart';
+import 'package:astara/data/user/apis/user_api.dart';
+import 'package:astara/data/user/models/update_user_timezone_request.dart';
+import 'package:astara/data/user/repositories/user_repository_iml.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/user/i_user_repository.dart';
 
 void main() {
   late _RecordingUserApi api;

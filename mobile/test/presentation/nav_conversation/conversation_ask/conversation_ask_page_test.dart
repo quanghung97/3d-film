@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import '../../../support/test_auth_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/common/scaffold/home_scaffold.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/common/scaffold/home_scaffold.dart';
+import 'package:astara/gen/assets.gen.dart';
 
 import '../../../visual/ui_evidence_capture.dart';
-import 'package:lifelight/domain/conversation/entities/send_message_input.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_ask/conversation_ask_page.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
+import 'package:astara/domain/conversation/entities/send_message_input.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_conversation/conversation_ask/conversation_ask_page.dart';
+import 'package:astara/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
 
 void main() {
   setUpAll(loadUiEvidenceFonts);

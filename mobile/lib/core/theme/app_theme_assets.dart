@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/gen/assets.gen.dart';
 
 /// Per-[AstrologyMode] asset selection (background art, full-bleed
 /// artwork). Registered as a [ThemeExtension] alongside `AppColors` so

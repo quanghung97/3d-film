@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/refresh_wrapper.dart';
-import 'package:lifelight/domain/journal/entities/journal_entry.dart';
-import 'package:lifelight/presentation/nav_journal/journal_list/widgets/journal_entry_list_card.dart';
-import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
+import 'package:astara/common/widgets/refresh_wrapper.dart';
+import 'package:astara/domain/journal/entities/journal_entry.dart';
+import 'package:astara/presentation/nav_journal/journal_list/widgets/journal_entry_list_card.dart';
+import 'package:astara/presentation/nav_journal/keys/nav_journal_key.dart';
 
 /// The journal's scrollable entries, offset-paginated when every entry shows,
 /// with an optional [footer] after the last one.

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/rectification/models/responses/proposed_time_response.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_confidence_tier.dart';
+import 'package:astara/data/rectification/models/responses/proposed_time_response.dart';
+import 'package:astara/domain/rectification/entities/rectification_confidence_tier.dart';
 
 void main() {
   group('ProposedTimeResponse.fromJson / toEntity', () {

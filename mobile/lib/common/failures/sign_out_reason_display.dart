@@ -1,6 +1,6 @@
-import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
-import 'package:lifelight/core/constants/app_error_code_constants.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:astara/common/widgets/toast/app_toast_type.dart';
+import 'package:astara/core/constants/app_error_code_constants.dart';
+import 'package:astara/l10n/app_localizations.dart';
 
 /// Localized copy and styling for the reason a session ended.
 ///

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/gen/assets.gen.dart';
 
 class AppBackButton extends StatelessWidget {
   const AppBackButton({super.key, this.onPressed});

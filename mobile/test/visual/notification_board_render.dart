@@ -20,14 +20,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_svg/flutter_svg.dart' show svg;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/app/router/app_router.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/notification/entities/notification_entity.dart';
-import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
-import 'package:lifelight/domain/notification/i_notification_repository.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/notification/bloc/notification_list_bloc.dart';
-import 'package:lifelight/presentation/notification/notification_screen.dart';
+import 'package:astara/app/router/app_router.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/notification/entities/notification_entity.dart';
+import 'package:astara/domain/notification/entities/notification_page_entity.dart';
+import 'package:astara/domain/notification/i_notification_repository.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/notification/bloc/notification_list_bloc.dart';
+import 'package:astara/presentation/notification/notification_screen.dart';
 
 import '../support/notification_repository_test_stubs.dart';
 

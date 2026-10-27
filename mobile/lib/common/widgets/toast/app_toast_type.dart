@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/gen/assets.gen.dart';
 
 /// Semantic style for [AppToast] — selects the accent color and glyph.
 enum AppToastType { success, error, warning, info }

@@ -2,10 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight_markdown/custom_widgets/custom_divider.dart';
-import 'package:lifelight_markdown/custom_widgets/custom_error_image.dart';
-import 'package:lifelight_markdown/custom_widgets/indent_widget.dart';
-import 'package:lifelight_markdown/lifelight_markdown.dart';
+import 'package:astara_markdown/custom_widgets/custom_divider.dart';
+import 'package:astara_markdown/custom_widgets/custom_error_image.dart';
+import 'package:astara_markdown/custom_widgets/indent_widget.dart';
+import 'package:astara_markdown/astara_markdown.dart';
 
 /// A visible text run, after span inheritance, local fills and group opacity.
 class MarkdownTextSample {

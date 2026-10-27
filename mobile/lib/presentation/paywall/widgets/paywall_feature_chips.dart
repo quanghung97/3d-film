@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/widgets/feature_chip.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
+import 'package:astara/common/widgets/feature_chip.dart';
+import 'package:astara/core/theme/app_spacing.dart';
 
 class PaywallFeatureChips extends StatelessWidget {
   const PaywallFeatureChips({

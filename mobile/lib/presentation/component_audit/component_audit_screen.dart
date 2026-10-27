@@ -1,74 +1,74 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
-import 'package:lifelight/common/widgets/app_btn_bg.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/common/widgets/card_select/app_card_select.dart';
-import 'package:lifelight/common/widgets/app_card_select_option.dart';
-import 'package:lifelight/common/widgets/app_checkbox.dart';
-import 'package:lifelight/common/widgets/app_chip.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
-import 'package:lifelight/common/widgets/app_ornate_modal.dart';
-import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
-import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
-import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_parchment_sheet.dart';
-import 'package:lifelight/common/widgets/input/app_input.dart';
-import 'package:lifelight/common/widgets/lifemap_cta/app_lifemap_cta.dart';
-import 'package:lifelight/common/display/astrology_display.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
-import 'package:lifelight/domain/notification/entities/notification_entity.dart';
-import 'package:lifelight/domain/transit/entities/transit_event.dart';
-import 'package:lifelight/domain/transit/entities/transit_feed.dart';
-import 'package:lifelight/domain/transit/i_transit_repository.dart';
-import 'package:lifelight/domain/synastry/entities/enums/koota_factor_enum.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/common/widgets/message_bubble/app_message_bubble.dart';
-import 'package:lifelight/common/widgets/message_bubble/app_message_bubble_alignment.dart';
-import 'package:lifelight/common/widgets/markdown/app_streaming_markdown_v2.dart';
-import 'package:lifelight/common/widgets/progress/app_segmented_progress.dart';
-import 'package:lifelight/common/widgets/app_search_icon.dart';
-import 'package:lifelight/common/widgets/toast/app_toast.dart';
-import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight_markdown/lifelight_markdown.dart'
+import 'package:astara/common/widgets/bottom_nav/app_bottom_nav.dart';
+import 'package:astara/common/widgets/app_btn_bg.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/common/widgets/card_select/app_card_select.dart';
+import 'package:astara/common/widgets/app_card_select_option.dart';
+import 'package:astara/common/widgets/app_checkbox.dart';
+import 'package:astara/common/widgets/app_chip.dart';
+import 'package:astara/common/widgets/app_dialog_bg.dart';
+import 'package:astara/common/widgets/app_ornate_modal.dart';
+import 'package:astara/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
+import 'package:astara/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
+import 'package:astara/common/widgets/dialog_bottom_sheet/app_parchment_sheet.dart';
+import 'package:astara/common/widgets/input/app_input.dart';
+import 'package:astara/common/widgets/lifemap_cta/app_lifemap_cta.dart';
+import 'package:astara/common/display/astrology_display.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/conversation/entities/conversation_message.dart';
+import 'package:astara/domain/notification/entities/notification_entity.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/domain/transit/entities/transit_feed.dart';
+import 'package:astara/domain/transit/i_transit_repository.dart';
+import 'package:astara/domain/synastry/entities/enums/koota_factor_enum.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/common/widgets/message_bubble/app_message_bubble.dart';
+import 'package:astara/common/widgets/message_bubble/app_message_bubble_alignment.dart';
+import 'package:astara/common/widgets/markdown/app_streaming_markdown_v2.dart';
+import 'package:astara/common/widgets/progress/app_segmented_progress.dart';
+import 'package:astara/common/widgets/app_search_icon.dart';
+import 'package:astara/common/widgets/toast/app_toast.dart';
+import 'package:astara/common/widgets/toast/app_toast_type.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_radius.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara_markdown/astara_markdown.dart'
     show
         BlockQuoteStyle,
         HeadingStyle,
-        LifelightMarkdownStyleSheet,
+        AstaraMarkdownStyleSheet,
         LinkStyle,
         ListStyle,
         TableStyle;
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_assistant_message_row.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_user_message_row.dart';
-import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
-import 'package:lifelight/presentation/nav_home/widgets/home_transit_overview.dart';
-import 'package:lifelight/presentation/notification/widgets/notification_card.dart';
-import 'package:lifelight/presentation/notification/widgets/notification_detail_sheet.dart';
-import 'package:lifelight/presentation/component_audit/cubit/component_audit_cubit.dart';
-import 'package:lifelight/presentation/component_audit/keys/component_audit_key.dart';
-import 'package:lifelight/presentation/nav_journal/journal_pin/widgets/journal_pin_success_content.dart';
-import 'package:lifelight/presentation/nav_profile/journal_change_pin/widgets/journal_change_pin_updated_content.dart';
-import 'package:lifelight/presentation/nav_profile/widgets/delete_account_content.dart';
-import 'package:lifelight/presentation/nav_profile/widgets/logout_confirm_content.dart';
-import 'package:lifelight/presentation/synastry/reading/widgets/synastry_reading_narrative.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_avatar.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_dasha_timeline_card.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_reading_divider_ornament.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_reading_header.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_reading_koota_card.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_reading_koota_panel.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_reading_koota_row.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_reading_overview_card.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_reading_tight_conjunctions_card.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_assistant_message_row.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_user_message_row.dart';
+import 'package:astara/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
+import 'package:astara/presentation/nav_home/widgets/home_transit_overview.dart';
+import 'package:astara/presentation/notification/widgets/notification_card.dart';
+import 'package:astara/presentation/notification/widgets/notification_detail_sheet.dart';
+import 'package:astara/presentation/component_audit/cubit/component_audit_cubit.dart';
+import 'package:astara/presentation/component_audit/keys/component_audit_key.dart';
+import 'package:astara/presentation/nav_journal/journal_pin/widgets/journal_pin_success_content.dart';
+import 'package:astara/presentation/nav_profile/journal_change_pin/widgets/journal_change_pin_updated_content.dart';
+import 'package:astara/presentation/nav_profile/widgets/delete_account_content.dart';
+import 'package:astara/presentation/nav_profile/widgets/logout_confirm_content.dart';
+import 'package:astara/presentation/synastry/reading/widgets/synastry_reading_narrative.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_avatar.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_dasha_timeline_card.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_reading_divider_ornament.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_reading_header.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_reading_koota_card.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_reading_koota_panel.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_reading_koota_row.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_reading_overview_card.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_reading_tight_conjunctions_card.dart';
 
 /// A developer-facing catalogue of every shared design-system widget.
 ///
@@ -827,7 +827,7 @@ final List<_AuditEntry> _auditEntries = [
             text: _markdownAuditStructuredSample,
             revealText: false,
             bodyStyle: _markdownAuditBodyStyle(context),
-            styleSheet: _lifelightMarkdownAuditStyle(context),
+            styleSheet: _astaraMarkdownAuditStyle(context),
           ),
         ),
       ),
@@ -1961,7 +1961,7 @@ TextStyle _markdownAuditBodyStyle(BuildContext context) {
   );
 }
 
-LifelightMarkdownStyleSheet _lifelightMarkdownAuditStyle(BuildContext context) {
+AstaraMarkdownStyleSheet _astaraMarkdownAuditStyle(BuildContext context) {
   final colors = context.appColors;
   final body = _markdownAuditBodyStyle(context);
   final headingColor = colors.text.base.white.withValues(alpha: 0.95);
@@ -1972,7 +1972,7 @@ LifelightMarkdownStyleSheet _lifelightMarkdownAuditStyle(BuildContext context) {
   EdgeInsets headingPadding(double top) =>
       EdgeInsets.only(top: top, bottom: AppSpacing.xs);
 
-  return LifelightMarkdownStyleSheet(
+  return AstaraMarkdownStyleSheet(
     blockSpacing: 10.r,
     strongStyle: heading.copyWith(fontWeight: FontWeight.bold),
     emphasisStyle: body.copyWith(

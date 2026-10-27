@@ -1,7 +1,7 @@
-import 'package:lifelight/core/logging/app_talker.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/data/core/failures/api_exception_failure_mapping.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
+import 'package:astara/core/logging/app_talker.dart';
+import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/data/core/failures/api_exception_failure_mapping.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
 
 /// Runs [operation] and converts any failure into an [AppFailure].
 ///

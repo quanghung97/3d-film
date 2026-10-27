@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/common/widgets/keys/app_ornamental_dialog_key.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_profile/keys/nav_profile_key.dart';
-import 'package:lifelight/presentation/nav_profile/widgets/delete_account_content.dart';
+import 'package:astara/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/common/widgets/keys/app_ornamental_dialog_key.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_profile/keys/nav_profile_key.dart';
+import 'package:astara/presentation/nav_profile/widgets/delete_account_content.dart';
 
 import '../../../visual/ui_evidence_capture.dart';
 

@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
-import 'package:lifelight/domain/conversation/entities/pending_conversation_message.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_accepted_seed_preview.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_assistant_message_row.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_generation_retry_row.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_older_page_indicator.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_user_message_row.dart';
+import 'package:astara/domain/conversation/entities/conversation_accepted_seed.dart';
+import 'package:astara/domain/conversation/entities/conversation_message.dart';
+import 'package:astara/domain/conversation/entities/pending_conversation_message.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_accepted_seed_preview.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_assistant_message_row.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_generation_retry_row.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_older_page_indicator.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_user_message_row.dart';
 
 /// Chronological lazy message list with anchored older-page prepending.
 class ConversationMessageList extends StatefulWidget {

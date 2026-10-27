@@ -7,12 +7,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/onboarding/carousel/onboarding_carousel.dart';
-import 'package:lifelight/presentation/onboarding/carousel/widgets/onboarding_carousel_video.dart';
-import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/onboarding/carousel/onboarding_carousel.dart';
+import 'package:astara/presentation/onboarding/carousel/widgets/onboarding_carousel_video.dart';
+import 'package:astara/presentation/onboarding/keys/onboarding_key.dart';
 
 void main() {
   setUpAll(() async {

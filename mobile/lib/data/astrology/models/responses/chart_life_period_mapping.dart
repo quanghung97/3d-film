@@ -1,5 +1,5 @@
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/astrology/entities/chart_life_period.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/chart_life_period.dart';
 
 /// Parses Western `period.planetaryPeriods` into typed periods.
 ///

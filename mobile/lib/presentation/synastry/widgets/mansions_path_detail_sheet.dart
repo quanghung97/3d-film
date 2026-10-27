@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
-import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_parchment_sheet.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/presentation/synastry/extensions/synastry_dasha_display.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
-import 'package:lifelight/presentation/synastry/widgets/mansion_path_detail/mansion_path_detail_header.dart';
-import 'package:lifelight/presentation/synastry/widgets/mansion_path_detail/mansion_path_detail_points_content.dart';
-import 'package:lifelight/presentation/synastry/widgets/mansion_path_detail/mansion_path_detail_year_content.dart';
+import 'package:astara/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
+import 'package:astara/common/widgets/dialog_bottom_sheet/app_parchment_sheet.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/presentation/synastry/extensions/synastry_dasha_display.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/presentation/synastry/widgets/mansion_path_detail/mansion_path_detail_header.dart';
+import 'package:astara/presentation/synastry/widgets/mansion_path_detail/mansion_path_detail_points_content.dart';
+import 'package:astara/presentation/synastry/widgets/mansion_path_detail/mansion_path_detail_year_content.dart';
 
 /// F-08a/F-08b parchment detail sheet for the local Synastry dasha timeline.
 ///

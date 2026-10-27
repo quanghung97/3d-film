@@ -1,11 +1,11 @@
 import 'dart:convert';
 
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/network/token_interceptor.dart';
-import 'package:lifelight/core/storage/auth_session_tokens.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
-import 'package:lifelight/data/auth/models/local/user_local.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:astara/core/network/token_interceptor.dart';
+import 'package:astara/core/storage/auth_session_tokens.dart';
+import 'package:astara/core/storage/secure_store.dart';
+import 'package:astara/data/auth/models/local/user_local.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
 
 /// Snapshot of the device's local auth session, read on cold start without
 /// any network round-trip.

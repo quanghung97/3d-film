@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/app.dart';
-import 'package:lifelight/app/router/app_router.dart';
-import 'package:lifelight/common/widgets/keys/app_toast_key.dart';
-import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
-import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/constants/app_error_code_constants.dart';
-import 'package:lifelight/core/i18n/app_language_manager.dart';
+import 'package:astara/app/app.dart';
+import 'package:astara/app/router/app_router.dart';
+import 'package:astara/common/widgets/keys/app_toast_key.dart';
+import 'package:astara/common/widgets/toast/app_toast_type.dart';
+import 'package:astara/core/bloc/app_language/app_language_bloc.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/constants/app_error_code_constants.dart';
+import 'package:astara/core/i18n/app_language_manager.dart';
 
 import '../support/test_auth_bloc.dart';
 
@@ -118,7 +118,7 @@ Future<TestAuthBloc> _pumpApp(WidgetTester tester) async {
   addTearDown(languageBloc.close);
 
   await tester.pumpWidget(
-    LifelightApp(
+    AstaraApp(
       authBloc: authBloc,
       appLanguageBloc: languageBloc,
       appLanguageManager: AppLanguageManager(),

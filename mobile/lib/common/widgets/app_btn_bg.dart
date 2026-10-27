@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/widgets/keys/app_btn_bg_key.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/common/widgets/keys/app_btn_bg_key.dart';
+import 'package:astara/gen/assets.gen.dart';
 
 /// The decorative double-ring background frame (Figma `BtnBg`). Not
 /// interactive; stretches to fill whatever bounded space its parent gives

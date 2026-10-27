@@ -2,9 +2,9 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/button/app_ask_priest_button.dart';
-import 'package:lifelight/common/widgets/keys/app_ask_priest_button_key.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:astara/common/widgets/button/app_ask_priest_button.dart';
+import 'package:astara/common/widgets/keys/app_ask_priest_button_key.dart';
+import 'package:astara/core/theme/app_theme.dart';
 
 void main() {
   const action = AppAskPriestButtonKey.action;

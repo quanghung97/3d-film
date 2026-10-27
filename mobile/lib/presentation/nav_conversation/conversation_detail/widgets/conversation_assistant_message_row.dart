@@ -3,18 +3,18 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/common/widgets/markdown/app_streaming_markdown_v2.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight_markdown/lifelight_markdown.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_waiting_phase.dart';
-import 'package:lifelight/shared/extensions/datetime_extensions.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/common/widgets/markdown/app_streaming_markdown_v2.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_radius.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/conversation/entities/conversation_message.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara_markdown/astara_markdown.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_waiting_phase.dart';
+import 'package:astara/shared/extensions/datetime_extensions.dart';
 
 /// Renders one assistant markdown bubble aligned to the leading edge.
 class ConversationAssistantMessageRow extends StatefulWidget {
@@ -281,7 +281,7 @@ class _ConversationAssistantMessageRowState
     );
   }
 
-  LifelightMarkdownStyleSheet _markdownStyle(BuildContext context) {
+  AstaraMarkdownStyleSheet _markdownStyle(BuildContext context) {
     final body = _markdownBodyStyle(context);
     final colors = context.appColors;
     final headingColor = colors.text.base.white.withValues(alpha: 0.95);
@@ -291,7 +291,7 @@ class _ConversationAssistantMessageRowState
     EdgeInsets headingPadding(double top) =>
         EdgeInsets.only(top: top, bottom: AppSpacing.xs);
 
-    return LifelightMarkdownStyleSheet(
+    return AstaraMarkdownStyleSheet(
       blockSpacing: 10.r,
       strongStyle: body.bold.copyWith(color: headingColor),
       emphasisStyle: body.copyWith(

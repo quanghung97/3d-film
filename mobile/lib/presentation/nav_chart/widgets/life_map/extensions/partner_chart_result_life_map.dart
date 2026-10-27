@@ -1,13 +1,13 @@
-import 'package:lifelight/common/display/astrology_display.dart';
-import 'package:lifelight/common/display/astrology_house_display.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_house.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/astrology/entities/life_map_house_detail.dart';
-import 'package:lifelight/domain/astrology/entities/life_map_planet_detail.dart';
-import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_chart/widgets/life_map/models/life_map_house_row_data.dart';
-import 'package:lifelight/presentation/nav_chart/widgets/life_map/models/life_map_planet_row_data.dart';
+import 'package:astara/common/display/astrology_display.dart';
+import 'package:astara/common/display/astrology_house_display.dart';
+import 'package:astara/domain/astrology/entities/astrology_house.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/life_map_house_detail.dart';
+import 'package:astara/domain/astrology/entities/life_map_planet_detail.dart';
+import 'package:astara/domain/astrology/entities/partner_chart_result.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_chart/widgets/life_map/models/life_map_house_row_data.dart';
+import 'package:astara/presentation/nav_chart/widgets/life_map/models/life_map_planet_row_data.dart';
 
 /// Maps a typed chart result to the rows consumed by the Life Map table.
 extension PartnerChartResultLifeMapX on PartnerChartResult {

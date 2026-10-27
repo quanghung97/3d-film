@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/scroll_to_item_controller.dart';
+import 'package:astara/common/widgets/scroll_to_item_controller.dart';
 
 /// A lazy list does not build an item that is far below the fold, so the
 /// item has no context to scroll to. [ScrollToItemController] lands near it

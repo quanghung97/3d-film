@@ -1,10 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/core/logging/app_talker.dart';
-import 'package:lifelight/domain/notification/entities/notification_entity.dart';
-import 'package:lifelight/domain/notification/entities/notification_action.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/core/logging/app_talker.dart';
+import 'package:astara/domain/notification/entities/notification_entity.dart';
+import 'package:astara/domain/notification/entities/notification_action.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
 
 /// Resolves a notification's deep-link destination.
 ///

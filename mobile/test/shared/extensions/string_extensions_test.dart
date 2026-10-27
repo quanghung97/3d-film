@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/shared/extensions/string_extensions.dart';
+import 'package:astara/shared/extensions/string_extensions.dart';
 
 void main() {
   test('nullable dates accept empty or malformed optional endpoints', () {

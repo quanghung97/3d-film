@@ -4,22 +4,22 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/domain/core/failures/app_failure.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
-import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/data/rectification/apis/rectification_api.dart';
-import 'package:lifelight/data/rectification/datasources/rectification_stream_data_source.dart';
-import 'package:lifelight/data/rectification/models/requests/select_proposed_time_request.dart';
-import 'package:lifelight/data/rectification/models/responses/rectification_mutation_response.dart';
-import 'package:lifelight/data/rectification/models/responses/recommended_rectification_response.dart';
-import 'package:lifelight/data/rectification/models/responses/rectification_session_response.dart';
-import 'package:lifelight/data/rectification/repositories/rectification_repository_impl.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_status.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_turn_event.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/core/storage/secure_store.dart';
+import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
+import 'package:astara/data/core/api_response.dart';
+import 'package:astara/data/rectification/apis/rectification_api.dart';
+import 'package:astara/data/rectification/datasources/rectification_stream_data_source.dart';
+import 'package:astara/data/rectification/models/requests/select_proposed_time_request.dart';
+import 'package:astara/data/rectification/models/responses/rectification_mutation_response.dart';
+import 'package:astara/data/rectification/models/responses/recommended_rectification_response.dart';
+import 'package:astara/data/rectification/models/responses/rectification_session_response.dart';
+import 'package:astara/data/rectification/repositories/rectification_repository_impl.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/rectification/entities/rectification_status.dart';
+import 'package:astara/domain/rectification/entities/rectification_turn_event.dart';
 
 void main() {
   group('RectificationRepositoryImpl', () {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/time_picker/cubit/app_time_picker_cubit.dart';
+import 'package:astara/common/widgets/time_picker/cubit/app_time_picker_cubit.dart';
 
 void main() {
   test('starts with the supplied canonical time', () {

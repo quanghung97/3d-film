@@ -1,7 +1,7 @@
-import 'package:lifelight/core/constants/app_constants.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
+import 'package:astara/core/constants/app_constants.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 
 /// Converts the server-owned resume checkpoint into a physical [PageView]
 /// index. `preferences` intentionally opens the interests page; its command

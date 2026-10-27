@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/logging/app_talker.dart';
+import 'package:astara/core/logging/app_talker.dart';
 
 @lazySingleton
 class DeviceTimezoneService {

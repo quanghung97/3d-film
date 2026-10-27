@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/widgets/input/app_input.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
-import 'package:lifelight/presentation/synastry/profile_sheet/widgets/synastry_profile_sheet_field.dart';
+import 'package:astara/common/widgets/input/app_input.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/presentation/synastry/profile_sheet/widgets/synastry_profile_sheet_field.dart';
 
 /// Name input for the partner profile.
 class SynastryProfileNameSection extends StatelessWidget {

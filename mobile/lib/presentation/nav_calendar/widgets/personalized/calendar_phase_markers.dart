@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/domain/calendar/entities/calendar_day_summary.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_calendar/extensions/calendar_status_display.dart';
-import 'package:lifelight/presentation/nav_calendar/keys/calendar_key.dart';
+import 'package:astara/domain/calendar/entities/calendar_day_summary.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_calendar/extensions/calendar_status_display.dart';
+import 'package:astara/presentation/nav_calendar/keys/calendar_key.dart';
 
 /// Chronological engine phases stay left-to-right in every reading direction.
 class CalendarPhaseMarkers extends StatelessWidget {

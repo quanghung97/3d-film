@@ -1,6 +1,6 @@
 import 'package:intl/intl.dart';
-import 'package:lifelight/core/iap/i_iap_service.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/core/iap/i_iap_service.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 
 extension IapProductSavings on List<IapProduct> {
   /// Annual savings against twelve monthly renewals in the same Store currency.

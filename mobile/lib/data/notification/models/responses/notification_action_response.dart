@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/data/transit/models/responses/upcoming_transits_response.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/notification/entities/notification_action.dart';
+import 'package:astara/data/transit/models/responses/upcoming_transits_response.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/notification/entities/notification_action.dart';
 
 part 'notification_action_response.freezed.dart';
 part 'notification_action_response.g.dart';

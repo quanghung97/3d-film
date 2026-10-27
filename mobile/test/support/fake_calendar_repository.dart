@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/data/core/failures/repository_failure_guard.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/calendar/entities/calendar_day_summary.dart';
-import 'package:lifelight/domain/calendar/entities/calendar_time_window.dart';
-import 'package:lifelight/domain/calendar/entities/muhurta_purpose.dart';
-import 'package:lifelight/domain/calendar/i_calendar_repository.dart';
-import 'package:lifelight/shared/extensions/datetime_extensions.dart';
+import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/data/core/failures/repository_failure_guard.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/calendar/entities/calendar_day_summary.dart';
+import 'package:astara/domain/calendar/entities/calendar_time_window.dart';
+import 'package:astara/domain/calendar/entities/muhurta_purpose.dart';
+import 'package:astara/domain/calendar/i_calendar_repository.dart';
+import 'package:astara/shared/extensions/datetime_extensions.dart';
 
 typedef MuhurtaCall = ({
   DateTime day,

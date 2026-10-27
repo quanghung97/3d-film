@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/widgets/keys/refresh_wrapper_key.dart';
-import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
+import 'package:astara/common/widgets/keys/refresh_wrapper_key.dart';
+import 'package:astara/common/widgets/loading/app_circular_progress.dart';
+import 'package:astara/core/theme/app_spacing.dart';
 
 /// Adds pull-to-refresh and near-end pagination to one scrollable child.
 class RefreshWrapper extends StatefulWidget {

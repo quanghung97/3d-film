@@ -1,5 +1,5 @@
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/astrology/entities/partner_chart_result.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/partner_chart_result.dart';
 
 /// Original planetary facts captured when a Life Map row is selected.
 final class LifeMapPlanetDetail {

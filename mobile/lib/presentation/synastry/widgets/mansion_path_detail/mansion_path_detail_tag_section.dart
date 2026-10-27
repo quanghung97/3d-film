@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/synastry/widgets/mansion_path_detail/mansion_path_detail_category_title.dart';
-import 'package:lifelight/presentation/synastry/widgets/mansion_path_detail/mansion_path_detail_event_timeline.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/synastry/widgets/mansion_path_detail/mansion_path_detail_category_title.dart';
+import 'package:astara/presentation/synastry/widgets/mansion_path_detail/mansion_path_detail_event_timeline.dart';
 
 class MansionPathDetailTagSection extends StatelessWidget {
   const MansionPathDetailTagSection({

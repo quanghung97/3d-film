@@ -5,9 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:in_app_purchase_android/billing_client_wrappers.dart';
-import 'package:lifelight/core/iap/i_iap_service.dart';
-import 'package:lifelight/core/iap/in_app_purchase_service.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/core/iap/i_iap_service.dart';
+import 'package:astara/core/iap/in_app_purchase_service.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 
 void main() {
   test(
@@ -23,7 +23,7 @@ void main() {
       final products = await service.queryProducts();
 
       expect(client.queriedIdentifiers, {
-        'com.geniport.lifelight.pro.subscription',
+        'com.geniport.astara.pro.subscription',
       });
       expect(products.map((product) => product.productId), [
         StoreProductId.monthly,
@@ -147,7 +147,7 @@ void main() {
     'uses Android replacement parameters when a current Store subscription exists',
     () async {
       final oldPurchase = _googlePurchase(
-        'com.geniport.lifelight.pro.subscription',
+        'com.geniport.astara.pro.subscription',
         'old-token',
       );
       final client = _FakeStoreClient(
@@ -174,7 +174,7 @@ void main() {
       final googleParam = purchaseParam! as GooglePlayPurchaseParam;
       expect(
         googleParam.productDetails.id,
-        'com.geniport.lifelight.pro.subscription',
+        'com.geniport.astara.pro.subscription',
       );
       expect(
         (googleParam.productDetails as GooglePlayProductDetails).offerToken,
@@ -194,7 +194,7 @@ void main() {
         products: _androidProducts(),
         pastPurchases: [
           _googlePurchase(
-            'com.geniport.lifelight.pro.subscription',
+            'com.geniport.astara.pro.subscription',
             'old-token',
           ),
         ],
@@ -227,7 +227,7 @@ void main() {
     final update = service.purchaseUpdates.first;
 
     client.emit([
-      _googlePurchase('com.geniport.lifelight.pro.subscription', 'proof'),
+      _googlePurchase('com.geniport.astara.pro.subscription', 'proof'),
     ]);
 
     final purchase = await update;
@@ -242,12 +242,12 @@ List<ProductDetails> _androidProducts() =>
       const ProductDetailsWrapper(
         description: '',
         name: 'Pro',
-        productId: 'com.geniport.lifelight.pro.subscription',
+        productId: 'com.geniport.astara.pro.subscription',
         productType: ProductType.subs,
         title: 'Pro',
         subscriptionOfferDetails: [
           SubscriptionOfferDetailsWrapper(
-            basePlanId: 'lifelight-pro-monthly',
+            basePlanId: 'astara-pro-monthly',
             offerTags: [],
             offerIdToken: 'monthly-token',
             pricingPhases: [
@@ -262,7 +262,7 @@ List<ProductDetails> _androidProducts() =>
             ],
           ),
           SubscriptionOfferDetailsWrapper(
-            basePlanId: 'lifelight-pro-annual',
+            basePlanId: 'astara-pro-annual',
             offerTags: [],
             offerIdToken: 'annual-token',
             pricingPhases: [
@@ -326,7 +326,7 @@ GooglePlayPurchaseDetails _googlePurchase(String productId, String token) =>
       status: PurchaseStatus.purchased,
       billingClientPurchase: PurchaseWrapper(
         orderId: 'order-1',
-        packageName: 'com.geniport.lifelight',
+        packageName: 'com.geniport.astara',
         purchaseTime: 1,
         purchaseToken: token,
         signature: 'signature',
