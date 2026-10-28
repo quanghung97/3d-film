@@ -95,7 +95,7 @@ abstract final class AppConstants {
   /// Default IANA timezone used until platform timezone detection is wired.
   static const String onboardingDefaultTimezone = 'Asia/Ho_Chi_Minh';
 
-  static const String privacyPolicyLink = 'https://geniport.com/lifelight/privacy/';
+  static const String privacyPolicyLink = 'https://geniport.com/astara/privacy/';
   static const String termsOfServiceLink = 'https://geniport.com/terms/';
 
   /// Version of the terms and calculation-disclaimer text the onboarding
