@@ -238,6 +238,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (snapshot.isPro) _onReadingLengthChanged(length);
   }
 
+  Future<void> _onReadingVoiceChanged(ReadingVoiceEnum voice) async {
+    if (voice != ReadingVoiceEnum.beginnerFriendly &&
+        !_onboardingBloc.state.isPro) {
+      final result = await context.push<PaywallResult>(
+        Routes.paywall,
+        extra: PaywallTrigger.onboarding,
+      );
+      if (!mounted) return;
+      final snapshot = result?.snapshot;
+      if (result?.verified != true || snapshot == null) return;
+      context.read<AuthBloc>().add(
+        AuthEvent.entitlementSnapshotApplied(snapshot),
+      );
+      _onboardingBloc.add(OnboardingEvent.proStatusChanged(snapshot.isPro));
+      if (!snapshot.isPro) return;
+    }
+    _onboardingBloc.add(OnboardingEvent.readingVoiceChanged(voice));
+  }
+
   void _onReadingLengthChanged(ReadingDepthEnum length) {
     _onboardingBloc.add(OnboardingEvent.readingLengthChanged(length));
   }
@@ -502,19 +521,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 },
                               ),
                               //* Reading Voice Section: A technical seventh page that remains labeled step six.
-                              OnboardingReadingVoiceStep(
-                                step:
-                                    AppConstants.onboardingSemanticStepForPhysicalPage(
-                                      AppConstants
-                                          .onboardingReadingVoicePhysicalPage,
+                              BlocBuilder<OnboardingBloc, OnboardingState>(
+                                buildWhen: (previous, current) =>
+                                    previous.readingVoice !=
+                                        current.readingVoice ||
+                                    previous.isPro != current.isPro,
+                                builder: (context, state) =>
+                                    OnboardingReadingVoiceStep(
+                                      step: AppConstants.onboardingSemanticStepForPhysicalPage(
+                                        AppConstants
+                                            .onboardingReadingVoicePhysicalPage,
+                                      ),
+                                      totalSteps:
+                                          AppConstants.onboardingTotalSteps,
+                                      selected: state.readingVoice,
+                                      isPro: state.isPro,
+                                      onChanged: _onReadingVoiceChanged,
                                     ),
-                                totalSteps: AppConstants.onboardingTotalSteps,
-                                selected: state.readingVoice,
-                                onChanged: (voice) {
-                                  _onboardingBloc.add(
-                                    OnboardingEvent.readingVoiceChanged(voice),
-                                  );
-                                },
                               ),
                               BlocBuilder<OnboardingBloc, OnboardingState>(
                                 buildWhen: (previous, current) =>

@@ -214,6 +214,7 @@ export class SynastryService {
           'astrologyMode',
           'dashaWindowPreset',
           'status',
+          'progressPercent',
           'contentLocked',
           'answeredAt',
           'envelopeOpenedAt',

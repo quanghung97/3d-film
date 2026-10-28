@@ -69,15 +69,22 @@ void main() {
     },
   );
 
-  testWidgets('underlines suggested questions with text decoration', (
+  testWidgets('keeps suggested questions undecorated and selectable', (
     tester,
   ) async {
-    await _pumpSuggestions(tester, locale: 'vi', size: const Size(320, 568));
+    String? selected;
+    await _pumpSuggestions(
+      tester,
+      locale: 'vi',
+      size: const Size(320, 568),
+      onSelected: (question) => selected = question,
+    );
     const id = 'general.unexpectedTurns';
     final textFinder = find.byKey(ConversationComposeKey.suggestionText(id));
     final text = tester.widget<Text>(textFinder);
-    expect(text.style!.decoration, TextDecoration.underline);
-    expect(text.style!.decorationColor, text.style!.color);
+    expect(text.style!.decoration, TextDecoration.none);
+    await tester.tap(find.byKey(ConversationComposeKey.suggestion(id)));
+    expect(selected, text.data);
   });
 
   testWidgets('keeps separators centered when the mounted layout resizes', (

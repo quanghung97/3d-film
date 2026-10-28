@@ -2596,6 +2596,14 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bạn đã dùng hết lượt hỏi hôm nay. Vui lòng quay lại vào ngày mai.';
 
   @override
+  String get conversationAskQuotaFreeExhausted =>
+      'Bạn đã hết lượt hỏi The Priest hôm nay';
+
+  @override
+  String get conversationAskQuotaUpgrade =>
+      'Nâng cấp Astara Pro để trò chuyện cùng The Priest và nhận lời dẫn dành riêng cho bạn.';
+
+  @override
   String conversationAskQuota(int remaining, int total) {
     return 'Còn $remaining/$total lượt trong hôm nay';
   }
@@ -3830,7 +3838,56 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get synastryPendingSubtitle =>
-      'The Priest đang đọc hai bản đồ sao. Bạn sẽ nhận thông báo khi hoàn tất.';
+      'The Priest đang đọc và kết nối các dữ liệu để chuẩn bị luận giải dành cho riêng bạn. Quá trình này có thể mất vài phút!';
+
+  @override
+  String get synastryPendingPreparationTitle => 'Đang tổng hợp thông tin';
+
+  @override
+  String get synastryPendingPreparationDescription =>
+      'Đối chiếu các dữ liệu tương hợp';
+
+  @override
+  String get synastryPendingPreparationDescription2 =>
+      'Đang sắp xếp thông tin của hai bạn';
+
+  @override
+  String get synastryPendingPreparationDescription3 =>
+      'Tổng hợp dữ liệu từ hai bản đồ sao';
+
+  @override
+  String get synastryPendingPreparationDescription4 =>
+      'Chuẩn bị dữ liệu cho bài luận giải';
+
+  @override
+  String get synastryPendingNarrativeTitle => 'Luận giải tương hợp';
+
+  @override
+  String get synastryPendingNarrativeDescription =>
+      'Kết nối các yếu tố để đưa ra luận giải';
+
+  @override
+  String get synastryPendingNarrativeDescription2 =>
+      'Tìm điểm hòa hợp giữa hai bạn';
+
+  @override
+  String get synastryPendingNarrativeDescription3 =>
+      'Làm rõ điểm chung và khác biệt';
+
+  @override
+  String get synastryPendingNarrativeDescription4 =>
+      'Xem cách hai bạn kết nối với nhau';
+
+  @override
+  String get synastryPendingFinalizationTitle => 'Hoàn tất';
+
+  @override
+  String get synastryPendingFinalizationDescription =>
+      'Kết quả được lưu vào Thông báo';
+
+  @override
+  String get synastryPendingLeaveHint =>
+      'Bạn có thể rời trang và quay lại sau.';
 
   @override
   String get welcomeToPro => 'Chào mừng bạn đến với Astara Pro';

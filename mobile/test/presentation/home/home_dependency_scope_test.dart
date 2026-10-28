@@ -17,6 +17,7 @@ import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/nav_chart/keys/chart_key.dart';
 import 'package:astara/presentation/nav_chart/widgets/chart_rectification_card.dart';
 import 'package:astara/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
+import 'package:astara/presentation/nav_profile/keys/nav_profile_key.dart';
 import 'package:astara/presentation/nav_profile/widgets/settings/setting_reading_depth_screen.dart';
 import 'package:astara/presentation/nav_profile/widgets/settings/setting_reading_voice_screen.dart';
 import 'package:astara/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
@@ -96,7 +97,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final context = tester.element(
-        find.byKey(SettingReadingVoiceKey.readingVoiceScrollView),
+        find.byKey(NavProfileKey.readingVoiceScrollView),
       );
       expect(
         context.read<InterpretationPreferencesBloc>().state.readingVoice,

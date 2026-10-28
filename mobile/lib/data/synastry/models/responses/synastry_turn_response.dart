@@ -36,6 +36,9 @@ abstract class SynastryTurnResponse with _$SynastryTurnResponse {
     /// access values fail closed rather than revealing protected content.
     SynastryContentAccess? contentAccess,
 
+    /// Completed generation milestone (0, 45, 90 or 100); absent on older servers.
+    @Default(0) int progressPercent,
+
     /// Narrative: absent until opened.
     String? resultText,
 
@@ -68,6 +71,7 @@ extension SynastryTurnResponseMapping on SynastryTurnResponse {
       dashaWindowPreset: dashaWindowPreset,
       status: status,
       contentAccess: contentAccess,
+      progressPercent: progressPercent,
       resultText: readable ? resultText : null,
       result: readable ? result?.toEntity() : null,
       dashaTimeline: readable ? dashaTimeline?.toEntity() : null,

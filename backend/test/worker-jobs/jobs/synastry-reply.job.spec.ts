@@ -90,6 +90,10 @@ describe('SynastryReplyJob', () => {
     };
     const user: any = { id: 'u1', language: 'en' };
     const em = makeEm(turn, user, { id: 'w1', contentLocked: false });
+    const milestones: number[] = [];
+    em.flush.mockImplementation(async () => {
+      milestones.push(turn.progressPercent ?? 0);
+    });
     const vedic = {
       compatibilityNarrative: jest.fn().mockReturnValue(
         narrativeStream([
@@ -112,6 +116,9 @@ describe('SynastryReplyJob', () => {
     expect(vedic.compatibilityNarrative.mock.calls[0][0]).not.toHaveProperty(
       'relationshipIntent',
     );
+    expect(milestones).toEqual(expect.arrayContaining([45, 90, 100]));
+    expect(milestones.indexOf(45)).toBeLessThan(milestones.indexOf(90));
+    expect(milestones.indexOf(90)).toBeLessThan(milestones.indexOf(100));
     expect(turn.resultText).toBe('Hello world');
     expect(turn.status).toBe(SynastryTurnStatus.ANSWERED_SEALED);
     expect(turn.answeredAt).toBeDefined();

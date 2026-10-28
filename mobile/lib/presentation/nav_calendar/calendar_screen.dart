@@ -57,7 +57,7 @@ class CalendarScreen extends StatelessWidget {
 
     return Column(
       children: [
-        //* Header Section: the tab's title and subtitle.
+        //* Header Section: the tab's title.
         Padding(
           key: CalendarKey.headerRegion,
           padding: EdgeInsets.symmetric(horizontal: 24.w),
@@ -67,11 +67,7 @@ class CalendarScreen extends StatelessWidget {
             // Figma `top-bar` `2174:26651`: 16pt above and below the title.
             padding: EdgeInsets.symmetric(vertical: 16.r),
             title: l10n.calendarTitle,
-            description: l10n.calendarSubtitle,
             titleStyle: body.text1Intrinsic.medium.copyWith(
-              color: colors.text.base.white,
-            ),
-            descriptionStyle: body.text4Normal140.fontNormal.copyWith(
               color: colors.text.base.white,
             ),
           ),

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 
 import 'package:flutter/material.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
@@ -22,6 +23,84 @@ import 'package:astara/presentation/nav_conversation/conversation_detail/convers
 import '../../../support/conversation_location_test_doubles.dart';
 
 void main() {
+  for (final loading in [false, true]) {
+    testWidgets(
+      'preserves ${loading ? 'loading' : 'Pro exhausted'} Ask behavior',
+      (tester) async {
+        final location = FakeLocationManager()
+          ..checkedPermission = LocationPermissionState.whileInUse;
+        final router = _router(ConversationAskCubit(_Repository(), location));
+        addTearDown(router.dispose);
+        final auth = TestAuthBloc(
+          paymentState: loading
+              ? null
+              : const PaymentStateSnapshotEntity(
+                  entitlement: PaymentEntitlementEntity(plan: PaymentPlan.pro),
+                ),
+        );
+        await tester.pumpWidget(_routerHarness(router, auth: auth));
+        await tester.pumpAndSettle();
+        expect(find.byKey(ConversationComposeKey.askQuotaAction), findsNothing);
+        await tester.enterText(
+          find.byKey(ConversationComposeKey.askQuestionField),
+          'A question',
+        );
+        await tester.pump();
+        await tester.tap(find.byKey(ConversationComposeKey.askSend));
+        await tester.pumpAndSettle();
+        expect(router.state.uri.path, Routes.conversationDraft);
+      },
+    );
+  }
+  for (final limit in [0, 3]) {
+    testWidgets('exhausted Free quota $limit opens paywall without a draft', (
+      tester,
+    ) async {
+      final location = FakeLocationManager()
+        ..checkedPermission = LocationPermissionState.whileInUse;
+      var drafts = 0;
+      final router = _router(
+        ConversationAskCubit(_Repository(), location),
+        onDraft: (_) => drafts++,
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        _routerHarness(router, remaining: 0, limit: limit),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<Text>(find.byKey(ConversationComposeKey.askQuota)).data,
+        limit == 0
+            ? 'Upgrade to Astara Pro to talk with The Priest and receive guidance just for you.'
+            : 'You’ve used all your questions for The Priest today',
+      );
+      await tester.tap(find.byKey(ConversationComposeKey.askQuotaAction));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, Routes.paywall);
+      router.pop();
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(ConversationComposeKey.askQuestionField),
+        'Keep this question',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(ConversationComposeKey.askSend));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, Routes.paywall);
+      expect(drafts, 0);
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<TextField>(
+              find.byKey(ConversationComposeKey.askQuestionField),
+            )
+            .controller!
+            .text,
+        'Keep this question',
+      );
+    });
+  }
   setUp(() {
     final view = TestWidgetsFlutterBinding.ensureInitialized()
         .platformDispatcher
@@ -306,7 +385,12 @@ Widget _harness(Widget child) => ScreenUtilPlusInit(
   ),
 );
 
-Widget _routerHarness(GoRouter router) => ScreenUtilPlusInit(
+Widget _routerHarness(
+  GoRouter router, {
+  int remaining = 3,
+  int limit = 3,
+  TestAuthBloc? auth,
+}) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (_, _) => MaterialApp.router(
     theme: AppTheme.vedic,
@@ -315,7 +399,8 @@ Widget _routerHarness(GoRouter router) => ScreenUtilPlusInit(
     supportedLocales: AppLocalizations.supportedLocales,
     routerConfig: router,
     builder: (_, child) => BlocProvider<AuthBloc>(
-      create: (_) => TestAuthBloc.withQuota(remaining: 3, limit: 3),
+      create: (_) =>
+          auth ?? TestAuthBloc.withQuota(remaining: remaining, limit: limit),
       child: child,
     ),
   ),
@@ -326,6 +411,7 @@ GoRouter _router(
   ValueChanged<ConversationDraftArgs?>? onDraft,
 }) => GoRouter(
   routes: [
+    GoRoute(path: Routes.paywall, builder: (_, _) => const Scaffold()),
     GoRoute(
       path: '/',
       builder: (_, _) => Scaffold(

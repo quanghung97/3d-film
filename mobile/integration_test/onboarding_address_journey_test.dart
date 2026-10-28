@@ -642,11 +642,19 @@ void main() {
       );
       expect(find.byKey(OnboardingKey.readingVoiceScrollView), findsOneWidget);
 
-      final practicalCoach = find.byKey(
-        OnboardingKey.readingVoiceOption('practicalCoach'),
+      final beginnerFriendly = find.byKey(
+        OnboardingKey.readingVoiceOption('beginnerFriendly'),
       );
-      await tester.ensureVisible(practicalCoach);
-      await tester.tap(practicalCoach);
+      expect(
+        find.byKey(OnboardingKey.readingVoiceLock('digitalSoulmate')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(OnboardingKey.readingVoiceLock('beginnerFriendly')),
+        findsNothing,
+      );
+      await tester.ensureVisible(beginnerFriendly);
+      await tester.tap(beginnerFriendly);
       await tester.pump();
       await _continue(tester);
       expect(find.byKey(OnboardingKey.readingLengthList), findsOneWidget);
@@ -661,7 +669,7 @@ void main() {
       );
       expect(
         preferencesSubmission.readingVoice,
-        ReadingVoiceEnum.practicalCoach,
+        ReadingVoiceEnum.beginnerFriendly,
       );
 
       await tester.tap(find.byKey(OnboardingKey.readingLengthOption('brief')));

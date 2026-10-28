@@ -11,6 +11,7 @@ import 'package:astara/app/router/app_router.dart';
 import 'package:astara/app/router/routes.dart';
 import 'package:astara/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:astara/common/widgets/keys/app_bottom_nav_key.dart';
+import 'package:astara/common/widgets/keys/app_bar_wrapper_key.dart';
 import 'package:astara/core/analytics/noop_analytics_service.dart';
 import 'package:astara/core/bloc/app_language/app_language_bloc.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
@@ -137,6 +138,13 @@ void main() {
       closeTo(AppBottomNavDestination.calendar.index, 0.01),
     );
     expect(find.byKey(CalendarKey.screen), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(AppBarWrapperKey.title)).data,
+      'Calendar',
+    );
+    expect(find.byKey(AppBarWrapperKey.description), findsNothing);
+    expect(find.byKey(CalendarKey.personalizedTab), findsOneWidget);
+    expect(find.byKey(CalendarKey.journalTab), findsOneWidget);
     await binding.takeScreenshot('calendar-tap-only-navigation');
     expect(tester.takeException(), isNull);
   });

@@ -2,6 +2,8 @@ import 'package:json_annotation/json_annotation.dart';
 
 /// Interpretation voices shared by onboarding and authenticated API snapshots.
 enum ReadingVoiceEnum {
+  @JsonValue('beginner_friendly')
+  beginnerFriendly,
   @JsonValue('digital_soulmate')
   digitalSoulmate,
   @JsonValue('warm_friend')
@@ -12,8 +14,6 @@ enum ReadingVoiceEnum {
   classicJyotishi,
   @JsonValue('poetic_storyteller')
   poeticStoryteller,
-  @JsonValue('beginner_friendly')
-  beginnerFriendly,
 }
 
 /// Reading lengths shared by onboarding and authenticated API snapshots.

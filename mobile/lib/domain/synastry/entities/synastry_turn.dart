@@ -125,6 +125,7 @@ final class SynastryTurn {
     required this.status,
     required this.createdAt,
     this.contentAccess,
+    this.progressPercent = 0,
     this.resultText,
     this.result,
     this.dashaTimeline,
@@ -140,6 +141,9 @@ final class SynastryTurn {
   final SynastryTurnStatus status;
   final DateTime createdAt;
   final SynastryContentAccess? contentAccess;
+
+  /// Completed backend generation milestones, from 0 to 100 percent.
+  final int progressPercent;
   final String? resultText;
   final SynastryCompatibilityResult? result;
   final SynastryDashaTimeline? dashaTimeline;

@@ -3858,6 +3858,18 @@ abstract class AppLocalizations {
   /// **'You\'ve used all your questions for today. Please come back tomorrow.'**
   String get conversationAskQuotaExhausted;
 
+  /// No description provided for @conversationAskQuotaFreeExhausted.
+  ///
+  /// In en, this message translates to:
+  /// **'You’ve used all your questions for The Priest today'**
+  String get conversationAskQuotaFreeExhausted;
+
+  /// No description provided for @conversationAskQuotaUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to Astara Pro to talk with The Priest and receive guidance just for you.'**
+  String get conversationAskQuotaUpgrade;
+
   /// Authoritative remaining and total daily Ask allowance below the question field
   ///
   /// In en, this message translates to:
@@ -5912,8 +5924,86 @@ abstract class AppLocalizations {
   /// No description provided for @synastryPendingSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'The Priest is reading both birth charts. You\'ll be notified when it\'s ready.'**
+  /// **'The Priest is reading and connecting the details to prepare a personal reading for you. This may take a few minutes!'**
   String get synastryPendingSubtitle;
+
+  /// No description provided for @synastryPendingPreparationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gathering the details'**
+  String get synastryPendingPreparationTitle;
+
+  /// No description provided for @synastryPendingPreparationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Comparing your compatibility data'**
+  String get synastryPendingPreparationDescription;
+
+  /// No description provided for @synastryPendingPreparationDescription2.
+  ///
+  /// In en, this message translates to:
+  /// **'Organizing both of your details'**
+  String get synastryPendingPreparationDescription2;
+
+  /// No description provided for @synastryPendingPreparationDescription3.
+  ///
+  /// In en, this message translates to:
+  /// **'Bringing both charts together'**
+  String get synastryPendingPreparationDescription3;
+
+  /// No description provided for @synastryPendingPreparationDescription4.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the data for your reading'**
+  String get synastryPendingPreparationDescription4;
+
+  /// No description provided for @synastryPendingNarrativeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading your compatibility'**
+  String get synastryPendingNarrativeTitle;
+
+  /// No description provided for @synastryPendingNarrativeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting the elements of your reading'**
+  String get synastryPendingNarrativeDescription;
+
+  /// No description provided for @synastryPendingNarrativeDescription2.
+  ///
+  /// In en, this message translates to:
+  /// **'Exploring where you connect'**
+  String get synastryPendingNarrativeDescription2;
+
+  /// No description provided for @synastryPendingNarrativeDescription3.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking at similarities and differences'**
+  String get synastryPendingNarrativeDescription3;
+
+  /// No description provided for @synastryPendingNarrativeDescription4.
+  ///
+  /// In en, this message translates to:
+  /// **'Considering how you relate'**
+  String get synastryPendingNarrativeDescription4;
+
+  /// No description provided for @synastryPendingFinalizationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finishing up'**
+  String get synastryPendingFinalizationTitle;
+
+  /// No description provided for @synastryPendingFinalizationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your result will be saved in Notifications'**
+  String get synastryPendingFinalizationDescription;
+
+  /// No description provided for @synastryPendingLeaveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can leave this page and come back later.'**
+  String get synastryPendingLeaveHint;
 
   /// Message shown to the user when they successfully purchase a Pro plan.
   ///

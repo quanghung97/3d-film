@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:astara/common/widgets/app_dialog_bg.dart';
+import 'package:astara/common/widgets/card_select/widgets/app_card_select_pro_badge.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/gen/assets.gen.dart';
 import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_gradients.dart';
 import 'package:astara/core/theme/app_typography.dart';
@@ -12,12 +15,18 @@ class OnboardingReadingVoiceCard extends StatelessWidget {
     required this.description,
     required this.selected,
     required this.onTap,
+    this.pro = false,
+    this.locked = false,
+    this.lockKey,
     this.titleKey,
     this.descriptionKey,
     this.selectionIndicatorKey,
     super.key,
   });
 
+  final bool pro;
+  final bool locked;
+  final Key? lockKey;
   final String title;
   final String description;
   final bool selected;
@@ -28,6 +37,7 @@ class OnboardingReadingVoiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    ScreenUtilPlus.of(context);
     final colors = context.appColors;
     final typography = AppTypography.of(context);
     final borderRadius = BorderRadius.circular(2.r);
@@ -63,17 +73,30 @@ class OnboardingReadingVoiceCard extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              title,
-                              key: titleKey,
-                              style: typography.body.text3Intrinsic.semibold
-                                  .copyWith(
-                                    color: selected
-                                        ? colors.text.onPrimary
-                                        : colors.text.onOverlaySecondary,
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    title,
+                                    key: titleKey,
+                                    style: typography
+                                        .body
+                                        .text3Intrinsic
+                                        .semibold
+                                        .copyWith(
+                                          color: selected
+                                              ? colors.text.onPrimary
+                                              : colors.text.onOverlaySecondary,
+                                        ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                                ),
+                                if (pro) ...[
+                                  SizedBox(width: AppSpacing.sm),
+                                  AppCardSelectProBadge(selected: selected),
+                                ],
+                              ],
                             ),
                             SizedBox(height: 2.h),
                             Text(
@@ -90,7 +113,17 @@ class OnboardingReadingVoiceCard extends StatelessWidget {
                           ],
                         ),
                       ),
-                      if (selected)
+                      if (locked) ...[
+                        SizedBox(width: AppSpacing.sm),
+                        KeyedSubtree(
+                          key: lockKey,
+                          child: Assets.images.imageCardSelectLock.image(
+                            width: 22.r,
+                            height: 32.r,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                      ] else if (selected)
                         Container(
                           key: selectionIndicatorKey,
                           width: 8.r,

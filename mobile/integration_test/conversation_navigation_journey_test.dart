@@ -226,7 +226,7 @@ void main() {
             )
             .style!
             .decoration,
-        TextDecoration.underline,
+        TextDecoration.none,
       );
       await _capture(binding, 'questions', 'love');
       await tester.tap(
@@ -285,7 +285,7 @@ void main() {
     },
   );
 
-  testWidgets('exhausted Ask retains the form and shows a toast', (
+  testWidgets('exhausted Ask opens paywall before any API send', (
     tester,
   ) async {
     final fixture = _JourneyFixture();
@@ -310,7 +310,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester.widget<Text>(find.byKey(ConversationComposeKey.askQuota)).data,
-      '0/3 questions remaining today',
+      'You’ve used all your questions for The Priest today',
     );
     final field = find.byKey(ConversationComposeKey.askQuestionField);
     await tester.enterText(field, 'Keep this question');
@@ -332,15 +332,23 @@ void main() {
     await tester.ensureVisible(find.byKey(ConversationComposeKey.askSend));
     await tester.tap(find.byKey(ConversationComposeKey.askSend));
     await tester.pump();
-    expect(find.byKey(ConversationComposeKey.askQuotaToast), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(fixture.router.state.uri.path, Routes.paywall);
+    fixture.router.pop();
+    await tester.pumpAndSettle();
     expect(find.byKey(ConversationComposeKey.askScreen), findsOneWidget);
     expect(
       tester.widget<TextField>(field).controller!.text,
       'Keep this question',
     );
     expect(fixture.repository.createdInputs, hasLength(3));
-    await _capture(binding, 'ask', 'quota-exhausted-toast');
-    await tester.pump(const Duration(seconds: 4));
+    await _capture(binding, 'ask', 'quota-exhausted-paywall-return');
+    await tester.tap(find.byKey(ConversationComposeKey.askQuotaAction));
+    await tester.pumpAndSettle();
+    expect(fixture.router.state.uri.path, Routes.paywall);
+    expect(fixture.repository.createdInputs, hasLength(3));
+    fixture.router.pop();
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(ConversationComposeKey.askHistory));
     await tester.pumpAndSettle();
     expect(find.byKey(ConversationListKey.screen), findsOneWidget);
@@ -559,6 +567,7 @@ final class _JourneyFixture {
             child: child,
           ),
           routes: [
+            GoRoute(path: Routes.paywall, builder: (_, _) => const Scaffold()),
             GoRoute(
               path: Routes.home,
               builder: (_, _) => HomePageView(

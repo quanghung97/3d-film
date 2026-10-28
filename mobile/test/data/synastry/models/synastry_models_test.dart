@@ -15,6 +15,26 @@ import 'package:astara/domain/astrology/entities/astrology_planet.dart';
 import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
 
 void main() {
+  test('maps generation milestones and defaults older responses to zero', () {
+    final json = <String, dynamic>{
+      'id': 't1',
+      'profileId': 'p1',
+      'relationshipIntent': 'love',
+      'astrologyMode': 'western',
+      'dashaWindowPreset': '3y',
+      'status': 'pending',
+      'createdAt': '2026-10-27T00:00:00Z',
+    };
+    expect(SynastryTurnResponse.fromJson(json).toEntity().progressPercent, 0);
+    for (final progress in [0, 45, 90, 100]) {
+      final response = SynastryTurnResponse.fromJson({
+        ...json,
+        'progressPercent': progress,
+      });
+      expect(response.toEntity().progressPercent, progress);
+      expect(response.toJson()['progressPercent'], progress);
+    }
+  });
   test(
     'preserves fractional compatibility totals in JSON and domain mapping',
     () {

@@ -39,6 +39,8 @@ export class SynastryTurn extends BaseEntity {
   dashaWindowPreset: SynastryDashaWindowPreset =
     SynastryDashaWindowPreset.THREE_YEARS;
   status: SynastryTurnStatus = SynastryTurnStatus.PENDING;
+  /** Completed generation milestones: preparation 45%, narrative 90%. */
+  progressPercent: number = 0;
   /** Encrypted at rest (PRIN-006) — never returned as plaintext to a client. */
   resultText?: string;
   /** Structured compatibility result (ashtaKoota + synastry) from core-vedic. */
@@ -118,6 +120,11 @@ export const synastryTurnSchema = new EntitySchema<SynastryTurn, BaseEntity>({
     status: {
       type: 'string',
       default: SynastryTurnStatus.PENDING,
+    },
+    progressPercent: {
+      type: 'integer',
+      default: 0,
+      fieldName: 'progress_percent',
     },
     resultText: {
       type: EncryptedType,

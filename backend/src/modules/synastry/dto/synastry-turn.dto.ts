@@ -63,6 +63,11 @@ export class SynastryTurnDto {
   })
   status!: SynastryTurnStatus;
 
+  @ApiProperty({
+    description: 'Completed generation milestone: 0, 45, 90 or 100 percent.',
+  })
+  progressPercent!: number;
+
   @ApiPropertyOptional({
     enum: SynastryContentAccess,
     description:
@@ -104,6 +109,7 @@ export class SynastryTurnDto {
       | 'astrologyMode'
       | 'dashaWindowPreset'
       | 'status'
+      | 'progressPercent'
       | 'answeredAt'
       | 'envelopeOpenedAt'
       | 'createdAt'
@@ -121,6 +127,13 @@ export class SynastryTurnDto {
     d.astrologyMode = t.astrologyMode;
     d.dashaWindowPreset = t.dashaWindowPreset;
     d.status = t.status;
+    d.progressPercent = [
+      SynastryTurnStatus.ANSWERED_SEALED,
+      SynastryTurnStatus.ANSWERED_OPENED,
+      SynastryTurnStatus.ANSWERED_LOCKED,
+    ].includes(t.status)
+      ? 100
+      : (t.progressPercent ?? 0);
     d.answeredAt = t.answeredAt;
     d.envelopeOpenedAt = t.envelopeOpenedAt;
     d.createdAt = t.createdAt;

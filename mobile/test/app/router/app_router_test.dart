@@ -723,8 +723,9 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('exhausted Ask keeps composer and shows quota toast without navigation', (tester) async {
+  testWidgets('exhausted Ask opens paywall immediately instead of sending', (tester) async {
     await sl.reset();
+    sl.registerFactory<PaywallBloc>(_TestPaywallBloc.new);
     _registerNotificationBadgeCubit();
     _registerConversationListBloc();
     addTearDown(sl.reset);
@@ -746,12 +747,11 @@ void main() {
     await tester.pump();
     await tester.ensureVisible(find.byKey(ConversationComposeKey.askSend));
     await tester.tap(find.byKey(ConversationComposeKey.askSend));
-    await tester.pump();
-    expect(find.byKey(ConversationComposeKey.askQuotaToast), findsOneWidget);
-    expect(router.state.uri.path, Routes.conversationList);
-    expect(tester.widget<TextField>(field).controller!.text, 'Keep this question');
-    expect(find.byKey(ConversationComposeKey.askTitle), findsOneWidget);
-    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, Routes.paywall);
+    expect(find.byKey(PaywallKey.startTrialButton), findsOneWidget);
+    expect(find.byKey(ConversationComposeKey.askQuotaToast), findsNothing);
+    expect(find.byKey(ConversationDetailKey.screen), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 

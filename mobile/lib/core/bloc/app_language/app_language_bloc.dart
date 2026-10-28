@@ -32,9 +32,7 @@ class AppLanguageBloc extends Bloc<AppLanguageEvent, AppLanguageState> {
       final languageCode = await _store.read(cacheKey);
       emit(AppLanguageState.ready(_normalize(languageCode)));
     } on Object {
-      emit(
-        const AppLanguageState.ready(AppLanguageManager.defaultLanguageCode),
-      );
+      emit(AppLanguageState.ready(AppLanguageManager.defaultLanguageCode));
     }
   }
 

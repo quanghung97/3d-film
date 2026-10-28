@@ -14,9 +14,11 @@ class OnboardingReadingVoiceStep extends StatelessWidget {
     required this.totalSteps,
     required this.selected,
     required this.onChanged,
+    this.isPro = false,
     super.key,
   });
 
+  final bool isPro;
   final int step;
   final int totalSteps;
   final reading_voice.ReadingVoiceEnum selected;
@@ -25,12 +27,7 @@ class OnboardingReadingVoiceStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final voices = [
-      reading_voice.ReadingVoiceEnum.beginnerFriendly,
-      ...reading_voice.ReadingVoiceEnum.values.where(
-        (voice) => voice != reading_voice.ReadingVoiceEnum.beginnerFriendly,
-      ),
-    ];
+    final voices = reading_voice.ReadingVoiceEnum.values;
 
     return Column(
       children: [
@@ -59,6 +56,11 @@ class OnboardingReadingVoiceStep extends StatelessWidget {
                 title: voice.title(l10n),
                 description: voice.description(l10n),
                 selected: voice == selected,
+                pro: voice != reading_voice.ReadingVoiceEnum.beginnerFriendly,
+                locked:
+                    voice != reading_voice.ReadingVoiceEnum.beginnerFriendly &&
+                    !isPro,
+                lockKey: OnboardingKey.readingVoiceLock(voice.name),
                 onTap: () => onChanged(voice),
               );
             },

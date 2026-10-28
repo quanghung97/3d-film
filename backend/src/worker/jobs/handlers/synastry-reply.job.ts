@@ -260,6 +260,9 @@ export class SynastryReplyJob implements SqsJobHandler {
             }
           }
         }
+        await owned(async (_tx, current) => {
+          current.progressPercent = Math.max(current.progressPercent ?? 0, 45);
+        });
         signal?.throwIfAborted();
         const request = {
           compatibilityId: turn.compatibilityId,
@@ -285,6 +288,9 @@ export class SynastryReplyJob implements SqsJobHandler {
           }
         }
         await flushPending();
+        await owned(async (_tx, current) => {
+          current.progressPercent = 90;
+        });
       } catch (error) {
         if (signal?.aborted || error instanceof SynastryOwnershipLost)
           throw error;
@@ -321,6 +327,7 @@ export class SynastryReplyJob implements SqsJobHandler {
         current.contentLocked =
           current.contentLocked || !!wallet?.contentLocked;
         current.status = SynastryTurnStatus.ANSWERED_SEALED;
+        current.progressPercent = 100;
         current.answeredAt = new Date();
         current.generationOwnerId = undefined;
         current.generationLeaseExpiresAt = undefined;

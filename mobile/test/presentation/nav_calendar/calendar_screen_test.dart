@@ -55,6 +55,36 @@ void main() {
     en = await AppLocalizations.delegate.load(const Locale('en'));
   });
 
+  testWidgets('Calendar header keeps its title without the counsel subtitle', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    await tester.pumpWidget(_Harness());
+    await tester.pump();
+    await tester.pump();
+    await _precacheCalendarImages(tester);
+
+    expect(
+      tester.widget<Text>(find.byKey(AppBarWrapperKey.title)).data,
+      en.calendarTitle,
+    );
+    expect(find.byKey(AppBarWrapperKey.description), findsNothing);
+    expect(find.byKey(CalendarKey.personalizedTab), findsOneWidget);
+    expect(find.byKey(CalendarKey.journalTab), findsOneWidget);
+    expect(find.byKey(CalendarKey.month), findsOneWidget);
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        CalendarKey.captureBoundary,
+        screen: 'calendar-personalized',
+        state: 'after-counsel-subtitle-removal',
+        locale: 'en',
+        theme: 'western',
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'selector precedes month and legend always shows all three statuses',
     (tester) async {

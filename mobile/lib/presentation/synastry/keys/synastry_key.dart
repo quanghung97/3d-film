@@ -77,6 +77,14 @@ abstract final class SynastryKey {
   // F-05 pending.
   static const pendingScreen = ValueKey<String>('synastry.pendingScreen');
   static const pendingTitle = ValueKey<String>('synastry.pendingTitle');
+  static const pendingScroll = ValueKey<String>('synastry.pendingScroll');
+  static const pendingProgress = ValueKey<String>('synastry.pendingProgress');
+  static ValueKey<String> pendingPhase(int phase) =>
+      ValueKey<String>('synastry.pendingPhase.$phase');
+  static ValueKey<String> pendingPhaseDescription(int phase) =>
+      ValueKey<String>('synastry.pendingPhaseDescription.$phase');
+  static ValueKey<String> pendingIndicator(int phase) =>
+      ValueKey<String>('synastry.pendingIndicator.$phase');
 
   // F-06 sealed envelope.
   static const sealedScreen = ValueKey<String>('synastry.sealedScreen');

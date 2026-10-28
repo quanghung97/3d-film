@@ -54,7 +54,7 @@ void main() {
     await tester.pump();
     expect(
       tester.widget<Text>(find.byKey(ConversationComposeKey.askQuota)).data,
-      '0/3 questions remaining today',
+      'You’ve used all your questions for The Priest today',
     );
     tester.view.physicalSize = const Size(320, 568);
     await tester.pumpWidget(
@@ -71,10 +71,68 @@ void main() {
     await tester.pump();
     expect(
       tester.widget<Text>(find.byKey(ConversationComposeKey.askQuota)).data,
-      'Còn 0/3 lượt trong hôm nay',
+      'Bạn đã hết lượt hỏi The Priest hôm nay',
     );
     expect(tester.takeException(), isNull);
   });
+
+  for (final limit in [0, 3]) {
+    testWidgets('captures exhausted Free allowance $limit in Vietnamese', (
+      tester,
+    ) async {
+      _viewport(tester);
+      final auth = TestAuthBloc.withQuota(remaining: 0, limit: limit);
+      addTearDown(auth.close);
+      await tester.pumpWidget(
+        _harness(
+          RepaintBoundary(
+            key: ConversationComposeKey.askEvidence,
+            child: HomeScaffold(
+              selectedIndex: 2,
+              onNavigationTap: (_) {},
+              background: Assets.images.conversationBackground.image(
+                fit: BoxFit.cover,
+              ),
+              body: _page(),
+            ),
+          ),
+          locale: const Locale('vi'),
+          auth: auth,
+        ),
+      );
+      final context = tester.element(
+        find.byKey(ConversationComposeKey.askScreen),
+      );
+      await tester.runAsync(() async {
+        await precacheImage(
+          Assets.images.conversationBackground.provider(),
+          context,
+        );
+        await precacheImage(
+          Assets.images.conversationHistoryClock.provider(),
+          context,
+        );
+      });
+      await tester.pump();
+      expect(
+        tester.widget<Text>(find.byKey(ConversationComposeKey.askQuota)).data,
+        limit == 0
+            ? 'Nâng cấp Astara Pro để trò chuyện cùng The Priest và nhận lời dẫn dành riêng cho bạn.'
+            : 'Bạn đã hết lượt hỏi The Priest hôm nay',
+      );
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          ConversationComposeKey.askEvidence,
+          screen: 'ask-quota',
+          state: 'free-exhausted-limit-$limit',
+          locale: 'vi',
+          theme: 'vedic',
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   for (final narrow in [false, true]) {
     testWidgets(

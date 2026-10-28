@@ -85,6 +85,9 @@ abstract final class OnboardingKey {
   static ValueKey<String> readingVoiceOption(String value) =>
       ValueKey<String>('onboarding.readingVoiceOption.$value');
 
+  static ValueKey<String> readingVoiceLock(String value) =>
+      ValueKey<String>('onboarding.readingVoiceLock.$value');
+
   static ValueKey<String> readingVoiceTitle(String value) =>
       ValueKey<String>('onboarding.readingVoiceTitle.$value');
 

@@ -1,11 +1,16 @@
+import 'package:flutter/widgets.dart';
 import 'package:injectable/injectable.dart';
+import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/core/i18n/l10n.dart';
 
 /// Holds the active application language for runtime-only consumers.
 @lazySingleton
 class AppLanguageManager {
-  /// The fallback language used before the persisted preference is restored.
-  static const defaultLanguageCode = 'vi';
+  /// Resolves the device's preferred supported language, falling back to English.
+  static String get defaultLanguageCode => basicLocaleListResolution(
+    WidgetsBinding.instance.platformDispatcher.locales,
+    AppLocalizations.supportedLocales,
+  ).languageCode;
 
   String _languageCode = defaultLanguageCode;
   int _contentRevision = 0;

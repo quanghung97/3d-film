@@ -29,6 +29,7 @@ import 'package:astara/presentation/synastry/cubit/synastry_reading_tab_cubit.da
 import 'package:astara/presentation/synastry/synastry_reading_screen.dart';
 import 'package:astara/common/widgets/keys/app_bar_wrapper_key.dart';
 import 'package:astara/presentation/synastry/synastry_screen.dart';
+import 'package:astara/presentation/synastry/synastry_pending_screen.dart';
 import 'package:astara/presentation/synastry/profile_sheet/synastry_profile_sheet.dart';
 import 'package:astara/presentation/synastry/profile_sheet/bloc/create_synastry_profile_bloc.dart';
 import 'package:astara/data/synastry/models/requests/create_synastry_profile_request.dart';
@@ -41,6 +42,58 @@ import '../test/presentation/synastry/support/synastry_auth_bloc.dart';
 /// already happened on the server.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('pending reading displays three generation phases', (
+    tester,
+  ) async {
+    final repository = _Repository();
+    final workflow = SynastryWorkflowBloc(repository);
+    addTearDown(workflow.close);
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (_, _) => MaterialApp(
+          theme: AppTheme.western,
+          locale: const Locale('vi'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: BlocProvider.value(
+            value: workflow,
+            child: const SynastryPendingScreen(),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.byKey(SynastryKey.pendingPhase(0)), findsOneWidget);
+    expect(find.byKey(SynastryKey.pendingPhase(1)), findsOneWidget);
+    expect(find.byKey(SynastryKey.pendingPhase(2)), findsOneWidget);
+    final descriptions = [
+      for (var phase = 0; phase < 3; phase++)
+        tester
+            .widget<Text>(
+              find.byKey(SynastryKey.pendingPhaseDescription(phase)),
+            )
+            .data,
+    ];
+    await tester.pump(const Duration(milliseconds: 350));
+    for (var phase = 0; phase < 3; phase++) {
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(SynastryKey.pendingPhaseDescription(phase)),
+            )
+            .data,
+        descriptions[phase],
+      );
+    }
+    expect(
+      tester
+          .widget<AnimatedOpacity>(find.byKey(SynastryKey.pendingPhase(1)))
+          .opacity,
+      0.5,
+    );
+  });
 
   testWidgets('partner gender other saves and submits without orientation', (
     tester,

@@ -114,7 +114,16 @@ class _ConversationAskBodyState extends State<_ConversationAskBody>
         state.permission?.isGranted != true) {
       return false;
     }
-    final quota = context.read<AuthBloc>().state.paymentState?.conversationQuota;
+    final quota = context
+        .read<AuthBloc>()
+        .state
+        .paymentState
+        ?.conversationQuota;
+    final payment = context.read<AuthBloc>().state.paymentState;
+    if (payment != null && !payment.isPro && quota?.remaining == 0) {
+      unawaited(_open(Routes.paywall));
+      return false;
+    }
     if (quota != null && quota.limit > 0 && quota.remaining == 0) {
       AppToast.show(
         message: AppLocalizations.of(context)!.conversationAskQuotaExhausted,

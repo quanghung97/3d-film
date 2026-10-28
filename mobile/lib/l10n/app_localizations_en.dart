@@ -2626,6 +2626,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'You\'ve used all your questions for today. Please come back tomorrow.';
 
   @override
+  String get conversationAskQuotaFreeExhausted =>
+      'You’ve used all your questions for The Priest today';
+
+  @override
+  String get conversationAskQuotaUpgrade =>
+      'Upgrade to Astara Pro to talk with The Priest and receive guidance just for you.';
+
+  @override
   String conversationAskQuota(int remaining, int total) {
     return '$remaining/$total questions remaining today';
   }
@@ -3869,7 +3877,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get synastryPendingSubtitle =>
-      'The Priest is reading both birth charts. You\'ll be notified when it\'s ready.';
+      'The Priest is reading and connecting the details to prepare a personal reading for you. This may take a few minutes!';
+
+  @override
+  String get synastryPendingPreparationTitle => 'Gathering the details';
+
+  @override
+  String get synastryPendingPreparationDescription =>
+      'Comparing your compatibility data';
+
+  @override
+  String get synastryPendingPreparationDescription2 =>
+      'Organizing both of your details';
+
+  @override
+  String get synastryPendingPreparationDescription3 =>
+      'Bringing both charts together';
+
+  @override
+  String get synastryPendingPreparationDescription4 =>
+      'Preparing the data for your reading';
+
+  @override
+  String get synastryPendingNarrativeTitle => 'Reading your compatibility';
+
+  @override
+  String get synastryPendingNarrativeDescription =>
+      'Connecting the elements of your reading';
+
+  @override
+  String get synastryPendingNarrativeDescription2 =>
+      'Exploring where you connect';
+
+  @override
+  String get synastryPendingNarrativeDescription3 =>
+      'Looking at similarities and differences';
+
+  @override
+  String get synastryPendingNarrativeDescription4 =>
+      'Considering how you relate';
+
+  @override
+  String get synastryPendingFinalizationTitle => 'Finishing up';
+
+  @override
+  String get synastryPendingFinalizationDescription =>
+      'Your result will be saved in Notifications';
+
+  @override
+  String get synastryPendingLeaveHint =>
+      'You can leave this page and come back later.';
 
   @override
   String get welcomeToPro => 'Welcome to Astara Pro';

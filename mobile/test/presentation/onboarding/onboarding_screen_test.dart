@@ -1295,6 +1295,85 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('reading voice free and Pro visual states', (tester) async {
+    final bloc = _newOnboardingBloc(_FakeOnboardingRepository());
+    addTearDown(bloc.close);
+    await _openInterests(tester, onboardingBloc: bloc);
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+    for (final pro in [false, true]) {
+      bloc.add(OnboardingEvent.proStatusChanged(pro));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(OnboardingKey.readingVoiceLock('digitalSoulmate')),
+        pro ? findsNothing : findsOneWidget,
+      );
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          OnboardingKey.captureBoundary,
+          screen: 'onboarding-reading-voice',
+          state: pro ? 'pro-unlocked' : 'free-locked',
+          locale: 'en',
+          theme: 'western',
+        ),
+      );
+    }
+  });
+
+  for (final voice in ReadingVoiceEnum.values.where(
+    (voice) => voice != ReadingVoiceEnum.beginnerFriendly,
+  )) {
+    for (final purchased in [false, true]) {
+      testWidgets('voice ${voice.name} requires verified Pro ($purchased)', (
+        tester,
+      ) async {
+        final bloc = _newOnboardingBloc(_FakeOnboardingRepository());
+        addTearDown(bloc.close);
+        await _openInterests(
+          tester,
+          onboardingBloc: bloc,
+          paywallResult: purchased,
+        );
+        await tester.tap(find.byKey(OnboardingKey.continueButton));
+        await tester.pumpAndSettle();
+        final option = find.byKey(OnboardingKey.readingVoiceOption(voice.name));
+        await tester.ensureVisible(option);
+        await tester.tap(option);
+        await tester.pumpAndSettle();
+        expect(find.byKey(PaywallKey.planTitle('test')), findsOneWidget);
+        expect(bloc.state.readingVoice, ReadingVoiceEnum.beginnerFriendly);
+        await tester.tap(find.byKey(PaywallKey.planTitle('test')));
+        await tester.pumpAndSettle();
+        expect(bloc.state.isPro, purchased);
+        expect(
+          bloc.state.readingVoice,
+          purchased ? voice : ReadingVoiceEnum.beginnerFriendly,
+        );
+      });
+    }
+  }
+
+  testWidgets('Pro can select any reading voice without a paywall', (
+    tester,
+  ) async {
+    final bloc = _newOnboardingBloc(_FakeOnboardingRepository());
+    addTearDown(bloc.close);
+    await _openInterests(tester, onboardingBloc: bloc);
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+    bloc.add(const OnboardingEvent.proStatusChanged(true));
+    await tester.pump();
+    for (final voice in ReadingVoiceEnum.values) {
+      final option = find.byKey(OnboardingKey.readingVoiceOption(voice.name));
+      await tester.ensureVisible(option);
+      await tester.tap(option);
+      await tester.pump();
+      expect(bloc.state.readingVoice, voice);
+      expect(find.byKey(PaywallKey.planTitle('test')), findsNothing);
+    }
+  });
+
   testWidgets('reaches reading length after reading voice', (tester) async {
     await _openReadingLength(tester);
 

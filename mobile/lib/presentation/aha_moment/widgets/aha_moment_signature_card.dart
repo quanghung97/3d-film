@@ -4,11 +4,10 @@ import 'package:astara/common/widgets/markdown/app_markdown.dart';
 import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_typography.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_signature.dart';
-import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/aha_moment/keys/aha_moment_key.dart';
 import 'package:astara_markdown/astara_markdown.dart';
 
-/// Personal insight and question in Figma card `2522:20244`.
+/// Personal insight in Figma card `2522:20244`.
 class AhaMomentSignatureCard extends StatelessWidget {
   const AhaMomentSignatureCard({required this.signature, super.key});
 
@@ -96,31 +95,6 @@ class AhaMomentSignatureCard extends StatelessWidget {
                   key: AhaMomentKey.signatureContent(signature.id),
                   style: bodyStyle,
                 ),
-              if (signature.question.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      AppLocalizations.of(context)!.ahaMomentQuestionPrefix,
-                      style: typography.body.text4Intrinsic.copyWith(
-                        color: AppColors.firstGlimpseQuestion,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        signature.question,
-                        key: AhaMomentKey.signatureQuestion(signature.id),
-                        style: typography.body.text4Intrinsic.copyWith(
-                          color: AppColors.firstGlimpseQuestion,
-                          decoration: TextDecoration.underline,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
             ],
           ),
         ),

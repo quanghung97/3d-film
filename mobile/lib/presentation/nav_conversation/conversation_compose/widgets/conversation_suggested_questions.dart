@@ -182,7 +182,7 @@ class _SuggestedQuestion extends StatelessWidget {
               textWidthBasis: TextWidthBasis.longestLine,
               style: context.textTheme.body.text4Normal140.fontNormal.copyWith(
                 color: colors.text.base.white,
-                decoration: TextDecoration.underline,
+                decoration: TextDecoration.none,
                 decorationColor: colors.text.base.white,
               ),
             ),

@@ -109,10 +109,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.widget<OnboardingPageIndicator>(indicator).currentPage, 1);
       expect(
+        find.byKey(AhaMomentKey.signatureQuestion('second')),
+        findsNothing,
+      );
+      expect(
         tester
-            .widget<Text>(find.byKey(AhaMomentKey.signatureQuestion('second')))
+            .widget<Text>(find.byKey(AhaMomentKey.signatureContent('second')))
             .data,
-        'What can I explore?',
+        'Another short personal insight.',
       );
 
       await tester.pump(const Duration(seconds: 4));

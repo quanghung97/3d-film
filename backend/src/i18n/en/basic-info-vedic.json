@@ -2,51 +2,51 @@
   "houses": {
     "1": {
       "name": "House 1",
-      "meaning": "The first house describes the body, temperament and way of meeting life. It is the starting point for understanding the rest of a Vedic chart."
+      "meaning": "The first house concerns identity, self-image, the body, appearance and how you present yourself. It includes physical health, vitality, stamina and recovery, along with temperament and your natural approach to life. Initiative, new beginnings, decisions, confidence and expressing your opinions belong here, as do experiences that directly change your image or direction."
     },
     "2": {
       "name": "House 2",
-      "meaning": "The second house concerns accumulated resources, speech and family foundations. It connects material support with the habits and values learned early in life."
+      "meaning": "The second house concerns money, savings, accumulated income, possessions and the resources that meet daily needs. It includes your family of origin, childhood family environment and family bonds, as well as speech, voice, verbal expression and persuasion. Food, eating habits and nutrition sit alongside values, priorities, personal worth and material security. Saving and preserving resources help build a stable foundation."
     },
     "3": {
       "name": "House 3",
-      "meaning": "The third house represents personal effort, courage and practical skills. Siblings, short journeys and communication show how initiative becomes everyday action."
+      "meaning": "The third house concerns conversation, messages, writing and exchanging information. It includes neighbors, acquaintances, regular contacts, the local community and short journeys. Siblings also belong here, with younger siblings emphasized in traditional interpretations. Practical learning, language skills, courage, initiative and personal effort describe how you begin and carry out everyday actions."
     },
     "4": {
       "name": "House 4",
-      "meaning": "The fourth house relates to home, mothering, land and inner contentment. It describes the foundations that help a person feel settled and emotionally supported."
+      "meaning": "The fourth house concerns home, housing, moves, repairs, land and real estate. It includes the mother, caregivers, nurturing and family life, along with private routines, personal space and time at home. Roots, homeland and the place where you grew up shape its themes of emotional security, protection, inner contentment and peace. Some traditional interpretations also include foundational education and the childhood learning environment."
     },
     "5": {
       "name": "House 5",
-      "meaning": "The fifth house concerns discernment, creative intelligence and children. It also represents the ability to develop learning into meaningful personal expression."
+      "meaning": "The fifth house concerns creativity in art, writing, music, design and new ideas. It includes romance, dating, attraction, children and parenting, as well as recreation, hobbies and personal enjoyment. Reasoning, discernment, creative thinking and applying knowledge support learning what you love and developing talents. Speculation, gambling and financial risk also belong here. Vedic tradition calls prior merit and the blessings believed to support life Purva Punya."
     },
     "6": {
       "name": "House 6",
-      "meaning": "The sixth house represents service, daily duties and obstacles that require effort. It includes competition, debts and the habits used to care for the body."
+      "meaning": "The sixth house concerns daily work, practical duties, operations and keeping tasks on schedule. Routines, health care, diet and exercise sit alongside obstacles, backlogs and problems to resolve. Loans, debts and payment obligations belong here, as do workplace competition, rivals, conflicts of interest, complaints and dispute resolution. It includes service, caregiving, fulfilling obligations, employees and everyday work support. Discipline and improving habits help address its tasks step by step."
     },
     "7": {
       "name": "House 7",
-      "meaning": "The seventh house concerns marriage, partnerships and dealings with others. It describes the commitments and exchanges through which personal aims meet another person's needs."
+      "meaning": "The seventh house concerns marriage, a spouse and long-term commitment, as well as business partnerships and shared goals and interests. It includes direct clients, customers, collaborators and people working with you. Negotiation, contracts, agreed terms and commitments between two parties belong here. Responding to others, reconciling differences and finding balance shape its public relationships and cooperation outside your immediate circle."
     },
     "8": {
       "name": "House 8",
-      "meaning": "The eighth house concerns longevity, hidden matters and major transitions. Shared assets and unexpected changes bring attention to what cannot be controlled by effort alone."
+      "meaning": "The eighth house concerns deep change, endings, transitions and restructuring life. It includes shared finances, a partner's assets, loans, long-term debt, inheritance, insurance payouts, transferred assets and financial rights arising from special events. Secrets and undisclosed information sit alongside in-depth research, investigation, complex analysis and the search for root causes. Crisis, recovery and rebuilding connect with intimacy, trust and vulnerability. Astrology and esoteric traditions also belong here, along with uncertainty and dependence on resources or decisions beyond personal control."
     },
     "9": {
       "name": "House 9",
-      "meaning": "The ninth house represents dharma, teachers and the search for higher understanding. Study, pilgrimage and guiding principles connect individual life with a wider sense of purpose."
+      "meaning": "The ninth house concerns beliefs, life philosophy, values and worldview, including religion, rituals, spiritual practice and the search for meaning. Vedic tradition describes duty, ethics and living according to purpose as Dharma, and includes fortune, blessings, support and favorable opportunities. Higher education, teachers, mentors and gurus sit alongside long journeys, study abroad and learning about other cultures, traditions, languages and systems of thought. It also includes the father or guiding figures, with interpretations varying by school of astrology."
     },
     "10": {
       "name": "House 10",
-      "meaning": "The tenth house concerns action in the world, profession and public responsibility. It describes how skills and sustained effort contribute to a person's standing and role."
+      "meaning": "The tenth house concerns career, primary occupation, professional development and long-term ambition. It includes organizational position, social roles, public responsibility, reputation and recognition. Work results, achievements and career milestones sit alongside authority, leadership, decisions and accountability. Business operations, building organizations, managing resources and teams, and relationships with bosses and decision makers belong here, as does the contribution your work makes to an organization or community."
     },
     "11": {
       "name": "House 11",
-      "meaning": "The eleventh house concerns gains, aspirations and supportive networks. It connects personal effort with the people and opportunities that help ambitions take shape."
+      "meaning": "The eleventh house concerns earned income, business profits, bonuses and other gains, along with long-term wishes and goals. It includes results of effort, opportunities and benefits from past activities. Friends, acquaintances, social networks, clubs, professional communities, organizations and online groups belong here. Supporters and patrons may connect you with opportunities or resources. Audiences, followers, user communities and customer groups also share this house with community projects, group work and cooperation toward shared achievements."
     },
     "12": {
       "name": "House 12",
-      "meaning": "The twelfth house concerns expenditure, retreat and release from attachment. Solitude, distant places and spiritual reflection show where energy leaves familiar structures."
+      "meaning": "The twelfth house concerns spending, living costs, losses and resources used without a direct material return. It includes sleep, rest, recovery, private space, solitude, inner reflection and thoughts or feelings kept private. Living away from home, stays abroad, work behind the scenes, private research and preparation before results become public belong here. Hospitals, long-term care, monasteries and institutions that restrict movement also appear in its meanings. Meditation, endings and letting go of attachment sit alongside discreet activities and personal secrets. Vedic tradition names spiritual liberation Moksha."
     }
   },
   "signs": {

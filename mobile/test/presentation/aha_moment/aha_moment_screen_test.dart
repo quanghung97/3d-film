@@ -57,7 +57,7 @@ void main() {
     });
   });
 
-  testWidgets('renders response Markdown and the related plain question', (
+  testWidgets('renders response Markdown without the related question', (
     tester,
   ) async {
     await tester.pumpWidget(_harness());
@@ -77,11 +77,16 @@ void main() {
     );
     expect(content.data, contains('**Strengths**'));
     expect(content.data, contains('**focus**'));
-    expect(
-      tester
-          .widget<Text>(find.byKey(AhaMomentKey.signatureQuestion('career')))
-          .data,
-      _signatures.first.question,
+    expect(find.byKey(AhaMomentKey.signatureQuestion('career')), findsNothing);
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        _markdownEvidence,
+        screen: 'first-glimpse',
+        state: 'answer-only',
+        locale: 'en',
+        theme: 'western',
+      ),
     );
   });
 
@@ -167,12 +172,8 @@ void main() {
       );
       expect(content.data, _signatures.last.insight);
       expect(
-        tester
-            .widget<Text>(
-              find.byKey(AhaMomentKey.signatureQuestion('relationships')),
-            )
-            .data,
-        _signatures.last.question,
+        find.byKey(AhaMomentKey.signatureQuestion('relationships')),
+        findsNothing,
       );
       expect(find.byKey(AhaMomentKey.continueButton), findsOneWidget);
     },
@@ -209,14 +210,12 @@ void main() {
       tester.getRect(find.byKey(AhaMomentKey.continueButton)),
       continueBefore,
     );
-    await tester.ensureVisible(
-      find.byKey(AhaMomentKey.signatureQuestion('long')),
+    await tester.drag(
+      find.byKey(AhaMomentKey.signatureScroll('long')),
+      const Offset(0, -400),
     );
     await tester.pumpAndSettle();
-    expect(
-      find.byKey(AhaMomentKey.signatureQuestion('long')).hitTestable(),
-      findsOneWidget,
-    );
+    expect(find.byKey(AhaMomentKey.signatureQuestion('long')), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -324,13 +323,14 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        await tester.ensureVisible(
-          find.byKey(AhaMomentKey.signatureQuestion('long')),
+        await tester.drag(
+          find.byKey(AhaMomentKey.signatureScroll('long')),
+          const Offset(0, -400),
         );
         await tester.pumpAndSettle();
         expect(
-          find.byKey(AhaMomentKey.signatureQuestion('long')).hitTestable(),
-          findsOneWidget,
+          find.byKey(AhaMomentKey.signatureQuestion('long')),
+          findsNothing,
         );
         expect(
           find.byKey(AhaMomentKey.continueButton).hitTestable(),

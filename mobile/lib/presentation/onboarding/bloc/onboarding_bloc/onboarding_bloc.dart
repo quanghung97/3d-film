@@ -34,7 +34,9 @@ part 'onboarding_bloc.freezed.dart';
 @injectable
 class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
   OnboardingBloc(this._onboardingRepository, this._analytics)
-    : super(const OnboardingState()) {
+    : super(
+        const OnboardingState(readingVoice: ReadingVoiceEnum.beginnerFriendly),
+      ) {
     on<OnboardingInitialized>(_onInitialized);
     on<OnboardingPageChanged>(_onPageChanged);
     on<OnboardingNameChanged>(_onNameChanged);
