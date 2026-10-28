@@ -1624,7 +1624,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingSlide1Description =>
-      'Nhà chiêm tinh riêng của bạn, luôn sẵn sàng qua những thông điệp thiêng liêng. Hỏi về định mệnh, tình yêu hoặc mục đích sống.';
+      'The Priest truyền tải trí tuệ cổ xưa bằng giọng văn gần gũi. Bạn không cần biết về chiêm tinh hay Vệ Đà để hiểu trọn vẹn những thông điệp.';
 
   @override
   String get onboardingSlide2Title => 'Khám phá định mệnh';
@@ -1659,7 +1659,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingSlide6Description =>
-      'Khám phá những thời điểm thuận lợi mỗi ngày cho tình yêu, công việc và những lựa chọn quan trọng.';
+      'Luôn tự tin hành động đúng lúc và nắm bắt cơ hội tốt nhất với sự dẫn lối của Vệ Đà.';
 
   @override
   String get onboardingAstrologyAlignment => 'Kết nối chiêm tinh';

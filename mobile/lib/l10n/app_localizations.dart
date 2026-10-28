@@ -2157,7 +2157,7 @@ abstract class AppLocalizations {
   /// Onboarding carousel slide 1 description
   ///
   /// In en, this message translates to:
-  /// **'Your personal astrologer, available anytime through sacred messages. Ask about destiny, love, or purpose.'**
+  /// **'The Priest delivers ancient insights in an approachable voice. You don\'t need to know about astrology or Vedic to fully understand the messages.'**
   String get onboardingSlide1Description;
 
   /// Onboarding carousel slide 2 title
@@ -2199,7 +2199,7 @@ abstract class AppLocalizations {
   /// Onboarding carousel relationship compatibility slide title
   ///
   /// In en, this message translates to:
-  /// **'See How Your Stars Align'**
+  /// **'See How Your Fate Aligns'**
   String get onboardingSlide5Title;
 
   /// Onboarding carousel relationship compatibility slide description
@@ -2217,7 +2217,7 @@ abstract class AppLocalizations {
   /// Onboarding carousel favorable daily timing slide description
   ///
   /// In en, this message translates to:
-  /// **'Discover the most favorable moments each day for love, work, and the choices that matter.'**
+  /// **'Always be confident enough to act at the right moment and seize the best opportunity with Vedic guidance.'**
   String get onboardingSlide6Description;
 
   /// No description provided for @onboardingAstrologyAlignment.

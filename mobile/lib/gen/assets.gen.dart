@@ -562,14 +562,6 @@ class $AssetsVideosGen {
   String get onboardingCarouselCompatibility =>
       'assets/videos/onboarding_carousel_compatibility.mp4';
 
-  /// File path: assets/videos/onboarding_carousel_destiny.mp4
-  String get onboardingCarouselDestiny =>
-      'assets/videos/onboarding_carousel_destiny.mp4';
-
-  /// File path: assets/videos/onboarding_carousel_letters.mp4
-  String get onboardingCarouselLetters =>
-      'assets/videos/onboarding_carousel_letters.mp4';
-
   /// File path: assets/videos/onboarding_carousel_priest.mp4
   String get onboardingCarouselPriest =>
       'assets/videos/onboarding_carousel_priest.mp4';
@@ -582,8 +574,6 @@ class $AssetsVideosGen {
   List<String> get values => [
     onboardingCarouselBirthTime,
     onboardingCarouselCompatibility,
-    onboardingCarouselDestiny,
-    onboardingCarouselLetters,
     onboardingCarouselPriest,
     onboardingCarouselTiming,
   ];

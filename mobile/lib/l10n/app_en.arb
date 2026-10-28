@@ -1707,7 +1707,7 @@
   "@onboardingSlide1Title": {
     "description": "Onboarding carousel slide 1 title"
   },
-  "onboardingSlide1Description": "Your personal astrologer, available anytime through sacred messages. Ask about destiny, love, or purpose.",
+  "onboardingSlide1Description": "The Priest delivers ancient insights in an approachable voice. You don't need to know about astrology or Vedic to fully understand the messages.",
   "@onboardingSlide1Description": {
     "description": "Onboarding carousel slide 1 description"
   },
@@ -1735,7 +1735,7 @@
   "@onboardingSlide4Description": {
     "description": "Onboarding carousel birth-time discovery slide description"
   },
-  "onboardingSlide5Title": "See How Your Stars Align",
+  "onboardingSlide5Title": "See How Your Fate Aligns",
   "@onboardingSlide5Title": {
     "description": "Onboarding carousel relationship compatibility slide title"
   },
@@ -1747,7 +1747,7 @@
   "@onboardingSlide6Title": {
     "description": "Onboarding carousel favorable daily timing slide title"
   },
-  "onboardingSlide6Description": "Discover the most favorable moments each day for love, work, and the choices that matter.",
+  "onboardingSlide6Description": "Always be confident enough to act at the right moment and seize the best opportunity with Vedic guidance.",
   "@onboardingSlide6Description": {
     "description": "Onboarding carousel favorable daily timing slide description"
   },

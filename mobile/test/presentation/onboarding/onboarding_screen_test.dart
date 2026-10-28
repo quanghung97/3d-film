@@ -97,7 +97,7 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
       tester
           .widget<Text>(find.byKey(OnboardingKey.carouselDescription(0)))
           .data,
-      'Your personal astrologer, available through thoughtful, personalized letters. Ask about love, career, purpose, or whatever is on your mind.',
+      "The Priest delivers ancient insights in an approachable voice. You don't need to know about astrology or Vedic to fully understand the messages.",
     );
     expect(find.byKey(OnboardingKey.carouselSkipButton), findsOneWidget);
     expect(
@@ -124,7 +124,7 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
           if (skip) {
             await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
           } else {
-            for (var index = 0; index < 6; index++) {
+            for (var index = 0; index < 4; index++) {
               await tester.tap(
                 find.byKey(OnboardingKey.carouselContinueButton),
               );
@@ -148,10 +148,8 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
 
     const titles = [
       'Meet The Priest',
-      'Discover Your Destiny',
-      'Personalized Letters',
       'Find Your True Birth Time',
-      'See How Your Stars Align',
+      'See How Your Fate Aligns',
       'Time It With the Stars',
     ];
     for (var index = 0; index < titles.length; index++) {

@@ -5,11 +5,11 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:astara/core/theme/app_radius.dart';
 import 'package:astara/common/widgets/button/app_button.dart';
 import 'package:astara/core/theme/app_colors.dart';
-import 'package:astara/core/theme/app_gradients.dart';
+import 'package:astara/presentation/onboarding/carousel/onboarding_carousel_slide_data.dart';
+import 'package:astara/presentation/onboarding/carousel/widgets/onboarding_carousel_slide.dart';
 import 'package:astara/core/theme/app_typography.dart';
 import 'package:astara/gen/assets.gen.dart';
 import 'package:astara/l10n/app_localizations.dart';
-import 'package:astara/presentation/onboarding/carousel/widgets/onboarding_carousel_video.dart';
 import 'package:astara/presentation/onboarding/keys/onboarding_key.dart';
 import 'package:astara/presentation/onboarding/widgets/onboarding_page_indicator.dart';
 
@@ -36,33 +36,23 @@ class _OnboardingCarouselState extends State<OnboardingCarousel> {
     super.dispose();
   }
 
-  List<_CarouselSlideData> _slides(AppLocalizations l10n) => [
-    _CarouselSlideData(
+  List<OnboardingCarouselSlideData> _slides(AppLocalizations l10n) => [
+    OnboardingCarouselSlideData(
       artwork: Assets.videos.onboardingCarouselPriest,
       title: l10n.onboardingSlide1Title,
       description: l10n.onboardingSlide1Description,
     ),
-    _CarouselSlideData(
-      artwork: Assets.videos.onboardingCarouselDestiny,
-      title: l10n.onboardingSlide2Title,
-      description: l10n.onboardingSlide2Description,
-    ),
-    _CarouselSlideData(
-      artwork: Assets.videos.onboardingCarouselLetters,
-      title: l10n.onboardingSlide3Title,
-      description: l10n.onboardingSlide3Description,
-    ),
-    _CarouselSlideData(
+    OnboardingCarouselSlideData(
       artwork: Assets.videos.onboardingCarouselBirthTime,
       title: l10n.onboardingSlide4Title,
       description: l10n.onboardingSlide4Description,
     ),
-    _CarouselSlideData(
+    OnboardingCarouselSlideData(
       artwork: Assets.videos.onboardingCarouselCompatibility,
       title: l10n.onboardingSlide5Title,
       description: l10n.onboardingSlide5Description,
     ),
-    _CarouselSlideData(
+    OnboardingCarouselSlideData(
       artwork: Assets.videos.onboardingCarouselTiming,
       title: l10n.onboardingSlide6Title,
       description: l10n.onboardingSlide6Description,
@@ -106,10 +96,13 @@ class _OnboardingCarouselState extends State<OnboardingCarousel> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final topInset = math.max(MediaQuery.paddingOf(context).top, 44.0);
+        final topInset = math.max(
+          MediaQuery.paddingOf(context).top,
+          context.h(44),
+        );
         final bottomInset = math.max(
           MediaQuery.paddingOf(context).bottom,
-          49.0,
+          context.h(49),
         );
         return ColoredBox(
           key: OnboardingKey.carouselBackground,
@@ -119,14 +112,14 @@ class _OnboardingCarouselState extends State<OnboardingCarousel> {
             children: [
               //* Slides Section: Swipe full-width artwork and its localized copy.
               Positioned.fill(
-                bottom: bottomInset + 106,
+                bottom: bottomInset + context.h(106),
                 child: PageView.builder(
                   key: OnboardingKey.carousel,
                   controller: _pageController,
                   itemCount: slides.length,
                   onPageChanged: (index) =>
                       setState(() => _currentPage = index),
-                  itemBuilder: (context, index) => _OnboardingCarouselSlide(
+                  itemBuilder: (context, index) => OnboardingCarouselSlide(
                     slide: slides[index],
                     index: index,
                     active: index == _currentPage,
@@ -136,15 +129,14 @@ class _OnboardingCarouselState extends State<OnboardingCarousel> {
               ),
               //* Skip Section: Keep the exit action fixed above the artwork.
               Positioned(
-                top: topInset + 12,
-                right: 24,
+                top: topInset + context.h(12),
+                right: context.w(24),
                 child: TextButton(
                   key: OnboardingKey.carouselSkipButton,
                   onPressed: _complete,
                   style: TextButton.styleFrom(
                     foregroundColor: context.appColors.text.onOverlaySecondary,
-                    backgroundColor: context.appColors.surface.assistantBubble
-                        .withValues(alpha: 0.65),
+                    backgroundColor: Colors.transparent,
                     minimumSize: Size.zero,
                     padding: EdgeInsets.symmetric(
                       horizontal: context.w(12),
@@ -165,8 +157,8 @@ class _OnboardingCarouselState extends State<OnboardingCarousel> {
               ),
               //* Continue Section: Keep pagination and the primary action fixed.
               Positioned(
-                left: 24,
-                right: 24,
+                left: context.w(24),
+                right: context.w(24),
                 bottom: bottomInset,
                 child: Column(
                   children: [
@@ -183,11 +175,9 @@ class _OnboardingCarouselState extends State<OnboardingCarousel> {
                         dotKeyBuilder: OnboardingKey.carouselIndicatorDot,
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    SizedBox(height: context.h(24)),
                     AppButton(
-                      label: _currentPage == slides.length - 1
-                          ? l10n.onboardingCreateBirthChart
-                          : l10n.onboardingContinue,
+                      label: l10n.onboardingContinue,
                       buttonKey: OnboardingKey.carouselContinueButton,
                       size: AppButtonSize.l,
                       onPressed: () => _onContinue(slides.length),
@@ -196,105 +186,6 @@ class _OnboardingCarouselState extends State<OnboardingCarousel> {
                 ),
               ),
             ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-final class _CarouselSlideData {
-  const _CarouselSlideData({
-    required this.artwork,
-    required this.title,
-    required this.description,
-  });
-
-  final String artwork;
-  final String title;
-  final String description;
-}
-
-final class _OnboardingCarouselSlide extends StatelessWidget {
-  const _OnboardingCarouselSlide({
-    required this.slide,
-    required this.index,
-    required this.active,
-    required this.viewportHeight,
-  });
-
-  final _CarouselSlideData slide;
-  final int index;
-  final bool active;
-  final double viewportHeight;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final artworkHeight = math.min(
-          constraints.maxWidth * 504 / 390,
-          viewportHeight * 504 / 844,
-        );
-        return SingleChildScrollView(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: Column(
-              children: [
-                SizedBox(
-                  height: artworkHeight,
-                  width: double.infinity,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      OnboardingCarouselVideo(
-                        key: OnboardingKey.carouselArtwork(index),
-                        videoReadyKey: OnboardingKey.carouselVideoReady(index),
-                        asset: slide.artwork,
-                        active: active,
-                      ),
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        height: artworkHeight * 145 / 504,
-                        child: DecoratedBox(
-                          key: OnboardingKey.carouselArtworkFade(index),
-                          decoration: const BoxDecoration(
-                            gradient: AppGradients.onboardingArtworkFade,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 27, 24, 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        slide.title,
-                        key: OnboardingKey.carouselTitle(index),
-                        textAlign: TextAlign.center,
-                        style: context.textTheme.title.displayRegular.copyWith(
-                          color: AppColors.firstGlimpseTitle,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        slide.description,
-                        key: OnboardingKey.carouselDescription(index),
-                        textAlign: TextAlign.center,
-                        style: context.textTheme.body.text3Intrinsic.copyWith(
-                          color: context.appColors.text.onOverlaySecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
           ),
         );
       },

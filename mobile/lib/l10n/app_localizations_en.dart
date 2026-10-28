@@ -1661,7 +1661,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingSlide1Description =>
-      'Your personal astrologer, available anytime through sacred messages. Ask about destiny, love, or purpose.';
+      'The Priest delivers ancient insights in an approachable voice. You don\'t need to know about astrology or Vedic to fully understand the messages.';
 
   @override
   String get onboardingSlide2Title => 'Discover Your Destiny';
@@ -1685,7 +1685,7 @@ class AppLocalizationsEn extends AppLocalizations {
       '\"Why Astrology seems incorrect for me?\" \nMaybe your birth time is not true - find out!';
 
   @override
-  String get onboardingSlide5Title => 'See How Your Stars Align';
+  String get onboardingSlide5Title => 'See How Your Fate Aligns';
 
   @override
   String get onboardingSlide5Description =>
@@ -1696,7 +1696,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingSlide6Description =>
-      'Discover the most favorable moments each day for love, work, and the choices that matter.';
+      'Always be confident enough to act at the right moment and seize the best opportunity with Vedic guidance.';
 
   @override
   String get onboardingAstrologyAlignment => 'Astrology Alignment';

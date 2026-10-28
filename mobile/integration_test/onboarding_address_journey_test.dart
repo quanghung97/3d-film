@@ -13,7 +13,6 @@ import 'package:astara/app/router/routes.dart';
 import 'package:astara/core/analytics/noop_analytics_service.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/core/storage/secure_store.dart';
-import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
 import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
@@ -396,12 +395,7 @@ void main() {
       final skip = find.byKey(OnboardingKey.carouselSkipButton);
       expect(
         tester.widget<TextButton>(skip).style!.backgroundColor?.resolve({}),
-        tester
-            .element(skip)
-            .appColors
-            .surface
-            .assistantBubble
-            .withValues(alpha: 0.65),
+        Colors.transparent,
       );
       expect(
         tester.widget<TextButton>(skip).style!.padding!.resolve({}),
@@ -462,10 +456,8 @@ void main() {
       await tester.pumpAndSettle();
       const carouselTitles = [
         'Meet The Priest',
-        'Discover Your Destiny',
-        'Sacred Letters',
         'Find Your True Birth Time',
-        'See How Your Stars Align',
+        'See How Your Fate Aligns',
         'Time It With the Stars',
       ];
       for (var index = 0; index < carouselTitles.length; index++) {
@@ -488,7 +480,7 @@ void main() {
           tester
               .getSemantics(find.byKey(OnboardingKey.carouselContinueButton))
               .label,
-          endsWith(index == 5 ? 'Create your birth chart' : 'Continue'),
+          endsWith('Continue'),
         );
         final ready = find.byKey(OnboardingKey.carouselVideoReady(index));
         final deadline = DateTime.now().add(const Duration(seconds: 10));
@@ -500,6 +492,11 @@ void main() {
         }
         expect(ready, findsOneWidget);
         if (const bool.fromEnvironment('CAPTURE_ONBOARDING_CAROUSEL_UI')) {
+          // Native texture presentation can lag the initialized Dart controller.
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 300)),
+          );
+          await tester.pump();
           if (Platform.isAndroid && index == 0) {
             await binding.convertFlutterSurfaceToImage();
             await tester.pump();

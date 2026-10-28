@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/onboarding/carousel/onboarding_carousel.dart';
@@ -35,7 +34,7 @@ void main() {
     (locale: 'vi', size: const Size(768, 1024), textScale: 1.0),
   ]) {
     testWidgets(
-      'renders all six slides in ${scenario.locale} at ${scenario.size} with text scale ${scenario.textScale}',
+      'renders exactly four ordered slides in ${scenario.locale} at ${scenario.size} with text scale ${scenario.textScale}',
       (tester) async {
         tester.view.devicePixelRatio = 1;
         tester.view.physicalSize = scenario.size;
@@ -73,24 +72,26 @@ void main() {
           )!;
           final titles = [
             l10n.onboardingSlide1Title,
-            l10n.onboardingSlide2Title,
-            l10n.onboardingSlide3Title,
             l10n.onboardingSlide4Title,
             l10n.onboardingSlide5Title,
             l10n.onboardingSlide6Title,
           ];
           final descriptions = [
             l10n.onboardingSlide1Description,
-            l10n.onboardingSlide2Description,
-            l10n.onboardingSlide3Description,
             l10n.onboardingSlide4Description,
             l10n.onboardingSlide5Description,
             l10n.onboardingSlide6Description,
           ];
+          expect(
+            find.byKey(OnboardingKey.carouselIndicatorDot(3)),
+            findsOneWidget,
+          );
+          expect(
+            find.byKey(OnboardingKey.carouselIndicatorDot(4)),
+            findsNothing,
+          );
           const artwork = [
             'assets/videos/onboarding_carousel_priest.mp4',
-            'assets/videos/onboarding_carousel_destiny.mp4',
-            'assets/videos/onboarding_carousel_letters.mp4',
             'assets/videos/onboarding_carousel_birth_time.mp4',
             'assets/videos/onboarding_carousel_compatibility.mp4',
             'assets/videos/onboarding_carousel_timing.mp4',
@@ -233,9 +234,14 @@ void main() {
               );
             }
             if (Platform.environment['CAPTURE_CAROUSEL_UI'] == 'true' &&
-                scenario.locale == 'en' &&
-                scenario.size == const Size(390, 844)) {
-              await _capture(tester, index);
+                    scenario.locale == 'en' &&
+                    [
+                      const Size(390, 844),
+                      const Size(320, 568),
+                    ].contains(scenario.size) ||
+                Platform.environment['CAPTURE_CAROUSEL_UI'] == 'true' &&
+                    scenario.size == const Size(768, 1024)) {
+              await _capture(tester, index, scenario.size, scenario.locale);
             }
             expect(
               tester
@@ -243,19 +249,43 @@ void main() {
                     find.byKey(OnboardingKey.carouselContinueButton),
                   )
                   .label,
-              endsWith(
-                index == 5
-                    ? (scenario.locale == 'en'
-                          ? 'Create your birth chart'
-                          : 'Tạo bản đồ sao của bạn')
-                    : l10n.onboardingContinue,
-              ),
+              endsWith(l10n.onboardingContinue),
             );
+            if (scenario.size == const Size(320, 568) ||
+                scenario.size == const Size(768, 1024)) {
+              await tester.drag(
+                find.byKey(OnboardingKey.carouselTitle(index)),
+                const Offset(0, -500),
+              );
+              await tester.pumpAndSettle();
+              expect(
+                tester
+                    .getRect(
+                      find.byKey(OnboardingKey.carouselDescription(index)),
+                    )
+                    .bottom,
+                lessThanOrEqualTo(carouselRect.bottom + 1),
+                reason:
+                    'The complete copy remains reachable above the fixed footer',
+              );
+            }
             expect(tester.takeException(), isNull, reason: 'Slide $index');
             await tester.tap(find.byKey(OnboardingKey.carouselContinueButton));
             await tester.pumpAndSettle();
           }
           expect(completed, 1);
+          await tester.drag(
+            find.byKey(OnboardingKey.carousel),
+            const Offset(800, 0),
+          );
+          await tester.pumpAndSettle();
+          expect(
+            tester
+                .widget<PageView>(find.byKey(OnboardingKey.carousel))
+                .controller!
+                .page,
+            lessThan(3),
+          );
         } finally {
           semantics.dispose();
         }
@@ -381,7 +411,7 @@ void main() {
         }
         await tester.pumpAndSettle();
         expect(page.controller!.page, 1);
-        for (var index = 1; index < 6; index++) {
+        for (var index = 1; index < 4; index++) {
           await tester.tap(continueButton);
           await tester.pumpAndSettle();
         }
@@ -441,29 +471,26 @@ void main() {
         vertical: tester.element(skip).h(6),
       ),
     );
-    expect(tester.getRect(skip).right, 320 - 24);
+    expect(tester.getRect(skip).right, 320 - tester.element(skip).w(24));
     expect(tester.getRect(skip).width, lessThan(originalRect.width));
     final background = tester
         .widget<TextButton>(skip)
         .style!
         .backgroundColor
         ?.resolve({});
-    expect(
-      background,
-      tester
-          .element(skip)
-          .appColors
-          .surface
-          .assistantBubble
-          .withValues(alpha: 0.65),
-    );
+    expect(background, Colors.transparent);
     await tester.tap(skip);
     await tester.pumpAndSettle();
     expect(completed, 1);
   });
 }
 
-Future<void> _capture(WidgetTester tester, int index) async {
+Future<void> _capture(
+  WidgetTester tester,
+  int index,
+  Size size,
+  String locale,
+) async {
   await tester.pump();
   final boundary = tester.renderObject<RenderRepaintBoundary>(
     find.byKey(OnboardingKey.captureBoundary),
@@ -480,11 +507,11 @@ Future<void> _capture(WidgetTester tester, int index) async {
   );
   await tester.runAsync(() async {
     final directory = Directory(
-      '../.ui-workspace/onboarding-carousel-video/app_screenshots',
+      '../.ui-workspace/onboarding-carousel-four-items/app_screenshots',
     );
     await directory.create(recursive: true);
     await File(
-      '${directory.path}/onboarding-carousel--after-slide-${index + 1}--390x844--en--western--$timestamp.png',
+      '${directory.path}/onboarding-carousel-static--after-slide-${index + 1}--${size.width.toInt()}x${size.height.toInt()}--$locale--western--$timestamp.png',
     ).writeAsBytes(bytes!.buffer.asUint8List());
   });
 }
