@@ -44,14 +44,14 @@
 				<string>facebook</string>
 				<key>CFBundleURLSchemes</key>
 				<array>
-					<string>fb1461003242180393</string>
+					<string>fb1997602474286615</string>
 				</array>
 			</dict>
 		</array>
 		<key>CFBundleVersion</key>
 		<string>$(FLUTTER_BUILD_NUMBER)</string>
 		<key>FacebookAppID</key>
-		<string>1461003242180393</string>
+		<string>1997602474286615</string>
 		<key>FacebookDisplayName</key>
 		<string>Astara</string>
 		<key>ITSAppUsesNonExemptEncryption</key>
