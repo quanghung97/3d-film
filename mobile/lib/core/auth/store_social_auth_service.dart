@@ -137,7 +137,10 @@ class StoreSocialAuthService implements ISocialAuthService {
   }
 
   Future<SocialSignInResult> _facebookSignIn() async {
-    final isTrackingAuthorized = await _requestTrackingPermission();
+    final isTrackingAuthorized =
+        defaultTargetPlatform != TargetPlatform.iOS ||
+        await AppTrackingTransparency.trackingAuthorizationStatus ==
+            TrackingStatus.authorized;
     final result = await FacebookAuth.instance.login(
       // `email` is required for Facebook to return one at all: the backend
       // asks Graph for the email field and reads the `email` claim from the
@@ -165,22 +168,6 @@ class StoreSocialAuthService implements ISocialAuthService {
     // of scope for revocation, so no authorization code is captured, and it
     // carries the name in the token itself, so no fullName fallback is sent.
     return SocialSignInResult(idToken: token.tokenString);
-  }
-
-  // ATT must be requested before Facebook login on iOS 14.5+, and its answer
-  // selects Classic vs Limited Login above. The ATT modal needs 600ms to fully
-  // dismiss before the Facebook modal opens —
-  // otherwise iOS treats opening it as an immediate cancel of the ATT prompt
-  // and FBSDK reports a false "user cancelled" login.
-  Future<bool> _requestTrackingPermission() async {
-    if (defaultTargetPlatform != TargetPlatform.iOS) return true;
-    final current = await AppTrackingTransparency.trackingAuthorizationStatus;
-    if (current != TrackingStatus.notDetermined) {
-      return current == TrackingStatus.authorized;
-    }
-    final status = await AppTrackingTransparency.requestTrackingAuthorization();
-    await Future<void>.delayed(const Duration(milliseconds: 600));
-    return status == TrackingStatus.authorized;
   }
 
   String _generateNonce([int length = 32]) {

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,6 +37,47 @@ void main() {
     view.padding = const FakeViewPadding();
     view.viewPadding = const FakeViewPadding();
     addTearDown(view.reset);
+  });
+
+  testWidgets('requests tracking on active login display only once', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    var requests = 0;
+    const channel = MethodChannel('app_tracking_transparency');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+      call,
+    ) async {
+      if (call.method == 'requestTrackingAuthorization') {
+        requests++;
+        return 2;
+      }
+      return 0;
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      ),
+    );
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    final bloc = _loginBlocWithError(
+      const AppFailure(AppFailureReason.unknown),
+    );
+    addTearDown(bloc.close);
+    await tester.pumpWidget(_harness(bloc));
+    await tester.pump();
+    expect(requests, 0);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(requests, 1);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(requests, 1);
+    await tester.pumpWidget(const SizedBox());
+    debugDefaultTargetPlatformOverride = null;
   });
 
   testWidgets('welcome content starts below the top safe area', (tester) async {

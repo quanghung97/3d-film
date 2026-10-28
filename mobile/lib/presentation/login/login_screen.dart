@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
+import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -41,8 +42,67 @@ class LoginScreen extends StatefulWidget {
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
-  void _dispatch(BuildContext context, SocialAuthProvider provider) {
+class _LoginScreenState extends State<LoginScreen> with WidgetsBindingObserver {
+  bool _trackingAttempted = false;
+  Future<void>? _trackingRequest;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _requestTrackingIfReady(),
+    );
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _requestTrackingIfReady();
+  }
+
+  void _requestTrackingIfReady() {
+    if (!mounted ||
+        _trackingAttempted ||
+        defaultTargetPlatform != TargetPlatform.iOS ||
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed ||
+        ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
+    _trackingAttempted = true;
+    _trackingRequest = _requestTracking();
+  }
+
+  Future<void> _requestTracking() async {
+    try {
+      final status = await AppTrackingTransparency.trackingAuthorizationStatus;
+      if (!mounted ||
+          ModalRoute.of(context)?.isCurrent != true ||
+          WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+        _trackingAttempted = false;
+        return;
+      }
+      if (status == TrackingStatus.notDetermined) {
+        await AppTrackingTransparency.requestTrackingAuthorization();
+        // Allow the native permission sheet to dismiss before a sign-in sheet.
+        await Future<void>.delayed(const Duration(milliseconds: 600));
+      }
+    } catch (_) {
+      // Permission availability must not prevent sign-in (including Limited Login).
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  Future<void> _dispatch(
+    BuildContext context,
+    SocialAuthProvider provider,
+  ) async {
+    await _trackingRequest;
+    if (!context.mounted) return;
     context.read<LoginBloc>().add(
       LoginEvent.socialRequested(
         provider: provider,
