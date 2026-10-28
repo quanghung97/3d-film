@@ -24,7 +24,12 @@ export default defineConfig({
   },
   extensions: [Migrator],
   subscribers: [NotificationPlanningSubscriber],
-  migrations: { path: 'dist/migrations', pathTs: 'src/migrations' },
+  migrations: {
+    path: 'dist/migrations',
+    pathTs: 'src/migrations',
+    // Commit prerequisites before migrations that build indexes concurrently.
+    allOrNothing: false,
+  },
   // softDelete filter is declared on baseEntitySchema (src/common/entities/base.entity.ts) so it travels with every entity that extends it
   debug: process.env.NODE_ENV === 'development',
 });
