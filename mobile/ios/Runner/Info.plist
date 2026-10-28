@@ -52,6 +52,8 @@
 		<string>$(FLUTTER_BUILD_NUMBER)</string>
 		<key>FacebookAppID</key>
 		<string>1997602474286615</string>
+		<key>FacebookClientToken</key>
+		<string>ccbf67cde8c3bc3588e11ef12e49d7f5</string>
 		<key>FacebookDisplayName</key>
 		<string>Astara</string>
 		<key>ITSAppUsesNonExemptEncryption</key>
