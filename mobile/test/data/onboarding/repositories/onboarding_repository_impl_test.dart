@@ -238,6 +238,9 @@ OnboardingCheckpointSubmission _submission(OnboardingCheckpoint checkpoint) {
 }
 
 final class _RecordingOnboardingApi implements OnboardingApi {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+
   OnboardingCheckpointRequest? intermediateRequest;
   OnboardingCheckpointRequest? consentRequest;
   ApiResponse<AuthUserResponse>? intermediateResponse;

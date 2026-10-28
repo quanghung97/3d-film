@@ -754,6 +754,46 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+    'large Vietnamese normal links do not overlap next timing badge',
+    (tester) async {
+      await _pump(
+        tester,
+        sections: [
+          sun.copyWith(timing: UpcomingTransitTiming.justHappened),
+          moon.copyWith(timing: UpcomingTransitTiming.ongoing),
+          mars.copyWith(timing: UpcomingTransitTiming.future),
+        ],
+        initialIndex: 1,
+        locale: const Locale('vi'),
+        size: const Size(320, 568),
+        textScaler: const TextScaler.linear(1.5),
+      );
+      final ask = tester.getRect(find.byKey(HomeKey.transitOrbitAsk(moon.id)));
+      final timing = tester.getRect(
+        find.byKey(HomeKey.transitOrbitSectionTiming(mars.id)),
+      );
+      expect(ask.bottom, lessThan(timing.top));
+      final detail = tester.getRect(
+        find.byKey(HomeKey.transitOrbitViewDetail(moon.id)),
+      );
+      expect(detail.bottom, lessThan(ask.top));
+      // Keep the orbit mounted while its available viewport changes.
+      tester.view.physicalSize =
+          const Size(390, 844) * tester.view.devicePixelRatio;
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getRect(find.byKey(HomeKey.transitOrbitAsk(moon.id))).bottom,
+        lessThan(
+          tester
+              .getRect(find.byKey(HomeKey.transitOrbitSectionTiming(mars.id)))
+              .top,
+        ),
+      );
+    },
+  );
+
   for (final size in [
     const Size(320, 568),
     const Size(844, 390),

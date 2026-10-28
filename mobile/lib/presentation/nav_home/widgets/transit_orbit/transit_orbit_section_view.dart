@@ -306,7 +306,13 @@ class _FocusedLayout extends StatelessWidget {
                 opacity: linksOpacity,
                 child: Container(
                   width: double.infinity,
-                  padding: EdgeInsets.symmetric(horizontal: 24.r),
+                  // Let accessible text use the full existing column before
+                  // wrapping; the next orbit slot must remain unobscured.
+                  padding: EdgeInsets.symmetric(
+                    horizontal: MediaQuery.textScalerOf(context).scale(14) > 14
+                        ? 0
+                        : 24.r,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [

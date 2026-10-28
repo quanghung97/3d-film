@@ -13,6 +13,7 @@ import 'package:astara/presentation/aha_moment/keys/aha_moment_key.dart';
 import 'package:astara/presentation/onboarding/widgets/onboarding_page_indicator.dart';
 import 'package:astara_markdown/astara_markdown.dart';
 
+import 'package:astara/common/widgets/shimmer/app_shimmer.dart';
 import '../../support/markdown_contrast.dart';
 import '../../visual/ui_evidence_capture.dart';
 
@@ -56,6 +57,55 @@ void main() {
       view.resetDevicePixelRatio();
     });
   });
+
+  testWidgets(
+    'loading and unavailable reading preserve Continue and safe retry',
+    (tester) async {
+      var retries = 0;
+      await tester.pumpWidget(_harness(signatures: const [], loading: true));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(
+        tester.widget(find.byKey(AhaMomentKey.loading)),
+        isA<AppShimmerV2>(),
+      );
+      final shimmerSize = tester.getSize(find.byKey(AhaMomentKey.loading));
+      expect(shimmerSize.width, greaterThan(0));
+      expect(shimmerSize.height, greaterThan(0));
+      expect(find.byKey(AhaMomentKey.continueButton), findsOneWidget);
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          _markdownEvidence,
+          screen: 'first-glimpse',
+          state: 'loading',
+          locale: 'en',
+          theme: 'western',
+        ),
+      );
+      await tester.pumpWidget(
+        _harness(
+          signatures: const [],
+          onRetry: () async {
+            retries++;
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(AhaMomentKey.emptyState), findsOneWidget);
+      await tester.tap(find.byKey(AhaMomentKey.retryButton));
+      expect(retries, 1);
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          _markdownEvidence,
+          screen: 'first-glimpse',
+          state: 'unavailable-retry',
+          locale: 'en',
+          theme: 'western',
+        ),
+      );
+    },
+  );
 
   testWidgets('renders response Markdown without the related question', (
     tester,
@@ -345,6 +395,8 @@ void main() {
 Widget _harness({
   List<OnboardingSignature> signatures = _signatures,
   Future<void> Function()? onContinue,
+  Future<void> Function()? onRetry,
+  bool loading = false,
   TextScaler textScaler = TextScaler.noScaling,
   Locale locale = const Locale('en'),
 }) => ScreenUtilPlusInit(
@@ -363,6 +415,8 @@ Widget _harness({
       key: _markdownEvidence,
       child: AhaMomentScreen(
         signatures: signatures,
+        loading: loading,
+        onRetry: onRetry,
         onContinue: onContinue ?? () async {},
       ),
     ),

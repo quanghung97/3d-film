@@ -71,6 +71,8 @@ import '../../data/onboarding/apis/birth_place_api.dart' as _i779;
 import '../../data/onboarding/apis/onboarding_api.dart' as _i435;
 import '../../data/onboarding/repositories/birth_place_repository_impl.dart'
     as _i1003;
+import '../../data/onboarding/repositories/first_glimpse_repository_impl.dart'
+    as _i276;
 import '../../data/onboarding/repositories/onboarding_repository_impl.dart'
     as _i733;
 import '../../data/payment/apis/payment_api.dart' as _i538;
@@ -106,6 +108,7 @@ import '../../domain/notification/i_notification_permission_manager.dart'
 import '../../domain/notification/i_notification_repository.dart' as _i886;
 import '../../domain/onboarding/entities/onboarding_options.dart' as _i734;
 import '../../domain/onboarding/i_birth_place_repository.dart' as _i668;
+import '../../domain/onboarding/i_first_glimpse_repository.dart' as _i796;
 import '../../domain/onboarding/i_onboarding_repository.dart' as _i746;
 import '../../domain/payment/i_payment_repository.dart' as _i46;
 import '../../domain/rectification/i_rectification_repository.dart' as _i605;
@@ -355,6 +358,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i46.IPaymentRepository>(
       () => _i583.PaymentRepositoryImpl(gh<_i538.PaymentApi>()),
+    );
+    gh.lazySingleton<_i796.IFirstGlimpseRepository>(
+      () => _i276.FirstGlimpseRepositoryImpl(gh<_i435.OnboardingApi>()),
     );
     gh.lazySingleton<_i63.ISynastryRepository>(
       () => _i873.SynastryRepositoryImpl(

@@ -10,15 +10,22 @@ const _exitAfterUiEvidence = bool.fromEnvironment('EXIT_AFTER_UI_EVIDENCE');
 
 Future<void> loadUiEvidenceFonts() async {
   if (!_captureUiEvidence) return;
-  for (final (family, path) in const [
-    ('Lora', 'assets/fonts/Lora-Variable.ttf'),
-    ('Cormorant Garamond', 'assets/fonts/CormorantGaramond-Variable.ttf'),
-    ('Manjari', 'assets/fonts/Manjari-Regular.ttf'),
-  ]) {
-    final loader = FontLoader(family)
-      ..addFont(
+  for (final entry in const {
+    'Lora': ['assets/fonts/Lora-Variable.ttf'],
+    'Cormorant Garamond': ['assets/fonts/CormorantGaramond-Variable.ttf'],
+    'IBM Plex Mono': [
+      'assets/fonts/IBMPlexMono-Regular.ttf',
+      'assets/fonts/IBMPlexMono-Medium.ttf',
+      'assets/fonts/IBMPlexMono-SemiBold.ttf',
+      'assets/fonts/IBMPlexMono-Bold.ttf',
+    ],
+  }.entries) {
+    final loader = FontLoader(entry.key);
+    for (final path in entry.value) {
+      loader.addFont(
         File(path).readAsBytes().then((bytes) => bytes.buffer.asByteData()),
       );
+    }
     await loader.load();
   }
 }

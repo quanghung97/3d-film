@@ -11,6 +11,8 @@ abstract final class AhaMomentKey {
   static const continueButton = ValueKey<String>('ahaMoment.continueButton');
   static const carousel = ValueKey<String>('ahaMoment.carousel');
   static const pageIndicator = ValueKey<String>('ahaMoment.pageIndicator');
+  static const loading = ValueKey<String>('ahaMoment.loading');
+  static const retryButton = ValueKey<String>('ahaMoment.retryButton');
   static const emptyState = ValueKey<String>('ahaMoment.emptyState');
 
   static ValueKey<String> signatureCard(String id) =>

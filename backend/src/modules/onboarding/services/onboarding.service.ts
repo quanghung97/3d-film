@@ -75,6 +75,35 @@ export class OnboardingService {
     private readonly auth: AuthService,
   ) {}
 
+  /** Read only the caller's saved chart; never bootstrap, heal or regenerate it. */
+  async getFirstGlimpse(userId: string) {
+    const user = await this.em.findOne(
+      User,
+      { id: userId },
+      {
+        fields: ['id', 'language', 'onboardingCompleted'],
+      },
+    );
+    if (!user) {
+      throw new UnauthorizedException('No valid JWT token provided');
+    }
+    if (!user.onboardingCompleted) return { signatures: [] };
+
+    const birthData = await this.em.findOne(
+      BirthData,
+      { ownerUserId: userId },
+      {
+        fields: ['id', 'chartResult'],
+      },
+    );
+    return {
+      signatures: localizeChartSignatures(
+        birthData?.chartResult?.signatures,
+        user.language,
+      ),
+    };
+  }
+
   /** Persist a single onboarding checkpoint without advancing client state locally. */
   async update(
     userId: string,

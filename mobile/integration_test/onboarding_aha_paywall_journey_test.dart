@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:astara/common/widgets/shimmer/app_shimmer.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,6 +37,7 @@ import 'package:astara/domain/payment/i_payment_repository.dart';
 import 'package:astara/domain/user/i_user_repository.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_signature.dart';
+import 'package:astara/domain/onboarding/i_first_glimpse_repository.dart';
 import 'package:astara/presentation/aha_moment/aha_moment_screen.dart';
 import 'package:astara/presentation/aha_moment/keys/aha_moment_key.dart';
 import 'package:astara/presentation/onboarding/widgets/onboarding_page_indicator.dart';
@@ -51,6 +54,21 @@ import 'package:astara/presentation/paywall/keys/paywall_key.dart';
 import '../test/support/home_dependencies_fixture.dart';
 import '../test/support/notification_repository_test_stubs.dart';
 
+final class _SavedFirstGlimpseRepository implements IFirstGlimpseRepository {
+  final ready = Completer<void>();
+  @override
+  Future<List<OnboardingSignature>> getSignatures() async {
+    await ready.future;
+    return const [
+      OnboardingSignature(
+        id: 'saved',
+        insight: 'Saved reading',
+        question: 'Saved question?',
+      ),
+    ];
+  }
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -61,6 +79,40 @@ void main() {
   });
 
   tearDown(sl.reset);
+
+  testWidgets(
+    'completed account reopens saved First Glimpse without route extras',
+    (tester) async {
+      final repository = _SavedFirstGlimpseRepository();
+      sl.registerSingleton<IFirstGlimpseRepository>(repository);
+      final authBloc = _TestAuthBloc();
+      final router = buildAppRouter(authBloc);
+      addTearDown(authBloc.close);
+      addTearDown(router.dispose);
+      await tester.pumpWidget(_routerHarness(authBloc, router));
+      authBloc.setState(const AuthState.authenticated(_user));
+      await tester.pumpAndSettle();
+      router.go(Routes.ahaMoment);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(
+        tester.widget(find.byKey(AhaMomentKey.loading)),
+        isA<AppShimmerV2>(),
+      );
+      repository.ready.complete();
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<Text>(find.byKey(AhaMomentKey.signatureContent('saved')))
+            .data,
+        'Saved reading',
+      );
+      await tester.tap(find.byKey(AhaMomentKey.continueButton));
+      await tester.pumpAndSettle();
+      expect(find.byKey(HomeKey.screen), findsOneWidget);
+      expect(find.byKey(PaywallKey.startTrialButton), findsNothing);
+    },
+  );
 
   testWidgets(
     'free onboarding stays on Aha, opens Paywall on Continue, then reaches Home',

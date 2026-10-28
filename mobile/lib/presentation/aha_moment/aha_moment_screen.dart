@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/common/widgets/shimmer/app_shimmer.dart';
 import 'package:astara/core/analytics/event_tracking_manager.dart';
 import 'package:astara/core/analytics/i_analytics_service.dart';
 import 'package:astara/core/analytics/noop_analytics_service.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_spacing.dart';
 import 'package:astara/core/theme/app_typography.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_signature.dart';
 import 'package:astara/gen/assets.gen.dart';
@@ -38,6 +40,8 @@ class AhaMomentScreen extends StatefulWidget {
     this.analytics = const NoopAnalyticsService(),
     this.eventTracking,
     this.firstFreeView = false,
+    this.loading = false,
+    this.onRetry,
     super.key,
   });
 
@@ -46,6 +50,8 @@ class AhaMomentScreen extends StatefulWidget {
   final IAnalyticsService analytics;
   final EventTrackingManager? eventTracking;
   final bool firstFreeView;
+  final bool loading;
+  final Future<void> Function()? onRetry;
 
   @override
   State<AhaMomentScreen> createState() => _AhaMomentScreenState();
@@ -152,9 +158,23 @@ class _AhaMomentScreenState extends State<AhaMomentScreen> {
                           ),
                         ),
                       ),
-                      //* Insight Carousel Section: Keep each insight and question together.
+                      //* Insight Carousel Section: Display the complete saved reading.
                       Expanded(
-                        child: widget.signatures.isEmpty
+                        child: widget.loading
+                            ? Padding(
+                                padding: EdgeInsets.all(AppSpacing.lg),
+                                child: AppShimmerV2(
+                                  key: AhaMomentKey.loading,
+                                  baseColor: colors.surface.card,
+                                  highlightColor: colors.text.base.white,
+                                  child: SizedBox.expand(
+                                    child: ColoredBox(
+                                      color: colors.text.base.white,
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : widget.signatures.isEmpty
                             ? Padding(
                                 padding: const EdgeInsets.all(24),
                                 child: Center(
@@ -205,6 +225,17 @@ class _AhaMomentScreenState extends State<AhaMomentScreen> {
                                 currentPage: _currentPage,
                               ),
                               const SizedBox(height: 16),
+                            ],
+                            if (!widget.loading &&
+                                widget.signatures.isEmpty &&
+                                widget.onRetry != null) ...[
+                              AppButton(
+                                buttonKey: AhaMomentKey.retryButton,
+                                size: AppButtonSize.l,
+                                label: l10n.tryAgain,
+                                onPressed: widget.onRetry,
+                              ),
+                              SizedBox(height: AppSpacing.sm),
                             ],
                             AppButton(
                               buttonKey: AhaMomentKey.continueButton,

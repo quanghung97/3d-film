@@ -6,6 +6,64 @@ import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/core/theme/app_typography.dart';
 
 void main() {
+  testWidgets('normal face is IBM Plex Mono at every supported weight', (
+    tester,
+  ) async {
+    late AppTypography typography;
+    await tester.pumpWidget(
+      _harness(
+        Builder(
+          builder: (context) {
+            typography = context.textTheme;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+    final normal = typography.normal.text4;
+    for (final style in [
+      normal.regular,
+      normal.medium,
+      normal.semibold,
+      normal.bold,
+    ]) {
+      expect(style.fontFamily, 'IBM Plex Mono');
+      expect(style.fontSize, typography.body.text4.fontSize);
+    }
+    expect(typography.body.text4.fontFamily, 'Lora');
+    expect(identical(typography.normal, typography.normal), isTrue);
+  });
+
+  testWidgets('normal face follows the nearest updated theme', (tester) async {
+    late AppTypography typography;
+    Future<void> pump(Color color, double size) => tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (context, _) => MaterialApp(
+          theme: ThemeData(
+            textTheme: TextTheme(
+              bodyMedium: TextStyle(color: color, fontSize: size),
+            ),
+          ),
+          home: Builder(
+            builder: (context) {
+              typography = context.textTheme;
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      ),
+    );
+    await pump(Colors.red, 14);
+    final before = typography.normal;
+    expect(before.compact.color, Colors.red);
+    await pump(Colors.blue, 20);
+    await tester.pumpAndSettle();
+    expect(typography.normal.compact.color, Colors.blue);
+    expect(typography.normal.compact.fontSize, 20);
+    expect(identical(before, typography.normal), isFalse);
+  });
+
   testWidgets('every semantic text style resolves to the serif family', (
     tester,
   ) async {

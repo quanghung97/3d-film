@@ -15,6 +15,9 @@ import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/core/i18n/app_language_manager.dart';
 import 'package:astara/presentation/component_audit/component_audit_screen.dart';
 import 'package:astara/presentation/aha_moment/aha_moment_screen.dart';
+import 'package:astara/presentation/aha_moment/cubit/first_glimpse_cubit.dart';
+import 'package:astara/domain/onboarding/i_first_glimpse_repository.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
 import 'package:astara/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:astara/domain/journal/i_journal_repository.dart';
 import 'package:astara/presentation/home_dependencies.dart';
@@ -522,8 +525,8 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
           final args = state.extra is AhaMomentRouteArgs
               ? state.extra! as AhaMomentRouteArgs
               : null;
-          // Missing or invalid args render the empty state; Continue must
-          // still leave, so fall back to Home when nothing sits below.
+          // Notification/deep-link entry has no transient onboarding extras.
+          // Continue returns Home when nothing sits below this route.
           Future<void> leave() async {
             if (!context.mounted) return;
             if (context.canPop()) {
@@ -534,9 +537,28 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
           }
 
           if (args == null) {
-            return AhaMomentScreen(
-              eventTracking: sl<EventTrackingManager>(),
-              onContinue: leave,
+            final repository = sl<IFirstGlimpseRepository>();
+            final tracking = sl<EventTrackingManager>();
+            return BlocBuilder<AuthBloc, AuthState>(
+              buildWhen: (previous, current) =>
+                  previous.user?.id != current.user?.id ||
+                  previous.user?.language != current.user?.language,
+              builder: (context, authState) => BlocProvider(
+                key: ValueKey((authState.user?.id, authState.user?.language)),
+                create: (_) => FirstGlimpseCubit(repository)..load(),
+                child: BlocBuilder<FirstGlimpseCubit, FirstGlimpseState>(
+                  buildWhen: (previous, current) =>
+                      previous.status != current.status ||
+                      previous.signatures != current.signatures,
+                  builder: (context, reading) => AhaMomentScreen(
+                    eventTracking: tracking,
+                    signatures: reading.signatures,
+                    loading: reading.status == AppBlocStatus.loading,
+                    onRetry: context.read<FirstGlimpseCubit>().load,
+                    onContinue: leave,
+                  ),
+                ),
+              ),
             );
           }
 

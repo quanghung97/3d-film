@@ -50,6 +50,46 @@ export class OnboardingController {
     private readonly birthPlaceSearch: BirthPlaceSearchService,
   ) {}
 
+  @Get('onboarding/first-glimpse')
+  @ApiOperation({
+    summary:
+      'Read saved localized First Glimpse signatures without generating a reading',
+  })
+  @ApiResponse({
+    status: 200,
+    description:
+      'Standard API envelope data: { signatures: [{ id, insight, question }] }; empty when no saved chart signatures are available. Uses saved profile language (unsupported languages fall back to English). Read-only and available after onboarding completion.',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: true },
+        message: { type: 'string', example: 'OK' },
+        data: {
+          type: 'object',
+          required: ['signatures'],
+          properties: {
+            signatures: {
+              type: 'array',
+              items: {
+                type: 'object',
+                required: ['id', 'insight', 'question'],
+                properties: {
+                  id: { type: 'string' },
+                  insight: { type: 'string' },
+                  question: { type: 'string' },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  })
+  @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
+  getFirstGlimpse(@CurrentUserId() userId: string) {
+    return this.onboardingService.getFirstGlimpse(userId);
+  }
+
   @Get('onboarding/birth-places/search')
   @ApiOperation({ summary: 'Search geocoded birthplace candidates' })
   @ApiResponse({

@@ -13,19 +13,17 @@ final class AppTypography {
         Theme.of(context).textTheme,
         Theme.of(context).colorScheme.onSurfaceVariant,
       ),
-      normal = AppBodyTypography(
-        Theme.of(
-          context,
-        ).textTheme.apply(fontFamily: AppTokenFontFamilies.normal),
-        Theme.of(context).colorScheme.onSurfaceVariant,
-      ),
       label = AppLabelTypography(Theme.of(context).textTheme);
 
   final AppTitleTypography title;
   final AppBodyTypography body;
 
-  /// Body scale rendered with the design system's normal face (Manjari).
-  final AppBodyTypography normal;
+  /// Body scale rendered with the design system's normal face (IBM Plex Mono).
+  /// Resolve only when requested, reusing this instance's inherited theme.
+  late final AppBodyTypography normal = AppBodyTypography(
+    body._text.apply(fontFamily: AppTokenFontFamilies.normal),
+    body._secondary,
+  );
   final AppLabelTypography label;
 
   /// Build only after ScreenUtilPlusInit has initialized the existing canvas.

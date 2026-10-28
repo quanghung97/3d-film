@@ -76,6 +76,7 @@ import 'package:astara/domain/interpretation/entities/interpretation_stream_even
 import 'package:astara/domain/interpretation/i_interpretation_repository.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_signature.dart';
+import 'package:astara/domain/onboarding/i_first_glimpse_repository.dart';
 import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:astara/domain/payment/i_payment_repository.dart';
 import 'package:astara/domain/notification/entities/notification_page_entity.dart';
@@ -116,6 +117,31 @@ import '../../support/fake_transit_repository.dart';
 import '../../support/fake_upcoming_transit_cache.dart';
 import '../../support/conversation_repository_test_stubs.dart';
 import '../../support/notification_repository_test_stubs.dart';
+
+final class _DeferredFirstGlimpseRepository implements IFirstGlimpseRepository {
+  final requests = <Completer<List<OnboardingSignature>>>[];
+  @override
+  Future<List<OnboardingSignature>> getSignatures() {
+    final request = Completer<List<OnboardingSignature>>();
+    requests.add(request);
+    return request.future;
+  }
+}
+
+final class _SavedFirstGlimpseRepository implements IFirstGlimpseRepository {
+  int reads = 0;
+  @override
+  Future<List<OnboardingSignature>> getSignatures() async {
+    reads++;
+    return const [
+      OnboardingSignature(
+        id: 'saved',
+        insight: 'Saved reading',
+        question: 'Saved question?',
+      ),
+    ];
+  }
+}
 
 void main() {
   registerLogoutJourney();
@@ -446,21 +472,11 @@ void main() {
 
     expect(find.byKey(AhaMomentKey.emptyState), findsNothing);
     expect(find.byKey(AhaMomentKey.signatureCard('sig-1')), findsOneWidget);
-    expect(
-      tester
-          .widget<Text>(find.byKey(AhaMomentKey.signatureQuestion('sig-1')))
-          .data,
-      'Question one?',
-    );
+    expect(find.byKey(AhaMomentKey.signatureContent('sig-1')), findsOneWidget);
 
     await tester.drag(find.byKey(AhaMomentKey.carousel), const Offset(-400, 0));
     await tester.pumpAndSettle();
-    expect(
-      tester
-          .widget<Text>(find.byKey(AhaMomentKey.signatureQuestion('sig-2')))
-          .data,
-      'Question two?',
-    );
+    expect(find.byKey(AhaMomentKey.signatureContent('sig-2')), findsOneWidget);
 
     await tester.tap(find.byKey(AhaMomentKey.continueButton));
     await tester.pumpAndSettle();
@@ -468,8 +484,57 @@ void main() {
     expect(find.byKey(HomeKey.screen), findsOneWidget);
   });
 
-  testWidgets('a direct Aha route without args shows the empty state and '
-      'Continue goes Home', (tester) async {
+  testWidgets('switching account during First Glimpse load discards old data', (
+    tester,
+  ) async {
+    _registerNotificationBadgeCubit();
+    addTearDown(sl.reset);
+    final repository = _DeferredFirstGlimpseRepository();
+    sl.registerSingleton<IFirstGlimpseRepository>(repository);
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(_routerHarness(router, authBloc));
+    authBloc.setState(const AuthState.authenticated(_user));
+    await tester.pumpAndSettle();
+    router.go(Routes.ahaMoment);
+    await tester.pump();
+    await tester.pump();
+    expect(repository.requests, hasLength(1));
+    authBloc.setState(
+      AuthState.authenticated(_user.copyWith(id: 'second-account')),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(repository.requests, hasLength(2));
+    repository.requests.first.complete(const [
+      OnboardingSignature(
+        id: 'old',
+        insight: 'Private old data',
+        question: '?',
+      ),
+    ]);
+    await tester.pump();
+    expect(find.byKey(AhaMomentKey.signatureCard('old')), findsNothing);
+    repository.requests.last.complete(const [
+      OnboardingSignature(
+        id: 'new',
+        insight: 'New account reading',
+        question: '?',
+      ),
+    ]);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<Text>(find.byKey(AhaMomentKey.signatureContent('new')))
+          .data,
+      'New account reading',
+    );
+  });
+
+  testWidgets('a notification Aha route hydrates saved signatures and '
+      'Continue goes Home without a paywall', (tester) async {
     _registerNotificationBadgeCubit();
     addTearDown(sl.reset);
 
@@ -482,10 +547,19 @@ void main() {
     authBloc.setState(const AuthState.authenticated(_user));
     await tester.pumpAndSettle();
 
+    final savedReading = _SavedFirstGlimpseRepository();
+    sl.registerSingleton<IFirstGlimpseRepository>(savedReading);
     router.go(Routes.ahaMoment);
     await tester.pumpAndSettle();
-    expect(find.byKey(AhaMomentKey.emptyState), findsOneWidget);
-    expect(find.byKey(AhaMomentKey.carousel), findsNothing);
+    expect(find.byKey(AhaMomentKey.emptyState), findsNothing);
+    expect(find.byKey(AhaMomentKey.carousel), findsOneWidget);
+    expect(
+      tester
+          .widget<Text>(find.byKey(AhaMomentKey.signatureContent('saved')))
+          .data,
+      'Saved reading',
+    );
+    expect(savedReading.reads, 1);
 
     await tester.tap(find.byKey(AhaMomentKey.continueButton));
     await tester.pumpAndSettle();
@@ -723,7 +797,9 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('exhausted Ask opens paywall immediately instead of sending', (tester) async {
+  testWidgets('exhausted Ask opens paywall immediately instead of sending', (
+    tester,
+  ) async {
     await sl.reset();
     sl.registerFactory<PaywallBloc>(_TestPaywallBloc.new);
     _registerNotificationBadgeCubit();
@@ -734,11 +810,17 @@ void main() {
     addTearDown(auth.close);
     addTearDown(router.dispose);
     await tester.pumpWidget(_routerHarness(router, auth));
-    auth.setState(AuthState.authenticated(_user,
-      paymentState: _readyConversationEntitlement.copyWith(
-        conversationQuota: const ConversationQuotaEntity(remaining: 0, limit: 3),
+    auth.setState(
+      AuthState.authenticated(
+        _user,
+        paymentState: _readyConversationEntitlement.copyWith(
+          conversationQuota: const ConversationQuotaEntity(
+            remaining: 0,
+            limit: 3,
+          ),
+        ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
     router.go(Routes.conversationList);
     await tester.pumpAndSettle();
@@ -767,7 +849,9 @@ void main() {
       location: FakeLocationManager(testCoordinate()),
     );
     addTearDown(sl.reset);
-    final auth = _TestAuthBloc(paymentRepository: _AvailableAskPaymentRepository());
+    final auth = _TestAuthBloc(
+      paymentRepository: _AvailableAskPaymentRepository(),
+    );
     final router = buildAppRouter(auth);
     addTearDown(auth.close);
     addTearDown(router.dispose);
@@ -2468,7 +2552,8 @@ final class _EmptySynastryRepository implements ISynastryRepository {
 
 final class _AvailableAskPaymentRepository implements IPaymentRepository {
   @override
-  Future<PaymentStateSnapshotEntity> getEntitlement() async => _readyConversationEntitlement;
+  Future<PaymentStateSnapshotEntity> getEntitlement() async =>
+      _readyConversationEntitlement;
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
