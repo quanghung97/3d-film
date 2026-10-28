@@ -14,5 +14,5 @@ abstract final class AppConfig {
   /// expected client id. Returns `null` when unset, leaving `google_sign_in`
   /// to fall back to the platform's native client id.
   static const String googleServerClientId =
-      '641080366200-uft5e9rvr9344n6skm3nptlk1k9r3hli.apps.googleusercontent.com';
+      'com.googleusercontent.apps.312131097121-02r9fhebvo2lhd1i0g0ltoj2ed776oie';
 }

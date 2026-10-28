@@ -50,22 +50,20 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyC-9e8gYPfgf1ehkmL54YP2MalmC4keCoU',
-    appId: '1:641080366200:android:ca9adad4199886f009c98d',
-    messagingSenderId: '641080366200',
-    projectId: 'life-light-507908',
-    storageBucket: 'life-light-507908.firebasestorage.app',
+    apiKey: 'AIzaSyC1r11QTYgNGCPRn5iuV95MSsCGwcsg9sw',
+    appId: '1:312131097121:android:bab2a716459d8ad6544960',
+    messagingSenderId: '312131097121',
+    projectId: 'astara-513004',
+    storageBucket: 'astara-513004.firebasestorage.app',
   );
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyDyxTHyxoMa24k4cVx8bNbzHM3RyPxdeXg',
-    appId: '1:641080366200:ios:655bf69c23415ce209c98d',
-    messagingSenderId: '641080366200',
-    projectId: 'life-light-507908',
-    storageBucket: 'life-light-507908.firebasestorage.app',
-    androidClientId:
-        '641080366200-52ace9u6lbed9va3l9gvm8hqkl83eo1o.apps.googleusercontent.com',
-    iosClientId:
-        '641080366200-gemp54b5fpnr790d0eafv9rc7m4afdgm.apps.googleusercontent.com',
-    iosBundleId: 'com.geniport.lifelight',
+    apiKey: 'AIzaSyDl6tvJ3rGbtgE1Bcyv6TAcR7eLWhaf6AU',
+    appId: '1:312131097121:ios:d226b436f4a950da544960',
+    messagingSenderId: '312131097121',
+    projectId: 'astara-513004',
+    storageBucket: 'astara-513004.firebasestorage.app',
+    androidClientId: '312131097121-br6e1vgaf4rl63otn02nevr3fskkpf6r.apps.googleusercontent.com',
+    iosClientId: '312131097121-02r9fhebvo2lhd1i0g0ltoj2ed776oie.apps.googleusercontent.com',
+    iosBundleId: 'com.geniport.astara',
   );
 }

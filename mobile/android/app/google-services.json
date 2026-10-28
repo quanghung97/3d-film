@@ -1,40 +1,65 @@
 {
   "project_info": {
-    "project_number": "641080366200",
-    "project_id": "life-light-507908",
-    "storage_bucket": "life-light-507908.firebasestorage.app"
+    "project_number": "312131097121",
+    "project_id": "astara-513004",
+    "storage_bucket": "astara-513004.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:641080366200:android:ca9adad4199886f009c98d",
+        "mobilesdk_app_id": "1:312131097121:android:bab2a716459d8ad6544960",
         "android_client_info": {
-          "package_name": "com.geniport.lifelight"
+          "package_name": "com.geniport.astara"
         }
       },
       "oauth_client": [
         {
-          "client_id": "641080366200-uft5e9rvr9344n6skm3nptlk1k9r3hli.apps.googleusercontent.com",
+          "client_id": "312131097121-br6e1vgaf4rl63otn02nevr3fskkpf6r.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.geniport.astara",
+            "certificate_hash": "174fd1456d66cd71ea3fb2d7f27f329d8304ed34"
+          }
+        },
+        {
+          "client_id": "312131097121-kd0o8nefn0qm8q0oq7ptiuqacc73tt2b.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.geniport.astara",
+            "certificate_hash": "24d5ed3d011a02abf657cd85a09fe76edd293541"
+          }
+        },
+        {
+          "client_id": "312131097121-uhl1h04ppbdourg7f7768i5p4ab8cbkr.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.geniport.astara",
+            "certificate_hash": "2cd6ad543cad5ae940e0dbfb99bb1353d3e78845"
+          }
+        },
+        {
+          "client_id": "312131097121-m1dc312978jp4gjd4kv842f3u6k98vud.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyC-9e8gYPfgf1ehkmL54YP2MalmC4keCoU"
+          "current_key": "AIzaSyC1r11QTYgNGCPRn5iuV95MSsCGwcsg9sw"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "641080366200-uft5e9rvr9344n6skm3nptlk1k9r3hli.apps.googleusercontent.com",
+              "client_id": "312131097121-m1dc312978jp4gjd4kv842f3u6k98vud.apps.googleusercontent.com",
               "client_type": 3
             },
             {
-              "client_id": "641080366200-gemp54b5fpnr790d0eafv9rc7m4afdgm.apps.googleusercontent.com",
+              "client_id": "312131097121-02r9fhebvo2lhd1i0g0ltoj2ed776oie.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.geniport.lifelight"
+                "bundle_id": "com.geniport.astara",
+                "app_store_id": "6827474991"
               }
             }
           ]
