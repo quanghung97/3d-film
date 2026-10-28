@@ -1,7 +1,7 @@
 # Local development infrastructure for the astara backend.
 #
 # Brings up the stateful dependencies the backend needs for `npm run start:dev`:
-#   - PostgreSQL 16  → primary database (db `life_light`)
+#   - PostgreSQL 16  → primary database (db `astara`)
 #   - LocalStack     → SQS emulation on port 4566 (notification queue)
 #   - MinIO          → S3-compatible object storage (STORAGE_* in .env.example)
 #   - backend        → the NestJS API (built from ../backend/Dockerfile)
@@ -22,14 +22,14 @@ services:
     environment:
       POSTGRES_USER: ${DATABASE_USER:-postgres}
       POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-postgres}
-      POSTGRES_DB: ${DATABASE_NAME:-life_light}
+      POSTGRES_DB: ${DATABASE_NAME:-astara}
     ports:
       - "${DATABASE_PORT:-5432}:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER:-postgres} -d ${DATABASE_NAME:-life_light}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER:-postgres} -d ${DATABASE_NAME:-astara}"]
       interval: 10s
       timeout: 5s
       retries: 5
