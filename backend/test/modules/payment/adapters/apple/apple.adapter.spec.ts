@@ -1,5 +1,9 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
+import { createHash } from 'node:crypto';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 import { PaymentEnvironment } from '@common/enums';
 import type { AppConfig } from '@/config/app.config';
@@ -88,6 +92,76 @@ describe('AppleAdapter', () => {
 
   it('exposes the apple provider', () => {
     expect(adapter.provider).toBe(PaymentProvider.APPLE);
+  });
+
+  describe('loadRootCertificates', () => {
+    let directory: string;
+
+    class CertificateAdapter extends AppleAdapter {
+      readCertificates(path: string): Buffer[] {
+        return this.loadRootCertificates(path);
+      }
+    }
+
+    beforeEach(() => {
+      directory = mkdtempSync(join(tmpdir(), 'apple-root-loader-'));
+    });
+
+    afterEach(() => {
+      rmSync(directory, { recursive: true, force: true });
+    });
+
+    function publishCertificate(contents = Buffer.from('new Apple root')) {
+      const sha256 = createHash('sha256').update(contents).digest('hex');
+      const file = `${sha256}.cer`;
+      writeFileSync(join(directory, file), contents);
+      writeFileSync(
+        join(directory, 'roots.json'),
+        JSON.stringify({ certificates: [{ file, sha256 }] }),
+      );
+      return { contents, file };
+    }
+
+    it('loads newly published roots from the manifest and ignores unselected files', () => {
+      const { contents } = publishCertificate();
+      writeFileSync(join(directory, 'unselected.cer'), 'expired legacy root');
+      const reader = new CertificateAdapter(pinoLoggerStub(), config);
+
+      expect(
+        reader.readCertificates(directory).map((root) => root.toString()),
+      ).toEqual([contents.toString()]);
+    });
+
+    it('rejects certificate bytes that differ from the manifest fingerprint', () => {
+      const { file } = publishCertificate();
+      writeFileSync(join(directory, file), 'corrupted root');
+      const reader = new CertificateAdapter(pinoLoggerStub(), config);
+
+      expect(() => reader.readCertificates(directory)).toThrow(/fingerprint/i);
+    });
+
+    it.each([
+      { file: '../outside.cer', sha256: 'a'.repeat(64) },
+      { file: 'root.cer', sha256: 'invalid' },
+    ])('rejects a noncanonical manifest entry %j', (entry) => {
+      writeFileSync(
+        join(directory, 'roots.json'),
+        JSON.stringify({ certificates: [entry] }),
+      );
+      const reader = new CertificateAdapter(pinoLoggerStub(), config);
+
+      expect(() => reader.readCertificates(directory)).toThrow(/fingerprint/i);
+    });
+
+    it('rejects an empty published root set', () => {
+      writeFileSync(
+        join(directory, 'roots.json'),
+        JSON.stringify({ certificates: [] }),
+      );
+      const reader = new CertificateAdapter(pinoLoggerStub(), config);
+
+      expect(() => reader.readCertificates(directory)).toThrow(/empty/i);
+    });
   });
 
   describe('getVerifier (construction)', () => {
@@ -293,7 +367,7 @@ describe('AppleAdapter', () => {
 
   describe('verifyStorePurchase', () => {
     it('maps a verified transaction to a VerifiedStoreSubscription without calling any Server API', async () => {
-      const now = Date.UTC(2026, 8, 12);
+      const now = Date.now();
       verifyAndDecodeTransaction.mockResolvedValue({
         originalTransactionId: 'orig-tx-1',
         transactionId: 'direct-tx-1',

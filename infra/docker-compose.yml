@@ -8,7 +8,7 @@
 #
 # Defaults below mirror backend/.env.example, so the backend connects with no
 # extra config. Usage (from infra/):
-#   docker compose up -d
+#   docker compose up -d --build
 #   docker compose down          # keep data
 #   docker compose down -v       # wipe data
 
@@ -96,6 +96,8 @@ services:
     build:
       context: ../backend
       dockerfile: Dockerfile
+      # Run the Apple PKI sync on every image build.
+      no_cache: true
     image: astara-backend:latest
     container_name: astara-backend
     restart: unless-stopped
