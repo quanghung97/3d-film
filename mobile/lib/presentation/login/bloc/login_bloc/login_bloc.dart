@@ -1,3 +1,4 @@
+import 'package:astara/core/logging/app_talker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
@@ -89,8 +90,10 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       }
       _pendingReactivation = null;
       emit(state.copyWith(status: AppBlocStatus.failure, error: failure));
-    } catch (_) {
+    } catch (error) {
       _pendingReactivation = null;
+
+      appTalker.error('LoginBloc: unexpected error during social login', error);
       // A native SDK fault (missing id token, misconfigured client) reaches
       // here. It is a genuine failure and must stay visible, so it gets the
       // announced `unknown` reason rather than the silent `cancelled` one.
