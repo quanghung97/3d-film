@@ -9,6 +9,7 @@ sealed class AppLanguageState with _$AppLanguageState {
   const factory AppLanguageState.ready(
     String languageCode, {
     @Default(0) int selectionRevision,
+    @Default(false) bool restartFromSettings,
   }) = AppLanguageReady;
 }
 
@@ -16,7 +17,7 @@ extension AppLanguageStateX on AppLanguageState {
   String get languageCode {
     return when(
       initial: () => AppLanguageManager.defaultLanguageCode,
-      ready: (languageCode, _) => languageCode,
+      ready: (languageCode, _, _) => languageCode,
     );
   }
 }

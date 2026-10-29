@@ -236,7 +236,12 @@ class ProfileScreen extends StatelessWidget {
         value: languageBloc,
         child: LanguageBottomSheet(
           onChanged: (languageCode) {
-            languageBloc.add(AppLanguageEvent.languageChanged(languageCode));
+            languageBloc.add(
+              AppLanguageEvent.languageChanged(
+                languageCode,
+                restartFromSettings: true,
+              ),
+            );
           },
         ),
       ),

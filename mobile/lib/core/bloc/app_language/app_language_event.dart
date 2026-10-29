@@ -7,6 +7,8 @@ sealed class AppLanguageEvent with _$AppLanguageEvent {
       AppLanguageInitialRequested;
 
   /// Requests a supported language selected by the user.
-  const factory AppLanguageEvent.languageChanged(String languageCode) =
-      AppLanguageChanged;
+  const factory AppLanguageEvent.languageChanged(
+    String languageCode, {
+    @Default(false) bool restartFromSettings,
+  }) = AppLanguageChanged;
 }

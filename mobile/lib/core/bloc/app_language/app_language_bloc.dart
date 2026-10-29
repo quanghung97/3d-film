@@ -60,6 +60,7 @@ class AppLanguageBloc extends Bloc<AppLanguageEvent, AppLanguageState> {
             AppLanguageState.ready(
               event.languageCode,
               selectionRevision: selectionRevision,
+              restartFromSettings: event.restartFromSettings,
             ),
           );
         }

@@ -200,6 +200,21 @@ void main() {
     },
   );
 
+  testWidgets('Settings language selection restarts at Home', (tester) async {
+    final harness = await _RestartHarness.create(
+      initialLocation: Routes.notifications,
+    );
+    await tester.pumpWidget(harness.app);
+    await tester.pumpAndSettle();
+    harness.languageBloc.add(
+      const AppLanguageEvent.languageChanged('vi', restartFromSettings: true),
+    );
+    await tester.pumpAndSettle();
+    expect(harness.router.routeInformationProvider.value.uri.path, Routes.home);
+    expect(harness.manager.languageCode, 'vi');
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets(
     'local choice and acknowledgement retain the mounted onboarding draft',
     (tester) async {
@@ -261,7 +276,9 @@ void main() {
     original.add(const SynastryWorkflowEvent.submissionHandled());
     await tester.pump();
 
-    harness.languageBloc.add(const AppLanguageEvent.languageChanged('vi'));
+    harness.languageBloc.add(
+      const AppLanguageEvent.languageChanged('vi', restartFromSettings: true),
+    );
     await tester.pumpAndSettle();
 
     expect(original.isClosed, isTrue);
@@ -445,7 +462,9 @@ void main() {
       'en:1',
     );
 
-    harness.languageBloc.add(const AppLanguageEvent.languageChanged('vi'));
+    harness.languageBloc.add(
+      const AppLanguageEvent.languageChanged('vi', restartFromSettings: true),
+    );
     await tester.pumpAndSettle();
 
     expect(harness.loadedLanguages, ['en', 'vi']);
@@ -475,7 +494,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(harness.router.canPop(), isTrue);
 
-    harness.languageBloc.add(const AppLanguageEvent.languageChanged('vi'));
+    harness.languageBloc.add(
+      const AppLanguageEvent.languageChanged('vi', restartFromSettings: true),
+    );
     await tester.pumpAndSettle();
 
     expect(harness.router.routeInformationProvider.value.uri.path, Routes.home);
@@ -515,10 +536,14 @@ void main() {
     await tester.pumpWidget(harness.app);
     await tester.pumpAndSettle();
     final oldNavigator = rootNavigatorKey.currentState;
-    harness.languageBloc.add(const AppLanguageEvent.languageChanged('en'));
+    harness.languageBloc.add(
+      const AppLanguageEvent.languageChanged('en', restartFromSettings: true),
+    );
     await tester.pumpAndSettle();
     harness.store.failWrites = true;
-    harness.languageBloc.add(const AppLanguageEvent.languageChanged('vi'));
+    harness.languageBloc.add(
+      const AppLanguageEvent.languageChanged('vi', restartFromSettings: true),
+    );
     await tester.pumpAndSettle();
 
     expect(rootNavigatorKey.currentState, same(oldNavigator));
@@ -539,12 +564,16 @@ void main() {
     var ready = harness.languageBloc.stream.firstWhere(
       (state) => state.languageCode == 'vi',
     );
-    harness.languageBloc.add(const AppLanguageEvent.languageChanged('vi'));
+    harness.languageBloc.add(
+      const AppLanguageEvent.languageChanged('vi', restartFromSettings: true),
+    );
     await tester.runAsync(() => ready);
     ready = harness.languageBloc.stream.firstWhere(
       (state) => state.languageCode == 'en',
     );
-    harness.languageBloc.add(const AppLanguageEvent.languageChanged('en'));
+    harness.languageBloc.add(
+      const AppLanguageEvent.languageChanged('en', restartFromSettings: true),
+    );
     await tester.runAsync(() => ready);
     await tester.pumpAndSettle();
 
@@ -567,7 +596,9 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(AppLoadingDialog.isShowing, isTrue);
-    harness.languageBloc.add(const AppLanguageEvent.languageChanged('vi'));
+    harness.languageBloc.add(
+      const AppLanguageEvent.languageChanged('vi', restartFromSettings: true),
+    );
     for (var frame = 0; frame < 10; frame++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
@@ -594,7 +625,9 @@ void main() {
     final ready = harness.languageBloc.stream.firstWhere(
       (state) => state.languageCode == 'vi',
     );
-    harness.languageBloc.add(const AppLanguageEvent.languageChanged('vi'));
+    harness.languageBloc.add(
+      const AppLanguageEvent.languageChanged('vi', restartFromSettings: true),
+    );
     await tester.runAsync(() => ready);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
