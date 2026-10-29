@@ -306,16 +306,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       intermediate: (user) => context.read<AuthBloc>().add(
         AuthEvent.onboardingSnapshotUpdated(user),
       ),
-      finalSession: (user, signatures) {
+      finalSession: (user, signatures) async {
         final isPro = user.plan == PaymentPlan.pro;
         // Resolve the router before the authenticated transition unmounts this
         // screen, so the push below still has a valid delegate.
         final router = GoRouter.of(context);
-        context.read<AuthBloc>().add(AuthEvent.onboardingSessionSaved(user));
-        // Stack the one-time Aha moment over the authenticated destination
-        // once that redirect has settled; pushing in the same frame would be
-        // discarded by the stack rebuild. Push (not go) keeps the back gesture
-        // working, since the Aha screen has no exit control of its own.
+        final authBloc = context.read<AuthBloc>();
+        final authenticated = authBloc.stream.firstWhere(
+          (state) => state is AuthAuthenticated && state.user.id == user.id,
+        );
+        authBloc.add(AuthEvent.onboardingSessionSaved(user));
+        await authenticated;
+        // Wait for the actual session transition before scheduling navigation.
         WidgetsBinding.instance.addPostFrameCallback(
           (_) => router.push(
             Routes.ahaMoment,

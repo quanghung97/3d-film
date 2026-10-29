@@ -33,6 +33,9 @@ class AppBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const destinations = AppBottomNavDestination.values;
+    ScreenUtilPlus.of(context);
+    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+    final bottomPadding = (12.h + bottomInset).clamp(33.h, double.infinity);
 
     return DecoratedBox(
       key: AppBottomNavKey.bar,
@@ -45,9 +48,8 @@ class AppBottomNav extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
-                // Figma `665:6455`: the tab row pads 12pt above and below,
-                // then a 21pt home-indicator band closes the bar.
-                padding: EdgeInsets.fromLTRB(8.r, 12.h, 8.r, 33.h),
+                // Preserve the design minimum while clearing system navigation.
+                padding: EdgeInsets.fromLTRB(8.r, 12.h, 8.r, bottomPadding),
                 child: Row(
                   children: [
                     // Figma lays the five tabs edge to edge across the bar, so

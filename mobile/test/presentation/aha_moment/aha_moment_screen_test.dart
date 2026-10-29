@@ -58,6 +58,30 @@ void main() {
     });
   });
 
+  testWidgets('Continue advances slides before leaving the reading', (
+    tester,
+  ) async {
+    var exits = 0;
+    await tester.pumpWidget(
+      _harness(
+        onContinue: () async {
+          exits++;
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AhaMomentKey.continueButton));
+    await tester.pumpAndSettle();
+    expect(exits, 0);
+    expect(
+      find.byKey(AhaMomentKey.signatureCard('relationships')),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(AhaMomentKey.continueButton));
+    await tester.pumpAndSettle();
+    expect(exits, 1);
+  });
+
   testWidgets(
     'loading and unavailable reading preserve Continue and safe retry',
     (tester) async {
@@ -190,6 +214,7 @@ void main() {
     final pending = Completer<void>();
     await tester.pumpWidget(
       _harness(
+        signatures: [_signatures.first],
         onContinue: () {
           completed++;
           return pending.future;

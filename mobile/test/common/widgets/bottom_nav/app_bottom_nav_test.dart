@@ -10,6 +10,25 @@ import 'package:astara/gen/assets.gen.dart';
 import 'package:astara/l10n/app_localizations.dart';
 
 void main() {
+  testWidgets('tabs stay above changing Android system navigation insets', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPadding);
+    addTearDown(tester.view.resetViewPadding);
+    await tester.pumpWidget(_harness(const AppBottomNav(selectedIndex: 0)));
+    for (final inset in [48.0, 72.0]) {
+      tester.view.padding = FakeViewPadding(bottom: inset);
+      tester.view.viewPadding = FakeViewPadding(bottom: inset);
+      await tester.pumpAndSettle();
+      final bar = tester.getRect(find.byKey(AppBottomNavKey.bar));
+      final tab = tester.getRect(find.byKey(AppBottomNavKey.tab('home')));
+      expect(bar.bottom - tab.bottom, greaterThanOrEqualTo(inset + 12));
+    }
+  });
   testWidgets('renders all five destinations', (tester) async {
     await tester.pumpWidget(_harness(const AppBottomNav(selectedIndex: 0)));
     await tester.pumpAndSettle();
@@ -38,7 +57,7 @@ void main() {
             .widget<Text>(find.byKey(AppBottomNavKey.label(destination.name)))
             .data,
     ];
-    expect(labels, ['Home', 'Calendar', 'Ask', 'Chart', 'Profile']);
+    expect(labels, ['Home', 'Calendar', 'Ask', 'Cycles', 'Profile']);
     final lefts = [
       for (final destination in destinations)
         tester.getTopLeft(find.byKey(AppBottomNavKey.tab(destination.name))).dx,
@@ -176,7 +195,7 @@ void main() {
             ),
           )
           .data,
-      'Biểu đồ',
+      'Chu kỳ',
     );
     expect(tester.takeException(), isNull);
   });

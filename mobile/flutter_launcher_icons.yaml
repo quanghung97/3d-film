@@ -2,6 +2,8 @@
 flutter_launcher_icons:
   image_path: "assets/app_logo.png"
   adaptive_icon_foreground: "assets/app_logo.png"
+  adaptive_icon_background: "#000000"
+  adaptive_icon_foreground_inset: 20
 
   android: "launcher_icon"
   # image_path_android: "assets/icon/icon.png"

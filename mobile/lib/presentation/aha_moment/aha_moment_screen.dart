@@ -60,6 +60,13 @@ class AhaMomentScreen extends StatefulWidget {
 class _AhaMomentScreenState extends State<AhaMomentScreen> {
   bool _continuing = false;
   int _currentPage = 0;
+  final _pageController = PageController();
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -75,6 +82,13 @@ class _AhaMomentScreenState extends State<AhaMomentScreen> {
     if (_continuing || widget.onContinue == null) return;
     setState(() => _continuing = true);
     try {
+      if (_currentPage < widget.signatures.length - 1) {
+        await _pageController.nextPage(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+        );
+        return;
+      }
       await widget.onContinue!();
     } finally {
       if (mounted) setState(() => _continuing = false);
@@ -190,6 +204,7 @@ class _AhaMomentScreenState extends State<AhaMomentScreen> {
                               )
                             : PageView.builder(
                                 key: AhaMomentKey.carousel,
+                                controller: _pageController,
                                 itemCount: widget.signatures.length,
                                 onPageChanged: (page) =>
                                     setState(() => _currentPage = page),

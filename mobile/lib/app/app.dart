@@ -142,7 +142,10 @@ class _AstaraAppState extends State<AstaraApp> with WidgetsBindingObserver {
       _notifyEffectiveLanguage(languageCode);
       if (previousLanguage == null || previousLanguage == languageCode) return;
       _appLanguageManager.invalidateContent();
-      if (_authBloc.state is AuthAuthenticated) _restartUi();
+      if (_authBloc.state is AuthAuthenticated) {
+        _confirmedLanguageRefreshPending = true;
+        _refreshConfirmedLanguageAtHome();
+      }
     }
   }
 

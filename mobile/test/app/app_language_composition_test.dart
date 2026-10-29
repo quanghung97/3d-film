@@ -183,6 +183,24 @@ void main() {
   );
 
   testWidgets(
+    'language refresh preserves the active route instead of going Home',
+    (tester) async {
+      final harness = await _RestartHarness.create(
+        initialLocation: Routes.notifications,
+      );
+      await tester.pumpWidget(harness.app);
+      await tester.pumpAndSettle();
+      harness.languageBloc.add(const AppLanguageEvent.languageChanged('vi'));
+      await tester.pumpAndSettle();
+      expect(
+        harness.router.routeInformationProvider.value.uri.path,
+        Routes.notifications,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
     'local choice and acknowledgement retain the mounted onboarding draft',
     (tester) async {
       final harness = await _RestartHarness.create();
