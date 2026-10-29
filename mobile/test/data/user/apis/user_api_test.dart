@@ -1,3 +1,6 @@
+import 'package:astara/data/user/models/update_user_language_request.dart';
+import 'package:astara/domain/user/entities/app_language_choice.dart';
+import 'package:astara/core/network/token_interceptor.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -7,6 +10,38 @@ import 'package:astara/data/user/apis/user_api.dart';
 import 'package:astara/data/user/models/update_user_timezone_request.dart';
 
 void main() {
+  for (final choice in AppLanguageChoice.values) {
+    test(
+      'PATCH language ${choice.code} uses the canonical envelope and current-request extras',
+      () async {
+        final adapter = _RecordingAdapter();
+        final dio = Dio(BaseOptions(baseUrl: 'https://api.example.test/api/v1'))
+          ..httpClientAdapter = adapter;
+        addTearDown(() => dio.close(force: true));
+        bool current() => true;
+        final response = await UserApi(dio).updateLanguage(
+          UpdateUserLanguageRequest(language: choice),
+          extras: {TokenInterceptor.requestCurrentKey: current},
+        );
+        expect(adapter.request?.method, 'PATCH');
+        expect(adapter.request?.path, '/user/me/language');
+        expect(
+          adapter.request?.uri.toString(),
+          'https://api.example.test/api/v1/user/me/language',
+        );
+        expect(adapter.request?.data, {'language': choice.code});
+        expect(
+          adapter.request?.extra[TokenInterceptor.requestCurrentKey],
+          same(current),
+        );
+        expect(response.success, isTrue);
+        expect(response.data?.userId, 'user-1');
+        expect(response.data?.language, choice.code);
+        expect(response.data?.birthTimezone, 'Asia/Ho_Chi_Minh');
+      },
+    );
+  }
+
   test(
     'PATCHes the singular current-user route with a timezone-only body',
     () async {
@@ -55,7 +90,9 @@ final class _RecordingAdapter implements HttpClientAdapter {
           'user_id': 'user-1',
           'is_new_user': false,
           'has_completed_onboarding': false,
-          'language': 'vi',
+          'language': options.path.endsWith('/language')
+              ? (options.data as Map)['language']
+              : 'vi',
           'timezone': 'America/New_York',
           'birth_timezone': 'Asia/Ho_Chi_Minh',
         },

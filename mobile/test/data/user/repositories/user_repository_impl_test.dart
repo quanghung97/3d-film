@@ -1,3 +1,6 @@
+import 'package:astara/data/user/models/update_user_language_request.dart';
+import 'package:astara/domain/user/entities/app_language_choice.dart';
+import 'package:astara/core/network/token_interceptor.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astara/core/storage/secure_store.dart';
@@ -20,6 +23,76 @@ void main() {
     store = _RecordingStore();
     repository = UserRepositoryImpl(api, store);
   });
+
+  for (final choice in AppLanguageChoice.values) {
+    test(
+      'updates ${choice.code} without replacing session/cache fields',
+      () async {
+        api.response = api.response.copyWith(
+          data: api.response.data!.copyWith(language: choice.code),
+        );
+        bool current() => true;
+        final user = await repository.updateLanguage(
+          choice,
+          isSessionCurrent: current,
+        );
+        expect(api.languageRequest?.toJson(), {'language': choice.code});
+        expect(
+          api.languageExtras?[TokenInterceptor.requestCurrentKey],
+          same(current),
+        );
+        expect(user.language, choice.code);
+        expect(user.id, 'user-1');
+        expect(user.birthTimezone, 'Asia/Ho_Chi_Minh');
+        expect(api.fetchCalls, 0);
+        expect(store.operations, isEmpty);
+      },
+    );
+  }
+  test(
+    'language failures preserve typed failures and reject missing/failed envelopes',
+    () async {
+      const failure = AppFailure(AppFailureReason.network);
+      api.error = failure;
+      await expectLater(
+        repository.updateLanguage(AppLanguageChoice.fr),
+        throwsA(same(failure)),
+      );
+      api.error = null;
+      api.response = api.response.copyWith(success: false);
+      await expectLater(
+        repository.updateLanguage(AppLanguageChoice.fr),
+        throwsA(isA<AppFailure>()),
+      );
+      api.response = api.response.copyWith(success: true, data: null);
+      await expectLater(
+        repository.updateLanguage(AppLanguageChoice.fr),
+        throwsA(isA<AppFailure>()),
+      );
+      expect(store.operations, isEmpty);
+    },
+  );
+  test(
+    'language network/404 errors use the existing typed failure boundary',
+    () async {
+      for (final status in [null, 404]) {
+        final request = RequestOptions(path: '/user/me/language');
+        api.error = DioException(
+          requestOptions: request,
+          type: status == null
+              ? DioExceptionType.connectionError
+              : DioExceptionType.badResponse,
+          response: status == null
+              ? null
+              : Response<dynamic>(requestOptions: request, statusCode: status),
+        );
+        await expectLater(
+          repository.updateLanguage(AppLanguageChoice.fr),
+          throwsA(isA<AppFailure>()),
+        );
+      }
+    },
+  );
 
   test(
     'updates timezone and maps the canonical snapshot without cache writes',
@@ -84,6 +157,19 @@ void main() {
 }
 
 final class _RecordingUserApi implements UserApi {
+  UpdateUserLanguageRequest? languageRequest;
+  Map<String, dynamic>? languageExtras;
+  @override
+  Future<ApiResponse<AuthUserResponse>> updateLanguage(
+    UpdateUserLanguageRequest request, {
+    Map<String, dynamic>? extras,
+  }) async {
+    languageRequest = request;
+    languageExtras = extras;
+    if (error != null) throw error!;
+    return response;
+  }
+
   UpdateUserTimezoneRequest? request;
   int updateCalls = 0;
   int fetchCalls = 0;

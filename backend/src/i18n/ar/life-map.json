@@ -1,0 +1,17 @@
+{
+  "scope-context": "ركّز تفسير {scope} هذا لمجال {domain} على الفترة التي تبدأ في {date}.",
+  "scopes": {
+    "day": "اليوم",
+    "week": "الأسبوع",
+    "month": "الشهر",
+    "year": "السنة"
+  },
+  "domains": {
+    "health": "الصحة",
+    "career": "المهنة",
+    "finance": "الشؤون المالية",
+    "love": "الحب",
+    "spiritual": "الروحانية",
+    "summary": "الملخص"
+  }
+}

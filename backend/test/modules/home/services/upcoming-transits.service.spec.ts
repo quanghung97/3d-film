@@ -304,7 +304,7 @@ describe('UpcomingTransitsService.getUpcoming', () => {
     [undefined, 'vi', 'vi'],
     [undefined, 'en', 'en'],
     [undefined, undefined, 'en'],
-    [undefined, 'fr', 'en'],
+    [undefined, 'fr', 'fr'],
   ])(
     'uses request language %s before profile language %s, resolving to %s',
     async (language, profileLanguage, expected) => {

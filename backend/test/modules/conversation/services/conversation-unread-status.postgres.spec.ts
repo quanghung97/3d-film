@@ -18,10 +18,10 @@ import { EncryptedType } from '@common/database/encrypted.type';
 const enabled = process.env.CONVERSATION_UNREAD_DATABASE_TEST === 'true';
 if (
   enabled &&
-  !process.env.DATABASE_NAME?.startsWith('lifelight_conversation_unread_')
+  !process.env.DATABASE_NAME?.startsWith('astara_conversation_unread_')
 ) {
   throw new Error(
-    'Unread tests require a disposable lifelight_conversation_unread_ database.',
+    'Unread tests require a disposable astara_conversation_unread_ database.',
   );
 }
 const describeDatabase = enabled ? describe : describe.skip;

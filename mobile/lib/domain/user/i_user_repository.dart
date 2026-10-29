@@ -1,3 +1,4 @@
+import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'package:astara/domain/auth/entities/user_entity.dart';
 
 /// Repository interface for user-related operations. Methods throw `AppFailure` on failure;
@@ -10,6 +11,13 @@ abstract interface class IUserRepository {
   /// [isSessionCurrent] prevents dispatch/retry after session replacement.
   Future<UserEntity> updateTimezone(
     String timezone, {
+    bool Function()? isSessionCurrent,
+  });
+
+  /// Persists the active account language and returns its canonical snapshot.
+  /// [isSessionCurrent] fences dispatch and refresh retries after replacement.
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
     bool Function()? isSessionCurrent,
   });
 

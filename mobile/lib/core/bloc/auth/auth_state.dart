@@ -12,6 +12,13 @@ sealed class AuthState with _$AuthState {
   /// A valid session exists with the latest server-authoritative payment state.
   const factory AuthState.authenticated(
     UserEntity user, {
+
+    /// Successful current-session account language confirmation, independent
+    /// of cached user.language equality; zero means not yet acknowledged.
+    @Default(0) int languageAcknowledgementRevision,
+
+    /// The canonical active choice confirmed by that acknowledgement.
+    AppLanguageChoice? acknowledgedLanguage,
     PaymentStateSnapshotEntity? paymentState,
     AppFailure? entitlementRefreshError,
 
@@ -27,6 +34,13 @@ sealed class AuthState with _$AuthState {
   /// Authentication succeeded but the user must complete onboarding first.
   const factory AuthState.onboardingRequired(
     UserEntity user, {
+
+    /// Successful current-session account language confirmation, independent
+    /// of cached user.language equality; zero means not yet acknowledged.
+    @Default(0) int languageAcknowledgementRevision,
+
+    /// The canonical active choice confirmed by that acknowledgement.
+    AppLanguageChoice? acknowledgedLanguage,
     PaymentStateSnapshotEntity? paymentState,
     AppFailure? entitlementRefreshError,
 
@@ -43,6 +57,18 @@ sealed class AuthState with _$AuthState {
 }
 
 extension AuthStateX on AuthState {
+  int get languageAcknowledgementRevision => switch (this) {
+    AuthAuthenticated(:final languageAcknowledgementRevision) ||
+    AuthOnboardingRequired(
+      :final languageAcknowledgementRevision,
+    ) => languageAcknowledgementRevision,
+    _ => 0,
+  };
+  AppLanguageChoice? get acknowledgedLanguage => switch (this) {
+    AuthAuthenticated(:final acknowledgedLanguage) ||
+    AuthOnboardingRequired(:final acknowledgedLanguage) => acknowledgedLanguage,
+    _ => null,
+  };
   bool get isAuthenticated => this is AuthAuthenticated;
   bool get isUnauthenticated => this is AuthUnauthenticated;
 
@@ -96,6 +122,8 @@ extension AuthStateX on AuthState {
 extension AuthAuthenticatedX on AuthAuthenticated {
   AuthAuthenticated copyWith({
     UserEntity? user,
+    int? languageAcknowledgementRevision,
+    AppLanguageChoice? acknowledgedLanguage,
     PaymentStateSnapshotEntity? paymentState,
     AppFailure? entitlementRefreshError,
     bool? isRefreshingEntitlement,
@@ -106,6 +134,10 @@ extension AuthAuthenticatedX on AuthAuthenticated {
   }) {
     return AuthAuthenticated(
       user ?? this.user,
+      languageAcknowledgementRevision:
+          languageAcknowledgementRevision ??
+          this.languageAcknowledgementRevision,
+      acknowledgedLanguage: acknowledgedLanguage ?? this.acknowledgedLanguage,
       paymentState: paymentState ?? this.paymentState,
       entitlementRefreshError:
           entitlementRefreshError ?? this.entitlementRefreshError,

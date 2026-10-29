@@ -1,9 +1,9 @@
 ---
 name: feature-folder-structure-rule
-description: Apply Lifelight's screen-owned Flutter file structure when adding screens, extracting visual sections, adding models or enums, or changing component responsibilities. Inspect the nearest screen, keep screen-specific widgets beside their screen, use feature-shared and cross-feature locations deliberately, and mirror production ownership in tests.
+description: Apply Astara's screen-owned Flutter file structure when adding screens, extracting visual sections, adding models or enums, or changing component responsibilities. Inspect the nearest screen, keep screen-specific widgets beside their screen, use feature-shared and cross-feature locations deliberately, and mirror production ownership in tests.
 ---
 
-# Lifelight Screen Ownership
+# Astara Screen Ownership
 
 Read [repository context](../../rules/repository-context.md) and
 [the structure reference](../flutter-compose-ui-widgets/references/feature-folder-structure.md).

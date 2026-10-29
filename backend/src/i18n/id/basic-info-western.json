@@ -1,0 +1,412 @@
+{
+  "houses": {
+    "1": {
+      "name": "Rumah 1",
+      "meaning": "Rumah pertama berkaitan dengan identitas, citra diri, tubuh, penampilan, dan caramu menampilkan diri. Ini mencakup kesehatan fisik, vitalitas, stamina, dan pemulihan, serta temperamen dan pendekatan alamimu terhadap kehidupan. Inisiatif, awal baru, keputusan, kepercayaan diri, dan penyampaian pendapat termasuk di sini, begitu pula pengalaman yang langsung mengubah citra atau arah hidupmu."
+    },
+    "2": {
+      "name": "Rumah 2",
+      "meaning": "Rumah kedua berkaitan dengan uang, tabungan, penghasilan yang terkumpul, harta benda, dan sumber daya untuk kebutuhan sehari-hari. Ini mencakup keluarga asal, lingkungan keluarga masa kecil, dan ikatan keluarga, serta tutur kata, suara, ekspresi lisan, dan kemampuan meyakinkan. Makanan, kebiasaan makan, dan gizi berdampingan dengan nilai, prioritas, harga diri, dan keamanan materi. Menabung dan menjaga sumber daya membantu membangun landasan yang stabil."
+    },
+    "3": {
+      "name": "Rumah 3",
+      "meaning": "Rumah ketiga berkaitan dengan percakapan, pesan, tulisan, dan pertukaran informasi. Ini mencakup tetangga, kenalan, kontak rutin, komunitas setempat, dan perjalanan pendek. Saudara kandung juga termasuk di sini, dengan penekanan pada adik dalam penafsiran tradisional. Pembelajaran praktis, keterampilan bahasa, keberanian, inisiatif, dan usaha pribadi menggambarkan caramu memulai dan menjalankan kegiatan sehari-hari."
+    },
+    "4": {
+      "name": "Rumah 4",
+      "meaning": "Rumah keempat berkaitan dengan rumah, tempat tinggal, perpindahan, perbaikan, tanah, dan properti. Ini mencakup ibu, pengasuh, pengasuhan, dan kehidupan keluarga, serta rutinitas pribadi, ruang pribadi, dan waktu di rumah. Akar, tanah air, dan tempat kamu dibesarkan membentuk tema keamanan emosional, perlindungan, kepuasan batin, dan kedamaian. Beberapa penafsiran tradisional juga mencakup pendidikan dasar dan lingkungan belajar masa kecil."
+    },
+    "5": {
+      "name": "Rumah 5",
+      "meaning": "Rumah kelima berkaitan dengan kreativitas dalam seni, tulisan, musik, desain, dan gagasan baru. Ini mencakup asmara, kencan, ketertarikan, anak, dan pengasuhan, serta rekreasi, hobi, dan kesenangan pribadi. Penalaran, kecermatan, pemikiran kreatif, dan penerapan pengetahuan mendukung pembelajaran hal yang kamu sukai serta pengembangan bakat. Spekulasi, perjudian, dan risiko keuangan juga termasuk di sini. Tradisi Weda menyebut pahala masa lalu dan berkah yang dipercaya mendukung kehidupan sebagai Purva Punya."
+    },
+    "6": {
+      "name": "Rumah 6",
+      "meaning": "Rumah keenam berkaitan dengan pekerjaan harian, tugas praktis, kegiatan operasional, dan ketepatan jadwal. Rutinitas, perawatan kesehatan, pola makan, dan olahraga berdampingan dengan hambatan, pekerjaan tertunda, dan masalah yang perlu diselesaikan. Pinjaman, utang, dan kewajiban pembayaran termasuk di sini, begitu pula persaingan kerja, pesaing, konflik kepentingan, keluhan, dan penyelesaian sengketa. Ini juga mencakup pelayanan, perawatan, pemenuhan kewajiban, karyawan, dan dukungan kerja sehari-hari. Disiplin dan perbaikan kebiasaan membantu menanganinya selangkah demi selangkah."
+    },
+    "7": {
+      "name": "Rumah 7",
+      "meaning": "Rumah ketujuh berkaitan dengan pernikahan, pasangan hidup, dan komitmen jangka panjang, serta kemitraan bisnis dan tujuan serta kepentingan bersama. Ini mencakup klien langsung, pelanggan, rekan kerja, dan orang yang bekerja bersamamu. Negosiasi, kontrak, ketentuan yang disepakati, dan komitmen dua pihak termasuk di sini. Menanggapi orang lain, menyelaraskan perbedaan, dan menemukan keseimbangan membentuk hubungan publik serta kerja sama di luar lingkaran terdekatmu."
+    },
+    "8": {
+      "name": "Rumah 8",
+      "meaning": "Rumah kedelapan berkaitan dengan perubahan mendalam, akhir, peralihan, dan penataan ulang kehidupan. Ini mencakup keuangan bersama, aset pasangan, pinjaman, utang jangka panjang, warisan, pembayaran asuransi, pengalihan aset, dan hak keuangan akibat peristiwa khusus. Rahasia dan informasi yang belum diungkap berdampingan dengan riset mendalam, penyelidikan, analisis rumit, dan pencarian akar masalah. Krisis, pemulihan, dan membangun kembali berkaitan dengan keintiman, kepercayaan, dan kerentanan. Astrologi dan tradisi esoteris juga termasuk di sini, bersama ketidakpastian serta ketergantungan pada sumber daya atau keputusan di luar kendali pribadi."
+    },
+    "9": {
+      "name": "Rumah 9",
+      "meaning": "Rumah kesembilan berkaitan dengan keyakinan, falsafah hidup, nilai, dan pandangan dunia, termasuk agama, ritual, praktik spiritual, dan pencarian makna. Tradisi Weda menyebut kewajiban, etika, dan hidup sesuai tujuan sebagai Dharma, serta mencakup keberuntungan, berkah, dukungan, dan peluang baik. Pendidikan tinggi, pengajar, pembimbing, dan guru spiritual berdampingan dengan perjalanan jauh, studi di luar negeri, serta pembelajaran budaya, tradisi, bahasa, dan sistem pemikiran lain. Ini juga mencakup ayah atau sosok pembimbing, dengan penafsiran yang berbeda menurut aliran astrologi."
+    },
+    "10": {
+      "name": "Rumah 10",
+      "meaning": "Rumah kesepuluh berkaitan dengan karier, pekerjaan utama, pengembangan profesi, dan ambisi jangka panjang. Ini mencakup jabatan dalam organisasi, peran sosial, tanggung jawab publik, reputasi, dan pengakuan. Hasil kerja, pencapaian, dan tonggak karier berdampingan dengan wewenang, kepemimpinan, keputusan, dan pertanggungjawaban. Operasional bisnis, membangun organisasi, mengelola sumber daya dan tim, serta hubungan dengan atasan dan pengambil keputusan termasuk di sini, begitu pula kontribusi pekerjaanmu kepada organisasi atau komunitas."
+    },
+    "11": {
+      "name": "Rumah 11",
+      "meaning": "Rumah kesebelas berkaitan dengan penghasilan, laba bisnis, bonus, dan keuntungan lain, serta harapan dan tujuan jangka panjang. Ini mencakup hasil usaha, peluang, dan manfaat dari kegiatan sebelumnya. Teman, kenalan, jejaring sosial, klub, komunitas profesi, organisasi, dan kelompok daring termasuk di sini. Pendukung dan penyokong dapat menghubungkanmu dengan peluang atau sumber daya. Audiens, pengikut, komunitas pengguna, dan kelompok pelanggan juga berbagi rumah ini dengan proyek komunitas, kerja kelompok, dan kerja sama menuju pencapaian bersama."
+    },
+    "12": {
+      "name": "Rumah 12",
+      "meaning": "Rumah kedua belas berkaitan dengan pengeluaran, biaya hidup, kehilangan, dan sumber daya yang dipakai tanpa hasil materi langsung. Ini mencakup tidur, istirahat, pemulihan, ruang pribadi, kesendirian, refleksi batin, serta pikiran atau perasaan yang disimpan sendiri. Tinggal jauh dari rumah, menetap di luar negeri, bekerja di balik layar, riset pribadi, dan persiapan sebelum hasil dipublikasikan termasuk di sini. Rumah sakit, perawatan jangka panjang, biara, dan lembaga yang membatasi pergerakan juga muncul dalam maknanya. Meditasi, akhir, dan melepaskan kemelekatan berdampingan dengan kegiatan tertutup dan rahasia pribadi. Tradisi Weda menyebut pembebasan spiritual sebagai Moksha."
+    }
+  },
+  "signs": {
+    "1": {
+      "name": "Aries",
+      "meaning": "Aries mewakili kemandirian, inisiatif, dan semangat awal baru. Ekspresinya lugas dan penuh energi, dengan pertumbuhan melalui kesabaran dan pertimbangan."
+    },
+    "2": {
+      "name": "Taurus",
+      "meaning": "Taurus mewakili kestabilan, kenikmatan indrawi, dan usaha yang andal. Zodiak ini menanyakan cara membangun sesuatu yang langgeng sambil tetap terbuka pada perubahan yang diperlukan."
+    },
+    "3": {
+      "name": "Gemini",
+      "meaning": "Gemini mewakili rasa ingin tahu, komunikasi, dan keragaman pikiran. Pembelajarannya berasal dari menghubungkan informasi dan menemukan kaitan berbagai sudut pandang."
+    },
+    "4": {
+      "name": "Cancer",
+      "meaning": "Cancer mewakili hubungan emosional, rumah, dan naluri mengasuh. Zodiak ini menjelajahi cara merawat orang lain sambil menghormati kebutuhan dan batas pribadi."
+    },
+    "5": {
+      "name": "Leo",
+      "meaning": "Leo mewakili ekspresi diri kreatif, kehangatan, dan keinginan untuk dilihat. Zodiak ini berkembang dengan berbagi bakat pribadi tanpa menjadikan pengakuan satu-satunya ukuran nilai diri."
+    },
+    "6": {
+      "name": "Virgo",
+      "meaning": "Virgo mewakili analisis, keahlian, dan pelayanan penuh pertimbangan. Zodiak ini mencari perbaikan berguna sambil belajar menyeimbangkan standar tinggi dengan penerimaan atas ketidaksempurnaan sehari-hari."
+    },
+    "7": {
+      "name": "Libra",
+      "meaning": "Libra mewakili kemitraan, keharmonisan, dan kemampuan melihat sisi lain. Zodiak ini berkembang dengan membuat pilihan jelas sambil menghormati hubungan dan keadilan."
+    },
+    "8": {
+      "name": "Skorpio",
+      "meaning": "Skorpio mewakili kedalaman emosi, privasi, dan transformasi. Zodiak ini menanyakan cara membangun kepercayaan dan menggunakan perasaan kuat tanpa terjebak dalam kendali atau kecurigaan."
+    },
+    "9": {
+      "name": "Sagitarius",
+      "meaning": "Sagitarius mewakili penjelajahan, keyakinan, dan pandangan hidup yang luas. Zodiak ini tumbuh melalui pengalaman sambil belajar menghubungkan antusiasme dengan ketepatan dan tanggung jawab."
+    },
+    "10": {
+      "name": "Kaprikornus",
+      "meaning": "Kaprikornus mewakili tanggung jawab, ambisi, dan kemajuan stabil. Zodiak ini menjelajahi cara mencapai tujuan bermakna sambil memberi ruang bagi istirahat, hubungan, dan perubahan prioritas."
+    },
+    "11": {
+      "name": "Akuarius",
+      "meaning": "Akuarius mewakili pemikiran mandiri, persahabatan, dan kemungkinan sosial. Zodiak ini mempertimbangkan cara baru menata kehidupan sambil belajar tetap terhubung dengan perasaan orang saat ini."
+    },
+    "12": {
+      "name": "Pises",
+      "meaning": "Pises mewakili imajinasi, empati, dan kepekaan pada keseluruhan yang lebih luas. Zodiak ini berkembang dengan memberi wadah praktis bagi inspirasi serta menjaga batas lembut tetapi jelas."
+    }
+  },
+  "planets": {
+    "sun": {
+      "name": "Matahari",
+      "meaning": "Matahari mewakili identitas, tujuan sadar, dan vitalitas kreatif. Matahari menggambarkan kualitas yang ingin dikembangkan dan diungkapkan seseorang dengan percaya diri."
+    },
+    "moon": {
+      "name": "Bulan",
+      "meaning": "Bulan mewakili perasaan, respons naluriah, dan keamanan emosional. Bulan menggambarkan hal yang terasa menenangkan serta cara seseorang mencari kepedulian dan pengertian."
+    },
+    "mars": {
+      "name": "Mars",
+      "meaning": "Mars mewakili tindakan, keinginan, dan kemampuan menegaskan batas. Mars menggambarkan cara seseorang mengejar tujuan, menghadapi gesekan, dan mengubah motivasi menjadi tindakan."
+    },
+    "mercury": {
+      "name": "Merkurius",
+      "meaning": "Merkurius mewakili pemikiran, pembelajaran, dan komunikasi. Merkurius menggambarkan cara seseorang memperhatikan detail, menata gagasan, dan berbagi pemahaman."
+    },
+    "jupiter": {
+      "name": "Jupiter",
+      "meaning": "Jupiter mewakili perluasan, kepercayaan, dan pencarian makna. Jupiter menggambarkan bagaimana keyakinan dan peluang mendorong pertumbuhan, dengan sudut pandang yang membantu meredam sikap berlebihan."
+    },
+    "venus": {
+      "name": "Venus",
+      "meaning": "Venus mewakili kasih sayang, kehalusan, dan keharmonisan. Venus menggambarkan hal yang dihargai seseorang serta caranya mencari hubungan dan kesenangan bersama."
+    },
+    "saturn": {
+      "name": "Saturnus",
+      "meaning": "Saturnus mewakili struktur, batas, dan komitmen jangka panjang. Saturnus menggambarkan bidang tempat latihan, realisme, dan kesabaran membantu membangun kekuatan yang andal."
+    },
+    "rahu": {
+      "name": "Simpul Utara",
+      "meaning": "Simpul Utara adalah simpul utara Bulan, titik simbolis tempat lintasan Bulan memotong lintasan semu Matahari. Titik ini mewakili arah pertumbuhan yang belum akrab dan membutuhkan keterlibatan sadar."
+    },
+    "ketu": {
+      "name": "Simpul Selatan",
+      "meaning": "Simpul Selatan adalah simpul selatan Bulan, berseberangan dengan Simpul Utara. Titik ini mewakili pola akrab dan kemampuan mapan yang mendukung pertumbuhan bila digunakan tanpa menjadi tempat berlindung dari perubahan."
+    }
+  },
+  "mansions": {
+    "1": {
+      "name": "Sang Perintis",
+      "meaning": "Sang Perintis mewakili awal baru dan kesiapan melangkah maju. Sosok ini menyoroti keseimbangan antara bertindak segera dan memberi cukup waktu untuk memahami kebutuhan.",
+      "segments": {
+        "1": "Kuartal 1: Inisiatif cepat memberi gerak pertama pada awal baru. Mendengarkan sebelum bertindak membantu mengubah antusiasme menjadi dukungan yang berguna.",
+        "2": "Kuartal 2: Langkah stabil memberi landasan andal bagi usaha baru. Kesabaran membantu awal yang menjanjikan berkembang menjadi manfaat praktis.",
+        "3": "Kuartal 3: Rasa ingin tahu memudahkan penemuan pendekatan yang berguna. Komunikasi jelas mengubah gagasan cepat menjadi langkah yang bisa diikuti orang lain.",
+        "4": "Kuartal 4: Respons penuh perhatian membuat awal baru terasa lebih aman. Kesadaran emosional membantu inisiatif memenuhi kebutuhan orang yang terlibat."
+      }
+    },
+    "2": {
+      "name": "Sang Pencipta",
+      "meaning": "Sang Pencipta mewakili usaha menampung dan mengembangkan kemungkinan baru. Sosok ini menanyakan cara kebebasan berjalan bersama tanggung jawab, batas, dan perhatian pada konsekuensi.",
+      "segments": {
+        "1": "Kuartal 1: Kepercayaan diri kreatif membantu mewujudkan gagasan. Bertanggung jawab atas dampaknya menjaga kebanggaan pribadi tetap membangun.",
+        "2": "Kuartal 2: Kerja cermat mendukung pengembangan sesuatu yang baru dengan sabar. Harapan realistis membuat tanggung jawab berat lebih mudah dikelola.",
+        "3": "Kuartal 3: Pertukaran adil memberi batas bijaksana bagi keinginan. Mempertimbangkan kebutuhan orang lain membantu komitmen tumbuh melalui persetujuan bersama.",
+        "4": "Kuartal 4: Perasaan kuat menyoroti tuntutan nyata sebuah komitmen. Penelaahan diri yang jujur membantu intensitas menjadi ketahanan, bukan kendali."
+      }
+    },
+    "3": {
+      "name": "Sang Pemurni",
+      "meaning": "Sang Pemurni mewakili kejernihan melalui penyederhanaan dan penyempurnaan. Sosok ini menyoroti penilaian jujur yang memperbaiki situasi tanpa menjadikan setiap kekurangan sebuah pertarungan.",
+      "segments": {
+        "1": "Kuartal 1: Prinsip jelas membantu membedakan hal berguna dari pengalih perhatian. Kerendahan hati menjaga penilaian lugas tetap terbuka pada pandangan lebih luas.",
+        "2": "Kuartal 2: Disiplin mengubah keinginan memperbaiki menjadi proses yang andal. Penetapan prioritas mencegah standar tinggi menjadi tekanan tanpa henti.",
+        "3": "Kuartal 3: Pemikiran mandiri dapat menunjukkan bagian sistem bersama yang perlu disempurnakan. Dialog saling menghormati membuat pembaruan lebih berguna daripada kritik semata.",
+        "4": "Kuartal 4: Welas asih melembutkan ketajaman penilaian. Memberi ruang bagi keterbatasan manusia memungkinkan kejernihan dan kebaikan bekerja bersama."
+      }
+    },
+    "4": {
+      "name": "Sang Penyubur",
+      "meaning": "Sang Penyubur mewakili pertumbuhan yang didukung perhatian dan lingkungan ramah. Sosok ini menjelajahi cara kreativitas dan kenyamanan memperkaya hidup tanpa mempersempitnya menjadi kepemilikan.",
+      "segments": {
+        "1": "Kuartal 1: Inisiatif menggerakkan proses kreatif. Perhatian konsisten membantu semangat awal menjadi sesuatu yang terus tumbuh.",
+        "2": "Kuartal 2: Pemeliharaan stabil memberi landasan langgeng bagi keindahan dan kenyamanan. Menghargai yang ada membantu menikmati hidup tanpa kemelekatan berlebihan.",
+        "3": "Kuartal 3: Gagasan dan percakapan merangsang bentuk pertumbuhan baru. Menindaklanjuti beberapa pilihan mencegah rasa ingin tahu memecah usaha yang berguna.",
+        "4": "Kuartal 4: Lingkungan penuh perhatian mendukung perkembangan emosi dan kreativitas. Kepedulian paling baik saat memberi ruang bagi kemandirian orang lain."
+      }
+    },
+    "5": {
+      "name": "Sang Pencari",
+      "meaning": "Sang Pencari mewakili dorongan menjelajah alih-alih terlalu cepat menetap. Sosok ini menanyakan cara rasa ingin tahu menjadi pemahaman, bukan pencarian tanpa akhir di tempat lain.",
+      "segments": {
+        "1": "Kuartal 1: Kepercayaan diri dalam berekspresi membuat penjelajahan terlihat dan menarik. Memberi kesempatan orang lain berkontribusi menjaga pencarian tidak hanya berpusat pada diri sendiri.",
+        "2": "Kuartal 2: Pengamatan cermat mengubah rasa ingin tahu menjadi penelusuran praktis. Memeriksa detail membantu membedakan temuan berguna dari asumsi menarik.",
+        "3": "Kuartal 3: Percakapan mengungkap kemungkinan yang terlewat saat mencari sendiri. Mendengarkan dengan adil membuat pertukaran gagasan lebih berharga daripada sekadar mendapat persetujuan.",
+        "4": "Kuartal 4: Pertanyaan mendalam mengarahkan perhatian ke balik permukaan. Kepercayaan dan kesabaran mencegah penyelidikan mengubah setiap ketidakpastian menjadi kecurigaan."
+      }
+    },
+    "6": {
+      "name": "Sang Pembawa Badai",
+      "meaning": "Sang Pembawa Badai mewakili masa pelepasan emosi dan wawasan tajam. Sosok ini menjelajahi cara mengungkapkan perasaan sulit untuk membangun pemahaman, bukan kerusakan berkepanjangan.",
+      "segments": {
+        "1": "Kuartal 1: Pencarian makna memberi konteks lebih luas bagi pengalaman sulit. Berpegang pada fakta mencegah keyakinan kuat melampaui pemahaman.",
+        "2": "Kuartal 2: Struktur praktis membantu menstabilkan emosi saat terjadi gangguan. Tanggung jawab kecil menyediakan jalan kembali menuju kejernihan dan kestabilan.",
+        "3": "Kuartal 3: Sudut pandang mandiri dapat mempertanyakan pola lama dengan jujur. Mengingat orang yang terlibat membuat perubahan yang diperlukan lebih manusiawi.",
+        "4": "Kuartal 4: Kepekaan memungkinkan perasaan sulit diakui, bukan disangkal. Batas yang lembut membantu welas asih tetap hadir tanpa kewalahan."
+      }
+    },
+    "7": {
+      "name": "Sang Pengembali",
+      "meaning": "Sang Pengembali mewakili penemuan kembali jalan berguna setelah ketidakpastian. Sosok ini menyoroti ketangguhan, sikap terbuka, dan kemampuan menjaga harapan tanpa mengabaikan pengalaman.",
+      "segments": {
+        "1": "Kuartal 1: Keberanian memungkinkan memulai kembali setelah kemunduran. Belajar dari upaya sebelumnya memberi arah lebih jelas pada usaha baru.",
+        "2": "Kuartal 2: Rutinitas sederhana memulihkan rasa stabil dan cukup. Membangun kembali dengan sabar membuat pembaruan lebih andal daripada ledakan optimisme sesaat.",
+        "3": "Kuartal 3: Percakapan baru dapat membuka kembali kemungkinan yang tampak tertutup. Rasa ingin tahu membantu mengubah kekecewaan masa lalu menjadi pelajaran berguna.",
+        "4": "Kuartal 4: Kembali pada landasan penuh perhatian membuat pemulihan terasa lebih aman. Rasa memiliki mendukung pembaruan saat memberi ruang bagi pertumbuhan pribadi."
+      }
+    },
+    "8": {
+      "name": "Sang Pemelihara",
+      "meaning": "Sang Pemelihara mewakili dukungan stabil dan penumbuhan kepercayaan. Sosok ini menjelajahi cara menjaga kepedulian tetap berkelanjutan saat kemurahan hati mencakup batas sehat.",
+      "segments": {
+        "1": "Kuartal 1: Kepemimpinan hangat mendorong orang mengembangkan kemampuan. Kemurahan hati lebih efektif saat pengakuan dibagikan, bukan diklaim sendiri.",
+        "2": "Kuartal 2: Kepedulian berguna sering terwujud dalam pekerjaan harian yang cermat. Batas jelas menjaga pelayanan tetap andal tanpa mengabaikan diri sendiri.",
+        "3": "Kuartal 3: Dukungan tumbuh melalui hubungan seimbang dan pertukaran yang bijaksana. Menerima bantuan sama pentingnya dengan memberikannya.",
+        "4": "Kuartal 4: Kepedulian mendalam memudahkan pengenalan kebutuhan yang tidak diungkapkan. Menghormati privasi menjaga perlindungan tidak menjadi sikap posesif."
+      }
+    },
+    "9": {
+      "name": "Lilitan Ular",
+      "meaning": "Lilitan Ular mewakili kemelekatan erat dan kepekaan pada hal yang tak terucap. Simbol ini menjelajahi perbedaan antara hubungan tulus dan menggenggam orang atau hasil terlalu erat.",
+      "segments": {
+        "1": "Kuartal 1: Pencarian makna mengungkap asumsi tersembunyi. Pertanyaan jujur menjaga tutur persuasif tetap selaras dengan prinsip yang jelas.",
+        "2": "Kuartal 2: Batas praktis membuat ikatan dekat lebih mudah dipahami. Bertanggung jawab atas pilihan sendiri mengurangi keinginan mengatur orang lain.",
+        "3": "Kuartal 3: Sudut pandang lebih luas dapat melonggarkan pola hubungan yang terasa terlalu mengikat. Kemandirian paling baik berjalan bersama komunikasi lugas dan saling menghormati.",
+        "4": "Kuartal 4: Kepekaan mengungkap perasaan di balik kemelekatan. Jarak penuh welas asih menjaga hubungan tetap peduli tanpa kehilangan kejernihan pribadi."
+      }
+    },
+    "10": {
+      "name": "Singgasana",
+      "meaning": "Singgasana mewakili rasa menjadi bagian dari garis keturunan dan pengakuan atas kewenangan pribadi. Simbol ini menanyakan cara harapan warisan menjadi kontribusi bermakna, bukan peran kaku.",
+      "segments": {
+        "1": "Kuartal 1: Inisiatif pribadi mengaktifkan kekuatan yang diwarisi. Memilih arah bermakna membuat kepemimpinan lebih dari sekadar klaim status.",
+        "2": "Kuartal 2: Pengelolaan stabil memberi kesinambungan praktis pada warisan. Merawat sumber daya lebih penting daripada memamerkan nilainya.",
+        "3": "Kuartal 3: Pembelajaran dan percakapan menghubungkan tradisi dengan kebutuhan kini. Pertanyaan yang baik menjaga penghormatan pada masa lalu tidak membatasi pemahaman baru.",
+        "4": "Kuartal 4: Rasa memiliki secara emosional memberi makna hidup pada hubungan leluhur. Kepedulian keluarga paling baik saat setiap orang punya ruang memilih perannya."
+      }
+    },
+    "11": {
+      "name": "Tempat Beristirahat",
+      "meaning": "Tempat Beristirahat mewakili nilai istirahat, ketertarikan, dan kesenangan bersama. Simbol ini menjelajahi cara kesenangan mendukung kreativitas dan hubungan saat dijalani dengan penuh perhatian.",
+      "segments": {
+        "1": "Kuartal 1: Kepercayaan diri kreatif membawa kehangatan pada kesenangan bersama. Memberi ruang bagi orang lain menjaga perayaan tetap murah hati dan inklusif.",
+        "2": "Kuartal 2: Detail yang dipikirkan dengan baik membuat istirahat dan kesenangan lebih memulihkan. Rutinitas sederhana membantu kenyamanan berjalan bersama tanggung jawab.",
+        "3": "Kuartal 3: Kasih sayang berkembang melalui pertukaran seimbang dan saling menghargai. Persetujuan jelas menjaga keharmonisan tetap tulus, bukan sekadar mengiyakan.",
+        "4": "Kuartal 4: Intensitas memberi kedalaman emosional pada ketertarikan. Kepercayaan tumbuh saat perasaan kuat dibagikan tanpa tekanan atau keinginan memiliki."
+      }
+    },
+    "12": {
+      "name": "Sang Penghimpun",
+      "meaning": "Sang Penghimpun mewakili kemitraan andal dan kontribusi timbal balik. Sosok ini menanyakan cara hubungan memadukan niat baik dengan harapan jelas dan tanggung jawab bersama.",
+      "segments": {
+        "1": "Kuartal 1: Prinsip bersama memberi arah bermakna pada kemitraan. Menepati janji membuat niat baik terlihat dalam keputusan sehari-hari.",
+        "2": "Kuartal 2: Komitmen praktis memberi struktur andal pada hubungan. Pembagian kerja yang adil membantu dukungan bertahan setelah semangat awal.",
+        "3": "Kuartal 3: Kerja sama dapat melayani tujuan yang lebih luas daripada masing-masing individu. Menghargai kekuatan berbeda membuat usaha bersama lebih tangguh.",
+        "4": "Kuartal 4: Welas asih memberi keluwesan pada kesepakatan langgeng. Harapan jelas memungkinkan kebaikan dan pertanggungjawaban saling menguatkan."
+      }
+    },
+    "13": {
+      "name": "Tangan Terbuka",
+      "meaning": "Tangan Terbuka mewakili keahlian, kemampuan beradaptasi, dan tindakan berguna. Simbol ini menyoroti keseimbangan antara menangani detail dengan efektif dan mencoba mengendalikan seluruh situasi.",
+      "segments": {
+        "1": "Kuartal 1: Tindakan praktis yang cepat membantu mengubah gagasan menjadi percobaan pertama. Berhenti untuk memeriksa hasil lebih meningkatkan keterampilan daripada terus terburu-buru.",
+        "2": "Kuartal 2: Pengulangan sabar mengembangkan keahlian yang andal. Menghargai kemajuan bertahap menjaga latihan berguna tidak menjadi tuntutan kesempurnaan seketika.",
+        "3": "Kuartal 3: Pemikiran lentur menemukan lebih dari satu cara menangani tugas. Penjelasan metode yang jelas memudahkan berbagi pengetahuan praktis.",
+        "4": "Kuartal 4: Kepedulian saksama membuat bantuan praktis tanggap pada kebutuhan nyata. Bertanya sebelum turun tangan menjaga bantuan tidak menjadi kendali yang tak diinginkan."
+      }
+    },
+    "14": {
+      "name": "Permata",
+      "meaning": "Permata mewakili ekspresi khas dan pembentukan keindahan. Simbol ini menanyakan cara penampilan mengungkap isi, bukan menggantikannya.",
+      "segments": {
+        "1": "Kuartal 1: Visi pribadi yang berani memberi bentuk khas pada karya kreatif. Kepercayaan diri paling kuat saat hasil akhirnya juga berguna secara nyata.",
+        "2": "Kuartal 2: Ketepatan mendukung struktur di balik penampilan menarik. Revisi cermat mengubah desain menjanjikan menjadi sesuatu yang andal.",
+        "3": "Kuartal 3: Kepekaan terhadap proporsi menyelaraskan berbagai unsur. Mempertimbangkan pandangan lain membantu keindahan menyampaikan makna, bukan sekadar memukau.",
+        "4": "Kuartal 4: Kedalaman emosi memberi isi lebih kuat pada bentuk yang rapi. Ekspresi jujur memungkinkan desain luar mencerminkan hal penting di dalam."
+      }
+    },
+    "15": {
+      "name": "Karang",
+      "meaning": "Karang mewakili kebebasan yang tumbuh melalui penyesuaian tanggap. Simbol ini menjelajahi cara kemandirian berjalan bersama kerja sama, akar yang kuat, dan penghormatan pada dunia yang saling terhubung.",
+      "segments": {
+        "1": "Kuartal 1: Pandangan luas mendorong penjelajahan melampaui batas yang akrab. Memilih tujuan penuntun membuat kebebasan lebih dari sekadar terus bergerak.",
+        "2": "Kuartal 2: Kerangka praktis memberi dukungan langgeng bagi kemandirian. Menjaga beberapa komitmen membuat keluwesan lebih berguna dan tepercaya.",
+        "3": "Kuartal 3: Gagasan bersama menghubungkan kebebasan pribadi dengan komunitas lebih luas. Mendengarkan kebutuhan individu menjaga cita-cita tidak terlalu abstrak.",
+        "4": "Kuartal 4: Kepekaan membuat adaptasi lebih penuh pertimbangan. Batas lembut tetapi jelas menjaga keterbukaan tetap berpijak, bukan terombang-ambing."
+      }
+    },
+    "16": {
+      "name": "Sang Penenun",
+      "meaning": "Sang Penenun mewakili penyatuan usaha menjadi jalan yang selaras. Sosok ini menanyakan cara ambisi bekerja bersama kesabaran dan tujuan bersama, bukan menjadi persaingan tanpa henti.",
+      "segments": {
+        "1": "Kuartal 1: Tindakan tegas membantu tujuan pilihan memperoleh momentum. Memeriksa motif menjaga tekad terarah pada hal yang layak dikejar.",
+        "2": "Kuartal 2: Usaha stabil memberi landasan praktis bagi ambisi. Mengizinkan kemajuan bertahap mengurangi tekanan untuk segera membuktikan keberhasilan.",
+        "3": "Kuartal 3: Pembelajaran dan komunikasi membantu menghubungkan berbagai kemungkinan jalan. Prioritas jelas menjaga keserbagunaan tidak memecah perhatian.",
+        "4": "Kuartal 4: Komitmen emosional memberi makna pribadi pada tujuan. Menghormati kebutuhan yang berubah menjaga kesetiaan tidak menjadi kemelekatan kaku pada hasil."
+      }
+    },
+    "17": {
+      "name": "Sang Pencari Hati",
+      "meaning": "Sang Pencari Hati mewakili ikatan bermakna yang ditopang kesetiaan dan pengertian. Sosok ini menjelajahi cara komitmen menyatukan orang tanpa menuntut mereka menjadi sama.",
+      "segments": {
+        "1": "Kuartal 1: Kepercayaan diri yang hangat membuat orang merasa diterima dalam usaha bersama. Berbagi pengakuan membuat kesetiaan lebih kuat daripada tuntutan dikagumi.",
+        "2": "Kuartal 2: Pelayanan praktis memberi wujud andal pada persahabatan. Janji kecil yang konsisten ditepati membangun lebih banyak kepercayaan daripada tindakan besar sesaat.",
+        "3": "Kuartal 3: Kerja sama tumbuh melalui keadilan dan ruang bagi pandangan berbeda. Percakapan lugas membantu menjaga hubungan saat kepentingan berpisah.",
+        "4": "Kuartal 4: Kedalaman perasaan memperkuat ikatan bermakna. Kepercayaan lebih tangguh saat pengabdian memberi ruang bagi batas pribadi."
+      }
+    },
+    "18": {
+      "name": "Sang Pelindung",
+      "meaning": "Sang Pelindung mewakili pengaruh matang dan kebutuhan menjaga hal penting. Sosok ini menjelajahi kepemimpinan yang tetap bertanggung jawab, penuh perhatian, dan bersedia berbagi beban.",
+      "segments": {
+        "1": "Kuartal 1: Pandangan etis yang lebih luas membantu memandu penggunaan pengaruh. Perlindungan bijaksana juga mengajarkan orang lain bertindak lebih mandiri.",
+        "2": "Kuartal 2: Struktur jelas membuat tanggung jawab lebih mudah dipikul. Berbagi tugas menjaga kecakapan tidak menjadi kewajiban menangani semuanya sendiri.",
+        "3": "Kuartal 3: Pandangan tidak memihak dapat mengungkap kebutuhan nyata kelompok. Kolaborasi saling menghormati membuat kewenangan lebih bertanggung jawab dan tidak terisolasi.",
+        "4": "Kuartal 4: Welas asih membawa pemahaman emosional pada peran pelindung. Mengenali batas pribadi membuat kepedulian bertahan di bawah tekanan."
+      }
+    },
+    "19": {
+      "name": "Akar",
+      "meaning": "Akar mewakili penelusuran ke balik permukaan untuk memahami pola. Simbol ini menjelajahi cara pertanyaan jujur membuka ruang pembaruan tanpa mengubah setiap penemuan menjadi penolakan.",
+      "segments": {
+        "1": "Kuartal 1: Penelusuran langsung berani mempertanyakan landasan yang rapuh. Berhenti sejenak sebelum membongkar sesuatu membantu keberanian melayani pemahaman.",
+        "2": "Kuartal 2: Perhatian praktis menguji hal yang tetap berguna setelah penilaian ulang besar. Membangun kembali dengan sabar memberi tempat stabil bagi wawasan dalam keseharian.",
+        "3": "Kuartal 3: Pertanyaan dan percakapan mengungkap asumsi di balik cerita. Tetap ingin tahu menjaga penemuan tidak menjadi kepastian baru yang kaku.",
+        "4": "Kuartal 4: Kesadaran emosional mengungkap mengapa pola lama sulit dilepas. Welas asih mendukung perubahan tanpa menyangkal kebutuhan akan rasa memiliki."
+      }
+    },
+    "20": {
+      "name": "Sang Tak Terkalahkan",
+      "meaning": "Sang Tak Terkalahkan mewakili kegigihan yang didorong keyakinan batin kuat. Sosok ini menanyakan cara antusiasme menjadi pengaruh langgeng melalui mendengarkan, penyempurnaan, dan tindakan yang berpijak pada kenyataan.",
+      "segments": {
+        "1": "Kuartal 1: Kepercayaan diri kreatif memudahkan penyampaian gagasan yang diyakini kuat. Kerendahan hati memberi ruang bagi masukan yang meningkatkan dampaknya.",
+        "2": "Kuartal 2: Persiapan cermat mengubah keyakinan menjadi kemampuan praktis. Menyempurnakan detail membuat usulan penuh semangat lebih meyakinkan.",
+        "3": "Kuartal 3: Dialog membantu keyakinan pribadi menemukan titik temu. Pertukaran adil membuat persuasi lebih bertahan daripada desakan semata.",
+        "4": "Kuartal 4: Intensitas emosi memperkuat komitmen pada tujuan. Refleksi diri yang jujur menjaga kegigihan tetap lentur saat keadaan berubah."
+      }
+    },
+    "21": {
+      "name": "Puncak",
+      "meaning": "Puncak mewakili kemajuan yang didukung prinsip jelas dan kegigihan. Simbol ini menjelajahi tanggung jawab mencapai tujuan dan terus bertindak konsisten setelahnya.",
+      "segments": {
+        "1": "Kuartal 1: Prinsip jelas memberi arah bermakna pada usaha jangka panjang. Integritas tumbuh melalui pilihan yang tetap konsisten meski tanpa pengakuan.",
+        "2": "Kuartal 2: Disiplin mendukung penyelesaian tugas berat dengan sabar. Ritme yang berkelanjutan membuat pencapaian lebih langgeng daripada tekanan diri terus-menerus.",
+        "3": "Kuartal 3: Cita-cita bersama menghubungkan pencapaian pribadi dengan manfaat bersama. Mendengarkan kebutuhan berbeda menjaga keberhasilan langgeng tetap relevan.",
+        "4": "Kuartal 4: Welas asih memberi wujud manusiawi pada prinsip teguh. Mempertimbangkan konteks membantu tanggung jawab berjalan bersama pengampunan dan pembaruan."
+      }
+    },
+    "22": {
+      "name": "Sang Pendengar",
+      "meaning": "Sang Pendengar mewakili perhatian yang memungkinkan pembelajaran sejati. Sosok ini menjelajahi perbedaan antara mengumpulkan informasi dan memahami hal yang ingin disampaikan orang lain.",
+      "segments": {
+        "1": "Kuartal 1: Rasa ingin tahu aktif membantu mengubah kegiatan mendengarkan menjadi langkah awal yang berguna. Memeriksa pemahaman sebelum merespons membuat inisiatif lebih matang.",
+        "2": "Kuartal 2: Perhatian sabar memungkinkan pelajaran meresap melalui latihan. Pengulangan bernilai saat memperdalam pemahaman, bukan menggantikannya.",
+        "3": "Kuartal 3: Pertanyaan dan dialog mengungkap kaitan berbagai informasi. Berbagi dengan jelas membuat pembelajaran lebih mudah dijangkau orang lain.",
+        "4": "Kuartal 4: Empati memudahkan mendengar perasaan di balik pesan. Menghormati batas menjaga kegiatan mendengarkan tetap mendukung."
+      }
+    },
+    "23": {
+      "name": "Sang Penabuh",
+      "meaning": "Sang Penabuh mewakili penemuan ritme produktif bersama orang lain. Sosok ini menjelajahi cara ambisi dan bakat lebih berguna saat mendukung momentum bersama dan sikap saling menghormati.",
+      "segments": {
+        "1": "Kuartal 1: Ekspresi percaya diri dapat memberi ketukan awal yang jelas pada kegiatan bersama. Kemurahan hati membantu bakat individu memperkuat seluruh kelompok.",
+        "2": "Kuartal 2: Latihan konsisten membuat keterampilan andal dalam kolaborasi. Perhatian pada detail kecil mendukung ritme yang dapat dipercaya orang lain.",
+        "3": "Kuartal 3: Kerja sama seimbang membantu berbagai kemampuan bergerak selaras. Pengakuan adil menjaga momentum bersama tidak berubah menjadi perebutan perhatian.",
+        "4": "Kuartal 4: Komitmen emosional menambah kedalaman usaha bersama. Kepercayaan tumbuh saat ambisi kuat dibahas secara terbuka dan saling menghormati."
+      }
+    },
+    "24": {
+      "name": "Sang Penyembuh",
+      "meaning": "Sang Penyembuh mewakili langkah mundur untuk melihat masalah lebih jelas. Sosok ini menjelajahi pemulihan melalui pengamatan jujur, dukungan tepat, dan ruang refleksi pribadi.",
+      "segments": {
+        "1": "Kuartal 1: Penelusuran luas mempertimbangkan makna di balik masalah berulang. Terbuka pada bukti menjaga teori berguna tidak berubah menjadi dogma.",
+        "2": "Kuartal 2: Metode stabil mendukung pengamatan cermat dan perbaikan bertahap. Batas realistis membuat usaha pribadi lebih berkelanjutan.",
+        "3": "Kuartal 3: Analisis mandiri dapat mengenali pola dalam sistem lebih besar. Tetap memperhatikan kebutuhan manusia membuat pendekatan objektif lebih membantu.",
+        "4": "Kuartal 4: Welas asih membantu mengakui hal yang perlu istirahat atau pemulihan. Batas jelas menjaga kepekaan tidak menyerap setiap kesulitan sekitar."
+      }
+    },
+    "25": {
+      "name": "Sang Pembangkit",
+      "meaning": "Sang Pembangkit mewakili tantangan pada asumsi yang terasa nyaman. Sosok ini menjelajahi cara cita-cita penuh semangat menjadi tindakan bijaksana, bukan tuntutan mutlak.",
+      "segments": {
+        "1": "Kuartal 1: Keberanian memberi suara jelas pada pertanyaan sulit. Memeriksa dampak kata-kata kuat membantu keyakinan menjadi tindakan membangun.",
+        "2": "Kuartal 2: Nilai yang berpijak pada kenyataan memberi tujuan praktis bagi cita-cita intens. Kebiasaan stabil menjaga inspirasi terhubung dengan tanggung jawab sehari-hari.",
+        "3": "Kuartal 3: Penelusuran terbuka dapat menantang keyakinan kaku yang hanya melihat dua pilihan. Mendengarkan berbagai pandangan membantu antusiasme memberi ruang bagi kerumitan.",
+        "4": "Kuartal 4: Kepedulian emosional memberi bentuk lebih manusiawi pada cita-cita yang menuntut. Welas asih mengingatkan keyakinan untuk melindungi orang sekaligus prinsip."
+      }
+    },
+    "26": {
+      "name": "Kedalaman",
+      "meaning": "Kedalaman mewakili kekuatan tenang dan kedalaman emosi. Simbol ini menjelajahi cara keheningan mendukung pemahaman tanpa menjadi penarikan diri dari kehidupan sehari-hari dan hubungan.",
+      "segments": {
+        "1": "Kuartal 1: Kepercayaan diri yang tenang membantu pemahaman batin menjadi kontribusi berguna. Kehangatan memudahkan berbagi kedalaman tanpa mencari perhatian.",
+        "2": "Kuartal 2: Kerja praktis yang sabar memberi tempat bagi refleksi dalam keseharian. Merawat detail membuat tanggung jawab lebih lembut dan andal.",
+        "3": "Kuartal 3: Hubungan seimbang memungkinkan perasaan sulit ditampung dalam dialog. Pertukaran saling menghormati membantu ketenangan mendukung kedekatan, bukan jarak.",
+        "4": "Kuartal 4: Perhatian emosional mendalam dapat mengungkap pola yang perlu dipahami. Kepercayaan dan batas jelas membuat kerentanan lebih mudah dijalani."
+      }
+    },
+    "27": {
+      "name": "Sang Pengasuh",
+      "meaning": "Sang Pengasuh mewakili panduan dan kepedulian pada masa peralihan. Sosok ini menjelajahi cara membantu sesuatu mencapai penyelesaian sambil memberi ruang bagi awal berikutnya.",
+      "segments": {
+        "1": "Kuartal 1: Pandangan lebih luas membantu perjalanan berakhir dengan makna. Berbagi pelajaran memberi panduan tanpa menentukan jalan orang lain.",
+        "2": "Kuartal 2: Kepedulian praktis membuat peralihan lebih tertib dan aman. Menyelesaikan tanggung jawab kecil memberi ruang bagi awal berikutnya.",
+        "3": "Kuartal 3: Pandangan inklusif menghubungkan kebutuhan individu dengan jejaring dukungan lebih luas. Menghormati jalan berbeda menjaga panduan tetap murah hati.",
+        "4": "Kuartal 4: Welas asih membawa kelembutan pada penutupan dan pelepasan. Batas jelas memungkinkan kepedulian berlanjut tanpa menghalangi perpisahan yang diperlukan."
+      }
+    }
+  }
+}

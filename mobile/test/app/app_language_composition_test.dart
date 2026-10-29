@@ -1,3 +1,10 @@
+import 'package:astara/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
+import 'package:astara/domain/transit/i_transit_repository.dart';
+import 'package:astara/core/storage/owner_write_fence.dart';
+import 'package:astara/domain/transit/i_upcoming_transit_cache.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/domain/transit/entities/upcoming_transit_snapshot.dart';
+import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -34,6 +41,182 @@ import 'package:astara/domain/synastry/i_synastry_repository.dart';
 import 'package:astara/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 
 void main() {
+  testWidgets(
+    'account acknowledgement fences old-language cache writes before refreshing Home',
+    (tester) async {
+      final cache = _AcknowledgementCache();
+      addTearDown(() {
+        if (!cache.releaseOld.isCompleted) cache.releaseOld.complete();
+      });
+      var mounts = 0;
+      final harness = await _RestartHarness.create(
+        upcomingCache: cache,
+        homeBuilder: (_) {
+          final value = mounts++ == 0
+              ? 'old-server-language'
+              : 'confirmed-language';
+          unawaited(
+            cache.write(
+              ownerUserId: 'test-user',
+              mode: AstrologyMode.western,
+              languageCode: 'en',
+              transits: [],
+              fetchedAt: DateTime.now(),
+              contextKey: value,
+            ),
+          );
+          return const SizedBox(key: HomeKey.screen);
+        },
+      );
+      final push = _PushService();
+      final navigation = _NavigationRecorder();
+      addTearDown(push.close);
+      await tester.pumpWidget(
+        AstaraApp(
+          authBloc: harness.authBloc,
+          appLanguageBloc: harness.languageBloc,
+          appLanguageManager: harness.manager,
+          routerConfig: harness.router,
+          pushNotificationService: push,
+          notificationNavigationService: navigation,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(cache.events, ['old-start']);
+      harness.authBloc.acknowledge(AppLanguageChoice.en);
+      await tester.pumpAndSettle();
+      expect(find.byKey(HomeKey.screen), findsNothing);
+      expect(mounts, 1);
+      const message = PushMessage(
+        data: {
+          'type': 'dasha-upcoming',
+          'notificationId': 'ack-gap-notice',
+          'recipientUserId': 'test-user',
+        },
+      );
+      push.opened.add(message);
+      await tester.pumpAndSettle();
+      expect(navigation.followedPayloads, isEmpty);
+      cache.releaseOld.complete();
+      await tester.pumpAndSettle();
+      expect(mounts, 2);
+      expect(cache.value, 'confirmed-language');
+      expect(cache.events, ['old-start', 'old-finish', 'clear', 'new-write']);
+      expect(harness.manager.contentRevision, 1);
+      expect(navigation.followedPayloads, [message.data]);
+      push.opened.add(message);
+      await tester.pumpAndSettle();
+      expect(navigation.followedPayloads, hasLength(1));
+      final revision = harness.authBloc.cacheSessionRevision;
+      harness.authBloc.acknowledge(AppLanguageChoice.en);
+      await tester.pumpAndSettle();
+      expect(mounts, 2);
+      expect(harness.authBloc.cacheSessionRevision, revision);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'old network completion after cache clear cannot enqueue a new stale write',
+    (tester) async {
+      final cache = _AcknowledgementCache();
+      final repository = _DeferredTransitRepository();
+      final controllers = <HomeUpcomingTransitsCubit>[];
+      late _RestartHarness harness;
+      harness = await _RestartHarness.create(
+        upcomingCache: cache,
+        homeBuilder: (_) => BlocProvider<HomeUpcomingTransitsCubit>(
+          lazy: false,
+          create: (_) {
+            final cubit = HomeUpcomingTransitsCubit(repository, cache);
+            controllers.add(cubit);
+            unawaited(
+              cubit.load(
+                ownerUserId: 'test-user',
+                mode: AstrologyMode.western,
+                languageCode: 'en',
+                contextKey: 'generation-${harness.manager.contentRevision}',
+              ),
+            );
+            return cubit;
+          },
+          child: const SizedBox(key: HomeKey.screen),
+        ),
+      );
+      await tester.pumpWidget(harness.app);
+      await tester.pumpAndSettle();
+      expect(repository.calls, 1);
+      harness.authBloc.acknowledge(AppLanguageChoice.en);
+      await tester.pumpAndSettle();
+      expect(controllers.first.isClosed, isTrue);
+      expect(repository.calls, 2);
+      expect(cache.value, 'generation-1');
+      repository.old.complete([]);
+      await tester.pumpAndSettle();
+      expect(cache.value, 'generation-1');
+      expect(cache.events, ['clear', 'new-write']);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'acknowledgement preserves a pushed route until Home can refresh',
+    (tester) async {
+      final harness = await _RestartHarness.create(
+        initialLocation: Routes.notifications,
+      );
+      await tester.pumpWidget(harness.app);
+      await tester.pumpAndSettle();
+      harness.authBloc.acknowledge(AppLanguageChoice.en);
+      await tester.pumpAndSettle();
+      expect(
+        harness.router.routeInformationProvider.value.uri.path,
+        Routes.notifications,
+      );
+      expect(harness.manager.contentRevision, 1);
+      harness.router.go(Routes.home);
+      await tester.pumpAndSettle();
+      expect(find.byKey(HomeKey.screen), findsOneWidget);
+      expect(harness.authBloc.startupCount, 1);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'local choice and acknowledgement retain the mounted onboarding draft',
+    (tester) async {
+      final harness = await _RestartHarness.create();
+      harness.authBloc.requireOnboarding();
+      harness.router.go(Routes.onboarding);
+      await tester.pumpWidget(harness.app);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(HomeKey.transitRetryButton));
+      await tester.pump();
+      harness.languageBloc.add(const AppLanguageEvent.languageChanged('vi'));
+      await tester.pumpAndSettle();
+      expect(
+        harness.router.routeInformationProvider.value.uri.path,
+        Routes.onboarding,
+      );
+      expect(
+        tester.widget<Text>(find.byKey(HomeKey.transitStatusMessage)).data,
+        'draft:1',
+      );
+      harness.authBloc.acknowledge(AppLanguageChoice.vi);
+      await tester.pumpAndSettle();
+      expect(
+        harness.router.routeInformationProvider.value.uri.path,
+        Routes.onboarding,
+      );
+      expect(
+        tester.widget<Text>(find.byKey(HomeKey.transitStatusMessage)).data,
+        'draft:1',
+      );
+      expect(harness.authBloc.state, isA<AuthOnboardingRequired>());
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
   testWidgets('language restart retains saved Synastry seven-year request', (
     tester,
   ) async {
@@ -81,6 +264,14 @@ void main() {
     expect(recreated.state.pendingTurn?.id, repository.turn.id);
     recreated.add(const SynastryWorkflowEvent.submissionHandled());
     await tester.pump();
+    harness.authBloc.acknowledge(AppLanguageChoice.vi);
+    await tester.pumpAndSettle();
+    expect(workflows, hasLength(3));
+    expect(
+      repository.windows,
+      [SynastryWindowPreset.sevenYears, SynastryWindowPreset.sevenYears],
+      reason: 'account acknowledgement must not generate another paid reading',
+    );
     await tester.pumpWidget(const SizedBox.shrink());
     expect(tester.takeException(), isNull);
   });
@@ -482,10 +673,14 @@ final class _RestartHarness {
     Completer<String?>? languageRestoration,
     bool authenticated = true,
     WidgetBuilder? homeBuilder,
+    IUpcomingTransitCache? upcomingCache,
   }) async {
     final store = _PersistentStore(languageRestoration: languageRestoration);
     final languageBloc = AppLanguageBloc(store);
-    final authBloc = _ReadyAuthBloc(authenticated: authenticated);
+    final authBloc = _ReadyAuthBloc(
+      authenticated: authenticated,
+      upcomingCache: upcomingCache,
+    );
     final harness = _RestartHarness(
       store,
       languageBloc,
@@ -522,6 +717,11 @@ final class _RestartHarness {
                       return harness.manager.languageCode;
                     },
                   ),
+            ),
+            GoRoute(
+              path: Routes.onboarding,
+              builder: (_, _) =>
+                  _ReloadHome(key: HomeKey.screen, onLoad: () => 'draft'),
             ),
             GoRoute(
               path: Routes.notifications,
@@ -565,13 +765,16 @@ final class _PersistentStore implements SecureStore {
 }
 
 final class _ReadyAuthBloc extends AuthBloc {
-  _ReadyAuthBloc({bool authenticated = true})
-    : super(
-        _UnusedAuthRepository(),
-        LocalAuthSessionStore(_InMemorySecureStore()),
-        _UnusedUserRepository(),
-        _UnusedPaymentRepository(),
-      ) {
+  _ReadyAuthBloc({
+    bool authenticated = true,
+    IUpcomingTransitCache? upcomingCache,
+  }) : super(
+         _UnusedAuthRepository(),
+         LocalAuthSessionStore(_InMemorySecureStore()),
+         _UnusedUserRepository(),
+         _UnusedPaymentRepository(),
+         upcomingTransitCache: upcomingCache,
+       ) {
     if (authenticated) {
       completeAuthentication();
     } else {
@@ -591,6 +794,33 @@ final class _ReadyAuthBloc extends AuthBloc {
       ),
     );
   }
+
+  void acknowledge(AppLanguageChoice language) {
+    switch (state) {
+      case final AuthAuthenticated current:
+        emit(
+          current.copyWith(
+            acknowledgedLanguage: language,
+            languageAcknowledgementRevision: 1,
+          ),
+        );
+      case final AuthOnboardingRequired current:
+        emit(
+          current.copyWith(
+            acknowledgedLanguage: language,
+            languageAcknowledgementRevision: 1,
+          ),
+        );
+      default:
+        break;
+    }
+  }
+
+  void requireOnboarding() => emit(
+    AuthState.onboardingRequired(
+      state.user!.copyWith(hasCompletedOnboarding: false),
+    ),
+  );
 
   int startupCount = 0;
 
@@ -705,6 +935,12 @@ final class _UnusedAuthRepository implements IAuthRepository {
 
 final class _UnusedUserRepository implements IUserRepository {
   @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
+  @override
   Future<UserEntity> fetchMe() async => throw ApiException.customError();
 
   @override
@@ -735,4 +971,52 @@ final class _UnusedPaymentRepository implements IPaymentRepository {
     required StoreProductId productRef,
     required String receiptData,
   }) => throw UnimplementedError();
+}
+
+final class _AcknowledgementCache implements IUpcomingTransitCache {
+  final fence = OwnerWriteFence();
+  final releaseOld = Completer<void>();
+  final events = <String>[];
+  String? value;
+  @override
+  Future<void> write({
+    required String ownerUserId,
+    required AstrologyMode mode,
+    required String languageCode,
+    required List<TransitEvent> transits,
+    required DateTime fetchedAt,
+    required String contextKey,
+  }) => fence.write(ownerUserId, () async {
+    if (contextKey == 'old-server-language') {
+      events.add('old-start');
+      await releaseOld.future;
+      value = contextKey;
+      events.add('old-finish');
+    } else {
+      value = contextKey;
+      events.add('new-write');
+    }
+  });
+  @override
+  Future<void> clearOwner({required String ownerUserId}) =>
+      fence.clear(ownerUserId, () async {
+        value = null;
+        events.add('clear');
+      });
+  @override
+  Future<UpcomingTransitSnapshot?> read({
+    required String ownerUserId,
+    required AstrologyMode mode,
+    required String languageCode,
+  }) async => null;
+}
+
+final class _DeferredTransitRepository implements ITransitRepository {
+  final old = Completer<List<TransitEvent>>();
+  int calls = 0;
+  @override
+  Future<List<TransitEvent>> loadUpcoming({required String languageCode}) =>
+      calls++ == 0 ? old.future : Future.value([]);
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

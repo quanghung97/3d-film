@@ -17,6 +17,14 @@ sealed class AuthEvent with _$AuthEvent {
   const factory AuthEvent.timezoneRefreshRequested() =
       AuthTimezoneRefreshRequested;
 
+  /// Reconciles the effective local preference with the current account.
+  const factory AuthEvent.languageSyncRequested(AppLanguageChoice language) =
+      AuthLanguageSyncRequested;
+
+  /// Revalidates the current effective choice on a later lifecycle trigger.
+  const factory AuthEvent.languageRefreshRequested() =
+      AuthLanguageRefreshRequested;
+
   /// Refetches the payment state for an already authenticated account.
   const factory AuthEvent.entitlementRefreshRequested() =
       AuthEntitlementRefreshRequested;

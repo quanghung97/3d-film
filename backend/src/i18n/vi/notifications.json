@@ -5,7 +5,7 @@
   },
   "ask-failed": {
     "title": "Không thể trả lời câu hỏi của bạn",
-    "body": "Lần này chúng tôi chưa thể tạo câu trả lời cho \"{{preview}}\". Hạn mức Ask hằng ngày của bạn đã được hoàn lại."
+    "body": "Lần này chúng tôi chưa thể tạo câu trả lời cho \"{{preview}}\". Chúng tôi đã hủy việc trừ 1 lượt hỏi cho câu hỏi này."
   },
   "synastry-answered": {
     "title": "Lá thư Synastry của bạn đã sẵn sàng",
@@ -13,14 +13,15 @@
   },
   "synastry-failed": {
     "title": "Không thể tạo luận giải Synastry của bạn",
-    "body": "Lần này chúng tôi chưa thể tạo luận giải về sự tương hợp của bạn. Lượt xem Synastry của bạn đã được hoàn lại."
+    "body": "Lần này chúng tôi chưa thể tạo luận giải tương hợp cho bạn. Lượt tạo luận giải Synastry của bạn đã được hoàn lại.",
+    "body-no-refund": "Lần này chúng tôi chưa thể tạo bài luận giải tương hợp cho bạn."
   },
   "aha-moment-ready": {
     "title": "Góc nhìn đầu tiên của bạn đã sẵn sàng",
     "body": "Luận giải được viết riêng cho bạn đã sẵn sàng. Mở ngay."
   },
   "pro-upsell": {
-    "title": "Khám phá thêm cùng LifeLight Pro",
+    "title": "Khám phá thêm cùng Astara Pro",
     "body": "Khám phá toàn bộ luận giải với Pro. Chạm để xem các quyền lợi đi kèm."
   },
   "career-update": {

@@ -1,6 +1,6 @@
 ---
 name: flutter-build-responsive-layout
-description: Design or revise Lifelight Flutter layout dimensions and adaptation across phones, tablets, orientation, text scaling, keyboard insets and safe areas. Always pair applicable layout changes with the local responsive-screenutil-rule sizing contract; use flutter-fix-layout-issues for a specific overflow or unbounded-constraint failure.
+description: Design or revise Astara Flutter layout dimensions and adaptation across phones, tablets, orientation, text scaling, keyboard insets and safe areas. Always pair applicable layout changes with the local responsive-screenutil-rule sizing contract; use flutter-fix-layout-issues for a specific overflow or unbounded-constraint failure.
 ---
 
 # Build Responsive Flutter Layouts
@@ -13,7 +13,7 @@ component keys, following the owning production structure. and `find.byKey`. Pur
 
 Read and apply [responsive-screenutil-rule](../responsive-screenutil-rule/SKILL.md)
 for every changed design-space dimension, including animated endpoints.
-Lifelight already uses `flutter_screenutil_plus`; it is mandatory here, not a
+Astara already uses `flutter_screenutil_plus`; it is mandatory here, not a
 fallback. Constraints decide structure; ScreenUtil/App* tokens size the design
 values inside that structure. Do not substitute one for the other.
 

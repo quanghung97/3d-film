@@ -4,7 +4,7 @@
  *
  * Unlike interpretation.e2e-spec.ts this does NOT mock the gRPC client or the
  * identity resolver — it boots the real AppModule against the real core-vedic
- * dev engine (gRPC over TLS) and the real `life_light` Postgres, so it proves
+ * dev engine (gRPC over TLS) and the real `astara` Postgres, so it proves
  * the user's chosen `language` actually reaches the engine and is persisted.
  *
  * Overrides only the entitlement reader (pro) to bypass the subscription

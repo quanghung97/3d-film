@@ -1,9 +1,9 @@
 ---
 name: responsive-screenutil-rule
-description: Apply Lifelight's mandatory flutter_screenutil_plus sizing contract when adding or changing Flutter dimensions, spacing, padding, radii, fonts, responsive geometry, or animated size values. Use with flutter-build-responsive-layout for constraints and multi-size behavior; inspect the actual ScreenUtil initialization and avoid double-scaling tokens or measured values.
+description: Apply Astara's mandatory flutter_screenutil_plus sizing contract when adding or changing Flutter dimensions, spacing, padding, radii, fonts, responsive geometry, or animated size values. Use with flutter-build-responsive-layout for constraints and multi-size behavior; inspect the actual ScreenUtil initialization and avoid double-scaling tokens or measured values.
 ---
 
-# Lifelight ScreenUtil Sizing
+# Astara ScreenUtil Sizing
 
 This is the repository-specific contract, not optional legacy compatibility. Read
 [repository context](../../rules/repository-context.md) and

@@ -15,10 +15,10 @@ const providerAwareOrderingMigrationName = 'Migration20260913161727';
 
 if (
   storeSchemaTestRequested &&
-  !disposableDatabaseName?.startsWith('lifelight_store_schema_')
+  !disposableDatabaseName?.startsWith('astara_store_schema_')
 ) {
   throw new Error(
-    'STORE_SCHEMA_TEST_DATABASE=true requires DATABASE_NAME to start with "lifelight_store_schema_".',
+    'STORE_SCHEMA_TEST_DATABASE=true requires DATABASE_NAME to start with "astara_store_schema_".',
   );
 }
 

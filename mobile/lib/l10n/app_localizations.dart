@@ -5,8 +5,24 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_ar.dart';
+import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+import 'app_localizations_fr.dart';
+import 'app_localizations_hi.dart';
+import 'app_localizations_id.dart';
+import 'app_localizations_it.dart';
+import 'app_localizations_ja.dart';
+import 'app_localizations_ko.dart';
+import 'app_localizations_nl.dart';
+import 'app_localizations_pl.dart';
+import 'app_localizations_pt.dart';
+import 'app_localizations_ru.dart';
+import 'app_localizations_th.dart';
+import 'app_localizations_tr.dart';
 import 'app_localizations_vi.dart';
+import 'app_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -94,8 +110,24 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('de'),
     Locale('en'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('hi'),
+    Locale('id'),
+    Locale('it'),
+    Locale('ja'),
+    Locale('ko'),
+    Locale('nl'),
+    Locale('pl'),
+    Locale('pt'),
+    Locale('ru'),
+    Locale('th'),
+    Locale('tr'),
     Locale('vi'),
+    Locale('zh'),
   ];
 
   /// Application title shown by the platform
@@ -233,7 +265,7 @@ abstract class AppLocalizations {
   /// Home transit detail structured chart connection: Fact
   ///
   /// In en, this message translates to:
-  /// **'{planet} in {sign}, linked to house {house} through {source, select, aspect {aspect} ingress {event} event {event} other {{source}}}.'**
+  /// **'{planet} in {sign}, linked to house {house} through {source, select, aspect {an aspect} ingress {an event} event {an event} other {{source}}}.'**
   String homeTransitChartFact(
     String planet,
     String sign,
@@ -305,7 +337,7 @@ abstract class AppLocalizations {
   /// Countdown on a Home transit's detail while its moment is still days away: how many calendar days until it happens
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Active next 1 day} other{Active next {count} days}}'**
+  /// **'{count, plural, =1{In 1 day} other{In {count} days}}'**
   String homeTransitOrbitActiveIn(int count);
 
   /// Shown on a Home transit's detail once its day has come: when the transit happens, as a localized time (or date and time once past)
@@ -958,61 +990,61 @@ abstract class AppLocalizations {
   /// **'Just ended'**
   String get homeTransitTimingEnded;
 
-  /// Western-mode headline of a Home aspect card. The Western wording is derived from the Drishti house by the backend, not calculated from longitudes
+  /// Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} conjunct {aspected}'**
+  /// **'{aspecting} → {aspected}: Drishti link (conjunction-style)'**
   String homeTransitAspectWesternConjunction(String aspecting, String aspected);
 
-  /// Western-mode headline of a Home aspect card for a 60-degree equivalent
+  /// Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} sextile {aspected}'**
+  /// **'{aspecting} → {aspected}: Drishti link (sextile-style)'**
   String homeTransitAspectWesternSextile(String aspecting, String aspected);
 
-  /// Western-mode headline of a Home aspect card for a 90-degree equivalent
+  /// Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} square {aspected}'**
+  /// **'{aspecting} → {aspected}: Drishti link (square-style)'**
   String homeTransitAspectWesternSquare(String aspecting, String aspected);
 
-  /// Western-mode headline of a Home aspect card for a 120-degree equivalent
+  /// Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} trine {aspected}'**
+  /// **'{aspecting} → {aspected}: Drishti link (trine-style)'**
   String homeTransitAspectWesternTrine(String aspecting, String aspected);
 
-  /// Western-mode headline of a Home aspect card for a 180-degree equivalent
+  /// Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} opposite {aspected}'**
+  /// **'{aspecting} → {aspected}: Drishti link (opposition-style)'**
   String homeTransitAspectWesternOpposition(String aspecting, String aspected);
 
-  /// Western-mode headline of a Home aspect card for an 8th-house Drishti, which has no Western major aspect — the 150-degree quincunx family is the nearest one
+  /// Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} quincunx {aspected}'**
+  /// **'{aspecting} → {aspected}: Drishti link (quincunx-style)'**
   String homeTransitAspectWesternQuincunx(String aspecting, String aspected);
 
-  /// Western-mode headline of a Home aspect card whose Drishti house the backend could not map to a Western equivalent. Stays renderable rather than blanking the row
+  /// Neutral headline for a Parashara Drishti link without a known display type. Preserve Drishti provenance and casting-to-receiving direction; do not imply a measured Western aspect.
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} aspects {aspected}'**
+  /// **'{aspecting} → {aspected}: Drishti link'**
   String homeTransitAspectWesternUnknown(String aspecting, String aspected);
 
-  /// Western-mode second line of a Home aspect card: the two signs involved
+  /// Casting-to-receiving sign positions for a Parashara Drishti link. Preserve the directional arrow; this is not a measured longitude-based Western aspect.
   ///
   /// In en, this message translates to:
-  /// **'{aspectingSign} ↔ {aspectedSign}'**
+  /// **'{aspectingSign} → {aspectedSign}'**
   String homeTransitAspectWesternSubtitle(
     String aspectingSign,
     String aspectedSign,
   );
 
-  /// Western-mode trailing label of a Home aspect card. Deliberately NOT the word 'exact': the timestamp is the exact DRISHTI moment from the partner engine, not the exact moment of a degree-based Western aspect
+  /// Peak time of the Parashara Drishti link supplied by the engine, not the exact time of a measured longitude-based Western aspect.
   ///
   /// In en, this message translates to:
-  /// **'Peak at {time}'**
+  /// **'Drishti peak: {time}'**
   String homeTransitAspectWesternPeak(String time);
 
   /// Vedic-mode headline of a Home aspect card. The ordinal is pre-formatted by the caller because gen_l10n has no selectordinal support and '{house}th' would render '3th'
@@ -2193,7 +2225,7 @@ abstract class AppLocalizations {
   /// Onboarding carousel birth-time discovery slide description
   ///
   /// In en, this message translates to:
-  /// **'\"Why Astrology seems incorrect for me?\" \nMaybe your birth time is not true - find out!'**
+  /// **'\"Why doesn\'t astrology seem accurate to me?\"\nYour birth time could be one factor—explore how.'**
   String get onboardingSlide4Description;
 
   /// Onboarding carousel relationship compatibility slide title
@@ -2463,7 +2495,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBirthTimeUnknownDescription.
   ///
   /// In en, this message translates to:
-  /// **'We\'ll use sunrise as an estimate so you can continue. You can refine your birth time later through rectification.'**
+  /// **'Your birth time will remain unknown. We’ll use 00:00 only temporarily to calculate your chart, so some details may be less accurate. You can refine your birth time later through Rectification.'**
   String get onboardingBirthTimeUnknownDescription;
 
   /// No description provided for @onboardingBirthTimePickerTitle.
@@ -2667,13 +2699,13 @@ abstract class AppLocalizations {
   /// Paid practical coach reading-length option title
   ///
   /// In en, this message translates to:
-  /// **'Practical Coach'**
+  /// **'In-Depth Reading'**
   String get onboardingReadingLengthPracticalCoachTitle;
 
   /// Paid practical coach reading-length option description
   ///
   /// In en, this message translates to:
-  /// **'Action-oriented & direct'**
+  /// **'More detail and nuance'**
   String get onboardingReadingLengthPracticalCoachDescription;
 
   /// No description provided for @onboardingTimePickerHour.
@@ -5356,7 +5388,7 @@ abstract class AppLocalizations {
   /// Placeholder text for the screening note textarea (Figma copy)
   ///
   /// In en, this message translates to:
-  /// **'E.x: My mom said I was born around lunchtime, approximately 11am to 1pm.'**
+  /// **'E.g., my mom said I was born around lunchtime, approximately 11 a.m. to 1 p.m.'**
   String get rectificationScreeningNotePlaceholder;
 
   /// E2/E3 screening screen primary CTA (Figma copy)
@@ -6080,7 +6112,7 @@ abstract class AppLocalizations {
   /// No description provided for @synastryLetterStateLocked.
   ///
   /// In en, this message translates to:
-  /// **'Your plan has expired. Upgrade again to unlock this letter.'**
+  /// **'Your access has expired. Renew or reactivate an eligible plan to unlock this letter.'**
   String get synastryLetterStateLocked;
 
   /// No description provided for @synastryResultScreenTitle.
@@ -6146,7 +6178,7 @@ abstract class AppLocalizations {
   /// No description provided for @synastryReadingLockedDescription.
   ///
   /// In en, this message translates to:
-  /// **'Upgrade to Pro to read this compatibility letter again.'**
+  /// **'To read this compatibility letter again, renew or reactivate an eligible subscription.'**
   String get synastryReadingLockedDescription;
 
   /// No description provided for @synastryReadingTightConjunctionsHeading.
@@ -6399,7 +6431,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingUnknownTimeWarningDescription.
   ///
   /// In en, this message translates to:
-  /// **'Your birth time will default to midnight, 00:00 (12:00 AM). Prediction data will not be accurate until you update your birth time. After reaching Home, you can use Rectification in Cycles to find your birth time.'**
+  /// **'Your birth time will remain unknown. Midnight (00:00) is used only temporarily to calculate your chart and will not be saved as your birth time. Some chart details may be less accurate. After reaching Home, you can use Rectification in Cycles to refine your birth time.'**
   String get onboardingUnknownTimeWarningDescription;
 
   /// No description provided for @onboardingUnknownTimeAgree.
@@ -6419,8 +6451,26 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'vi'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'ar',
+    'de',
+    'en',
+    'es',
+    'fr',
+    'hi',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt',
+    'ru',
+    'th',
+    'tr',
+    'vi',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -6429,10 +6479,42 @@ class _AppLocalizationsDelegate
 AppLocalizations lookupAppLocalizations(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'de':
+      return AppLocalizationsDe();
     case 'en':
       return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+    case 'fr':
+      return AppLocalizationsFr();
+    case 'hi':
+      return AppLocalizationsHi();
+    case 'id':
+      return AppLocalizationsId();
+    case 'it':
+      return AppLocalizationsIt();
+    case 'ja':
+      return AppLocalizationsJa();
+    case 'ko':
+      return AppLocalizationsKo();
+    case 'nl':
+      return AppLocalizationsNl();
+    case 'pl':
+      return AppLocalizationsPl();
+    case 'pt':
+      return AppLocalizationsPt();
+    case 'ru':
+      return AppLocalizationsRu();
+    case 'th':
+      return AppLocalizationsTh();
+    case 'tr':
+      return AppLocalizationsTr();
     case 'vi':
       return AppLocalizationsVi();
+    case 'zh':
+      return AppLocalizationsZh();
   }
 
   throw FlutterError(

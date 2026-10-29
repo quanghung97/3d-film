@@ -64,9 +64,9 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
     sendEach.mockResolvedValue({ responses: [{ success: true }] });
     translate.mockImplementation((key) =>
       key === 'push.updateAvailable.title'
-        ? 'LifeLight'
+        ? 'Astara'
         : key === 'push.updateAvailable.body'
-          ? 'Open LifeLight to view your updates.'
+          ? 'Open Astara to view your updates.'
           : 'private secret',
     );
     await job.handle({
@@ -78,8 +78,8 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
       {
         token: 'tok-1',
         notification: {
-          title: 'LifeLight',
-          body: 'Open LifeLight to view your updates.',
+          title: 'Astara',
+          body: 'Open Astara to view your updates.',
         },
         data: { recipientUserId: 'user-1' },
       },

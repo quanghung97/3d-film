@@ -80,6 +80,35 @@ describe('NotificationsController', () => {
       expect(result).toBe(expected);
     });
 
+    it.each(['en', 'es', 'fr', 'zh', 'ja', 'ko', 'vi'])(
+      'keeps current profile %s ahead of the resolved request language',
+      async (language) => {
+        await controller.listFeed(
+          { userId: 'user-1', language },
+          { page: 1, limit: 20 },
+          'de',
+        );
+        expect(notificationService.listFeed).toHaveBeenCalledWith(
+          'user-1',
+          { page: 1, limit: 20 },
+          language,
+        );
+      },
+    );
+
+    it('uses resolved request language when the strategy has no valid stored language', async () => {
+      await controller.listFeed(
+        { userId: 'user-1' },
+        { page: 1, limit: 20 },
+        'vi',
+      );
+      expect(notificationService.listFeed).toHaveBeenCalledWith(
+        'user-1',
+        { page: 1, limit: 20 },
+        'vi',
+      );
+    });
+
     it('passes no language when the token carries none, leaving the fallback to i18n', async () => {
       notificationService.listFeed.mockResolvedValue({ data: [], meta: {} });
 
@@ -144,6 +173,15 @@ describe('NotificationsController', () => {
       'vi',
     );
     expect(notificationService.markRead).not.toHaveBeenCalled();
+  });
+
+  it('uses resolved request language for a single notification without a profile language', async () => {
+    await controller.getById({ userId: 'user-1' }, { id: 'n1' }, 'fr');
+    expect(notificationService.getById).toHaveBeenCalledWith(
+      'user-1',
+      'n1',
+      'fr',
+    );
   });
 
   describe('PATCH /notifications/:id/read', () => {

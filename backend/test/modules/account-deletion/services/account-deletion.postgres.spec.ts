@@ -26,10 +26,10 @@ import { OutboxMessage } from '@common/outbox/entities/outbox-message.entity';
 const enabled = process.env.ACCOUNT_DELETION_DATABASE_TEST === 'true';
 if (
   enabled &&
-  !process.env.DATABASE_NAME?.startsWith('lifelight_account_deletion_')
+  !process.env.DATABASE_NAME?.startsWith('astara_account_deletion_')
 ) {
   throw new Error(
-    'Account deletion tests require a disposable lifelight_account_deletion_ database.',
+    'Account deletion tests require a disposable astara_account_deletion_ database.',
   );
 }
 const describeDatabase = enabled ? describe : describe.skip;

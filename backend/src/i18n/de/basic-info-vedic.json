@@ -1,0 +1,412 @@
+{
+  "houses": {
+    "1": {
+      "name": "Haus 1",
+      "meaning": "Das erste Haus betrifft Identität, Selbstbild, Körper, Aussehen und dein Auftreten. Dazu gehören körperliche Gesundheit, Vitalität, Ausdauer und Erholung sowie Temperament und deine natürliche Haltung zum Leben. Initiative, Neuanfänge, Entscheidungen, Selbstvertrauen und das Äußern deiner Meinung zählen ebenso dazu wie Erfahrungen, die dein Erscheinungsbild oder deine Ausrichtung unmittelbar verändern."
+    },
+    "2": {
+      "name": "Haus 2",
+      "meaning": "Das zweite Haus betrifft Geld, Ersparnisse, angesammeltes Einkommen, Besitz und die Ressourcen für den täglichen Bedarf. Es umfasst deine Herkunftsfamilie, das familiäre Umfeld deiner Kindheit und Familienbindungen ebenso wie Sprache, Stimme, Ausdruck und Überzeugungskraft. Essen, Essgewohnheiten und Ernährung stehen neben Werten, Prioritäten, Selbstwert und materieller Sicherheit. Sparen und das Bewahren von Ressourcen helfen, eine stabile Grundlage zu schaffen."
+    },
+    "3": {
+      "name": "Haus 3",
+      "meaning": "Das dritte Haus betrifft Gespräche, Nachrichten, Schreiben und Informationsaustausch. Es umfasst Nachbarn, Bekannte, regelmäßige Kontakte, die nähere Gemeinschaft und kurze Reisen. Auch Geschwister gehören dazu; traditionelle Deutungen betonen jüngere Geschwister. Praktisches Lernen, Sprachkenntnisse, Mut, Initiative und eigener Einsatz beschreiben, wie du alltägliche Vorhaben beginnst und umsetzt."
+    },
+    "4": {
+      "name": "Haus 4",
+      "meaning": "Das vierte Haus betrifft Zuhause, Wohnen, Umzüge, Reparaturen, Grundstücke und Immobilien. Dazu gehören Mutter, Bezugspersonen, Fürsorge und Familienleben sowie private Routinen, persönlicher Raum und Zeit zu Hause. Wurzeln, Heimat und der Ort deiner Kindheit prägen die Themen emotionale Sicherheit, Schutz, innere Zufriedenheit und Frieden. Manche traditionellen Deutungen beziehen auch Grundbildung und das Lernumfeld der Kindheit ein."
+    },
+    "5": {
+      "name": "Haus 5",
+      "meaning": "Das fünfte Haus betrifft Kreativität in Kunst, Schreiben, Musik, Gestaltung und neuen Ideen. Es umfasst Romantik, Verabredungen, Anziehung, Kinder und Elternschaft sowie Freizeit, Hobbys und persönliche Freude. Denken, Urteilsvermögen, kreative Ideen und angewandtes Wissen fördern das Lernen aus Interesse und die Entwicklung von Talenten. Auch Spekulation, Glücksspiel und finanzielle Risiken gehören dazu. Die vedische Tradition nennt frühere Verdienste und die als lebensfördernd angesehenen Segnungen Purva Punya."
+    },
+    "6": {
+      "name": "Haus 6",
+      "meaning": "Das sechste Haus betrifft tägliche Arbeit, praktische Aufgaben, Abläufe und das Einhalten von Zeitplänen. Routinen, Gesundheitsfürsorge, Ernährung und Bewegung stehen neben Hindernissen, Rückständen und zu lösenden Problemen. Kredite, Schulden und Zahlungsverpflichtungen zählen ebenso dazu wie Konkurrenz am Arbeitsplatz, Rivalen, Interessenkonflikte, Beschwerden und Streitbeilegung. Es umfasst Dienst, Pflege, Pflichterfüllung, Beschäftigte und Unterstützung im Arbeitsalltag. Disziplin und bessere Gewohnheiten helfen, diese Aufgaben Schritt für Schritt anzugehen."
+    },
+    "7": {
+      "name": "Haus 7",
+      "meaning": "Das siebte Haus betrifft Ehe, Ehepartner und langfristige Bindung sowie geschäftliche Partnerschaften und gemeinsame Ziele und Interessen. Es umfasst direkte Kunden, Auftraggeber, Mitwirkende und Menschen, die mit dir arbeiten. Verhandlungen, Verträge, vereinbarte Bedingungen und Verpflichtungen zwischen zwei Parteien gehören dazu. Auf andere einzugehen, Unterschiede auszugleichen und Balance zu finden prägt seine öffentlichen Beziehungen und die Zusammenarbeit außerhalb des engsten Umfelds."
+    },
+    "8": {
+      "name": "Haus 8",
+      "meaning": "Das achte Haus betrifft tiefgreifende Veränderung, Abschlüsse, Übergänge und die Neuordnung des Lebens. Es umfasst gemeinsame Finanzen, Vermögen des Partners, Kredite, langfristige Schulden, Erbschaften, Versicherungsleistungen, übertragene Vermögenswerte und finanzielle Ansprüche aus besonderen Ereignissen. Geheimnisse und nicht offengelegte Informationen stehen neben vertiefter Forschung, Nachforschungen, komplexer Analyse und der Suche nach Ursachen. Krisen, Erholung und Wiederaufbau verbinden sich mit Intimität, Vertrauen und Verletzlichkeit. Auch Astrologie und esoterische Traditionen gehören dazu sowie Unsicherheit und die Abhängigkeit von Ressourcen oder Entscheidungen außerhalb der eigenen Kontrolle."
+    },
+    "9": {
+      "name": "Haus 9",
+      "meaning": "Das neunte Haus betrifft Überzeugungen, Lebensphilosophie, Werte und Weltanschauung, darunter Religion, Rituale, spirituelle Praxis und die Suche nach Sinn. Die vedische Tradition bezeichnet Pflicht, Ethik und ein sinngeleitetes Leben als Dharma und bezieht Glück, Segnungen, Unterstützung und günstige Gelegenheiten ein. Höhere Bildung, Lehrer, Mentoren und Gurus stehen neben weiten Reisen, Auslandsstudien und dem Kennenlernen anderer Kulturen, Traditionen, Sprachen und Denksysteme. Auch Vater oder wegweisende Bezugspersonen zählen dazu, wobei die Deutungen je nach astrologischer Schule variieren."
+    },
+    "10": {
+      "name": "Haus 10",
+      "meaning": "Das zehnte Haus betrifft Beruf, Haupttätigkeit, berufliche Entwicklung und langfristige Ambitionen. Es umfasst die Stellung in Organisationen, gesellschaftliche Rollen, öffentliche Verantwortung, Ansehen und Anerkennung. Arbeitsergebnisse, Leistungen und berufliche Meilensteine stehen neben Autorität, Führung, Entscheidungen und Rechenschaft. Geschäftsabläufe, der Aufbau von Organisationen, die Verwaltung von Ressourcen und Teams sowie Beziehungen zu Vorgesetzten und Entscheidungsträgern gehören dazu, ebenso der Beitrag deiner Arbeit zu einer Organisation oder Gemeinschaft."
+    },
+    "11": {
+      "name": "Haus 11",
+      "meaning": "Das elfte Haus betrifft Erwerbseinkommen, Geschäftsgewinne, Prämien und andere Erträge sowie langfristige Wünsche und Ziele. Es umfasst Ergebnisse von Anstrengungen, Chancen und Vorteile aus früheren Aktivitäten. Freunde, Bekannte, soziale Netzwerke, Vereine, berufliche Gemeinschaften, Organisationen und Onlinegruppen zählen dazu. Unterstützer und Förderer können Zugang zu Chancen oder Ressourcen eröffnen. Publikum, Follower, Nutzergemeinschaften und Kundengruppen teilen sich dieses Haus mit Gemeinschaftsprojekten, Gruppenarbeit und der Zusammenarbeit für gemeinsame Erfolge."
+    },
+    "12": {
+      "name": "Haus 12",
+      "meaning": "Das zwölfte Haus betrifft Ausgaben, Lebenshaltungskosten, Verluste und Ressourcen ohne unmittelbaren materiellen Ertrag. Dazu gehören Schlaf, Ruhe, Erholung, privater Raum, Alleinsein, innere Reflexion und nicht geteilte Gedanken oder Gefühle. Leben fern der Heimat, Auslandsaufenthalte, Arbeit im Hintergrund, private Forschung und Vorbereitungen vor der Veröffentlichung von Ergebnissen zählen dazu. Auch Krankenhäuser, Langzeitpflege, Klöster und Einrichtungen, die die Bewegungsfreiheit einschränken, gehören zu seinen Bedeutungen. Meditation, Abschlüsse und das Loslassen von Bindungen stehen neben diskreten Tätigkeiten und persönlichen Geheimnissen. Die vedische Tradition nennt spirituelle Befreiung Moksha."
+    }
+  },
+  "signs": {
+    "1": {
+      "name": "Widder",
+      "meaning": "Widder ist ein kardinales Feuerzeichen, das mit Initiative und direktem Handeln verbunden ist. Sein Grundthema ist, den Mut zum Anfangen zu finden und zu lernen, wohin die eigene Energie fließen soll."
+    },
+    "2": {
+      "name": "Stier",
+      "meaning": "Stier ist ein fixes Erdzeichen, bei dem Versorgung und beständige Entwicklung im Mittelpunkt stehen. Es schätzt greifbare Unterstützung, Kontinuität und den geduldigen Aufbau von Ressourcen."
+    },
+    "3": {
+      "name": "Zwillinge",
+      "meaning": "Zwillinge ist ein veränderliches Luftzeichen, das mit Austausch und anpassungsfähigem Denken verbunden ist. Es erkundet Ideen durch Gespräche, Beobachtung und die Fähigkeit, mehrere Sichtweisen einzubeziehen."
+    },
+    "4": {
+      "name": "Krebs",
+      "meaning": "Krebs ist ein kardinales Wasserzeichen, das mit Fürsorge und emotionaler Reaktionsfähigkeit verbunden ist. Es sucht eine sichere Grundlage, auf der Gefühle, Zugehörigkeit und schützendes Handeln wachsen können."
+    },
+    "5": {
+      "name": "Löwe",
+      "meaning": "Löwe ist ein fixes Feuerzeichen, das mit Würde und einem beständigen Sinn für die eigene Aufgabe verbunden ist. Sein Grundthema ist, Selbstvertrauen und schöpferische Autorität großzügig einzusetzen."
+    },
+    "6": {
+      "name": "Jungfrau",
+      "meaning": "Jungfrau ist ein veränderliches Erdzeichen, das Unterscheidungsvermögen und praktische Verbesserung betont. Es lenkt den Blick auf Details, nützliche Fähigkeiten und die Arbeit, die nötig ist, um Ordnung zu schaffen."
+    },
+    "7": {
+      "name": "Waage",
+      "meaning": "Waage ist ein kardinales Luftzeichen, das mit Ausgleich und Austausch verbunden ist. Es betrachtet Fairness, Vereinbarungen und nötige Anpassungen, wenn unterschiedliche Interessen aufeinandertreffen."
+    },
+    "8": {
+      "name": "Skorpion",
+      "meaning": "Skorpion ist ein fixes Wasserzeichen, das mit verborgenen Prozessen und anhaltender Intensität verbunden ist. Es erkundet Schutz, Nachforschung und die Fähigkeit, auch in schwierigen Veränderungen präsent zu bleiben."
+    },
+    "9": {
+      "name": "Schütze",
+      "meaning": "Schütze ist ein veränderliches Feuerzeichen, bei dem Sinn und Leitgedanken im Mittelpunkt stehen. Es verbindet Entdeckungslust mit der Suche nach Weisheit, die dem Handeln Richtung geben kann."
+    },
+    "10": {
+      "name": "Steinbock",
+      "meaning": "Steinbock ist ein kardinales Erdzeichen, das mit Pflicht und zielgerichtetem Einsatz verbunden ist. Es erzielt Ergebnisse durch Struktur, Geduld und Aufmerksamkeit für die Anforderungen der materiellen Welt."
+    },
+    "11": {
+      "name": "Wassermann",
+      "meaning": "Wassermann ist ein fixes Luftzeichen, das Systeme und gemeinschaftliches Leben betont. Es untersucht, wie individuelle Beiträge in Netzwerke, Gemeinschaften und beständige Ideen passen."
+    },
+    "12": {
+      "name": "Fische",
+      "meaning": "Fische ist ein veränderliches Wasserzeichen, das mit Mitgefühl und dem Loslassen starrer Grenzen verbunden ist. Es steht für Fantasie, Empfänglichkeit und die Suche nach Sinn jenseits materieller Anliegen."
+    }
+  },
+  "planets": {
+    "sun": {
+      "name": "Sonne",
+      "meaning": "Die Sonne steht in der vedischen Astrologie für Selbstsein, Vitalität und das Prinzip der Autorität. Sie beschreibt den Antrieb, mit Klarheit, Würde und einem stimmigen Sinn für die eigene Aufgabe zu handeln."
+    },
+    "moon": {
+      "name": "Mond",
+      "meaning": "Der Mond steht für den empfänglichen Geist, emotionale Gewohnheiten und das Bedürfnis nach Fürsorge und Verständnis. Er beschreibt, wie Erfahrungen gefühlt, erinnert und vertraut werden."
+    },
+    "mars": {
+      "name": "Mars",
+      "meaning": "Mars steht für Mut, Initiative und die Kraft, Widerstände zu überwinden. Er lenkt den Blick auf zielgerichteten Einsatz, Wettbewerb und den konstruktiven Umgang mit starken Impulsen."
+    },
+    "mercury": {
+      "name": "Merkur",
+      "meaning": "Merkur steht für Analyse, Kommunikation und anpassungsfähiges Denken. Er verbindet Beobachtung mit Sprache, Berechnung und praktischem Informationsaustausch."
+    },
+    "jupiter": {
+      "name": "Jupiter",
+      "meaning": "Jupiter steht für Weisheit, Orientierung und die Fähigkeit, größere Zusammenhänge zu erkennen. Er betrifft Lehrer, ethisches Verständnis und Wachstum auf Grundlage eines guten Urteilsvermögens."
+    },
+    "venus": {
+      "name": "Venus",
+      "meaning": "Venus steht für Verfeinerung und Harmonie. Sie betrifft Beziehungen, Schönheit und die Wertschätzung dessen, was das Leben erfüllender macht."
+    },
+    "saturn": {
+      "name": "Saturn",
+      "meaning": "Saturn steht für Zeit, Verantwortung und die Folgen beständigen Handelns. Durch Grenzen, Dienst und die Arbeit für dauerhafte Ergebnisse lehrt er Geduld."
+    },
+    "rahu": {
+      "name": "Rahu",
+      "meaning": "Rahu ist der aufsteigende Mondknoten, ein symbolischer Punkt und kein physischer Planet. In der vedischen Astrologie steht er für starkes Verlangen, unbekannte Erfahrungen und den Drang, bestehende Grenzen zu überschreiten."
+    },
+    "ketu": {
+      "name": "Ketu",
+      "meaning": "Ketu ist der absteigende Mondknoten, ein symbolischer Punkt und kein physischer Planet. In der vedischen Astrologie steht er für Loslösung, innere Erforschung und die Grenzen der Zufriedenheit durch vertraute Erfolge."
+    }
+  },
+  "mansions": {
+    "1": {
+      "name": "Ashwini",
+      "meaning": "Ashwini steht für schnelle Anfänge, Reaktionsbereitschaft und den Wunsch nach neuem Schwung. Sein Grundthema ist, Initiative hilfreich einzusetzen, ohne dass Eile die Aufmerksamkeit verdrängt.",
+      "segments": {
+        "1": "Pada 1: Schnelle Initiative bringt einen Neuanfang in Bewegung. Erst zuzuhören und dann zu handeln hilft, Begeisterung in nützliche Unterstützung zu verwandeln.",
+        "2": "Pada 2: Ein gleichmäßiges Tempo gibt neuen Vorhaben eine verlässliche Grundlage. Geduld hilft, aus einem vielversprechenden Anfang praktischen Nutzen zu entwickeln.",
+        "3": "Pada 3: Neugier erleichtert es, einen hilfreichen Ansatz zu finden. Klare Kommunikation macht aus schnellen Ideen Schritte, denen andere folgen können.",
+        "4": "Pada 4: Eine fürsorgliche Reaktion gibt einem Neuanfang Sicherheit. Emotionales Bewusstsein hilft, Initiative an den Bedürfnissen der Beteiligten auszurichten."
+      }
+    },
+    "2": {
+      "name": "Bharani",
+      "meaning": "Bharani betrifft die Fähigkeit, Verantwortung zu tragen und etwas entstehen zu lassen. Es erkundet Verlangen, Zurückhaltung und die geduldige Arbeit, die sinnvolle Veränderung erfordert.",
+      "segments": {
+        "1": "Pada 1: Schöpferisches Selbstvertrauen hilft, einer Idee sichtbaren Ausdruck zu geben. Verantwortung für ihre Wirkung hält persönlichen Stolz konstruktiv.",
+        "2": "Pada 2: Sorgfältige Arbeit unterstützt die geduldige Entwicklung von Neuem. Realistische Erwartungen machen anspruchsvolle Verantwortung leichter tragbar.",
+        "3": "Pada 3: Fairer Austausch gibt dem Verlangen einen bewussten Rahmen. Die Bedürfnisse anderer zu berücksichtigen hilft, Bindung durch gegenseitiges Einverständnis wachsen zu lassen.",
+        "4": "Pada 4: Starke Gefühle zeigen, was eine Verpflichtung wirklich verlangt. Ehrliche Selbstprüfung hilft, Intensität in Widerstandskraft statt Kontrolle zu verwandeln."
+      }
+    },
+    "3": {
+      "name": "Krittika",
+      "meaning": "Krittika steht für Unterscheidungsvermögen und die Fähigkeit, sich von nicht mehr Nützlichem zu trennen. Sein feuriges Thema verbindet klare Maßstäbe mit einem achtsamen Einsatz von Direktheit.",
+      "segments": {
+        "1": "Pada 1: Klare Grundsätze helfen, Nützliches von Ablenkendem zu unterscheiden. Bescheidenheit hält ein direktes Urteil offen für einen weiteren Blick.",
+        "2": "Pada 2: Disziplin macht aus dem Wunsch nach Verbesserung einen verlässlichen Ablauf. Prioritäten verhindern, dass hohe Ansprüche zu unablässigem Druck werden.",
+        "3": "Pada 3: Eigenständiges Denken kann zeigen, wo ein gemeinsames System verfeinert werden muss. Respektvoller Dialog macht Reformen hilfreicher als bloße Kritik.",
+        "4": "Pada 4: Mitgefühl mildert die Schärfe des Urteilsvermögens. Menschliche Grenzen anzuerkennen lässt Klarheit und Freundlichkeit zusammenwirken."
+      }
+    },
+    "4": {
+      "name": "Rohini",
+      "meaning": "Rohini steht für Pflege, Nahrung und die beständige Entfaltung von Potenzial. Es schätzt Schönheit und Wohlbefinden und lädt zugleich dazu ein, die Bindung an Angenehmes wahrzunehmen.",
+      "segments": {
+        "1": "Pada 1: Initiative setzt einen kreativen Prozess in Gang. Beständige Aufmerksamkeit hilft, aus erster Begeisterung etwas dauerhaft Wachsendes zu machen.",
+        "2": "Pada 2: Beständige Pflege gibt Schönheit und Wohlbefinden eine dauerhafte Grundlage. Das Vorhandene wertzuschätzen hilft, Genuss von übermäßiger Bindung freizuhalten.",
+        "3": "Pada 3: Ideen und Gespräche regen neue Formen des Wachstums an. Einige Entscheidungen konsequent umzusetzen verhindert, dass Neugier nützlichen Einsatz zerstreut.",
+        "4": "Pada 4: Ein fürsorgliches Umfeld unterstützt emotionale und kreative Entwicklung. Fürsorge wirkt am besten, wenn sie der anderen Person Raum für Eigenständigkeit lässt."
+      }
+    },
+    "5": {
+      "name": "Mrigashira",
+      "meaning": "Mrigashira steht für Suche, Neugier und Offenheit für neue Möglichkeiten. Sein Grundthema ist, Fragen zu folgen und zugleich genug Beständigkeit zu entwickeln, um Gefundenes zu erkennen.",
+      "segments": {
+        "1": "Pada 1: Selbstbewusster Ausdruck macht Entdeckungsfreude sichtbar und ansprechend. Andere einzubeziehen verhindert, dass die Suche nur um einen selbst kreist.",
+        "2": "Pada 2: Genaue Beobachtung macht aus Neugier eine praktische Untersuchung. Details zu prüfen hilft, eine hilfreiche Entdeckung von einer reizvollen Annahme zu unterscheiden.",
+        "3": "Pada 3: Gespräche eröffnen Möglichkeiten, die bei einer Suche allein übersehen werden könnten. Fair zuzuhören macht den Ideenaustausch lohnender, als bloß Zustimmung zu gewinnen.",
+        "4": "Pada 4: Eine tiefere Frage lenkt den Blick unter die Oberfläche. Vertrauen und Geduld verhindern, dass Nachforschung jede Unsicherheit in Misstrauen verwandelt."
+      }
+    },
+    "6": {
+      "name": "Ardra",
+      "meaning": "Ardra betrifft intensive Gefühle und die Klärung nach einer Erschütterung. Es steht für die Bereitschaft, sich schwierigen Wahrheiten zu stellen und mit mehr Ehrlichkeit neu aufzubauen.",
+      "segments": {
+        "1": "Pada 1: Die Suche nach Sinn kann schwierige Erfahrungen in einen größeren Zusammenhang stellen. Bei den Fakten zu bleiben verhindert, dass starke Überzeugungen dem Verständnis vorauseilen.",
+        "2": "Pada 2: Praktische Struktur hilft, Gefühle während einer Erschütterung zu stabilisieren. Kleine Aufgaben bieten einen hilfreichen Weg zurück zu Klarheit und Halt.",
+        "3": "Pada 3: Eine eigenständige Sicht kann ein altes Muster ehrlich hinterfragen. Die beteiligten Menschen im Blick zu behalten macht notwendige Veränderung menschlicher.",
+        "4": "Pada 4: Sensibilität ermöglicht, schwierige Gefühle anzuerkennen statt zu verleugnen. Behutsame Grenzen helfen, mitfühlend zu bleiben, ohne überwältigt zu werden."
+      }
+    },
+    "7": {
+      "name": "Punarvasu",
+      "meaning": "Punarvasu steht für Erneuerung, Rückkehr und das Wiederfinden einer tragenden Mitte. Es lenkt den Blick darauf, aus Rückschlägen zu lernen und mit einem weiteren Horizont neu anzufangen.",
+      "segments": {
+        "1": "Pada 1: Mut ermöglicht einen Neuanfang nach einem Rückschlag. Aus dem früheren Versuch zu lernen gibt dem erneuten Einsatz eine klarere Richtung.",
+        "2": "Pada 2: Einfache Routinen geben Beständigkeit und das Gefühl, genug zu haben. Geduldiger Wiederaufbau macht Erneuerung verlässlicher als ein kurzer Optimismusschub.",
+        "3": "Pada 3: Ein neues Gespräch kann scheinbar verschlossene Möglichkeiten wieder öffnen. Neugier hilft, aus einer früheren Enttäuschung etwas Nützliches zu lernen.",
+        "4": "Pada 4: Die Rückkehr zu einer fürsorglichen Mitte gibt Erholung mehr Sicherheit. Zugehörigkeit unterstützt Erneuerung, wenn sie Raum für persönliches Wachstum lässt."
+      }
+    },
+    "8": {
+      "name": "Pushya",
+      "meaning": "Pushya betrifft Nahrung, unterstützende Lehre und Wachstum durch Fürsorge. Sein Grundthema ist, verlässliche Bedingungen zu schaffen, unter denen Menschen und Aufgaben sich entwickeln können.",
+      "segments": {
+        "1": "Pada 1: Herzliche Führung ermutigt Menschen, ihre Fähigkeiten zu entwickeln. Großzügigkeit wirkt stärker, wenn Anerkennung geteilt statt beansprucht wird.",
+        "2": "Pada 2: Hilfreiche Fürsorge zeigt sich oft in sorgfältiger Alltagsarbeit. Klare Grenzen halten Unterstützung verlässlich und verhindern Selbstvernachlässigung.",
+        "3": "Pada 3: Unterstützung wächst durch ausgewogene Beziehungen und bewussten Austausch. Hilfe anzunehmen ist ebenso wichtig wie sie anzubieten.",
+        "4": "Pada 4: Tiefe Anteilnahme hilft, unausgesprochene Bedürfnisse zu erkennen. Die Privatsphäre zu achten verhindert, dass Schutz besitzergreifend wird."
+      }
+    },
+    "9": {
+      "name": "Ashlesha",
+      "meaning": "Ashlesha steht für Wahrnehmungsschärfe, enge Bindungen und subtilen Einfluss. Es fordert dazu auf, wahrzunehmen, wie Schutzinstinkte und überzeugende Worte Vertrauen stärken oder einschränken können.",
+      "segments": {
+        "1": "Pada 1: Die Suche nach Sinn macht verborgene Annahmen sichtbar. Ehrliches Hinterfragen hilft, überzeugende Worte mit klaren Grundsätzen in Einklang zu halten.",
+        "2": "Pada 2: Praktische Grenzen machen enge Bindungen verständlicher. Verantwortung für eigene Entscheidungen mindert den Wunsch, andere zu steuern.",
+        "3": "Pada 3: Ein weiterer Blick kann ein zu enges Beziehungsmuster lockern. Eigenständigkeit gelingt am besten mit direkter, respektvoller Kommunikation.",
+        "4": "Pada 4: Sensibilität zeigt die Gefühle hinter einer Bindung. Mitfühlender Abstand hält Nähe fürsorglich, ohne die eigene Klarheit zu verlieren."
+      }
+    },
+    "10": {
+      "name": "Magha",
+      "meaning": "Magha betrifft Herkunft, ererbte Stellung und Achtung vor dem Vergangenen. Es steht für die Verantwortung, ein Erbe würdevoll zu tragen, statt sich allein auf Status zu verlassen.",
+      "segments": {
+        "1": "Pada 1: Eigene Initiative setzt ererbte Stärken aktiv ein. Eine sinnvolle Richtung zu wählen macht Führung zu mehr als einem Statusanspruch.",
+        "2": "Pada 2: Beständige, verantwortungsvolle Verwaltung erhält ein Erbe im Alltag. Ressourcen zu pflegen ist wichtiger, als ihre Bedeutung zur Schau zu stellen.",
+        "3": "Pada 3: Lernen und Gespräche verbinden Tradition mit heutigen Bedürfnissen. Gute Fragen verhindern, dass Respekt vor der Vergangenheit neues Verständnis begrenzt.",
+        "4": "Pada 4: Emotionale Zugehörigkeit gibt den Verbindungen zu den Vorfahren lebendige Bedeutung. Fürsorge in der Familie gelingt am besten, wenn jede Person ihre Rolle selbst wählen darf."
+      }
+    },
+    "11": {
+      "name": "Purva Phalguni",
+      "meaning": "Purva Phalguni steht für Entspannung, Genuss und Bindungen durch Zuneigung. Es schätzt Erneuerung durch Freude und fragt nach dem Gleichgewicht zwischen Leichtigkeit und Verantwortung.",
+      "segments": {
+        "1": "Pada 1: Schöpferisches Selbstvertrauen bringt Wärme in gemeinsame Freude. Anderen Raum zu geben hält Feiern großzügig und einladend.",
+        "2": "Pada 2: Liebevolle Details machen Ruhe und Genuss wohltuender. Eine einfache Routine hilft, Leichtigkeit und Verantwortung zu verbinden.",
+        "3": "Pada 3: Zuneigung wächst durch ausgewogenen Austausch und gegenseitige Wertschätzung. Klares Einverständnis hält Harmonie echt statt bloß gefällig.",
+        "4": "Pada 4: Intensität verleiht Anziehung emotionale Tiefe. Vertrauen wächst, wenn starke Gefühle ohne Druck oder Besitzansprüche geteilt werden."
+      }
+    },
+    "12": {
+      "name": "Uttara Phalguni",
+      "meaning": "Uttara Phalguni betrifft Vereinbarungen, beständige Freundschaft und praktische Unterstützung. Es entwickelt die Wärme einer Verbindung zu Verpflichtungen, die sich dauerhaft einhalten lassen.",
+      "segments": {
+        "1": "Pada 1: Gemeinsame Grundsätze geben einer Partnerschaft eine sinnvolle Richtung. Gehaltene Versprechen machen guten Willen in alltäglichen Entscheidungen sichtbar.",
+        "2": "Pada 2: Praktische Verbindlichkeit gibt einer Beziehung verlässliche Struktur. Faire Arbeitsteilung lässt Unterstützung über die erste Begeisterung hinaus bestehen.",
+        "3": "Pada 3: Zusammenarbeit kann einem Ziel dienen, das über beide Einzelpersonen hinausgeht. Unterschiedliche Stärken zu achten macht gemeinsame Arbeit belastbarer.",
+        "4": "Pada 4: Mitgefühl bringt Flexibilität in dauerhafte Vereinbarungen. Klare Erwartungen lassen Freundlichkeit und Verantwortlichkeit einander stärken."
+      }
+    },
+    "13": {
+      "name": "Hasta",
+      "meaning": "Hasta steht für Geschick, Einfallsreichtum und die Fähigkeit, eine Idee in etwas Nützliches zu verwandeln. Es verbindet genaue Beobachtung mit der praktischen Intelligenz handwerklicher Arbeit.",
+      "segments": {
+        "1": "Pada 1: Schnelles praktisches Handeln macht aus einer Idee einen ersten Versuch. Das Ergebnis kurz zu prüfen fördert Können mehr als ungebremstes Weitermachen.",
+        "2": "Pada 2: Geduldige Wiederholung entwickelt verlässliches handwerkliches Können. Allmählichen Fortschritt zu schätzen verhindert den Anspruch auf sofortige Perfektion.",
+        "3": "Pada 3: Flexibles Denken findet mehrere Wege, eine Aufgabe zu bewältigen. Eine Methode klar zu erklären erleichtert es, praktisches Wissen zu teilen.",
+        "4": "Pada 4: Aufmerksame Fürsorge richtet praktische Hilfe an echten Bedürfnissen aus. Vor dem Eingreifen nachzufragen verhindert, dass Hilfe zu unerwünschter Kontrolle wird."
+      }
+    },
+    "14": {
+      "name": "Chitra",
+      "meaning": "Chitra steht für Gestaltung, Verfeinerung und den Wunsch, einer inneren Vorstellung sichtbare Form zu geben. Es erkundet das Verhältnis zwischen auffälliger Erscheinung und solider Grundlage.",
+      "segments": {
+        "1": "Pada 1: Eine mutige persönliche Vision gibt kreativer Arbeit eine eigene Form. Selbstvertrauen ist am stärksten, wenn das Ergebnis auch einem echten Zweck dient.",
+        "2": "Pada 2: Präzision stärkt die Struktur hinter einer ansprechenden Erscheinung. Sorgfältige Überarbeitung macht aus einem vielversprechenden Entwurf etwas Verlässliches.",
+        "3": "Pada 3: Ein Gefühl für Proportion bringt unterschiedliche Elemente in Einklang. Eine andere Sicht einzubeziehen hilft, Schönheit sprechen zu lassen statt nur zu beeindrucken.",
+        "4": "Pada 4: Emotionale Tiefe gibt einer ausgefeilten Form mehr Substanz. Ehrlicher Ausdruck lässt die äußere Gestaltung das innere Anliegen spiegeln."
+      }
+    },
+    "15": {
+      "name": "Swati",
+      "meaning": "Swati steht für Unabhängigkeit, Bewegung und Anpassung an veränderte Bedingungen. Sein Grundthema ist, eine eigene Richtung zu entwickeln und zugleich flexibel genug zu bleiben, um von anderen zu lernen.",
+      "segments": {
+        "1": "Pada 1: Ein weiter Blick ermutigt, vertraute Grenzen zu überschreiten. Eine leitende Aufgabe zu wählen macht Freiheit zu mehr als ständiger Bewegung.",
+        "2": "Pada 2: Ein praktischer Rahmen gibt Unabhängigkeit dauerhaften Halt. Einige Verpflichtungen einzuhalten macht Flexibilität nützlicher und vertrauenswürdiger.",
+        "3": "Pada 3: Gemeinsame Ideen verbinden persönliche Freiheit mit einer größeren Gemeinschaft. Einzelne Bedürfnisse wahrzunehmen verhindert, dass ein Ideal zu abstrakt wird.",
+        "4": "Pada 4: Sensibilität macht Anpassung rücksichtsvoller. Behutsame, klare Grenzen geben Offenheit Halt, statt sie treiben zu lassen."
+      }
+    },
+    "16": {
+      "name": "Vishakha",
+      "meaning": "Vishakha betrifft konzentrierten Einsatz und die Verfolgung eines gewählten Ziels. Es erkundet, wie Entschlossenheit zielgerichtet bleiben kann, wenn mehrere mögliche Wege um Aufmerksamkeit konkurrieren.",
+      "segments": {
+        "1": "Pada 1: Entschlossenes Handeln bringt ein gewähltes Ziel voran. Die eigenen Motive zu prüfen hält den Einsatz auf etwas Lohnendes ausgerichtet.",
+        "2": "Pada 2: Beständige Anstrengung gibt Ehrgeiz eine praktische Grundlage. Allmählichen Fortschritt zuzulassen mindert den Druck, sofort Erfolg beweisen zu müssen.",
+        "3": "Pada 3: Lernen und Kommunikation verbinden mehrere mögliche Wege. Klare Prioritäten verhindern, dass hilfreiche Vielseitigkeit zu geteilter Aufmerksamkeit wird.",
+        "4": "Pada 4: Emotionale Verbundenheit gibt einem Ziel persönliche Bedeutung. Veränderte Bedürfnisse zu achten verhindert starres Festhalten an einem Ergebnis."
+      }
+    },
+    "17": {
+      "name": "Anuradha",
+      "meaning": "Anuradha steht für Freundschaft, Hingabe und Zusammenarbeit über Unterschiede hinweg. Es entwickelt Vertrauen durch beständiges Mitwirken und Achtung vor Nähe ebenso wie persönlichen Grenzen.",
+      "segments": {
+        "1": "Pada 1: Herzliches Selbstvertrauen heißt Menschen bei gemeinsamen Vorhaben willkommen. Geteilte Anerkennung stärkt Loyalität mehr als der Anspruch auf Bewunderung.",
+        "2": "Pada 2: Praktische Hilfe gibt Freundschaft verlässlichen Ausdruck. Kleine, beständig gehaltene Versprechen schaffen mehr Vertrauen als große Gesten.",
+        "3": "Pada 3: Zusammenarbeit wächst durch Fairness und Raum für unterschiedliche Sichtweisen. Direkte Gespräche helfen, Verbundenheit bei abweichenden Interessen zu bewahren.",
+        "4": "Pada 4: Tiefe Gefühle stärken eine bedeutsame Bindung. Vertrauen wird belastbarer, wenn Hingabe Raum für persönliche Grenzen lässt."
+      }
+    },
+    "18": {
+      "name": "Jyeshtha",
+      "meaning": "Jyeshtha betrifft Erfahrung, schützende Verantwortung und die Fähigkeit, mit Druck umzugehen. Es fragt, wie Einfluss denen dienen kann, die darauf angewiesen sind, statt nur die eigene Bedeutung zu verteidigen.",
+      "segments": {
+        "1": "Pada 1: Ein weiter ethischer Blick leitet den Einsatz von Einfluss. Kluger Schutz umfasst auch, anderen mehr eigenständiges Handeln zu vermitteln.",
+        "2": "Pada 2: Eine klare Struktur macht Verantwortung leichter tragbar. Aufgaben zu teilen verhindert, dass Kompetenz zur Pflicht wird, alles allein zu bewältigen.",
+        "3": "Pada 3: Ein unparteiischer Blick kann die echten Bedürfnisse einer Gruppe zeigen. Respektvolle Zusammenarbeit macht Autorität verantwortlicher und weniger isoliert.",
+        "4": "Pada 4: Mitgefühl bringt emotionales Verständnis in eine schützende Rolle. Eigene Grenzen anzuerkennen hält Fürsorge unter Druck tragfähig."
+      }
+    },
+    "19": {
+      "name": "Mula",
+      "meaning": "Mula steht für die Erforschung von Ursprüngen und das Entfernen instabiler Grundlagen. Es verlangt Mut, den Anschein zu hinterfragen und zugleich Wertvolles zu bewahren.",
+      "segments": {
+        "1": "Pada 1: Direkte Nachforschung stellt instabile Grundlagen infrage. Vor dem Abbau innezuhalten hilft, Mut in den Dienst des Verstehens zu stellen.",
+        "2": "Pada 2: Praktische Aufmerksamkeit prüft, was nach einer grundlegenden Neubewertung nützlich bleibt. Geduldiger Wiederaufbau verankert Erkenntnisse im Alltag.",
+        "3": "Pada 3: Fragen und Gespräche decken die Annahmen hinter einer Geschichte auf. Neugierig zu bleiben verhindert, dass Entdeckung zu einer neuen starren Gewissheit wird.",
+        "4": "Pada 4: Emotionales Bewusstsein zeigt, warum ein altes Muster schwer loszulassen ist. Mitgefühl unterstützt Veränderung, ohne das Bedürfnis nach Zugehörigkeit zu leugnen."
+      }
+    },
+    "20": {
+      "name": "Purva Ashadha",
+      "meaning": "Purva Ashadha steht für Überzeugung, Erneuerung und den Mut, für eine Idee einzustehen. Es erkundet das Gleichgewicht zwischen Vertrauen in ein Anliegen und Offenheit für hilfreiche Korrekturen.",
+      "segments": {
+        "1": "Pada 1: Schöpferisches Selbstvertrauen erleichtert den Ausdruck einer festen Überzeugung. Bescheidenheit lässt Raum für Rückmeldungen, die ihre Wirkung verbessern.",
+        "2": "Pada 2: Sorgfältige Vorbereitung verwandelt Überzeugung in praktisches Können. Details zu verfeinern macht einen begeisterten Vorschlag glaubwürdiger.",
+        "3": "Pada 3: Dialog hilft einer persönlichen Überzeugung, Gemeinsamkeiten zu finden. Fairer Austausch macht Überzeugungskraft beständiger als bloßes Beharren.",
+        "4": "Pada 4: Emotionale Intensität stärkt den Einsatz für ein Anliegen. Ehrliche Selbstreflexion hält Ausdauer bei veränderten Umständen flexibel."
+      }
+    },
+    "21": {
+      "name": "Uttara Ashadha",
+      "meaning": "Uttara Ashadha betrifft dauerhafte Leistung durch Integrität und beständigen Einsatz. Es schätzt Verpflichtungen, die ihre Bedeutung auch nach der ersten Begeisterung behalten.",
+      "segments": {
+        "1": "Pada 1: Klare Grundsätze geben langfristigem Einsatz eine sinnvolle Richtung. Integrität wächst durch Entscheidungen, die auch ohne Anerkennung beständig bleiben.",
+        "2": "Pada 2: Disziplin unterstützt die geduldige Erfüllung anspruchsvoller Aufgaben. Ein tragfähiges Tempo macht Erfolge dauerhafter als ständiger Druck auf sich selbst.",
+        "3": "Pada 3: Ein gemeinsames Ideal verbindet persönliche Leistung mit kollektivem Nutzen. Unterschiedliche Bedürfnisse wahrzunehmen hält dauerhaften Erfolg relevant.",
+        "4": "Pada 4: Mitgefühl gibt festen Grundsätzen einen menschlichen Ausdruck. Den Kontext einzubeziehen lässt Verantwortung mit Vergebung und Erneuerung vereinbar werden."
+      }
+    },
+    "22": {
+      "name": "Shravana",
+      "meaning": "Shravana steht für Zuhören, Lernen und die Weitergabe von Verständnis. Es lenkt den Blick darauf, wie aufmerksames Aufnehmen von Worten und Erfahrungen überlegtes Handeln leiten kann.",
+      "segments": {
+        "1": "Pada 1: Aktive Neugier macht aus Zuhören einen hilfreichen ersten Schritt. Vor einer Antwort das Verständnis zu prüfen gibt Initiative eine bessere Grundlage.",
+        "2": "Pada 2: Geduldige Aufmerksamkeit lässt Gelerntes durch Übung ankommen. Wiederholung wird wertvoll, wenn sie Verständnis vertieft statt ersetzt.",
+        "3": "Pada 3: Fragen und Dialog zeigen Verbindungen zwischen einzelnen Informationen. Klare Vermittlung macht Gelerntes für andere zugänglich.",
+        "4": "Pada 4: Empathie erleichtert es, das Gefühl hinter einer Botschaft zu hören. Grenzen zu achten hält aufmerksames Zuhören unterstützend."
+      }
+    },
+    "23": {
+      "name": "Dhanishta",
+      "meaning": "Dhanishta steht für Rhythmus, Können und Beteiligung an gemeinsamen Aktivitäten. Es verbindet persönliche Leistung mit dem Timing und der Zusammenarbeit, die für einen Beitrag zum größeren Ganzen nötig sind.",
+      "segments": {
+        "1": "Pada 1: Selbstbewusster Ausdruck kann einer gemeinsamen Aktivität den ersten klaren Takt geben. Großzügigkeit lässt individuelles Talent die ganze Gruppe stärken.",
+        "2": "Pada 2: Beständiges Üben macht Können in der Zusammenarbeit verlässlich. Auf kleine Details zu achten stützt einen Rhythmus, auf den andere vertrauen können.",
+        "3": "Pada 3: Ausgewogene Zusammenarbeit lässt unterschiedliche Fähigkeiten im gleichen Takt wirken. Faire Anerkennung verhindert, dass gemeinsamer Schwung zum Wettbewerb um Aufmerksamkeit wird.",
+        "4": "Pada 4: Emotionale Verbundenheit vertieft gemeinsame Vorhaben. Vertrauen wächst, wenn starke Ambitionen offen und respektvoll besprochen werden."
+      }
+    },
+    "24": {
+      "name": "Shatabhisha",
+      "meaning": "Shatabhisha betrifft Beobachtung, Rückzug und die Suche nach tieferen Ursachen. Es steht für geduldige Untersuchung und die Bereitschaft, zu erkennen, was repariert werden muss.",
+      "segments": {
+        "1": "Pada 1: Eine breit angelegte Untersuchung betrachtet den Sinn hinter wiederkehrenden Problemen. Offenheit für Belege verhindert, dass eine nützliche Theorie zum Dogma wird.",
+        "2": "Pada 2: Eine beständige Methode stützt genaue Beobachtung und schrittweise Verbesserung. Realistische Grenzen machen den Einsatz im Rückzug tragfähiger.",
+        "3": "Pada 3: Eigenständige Analyse kann Muster in einem größeren System erkennen. Menschliche Bedürfnisse im Blick zu behalten macht einen sachlichen Ansatz hilfreicher.",
+        "4": "Pada 4: Mitgefühl hilft anzuerkennen, was Ruhe oder Erholung braucht. Klare Grenzen verhindern, dass Sensibilität jede Schwierigkeit im Umfeld aufnimmt."
+      }
+    },
+    "25": {
+      "name": "Purva Bhadrapada",
+      "meaning": "Purva Bhadrapada steht für starke Ideale und intensives inneres Hinterfragen. Es fragt, wie Überzeugung sinnvolle Veränderung anstoßen kann, ohne Mitgefühl oder Augenmaß zu verlieren.",
+      "segments": {
+        "1": "Pada 1: Mut gibt einer schwierigen Frage eine klare Stimme. Die Wirkung starker Worte zu prüfen hilft, Überzeugung in konstruktives Handeln zu verwandeln.",
+        "2": "Pada 2: Geerdete Werte geben einem intensiven Ideal einen praktischen Zweck. Beständige Gewohnheiten verbinden Inspiration mit alltäglicher Verantwortung.",
+        "3": "Pada 3: Offenes Hinterfragen kann starre Entweder-oder-Überzeugungen aufbrechen. Mehrere Perspektiven anzuhören lässt Begeisterung Raum für Komplexität geben.",
+        "4": "Pada 4: Emotionale Fürsorge gibt einem anspruchsvollen Ideal eine menschlichere Form. Mitgefühl erinnert daran, neben Grundsätzen auch Menschen zu schützen."
+      }
+    },
+    "26": {
+      "name": "Uttara Bhadrapada",
+      "meaning": "Uttara Bhadrapada steht für Beständigkeit unter der Oberfläche und die Fähigkeit, komplexe Gefühle zu halten. Es schätzt geduldige Reflexion, Verantwortung und Mitgefühl, das Schwierigkeiten standhält.",
+      "segments": {
+        "1": "Pada 1: Ruhiges Selbstvertrauen macht inneres Verständnis zu einem hilfreichen Beitrag. Wärme erleichtert es, Tiefe zu teilen, ohne Aufmerksamkeit zu suchen.",
+        "2": "Pada 2: Geduldige praktische Arbeit gibt Reflexion einen Platz im Alltag. Sorgfalt im Detail macht Verantwortung behutsamer und verlässlicher.",
+        "3": "Pada 3: Ausgewogene Beziehungen geben schwierigen Gefühlen Raum im Dialog. Respektvoller Austausch lässt innere Ruhe Nähe statt Abstand fördern.",
+        "4": "Pada 4: Tiefe emotionale Aufmerksamkeit kann ein Muster zeigen, das verstanden werden möchte. Vertrauen und klare Grenzen machen Verletzlichkeit leichter tragbar."
+      }
+    },
+    "27": {
+      "name": "Revati",
+      "meaning": "Revati steht für Schutz, sicheren Übergang und den Abschluss eines Zyklus. Es lenkt den Blick auf Freundlichkeit in Übergangszeiten und die Fürsorge, die einen Weg sinnvoll abschließt.",
+      "segments": {
+        "1": "Pada 1: Ein weiterer Blick hilft, einen Weg mit einem Gefühl von Sinn abzuschließen. Gelerntes zu teilen gibt Orientierung, ohne den Weg einer anderen Person vorzugeben.",
+        "2": "Pada 2: Praktische Fürsorge macht einen Übergang geordneter und sicherer. Kleine Aufgaben abzuschließen schafft Raum für den nächsten Anfang.",
+        "3": "Pada 3: Ein einbeziehender Blick verbindet individuelle Bedürfnisse mit einem größeren Unterstützungsnetz. Unterschiedliche Wege zu achten hält Orientierung großzügig.",
+        "4": "Pada 4: Mitgefühl bringt Behutsamkeit in Abschluss und Loslassen. Klare Grenzen lassen Fürsorge fortbestehen, ohne einen nötigen Abschied zu verhindern."
+      }
+    }
+  }
+}

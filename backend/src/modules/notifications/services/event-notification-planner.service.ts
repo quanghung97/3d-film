@@ -280,7 +280,7 @@ export class EventNotificationPlannerService {
   }
 
   private language(user: User): string {
-    return user.language === 'vi' ? 'vi' : 'en';
+    return user.language ?? 'en';
   }
   private mode(user: User): ConversationMode {
     return user.conversationMode ?? ConversationMode.WESTERN;

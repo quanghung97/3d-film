@@ -1,3 +1,4 @@
+import 'package:astara/domain/user/entities/app_language_choice.dart';
 // Visual-capture harness for the Profile tab's settings list (Figma
 // `2174:30437`).
 //
@@ -50,7 +51,7 @@ const _user = UserEntity(
   hasCompletedOnboarding: true,
   language: 'en',
   name: 'arjuna',
-  email: 'arjuna@lifelight.ast',
+  email: 'arjuna@astara.ast',
   readingVoice: ReadingVoiceEnum.poeticStoryteller,
   readingLength: ReadingDepthEnum.balanced,
   hasJournalPin: true,
@@ -176,6 +177,12 @@ void main() {
 }
 
 final class _UserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
   const _UserRepository();
 
   @override

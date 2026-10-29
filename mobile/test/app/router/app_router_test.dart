@@ -1,3 +1,4 @@
+import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'dart:async';
 import 'package:astara/domain/core/failures/app_failure.dart';
 import 'package:astara/domain/core/failures/app_failure_reason.dart';
@@ -2317,6 +2318,12 @@ void registerLogoutJourney({
 
 final class _LogoutUserRepository implements IUserRepository {
   @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
+  @override
   Future<UserEntity> fetchMe() async => _user;
   @override
   Future<UserEntity> updateTimezone(
@@ -2475,6 +2482,12 @@ final class _UnusedPreferencesRepository
 }
 
 final class _UnusedUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
   @override
   Future<UserEntity> fetchMe() => throw UnimplementedError();
   @override

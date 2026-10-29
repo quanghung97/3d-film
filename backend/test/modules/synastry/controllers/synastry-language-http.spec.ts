@@ -71,7 +71,12 @@ describe('Synastry HTTP content-language audit', () => {
     ['en', 'vi', 'vi'],
     ['vi-VN', undefined, 'vi'],
     ['vi-VN', 'unsupported', 'vi'],
-    ['fr', undefined, 'en'],
+    ['fr', undefined, 'fr'],
+    ...['en', 'es', 'fr', 'zh', 'ja', 'ko', 'vi'].map((language) => [
+      'en',
+      language,
+      language,
+    ]),
     [undefined, undefined, 'en'],
   ])(
     'without body language, header %s with JWT %s still selects %s',
@@ -110,7 +115,7 @@ describe('Synastry HTTP content-language audit', () => {
     },
   );
 
-  it.each(['fr', '', 'VI', 'vi-VN', ['vi', 'en'], { language: 'vi' }, 1])(
+  it.each(['xx', '', 'VI', 'vi-VN', ['vi', 'en'], { language: 'vi' }, 1])(
     'rejects invalid body language %j before calling the service',
     async (language) => {
       accountLanguage = 'en';

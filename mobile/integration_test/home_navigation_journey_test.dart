@@ -767,7 +767,50 @@ void main() {
     await tester.tap(languagePreference);
     await tester.pumpAndSettle();
 
-    expect(find.byKey(NavProfileKey.languageSheet), findsOneWidget);
+    final languageSheet = find.byKey(NavProfileKey.languageSheet);
+    expect(languageSheet, findsOneWidget);
+    final viewportHeight = MediaQuery.sizeOf(
+      tester.element(languageSheet),
+    ).height;
+    expect(
+      tester.getSize(languageSheet).height,
+      greaterThan(viewportHeight * 9 / 16),
+    );
+    expect(
+      tester.getSize(languageSheet).height,
+      lessThanOrEqualTo(viewportHeight * 0.8),
+    );
+    final titleBeforeScroll = tester.getRect(
+      find.byKey(NavProfileKey.languageSheetTitle),
+    );
+    for (final code in AppLanguageManager.supportedLanguages) {
+      final option = find.byKey(NavProfileKey.languageOption(code));
+      expect(option, findsOneWidget);
+      await tester.ensureVisible(option);
+      await tester.pumpAndSettle();
+      final flag = find.byKey(NavProfileKey.languageFlag(code));
+      final label = find.byKey(NavProfileKey.languageLabel(code));
+      expect(tester.getSize(flag), Size.square(24.r));
+      expect(
+        tester.getCenter(flag).dy,
+        closeTo(tester.getCenter(label).dy, 0.5),
+      );
+      expect(tester.takeException(), isNull);
+    }
+    await tester.ensureVisible(
+      find.byKey(
+        NavProfileKey.languageOption(AppLanguageManager.defaultLanguageCode),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(find.byKey(NavProfileKey.languageSheetTitle)),
+      titleBeforeScroll,
+    );
+    expect(
+      tester.getRect(find.byKey(NavProfileKey.languageScrollView)).top,
+      greaterThanOrEqualTo(titleBeforeScroll.bottom),
+    );
     expect(
       find.byKey(
         NavProfileKey.languageSelectionIndicator(

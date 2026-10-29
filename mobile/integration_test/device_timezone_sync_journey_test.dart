@@ -1,3 +1,4 @@
+import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -123,6 +124,12 @@ class _Store implements SecureStore {
 }
 
 class _Repository implements IUserRepository {
+  @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
   _Repository(this.user);
   final UserEntity user;
   final zones = <String>[];

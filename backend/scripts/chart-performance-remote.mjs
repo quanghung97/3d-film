@@ -222,7 +222,7 @@ async function main() {
     startedAt: new Date().toISOString(),
     status: 'preparing',
     scope:
-      'Direct REST Core chart compute and save; excludes Lifelight Home, mobile and onboarding',
+      'Direct REST Core chart compute and save; excludes Astara Home, mobile and onboarding',
     target: null,
     timeoutMs: null,
     posts: { customers: 0, charts: 0, total: 0 },
@@ -235,7 +235,7 @@ async function main() {
       unconfirmedErrorChartRequests: 0,
     },
     limitations: [
-      'Đo REST Core gồm serialize request, fetch, đọc toàn body, parse JSON và validate shape; không bao gồm Lifelight Home/mobile/onboarding. Setup customer và ghi checkpoint riêng không tính vào latency từng chart.',
+      'Đo REST Core gồm serialize request, fetch, đọc toàn body, parse JSON và validate shape; không bao gồm Astara Home/mobile/onboarding. Setup customer và ghi checkpoint riêng không tính vào latency từng chart.',
       'TTFB là thời gian đến khi fetch trả response headers; bodyBytes là số byte body đã giải nén ở client, không phải wire bytes. Mỗi request có deadline phủ cả đọc body; parse/validate đồng bộ được kiểm tra elapsed deadline trước khi công nhận thành công.',
       'Percentile toàn attempt có mẫu bị giới hạn bởi timeout; không thể xem timeout là thời gian server xử lý xong. Percentile thành công chỉ mô tả response thành công.',
       'Tạo chart có lưu DB theo contract hiện tại, kể cả computed cache hit. Chỉ xác nhận record từ response 2xx có ID; timeout/lỗi không chứng minh server chưa tạo record hoặc computation đã dừng.',

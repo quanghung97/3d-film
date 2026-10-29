@@ -37,10 +37,10 @@ import { consentSchema } from '@/modules/onboarding/entities/consent.entity';
 const enabled = process.env.NOTIFICATION_PLANNING_DATABASE_TEST === 'true';
 if (
   enabled &&
-  !process.env.DATABASE_NAME?.startsWith('lifelight_notifications_planning_')
+  !process.env.DATABASE_NAME?.startsWith('astara_notifications_planning_')
 ) {
   throw new Error(
-    'Planning persistence tests require a disposable lifelight_notifications_planning_ database.',
+    'Planning persistence tests require a disposable astara_notifications_planning_ database.',
   );
 }
 const describeDatabase = enabled ? describe : describe.skip;
@@ -376,6 +376,48 @@ describeDatabase('Notification planning on PostgreSQL', () => {
     expect(changed.notificationPlanStartedAt).toBeNull();
     await service.updateTimezone(user.id, { timezone: 'Asia/Ho_Chi_Minh' });
     expect((await fetch(user.id)).notificationPlanVersion).toBe(5);
+  });
+
+  it('atomically persists native language and planning invalidation, skips equal language, and refuses old-language delivery', async () => {
+    const user = await seedUser({
+      notificationNextPlanAt: null,
+      notificationPlanVersion: 4,
+      notificationPlanLeaseToken: randomUUID(),
+      notificationPlanLeaseUntil: future,
+      notificationPlanStartedAt: new Date(),
+    });
+    await seedBirth(user);
+    const before = await fetch(user.id);
+    const old = await seedIntent(before, new Date(0));
+    const version = before.notificationPlanVersion;
+    const em = orm.em.fork();
+    const update = jest.spyOn(em, 'nativeUpdate');
+    const service = new UsersService(em, { isPremium: async () => false }, {});
+    expect(
+      (await service.updateLanguage(user.id, { language: 'fr' })).language,
+    ).toBe('fr');
+    const changed = await fetch(user.id);
+    expect(changed.language).toBe('fr');
+    expect(changed.timezone).toBe(before.timezone);
+    expect(changed.notificationPlanVersion).toBe(version + 1);
+    expect(changed.notificationNextPlanAt.getTime()).toBeLessThanOrEqual(
+      Date.now() + 1000,
+    );
+    expect(changed.notificationPlanLeaseToken).toBeNull();
+    expect(changed.notificationPlanLeaseUntil).toBeNull();
+    expect(changed.notificationPlanStartedAt).toBeNull();
+    expect(update).toHaveBeenCalledTimes(1);
+    expect(update.mock.calls[0][2]).toMatchObject({
+      language: 'fr',
+      notificationPlanVersion: expect.anything(),
+    });
+    await service.updateLanguage(user.id, { language: 'fr' });
+    expect(update).toHaveBeenCalledTimes(1);
+    expect((await fetch(user.id)).notificationPlanVersion).toBe(version + 1);
+    await notifications().dispatchPending([old.id]);
+    expect(
+      (await orm.em.fork().findOneOrFail(Notification, old.id)).status,
+    ).toBe('cancelled');
   });
 
   it('keeps managed planning metadata from overwriting invalidation on a later flush', async () => {

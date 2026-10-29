@@ -1,3 +1,4 @@
+import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
@@ -655,6 +656,32 @@ void main() {
       await tester.pump();
       await _continue(tester);
       expect(find.byKey(OnboardingKey.readingLengthList), findsOneWidget);
+      await tester.drag(
+        find.byKey(OnboardingKey.pageView),
+        const Offset(350, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(OnboardingKey.readingVoiceScrollView), findsOneWidget);
+      await tester.drag(
+        find.byKey(OnboardingKey.pageView),
+        const Offset(-350, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(OnboardingKey.readingVoiceScrollView), findsOneWidget);
+      expect(find.byKey(OnboardingKey.readingLengthList), findsNothing);
+      await _continue(tester);
+      expect(find.byKey(OnboardingKey.readingLengthList), findsOneWidget);
+      await tester.ensureVisible(
+        find.byKey(OnboardingKey.readingLengthDescription('deep')),
+      );
+      final deepDescription = tester.widget<Text>(
+        find.byKey(OnboardingKey.readingLengthDescription('deep')),
+      );
+      expect(deepDescription.maxLines, isNull);
+      expect(deepDescription.overflow, isNot(TextOverflow.ellipsis));
+      await tester.ensureVisible(
+        find.byKey(OnboardingKey.readingLengthOption('brief')),
+      );
       final preferencesSubmission = onboardingRepository.submissions.last;
       expect(
         preferencesSubmission.checkpoint,
@@ -709,12 +736,8 @@ void main() {
         const Offset(-400, 0),
       );
       await tester.pumpAndSettle();
-      expect(
-        tester
-            .widget<Text>(find.byKey(AhaMomentKey.signatureQuestion('sig-2')))
-            .data,
-        'Question two?',
-      );
+      expect(find.byKey(AhaMomentKey.signatureCard('sig-2')), findsOneWidget);
+      expect(find.byKey(AhaMomentKey.signatureQuestion('sig-2')), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
@@ -900,6 +923,12 @@ final class _UnusedAuthRepository implements IAuthRepository {
 }
 
 final class _UnusedUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
   @override
   Future<UserEntity> fetchMe() => throw UnimplementedError();
 

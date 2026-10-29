@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astara/core/i18n/app_language_manager.dart';
@@ -14,8 +16,14 @@ void main() {
   for (final scenario in const [
     (locales: [Locale('en', 'US')], expected: 'en'),
     (locales: [Locale('vi', 'VN')], expected: 'vi'),
-    (locales: [Locale('ja'), Locale('en', 'GB')], expected: 'en'),
-    (locales: [Locale('ja')], expected: 'en'),
+    (locales: [Locale('ja'), Locale('en', 'GB')], expected: 'ja'),
+    (locales: [Locale('ja')], expected: 'ja'),
+    (locales: [Locale('xx')], expected: 'en'),
+    (locales: [Locale('de'), Locale('vi')], expected: 'en'),
+    (locales: [Locale('ko', 'KR')], expected: 'ko'),
+    (locales: [Locale('zh', 'CN')], expected: 'zh'),
+    (locales: [Locale('fr', 'FR')], expected: 'fr'),
+    (locales: [Locale('es', 'ES')], expected: 'es'),
   ]) {
     test(
       'resolves device locales ${scenario.locales} without saving a preference',
@@ -33,6 +41,79 @@ void main() {
     );
   }
 
+  test(
+    'delayed restoration cannot overwrite a persisted manual choice',
+    () async {
+      final store = _ControlledStore();
+      store.restoration = Completer<String?>();
+      final bloc = AppLanguageBloc(store);
+      bloc.add(const AppLanguageEvent.initialRequested());
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const AppLanguageEvent.languageChanged('fr'));
+      await Future<void>.delayed(Duration.zero);
+      store.restoration!.complete('vi');
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.languageCode, 'fr');
+      await bloc.close();
+    },
+  );
+
+  test(
+    'manual writes finish in order and retain the latest persisted choice',
+    () async {
+      final store = _ControlledStore();
+      store.firstWrite = Completer<void>();
+      final bloc = AppLanguageBloc(store);
+      bloc.add(const AppLanguageEvent.languageChanged('es'));
+      await Future<void>.delayed(Duration.zero);
+      final latest = bloc.stream.firstWhere(
+        (state) => state.languageCode == 'fr',
+      );
+      bloc.add(const AppLanguageEvent.languageChanged('fr'));
+      await Future<void>.delayed(Duration.zero);
+      store.firstWrite!.complete();
+      await store.lastWriteDone.future;
+      await latest;
+      await Future<void>.delayed(Duration.zero);
+      expect(store.value, 'fr');
+      expect(bloc.state.languageCode, 'fr');
+      await bloc.close();
+    },
+  );
+
+  test(
+    'same explicit choice emits a retry signal without changing locale',
+    () async {
+      final store = _InMemorySecureStore({AppLanguageBloc.cacheKey: 'fr'});
+      final bloc = AppLanguageBloc(store);
+      bloc.add(const AppLanguageEvent.initialRequested());
+      await bloc.stream.first;
+      final repeated = bloc.stream.first;
+      bloc.add(const AppLanguageEvent.languageChanged('fr'));
+      final ready = await repeated;
+      expect(ready.languageCode, 'fr');
+      expect((ready as AppLanguageReady).selectionRevision, 1);
+      await bloc.close();
+    },
+  );
+  test(
+    'failed persistence retains the current locale and does not block the next choice',
+    () async {
+      final store = _FailOnceStore();
+      final bloc = AppLanguageBloc(store);
+      bloc.add(const AppLanguageEvent.initialRequested());
+      await bloc.stream.first;
+      bloc.add(const AppLanguageEvent.languageChanged('fr'));
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.languageCode, 'en');
+      final saved = bloc.stream.first;
+      bloc.add(const AppLanguageEvent.languageChanged('ja'));
+      await saved;
+      expect(bloc.state.languageCode, 'ja');
+      expect(store.value, 'ja');
+      await bloc.close();
+    },
+  );
   test('saved English overrides Vietnamese device locale', () async {
     final bloc = AppLanguageBloc(
       _InMemorySecureStore({AppLanguageBloc.cacheKey: 'en'}),
@@ -78,7 +159,7 @@ void main() {
     'falls back to Vietnamese when the cached language is unsupported',
     () async {
       final bloc = AppLanguageBloc(
-        _InMemorySecureStore({'app.language_code': 'ja'}),
+        _InMemorySecureStore({'app.language_code': 'xx'}),
       );
       addTearDown(bloc.close);
 
@@ -154,4 +235,38 @@ final class _FailingWriteStore implements SecureStore {
 
   @override
   Future<void> write(String key, String value) => Future.error(Exception());
+}
+
+final class _ControlledStore implements SecureStore {
+  Completer<String?>? restoration;
+  Completer<void>? firstWrite;
+  int writes = 0;
+  final lastWriteDone = Completer<void>();
+  String? value;
+  @override
+  Future<String?> read(String key) async => restoration?.future ?? value;
+  @override
+  Future<void> write(String key, String value) async {
+    if (writes++ == 0 && firstWrite != null) await firstWrite!.future;
+    this.value = value;
+    if (value == 'fr' && !lastWriteDone.isCompleted) lastWriteDone.complete();
+  }
+
+  @override
+  Future<void> delete(String key) async => value = null;
+}
+
+final class _FailOnceStore implements SecureStore {
+  String value = 'en';
+  int writes = 0;
+  @override
+  Future<String?> read(String key) async => value;
+  @override
+  Future<void> write(String key, String value) async {
+    if (writes++ == 0) throw StateError('storage unavailable');
+    this.value = value;
+  }
+
+  @override
+  Future<void> delete(String key) async {}
 }

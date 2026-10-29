@@ -1,3 +1,4 @@
+import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -71,10 +72,10 @@ void registerLanguageRestartJourney({
     (tester) async {
       final store = _MemoryStore();
       final languageBloc = AppLanguageBloc(store);
-      final authBloc = _JourneyAuthBloc();
       final manager = AppLanguageManager();
       final transits = _LocalizedTransitRepository();
       final transitCache = _FreshUpcomingCache();
+      final authBloc = _JourneyAuthBloc(upcomingCache: transitCache);
       final calendarApi = _LocalizedCalendarApi();
       final calendarRepository = CalendarRepositoryImpl(calendarApi, manager);
       final chartRepository = _LocalizedChartRepository(manager);
@@ -244,6 +245,27 @@ void registerLanguageRestartJourney({
       );
       expect(transitCache.delegate.clearedOwners, isEmpty);
       expect(manager.contentRevision, 2);
+      final controllerBeforeAcknowledgement = tester
+          .widget<PageView>(find.byKey(HomeKey.content))
+          .controller;
+      final startupBeforeAcknowledgement = authBloc.dispatchedEvents
+          .whereType<AuthStartupRequested>()
+          .length;
+      authBloc.acknowledgeLanguage(AppLanguageChoice.en);
+      await _pumpJourney(tester);
+      expect(manager.contentRevision, 3);
+      expect(
+        tester.widget<PageView>(find.byKey(HomeKey.content)).controller,
+        isNot(same(controllerBeforeAcknowledgement)),
+      );
+      expect(transits.upcomingLanguages.last, 'en');
+      expect(transitCache.delegate.clearedOwners, ['test-user']);
+      expect(
+        authBloc.dispatchedEvents.whereType<AuthStartupRequested>().length,
+        startupBeforeAcknowledgement,
+      );
+      verifyLocalizedHome(tester, 'en');
+      await capture?.call(tester, 'home-account-acknowledged', 'en');
       expect(authBloc.state.user!.id, userId);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
@@ -437,12 +459,13 @@ final class _LocalizedChartRepository implements ILifeMapChartRepository {
 }
 
 final class _JourneyAuthBloc extends AuthBloc {
-  _JourneyAuthBloc()
+  _JourneyAuthBloc({IUpcomingTransitCache? upcomingCache})
     : super(
         _AuthRepository(),
         LocalAuthSessionStore(_MemoryStore()),
         InertUserRepository(),
         _PaymentRepository(),
+        upcomingTransitCache: upcomingCache,
       ) {
     emit(
       const AuthState.authenticated(
@@ -457,6 +480,17 @@ final class _JourneyAuthBloc extends AuthBloc {
           birthLatitude: 21.0285,
           birthLongitude: 105.8542,
         ),
+      ),
+    );
+  }
+
+  void acknowledgeLanguage(AppLanguageChoice language) {
+    final current = state as AuthAuthenticated;
+    emit(
+      current.copyWith(
+        user: current.user.copyWith(language: language.code),
+        acknowledgedLanguage: language,
+        languageAcknowledgementRevision: 1,
       ),
     );
   }

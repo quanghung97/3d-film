@@ -69,7 +69,7 @@ void main() {
             find.byKey(HomeKey.transitAspectCardTitle(_oppositionId)),
           )
           .data,
-      'Moon opposite Mercury',
+      'Moon → Mercury: Drishti link (opposition-style)',
     );
     expect(
       tester
@@ -77,7 +77,7 @@ void main() {
             find.byKey(HomeKey.transitAspectCardTiming(_oppositionId)),
           )
           .data,
-      startsWith('Peak at'),
+      startsWith('Drishti peak:'),
       reason: 'western never calls a drishti timing "exact"',
     );
     expect(tester.takeException(), isNull);
@@ -113,7 +113,7 @@ void main() {
             find.byKey(HomeKey.transitAspectCardTitle(_oppositionId)),
           )
           .data,
-      'Moon aspects Mercury',
+      'Moon → Mercury: Drishti link',
       reason: 'western falls back to neutral wording it can defend',
     );
     expect(tester.takeException(), isNull);
@@ -133,7 +133,7 @@ void main() {
             find.byKey(HomeKey.transitAspectCardTitle(_oppositionId)),
           )
           .data,
-      "Moon's 7th aspect on Mercury",
+      "Moon's 7th Drishti to Mercury",
     );
     expect(
       tester
@@ -161,7 +161,7 @@ void main() {
             find.byKey(HomeKey.transitAspectCardTitle(_oppositionId)),
           )
           .data,
-      'Mặt Trăng đối đỉnh Sao Thủy',
+      'Mặt Trăng → Sao Thủy: Liên kết Drishti (kiểu đối đỉnh)',
     );
     expect(
       tester

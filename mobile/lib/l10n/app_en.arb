@@ -83,7 +83,7 @@
   "@homeTransitMilestoneExit": {"description": "Home transit detail milestone label"},
   "homeTransitChartHeader": "Chart connection · {mode, select, vedic {Vedic chart} other {Sidereal Astrology chart}}",
   "@homeTransitChartHeader": {"description": "Home transit detail structured chart connection: Header", "placeholders": {"mode": {"type": "String"}}},
-  "homeTransitChartFact": "{planet} in {sign}, linked to house {house} through {source, select, aspect {aspect} ingress {event} event {event} other {{source}}}.",
+  "homeTransitChartFact": "{planet} in {sign}, linked to house {house} through {source, select, aspect {an aspect} ingress {an event} event {an event} other {{source}}}.",
   "@homeTransitChartFact": {"description": "Home transit detail structured chart connection: Fact", "placeholders": {"planet": {"type": "String"}, "sign": {"type": "String"}, "house": {"type": "int"}, "source": {"type": "String"}}},
   "homeTransitChartTier": "{mode, select, vedic {{tier, select, maha {Mahadasha} antar {Antardasha} praty {Pratyantardasha} other {Period}}} other {{tier, select, maha {Period} antar {Sub-period} praty {Minor period} other {Period}}}}",
   "@homeTransitChartTier": {"description": "Home transit detail structured chart connection: Tier", "placeholders": {"mode": {"type": "String"}, "tier": {"type": "String"}}},
@@ -109,7 +109,7 @@
   "@copy": {
     "description": "Copies the selected text to the clipboard"
   },
-  "homeTransitOrbitActiveIn": "{count, plural, =1{Active next 1 day} other{Active next {count} days}}",
+  "homeTransitOrbitActiveIn": "{count, plural, =1{In 1 day} other{In {count} days}}",
   "@homeTransitOrbitActiveIn": {
     "description": "Countdown on a Home transit's detail while its moment is still days away: how many calendar days until it happens",
     "placeholders": {
@@ -894,9 +894,9 @@
   "@homeTransitTimingEnded": {
     "description": "Trailing label of a Home transit card whose window has already closed. Reachable because the feed spans a fortnight around today"
   },
-  "homeTransitAspectWesternConjunction": "{aspecting} conjunct {aspected}",
+  "homeTransitAspectWesternConjunction": "{aspecting} → {aspected}: Drishti link (conjunction-style)",
   "@homeTransitAspectWesternConjunction": {
-    "description": "Western-mode headline of a Home aspect card. The Western wording is derived from the Drishti house by the backend, not calculated from longitudes",
+    "description": "Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.",
     "placeholders": {
       "aspecting": {
         "type": "String",
@@ -908,9 +908,9 @@
       }
     }
   },
-  "homeTransitAspectWesternSextile": "{aspecting} sextile {aspected}",
+  "homeTransitAspectWesternSextile": "{aspecting} → {aspected}: Drishti link (sextile-style)",
   "@homeTransitAspectWesternSextile": {
-    "description": "Western-mode headline of a Home aspect card for a 60-degree equivalent",
+    "description": "Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.",
     "placeholders": {
       "aspecting": {
         "type": "String",
@@ -922,9 +922,9 @@
       }
     }
   },
-  "homeTransitAspectWesternSquare": "{aspecting} square {aspected}",
+  "homeTransitAspectWesternSquare": "{aspecting} → {aspected}: Drishti link (square-style)",
   "@homeTransitAspectWesternSquare": {
-    "description": "Western-mode headline of a Home aspect card for a 90-degree equivalent",
+    "description": "Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.",
     "placeholders": {
       "aspecting": {
         "type": "String",
@@ -936,9 +936,9 @@
       }
     }
   },
-  "homeTransitAspectWesternTrine": "{aspecting} trine {aspected}",
+  "homeTransitAspectWesternTrine": "{aspecting} → {aspected}: Drishti link (trine-style)",
   "@homeTransitAspectWesternTrine": {
-    "description": "Western-mode headline of a Home aspect card for a 120-degree equivalent",
+    "description": "Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.",
     "placeholders": {
       "aspecting": {
         "type": "String",
@@ -950,9 +950,9 @@
       }
     }
   },
-  "homeTransitAspectWesternOpposition": "{aspecting} opposite {aspected}",
+  "homeTransitAspectWesternOpposition": "{aspecting} → {aspected}: Drishti link (opposition-style)",
   "@homeTransitAspectWesternOpposition": {
-    "description": "Western-mode headline of a Home aspect card for a 180-degree equivalent",
+    "description": "Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.",
     "placeholders": {
       "aspecting": {
         "type": "String",
@@ -964,9 +964,9 @@
       }
     }
   },
-  "homeTransitAspectWesternQuincunx": "{aspecting} quincunx {aspected}",
+  "homeTransitAspectWesternQuincunx": "{aspecting} → {aspected}: Drishti link (quincunx-style)",
   "@homeTransitAspectWesternQuincunx": {
-    "description": "Western-mode headline of a Home aspect card for an 8th-house Drishti, which has no Western major aspect — the 150-degree quincunx family is the nearest one",
+    "description": "Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.",
     "placeholders": {
       "aspecting": {
         "type": "String",
@@ -978,9 +978,9 @@
       }
     }
   },
-  "homeTransitAspectWesternUnknown": "{aspecting} aspects {aspected}",
+  "homeTransitAspectWesternUnknown": "{aspecting} → {aspected}: Drishti link",
   "@homeTransitAspectWesternUnknown": {
-    "description": "Western-mode headline of a Home aspect card whose Drishti house the backend could not map to a Western equivalent. Stays renderable rather than blanking the row",
+    "description": "Neutral headline for a Parashara Drishti link without a known display type. Preserve Drishti provenance and casting-to-receiving direction; do not imply a measured Western aspect.",
     "placeholders": {
       "aspecting": {
         "type": "String",
@@ -992,9 +992,9 @@
       }
     }
   },
-  "homeTransitAspectWesternSubtitle": "{aspectingSign} ↔ {aspectedSign}",
+  "homeTransitAspectWesternSubtitle": "{aspectingSign} → {aspectedSign}",
   "@homeTransitAspectWesternSubtitle": {
-    "description": "Western-mode second line of a Home aspect card: the two signs involved",
+    "description": "Casting-to-receiving sign positions for a Parashara Drishti link. Preserve the directional arrow; this is not a measured longitude-based Western aspect.",
     "placeholders": {
       "aspectingSign": {
         "type": "String",
@@ -1006,9 +1006,9 @@
       }
     }
   },
-  "homeTransitAspectWesternPeak": "Peak at {time}",
+  "homeTransitAspectWesternPeak": "Drishti peak: {time}",
   "@homeTransitAspectWesternPeak": {
-    "description": "Western-mode trailing label of a Home aspect card. Deliberately NOT the word 'exact': the timestamp is the exact DRISHTI moment from the partner engine, not the exact moment of a degree-based Western aspect",
+    "description": "Peak time of the Parashara Drishti link supplied by the engine, not the exact time of a measured longitude-based Western aspect.",
     "placeholders": {
       "time": {
         "type": "String",
@@ -1731,7 +1731,7 @@
   "@onboardingSlide4Title": {
     "description": "Onboarding carousel birth-time discovery slide title"
   },
-  "onboardingSlide4Description": "\"Why Astrology seems incorrect for me?\" \nMaybe your birth time is not true - find out!",
+  "onboardingSlide4Description": "\"Why doesn't astrology seem accurate to me?\"\nYour birth time could be one factor—explore how.",
   "@onboardingSlide4Description": {
     "description": "Onboarding carousel birth-time discovery slide description"
   },
@@ -1814,7 +1814,7 @@
   "onboardingBirthTimeKnownTitle": "Yes, I know my birth time",
   "onboardingBirthTimeKnownDescription": "A precise birth time helps calculate your ascendant, Nakshatras, and unlock the full interactive Life Map.",
   "onboardingBirthTimeUnknownTitle": "No, I don't know my time",
-  "onboardingBirthTimeUnknownDescription": "We'll use sunrise as an estimate so you can continue. You can refine your birth time later through rectification.",
+  "onboardingBirthTimeUnknownDescription": "Your birth time will remain unknown. We’ll use 00:00 only temporarily to calculate your chart, so some details may be less accurate. You can refine your birth time later through Rectification.",
   "onboardingBirthTimePickerTitle": "What time were you born?",
   "onboardingBirthTimePickerEyebrow": "STEP 1/2: SCREENING",
   "onboardingBirthTimePickerDescription": "Your birth time affects your ascendant (Lagna) and other chart calculations. More accurate data leads to more precise readings.",
@@ -1863,11 +1863,11 @@
   "@onboardingReadingLengthBalancedDescription": {
     "description": "Paid reading-length option description"
   },
-  "onboardingReadingLengthPracticalCoachTitle": "Practical Coach",
+  "onboardingReadingLengthPracticalCoachTitle": "In-Depth Reading",
   "@onboardingReadingLengthPracticalCoachTitle": {
     "description": "Paid practical coach reading-length option title"
   },
-  "onboardingReadingLengthPracticalCoachDescription": "Action-oriented & direct",
+  "onboardingReadingLengthPracticalCoachDescription": "More detail and nuance",
   "@onboardingReadingLengthPracticalCoachDescription": {
     "description": "Paid practical coach reading-length option description"
   },
@@ -2855,7 +2855,7 @@
   "@rectificationScreeningNoteHide": {
     "description": "Expandable free-text note trigger, expanded state (Figma copy)"
   },
-  "rectificationScreeningNotePlaceholder": "E.x: My mom said I was born around lunchtime, approximately 11am to 1pm.",
+  "rectificationScreeningNotePlaceholder": "E.g., my mom said I was born around lunchtime, approximately 11 a.m. to 1 p.m.",
   "@rectificationScreeningNotePlaceholder": {
     "description": "Placeholder text for the screening note textarea (Figma copy)"
   },
@@ -3218,7 +3218,7 @@
   },
   "synastryLetterStateSealed": "Sealed",
   "synastryLetterStateOpened": "Opened",
-  "synastryLetterStateLocked": "Your plan has expired. Upgrade again to unlock this letter.",
+  "synastryLetterStateLocked": "Your access has expired. Renew or reactivate an eligible plan to unlock this letter.",
   "synastryResultScreenTitle": "Synastry Result",
   "synastryResultSealedTitle": "Tap to open your reading",
   "synastryResultSealedSubtitle": "Discover what the stars reveal about your connection.",
@@ -3229,7 +3229,7 @@
   "synastryReadingHighlightsHeading": "Reading Highlights",
   "synastryReadingKootaHeading": "Ashta Koota Details (8 Kootas)",
   "synastryReadingLockedTitle": "This letter is locked",
-  "synastryReadingLockedDescription": "Upgrade to Pro to read this compatibility letter again.",
+  "synastryReadingLockedDescription": "To read this compatibility letter again, renew or reactivate an eligible subscription.",
   "synastryReadingTightConjunctionsHeading": "Tight Conjunctions",
   "synastryReadingOverviewLabel": "Astrological Synastry Overview",
   "synastryReadingOverviewHeadline": "Your Ascendant is in {signA}\n{partnerName}'s Ascendant is in {signB}",
@@ -3374,6 +3374,6 @@
   "calendarQuoteOmittedIntervals": "{count} intervals omitted from quote.",
   "@calendarQuoteOmittedIntervals": {"placeholders": {"count": {"type": "int"}}},
   "onboardingUnknownTimeWarningTitle": "Continue without your birth time?",
-  "onboardingUnknownTimeWarningDescription": "Your birth time will default to midnight, 00:00 (12:00 AM). Prediction data will not be accurate until you update your birth time. After reaching Home, you can use Rectification in Cycles to find your birth time.",
+  "onboardingUnknownTimeWarningDescription": "Your birth time will remain unknown. Midnight (00:00) is used only temporarily to calculate your chart and will not be saved as your birth time. Some chart details may be less accurate. After reaching Home, you can use Rectification in Cycles to refine your birth time.",
   "onboardingUnknownTimeAgree": "Agree"
 }

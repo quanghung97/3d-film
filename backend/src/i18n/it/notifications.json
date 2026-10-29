@@ -1,0 +1,43 @@
+{
+  "ask-answered": {
+    "title": "Un messaggio dal Sacerdote",
+    "body": "La tua risposta è pronta nella cronologia delle domande. Tocca per vedere le conversazioni."
+  },
+  "ask-failed": {
+    "title": "Impossibile rispondere alla tua domanda",
+    "body": "Questa volta non siamo riusciti a generare una risposta a «{{preview}}». La domanda è stata riaccreditata alla tua quota giornaliera."
+  },
+  "synastry-answered": {
+    "title": "La tua lettera di sinastria è pronta",
+    "body": "Una nuova lettera di compatibilità ti aspetta nella Sinastria."
+  },
+  "synastry-failed": {
+    "title": "Impossibile generare la lettura di sinastria",
+    "body": "Questa volta non siamo riusciti a generare la lettura di compatibilità. La lettura di sinastria è stata riaccreditata alla tua quota.",
+    "body-no-refund": "Questa volta non siamo riusciti a generare la lettura di compatibilità."
+  },
+  "aha-moment-ready": {
+    "title": "La tua prima interpretazione è pronta",
+    "body": "Ti aspetta una lettura scritta apposta per te. Aprila ora."
+  },
+  "pro-upsell": {
+    "title": "Scopri di più con Astara Pro",
+    "body": "Esplora la lettura completa con Pro. Tocca per scoprire cosa include."
+  },
+  "career-update": {
+    "title": "Le tue prospettive di carriera e finanze",
+    "body": "C’è un nuovo movimento da scoprire nel tuo tema dedicato a carriera e finanze."
+  },
+  "vedic-tip": {
+    "title": "🔭 Lo sapevi?",
+    "body": "{tip}"
+  },
+  "dasha-upcoming": {
+    "title": "Si avvicina un nuovo {tier}",
+    "body": "Il tuo periodo di {planet} inizia tra 3 giorni. Tocca per esplorare questo nuovo capitolo."
+  },
+  "upcoming-event": {
+    "title": "{eventTitle} è in arrivo domani",
+    "body": "Esplora cosa può significare per te questo transito. Tocca per saperne di più."
+  }
+}

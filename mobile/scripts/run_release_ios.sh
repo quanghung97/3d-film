@@ -31,7 +31,7 @@ SCRIPT_DIR="$(
 # shellcheck source=bootstrap/lib.sh
 source "$SCRIPT_DIR/lib.sh"
 
-BASE_URL='https://api-lifelight-dev.geniport.com/api/v1'
+BASE_URL='https://api-astara-dev.geniport.com/api/v1'
 DEVICE_NAME='Hoàng'
 DEVICE_ID='00008120-001E618E02C0C01E'
 
@@ -41,7 +41,7 @@ Usage:
   bash scripts/run_release_ios.sh
 
 Builds the app in release mode with
-  --dart-define=BASE_URL=https://api-lifelight-dev.geniport.com/api/v1
+  --dart-define=BASE_URL=https://api-astara-dev.geniport.com/api/v1
 and installs and launches it on the iPhone 14 Pro Max "Hoàng"
 (UDID 00008120-001E618E02C0C01E).
 

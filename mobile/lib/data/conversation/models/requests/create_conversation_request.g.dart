@@ -46,12 +46,12 @@ const _$AstrologyModeEnumMap = {
 };
 
 const _$ReadingVoiceEnumEnumMap = {
+  ReadingVoiceEnum.beginnerFriendly: 'beginner_friendly',
   ReadingVoiceEnum.digitalSoulmate: 'digital_soulmate',
   ReadingVoiceEnum.warmFriend: 'warm_friend',
   ReadingVoiceEnum.practicalCoach: 'practical_coach',
   ReadingVoiceEnum.classicJyotishi: 'classic_jyotishi',
   ReadingVoiceEnum.poeticStoryteller: 'poetic_storyteller',
-  ReadingVoiceEnum.beginnerFriendly: 'beginner_friendly',
 };
 
 const _$ReadingDepthEnumEnumMap = {

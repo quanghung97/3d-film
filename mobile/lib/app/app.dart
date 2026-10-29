@@ -1,3 +1,4 @@
+import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -13,6 +14,7 @@ import 'package:astara/core/bloc/app_language/app_language_bloc.dart';
 import 'package:astara/core/bloc/app_language/app_language_bloc_wrapper.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/core/i18n/app_language_manager.dart';
+import 'package:astara/core/constants/app_constants.dart';
 import 'package:astara/core/notifications/push_notification_service.dart';
 import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/l10n/app_localizations.dart';
@@ -62,8 +64,7 @@ class AstaraApp extends StatefulWidget {
   State<AstaraApp> createState() => _AstaraAppState();
 }
 
-class _AstaraAppState extends State<AstaraApp>
-    with WidgetsBindingObserver {
+class _AstaraAppState extends State<AstaraApp> with WidgetsBindingObserver {
   // App-scoped @lazySingleton — its lifecycle is owned by DI, so it is
   // provided (not created/closed) here and lives for the whole app.
   late final AuthBloc _authBloc = widget.authBloc ?? sl<AuthBloc>()
@@ -79,6 +80,9 @@ class _AstaraAppState extends State<AstaraApp>
   bool _restartingUi = false;
   bool _restartScheduled = false;
   VoidCallback? _onUiRestarted;
+  Future<bool> Function()? _beforeUiRestart;
+  int _lastLanguageAcknowledgement = 0;
+  bool _confirmedLanguageRefreshPending = false;
 
   /// Owns what a push does to the UI — the transport only publishes events.
   ///
@@ -95,7 +99,11 @@ class _AstaraAppState extends State<AstaraApp>
     if (_appLanguageBloc.state case AppLanguageReady(:final languageCode)) {
       _activeLanguage = languageCode;
       _appLanguageManager.updateLanguage(languageCode);
+      _notifyEffectiveLanguage(languageCode);
     }
+    _router.routeInformationProvider.addListener(
+      _refreshConfirmedLanguageAtHome,
+    );
     final pushService = widget.pushNotificationService;
     if (pushService == null) return;
     _pushCoordinator = PushNotificationCoordinator(
@@ -112,6 +120,7 @@ class _AstaraAppState extends State<AstaraApp>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _authBloc.add(const AuthEvent.timezoneRefreshRequested());
+      _authBloc.add(const AuthEvent.languageRefreshRequested());
     }
   }
 
@@ -119,6 +128,9 @@ class _AstaraAppState extends State<AstaraApp>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _pushCoordinator?.dispose();
+    _router.routeInformationProvider.removeListener(
+      _refreshConfirmedLanguageAtHome,
+    );
     super.dispose();
   }
 
@@ -127,15 +139,54 @@ class _AstaraAppState extends State<AstaraApp>
       final previousLanguage = _activeLanguage;
       _activeLanguage = languageCode;
       _appLanguageManager.updateLanguage(languageCode);
+      _notifyEffectiveLanguage(languageCode);
       if (previousLanguage == null || previousLanguage == languageCode) return;
       _appLanguageManager.invalidateContent();
-      _restartUi();
+      if (_authBloc.state is AuthAuthenticated) _restartUi();
     }
   }
 
-  void _restartUi({VoidCallback? onRestarted}) {
+  void _notifyEffectiveLanguage(String languageCode) {
+    final choice = AppLanguageChoice.fromCode(languageCode);
+    if (choice != null) _authBloc.add(AuthEvent.languageSyncRequested(choice));
+  }
+
+  void _accountLanguageListener(BuildContext context, AuthState state) {
+    final revision = state.languageAcknowledgementRevision;
+    if (revision == 0) {
+      _confirmedLanguageRefreshPending = false;
+      return;
+    }
+    if (revision == _lastLanguageAcknowledgement) return;
+    _lastLanguageAcknowledgement = revision;
+    if (state.acknowledgedLanguage?.code != _activeLanguage) return;
+    _appLanguageManager.invalidateContent();
+    if (state is! AuthAuthenticated) return;
+    _confirmedLanguageRefreshPending = true;
+    _refreshConfirmedLanguageAtHome();
+  }
+
+  void _refreshConfirmedLanguageAtHome() {
+    if (!mounted ||
+        !_confirmedLanguageRefreshPending ||
+        _authBloc.state is! AuthAuthenticated ||
+        _router.routeInformationProvider.value.uri.path != Routes.home) {
+      return;
+    }
+    _confirmedLanguageRefreshPending = false;
+    final owner = _authBloc.state.user!.id;
+    _restartUi(
+      beforeRestart: () => _authBloc.clearLocalizedContentCaches(userId: owner),
+    );
+  }
+
+  void _restartUi({
+    VoidCallback? onRestarted,
+    Future<bool> Function()? beforeRestart,
+  }) {
     AppLoadingDialog.dismiss();
     _onUiRestarted = onRestarted ?? _onUiRestarted;
+    _beforeUiRestart = beforeRestart ?? _beforeUiRestart;
     setState(() => _restartingUi = true);
   }
 
@@ -144,9 +195,17 @@ class _AstaraAppState extends State<AstaraApp>
     _restartScheduled = true;
     // A completed empty frame disposes even globally keyed navigators instead
     // of reparenting their old screens and providers into the refreshed UI.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      var mayNavigate = true;
+      while (_beforeUiRestart != null) {
+        final barrier = _beforeUiRestart!;
+        _beforeUiRestart = null;
+        mayNavigate = await barrier();
+      }
       if (!mounted) return;
-      _router.go(Routes.home);
+      if (mayNavigate && _authBloc.state is AuthAuthenticated) {
+        _router.go(Routes.home);
+      }
       final onRestarted = _onUiRestarted;
       _onUiRestarted = null;
       setState(() {
@@ -201,6 +260,12 @@ class _AstaraAppState extends State<AstaraApp>
             ),
             BlocListener<AuthBloc, AuthState>(
               listenWhen: (previous, current) =>
+                  current.languageAcknowledgementRevision !=
+                  previous.languageAcknowledgementRevision,
+              listener: _accountLanguageListener,
+            ),
+            BlocListener<AuthBloc, AuthState>(
+              listenWhen: (previous, current) =>
                   current is AuthUnauthenticated && current != previous,
               listener: _unAuthenticatedReasonListener,
             ),
@@ -232,11 +297,14 @@ class _AstaraAppState extends State<AstaraApp>
                     // config. A single explicit theme is simplest and
                     // behaviorally identical to before.
                     theme: AppTheme.western,
-                    locale: Locale(selectedLanguage),
+                    locale: AppConstants.supportedLocales.firstWhere(
+                      (locale) => locale.languageCode == selectedLanguage,
+                      orElse: () => AppConstants.supportedLocales.first,
+                    ),
                     routerConfig: _router,
                     localizationsDelegates:
                         AppLocalizations.localizationsDelegates,
-                    supportedLocales: AppLocalizations.supportedLocales,
+                    supportedLocales: AppConstants.supportedLocales,
                   );
                 },
               );

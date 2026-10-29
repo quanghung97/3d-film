@@ -28,6 +28,15 @@ Future<void> loadUiEvidenceFonts() async {
     }
     await loader.load();
   }
+  // Opt in to a local font for evidence only; do not redistribute host fonts.
+  const fallback = String.fromEnvironment('UI_EVIDENCE_FALLBACK_FONT');
+  if (fallback.isNotEmpty) {
+    final loader = FontLoader('UiEvidenceFallback')
+      ..addFont(
+        File(fallback).readAsBytes().then((bytes) => bytes.buffer.asByteData()),
+      );
+    await loader.load();
+  }
 }
 
 Future<void> captureUiEvidence(

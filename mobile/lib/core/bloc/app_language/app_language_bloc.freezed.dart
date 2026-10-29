@@ -380,11 +380,11 @@ return ready(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function( String languageCode)?  ready,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function( String languageCode,  int selectionRevision)?  ready,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AppLanguageInitial() when initial != null:
 return initial();case AppLanguageReady() when ready != null:
-return ready(_that.languageCode);case _:
+return ready(_that.languageCode,_that.selectionRevision);case _:
   return orElse();
 
 }
@@ -402,11 +402,11 @@ return ready(_that.languageCode);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function( String languageCode)  ready,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function( String languageCode,  int selectionRevision)  ready,}) {final _that = this;
 switch (_that) {
 case AppLanguageInitial():
 return initial();case AppLanguageReady():
-return ready(_that.languageCode);}
+return ready(_that.languageCode,_that.selectionRevision);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -420,11 +420,11 @@ return ready(_that.languageCode);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function( String languageCode)?  ready,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function( String languageCode,  int selectionRevision)?  ready,}) {final _that = this;
 switch (_that) {
 case AppLanguageInitial() when initial != null:
 return initial();case AppLanguageReady() when ready != null:
-return ready(_that.languageCode);case _:
+return ready(_that.languageCode,_that.selectionRevision);case _:
   return null;
 
 }
@@ -468,10 +468,11 @@ String toString() {
 
 
 class AppLanguageReady implements AppLanguageState {
-  const AppLanguageReady(this.languageCode);
+  const AppLanguageReady(this.languageCode, {this.selectionRevision = 0});
   
 
  final  String languageCode;
+@JsonKey() final  int selectionRevision;
 
 /// Create a copy of AppLanguageState
 /// with the given fields replaced by the non-null parameter values.
@@ -483,18 +484,18 @@ $AppLanguageReadyCopyWith<AppLanguageReady> get copyWith => _$AppLanguageReadyCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is AppLanguageReady&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AppLanguageReady&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode)&&(identical(other.selectionRevision, selectionRevision) || other.selectionRevision == selectionRevision));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,languageCode);
+    return Object.hash(runtimeType,languageCode,selectionRevision);
 }
 
 @override
 String toString() {
-    return 'AppLanguageState.ready(languageCode: $languageCode)';
+    return 'AppLanguageState.ready(languageCode: $languageCode, selectionRevision: $selectionRevision)';
 }
 
 
@@ -505,7 +506,7 @@ abstract mixin class $AppLanguageReadyCopyWith<$Res> implements $AppLanguageStat
   factory $AppLanguageReadyCopyWith(AppLanguageReady value, $Res Function(AppLanguageReady) _then) = _$AppLanguageReadyCopyWithImpl;
 @useResult
 $Res call({
- String languageCode
+ String languageCode, int selectionRevision
 });
 
 
@@ -522,10 +523,11 @@ class _$AppLanguageReadyCopyWithImpl<$Res>
 
 /// Create a copy of AppLanguageState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? languageCode = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? languageCode = null,Object? selectionRevision = null,}) {
   return _then(AppLanguageReady(
 null == languageCode ? _self.languageCode : languageCode // ignore: cast_nullable_to_non_nullable
-as String,
+as String,selectionRevision: null == selectionRevision ? _self.selectionRevision : selectionRevision // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 

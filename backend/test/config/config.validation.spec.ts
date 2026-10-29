@@ -154,8 +154,8 @@ describe('config.validation - Apple Store configuration', () => {
     expect(() =>
       validate({
         ...fullValidFixture,
-        APPLE_BUNDLE_ID: 'com.example.lifelight',
-        GOOGLE_PACKAGE_NAME: 'com.example.lifelight',
+        APPLE_BUNDLE_ID: 'com.example.astara',
+        GOOGLE_PACKAGE_NAME: 'com.example.astara',
       }),
     ).not.toThrow();
   });
@@ -164,7 +164,7 @@ describe('config.validation - Apple Store configuration', () => {
     expect(() =>
       validate({
         ...fullValidFixture,
-        APPLE_BUNDLE_ID: 'com.example.lifelight',
+        APPLE_BUNDLE_ID: 'com.example.astara',
       }),
     ).not.toThrow();
   });
@@ -173,14 +173,14 @@ describe('config.validation - Apple Store configuration', () => {
     expect(() =>
       validate({
         ...fullValidFixture,
-        APPLE_BUNDLE_ID: 'com.example.lifelight',
+        APPLE_BUNDLE_ID: 'com.example.astara',
         PAYMENT_ENVIRONMENT: 'production',
       }),
     ).toThrow(/APPLE_APP_STORE_APPLE_ID/);
     expect(() =>
       validate({
         ...fullValidFixture,
-        APPLE_BUNDLE_ID: 'com.example.lifelight',
+        APPLE_BUNDLE_ID: 'com.example.astara',
         PAYMENT_ENVIRONMENT: 'production',
         APPLE_APP_STORE_APPLE_ID: '123456789',
       }),
@@ -202,7 +202,7 @@ describe('config.validation - Apple Store configuration', () => {
     expect(() =>
       validate({
         ...fullValidFixture,
-        GOOGLE_PACKAGE_NAME: 'com.example.lifelight',
+        GOOGLE_PACKAGE_NAME: 'com.example.astara',
         GOOGLE_SERVICE_ACCOUNT_JSON_BASE64: secret,
         GOOGLE_RTDN_OIDC_AUDIENCE: 'https://example.com/webhooks/google',
       }),
@@ -210,7 +210,7 @@ describe('config.validation - Apple Store configuration', () => {
     expect(() =>
       validate({
         ...fullValidFixture,
-        GOOGLE_PACKAGE_NAME: 'com.example.lifelight',
+        GOOGLE_PACKAGE_NAME: 'com.example.astara',
         GOOGLE_SERVICE_ACCOUNT_JSON_BASE64: secret,
         GOOGLE_RTDN_OIDC_AUDIENCE: 'https://example.com/webhooks/google',
       }),
@@ -221,7 +221,7 @@ describe('config.validation - Apple Store configuration', () => {
     expect(() =>
       validate({
         ...fullValidFixture,
-        GOOGLE_PACKAGE_NAME: 'com.example.lifelight',
+        GOOGLE_PACKAGE_NAME: 'com.example.astara',
         GOOGLE_SERVICE_ACCOUNT_JSON_BASE64: Buffer.from(
           JSON.stringify({
             client_email: 'store@example.iam.gserviceaccount.com',

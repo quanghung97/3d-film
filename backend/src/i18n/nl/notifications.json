@@ -1,0 +1,43 @@
+{
+  "ask-answered": {
+    "title": "Een bericht van de Priester",
+    "body": "Je antwoord staat klaar in je vraaggeschiedenis. Tik om je gesprekken te bekijken."
+  },
+  "ask-failed": {
+    "title": "Je vraag kon niet worden beantwoord",
+    "body": "We konden deze keer geen antwoord maken op \"{{preview}}\". Je dagelijkse vraagtegoed is teruggegeven."
+  },
+  "synastry-answered": {
+    "title": "Je synastriebrief is klaar",
+    "body": "Er staat een nieuwe compatibiliteitsbrief voor je klaar bij Synastrie."
+  },
+  "synastry-failed": {
+    "title": "Je synastrieduiding kon niet worden gemaakt",
+    "body": "We konden deze keer je compatibiliteitsduiding niet maken. Je synastriebeurt is teruggegeven.",
+    "body-no-refund": "We konden deze keer geen compatibiliteitsduiding voor je maken."
+  },
+  "aha-moment-ready": {
+    "title": "Je eerste inzicht is klaar",
+    "body": "Er staat een duiding speciaal voor jou klaar. Open die nu."
+  },
+  "pro-upsell": {
+    "title": "Ontdek meer met Astara Pro",
+    "body": "Verken je volledige duiding met Pro. Tik om te zien wat erbij hoort."
+  },
+  "career-update": {
+    "title": "Je vooruitblik op loopbaan en financiën",
+    "body": "Er is een nieuwe beweging in je loopbaan- en financiële horoscoop die het lezen waard is."
+  },
+  "vedic-tip": {
+    "title": "🔭 Wist je dat?",
+    "body": "{tip}"
+  },
+  "dasha-upcoming": {
+    "title": "Er komt een nieuwe {tier} aan",
+    "body": "Je periode van {planet} begint over 3 dagen. Tik om dit nieuwe hoofdstuk te verkennen."
+  },
+  "upcoming-event": {
+    "title": "{eventTitle} is morgen",
+    "body": "Ontdek wat deze transit voor jou kan betekenen. Tik om verder te lezen."
+  }
+}

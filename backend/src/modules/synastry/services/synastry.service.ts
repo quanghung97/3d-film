@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EntityManager, LockMode } from '@mikro-orm/postgresql';
 
+import type { Language } from '@common/enums';
 import { OutboxService } from '@common/outbox';
 import { advisoryLockKeys } from '@common/sqs/helpers';
 import { PaginatedResponseDto, PaginationMeta } from '@common/dto';
@@ -45,7 +46,7 @@ export class SynastryService {
   async sendTurn(
     userId: string,
     dto: CreateTurnDto,
-    language: 'vi' | 'en' = 'en',
+    language: `${Language}` = 'en',
   ): Promise<SynastryTurnDto> {
     const profile = await this.em.findOne(SynastryProfile, {
       id: dto.profileId,

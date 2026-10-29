@@ -22,6 +22,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 
+import { Language } from '@common/enums';
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import {
   CurrentUser,
@@ -94,13 +95,16 @@ export class SynastryController {
     @I18nLang() language: string = 'en',
     @CurrentUser() user?: { language?: unknown },
   ): Promise<SynastryTurnDto> {
+    const languageValues = Object.values(Language) as string[];
+    const requestLanguage = language.toLowerCase().split('-')[0];
     const resolvedLanguage =
       dto.language ??
-      (user?.language === 'vi' || user?.language === 'en'
-        ? user.language
-        : language.toLowerCase().split('-')[0] === 'vi'
-          ? 'vi'
-          : 'en');
+      (typeof user?.language === 'string' &&
+      languageValues.includes(user.language)
+        ? (user.language as Language)
+        : languageValues.includes(requestLanguage)
+          ? (requestLanguage as Language)
+          : Language.EN);
     return this.synastry.sendTurn(userId, dto, resolvedLanguage);
   }
 

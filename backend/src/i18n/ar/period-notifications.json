@@ -1,0 +1,29 @@
+{
+  "tiers": {
+    "vedic": {
+      "maha": "ماهاداشا",
+      "antar": "أنترداشا",
+      "pratyantar": "براتيانترداشا"
+    },
+    "western": {
+      "maha": "فترة",
+      "antar": "فترة فرعية",
+      "pratyantar": "فترة صغرى"
+    }
+  },
+  "planets": {
+    "Sun": "الشمس",
+    "Moon": "القمر",
+    "Mars": "المريخ",
+    "Mercury": "عطارد",
+    "Jupiter": "المشتري",
+    "Venus": "الزهرة",
+    "Saturn": "زحل",
+    "Rahu": "راهو",
+    "Ketu": "كيتو",
+    "NorthNode": "العقدة الشمالية",
+    "SouthNode": "العقدة الجنوبية"
+  },
+  "within": "ضمن {tier} {planet}",
+  "question": "كيف ستؤثر فيّ {tier} {planet} ({startDate} – {endDate}) {ancestors}؟"
+}

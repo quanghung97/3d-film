@@ -36,9 +36,9 @@ import { Migration20261018090300 } from '@/migrations/Migration20261018090300';
 import { Migration20261018090100 } from '@/migrations/Migration20261018090100';
 
 const enabled = process.env.SYNASTRY_DATABASE_TEST === 'true';
-if (enabled && !process.env.DATABASE_NAME?.startsWith('lifelight_synastry_')) {
+if (enabled && !process.env.DATABASE_NAME?.startsWith('astara_synastry_')) {
   throw new Error(
-    'Synastry persistence tests require a disposable lifelight_synastry_ database.',
+    'Synastry persistence tests require a disposable astara_synastry_ database.',
   );
 }
 const databaseSuite = enabled ? describe : describe.skip;

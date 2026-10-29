@@ -1,0 +1,43 @@
+{
+  "ask-answered": {
+    "title": "Pesan dari The Priest",
+    "body": "Jawabanmu siap di Riwayat Pertanyaan. Ketuk untuk melihat percakapanmu."
+  },
+  "ask-failed": {
+    "title": "Pertanyaanmu Belum Dapat Dijawab",
+    "body": "Jawaban untuk \"{{preview}}\" belum dapat dibuat kali ini. Jatah pertanyaan harianmu telah dikembalikan."
+  },
+  "synastry-answered": {
+    "title": "Surat Sinastrimu siap",
+    "body": "Surat kecocokan baru menantimu di Sinastri."
+  },
+  "synastry-failed": {
+    "title": "Pembacaan Sinastrimu Belum Dapat Dibuat",
+    "body": "Pembacaan kecocokanmu belum dapat dibuat kali ini. Jatah sinastrimu telah dikembalikan.",
+    "body-no-refund": "Pembacaan kecocokanmu tidak dapat dibuat kali ini."
+  },
+  "aha-moment-ready": {
+    "title": "Wawasan Pertamamu Siap",
+    "body": "Pembacaan khusus untukmu sudah menanti. Buka sekarang."
+  },
+  "pro-upsell": {
+    "title": "Temukan lebih banyak dengan Astara Pro",
+    "body": "Jelajahi pembacaan lengkapmu dengan Pro. Ketuk untuk melihat fitur yang disertakan."
+  },
+  "career-update": {
+    "title": "Prospek Karier & Keuanganmu",
+    "body": "Ada pergerakan baru dalam bagan karier dan keuanganmu yang layak dibaca."
+  },
+  "vedic-tip": {
+    "title": "Tahukah kamu?",
+    "body": "{tip}"
+  },
+  "dasha-upcoming": {
+    "title": "{tier} baru semakin dekat",
+    "body": "Periode {planet} milikmu dimulai dalam 3 hari. Ketuk untuk menjelajahi babak baru ini."
+  },
+  "upcoming-event": {
+    "title": "{eventTitle} akan terjadi besok",
+    "body": "Jelajahi kemungkinan makna transit ini bagimu. Ketuk untuk membaca lebih lanjut."
+  }
+}

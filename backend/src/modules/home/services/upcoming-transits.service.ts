@@ -64,9 +64,7 @@ export class UpcomingTransitsService {
       horizonDays: UPCOMING_TRANSITS_HORIZON_DAYS,
       mode: user?.conversationMode ?? ConversationMode.WESTERN,
       currentTimezone: user?.timezone ?? 'UTC',
-      language:
-        language ??
-        (user?.language === Language.VI ? Language.VI : Language.EN),
+      language: language ?? user?.language ?? Language.EN,
     };
 
     return this.cache.getOrFetch(
@@ -96,7 +94,7 @@ export class UpcomingTransitsService {
       horizonDays: UPCOMING_TRANSITS_PLANNING_HORIZON_DAYS,
       mode: user.conversationMode ?? ConversationMode.WESTERN,
       currentTimezone: user.timezone ?? 'UTC',
-      language: user.language === Language.VI ? Language.VI : Language.EN,
+      language: user.language ?? Language.EN,
     };
     const cards: UpcomingTransitCardDto[] = [];
     const cursors = new Set<string>();

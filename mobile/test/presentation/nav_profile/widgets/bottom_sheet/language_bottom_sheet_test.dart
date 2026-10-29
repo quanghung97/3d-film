@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astara/common/widgets/app_dialog_bg.dart';
+import 'package:astara/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
 import 'package:astara/common/widgets/keys/app_dialog_bg_key.dart';
 import 'package:astara/core/bloc/app_language/app_language_bloc.dart';
 import 'package:astara/core/i18n/app_language_manager.dart';
@@ -43,9 +44,7 @@ void main() {
 
       await tester.pumpWidget(_harness(languageBloc: languageBloc));
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(const ValueKey<String>('test.openLanguageSheet')),
-      );
+      await tester.tap(find.byKey(NavProfileKey.languagePreferenceTile));
       await tester.pumpAndSettle();
 
       final sheet = find.byKey(NavProfileKey.languageSheet);
@@ -82,6 +81,38 @@ void main() {
     },
   );
 
+  testWidgets('offers every supported language without overflowing', (
+    tester,
+  ) async {
+    final languageBloc = testAppLanguageBloc()
+      ..add(const AppLanguageEvent.initialRequested());
+    addTearDown(languageBloc.close);
+    await tester.pumpWidget(_harness(languageBloc: languageBloc));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(NavProfileKey.languagePreferenceTile));
+    await tester.pumpAndSettle();
+    expect(AppLanguageManager.supportedLanguages, [
+      'en',
+      'es',
+      'fr',
+      'zh',
+      'ja',
+      'ko',
+      'vi',
+    ]);
+    expect(find.byKey(NavProfileKey.languageOption('de')), findsNothing);
+    for (final code in AppLanguageManager.supportedLanguages) {
+      final option = find.byKey(NavProfileKey.languageOption(code));
+      expect(option, findsOneWidget);
+      await tester.ensureVisible(option);
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    }
+    tester.view.physicalSize = const Size(844, 390);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('selecting a language reports it and closes the sheet', (
     tester,
   ) async {
@@ -97,9 +128,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(const ValueKey<String>('test.openLanguageSheet')),
-    );
+    await tester.tap(find.byKey(NavProfileKey.languagePreferenceTile));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(NavProfileKey.languageOption('en')));
@@ -109,13 +138,140 @@ void main() {
     expect(find.byKey(NavProfileKey.languageSheet), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'centers fixed square flags beside labels across viewport changes',
+    (tester) async {
+      final languageBloc = testAppLanguageBloc()
+        ..add(const AppLanguageEvent.initialRequested());
+      addTearDown(languageBloc.close);
+      final textScale = ValueNotifier<double>(1);
+      addTearDown(textScale.dispose);
+      await tester.pumpWidget(
+        _harness(languageBloc: languageBloc, textScale: textScale),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(NavProfileKey.languagePreferenceTile));
+      await tester.pumpAndSettle();
+
+      for (final scenario in const [
+        (size: Size(390, 844), textScale: 1.0),
+        (size: Size(320, 640), textScale: 2.0),
+        (size: Size(844, 390), textScale: 1.0),
+      ]) {
+        tester.view.physicalSize = scenario.size;
+        textScale.value = scenario.textScale;
+        await tester.pumpAndSettle();
+        for (final code in AppLanguageManager.supportedLanguages) {
+          await tester.ensureVisible(
+            find.byKey(NavProfileKey.languageOption(code)),
+          );
+          await tester.pumpAndSettle();
+          final flag = find.byKey(NavProfileKey.languageFlag(code));
+          final label = find.byKey(NavProfileKey.languageLabel(code));
+          expect(
+            tester.getSize(flag),
+            Size.square(24.r),
+            reason: '$code ${scenario.size}',
+          );
+          expect(
+            tester.getCenter(flag).dy,
+            closeTo(tester.getCenter(label).dy, 0.5),
+          );
+          expect(tester.takeException(), isNull);
+        }
+      }
+    },
+  );
+
+  testWidgets(
+    'caps height at 80 percent and shrink wraps after mounted resize',
+    (tester) async {
+      final languageBloc = testAppLanguageBloc()
+        ..add(const AppLanguageEvent.initialRequested());
+      addTearDown(languageBloc.close);
+      final textScale = ValueNotifier<double>(1);
+      addTearDown(textScale.dispose);
+      await tester.pumpWidget(
+        _harness(languageBloc: languageBloc, textScale: textScale),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(NavProfileKey.languagePreferenceTile));
+      await tester.pumpAndSettle();
+      final sheet = find.byKey(NavProfileKey.languageSheet);
+      expect(tester.getSize(sheet).height, greaterThan(844 * 9 / 16));
+      expect(tester.getSize(sheet).height, lessThan(844 * 0.8));
+
+      tester.view.physicalSize = const Size(320, 640);
+      textScale.value = 2;
+      await tester.pumpAndSettle();
+      expect(tester.getSize(sheet).height, lessThanOrEqualTo(640 * 0.8));
+      final narrowHeight = tester.getSize(sheet).height;
+
+      tester.view.physicalSize = const Size(844, 390);
+      textScale.value = 1;
+      await tester.pumpAndSettle();
+      final landscapeHeight = tester.getSize(sheet).height;
+      expect(landscapeHeight, lessThanOrEqualTo(390 * 0.8));
+      expect(landscapeHeight, lessThan(narrowHeight));
+
+      tester.view.physicalSize = const Size(390, 844);
+      await tester.pumpAndSettle();
+      expect(tester.getSize(sheet).height, greaterThan(landscapeHeight));
+      expect(tester.getSize(sheet).height, lessThan(844 * 0.8));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'pins the title and clips scrolling below the decorative border',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      final languageBloc = testAppLanguageBloc()
+        ..add(const AppLanguageEvent.initialRequested());
+      addTearDown(languageBloc.close);
+      final textScale = ValueNotifier<double>(4);
+      addTearDown(textScale.dispose);
+      await tester.pumpWidget(
+        _harness(languageBloc: languageBloc, textScale: textScale),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(NavProfileKey.languagePreferenceTile));
+      await tester.pumpAndSettle();
+      final title = find.byKey(NavProfileKey.languageSheetTitle);
+      final border = find.byKey(AppDialogBgKey.topSlice);
+      final scroll = find.byKey(NavProfileKey.languageScrollView);
+      final titleBefore = tester.getRect(title);
+      final borderBefore = tester.getRect(border);
+      await tester.drag(scroll, const Offset(0, -300));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(title), titleBefore);
+      expect(tester.getRect(border), borderBefore);
+      expect(
+        tester.getRect(scroll).top,
+        greaterThanOrEqualTo(borderBefore.bottom),
+      );
+      expect(
+        tester.getRect(scroll).top,
+        greaterThanOrEqualTo(titleBefore.bottom),
+      );
+      expect(
+        tester.getSize(find.byKey(NavProfileKey.languageSheet)).height,
+        lessThanOrEqualTo(640 * 0.8),
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
 
 Widget _harness({
   required AppLanguageBloc languageBloc,
   ValueChanged<String>? onChanged,
+  ValueNotifier<double>? textScale,
 }) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
+  minTextAdapt: true,
+  autoRebuild: false,
   builder: (context, _) => BlocProvider<AppLanguageBloc>.value(
     value: languageBloc,
     child: MaterialApp(
@@ -127,10 +283,9 @@ Widget _harness({
         body: Builder(
           builder: (context) => Center(
             child: FilledButton(
-              key: const ValueKey<String>('test.openLanguageSheet'),
-              onPressed: () => showModalBottomSheet<void>(
+              key: NavProfileKey.languagePreferenceTile,
+              onPressed: () => AppBottomSheet.show<void>(
                 context: context,
-                backgroundColor: Colors.transparent,
                 builder: (_) => BlocProvider<AppLanguageBloc>.value(
                   value: languageBloc,
                   child: LanguageBottomSheet(onChanged: onChanged ?? (_) {}),
@@ -141,7 +296,15 @@ Widget _harness({
           ),
         ),
       ),
-      builder: (context, child) => child!,
+      builder: (context, child) => ValueListenableBuilder<double>(
+        valueListenable: textScale ?? const AlwaysStoppedAnimation<double>(1),
+        builder: (context, scale, _) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(scale)),
+          child: child!,
+        ),
+      ),
     ),
   ),
 );

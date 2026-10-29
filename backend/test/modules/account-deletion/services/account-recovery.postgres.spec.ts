@@ -22,10 +22,10 @@ import {
 const enabled = process.env.ACCOUNT_RECOVERY_DATABASE_TEST === 'true';
 if (
   enabled &&
-  !process.env.DATABASE_NAME?.startsWith('lifelight_account_recovery_')
+  !process.env.DATABASE_NAME?.startsWith('astara_account_recovery_')
 ) {
   throw new Error(
-    'Account recovery tests require a disposable lifelight_account_recovery_ database.',
+    'Account recovery tests require a disposable astara_account_recovery_ database.',
   );
 }
 const describeDatabase = enabled ? describe : describe.skip;

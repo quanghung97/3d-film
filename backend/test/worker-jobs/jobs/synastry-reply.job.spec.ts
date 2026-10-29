@@ -56,6 +56,7 @@ describe('SynastryReplyJob', () => {
       refund: jest.fn().mockResolvedValue(undefined),
       refundInTransaction: jest.fn(async (_tx, turn) => {
         turn.status = SynastryTurnStatus.FAILED;
+        return true;
       }),
       isPremiumTier: jest.fn().mockResolvedValue(true),
     };
@@ -549,8 +550,78 @@ describe('SynastryReplyJob', () => {
     expect(outbox.enqueue).toHaveBeenCalled();
     const [, typeArg, payloadArg] = outbox.enqueue.mock.calls[0];
     expect(typeArg).toBe('synastry-reply-failed');
-    expect(payloadArg).toEqual({ turnId: 't1', userId: 'u1' });
+    expect(payloadArg).toEqual({
+      turnId: 't1',
+      userId: 'u1',
+      refundApplied: true,
+    });
     expect(notifications.recordIntent).not.toHaveBeenCalled();
+  });
+
+  it('carries an unapplied refund outcome in the failure transaction', async () => {
+    const turn = {
+      id: 't1',
+      userId: 'u1',
+      status: SynastryTurnStatus.PENDING,
+      compatibilityId: 'comp-1',
+      astrologyMode: 'vedic',
+    };
+    const em = makeEm(turn, { id: 'u1', language: 'en' });
+    wallet.refundInTransaction.mockImplementation(async (_tx, current) => {
+      current.status = SynastryTurnStatus.FAILED;
+      return false;
+    });
+    const vedic = {
+      compatibilityNarrative: jest
+        .fn()
+        .mockReturnValue(
+          narrativeStream([{ kind: 'error', event: { code: 'X' } }]),
+        ),
+    };
+    await build(em, vedic).handle({ turnId: 't1' });
+    expect(outbox.enqueue).toHaveBeenCalledWith(
+      em,
+      'synastry-reply-failed',
+      { turnId: 't1', userId: 'u1', refundApplied: false },
+      'u1',
+    );
+    expect(turn.status).toBe(SynastryTurnStatus.FAILED);
+  });
+
+  it('rejects an outbox write failure through the mocked transaction boundary', async () => {
+    const turn = {
+      id: 't1',
+      userId: 'u1',
+      status: SynastryTurnStatus.PENDING,
+      compatibilityId: 'comp-1',
+      astrologyMode: 'vedic',
+    };
+    const em = makeEm(turn, { id: 'u1', language: 'en' });
+    em.transactional.mockImplementation(async (work) => {
+      const before = { ...turn };
+      try {
+        return await work(em);
+      } catch (error) {
+        for (const key of Object.keys(turn)) delete turn[key];
+        Object.assign(turn, before);
+        throw error;
+      }
+    });
+    outbox.enqueue.mockImplementation(() => {
+      throw new Error('outbox unavailable');
+    });
+    const vedic = {
+      compatibilityNarrative: jest
+        .fn()
+        .mockReturnValue(
+          narrativeStream([{ kind: 'error', event: { code: 'X' } }]),
+        ),
+    };
+    await expect(build(em, vedic).handle({ turnId: 't1' })).rejects.toThrow(
+      'outbox unavailable',
+    );
+    expect(turn.status).toBe(SynastryTurnStatus.PENDING);
+    expect(outbox.enqueue.mock.calls[0][0]).toBe(em);
   });
 
   it('idempotent: a non-pending turn is skipped (no narrative, no notify, no refund)', async () => {

@@ -22,10 +22,10 @@ import { NotificationDispatchTask } from '@/modules/notifications/schedules/noti
 const enabled = process.env.NOTIFICATION_INTENT_DATABASE_TEST === 'true';
 if (
   enabled &&
-  !process.env.DATABASE_NAME?.startsWith('lifelight_notifications_')
+  !process.env.DATABASE_NAME?.startsWith('astara_notifications_')
 ) {
   throw new Error(
-    'Notification persistence checks require a disposable lifelight_notifications_ database.',
+    'Notification persistence checks require a disposable astara_notifications_ database.',
   );
 }
 const describeDatabase = enabled ? describe : describe.skip;

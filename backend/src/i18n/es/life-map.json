@@ -1,0 +1,17 @@
+{
+  "scope-context": "Ámbito: {domain}. Escala temporal: {scope}. Centra la interpretación en el período que comienza el {date}.",
+  "scopes": {
+    "day": "día",
+    "week": "semana",
+    "month": "mes",
+    "year": "año"
+  },
+  "domains": {
+    "health": "salud",
+    "career": "carrera",
+    "finance": "finanzas",
+    "love": "amor",
+    "spiritual": "espiritualidad",
+    "summary": "resumen"
+  }
+}

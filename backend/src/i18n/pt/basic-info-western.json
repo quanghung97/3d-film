@@ -1,0 +1,412 @@
+{
+  "houses": {
+    "1": {
+      "name": "Casa 1",
+      "meaning": "A primeira casa trata da identidade, da autoimagem, do corpo, da aparência e da forma como se apresenta. Inclui a saúde física, a vitalidade, a resistência e a recuperação, bem como o temperamento e a sua forma natural de encarar a vida. A iniciativa, os novos começos, as decisões, a confiança e a expressão das suas opiniões pertencem a esta casa, tal como as experiências que alteram diretamente a sua imagem ou direção."
+    },
+    "2": {
+      "name": "Casa 2",
+      "meaning": "A segunda casa trata do dinheiro, das poupanças, dos rendimentos acumulados, dos bens e dos recursos que satisfazem as necessidades diárias. Inclui a família de origem, o ambiente familiar da infância e os laços familiares, bem como a fala, a voz, a expressão verbal e a persuasão. A alimentação, os hábitos alimentares e a nutrição juntam-se aos valores, às prioridades, ao valor pessoal e à segurança material. Poupar e preservar recursos ajuda a construir uma base estável."
+    },
+    "3": {
+      "name": "Casa 3",
+      "meaning": "A terceira casa trata das conversas, das mensagens, da escrita e da troca de informações. Inclui vizinhos, conhecidos, contactos regulares, a comunidade local e viagens curtas. Os irmãos também pertencem a esta casa, com destaque para os mais novos nas interpretações tradicionais. A aprendizagem prática, as competências linguísticas, a coragem, a iniciativa e o esforço pessoal descrevem como começa e realiza as ações do dia a dia."
+    },
+    "4": {
+      "name": "Casa 4",
+      "meaning": "A quarta casa trata do lar, da habitação, das mudanças de casa, das reparações, dos terrenos e dos imóveis. Inclui a mãe, as pessoas que prestam cuidados, o amparo e a vida familiar, juntamente com as rotinas privadas, o espaço pessoal e o tempo passado em casa. As raízes, a terra natal e o lugar onde cresceu moldam os seus temas de segurança emocional, proteção, satisfação interior e paz. Algumas interpretações tradicionais incluem também a educação de base e o ambiente de aprendizagem na infância."
+    },
+    "5": {
+      "name": "Casa 5",
+      "meaning": "A quinta casa trata da criatividade na arte, na escrita, na música, no design e nas novas ideias. Inclui o romance, os encontros amorosos, a atração, os filhos e a parentalidade, bem como o lazer, os passatempos e o prazer pessoal. O raciocínio, o discernimento, o pensamento criativo e a aplicação do conhecimento apoiam a aprendizagem do que ama e o desenvolvimento de talentos. A especulação, os jogos de azar e o risco financeiro também pertencem a esta casa. A tradição védica chama Purva Punya ao mérito anterior e às bênçãos que se acredita sustentarem a vida."
+    },
+    "6": {
+      "name": "Casa 6",
+      "meaning": "A sexta casa trata do trabalho diário, dos deveres práticos, das operações e do cumprimento de prazos. As rotinas, os cuidados de saúde, a alimentação e o exercício juntam-se aos obstáculos, às tarefas acumuladas e aos problemas por resolver. Os empréstimos, as dívidas e as obrigações de pagamento pertencem a esta casa, tal como a competição no trabalho, os rivais, os conflitos de interesses, as reclamações e a resolução de disputas. Inclui o serviço, a prestação de cuidados, o cumprimento de obrigações, os trabalhadores e o apoio no trabalho diário. A disciplina e a melhoria dos hábitos ajudam a realizar estas tarefas passo a passo."
+    },
+    "7": {
+      "name": "Casa 7",
+      "meaning": "A sétima casa trata do casamento, do cônjuge e do compromisso a longo prazo, bem como das parcerias de negócios e dos objetivos e interesses partilhados. Inclui clientes diretos, compradores, colaboradores e pessoas que trabalham consigo. A negociação, os contratos, os termos acordados e os compromissos entre duas partes pertencem a esta casa. Responder aos outros, conciliar diferenças e encontrar equilíbrio moldam as suas relações públicas e a cooperação fora do círculo mais próximo."
+    },
+    "8": {
+      "name": "Casa 8",
+      "meaning": "A oitava casa trata das mudanças profundas, dos finais, das transições e da reestruturação da vida. Inclui finanças partilhadas, bens da pessoa com quem mantém uma relação, empréstimos, dívidas de longo prazo, heranças, indemnizações de seguros, bens transferidos e direitos financeiros decorrentes de acontecimentos especiais. Os segredos e as informações não divulgadas juntam-se à pesquisa aprofundada, à investigação, à análise complexa e à procura das causas de origem. A crise, a recuperação e a reconstrução ligam-se à intimidade, à confiança e à vulnerabilidade. A astrologia e as tradições esotéricas também pertencem a esta casa, bem como a incerteza e a dependência de recursos ou decisões fora do controlo pessoal."
+    },
+    "9": {
+      "name": "Casa 9",
+      "meaning": "A nona casa trata das crenças, da filosofia de vida, dos valores e da visão do mundo, incluindo a religião, os rituais, a prática espiritual e a procura de sentido. A tradição védica descreve o dever, a ética e a vida de acordo com um propósito como Dharma, e inclui a sorte, as bênçãos, o apoio e as oportunidades favoráveis. Os estudos superiores, os professores, os mentores e os gurus juntam-se às viagens longas, aos estudos no estrangeiro e ao conhecimento de outras culturas, tradições, línguas e sistemas de pensamento. Inclui também o pai ou figuras orientadoras, com interpretações que variam consoante a escola de astrologia."
+    },
+    "10": {
+      "name": "Casa 10",
+      "meaning": "A décima casa trata da carreira, da ocupação principal, do desenvolvimento profissional e da ambição a longo prazo. Inclui a posição numa organização, os papéis sociais, a responsabilidade pública, a reputação e o reconhecimento. Os resultados do trabalho, as conquistas e os marcos da carreira juntam-se à autoridade, à liderança, às decisões e à prestação de contas. As operações de negócios, a criação de organizações, a gestão de recursos e equipas e as relações com chefias e decisores pertencem a esta casa, tal como o contributo do seu trabalho para uma organização ou comunidade."
+    },
+    "11": {
+      "name": "Casa 11",
+      "meaning": "A décima primeira casa trata dos rendimentos do trabalho, dos lucros de negócios, dos prémios e de outros ganhos, juntamente com os desejos e objetivos de longo prazo. Inclui os resultados do esforço, as oportunidades e os benefícios de atividades anteriores. Amigos, conhecidos, redes sociais, clubes, comunidades profissionais, organizações e grupos online pertencem a esta casa. Apoiantes e patronos podem facilitar o acesso a oportunidades ou recursos. Públicos, seguidores, comunidades de utilizadores e grupos de clientes também partilham esta casa com os projetos comunitários, o trabalho em grupo e a cooperação para conquistas comuns."
+    },
+    "12": {
+      "name": "Casa 12",
+      "meaning": "A décima segunda casa trata dos gastos, dos custos de vida, das perdas e dos recursos usados sem retorno material direto. Inclui o sono, o descanso, a recuperação, o espaço privado, a solitude, a reflexão interior e os pensamentos ou sentimentos que se guardam para si. Viver longe de casa, estadias no estrangeiro, trabalho nos bastidores, pesquisa privada e preparação antes de os resultados se tornarem públicos pertencem a esta casa. Hospitais, cuidados prolongados, mosteiros e instituições que restringem os movimentos também fazem parte dos seus significados. A meditação, os finais e o desapego juntam-se às atividades discretas e aos segredos pessoais. A tradição védica chama Moksha à libertação espiritual."
+    }
+  },
+  "signs": {
+    "1": {
+      "name": "Carneiro",
+      "meaning": "Carneiro representa a independência, a iniciativa e a faísca de um novo começo. A sua expressão é direta e enérgica, e o crescimento vem da paciência e da consideração."
+    },
+    "2": {
+      "name": "Touro",
+      "meaning": "Touro representa a estabilidade, o prazer sensorial e o esforço fiável. Questiona como construir algo duradouro sem deixar de aceitar mudanças necessárias."
+    },
+    "3": {
+      "name": "Gémeos",
+      "meaning": "Gémeos representa a curiosidade, a comunicação e a variedade mental. Aprende ao relacionar informações e descobrir como diferentes perspetivas se conjugam."
+    },
+    "4": {
+      "name": "Caranguejo",
+      "meaning": "Caranguejo representa a ligação emocional, o lar e o instinto de cuidar. Explora como cuidar dos outros respeitando também as necessidades e os limites pessoais."
+    },
+    "5": {
+      "name": "Leão",
+      "meaning": "Leão representa a expressão criativa pessoal, o calor humano e o desejo de ser visto. Desenvolve-se ao partilhar os seus dons sem fazer do reconhecimento a única medida de valor."
+    },
+    "6": {
+      "name": "Virgem",
+      "meaning": "Virgem representa a análise, o trabalho minucioso e o serviço atencioso. Procura melhorias úteis, aprendendo a equilibrar padrões elevados com a aceitação da imperfeição comum."
+    },
+    "7": {
+      "name": "Balança",
+      "meaning": "Balança representa a parceria, a harmonia e a capacidade de ver o outro lado. Desenvolve-se ao fazer escolhas claras, mantendo o respeito pelas relações e pela justiça."
+    },
+    "8": {
+      "name": "Escorpião",
+      "meaning": "Escorpião representa a profundidade emocional, a privacidade e a transformação. Questiona como criar confiança e usar sentimentos fortes sem ficar preso ao controlo ou à suspeita."
+    },
+    "9": {
+      "name": "Sagitário",
+      "meaning": "Sagitário representa a exploração, a crença e uma visão ampla da vida. Cresce através da experiência, aprendendo a ligar o entusiasmo à exatidão e à responsabilidade."
+    },
+    "10": {
+      "name": "Capricórnio",
+      "meaning": "Capricórnio representa a responsabilidade, a ambição e o progresso constante. Explora como alcançar objetivos com sentido, dando espaço ao descanso, à ligação e à mudança de prioridades."
+    },
+    "11": {
+      "name": "Aquário",
+      "meaning": "Aquário representa o pensamento independente, a amizade e as possibilidades sociais. Considera novas formas de organizar a vida, aprendendo a manter a ligação aos sentimentos imediatos das pessoas."
+    },
+    "12": {
+      "name": "Peixes",
+      "meaning": "Peixes representa a imaginação, a empatia e a sensibilidade ao todo mais amplo. Desenvolve-se ao dar uma forma prática à inspiração e manter limites gentis mas claros."
+    }
+  },
+  "planets": {
+    "sun": {
+      "name": "Sol",
+      "meaning": "O Sol representa a identidade, o propósito consciente e a vitalidade criativa. Descreve as qualidades que uma pessoa deseja desenvolver e expressar com confiança."
+    },
+    "moon": {
+      "name": "Lua",
+      "meaning": "A Lua representa os sentimentos, as reações instintivas e a segurança emocional. Descreve o que traz conforto e como uma pessoa procura cuidado e compreensão."
+    },
+    "mars": {
+      "name": "Marte",
+      "meaning": "Marte representa a ação, o desejo e a capacidade de afirmar um limite. Descreve como alguém procura alcançar objetivos, lida com os atritos e transforma a motivação em movimento."
+    },
+    "mercury": {
+      "name": "Mercúrio",
+      "meaning": "Mercúrio representa o pensamento, a aprendizagem e a comunicação. Descreve como uma pessoa observa detalhes, organiza ideias e partilha o que compreende."
+    },
+    "jupiter": {
+      "name": "Júpiter",
+      "meaning": "Júpiter representa a expansão, a confiança e a procura de sentido. Descreve como as crenças e as oportunidades incentivam o crescimento, com a perspetiva a ajudar a moderar os excessos."
+    },
+    "venus": {
+      "name": "Vénus",
+      "meaning": "Vénus representa o afeto, o refinamento e a harmonia. Descreve o que alguém aprecia e como procura ligação e prazer partilhado."
+    },
+    "saturn": {
+      "name": "Saturno",
+      "meaning": "Saturno representa a estrutura, os limites e o compromisso de longo prazo. Descreve onde a prática, o realismo e a paciência ajudam uma pessoa a desenvolver uma força fiável."
+    },
+    "rahu": {
+      "name": "Nodo Norte",
+      "meaning": "O Nodo Norte é o nodo lunar norte, um ponto simbólico onde o percurso da Lua cruza o percurso aparente do Sol. Representa uma direção de crescimento desconhecida que pede envolvimento consciente."
+    },
+    "ketu": {
+      "name": "Nodo Sul",
+      "meaning": "O Nodo Sul é o nodo lunar sul, oposto ao Nodo Norte. Representa padrões familiares e capacidades estabelecidas que podem apoiar o crescimento quando são usados sem se tornarem um refúgio contra a mudança."
+    }
+  },
+  "mansions": {
+    "1": {
+      "name": "O Pioneiro",
+      "meaning": "O Pioneiro representa novos começos e a disponibilidade para avançar. Destaca o equilíbrio entre agir prontamente e dar tempo suficiente para compreender o que é necessário.",
+      "segments": {
+        "1": "Quarto 1: A iniciativa rápida dá o primeiro impulso a um novo começo. Escutar antes de agir ajuda a transformar o entusiasmo em apoio útil.",
+        "2": "Quarto 2: Um ritmo estável dá aos novos esforços uma base fiável para crescer. A paciência ajuda um começo promissor a ganhar valor prático.",
+        "3": "Quarto 3: A curiosidade facilita a descoberta de uma abordagem útil. A comunicação clara transforma ideias rápidas em passos que os outros podem seguir.",
+        "4": "Quarto 4: Uma resposta cuidadosa torna um novo começo mais seguro. A consciência emocional ajuda a iniciativa a responder às necessidades das pessoas envolvidas."
+      }
+    },
+    "2": {
+      "name": "O Criador",
+      "meaning": "O Criador representa o esforço de sustentar e desenvolver uma nova possibilidade. Questiona como a liberdade pode trabalhar com a responsabilidade, os limites e o cuidado com as consequências.",
+      "segments": {
+        "1": "Quarto 1: A confiança criativa ajuda a dar expressão visível a uma ideia. Assumir a responsabilidade pelos seus efeitos mantém o orgulho pessoal construtivo.",
+        "2": "Quarto 2: O trabalho cuidadoso apoia o desenvolvimento paciente de algo novo. Expectativas realistas tornam as responsabilidades exigentes mais fáceis de gerir.",
+        "3": "Quarto 3: A troca justa dá ao desejo um limite ponderado. Considerar as necessidades da outra pessoa ajuda o compromisso a crescer por consentimento mútuo.",
+        "4": "Quarto 4: Os sentimentos fortes destacam o que um compromisso realmente exige. Uma autoanálise honesta ajuda a transformar a intensidade em resiliência, em vez de controlo."
+      }
+    },
+    "3": {
+      "name": "O Purificador",
+      "meaning": "O Purificador representa a clareza obtida ao simplificar e aperfeiçoar. Destaca uma avaliação honesta que melhora a situação sem transformar cada imperfeição numa batalha.",
+      "segments": {
+        "1": "Quarto 1: Princípios claros ajudam a distinguir o que é útil do que distrai. A humildade mantém o julgamento direto aberto a uma visão mais ampla.",
+        "2": "Quarto 2: A disciplina transforma a vontade de melhorar num processo fiável. Definir prioridades impede que padrões elevados se tornem uma pressão incessante.",
+        "3": "Quarto 3: O pensamento independente pode revelar onde um sistema partilhado precisa de aperfeiçoamento. O diálogo respeitoso torna a reforma mais útil do que a crítica isolada.",
+        "4": "Quarto 4: A compaixão suaviza a dureza do discernimento. Dar espaço aos limites humanos permite que a clareza e a gentileza trabalhem em conjunto."
+      }
+    },
+    "4": {
+      "name": "O Fértil",
+      "meaning": "O Fértil representa o crescimento apoiado pela atenção e por um ambiente acolhedor. Explora como a criatividade e o conforto podem enriquecer a vida sem a reduzir à posse.",
+      "segments": {
+        "1": "Quarto 1: A iniciativa põe um processo criativo em movimento. A atenção constante ajuda a transformar o entusiasmo inicial em algo que pode continuar a crescer.",
+        "2": "Quarto 2: O cultivo constante dá à beleza e ao conforto uma base duradoura. Valorizar o que existe ajuda a desfrutar sem apego excessivo.",
+        "3": "Quarto 3: As ideias e as conversas estimulam novas formas de crescimento. Levar algumas escolhas até ao fim impede que a curiosidade disperse o esforço útil.",
+        "4": "Quarto 4: Um ambiente acolhedor apoia o desenvolvimento emocional e criativo. O cuidado funciona melhor quando deixa espaço para a independência da outra pessoa."
+      }
+    },
+    "5": {
+      "name": "O Buscador",
+      "meaning": "O Buscador representa o impulso de explorar, em vez de se fixar demasiado cedo. Questiona como a curiosidade pode tornar-se compreensão, em vez de uma procura sem fim por algo noutro lugar.",
+      "segments": {
+        "1": "Quarto 1: A confiança na expressão torna a exploração visível e envolvente. Permitir que os outros contribuam impede que a procura se centre apenas em si.",
+        "2": "Quarto 2: A observação cuidadosa transforma a curiosidade numa investigação prática. Verificar os detalhes ajuda a distinguir uma descoberta útil de uma suposição atraente.",
+        "3": "Quarto 3: A conversa revela possibilidades que uma procura solitária pode não detetar. Escutar com justiça torna a troca de ideias mais gratificante do que obter concordância.",
+        "4": "Quarto 4: Uma pergunta mais profunda dirige a atenção para além da superfície. A confiança e a paciência ajudam a investigação a não transformar cada incerteza em suspeita."
+      }
+    },
+    "6": {
+      "name": "O Criador de Tempestades",
+      "meaning": "O Criador de Tempestades representa períodos de libertação emocional e compreensão súbita. Explora como expressar sentimentos difíceis de formas que criem compreensão, em vez de danos duradouros.",
+      "segments": {
+        "1": "Quarto 1: A procura de sentido pode dar um contexto mais amplo a uma experiência difícil. Manter a proximidade dos factos impede que convicções fortes ultrapassem a compreensão.",
+        "2": "Quarto 2: Uma estrutura prática ajuda a estabilizar as emoções durante uma perturbação. Pequenas responsabilidades oferecem um caminho útil de regresso à clareza e à estabilidade.",
+        "3": "Quarto 3: Uma perspetiva independente pode questionar um padrão antigo com honestidade. Ter em conta as pessoas envolvidas torna uma mudança necessária mais humana.",
+        "4": "Quarto 4: A sensibilidade permite reconhecer os sentimentos difíceis, em vez de os negar. Limites gentis ajudam a manter a compaixão sem ficar sobrecarregado."
+      }
+    },
+    "7": {
+      "name": "O que Regressa",
+      "meaning": "O que Regressa representa o reencontro com um caminho útil após a incerteza. Destaca a resiliência, o espírito acolhedor e a capacidade de manter a esperança sem ignorar a experiência.",
+      "segments": {
+        "1": "Quarto 1: A coragem permite recomeçar depois de um revés. Aprender com a tentativa anterior dá uma direção mais clara ao esforço renovado.",
+        "2": "Quarto 2: Rotinas simples recuperam a sensação de estabilidade e de ter o suficiente. A reconstrução paciente torna a renovação mais fiável do que uma súbita onda de otimismo.",
+        "3": "Quarto 3: Uma nova conversa pode reabrir possibilidades que pareciam encerradas. A curiosidade ajuda a transformar uma desilusão passada numa lição útil.",
+        "4": "Quarto 4: Voltar a um centro de cuidado torna a recuperação mais segura. A pertença apoia a renovação quando deixa espaço para o crescimento pessoal."
+      }
+    },
+    "8": {
+      "name": "O que Nutre",
+      "meaning": "O que Nutre representa o apoio constante e o cultivo da confiança. Explora como a prestação de cuidados pode manter-se sustentável quando a generosidade inclui limites saudáveis.",
+      "segments": {
+        "1": "Quarto 1: Uma liderança calorosa incentiva as pessoas a desenvolver as suas capacidades. A generosidade torna-se mais eficaz quando o reconhecimento é partilhado, em vez de reivindicado.",
+        "2": "Quarto 2: O cuidado útil assume muitas vezes a forma de trabalho diário atento. Limites claros ajudam a manter um serviço fiável, sem negligência pessoal.",
+        "3": "Quarto 3: O apoio cresce através de relações equilibradas e trocas ponderadas. Receber ajuda é tão importante como oferecê-la.",
+        "4": "Quarto 4: Uma preocupação profunda facilita a perceção de necessidades que não são expressas abertamente. Respeitar a privacidade impede que a proteção se torne possessiva."
+      }
+    },
+    "9": {
+      "name": "A Espiral da Serpente",
+      "meaning": "A Espiral da Serpente representa o apego próximo e a sensibilidade ao que fica por dizer. Explora a diferença entre uma ligação genuína e o apego excessivo a pessoas ou resultados.",
+      "segments": {
+        "1": "Quarto 1: A procura de sentido torna visíveis as suposições ocultas. O questionamento honesto ajuda a manter a linguagem persuasiva alinhada com princípios claros.",
+        "2": "Quarto 2: Limites práticos tornam os laços próximos mais fáceis de compreender. Assumir a responsabilidade pelas próprias escolhas reduz a vontade de controlar os outros.",
+        "3": "Quarto 3: Uma perspetiva mais ampla pode aliviar um padrão de relação demasiado restritivo. A independência funciona melhor com comunicação direta e respeitosa.",
+        "4": "Quarto 4: A sensibilidade revela os sentimentos por trás de um apego. Uma distância compassiva ajuda a manter o cuidado na ligação sem perder a clareza pessoal."
+      }
+    },
+    "10": {
+      "name": "O Trono",
+      "meaning": "O Trono representa a pertença a uma linhagem e o reconhecimento da autoridade pessoal. Questiona como as expectativas herdadas podem tornar-se um contributo com sentido, em vez de um papel fixo.",
+      "segments": {
+        "1": "Quarto 1: A iniciativa pessoal põe em prática as forças herdadas. Escolher uma direção com sentido torna a liderança mais do que uma reivindicação de estatuto.",
+        "2": "Quarto 2: Uma gestão constante dá continuidade prática a um legado. Cuidar dos recursos importa mais do que exibir a sua importância.",
+        "3": "Quarto 3: A aprendizagem e a conversa ligam a tradição às necessidades atuais. Fazer boas perguntas impede que o respeito pelo passado limite novas compreensões.",
+        "4": "Quarto 4: A pertença emocional dá um sentido vivo às ligações ancestrais. O cuidado com a família funciona melhor quando cada pessoa tem espaço para escolher o seu papel."
+      }
+    },
+    "11": {
+      "name": "O Lugar de Descanso",
+      "meaning": "O Lugar de Descanso representa o valor do repouso, da atração e do prazer partilhado. Explora como o prazer apoia a criatividade e a ligação quando é vivido com cuidado.",
+      "segments": {
+        "1": "Quarto 1: A confiança criativa traz calor ao prazer partilhado. Dar espaço aos outros mantém a celebração generosa e inclusiva.",
+        "2": "Quarto 2: Detalhes cuidados tornam o descanso e o prazer mais nutritivos. Uma rotina simples ajuda a conciliar a tranquilidade com as responsabilidades.",
+        "3": "Quarto 3: O afeto desenvolve-se através de trocas equilibradas e apreço mútuo. O consentimento claro ajuda a manter uma harmonia autêntica, e não apenas complacente.",
+        "4": "Quarto 4: A intensidade dá profundidade emocional à atração. A confiança cresce quando sentimentos fortes são partilhados sem pressão nem posse."
+      }
+    },
+    "12": {
+      "name": "O Agregador",
+      "meaning": "O Agregador representa a parceria fiável e o contributo mútuo. Questiona como as relações podem combinar boa vontade com expectativas claras e responsabilidade partilhada.",
+      "segments": {
+        "1": "Quarto 1: Princípios partilhados dão uma direção com sentido a uma parceria. Cumprir promessas torna a boa vontade visível nas decisões diárias.",
+        "2": "Quarto 2: O compromisso prático dá uma estrutura fiável a uma relação. A divisão justa do trabalho ajuda a manter o apoio para além do entusiasmo inicial.",
+        "3": "Quarto 3: A cooperação pode servir um objetivo mais amplo do que cada indivíduo. Respeitar diferentes pontos fortes torna o esforço partilhado mais resiliente.",
+        "4": "Quarto 4: A compaixão traz flexibilidade a um acordo duradouro. Expectativas claras permitem que a gentileza e a responsabilidade se reforcem mutuamente."
+      }
+    },
+    "13": {
+      "name": "A Mão Aberta",
+      "meaning": "A Mão Aberta representa a habilidade manual, a adaptação e a ação útil. Destaca o equilíbrio entre gerir os detalhes com eficácia e tentar controlar todas as partes de uma situação.",
+      "segments": {
+        "1": "Quarto 1: A ação prática e rápida ajuda a transformar uma ideia numa primeira tentativa. Parar para verificar o resultado melhora mais a competência do que avançar à pressa.",
+        "2": "Quarto 2: A repetição paciente desenvolve um trabalho manual fiável. Valorizar o progresso gradual impede que a prática útil se torne uma exigência de perfeição imediata.",
+        "3": "Quarto 3: O pensamento flexível encontra mais de uma forma de realizar uma tarefa. Explicar um método com clareza facilita a partilha do conhecimento prático.",
+        "4": "Quarto 4: O cuidado atento torna a ajuda prática sensível às necessidades reais. Perguntar antes de intervir impede que a utilidade se torne controlo indesejado."
+      }
+    },
+    "14": {
+      "name": "A Joia",
+      "meaning": "A Joia representa a expressão distinta e a criação de beleza. Questiona como a apresentação pode revelar a substância, em vez de a substituir.",
+      "segments": {
+        "1": "Quarto 1: Uma visão pessoal ousada dá uma forma distinta ao trabalho criativo. A confiança é mais forte quando o resultado final também serve um propósito real.",
+        "2": "Quarto 2: A precisão apoia a estrutura por trás de uma aparência atraente. A revisão cuidadosa transforma um projeto promissor em algo fiável.",
+        "3": "Quarto 3: O sentido de proporção harmoniza diferentes elementos. Considerar outro ponto de vista ajuda a beleza a comunicar, em vez de apenas impressionar.",
+        "4": "Quarto 4: A profundidade emocional dá mais substância a uma forma polida. A expressão honesta permite que o desenho exterior reflita o que importa no interior."
+      }
+    },
+    "15": {
+      "name": "O Coral",
+      "meaning": "O Coral representa a liberdade que cresce através de uma adaptação sensível. Explora como a independência pode coexistir com a cooperação, raízes firmes e respeito por um mundo interligado.",
+      "segments": {
+        "1": "Quarto 1: Uma visão ampla incentiva a exploração para além dos limites conhecidos. Escolher um propósito orientador ajuda a liberdade a ser mais do que movimento constante.",
+        "2": "Quarto 2: Uma estrutura prática dá apoio duradouro à independência. Manter alguns compromissos torna a flexibilidade mais útil e digna de confiança.",
+        "3": "Quarto 3: As ideias partilhadas ligam a liberdade pessoal a uma comunidade mais ampla. Escutar as necessidades individuais impede que um ideal se torne demasiado abstrato.",
+        "4": "Quarto 4: A sensibilidade torna a adaptação mais atenciosa. Limites gentis mas claros ajudam a manter a abertura com uma base firme, em vez de à deriva."
+      }
+    },
+    "16": {
+      "name": "O Tecelão",
+      "meaning": "O Tecelão representa a união dos esforços num caminho coerente. Questiona como a ambição pode trabalhar com a paciência e um propósito comum, em vez de se tornar uma competição constante.",
+      "segments": {
+        "1": "Quarto 1: A ação decidida ajuda um objetivo escolhido a ganhar impulso. Verificar as motivações mantém a determinação dirigida para algo que vale a pena perseguir.",
+        "2": "Quarto 2: O esforço constante dá uma base prática à ambição. Permitir um progresso gradual reduz a pressão para provar o sucesso de imediato.",
+        "3": "Quarto 3: A aprendizagem e a comunicação ajudam a ligar vários caminhos possíveis. Prioridades claras impedem que a versatilidade útil se torne atenção dividida.",
+        "4": "Quarto 4: O compromisso emocional dá significado pessoal a um objetivo. Respeitar as necessidades em mudança impede que a lealdade se torne apego rígido a um resultado."
+      }
+    },
+    "17": {
+      "name": "O Buscador do Coração",
+      "meaning": "O Buscador do Coração representa vínculos significativos sustentados pela lealdade e pela compreensão. Explora como o compromisso pode unir as pessoas sem exigir que se tornem iguais.",
+      "segments": {
+        "1": "Quarto 1: Uma confiança calorosa ajuda as pessoas a sentirem-se bem-vindas num esforço comum. Partilhar o reconhecimento torna a lealdade mais forte do que exigir admiração.",
+        "2": "Quarto 2: O serviço prático dá uma expressão fiável à amizade. Pequenas promessas cumpridas com regularidade criam mais confiança do que grandes gestos.",
+        "3": "Quarto 3: A cooperação cresce com justiça e espaço para diferentes perspetivas. A conversa direta ajuda a preservar a ligação quando os interesses divergem.",
+        "4": "Quarto 4: A profundidade dos sentimentos fortalece um vínculo significativo. A confiança torna-se mais resiliente quando a devoção inclui espaço para limites individuais."
+      }
+    },
+    "18": {
+      "name": "O Protetor",
+      "meaning": "O Protetor representa a influência madura e a necessidade de proteger o que importa. Explora uma liderança que permanece responsável, atenta e disposta a partilhar o peso das responsabilidades.",
+      "segments": {
+        "1": "Quarto 1: Uma visão ética mais ampla ajuda a orientar o uso da influência. A proteção sábia inclui ensinar os outros a agir com mais independência.",
+        "2": "Quarto 2: Uma estrutura clara torna a responsabilidade mais fácil de suportar. Partilhar tarefas impede que a competência se torne obrigação de resolver tudo sozinho.",
+        "3": "Quarto 3: Uma visão imparcial pode revelar o que um grupo realmente precisa. A colaboração respeitosa torna a autoridade mais responsável e menos isolada.",
+        "4": "Quarto 4: A compaixão traz compreensão emocional a um papel protetor. Reconhecer os limites pessoais torna o cuidado sustentável sob pressão."
+      }
+    },
+    "19": {
+      "name": "A Raiz",
+      "meaning": "A Raiz representa a procura para além da superfície para compreender um padrão. Explora como o questionamento honesto pode abrir espaço à renovação sem transformar cada descoberta em rejeição.",
+      "segments": {
+        "1": "Quarto 1: A investigação direta está disposta a questionar uma base instável. Parar antes de desmantelar algo ajuda a coragem a servir a compreensão.",
+        "2": "Quarto 2: A atenção prática testa o que continua útil após uma grande reavaliação. A reconstrução paciente dá um lugar estável à compreensão na vida diária.",
+        "3": "Quarto 3: As perguntas e as conversas revelam as suposições por trás de uma história. Manter a curiosidade impede que a descoberta se torne uma nova certeza fixa.",
+        "4": "Quarto 4: A consciência emocional revela por que é difícil abandonar um padrão antigo. A compaixão apoia a mudança sem negar a necessidade de pertença."
+      }
+    },
+    "20": {
+      "name": "O Invencível",
+      "meaning": "O Invencível representa a persistência alimentada por uma forte crença interior. Questiona como o entusiasmo pode tornar-se influência duradoura através da escuta, do aperfeiçoamento e da ação com base na realidade.",
+      "segments": {
+        "1": "Quarto 1: A confiança criativa facilita a expressão de uma ideia fortemente defendida. A humildade deixa espaço para comentários que podem melhorar o seu impacto.",
+        "2": "Quarto 2: A preparação cuidadosa transforma a convicção em capacidade prática. Aperfeiçoar os detalhes torna uma proposta entusiástica mais credível.",
+        "3": "Quarto 3: O diálogo ajuda uma convicção pessoal a encontrar terreno comum. A troca justa torna a persuasão mais duradoura do que a simples insistência.",
+        "4": "Quarto 4: A intensidade emocional fortalece o compromisso com uma causa. A autorreflexão honesta ajuda a persistência a manter-se flexível quando as circunstâncias mudam."
+      }
+    },
+    "21": {
+      "name": "O Cume",
+      "meaning": "O Cume representa o progresso apoiado em princípios claros e na persistência. Explora a responsabilidade de alcançar um objetivo e continuar a agir de forma coerente depois disso.",
+      "segments": {
+        "1": "Quarto 1: Princípios claros dão uma direção com sentido ao esforço de longo prazo. A integridade cresce através de escolhas coerentes, mesmo sem reconhecimento.",
+        "2": "Quarto 2: A disciplina apoia a conclusão paciente de uma tarefa exigente. Um ritmo sustentável torna a conquista mais duradoura do que a pressão constante sobre si.",
+        "3": "Quarto 3: Um ideal partilhado liga a conquista pessoal ao benefício coletivo. Escutar diferentes necessidades ajuda um sucesso duradouro a manter a relevância.",
+        "4": "Quarto 4: A compaixão dá uma expressão humana a princípios firmes. Ter em conta o contexto ajuda a responsabilidade a coexistir com o perdão e a renovação."
+      }
+    },
+    "22": {
+      "name": "O Ouvinte",
+      "meaning": "O Ouvinte representa a atenção que permite a aprendizagem genuína. Explora a diferença entre recolher informações e compreender o que outra pessoa tenta transmitir.",
+      "segments": {
+        "1": "Quarto 1: A curiosidade ativa ajuda a transformar a escuta num primeiro passo útil. Verificar a compreensão antes de responder torna a iniciativa mais informada.",
+        "2": "Quarto 2: A atenção paciente permite assimilar uma lição através da prática. A repetição torna-se valiosa quando aprofunda a compreensão, em vez de a substituir.",
+        "3": "Quarto 3: As perguntas e o diálogo revelam ligações entre diferentes informações. Partilhar com clareza ajuda a tornar a aprendizagem acessível aos outros.",
+        "4": "Quarto 4: A empatia facilita a escuta do sentimento por trás de uma mensagem. Respeitar os limites ajuda a manter uma escuta atenta e solidária."
+      }
+    },
+    "23": {
+      "name": "O Percussionista",
+      "meaning": "O Percussionista representa a descoberta de um ritmo produtivo com outras pessoas. Explora como a ambição e o talento se tornam mais úteis quando apoiam o impulso comum e o respeito mútuo.",
+      "segments": {
+        "1": "Quarto 1: A expressão confiante pode dar a uma atividade comum o seu primeiro ritmo claro. A generosidade ajuda o talento individual a fortalecer todo o grupo.",
+        "2": "Quarto 2: A prática constante torna a competência fiável num contexto colaborativo. A atenção aos pequenos detalhes sustenta um ritmo em que os outros podem confiar.",
+        "3": "Quarto 3: A cooperação equilibrada ajuda diferentes capacidades a trabalhar em sintonia. O reconhecimento justo impede que o impulso partilhado se torne competição pela atenção.",
+        "4": "Quarto 4: O compromisso emocional acrescenta profundidade a um projeto comum. A confiança cresce quando as grandes ambições são discutidas com abertura e respeito."
+      }
+    },
+    "24": {
+      "name": "O Curador",
+      "meaning": "O Curador representa o recuo necessário para ver um problema com mais clareza. Explora a recuperação através da observação honesta, do apoio adequado e do espaço para reflexão privada.",
+      "segments": {
+        "1": "Quarto 1: Uma investigação ampla considera o sentido por trás de um problema recorrente. Manter a abertura às evidências impede que uma teoria útil se torne dogma.",
+        "2": "Quarto 2: Um método estável apoia a observação cuidadosa e a recuperação gradual. Limites realistas tornam o esforço privado mais sustentável.",
+        "3": "Quarto 3: A análise independente pode identificar padrões dentro de um sistema maior. Manter as necessidades humanas em vista torna uma abordagem objetiva mais útil.",
+        "4": "Quarto 4: A compaixão ajuda a reconhecer o que precisa de descanso ou recuperação. Limites claros impedem que a sensibilidade absorva todas as dificuldades à volta."
+      }
+    },
+    "25": {
+      "name": "O Despertador",
+      "meaning": "O Despertador representa um desafio às suposições confortáveis. Explora como ideais apaixonados podem tornar-se ação ponderada, em vez de uma exigência de tudo ou nada.",
+      "segments": {
+        "1": "Quarto 1: A coragem dá voz clara a uma pergunta difícil. Verificar o efeito de palavras fortes ajuda a convicção a tornar-se ação construtiva.",
+        "2": "Quarto 2: Valores sólidos dão a um ideal intenso algo prático para servir. Hábitos estáveis mantêm a inspiração ligada às responsabilidades do dia a dia.",
+        "3": "Quarto 3: Uma investigação aberta pode questionar uma crença rígida de tudo ou nada. Escutar várias perspetivas ajuda o entusiasmo a dar espaço à complexidade.",
+        "4": "Quarto 4: O cuidado emocional dá uma forma mais humana a um ideal exigente. A compaixão lembra à convicção que deve proteger as pessoas, além dos princípios."
+      }
+    },
+    "26": {
+      "name": "A Profundidade",
+      "meaning": "A Profundidade representa a força tranquila e a profundidade emocional. Explora como a quietude pode apoiar a compreensão sem se tornar afastamento da vida quotidiana e das relações.",
+      "segments": {
+        "1": "Quarto 1: A confiança tranquila ajuda a compreensão interior a tornar-se um contributo útil. O calor humano facilita a partilha da profundidade sem procurar atenção.",
+        "2": "Quarto 2: O trabalho prático e paciente dá lugar à reflexão na vida diária. Cuidar dos detalhes torna a responsabilidade mais gentil e fiável.",
+        "3": "Quarto 3: Relações equilibradas permitem acolher sentimentos difíceis no diálogo. A troca respeitosa ajuda a quietude a apoiar a ligação, em vez da distância.",
+        "4": "Quarto 4: Uma atenção emocional profunda pode revelar um padrão que precisa de compreensão. A confiança e os limites claros tornam a vulnerabilidade mais fácil de suportar."
+      }
+    },
+    "27": {
+      "name": "O Cuidador",
+      "meaning": "O Cuidador representa a orientação e o cuidado num momento de transição. Explora como ajudar algo a chegar à conclusão, deixando espaço para o próximo começo.",
+      "segments": {
+        "1": "Quarto 1: Uma visão mais ampla ajuda a terminar uma jornada com sentido. Partilhar o que se aprendeu oferece orientação sem decidir o caminho da outra pessoa.",
+        "2": "Quarto 2: O cuidado prático torna uma transição mais organizada e segura. Concluir pequenas responsabilidades cria espaço para o próximo começo.",
+        "3": "Quarto 3: Uma visão inclusiva liga as necessidades individuais a uma rede de apoio mais ampla. Respeitar diferentes caminhos mantém a orientação generosa.",
+        "4": "Quarto 4: A compaixão traz gentileza aos finais e ao desapego. Limites claros permitem que o cuidado continue sem impedir uma partida necessária."
+      }
+    }
+  }
+}

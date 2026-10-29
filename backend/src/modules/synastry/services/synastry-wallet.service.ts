@@ -296,16 +296,18 @@ export class SynastryWalletService implements SynastryEntitlementTransition {
     tx: EntityManager,
     userId: string,
     paidTurn: boolean,
-  ): Promise<void> {
+  ): Promise<boolean> {
     if (paidTurn) {
       const lineageId = await this.resolveLineageId(tx, userId);
-      if (!lineageId) return;
+      if (!lineageId) return false;
       const balance = await this.lockedBalance(tx, lineageId);
-      if (balance.paidTurnsConsumed > 0) balance.paidTurnsConsumed -= 1;
-      return;
+      if (balance.paidTurnsConsumed <= 0) return false;
+      balance.paidTurnsConsumed -= 1;
+      return true;
     }
     const wallet = await this.lockedWallet(tx, userId);
     wallet.freeTurnsRemaining += 1;
+    return true;
   }
 
   /**
@@ -333,12 +335,17 @@ export class SynastryWalletService implements SynastryEntitlementTransition {
   async refundInTransaction(
     tx: EntityManager,
     turn: SynastryTurn,
-  ): Promise<void> {
-    if (turn.status !== SynastryTurnStatus.PENDING) return;
-    await this.creditBucket(tx, turn.userId, turn.paidTurn);
+  ): Promise<boolean> {
+    if (turn.status !== SynastryTurnStatus.PENDING) return false;
+    const refundApplied = await this.creditBucket(
+      tx,
+      turn.userId,
+      turn.paidTurn,
+    );
     turn.status = SynastryTurnStatus.FAILED;
     turn.answeredAt = new Date();
     await tx.flush();
+    return refundApplied;
   }
 
   /**

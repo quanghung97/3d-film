@@ -39,6 +39,7 @@ class OnboardingReadingDepthCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    ScreenUtilPlus.of(context);
     final colors = context.appColors;
     final typography = AppTypography.of(context);
     final borderRadius = BorderRadius.circular(2.r);
@@ -52,8 +53,8 @@ class OnboardingReadingDepthCard extends StatelessWidget {
       selected: selected,
       label: title,
       onTap: onTap,
-      child: SizedBox(
-        height: 80.h,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: 80.h),
         child: Material(
           color: Colors.transparent,
           borderRadius: borderRadius,
@@ -72,11 +73,15 @@ class OnboardingReadingDepthCard extends StatelessWidget {
                     ),
                   ),
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.md,
+                    ),
                     child: Row(
                       children: [
                         Expanded(
                           child: Column(
+                            mainAxisSize: MainAxisSize.min,
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -91,8 +96,6 @@ class OnboardingReadingDepthCard extends StatelessWidget {
                                           .text3Intrinsic
                                           .semibold
                                           .copyWith(color: titleColor),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                                   if (pro) ...[
@@ -110,8 +113,6 @@ class OnboardingReadingDepthCard extends StatelessWidget {
                                       ? colors.text.muted
                                       : colors.text.onOverlaySecondary,
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                               ),
                             ],
                           ),

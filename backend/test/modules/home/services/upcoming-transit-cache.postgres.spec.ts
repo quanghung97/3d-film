@@ -15,10 +15,10 @@ import { UpcomingTransitCacheService } from '@/modules/home/services/upcoming-tr
 const enabled = process.env.HOME_UPCOMING_CACHE_DATABASE_TEST === 'true';
 if (
   enabled &&
-  !process.env.DATABASE_NAME?.startsWith('lifelight_upcoming_cache_')
+  !process.env.DATABASE_NAME?.startsWith('astara_upcoming_cache_')
 ) {
   throw new Error(
-    'Home upcoming cache tests require a disposable lifelight_upcoming_cache_ database.',
+    'Home upcoming cache tests require a disposable astara_upcoming_cache_ database.',
   );
 }
 const describeDatabase = enabled ? describe : describe.skip;

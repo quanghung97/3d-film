@@ -1,12 +1,12 @@
-# Multi-stage Dockerfile for Life Light NestJS Application
+# Multi-stage Dockerfile for Astara NestJS Application
 
 # ============================================
 # Stage 1: Builder
 # ============================================
 FROM node:24-alpine AS builder
 
-LABEL maintainer="life light <kaopiz-solutions@kaopiz.com>"
-LABEL description="Builder stage for life light"
+LABEL maintainer="astara <kaopiz-solutions@kaopiz.com>"
+LABEL description="Builder stage for astara"
 
 ENV NODE_OPTIONS="--max-old-space-size=4096"
 
@@ -32,8 +32,8 @@ RUN npm prune --omit=dev
 # ============================================
 FROM node:24-alpine
 
-LABEL maintainer="life light <kaopiz-solutions@kaopiz.com>"
-LABEL description="life light"
+LABEL maintainer="astara <kaopiz-solutions@kaopiz.com>"
+LABEL description="astara"
 LABEL version="1.0.0"
 
 ENV NODE_OPTIONS="--max-old-space-size=512"

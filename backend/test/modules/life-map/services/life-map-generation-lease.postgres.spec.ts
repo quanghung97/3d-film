@@ -9,10 +9,10 @@ import { LifeMapGenerationLeaseService } from '@/modules/life-map/services/life-
 const requested = process.env.LIFE_MAP_LEASE_TEST_DATABASE === 'true';
 if (
   requested &&
-  process.env.DATABASE_NAME !== 'lifelight_generation_perf_20261018'
+  process.env.DATABASE_NAME !== 'astara_generation_perf_20261018'
 ) {
   throw new Error(
-    'LifeMap lease tests require the disposable lifelight_generation_perf_20261018 database.',
+    'LifeMap lease tests require the disposable astara_generation_perf_20261018 database.',
   );
 }
 const describeDatabase = requested ? describe : describe.skip;

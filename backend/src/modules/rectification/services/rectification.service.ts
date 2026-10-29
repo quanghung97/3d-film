@@ -152,7 +152,7 @@ function addDaysToDateString(dateStr: string, days: number): string {
  * F03 birth-time rectification — one SSE-streamed endpoint reused for every
  * Q&A turn (`POST /rectification/sessions`), plus `apply`/`swap`. Mirrors
  * `tmp/backend_demo/src/chat/chat.controller.ts`'s `rectify()` handler,
- * adapted for lifelight's persisted `RectificationSession`.
+ * adapted for Astara's persisted `RectificationSession`.
  */
 @Injectable()
 export class RectificationService {

@@ -1,3 +1,4 @@
+import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'dart:async';
 
 import 'package:dio/dio.dart';
@@ -1499,6 +1500,12 @@ AppFailure _unauthorized(String code) => ApiException.error(
 
 final class _ExpiredSessionUserRepository implements IUserRepository {
   @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
+  @override
   Future<UserEntity> updateTimezone(
     String timezone, {
     bool Function()? isSessionCurrent,
@@ -1648,6 +1655,12 @@ final class _UnusedAuthRepository implements IAuthRepository {
 
 final class _UnusedUserRepository implements IUserRepository {
   @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
+  @override
   Future<UserEntity> updateTimezone(
     String timezone, {
     bool Function()? isSessionCurrent,
@@ -1660,6 +1673,12 @@ final class _UnusedUserRepository implements IUserRepository {
 }
 
 final class _DeleteAccountUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
   @override
   Future<UserEntity> updateTimezone(
     String timezone, {
@@ -1685,6 +1704,12 @@ final class _DeleteAccountUserRepository implements IUserRepository {
 
 final class _PendingDeleteAccountUserRepository implements IUserRepository {
   @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
+  @override
   Future<UserEntity> updateTimezone(
     String timezone, {
     bool Function()? isSessionCurrent,
@@ -1707,6 +1732,12 @@ final class _PendingDeleteAccountUserRepository implements IUserRepository {
 
 final class _ThrowingUserRepository implements IUserRepository {
   @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
+  @override
   Future<UserEntity> updateTimezone(
     String timezone, {
     bool Function()? isSessionCurrent,
@@ -1727,6 +1758,12 @@ final class _ThrowingUserRepository implements IUserRepository {
 /// not to inherit the first one's message.
 final class _SwitchableUserRepository implements IUserRepository {
   @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
+  @override
   Future<UserEntity> updateTimezone(
     String timezone, {
     bool Function()? isSessionCurrent,
@@ -1744,6 +1781,12 @@ final class _SwitchableUserRepository implements IUserRepository {
 }
 
 final class _StartupUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
   @override
   Future<UserEntity> updateTimezone(
     String timezone, {

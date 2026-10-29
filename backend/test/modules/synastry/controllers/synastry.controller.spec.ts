@@ -81,7 +81,7 @@ describe('SynastryController', () => {
     ['en', { language: 'vi' }, 'vi'],
     ['vi-VN', { language: 'en' }, 'en'],
     ['vi-VN', undefined, 'vi'],
-    ['fr', { language: 'unsupported' }, 'en'],
+    ['fr', { language: 'unsupported' }, 'fr'],
   ])(
     'resolves timeline language from %s and the authenticated preference',
     async (language, user, expected) => {
@@ -108,6 +108,41 @@ describe('SynastryController', () => {
       await controller.sendTurn('u1', dto, i18nLanguage, { language: saved });
 
       expect(synastry.sendTurn).toHaveBeenCalledWith('u1', dto, language);
+    },
+  );
+
+  it.each([
+    'en',
+    'es',
+    'fr',
+    'zh',
+    'ja',
+    'ko',
+    'vi',
+    'de',
+    'ar',
+    'id',
+    'hi',
+    'it',
+    'nl',
+    'pl',
+    'pt',
+    'ru',
+    'th',
+    'tr',
+  ])(
+    'preserves shared enum language %s across profile, normalized request and explicit body',
+    async (language) => {
+      const dto = Object.assign(new CreateTurnDto(), { profileId: 'p1' });
+      await controller.sendTurn('u1', dto, 'en', { language });
+      expect(synastry.sendTurn).toHaveBeenLastCalledWith('u1', dto, language);
+      await controller.sendTurn('u1', dto, `${language.toUpperCase()}-XX`, {
+        language: 'unsupported',
+      });
+      expect(synastry.sendTurn).toHaveBeenLastCalledWith('u1', dto, language);
+      dto.language = language;
+      await controller.sendTurn('u1', dto, 'vi', { language: 'en' });
+      expect(synastry.sendTurn).toHaveBeenLastCalledWith('u1', dto, language);
     },
   );
 

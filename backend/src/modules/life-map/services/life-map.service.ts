@@ -684,7 +684,7 @@ export class LifeMapService {
     const ref = params.chartRef ?? (await this.resolveChartRef(userId));
     // The engine's `DeepDiveRequest.mode` is the astrology-system axis
     // ('vedic' | 'western') — it has NO prose-style concept, so the user's
-    // `preferredInterpretationStyle`/`length` stay lifelight-side caching
+    // `preferredInterpretationStyle`/`length` stay Astara-side caching
     // metadata (persisted on Interpretation) and must NOT be forwarded as
     // `mode`. `mode` is now user-selectable (default VEDIC) per the DTO.
     const engineMode: DeepDiveRequest['mode'] = mode;
@@ -692,7 +692,7 @@ export class LifeMapService {
     const request: DeepDiveRequest = {
       topic,
       // Both identifiers are required to bind this request to the exact
-      // persisted chart selected by Life Light (rather than the engine's
+      // persisted chart selected by Astara (rather than the engine's
       // latest chart for the customer).
       customerId: ref.customerId,
       chartId: ref.chartId,

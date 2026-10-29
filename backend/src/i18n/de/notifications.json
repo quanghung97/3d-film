@@ -1,0 +1,43 @@
+{
+  "ask-answered": {
+    "title": "Eine Nachricht vom Priester",
+    "body": "Deine Antwort ist im Fragenverlauf bereit. Tippe, um deine Gespräche anzusehen."
+  },
+  "ask-failed": {
+    "title": "Deine Frage konnte nicht beantwortet werden",
+    "body": "Für „{{preview}}“ konnte diesmal keine Antwort erstellt werden. Die Frage wurde deinem Tageskontingent wieder gutgeschrieben."
+  },
+  "synastry-answered": {
+    "title": "Dein Synastrie-Brief ist bereit",
+    "body": "Ein neuer Kompatibilitätsbrief wartet unter Synastrie auf dich."
+  },
+  "synastry-failed": {
+    "title": "Deine Synastrie-Deutung konnte nicht erstellt werden",
+    "body": "Deine Kompatibilitätsdeutung konnte diesmal nicht erstellt werden. Die Synastrie-Deutung wurde deinem Kontingent wieder gutgeschrieben.",
+    "body-no-refund": "Deine Kompatibilitätsdeutung konnte diesmal nicht erstellt werden."
+  },
+  "aha-moment-ready": {
+    "title": "Dein erster Einblick ist bereit",
+    "body": "Eine Deutung nur für dich wartet auf dich. Öffne sie jetzt."
+  },
+  "pro-upsell": {
+    "title": "Entdecke mehr mit Astara Pro",
+    "body": "Erkunde deine vollständige Deutung mit Pro. Tippe, um zu sehen, was enthalten ist."
+  },
+  "career-update": {
+    "title": "Dein Ausblick auf Beruf & Finanzen",
+    "body": "In deinem Horoskop zu Beruf und Finanzen gibt es eine neue Bewegung, die einen Blick wert ist."
+  },
+  "vedic-tip": {
+    "title": "🔭 Wusstest du schon?",
+    "body": "{tip}"
+  },
+  "dasha-upcoming": {
+    "title": "Eine neue {tier} steht bevor",
+    "body": "Deine {planet}-Periode beginnt in 3 Tagen. Tippe, um dieses neue Kapitel zu erkunden."
+  },
+  "upcoming-event": {
+    "title": "{eventTitle} steht morgen an",
+    "body": "Erkunde, was dieser Transit für dich bedeuten könnte. Tippe, um mehr zu lesen."
+  }
+}

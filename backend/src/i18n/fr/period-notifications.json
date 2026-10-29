@@ -1,0 +1,29 @@
+{
+  "tiers": {
+    "vedic": {
+      "maha": "Mahadasha",
+      "antar": "Antardasha",
+      "pratyantar": "Pratyantardasha"
+    },
+    "western": {
+      "maha": "Période",
+      "antar": "Sous-période",
+      "pratyantar": "Période mineure"
+    }
+  },
+  "planets": {
+    "Sun": "Soleil",
+    "Moon": "Lune",
+    "Mars": "Mars",
+    "Mercury": "Mercure",
+    "Jupiter": "Jupiter",
+    "Venus": "Vénus",
+    "Saturn": "Saturne",
+    "Rahu": "Rahu",
+    "Ketu": "Ketu",
+    "NorthNode": "Nœud nord",
+    "SouthNode": "Nœud sud"
+  },
+  "within": "au sein du cycle ({tier} — {planet})",
+  "question": "Quel effet cette période ({tier} — {planet}, {startDate} – {endDate}) {ancestors} aura-t-elle sur moi ?"
+}

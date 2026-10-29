@@ -1,0 +1,3802 @@
+{
+  "@@locale": "nl",
+  "appTitle": "Astara",
+  "@appTitle": {
+    "description": "Application title shown by the platform"
+  },
+  "homeTitle": "Start",
+  "@homeTitle": {
+    "description": "Home screen title"
+  },
+  "homeViewPaywall": "Abonnementsscherm bekijken",
+  "@homeViewPaywall": {
+    "description": "Demo link from the Home screen to the Paywall"
+  },
+  "homeGreeting": "Hallo, {name}!",
+  "@homeGreeting": {
+    "description": "Personal greeting at the top of the Home screen",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGreetingFallback": "Hallo!",
+  "@homeGreetingFallback": {
+    "description": "Home greeting used before a profile name is available"
+  },
+  "homeTransitEmpty": "Er zijn nu geen transits te tonen. Probeer het later opnieuw.",
+  "@homeTransitEmpty": {
+    "description": "Home transit message when the feed contains no event or aspect rows"
+  },
+  "homeTransitLoadFailed": "We konden het transitoverzicht niet laden. Probeer het opnieuw.",
+  "@homeTransitLoadFailed": {
+    "description": "Home transit message when the feed request fails; a retry button follows"
+  },
+  "homeUpcomingTransitsEmpty": "Geen belangrijke transits in de komende 3 maanden.",
+  "@homeUpcomingTransitsEmpty": {
+    "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"
+  },
+  "homeUpcomingTransitsLoadFailed": "We konden je komende transits niet laden. Probeer het opnieuw.",
+  "@homeUpcomingTransitsLoadFailed": {
+    "description": "Shown in place of the Home transit orbit when loading the upcoming transits fails; a retry button follows"
+  },
+  "homeTransitOverviewTitle": "Transitoverzicht",
+  "@homeTransitOverviewTitle": {
+    "description": "Ribbon heading above the Home transit list"
+  },
+  "homeTransitOrbitLabel": "Tijdlijn van transits",
+  "@homeTransitOrbitLabel": {
+    "description": "Accessibility label for the Home transit orbit; swiping up or down moves between transits"
+  },
+  "homeTransitOrbitToday": "Vandaag",
+  "@homeTransitOrbitToday": {
+    "description": "Date label shown for an ongoing transit in the Home orbit"
+  },
+  "homeTransitOrbitTimingPast": "Voorbij",
+  "@homeTransitOrbitTimingPast": {
+    "description": "Badge beside the date or upper-item title on the transit orbit when its entity timing is just_happened"
+  },
+  "homeTransitOrbitTimingOngoing": "Actief",
+  "@homeTransitOrbitTimingOngoing": {
+    "description": "Badge beside the date or upper-item title on the transit orbit when its entity timing is ongoing"
+  },
+  "homeTransitOrbitTimingFuture": "Toekomstig",
+  "@homeTransitOrbitTimingFuture": {
+    "description": "Badge beside the date or upper-item title on the transit orbit when its entity timing is future"
+  },
+  "homeTransitOrbitViewDetail": "Details bekijken",
+  "@homeTransitOrbitViewDetail": {
+    "description": "Underlined link under the focused transit on the Home orbit that opens its detail"
+  },
+  "homeTransitOrbitAsk": "Vraag naar deze transit",
+  "@homeTransitOrbitAsk": {
+    "description": "Underlined link under the focused transit on the Home orbit that starts a question about it"
+  },
+  "homeTransitHouseLabel": "Huis {house}",
+  "@homeTransitHouseLabel": {
+    "description": "Home transit detail house label",
+    "placeholders": {
+      "house": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitMilestoneEntry": "BEGIN",
+  "@homeTransitMilestoneEntry": {
+    "description": "Home transit detail milestone label"
+  },
+  "homeTransitMilestoneExact": "EXACT",
+  "@homeTransitMilestoneExact": {
+    "description": "Home transit detail milestone label"
+  },
+  "homeTransitMilestoneExit": "EINDE",
+  "@homeTransitMilestoneExit": {
+    "description": "Home transit detail milestone label"
+  },
+  "homeTransitChartHeader": "Verband met je horoscoop · {mode, select, vedic {Vedische horoscoop} other {Siderische horoscoop}}",
+  "@homeTransitChartHeader": {
+    "description": "Home transit detail structured chart connection: Header",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartFact": "{planet} in {sign}, verbonden met huis {house} via {source, select, aspect {een aspect} ingress {een intrede} event {een gebeurtenis} other {{source}}}.",
+  "@homeTransitChartFact": {
+    "description": "Home transit detail structured chart connection: Fact",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "house": {
+        "type": "int"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartTier": "{mode, select, vedic {{tier, select, maha {Mahadasha} antar {Antardasha} praty {Pratyantardasha} other {Periode}}} other {{tier, select, maha {Periode} antar {Subperiode} praty {Kleine periode} other {Periode}}}}",
+  "@homeTransitChartTier": {
+    "description": "Home transit detail structured chart connection: Tier",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartPeriod": "{tier}: {lord}",
+  "@homeTransitChartPeriod": {
+    "description": "Home transit detail structured chart connection: Period",
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      },
+      "lord": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartGovernedHouses": "{count, plural, =1 {heerst over huis {houses}} other {heerst over huizen {houses}}}",
+  "@homeTransitChartGovernedHouses": {
+    "description": "Home transit detail structured chart connection: GovernedHouses",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "houses": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartNatalHouse": "geboortepositie: huis {house}",
+  "@homeTransitChartNatalHouse": {
+    "description": "Home transit detail structured chart connection: NatalHouse",
+    "placeholders": {
+      "house": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitChartMatch": "{relation, select, direct {Direct} indirect {Indirect} other {Horoscoopgerelateerd}} verband via {lord} ({tier}) terwijl {planet} door {sign}, huis {house}, beweegt.",
+  "@homeTransitChartMatch": {
+    "description": "Home transit detail structured chart connection: Match",
+    "placeholders": {
+      "relation": {
+        "type": "String"
+      },
+      "lord": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      },
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "house": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitChartHouseTheme": "Huis {house}: {theme}",
+  "@homeTransitChartHouseTheme": {
+    "description": "Home transit detail structured chart connection: HouseTheme",
+    "placeholders": {
+      "house": {
+        "type": "int"
+      },
+      "theme": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitOrbitDetailPeriod": "Periode",
+  "homeTransitOrbitDetailAstroNoteTitle": "Waarom dit voor jou van belang is",
+  "@homeTransitOrbitDetailAstroNoteTitle": {
+    "description": "Heading above the astrological note below the description in a Home transit's detail screen"
+  },
+  "@homeTransitOrbitDetailPeriod": {
+    "description": "Tag in the top bar of a Home transit's detail screen, marking the reading as one for a period of time"
+  },
+  "copy": "Kopiëren",
+  "@copy": {
+    "description": "Copies the selected text to the clipboard"
+  },
+  "homeTransitOrbitActiveIn": "{count, plural, =1{Nog 1 dag actief} other{Nog {count} dagen actief}}",
+  "@homeTransitOrbitActiveIn": {
+    "description": "Countdown on a Home transit's detail while its moment is still days away: how many calendar days until it happens",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitOrbitActiveAt": "Actief om {time}",
+  "@homeTransitOrbitActiveAt": {
+    "description": "Shown on a Home transit's detail once its day has come: when the transit happens, as a localized time (or date and time once past)",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitOrbitDetailAskPriest": "Vraag het de Priester",
+  "@homeTransitOrbitDetailAskPriest": {
+    "description": "Action in the toolbar shown over text selected in a Home transit's detail: ask The Priest about the selected passage"
+  },
+  "homeTransitTitle": "{planet} in {position}",
+  "@homeTransitTitle": {
+    "description": "Headline of a Home transit card: which planet is where. The position is a nakshatra or a sign depending on what the event was",
+    "placeholders": {
+      "planet": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "position": {
+        "type": "String",
+        "example": "Rohini"
+      }
+    }
+  },
+  "homeTransitReadingSignChange": "Intrede in een nieuw teken",
+  "@homeTransitReadingSignChange": {
+    "description": "Reading line of a Home transit card for a sign change. The panchanga feed carries positions and timings only, so each event type gets a fixed phrase rather than generated prose"
+  },
+  "homeTransitReadingNakshatraChange": "Intrede in een nieuwe nakshatra",
+  "@homeTransitReadingNakshatraChange": {
+    "description": "Reading line of a Home transit card for a nakshatra change"
+  },
+  "homeTransitReadingPadaChange": "Overgang naar een nieuwe pada",
+  "@homeTransitReadingPadaChange": {
+    "description": "Reading line of a Home transit card for a pada change"
+  },
+  "homeTransitReadingRetrograde": "Begint retrograde te lopen",
+  "@homeTransitReadingRetrograde": {
+    "description": "Reading line of a Home transit card for a planet turning retrograde"
+  },
+  "homeTransitReadingDirect": "Gaat weer direct lopen",
+  "@homeTransitReadingDirect": {
+    "description": "Reading line of a Home transit card for a planet resuming direct motion"
+  },
+  "homeTransitReadingUnknown": "Verandering in de transit",
+  "@homeTransitReadingUnknown": {
+    "description": "Reading line of a Home transit card for an event type this build does not recognise. The engine owns that value set, so a new kind must still render"
+  },
+  "homeTransitReadingWesternSignChange": "Intrede in {sign}",
+  "@homeTransitReadingWesternSignChange": {
+    "description": "Western-mode reading line for a sign change. Western astrology has no nakshatra or pada, so the sub-sign events are reported as movement through the sign instead",
+    "placeholders": {
+      "sign": {
+        "type": "String",
+        "example": "Taurus"
+      }
+    }
+  },
+  "homeTransitReadingWesternWithinSign": "Beweegt door {sign}",
+  "@homeTransitReadingWesternWithinSign": {
+    "description": "Western-mode reading line for a nakshatra or pada change, which western astrology does not name — the row reports continued movement through the sign",
+    "placeholders": {
+      "sign": {
+        "type": "String",
+        "example": "Taurus"
+      }
+    }
+  },
+  "transitDetailEventMovementSign": "{planet} ging van {fromSign} naar {toSign}.",
+  "@transitDetailEventMovementSign": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromSign": {
+        "type": "String"
+      },
+      "toSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementSignUnknown": "{planet} is {toSign} binnengegaan.",
+  "@transitDetailEventMovementSignUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementRetrograde": "{planet} is retrograde gaan lopen in {sign}.",
+  "@transitDetailEventMovementRetrograde": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementDirect": "{planet} is weer direct gaan lopen in {sign}.",
+  "@transitDetailEventMovementDirect": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementUnknown": "{planet} staat in {sign} en gaat een nieuwe fase van de transit in.",
+  "@transitDetailEventMovementUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingUnknown": "{planet} staat nu in {sign}, waardoor de thema’s {focus} binnen dit teken naar voren komen.",
+  "@transitDetailEventReadingUnknown": {
+    "description": "Fallback interpretation for an event whose concrete type is unavailable; never expose technical unknown-state wording to users.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextTransition": "{planet} ging van {fromPosition} naar {toPosition}. Daarmee krijgt de transit een andere context.",
+  "@transitDetailEventContextTransition": {
+    "description": "Optional transition context appended when fromPosition and toPosition are available.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromPosition": {
+        "type": "String"
+      },
+      "toPosition": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextNakshatra": "{planet} beweegt nu door {nakshatra}. Deze positie geeft een extra laag aan de uitwerking van de thema’s {focus}.",
+  "@transitDetailEventContextNakshatra": {
+    "description": "Optional nakshatra context appended when nakshatra data is available.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextNakshatraRuler": "{nakshatra} wordt beheerst door {ruler}. De invloed van {ruler} voegt zo een extra laag toe aan de transit van {planet}.",
+  "@transitDetailEventContextNakshatraRuler": {
+    "description": "Optional nakshatra-ruler context appended when ruler data is available.",
+    "placeholders": {
+      "nakshatra": {
+        "type": "String"
+      },
+      "ruler": {
+        "type": "String"
+      },
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextPada": "{planet} staat in pada {division} van {nakshatra}. Dit verfijnt hoe deze invloed binnen de nakshatra tot uiting komt.",
+  "@transitDetailEventContextPada": {
+    "description": "Optional Pada/division context appended when division data is available.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "division": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicNakshatra": "{planet} ging van nakshatra {fromNakshatra} naar {toNakshatra}.",
+  "@transitDetailEventMovementVedicNakshatra": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromNakshatra": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicNakshatraUnknown": "{planet} is nakshatra {toNakshatra} binnengegaan.",
+  "@transitDetailEventMovementVedicNakshatraUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatra": "{planet} ging van {fromNakshatra} naar {toNakshatra} in {sign}. De transit blijft in hetzelfde teken, maar de thema’s {focus} krijgen nu de kleur van {toNakshatra}.",
+  "@transitDetailEventReadingVedicNakshatra": {
+    "description": "Vedic nakshatra-change interpretation composed from structured transit data.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromNakshatra": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatraUnknown": "{planet} staat nu in {toNakshatra}, binnen {sign}. De thema’s {focus} komen daardoor tot uiting op de manier van deze nakshatra.",
+  "@transitDetailEventReadingVedicNakshatraUnknown": {
+    "description": "Vedic nakshatra interpretation when the previous nakshatra is unavailable.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatraRuler": "{toNakshatra} wordt beheerst door {ruler}. De invloed van {ruler} voegt zo een extra laag toe aan deze transit.",
+  "@transitDetailEventReadingVedicNakshatraRuler": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "toNakshatra": {
+        "type": "String"
+      },
+      "ruler": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatraPada": "{planet} staat nu in pada {pada} van {toNakshatra}. Dit verfijnt hoe de invloed van deze nakshatra tot uiting komt.",
+  "@transitDetailEventReadingVedicNakshatraPada": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "pada": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicPada": "{planet} ging van pada {fromPada} naar pada {toPada} van {nakshatra}.",
+  "@transitDetailEventMovementVedicPada": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromPada": {
+        "type": "String"
+      },
+      "toPada": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicPadaUnknown": "{planet} is pada {toPada} van {nakshatra} binnengegaan.",
+  "@transitDetailEventMovementVedicPadaUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toPada": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicPadaNoNumber": "{planet} is binnen {nakshatra} naar een andere pada gegaan.",
+  "@transitDetailEventMovementVedicPadaNoNumber": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicPada": "{planet} ging van pada {fromPada} naar pada {toPada} van {nakshatra} in {sign}. Deze subtielere verschuiving binnen dezelfde nakshatra verandert hoe de thema’s {focus} tot uiting komen.",
+  "@transitDetailEventReadingVedicPada": {
+    "description": "Vedic Pada-change interpretation composed from structured transit data.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromPada": {
+        "type": "String"
+      },
+      "toPada": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicPadaUnknown": "{planet} staat nu in een nieuwe pada van {nakshatra} in {sign}. Deze positie verfijnt de uitwerking van de thema’s {focus}, zonder dat de nakshatra verandert.",
+  "@transitDetailEventReadingVedicPadaUnknown": {
+    "description": "Vedic Pada interpretation when the previous Pada is unavailable.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventGuidance": "Gebruik deze verandering om stil te staan bij de thema’s die deze planeet onder de aandacht brengt.",
+  "transitDetailAspectReadingVedic": "{aspecting} in {aspectingSign} werpt zijn {house} Drishti op {aspected} in {aspectedSign}. Zo komen de thema’s van {aspecting} rechtstreeks in verband te staan met die van {aspected}.",
+  "@transitDetailAspectReadingVedic": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "house": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitTimingHours": "Nog {count} u actief",
+  "transitDetailClose": "Transitdetails sluiten",
+  "@transitDetailClose": {
+    "description": "Accessibility label of the transit detail sheet close button"
+  },
+  "transitDetailWesternNorthNode": "Noordelijke maansknoop",
+  "transitDetailWesternSouthNode": "Zuidelijke maansknoop",
+  "transitDetailFocusSun": "zingeving, vitaliteit en zelfexpressie",
+  "transitDetailFocusMoon": "emoties, geborgenheid en hoe je reageert",
+  "transitDetailFocusMercury": "denken, communicatie en hoe je informatie verwerkt",
+  "transitDetailFocusVenus": "relaties, harmonie en wat je waardevol vindt",
+  "transitDetailFocusMars": "daadkracht, actie en hoe je je energie gebruikt",
+  "transitDetailFocusJupiter": "groei, overtuigingen en je zoektocht naar betekenis",
+  "transitDetailFocusSaturn": "verantwoordelijkheid, grenzen en wat zorgvuldig opgebouwd moet worden",
+  "transitDetailFocusRahu": "ambitie, aandacht en ervaringen die je aantrekken",
+  "transitDetailFocusKetu": "loslaten, onthechting en wat vertrouwd is geworden",
+  "transitDetailFocusUranus": "verandering, vrijheid en de behoefte om dingen anders te doen",
+  "transitDetailFocusNeptune": "intuïtie, idealen en wat nog niet helemaal duidelijk is",
+  "transitDetailFocusPluto": "transformatie, macht en diepgaande verandering",
+  "transitDetailFocusUnknown": "de thema’s die deze planeet onder de aandacht brengt",
+  "transitDetailEventMovementWesternWithinSign": "{planet} beweegt verder door {sign}.",
+  "@transitDetailEventMovementWesternWithinSign": {
+    "description": "Western summary for a partner subdivision event; do not name Vedic nakshatras or padas",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternSignChange": "{planet} is {sign} binnengegaan. Daardoor krijgen de thema’s {focus} een nieuwe context.",
+  "@transitDetailEventReadingWesternSignChange": {
+    "description": "Reflective Western sign-change reading; focus is the planet's subject, not a prediction",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicSignChange": "{planet} is {sign} binnengegaan. Dit biedt een nieuwe context voor de thema’s {focus}.",
+  "@transitDetailEventReadingVedicSignChange": {
+    "description": "Vedic sign-change reading without claiming a natal-house effect",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternRetrograde": "{planet} is retrograde gaan lopen in {sign}. De thema’s {focus} vragen daardoor opnieuw om een nadere blik.",
+  "@transitDetailEventReadingWesternRetrograde": {
+    "description": "Western retrograde reading; apparent motion only",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicRetrograde": "{planet} is retrograde gaan lopen in {sign}. De thema’s {focus} komen daardoor opnieuw naar voren om nader te bekijken.",
+  "@transitDetailEventReadingVedicRetrograde": {
+    "description": "Vedic retrograde reading without predicting a personal outcome",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternDirect": "{planet} is weer direct gaan lopen in {sign}. Dat markeert een nieuwe fase voor de thema’s {focus}.",
+  "@transitDetailEventReadingWesternDirect": {
+    "description": "Western direct-motion reading without assuming a previous difficulty",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicDirect": "{planet} is weer direct gaan lopen in {sign}. De thema’s {focus} gaan daarmee een nieuwe fase in.",
+  "@transitDetailEventReadingVedicDirect": {
+    "description": "Vedic direct-motion reading",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternWithinSign": "{planet} beweegt nog steeds door {sign}. De thema’s {focus} blijven binnen hetzelfde teken, terwijl het accent van de transit verschuift.",
+  "@transitDetailEventReadingWesternWithinSign": {
+    "description": "Western rendering of a partner subdivision event: sign is real, but no Western subdivision was calculated",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventGuidanceRetrograde": "Is er binnen dit thema iets dat je nu zorgvuldiger zou willen bekijken?",
+  "transitDetailEventGuidanceDirect": "Voelt er binnen dit thema iets klaar om verder te gaan?",
+  "transitDetailEventGuidanceWesternWithinSign": "Merk je een subtiele verschuiving binnen hetzelfde overkoepelende thema?",
+  "transitDetailEventGuidanceVedicNakshatra": "Let op hoe het accent verandert wanneer de planeet een nieuwe nakshatra binnengaat.",
+  "transitDetailEventGuidanceVedicPada": "Welk klein detail binnen dit thema verdient wat meer aandacht?",
+  "transitDetailEventGuidanceUnknown": "Let op hoe de thema’s {focus} zich in deze fase misschien anders laten zien.",
+  "transitDetailAspectReadingWesternJupiterMoon": "{aspecting} in {aspectingSign} maakt contact met {aspected} in {aspectedSign}. De thema’s groei, overtuiging en betekenis van {aspecting} ontmoeten de emoties en innerlijke reacties die {aspected} vertegenwoordigt.",
+  "@transitDetailAspectReadingWesternJupiterMoon": {
+    "description": "Relationship reading for Jupiter casting on Moon; avoid generic aspect guidance",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectReadingVedicJupiterMoon": "{aspecting} in {aspectingSign} werpt zijn negende Drishti op {aspected} in {aspectedSign}. De thema’s groei, overtuiging en betekenis van {aspecting} richten zich op de emoties en innerlijke reacties die {aspected} vertegenwoordigt.",
+  "@transitDetailAspectReadingVedicJupiterMoon": {
+    "description": "Directional Jupiter-to-Moon reading",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectSubjects": "De thema’s {castingFocus} werken samen met de thema’s {receivingFocus}.",
+  "@transitDetailAspectSubjects": {
+    "description": "Planet-pair topics, applied after the observed relationship rather than claiming a personal outcome",
+    "placeholders": {
+      "castingFocus": {
+        "type": "String"
+      },
+      "receivingFocus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectGuidanceJupiterMoon": "Kan een bredere blik je helpen beter te begrijpen wat je voelt?",
+  "transitDetailAspectReadingWesternConjunction": "{aspecting} in {aspectingSign} en {aspected} in {aspectedSign} bundelen hun invloeden. Daardoor komen de thema’s van beide planeten tegelijk sterker naar voren.",
+  "transitDetailAspectReadingWesternSextile": "{aspecting} in {aspectingSign} en {aspected} in {aspectedSign} vormen een ondersteunende verbinding. De thema’s van de twee planeten werken doorgaans samen en bieden ruimte voor een constructieve stap.",
+  "transitDetailAspectReadingWesternSquare": "{aspecting} in {aspectingSign} en {aspected} in {aspectedSign} vormen een spanningsvolle verbinding. Verschillen tussen de thema’s van de twee planeten worden duidelijker en kunnen om een actievere reactie vragen.",
+  "transitDetailAspectReadingWesternTrine": "{aspecting} in {aspectingSign} en {aspected} in {aspectedSign} vormen een harmonieuze verbinding. De thema’s van de twee planeten ondersteunen elkaar doorgaans op een natuurlijke manier.",
+  "transitDetailAspectReadingWesternOpposition": "{aspecting} in {aspectingSign} en {aspected} in {aspectedSign} plaatsen twee invloeden tegenover elkaar. Deze verbinding benadrukt het belang van beide kanten zien en evenwicht vinden tussen hun thema’s.",
+  "transitDetailAspectReadingWesternQuincunx": "{aspecting} in {aspectingSign} en {aspected} in {aspectedSign} vormen een verbinding die niet vanzelf samengaat. De thema’s van de twee planeten kunnen aanpassing vragen om beter samen te werken.",
+  "transitDetailAspectReadingWesternUnknown": "{aspecting} in {aspectingSign} is verbonden met {aspected} in {aspectedSign}. Deze relatie brengt de thema’s van beide planeten tegelijk onder de aandacht.",
+  "@transitDetailAspectReadingWesternConjunction": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternSextile": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternSquare": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternTrine": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternOpposition": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternQuincunx": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternUnknown": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectGuidanceVedic": "Welk thema valt je nu het meest op, nu de invloed van {aspecting} zich op {aspected} richt?",
+  "@transitDetailAspectGuidanceVedic": {
+    "description": "Reflect on the directional casting-to-receiving pair",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectGuidanceWestern": "Nu de thema’s van {aspecting} en {aspected} samen naar voren komen, wat verdient meer aandacht?",
+  "@transitDetailAspectGuidanceWestern": {
+    "description": "Reflect on this particular planet pair rather than generic adjustment",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailReadingLabel": "Wat deze transit betekent",
+  "transitDetailGuidanceLabel": "Een kleine suggestie",
+  "@homeTransitTimingHours": {
+    "description": "Remaining window at the end of a Home transit card, in hours",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitTimingMinutes": "Nog {count} min actief",
+  "@homeTransitTimingMinutes": {
+    "description": "Remaining window at the end of a Home transit card when under an hour is left",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitTimingEnded": "Net afgelopen",
+  "@homeTransitTimingEnded": {
+    "description": "Trailing label of a Home transit card whose window has already closed. Reachable because the feed spans a fortnight around today"
+  },
+  "homeTransitAspectWesternConjunction": "{aspecting} conjunct {aspected}",
+  "@homeTransitAspectWesternConjunction": {
+    "description": "Western-mode headline of a Home aspect card. The Western wording is derived from the Drishti house by the backend, not calculated from longitudes",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternSextile": "{aspecting} sextiel {aspected}",
+  "@homeTransitAspectWesternSextile": {
+    "description": "Western-mode headline of a Home aspect card for a 60-degree equivalent",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternSquare": "{aspecting} vierkant {aspected}",
+  "@homeTransitAspectWesternSquare": {
+    "description": "Western-mode headline of a Home aspect card for a 90-degree equivalent",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternTrine": "{aspecting} driehoek {aspected}",
+  "@homeTransitAspectWesternTrine": {
+    "description": "Western-mode headline of a Home aspect card for a 120-degree equivalent",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternOpposition": "{aspecting} oppositie {aspected}",
+  "@homeTransitAspectWesternOpposition": {
+    "description": "Western-mode headline of a Home aspect card for a 180-degree equivalent",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternQuincunx": "{aspecting} inconjunct {aspected}",
+  "@homeTransitAspectWesternQuincunx": {
+    "description": "Western-mode headline of a Home aspect card for an 8th-house Drishti, which has no Western major aspect — the 150-degree quincunx family is the nearest one",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Mars"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternUnknown": "{aspecting} maakt een aspect met {aspected}",
+  "@homeTransitAspectWesternUnknown": {
+    "description": "Western-mode headline of a Home aspect card whose Drishti house the backend could not map to a Western equivalent. Stays renderable rather than blanking the row",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternSubtitle": "{aspectingSign} ↔ {aspectedSign}",
+  "@homeTransitAspectWesternSubtitle": {
+    "description": "Western-mode second line of a Home aspect card: the two signs involved",
+    "placeholders": {
+      "aspectingSign": {
+        "type": "String",
+        "example": "Aries"
+      },
+      "aspectedSign": {
+        "type": "String",
+        "example": "Libra"
+      }
+    }
+  },
+  "homeTransitAspectWesternPeak": "Hoogtepunt om {time}",
+  "@homeTransitAspectWesternPeak": {
+    "description": "Western-mode trailing label of a Home aspect card. Deliberately NOT the word 'exact': the timestamp is the exact DRISHTI moment from the partner engine, not the exact moment of a degree-based Western aspect",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "09:50"
+      }
+    }
+  },
+  "homeTransitAspectVedicTitle": "{ordinal} Drishti van {aspecting} op {aspected}",
+  "@homeTransitAspectVedicTitle": {
+    "description": "Vedic-mode headline of a Home aspect card. The ordinal is pre-formatted by the caller because gen_l10n has no selectordinal support and '{house}th' would render '3th'",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "ordinal": {
+        "type": "String",
+        "example": "7th"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectVedicSubtitle": "{aspecting} in {aspectingSign} · {aspected} in {aspectedSign}",
+  "@homeTransitAspectVedicSubtitle": {
+    "description": "Vedic-mode second line of a Home aspect card: where each planet sits. Stated per planet rather than as an axis, because Drishti is directional",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspectingSign": {
+        "type": "String",
+        "example": "Aries"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      },
+      "aspectedSign": {
+        "type": "String",
+        "example": "Libra"
+      }
+    }
+  },
+  "homeTransitAspectVedicExact": "Exact om {time}",
+  "@homeTransitAspectVedicExact": {
+    "description": "Vedic-mode trailing label of a Home aspect card. 'Exact' is accurate here because the partner engine defines this timestamp as the exact Drishti moment",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "09:50"
+      }
+    }
+  },
+  "astrologyPlanetSun": "Zon",
+  "@astrologyPlanetSun": {
+    "description": "Name of the Sun in astrology copy"
+  },
+  "astrologyPlanetMoon": "Maan",
+  "@astrologyPlanetMoon": {
+    "description": "Name of the Moon in astrology copy"
+  },
+  "astrologyPlanetMercury": "Mercurius",
+  "@astrologyPlanetMercury": {
+    "description": "Name of Mercury in astrology copy"
+  },
+  "astrologyPlanetVenus": "Venus",
+  "@astrologyPlanetVenus": {
+    "description": "Name of Venus in astrology copy"
+  },
+  "astrologyPlanetMars": "Mars",
+  "@astrologyPlanetMars": {
+    "description": "Name of Mars in astrology copy"
+  },
+  "astrologyPlanetJupiter": "Jupiter",
+  "@astrologyPlanetJupiter": {
+    "description": "Name of Jupiter in astrology copy"
+  },
+  "astrologyPlanetSaturn": "Saturnus",
+  "@astrologyPlanetSaturn": {
+    "description": "Name of Saturn in astrology copy"
+  },
+  "astrologyPlanetRahu": "Rahu",
+  "@astrologyPlanetRahu": {
+    "description": "Name of the north lunar node in astrology copy. A Vedic engine reports it routinely"
+  },
+  "astrologyPlanetKetu": "Ketu",
+  "@astrologyPlanetKetu": {
+    "description": "Name of the south lunar node in astrology copy"
+  },
+  "astrologyPlanetUranus": "Uranus",
+  "@astrologyPlanetUranus": {
+    "description": "Name of Uranus in astrology copy"
+  },
+  "astrologyPlanetNeptune": "Neptunus",
+  "@astrologyPlanetNeptune": {
+    "description": "Name of Neptune in astrology copy"
+  },
+  "astrologyPlanetPluto": "Pluto",
+  "@astrologyPlanetPluto": {
+    "description": "Name of Pluto in astrology copy"
+  },
+  "astrologyPlanetUnknown": "Een hemellichaam",
+  "@astrologyPlanetUnknown": {
+    "description": "Stand-in for a celestial body this build has no name for. The partner engine owns that value set, so a new body must still render"
+  },
+  "vedicZodiacSignMesha": "Mesha",
+  "@vedicZodiacSignMesha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Aries (Mesha Rashi)"
+  },
+  "vedicZodiacSignVrishabha": "Vrishabha",
+  "@vedicZodiacSignVrishabha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Taurus (Vrishabha Rashi)"
+  },
+  "vedicZodiacSignMithuna": "Mithuna",
+  "@vedicZodiacSignMithuna": {
+    "description": "Vedic/Jyotish name of the zodiac sign Gemini (Mithuna Rashi)"
+  },
+  "vedicZodiacSignKarka": "Karka",
+  "@vedicZodiacSignKarka": {
+    "description": "Vedic/Jyotish name of the zodiac sign Cancer (Karka Rashi)"
+  },
+  "vedicZodiacSignSimha": "Simha",
+  "@vedicZodiacSignSimha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Leo (Simha Rashi)"
+  },
+  "vedicZodiacSignKanya": "Kanya",
+  "@vedicZodiacSignKanya": {
+    "description": "Vedic/Jyotish name of the zodiac sign Virgo (Kanya Rashi)"
+  },
+  "vedicZodiacSignTula": "Tula",
+  "@vedicZodiacSignTula": {
+    "description": "Vedic/Jyotish name of the zodiac sign Libra (Tula Rashi)"
+  },
+  "vedicZodiacSignVrishchika": "Vrishchika",
+  "@vedicZodiacSignVrishchika": {
+    "description": "Vedic/Jyotish name of the zodiac sign Scorpio (Vrishchika Rashi)"
+  },
+  "vedicZodiacSignDhanu": "Dhanu",
+  "@vedicZodiacSignDhanu": {
+    "description": "Vedic/Jyotish name of the zodiac sign Sagittarius (Dhanu Rashi)"
+  },
+  "vedicZodiacSignMakara": "Makara",
+  "@vedicZodiacSignMakara": {
+    "description": "Vedic/Jyotish name of the zodiac sign Capricorn (Makara Rashi)"
+  },
+  "vedicZodiacSignKumbha": "Kumbha",
+  "@vedicZodiacSignKumbha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Aquarius (Kumbha Rashi)"
+  },
+  "vedicZodiacSignMeena": "Meena",
+  "@vedicZodiacSignMeena": {
+    "description": "Vedic/Jyotish name of the zodiac sign Pisces (Meena Rashi)"
+  },
+  "vedicZodiacSignUnknown": "de bijbehorende Rashi",
+  "@vedicZodiacSignUnknown": {
+    "description": "Stand-in for a Vedic Rashi name this build does not recognise"
+  },
+  "purvaBhadrapadaNakshatra": "Purva Bhadrapada",
+  "@purvaBhadrapadaNakshatra": {
+    "description": "Vedic/Jyotish name of the Purva Bhadrapada Nakshatra"
+  },
+  "zodiacSignAries": "Ram",
+  "@zodiacSignAries": {
+    "description": "Name of the zodiac sign Aries"
+  },
+  "zodiacSignTaurus": "Stier",
+  "@zodiacSignTaurus": {
+    "description": "Name of the zodiac sign Taurus"
+  },
+  "zodiacSignGemini": "Tweelingen",
+  "@zodiacSignGemini": {
+    "description": "Name of the zodiac sign Gemini"
+  },
+  "zodiacSignCancer": "Kreeft",
+  "@zodiacSignCancer": {
+    "description": "Name of the zodiac sign Cancer"
+  },
+  "zodiacSignLeo": "Leeuw",
+  "@zodiacSignLeo": {
+    "description": "Name of the zodiac sign Leo"
+  },
+  "zodiacSignVirgo": "Maagd",
+  "@zodiacSignVirgo": {
+    "description": "Name of the zodiac sign Virgo"
+  },
+  "zodiacSignLibra": "Weegschaal",
+  "@zodiacSignLibra": {
+    "description": "Name of the zodiac sign Libra"
+  },
+  "zodiacSignScorpio": "Schorpioen",
+  "@zodiacSignScorpio": {
+    "description": "Name of the zodiac sign Scorpio"
+  },
+  "zodiacSignSagittarius": "Boogschutter",
+  "@zodiacSignSagittarius": {
+    "description": "Name of the zodiac sign Sagittarius"
+  },
+  "zodiacSignCapricorn": "Steenbok",
+  "@zodiacSignCapricorn": {
+    "description": "Name of the zodiac sign Capricorn"
+  },
+  "zodiacSignAquarius": "Waterman",
+  "@zodiacSignAquarius": {
+    "description": "Name of the zodiac sign Aquarius"
+  },
+  "zodiacSignPisces": "Vissen",
+  "@zodiacSignPisces": {
+    "description": "Name of the zodiac sign Pisces"
+  },
+  "zodiacSignUnknown": "het bijbehorende teken",
+  "@zodiacSignUnknown": {
+    "description": "Stand-in for a sign name this build does not recognise. Phrased to read naturally inside 'Moon in {sign}'"
+  },
+  "homeRectificationCtaTitle": "Rectificatie",
+  "@homeRectificationCtaTitle": {
+    "description": "Title of the Home card that opens the birth-time rectification flow"
+  },
+  "homeRectificationCtaSubtitle": "Werk je geboortetijd bij",
+  "@homeRectificationCtaSubtitle": {
+    "description": "Subtitle of the Home rectification call-to-action"
+  },
+  "homeRectificationQuotaBlockedTitle": "Geen rectificaties meer deze maand",
+  "@homeRectificationQuotaBlockedTitle": {
+    "description": "Heading of the toast shown when a subscriber taps the Home rectification CTA with their monthly allowance already spent"
+  },
+  "homeRectificationQuotaBlockedDescription": "Je hebt je rectificatie voor deze maand gebruikt. Je kunt je geboortetijd weer verfijnen op {date} om {time}.",
+  "@homeRectificationQuotaBlockedDescription": {
+    "description": "Body of the quota-blocked toast. Deliberately not an upgrade prompt: this is only reached by a caller who already subscribes, so there is nothing to sell them — only a moment to wait for",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "09:30"
+      },
+      "date": {
+        "type": "String",
+        "example": "01/10/2026"
+      }
+    }
+  },
+  "notificationScreenTitle": "Verzegeld antwoord",
+  "@notificationScreenTitle": {
+    "description": "Notification-center screen title and bell accessibility label"
+  },
+  "notificationScreenEmpty": "Nog geen verzegelde antwoorden",
+  "@notificationScreenEmpty": {
+    "description": "Empty state shown in the notification center"
+  },
+  "notificationNew": "Nieuw",
+  "@notificationNew": {
+    "description": "Label for an unread Ask letter in the notification center"
+  },
+  "notificationElapsedMinutes": "{count} min",
+  "@notificationElapsedMinutes": {
+    "description": "Relative timestamp for a sealed reply created minutes ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedHours": "{count} u",
+  "@notificationElapsedHours": {
+    "description": "Relative timestamp for a sealed reply created hours ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedDays": "{count} d",
+  "@notificationElapsedDays": {
+    "description": "Relative timestamp for a sealed reply created days ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedWeeks": "{count} wk",
+  "@notificationElapsedWeeks": {
+    "description": "Relative timestamp for a sealed reply created weeks ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedMonths": "{count} mnd",
+  "@notificationElapsedMonths": {
+    "description": "Relative timestamp for a sealed reply created months ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedYears": "{count} jr",
+  "@notificationElapsedYears": {
+    "description": "Relative timestamp for a sealed reply created years ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationDetailBannerLabel": "Meldingsdetails",
+  "@notificationDetailBannerLabel": {
+    "description": "Title on the ribbon banner at the top of the notification detail sheet"
+  },
+  "notificationDetailClose": "Sluiten",
+  "@notificationDetailClose": {
+    "description": "Accessibility label for the close button on the notification detail sheet"
+  },
+  "routeNotFound": "Niet gevonden: {route}",
+  "@routeNotFound": {
+    "description": "Fallback screen message for an unknown route",
+    "placeholders": {
+      "route": {
+        "type": "String"
+      }
+    }
+  },
+  "lifeMap": "Levenskaart",
+  "@lifeMap": {
+    "description": "Title of the Life Map"
+  },
+  "lifeMapHouseNumber": "Huis {number}",
+  "@lifeMapHouseNumber": {
+    "description": "Ordinal label for each of the twelve houses in the chart glossary",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "chartLifeCyclesTitle": "Levenscycli",
+  "chartCycleLevel": "{mode, select, vedic {{tier, select, maha {Mahadasha} antar {Antardasha} other {Pratyantardasha}}} other {{tier, select, maha {Periode} antar {Subperiode} other {Kleine periode}}}}",
+  "@chartCycleLevel": {
+    "description": "Cycle vocabulary follows the chart calculation mode, not the app language.",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCyclesUnavailable": "Er zijn nog geen gegevens over levenscycli beschikbaar.",
+  "chartCycleLevelUnavailable": "Er zijn geen gegevens voor dit cyclusniveau beschikbaar.",
+  "chartCycleTitle": "{planet} {level}",
+  "@chartCycleTitle": {
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleRemainingDuration": "Nog {duration}",
+  "@chartCycleRemainingDuration": {
+    "description": "Calendar duration for the selected cycle; omit zero units.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleStartsInDuration": "Begint over {duration}",
+  "@chartCycleStartsInDuration": {
+    "description": "Calendar duration for the selected cycle; omit zero units.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleYears": "{count, plural, =1{1 jaar} other{{count} jaar}}",
+  "@chartCycleYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleMonths": "{count, plural, =1{1 maand} other{{count} maanden}}",
+  "@chartCycleMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleDays": "{count, plural, =1{1 dag} other{{count} dagen}}",
+  "@chartCycleDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleAskPriest": "Vraag het de Priester",
+  "@chartCycleAskPriest": {
+    "description": "Life-cycle card action and editable chat draft copy."
+  },
+  "chartCycleAskPriestDescription": "Vraag naar deze levenscyclus en ontvang begeleiding van de Priester.",
+  "@chartCycleAskPriestDescription": {
+    "description": "Life-cycle card action and editable chat draft copy."
+  },
+  "chartCycleQuestionLevel": "{mode, select, vedic {{tier, select, maha {mahadasha} antar {antardasha} other {pratyantardasha}}} other {{tier, select, maha {Periode} antar {Subperiode} other {Kleine periode}}}}",
+  "@chartCycleQuestionLevel": {
+    "description": "Astrology-mode vocabulary used in the question sent from the life-cycle card.",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleQuestionPeriodName": "{mode, select, vedic {{planet} {level}} other {{planet} {level}}}",
+  "@chartCycleQuestionPeriodName": {
+    "description": "Localized planet and life-cycle level phrase used in an automatically sent question.",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "planet": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleQuestionMajor": "Hoe beïnvloedt {period} van {dateRange} mij?",
+  "@chartCycleQuestionMajor": {
+    "description": "Question automatically sent when asking The Priest about a major life-cycle period.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "dateRange": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleQuestionSub": "Hoe beïnvloedt {period} van {dateRange} binnen {majorPeriod} mij?",
+  "@chartCycleQuestionSub": {
+    "description": "Question automatically sent when asking The Priest about a sub-period within its major period.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "dateRange": {
+        "type": "String"
+      },
+      "majorPeriod": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleQuestionMinor": "Hoe beïnvloedt {period} van {dateRange} binnen {subPeriod}, binnen {majorPeriod}, mij?",
+  "@chartCycleQuestionMinor": {
+    "description": "Question automatically sent when asking The Priest about a minor period within its sub-period and major period.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "dateRange": {
+        "type": "String"
+      },
+      "subPeriod": {
+        "type": "String"
+      },
+      "majorPeriod": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleRemainingDays": "{count, plural, =1{Nog 1 dag} other{Nog {count} dagen}}",
+  "@chartCycleRemainingDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleStartsInDays": "{count, plural, =1{Begint over 1 dag} other{Begint over {count} dagen}}",
+  "@chartCycleStartsInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleEnded": "Afgelopen",
+  "chartCycleElapsedPercent": "{percent}% verstreken",
+  "@chartCycleElapsedPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleRemainingPercent": "{percent}% resterend",
+  "@chartCycleRemainingPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "chartLifeMapHousesTab": "12 huizen",
+  "chartLifeMapPlanetsTab": "9 planeten",
+  "chartLifeMapPlanetPosition": "{sign}  {degree} · {house}",
+  "@chartLifeMapPlanetPosition": {
+    "placeholders": {
+      "sign": {
+        "type": "String"
+      },
+      "degree": {
+        "type": "String"
+      },
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "chartLifeMapNakshatra": "Nakshatra: {name} (pada {pada})",
+  "@chartLifeMapNakshatra": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "pada": {
+        "type": "String"
+      }
+    }
+  },
+  "chartLifeMapLunarMansion": "Maanhuis: {name} (kwartier {quarter})",
+  "@chartLifeMapLunarMansion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "quarter": {
+        "type": "String"
+      }
+    }
+  },
+  "chartLifeMapPlanetsEmpty": "Er zijn nog geen planeetposities beschikbaar.",
+  "lifeMapChartEmpty": "Er zijn nog geen horoscoopdetails beschikbaar.",
+  "lifeMapChartFailure": "We konden je horoscoopdetails niet laden.",
+  "lifeMapChartValueUnavailable": "—",
+  "@lifeMapChartValueUnavailable": {
+    "description": "Fallback shown when a chart house has no title or meaning."
+  },
+  "lifeMapBasicInfoFailure": "We konden deze uitleg niet laden. Probeer het opnieuw.",
+  "@lifeMapBasicInfoFailure": {
+    "description": "Basic-info catalog load error; natal chart facts remain available."
+  },
+  "houseDetailEyebrow": "{house, select, 1 {JE EERSTE HUIS} 2 {JE TWEEDE HUIS} 3 {JE DERDE HUIS} 4 {JE VIERDE HUIS} 5 {JE VIJFDE HUIS} 6 {JE ZESDE HUIS} 7 {JE ZEVENDE HUIS} 8 {JE ACHTSTE HUIS} 9 {JE NEGENDE HUIS} 10 {JE TIENDE HUIS} 11 {JE ELFDE HUIS} 12 {JE TWAALFDE HUIS} other {JE HUIS}}",
+  "@houseDetailEyebrow": {
+    "description": "Uppercase introduction for the selected house",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailZodiacLabel": "Dierenriemteken",
+  "houseDetailPlanets": "Planeten in dit huis",
+  "houseDetailAskPriestDescription": "Vraag naar {house} in je horoscoop en ontvang begeleiding van de Priester",
+  "@houseDetailAskPriestDescription": {
+    "description": "Consultation card for the selected house; house is its localized title, including the unknown-house fallback.",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailKeywords": "{house, select, 1 {Identiteit · Uiterlijk · Levenspad} 2 {Waarden · Middelen · Zekerheid} 3 {Communicatie · Leren · Contacten} 4 {Wortels · Thuis · Verbondenheid} 5 {Creativiteit · Romantiek · Plezier} 6 {Routines · Werk · Welzijn} 7 {Partnerschappen · Samenwerking · Verbintenis} 8 {Transformatie · Intimiteit · Gedeelde middelen} 9 {Overtuigingen · Ontdekken · Verdieping} 10 {Richting · Loopbaan · Verantwoordelijkheid} 11 {Vriendschappen · Gemeenschap · Ambities} 12 {Innerlijk leven · Alleen zijn · Loslaten} other {Je persoonlijke geboortehoroscoop}}",
+  "@houseDetailKeywords": {
+    "description": "Localized overview themes for each selected house, not a chart calculation or personalized interpretation.",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailAskPriestQuestion": "Wat benadrukt {house} in {sign}, {occupancy, select, populated {met de planeten {planets}} empty {zonder planeten in dit huis} other {waarvoor planeetgegevens ontbreken}}, in mijn geboortehoroscoop?",
+  "@houseDetailAskPriestQuestion": {
+    "description": "Immediately sent question about the selected house's actual placements. Distinguishes an empty house from unavailable occupant data.",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "occupancy": {
+        "type": "String"
+      },
+      "planets": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailPlanetsEmpty": "Er staan geen planeten in dit huis.",
+  "houseDetailPlanetsUnavailable": "Er zijn nog geen planeetgegevens voor dit huis beschikbaar.",
+  "houseDetailUnknownHouse": "Huisdetails",
+  "houseDetailDirect": "Direct",
+  "houseDetailRetrograde": "Retrograde",
+  "houseDetailSubtitle": "{house, select, 1 {Identiteit en hoe je\nde wereld tegemoet treedt} 2 {Waarden en de middelen die je opbouwt} 3 {Communicatie en dagelijkse contacten} 4 {Wortels en je innerlijke thuis} 5 {Creativiteit en wat je plezier geeft} 6 {Dagelijkse ritmes en voor jezelf zorgen} 7 {Partnerschappen en betekenisvolle verbinding} 8 {Transformatie en wat onder de oppervlakte ligt} 9 {Overtuigingen en je horizon verbreden} 10 {Richting en je plek in de wereld} 11 {Gemeenschap en hoop voor de toekomst} 12 {Innerlijk leven en loslaten} other {Je geboortehoroscoop nader bekeken}}",
+  "@houseDetailSubtitle": {
+    "description": "Mock house theme until house-detail narrative API is available",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailMockMeaning": "{house, select, 1 {Het eerste huis gaat over identiteit, uitstraling en hoe je begint. Het nodigt je uit om te kijken hoe je jezelf uit en nieuwe ervaringen tegemoet treedt.} 2 {Het tweede huis gaat over persoonlijke middelen, waarden en een gevoel van zekerheid. Het biedt ruimte om stil te staan bij wat je opbouwt, bewaart en waardevol vindt.} 3 {Het derde huis gaat over leren, communicatie en contacten dichtbij. Het vestigt de aandacht op hoe je ideeën uitwisselt en je stem vindt in het dagelijks leven.} 4 {Het vierde huis gaat over thuis, wortels en je emotionele basis. Het nodigt uit om na te denken over verbondenheid en de eigen plek waar je steun vindt.} 5 {Het vijfde huis gaat over creativiteit, genegenheid en plezier. Het laat je kijken naar hoe je jezelf uit, speelt en contact maakt met wat betekenisvol voelt.} 6 {Het zesde huis gaat over dagelijkse routines, werk en zorg. Het nodigt je uit om te zien hoe kleine gewoonten je welzijn en verantwoordelijkheden ondersteunen.} 7 {Het zevende huis gaat over hechte partnerschappen en samenwerking. Het vestigt de aandacht op hoe je anderen tegemoet treedt, afspraken maakt en verschillende behoeften in evenwicht houdt.} 8 {Het achtste huis gaat over diepgaande verandering, gedeelde middelen en wat verborgen is. Het biedt ruimte om stil te staan bij vertrouwen, intimiteit en groei tijdens veranderingen.} 9 {Het negende huis gaat over overtuigingen, verdere ontwikkeling en een bredere horizon. Het nodigt je uit om te kijken hoe ervaringen je wereldbeeld en gevoel van betekenis vormen.} 10 {Het tiende huis gaat over richting, verantwoordelijkheid en het openbare leven. Het laat je kijken naar je bijdrage en de weg die je gaandeweg kiest te ontwikkelen.} 11 {Het elfde huis gaat over vriendschappen, gemeenschap en gedeelde ambities. Het nodigt uit om stil te staan bij de mensen en verwachtingen die je met de ruimere wereld verbinden.} 12 {Het twaalfde huis gaat over alleen zijn, je innerlijke leven en loslaten. Het biedt rust om stil te staan bij herstel, onverwerkte gevoelens en onbewuste patronen.} other {—}}",
+  "@houseDetailMockMeaning": {
+    "description": "Mock overview, not a server-provided interpretation",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailMockZodiacMeaning": "{sign, select, aries {Dit teken draait om initiatief, moed en directe expressie. In dit huis nodigt het je uit om te kijken hoe je begint en handelt naar wat belangrijk voor je is.} taurus {Dit teken draait om standvastigheid, geduld en tastbare waarden. In dit huis nodigt het je uit om stil te staan bij wat je houvast geeft.} gemini {Dit teken draait om nieuwsgierigheid, uitwisseling en aanpassingsvermogen. In dit huis nodigt het je uit om te kijken naar de ideeën en gesprekken die je verkent.} cancer {Dit teken draait om zorg, verbondenheid en emotionele herinneringen. In dit huis nodigt het je uit om te kijken hoe je veiligheid en verbinding creëert.} leo {Dit teken draait om creativiteit, warmte en zelfexpressie. In dit huis nodigt het je uit om te kijken wat je met vertrouwen en vanuit je hart deelt.} virgo {Dit teken draait om onderscheidingsvermogen, praktische zorg en verbetering. In dit huis nodigt het je uit om stil te staan bij de details en gewoonten die je ondersteunen.} libra {Dit teken draait om evenwicht, samenwerking en rechtvaardigheid. In dit huis nodigt het je uit om te kijken hoe je ruimte maakt voor verschillende perspectieven.} scorpio {Dit teken draait om diepgang, vertrouwen en transformatie. In dit huis nodigt het je uit om te kijken wat je eerlijker wilt begrijpen.} sagittarius {Dit teken draait om ontdekken, overtuiging en een bredere blik. In dit huis nodigt het je uit om te kijken wat je helpt buiten vertrouwde grenzen te groeien.} capricorn {Dit teken draait om verantwoordelijkheid, structuur en geduldige groei. In dit huis nodigt het je uit om te kijken hoe je een duurzame basis legt zonder je eigen behoeften uit het oog te verliezen.} aquarius {Dit teken draait om onafhankelijkheid, gemeenschap en nieuwe perspectieven. In dit huis nodigt het je uit om te kijken hoe je eigenheid aansluit bij een groter geheel.} pisces {Dit teken draait om verbeelding, gevoeligheid en mededogen. In dit huis nodigt het je uit om te luisteren naar subtiele gevoelens en tegelijk gezonde grenzen te bewaren.} other {—}}",
+  "@houseDetailMockZodiacMeaning": {
+    "description": "Mock sign overview using actual chart sign, pending narrative API",
+    "placeholders": {
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "planetDetailKeywords": "{planet, select, sun {Vitaliteit • Identiteit • Zingeving} moon {Emoties • Instinct • Zorg} mercury {Denken • Communicatie • Leren} venus {Harmonie • Liefde • Waarden} mars {Daadkracht • Moed • Actie} jupiter {Groei • Wijsheid • Overvloed} saturn {Discipline • Structuur • Verantwoordelijkheid} rahu {Verlangen • Ambitie • Nieuwe wegen} ketu {Loslaten • Inzicht • Eerdere lessen} uranus {Verandering • Originaliteit • Ontwaken} neptune {Verbeelding • Intuïtie • Dromen} pluto {Transformatie • Macht • Wedergeboorte} other {Je persoonlijke geboortehoroscoop}}",
+  "@planetDetailKeywords": {
+    "description": "General themes of the selected planet shown under the Life Map planet detail title; not an interpretation of its sign or house.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "planetDetailAbout": "Over {planet}",
+  "@planetDetailAbout": {
+    "description": "Heading of the card holding the basic-info API description of the selected planet.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "planetDetailPlacements": "Jouw positie",
+  "@planetDetailPlacements": {
+    "description": "Heading of the card listing the selected planet's chart facts."
+  },
+  "planetDetailSign": "Dierenriemteken",
+  "planetDetailDegree": "Graad",
+  "planetDetailHouse": "Huis",
+  "planetDetailNakshatra": "Nakshatra",
+  "planetDetailPada": "Pada",
+  "planetDetailLunarMansion": "Maanhuis",
+  "planetDetailQuarter": "Kwartier",
+  "planetDetailStatus": "Status",
+  "@planetDetailStatus": {
+    "description": "Label for the provider-authored planet status shown verbatim in Life Map planet detail."
+  },
+  "planetDetailAskPriestQuestion": "Hoe beïnvloedt {planet} in {sign} in {house}, bij {mansion}, {quarter}, mijn geboortehoroscoop?",
+  "@planetDetailAskPriestQuestion": {
+    "description": "Immediately sent question about the selected planet's actual sign, house and system-specific mansion/quarter. Mansion and quarter include their localized labels.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "house": {
+        "type": "String"
+      },
+      "mansion": {
+        "type": "String"
+      },
+      "quarter": {
+        "type": "String"
+      }
+    }
+  },
+  "planetDetailAskPriestDescription": "Ontdek hoe de positie van {planet} je horoscoop beïnvloedt en ontvang begeleiding van de Priester",
+  "@planetDetailAskPriestDescription": {
+    "description": "Consultation card for the selected Life Map planet; planet is its localized name.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "overview": "Overzicht",
+  "@overview": {
+    "description": "Overview tab of the Life Map"
+  },
+  "bottomNavHome": "Start",
+  "@bottomNavHome": {
+    "description": "Bottom navigation Home label"
+  },
+  "bottomNavAsk": "Vragen",
+  "@bottomNavAsk": {
+    "description": "Bottom navigation Ask label"
+  },
+  "bottomNavCalendar": "Kalender",
+  "@bottomNavCalendar": {
+    "description": "Bottom navigation Calendar label"
+  },
+  "calendarTitle": "Kalender",
+  "@calendarTitle": {
+    "description": "Calendar tab top-bar title"
+  },
+  "calendarSubtitle": "Inbox voor Vedische begeleiding",
+  "@calendarSubtitle": {
+    "description": "Calendar tab top-bar subtitle"
+  },
+  "calendarTabPersonalized": "Persoonlijke kalender",
+  "@calendarTabPersonalized": {
+    "description": "Calendar sub-tab with the reader's lucky and unlucky hours"
+  },
+  "calendarTabJournal": "Dagboek",
+  "@calendarTabJournal": {
+    "description": "Calendar sub-tab holding the PIN-locked journal"
+  },
+  "calendarWindowVeryLucky": "Zeer gunstig uur",
+  "@calendarWindowVeryLucky": {
+    "description": "Accessible label and Ask Priest quote for the HighlySuitable Muhurta badge"
+  },
+  "calendarWindowLucky": "Gunstig uur",
+  "@calendarWindowLucky": {
+    "description": "Accessible label and Ask Priest quote for the Suitable Muhurta badge"
+  },
+  "calendarWindowNeutral": "Neutraal uur",
+  "@calendarWindowNeutral": {
+    "description": "Accessible label and Ask Priest quote for the Mixed Muhurta badge, not the day-level status"
+  },
+  "calendarWindowCaution": "Uur voor voorzichtigheid",
+  "@calendarWindowCaution": {
+    "description": "Accessible label and Ask Priest quote for the Caution Muhurta badge"
+  },
+  "calendarWindowBadLuck": "Minder geschikt uur",
+  "@calendarWindowBadLuck": {
+    "description": "Names an unfavourable time window; read out for the BAD LUCK badge and used in the Ask Priest quote"
+  },
+  "calendarAskPriest": "Vraag het de Priester",
+  "calendarAskPriestCaption": "Vraag naar je persoonlijke kalender en ontvang begeleiding van de Priester",
+  "@calendarAskPriestCaption": {
+    "description": "Helper text below the Personalized Calendar's ornate Priest action"
+  },
+  "calendarStatusSupportive": "Ondersteunend",
+  "calendarStatusNeutral": "Neutraal",
+  "calendarStatusCaution": "Voorzichtigheid",
+  "calendarMonthLoadFailed": "We konden de dagelijkse begeleiding voor deze maand niet laden. Probeer het opnieuw.",
+  "@calendarMonthLoadFailed": {
+    "description": "Inline monthly overview error; purpose-specific hours remain independently available"
+  },
+  "@calendarAskPriest": {
+    "description": "Button under the Personalized Calendar that asks The Priest about the shown day"
+  },
+  "calendarPurposeContract": "Contract",
+  "@calendarPurposeContract": {
+    "description": "Muhurta purpose chip on the Personalized Calendar: hours for signing a contract"
+  },
+  "calendarPurposeConstruction": "Bouw",
+  "@calendarPurposeConstruction": {
+    "description": "Muhurta purpose chip: hours for starting construction"
+  },
+  "calendarPurposeBusiness": "Zakendoen",
+  "@calendarPurposeBusiness": {
+    "description": "Muhurta purpose chip: hours for business dealings"
+  },
+  "calendarPurposeProperty": "Vastgoed",
+  "@calendarPurposeProperty": {
+    "description": "Muhurta purpose chip: hours for property matters"
+  },
+  "calendarPurposeWeddings": "Huwelijken",
+  "@calendarPurposeWeddings": {
+    "description": "Muhurta purpose chip: hours for weddings"
+  },
+  "calendarPurposeGrandOpening": "Feestelijke opening",
+  "@calendarPurposeGrandOpening": {
+    "description": "Muhurta purpose chip: hours for a grand opening"
+  },
+  "calendarPurposeLongTravel": "Verre reis",
+  "@calendarPurposeLongTravel": {
+    "description": "Muhurta purpose chip: hours for a long journey"
+  },
+  "calendarPurposeLitigation": "Rechtszaak",
+  "@calendarPurposeLitigation": {
+    "description": "Muhurta purpose chip: hours for legal proceedings"
+  },
+  "calendarPurposeMedicalTreatment": "Medische behandeling",
+  "@calendarPurposeMedicalTreatment": {
+    "description": "Muhurta purpose chip: hours for medical treatment"
+  },
+  "calendarPurposeStudy": "Studie",
+  "@calendarPurposeStudy": {
+    "description": "Muhurta purpose chip: hours for study"
+  },
+  "calendarPurposeFinance": "Financiën",
+  "@calendarPurposeFinance": {
+    "description": "Muhurta purpose chip: hours for financial matters"
+  },
+  "calendarPurposeOther": "Anders",
+  "@calendarPurposeOther": {
+    "description": "Muhurta purpose chip: hours for other activities"
+  },
+  "calendarMuhurtaLoadFailed": "We konden je uren voor deze dag niet laden. Probeer het opnieuw.",
+  "@calendarMuhurtaLoadFailed": {
+    "description": "Shown in place of the Personalized Calendar's hours when loading them fails; a retry button follows"
+  },
+  "calendarMuhurtaNoLocation": "Schakel locatie in, zodat we de uren voor jouw locatie kunnen berekenen.",
+  "@calendarMuhurtaNoLocation": {
+    "description": "Shown in place of the Personalized Calendar's hours when neither the device location nor the birthplace is known; a retry button follows"
+  },
+  "calendarMuhurtaEmpty": "Geen uren te tonen voor deze dag.",
+  "@calendarMuhurtaEmpty": {
+    "description": "Shown when the Personalized Calendar has no hours for the chosen day and purpose"
+  },
+  "journalWriteCta": "Schrijf in je dagboek",
+  "@journalWriteCta": {
+    "description": "Button under the journal entries that opens a new entry"
+  },
+  "bottomNavChart": "Cycli",
+  "@bottomNavChart": {
+    "description": "Bottom navigation Cycles label"
+  },
+  "chartTitle": "Levenscycli",
+  "@chartTitle": {
+    "description": "Cycles page title"
+  },
+  "chartSubtitle": "Verken je levenshoroscoop",
+  "@chartSubtitle": {
+    "description": "Chart tab top-bar subtitle"
+  },
+  "chartRectificationHint": "Werk je geboortetijd bij voor nauwkeurigere inzichten!",
+  "@chartRectificationHint": {
+    "description": "Line above the Rectification card for a reader who already has a Life Map"
+  },
+  "chartRectificationRequiredHint": "Werk je geboortetijd bij om je Levenskaart en Levensaspecten te bekijken",
+  "@chartRectificationRequiredHint": {
+    "description": "Line above the Rectification card for a reader without a Life Map yet"
+  },
+  "chartSynastryTitle": "Synastrie",
+  "@chartSynastryTitle": {
+    "description": "Title of the Chart tab card that opens Synastry"
+  },
+  "chartSynastrySubtitle": "Relatiehoroscoop",
+  "@chartSynastrySubtitle": {
+    "description": "Subtitle of the Chart tab card that opens Synastry"
+  },
+  "chartReadingWaitingFocus": "{domain, select, health {Thema’s rond energie en welzijn in je horoscoop verkennen} career {Je sterke punten en loopbaanrichting verkennen} finance {Je omgang met geld en middelen verkennen} love {Emotionele thema’s en relaties in je horoscoop verkennen} spiritual {Thema’s rond betekenis en innerlijke groei verkennen} other {Het totaalbeeld in je geboortehoroscoop verkennen}}",
+  "@chartReadingWaitingFocus": {
+    "description": "Topic-specific waiting copy for a Life Aspects reading. Local presentation only, not engine progress; animated dots are rendered separately.",
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "chartReadingWaitingConnections": "{domain, select, health {Horoscooppatronen verbinden met je dagelijkse balans} career {Horoscooppatronen verbinden met groeikansen op je werk} finance {Horoscooppatronen verbinden met je financiële prioriteiten} love {Horoscooppatronen verbinden met hoe je relaties opbouwt} spiritual {Horoscooppatronen verbinden met je zelfontdekking} other {De belangrijkste thema’s in je horoscoop samenbrengen}}",
+  "@chartReadingWaitingConnections": {
+    "description": "Second topic-specific Life Aspects waiting message; does not claim a prediction or medical/financial outcome.",
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "chartReadingWaitingPreparing": "{domain, select, health {Inzichten verzamelen over zorgen voor je welzijn} career {Inzichten verzamelen voor je loopbaan} finance {Inzichten verzamelen over het beheren van je middelen} love {Inzichten verzamelen over verbinding en begrip} spiritual {Inzichten verzamelen voor je innerlijke reis} other {Inzichten verzamelen voor je persoonlijke duiding}}",
+  "@chartReadingWaitingPreparing": {
+    "description": "Third topic-specific waiting message for a Life Aspects reading; no estimated completion time.",
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "chartLifeAspectsTitle": "Levensaspecten",
+  "@chartLifeAspectsTitle": {
+    "description": "Heading above the Chart tab's per-domain readings"
+  },
+  "bottomNavProfile": "Profiel",
+  "@bottomNavProfile": {
+    "description": "Bottom navigation Profile label"
+  },
+  "askPriestTitle": "Vraag het de Priester",
+  "@askPriestTitle": {
+    "description": "Ask The Priest screen title"
+  },
+  "askPriestRemainingToday": "Vandaag nog {remaining} van {limit} over",
+  "@askPriestRemainingToday": {
+    "description": "Remaining daily questions",
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "cardSelectPro": "PRO",
+  "@cardSelectPro": {
+    "description": "Paid-tier badge on a selectable card"
+  },
+  "inputCharacterCount": "{count}/{max} tekens",
+  "@inputCharacterCount": {
+    "description": "Textarea character counter",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "loadingHide": "Laadindicator verbergen",
+  "@loadingHide": {
+    "description": "Debug-only action to dismiss the loading dialog"
+  },
+  "paywallPlanWeekly": "Wekelijks",
+  "@paywallPlanWeekly": {
+    "description": "Weekly subscription plan title"
+  },
+  "paywallPlanMonthly": "Maandelijks",
+  "@paywallPlanMonthly": {
+    "description": "Monthly subscription plan title"
+  },
+  "paywallPlanAnnual": "Jaarlijks",
+  "@paywallPlanAnnual": {
+    "description": "Annual subscription plan title"
+  },
+  "paywallAnnualTrial": "3 dagen gratis proberen",
+  "@paywallAnnualTrial": {
+    "description": "Annual subscription trial description"
+  },
+  "welcomeTitle": "Welkom",
+  "@welcomeTitle": {
+    "description": "Hero title on the Welcome screen"
+  },
+  "welcomeSubtitle": "Alles wat je nodig hebt, in één eenvoudige app.",
+  "@welcomeSubtitle": {
+    "description": "Hero subtitle on the Welcome screen — placeholder copy"
+  },
+  "welcomeGetStarted": "Aan de slag",
+  "@welcomeGetStarted": {
+    "description": "Primary CTA on the Welcome screen"
+  },
+  "welcomeAlreadyHaveAccount": "Heb je al een account?",
+  "@welcomeAlreadyHaveAccount": {
+    "description": "Leading text before the Log in link"
+  },
+  "welcomeLogIn": "Inloggen",
+  "@welcomeLogIn": {
+    "description": "Tappable link to the Login screen"
+  },
+  "onboardingSkip": "Overslaan",
+  "@onboardingSkip": {
+    "description": "Skip button on the onboarding carousel"
+  },
+  "onboardingNext": "Volgende",
+  "@onboardingNext": {
+    "description": "Advance-to-next-slide button label"
+  },
+  "onboardingGetStarted": "Aan de slag",
+  "@onboardingGetStarted": {
+    "description": "Final carousel slide CTA, continues to the onboarding profile"
+  },
+  "onboardingSlide1Title": "Ontmoet de Priester",
+  "@onboardingSlide1Title": {
+    "description": "Onboarding carousel slide 1 title"
+  },
+  "onboardingSlide1Description": "De Priester deelt oude inzichten op een toegankelijke manier. Je hoeft niets van astrologie of de Vedische traditie te weten om de berichten te begrijpen.",
+  "@onboardingSlide1Description": {
+    "description": "Onboarding carousel slide 1 description"
+  },
+  "onboardingSlide2Title": "Ontdek je bestemming",
+  "@onboardingSlide2Title": {
+    "description": "Onboarding carousel slide 2 title"
+  },
+  "onboardingSlide2Description": "Volg de bewegingen in de kosmos en stem je leven, loopbaan en liefdesleven erop af",
+  "@onboardingSlide2Description": {
+    "description": "Onboarding carousel slide 2 description"
+  },
+  "onboardingSlide3Title": "Heilige brieven",
+  "@onboardingSlide3Title": {
+    "description": "Onboarding carousel slide 3 title"
+  },
+  "onboardingSlide3Description": "Antwoorden op maat, afgestemd op je vragen en favoriete toon.",
+  "@onboardingSlide3Description": {
+    "description": "Onboarding carousel slide 3 description"
+  },
+  "onboardingSlide4Title": "Vind je werkelijke geboortetijd",
+  "@onboardingSlide4Title": {
+    "description": "Onboarding carousel birth-time discovery slide title"
+  },
+  "onboardingSlide4Description": "\"Waarom lijkt astrologie niet bij mij te kloppen?\"\nMisschien klopt je geboortetijd niet. Zoek het uit!",
+  "@onboardingSlide4Description": {
+    "description": "Onboarding carousel birth-time discovery slide description"
+  },
+  "onboardingSlide5Title": "Ontdek hoe jullie levenspaden samenkomen",
+  "@onboardingSlide5Title": {
+    "description": "Onboarding carousel relationship compatibility slide title"
+  },
+  "onboardingSlide5Description": "Verken jullie kosmische klik, emotionele patronen en mogelijkheden op lange termijn.",
+  "@onboardingSlide5Description": {
+    "description": "Onboarding carousel relationship compatibility slide description"
+  },
+  "onboardingSlide6Title": "Kies je moment met de sterren",
+  "@onboardingSlide6Title": {
+    "description": "Onboarding carousel favorable daily timing slide title"
+  },
+  "onboardingSlide6Description": "Handel met vertrouwen op het juiste moment en benut de beste kans met Vedische begeleiding.",
+  "@onboardingSlide6Description": {
+    "description": "Onboarding carousel favorable daily timing slide description"
+  },
+  "onboardingAstrologyAlignment": "Astrologische afstemming",
+  "onboardingStepOneOfEight": "Stap {step} van {total}",
+  "@onboardingStepOneOfEight": {
+    "description": "Current onboarding step progress label",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingProfileTitle": "Vertel iets over jezelf",
+  "onboardingYourName": "Je naam *",
+  "onboardingNamePlaceholder": "Vul je naam in",
+  "onboardingGender": "Geslacht *",
+  "onboardingGenderFemale": "Vrouw",
+  "onboardingGenderMale": "Man",
+  "onboardingGenderOther": "Anders",
+  "onboardingGenderPreferNotToSay": "Zeg ik liever niet",
+  "onboardingContinue": "Doorgaan",
+  "onboardingCreateBirthChart": "Maak je geboortehoroscoop",
+  "@onboardingCreateBirthChart": {
+    "description": "Primary action on the final onboarding carousel slide."
+  },
+  "onboardingCompleteFailed": "We konden je profiel niet afronden. Controleer je verbinding en probeer het opnieuw.",
+  "onboardingConsentTitle": "Voordat we beginnen",
+  "onboardingConsentCardTitle": "Vedische wijsheid en begeleiding",
+  "onboardingConsentDescription": "Astara biedt astrologische berekeningen en duidingen op basis van siderische astrologie.\n\nDeze inhoud is alleen bedoeld voor zelfreflectie en persoonlijke verkenning. Astrologie vervangt geen medisch, juridisch of financieel advies.",
+  "onboardingConsentAcknowledgement": "Ik begrijp hoe deze berekeningen worden gebruikt en ga akkoord met de voorwaarden voor persoonlijke spirituele begeleiding.",
+  "onboardingConsentReadOur": "Lees onze ",
+  "onboardingTermsOfService": "gebruiksvoorwaarden",
+  "onboardingConsentAnd": " en ",
+  "onboardingPrivacyPolicy": "ons privacybeleid",
+  "ahaMomentEyebrow": "Je gratis astrologische duiding",
+  "ahaMomentTitle": "Je eerste blik",
+  "ahaMomentQuestionPrefix": "V:",
+  "ahaMomentEmpty": "Je eerste inzichten zijn nog niet beschikbaar. Je kunt doorgaan en Astara verkennen.",
+  "@ahaMomentEmpty": {
+    "description": "Shown when onboarding returns no chart signatures, including unknown birth time."
+  },
+  "ahaMomentCardTitle": "Astrologische duiding",
+  "ahaMomentContent": "Op het precieze moment van je geboorte zette de kosmische stand een krachtig spiritueel pad in gang in het huis van relaties en toewijding.\n\nDe wijsheid van de Priester luidt: \"Wat jij zoekt, zoekt ook jou, met de snelheid van het licht.\"",
+  "onboardingBirthDateTitle": "Wanneer ben je geboren?",
+  "@onboardingBirthDateTitle": {
+    "description": "Question title on the onboarding birthdate step"
+  },
+  "onboardingBirthDateCardTitle": "Het boek van geboortedagen",
+  "@onboardingBirthDateCardTitle": {
+    "description": "Decorative title above the birthdate wheel picker"
+  },
+  "onboardingAddressTitle": "Waar ben je geboren?",
+  "onboardingAddressCityLabel": "Geboorteplaats",
+  "onboardingAddressSearchHint": "Zoek een plaats",
+  "onboardingAddressSelect": "Selecteren",
+  "onboardingAddressSearchLoading": "Zoeken...",
+  "onboardingAddressSearchEmpty": "Geen plaatsen gevonden",
+  "onboardingAddressSearchError": "Plaatsen laden niet gelukt",
+  "onboardingBirthTimeTitle": "Weet je je exacte geboortetijd?",
+  "onboardingBirthTimeKnownTitle": "Ja, ik weet mijn geboortetijd",
+  "onboardingBirthTimeKnownDescription": "Een exacte geboortetijd helpt je ascendant en nakshatra’s te berekenen en geeft toegang tot de volledige interactieve Levenskaart.",
+  "onboardingBirthTimeUnknownTitle": "Nee, ik weet mijn geboortetijd niet",
+  "onboardingBirthTimeUnknownDescription": "We gebruiken zonsopgang als schatting, zodat je verder kunt. Je kunt je geboortetijd later verfijnen via rectificatie.",
+  "onboardingBirthTimePickerTitle": "Hoe laat ben je geboren?",
+  "onboardingBirthTimePickerEyebrow": "STAP 1/2: VOORONDERZOEK",
+  "onboardingBirthTimePickerDescription": "Je geboortetijd beïnvloedt je ascendant (Lagna) en andere horoscoopberekeningen. Nauwkeurigere gegevens zorgen voor preciezere duidingen.",
+  "onboardingBirthTimePickerUnknownTitle": "Ik weet mijn geboortetijd niet",
+  "onboardingBirthTimePickerUnknownDescription": "Je kunt nu doorgaan en je geboortetijd later verfijnen via rectificatie.",
+  "onboardingInterestsTitle": "Wat spreekt je het meest aan?",
+  "onboardingInterestsDescription": "Kies de levensgebieden waarop je je wilt richten. Deze keuzes vormen de basis voor je eerste gratis duiding.",
+  "onboardingInterestsPrompt": "Dit wordt je belangrijkste thema op Start.",
+  "onboardingInterestHealth": "Gezondheid",
+  "onboardingInterestCareer": "Loopbaan",
+  "onboardingInterestFinance": "Financiën",
+  "onboardingInterestSpirituality": "Spiritualiteit",
+  "onboardingInterestLovePartnership": "Liefde/partnerschap",
+  "onboardingInterestFamily": "Familie",
+  "onboardingInterestFengShuiLifestyle": "Feng shui/leefstijl",
+  "onboardingReadingVoiceTitle": "Kies de toon van je duiding",
+  "onboardingReadingVoiceDigitalSoulmateTitle": "Digitale zielsverwant",
+  "onboardingReadingVoiceDigitalSoulmateDescription": "Intuïtief, warm en meelevend",
+  "onboardingReadingVoiceWarmFriendTitle": "Warme vriend",
+  "onboardingReadingVoiceWarmFriendDescription": "Ongedwongen en ondersteunend",
+  "onboardingReadingVoicePracticalCoachTitle": "Praktische coach",
+  "onboardingReadingVoicePracticalCoachDescription": "Actiegericht en direct",
+  "onboardingReadingVoiceClassicJyotishiTitle": "Traditionele Jyotishi",
+  "onboardingReadingVoiceClassicJyotishiDescription": "Gebaseerd op traditionele Vedische duiding",
+  "onboardingReadingVoicePoeticStorytellerTitle": "Poëtische verteller",
+  "onboardingReadingVoicePoeticStorytellerDescription": "Verhalend, rijk en symbolisch",
+  "onboardingReadingVoiceBeginnerFriendlyTitle": "Voor beginners",
+  "onboardingReadingVoiceBeginnerFriendlyDescription": "Duidelijke, eenvoudige uitleg",
+  "onboardingReadingLengthTitle": "Hoe uitgebreid wil je je duidingen?",
+  "@onboardingReadingLengthTitle": {
+    "description": "Heading for the reading-length onboarding page"
+  },
+  "onboardingReadingLengthBriefTitle": "Kort",
+  "@onboardingReadingLengthBriefTitle": {
+    "description": "Free reading-length option title"
+  },
+  "onboardingReadingLengthBriefDescription": "Snel overzicht",
+  "@onboardingReadingLengthBriefDescription": {
+    "description": "Free reading-length option description"
+  },
+  "onboardingReadingLengthBalancedTitle": "Evenwichtig",
+  "@onboardingReadingLengthBalancedTitle": {
+    "description": "Paid reading-length option title"
+  },
+  "onboardingReadingLengthBalancedDescription": "Meer achtergrond",
+  "@onboardingReadingLengthBalancedDescription": {
+    "description": "Paid reading-length option description"
+  },
+  "onboardingReadingLengthPracticalCoachTitle": "Praktische coach",
+  "@onboardingReadingLengthPracticalCoachTitle": {
+    "description": "Paid practical coach reading-length option title"
+  },
+  "onboardingReadingLengthPracticalCoachDescription": "Actiegericht en direct",
+  "@onboardingReadingLengthPracticalCoachDescription": {
+    "description": "Paid practical coach reading-length option description"
+  },
+  "onboardingTimePickerHour": "Uur",
+  "onboardingTimePickerMinute": "Minuut",
+  "onboardingTimePickerPeriod": "Dagdeel",
+  "onboardingTimePickerAm": "AM",
+  "onboardingTimePickerPm": "PM",
+  "onboardingMonthJanuary": "januari",
+  "onboardingMonthFebruary": "februari",
+  "onboardingMonthMarch": "maart",
+  "onboardingMonthApril": "april",
+  "onboardingMonthMay": "mei",
+  "onboardingMonthJune": "juni",
+  "onboardingMonthJuly": "juli",
+  "onboardingMonthAugust": "augustus",
+  "onboardingMonthSeptember": "september",
+  "onboardingMonthOctober": "oktober",
+  "onboardingMonthNovember": "november",
+  "onboardingMonthDecember": "december",
+  "onboardingDatePickerDay": "Dag",
+  "onboardingDatePickerMonth": "Maand",
+  "onboardingDatePickerYear": "Jaar",
+  "loginTitle": "Inloggen",
+  "@loginTitle": {
+    "description": "Login screen title"
+  },
+  "loginSubtitle": "Kies hoe je wilt doorgaan.",
+  "@loginSubtitle": {
+    "description": "Login screen subtitle"
+  },
+  "loginContinueWithGoogle": "Doorgaan met Google",
+  "@loginContinueWithGoogle": {
+    "description": "Google sign-in button"
+  },
+  "loginContinueWithFacebook": "Doorgaan met Facebook",
+  "@loginContinueWithFacebook": {
+    "description": "Facebook sign-in button"
+  },
+  "loginContinueWithApple": "Doorgaan met Apple",
+  "@loginContinueWithApple": {
+    "description": "Apple sign-in button, iOS only"
+  },
+  "loginTermsAgreement": "Ik ga akkoord met de gebruiksvoorwaarden en het privacybeleid",
+  "@loginTermsAgreement": {
+    "description": "Checkbox label gating the sign-in buttons"
+  },
+  "loginTermsRequired": "Ga akkoord met de voorwaarden om door te gaan",
+  "@loginTermsRequired": {
+    "description": "Toast shown when signing in without accepting Terms"
+  },
+  "loginFailedGeneric": "Inloggen niet gelukt. Probeer het opnieuw.",
+  "@loginFailedGeneric": {
+    "description": "Fallback error toast when sign-in fails with no message"
+  },
+  "deepenYourCosmicJourneyTitle": "Verdiep je kosmische reis",
+  "deepenYourCosmicJourneyDescription": "Krijg toegang tot diepgaande metafysische berekeningen en dagelijkse horoscopen.",
+  "proAskPriestDaily": "Stel de Priester elke dag 3 vragen",
+  "proExplorePersonalProfiles": "Verken 5 persoonlijke profielen",
+  "proDiscoverSynastry": "Ontdek relatiedynamieken met Synastrie",
+  "proFreeBirthChartRectification": "Verfijn je geboortehoroscoop met gratis rectificatie",
+  "lifetimeAskPriestDaily": "Stel de Priester elke dag 10 vragen",
+  "lifetimeExploreProfiles": "Verken tot 8 profielen",
+  "lifetimePayOnceForever": "Betaal één keer. Blijf altijd ontdekken.",
+  "lifetimeDiscoverSynastry": "Ontdek diepere verbindingen met Synastrie",
+  "lifetimeFreeBirthChartRectification": "Verfijn je geboortehoroscoop met gratis rectificatie",
+  "planTypeMonthly": "Maandelijks",
+  "planTypeAnnual": "Jaarlijks",
+  "billedMonthly": "Maandelijks gefactureerd",
+  "billedAnnual": "Jaarlijks gefactureerd",
+  "proAstrologer": "Pro-astroloog",
+  "startWithProTrial": "Begin met Pro ({days} dagen proberen)",
+  "@startWithProTrial": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trialCancelAnytime": "Geen verplichtingen. Stop je proefperiode op elk moment via Instellingen.",
+  "continueWithFree": "Doorgaan met Gratis",
+  "paywallTitle": "Verdiep je kosmische reis",
+  "@paywallTitle": {
+    "description": "Paywall screen title — placeholder copy"
+  },
+  "paywallBenefit1Title": "Onbeperkte toegang",
+  "@paywallBenefit1Title": {
+    "description": "Mock benefit 1 title, placeholder copy"
+  },
+  "paywallBenefit1Description": "Gebruik elke functie zonder beperkingen.",
+  "@paywallBenefit1Description": {
+    "description": "Mock benefit 1 description, placeholder copy"
+  },
+  "paywallBenefit2Title": "Geen advertenties",
+  "@paywallBenefit2Title": {
+    "description": "Mock benefit 2 title, placeholder copy"
+  },
+  "paywallBenefit2Description": "Geniet zonder afleiding.",
+  "@paywallBenefit2Description": {
+    "description": "Mock benefit 2 description, placeholder copy"
+  },
+  "paywallBenefit3Title": "Voorrang bij ondersteuning",
+  "@paywallBenefit3Title": {
+    "description": "Mock benefit 3 title, placeholder copy"
+  },
+  "paywallBenefit3Description": "Krijg sneller hulp wanneer je die nodig hebt.",
+  "@paywallBenefit3Description": {
+    "description": "Mock benefit 3 description, placeholder copy"
+  },
+  "paywallBenefit4Title": "Eerder toegang",
+  "@paywallBenefit4Title": {
+    "description": "Mock benefit 4 title, placeholder copy"
+  },
+  "paywallBenefit4Description": "Probeer nieuwe functies als eerste.",
+  "@paywallBenefit4Description": {
+    "description": "Mock benefit 4 description, placeholder copy"
+  },
+  "paywallCta": "Abonneren",
+  "paywallAnnualSavings": "Bespaar {amount}",
+  "@paywallAnnualSavings": {
+    "description": "Annual plan savings compared with twelve monthly renewals, using current Store prices.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@paywallCta": {
+    "description": "Primary purchase button"
+  },
+  "paywallRestore": "Herstellen",
+  "@paywallRestore": {
+    "description": "Restore purchases button"
+  },
+  "paywallPurchaseSuccess": "Je bent er klaar voor!",
+  "@paywallPurchaseSuccess": {
+    "description": "Toast shown after a successful mock purchase"
+  },
+  "paywallPurchaseFailed": "Aankoop niet gelukt. Probeer het opnieuw.",
+  "@paywallPurchaseFailed": {
+    "description": "Error toast when a purchase fails"
+  },
+  "paywallNoPurchases": "Geen aankopen om te herstellen.",
+  "@paywallNoPurchases": {
+    "description": "Error toast when there are no purchases to restore"
+  },
+  "apiErrorNetwork": "Geen internetverbinding.",
+  "@apiErrorNetwork": {
+    "description": "ApiException fallback message for ApiExceptionKind.network"
+  },
+  "apiErrorTimeout": "Het verzoek duurde te lang. Probeer het opnieuw.",
+  "@apiErrorTimeout": {
+    "description": "ApiException fallback message for ApiExceptionKind.timeout"
+  },
+  "apiErrorServer": "Er ging bij ons iets mis.",
+  "@apiErrorServer": {
+    "description": "ApiException fallback message for ApiExceptionKind.server"
+  },
+  "apiErrorUnauthorized": "Log opnieuw in.",
+  "@apiErrorUnauthorized": {
+    "description": "ApiException fallback message for ApiExceptionKind.unauthorized"
+  },
+  "apiErrorForbidden": "Je hebt hiervoor geen toegang.",
+  "@apiErrorForbidden": {
+    "description": "ApiException fallback message for ApiExceptionKind.forbidden"
+  },
+  "apiErrorNotFound": "We konden niet vinden wat je zocht.",
+  "@apiErrorNotFound": {
+    "description": "ApiException fallback message for ApiExceptionKind.notFound"
+  },
+  "apiErrorValidation": "Controleer de gemarkeerde velden.",
+  "@apiErrorValidation": {
+    "description": "ApiException fallback message for ApiExceptionKind.validation"
+  },
+  "apiErrorRateLimited": "Te veel verzoeken. Probeer het zo opnieuw.",
+  "@apiErrorRateLimited": {
+    "description": "ApiException fallback message for ApiExceptionKind.rateLimited"
+  },
+  "apiErrorGeneric": "Er ging iets mis.",
+  "@apiErrorGeneric": {
+    "description": "ApiException fallback message for badRequest, client, cancelled, and unknown kinds"
+  },
+  "welcomeGivingJourneyTitle": "Begin je reis van geven",
+  "apiErrorConflict": "Deze actie past niet bij de huidige status. Vernieuw en probeer het opnieuw.",
+  "apiErrorLocked": "Deze actie is tijdelijk geblokkeerd. Probeer het later opnieuw.",
+  "apiErrorAuthSessionRevoked": "Je sessie is beëindigd. Log opnieuw in.",
+  "@apiErrorAuthSessionRevoked": {
+    "description": "AUTH-009 / AUTH-010 — session revoked, or the account is being deleted. Terminal: route to sign-in."
+  },
+  "apiErrorAuthDeletionInProgress": "Dit account wordt verwijderd. Probeer het later opnieuw.",
+  "@apiErrorAuthDeletionInProgress": {
+    "description": "AUTH-011 — sign-in identity belongs to an account whose purge has not finished."
+  },
+  "apiErrorAuthQuotaIdentityConflict": "Deze inlogmethode is al aan een ander account gekoppeld.",
+  "@apiErrorAuthQuotaIdentityConflict": {
+    "description": "AUTH-012 — quota identity already owned by another active account."
+  },
+  "apiErrorAuthInvalidSession": "Deze sessie is niet meer geldig. Probeer het opnieuw.",
+  "apiErrorAuthIdentityConflict": "Deze inlogmethode hoort al bij een ander account.",
+  "apiErrorAuthAccessRestricted": "Je account heeft op dit moment geen toegang tot deze functie.",
+  "apiErrorAuthJournalLocked": "Je dagboek is tijdelijk geblokkeerd na te veel onjuiste pogingen. Probeer het later opnieuw.",
+  "apiErrorAuthInvalidSocialCredential": "We konden je inlog via sociale media niet verifiëren. Log opnieuw in.",
+  "apiErrorAuthSessionExpired": "Je sessie is verlopen. Log opnieuw in.",
+  "apiErrorAuthSessionUnavailable": "Je sessie is niet meer beschikbaar. Log opnieuw in.",
+  "apiErrorAuthProviderAlreadyLinked": "Dit sociale account is al aan een ander account gekoppeld.",
+  "apiErrorAuthLastSignInMethod": "Je kunt je enige inlogmethode niet verwijderen. Voeg eerst een andere toe.",
+  "apiErrorNoPurchases": "Je hebt geen aankopen om te herstellen.",
+  "@apiErrorNoPurchases": {
+    "description": "ApiException message for PaywallErrorCode.noPurchases"
+  },
+  "apiErrorPaymentUnsupported": "Deze betaalmethode wordt niet ondersteund.",
+  "apiErrorPaymentInvalidReceipt": "We konden deze aankoop niet verifiëren. Probeer het opnieuw.",
+  "apiErrorPaymentExpiredReceipt": "Deze aankoop is niet meer actief.",
+  "apiErrorPaymentProductMismatch": "Het gekochte product komt niet overeen met het gekozen abonnement.",
+  "apiErrorPaymentPlanNotFound": "We konden het abonnement voor deze aankoop niet vinden.",
+  "apiErrorPaymentVerificationLimit": "Te veel pogingen om je aankoop te verifiëren. Probeer het later opnieuw.",
+  "apiErrorPaymentGatewayUnavailable": "De betaaldienst is tijdelijk niet beschikbaar. Probeer het later opnieuw.",
+  "apiErrorPaymentInvalid": "We konden de betaalgegevens niet valideren.",
+  "apiErrorPaymentPending": "Je aankoop wordt nog verwerkt. Probeer het zo opnieuw.",
+  "apiErrorPaymentEntitlementFailed": "We konden je aankoop niet activeren. Probeer het opnieuw.",
+  "apiErrorSubscriptionOwnedByAnotherAccount": "Dit abonnement is al aan een ander account gekoppeld.",
+  "apiErrorAffirmationLimit": "Je hebt vandaag het maximale aantal nieuwe affirmaties bereikt.",
+  "apiErrorPremiumRequired": "Voor deze functie heb je een Premium-abonnement nodig.",
+  "apiErrorQuotaExceeded": "Je hebt de huidige gebruikslimiet bereikt. Probeer het later opnieuw.",
+  "apiErrorStoryQuotaExceeded": "Je hebt je verhalenlimiet bereikt.",
+  "apiErrorResourceNotFound": "Dit item is niet gevonden of niet meer beschikbaar.",
+  "apiErrorInvalidResourceState": "Deze actie is niet beschikbaar bij de huidige status van het item.",
+  "apiErrorTooManyGoals": "Je kunt maximaal 3 doelen kiezen.",
+  "apiErrorGoalTooLong": "Dit doel is te lang. Maak het korter.",
+  "apiErrorContentTooShort": "Vul minimaal 50 tekens in.",
+  "apiErrorStorage": "We konden dit bestand niet uploaden of openen. Probeer het opnieuw.",
+  "apiErrorAiUnavailable": "De duidingsdienst is tijdelijk niet beschikbaar. Probeer het later opnieuw.",
+  "apiErrorJobDispatch": "We konden dit verzoek niet starten. Probeer het opnieuw.",
+  "journalPinSetupTitle": "Maak een nieuwe pincode",
+  "journalPinSetupDescription": "Kies een pincode van 6 cijfers om je dagboek privé te houden.",
+  "journalPinConfirmTitle": "Bevestig je pincode",
+  "journalPinConfirmDescription": "Vul je pincode nogmaals in om te controleren of die klopt.",
+  "journalPinRequiredHint": "Je pincode is nodig telkens als je je dagboek opent.",
+  "journalPinMismatchError": "De pincodes komen niet overeen. Probeer het opnieuw.",
+  "journalPinSetupFailedError": "Je pincode instellen is niet gelukt. Probeer het opnieuw.",
+  "journalPinDeleteSemantics": "Cijfer verwijderen",
+  "journalEnterPinTitle": "Vul je pincode in",
+  "@journalEnterPinTitle": {
+    "description": "G-04 unlock screen title"
+  },
+  "journalEnterPinDescription": "Vul je pincode in om je dagboek te openen",
+  "@journalEnterPinDescription": {
+    "description": "G-04 unlock screen description"
+  },
+  "journalSecureLedgerTitle": "Dagboekbeveiliging",
+  "@journalSecureLedgerTitle": {
+    "description": "G-04 app bar title"
+  },
+  "journalProtectedTitle": "Je dagboek is beveiligd",
+  "@journalProtectedTitle": {
+    "description": "G-03 success modal title"
+  },
+  "journalProtectedDescription": "Je pincode is aangemaakt. Je persoonlijke gedachten zijn nu beveiligd.",
+  "@journalProtectedDescription": {
+    "description": "G-03 success modal description"
+  },
+  "journalProtectedCta": "Dagboek bekijken",
+  "@journalProtectedCta": {
+    "description": "G-03 success modal CTA"
+  },
+  "journalLockedAppBarTitle": "Toegang opgeschort",
+  "@journalLockedAppBarTitle": {
+    "description": "G-05 app bar title"
+  },
+  "journalLockedTitle": "Dagboek geblokkeerd",
+  "@journalLockedTitle": {
+    "description": "G-05 headline"
+  },
+  "journalLockedCountdownLabel": "Te veel onjuiste pogingen. Wacht nog:",
+  "@journalLockedCountdownLabel": {
+    "description": "G-05 countdown label"
+  },
+  "journalLockedDescription": "Voor je veiligheid is de toegang tot je dagboek tijdelijk geblokkeerd.",
+  "@journalLockedDescription": {
+    "description": "G-05 supporting copy"
+  },
+  "journalLockedBackHome": "Terug naar Start",
+  "@journalLockedBackHome": {
+    "description": "G-05 primary action"
+  },
+  "journalForgotPin": "Pincode vergeten?",
+  "@journalForgotPin": {
+    "description": "Link shown on G-04/G-05 to start forgot-PIN re-auth"
+  },
+  "journalResetPinAppBarTitle": "Dagboekpincode opnieuw instellen",
+  "@journalResetPinAppBarTitle": {
+    "description": "G-06 app bar title"
+  },
+  "journalResetPinTitle": "Stel je pincode opnieuw in",
+  "@journalResetPinTitle": {
+    "description": "G-06 headline"
+  },
+  "journalResetPinDescription": "Log opnieuw in om een nieuwe pincode te maken. Je huidige pincode wordt vervangen.",
+  "@journalResetPinDescription": {
+    "description": "G-06 supporting copy"
+  },
+  "journalResetPinWarning": "Voor je privacy kan je oude pincode niet worden hersteld zodra deze is vervangen.",
+  "@journalResetPinWarning": {
+    "description": "G-06 warning copy"
+  },
+  "journalPinWrongError": "Onjuiste pincode. Probeer het opnieuw.",
+  "@journalPinWrongError": {
+    "description": "Shown on G-04 after a wrong-PIN unlock attempt"
+  },
+  "journalReauthAccountMismatchError": "Deze inlog hoort bij een ander account. Log in met het account waarvan je het dagboek wilt openen.",
+  "@journalReauthAccountMismatchError": {
+    "description": "Shown on G-06 when the re-authenticated identity differs from the signed-in account"
+  },
+  "journalPinAttemptsLeft": "{count, plural, =1{Nog 1 poging} other{Nog {count} pogingen}}",
+  "@journalPinAttemptsLeft": {
+    "description": "R-01 countdown under the PIN dots after a wrong attempt",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "compact"
+      }
+    }
+  },
+  "journalAiOptinTitle": "Laat de Priester je dagboek lezen",
+  "@journalAiOptinTitle": {
+    "description": "S-07-01 AI opt-in row title"
+  },
+  "journalAiOptinSubtitle": "Stemt duidingen af op wat je schrijft.",
+  "@journalAiOptinSubtitle": {
+    "description": "S-07-01 AI opt-in row subtitle"
+  },
+  "journalAiOptinConsentTitle": "Mag de Priester je dagboek lezen?",
+  "@journalAiOptinConsentTitle": {
+    "description": "N-LEGAL-02 consent dialog title (REQ-JOUR-003)"
+  },
+  "journalAiOptinConsentDescription": "Mag de Priester je dagboek lezen om je duidingen persoonlijker te maken? Je kunt dit op elk moment uitschakelen.",
+  "@journalAiOptinConsentDescription": {
+    "description": "N-LEGAL-02 consent dialog body, per srs/10-notifications.md"
+  },
+  "journalAiOptinConsentAccept": "Toestaan",
+  "@journalAiOptinConsentAccept": {
+    "description": "N-LEGAL-02 consent dialog confirm action"
+  },
+  "journalAiOptinConsentDecline": "Niet nu",
+  "@journalAiOptinConsentDecline": {
+    "description": "N-LEGAL-02 consent dialog dismiss action"
+  },
+  "journalChangePinTitle": "Dagboekpincode wijzigen",
+  "@journalChangePinTitle": {
+    "description": "S-07-01 change-PIN sheet title"
+  },
+  "journalChangePinCurrentStep": "Vul je huidige pincode in",
+  "@journalChangePinCurrentStep": {
+    "description": "Change-PIN step 1 of 3 title (Figma 601:9585)"
+  },
+  "journalChangePinCurrentDescription": "Bevestig dat jij het bent voordat je een nieuwe pincode kiest.",
+  "@journalChangePinCurrentDescription": {
+    "description": "Change-PIN step 1 of 3 description. Figma 601:9553 draws no description under this title; the slot is filled so the three steps do not shift vertically as the user advances"
+  },
+  "journalChangePinUpdatedTitle": "Dagboekpincode bijgewerkt",
+  "@journalChangePinUpdatedTitle": {
+    "description": "Change-PIN success dialog title (Figma 601:9765)"
+  },
+  "journalChangePinUpdatedDescription": "Je dagboek is nu beveiligd met je nieuwe pincode.",
+  "@journalChangePinUpdatedDescription": {
+    "description": "Change-PIN success dialog description (Figma 601:9766)"
+  },
+  "journalChangePinUpdatedCta": "Klaar",
+  "@journalChangePinUpdatedCta": {
+    "description": "Change-PIN success dialog CTA (Figma I743:10607;704:7250)"
+  },
+  "journalChangePinMismatchError": "Deze pincodes komen niet overeen. Vul de nieuwe pincode nogmaals in.",
+  "@journalChangePinMismatchError": {
+    "description": "Change-PIN sheet: the confirmation did not match the new PIN"
+  },
+  "journalChangePinWrongCurrentError": "Je huidige pincode is onjuist.",
+  "@journalChangePinWrongCurrentError": {
+    "description": "Change-PIN sheet: VAL-001 wrong_current_pin"
+  },
+  "journalChangePinSuccess": "Je dagboekpincode is gewijzigd.",
+  "@journalChangePinSuccess": {
+    "description": "Change-PIN sheet: confirmation after a successful change"
+  },
+  "journalChangePinForgotCta": "Pincode vergeten?",
+  "@journalChangePinForgotCta": {
+    "description": "Change-PIN sheet: link to the forgot-PIN re-auth flow"
+  },
+  "journalReauthExpiredError": "Het bevestigen van deze inlog duurde te lang. Log opnieuw in om je pincode opnieuw in te stellen.",
+  "@journalReauthExpiredError": {
+    "description": "Shown on G-06 when resetPin is refused with AUTH-003 reauth_required — the re-auth proof is missing or older than the backend's 5-minute window"
+  },
+  "journalEmptyTitle": "Je dagboek wacht op je.",
+  "@journalEmptyTitle": {
+    "description": "G-11/G-12 empty-state title"
+  },
+  "journalEmptyDescription": "Leg je gedachten, emoties, dromen of overpeinzingen vast. Elk bericht wordt deel van je persoonlijke reis.",
+  "@journalEmptyDescription": {
+    "description": "G-11/G-12 empty-state supporting copy"
+  },
+  "journalEmptyCta": "Schrijf je eerste dagboekbericht",
+  "@journalEmptyCta": {
+    "description": "G-11/G-12 empty-state primary action"
+  },
+  "journalCalendarDayEmpty": "Geen berichten op deze dag.",
+  "@journalCalendarDayEmpty": {
+    "description": "G-13 shown under the date label when the selected calendar day has no entries"
+  },
+  "journalLockedPromptMessage": "Vul je pincode in om deze functie te gebruiken.",
+  "@journalLockedPromptMessage": {
+    "description": "Shown on the Journal tab after the PIN popup is dismissed without unlocking"
+  },
+  "journalLockedPromptCta": "Pincode invullen",
+  "@journalLockedPromptCta": {
+    "description": "Shown on the Journal tab after the PIN popup is dismissed without unlocking"
+  },
+  "journalLoadFailedMessage": "We konden je dagboek niet laden.",
+  "@journalLoadFailedMessage": {
+    "description": "G-11/G-13 shown when the list or calendar fails to load for an ordinary (non-re-lock) reason"
+  },
+  "journalRetryCta": "Opnieuw proberen",
+  "@journalRetryCta": {
+    "description": "G-11/G-13 retry action on the load-failed block"
+  },
+  "journalCalendarWeekdaySu": "zo",
+  "@journalCalendarWeekdaySu": {
+    "description": "Calendar weekday header abbreviation, Sunday"
+  },
+  "journalCalendarWeekdayMo": "ma",
+  "@journalCalendarWeekdayMo": {
+    "description": "Calendar weekday header abbreviation, Monday"
+  },
+  "journalCalendarWeekdayTu": "di",
+  "@journalCalendarWeekdayTu": {
+    "description": "Calendar weekday header abbreviation, Tuesday"
+  },
+  "journalCalendarWeekdayWe": "wo",
+  "@journalCalendarWeekdayWe": {
+    "description": "Calendar weekday header abbreviation, Wednesday"
+  },
+  "journalCalendarWeekdayTh": "do",
+  "@journalCalendarWeekdayTh": {
+    "description": "Calendar weekday header abbreviation, Thursday"
+  },
+  "journalCalendarWeekdayFr": "vr",
+  "@journalCalendarWeekdayFr": {
+    "description": "Calendar weekday header abbreviation, Friday"
+  },
+  "journalCalendarWeekdaySa": "za",
+  "@journalCalendarWeekdaySa": {
+    "description": "Calendar weekday header abbreviation, Saturday"
+  },
+  "journalCalendarDayEntriesEmpty": "Geen berichten voor deze dag.",
+  "@journalCalendarDayEntriesEmpty": {
+    "description": "G-13 shown under the calendar when the selected day has no entries"
+  },
+  "journalComposeWriteTitle": "In dagboek schrijven",
+  "@journalComposeWriteTitle": {
+    "description": "G-14/G-15 write app-bar title"
+  },
+  "journalComposeEditTitle": "Dagboek bewerken",
+  "@journalComposeEditTitle": {
+    "description": "G-16 edit app-bar title"
+  },
+  "journalComposeSave": "Opslaan",
+  "@journalComposeSave": {
+    "description": "G-14..G-16 top-bar save action"
+  },
+  "journalComposeTitlePlaceholder": "Titel",
+  "@journalComposeTitlePlaceholder": {
+    "description": "G-14..G-16 title field placeholder"
+  },
+  "journalComposeBodyPlaceholder": "Schrijf wat je bezighoudt...",
+  "@journalComposeBodyPlaceholder": {
+    "description": "G-14..G-16 body field placeholder"
+  },
+  "journalDetailTitle": "Dagboek bekijken",
+  "@journalDetailTitle": {
+    "description": "G-17 detail app-bar title"
+  },
+  "journalDetailEditCta": "Dagboek bewerken",
+  "@journalDetailEditCta": {
+    "description": "G-17 bottom action opening the edit flow"
+  },
+  "journalDeleteConfirmTitle": "Bericht verwijderen?",
+  "@journalDeleteConfirmTitle": {
+    "description": "G-20 delete-confirm modal title"
+  },
+  "journalDeleteConfirmDescription": "Dit bericht wordt definitief uit je dagboek verwijderd. Je kunt dit niet ongedaan maken.",
+  "@journalDeleteConfirmDescription": {
+    "description": "G-20 delete-confirm modal description"
+  },
+  "journalDeleteConfirmCancelCta": "Annuleren",
+  "@journalDeleteConfirmCancelCta": {
+    "description": "G-20 delete-confirm modal CTA that dismisses the modal"
+  },
+  "journalDeleteConfirmCta": "Verwijderen",
+  "@journalDeleteConfirmCta": {
+    "description": "G-20 delete-confirm modal CTA that deletes the entry"
+  },
+  "journalSaveConfirmTitle": "Dagboek opgeslagen",
+  "@journalSaveConfirmTitle": {
+    "description": "G-21 save-confirm modal title"
+  },
+  "journalSaveConfirmDescription": "Je gedachten staan klaar als je ze nog eens wilt teruglezen.",
+  "@journalSaveConfirmDescription": {
+    "description": "G-21 save-confirm modal description"
+  },
+  "journalSaveConfirmSaveCta": "Dagboek bekijken",
+  "@journalSaveConfirmSaveCta": {
+    "description": "G-21 save-confirm modal primary CTA opening the saved entry"
+  },
+  "journalSaveConfirmDiscardCta": "Terug naar de lijst",
+  "@journalSaveConfirmDiscardCta": {
+    "description": "G-21 save-confirm modal secondary CTA returning to the list"
+  },
+  "journalCancelTitle": "Dit dagboekbericht weggooien?",
+  "@journalCancelTitle": {
+    "description": "G-22 cancel modal title"
+  },
+  "journalCancelDescription": "Als je dit bericht weggooit, gaan je niet-opgeslagen wijzigingen verloren.",
+  "@journalCancelDescription": {
+    "description": "G-22 cancel modal description"
+  },
+  "journalCancelKeepWritingCta": "Verder schrijven",
+  "@journalCancelKeepWritingCta": {
+    "description": "G-22 cancel modal secondary CTA that dismisses the modal"
+  },
+  "journalCancelDiscardCta": "Bericht weggooien",
+  "@journalCancelDiscardCta": {
+    "description": "G-22 cancel modal primary CTA that discards the draft"
+  },
+  "journalSaveSuccessMessage": "Je dagboek is opgeslagen.",
+  "@journalSaveSuccessMessage": {
+    "description": "Message shown when the journal is saved successfully"
+  },
+  "journalBodyCannotBeEmpty": "De tekst van je dagboekbericht mag niet leeg zijn.",
+  "@journalBodyCannotBeEmpty": {
+    "description": "Message shown when the journal body is empty"
+  },
+  "journalTitleCannotBeEmpty": "De titel van je dagboekbericht mag niet leeg zijn.",
+  "@journalTitleCannotBeEmpty": {
+    "description": "Message shown when the journal title is empty"
+  },
+  "deleteJournalLabel": "Dagboek verwijderen",
+  "conversationAskTitle": "Vraag het de Priester",
+  "conversationAskDescription": "Deel wat je bezighoudt. De Priester bekijkt je horoscoop voor inzicht en begeleiding.",
+  "conversationAskPlaceholder": "Stel je vraag...",
+  "conversationAskQuotaExhausted": "Je hebt al je vragen voor vandaag gebruikt. Kom morgen terug.",
+  "conversationAskQuotaFreeExhausted": "Je hebt vandaag al je vragen aan de Priester gebruikt",
+  "conversationAskQuotaUpgrade": "Upgrade naar Astara Pro om met de Priester te praten en begeleiding op maat te ontvangen.",
+  "conversationAskQuota": "Vandaag nog {remaining}/{total} vragen over",
+  "@conversationAskQuota": {
+    "description": "Authoritative remaining and total daily Ask allowance below the question field",
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "conversationAskSuggestions": "Weet je niet wat je wilt vragen?",
+  "conversationAskSendSemantics": "Vraag versturen",
+  "conversationAskHistoryUnreadSemantics": "Geschiedenis, ongelezen antwoord",
+  "conversationHistoryTitle": "Geschiedenis",
+  "conversationQuestionsTitle": "Vraag",
+  "askLetterListTitle": "Je brieven",
+  "@askLetterListTitle": {
+    "description": "Ask letter inbox title"
+  },
+  "askLetterListSubtitle": "Inbox voor Vedische begeleiding",
+  "@askLetterListSubtitle": {
+    "description": "Ask letter inbox subtitle"
+  },
+  "askLetterListToday": "Vandaag",
+  "@askLetterListToday": {
+    "description": "Header for Ask letters created today"
+  },
+  "askLetterListYesterday": "Gisteren",
+  "@askLetterListYesterday": {
+    "description": "Header for Ask letters created yesterday"
+  },
+  "askLetterListEmpty": "Je brieven verschijnen hier.",
+  "@askLetterListEmpty": {
+    "description": "Empty Ask letter inbox message"
+  },
+  "askLetterListComposeSemantics": "Vraag het de Priester",
+  "@askLetterListComposeSemantics": {
+    "description": "Accessible label for the Ask letter compose action"
+  },
+  "conversationListEmptyTitle": "Je brievenbus is nog leeg.",
+  "@conversationListEmptyTitle": {
+    "description": "Title shown when the conversation list has no entries"
+  },
+  "conversationListEmptyDescription": "Stuur je eerste vraag om een antwoord van de Priester te ontvangen.",
+  "@conversationListEmptyDescription": {
+    "description": "Supporting copy shown when the conversation list has no entries"
+  },
+  "conversationListStartAsking": "Begin met vragen",
+  "@conversationListStartAsking": {
+    "description": "Primary action that opens the conversation composer"
+  },
+  "conversationSuggestionTopicGeneral": "Algemeen",
+  "conversationSuggestionTopicSelf": "Jezelf",
+  "conversationSuggestionTopicLove": "Liefde",
+  "conversationSuggestionTopicSocial": "Sociaal",
+  "conversationSuggestionTopicWork": "Werk",
+  "conversationSuggestionGeneralUnexpectedTurns": "Welke onverwachte wendingen kan mijn week nemen en hoe kan ik me erop voorbereiden?",
+  "conversationSuggestionGeneralImportantDay": "Ik heb vandaag iets belangrijks te doen. Welke energie werkt in mijn voordeel?",
+  "conversationSuggestionGeneralPlanWeek": "Hoe kan ik mijn week plannen om mijn beste dagen goed te benutten?",
+  "conversationSuggestionGeneralTomorrowFocus": "Waar kan ik me op richten om morgen goed te laten verlopen?",
+  "conversationSuggestionGeneralWeeklyTheme": "Welk thema speelt deze week en waar kan ik mijn aandacht op richten?",
+  "conversationSuggestionGeneralTurningPoints": "Waar liggen mijn keerpunten in de rest van dit jaar?",
+  "conversationSuggestionGeneralMajorChoice": "Ik sta voor een grote levenskeuze. Wanneer kan ik er het helderst over nadenken?",
+  "conversationSuggestionGeneralGetaway": "Ik heb zin om er even tussenuit te gaan. Welk deel van het jaar is het beste voor een reis?",
+  "conversationSuggestionGeneralNewCity": "Ik denk aan een nieuwe start in een andere stad. Is dit het juiste moment?",
+  "conversationSuggestionGeneralOwnHome": "Waar moet ik over nadenken voordat ik me vestig in een eigen huis?",
+  "conversationSuggestionGeneralBigPurchase": "Ik overweeg een grote aankoop. Zal ik die nu doen of nog even wachten?",
+  "conversationSuggestionGeneralRefreshLook": "Ik wil mijn uiterlijk veranderen. Is dit een goed moment?",
+  "conversationSuggestionGeneralGrowthChapter": "Welke fase van mijn leven biedt de meeste groei en voldoening?",
+  "conversationSuggestionGeneralRepeatingPattern": "Ik beland steeds in dezelfde situatie. Welk patroon moet ik doorbreken?",
+  "conversationSuggestionGeneralRoughPatch": "Ik maak een moeilijke tijd door. Wat kan me helpen er weer uit te komen?",
+  "conversationSuggestionGeneralAnchor": "Er verandert nu zoveel in mijn leven. Wat kan me houvast geven?",
+  "conversationSuggestionGeneralGoodSeason": "Het gaat goed met me. Hoe kan ik deze fijne periode koesteren?",
+  "conversationSuggestionGeneralDream": "Een droom van vannacht blijft me bezighouden. Welke boodschap kan erin zitten?",
+  "conversationSuggestionGeneralRituals": "Welke kleine rituelen of gelukssymbolen kunnen me deze week energie geven?",
+  "conversationSuggestionGeneralYearLesson": "Wat vraagt dit jaar me te leren?",
+  "conversationSuggestionSelfTrueSelf": "Wie ben ik in de kern, los van de rollen die ik elke dag vervul?",
+  "conversationSuggestionSelfNaturalGifts": "Welke aangeboren talenten benut ik te weinig en welke gewoonten houden me tegen?",
+  "conversationSuggestionSelfSelfTrust": "Wat helpt me meer op mezelf te vertrouwen en stevig te staan voor wie ik ben?",
+  "conversationSuggestionSelfSelfAcceptance": "Sommige kanten van mezelf vind ik moeilijk te accepteren. Hoe kan ik daar vrede mee sluiten?",
+  "conversationSuggestionSelfNextGrowth": "Op welk levensgebied ben ik klaar voor een volgende stap in mijn groei?",
+  "conversationSuggestionSelfJoy": "Wat maakt me echt blij en hoe kan ik daar meer ruimte voor maken?",
+  "conversationSuggestionSelfOverthinking": "Ik denk vaak te lang na over mijn keuzes. Hoe kan ik makkelijker beslissen?",
+  "conversationSuggestionSelfIntuition": "Hoe herken ik het verschil tussen mijn intuïtie en mijn angsten?",
+  "conversationSuggestionSelfQuietPractice": "Welke rustige oefening zou mijn hoofd het meest tot rust brengen?",
+  "conversationSuggestionSelfCenteredTime": "Op welk moment van de dag voel ik me van nature het meest in balans?",
+  "conversationSuggestionSelfSteadyMood": "Mijn stemming schommelt sterk. Wat helpt me dagelijks in evenwicht te blijven?",
+  "conversationSuggestionSelfMotivation": "Ik heb minder energie om dingen aan te pakken. Hoe vind ik mijn motivatie terug?",
+  "conversationSuggestionSelfLighterLoad": "Alles wat ik moet regelen voelt zwaar. Hoe kan ik de last verlichten?",
+  "conversationSuggestionSelfDirection": "Ik ben de laatste tijd mijn richting kwijt. Welke kleine stap kan me helpen die terug te vinden?",
+  "conversationSuggestionSelfUnwind": "Wat is voor mij de gezondste manier om na een gespannen dag te ontspannen?",
+  "conversationSuggestionSelfDailyRoutine": "Welke dagelijkse routine helpt me me op mijn best te voelen?",
+  "conversationSuggestionSelfMoneyRelationship": "Waar draait mijn relatie met geld diep vanbinnen om?",
+  "conversationSuggestionSelfEmotionalNeeds": "Wat zegt mijn geboortehoroscoop over mijn emotionele behoeften?",
+  "conversationSuggestionSelfSelfKindness": "Hoe kan ik milder voor mezelf zijn als ik fouten maak?",
+  "conversationSuggestionSelfSelfCare": "Welke vormen van zelfzorg passen het beste bij mijn horoscoop?",
+  "conversationSuggestionLoveDeepLove": "In welke levensfase sta ik het meest open voor diepe liefde?",
+  "conversationSuggestionLoveComingLove": "Komt er de komende maanden liefde op mijn pad?",
+  "conversationSuggestionLoveYearAhead": "Wat staat mijn hart de komende twaalf maanden te wachten?",
+  "conversationSuggestionLoveRightPerson": "Wat houdt me misschien tegen om de juiste persoon te vinden?",
+  "conversationSuggestionLoveUnnoticedFeelings": "Kan iemand in mijn omgeving gevoelens voor me hebben die ik nog niet heb opgemerkt?",
+  "conversationSuggestionLoveNewConnection": "Ik heb net iemand ontmoet die me boeit. Is het de moeite waard dit te verkennen?",
+  "conversationSuggestionLoveFuturePartner": "Zou mijn toekomstige partner al in mijn omgeving kunnen zijn?",
+  "conversationSuggestionLoveOpenUp": "Ik houd mijn gevoelens voor iemand al een tijd voor me. Hoe kan ik me uitspreken?",
+  "conversationSuggestionLoveDate": "Wat voor date helpt me een echte klik te vinden?",
+  "conversationSuggestionLovePartnerQualities": "Welke eigenschappen kan ik zoeken in een levenspartner?",
+  "conversationSuggestionLoveCompatibility": "Waar klikken mijn partner en ik vanzelf en waar botsen we?",
+  "conversationSuggestionLoveGrowCloser": "Hoe kunnen we dichter bij elkaar komen en samen iets diepgaanders opbouwen?",
+  "conversationSuggestionLoveHarmfulHabits": "Welke gewoonten kunnen mijn relatie ongemerkt schaden?",
+  "conversationSuggestionLoveSharedFuture": "Willen mijn partner en ik dezelfde toekomst?",
+  "conversationSuggestionLoveReconnect": "Het voelt de laatste tijd anders tussen ons. Hoe kan ik weer contact maken met mijn partner?",
+  "conversationSuggestionLovePushPull": "We lijken afwisselend hecht en afstandelijk. Wat zit er achter dit aantrekken en afstoten?",
+  "conversationSuggestionLoveSharedHome": "Zijn we klaar om samen te wonen?",
+  "conversationSuggestionLoveMarriage": "Wanneer zou een huwelijk op mijn pad kunnen komen?",
+  "conversationSuggestionLovePastRelationship": "Wat kan mijn vorige relatie me leren over wat ik nodig heb in de liefde?",
+  "conversationSuggestionLoveBreakupHealing": "Ik heb nog verdriet om een relatiebreuk. Wat helpt me te herstellen?",
+  "conversationSuggestionSocialSupportiveRelationships": "Welke relaties geven me energie en welke putten me uit?",
+  "conversationSuggestionSocialExpectations": "Ik voel me vaak teleurgesteld door anderen. Zijn mijn verwachtingen realistisch?",
+  "conversationSuggestionSocialFirstImpression": "Hoe zien anderen me als ze me voor het eerst ontmoeten?",
+  "conversationSuggestionSocialGathering": "Ik ben uitgenodigd voor een bijeenkomst. Is het de moeite waard om te gaan?",
+  "conversationSuggestionSocialFriendMoney": "Hoe kan ik geldzaken met vrienden regelen zonder de vriendschap te schaden?",
+  "conversationSuggestionSocialAskSupport": "Ik heb steun nodig, maar vind het moeilijk om die te vragen. Hoe kan ik dat aanpakken?",
+  "conversationSuggestionSocialFamilyExpectations": "Mijn familie heeft plannen voor me die niet bij me passen. Hoe vertel ik over mijn eigen pad?",
+  "conversationSuggestionSocialNewFriends": "Hoe kan ik makkelijker nieuwe vrienden maken?",
+  "conversationSuggestionSocialCompatibleFriends": "Met wat voor mensen pas ik het beste als vrienden?",
+  "conversationSuggestionSocialBetterFriend": "Hoe kan ik een betere vriend zijn voor de mensen om wie ik geef?",
+  "conversationSuggestionSocialMakeAmends": "Een goede vriend en ik hebben ruzie gehad. Hoe kunnen we het goedmaken?",
+  "conversationSuggestionSocialFamilyRelationship": "Hoe kan ik mijn band met mijn familie verbeteren?",
+  "conversationSuggestionSocialRelatives": "Hoe kan ik omgaan met spanningen met familie of schoonfamilie?",
+  "conversationSuggestionSocialBoundaries": "Hoe kan ik grenzen stellen zonder de mensen van wie ik houd te kwetsen?",
+  "conversationSuggestionSocialLoneliness": "Waarom voel ik me soms eenzaam, zelfs als er mensen om me heen zijn?",
+  "conversationSuggestionSocialExpression": "Hoe kan ik mijn gedachten en gevoelens duidelijker aan anderen overbrengen?",
+  "conversationSuggestionSocialGentleRejection": "Iemand blijft interesse in me tonen, maar ik voel niet hetzelfde. Hoe wijs ik diegene vriendelijk af?",
+  "conversationSuggestionSocialCommunity": "Is dit een goed moment om me aan te sluiten bij een nieuwe gemeenschap, club of groep?",
+  "conversationSuggestionSocialReunion": "Wanneer is een goed moment voor een familiebijeenkomst of reünie met oude vrienden?",
+  "conversationSuggestionSocialGiveBack": "Hoe kan ik iets terugdoen voor de mensen en de gemeenschap om me heen?",
+  "conversationSuggestionWorkCareerGrowth": "Wat kan ik dit jaar doen om verder te komen in mijn loopbaan?",
+  "conversationSuggestionWorkRaise": "Is dit een goed moment om salarisverhoging te vragen?",
+  "conversationSuggestionWorkMeaningfulWork": "Mijn huidige functie boeit me niet meer. Wat voor werk zou betekenisvol voelen?",
+  "conversationSuggestionWorkStayOrLeave": "Ik twijfel of ik bij mijn baan moet blijven of weggaan. Wat moet ik afwegen?",
+  "conversationSuggestionWorkJobSearch": "Hoe kan ik mijn volgende zoektocht naar een baan soepel laten verlopen?",
+  "conversationSuggestionWorkBossRelationship": "Hoe kan ik een betere werkrelatie met mijn leidinggevende opbouwen?",
+  "conversationSuggestionWorkBiggerRole": "Ik heb een zwaardere functie aangeboden gekregen, maar maak me zorgen over de reactie van mijn team. Hoe pak ik dit aan?",
+  "conversationSuggestionWorkLeadership": "Wat voor leider ben ik van nature en hoe haal ik het beste in mijn team naar boven?",
+  "conversationSuggestionWorkHeardIdeas": "Hoe zorg ik dat mijn ideeën op het werk gehoord worden?",
+  "conversationSuggestionWorkCareerDirection": "Welke richting gaat mijn loopbaan dit jaar op?",
+  "conversationSuggestionWorkNaturalTalents": "Wat voor werk past bij mijn aangeboren talenten?",
+  "conversationSuggestionWorkOwnBoss": "Heb ik het in me om voor mezelf te beginnen?",
+  "conversationSuggestionWorkBusinessLaunch": "Ik heb een idee voor een bedrijf. Is dit het juiste moment om te starten?",
+  "conversationSuggestionWorkBusinessPartner": "Waar moet ik goed over nadenken voordat ik met een bekende ga ondernemen?",
+  "conversationSuggestionWorkBusinessRecovery": "Mijn bedrijf zit in een rustige periode. Wat kan helpen om weer op te veren?",
+  "conversationSuggestionWorkBackToSchool": "Zou opnieuw studeren mijn loopbaan de impuls geven die ik zoek?",
+  "conversationSuggestionWorkStudyStyle": "Hoe kan ik studeren op een manier die bij mijn manier van denken past?",
+  "conversationSuggestionWorkExam": "Er komt een belangrijke toets aan. Hoe blijf ik rustig en presteer ik zo goed mogelijk?",
+  "conversationSuggestionWorkFinancialSecurity": "Welke stappen helpen me meer financiële zekerheid te voelen?",
+  "conversationSuggestionWorkGrowSavings": "Ik heb wat geld opzijgezet. Hoe kan ik het laten groeien?",
+  "conversationComposeDescription": "Deel wat je bezighoudt. De Priester gebruikt je horoscoop om context en begeleiding te bieden.",
+  "@conversationComposeDescription": {
+    "description": "Supporting copy shown in the empty conversation composer"
+  },
+  "conversationComposePlaceholder": "Vul je vraag in...",
+  "@conversationComposePlaceholder": {
+    "description": "Placeholder for the conversation composer question field"
+  },
+  "conversationComposeQuoteLabel": "Een vraag aan de Priester",
+  "@conversationComposeQuoteLabel": {
+    "description": "Header above the question field when the question will quote a passage selected in a Home transit's reading"
+  },
+  "conversationComposeQuoteDismiss": "Citaat verwijderen",
+  "@conversationComposeQuoteDismiss": {
+    "description": "Accessibility label of the × that drops the quoted passage above the question field"
+  },
+  "conversationDetailQuoteSemantics": "Geciteerd: {quote}",
+  "@conversationDetailQuoteSemantics": {
+    "description": "Accessibility label of the passage a question quotes from a Home transit's reading; tapping it shows the whole passage",
+    "placeholders": {
+      "quote": {
+        "type": "String"
+      }
+    }
+  },
+  "conversationListErrorTitle": "Gesprekken laden niet gelukt.",
+  "@conversationListErrorTitle": {
+    "description": "Title shown when the conversation list cannot load and has no cached data"
+  },
+  "conversationListErrorDescription": "Controleer je verbinding en probeer het opnieuw.",
+  "@conversationListErrorDescription": {
+    "description": "Supporting copy shown when the conversation list cannot load and has no cached data"
+  },
+  "conversationListRetry": "Opnieuw proberen",
+  "@conversationListRetry": {
+    "description": "Retry action for a failed conversation-list load"
+  },
+  "conversationComposeLocationUnavailable": "We konden je huidige locatie niet bepalen. Schakel locatietoegang in en probeer het opnieuw.",
+  "@conversationComposeLocationUnavailable": {
+    "description": "Feedback when a conversation message cannot use a current or cached device location"
+  },
+  "conversationDetailYourLabel": "Jij",
+  "@conversationDetailYourLabel": {
+    "description": "Sender label for the authenticated user's Conversation message"
+  },
+  "conversationDetailPriestLabel": "De Priester",
+  "@conversationDetailPriestLabel": {
+    "description": "Sender label for an assistant Conversation message"
+  },
+  "conversationDetailPriestReadingLabel": "De Priester leest",
+  "@conversationDetailPriestReadingLabel": {
+    "description": "Sender label for an assistant Conversation message that is still queued or generating"
+  },
+  "conversationDetailChartGuidanceLabel": "Je horoscoop bekijken voor context en begeleiding",
+  "@conversationDetailChartGuidanceLabel": {
+    "description": "Status label shown beside the animated dots before an assistant answer has produced any text"
+  },
+  "conversationWaitingReviewingShared": "Nader kijken naar wat je hebt gedeeld",
+  "@conversationWaitingReviewingShared": {
+    "description": "General conversation waiting copy; rotated locally, not a server progress report."
+  },
+  "conversationWaitingUnderstandingInterest": "Verkennen wat belangrijk voor je is",
+  "conversationWaitingConnectingInformation": "De door jou verstrekte informatie samenbrengen",
+  "conversationWaitingConsideringPerspectives": "Je vraag vanuit verschillende kanten bekijken",
+  "conversationWaitingGatheringHighlights": "De belangrijkste punten samenbrengen",
+  "conversationWaitingPreparingAnswer": "Een antwoord voor je voorbereiden",
+  "conversationWaitingReadingChart": "Je geboortehoroscoop lezen",
+  "@conversationWaitingReadingChart": {
+    "description": "Waiting copy for the chart-backed conversation flow; rotated locally, not a server progress report."
+  },
+  "conversationWaitingQuestionInChart": "Je vraag bekijken in de context van je horoscoop",
+  "conversationWaitingConnectingChartElements": "De elementen in je geboortehoroscoop verbinden",
+  "conversationWaitingFindingChartConnections": "Relevante verbanden zoeken in je horoscoop",
+  "conversationWaitingExploringChartThemes": "De opvallende thema’s in je geboortehoroscoop verkennen",
+  "conversationWaitingChartAndInterest": "Je horoscoop verbinden met wat belangrijk voor je is",
+  "conversationWaitingChartPerspectives": "Meer invalshoeken zoeken in je geboortehoroscoop",
+  "conversationWaitingChartConsiderations": "In je horoscoop zoeken naar punten om bij stil te staan",
+  "conversationWaitingDistillingUseful": "Naar voren halen wat nuttig voor je kan zijn",
+  "@conversationWaitingDistillingUseful": {
+    "description": "Answer-oriented waiting copy; does not promise a completion time."
+  },
+  "conversationWaitingConnectingContext": "Inzichten verbinden met je situatie",
+  "conversationWaitingClearExplanation": "Een duidelijke en toegankelijke uitleg voorbereiden",
+  "conversationWaitingSummarizingGuidance": "Inzichten en suggesties voor je samenbrengen",
+  "conversationWaitingConsideringSuggestions": "Suggesties overwegen die passen bij wat je hebt gedeeld",
+  "conversationWaitingOrganizingAnswer": "De belangrijkste punten voor je antwoord ordenen",
+  "conversationDetailIncomplete": "Onvolledig antwoord",
+  "@conversationDetailIncomplete": {
+    "description": "Footer shown below an assistant response that ended before completion"
+  },
+  "conversationDetailGenerationFailed": "Het antwoord kon niet worden gemaakt.",
+  "@conversationDetailGenerationFailed": {
+    "description": "Explains that the assistant never answered the user message above it"
+  },
+  "conversationDetailRetryGeneration": "Opnieuw vragen",
+  "@conversationDetailRetryGeneration": {
+    "description": "Button that re-runs the failed generation for the user message above it"
+  },
+  "conversationDetailReconnecting": "Opnieuw verbinden...",
+  "@conversationDetailReconnecting": {
+    "description": "Non-blocking status while a Conversation SSE connection is retried"
+  },
+  "conversationDetailOffline": "Je bekijkt opgeslagen berichten. Maak opnieuw verbinding om het nieuwste antwoord te laden.",
+  "@conversationDetailOffline": {
+    "description": "Non-blocking status when a cached Conversation cannot be refreshed"
+  },
+  "conversationDetailLoadingOlder": "Oudere berichten laden",
+  "@conversationDetailLoadingOlder": {
+    "description": "Accessibility label for the older Conversation page loader"
+  },
+  "conversationDetailRetryOlder": "Opnieuw proberen",
+  "@conversationDetailRetryOlder": {
+    "description": "Retry action for an older Conversation page failure"
+  },
+  "conversationDetailJumpToLatest": "Naar het nieuwste bericht",
+  "@conversationDetailJumpToLatest": {
+    "description": "Action that returns the Conversation transcript to its newest message"
+  },
+  "conversationDetailLoadErrorTitle": "Dit gesprek laden is niet gelukt.",
+  "@conversationDetailLoadErrorTitle": {
+    "description": "Title shown when a Conversation has no cached content and cannot load"
+  },
+  "conversationDetailLoadErrorDescription": "Controleer je verbinding en probeer het opnieuw.",
+  "@conversationDetailLoadErrorDescription": {
+    "description": "Supporting copy shown when a Conversation has no cached content and cannot load"
+  },
+  "conversationDetailRetry": "Opnieuw proberen",
+  "@conversationDetailRetry": {
+    "description": "Retry action for an initial Conversation load failure"
+  },
+  "conversationDetailMessageSemantics": "{sender}, {time}: {content}",
+  "@conversationDetailMessageSemantics": {
+    "description": "Combined accessibility label for one Conversation message",
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "content": {
+        "type": "String"
+      }
+    }
+  },
+  "conversationDetailAcceptedMessageSemantics": "{sender}: {content}",
+  "@conversationDetailAcceptedMessageSemantics": {
+    "description": "Accessibility label for an accepted Conversation message awaiting server metadata",
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "content": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAstrologySystemTitle": "Astrologisch systeem",
+  "@settingsAstrologySystemTitle": {
+    "description": "Title for the astrology system selection section in settings"
+  },
+  "settingsNotificationsTitle": "Meldingen",
+  "@settingsNotificationsTitle": {
+    "description": "Title for the notification permission setting in profile preferences"
+  },
+  "settingsNotificationsStatusChecking": "Controleren…",
+  "settingsNotificationsStatusEnabled": "Ingeschakeld",
+  "settingsNotificationsStatusProvisional": "Voorlopig",
+  "settingsNotificationsStatusNotDetermined": "Niet ingesteld",
+  "settingsNotificationsStatusDisabled": "Uitgeschakeld",
+  "settingsNotificationsStatusUnavailable": "Niet beschikbaar",
+  "westernDescription": "Siderische astrologie in een modern, westers perspectief. Gericht op persoonlijkheid, emotionele diepgang, relaties en de wisselwerking tussen planeten",
+  "westernSystemName": "Siderische astrologie",
+  "vedicDescription": "Vedische astrologie (Jyotish), gericht op nakshatra’s, dasha’s, levenscycli en de timing van belangrijke thema’s",
+  "settingsReadingVoiceTitle": "Toon van de duiding",
+  "settingsReadingVoicePoeticStoryteller": "Poëtische verteller",
+  "onboardingReadingVoiceArchetypeDescription": "Kies het archetype dat je kosmische duiding begeleidt",
+  "@onboardingReadingVoiceArchetypeDescription": {
+    "description": "Description for selecting the archetype that guides the user's cosmic interpretation"
+  },
+  "settingsReadingDepthTitle": "Diepgang van de duiding",
+  "settingsReadingDepthBalanced": "Evenwichtig",
+  "onboardingLifeMapDetailLevelDescription": "Kies hoe uitgebreid de spirituele duiding van je Levenskaart wordt",
+  "@onboardingLifeMapDetailLevelDescription": {
+    "description": "Description for selecting the spiritual detail level of the Life Map generation"
+  },
+  "settingsJournalSecurityPinTitle": "Pincode voor dagboekbeveiliging",
+  "settingsJournalSecurityPinCreate": "Pincode maken",
+  "settingsJournalSecurityPinChange": "Pincode wijzigen",
+  "settingsSubscriptionWalletSectionTitle": "ABONNEMENT EN PORTEFEUILLE",
+  "settingsCurrentSubscriptionTitle": "Huidig abonnement",
+  "settingsCurrentSubscriptionFreeActive": "Gratis (actief)",
+  "settingsCurrentSubscriptionProActive": "PRO (actief)",
+  "settingsRestorePurchasesTitle": "Aankopen herstellen",
+  "settingsLegalsSectionTitle": "JURIDISCH",
+  "settingsTermsAndConditionsTitle": "Algemene voorwaarden",
+  "settingsPrivacyPolicyTitle": "Privacybeleid",
+  "settingsLogoutTitle": "Uitloggen",
+  "settingsDeleteAccountTitle": "Account verwijderen",
+  "settingsLanguageTitle": "Taal",
+  "settingsLanguageOptionEnglish": "Engels",
+  "settingsLanguageOptionVietnamese": "Vietnamees",
+  "somethingWentWrong": "Er ging iets mis. Probeer het opnieuw.",
+  "updateSuccess": "Bijgewerkt.",
+  "logoutConfirmTitle": "Wil je even weg?",
+  "logoutConfirmDescription": "Je kunt op elk moment weer inloggen. Je dagboek, duidingen en persoonlijke reis blijven bewaard.",
+  "logoutConfirmStay": "Blijven",
+  "deleteAccountConfirmTitle": "Je account verwijderen?",
+  "deleteAccountConfirmDescription": "Je account wordt nu gedeactiveerd en na 30 dagen definitief verwijderd. Log vóór die tijd in en bevestig heractivering om de verwijdering te annuleren. Na 30 dagen verlies je:",
+  "deleteAccountJournalData": "Alle persoonlijke dagboekberichten en notities",
+  "deleteAccountAskHistory": "Je volledige geschiedenis van astrologische vragen",
+  "deleteAccountSubscriptionData": "Abonnementsgegevens",
+  "deleteAccountPermanently": "Account over 30 dagen verwijderen",
+  "reactivateAccountTitle": "Je account heractiveren?",
+  "reactivateAccountDescription": "Je account staat gepland voor verwijdering. Als je doorgaat, wordt het hersteld, wordt het verwijderverzoek geannuleerd en stopt de termijn van 30 dagen. Je dagboek en duidingen blijven beschikbaar.",
+  "reactivateAccountConfirm": "Heractiveren en inloggen",
+  "reactivateAccountCancel": "Verwijdering laten doorgaan",
+  "commonCancel": "Annuleren",
+  "deleteAccountSuccess": "Je account is gedeactiveerd en wordt over 30 dagen verwijderd.",
+  "logoutSuccess": "Je bent uitgelogd.",
+  "conversationLocationPermissionTitle": "Sta locatie toe om de Priester iets te vragen",
+  "conversationLocationPermissionDescription": "Je locatie helpt de Priester begeleiding te geven voor de plek waar je bent. Je vraag en de beschrijving blijven hier bewaard en worden pas verstuurd zodra je locatietoegang toestaat.",
+  "conversationLocationPermissionAction": "Locatie toestaan",
+  "conversationLocationSettingsDescription": "Locatietoegang voor Astara staat uit. Schakel dit in via Instellingen en kom terug om door te gaan. Je vraag en de beschrijving blijven hier staan totdat je toegang toestaat.",
+  "onboardingLocationTitle": "Voordat we beginnen",
+  "onboardingLocationDescription": "We kunnen af en toe om je locatie vragen om je duidingen nauwkeuriger te maken. We delen of verkopen je locatie nooit aan derden.",
+  "onboardingLocationAllow": "Toestaan",
+  "onboardingLocationSkip": "Nu overslaan",
+  "locationPermissionSettingsTitle": "Schakel locatietoegang in",
+  "locationPermissionSettingsDescription": "Locatie staat uit voor Astara. Schakel dit in via Instellingen, zodat je duidingen rekening houden met waar je bent.",
+  "locationPermissionSettingsOpenAction": "Instellingen openen",
+  "locationPermissionSettingsDismiss": "Niet nu",
+  "notificationPermissionSettingsTitle": "Schakel meldingen in",
+  "notificationPermissionSettingsDescription": "Meldingen staan uit voor Astara. Schakel ze in via Instellingen om op de hoogte te blijven.",
+  "notificationPermissionSettingsOpenAction": "Instellingen openen",
+  "rectificationScreenTitle": "Rectificatie van je geboortetijd",
+  "@rectificationScreenTitle": {
+    "description": "Top-bar title on every Flow E screen (Figma copy)"
+  },
+  "rectificationIntroParagraph1": "Een nauwkeurige geboortetijd helpt de precisie van je geboortehoroscoop en Levenskaart te verbeteren.",
+  "@rectificationIntroParagraph1": {
+    "description": "E1 intro screen, first paragraph"
+  },
+  "rectificationIntroParagraph2": "Onze AI vergelijkt belangrijke gebeurtenissen uit je verleden om de geboortetijd te schatten die het beste bij de beschikbare informatie past.",
+  "@rectificationIntroParagraph2": {
+    "description": "E1 intro screen, second paragraph"
+  },
+  "rectificationIntroPromoFirstFree": "Je eerste rectificatie is helemaal gratis.",
+  "@rectificationIntroPromoFirstFree": {
+    "description": "E1 intro screen promo box (REQ-RECT-01, first-session-free)"
+  },
+  "rectificationIntroStartButton": "Starten",
+  "@rectificationIntroStartButton": {
+    "description": "E1 intro screen primary CTA (Figma copy)"
+  },
+  "rectificationScreeningStepLabel": "STAP 1/2: VOORONDERZOEK",
+  "@rectificationScreeningStepLabel": {
+    "description": "E2/E3 screening screen eyebrow (Figma copy)"
+  },
+  "rectificationScreeningTitle": "Weet je je geboortetijd?",
+  "@rectificationScreeningTitle": {
+    "description": "E2/E3 screening screen heading (Figma copy)"
+  },
+  "rectificationScreeningSubtitle": "Deze informatie helpt AI de juiste richting voor de analyse te bepalen.",
+  "@rectificationScreeningSubtitle": {
+    "description": "E2/E3 screening screen sub-heading"
+  },
+  "rectificationScreeningRangeTitle": "Ik weet alleen een tijdsbereik",
+  "@rectificationScreeningRangeTitle": {
+    "description": "Screening section label above the From/To birth-time range fields"
+  },
+  "rectificationScreeningRangeFromLabel": "Van",
+  "@rectificationScreeningRangeFromLabel": {
+    "description": "Label of the range-start time field"
+  },
+  "rectificationScreeningRangeToLabel": "Tot",
+  "@rectificationScreeningRangeToLabel": {
+    "description": "Label of the range-end time field"
+  },
+  "rectificationScreeningRangeError": "Het tijdsbereik moet langer dan 0 en maximaal 4 uur zijn.",
+  "@rectificationScreeningRangeError": {
+    "description": "Inline error under the range fields when the window is empty or exceeds 4 hours"
+  },
+  "rectificationScreeningNoteAdd": "Notitie toevoegen",
+  "@rectificationScreeningNoteAdd": {
+    "description": "Expandable free-text note trigger, collapsed state (Figma copy)"
+  },
+  "rectificationScreeningNoteHide": "Notitie verbergen",
+  "@rectificationScreeningNoteHide": {
+    "description": "Expandable free-text note trigger, expanded state (Figma copy)"
+  },
+  "rectificationScreeningNotePlaceholder": "Bijv.: Mijn moeder zei dat ik rond lunchtijd ben geboren, ongeveer tussen 11.00 en 13.00 uur.",
+  "@rectificationScreeningNotePlaceholder": {
+    "description": "Placeholder text for the screening note textarea (Figma copy)"
+  },
+  "rectificationScreeningContinueButton": "Doorgaan",
+  "@rectificationScreeningContinueButton": {
+    "description": "E2/E3 screening screen primary CTA (Figma copy)"
+  },
+  "rectificationQaStepLabel": "STAP 2/2: INFORMATIE",
+  "rectificationQaScreeningSummaryRange": "{caseLabel} · {start} – {end}",
+  "@rectificationQaScreeningSummaryRange": {
+    "description": "First user bubble on the Q&A screen, recapping the declared birth-time range in 24-hour HH:MM",
+    "placeholders": {
+      "caseLabel": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "rectificationQaPriestName": "De Priester",
+  "@rectificationQaPriestName": {
+    "description": "Q&A assistant persona name (Figma copy)"
+  },
+  "rectificationQaPriestSubtitle": "Je geboortehoroscoop analyseren",
+  "@rectificationQaPriestSubtitle": {
+    "description": "Q&A assistant persona subtitle"
+  },
+  "rectificationQaComposerPlaceholder": "Vul je antwoord in...",
+  "@rectificationQaComposerPlaceholder": {
+    "description": "Q&A composer text-field placeholder"
+  },
+  "rectificationQaWaitingLabel": "De Priester leest je horoscoop",
+  "@rectificationQaWaitingLabel": {
+    "description": "Status label beside the animated dots in the pending assistant bubble, shown while a rectification turn is streaming but has produced no text yet"
+  },
+  "rectificationQaQuotaExhausted": "Je hebt je rectificatie voor deze maand gebruikt. Kom volgende maand terug om je geboortetijd verder te verfijnen.",
+  "@rectificationQaQuotaExhausted": {
+    "description": "QUOTA-001/402 on POST /rectification/sessions — a subscribed user has spent their monthly re-rectification allowance. Deliberately not an upgrade prompt: a user without a subscription is blocked with 429 instead, and the first session of every account is always free"
+  },
+  "rectificationQaUpgradeRequired": "Je hebt de gratis rectificatie voor dit account al gebruikt. Upgrade naar Pro om je geboortetijd opnieuw te verfijnen.",
+  "@rectificationQaUpgradeRequired": {
+    "description": "QUOTA-001/429 on POST /rectification/sessions — the caller's tier allows no re-rectification at all (limit 0), so only a subscription unblocks it. Reached only on a 2nd+ session: every account's first one is free regardless of tier"
+  },
+  "rectificationQaResultLabel": "Voorlopig resultaat",
+  "@rectificationQaResultLabel": {
+    "description": "Terminal result card label (Figma copy: \"Kết quả sơ bộ\")"
+  },
+  "rectificationQaResultAscendantLabel": "Ascendant / Lagna: {ascSign}",
+  "@rectificationQaResultAscendantLabel": {
+    "description": "Terminal result card ascendant line (Figma copy: \"Cung Mọc / Lagna: {ascSign}\") — no ARB key existed for this dynamic line; added by Task 4",
+    "placeholders": {
+      "ascSign": {
+        "type": "String"
+      }
+    }
+  },
+  "rectificationQaResultApplyButton": "Toepassen",
+  "@rectificationQaResultApplyButton": {
+    "description": "Terminal result card primary action (REQ-RECT-02)"
+  },
+  "rectificationQaResultSkipButton": "Overslaan",
+  "@rectificationQaResultSkipButton": {
+    "description": "Terminal result card secondary action (REQ-RECT-03)"
+  },
+  "rectificationApplySheetTimeLabel": "Gekozen geboortetijd",
+  "@rectificationApplySheetTimeLabel": {
+    "description": "E7 apply confirm sheet header label (Figma copy)"
+  },
+  "rectificationApplySheetWarning": "Je kunt je gekozen tijd binnen 2 dagen wijzigen. Daarna wordt je horoscoop vergrendeld en moet je een nieuwe rectificatie starten om de tijd te verfijnen.",
+  "@rectificationApplySheetWarning": {
+    "description": "E7 apply confirm sheet warning plate (REQ-RECT-02, free-swap window)"
+  },
+  "rectificationApplySheetWarningHighlight": "2 dagen",
+  "@rectificationApplySheetWarningHighlight": {
+    "description": "E7 apply confirm sheet warning plate's styled run (Figma HAS_RICH_RUNS, gradient fill) — first occurrence of this phrase inside rectificationApplySheetWarning"
+  },
+  "rectificationApplySheetConfirmButton": "Bevestigen en toepassen",
+  "@rectificationApplySheetConfirmButton": {
+    "description": "E7 apply confirm sheet primary action (Figma copy)"
+  },
+  "rectificationApplySheetBackButton": "Terug",
+  "@rectificationApplySheetBackButton": {
+    "description": "E7 apply confirm sheet secondary action (Figma copy)"
+  },
+  "rectificationApplyToastSuccess": "Levenskaart ontgrendeld! Je hebt 2 dagen om gratis een andere optie te kiezen.",
+  "@rectificationApplyToastSuccess": {
+    "description": "N-RECT-02 in-app toast shown after a successful apply (REQ-RECT-02)"
+  },
+  "rectificationSwapCountdownLabel": "Resterende tijd om te wijzigen",
+  "@rectificationSwapCountdownLabel": {
+    "description": "E8 swap list promo-box label (Figma copy: \"Thời gian chỉnh sửa còn lại\")"
+  },
+  "rectificationSwapCountdownValue": "{days} d",
+  "@rectificationSwapCountdownValue": {
+    "description": "E8 swap list countdown value, day-only per SRS S-02-01 (G-05 Option B)",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "rectificationSwapExplanation": "Je kunt nog binnen de gratis termijn van 2 dagen wisselen. Kies hieronder een andere optie als je de tijd verder wilt aanpassen:",
+  "@rectificationSwapExplanation": {
+    "description": "E8 swap list explanatory paragraph"
+  },
+  "rectificationSwapConfidenceLabel": "{score}% betrouwbaarheid",
+  "@rectificationSwapConfidenceLabel": {
+    "description": "E8 swap list per-option confidence label (D-3, confidenceScore)",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "rectificationSwapApplyNewOptionButton": "Nieuwe optie toepassen",
+  "@rectificationSwapApplyNewOptionButton": {
+    "description": "E8 swap list primary CTA (Figma copy: \"Áp dụng phương án mới\")"
+  },
+  "rectificationSwapRectifyAgainPrompt": "Of wil je opnieuw beginnen?",
+  "@rectificationSwapRectifyAgainPrompt": {
+    "description": "E8 swap list static prompt before the Rectify-again link (Figma copy: \"Hoặc muốn bắt đầu lại?\") — missing from the original ARB pass, added here (see handoff report)"
+  },
+  "rectificationSwapRectifyAgainLink": "Opnieuw rectificeren",
+  "@rectificationSwapRectifyAgainLink": {
+    "description": "E8 swap list link CTA to start a new session (Figma copy: \"Rectify lại\")"
+  },
+  "currentSubscriptionTitle": "Je abonnement",
+  "@currentSubscriptionTitle": {
+    "description": "Current Subscription screen app-bar title (Figma 601:9972)"
+  },
+  "currentSubscriptionSubtitle": "Beheer je abonnement en bekijk wat erbij hoort",
+  "@currentSubscriptionSubtitle": {
+    "description": "Current Subscription screen app-bar description (Figma 601:9973)"
+  },
+  "currentSubscriptionPlanMonthly": "Pro maandelijks",
+  "@currentSubscriptionPlanMonthly": {
+    "description": "Plan name on the subscription card for the monthly product"
+  },
+  "currentSubscriptionPlanYearly": "Pro jaarlijks",
+  "@currentSubscriptionPlanYearly": {
+    "description": "Plan name on the subscription card for the annual product (Figma 601:10132)"
+  },
+  "currentSubscriptionStatusActive": "ACTIEF",
+  "@currentSubscriptionStatusActive": {
+    "description": "Badge on the subscription card while the Store subscription is live (Figma 601:10135)"
+  },
+  "currentSubscriptionStatusGracePeriod": "RESPIJTTERMIJN",
+  "@currentSubscriptionStatusGracePeriod": {
+    "description": "Badge shown when the Store reports a grace period after a failed renewal"
+  },
+  "currentSubscriptionStatusBillingRetry": "NIEUWE BETAALPOGING",
+  "@currentSubscriptionStatusBillingRetry": {
+    "description": "Badge shown when the Store is retrying a failed payment"
+  },
+  "currentSubscriptionStatusExpired": "VERLOPEN",
+  "@currentSubscriptionStatusExpired": {
+    "description": "Badge shown when the Store subscription has lapsed"
+  },
+  "currentSubscriptionNextRenewal": "Volgende verlenging: {date}",
+  "@currentSubscriptionNextRenewal": {
+    "description": "Renewal line under the plan name (Figma 601:10133); date is the current period end formatted in the active locale",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "July 14, 2027"
+      }
+    }
+  },
+  "currentSubscriptionExpiresOn": "Verloopt op: {date}",
+  "@currentSubscriptionExpiresOn": {
+    "description": "Replaces the renewal line when the Store reports auto-renew is off",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "July 14, 2027"
+      }
+    }
+  },
+  "currentSubscriptionPerMonth": "/ maand",
+  "@currentSubscriptionPerMonth": {
+    "description": "Billing-period suffix beside the price for the monthly product"
+  },
+  "currentSubscriptionPerYear": "/ jaar",
+  "@currentSubscriptionPerYear": {
+    "description": "Billing-period suffix beside the price for the annual product (Figma 601:10139)"
+  },
+  "currentSubscriptionThanks": "Je Pro-toegang is volledig actief. Bedankt dat je deel uitmaakt van Astara.",
+  "@currentSubscriptionThanks": {
+    "description": "Closing note inside the subscription card (Figma 601:10140)"
+  },
+  "currentSubscriptionIncludedFeatures": "INBEGREPEN PRO-FUNCTIES",
+  "@currentSubscriptionIncludedFeatures": {
+    "description": "Section heading above the Pro feature list (Figma 601:10144)"
+  },
+  "currentSubscriptionPurchased": "Je hebt Pro. Alle premiumfuncties zijn ontgrendeld.",
+  "@currentSubscriptionPurchased": {
+    "description": "Success toast after the backend verifies a Store purchase on the paywall"
+  },
+  "vedicProUnlimitedAudioReadings": "Onbeperkte Jyotishi-audioduidingen",
+  "@vedicProUnlimitedAudioReadings": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8699)"
+  },
+  "vedicProDeepBirthChartInsights": "Diepgaande duidingen van je geboortehoroscoop",
+  "@vedicProDeepBirthChartInsights": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8702)"
+  },
+  "vedicProPriorityAstrologerSupport": "Voorrang bij ondersteuning en begeleiding door astrologen",
+  "@vedicProPriorityAstrologerSupport": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8705)"
+  },
+  "vedicProAdFreeEnvironment": "Zonder advertenties",
+  "@vedicProAdFreeEnvironment": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8708)"
+  },
+  "vedicProEncryptedJournalBackup": "Versleutelde offline dagboekback-up en synchronisatie",
+  "@vedicProEncryptedJournalBackup": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8711)"
+  },
+  "journalSignInToReset": "Inloggen om opnieuw in te stellen",
+  "journalResetSuccessTitle": "Je pincode is opnieuw ingesteld",
+  "journalResetSuccessDescription": "Je nieuwe pincode is klaar. Je kunt er nu je dagboek mee openen.",
+  "journalResetSuccessSettingsDescription": "Je dagboekpincode is bijgewerkt. Gebruik je nieuwe pincode als je je dagboek de volgende keer opent.",
+  "journalBackToSettings": "Terug naar Instellingen",
+  "userNotAuthenticated": "Gebruiker niet geverifieerd",
+  "commonSendFailedRetry": "Versturen niet gelukt, probeer opnieuw",
+  "commonSending": "Versturen",
+  "freeSwapRemainingDayCount": "{count, plural, =1 {1 dag} other {{count} dagen}}",
+  "@freeSwapRemainingDayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freeSwapRemainingHourCount": "{count, plural, =1 {1 uur} other {{count} uur}}",
+  "@freeSwapRemainingHourCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freeSwapRemainingDaysAndHours": "{days} {hours}",
+  "@freeSwapRemainingDaysAndHours": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverCosmicAccessTitle": "Herstel je kosmische toegang",
+  "recoverCosmicAccessDescription": "Heb je Pro al gekocht met dit App Store-account of op een eerder apparaat? Tik hieronder om je aankopen te herstellen en te verifiëren.",
+  "synastryWindowOneYear": "Komend jaar",
+  "synastryWindowThreeYears": "± 3 jaar",
+  "synastryWindowSevenYears": "Komende 7 jaar",
+  "synastryEmptyProfiles": "Voeg een partner toe om te ontdekken hoe jullie bij elkaar passen.",
+  "synastryAddProfile": "Partner toevoegen",
+  "synastryIntentLabel": "Doel van de relatie",
+  "synastryIntentLove": "Liefde",
+  "synastryIntentFriendship": "Vriendschap",
+  "synastryIntentPartnership": "Partnerschap",
+  "synastrySubmit": "Verken jullie overeenkomsten",
+  "synastryRemaining": "Resterende duidingen: {count}",
+  "@synastryRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "synastryScreenTitle": "Horoscopen vergelijken",
+  "synastryScreenSubtitle": "Vergelijk twee geboortehoroscopen volgens de principes van Kundli Milan om te ontdekken op welke manieren jullie bij elkaar passen.",
+  "synastryOwnChartLabel": "Jouw horoscoop",
+  "synastryPartnerChartLabel": "Horoscoop van de ander",
+  "synastryAddChartAction": "Toevoegen",
+  "synastryFeatureCompatibilityPoints": "Compatibiliteitspunten",
+  "synastryFeaturePlanetaryConjunctions": "Planeetconjuncties",
+  "synastryFeatureKarmicBonding": "Aanwijzingen voor spirituele en karmische verbondenheid",
+  "synastryFeatureSealedRemedies": "Verzegelde astrologische remedies van de Priester",
+  "synastryHistoryTitle": "Partners die je hebt bekeken",
+  "synastryProfileCapFree": "Je hebt de limiet van {count} profielen bereikt (Gratis).",
+  "@synastryProfileCapFree": {
+    "description": "Informational Free-tier saved-profile cap from the wallet response",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "synastryProfileCapUpgrade": "Upgraden naar Pro",
+  "@synastryProfileCapUpgrade": {
+    "description": "Inline action after the Free saved-profile limit notice; opens the subscription paywall"
+  },
+  "synastryProfileCapPro": "Je hebt de limiet van {count} profielen bereikt (Pro).",
+  "@synastryProfileCapPro": {
+    "description": "Pro-tier saved-partner cap; informational only, must not imply a purchasable slot",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "synastryReadingPendingLabel": "Laden",
+  "synastryBirthDateHint": "DD / MM / JJJJ",
+  "synastryBirthTimeHint": "UU : MM",
+  "synastryWindowLabel": "Periode van de duiding",
+  "synastrySheetTitle": "Voeg een nieuwe persoon toe",
+  "synastrySheetSubtitle": "Vul de geboortegegevens nauwkeurig in voor precieze Ashtakoota-berekeningen van jullie compatibiliteit.",
+  "synastryBirthDateLabel": "Geboortedatum",
+  "synastryBirthTimeLabel": "Geboortetijd",
+  "synastrySaveProfile": "Partner opslaan",
+  "synastryPendingTitle": "Compatibiliteit analyseren...",
+  "synastryPendingSubtitle": "De Priester leest de gegevens en legt verbanden om een persoonlijke duiding voor je te maken. Dit kan een paar minuten duren!",
+  "synastryPendingPreparationTitle": "De gegevens verzamelen",
+  "synastryPendingPreparationDescription": "Jullie compatibiliteitsgegevens vergelijken",
+  "synastryPendingPreparationDescription2": "De gegevens van jullie beiden ordenen",
+  "synastryPendingPreparationDescription3": "Beide horoscopen samenbrengen",
+  "synastryPendingPreparationDescription4": "De gegevens voor je duiding voorbereiden",
+  "synastryPendingNarrativeTitle": "Jullie compatibiliteit duiden",
+  "synastryPendingNarrativeDescription": "De onderdelen van je duiding verbinden",
+  "synastryPendingNarrativeDescription2": "Verkennen waar jullie elkaar vinden",
+  "synastryPendingNarrativeDescription3": "Overeenkomsten en verschillen bekijken",
+  "synastryPendingNarrativeDescription4": "Kijken hoe jullie met elkaar omgaan",
+  "synastryPendingFinalizationTitle": "Afronden",
+  "synastryPendingFinalizationDescription": "Je resultaat wordt opgeslagen bij Meldingen",
+  "synastryPendingLeaveHint": "Je kunt deze pagina verlaten en later terugkomen.",
+  "welcomeToPro": "Welkom bij Astara Pro",
+  "@welcomeToPro": {
+    "description": "Message shown to the user when they successfully purchase a Pro plan."
+  },
+  "synastryViewLabel": "Synastrie bekijken",
+  "lifeAspectUnlockReadingButton": "Volledige duiding ontgrendelen",
+  "@lifeAspectUnlockReadingButton": {
+    "description": "Upgrade action at the top of the blurred Free Life Aspect reading."
+  },
+  "synastryLockedUnlockButton": "Volledige brief ontgrendelen",
+  "synastryLettersScreenTitle": "Brieven",
+  "synastryLettersEmpty": "Nog geen compatibiliteitsbrieven. Verken Synastrie om er een te maken.",
+  "synastryLettersErrorTitle": "Je brieven laden is niet gelukt.",
+  "synastryLettersErrorDescription": "Controleer je verbinding en probeer het opnieuw.",
+  "synastryLettersRetry": "Opnieuw proberen",
+  "synastryLetterSealedPreview": "Compatibiliteitsbrief — {intent} met {name}",
+  "@synastryLetterSealedPreview": {
+    "description": "Sealed S-10-02 row headline; never accompanied by resultText",
+    "placeholders": {
+      "intent": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "synastryLetterStateSealed": "Verzegeld",
+  "synastryLetterStateOpened": "Geopend",
+  "synastryLetterStateLocked": "Je abonnement is verlopen. Upgrade opnieuw om deze brief te ontgrendelen.",
+  "synastryResultScreenTitle": "Synastrieresultaat",
+  "synastryResultSealedTitle": "Tik om je duiding te openen",
+  "synastryResultSealedSubtitle": "Ontdek wat de sterren over jullie band laten zien.",
+  "synastryResultOpenErrorTitle": "Deze brief openen is niet gelukt.",
+  "synastryReadingScreenTitle": "Verzegelde compatibiliteitsbrief",
+  "synastryReadingTabOverview": "Overzicht",
+  "synastryReadingTabScore": "Compatibiliteitsscore",
+  "synastryReadingHighlightsHeading": "Hoofdpunten van de duiding",
+  "synastryReadingKootaHeading": "Ashta Koota-details (8 koota’s)",
+  "synastryReadingLockedTitle": "Deze brief is vergrendeld",
+  "synastryReadingLockedDescription": "Upgrade naar Pro om deze compatibiliteitsbrief opnieuw te lezen.",
+  "synastryReadingTightConjunctionsHeading": "Nauwe conjuncties",
+  "synastryReadingOverviewLabel": "Astrologisch synastrieoverzicht",
+  "synastryReadingOverviewHeadline": "Je ascendant staat in {signA}\nDe ascendant van {partnerName} staat in {signB}",
+  "@synastryReadingOverviewHeadline": {
+    "description": "F-07a synastry overview headline, bound to SynastryLagnaComparison.signA/signB and the resolved partner name",
+    "placeholders": {
+      "signA": {
+        "type": "String"
+      },
+      "partnerName": {
+        "type": "String"
+      },
+      "signB": {
+        "type": "String"
+      }
+    }
+  },
+  "synastryReadingOverviewSupportingLine": "Relatie tussen de ascendantheersers van jou en {partnerName}: {relationship}",
+  "@synastryReadingOverviewSupportingLine": {
+    "description": "F-07a synastry overview supporting line; relationship is the localized SynastryLordRelationship (or same-sign) label",
+    "placeholders": {
+      "partnerName": {
+        "type": "String"
+      },
+      "relationship": {
+        "type": "String"
+      }
+    }
+  },
+  "synastryLordRelationshipSame": "Dezelfde heerser",
+  "synastryLordRelationshipFriend": "Bevriende heersers",
+  "synastryLordRelationshipEnemy": "Vijandige heersers",
+  "synastryLordRelationshipNeutral": "Neutrale heersers",
+  "synastryReadingLagnaSameSign": "Hetzelfde ascendantteken",
+  "synastryReadingLunarMansionsHeading": "Pad van de maanhuizen",
+  "@synastryReadingLunarMansionsHeading": {
+    "description": "F-07b title for the dasha timeline card (Figma 461:9509)"
+  },
+  "synastryDashaTagSupportive": "Gunstig",
+  "@synastryDashaTagSupportive": {
+    "description": "F-07b legend label for SynastryDashaTag.supportive periods"
+  },
+  "synastryDashaTagNeutral": "Neutraal",
+  "@synastryDashaTagNeutral": {
+    "description": "F-07b legend label for SynastryDashaTag.neutral periods"
+  },
+  "synastryDashaTagCaution": "Voorzichtigheid",
+  "@synastryDashaTagCaution": {
+    "description": "F-07b legend label for SynastryDashaTag.caution periods"
+  },
+  "synastryDashaJourneyThisYear": "Jullie relatiepad dit jaar",
+  "@synastryDashaJourneyThisYear": {
+    "description": "F-08 title for a selected lunar-mansion year or period detail sheet"
+  },
+  "synastryDashaLevelMajor": "Hoofd",
+  "@synastryDashaLevelMajor": {
+    "description": "F-08 label for the maha dasha level"
+  },
+  "synastryDashaLevelSub": "Sub",
+  "@synastryDashaLevelSub": {
+    "description": "F-08 label for the antar dasha level"
+  },
+  "synastryDashaLevelSubSub": "Sub-sub",
+  "@synastryDashaLevelSubSub": {
+    "description": "F-08 label for the pratyantar dasha level"
+  },
+  "synastryDashaEventsCount": "{count, plural, =1 {1 gebeurtenis} other {{count} gebeurtenissen}}",
+  "@synastryDashaEventsCount": {
+    "description": "F-08 category count for lunar-mansion periods",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "synastryConjunctionStrengthExact": "Uitzonderlijk sterk",
+  "@synastryConjunctionStrengthExact": {
+    "description": "F-07a strength phrase for a tight conjunction under 1 degree of orb"
+  },
+  "synastryConjunctionStrengthStrong": "Sterke aantrekkingskracht",
+  "@synastryConjunctionStrengthStrong": {
+    "description": "F-07a strength phrase for a tight conjunction between 1 and 3 degrees of orb"
+  },
+  "synastryConjunctionStrengthModerate": "Gestage invloed",
+  "@synastryConjunctionStrengthModerate": {
+    "description": "F-07a strength phrase for a tight conjunction of 3 degrees of orb or wider"
+  },
+  "@transitDetailEventGuidanceUnknown": {
+    "description": "Reflective fallback based on the planet focus, without mentioning an unrecognized event type.",
+    "placeholders": {
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "synastrySubmissionSuccess": "Profiel aangemaakt",
+  "synastryKootaSocialArchetype": "Sociaal archetype",
+  "@synastryKootaSocialArchetype": {
+    "description": "Western-facing display name for the Varna Ashta Koota factor"
+  },
+  "synastryKootaMutualAttractionType": "Type wederzijdse aantrekkingskracht",
+  "@synastryKootaMutualAttractionType": {
+    "description": "Western-facing display name for the Vashya Ashta Koota factor"
+  },
+  "synastryKootaLunarFortuneCycle": "Gelukscyclus van de maan",
+  "@synastryKootaLunarFortuneCycle": {
+    "description": "Western-facing display name for the Tara Ashta Koota factor"
+  },
+  "synastryKootaInstinctiveCompatibilityType": "Type instinctieve compatibiliteit",
+  "@synastryKootaInstinctiveCompatibilityType": {
+    "description": "Western-facing display name for the Yoni Ashta Koota factor"
+  },
+  "synastryKootaMentalRapport": "Mentale klik",
+  "@synastryKootaMentalRapport": {
+    "description": "Western-facing display name for the Graha Maitri Ashta Koota factor"
+  },
+  "synastryKootaTemperamentGroup": "Temperamentgroep",
+  "@synastryKootaTemperamentGroup": {
+    "description": "Western-facing display name for the Gana Ashta Koota factor"
+  },
+  "synastryKootaMoonSignHarmony": "Harmonie tussen maantekens",
+  "@synastryKootaMoonSignHarmony": {
+    "description": "Western-facing display name for the Bhakoot Ashta Koota factor"
+  },
+  "synastryKootaElementalChannel": "Elementair kanaal",
+  "@synastryKootaElementalChannel": {
+    "description": "Western-facing display name for the Nadi Ashta Koota factor"
+  },
+  "synastryKootaUnknown": "Compatibiliteitsfactor",
+  "@synastryKootaUnknown": {
+    "description": "Fallback label for an unrecognized Ashta Koota compatibility factor"
+  },
+  "contentReadingLoadFailedTitle": "Je duiding laden is niet gelukt",
+  "contentReadingLoadFailedDescription": "Er ging iets mis. Probeer het opnieuw.",
+  "tryAgain": "Opnieuw proberen",
+  "calendarPersonalPhases": "Persoonlijke fasen",
+  "calendarPersonalIntervals": "Oorspronkelijke persoonlijke intervallen",
+  "calendarMuhurtaWindows": "Uren voor een specifiek doel",
+  "calendarQuoteOmittedHours": "{count} tijdvensters weggelaten uit het citaat.",
+  "@calendarQuoteOmittedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarQuoteOmittedIntervals": "{count} intervallen weggelaten uit het citaat.",
+  "@calendarQuoteOmittedIntervals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingUnknownTimeWarningTitle": "Doorgaan zonder je geboortetijd?",
+  "onboardingUnknownTimeWarningDescription": "Je geboortetijd wordt standaard ingesteld op middernacht, 00.00 uur (12:00 AM). De voorspellingsgegevens zijn niet nauwkeurig totdat je je geboortetijd bijwerkt. Zodra je op Start bent, kun je Rectificatie onder Cycli gebruiken om je geboortetijd te vinden.",
+  "onboardingUnknownTimeAgree": "Akkoord"
+}

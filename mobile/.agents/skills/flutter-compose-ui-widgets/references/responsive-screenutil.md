@@ -1,8 +1,8 @@
-# Lifelight Responsive Sizing
+# Astara Responsive Sizing
 
 ## Required package and source APIs
 
-Lifelight uses `flutter_screenutil_plus` (verify installed version in
+Astara uses `flutter_screenutil_plus` (verify installed version in
 `pubspec.lock`), initialized in `lib/app/app.dart` against 390×844 with
 `minTextAdapt: true` and `autoRebuild: false`. This is an existing required
 convention, not optional legacy compatibility. Read the local

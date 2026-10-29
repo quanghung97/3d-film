@@ -38,7 +38,7 @@ export class NotificationUpcomingCacheService {
           chartId: birth.chartId,
           mode: user.conversationMode ?? 'western',
           timezone: user.timezone ?? 'UTC',
-          language: user.language === 'vi' ? 'vi' : 'en',
+          language: user.language ?? 'en',
           horizonDays: UPCOMING_TRANSITS_PLANNING_HORIZON_DAYS,
         }),
       )

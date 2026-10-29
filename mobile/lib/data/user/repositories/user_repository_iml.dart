@@ -1,3 +1,5 @@
+import 'package:astara/data/user/models/update_user_language_request.dart';
+import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'dart:convert';
 import 'dart:math';
 
@@ -39,6 +41,19 @@ class UserRepositoryImpl implements IUserRepository {
   }) async => guardFailure(() async {
     return (await _api.updateTimezone(
       UpdateUserTimezoneRequest(timezone: timezone),
+      extras: isSessionCurrent == null
+          ? null
+          : {TokenInterceptor.requestCurrentKey: isSessionCurrent},
+    )).requireData().toEntity();
+  });
+
+  @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) => guardFailure(() async {
+    return (await _api.updateLanguage(
+      UpdateUserLanguageRequest(language: language),
       extras: isSessionCurrent == null
           ? null
           : {TokenInterceptor.requestCurrentKey: isSessionCurrent},

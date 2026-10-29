@@ -7,7 +7,7 @@ export default defineConfig({
   port: Number(process.env.DATABASE_PORT ?? 5432),
   user: process.env.DATABASE_USER ?? 'postgres',
   password: process.env.DATABASE_PASSWORD ?? 'postgres',
-  dbName: process.env.DATABASE_NAME ?? 'life_light',
+  dbName: process.env.DATABASE_NAME ?? 'astara',
   schema: 'public',
   driverOptions:
     process.env.DATABASE_SSL === 'true'

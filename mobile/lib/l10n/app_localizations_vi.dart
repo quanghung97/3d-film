@@ -113,9 +113,9 @@ class AppLocalizationsVi extends AppLocalizations {
       'other': 'Giai đoạn',
     });
     String _temp1 = intl.Intl.selectLogic(tier, {
-      'maha': 'Đại vận',
-      'antar': 'Tiểu vận',
-      'praty': 'Tiểu tiểu vận',
+      'maha': 'Giai đoạn',
+      'antar': 'Giai đoạn phụ',
+      'praty': 'Giai đoạn nhỏ',
       'other': 'Giai đoạn',
     });
     String _temp2 = intl.Intl.selectLogic(mode, {
@@ -182,7 +182,7 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Hiệu lực sau $count ngày',
+      other: 'Diễn ra sau $count ngày',
     );
     return '$_temp0';
   }
@@ -714,37 +714,37 @@ class AppLocalizationsVi extends AppLocalizations {
     String aspecting,
     String aspected,
   ) {
-    return '$aspecting trùng tụ $aspected';
+    return '$aspecting → $aspected: Liên kết Drishti (kiểu giao hội)';
   }
 
   @override
   String homeTransitAspectWesternSextile(String aspecting, String aspected) {
-    return '$aspecting lục hợp $aspected';
+    return '$aspecting → $aspected: Liên kết Drishti (kiểu lục hợp)';
   }
 
   @override
   String homeTransitAspectWesternSquare(String aspecting, String aspected) {
-    return '$aspecting vuông góc $aspected';
+    return '$aspecting → $aspected: Liên kết Drishti (kiểu vuông góc)';
   }
 
   @override
   String homeTransitAspectWesternTrine(String aspecting, String aspected) {
-    return '$aspecting tam hợp $aspected';
+    return '$aspecting → $aspected: Liên kết Drishti (kiểu tam hợp)';
   }
 
   @override
   String homeTransitAspectWesternOpposition(String aspecting, String aspected) {
-    return '$aspecting đối đỉnh $aspected';
+    return '$aspecting → $aspected: Liên kết Drishti (kiểu đối đỉnh)';
   }
 
   @override
   String homeTransitAspectWesternQuincunx(String aspecting, String aspected) {
-    return '$aspecting bán xung $aspected';
+    return '$aspecting → $aspected: Liên kết Drishti (kiểu bất đồng vị)';
   }
 
   @override
   String homeTransitAspectWesternUnknown(String aspecting, String aspected) {
-    return '$aspecting chiếu $aspected';
+    return '$aspecting → $aspected: Liên kết Drishti';
   }
 
   @override
@@ -752,12 +752,12 @@ class AppLocalizationsVi extends AppLocalizations {
     String aspectingSign,
     String aspectedSign,
   ) {
-    return '$aspectingSign ↔ $aspectedSign';
+    return '$aspectingSign → $aspectedSign';
   }
 
   @override
   String homeTransitAspectWesternPeak(String time) {
-    return 'Mạnh nhất lúc $time';
+    return 'Đỉnh Drishti: $time';
   }
 
   @override
@@ -860,7 +860,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get vedicZodiacSignMeena => 'Meena';
 
   @override
-  String get vedicZodiacSignUnknown => 'their Rashi';
+  String get vedicZodiacSignUnknown => 'cung của mình';
 
   @override
   String get purvaBhadrapadaNakshatra => 'Purva Bhadrapada';
@@ -983,11 +983,20 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String chartCycleLevel(String mode, String tier) {
     String _temp0 = intl.Intl.selectLogic(tier, {
-      'maha': 'Đại vận',
-      'antar': 'Tiểu vận',
-      'other': 'Tiểu tiểu vận',
+      'maha': 'Mahadasha',
+      'antar': 'Antardasha',
+      'other': 'Pratyantardasha',
     });
-    return '$_temp0';
+    String _temp1 = intl.Intl.selectLogic(tier, {
+      'maha': 'Giai đoạn',
+      'antar': 'Giai đoạn phụ',
+      'other': 'Giai đoạn nhỏ',
+    });
+    String _temp2 = intl.Intl.selectLogic(mode, {
+      'vedic': '$_temp0',
+      'other': '$_temp1',
+    });
+    return '$_temp2';
   }
 
   @override
@@ -1041,9 +1050,9 @@ class AppLocalizationsVi extends AppLocalizations {
       'other': 'pratyantardasha',
     });
     String _temp1 = intl.Intl.selectLogic(tier, {
-      'maha': 'Đại vận',
-      'antar': 'Tiểu vận',
-      'other': 'Tiểu tiểu vận',
+      'maha': 'Giai đoạn',
+      'antar': 'Giai đoạn phụ',
+      'other': 'Giai đoạn nhỏ',
     });
     String _temp2 = intl.Intl.selectLogic(mode, {
       'vedic': '$_temp0',
@@ -1130,7 +1139,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String chartLifeMapLunarMansion(String name, String quarter) {
-    return 'Lunar mansion: $name (Quarter $quarter)';
+    return 'Cung trăng: $name (Phân đoạn $quarter)';
   }
 
   @override
@@ -1359,10 +1368,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get planetDetailPada => 'Pada';
 
   @override
-  String get planetDetailLunarMansion => 'Lunar mansion';
+  String get planetDetailLunarMansion => 'Cung trăng';
 
   @override
-  String get planetDetailQuarter => 'Quarter';
+  String get planetDetailQuarter => 'Phân đoạn';
 
   @override
   String get planetDetailStatus => 'Trạng thái';
@@ -1375,7 +1384,7 @@ class AppLocalizationsVi extends AppLocalizations {
     String mansion,
     String quarter,
   ) {
-    return '$planet ở cung $sign nằm trong $house và đang ở $mansion, $quarter đang tác động gì ở bản đồ sao của tôi?';
+    return 'Vị trí của $planet ở $sign, $house, $mansion, $quarter tác động thế nào đến lá số sinh của tôi?';
   }
 
   @override
@@ -1786,7 +1795,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingBirthTimeKnownDescription =>
-      'Giờ sinh chính xác giúp tính cung Mọc, các Lunar Mansion/Nakshatra và mở khóa đầy đủ Life Map tương tác.';
+      'Giờ sinh chính xác giúp tính cung Mọc và các Nakshatra, đồng thời mở khóa đầy đủ Bản đồ cuộc đời tương tác.';
 
   @override
   String get onboardingBirthTimeUnknownTitle =>
@@ -1794,7 +1803,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingBirthTimeUnknownDescription =>
-      'Chúng tôi sẽ tạm ước tính theo thời điểm bình minh để bạn có thể tiếp tục. Bạn có thể dò lại giờ sinh chính xác hơn sau.';
+      'Giờ sinh vẫn được ghi nhận là chưa rõ. Hệ thống chỉ tạm dùng 00:00 để tính lá số, nên một số chi tiết có thể kém chính xác. Bạn có thể dò lại giờ sinh sau.';
 
   @override
   String get onboardingBirthTimePickerTitle => 'Bạn sinh lúc mấy giờ?';
@@ -1837,16 +1846,17 @@ class AppLocalizationsVi extends AppLocalizations {
   String get onboardingInterestSpirituality => 'Tâm linh';
 
   @override
-  String get onboardingInterestLovePartnership => 'Tình yêu/Đối tác';
+  String get onboardingInterestLovePartnership =>
+      'Tình yêu / Mối quan hệ tình cảm';
 
   @override
   String get onboardingInterestFamily => 'Gia đình';
 
   @override
-  String get onboardingInterestFengShuiLifestyle => 'Phong thủy/Lifestyle';
+  String get onboardingInterestFengShuiLifestyle => 'Phong thủy/Lối sống';
 
   @override
-  String get onboardingReadingVoiceTitle => 'Chọn giọng đọc của bạn';
+  String get onboardingReadingVoiceTitle => 'Chọn giọng văn luận giải';
 
   @override
   String get onboardingReadingVoiceDigitalSoulmateTitle => 'Tri kỷ số';
@@ -1911,11 +1921,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingReadingLengthPracticalCoachTitle =>
-      'Người hướng dẫn thực tế';
+      'Luận giải chuyên sâu';
 
   @override
   String get onboardingReadingLengthPracticalCoachDescription =>
-      'Hướng đến hành động & thẳng thắn';
+      'Phân tích chi tiết và sâu hơn';
 
   @override
   String get onboardingTimePickerHour => 'Giờ';
@@ -2206,7 +2216,8 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bạn không thể xóa phương thức đăng nhập duy nhất. Hãy thêm một phương thức đăng nhập khác trước.';
 
   @override
-  String get apiErrorNoPurchases => 'Bạn chưa có giao dịch nào.';
+  String get apiErrorNoPurchases =>
+      'Bạn không có giao dịch mua nào để khôi phục.';
 
   @override
   String get apiErrorPaymentUnsupported =>
@@ -2640,7 +2651,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get askLetterListEmpty => 'Các lá thư của bạn sẽ xuất hiện ở đây.';
 
   @override
-  String get askLetterListComposeSemantics => 'Hỏi Linh mục';
+  String get askLetterListComposeSemantics => 'Hỏi The Priest';
 
   @override
   String get conversationListEmptyTitle => 'Hộp thư của bạn đang yên ắng.';
@@ -2709,7 +2720,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get conversationSuggestionGeneralBigPurchase =>
-      'Mình đang nhắm một món đồ lớn. Nên mua luôn hay tạm hoãn?';
+      'Mình đang tính mua một thứ khá đắt tiền. Nên mua ngay hay chờ thêm?';
 
   @override
   String get conversationSuggestionGeneralRefreshLook =>
@@ -3270,7 +3281,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get westernDescription =>
-      'Chiêm tinh hệ sao thực tế (Sidereal) kết hợp phong cách phương Tây hiện đại. Tập trung sâu vào tâm lý cá nhân, thế giới cảm xúc, các mối quan hệ và cách các hành tinh tương tác trong lá số';
+      'Chiêm tinh theo hệ hoàng đạo sao (Sidereal), được diễn giải từ góc nhìn phương Tây hiện đại. Tập trung vào tính cách cá nhân, chiều sâu cảm xúc, các mối quan hệ và sự tương tác giữa các hành tinh.';
 
   @override
   String get westernSystemName => 'Sidereal Astrology';
@@ -3280,7 +3291,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chiêm tinh Vệ Đà (Jyotish), tập trung vào Nakshatra, Dasha, các chu kỳ cuộc đời và thời điểm những chủ đề quan trọng có xu hướng nổi bật';
 
   @override
-  String get settingsReadingVoiceTitle => 'Giọng đọc';
+  String get settingsReadingVoiceTitle => 'Giọng văn luận giải';
 
   @override
   String get settingsReadingVoicePoeticStoryteller => 'Người kể chuyện thi vị';
@@ -3620,10 +3631,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get currentSubscriptionStatusActive => 'ĐANG DÙNG';
 
   @override
-  String get currentSubscriptionStatusGracePeriod => 'GIA HẠN TẠM';
+  String get currentSubscriptionStatusGracePeriod => 'THỜI GIAN ÂN HẠN';
 
   @override
-  String get currentSubscriptionStatusBillingRetry => 'ĐANG THỬ LẠI';
+  String get currentSubscriptionStatusBillingRetry => 'ĐANG THỬ THANH TOÁN LẠI';
 
   @override
   String get currentSubscriptionStatusExpired => 'HẾT HẠN';
@@ -3794,7 +3805,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String synastryProfileCapFree(int count) {
-    return 'Đã đạt giới hạn $count profile (Free)';
+    return 'Bạn đã đạt giới hạn $count hồ sơ (Miễn phí).';
   }
 
   @override
@@ -3802,7 +3813,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String synastryProfileCapPro(int count) {
-    return 'Đã đạt giới hạn $count profile (Pro)';
+    return 'Bạn đã đạt giới hạn $count hồ sơ (Pro).';
   }
 
   @override
@@ -3929,7 +3940,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get synastryLetterStateLocked =>
-      'Gói của bạn đã hết hạn. Nâng cấp lại để mở khóa thư này.';
+      'Gói của bạn đã hết hạn. Gia hạn hoặc kích hoạt lại gói có quyền xem thư để mở khóa lá thư này.';
 
   @override
   String get synastryResultScreenTitle => 'Kết quả Synastry';
@@ -3964,7 +3975,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get synastryReadingLockedDescription =>
-      'Nâng cấp Pro để đọc lại thư luận giải tương hợp này.';
+      'Để đọc lại thư luận giải tương hợp này, hãy gia hạn hoặc kích hoạt lại gói đăng ký đủ điều kiện.';
 
   @override
   String get synastryReadingTightConjunctionsHeading =>
@@ -4007,7 +4018,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get synastryReadingLunarMansionsHeading =>
-      'Hành trình các điểm Mặt Trăng';
+      'Hành trình qua các cung trăng';
 
   @override
   String get synastryDashaTagSupportive => 'Thuận lợi';
@@ -4046,10 +4057,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get synastryConjunctionStrengthExact => 'Hấp lực cực mạnh';
 
   @override
-  String get synastryConjunctionStrengthStrong => 'Ngưỡng mộ sâu sắc';
+  String get synastryConjunctionStrengthStrong => 'Sức hút mạnh';
 
   @override
-  String get synastryConjunctionStrengthModerate => 'Trợ lực hành động';
+  String get synastryConjunctionStrengthModerate => 'Ảnh hưởng ổn định';
 
   @override
   String get synastrySubmissionSuccess => 'Tạo hồ sơ thành công';
@@ -4058,13 +4069,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get synastryKootaSocialArchetype => 'Vai trò xã hội';
 
   @override
-  String get synastryKootaMutualAttractionType => 'Ảnh hưởng đôi bên';
+  String get synastryKootaMutualAttractionType => 'Kiểu thu hút lẫn nhau';
 
   @override
   String get synastryKootaLunarFortuneCycle => 'Nhịp vận may';
 
   @override
-  String get synastryKootaInstinctiveCompatibilityType => 'Tương hợp thể chất';
+  String get synastryKootaInstinctiveCompatibilityType =>
+      'Kiểu tương hợp bản năng';
 
   @override
   String get synastryKootaMentalRapport => 'Đồng điệu tinh thần';
@@ -4073,10 +4085,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get synastryKootaTemperamentGroup => 'Khí chất';
 
   @override
-  String get synastryKootaMoonSignHarmony => 'Hòa hợp cảm xúc';
+  String get synastryKootaMoonSignHarmony => 'Hòa hợp cung Mặt Trăng';
 
   @override
-  String get synastryKootaElementalChannel => 'Kênh di truyền';
+  String get synastryKootaElementalChannel => 'Kênh nguyên tố';
 
   @override
   String get synastryKootaUnknown => 'Yếu tố tương hợp';
@@ -4117,7 +4129,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingUnknownTimeWarningDescription =>
-      'Giờ sinh của bạn sẽ mặc định là nửa đêm, 00:00 (12:00 AM). Dữ liệu dự đoán sẽ không chính xác cho đến khi bạn cập nhật giờ sinh. Sau khi vào Trang chủ, bạn có thể sử dụng Hiệu chỉnh giờ sinh trong Chu kỳ để tìm giờ sinh của mình.';
+      'Giờ sinh của bạn vẫn được ghi nhận là chưa rõ. Hệ thống chỉ tạm dùng 00:00 để tính lá số, không lưu đó là giờ sinh của bạn. Vì vậy, một số chi tiết trên lá số có thể kém chính xác. Sau khi vào Trang chủ, bạn có thể dùng Hiệu chỉnh giờ sinh trong Chu kỳ để dò lại giờ sinh.';
 
   @override
   String get onboardingUnknownTimeAgree => 'Đồng ý';

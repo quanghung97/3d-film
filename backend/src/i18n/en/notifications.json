@@ -5,7 +5,7 @@
   },
   "ask-failed": {
     "title": "Your Ask Couldn't Be Answered",
-    "body": "We couldn't generate an answer for \"{{preview}}\" this time. Your daily Ask quota has been returned."
+    "body": "We couldn’t generate an answer for \"{{preview}}\" this time. We’ve reversed the one-question deduction for this attempt."
   },
   "synastry-answered": {
     "title": "Your Synastry letter is ready",
@@ -13,14 +13,15 @@
   },
   "synastry-failed": {
     "title": "Your Synastry Reading Couldn't Be Generated",
-    "body": "We couldn't generate your compatibility reading this time. Your synastry turn has been returned to your pool."
+    "body": "We couldn't generate your compatibility reading this time. Your synastry turn has been returned to your pool.",
+    "body-no-refund": "We couldn't generate your compatibility reading this time."
   },
   "aha-moment-ready": {
     "title": "Your First Insight Is Ready",
     "body": "A reading written just for you is waiting. Open it now."
   },
   "pro-upsell": {
-    "title": "Discover more with LifeLight Pro",
+    "title": "Discover more with Astara Pro",
     "body": "Explore your full reading with Pro. Tap to see what is included."
   },
   "career-update": {

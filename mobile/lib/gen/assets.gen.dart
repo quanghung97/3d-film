@@ -41,6 +41,9 @@ class $AssetsIconsGen {
   SvgGenImage get conversationSuggestionArrow =>
       const SvgGenImage('assets/icons/conversation_suggestion_arrow.svg');
 
+  /// Directory path: assets/icons/flags
+  $AssetsIconsFlagsGen get flags => const $AssetsIconsFlagsGen();
+
   /// File path: assets/icons/icon_app_facebook.svg
   SvgGenImage get iconAppFacebook =>
       const SvgGenImage('assets/icons/icon_app_facebook.svg');
@@ -579,6 +582,37 @@ class $AssetsVideosGen {
   ];
 }
 
+class $AssetsIconsFlagsGen {
+  const $AssetsIconsFlagsGen();
+
+  /// File path: assets/icons/flags/LICENSE.txt
+  String get license => 'assets/icons/flags/LICENSE.txt';
+
+  /// File path: assets/icons/flags/cn.svg
+  SvgGenImage get cn => const SvgGenImage('assets/icons/flags/cn.svg');
+
+  /// File path: assets/icons/flags/es.svg
+  SvgGenImage get es => const SvgGenImage('assets/icons/flags/es.svg');
+
+  /// File path: assets/icons/flags/fr.svg
+  SvgGenImage get fr => const SvgGenImage('assets/icons/flags/fr.svg');
+
+  /// File path: assets/icons/flags/jp.svg
+  SvgGenImage get jp => const SvgGenImage('assets/icons/flags/jp.svg');
+
+  /// File path: assets/icons/flags/kr.svg
+  SvgGenImage get kr => const SvgGenImage('assets/icons/flags/kr.svg');
+
+  /// File path: assets/icons/flags/us.svg
+  SvgGenImage get us => const SvgGenImage('assets/icons/flags/us.svg');
+
+  /// File path: assets/icons/flags/vn.svg
+  SvgGenImage get vn => const SvgGenImage('assets/icons/flags/vn.svg');
+
+  /// List of all assets
+  List<dynamic> get values => [license, cn, es, fr, jp, kr, us, vn];
+}
+
 class $AssetsIconsZodiacGen {
   const $AssetsIconsZodiacGen();
 
@@ -926,6 +960,14 @@ class $AssetsImagesSynastryGen {
     'assets/images/synastry/image_synastry_score_badge.webp',
   );
 
+  /// File path: assets/images/synastry/pending_envelope.webp
+  AssetGenImage get pendingEnvelope =>
+      const AssetGenImage('assets/images/synastry/pending_envelope.webp');
+
+  /// File path: assets/images/synastry/pending_magnifier.webp
+  AssetGenImage get pendingMagnifier =>
+      const AssetGenImage('assets/images/synastry/pending_magnifier.webp');
+
   /// List of all assets
   List<dynamic> get values => [
     iconSynastryDividerOrnament,
@@ -943,6 +985,8 @@ class $AssetsImagesSynastryGen {
     imageSynastryOverviewSparkle,
     imageSynastryPairConnector,
     imageSynastryScoreBadge,
+    pendingEnvelope,
+    pendingMagnifier,
   ];
 }
 

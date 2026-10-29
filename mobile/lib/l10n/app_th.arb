@@ -1,0 +1,3802 @@
+{
+  "@@locale": "th",
+  "appTitle": "Astara",
+  "@appTitle": {
+    "description": "Application title shown by the platform"
+  },
+  "homeTitle": "หน้าแรก",
+  "@homeTitle": {
+    "description": "Home screen title"
+  },
+  "homeViewPaywall": "ดูแพ็กเกจสมาชิก",
+  "@homeViewPaywall": {
+    "description": "Demo link from the Home screen to the Paywall"
+  },
+  "homeGreeting": "สวัสดี {name}!",
+  "@homeGreeting": {
+    "description": "Personal greeting at the top of the Home screen",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGreetingFallback": "สวัสดี!",
+  "@homeGreetingFallback": {
+    "description": "Home greeting used before a profile name is available"
+  },
+  "homeTransitEmpty": "ยังไม่มีดาวจรให้แสดง ลองโหลดอีกครั้งภายหลัง",
+  "@homeTransitEmpty": {
+    "description": "Home transit message when the feed contains no event or aspect rows"
+  },
+  "homeTransitLoadFailed": "โหลดภาพรวมดาวจรไม่สำเร็จ ลองอีกครั้ง",
+  "@homeTransitLoadFailed": {
+    "description": "Home transit message when the feed request fails; a retry button follows"
+  },
+  "homeUpcomingTransitsEmpty": "ไม่มีดาวจรสำคัญในช่วง 3 เดือนข้างหน้า",
+  "@homeUpcomingTransitsEmpty": {
+    "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"
+  },
+  "homeUpcomingTransitsLoadFailed": "โหลดดาวจรที่กำลังจะมาถึงไม่สำเร็จ ลองอีกครั้ง",
+  "@homeUpcomingTransitsLoadFailed": {
+    "description": "Shown in place of the Home transit orbit when loading the upcoming transits fails; a retry button follows"
+  },
+  "homeTransitOverviewTitle": "ภาพรวมดาวจร",
+  "@homeTransitOverviewTitle": {
+    "description": "Ribbon heading above the Home transit list"
+  },
+  "homeTransitOrbitLabel": "เส้นเวลาดาวจร",
+  "@homeTransitOrbitLabel": {
+    "description": "Accessibility label for the Home transit orbit; swiping up or down moves between transits"
+  },
+  "homeTransitOrbitToday": "วันนี้",
+  "@homeTransitOrbitToday": {
+    "description": "Date label shown for an ongoing transit in the Home orbit"
+  },
+  "homeTransitOrbitTimingPast": "ที่ผ่านมา",
+  "@homeTransitOrbitTimingPast": {
+    "description": "Badge beside the date or upper-item title on the transit orbit when its entity timing is just_happened"
+  },
+  "homeTransitOrbitTimingOngoing": "กำลังเกิดขึ้น",
+  "@homeTransitOrbitTimingOngoing": {
+    "description": "Badge beside the date or upper-item title on the transit orbit when its entity timing is ongoing"
+  },
+  "homeTransitOrbitTimingFuture": "ที่กำลังจะมาถึง",
+  "@homeTransitOrbitTimingFuture": {
+    "description": "Badge beside the date or upper-item title on the transit orbit when its entity timing is future"
+  },
+  "homeTransitOrbitViewDetail": "ดูรายละเอียด",
+  "@homeTransitOrbitViewDetail": {
+    "description": "Underlined link under the focused transit on the Home orbit that opens its detail"
+  },
+  "homeTransitOrbitAsk": "ถามเกี่ยวกับดาวจรนี้",
+  "@homeTransitOrbitAsk": {
+    "description": "Underlined link under the focused transit on the Home orbit that starts a question about it"
+  },
+  "homeTransitHouseLabel": "เรือนที่ {house}",
+  "@homeTransitHouseLabel": {
+    "description": "Home transit detail house label",
+    "placeholders": {
+      "house": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitMilestoneEntry": "เริ่มเข้า",
+  "@homeTransitMilestoneEntry": {
+    "description": "Home transit detail milestone label"
+  },
+  "homeTransitMilestoneExact": "ตรงองศา",
+  "@homeTransitMilestoneExact": {
+    "description": "Home transit detail milestone label"
+  },
+  "homeTransitMilestoneExit": "ออก",
+  "@homeTransitMilestoneExit": {
+    "description": "Home transit detail milestone label"
+  },
+  "homeTransitChartHeader": "ความเชื่อมโยงในดวง · {mode, select, vedic {ดวงเวท} other {ดวงโหราศาสตร์นิรายนะ}}",
+  "@homeTransitChartHeader": {
+    "description": "Home transit detail structured chart connection: Header",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartFact": "{planet} ใน{sign} เชื่อมโยงกับเรือนที่ {house} ผ่าน{source, select, aspect {มุมสัมพันธ์} ingress {เหตุการณ์} event {เหตุการณ์} other {{source}}}",
+  "@homeTransitChartFact": {
+    "description": "Home transit detail structured chart connection: Fact",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "house": {
+        "type": "int"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartTier": "{mode, select, vedic {{tier, select, maha {มหาทศา} antar {อันตรทศา} praty {ปรัตยันตรทศา} other {ช่วงเวลา}}} other {{tier, select, maha {ช่วงหลัก} antar {ช่วงย่อย} praty {ช่วงย่อยระดับเล็ก} other {ช่วงเวลา}}}}",
+  "@homeTransitChartTier": {
+    "description": "Home transit detail structured chart connection: Tier",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartPeriod": "{tier}: {lord}",
+  "@homeTransitChartPeriod": {
+    "description": "Home transit detail structured chart connection: Period",
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      },
+      "lord": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartGovernedHouses": "{count, plural, =1 {เป็นเจ้าเรือนที่ {houses}} other {เป็นเจ้าเรือนที่ {houses}}}",
+  "@homeTransitChartGovernedHouses": {
+    "description": "Home transit detail structured chart connection: GovernedHouses",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "houses": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartNatalHouse": "ตำแหน่งในดวงกำเนิด: เรือนที่ {house}",
+  "@homeTransitChartNatalHouse": {
+    "description": "Home transit detail structured chart connection: NatalHouse",
+    "placeholders": {
+      "house": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitChartMatch": "เชื่อมโยง{relation, select, direct {โดยตรง} indirect {โดยอ้อม} other {ในดวง}}ผ่าน{lord} ({tier}) ขณะที่{planet} จรผ่าน{sign} เรือนที่ {house}",
+  "@homeTransitChartMatch": {
+    "description": "Home transit detail structured chart connection: Match",
+    "placeholders": {
+      "relation": {
+        "type": "String"
+      },
+      "lord": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      },
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "house": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitChartHouseTheme": "เรือนที่ {house}: {theme}",
+  "@homeTransitChartHouseTheme": {
+    "description": "Home transit detail structured chart connection: HouseTheme",
+    "placeholders": {
+      "house": {
+        "type": "int"
+      },
+      "theme": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitOrbitDetailPeriod": "ช่วงเวลา",
+  "homeTransitOrbitDetailAstroNoteTitle": "ทำไมจึงสำคัญกับคุณ",
+  "@homeTransitOrbitDetailAstroNoteTitle": {
+    "description": "Heading above the astrological note below the description in a Home transit's detail screen"
+  },
+  "@homeTransitOrbitDetailPeriod": {
+    "description": "Tag in the top bar of a Home transit's detail screen, marking the reading as one for a period of time"
+  },
+  "copy": "คัดลอก",
+  "@copy": {
+    "description": "Copies the selected text to the clipboard"
+  },
+  "homeTransitOrbitActiveIn": "{count, plural, =1{มีอิทธิพลในอีก 1 วัน} other{มีอิทธิพลในอีก {count} วัน}}",
+  "@homeTransitOrbitActiveIn": {
+    "description": "Countdown on a Home transit's detail while its moment is still days away: how many calendar days until it happens",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitOrbitActiveAt": "มีอิทธิพลเวลา {time}",
+  "@homeTransitOrbitActiveAt": {
+    "description": "Shown on a Home transit's detail once its day has come: when the transit happens, as a localized time (or date and time once past)",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitOrbitDetailAskPriest": "ถามผู้ชี้แนะ",
+  "@homeTransitOrbitDetailAskPriest": {
+    "description": "Action in the toolbar shown over text selected in a Home transit's detail: ask The Priest about the selected passage"
+  },
+  "homeTransitTitle": "{planet} ใน{position}",
+  "@homeTransitTitle": {
+    "description": "Headline of a Home transit card: which planet is where. The position is a nakshatra or a sign depending on what the event was",
+    "placeholders": {
+      "planet": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "position": {
+        "type": "String",
+        "example": "Rohini"
+      }
+    }
+  },
+  "homeTransitReadingSignChange": "ย้ายเข้าสู่ราศีใหม่",
+  "@homeTransitReadingSignChange": {
+    "description": "Reading line of a Home transit card for a sign change. The panchanga feed carries positions and timings only, so each event type gets a fixed phrase rather than generated prose"
+  },
+  "homeTransitReadingNakshatraChange": "ย้ายเข้าสู่นักษัตรใหม่",
+  "@homeTransitReadingNakshatraChange": {
+    "description": "Reading line of a Home transit card for a nakshatra change"
+  },
+  "homeTransitReadingPadaChange": "ย้ายเข้าสู่บาทใหม่",
+  "@homeTransitReadingPadaChange": {
+    "description": "Reading line of a Home transit card for a pada change"
+  },
+  "homeTransitReadingRetrograde": "เริ่มโคจรถอยหลัง",
+  "@homeTransitReadingRetrograde": {
+    "description": "Reading line of a Home transit card for a planet turning retrograde"
+  },
+  "homeTransitReadingDirect": "กลับมาโคจรเดินหน้า",
+  "@homeTransitReadingDirect": {
+    "description": "Reading line of a Home transit card for a planet resuming direct motion"
+  },
+  "homeTransitReadingUnknown": "การเปลี่ยนแปลงของดาวจร",
+  "@homeTransitReadingUnknown": {
+    "description": "Reading line of a Home transit card for an event type this build does not recognise. The engine owns that value set, so a new kind must still render"
+  },
+  "homeTransitReadingWesternSignChange": "ย้ายเข้า{sign}",
+  "@homeTransitReadingWesternSignChange": {
+    "description": "Western-mode reading line for a sign change. Western astrology has no nakshatra or pada, so the sub-sign events are reported as movement through the sign instead",
+    "placeholders": {
+      "sign": {
+        "type": "String",
+        "example": "Taurus"
+      }
+    }
+  },
+  "homeTransitReadingWesternWithinSign": "จรผ่าน{sign}",
+  "@homeTransitReadingWesternWithinSign": {
+    "description": "Western-mode reading line for a nakshatra or pada change, which western astrology does not name — the row reports continued movement through the sign",
+    "placeholders": {
+      "sign": {
+        "type": "String",
+        "example": "Taurus"
+      }
+    }
+  },
+  "transitDetailEventMovementSign": "{planet} ย้ายจาก{fromSign} เข้า{toSign}",
+  "@transitDetailEventMovementSign": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromSign": {
+        "type": "String"
+      },
+      "toSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementSignUnknown": "{planet} ย้ายเข้า{toSign}",
+  "@transitDetailEventMovementSignUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementRetrograde": "{planet} เริ่มโคจรถอยหลังใน{sign}",
+  "@transitDetailEventMovementRetrograde": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementDirect": "{planet} กลับมาโคจรเดินหน้าใน{sign}",
+  "@transitDetailEventMovementDirect": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementUnknown": "{planet} อยู่ใน{sign} และกำลังเข้าสู่ระยะใหม่ของการจร",
+  "@transitDetailEventMovementUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingUnknown": "ขณะนี้{planet} อยู่ใน{sign} ทำให้เรื่อง{focus} แสดงออกตามลักษณะของราศีนี้",
+  "@transitDetailEventReadingUnknown": {
+    "description": "Fallback interpretation for an event whose concrete type is unavailable; never expose technical unknown-state wording to users.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextTransition": "{planet} ย้ายจาก{fromPosition} ไปยัง{toPosition} ทำให้บริบทของการจรเปลี่ยนไป",
+  "@transitDetailEventContextTransition": {
+    "description": "Optional transition context appended when fromPosition and toPosition are available.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromPosition": {
+        "type": "String"
+      },
+      "toPosition": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextNakshatra": "ขณะนี้{planet} จรผ่าน{nakshatra} ตำแหน่งนี้เพิ่มแง่มุมให้กับการแสดงออกของเรื่อง{focus}",
+  "@transitDetailEventContextNakshatra": {
+    "description": "Optional nakshatra context appended when nakshatra data is available.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextNakshatraRuler": "{ruler} เป็นดาวเจ้านักษัตรของ{nakshatra} อิทธิพลของ{ruler} จึงมีส่วนต่อการจรของ{planet} ด้วย",
+  "@transitDetailEventContextNakshatraRuler": {
+    "description": "Optional nakshatra-ruler context appended when ruler data is available.",
+    "placeholders": {
+      "nakshatra": {
+        "type": "String"
+      },
+      "ruler": {
+        "type": "String"
+      },
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextPada": "{planet} อยู่ในบาทที่ {division} ของ{nakshatra} ซึ่งช่วยระบุลักษณะอิทธิพลภายในนักษัตรนี้ให้ละเอียดขึ้น",
+  "@transitDetailEventContextPada": {
+    "description": "Optional Pada/division context appended when division data is available.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "division": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicNakshatra": "{planet} ย้ายจากนักษัตร{fromNakshatra} ไปยัง{toNakshatra}",
+  "@transitDetailEventMovementVedicNakshatra": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromNakshatra": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicNakshatraUnknown": "{planet} ย้ายเข้านักษัตร{toNakshatra}",
+  "@transitDetailEventMovementVedicNakshatraUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatra": "{planet} ย้ายจาก{fromNakshatra} ไปยัง{toNakshatra} ใน{sign} แม้ยังอยู่ในราศีเดิม แต่เรื่อง{focus} เริ่มแสดงออกตามลักษณะของ{toNakshatra}",
+  "@transitDetailEventReadingVedicNakshatra": {
+    "description": "Vedic nakshatra-change interpretation composed from structured transit data.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromNakshatra": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatraUnknown": "ขณะนี้{planet} อยู่ใน{toNakshatra} ภายใน{sign} เรื่อง{focus} จึงแสดงออกตามลักษณะของนักษัตรนี้",
+  "@transitDetailEventReadingVedicNakshatraUnknown": {
+    "description": "Vedic nakshatra interpretation when the previous nakshatra is unavailable.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatraRuler": "{ruler} เป็นดาวเจ้านักษัตรของ{toNakshatra} อิทธิพลของ{ruler} จึงมีส่วนต่อการแสดงออกของดาวจรนี้ด้วย",
+  "@transitDetailEventReadingVedicNakshatraRuler": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "toNakshatra": {
+        "type": "String"
+      },
+      "ruler": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatraPada": "ขณะนี้{planet} อยู่ในบาทที่ {pada} ของ{toNakshatra} ซึ่งช่วยระบุลักษณะอิทธิพลของนักษัตรนี้ให้ละเอียดขึ้น",
+  "@transitDetailEventReadingVedicNakshatraPada": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "pada": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicPada": "{planet} ย้ายจากบาทที่ {fromPada} ไปยังบาทที่ {toPada} ของ{nakshatra}",
+  "@transitDetailEventMovementVedicPada": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromPada": {
+        "type": "String"
+      },
+      "toPada": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicPadaUnknown": "{planet} ย้ายเข้าบาทที่ {toPada} ของ{nakshatra}",
+  "@transitDetailEventMovementVedicPadaUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toPada": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicPadaNoNumber": "{planet} ย้ายบาทภายใน{nakshatra}",
+  "@transitDetailEventMovementVedicPadaNoNumber": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicPada": "{planet} ย้ายจากบาทที่ {fromPada} ไปยังบาทที่ {toPada} ของ{nakshatra} ใน{sign} เป็นการเปลี่ยนแปลงเล็ก ๆ ภายในนักษัตรเดิม ที่ส่งผลต่อการแสดงออกของเรื่อง{focus}",
+  "@transitDetailEventReadingVedicPada": {
+    "description": "Vedic Pada-change interpretation composed from structured transit data.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromPada": {
+        "type": "String"
+      },
+      "toPada": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicPadaUnknown": "ขณะนี้{planet} อยู่ในบาทใหม่ของ{nakshatra} ใน{sign} ตำแหน่งนี้ช่วยระบุการแสดงออกของเรื่อง{focus} ให้ละเอียดขึ้น โดยยังไม่เปลี่ยนนักษัตร",
+  "@transitDetailEventReadingVedicPadaUnknown": {
+    "description": "Vedic Pada interpretation when the previous Pada is unavailable.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventGuidance": "ใช้การเปลี่ยนแปลงนี้เป็นจุดทบทวนเรื่องที่ดาวดวงนี้กำลังเน้นให้คุณเห็น",
+  "transitDetailAspectReadingVedic": "{aspecting} ใน{aspectingSign} ส่งทฤษฏีที่ {house} ไปยัง{aspected} ใน{aspectedSign} ทำให้เรื่องของ{aspecting} สัมพันธ์โดยตรงกับเรื่องของ{aspected}",
+  "@transitDetailAspectReadingVedic": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "house": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitTimingHours": "มีอิทธิพลในอีก {count} ชม.",
+  "transitDetailClose": "ปิดรายละเอียดดาวจร",
+  "@transitDetailClose": {
+    "description": "Accessibility label of the transit detail sheet close button"
+  },
+  "transitDetailWesternNorthNode": "จุดราหู",
+  "transitDetailWesternSouthNode": "จุดเกตุ",
+  "transitDetailFocusSun": "เป้าหมาย พลังชีวิต และการแสดงตัวตน",
+  "transitDetailFocusMoon": "อารมณ์ ความมั่นคง และวิธีตอบสนองของคุณ",
+  "transitDetailFocusMercury": "ความคิด การสื่อสาร และวิธีประมวลข้อมูล",
+  "transitDetailFocusVenus": "ความสัมพันธ์ ความกลมกลืน และสิ่งที่คุณให้คุณค่า",
+  "transitDetailFocusMars": "แรงผลักดัน การลงมือทำ และวิธีใช้พลังของคุณ",
+  "transitDetailFocusJupiter": "การเติบโต ความเชื่อ และการค้นหาความหมาย",
+  "transitDetailFocusSaturn": "ความรับผิดชอบ ข้อจำกัด และสิ่งที่ต้องค่อย ๆ สร้างอย่างใส่ใจ",
+  "transitDetailFocusRahu": "ความทะเยอทะยาน ความสนใจ และประสบการณ์ที่ดึงดูดคุณ",
+  "transitDetailFocusKetu": "การปล่อยวาง การคลายความยึดติด และสิ่งที่คุ้นเคย",
+  "transitDetailFocusUranus": "ความเปลี่ยนแปลง อิสรภาพ และความต้องการลองวิธีใหม่",
+  "transitDetailFocusNeptune": "สัญชาตญาณ อุดมคติ และสิ่งที่ยังไม่ชัดเจน",
+  "transitDetailFocusPluto": "การเปลี่ยนผ่าน อำนาจ และการเปลี่ยนแปลงเชิงลึก",
+  "transitDetailFocusUnknown": "เรื่องที่ดาวดวงนี้กำลังเน้นให้เห็น",
+  "transitDetailEventMovementWesternWithinSign": "{planet} ยังคงจรผ่าน{sign}",
+  "@transitDetailEventMovementWesternWithinSign": {
+    "description": "Western summary for a partner subdivision event; do not name Vedic nakshatras or padas",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternSignChange": "{planet} ย้ายเข้า{sign} ทำให้เรื่อง{focus} อยู่ในบริบทใหม่",
+  "@transitDetailEventReadingWesternSignChange": {
+    "description": "Reflective Western sign-change reading; focus is the planet's subject, not a prediction",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicSignChange": "{planet} ย้ายเข้า{sign} เปิดบริบทใหม่ให้กับเรื่อง{focus}",
+  "@transitDetailEventReadingVedicSignChange": {
+    "description": "Vedic sign-change reading without claiming a natal-house effect",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternRetrograde": "{planet} เริ่มโคจรถอยหลังใน{sign} ชวนให้กลับมาทบทวนเรื่อง{focus} อย่างใกล้ชิด",
+  "@transitDetailEventReadingWesternRetrograde": {
+    "description": "Western retrograde reading; apparent motion only",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicRetrograde": "{planet} เริ่มโคจรถอยหลังใน{sign} ทำให้เรื่อง{focus} กลับมาเป็นจุดสนใจที่ควรทบทวนให้ละเอียด",
+  "@transitDetailEventReadingVedicRetrograde": {
+    "description": "Vedic retrograde reading without predicting a personal outcome",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternDirect": "{planet} กลับมาโคจรเดินหน้าใน{sign} เป็นจุดเริ่มต้นของระยะใหม่ในเรื่อง{focus}",
+  "@transitDetailEventReadingWesternDirect": {
+    "description": "Western direct-motion reading without assuming a previous difficulty",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicDirect": "{planet} กลับมาโคจรเดินหน้าใน{sign} พาเรื่อง{focus} เข้าสู่ระยะใหม่",
+  "@transitDetailEventReadingVedicDirect": {
+    "description": "Vedic direct-motion reading",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternWithinSign": "{planet} ยังคงจรผ่าน{sign} เรื่อง{focus} ยังอยู่ในบริบทของราศีเดิม แต่จุดเน้นของการจรเริ่มเปลี่ยนไป",
+  "@transitDetailEventReadingWesternWithinSign": {
+    "description": "Western rendering of a partner subdivision event: sign is real, but no Western subdivision was calculated",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventGuidanceRetrograde": "มีอะไรในเรื่องนี้ที่ควรกลับมาทบทวนให้ละเอียดขึ้นในตอนนี้บ้าง?",
+  "transitDetailEventGuidanceDirect": "มีอะไรในเรื่องนี้ที่รู้สึกว่าพร้อมเดินหน้าต่อแล้วบ้าง?",
+  "transitDetailEventGuidanceWesternWithinSign": "คุณสังเกตเห็นการเปลี่ยนแปลงเล็ก ๆ ภายในเรื่องเดิมบ้างไหม?",
+  "transitDetailEventGuidanceVedicNakshatra": "ลองสังเกตว่าจุดเน้นเปลี่ยนไปอย่างไรเมื่อดาวย้ายเข้านักษัตรใหม่",
+  "transitDetailEventGuidanceVedicPada": "รายละเอียดเล็ก ๆ ข้อไหนในเรื่องนี้ที่ควรใส่ใจเพิ่มอีกนิด?",
+  "transitDetailEventGuidanceUnknown": "ลองสังเกตว่าเรื่อง{focus} อาจแสดงออกต่างไปอย่างไรในช่วงนี้",
+  "transitDetailAspectReadingWesternJupiterMoon": "{aspecting} ใน{aspectingSign} เชื่อมโยงกับ{aspected} ใน{aspectedSign} เรื่องการเติบโต ความเชื่อ และความหมายของ{aspecting} มาพบกับอารมณ์และการตอบสนองภายในที่{aspected} เป็นตัวแทน",
+  "@transitDetailAspectReadingWesternJupiterMoon": {
+    "description": "Relationship reading for Jupiter casting on Moon; avoid generic aspect guidance",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectReadingVedicJupiterMoon": "{aspecting} ใน{aspectingSign} ส่งทฤษฏีที่เก้าไปยัง{aspected} ใน{aspectedSign} เรื่องการเติบโต ความเชื่อ และความหมายของ{aspecting} จึงส่งอิทธิพลต่ออารมณ์และการตอบสนองภายในที่{aspected} เป็นตัวแทน",
+  "@transitDetailAspectReadingVedicJupiterMoon": {
+    "description": "Directional Jupiter-to-Moon reading",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectSubjects": "เรื่อง{castingFocus} กำลังมีปฏิสัมพันธ์กับเรื่อง{receivingFocus}",
+  "@transitDetailAspectSubjects": {
+    "description": "Planet-pair topics, applied after the observed relationship rather than claiming a personal outcome",
+    "placeholders": {
+      "castingFocus": {
+        "type": "String"
+      },
+      "receivingFocus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectGuidanceJupiterMoon": "มุมมองที่กว้างขึ้นอาจช่วยให้คุณเข้าใจความรู้สึกตอนนี้ชัดขึ้นไหม?",
+  "transitDetailAspectReadingWesternConjunction": "{aspecting} ใน{aspectingSign} และ{aspected} ใน{aspectedSign} กำลังรวมอิทธิพลเข้าด้วยกัน ความเชื่อมโยงนี้ทำให้เรื่องของดาวทั้งสองเด่นขึ้นพร้อมกัน",
+  "transitDetailAspectReadingWesternSextile": "{aspecting} ใน{aspectingSign} และ{aspected} ใน{aspectedSign} มีมุมสัมพันธ์ที่เกื้อหนุนกัน เรื่องของดาวทั้งสองจึงมีแนวโน้มร่วมมือกันและเปิดทางให้เกิดความคืบหน้าที่สร้างสรรค์",
+  "transitDetailAspectReadingWesternSquare": "{aspecting} ใน{aspectingSign} และ{aspected} ใน{aspectedSign} มีมุมสัมพันธ์ที่ตึงเครียด ความแตกต่างของเรื่องที่ดาวทั้งสองเป็นตัวแทนจะชัดขึ้น และอาจต้องอาศัยการลงมือจัดการมากขึ้น",
+  "transitDetailAspectReadingWesternTrine": "{aspecting} ใน{aspectingSign} และ{aspected} ใน{aspectedSign} มีมุมสัมพันธ์ที่กลมกลืน เรื่องของดาวทั้งสองจึงมีแนวโน้มเกื้อหนุนกันอย่างเป็นธรรมชาติ",
+  "transitDetailAspectReadingWesternOpposition": "{aspecting} ใน{aspectingSign} และ{aspected} ใน{aspectedSign} วางอิทธิพลไว้คนละด้าน ความเชื่อมโยงนี้เน้นให้มองทั้งสองด้านอย่างชัดเจนและหาสมดุลระหว่างกัน",
+  "transitDetailAspectReadingWesternQuincunx": "{aspecting} ใน{aspectingSign} และ{aspected} ใน{aspectedSign} มีมุมสัมพันธ์ที่เข้ากันได้ไม่ง่าย เรื่องของดาวทั้งสองอาจต้องปรับเข้าหากันจึงจะทำงานร่วมกันได้ดีขึ้น",
+  "transitDetailAspectReadingWesternUnknown": "{aspecting} ใน{aspectingSign} เชื่อมโยงกับ{aspected} ใน{aspectedSign} ทำให้เรื่องของดาวทั้งสองเป็นจุดสนใจพร้อมกัน",
+  "@transitDetailAspectReadingWesternConjunction": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternSextile": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternSquare": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternTrine": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternOpposition": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternQuincunx": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternUnknown": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectGuidanceVedic": "เมื่ออิทธิพลของ{aspecting} ส่งถึง{aspected} เรื่องไหนรู้สึกเด่นที่สุดในตอนนี้?",
+  "@transitDetailAspectGuidanceVedic": {
+    "description": "Reflect on the directional casting-to-receiving pair",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectGuidanceWestern": "เมื่อเรื่องของ{aspecting} และ{aspected} เด่นขึ้นพร้อมกัน อะไรที่ควรได้รับความใส่ใจจากคุณมากขึ้น?",
+  "@transitDetailAspectGuidanceWestern": {
+    "description": "Reflect on this particular planet pair rather than generic adjustment",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailReadingLabel": "ความหมายของดาวจรนี้",
+  "transitDetailGuidanceLabel": "ข้อแนะนำเล็ก ๆ",
+  "@homeTransitTimingHours": {
+    "description": "Remaining window at the end of a Home transit card, in hours",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitTimingMinutes": "มีอิทธิพลในอีก {count} นาที",
+  "@homeTransitTimingMinutes": {
+    "description": "Remaining window at the end of a Home transit card when under an hour is left",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitTimingEnded": "เพิ่งสิ้นสุด",
+  "@homeTransitTimingEnded": {
+    "description": "Trailing label of a Home transit card whose window has already closed. Reachable because the feed spans a fortnight around today"
+  },
+  "homeTransitAspectWesternConjunction": "{aspecting} กุม{aspected}",
+  "@homeTransitAspectWesternConjunction": {
+    "description": "Western-mode headline of a Home aspect card. The Western wording is derived from the Drishti house by the backend, not calculated from longitudes",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternSextile": "{aspecting} ทำมุม 60° กับ{aspected}",
+  "@homeTransitAspectWesternSextile": {
+    "description": "Western-mode headline of a Home aspect card for a 60-degree equivalent",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternSquare": "{aspecting} ทำมุม 90° กับ{aspected}",
+  "@homeTransitAspectWesternSquare": {
+    "description": "Western-mode headline of a Home aspect card for a 90-degree equivalent",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternTrine": "{aspecting} ทำมุม 120° กับ{aspected}",
+  "@homeTransitAspectWesternTrine": {
+    "description": "Western-mode headline of a Home aspect card for a 120-degree equivalent",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternOpposition": "{aspecting} เล็ง{aspected}",
+  "@homeTransitAspectWesternOpposition": {
+    "description": "Western-mode headline of a Home aspect card for a 180-degree equivalent",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternQuincunx": "{aspecting} ทำมุม 150° กับ{aspected}",
+  "@homeTransitAspectWesternQuincunx": {
+    "description": "Western-mode headline of a Home aspect card for an 8th-house Drishti, which has no Western major aspect — the 150-degree quincunx family is the nearest one",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Mars"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternUnknown": "{aspecting} ทำมุมสัมพันธ์กับ{aspected}",
+  "@homeTransitAspectWesternUnknown": {
+    "description": "Western-mode headline of a Home aspect card whose Drishti house the backend could not map to a Western equivalent. Stays renderable rather than blanking the row",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternSubtitle": "{aspectingSign} ↔ {aspectedSign}",
+  "@homeTransitAspectWesternSubtitle": {
+    "description": "Western-mode second line of a Home aspect card: the two signs involved",
+    "placeholders": {
+      "aspectingSign": {
+        "type": "String",
+        "example": "Aries"
+      },
+      "aspectedSign": {
+        "type": "String",
+        "example": "Libra"
+      }
+    }
+  },
+  "homeTransitAspectWesternPeak": "อิทธิพลสูงสุดเวลา {time}",
+  "@homeTransitAspectWesternPeak": {
+    "description": "Western-mode trailing label of a Home aspect card. Deliberately NOT the word 'exact': the timestamp is the exact DRISHTI moment from the partner engine, not the exact moment of a degree-based Western aspect",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "09:50"
+      }
+    }
+  },
+  "homeTransitAspectVedicTitle": "ทฤษฏีที่ {ordinal} ของ{aspecting} ถึง{aspected}",
+  "@homeTransitAspectVedicTitle": {
+    "description": "Vedic-mode headline of a Home aspect card. The ordinal is pre-formatted by the caller because gen_l10n has no selectordinal support and '{house}th' would render '3th'",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "ordinal": {
+        "type": "String",
+        "example": "7th"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectVedicSubtitle": "{aspecting} ใน{aspectingSign} · {aspected} ใน{aspectedSign}",
+  "@homeTransitAspectVedicSubtitle": {
+    "description": "Vedic-mode second line of a Home aspect card: where each planet sits. Stated per planet rather than as an axis, because Drishti is directional",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspectingSign": {
+        "type": "String",
+        "example": "Aries"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      },
+      "aspectedSign": {
+        "type": "String",
+        "example": "Libra"
+      }
+    }
+  },
+  "homeTransitAspectVedicExact": "ตรงองศาเวลา {time}",
+  "@homeTransitAspectVedicExact": {
+    "description": "Vedic-mode trailing label of a Home aspect card. 'Exact' is accurate here because the partner engine defines this timestamp as the exact Drishti moment",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "09:50"
+      }
+    }
+  },
+  "astrologyPlanetSun": "อาทิตย์",
+  "@astrologyPlanetSun": {
+    "description": "Name of the Sun in astrology copy"
+  },
+  "astrologyPlanetMoon": "จันทร์",
+  "@astrologyPlanetMoon": {
+    "description": "Name of the Moon in astrology copy"
+  },
+  "astrologyPlanetMercury": "พุธ",
+  "@astrologyPlanetMercury": {
+    "description": "Name of Mercury in astrology copy"
+  },
+  "astrologyPlanetVenus": "ศุกร์",
+  "@astrologyPlanetVenus": {
+    "description": "Name of Venus in astrology copy"
+  },
+  "astrologyPlanetMars": "อังคาร",
+  "@astrologyPlanetMars": {
+    "description": "Name of Mars in astrology copy"
+  },
+  "astrologyPlanetJupiter": "พฤหัสบดี",
+  "@astrologyPlanetJupiter": {
+    "description": "Name of Jupiter in astrology copy"
+  },
+  "astrologyPlanetSaturn": "เสาร์",
+  "@astrologyPlanetSaturn": {
+    "description": "Name of Saturn in astrology copy"
+  },
+  "astrologyPlanetRahu": "ราหู",
+  "@astrologyPlanetRahu": {
+    "description": "Name of the north lunar node in astrology copy. A Vedic engine reports it routinely"
+  },
+  "astrologyPlanetKetu": "เกตุ",
+  "@astrologyPlanetKetu": {
+    "description": "Name of the south lunar node in astrology copy"
+  },
+  "astrologyPlanetUranus": "ยูเรนัส",
+  "@astrologyPlanetUranus": {
+    "description": "Name of Uranus in astrology copy"
+  },
+  "astrologyPlanetNeptune": "เนปจูน",
+  "@astrologyPlanetNeptune": {
+    "description": "Name of Neptune in astrology copy"
+  },
+  "astrologyPlanetPluto": "พลูโต",
+  "@astrologyPlanetPluto": {
+    "description": "Name of Pluto in astrology copy"
+  },
+  "astrologyPlanetUnknown": "วัตถุท้องฟ้า",
+  "@astrologyPlanetUnknown": {
+    "description": "Stand-in for a celestial body this build has no name for. The partner engine owns that value set, so a new body must still render"
+  },
+  "vedicZodiacSignMesha": "เมษ",
+  "@vedicZodiacSignMesha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Aries (Mesha Rashi)"
+  },
+  "vedicZodiacSignVrishabha": "พฤษภ",
+  "@vedicZodiacSignVrishabha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Taurus (Vrishabha Rashi)"
+  },
+  "vedicZodiacSignMithuna": "เมถุน",
+  "@vedicZodiacSignMithuna": {
+    "description": "Vedic/Jyotish name of the zodiac sign Gemini (Mithuna Rashi)"
+  },
+  "vedicZodiacSignKarka": "กรกฎ",
+  "@vedicZodiacSignKarka": {
+    "description": "Vedic/Jyotish name of the zodiac sign Cancer (Karka Rashi)"
+  },
+  "vedicZodiacSignSimha": "สิงห์",
+  "@vedicZodiacSignSimha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Leo (Simha Rashi)"
+  },
+  "vedicZodiacSignKanya": "กันย์",
+  "@vedicZodiacSignKanya": {
+    "description": "Vedic/Jyotish name of the zodiac sign Virgo (Kanya Rashi)"
+  },
+  "vedicZodiacSignTula": "ตุล",
+  "@vedicZodiacSignTula": {
+    "description": "Vedic/Jyotish name of the zodiac sign Libra (Tula Rashi)"
+  },
+  "vedicZodiacSignVrishchika": "พิจิก",
+  "@vedicZodiacSignVrishchika": {
+    "description": "Vedic/Jyotish name of the zodiac sign Scorpio (Vrishchika Rashi)"
+  },
+  "vedicZodiacSignDhanu": "ธนู",
+  "@vedicZodiacSignDhanu": {
+    "description": "Vedic/Jyotish name of the zodiac sign Sagittarius (Dhanu Rashi)"
+  },
+  "vedicZodiacSignMakara": "มกร",
+  "@vedicZodiacSignMakara": {
+    "description": "Vedic/Jyotish name of the zodiac sign Capricorn (Makara Rashi)"
+  },
+  "vedicZodiacSignKumbha": "กุมภ์",
+  "@vedicZodiacSignKumbha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Aquarius (Kumbha Rashi)"
+  },
+  "vedicZodiacSignMeena": "มีน",
+  "@vedicZodiacSignMeena": {
+    "description": "Vedic/Jyotish name of the zodiac sign Pisces (Meena Rashi)"
+  },
+  "vedicZodiacSignUnknown": "ราศีของดาว",
+  "@vedicZodiacSignUnknown": {
+    "description": "Stand-in for a Vedic Rashi name this build does not recognise"
+  },
+  "purvaBhadrapadaNakshatra": "บุรพภัทรบท",
+  "@purvaBhadrapadaNakshatra": {
+    "description": "Vedic/Jyotish name of the Purva Bhadrapada Nakshatra"
+  },
+  "zodiacSignAries": "เมษ",
+  "@zodiacSignAries": {
+    "description": "Name of the zodiac sign Aries"
+  },
+  "zodiacSignTaurus": "พฤษภ",
+  "@zodiacSignTaurus": {
+    "description": "Name of the zodiac sign Taurus"
+  },
+  "zodiacSignGemini": "เมถุน",
+  "@zodiacSignGemini": {
+    "description": "Name of the zodiac sign Gemini"
+  },
+  "zodiacSignCancer": "กรกฎ",
+  "@zodiacSignCancer": {
+    "description": "Name of the zodiac sign Cancer"
+  },
+  "zodiacSignLeo": "สิงห์",
+  "@zodiacSignLeo": {
+    "description": "Name of the zodiac sign Leo"
+  },
+  "zodiacSignVirgo": "กันย์",
+  "@zodiacSignVirgo": {
+    "description": "Name of the zodiac sign Virgo"
+  },
+  "zodiacSignLibra": "ตุล",
+  "@zodiacSignLibra": {
+    "description": "Name of the zodiac sign Libra"
+  },
+  "zodiacSignScorpio": "พิจิก",
+  "@zodiacSignScorpio": {
+    "description": "Name of the zodiac sign Scorpio"
+  },
+  "zodiacSignSagittarius": "ธนู",
+  "@zodiacSignSagittarius": {
+    "description": "Name of the zodiac sign Sagittarius"
+  },
+  "zodiacSignCapricorn": "มกร",
+  "@zodiacSignCapricorn": {
+    "description": "Name of the zodiac sign Capricorn"
+  },
+  "zodiacSignAquarius": "กุมภ์",
+  "@zodiacSignAquarius": {
+    "description": "Name of the zodiac sign Aquarius"
+  },
+  "zodiacSignPisces": "มีน",
+  "@zodiacSignPisces": {
+    "description": "Name of the zodiac sign Pisces"
+  },
+  "zodiacSignUnknown": "ราศีของดาว",
+  "@zodiacSignUnknown": {
+    "description": "Stand-in for a sign name this build does not recognise. Phrased to read naturally inside 'Moon in {sign}'"
+  },
+  "homeRectificationCtaTitle": "ปรับเวลาเกิด",
+  "@homeRectificationCtaTitle": {
+    "description": "Title of the Home card that opens the birth-time rectification flow"
+  },
+  "homeRectificationCtaSubtitle": "อัปเดตเวลาเกิดของคุณ",
+  "@homeRectificationCtaSubtitle": {
+    "description": "Subtitle of the Home rectification call-to-action"
+  },
+  "homeRectificationQuotaBlockedTitle": "ใช้สิทธิ์ปรับเวลาเกิดของเดือนนี้ครบแล้ว",
+  "@homeRectificationQuotaBlockedTitle": {
+    "description": "Heading of the toast shown when a subscriber taps the Home rectification CTA with their monthly allowance already spent"
+  },
+  "homeRectificationQuotaBlockedDescription": "คุณใช้สิทธิ์ปรับเวลาเกิดของเดือนนี้แล้ว ปรับเวลาเกิดได้อีกครั้งวันที่ {date} เวลา {time}",
+  "@homeRectificationQuotaBlockedDescription": {
+    "description": "Body of the quota-blocked toast. Deliberately not an upgrade prompt: this is only reached by a caller who already subscribes, so there is nothing to sell them — only a moment to wait for",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "09:30"
+      },
+      "date": {
+        "type": "String",
+        "example": "01/10/2026"
+      }
+    }
+  },
+  "notificationScreenTitle": "คำตอบในซองจดหมาย",
+  "@notificationScreenTitle": {
+    "description": "Notification-center screen title and bell accessibility label"
+  },
+  "notificationScreenEmpty": "ยังไม่มีคำตอบในซองจดหมาย",
+  "@notificationScreenEmpty": {
+    "description": "Empty state shown in the notification center"
+  },
+  "notificationNew": "ใหม่",
+  "@notificationNew": {
+    "description": "Label for an unread Ask letter in the notification center"
+  },
+  "notificationElapsedMinutes": "{count} นาที",
+  "@notificationElapsedMinutes": {
+    "description": "Relative timestamp for a sealed reply created minutes ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedHours": "{count} ชม.",
+  "@notificationElapsedHours": {
+    "description": "Relative timestamp for a sealed reply created hours ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedDays": "{count} วัน",
+  "@notificationElapsedDays": {
+    "description": "Relative timestamp for a sealed reply created days ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedWeeks": "{count} สัปดาห์",
+  "@notificationElapsedWeeks": {
+    "description": "Relative timestamp for a sealed reply created weeks ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedMonths": "{count} เดือน",
+  "@notificationElapsedMonths": {
+    "description": "Relative timestamp for a sealed reply created months ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedYears": "{count} ปี",
+  "@notificationElapsedYears": {
+    "description": "Relative timestamp for a sealed reply created years ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationDetailBannerLabel": "รายละเอียดการแจ้งเตือน",
+  "@notificationDetailBannerLabel": {
+    "description": "Title on the ribbon banner at the top of the notification detail sheet"
+  },
+  "notificationDetailClose": "ปิด",
+  "@notificationDetailClose": {
+    "description": "Accessibility label for the close button on the notification detail sheet"
+  },
+  "routeNotFound": "ไม่พบ: {route}",
+  "@routeNotFound": {
+    "description": "Fallback screen message for an unknown route",
+    "placeholders": {
+      "route": {
+        "type": "String"
+      }
+    }
+  },
+  "lifeMap": "แผนที่ชีวิต",
+  "@lifeMap": {
+    "description": "Title of the Life Map"
+  },
+  "lifeMapHouseNumber": "เรือนที่ {number}",
+  "@lifeMapHouseNumber": {
+    "description": "Ordinal label for each of the twelve houses in the chart glossary",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "chartLifeCyclesTitle": "วัฏจักรชีวิต",
+  "chartCycleLevel": "{mode, select, vedic {{tier, select, maha {มหาทศา} antar {อันตรทศา} other {ปรัตยันตรทศา}}} other {{tier, select, maha {ช่วงหลัก} antar {ช่วงย่อย} other {ช่วงย่อยระดับเล็ก}}}}",
+  "@chartCycleLevel": {
+    "description": "Cycle vocabulary follows the chart calculation mode, not the app language.",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCyclesUnavailable": "ยังไม่มีข้อมูลวัฏจักรชีวิต",
+  "chartCycleLevelUnavailable": "ยังไม่มีข้อมูลวัฏจักรระดับนี้",
+  "chartCycleTitle": "{planet} {level}",
+  "@chartCycleTitle": {
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleRemainingDuration": "เหลือ {duration}",
+  "@chartCycleRemainingDuration": {
+    "description": "Calendar duration for the selected cycle; omit zero units.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleStartsInDuration": "เริ่มในอีก {duration}",
+  "@chartCycleStartsInDuration": {
+    "description": "Calendar duration for the selected cycle; omit zero units.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleYears": "{count, plural, =1{1 ปี} other{{count} ปี}}",
+  "@chartCycleYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleMonths": "{count, plural, =1{1 เดือน} other{{count} เดือน}}",
+  "@chartCycleMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleDays": "{count, plural, =1{1 วัน} other{{count} วัน}}",
+  "@chartCycleDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleAskPriest": "ถามผู้ชี้แนะ",
+  "@chartCycleAskPriest": {
+    "description": "Life-cycle card action and editable chat draft copy."
+  },
+  "chartCycleAskPriestDescription": "ถามเกี่ยวกับวัฏจักรชีวิตนี้และรับคำแนะนำจากผู้ชี้แนะ",
+  "@chartCycleAskPriestDescription": {
+    "description": "Life-cycle card action and editable chat draft copy."
+  },
+  "chartCycleQuestionLevel": "{mode, select, vedic {{tier, select, maha {มหาทศา} antar {อันตรทศา} other {ปรัตยันตรทศา}}} other {{tier, select, maha {ช่วงหลัก} antar {ช่วงย่อย} other {ช่วงย่อยระดับเล็ก}}}}",
+  "@chartCycleQuestionLevel": {
+    "description": "Astrology-mode vocabulary used in the question sent from the life-cycle card.",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleQuestionPeriodName": "{mode, select, vedic {{planet} {level}} other {{planet} {level}}}",
+  "@chartCycleQuestionPeriodName": {
+    "description": "Localized planet and life-cycle level phrase used in an automatically sent question.",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "planet": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleQuestionMajor": "{period} ในช่วง {dateRange} ส่งผลต่อฉันอย่างไร?",
+  "@chartCycleQuestionMajor": {
+    "description": "Question automatically sent when asking The Priest about a major life-cycle period.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "dateRange": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleQuestionSub": "{period} ในช่วง {dateRange} ภายใต้{majorPeriod} ส่งผลต่อฉันอย่างไร?",
+  "@chartCycleQuestionSub": {
+    "description": "Question automatically sent when asking The Priest about a sub-period within its major period.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "dateRange": {
+        "type": "String"
+      },
+      "majorPeriod": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleQuestionMinor": "{period} ในช่วง {dateRange} ภายใต้{subPeriod} ใน{majorPeriod} ส่งผลต่อฉันอย่างไร?",
+  "@chartCycleQuestionMinor": {
+    "description": "Question automatically sent when asking The Priest about a minor period within its sub-period and major period.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "dateRange": {
+        "type": "String"
+      },
+      "subPeriod": {
+        "type": "String"
+      },
+      "majorPeriod": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleRemainingDays": "{count, plural, =1{เหลือ 1 วัน} other{เหลือ {count} วัน}}",
+  "@chartCycleRemainingDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleStartsInDays": "{count, plural, =1{เริ่มในอีก 1 วัน} other{เริ่มในอีก {count} วัน}}",
+  "@chartCycleStartsInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleEnded": "สิ้นสุดแล้ว",
+  "chartCycleElapsedPercent": "ผ่านไป {percent}%",
+  "@chartCycleElapsedPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleRemainingPercent": "เหลือ {percent}%",
+  "@chartCycleRemainingPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "chartLifeMapHousesTab": "12 เรือน",
+  "chartLifeMapPlanetsTab": "9 ดาว",
+  "chartLifeMapPlanetPosition": "{sign}  {degree} · {house}",
+  "@chartLifeMapPlanetPosition": {
+    "placeholders": {
+      "sign": {
+        "type": "String"
+      },
+      "degree": {
+        "type": "String"
+      },
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "chartLifeMapNakshatra": "นักษัตร: {name} (บาทที่ {pada})",
+  "@chartLifeMapNakshatra": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "pada": {
+        "type": "String"
+      }
+    }
+  },
+  "chartLifeMapLunarMansion": "กลุ่มดาวจันทรคติ: {name} (ส่วนที่ {quarter})",
+  "@chartLifeMapLunarMansion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "quarter": {
+        "type": "String"
+      }
+    }
+  },
+  "chartLifeMapPlanetsEmpty": "ยังไม่มีข้อมูลตำแหน่งดาว",
+  "lifeMapChartEmpty": "ยังไม่มีรายละเอียดดวง",
+  "lifeMapChartFailure": "โหลดรายละเอียดดวงของคุณไม่สำเร็จ",
+  "lifeMapChartValueUnavailable": "—",
+  "@lifeMapChartValueUnavailable": {
+    "description": "Fallback shown when a chart house has no title or meaning."
+  },
+  "lifeMapBasicInfoFailure": "โหลดคำอธิบายนี้ไม่สำเร็จ ลองอีกครั้ง",
+  "@lifeMapBasicInfoFailure": {
+    "description": "Basic-info catalog load error; natal chart facts remain available."
+  },
+  "houseDetailEyebrow": "{house, select, 1 {เรือนที่ 1 ของคุณ} 2 {เรือนที่ 2 ของคุณ} 3 {เรือนที่ 3 ของคุณ} 4 {เรือนที่ 4 ของคุณ} 5 {เรือนที่ 5 ของคุณ} 6 {เรือนที่ 6 ของคุณ} 7 {เรือนที่ 7 ของคุณ} 8 {เรือนที่ 8 ของคุณ} 9 {เรือนที่ 9 ของคุณ} 10 {เรือนที่ 10 ของคุณ} 11 {เรือนที่ 11 ของคุณ} 12 {เรือนที่ 12 ของคุณ} other {เรือนของคุณ}}",
+  "@houseDetailEyebrow": {
+    "description": "Uppercase introduction for the selected house",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailZodiacLabel": "ราศี",
+  "houseDetailPlanets": "ดาวในเรือนนี้",
+  "houseDetailAskPriestDescription": "ถามเกี่ยวกับ{house} ในดวงของคุณและรับคำแนะนำจากผู้ชี้แนะ",
+  "@houseDetailAskPriestDescription": {
+    "description": "Consultation card for the selected house; house is its localized title, including the unknown-house fallback.",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailKeywords": "{house, select, 1 {ตัวตน · รูปลักษณ์ · เส้นทางชีวิต} 2 {คุณค่า · ทรัพยากร · ความมั่นคง} 3 {การสื่อสาร · การเรียนรู้ · การติดต่อ} 4 {รากเหง้า · บ้าน · ความผูกพัน} 5 {ความคิดสร้างสรรค์ · ความรัก · ความสุข} 6 {กิจวัตร · งาน · สุขภาวะ} 7 {คู่สัมพันธ์ · ความร่วมมือ · ข้อผูกพัน} 8 {การเปลี่ยนผ่าน · ความใกล้ชิด · ทรัพยากรร่วม} 9 {ความเชื่อ · การสำรวจ · การศึกษาขั้นสูง} 10 {ทิศทาง · อาชีพ · ความรับผิดชอบ} 11 {มิตรภาพ · ชุมชน · ความใฝ่ฝัน} 12 {โลกภายใน · ความสันโดษ · การปล่อยวาง} other {ดวงกำเนิดเฉพาะตัวของคุณ}}",
+  "@houseDetailKeywords": {
+    "description": "Localized overview themes for each selected house, not a chart calculation or personalized interpretation.",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailAskPriestQuestion": "{house} ใน{sign} {occupancy, select, populated {ซึ่งมีดาว{planets} สถิตอยู่} empty {ซึ่งไม่มีดาวสถิตอยู่} other {ซึ่งยังไม่มีข้อมูลดาว}} กำลังเน้นเรื่องใดในดวงกำเนิดของฉัน?",
+  "@houseDetailAskPriestQuestion": {
+    "description": "Immediately sent question about the selected house's actual placements. Distinguishes an empty house from unavailable occupant data.",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "occupancy": {
+        "type": "String"
+      },
+      "planets": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailPlanetsEmpty": "ไม่มีดาวสถิตในเรือนนี้",
+  "houseDetailPlanetsUnavailable": "ยังไม่มีข้อมูลดาวในเรือนนี้",
+  "houseDetailUnknownHouse": "รายละเอียดเรือน",
+  "houseDetailDirect": "เดินหน้า",
+  "houseDetailRetrograde": "ถอยหลัง",
+  "houseDetailSubtitle": "{house, select, 1 {ตัวตนและวิธีที่คุณพบกับโลก} 2 {คุณค่าและทรัพยากรที่คุณสร้าง} 3 {การสื่อสารและความสัมพันธ์ในชีวิตประจำวัน} 4 {รากเหง้าและบ้านในใจ} 5 {ความคิดสร้างสรรค์และสิ่งที่ทำให้คุณมีความสุข} 6 {จังหวะชีวิตประจำวันและการดูแลตัวเอง} 7 {คู่สัมพันธ์และสายสัมพันธ์ที่มีความหมาย} 8 {การเปลี่ยนผ่านและสิ่งที่อยู่ลึกลงไป} 9 {ความเชื่อและการเปิดโลกทัศน์} 10 {ทิศทางและบทบาทของคุณในโลก} 11 {ชุมชนและความหวังในอนาคต} 12 {โลกภายในและการปล่อยวาง} other {มองดวงกำเนิดของคุณให้ลึกขึ้น}}",
+  "@houseDetailSubtitle": {
+    "description": "Mock house theme until house-detail narrative API is available",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailMockMeaning": "{house, select, 1 {เรือนที่หนึ่งเกี่ยวกับตัวตน บุคลิกที่แสดงออก และวิธีเริ่มต้นสิ่งต่าง ๆ ชวนให้สังเกตว่าคุณแสดงตัวตนและเข้าหาประสบการณ์ใหม่อย่างไร} 2 {เรือนที่สองเกี่ยวกับทรัพยากรส่วนตัว คุณค่า และความรู้สึกมั่นคง เป็นมุมมองให้ทบทวนสิ่งที่คุณสร้าง เก็บรักษา และเห็นว่าคุ้มค่า} 3 {เรือนที่สามเกี่ยวกับการเรียนรู้ การสื่อสาร และคนใกล้ตัว เน้นวิธีแลกเปลี่ยนความคิดและค้นหาเสียงของตัวเองในชีวิตประจำวัน} 4 {เรือนที่สี่เกี่ยวกับบ้าน รากเหง้า และพื้นฐานทางอารมณ์ ชวนให้ทบทวนความรู้สึกผูกพันและพื้นที่ส่วนตัวที่คุณรู้สึกได้รับการดูแล} 5 {เรือนที่ห้าเกี่ยวกับความคิดสร้างสรรค์ ความรักใคร่ และความเพลิดเพลิน เป็นมุมมองต่อวิธีแสดงตัวตน เล่นสนุก และเชื่อมโยงกับสิ่งที่มีความหมาย} 6 {เรือนที่หกเกี่ยวกับกิจวัตร งาน และการดูแล ชวนให้สังเกตว่านิสัยเล็ก ๆ ช่วยดูแลสุขภาวะและความรับผิดชอบอย่างไร} 7 {เรือนที่เจ็ดเกี่ยวกับคู่สัมพันธ์ใกล้ชิดและความร่วมมือ เน้นวิธีเข้าหาผู้อื่น ทำข้อตกลง และสร้างสมดุลระหว่างความต้องการที่ต่างกัน} 8 {เรือนที่แปดเกี่ยวกับการเปลี่ยนแปลงเชิงลึก ทรัพยากรร่วม และสิ่งที่ซ่อนอยู่ เป็นพื้นที่ให้ทบทวนความไว้วางใจ ความใกล้ชิด และการเติบโตผ่านช่วงเปลี่ยนผ่าน} 9 {เรือนที่เก้าเกี่ยวกับความเชื่อ การศึกษาขั้นสูง และโลกทัศน์ที่กว้างขึ้น ชวนให้พิจารณาว่าประสบการณ์หล่อหลอมมุมมองและความหมายในชีวิตอย่างไร} 10 {เรือนที่สิบเกี่ยวกับทิศทาง ความรับผิดชอบ และชีวิตในสังคม เป็นมุมมองต่อสิ่งที่คุณมีส่วนสร้างและเส้นทางที่เลือกพัฒนาต่อไป} 11 {เรือนที่สิบเอ็ดเกี่ยวกับมิตรภาพ ชุมชน และความใฝ่ฝันร่วมกัน ชวนให้ทบทวนผู้คนและความหวังที่เชื่อมคุณกับโลกที่กว้างขึ้น} 12 {เรือนที่สิบสองเกี่ยวกับความสันโดษ โลกภายใน และการปล่อยวาง เป็นพื้นที่สงบให้ทบทวนการพักผ่อน ความรู้สึกที่ยังค้างคา และรูปแบบที่อยู่ลึกกว่าการรับรู้} other {—}}",
+  "@houseDetailMockMeaning": {
+    "description": "Mock overview, not a server-provided interpretation",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailMockZodiacMeaning": "{sign, select, aries {ราศีนี้เน้นการริเริ่ม ความกล้า และการแสดงออกตรงไปตรงมา เมื่ออยู่ในเรือนนี้ จึงชวนให้ทบทวนวิธีเริ่มต้นและลงมือทำสิ่งสำคัญ} taurus {ราศีนี้เน้นความมั่นคง ความอดทน และคุณค่าที่จับต้องได้ เมื่ออยู่ในเรือนนี้ จึงชวนให้ทบทวนสิ่งที่ช่วยให้คุณรู้สึกมีหลักยึด} gemini {ราศีนี้เน้นความอยากรู้ การแลกเปลี่ยน และการปรับตัว เมื่ออยู่ในเรือนนี้ จึงชวนให้ทบทวนความคิดและบทสนทนาที่คุณสนใจ} cancer {ราศีนี้เน้นการดูแล ความผูกพัน และความทรงจำทางอารมณ์ เมื่ออยู่ในเรือนนี้ จึงชวนให้ทบทวนวิธีสร้างความปลอดภัยและสายสัมพันธ์} leo {ราศีนี้เน้นความคิดสร้างสรรค์ ความอบอุ่น และการแสดงตัวตน เมื่ออยู่ในเรือนนี้ จึงชวนให้ทบทวนสิ่งที่คุณแบ่งปันด้วยความมั่นใจและจริงใจ} virgo {ราศีนี้เน้นการแยกแยะ การดูแลอย่างเป็นรูปธรรม และการปรับปรุง เมื่ออยู่ในเรือนนี้ จึงชวนให้ทบทวนรายละเอียดและนิสัยที่ช่วยสนับสนุนคุณ} libra {ราศีนี้เน้นความสมดุล ความร่วมมือ และความเป็นธรรม เมื่ออยู่ในเรือนนี้ จึงชวนให้ทบทวนวิธีเปิดพื้นที่ให้มุมมองที่ต่างกัน} scorpio {ราศีนี้เน้นความลึกซึ้ง ความไว้วางใจ และการเปลี่ยนผ่าน เมื่ออยู่ในเรือนนี้ จึงชวนให้ทบทวนสิ่งที่คุณพร้อมเข้าใจอย่างตรงไปตรงมามากขึ้น} sagittarius {ราศีนี้เน้นการสำรวจ ความเชื่อ และมุมมองที่กว้างขึ้น เมื่ออยู่ในเรือนนี้ จึงชวนให้ทบทวนสิ่งที่ช่วยให้คุณเติบโตพ้นขอบเขตเดิม} capricorn {ราศีนี้เน้นความรับผิดชอบ โครงสร้าง และการเติบโตอย่างอดทน เมื่ออยู่ในเรือนนี้ จึงชวนให้ทบทวนวิธีสร้างรากฐานที่ยั่งยืนโดยไม่ละเลยความต้องการของตัวเอง} aquarius {ราศีนี้เน้นความเป็นอิสระ ชุมชน และมุมมองใหม่ เมื่ออยู่ในเรือนนี้ จึงชวนให้ทบทวนความเชื่อมโยงระหว่างตัวตนของคุณกับส่วนรวม} pisces {ราศีนี้เน้นจินตนาการ ความละเอียดอ่อน และความเมตตา เมื่ออยู่ในเรือนนี้ จึงชวนให้ทบทวนวิธีรับฟังความรู้สึกเล็ก ๆ พร้อมรักษาขอบเขตที่ดี} other {—}}",
+  "@houseDetailMockZodiacMeaning": {
+    "description": "Mock sign overview using actual chart sign, pending narrative API",
+    "placeholders": {
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "planetDetailKeywords": "{planet, select, sun {พลังชีวิต • ตัวตน • เป้าหมาย} moon {อารมณ์ • สัญชาตญาณ • การดูแล} mercury {ความคิด • การสื่อสาร • การเรียนรู้} venus {ความกลมกลืน • ความรัก • คุณค่า} mars {แรงผลักดัน • ความกล้า • การลงมือทำ} jupiter {การเติบโต • ปัญญา • ความอุดมสมบูรณ์} saturn {วินัย • โครงสร้าง • ความรับผิดชอบ} rahu {ความปรารถนา • ความทะเยอทะยาน • เส้นทางใหม่} ketu {การปล่อยวาง • ความเข้าใจลึกซึ้ง • บทเรียนในอดีต} uranus {ความเปลี่ยนแปลง • ความคิดริเริ่ม • การตื่นรู้} neptune {จินตนาการ • สัญชาตญาณ • ความฝัน} pluto {การเปลี่ยนผ่าน • อำนาจ • การเกิดใหม่} other {ดวงกำเนิดเฉพาะตัวของคุณ}}",
+  "@planetDetailKeywords": {
+    "description": "General themes of the selected planet shown under the Life Map planet detail title; not an interpretation of its sign or house.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "planetDetailAbout": "เกี่ยวกับ{planet}",
+  "@planetDetailAbout": {
+    "description": "Heading of the card holding the basic-info API description of the selected planet.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "planetDetailPlacements": "ตำแหน่งดาวของคุณ",
+  "@planetDetailPlacements": {
+    "description": "Heading of the card listing the selected planet's chart facts."
+  },
+  "planetDetailSign": "ราศี",
+  "planetDetailDegree": "องศา",
+  "planetDetailHouse": "เรือน",
+  "planetDetailNakshatra": "นักษัตร",
+  "planetDetailPada": "บาท",
+  "planetDetailLunarMansion": "กลุ่มดาวจันทรคติ",
+  "planetDetailQuarter": "ส่วน",
+  "planetDetailStatus": "สถานะ",
+  "@planetDetailStatus": {
+    "description": "Label for the provider-authored planet status shown verbatim in Life Map planet detail."
+  },
+  "planetDetailAskPriestQuestion": "{planet} ใน{sign} สถิตใน{house} ที่{mansion} {quarter} ส่งอิทธิพลต่อดวงกำเนิดของฉันอย่างไร?",
+  "@planetDetailAskPriestQuestion": {
+    "description": "Immediately sent question about the selected planet's actual sign, house and system-specific mansion/quarter. Mansion and quarter include their localized labels.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "house": {
+        "type": "String"
+      },
+      "mansion": {
+        "type": "String"
+      },
+      "quarter": {
+        "type": "String"
+      }
+    }
+  },
+  "planetDetailAskPriestDescription": "สำรวจว่าตำแหน่งของ{planet} มีอิทธิพลต่อดวงของคุณอย่างไร และรับคำแนะนำจากผู้ชี้แนะ",
+  "@planetDetailAskPriestDescription": {
+    "description": "Consultation card for the selected Life Map planet; planet is its localized name.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "overview": "ภาพรวม",
+  "@overview": {
+    "description": "Overview tab of the Life Map"
+  },
+  "bottomNavHome": "หน้าแรก",
+  "@bottomNavHome": {
+    "description": "Bottom navigation Home label"
+  },
+  "bottomNavAsk": "ถาม",
+  "@bottomNavAsk": {
+    "description": "Bottom navigation Ask label"
+  },
+  "bottomNavCalendar": "ปฏิทิน",
+  "@bottomNavCalendar": {
+    "description": "Bottom navigation Calendar label"
+  },
+  "calendarTitle": "ปฏิทิน",
+  "@calendarTitle": {
+    "description": "Calendar tab top-bar title"
+  },
+  "calendarSubtitle": "กล่องคำแนะนำโหราศาสตร์เวท",
+  "@calendarSubtitle": {
+    "description": "Calendar tab top-bar subtitle"
+  },
+  "calendarTabPersonalized": "ปฏิทินเฉพาะคุณ",
+  "@calendarTabPersonalized": {
+    "description": "Calendar sub-tab with the reader's lucky and unlucky hours"
+  },
+  "calendarTabJournal": "บันทึก",
+  "@calendarTabJournal": {
+    "description": "Calendar sub-tab holding the PIN-locked journal"
+  },
+  "calendarWindowVeryLucky": "ช่วงเวลาเป็นมงคลมาก",
+  "@calendarWindowVeryLucky": {
+    "description": "Accessible label and Ask Priest quote for the HighlySuitable Muhurta badge"
+  },
+  "calendarWindowLucky": "ช่วงเวลาเป็นมงคล",
+  "@calendarWindowLucky": {
+    "description": "Accessible label and Ask Priest quote for the Suitable Muhurta badge"
+  },
+  "calendarWindowNeutral": "ช่วงเวลาปกติ",
+  "@calendarWindowNeutral": {
+    "description": "Accessible label and Ask Priest quote for the Mixed Muhurta badge, not the day-level status"
+  },
+  "calendarWindowCaution": "ช่วงเวลาที่ควรระวัง",
+  "@calendarWindowCaution": {
+    "description": "Accessible label and Ask Priest quote for the Caution Muhurta badge"
+  },
+  "calendarWindowBadLuck": "ช่วงเวลาที่ไม่ค่อยเหมาะ",
+  "@calendarWindowBadLuck": {
+    "description": "Names an unfavourable time window; read out for the BAD LUCK badge and used in the Ask Priest quote"
+  },
+  "calendarAskPriest": "ถามผู้ชี้แนะ",
+  "calendarAskPriestCaption": "ถามเกี่ยวกับปฏิทินเฉพาะคุณและรับคำแนะนำจากผู้ชี้แนะ",
+  "@calendarAskPriestCaption": {
+    "description": "Helper text below the Personalized Calendar's ornate Priest action"
+  },
+  "calendarStatusSupportive": "เกื้อหนุน",
+  "calendarStatusNeutral": "เป็นกลาง",
+  "calendarStatusCaution": "ควรระวัง",
+  "calendarMonthLoadFailed": "โหลดคำแนะนำรายวันของเดือนนี้ไม่สำเร็จ ลองอีกครั้ง",
+  "@calendarMonthLoadFailed": {
+    "description": "Inline monthly overview error; purpose-specific hours remain independently available"
+  },
+  "@calendarAskPriest": {
+    "description": "Button under the Personalized Calendar that asks The Priest about the shown day"
+  },
+  "calendarPurposeContract": "สัญญา",
+  "@calendarPurposeContract": {
+    "description": "Muhurta purpose chip on the Personalized Calendar: hours for signing a contract"
+  },
+  "calendarPurposeConstruction": "การก่อสร้าง",
+  "@calendarPurposeConstruction": {
+    "description": "Muhurta purpose chip: hours for starting construction"
+  },
+  "calendarPurposeBusiness": "ธุรกิจ",
+  "@calendarPurposeBusiness": {
+    "description": "Muhurta purpose chip: hours for business dealings"
+  },
+  "calendarPurposeProperty": "อสังหาริมทรัพย์",
+  "@calendarPurposeProperty": {
+    "description": "Muhurta purpose chip: hours for property matters"
+  },
+  "calendarPurposeWeddings": "งานแต่งงาน",
+  "@calendarPurposeWeddings": {
+    "description": "Muhurta purpose chip: hours for weddings"
+  },
+  "calendarPurposeGrandOpening": "การเปิดกิจการ",
+  "@calendarPurposeGrandOpening": {
+    "description": "Muhurta purpose chip: hours for a grand opening"
+  },
+  "calendarPurposeLongTravel": "การเดินทางไกล",
+  "@calendarPurposeLongTravel": {
+    "description": "Muhurta purpose chip: hours for a long journey"
+  },
+  "calendarPurposeLitigation": "คดีความ",
+  "@calendarPurposeLitigation": {
+    "description": "Muhurta purpose chip: hours for legal proceedings"
+  },
+  "calendarPurposeMedicalTreatment": "การรักษาพยาบาล",
+  "@calendarPurposeMedicalTreatment": {
+    "description": "Muhurta purpose chip: hours for medical treatment"
+  },
+  "calendarPurposeStudy": "การศึกษา",
+  "@calendarPurposeStudy": {
+    "description": "Muhurta purpose chip: hours for study"
+  },
+  "calendarPurposeFinance": "การเงิน",
+  "@calendarPurposeFinance": {
+    "description": "Muhurta purpose chip: hours for financial matters"
+  },
+  "calendarPurposeOther": "อื่น ๆ",
+  "@calendarPurposeOther": {
+    "description": "Muhurta purpose chip: hours for other activities"
+  },
+  "calendarMuhurtaLoadFailed": "โหลดช่วงเวลาของวันนี้ไม่สำเร็จ ลองอีกครั้ง",
+  "@calendarMuhurtaLoadFailed": {
+    "description": "Shown in place of the Personalized Calendar's hours when loading them fails; a retry button follows"
+  },
+  "calendarMuhurtaNoLocation": "เปิดตำแหน่งที่ตั้งเพื่อคำนวณช่วงเวลาตามพื้นที่ที่คุณอยู่",
+  "@calendarMuhurtaNoLocation": {
+    "description": "Shown in place of the Personalized Calendar's hours when neither the device location nor the birthplace is known; a retry button follows"
+  },
+  "calendarMuhurtaEmpty": "ไม่มีช่วงเวลาให้แสดงในวันนี้",
+  "@calendarMuhurtaEmpty": {
+    "description": "Shown when the Personalized Calendar has no hours for the chosen day and purpose"
+  },
+  "journalWriteCta": "เขียนบันทึก",
+  "@journalWriteCta": {
+    "description": "Button under the journal entries that opens a new entry"
+  },
+  "bottomNavChart": "วัฏจักร",
+  "@bottomNavChart": {
+    "description": "Bottom navigation Cycles label"
+  },
+  "chartTitle": "วัฏจักรชีวิต",
+  "@chartTitle": {
+    "description": "Cycles page title"
+  },
+  "chartSubtitle": "สำรวจดวงชีวิตของคุณ",
+  "@chartSubtitle": {
+    "description": "Chart tab top-bar subtitle"
+  },
+  "chartRectificationHint": "อัปเดตเวลาเกิดเพื่อให้คำอ่านแม่นยำขึ้น!",
+  "@chartRectificationHint": {
+    "description": "Line above the Rectification card for a reader who already has a Life Map"
+  },
+  "chartRectificationRequiredHint": "อัปเดตเวลาเกิดเพื่อดูแผนที่ชีวิตและด้านต่าง ๆ ของชีวิต",
+  "@chartRectificationRequiredHint": {
+    "description": "Line above the Rectification card for a reader without a Life Map yet"
+  },
+  "chartSynastryTitle": "ดวงสัมพันธ์",
+  "@chartSynastryTitle": {
+    "description": "Title of the Chart tab card that opens Synastry"
+  },
+  "chartSynastrySubtitle": "ดวงคู่",
+  "@chartSynastrySubtitle": {
+    "description": "Subtitle of the Chart tab card that opens Synastry"
+  },
+  "chartReadingWaitingFocus": "{domain, select, health {กำลังสำรวจเรื่องพลังงานและสุขภาวะในดวงของคุณ} career {กำลังสำรวจจุดแข็งและทิศทางอาชีพของคุณ} finance {กำลังสำรวจความสัมพันธ์ของคุณกับเงินและทรัพยากร} love {กำลังสำรวจเรื่องอารมณ์และความสัมพันธ์ในดวงของคุณ} spiritual {กำลังสำรวจความหมายและการเติบโตภายใน} other {กำลังสำรวจภาพรวมดวงกำเนิดของคุณ}}",
+  "@chartReadingWaitingFocus": {
+    "description": "Topic-specific waiting copy for a Life Aspects reading. Local presentation only, not engine progress; animated dots are rendered separately.",
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "chartReadingWaitingConnections": "{domain, select, health {กำลังเชื่อมโยงรูปแบบในดวงกับความสมดุลในชีวิตประจำวัน} career {กำลังเชื่อมโยงรูปแบบในดวงกับโอกาสเติบโตในการทำงาน} finance {กำลังเชื่อมโยงรูปแบบในดวงกับสิ่งสำคัญทางการเงินของคุณ} love {กำลังเชื่อมโยงรูปแบบในดวงกับวิธีสร้างความสัมพันธ์ของคุณ} spiritual {กำลังเชื่อมโยงรูปแบบในดวงกับเส้นทางค้นพบตัวเอง} other {กำลังรวบรวมประเด็นหลักในดวงของคุณ}}",
+  "@chartReadingWaitingConnections": {
+    "description": "Second topic-specific Life Aspects waiting message; does not claim a prediction or medical/financial outcome.",
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "chartReadingWaitingPreparing": "{domain, select, health {กำลังรวบรวมมุมมองเกี่ยวกับการดูแลสุขภาวะของคุณ} career {กำลังรวบรวมมุมมองสำหรับเส้นทางอาชีพของคุณ} finance {กำลังรวบรวมมุมมองเกี่ยวกับการจัดการทรัพยากรของคุณ} love {กำลังรวบรวมมุมมองเกี่ยวกับสายสัมพันธ์และความเข้าใจ} spiritual {กำลังรวบรวมมุมมองสำหรับการเดินทางภายในของคุณ} other {กำลังรวบรวมมุมมองสำหรับคำอ่านเฉพาะคุณ}}",
+  "@chartReadingWaitingPreparing": {
+    "description": "Third topic-specific waiting message for a Life Aspects reading; no estimated completion time.",
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "chartLifeAspectsTitle": "ด้านต่าง ๆ ของชีวิต",
+  "@chartLifeAspectsTitle": {
+    "description": "Heading above the Chart tab's per-domain readings"
+  },
+  "bottomNavProfile": "โปรไฟล์",
+  "@bottomNavProfile": {
+    "description": "Bottom navigation Profile label"
+  },
+  "askPriestTitle": "ถามผู้ชี้แนะ",
+  "@askPriestTitle": {
+    "description": "Ask The Priest screen title"
+  },
+  "askPriestRemainingToday": "วันนี้เหลือ {remaining} จาก {limit} ครั้ง",
+  "@askPriestRemainingToday": {
+    "description": "Remaining daily questions",
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "cardSelectPro": "PRO",
+  "@cardSelectPro": {
+    "description": "Paid-tier badge on a selectable card"
+  },
+  "inputCharacterCount": "{count}/{max} ตัวอักษร",
+  "@inputCharacterCount": {
+    "description": "Textarea character counter",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "loadingHide": "ซ่อนสถานะกำลังโหลด",
+  "@loadingHide": {
+    "description": "Debug-only action to dismiss the loading dialog"
+  },
+  "paywallPlanWeekly": "รายสัปดาห์",
+  "@paywallPlanWeekly": {
+    "description": "Weekly subscription plan title"
+  },
+  "paywallPlanMonthly": "รายเดือน",
+  "@paywallPlanMonthly": {
+    "description": "Monthly subscription plan title"
+  },
+  "paywallPlanAnnual": "รายปี",
+  "@paywallPlanAnnual": {
+    "description": "Annual subscription plan title"
+  },
+  "paywallAnnualTrial": "ทดลองใช้ฟรี 3 วัน",
+  "@paywallAnnualTrial": {
+    "description": "Annual subscription trial description"
+  },
+  "welcomeTitle": "ยินดีต้อนรับ",
+  "@welcomeTitle": {
+    "description": "Hero title on the Welcome screen"
+  },
+  "welcomeSubtitle": "ทุกสิ่งที่คุณต้องการ ในแอปเดียวที่ใช้ง่าย",
+  "@welcomeSubtitle": {
+    "description": "Hero subtitle on the Welcome screen — placeholder copy"
+  },
+  "welcomeGetStarted": "เริ่มต้น",
+  "@welcomeGetStarted": {
+    "description": "Primary CTA on the Welcome screen"
+  },
+  "welcomeAlreadyHaveAccount": "มีบัญชีอยู่แล้ว?",
+  "@welcomeAlreadyHaveAccount": {
+    "description": "Leading text before the Log in link"
+  },
+  "welcomeLogIn": "เข้าสู่ระบบ",
+  "@welcomeLogIn": {
+    "description": "Tappable link to the Login screen"
+  },
+  "onboardingSkip": "ข้าม",
+  "@onboardingSkip": {
+    "description": "Skip button on the onboarding carousel"
+  },
+  "onboardingNext": "ถัดไป",
+  "@onboardingNext": {
+    "description": "Advance-to-next-slide button label"
+  },
+  "onboardingGetStarted": "เริ่มต้น",
+  "@onboardingGetStarted": {
+    "description": "Final carousel slide CTA, continues to the onboarding profile"
+  },
+  "onboardingSlide1Title": "พบกับผู้ชี้แนะ",
+  "@onboardingSlide1Title": {
+    "description": "Onboarding carousel slide 1 title"
+  },
+  "onboardingSlide1Description": "ผู้ชี้แนะถ่ายทอดภูมิปัญญาดั้งเดิมด้วยภาษาที่เข้าถึงง่าย คุณไม่จำเป็นต้องรู้เรื่องโหราศาสตร์หรือศาสตร์เวทมาก่อนก็เข้าใจคำแนะนำได้",
+  "@onboardingSlide1Description": {
+    "description": "Onboarding carousel slide 1 description"
+  },
+  "onboardingSlide2Title": "ค้นพบเส้นทางชีวิต",
+  "@onboardingSlide2Title": {
+    "description": "Onboarding carousel slide 2 title"
+  },
+  "onboardingSlide2Description": "รู้ทันการเคลื่อนไหวของดวงดาว เพื่อวางแผนชีวิต การงาน และความรัก",
+  "@onboardingSlide2Description": {
+    "description": "Onboarding carousel slide 2 description"
+  },
+  "onboardingSlide3Title": "จดหมายแห่งปัญญา",
+  "@onboardingSlide3Title": {
+    "description": "Onboarding carousel slide 3 title"
+  },
+  "onboardingSlide3Description": "คำตอบที่ตรงกับคำถามของคุณ ในสไตล์การเล่าที่คุณชอบ",
+  "@onboardingSlide3Description": {
+    "description": "Onboarding carousel slide 3 description"
+  },
+  "onboardingSlide4Title": "ค้นหาเวลาเกิดที่แท้จริง",
+  "@onboardingSlide4Title": {
+    "description": "Onboarding carousel birth-time discovery slide title"
+  },
+  "onboardingSlide4Description": "“ทำไมคำทำนายถึงดูไม่ตรงกับฉัน?”\nอาจเป็นเพราะเวลาเกิดไม่ถูกต้อง ลองค้นหาคำตอบกัน!",
+  "@onboardingSlide4Description": {
+    "description": "Onboarding carousel birth-time discovery slide description"
+  },
+  "onboardingSlide5Title": "ดูว่าดวงของคุณสัมพันธ์กันอย่างไร",
+  "@onboardingSlide5Title": {
+    "description": "Onboarding carousel relationship compatibility slide title"
+  },
+  "onboardingSlide5Description": "สำรวจเคมีทางโหราศาสตร์ รูปแบบทางอารมณ์ และโอกาสพัฒนาความสัมพันธ์ระยะยาวกับคนพิเศษ",
+  "@onboardingSlide5Description": {
+    "description": "Onboarding carousel relationship compatibility slide description"
+  },
+  "onboardingSlide6Title": "เลือกจังหวะให้สอดคล้องกับดวงดาว",
+  "@onboardingSlide6Title": {
+    "description": "Onboarding carousel favorable daily timing slide title"
+  },
+  "onboardingSlide6Description": "มั่นใจที่จะลงมือในเวลาที่เหมาะสมและคว้าโอกาสดี ๆ ด้วยคำแนะนำจากโหราศาสตร์เวท",
+  "@onboardingSlide6Description": {
+    "description": "Onboarding carousel favorable daily timing slide description"
+  },
+  "onboardingAstrologyAlignment": "แนวทางโหราศาสตร์",
+  "onboardingStepOneOfEight": "ขั้นตอน {step} จาก {total}",
+  "@onboardingStepOneOfEight": {
+    "description": "Current onboarding step progress label",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingProfileTitle": "เล่าเรื่องของคุณให้เรารู้จัก",
+  "onboardingYourName": "ชื่อของคุณ *",
+  "onboardingNamePlaceholder": "กรอกชื่อของคุณ",
+  "onboardingGender": "เพศ *",
+  "onboardingGenderFemale": "หญิง",
+  "onboardingGenderMale": "ชาย",
+  "onboardingGenderOther": "อื่น ๆ",
+  "onboardingGenderPreferNotToSay": "ไม่ต้องการระบุ",
+  "onboardingContinue": "ดำเนินการต่อ",
+  "onboardingCreateBirthChart": "สร้างดวงกำเนิดของคุณ",
+  "@onboardingCreateBirthChart": {
+    "description": "Primary action on the final onboarding carousel slide."
+  },
+  "onboardingCompleteFailed": "บันทึกโปรไฟล์ไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+  "onboardingConsentTitle": "ก่อนเริ่มต้น",
+  "onboardingConsentCardTitle": "ภูมิปัญญาและคำแนะนำจากศาสตร์เวท",
+  "onboardingConsentDescription": "Astara ให้บริการคำนวณและตีความทางโหราศาสตร์ตามระบบนิรายนะ\n\nเนื้อหานี้มีไว้เพื่อทบทวนและสำรวจตัวเองเท่านั้น โหราศาสตร์ไม่สามารถใช้แทนคำแนะนำทางการแพทย์ กฎหมาย หรือการเงินได้",
+  "onboardingConsentAcknowledgement": "ฉันเข้าใจวิธีใช้ผลการคำนวณเหล่านี้ และยอมรับเงื่อนไขการรับคำแนะนำทางจิตวิญญาณเฉพาะบุคคล",
+  "onboardingConsentReadOur": "อ่าน",
+  "onboardingTermsOfService": "ข้อกำหนดการใช้บริการ",
+  "onboardingConsentAnd": " และ",
+  "onboardingPrivacyPolicy": "นโยบายความเป็นส่วนตัว",
+  "ahaMomentEyebrow": "คำอ่านจากดวงดาวฟรีสำหรับคุณ",
+  "ahaMomentTitle": "มุมมองแรกของคุณ",
+  "ahaMomentQuestionPrefix": "ถาม:",
+  "ahaMomentEmpty": "คำอ่านแรกของคุณยังไม่พร้อม คุณดำเนินการต่อและสำรวจ Astara ได้",
+  "@ahaMomentEmpty": {
+    "description": "Shown when onboarding returns no chart signatures, including unknown birth time."
+  },
+  "ahaMomentCardTitle": "คำตีความทางโหราศาสตร์",
+  "ahaMomentContent": "ณ วินาทีที่คุณเกิด ตำแหน่งของดวงดาวได้เริ่มต้นเส้นทางทางจิตวิญญาณอันเข้มแข็งในเรือนแห่งความสัมพันธ์และความทุ่มเท\n\nผู้ชี้แนะกล่าวไว้ว่า “สิ่งที่คุณแสวงหาก็กำลังมุ่งมาหาคุณด้วยความเร็วแสงเช่นกัน”",
+  "onboardingBirthDateTitle": "คุณเกิดวันที่เท่าไร?",
+  "@onboardingBirthDateTitle": {
+    "description": "Question title on the onboarding birthdate step"
+  },
+  "onboardingBirthDateCardTitle": "หนังสือวันเกิด",
+  "@onboardingBirthDateCardTitle": {
+    "description": "Decorative title above the birthdate wheel picker"
+  },
+  "onboardingAddressTitle": "คุณเกิดที่ไหน?",
+  "onboardingAddressCityLabel": "เมืองที่เกิด",
+  "onboardingAddressSearchHint": "ค้นหาเมือง",
+  "onboardingAddressSelect": "เลือก",
+  "onboardingAddressSearchLoading": "กำลังค้นหา...",
+  "onboardingAddressSearchEmpty": "ไม่พบเมือง",
+  "onboardingAddressSearchError": "โหลดรายชื่อเมืองไม่สำเร็จ",
+  "onboardingBirthTimeTitle": "คุณรู้เวลาเกิดที่แน่นอนไหม?",
+  "onboardingBirthTimeKnownTitle": "รู้เวลาเกิด",
+  "onboardingBirthTimeKnownDescription": "เวลาเกิดที่แม่นยำช่วยคำนวณลัคนา นักษัตร และปลดล็อกแผนที่ชีวิตแบบโต้ตอบได้เต็มรูปแบบ",
+  "onboardingBirthTimeUnknownTitle": "ไม่รู้เวลาเกิด",
+  "onboardingBirthTimeUnknownDescription": "เราจะใช้เวลาพระอาทิตย์ขึ้นเป็นค่าประมาณเพื่อให้คุณเริ่มใช้งานได้ คุณปรับเวลาเกิดให้แม่นยำขึ้นได้ภายหลัง",
+  "onboardingBirthTimePickerTitle": "คุณเกิดเวลาเท่าไร?",
+  "onboardingBirthTimePickerEyebrow": "ขั้นตอน 1/2: ข้อมูลเบื้องต้น",
+  "onboardingBirthTimePickerDescription": "เวลาเกิดมีผลต่อลัคนาและการคำนวณดวงด้านอื่น ๆ ข้อมูลที่แม่นยำขึ้นช่วยให้คำอ่านตรงขึ้น",
+  "onboardingBirthTimePickerUnknownTitle": "ฉันไม่รู้เวลาเกิด",
+  "onboardingBirthTimePickerUnknownDescription": "คุณดำเนินการต่อได้ และค่อยปรับเวลาเกิดให้แม่นยำขึ้นภายหลัง",
+  "onboardingInterestsTitle": "คุณสนใจเรื่องไหนมากที่สุด?",
+  "onboardingInterestsDescription": "เลือกด้านของชีวิตที่อยากให้ความสำคัญ ตัวเลือกเหล่านี้จะช่วยกำหนดคำอ่านฟรีครั้งแรกของคุณ",
+  "onboardingInterestsPrompt": "เรื่องนี้จะเป็นจุดเน้นหลักบนหน้าแรกของคุณ",
+  "onboardingInterestHealth": "สุขภาพ",
+  "onboardingInterestCareer": "การงาน",
+  "onboardingInterestFinance": "การเงิน",
+  "onboardingInterestSpirituality": "จิตวิญญาณ",
+  "onboardingInterestLovePartnership": "ความรัก/คู่สัมพันธ์",
+  "onboardingInterestFamily": "ครอบครัว",
+  "onboardingInterestFengShuiLifestyle": "ฮวงจุ้ย/ไลฟ์สไตล์",
+  "onboardingReadingVoiceTitle": "เลือกสไตล์คำอ่าน",
+  "onboardingReadingVoiceDigitalSoulmateTitle": "คู่คิดดิจิทัล",
+  "onboardingReadingVoiceDigitalSoulmateDescription": "เข้าใจความรู้สึก อบอุ่น และเห็นอกเห็นใจ",
+  "onboardingReadingVoiceWarmFriendTitle": "เพื่อนที่อบอุ่น",
+  "onboardingReadingVoiceWarmFriendDescription": "เป็นกันเองและคอยสนับสนุน",
+  "onboardingReadingVoicePracticalCoachTitle": "โค้ชสายปฏิบัติ",
+  "onboardingReadingVoicePracticalCoachDescription": "ตรงประเด็น เน้นการลงมือทำ",
+  "onboardingReadingVoiceClassicJyotishiTitle": "โหรเวทดั้งเดิม",
+  "onboardingReadingVoiceClassicJyotishiDescription": "ยึดการตีความตามหลักโหราศาสตร์เวทดั้งเดิม",
+  "onboardingReadingVoicePoeticStorytellerTitle": "นักเล่าเรื่องเชิงกวี",
+  "onboardingReadingVoicePoeticStorytellerDescription": "เล่าอย่างมีสีสัน ใช้ภาพและสัญลักษณ์",
+  "onboardingReadingVoiceBeginnerFriendlyTitle": "สำหรับผู้เริ่มต้น",
+  "onboardingReadingVoiceBeginnerFriendlyDescription": "อธิบายง่ายและชัดเจน",
+  "onboardingReadingLengthTitle": "อยากให้คำอ่านละเอียดแค่ไหน?",
+  "@onboardingReadingLengthTitle": {
+    "description": "Heading for the reading-length onboarding page"
+  },
+  "onboardingReadingLengthBriefTitle": "กระชับ",
+  "@onboardingReadingLengthBriefTitle": {
+    "description": "Free reading-length option title"
+  },
+  "onboardingReadingLengthBriefDescription": "ภาพรวมแบบรวดเร็ว",
+  "@onboardingReadingLengthBriefDescription": {
+    "description": "Free reading-length option description"
+  },
+  "onboardingReadingLengthBalancedTitle": "พอดี",
+  "@onboardingReadingLengthBalancedTitle": {
+    "description": "Paid reading-length option title"
+  },
+  "onboardingReadingLengthBalancedDescription": "บริบทที่ลึกขึ้น",
+  "@onboardingReadingLengthBalancedDescription": {
+    "description": "Paid reading-length option description"
+  },
+  "onboardingReadingLengthPracticalCoachTitle": "โค้ชสายปฏิบัติ",
+  "@onboardingReadingLengthPracticalCoachTitle": {
+    "description": "Paid practical coach reading-length option title"
+  },
+  "onboardingReadingLengthPracticalCoachDescription": "ตรงประเด็น เน้นการลงมือทำ",
+  "@onboardingReadingLengthPracticalCoachDescription": {
+    "description": "Paid practical coach reading-length option description"
+  },
+  "onboardingTimePickerHour": "ชั่วโมง",
+  "onboardingTimePickerMinute": "นาที",
+  "onboardingTimePickerPeriod": "ช่วงเวลา",
+  "onboardingTimePickerAm": "ก่อนเที่ยง",
+  "onboardingTimePickerPm": "หลังเที่ยง",
+  "onboardingMonthJanuary": "มกราคม",
+  "onboardingMonthFebruary": "กุมภาพันธ์",
+  "onboardingMonthMarch": "มีนาคม",
+  "onboardingMonthApril": "เมษายน",
+  "onboardingMonthMay": "พฤษภาคม",
+  "onboardingMonthJune": "มิถุนายน",
+  "onboardingMonthJuly": "กรกฎาคม",
+  "onboardingMonthAugust": "สิงหาคม",
+  "onboardingMonthSeptember": "กันยายน",
+  "onboardingMonthOctober": "ตุลาคม",
+  "onboardingMonthNovember": "พฤศจิกายน",
+  "onboardingMonthDecember": "ธันวาคม",
+  "onboardingDatePickerDay": "วัน",
+  "onboardingDatePickerMonth": "เดือน",
+  "onboardingDatePickerYear": "ปี",
+  "loginTitle": "เข้าสู่ระบบ",
+  "@loginTitle": {
+    "description": "Login screen title"
+  },
+  "loginSubtitle": "เลือกวิธีดำเนินการต่อ",
+  "@loginSubtitle": {
+    "description": "Login screen subtitle"
+  },
+  "loginContinueWithGoogle": "ดำเนินการต่อด้วย Google",
+  "@loginContinueWithGoogle": {
+    "description": "Google sign-in button"
+  },
+  "loginContinueWithFacebook": "ดำเนินการต่อด้วย Facebook",
+  "@loginContinueWithFacebook": {
+    "description": "Facebook sign-in button"
+  },
+  "loginContinueWithApple": "ดำเนินการต่อด้วย Apple",
+  "@loginContinueWithApple": {
+    "description": "Apple sign-in button, iOS only"
+  },
+  "loginTermsAgreement": "ฉันยอมรับข้อกำหนดการใช้บริการและนโยบายความเป็นส่วนตัว",
+  "@loginTermsAgreement": {
+    "description": "Checkbox label gating the sign-in buttons"
+  },
+  "loginTermsRequired": "ยอมรับข้อกำหนดเพื่อดำเนินการต่อ",
+  "@loginTermsRequired": {
+    "description": "Toast shown when signing in without accepting Terms"
+  },
+  "loginFailedGeneric": "เข้าสู่ระบบไม่สำเร็จ ลองอีกครั้ง",
+  "@loginFailedGeneric": {
+    "description": "Fallback error toast when sign-in fails with no message"
+  },
+  "deepenYourCosmicJourneyTitle": "สำรวจเส้นทางดวงดาวให้ลึกขึ้น",
+  "deepenYourCosmicJourneyDescription": "ปลดล็อกการคำนวณทางอภิปรัชญาเชิงลึกและคำทำนายรายวัน",
+  "proAskPriestDaily": "ถามผู้ชี้แนะได้วันละ 3 ครั้ง",
+  "proExplorePersonalProfiles": "สำรวจโปรไฟล์ส่วนตัวได้ 5 โปรไฟล์",
+  "proDiscoverSynastry": "ค้นพบรูปแบบความสัมพันธ์ผ่านดวงสัมพันธ์",
+  "proFreeBirthChartRectification": "ปรับเวลาเกิดฟรีเพื่อให้ดวงกำเนิดแม่นยำขึ้น",
+  "lifetimeAskPriestDaily": "ถามผู้ชี้แนะได้วันละ 10 ครั้ง",
+  "lifetimeExploreProfiles": "สำรวจได้สูงสุด 8 โปรไฟล์",
+  "lifetimePayOnceForever": "จ่ายครั้งเดียว สำรวจได้ตลอดไป",
+  "lifetimeDiscoverSynastry": "ค้นพบสายสัมพันธ์ที่ลึกขึ้นผ่านดวงสัมพันธ์",
+  "lifetimeFreeBirthChartRectification": "ปรับเวลาเกิดฟรีเพื่อให้ดวงกำเนิดแม่นยำขึ้น",
+  "planTypeMonthly": "รายเดือน",
+  "planTypeAnnual": "รายปี",
+  "billedMonthly": "เรียกเก็บเงินรายเดือน",
+  "billedAnnual": "เรียกเก็บเงินรายปี",
+  "proAstrologer": "โหราศาสตร์ Pro",
+  "startWithProTrial": "เริ่มใช้ Pro (ทดลอง {days} วัน)",
+  "@startWithProTrial": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trialCancelAnytime": "ไม่มีข้อผูกมัด ยกเลิกการทดลองได้ทุกเมื่อในการตั้งค่า",
+  "continueWithFree": "ใช้แบบฟรีต่อ",
+  "paywallTitle": "สำรวจเส้นทางดวงดาวให้ลึกขึ้น",
+  "@paywallTitle": {
+    "description": "Paywall screen title — placeholder copy"
+  },
+  "paywallBenefit1Title": "เข้าถึงได้ไม่จำกัด",
+  "@paywallBenefit1Title": {
+    "description": "Mock benefit 1 title, placeholder copy"
+  },
+  "paywallBenefit1Description": "ใช้ทุกฟีเจอร์ได้อย่างไม่จำกัด",
+  "@paywallBenefit1Description": {
+    "description": "Mock benefit 1 description, placeholder copy"
+  },
+  "paywallBenefit2Title": "ไม่มีโฆษณา",
+  "@paywallBenefit2Title": {
+    "description": "Mock benefit 2 title, placeholder copy"
+  },
+  "paywallBenefit2Description": "ใช้งานได้อย่างต่อเนื่องโดยไม่มีสิ่งรบกวน",
+  "@paywallBenefit2Description": {
+    "description": "Mock benefit 2 description, placeholder copy"
+  },
+  "paywallBenefit3Title": "รับความช่วยเหลือก่อน",
+  "@paywallBenefit3Title": {
+    "description": "Mock benefit 3 title, placeholder copy"
+  },
+  "paywallBenefit3Description": "รับความช่วยเหลือได้เร็วขึ้นเมื่อคุณต้องการ",
+  "@paywallBenefit3Description": {
+    "description": "Mock benefit 3 description, placeholder copy"
+  },
+  "paywallBenefit4Title": "ได้ลองก่อนใคร",
+  "@paywallBenefit4Title": {
+    "description": "Mock benefit 4 title, placeholder copy"
+  },
+  "paywallBenefit4Description": "ทดลองฟีเจอร์ใหม่ก่อนใคร",
+  "@paywallBenefit4Description": {
+    "description": "Mock benefit 4 description, placeholder copy"
+  },
+  "paywallCta": "สมัครสมาชิก",
+  "paywallAnnualSavings": "ประหยัด {amount}",
+  "@paywallAnnualSavings": {
+    "description": "Annual plan savings compared with twelve monthly renewals, using current Store prices.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@paywallCta": {
+    "description": "Primary purchase button"
+  },
+  "paywallRestore": "กู้คืน",
+  "@paywallRestore": {
+    "description": "Restore purchases button"
+  },
+  "paywallPurchaseSuccess": "พร้อมใช้งานแล้ว!",
+  "@paywallPurchaseSuccess": {
+    "description": "Toast shown after a successful mock purchase"
+  },
+  "paywallPurchaseFailed": "ซื้อไม่สำเร็จ ลองอีกครั้ง",
+  "@paywallPurchaseFailed": {
+    "description": "Error toast when a purchase fails"
+  },
+  "paywallNoPurchases": "ไม่มีรายการซื้อให้กู้คืน",
+  "@paywallNoPurchases": {
+    "description": "Error toast when there are no purchases to restore"
+  },
+  "apiErrorNetwork": "ไม่มีการเชื่อมต่ออินเทอร์เน็ต",
+  "@apiErrorNetwork": {
+    "description": "ApiException fallback message for ApiExceptionKind.network"
+  },
+  "apiErrorTimeout": "คำขอหมดเวลา ลองอีกครั้ง",
+  "@apiErrorTimeout": {
+    "description": "ApiException fallback message for ApiExceptionKind.timeout"
+  },
+  "apiErrorServer": "ระบบของเราเกิดข้อผิดพลาด",
+  "@apiErrorServer": {
+    "description": "ApiException fallback message for ApiExceptionKind.server"
+  },
+  "apiErrorUnauthorized": "เข้าสู่ระบบอีกครั้ง",
+  "@apiErrorUnauthorized": {
+    "description": "ApiException fallback message for ApiExceptionKind.unauthorized"
+  },
+  "apiErrorForbidden": "คุณไม่มีสิทธิ์ดำเนินการนี้",
+  "@apiErrorForbidden": {
+    "description": "ApiException fallback message for ApiExceptionKind.forbidden"
+  },
+  "apiErrorNotFound": "ไม่พบสิ่งที่คุณกำลังค้นหา",
+  "@apiErrorNotFound": {
+    "description": "ApiException fallback message for ApiExceptionKind.notFound"
+  },
+  "apiErrorValidation": "ตรวจสอบช่องที่ไฮไลต์ไว้",
+  "@apiErrorValidation": {
+    "description": "ApiException fallback message for ApiExceptionKind.validation"
+  },
+  "apiErrorRateLimited": "มีคำขอมากเกินไป ลองอีกครั้งในอีกสักครู่",
+  "@apiErrorRateLimited": {
+    "description": "ApiException fallback message for ApiExceptionKind.rateLimited"
+  },
+  "apiErrorGeneric": "เกิดข้อผิดพลาด",
+  "@apiErrorGeneric": {
+    "description": "ApiException fallback message for badRequest, client, cancelled, and unknown kinds"
+  },
+  "welcomeGivingJourneyTitle": "เริ่มต้นเส้นทางแห่งการให้",
+  "apiErrorConflict": "การดำเนินการนี้ขัดกับสถานะปัจจุบัน รีเฟรชแล้วลองอีกครั้ง",
+  "apiErrorLocked": "การดำเนินการนี้ถูกล็อกชั่วคราว ลองอีกครั้งภายหลัง",
+  "apiErrorAuthSessionRevoked": "เซสชันของคุณสิ้นสุดแล้ว เข้าสู่ระบบอีกครั้ง",
+  "@apiErrorAuthSessionRevoked": {
+    "description": "AUTH-009 / AUTH-010 — session revoked, or the account is being deleted. Terminal: route to sign-in."
+  },
+  "apiErrorAuthDeletionInProgress": "บัญชีนี้อยู่ระหว่างการลบ ลองอีกครั้งภายหลัง",
+  "@apiErrorAuthDeletionInProgress": {
+    "description": "AUTH-011 — sign-in identity belongs to an account whose purge has not finished."
+  },
+  "apiErrorAuthQuotaIdentityConflict": "วิธีเข้าสู่ระบบนี้เชื่อมกับบัญชีอื่นอยู่แล้ว",
+  "@apiErrorAuthQuotaIdentityConflict": {
+    "description": "AUTH-012 — quota identity already owned by another active account."
+  },
+  "apiErrorAuthInvalidSession": "เซสชันนี้ใช้ไม่ได้แล้ว ลองอีกครั้ง",
+  "apiErrorAuthIdentityConflict": "วิธีเข้าสู่ระบบนี้ผูกกับบัญชีอื่นอยู่แล้ว",
+  "apiErrorAuthAccessRestricted": "บัญชีของคุณยังใช้ฟีเจอร์นี้ไม่ได้ในขณะนี้",
+  "apiErrorAuthJournalLocked": "บันทึกของคุณถูกล็อกชั่วคราวหลังกรอกผิดหลายครั้ง ลองอีกครั้งภายหลัง",
+  "apiErrorAuthInvalidSocialCredential": "ยืนยันการเข้าสู่ระบบด้วยบัญชีโซเชียลไม่สำเร็จ เข้าสู่ระบบอีกครั้ง",
+  "apiErrorAuthSessionExpired": "เซสชันของคุณหมดอายุแล้ว เข้าสู่ระบบอีกครั้ง",
+  "apiErrorAuthSessionUnavailable": "เซสชันของคุณใช้ไม่ได้แล้ว เข้าสู่ระบบอีกครั้ง",
+  "apiErrorAuthProviderAlreadyLinked": "บัญชีโซเชียลนี้เชื่อมกับบัญชีอื่นอยู่แล้ว",
+  "apiErrorAuthLastSignInMethod": "ลบวิธีเข้าสู่ระบบเพียงวิธีเดียวไม่ได้ เพิ่มวิธีอื่นก่อน",
+  "apiErrorNoPurchases": "คุณไม่มีรายการซื้อให้กู้คืน",
+  "@apiErrorNoPurchases": {
+    "description": "ApiException message for PaywallErrorCode.noPurchases"
+  },
+  "apiErrorPaymentUnsupported": "ยังไม่รองรับวิธีชำระเงินนี้",
+  "apiErrorPaymentInvalidReceipt": "ยืนยันรายการซื้อนี้ไม่สำเร็จ ลองอีกครั้ง",
+  "apiErrorPaymentExpiredReceipt": "รายการซื้อนี้ไม่มีผลแล้ว",
+  "apiErrorPaymentProductMismatch": "สินค้าที่ซื้อไม่ตรงกับแพ็กเกจที่เลือก",
+  "apiErrorPaymentPlanNotFound": "ไม่พบแพ็กเกจสมาชิกสำหรับรายการซื้อนี้",
+  "apiErrorPaymentVerificationLimit": "พยายามยืนยันรายการซื้อหลายครั้งเกินไป ลองอีกครั้งภายหลัง",
+  "apiErrorPaymentGatewayUnavailable": "บริการชำระเงินไม่พร้อมใช้งานชั่วคราว ลองอีกครั้งภายหลัง",
+  "apiErrorPaymentInvalid": "ตรวจสอบข้อมูลการชำระเงินไม่สำเร็จ",
+  "apiErrorPaymentPending": "รายการซื้อยังอยู่ระหว่างดำเนินการ ลองอีกครั้งในอีกสักครู่",
+  "apiErrorPaymentEntitlementFailed": "เปิดใช้งานรายการซื้อไม่สำเร็จ ลองอีกครั้ง",
+  "apiErrorSubscriptionOwnedByAnotherAccount": "การสมัครสมาชิกนี้เชื่อมกับบัญชีอื่นอยู่แล้ว",
+  "apiErrorAffirmationLimit": "คุณใช้สิทธิ์สร้างข้อความยืนยันพลังใจใหม่ของวันนี้ครบแล้ว",
+  "apiErrorPremiumRequired": "ฟีเจอร์นี้ต้องใช้สมาชิก Premium",
+  "apiErrorQuotaExceeded": "คุณใช้สิทธิ์ถึงขีดจำกัดปัจจุบันแล้ว ลองอีกครั้งภายหลัง",
+  "apiErrorStoryQuotaExceeded": "คุณใช้สิทธิ์เรื่องราวครบแล้ว",
+  "apiErrorResourceNotFound": "ไม่พบรายการนี้ หรือรายการนี้ไม่พร้อมใช้งานแล้ว",
+  "apiErrorInvalidResourceState": "สถานะปัจจุบันของรายการนี้ไม่รองรับการดำเนินการนี้",
+  "apiErrorTooManyGoals": "เลือกเป้าหมายได้สูงสุด 3 ข้อ",
+  "apiErrorGoalTooLong": "เป้าหมายนี้ยาวเกินไป ลองเขียนให้สั้นลง",
+  "apiErrorContentTooShort": "กรอกอย่างน้อย 50 ตัวอักษร",
+  "apiErrorStorage": "อัปโหลดหรือเข้าถึงไฟล์นี้ไม่สำเร็จ ลองอีกครั้ง",
+  "apiErrorAiUnavailable": "บริการคำอ่านไม่พร้อมใช้งานชั่วคราว ลองอีกครั้งภายหลัง",
+  "apiErrorJobDispatch": "เริ่มคำขอนี้ไม่สำเร็จ ลองอีกครั้ง",
+  "journalPinSetupTitle": "สร้าง PIN ใหม่",
+  "journalPinSetupDescription": "เลือก PIN 6 หลักเพื่อรักษาความเป็นส่วนตัวของบันทึก",
+  "journalPinConfirmTitle": "ยืนยัน PIN",
+  "journalPinConfirmDescription": "กรอก PIN อีกครั้งเพื่อยืนยันความถูกต้อง",
+  "journalPinRequiredHint": "ต้องกรอก PIN ทุกครั้งที่เปิดบันทึก",
+  "journalPinMismatchError": "PIN ไม่ตรงกัน ลองอีกครั้ง",
+  "journalPinSetupFailedError": "ตั้งค่า PIN ไม่สำเร็จ ลองอีกครั้ง",
+  "journalPinDeleteSemantics": "ลบตัวเลข",
+  "journalEnterPinTitle": "กรอก PIN",
+  "@journalEnterPinTitle": {
+    "description": "G-04 unlock screen title"
+  },
+  "journalEnterPinDescription": "กรอก PIN เพื่อปลดล็อกบันทึก",
+  "@journalEnterPinDescription": {
+    "description": "G-04 unlock screen description"
+  },
+  "journalSecureLedgerTitle": "ความปลอดภัยของบันทึก",
+  "@journalSecureLedgerTitle": {
+    "description": "G-04 app bar title"
+  },
+  "journalProtectedTitle": "บันทึกของคุณได้รับการปกป้องแล้ว",
+  "@journalProtectedTitle": {
+    "description": "G-03 success modal title"
+  },
+  "journalProtectedDescription": "สร้าง PIN แล้ว ความคิดส่วนตัวของคุณได้รับการปกป้องแล้ว",
+  "@journalProtectedDescription": {
+    "description": "G-03 success modal description"
+  },
+  "journalProtectedCta": "ดูบันทึก",
+  "@journalProtectedCta": {
+    "description": "G-03 success modal CTA"
+  },
+  "journalLockedAppBarTitle": "ระงับการเข้าถึง",
+  "@journalLockedAppBarTitle": {
+    "description": "G-05 app bar title"
+  },
+  "journalLockedTitle": "บันทึกถูกล็อก",
+  "@journalLockedTitle": {
+    "description": "G-05 headline"
+  },
+  "journalLockedCountdownLabel": "กรอกผิดหลายครั้งเกินไป รออีก:",
+  "@journalLockedCountdownLabel": {
+    "description": "G-05 countdown label"
+  },
+  "journalLockedDescription": "ระบบล็อกการเข้าถึงบันทึกชั่วคราวเพื่อความปลอดภัย",
+  "@journalLockedDescription": {
+    "description": "G-05 supporting copy"
+  },
+  "journalLockedBackHome": "กลับหน้าแรก",
+  "@journalLockedBackHome": {
+    "description": "G-05 primary action"
+  },
+  "journalForgotPin": "ลืม PIN?",
+  "@journalForgotPin": {
+    "description": "Link shown on G-04/G-05 to start forgot-PIN re-auth"
+  },
+  "journalResetPinAppBarTitle": "รีเซ็ต PIN บันทึก",
+  "@journalResetPinAppBarTitle": {
+    "description": "G-06 app bar title"
+  },
+  "journalResetPinTitle": "รีเซ็ต PIN ของคุณ",
+  "@journalResetPinTitle": {
+    "description": "G-06 headline"
+  },
+  "journalResetPinDescription": "เข้าสู่ระบบอีกครั้งเพื่อสร้าง PIN ใหม่ โดยจะแทนที่ PIN ปัจจุบัน",
+  "@journalResetPinDescription": {
+    "description": "G-06 supporting copy"
+  },
+  "journalResetPinWarning": "เพื่อความเป็นส่วนตัวของคุณ เมื่อเปลี่ยน PIN แล้ว จะกู้คืน PIN เดิมไม่ได้",
+  "@journalResetPinWarning": {
+    "description": "G-06 warning copy"
+  },
+  "journalPinWrongError": "PIN ไม่ถูกต้อง ลองอีกครั้ง",
+  "@journalPinWrongError": {
+    "description": "Shown on G-04 after a wrong-PIN unlock attempt"
+  },
+  "journalReauthAccountMismatchError": "คุณเข้าสู่ระบบด้วยบัญชีอื่น ใช้บัญชีของบันทึกที่ต้องการปลดล็อก",
+  "@journalReauthAccountMismatchError": {
+    "description": "Shown on G-06 when the re-authenticated identity differs from the signed-in account"
+  },
+  "journalPinAttemptsLeft": "{count, plural, =1{ลองได้อีก 1 ครั้ง} other{ลองได้อีก {count} ครั้ง}}",
+  "@journalPinAttemptsLeft": {
+    "description": "R-01 countdown under the PIN dots after a wrong attempt",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "compact"
+      }
+    }
+  },
+  "journalAiOptinTitle": "ให้ผู้ชี้แนะอ่านบันทึกของคุณ",
+  "@journalAiOptinTitle": {
+    "description": "S-07-01 AI opt-in row title"
+  },
+  "journalAiOptinSubtitle": "ปรับคำอ่านให้เข้ากับสิ่งที่คุณเขียน",
+  "@journalAiOptinSubtitle": {
+    "description": "S-07-01 AI opt-in row subtitle"
+  },
+  "journalAiOptinConsentTitle": "ให้ผู้ชี้แนะอ่านบันทึกของคุณไหม?",
+  "@journalAiOptinConsentTitle": {
+    "description": "N-LEGAL-02 consent dialog title (REQ-JOUR-003)"
+  },
+  "journalAiOptinConsentDescription": "อนุญาตให้ผู้ชี้แนะอ่านบันทึกเพื่อปรับคำอ่านให้เหมาะกับคุณไหม? คุณปิดได้ทุกเมื่อ",
+  "@journalAiOptinConsentDescription": {
+    "description": "N-LEGAL-02 consent dialog body, per srs/10-notifications.md"
+  },
+  "journalAiOptinConsentAccept": "อนุญาต",
+  "@journalAiOptinConsentAccept": {
+    "description": "N-LEGAL-02 consent dialog confirm action"
+  },
+  "journalAiOptinConsentDecline": "ไว้ก่อน",
+  "@journalAiOptinConsentDecline": {
+    "description": "N-LEGAL-02 consent dialog dismiss action"
+  },
+  "journalChangePinTitle": "เปลี่ยน PIN บันทึก",
+  "@journalChangePinTitle": {
+    "description": "S-07-01 change-PIN sheet title"
+  },
+  "journalChangePinCurrentStep": "กรอก PIN ปัจจุบัน",
+  "@journalChangePinCurrentStep": {
+    "description": "Change-PIN step 1 of 3 title (Figma 601:9585)"
+  },
+  "journalChangePinCurrentDescription": "ยืนยันตัวตนก่อนเลือก PIN ใหม่",
+  "@journalChangePinCurrentDescription": {
+    "description": "Change-PIN step 1 of 3 description. Figma 601:9553 draws no description under this title; the slot is filled so the three steps do not shift vertically as the user advances"
+  },
+  "journalChangePinUpdatedTitle": "อัปเดต PIN บันทึกแล้ว",
+  "@journalChangePinUpdatedTitle": {
+    "description": "Change-PIN success dialog title (Figma 601:9765)"
+  },
+  "journalChangePinUpdatedDescription": "บันทึกของคุณได้รับการปกป้องด้วย PIN ใหม่แล้ว",
+  "@journalChangePinUpdatedDescription": {
+    "description": "Change-PIN success dialog description (Figma 601:9766)"
+  },
+  "journalChangePinUpdatedCta": "เสร็จสิ้น",
+  "@journalChangePinUpdatedCta": {
+    "description": "Change-PIN success dialog CTA (Figma I743:10607;704:7250)"
+  },
+  "journalChangePinMismatchError": "PIN ไม่ตรงกัน กรอก PIN ใหม่อีกครั้ง",
+  "@journalChangePinMismatchError": {
+    "description": "Change-PIN sheet: the confirmation did not match the new PIN"
+  },
+  "journalChangePinWrongCurrentError": "PIN ปัจจุบันไม่ถูกต้อง",
+  "@journalChangePinWrongCurrentError": {
+    "description": "Change-PIN sheet: VAL-001 wrong_current_pin"
+  },
+  "journalChangePinSuccess": "เปลี่ยน PIN บันทึกแล้ว",
+  "@journalChangePinSuccess": {
+    "description": "Change-PIN sheet: confirmation after a successful change"
+  },
+  "journalChangePinForgotCta": "ลืม PIN ของคุณ?",
+  "@journalChangePinForgotCta": {
+    "description": "Change-PIN sheet: link to the forgot-PIN re-auth flow"
+  },
+  "journalReauthExpiredError": "การยืนยันการเข้าสู่ระบบใช้เวลานานเกินไป เข้าสู่ระบบอีกครั้งเพื่อรีเซ็ต PIN",
+  "@journalReauthExpiredError": {
+    "description": "Shown on G-06 when resetPin is refused with AUTH-003 reauth_required — the re-auth proof is missing or older than the backend's 5-minute window"
+  },
+  "journalEmptyTitle": "พื้นที่บันทึกของคุณพร้อมแล้ว",
+  "@journalEmptyTitle": {
+    "description": "G-11/G-12 empty-state title"
+  },
+  "journalEmptyDescription": "บันทึกความคิด อารมณ์ ความฝัน หรือสิ่งที่ได้ทบทวน ทุกบันทึกจะเป็นส่วนหนึ่งของเส้นทางชีวิตคุณ",
+  "@journalEmptyDescription": {
+    "description": "G-11/G-12 empty-state supporting copy"
+  },
+  "journalEmptyCta": "เขียนบันทึกแรก",
+  "@journalEmptyCta": {
+    "description": "G-11/G-12 empty-state primary action"
+  },
+  "journalCalendarDayEmpty": "วันนี้ไม่มีบันทึก",
+  "@journalCalendarDayEmpty": {
+    "description": "G-13 shown under the date label when the selected calendar day has no entries"
+  },
+  "journalLockedPromptMessage": "กรอก PIN เพื่อใช้ฟีเจอร์นี้",
+  "@journalLockedPromptMessage": {
+    "description": "Shown on the Journal tab after the PIN popup is dismissed without unlocking"
+  },
+  "journalLockedPromptCta": "กรอก PIN",
+  "@journalLockedPromptCta": {
+    "description": "Shown on the Journal tab after the PIN popup is dismissed without unlocking"
+  },
+  "journalLoadFailedMessage": "โหลดบันทึกของคุณไม่สำเร็จ",
+  "@journalLoadFailedMessage": {
+    "description": "G-11/G-13 shown when the list or calendar fails to load for an ordinary (non-re-lock) reason"
+  },
+  "journalRetryCta": "ลองอีกครั้ง",
+  "@journalRetryCta": {
+    "description": "G-11/G-13 retry action on the load-failed block"
+  },
+  "journalCalendarWeekdaySu": "อา.",
+  "@journalCalendarWeekdaySu": {
+    "description": "Calendar weekday header abbreviation, Sunday"
+  },
+  "journalCalendarWeekdayMo": "จ.",
+  "@journalCalendarWeekdayMo": {
+    "description": "Calendar weekday header abbreviation, Monday"
+  },
+  "journalCalendarWeekdayTu": "อ.",
+  "@journalCalendarWeekdayTu": {
+    "description": "Calendar weekday header abbreviation, Tuesday"
+  },
+  "journalCalendarWeekdayWe": "พ.",
+  "@journalCalendarWeekdayWe": {
+    "description": "Calendar weekday header abbreviation, Wednesday"
+  },
+  "journalCalendarWeekdayTh": "พฤ.",
+  "@journalCalendarWeekdayTh": {
+    "description": "Calendar weekday header abbreviation, Thursday"
+  },
+  "journalCalendarWeekdayFr": "ศ.",
+  "@journalCalendarWeekdayFr": {
+    "description": "Calendar weekday header abbreviation, Friday"
+  },
+  "journalCalendarWeekdaySa": "ส.",
+  "@journalCalendarWeekdaySa": {
+    "description": "Calendar weekday header abbreviation, Saturday"
+  },
+  "journalCalendarDayEntriesEmpty": "ไม่มีบันทึกสำหรับวันนี้",
+  "@journalCalendarDayEntriesEmpty": {
+    "description": "G-13 shown under the calendar when the selected day has no entries"
+  },
+  "journalComposeWriteTitle": "เขียนบันทึก",
+  "@journalComposeWriteTitle": {
+    "description": "G-14/G-15 write app-bar title"
+  },
+  "journalComposeEditTitle": "แก้ไขบันทึก",
+  "@journalComposeEditTitle": {
+    "description": "G-16 edit app-bar title"
+  },
+  "journalComposeSave": "บันทึก",
+  "@journalComposeSave": {
+    "description": "G-14..G-16 top-bar save action"
+  },
+  "journalComposeTitlePlaceholder": "ชื่อเรื่อง",
+  "@journalComposeTitlePlaceholder": {
+    "description": "G-14..G-16 title field placeholder"
+  },
+  "journalComposeBodyPlaceholder": "เขียนสิ่งที่อยู่ในใจ...",
+  "@journalComposeBodyPlaceholder": {
+    "description": "G-14..G-16 body field placeholder"
+  },
+  "journalDetailTitle": "ดูบันทึก",
+  "@journalDetailTitle": {
+    "description": "G-17 detail app-bar title"
+  },
+  "journalDetailEditCta": "แก้ไขบันทึก",
+  "@journalDetailEditCta": {
+    "description": "G-17 bottom action opening the edit flow"
+  },
+  "journalDeleteConfirmTitle": "ลบบันทึกนี้ไหม?",
+  "@journalDeleteConfirmTitle": {
+    "description": "G-20 delete-confirm modal title"
+  },
+  "journalDeleteConfirmDescription": "บันทึกนี้จะถูกลบอย่างถาวรและกู้คืนไม่ได้",
+  "@journalDeleteConfirmDescription": {
+    "description": "G-20 delete-confirm modal description"
+  },
+  "journalDeleteConfirmCancelCta": "ยกเลิก",
+  "@journalDeleteConfirmCancelCta": {
+    "description": "G-20 delete-confirm modal CTA that dismisses the modal"
+  },
+  "journalDeleteConfirmCta": "ลบ",
+  "@journalDeleteConfirmCta": {
+    "description": "G-20 delete-confirm modal CTA that deletes the entry"
+  },
+  "journalSaveConfirmTitle": "บันทึกแล้ว",
+  "@journalSaveConfirmTitle": {
+    "description": "G-21 save-confirm modal title"
+  },
+  "journalSaveConfirmDescription": "คุณกลับมาอ่านสิ่งที่ได้ทบทวนได้ทุกเมื่อ",
+  "@journalSaveConfirmDescription": {
+    "description": "G-21 save-confirm modal description"
+  },
+  "journalSaveConfirmSaveCta": "ดูบันทึก",
+  "@journalSaveConfirmSaveCta": {
+    "description": "G-21 save-confirm modal primary CTA opening the saved entry"
+  },
+  "journalSaveConfirmDiscardCta": "กลับไปที่รายการ",
+  "@journalSaveConfirmDiscardCta": {
+    "description": "G-21 save-confirm modal secondary CTA returning to the list"
+  },
+  "journalCancelTitle": "ทิ้งบันทึกนี้ไหม?",
+  "@journalCancelTitle": {
+    "description": "G-22 cancel modal title"
+  },
+  "journalCancelDescription": "หากทิ้งบันทึกนี้ การเปลี่ยนแปลงที่ยังไม่ได้บันทึกจะหายไป",
+  "@journalCancelDescription": {
+    "description": "G-22 cancel modal description"
+  },
+  "journalCancelKeepWritingCta": "เขียนต่อ",
+  "@journalCancelKeepWritingCta": {
+    "description": "G-22 cancel modal secondary CTA that dismisses the modal"
+  },
+  "journalCancelDiscardCta": "ทิ้งบันทึก",
+  "@journalCancelDiscardCta": {
+    "description": "G-22 cancel modal primary CTA that discards the draft"
+  },
+  "journalSaveSuccessMessage": "บันทึกของคุณเรียบร้อยแล้ว",
+  "@journalSaveSuccessMessage": {
+    "description": "Message shown when the journal is saved successfully"
+  },
+  "journalBodyCannotBeEmpty": "เนื้อหาบันทึกต้องไม่ว่าง",
+  "@journalBodyCannotBeEmpty": {
+    "description": "Message shown when the journal body is empty"
+  },
+  "journalTitleCannotBeEmpty": "ชื่อบันทึกต้องไม่ว่าง",
+  "@journalTitleCannotBeEmpty": {
+    "description": "Message shown when the journal title is empty"
+  },
+  "deleteJournalLabel": "ลบบันทึก",
+  "conversationAskTitle": "ถามผู้ชี้แนะ",
+  "conversationAskDescription": "เล่าเรื่องที่คุณสงสัย ผู้ชี้แนะจะอ่านดวงของคุณเพื่อให้มุมมองและคำแนะนำ",
+  "conversationAskPlaceholder": "ถามคำถามของคุณ...",
+  "conversationAskQuotaExhausted": "คุณใช้สิทธิ์ถามของวันนี้ครบแล้ว กลับมาใหม่พรุ่งนี้",
+  "conversationAskQuotaFreeExhausted": "คุณใช้สิทธิ์ถามผู้ชี้แนะของวันนี้ครบแล้ว",
+  "conversationAskQuotaUpgrade": "อัปเกรดเป็น Astara Pro เพื่อพูดคุยกับผู้ชี้แนะและรับคำแนะนำเฉพาะคุณ",
+  "conversationAskQuota": "วันนี้เหลือ {remaining}/{total} คำถาม",
+  "@conversationAskQuota": {
+    "description": "Authoritative remaining and total daily Ask allowance below the question field",
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "conversationAskSuggestions": "ไม่รู้จะถามอะไรดี?",
+  "conversationAskSendSemantics": "ส่งคำถาม",
+  "conversationAskHistoryUnreadSemantics": "ประวัติ มีคำตอบที่ยังไม่ได้อ่าน",
+  "conversationHistoryTitle": "ประวัติ",
+  "conversationQuestionsTitle": "คำถาม",
+  "askLetterListTitle": "จดหมายของคุณ",
+  "@askLetterListTitle": {
+    "description": "Ask letter inbox title"
+  },
+  "askLetterListSubtitle": "กล่องคำแนะนำโหราศาสตร์เวท",
+  "@askLetterListSubtitle": {
+    "description": "Ask letter inbox subtitle"
+  },
+  "askLetterListToday": "วันนี้",
+  "@askLetterListToday": {
+    "description": "Header for Ask letters created today"
+  },
+  "askLetterListYesterday": "เมื่อวาน",
+  "@askLetterListYesterday": {
+    "description": "Header for Ask letters created yesterday"
+  },
+  "askLetterListEmpty": "จดหมายของคุณจะแสดงที่นี่",
+  "@askLetterListEmpty": {
+    "description": "Empty Ask letter inbox message"
+  },
+  "askLetterListComposeSemantics": "ถามผู้ชี้แนะ",
+  "@askLetterListComposeSemantics": {
+    "description": "Accessible label for the Ask letter compose action"
+  },
+  "conversationListEmptyTitle": "กล่องจดหมายยังเงียบอยู่",
+  "@conversationListEmptyTitle": {
+    "description": "Title shown when the conversation list has no entries"
+  },
+  "conversationListEmptyDescription": "ส่งคำถามแรกเพื่อรับคำตอบจากผู้ชี้แนะ",
+  "@conversationListEmptyDescription": {
+    "description": "Supporting copy shown when the conversation list has no entries"
+  },
+  "conversationListStartAsking": "เริ่มถาม",
+  "@conversationListStartAsking": {
+    "description": "Primary action that opens the conversation composer"
+  },
+  "conversationSuggestionTopicGeneral": "ทั่วไป",
+  "conversationSuggestionTopicSelf": "ตัวเอง",
+  "conversationSuggestionTopicLove": "ความรัก",
+  "conversationSuggestionTopicSocial": "สังคม",
+  "conversationSuggestionTopicWork": "การงาน",
+  "conversationSuggestionGeneralUnexpectedTurns": "สัปดาห์นี้อาจมีอะไรที่ไม่คาดคิดเกิดขึ้น และฉันควรเตรียมตัวยังไง?",
+  "conversationSuggestionGeneralImportantDay": "วันนี้ฉันมีเรื่องสำคัญต้องทำ มีพลังอะไรคอยหนุนฉันอยู่บ้าง?",
+  "conversationSuggestionGeneralPlanWeek": "ฉันควรวางแผนสัปดาห์นี้ยังไงให้ใช้วันดี ๆ ได้คุ้มที่สุด?",
+  "conversationSuggestionGeneralTomorrowFocus": "พรุ่งนี้ฉันควรใส่ใจเรื่องไหนเป็นพิเศษเพื่อให้วันผ่านไปด้วยดี?",
+  "conversationSuggestionGeneralWeeklyTheme": "เรื่องหลักของสัปดาห์นี้คืออะไร และฉันควรให้ความสนใจกับอะไร?",
+  "conversationSuggestionGeneralTurningPoints": "ช่วงที่เหลือของปีนี้ จุดเปลี่ยนของฉันอยู่ตรงไหนบ้าง?",
+  "conversationSuggestionGeneralMajorChoice": "ฉันกำลังตัดสินใจเรื่องใหญ่ในชีวิต ช่วงไหนจะคิดได้ชัดเจนที่สุด?",
+  "conversationSuggestionGeneralGetaway": "ฉันอยากไปพักเปลี่ยนบรรยากาศ ช่วงไหนของปีเหมาะกับการเดินทางที่สุด?",
+  "conversationSuggestionGeneralNewCity": "ฉันกำลังคิดจะเริ่มต้นใหม่ในเมืองอื่น จังหวะนี้เหมาะไหม?",
+  "conversationSuggestionGeneralOwnHome": "ฉันควรคิดถึงอะไรบ้างก่อนลงหลักปักฐานในบ้านของตัวเอง?",
+  "conversationSuggestionGeneralBigPurchase": "ฉันเล็งของชิ้นใหญ่ไว้ ควรซื้อเลยหรือรอไปก่อน?",
+  "conversationSuggestionGeneralRefreshLook": "ฉันอยากเปลี่ยนลุค ช่วงนี้เหมาะกับการเปลี่ยนแปลงไหม?",
+  "conversationSuggestionGeneralGrowthChapter": "ช่วงไหนของชีวิตที่ฉันจะเติบโตและได้รับผลตอบแทนมากที่สุด?",
+  "conversationSuggestionGeneralRepeatingPattern": "ฉันเจอสถานการณ์เดิมซ้ำ ๆ มีรูปแบบอะไรที่ฉันควรเปลี่ยน?",
+  "conversationSuggestionGeneralRoughPatch": "ช่วงนี้ชีวิตฉันไม่ค่อยราบรื่น อะไรจะช่วยให้ผ่านจุดนี้ไปได้?",
+  "conversationSuggestionGeneralAnchor": "ตอนนี้หลายอย่างในชีวิตกำลังเปลี่ยน อะไรจะช่วยให้ฉันมีหลักยึด?",
+  "conversationSuggestionGeneralGoodSeason": "ตอนนี้ชีวิตฉันกำลังไปได้ดี จะรักษาช่วงเวลาดี ๆ นี้ไว้ยังไง?",
+  "conversationSuggestionGeneralDream": "ฉันยังคิดถึงความฝันเมื่อคืนอยู่ มันอาจสื่อถึงอะไร?",
+  "conversationSuggestionGeneralRituals": "พิธีเล็ก ๆ หรือสัญลักษณ์มงคลอะไรอาจช่วยเสริมพลังให้ฉันสัปดาห์นี้?",
+  "conversationSuggestionGeneralYearLesson": "ปีนี้มีบทเรียนอะไรให้ฉันเรียนรู้?",
+  "conversationSuggestionSelfTrueSelf": "เมื่อถอดบทบาทที่ทำอยู่ทุกวันออก ตัวตนข้างในของฉันเป็นคนแบบไหน?",
+  "conversationSuggestionSelfNaturalGifts": "ฉันยังใช้พรสวรรค์ด้านไหนได้ไม่เต็มที่ และนิสัยอะไรที่รั้งฉันไว้?",
+  "conversationSuggestionSelfSelfTrust": "อะไรจะช่วยให้ฉันเชื่อมั่นและยืนหยัดในความเป็นตัวเองมากขึ้น?",
+  "conversationSuggestionSelfSelfAcceptance": "มีบางด้านของตัวเองที่ฉันยอมรับได้ยาก ฉันจะอยู่กับมันอย่างสบายใจขึ้นได้ยังไง?",
+  "conversationSuggestionSelfNextGrowth": "ด้านไหนของชีวิตที่พร้อมให้ฉันเติบโตต่อแล้ว?",
+  "conversationSuggestionSelfJoy": "อะไรทำให้ฉันมีความสุขจริง ๆ และจะให้พื้นที่กับมันมากขึ้นได้ยังไง?",
+  "conversationSuggestionSelfOverthinking": "ฉันมักคิดมากเวลาต้องเลือก จะตัดสินใจให้สบายใจขึ้นได้ยังไง?",
+  "conversationSuggestionSelfIntuition": "ฉันจะแยกสัญชาตญาณออกจากความกลัวได้ยังไง?",
+  "conversationSuggestionSelfQuietPractice": "การฝึกอยู่กับความสงบแบบไหนช่วยให้ใจฉันนิ่งได้ดีที่สุด?",
+  "conversationSuggestionSelfCenteredTime": "ช่วงไหนของวันที่ฉันรู้สึกมั่นคงกับตัวเองได้เป็นธรรมชาติที่สุด?",
+  "conversationSuggestionSelfSteadyMood": "อารมณ์ฉันขึ้นลง อะไรจะช่วยให้ใจมั่นคงในแต่ละวัน?",
+  "conversationSuggestionSelfMotivation": "ช่วงนี้ฉันไม่ค่อยมีแรงทำอะไร อะไรจะช่วยจุดแรงผลักดันอีกครั้ง?",
+  "conversationSuggestionSelfLighterLoad": "ฉันรู้สึกหนักใจกับทุกอย่างที่ต้องรับมือ จะทำให้ภาระเบาลงได้ยังไง?",
+  "conversationSuggestionSelfDirection": "ช่วงนี้ฉันรู้สึกหลงทาง ก้าวเล็ก ๆ อะไรจะช่วยให้กลับมาเห็นทิศทาง?",
+  "conversationSuggestionSelfUnwind": "วิธีผ่อนคลายแบบไหนดีที่สุดสำหรับฉันหลังวันที่ตึงเครียด?",
+  "conversationSuggestionSelfDailyRoutine": "กิจวัตรแบบไหนจะช่วยให้ฉันรู้สึกดีที่สุด?",
+  "conversationSuggestionSelfMoneyRelationship": "ลึก ๆ แล้ว ความสัมพันธ์ของฉันกับเงินเป็นเรื่องของอะไร?",
+  "conversationSuggestionSelfEmotionalNeeds": "ดวงกำเนิดบอกอะไรเกี่ยวกับความต้องการทางอารมณ์ของฉัน?",
+  "conversationSuggestionSelfSelfKindness": "ฉันจะอ่อนโยนกับตัวเองมากขึ้นเวลาทำผิดพลาดได้ยังไง?",
+  "conversationSuggestionSelfSelfCare": "นิสัยดูแลตัวเองแบบไหนเหมาะกับดวงของฉันที่สุด?",
+  "conversationSuggestionLoveDeepLove": "ช่วงไหนของชีวิตที่เปิดรับความรักลึกซึ้งได้มากที่สุด?",
+  "conversationSuggestionLoveComingLove": "ความรักกำลังจะเข้ามาในช่วงหลายเดือนข้างหน้านี้ไหม?",
+  "conversationSuggestionLoveYearAhead": "ในสิบสองเดือนข้างหน้า เรื่องหัวใจของฉันจะเป็นยังไง?",
+  "conversationSuggestionLoveRightPerson": "อะไรอาจขวางไม่ให้ฉันได้พบคนที่ใช่?",
+  "conversationSuggestionLoveUnnoticedFeelings": "มีใครใกล้ตัวที่อาจรู้สึกดีกับฉันโดยที่ฉันยังไม่สังเกตไหม?",
+  "conversationSuggestionLoveNewConnection": "ฉันเพิ่งเจอคนที่น่าสนใจ ควรลองทำความรู้จักต่อไหม?",
+  "conversationSuggestionLoveFuturePartner": "คู่ชีวิตในอนาคตอาจเป็นคนที่ฉันรู้จักอยู่แล้วไหม?",
+  "conversationSuggestionLoveOpenUp": "ฉันเก็บความรู้สึกที่มีต่อใครบางคนไว้ ควรเปิดใจยังไงดี?",
+  "conversationSuggestionLoveDate": "เดตแบบไหนจะช่วยให้ฉันสร้างสายสัมพันธ์ที่จริงใจได้?",
+  "conversationSuggestionLovePartnerQualities": "ฉันควรมองหาคุณสมบัติอะไรในคู่ชีวิต?",
+  "conversationSuggestionLoveCompatibility": "ฉันกับคนรักเข้ากันได้ดีตรงไหน และขัดกันตรงไหน?",
+  "conversationSuggestionLoveGrowCloser": "เราจะใกล้ชิดและสร้างความสัมพันธ์ที่ลึกขึ้นด้วยกันได้ยังไง?",
+  "conversationSuggestionLoveHarmfulHabits": "นิสัยอะไรอาจค่อย ๆ ทำร้ายความสัมพันธ์ของฉัน?",
+  "conversationSuggestionLoveSharedFuture": "ฉันกับคนรักต้องการอนาคตแบบเดียวกันไหม?",
+  "conversationSuggestionLoveReconnect": "ช่วงนี้ความสัมพันธ์รู้สึกเปลี่ยนไป ฉันจะกลับมาใกล้ชิดกับคนรักได้ยังไง?",
+  "conversationSuggestionLovePushPull": "เราดูใกล้กันบ้างห่างกันบ้าง อะไรอยู่เบื้องหลังความรู้สึกนี้?",
+  "conversationSuggestionLoveSharedHome": "เราพร้อมจะย้ายมาอยู่ด้วยกันหรือยัง?",
+  "conversationSuggestionLoveMarriage": "การแต่งงานอาจเข้ามาในเส้นทางชีวิตฉันเมื่อไร?",
+  "conversationSuggestionLovePastRelationship": "ความสัมพันธ์ครั้งก่อนสอนอะไรเกี่ยวกับสิ่งที่ฉันต้องการจากความรัก?",
+  "conversationSuggestionLoveBreakupHealing": "ฉันยังเจ็บจากการเลิกรา อะไรจะช่วยเยียวยาใจ?",
+  "conversationSuggestionSocialSupportiveRelationships": "ความสัมพันธ์ไหนช่วยเติมพลัง และความสัมพันธ์ไหนทำให้ฉันเหนื่อยล้า?",
+  "conversationSuggestionSocialExpectations": "ฉันมักผิดหวังในคนอื่น ความคาดหวังของฉันสมเหตุสมผลไหม?",
+  "conversationSuggestionSocialFirstImpression": "คนอื่นมองฉันยังไงเมื่อพบกันครั้งแรก?",
+  "conversationSuggestionSocialGathering": "ฉันได้รับชวนไปงานสังสรรค์ ไปแล้วจะคุ้มไหม?",
+  "conversationSuggestionSocialFriendMoney": "ฉันจะจัดการเรื่องเงินกับเพื่อนโดยไม่ทำให้เสียมิตรภาพได้ยังไง?",
+  "conversationSuggestionSocialAskSupport": "ฉันต้องการความช่วยเหลือแต่ไม่กล้าขอ ควรเริ่มพูดยังไง?",
+  "conversationSuggestionSocialFamilyExpectations": "ครอบครัววางแผนให้ฉันไม่ตรงกับตัวตนของฉัน จะอธิบายเส้นทางที่เลือกเองให้พวกเขาฟังยังไง?",
+  "conversationSuggestionSocialNewFriends": "ฉันจะหาเพื่อนใหม่ให้ง่ายขึ้นได้ยังไง?",
+  "conversationSuggestionSocialCompatibleFriends": "คนแบบไหนเหมาะจะเป็นเพื่อนกับฉันมากที่สุด?",
+  "conversationSuggestionSocialBetterFriend": "ฉันจะเป็นเพื่อนที่ดีขึ้นให้คนที่ฉันห่วงใยได้ยังไง?",
+  "conversationSuggestionSocialMakeAmends": "ฉันกับเพื่อนสนิทมีเรื่องผิดใจกัน จะปรับความเข้าใจกันได้ยังไง?",
+  "conversationSuggestionSocialFamilyRelationship": "ฉันจะทำให้ความสัมพันธ์กับครอบครัวดีขึ้นได้ยังไง?",
+  "conversationSuggestionSocialRelatives": "ฉันควรรับมือกับความตึงเครียดกับญาติหรือครอบครัวของคู่ชีวิตยังไง?",
+  "conversationSuggestionSocialBoundaries": "ฉันจะวางขอบเขตโดยไม่ทำร้ายความรู้สึกคนที่รักได้ยังไง?",
+  "conversationSuggestionSocialLoneliness": "ทำไมบางครั้งฉันถึงเหงาทั้งที่มีคนอยู่รอบตัว?",
+  "conversationSuggestionSocialExpression": "ฉันจะสื่อความคิดและความรู้สึกให้คนอื่นเข้าใจชัดขึ้นได้ยังไง?",
+  "conversationSuggestionSocialGentleRejection": "มีคนสนใจฉันอยู่เรื่อย ๆ แต่ฉันไม่ได้รู้สึกแบบเดียวกัน จะปฏิเสธอย่างอ่อนโยนได้ยังไง?",
+  "conversationSuggestionSocialCommunity": "ตอนนี้เหมาะจะเข้าร่วมชุมชน ชมรม หรือกลุ่มใหม่ไหม?",
+  "conversationSuggestionSocialReunion": "ช่วงไหนเหมาะจะนัดรวมญาติหรือพบเพื่อนเก่า?",
+  "conversationSuggestionSocialGiveBack": "ฉันจะตอบแทนผู้คนและชุมชนรอบตัวได้ยังไง?",
+  "conversationSuggestionWorkCareerGrowth": "ปีนี้ฉันทำอะไรได้บ้างเพื่อให้ก้าวหน้าในอาชีพ?",
+  "conversationSuggestionWorkRaise": "ช่วงนี้เหมาะจะขอขึ้นเงินเดือนไหม?",
+  "conversationSuggestionWorkMeaningfulWork": "งานปัจจุบันไม่ทำให้ฉันตื่นเต้นแล้ว งานแบบไหนจะรู้สึกมีความหมาย?",
+  "conversationSuggestionWorkStayOrLeave": "ฉันลังเลว่าจะอยู่ต่อหรือลาออก ควรชั่งน้ำหนักเรื่องอะไรบ้าง?",
+  "conversationSuggestionWorkJobSearch": "ฉันจะทำให้การหางานครั้งต่อไปราบรื่นได้ยังไง?",
+  "conversationSuggestionWorkBossRelationship": "ฉันจะสร้างความสัมพันธ์ในการทำงานที่ดีขึ้นกับหัวหน้าได้ยังไง?",
+  "conversationSuggestionWorkBiggerRole": "ฉันได้รับเสนอบทบาทที่ใหญ่ขึ้น แต่กังวลว่าทีมจะรู้สึกยังไง ควรจัดการยังไงดี?",
+  "conversationSuggestionWorkLeadership": "โดยธรรมชาติฉันเป็นผู้นำแบบไหน และจะดึงศักยภาพของทีมออกมาได้ยังไง?",
+  "conversationSuggestionWorkHeardIdeas": "ฉันจะทำให้คนรับฟังความคิดของฉันในที่ทำงานได้ยังไง?",
+  "conversationSuggestionWorkCareerDirection": "ภาพรวมทิศทางอาชีพของฉันในปีนี้เป็นยังไง?",
+  "conversationSuggestionWorkNaturalTalents": "งานแบบไหนเหมาะกับความสามารถตามธรรมชาติของฉัน?",
+  "conversationSuggestionWorkOwnBoss": "ฉันมีคุณสมบัติพอจะทำงานเป็นนายตัวเองไหม?",
+  "conversationSuggestionWorkBusinessLaunch": "ฉันมีไอเดียธุรกิจ จังหวะนี้เหมาะจะเริ่มไหม?",
+  "conversationSuggestionWorkBusinessPartner": "ฉันควรคิดอะไรให้รอบคอบก่อนทำธุรกิจกับคนรู้จัก?",
+  "conversationSuggestionWorkBusinessRecovery": "ธุรกิจของฉันกำลังซบเซา อะไรจะช่วยให้กลับมาดีขึ้น?",
+  "conversationSuggestionWorkBackToSchool": "การกลับไปเรียนจะช่วยผลักดันอาชีพแบบที่ฉันหวังไหม?",
+  "conversationSuggestionWorkStudyStyle": "ฉันจะเรียนด้วยวิธีที่เข้ากับรูปแบบการคิดของตัวเองได้ยังไง?",
+  "conversationSuggestionWorkExam": "ฉันกำลังจะมีสอบสำคัญ จะตั้งสติและทำให้ดีที่สุดได้ยังไง?",
+  "conversationSuggestionWorkFinancialSecurity": "ก้าวไหนจะช่วยให้ฉันรู้สึกมั่นคงทางการเงินขึ้น?",
+  "conversationSuggestionWorkGrowSavings": "ฉันมีเงินเก็บอยู่บ้าง ควรวางแนวทางต่อยอดเงินยังไง?",
+  "conversationComposeDescription": "เล่าสิ่งที่อยู่ในใจ ผู้ชี้แนะจะใช้ดวงของคุณประกอบมุมมองและคำแนะนำ",
+  "@conversationComposeDescription": {
+    "description": "Supporting copy shown in the empty conversation composer"
+  },
+  "conversationComposePlaceholder": "กรอกคำถามของคุณ...",
+  "@conversationComposePlaceholder": {
+    "description": "Placeholder for the conversation composer question field"
+  },
+  "conversationComposeQuoteLabel": "ถามผู้ชี้แนะ",
+  "@conversationComposeQuoteLabel": {
+    "description": "Header above the question field when the question will quote a passage selected in a Home transit's reading"
+  },
+  "conversationComposeQuoteDismiss": "ลบข้อความอ้างอิง",
+  "@conversationComposeQuoteDismiss": {
+    "description": "Accessibility label of the × that drops the quoted passage above the question field"
+  },
+  "conversationDetailQuoteSemantics": "อ้างอิง: {quote}",
+  "@conversationDetailQuoteSemantics": {
+    "description": "Accessibility label of the passage a question quotes from a Home transit's reading; tapping it shows the whole passage",
+    "placeholders": {
+      "quote": {
+        "type": "String"
+      }
+    }
+  },
+  "conversationListErrorTitle": "โหลดบทสนทนาไม่สำเร็จ",
+  "@conversationListErrorTitle": {
+    "description": "Title shown when the conversation list cannot load and has no cached data"
+  },
+  "conversationListErrorDescription": "ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+  "@conversationListErrorDescription": {
+    "description": "Supporting copy shown when the conversation list cannot load and has no cached data"
+  },
+  "conversationListRetry": "ลองอีกครั้ง",
+  "@conversationListRetry": {
+    "description": "Retry action for a failed conversation-list load"
+  },
+  "conversationComposeLocationUnavailable": "ระบุตำแหน่งปัจจุบันไม่สำเร็จ เปิดสิทธิ์เข้าถึงตำแหน่งแล้วลองอีกครั้ง",
+  "@conversationComposeLocationUnavailable": {
+    "description": "Feedback when a conversation message cannot use a current or cached device location"
+  },
+  "conversationDetailYourLabel": "คุณ",
+  "@conversationDetailYourLabel": {
+    "description": "Sender label for the authenticated user's Conversation message"
+  },
+  "conversationDetailPriestLabel": "ผู้ชี้แนะ",
+  "@conversationDetailPriestLabel": {
+    "description": "Sender label for an assistant Conversation message"
+  },
+  "conversationDetailPriestReadingLabel": "ผู้ชี้แนะกำลังอ่าน",
+  "@conversationDetailPriestReadingLabel": {
+    "description": "Sender label for an assistant Conversation message that is still queued or generating"
+  },
+  "conversationDetailChartGuidanceLabel": "กำลังดูดวงของคุณเพื่อประกอบมุมมองและคำแนะนำ",
+  "@conversationDetailChartGuidanceLabel": {
+    "description": "Status label shown beside the animated dots before an assistant answer has produced any text"
+  },
+  "conversationWaitingReviewingShared": "กำลังพิจารณาสิ่งที่คุณเล่าให้ละเอียดขึ้น",
+  "@conversationWaitingReviewingShared": {
+    "description": "General conversation waiting copy; rotated locally, not a server progress report."
+  },
+  "conversationWaitingUnderstandingInterest": "กำลังสำรวจเรื่องที่สำคัญกับคุณ",
+  "conversationWaitingConnectingInformation": "กำลังเชื่อมโยงข้อมูลที่คุณให้มา",
+  "conversationWaitingConsideringPerspectives": "กำลังพิจารณาคำถามของคุณจากหลายมุม",
+  "conversationWaitingGatheringHighlights": "กำลังรวบรวมประเด็นสำคัญ",
+  "conversationWaitingPreparingAnswer": "กำลังเตรียมคำตอบให้คุณ",
+  "conversationWaitingReadingChart": "กำลังอ่านดวงกำเนิดของคุณ",
+  "@conversationWaitingReadingChart": {
+    "description": "Waiting copy for the chart-backed conversation flow; rotated locally, not a server progress report."
+  },
+  "conversationWaitingQuestionInChart": "กำลังพิจารณาคำถามในบริบทของดวงคุณ",
+  "conversationWaitingConnectingChartElements": "กำลังเชื่อมโยงองค์ประกอบในดวงกำเนิดของคุณ",
+  "conversationWaitingFindingChartConnections": "กำลังหาความเชื่อมโยงที่เกี่ยวข้องในดวงคุณ",
+  "conversationWaitingExploringChartThemes": "กำลังสำรวจเรื่องเด่นในดวงกำเนิดของคุณ",
+  "conversationWaitingChartAndInterest": "กำลังเชื่อมโยงดวงกับเรื่องที่สำคัญกับคุณ",
+  "conversationWaitingChartPerspectives": "กำลังหามุมมองเพิ่มเติมจากดวงกำเนิดของคุณ",
+  "conversationWaitingChartConsiderations": "กำลังสำรวจดวงเพื่อหาสิ่งที่คุณอาจลองพิจารณา",
+  "conversationWaitingDistillingUseful": "กำลังคัดสิ่งที่อาจเป็นประโยชน์กับคุณ",
+  "@conversationWaitingDistillingUseful": {
+    "description": "Answer-oriented waiting copy; does not promise a completion time."
+  },
+  "conversationWaitingConnectingContext": "กำลังเชื่อมโยงมุมมองกับสถานการณ์ของคุณ",
+  "conversationWaitingClearExplanation": "กำลังเรียบเรียงให้อธิบายได้ชัดเจนและเข้าใจง่าย",
+  "conversationWaitingSummarizingGuidance": "กำลังรวบรวมมุมมองและข้อแนะนำให้คุณ",
+  "conversationWaitingConsideringSuggestions": "กำลังพิจารณาข้อแนะนำที่เหมาะกับสิ่งที่คุณเล่า",
+  "conversationWaitingOrganizingAnswer": "กำลังเรียบเรียงประเด็นสำคัญของคำตอบ",
+  "conversationDetailIncomplete": "คำตอบยังไม่สมบูรณ์",
+  "@conversationDetailIncomplete": {
+    "description": "Footer shown below an assistant response that ended before completion"
+  },
+  "conversationDetailGenerationFailed": "สร้างคำตอบไม่สำเร็จ",
+  "@conversationDetailGenerationFailed": {
+    "description": "Explains that the assistant never answered the user message above it"
+  },
+  "conversationDetailRetryGeneration": "ถามอีกครั้ง",
+  "@conversationDetailRetryGeneration": {
+    "description": "Button that re-runs the failed generation for the user message above it"
+  },
+  "conversationDetailReconnecting": "กำลังเชื่อมต่อใหม่...",
+  "@conversationDetailReconnecting": {
+    "description": "Non-blocking status while a Conversation SSE connection is retried"
+  },
+  "conversationDetailOffline": "คุณกำลังดูข้อความที่บันทึกไว้ เชื่อมต่ออีกครั้งเพื่อโหลดคำตอบล่าสุด",
+  "@conversationDetailOffline": {
+    "description": "Non-blocking status when a cached Conversation cannot be refreshed"
+  },
+  "conversationDetailLoadingOlder": "กำลังโหลดข้อความก่อนหน้า",
+  "@conversationDetailLoadingOlder": {
+    "description": "Accessibility label for the older Conversation page loader"
+  },
+  "conversationDetailRetryOlder": "ลองอีกครั้ง",
+  "@conversationDetailRetryOlder": {
+    "description": "Retry action for an older Conversation page failure"
+  },
+  "conversationDetailJumpToLatest": "ไปยังข้อความล่าสุด",
+  "@conversationDetailJumpToLatest": {
+    "description": "Action that returns the Conversation transcript to its newest message"
+  },
+  "conversationDetailLoadErrorTitle": "โหลดบทสนทนานี้ไม่สำเร็จ",
+  "@conversationDetailLoadErrorTitle": {
+    "description": "Title shown when a Conversation has no cached content and cannot load"
+  },
+  "conversationDetailLoadErrorDescription": "ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+  "@conversationDetailLoadErrorDescription": {
+    "description": "Supporting copy shown when a Conversation has no cached content and cannot load"
+  },
+  "conversationDetailRetry": "ลองอีกครั้ง",
+  "@conversationDetailRetry": {
+    "description": "Retry action for an initial Conversation load failure"
+  },
+  "conversationDetailMessageSemantics": "{sender}, {time}: {content}",
+  "@conversationDetailMessageSemantics": {
+    "description": "Combined accessibility label for one Conversation message",
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "content": {
+        "type": "String"
+      }
+    }
+  },
+  "conversationDetailAcceptedMessageSemantics": "{sender}: {content}",
+  "@conversationDetailAcceptedMessageSemantics": {
+    "description": "Accessibility label for an accepted Conversation message awaiting server metadata",
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "content": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAstrologySystemTitle": "ระบบโหราศาสตร์",
+  "@settingsAstrologySystemTitle": {
+    "description": "Title for the astrology system selection section in settings"
+  },
+  "settingsNotificationsTitle": "การแจ้งเตือน",
+  "@settingsNotificationsTitle": {
+    "description": "Title for the notification permission setting in profile preferences"
+  },
+  "settingsNotificationsStatusChecking": "กำลังตรวจสอบ…",
+  "settingsNotificationsStatusEnabled": "เปิดอยู่",
+  "settingsNotificationsStatusProvisional": "อนุญาตชั่วคราว",
+  "settingsNotificationsStatusNotDetermined": "ยังไม่ได้ตั้งค่า",
+  "settingsNotificationsStatusDisabled": "ปิดอยู่",
+  "settingsNotificationsStatusUnavailable": "ไม่พร้อมใช้งาน",
+  "westernDescription": "โหราศาสตร์นิรายนะในมุมมองตะวันตกสมัยใหม่ เน้นบุคลิกเฉพาะตัว อารมณ์เชิงลึก ความสัมพันธ์ และปฏิสัมพันธ์ระหว่างดาว",
+  "westernSystemName": "โหราศาสตร์นิรายนะ",
+  "vedicDescription": "โหราศาสตร์เวท (ชโยติษ) เน้นนักษัตร ทศา วัฏจักรชีวิต และจังหวะเวลาของเรื่องสำคัญ",
+  "settingsReadingVoiceTitle": "สไตล์คำอ่าน",
+  "settingsReadingVoicePoeticStoryteller": "นักเล่าเรื่องเชิงกวี",
+  "onboardingReadingVoiceArchetypeDescription": "เลือกรูปแบบผู้เล่าที่จะถ่ายทอดคำตีความจากดวงดาวให้คุณ",
+  "@onboardingReadingVoiceArchetypeDescription": {
+    "description": "Description for selecting the archetype that guides the user's cosmic interpretation"
+  },
+  "settingsReadingDepthTitle": "ความละเอียดของคำอ่าน",
+  "settingsReadingDepthBalanced": "พอดี",
+  "onboardingLifeMapDetailLevelDescription": "เลือกระดับรายละเอียดทางจิตวิญญาณสำหรับการสร้างแผนที่ชีวิต",
+  "@onboardingLifeMapDetailLevelDescription": {
+    "description": "Description for selecting the spiritual detail level of the Life Map generation"
+  },
+  "settingsJournalSecurityPinTitle": "PIN ป้องกันบันทึก",
+  "settingsJournalSecurityPinCreate": "สร้าง PIN",
+  "settingsJournalSecurityPinChange": "เปลี่ยน PIN",
+  "settingsSubscriptionWalletSectionTitle": "สมาชิกและกระเป๋าเงิน",
+  "settingsCurrentSubscriptionTitle": "สมาชิกปัจจุบัน",
+  "settingsCurrentSubscriptionFreeActive": "ฟรี (ใช้งานอยู่)",
+  "settingsCurrentSubscriptionProActive": "PRO (ใช้งานอยู่)",
+  "settingsRestorePurchasesTitle": "กู้คืนรายการซื้อ",
+  "settingsLegalsSectionTitle": "กฎหมาย",
+  "settingsTermsAndConditionsTitle": "ข้อกำหนดและเงื่อนไข",
+  "settingsPrivacyPolicyTitle": "นโยบายความเป็นส่วนตัว",
+  "settingsLogoutTitle": "ออกจากระบบ",
+  "settingsDeleteAccountTitle": "ลบบัญชี",
+  "settingsLanguageTitle": "ภาษา",
+  "settingsLanguageOptionEnglish": "อังกฤษ",
+  "settingsLanguageOptionVietnamese": "เวียดนาม",
+  "somethingWentWrong": "เกิดข้อผิดพลาด ลองอีกครั้ง",
+  "updateSuccess": "อัปเดตแล้ว",
+  "logoutConfirmTitle": "ออกจากระบบก่อนไหม?",
+  "logoutConfirmDescription": "คุณกลับมาเข้าสู่ระบบได้ทุกเมื่อ บันทึก คำอ่าน และเรื่องราวของคุณจะยังปลอดภัย",
+  "logoutConfirmStay": "อยู่ต่อ",
+  "deleteAccountConfirmTitle": "ลบบัญชีของคุณไหม?",
+  "deleteAccountConfirmDescription": "บัญชีของคุณจะถูกปิดใช้งานทันทีและลบถาวรหลัง 30 วัน หากต้องการยกเลิกการลบ ให้เข้าสู่ระบบและยืนยันเปิดใช้งานอีกครั้งก่อนครบกำหนด หลัง 30 วัน คุณจะสูญเสีย:",
+  "deleteAccountJournalData": "บันทึกและโน้ตส่วนตัวทั้งหมด",
+  "deleteAccountAskHistory": "ประวัติคำถามทางโหราศาสตร์ทั้งหมด",
+  "deleteAccountSubscriptionData": "ข้อมูลการสมัครสมาชิก",
+  "deleteAccountPermanently": "ลบบัญชีในอีก 30 วัน",
+  "reactivateAccountTitle": "เปิดใช้งานบัญชีอีกครั้งไหม?",
+  "reactivateAccountDescription": "บัญชีของคุณอยู่ระหว่างรอลบ การดำเนินการต่อจะเปิดใช้บัญชีอีกครั้ง ยกเลิกคำขอลบ และหยุดนับถอยหลัง 30 วัน บันทึกและคำอ่านของคุณจะยังคงอยู่",
+  "reactivateAccountConfirm": "เปิดใช้บัญชีและเข้าสู่ระบบ",
+  "reactivateAccountCancel": "คงกำหนดการลบไว้",
+  "commonCancel": "ยกเลิก",
+  "deleteAccountSuccess": "ปิดใช้งานบัญชีแล้ว และกำหนดลบในอีก 30 วัน",
+  "logoutSuccess": "ออกจากระบบแล้ว",
+  "conversationLocationPermissionTitle": "อนุญาตตำแหน่งเพื่อถามผู้ชี้แนะ",
+  "conversationLocationPermissionDescription": "ตำแหน่งของคุณช่วยให้ผู้ชี้แนะให้คำแนะนำตามพื้นที่ที่คุณอยู่ คำถามและรายละเอียดจะเก็บไว้ที่นี่ และจะยังไม่ส่งจนกว่าคุณจะอนุญาตให้เข้าถึงตำแหน่ง",
+  "conversationLocationPermissionAction": "อนุญาตตำแหน่ง",
+  "conversationLocationSettingsDescription": "Astara ยังเข้าถึงตำแหน่งไม่ได้ เปิดสิทธิ์ในการตั้งค่าแล้วกลับมาดำเนินการต่อ คำถามและรายละเอียดจะอยู่ที่นี่จนกว่าจะได้รับอนุญาต",
+  "onboardingLocationTitle": "ก่อนเริ่มต้น",
+  "onboardingLocationDescription": "เราอาจขอตำแหน่งของคุณเป็นครั้งคราวเพื่อให้คำอ่านแม่นยำขึ้น เราจะไม่แบ่งปันหรือขายตำแหน่งของคุณให้บุคคลภายนอก",
+  "onboardingLocationAllow": "อนุญาต",
+  "onboardingLocationSkip": "ข้ามไปก่อน",
+  "locationPermissionSettingsTitle": "เปิดสิทธิ์เข้าถึงตำแหน่ง",
+  "locationPermissionSettingsDescription": "Astara ยังเข้าถึงตำแหน่งไม่ได้ เปิดสิทธิ์ในการตั้งค่าเพื่อให้คำอ่านสอดคล้องกับพื้นที่ที่คุณอยู่",
+  "locationPermissionSettingsOpenAction": "เปิดการตั้งค่า",
+  "locationPermissionSettingsDismiss": "ไว้ก่อน",
+  "notificationPermissionSettingsTitle": "เปิดการแจ้งเตือน",
+  "notificationPermissionSettingsDescription": "การแจ้งเตือนของ Astara ปิดอยู่ เปิดในการตั้งค่าเพื่อรับข่าวสารล่าสุด",
+  "notificationPermissionSettingsOpenAction": "เปิดการตั้งค่า",
+  "rectificationScreenTitle": "ปรับเวลาเกิด",
+  "@rectificationScreenTitle": {
+    "description": "Top-bar title on every Flow E screen (Figma copy)"
+  },
+  "rectificationIntroParagraph1": "เวลาเกิดที่แม่นยำช่วยให้ดวงกำเนิดและแผนที่ชีวิตของคุณตรงขึ้น",
+  "@rectificationIntroParagraph1": {
+    "description": "E1 intro screen, first paragraph"
+  },
+  "rectificationIntroParagraph2": "AI ของเราเปรียบเทียบเหตุการณ์สำคัญที่ผ่านมาในชีวิต เพื่อประมาณเวลาเกิดที่สอดคล้องกับข้อมูลที่มีมากที่สุด",
+  "@rectificationIntroParagraph2": {
+    "description": "E1 intro screen, second paragraph"
+  },
+  "rectificationIntroPromoFirstFree": "ปรับเวลาเกิดครั้งแรกฟรี ไม่มีค่าใช้จ่าย",
+  "@rectificationIntroPromoFirstFree": {
+    "description": "E1 intro screen promo box (REQ-RECT-01, first-session-free)"
+  },
+  "rectificationIntroStartButton": "เริ่ม",
+  "@rectificationIntroStartButton": {
+    "description": "E1 intro screen primary CTA (Figma copy)"
+  },
+  "rectificationScreeningStepLabel": "ขั้นตอน 1/2: ข้อมูลเบื้องต้น",
+  "@rectificationScreeningStepLabel": {
+    "description": "E2/E3 screening screen eyebrow (Figma copy)"
+  },
+  "rectificationScreeningTitle": "คุณรู้เวลาเกิดไหม?",
+  "@rectificationScreeningTitle": {
+    "description": "E2/E3 screening screen heading (Figma copy)"
+  },
+  "rectificationScreeningSubtitle": "ข้อมูลนี้ช่วยให้ AI เลือกแนวทางวิเคราะห์ที่เหมาะสม",
+  "@rectificationScreeningSubtitle": {
+    "description": "E2/E3 screening screen sub-heading"
+  },
+  "rectificationScreeningRangeTitle": "รู้เพียงช่วงเวลา",
+  "@rectificationScreeningRangeTitle": {
+    "description": "Screening section label above the From/To birth-time range fields"
+  },
+  "rectificationScreeningRangeFromLabel": "ตั้งแต่",
+  "@rectificationScreeningRangeFromLabel": {
+    "description": "Label of the range-start time field"
+  },
+  "rectificationScreeningRangeToLabel": "ถึง",
+  "@rectificationScreeningRangeToLabel": {
+    "description": "Label of the range-end time field"
+  },
+  "rectificationScreeningRangeError": "ช่วงเวลาต้องมากกว่า 0 และไม่เกิน 4 ชั่วโมง",
+  "@rectificationScreeningRangeError": {
+    "description": "Inline error under the range fields when the window is empty or exceeds 4 hours"
+  },
+  "rectificationScreeningNoteAdd": "เพิ่มหมายเหตุ",
+  "@rectificationScreeningNoteAdd": {
+    "description": "Expandable free-text note trigger, collapsed state (Figma copy)"
+  },
+  "rectificationScreeningNoteHide": "ซ่อนหมายเหตุ",
+  "@rectificationScreeningNoteHide": {
+    "description": "Expandable free-text note trigger, expanded state (Figma copy)"
+  },
+  "rectificationScreeningNotePlaceholder": "เช่น แม่บอกว่าฉันเกิดช่วงเที่ยง ประมาณ 11 โมงถึงบ่ายโมง",
+  "@rectificationScreeningNotePlaceholder": {
+    "description": "Placeholder text for the screening note textarea (Figma copy)"
+  },
+  "rectificationScreeningContinueButton": "ดำเนินการต่อ",
+  "@rectificationScreeningContinueButton": {
+    "description": "E2/E3 screening screen primary CTA (Figma copy)"
+  },
+  "rectificationQaStepLabel": "ขั้นตอน 2/2: ข้อมูลเพิ่มเติม",
+  "rectificationQaScreeningSummaryRange": "{caseLabel} · {start} – {end}",
+  "@rectificationQaScreeningSummaryRange": {
+    "description": "First user bubble on the Q&A screen, recapping the declared birth-time range in 24-hour HH:MM",
+    "placeholders": {
+      "caseLabel": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "rectificationQaPriestName": "ผู้ชี้แนะ",
+  "@rectificationQaPriestName": {
+    "description": "Q&A assistant persona name (Figma copy)"
+  },
+  "rectificationQaPriestSubtitle": "กำลังวิเคราะห์ดวงกำเนิดของคุณ",
+  "@rectificationQaPriestSubtitle": {
+    "description": "Q&A assistant persona subtitle"
+  },
+  "rectificationQaComposerPlaceholder": "กรอกคำตอบของคุณ...",
+  "@rectificationQaComposerPlaceholder": {
+    "description": "Q&A composer text-field placeholder"
+  },
+  "rectificationQaWaitingLabel": "ผู้ชี้แนะกำลังอ่านดวงของคุณ",
+  "@rectificationQaWaitingLabel": {
+    "description": "Status label beside the animated dots in the pending assistant bubble, shown while a rectification turn is streaming but has produced no text yet"
+  },
+  "rectificationQaQuotaExhausted": "คุณใช้สิทธิ์ปรับเวลาเกิดของเดือนนี้แล้ว กลับมาใหม่เดือนหน้าเพื่อปรับเวลาเกิดอีกครั้ง",
+  "@rectificationQaQuotaExhausted": {
+    "description": "QUOTA-001/402 on POST /rectification/sessions — a subscribed user has spent their monthly re-rectification allowance. Deliberately not an upgrade prompt: a user without a subscription is blocked with 429 instead, and the first session of every account is always free"
+  },
+  "rectificationQaUpgradeRequired": "คุณใช้สิทธิ์ปรับเวลาเกิดฟรีของบัญชีนี้แล้ว อัปเกรดเป็น Pro เพื่อปรับเวลาเกิดอีกครั้ง",
+  "@rectificationQaUpgradeRequired": {
+    "description": "QUOTA-001/429 on POST /rectification/sessions — the caller's tier allows no re-rectification at all (limit 0), so only a subscription unblocks it. Reached only on a 2nd+ session: every account's first one is free regardless of tier"
+  },
+  "rectificationQaResultLabel": "ผลเบื้องต้น",
+  "@rectificationQaResultLabel": {
+    "description": "Terminal result card label (Figma copy: \"Kết quả sơ bộ\")"
+  },
+  "rectificationQaResultAscendantLabel": "ลัคนา: {ascSign}",
+  "@rectificationQaResultAscendantLabel": {
+    "description": "Terminal result card ascendant line (Figma copy: \"Cung Mọc / Lagna: {ascSign}\") — no ARB key existed for this dynamic line; added by Task 4",
+    "placeholders": {
+      "ascSign": {
+        "type": "String"
+      }
+    }
+  },
+  "rectificationQaResultApplyButton": "ใช้ผลนี้",
+  "@rectificationQaResultApplyButton": {
+    "description": "Terminal result card primary action (REQ-RECT-02)"
+  },
+  "rectificationQaResultSkipButton": "ข้าม",
+  "@rectificationQaResultSkipButton": {
+    "description": "Terminal result card secondary action (REQ-RECT-03)"
+  },
+  "rectificationApplySheetTimeLabel": "เวลาเกิดที่เลือก",
+  "@rectificationApplySheetTimeLabel": {
+    "description": "E7 apply confirm sheet header label (Figma copy)"
+  },
+  "rectificationApplySheetWarning": "คุณเปลี่ยนเวลาที่เลือกได้ภายใน 2 วัน หลังจากนั้นดวงจะถูกล็อก และต้องเริ่มปรับเวลาเกิดใหม่หากต้องการแก้ไข",
+  "@rectificationApplySheetWarning": {
+    "description": "E7 apply confirm sheet warning plate (REQ-RECT-02, free-swap window)"
+  },
+  "rectificationApplySheetWarningHighlight": "2 วัน",
+  "@rectificationApplySheetWarningHighlight": {
+    "description": "E7 apply confirm sheet warning plate's styled run (Figma HAS_RICH_RUNS, gradient fill) — first occurrence of this phrase inside rectificationApplySheetWarning"
+  },
+  "rectificationApplySheetConfirmButton": "ยืนยันและใช้ผล",
+  "@rectificationApplySheetConfirmButton": {
+    "description": "E7 apply confirm sheet primary action (Figma copy)"
+  },
+  "rectificationApplySheetBackButton": "ย้อนกลับ",
+  "@rectificationApplySheetBackButton": {
+    "description": "E7 apply confirm sheet secondary action (Figma copy)"
+  },
+  "rectificationApplyToastSuccess": "🎉 ปลดล็อกแผนที่ชีวิตแล้ว! คุณมีเวลา 2 วันในการเปลี่ยนไปใช้ตัวเลือกอื่นฟรี",
+  "@rectificationApplyToastSuccess": {
+    "description": "N-RECT-02 in-app toast shown after a successful apply (REQ-RECT-02)"
+  },
+  "rectificationSwapCountdownLabel": "เวลาที่เหลือสำหรับแก้ไข",
+  "@rectificationSwapCountdownLabel": {
+    "description": "E8 swap list promo-box label (Figma copy: \"Thời gian chỉnh sửa còn lại\")"
+  },
+  "rectificationSwapCountdownValue": "{days} วัน",
+  "@rectificationSwapCountdownValue": {
+    "description": "E8 swap list countdown value, day-only per SRS S-02-01 (G-05 Option B)",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "rectificationSwapExplanation": "คุณยังอยู่ในช่วง 2 วันที่เปลี่ยนตัวเลือกได้ฟรี หากต้องการปรับเพิ่มเติม เลือกตัวเลือกอื่นด้านล่าง:",
+  "@rectificationSwapExplanation": {
+    "description": "E8 swap list explanatory paragraph"
+  },
+  "rectificationSwapConfidenceLabel": "ความเชื่อมั่น {score}%",
+  "@rectificationSwapConfidenceLabel": {
+    "description": "E8 swap list per-option confidence label (D-3, confidenceScore)",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "rectificationSwapApplyNewOptionButton": "ใช้ตัวเลือกใหม่",
+  "@rectificationSwapApplyNewOptionButton": {
+    "description": "E8 swap list primary CTA (Figma copy: \"Áp dụng phương án mới\")"
+  },
+  "rectificationSwapRectifyAgainPrompt": "หรืออยากเริ่มใหม่?",
+  "@rectificationSwapRectifyAgainPrompt": {
+    "description": "E8 swap list static prompt before the Rectify-again link (Figma copy: \"Hoặc muốn bắt đầu lại?\") — missing from the original ARB pass, added here (see handoff report)"
+  },
+  "rectificationSwapRectifyAgainLink": "ปรับเวลาเกิดอีกครั้ง",
+  "@rectificationSwapRectifyAgainLink": {
+    "description": "E8 swap list link CTA to start a new session (Figma copy: \"Rectify lại\")"
+  },
+  "currentSubscriptionTitle": "สมาชิกของคุณ",
+  "@currentSubscriptionTitle": {
+    "description": "Current Subscription screen app-bar title (Figma 601:9972)"
+  },
+  "currentSubscriptionSubtitle": "จัดการแพ็กเกจและดูสิทธิ์ที่ได้รับ",
+  "@currentSubscriptionSubtitle": {
+    "description": "Current Subscription screen app-bar description (Figma 601:9973)"
+  },
+  "currentSubscriptionPlanMonthly": "Pro รายเดือน",
+  "@currentSubscriptionPlanMonthly": {
+    "description": "Plan name on the subscription card for the monthly product"
+  },
+  "currentSubscriptionPlanYearly": "Pro รายปี",
+  "@currentSubscriptionPlanYearly": {
+    "description": "Plan name on the subscription card for the annual product (Figma 601:10132)"
+  },
+  "currentSubscriptionStatusActive": "ใช้งานอยู่",
+  "@currentSubscriptionStatusActive": {
+    "description": "Badge on the subscription card while the Store subscription is live (Figma 601:10135)"
+  },
+  "currentSubscriptionStatusGracePeriod": "ช่วงผ่อนผัน",
+  "@currentSubscriptionStatusGracePeriod": {
+    "description": "Badge shown when the Store reports a grace period after a failed renewal"
+  },
+  "currentSubscriptionStatusBillingRetry": "กำลังลองเรียกเก็บเงินอีกครั้ง",
+  "@currentSubscriptionStatusBillingRetry": {
+    "description": "Badge shown when the Store is retrying a failed payment"
+  },
+  "currentSubscriptionStatusExpired": "หมดอายุ",
+  "@currentSubscriptionStatusExpired": {
+    "description": "Badge shown when the Store subscription has lapsed"
+  },
+  "currentSubscriptionNextRenewal": "ต่ออายุครั้งถัดไป: {date}",
+  "@currentSubscriptionNextRenewal": {
+    "description": "Renewal line under the plan name (Figma 601:10133); date is the current period end formatted in the active locale",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "July 14, 2027"
+      }
+    }
+  },
+  "currentSubscriptionExpiresOn": "หมดอายุวันที่: {date}",
+  "@currentSubscriptionExpiresOn": {
+    "description": "Replaces the renewal line when the Store reports auto-renew is off",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "July 14, 2027"
+      }
+    }
+  },
+  "currentSubscriptionPerMonth": "/ เดือน",
+  "@currentSubscriptionPerMonth": {
+    "description": "Billing-period suffix beside the price for the monthly product"
+  },
+  "currentSubscriptionPerYear": "/ ปี",
+  "@currentSubscriptionPerYear": {
+    "description": "Billing-period suffix beside the price for the annual product (Figma 601:10139)"
+  },
+  "currentSubscriptionThanks": "สิทธิ์ Pro ของคุณพร้อมใช้งานเต็มรูปแบบ ขอบคุณที่เป็นส่วนหนึ่งของ Astara",
+  "@currentSubscriptionThanks": {
+    "description": "Closing note inside the subscription card (Figma 601:10140)"
+  },
+  "currentSubscriptionIncludedFeatures": "ฟีเจอร์ที่รวมใน PRO",
+  "@currentSubscriptionIncludedFeatures": {
+    "description": "Section heading above the Pro feature list (Figma 601:10144)"
+  },
+  "currentSubscriptionPurchased": "คุณเป็นสมาชิก Pro แล้ว ปลดล็อกทุกฟีเจอร์พรีเมียมแล้ว",
+  "@currentSubscriptionPurchased": {
+    "description": "Success toast after the backend verifies a Store purchase on the paywall"
+  },
+  "vedicProUnlimitedAudioReadings": "คำอ่านเสียงจากโหรเวทไม่จำกัด",
+  "@vedicProUnlimitedAudioReadings": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8699)"
+  },
+  "vedicProDeepBirthChartInsights": "คำอ่านดวงกำเนิดเชิงลึก",
+  "@vedicProDeepBirthChartInsights": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8702)"
+  },
+  "vedicProPriorityAstrologerSupport": "รับความช่วยเหลือและคำแนะนำจากโหรก่อน",
+  "@vedicProPriorityAstrologerSupport": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8705)"
+  },
+  "vedicProAdFreeEnvironment": "ใช้งานแบบไม่มีโฆษณา",
+  "@vedicProAdFreeEnvironment": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8708)"
+  },
+  "vedicProEncryptedJournalBackup": "สำรองและซิงก์บันทึกออฟไลน์แบบเข้ารหัส",
+  "@vedicProEncryptedJournalBackup": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8711)"
+  },
+  "journalSignInToReset": "เข้าสู่ระบบเพื่อรีเซ็ต",
+  "journalResetSuccessTitle": "รีเซ็ต PIN แล้ว",
+  "journalResetSuccessDescription": "PIN ใหม่พร้อมใช้งานแล้ว ใช้ PIN นี้เปิดบันทึกได้เลย",
+  "journalResetSuccessSettingsDescription": "อัปเดต PIN บันทึกแล้ว ใช้ PIN ใหม่เมื่อปลดล็อกบันทึกครั้งต่อไป",
+  "journalBackToSettings": "กลับไปที่การตั้งค่า",
+  "userNotAuthenticated": "ยังไม่ได้ยืนยันตัวตนผู้ใช้",
+  "commonSendFailedRetry": "ส่งไม่สำเร็จ ลองอีกครั้ง",
+  "commonSending": "กำลังส่ง",
+  "freeSwapRemainingDayCount": "{count, plural, =1 {1 วัน} other {{count} วัน}}",
+  "@freeSwapRemainingDayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freeSwapRemainingHourCount": "{count, plural, =1 {1 ชั่วโมง} other {{count} ชั่วโมง}}",
+  "@freeSwapRemainingHourCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freeSwapRemainingDaysAndHours": "{days} {hours}",
+  "@freeSwapRemainingDaysAndHours": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverCosmicAccessTitle": "กู้คืนสิทธิ์เข้าถึงคำอ่าน",
+  "recoverCosmicAccessDescription": "เคยซื้อ Pro ด้วยบัญชี App Store นี้หรือบนอุปกรณ์เก่าไหม? แตะด้านล่างเพื่อกู้คืนและยืนยันรายการซื้อ",
+  "synastryWindowOneYear": "1 ปีข้างหน้า",
+  "synastryWindowThreeYears": "± 3 ปี",
+  "synastryWindowSevenYears": "7 ปีข้างหน้า",
+  "synastryEmptyProfiles": "เพิ่มคนที่ต้องการเทียบดวงเพื่อค้นพบความเข้ากันได้",
+  "synastryAddProfile": "เพิ่มคนเทียบดวง",
+  "synastryIntentLabel": "รูปแบบความสัมพันธ์",
+  "synastryIntentLove": "ความรัก",
+  "synastryIntentFriendship": "มิตรภาพ",
+  "synastryIntentPartnership": "หุ้นส่วน",
+  "synastrySubmit": "สำรวจความเข้ากันได้",
+  "synastryRemaining": "คำอ่านที่เหลือ: {count}",
+  "@synastryRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "synastryScreenTitle": "ความเข้ากันได้ของดวง",
+  "synastryScreenSubtitle": "เปรียบเทียบดวงกำเนิดสองดวงตามหลักกุณฑลีมิลาน เพื่อสำรวจรูปแบบความเข้ากันได้ระหว่างคุณ",
+  "synastryOwnChartLabel": "ดวงของคุณ",
+  "synastryPartnerChartLabel": "ดวงของอีกฝ่าย",
+  "synastryAddChartAction": "เพิ่ม",
+  "synastryFeatureCompatibilityPoints": "คะแนนความเข้ากันได้",
+  "synastryFeaturePlanetaryConjunctions": "มุมกุมของดาว",
+  "synastryFeatureKarmicBonding": "ตัวบ่งชี้สายสัมพันธ์ทางจิตวิญญาณและกรรม",
+  "synastryFeatureSealedRemedies": "คำแนะนำทางโหราศาสตร์จากผู้ชี้แนะในซองจดหมาย",
+  "synastryHistoryTitle": "คนที่คุณเคยเทียบดวงด้วย",
+  "synastryProfileCapFree": "คุณเพิ่มโปรไฟล์ครบ {count} โปรไฟล์แล้ว (ฟรี)",
+  "@synastryProfileCapFree": {
+    "description": "Informational Free-tier saved-profile cap from the wallet response",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "synastryProfileCapUpgrade": "อัปเกรดเป็น Pro",
+  "@synastryProfileCapUpgrade": {
+    "description": "Inline action after the Free saved-profile limit notice; opens the subscription paywall"
+  },
+  "synastryProfileCapPro": "คุณเพิ่มโปรไฟล์ครบ {count} โปรไฟล์แล้ว (Pro)",
+  "@synastryProfileCapPro": {
+    "description": "Pro-tier saved-partner cap; informational only, must not imply a purchasable slot",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "synastryReadingPendingLabel": "กำลังโหลด",
+  "synastryBirthDateHint": "วว / ดด / ปปปป",
+  "synastryBirthTimeHint": "ชช : นน",
+  "synastryWindowLabel": "ช่วงเวลาของคำอ่าน",
+  "synastrySheetTitle": "เพิ่มคนใหม่",
+  "synastrySheetSubtitle": "กรอกข้อมูลเกิดให้ถูกต้องเพื่อคำนวณความเข้ากันได้ตามหลักอัษฏกูฏอย่างแม่นยำ",
+  "synastryBirthDateLabel": "วันเกิด",
+  "synastryBirthTimeLabel": "เวลาเกิด",
+  "synastrySaveProfile": "บันทึกคนเทียบดวง",
+  "synastryPendingTitle": "กำลังวิเคราะห์ความเข้ากันได้...",
+  "synastryPendingSubtitle": "ผู้ชี้แนะกำลังอ่านและเชื่อมโยงข้อมูลเพื่อเตรียมคำอ่านเฉพาะคุณ อาจใช้เวลาสักครู่!",
+  "synastryPendingPreparationTitle": "กำลังรวบรวมข้อมูล",
+  "synastryPendingPreparationDescription": "กำลังเปรียบเทียบข้อมูลความเข้ากันได้",
+  "synastryPendingPreparationDescription2": "กำลังจัดระเบียบข้อมูลของคุณทั้งสอง",
+  "synastryPendingPreparationDescription3": "กำลังนำดวงทั้งสองมาเทียบกัน",
+  "synastryPendingPreparationDescription4": "กำลังเตรียมข้อมูลสำหรับคำอ่าน",
+  "synastryPendingNarrativeTitle": "กำลังอ่านความเข้ากันได้ของคุณ",
+  "synastryPendingNarrativeDescription": "กำลังเชื่อมโยงองค์ประกอบของคำอ่าน",
+  "synastryPendingNarrativeDescription2": "กำลังสำรวจจุดที่คุณเชื่อมโยงกัน",
+  "synastryPendingNarrativeDescription3": "กำลังดูความเหมือนและความต่าง",
+  "synastryPendingNarrativeDescription4": "กำลังพิจารณาวิธีที่คุณสัมพันธ์กัน",
+  "synastryPendingFinalizationTitle": "ใกล้เสร็จแล้ว",
+  "synastryPendingFinalizationDescription": "ผลของคุณจะถูกบันทึกไว้ในการแจ้งเตือน",
+  "synastryPendingLeaveHint": "คุณออกจากหน้านี้และกลับมาภายหลังได้",
+  "welcomeToPro": "ยินดีต้อนรับสู่ Astara Pro",
+  "@welcomeToPro": {
+    "description": "Message shown to the user when they successfully purchase a Pro plan."
+  },
+  "synastryViewLabel": "ดูดวงสัมพันธ์",
+  "lifeAspectUnlockReadingButton": "ปลดล็อกคำอ่านฉบับเต็ม",
+  "@lifeAspectUnlockReadingButton": {
+    "description": "Upgrade action at the top of the blurred Free Life Aspect reading."
+  },
+  "synastryLockedUnlockButton": "ปลดล็อกจดหมายฉบับเต็ม",
+  "synastryLettersScreenTitle": "จดหมาย",
+  "synastryLettersEmpty": "ยังไม่มีจดหมายความเข้ากันได้ เริ่มต้นได้ที่ดวงสัมพันธ์",
+  "synastryLettersErrorTitle": "โหลดจดหมายของคุณไม่สำเร็จ",
+  "synastryLettersErrorDescription": "ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+  "synastryLettersRetry": "ลองอีกครั้ง",
+  "synastryLetterSealedPreview": "จดหมายความเข้ากันได้ — {intent} กับ {name}",
+  "@synastryLetterSealedPreview": {
+    "description": "Sealed S-10-02 row headline; never accompanied by resultText",
+    "placeholders": {
+      "intent": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "synastryLetterStateSealed": "ยังไม่เปิดซอง",
+  "synastryLetterStateOpened": "เปิดแล้ว",
+  "synastryLetterStateLocked": "แพ็กเกจของคุณหมดอายุแล้ว อัปเกรดอีกครั้งเพื่อปลดล็อกจดหมายนี้",
+  "synastryResultScreenTitle": "ผลดวงสัมพันธ์",
+  "synastryResultSealedTitle": "แตะเพื่อเปิดคำอ่านของคุณ",
+  "synastryResultSealedSubtitle": "ค้นพบสิ่งที่ดวงดาวบอกเกี่ยวกับสายสัมพันธ์ของคุณ",
+  "synastryResultOpenErrorTitle": "เปิดจดหมายนี้ไม่สำเร็จ",
+  "synastryReadingScreenTitle": "จดหมายความเข้ากันได้ในซองปิดผนึก",
+  "synastryReadingTabOverview": "ภาพรวม",
+  "synastryReadingTabScore": "คะแนนความเข้ากันได้",
+  "synastryReadingHighlightsHeading": "ประเด็นเด่นจากคำอ่าน",
+  "synastryReadingKootaHeading": "รายละเอียดอัษฏกูฏ (8 กูฏ)",
+  "synastryReadingLockedTitle": "จดหมายนี้ถูกล็อก",
+  "synastryReadingLockedDescription": "อัปเกรดเป็น Pro เพื่ออ่านจดหมายความเข้ากันได้นี้อีกครั้ง",
+  "synastryReadingTightConjunctionsHeading": "มุมกุมที่ใกล้ชิด",
+  "synastryReadingOverviewLabel": "ภาพรวมดวงสัมพันธ์ทางโหราศาสตร์",
+  "synastryReadingOverviewHeadline": "ลัคนาของคุณอยู่ใน{signA}\nลัคนาของ{partnerName} อยู่ใน{signB}",
+  "@synastryReadingOverviewHeadline": {
+    "description": "F-07a synastry overview headline, bound to SynastryLagnaComparison.signA/signB and the resolved partner name",
+    "placeholders": {
+      "signA": {
+        "type": "String"
+      },
+      "partnerName": {
+        "type": "String"
+      },
+      "signB": {
+        "type": "String"
+      }
+    }
+  },
+  "synastryReadingOverviewSupportingLine": "ความสัมพันธ์ระหว่างดาวเจ้าลัคนาของคุณกับ{partnerName}: {relationship}",
+  "@synastryReadingOverviewSupportingLine": {
+    "description": "F-07a synastry overview supporting line; relationship is the localized SynastryLordRelationship (or same-sign) label",
+    "placeholders": {
+      "partnerName": {
+        "type": "String"
+      },
+      "relationship": {
+        "type": "String"
+      }
+    }
+  },
+  "synastryLordRelationshipSame": "ดาวเจ้าเรือนเดียวกัน",
+  "synastryLordRelationshipFriend": "ดาวเจ้าเรือนเป็นมิตรกัน",
+  "synastryLordRelationshipEnemy": "ดาวเจ้าเรือนเป็นศัตรูกัน",
+  "synastryLordRelationshipNeutral": "ดาวเจ้าเรือนเป็นกลางต่อกัน",
+  "synastryReadingLagnaSameSign": "ลัคนาราศีเดียวกัน",
+  "synastryReadingLunarMansionsHeading": "เส้นทางกลุ่มดาวจันทรคติ",
+  "@synastryReadingLunarMansionsHeading": {
+    "description": "F-07b title for the dasha timeline card (Figma 461:9509)"
+  },
+  "synastryDashaTagSupportive": "ส่งเสริม",
+  "@synastryDashaTagSupportive": {
+    "description": "F-07b legend label for SynastryDashaTag.supportive periods"
+  },
+  "synastryDashaTagNeutral": "เป็นกลาง",
+  "@synastryDashaTagNeutral": {
+    "description": "F-07b legend label for SynastryDashaTag.neutral periods"
+  },
+  "synastryDashaTagCaution": "ควรระวัง",
+  "@synastryDashaTagCaution": {
+    "description": "F-07b legend label for SynastryDashaTag.caution periods"
+  },
+  "synastryDashaJourneyThisYear": "เส้นทางความสัมพันธ์ของคุณในปีนี้",
+  "@synastryDashaJourneyThisYear": {
+    "description": "F-08 title for a selected lunar-mansion year or period detail sheet"
+  },
+  "synastryDashaLevelMajor": "หลัก",
+  "@synastryDashaLevelMajor": {
+    "description": "F-08 label for the maha dasha level"
+  },
+  "synastryDashaLevelSub": "ย่อย",
+  "@synastryDashaLevelSub": {
+    "description": "F-08 label for the antar dasha level"
+  },
+  "synastryDashaLevelSubSub": "ย่อยระดับเล็ก",
+  "@synastryDashaLevelSubSub": {
+    "description": "F-08 label for the pratyantar dasha level"
+  },
+  "synastryDashaEventsCount": "{count, plural, =1 {1 เหตุการณ์} other {{count} เหตุการณ์}}",
+  "@synastryDashaEventsCount": {
+    "description": "F-08 category count for lunar-mansion periods",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "synastryConjunctionStrengthExact": "เข้มข้นเป็นพิเศษ",
+  "@synastryConjunctionStrengthExact": {
+    "description": "F-07a strength phrase for a tight conjunction under 1 degree of orb"
+  },
+  "synastryConjunctionStrengthStrong": "แรงดึงดูดสูง",
+  "@synastryConjunctionStrengthStrong": {
+    "description": "F-07a strength phrase for a tight conjunction between 1 and 3 degrees of orb"
+  },
+  "synastryConjunctionStrengthModerate": "อิทธิพลสม่ำเสมอ",
+  "@synastryConjunctionStrengthModerate": {
+    "description": "F-07a strength phrase for a tight conjunction of 3 degrees of orb or wider"
+  },
+  "@transitDetailEventGuidanceUnknown": {
+    "description": "Reflective fallback based on the planet focus, without mentioning an unrecognized event type.",
+    "placeholders": {
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "synastrySubmissionSuccess": "สร้างโปรไฟล์แล้ว",
+  "synastryKootaSocialArchetype": "ลักษณะทางสังคม",
+  "@synastryKootaSocialArchetype": {
+    "description": "Western-facing display name for the Varna Ashta Koota factor"
+  },
+  "synastryKootaMutualAttractionType": "รูปแบบแรงดึงดูดระหว่างกัน",
+  "@synastryKootaMutualAttractionType": {
+    "description": "Western-facing display name for the Vashya Ashta Koota factor"
+  },
+  "synastryKootaLunarFortuneCycle": "วัฏจักรโชคตามจันทร์",
+  "@synastryKootaLunarFortuneCycle": {
+    "description": "Western-facing display name for the Tara Ashta Koota factor"
+  },
+  "synastryKootaInstinctiveCompatibilityType": "ความเข้ากันได้ทางสัญชาตญาณ",
+  "@synastryKootaInstinctiveCompatibilityType": {
+    "description": "Western-facing display name for the Yoni Ashta Koota factor"
+  },
+  "synastryKootaMentalRapport": "ความเข้าใจกันทางความคิด",
+  "@synastryKootaMentalRapport": {
+    "description": "Western-facing display name for the Graha Maitri Ashta Koota factor"
+  },
+  "synastryKootaTemperamentGroup": "กลุ่มอุปนิสัย",
+  "@synastryKootaTemperamentGroup": {
+    "description": "Western-facing display name for the Gana Ashta Koota factor"
+  },
+  "synastryKootaMoonSignHarmony": "ความกลมกลืนของราศีจันทร์",
+  "@synastryKootaMoonSignHarmony": {
+    "description": "Western-facing display name for the Bhakoot Ashta Koota factor"
+  },
+  "synastryKootaElementalChannel": "ช่องทางธาตุ",
+  "@synastryKootaElementalChannel": {
+    "description": "Western-facing display name for the Nadi Ashta Koota factor"
+  },
+  "synastryKootaUnknown": "ปัจจัยความเข้ากันได้",
+  "@synastryKootaUnknown": {
+    "description": "Fallback label for an unrecognized Ashta Koota compatibility factor"
+  },
+  "contentReadingLoadFailedTitle": "โหลดคำอ่านของคุณไม่สำเร็จ",
+  "contentReadingLoadFailedDescription": "เกิดข้อผิดพลาด ลองอีกครั้ง",
+  "tryAgain": "ลองอีกครั้ง",
+  "calendarPersonalPhases": "ช่วงจังหวะเฉพาะคุณ",
+  "calendarPersonalIntervals": "ช่วงเวลาเฉพาะคุณดั้งเดิม",
+  "calendarMuhurtaWindows": "ช่วงเวลาตามจุดประสงค์",
+  "calendarQuoteOmittedHours": "ไม่ได้รวมช่วงเวลา {count} ช่วงในข้อความอ้างอิง",
+  "@calendarQuoteOmittedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarQuoteOmittedIntervals": "ไม่ได้รวมระยะเวลา {count} ช่วงในข้อความอ้างอิง",
+  "@calendarQuoteOmittedIntervals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingUnknownTimeWarningTitle": "ดำเนินการต่อโดยไม่มีเวลาเกิดไหม?",
+  "onboardingUnknownTimeWarningDescription": "เวลาเกิดของคุณจะตั้งเป็นเที่ยงคืน 00:00 (12:00 AM) ข้อมูลคำทำนายจะไม่แม่นยำจนกว่าคุณจะอัปเดตเวลาเกิด เมื่อถึงหน้าแรกแล้ว คุณใช้ฟีเจอร์ปรับเวลาเกิดในหน้าวัฏจักรเพื่อค้นหาเวลาเกิดได้",
+  "onboardingUnknownTimeAgree": "ยอมรับ"
+}

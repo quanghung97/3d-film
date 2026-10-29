@@ -69,7 +69,7 @@ Toàn bộ idempotent — chạy lại được, nhưng mỗi lần sẽ ghi đ�
 
 ## Chạy bản release lên iPhone
 
-Build release trỏ vào backend dev (`BASE_URL=https://api-lifelight-dev.geniport.com/api/v1`, giống cấu hình `DEBUG - DEV` trong `.vscode/launch.json` ở thư mục gốc repo), rồi cài và mở app trên iPhone 14 Pro Max "Hoàng":
+Build release trỏ vào backend dev (`BASE_URL=https://api-astara-dev.geniport.com/api/v1`, giống cấu hình `DEBUG - DEV` trong `.vscode/launch.json` ở thư mục gốc repo), rồi cài và mở app trên iPhone 14 Pro Max "Hoàng":
 
 ```bash
 bash scripts/run_release_ios.sh

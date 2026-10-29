@@ -1,3 +1,4 @@
+import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/common/widgets/keys/app_toast_key.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
@@ -125,209 +126,204 @@ void main() {
 
   tearDown(sl.reset);
 
-  testWidgets(
-    'screens through screening, Q&A, apply, then swaps within the free '
-    'window on re-entry',
-    (tester) async {
-      final authBloc = _JourneyAuthBloc();
-      final router = buildAppRouter(authBloc);
-      addTearDown(authBloc.close);
-      addTearDown(router.dispose);
-      // `_JourneyAuthBloc` is already authenticated at construction, before
-      // `buildAppRouter`'s `GoRouterRefreshStream` ever subscribes to its
-      // stream, so this `go` resolves synchronously with no redirect race
-      // against a later stream notification — mirrors
-      // `onboarding_aha_paywall_journey_test.dart`'s `router.push` calls,
-      // which likewise run against an already-settled `AuthState`. Entering
-      // by route is correct here: the Home CTA into Screen E1 does not
-      // exist yet (`G-13`).
-      router.go(Routes.rectification);
+  testWidgets('screens through screening, Q&A, apply, then swaps within the free '
+      'window on re-entry', (tester) async {
+    final authBloc = _JourneyAuthBloc();
+    final router = buildAppRouter(authBloc);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+    // `_JourneyAuthBloc` is already authenticated at construction, before
+    // `buildAppRouter`'s `GoRouterRefreshStream` ever subscribes to its
+    // stream, so this `go` resolves synchronously with no redirect race
+    // against a later stream notification — mirrors
+    // `onboarding_aha_paywall_journey_test.dart`'s `router.push` calls,
+    // which likewise run against an already-settled `AuthState`. Entering
+    // by route is correct here: the Home CTA into Screen E1 does not
+    // exist yet (`G-13`).
+    router.go(Routes.rectification);
 
-      await tester.pumpWidget(_routerHarness(authBloc, router));
+    await tester.pumpWidget(_routerHarness(authBloc, router));
+    await _settle(tester);
+
+    // --- E1 intro -------------------------------------------------------
+    expect(find.byKey(RectificationKey.introScreen), findsOneWidget);
+    await tester.tap(find.byKey(RectificationKey.introStartButton));
+    await _settle(tester);
+
+    // --- E2 screening: a 06:00-09:00 range + a note -------------------
+    expect(find.byKey(RectificationKey.screeningScreen), findsOneWidget);
+    for (final field in [
+      RectificationKey.screeningRangeStartField,
+      RectificationKey.screeningRangeEndField,
+    ]) {
+      await tester.tap(find.byKey(field));
       await _settle(tester);
-
-      // --- E1 intro -------------------------------------------------------
-      expect(find.byKey(RectificationKey.introScreen), findsOneWidget);
-      await tester.tap(find.byKey(RectificationKey.introStartButton));
-      await _settle(tester);
-
-      // --- E2 screening: a 06:00-09:00 range + a note -------------------
-      expect(find.byKey(RectificationKey.screeningScreen), findsOneWidget);
-      for (final field in [
-        RectificationKey.screeningRangeStartField,
-        RectificationKey.screeningRangeEndField,
-      ]) {
-        await tester.tap(find.byKey(field));
-        await _settle(tester);
-        final hourWheel = tester.widget<CupertinoPicker>(
-          find.byKey(AppTimePickerKey.hourWheel),
-        );
-        expect(
-          (hourWheel.childDelegate as ListWheelChildBuilderDelegate).childCount,
-          24,
-        );
-        expect(find.byKey(AppTimePickerKey.amOption), findsNothing);
-        expect(find.byKey(AppTimePickerKey.pmOption), findsNothing);
-        if (const bool.fromEnvironment('CAPTURE_TIME_UI') &&
-            field == RectificationKey.screeningRangeStartField) {
-          await _captureTime(
-            binding,
-            tester,
-            'rectification-time--after-24h-wheel',
-          );
-        }
-        await tester.tap(
-          find.byKey(RectificationKey.screeningTimeSheetSaveButton),
-        );
-        await _settle(tester);
-        expect(
-          tester.widget<TextField>(find.byKey(field)).controller!.text,
-          field == RectificationKey.screeningRangeStartField
-              ? '06:00 AM'
-              : '09:00 AM',
-        );
-      }
-      final screening = tester
-          .element(find.byKey(RectificationKey.screeningScreen))
-          .read<RectificationScreeningBloc>()
-          .state;
-      expect(screening.rangeStart, const TimeOfDay(hour: 6, minute: 0));
-      expect(screening.rangeEnd, const TimeOfDay(hour: 9, minute: 0));
-      if (const bool.fromEnvironment('CAPTURE_TIME_UI')) {
+      final hourWheel = tester.widget<CupertinoPicker>(
+        find.byKey(AppTimePickerKey.hourWheel),
+      );
+      expect(
+        (hourWheel.childDelegate as ListWheelChildBuilderDelegate).childCount,
+        24,
+      );
+      expect(find.byKey(AppTimePickerKey.amOption), findsNothing);
+      expect(find.byKey(AppTimePickerKey.pmOption), findsNothing);
+      if (const bool.fromEnvironment('CAPTURE_TIME_UI') &&
+          field == RectificationKey.screeningRangeStartField) {
         await _captureTime(
           binding,
           tester,
-          'rectification-screening--after-am-pm-range-fields',
+          'rectification-time--after-24h-wheel',
         );
       }
-      await tester.tap(find.byKey(RectificationKey.screeningNoteToggle));
+      await tester.tap(
+        find.byKey(RectificationKey.screeningTimeSheetSaveButton),
+      );
+      await _settle(tester);
+      expect(
+        tester.widget<TextField>(find.byKey(field)).controller!.text,
+        field == RectificationKey.screeningRangeStartField
+            ? '06:00 AM'
+            : '09:00 AM',
+      );
+    }
+    final screening = tester
+        .element(find.byKey(RectificationKey.screeningScreen))
+        .read<RectificationScreeningBloc>()
+        .state;
+    expect(screening.rangeStart, const TimeOfDay(hour: 6, minute: 0));
+    expect(screening.rangeEnd, const TimeOfDay(hour: 9, minute: 0));
+    if (const bool.fromEnvironment('CAPTURE_TIME_UI')) {
+      await _captureTime(
+        binding,
+        tester,
+        'rectification-screening--after-am-pm-range-fields',
+      );
+    }
+    await tester.tap(find.byKey(RectificationKey.screeningNoteToggle));
+    await tester.pump();
+    await tester.enterText(
+      find.byKey(RectificationKey.screeningNoteInput),
+      'Sinh vào buổi sáng, trời còn se lạnh.',
+    );
+    await tester.pump();
+
+    final continueButton = tester.widget<InkWell>(
+      find.byKey(RectificationKey.screeningContinueButton),
+    );
+    expect(
+      continueButton.onTap,
+      isNotNull,
+      reason: 'a valid From/To range must enable Continue',
+    );
+    await tester.tap(find.byKey(RectificationKey.screeningContinueButton));
+    await _settle(tester);
+
+    // --- E3 Q&A: answer turns until the terminal result card ----------
+    expect(find.byKey(RectificationKey.qaScreen), findsOneWidget);
+    // The session now starts here, not on E2, so the user's own screening
+    // recap is already on screen alongside The Priest's opening turn.
+    expect(
+      find.byKey(
+        RectificationKey.qaMessageBubble(
+          RectificationQaBloc.localScreeningSummaryId,
+        ),
+      ),
+      findsOneWidget,
+      reason: 'E3 opens with the user\'s recap, not an empty spinner',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(RectificationKey.qaStepLabel)).data,
+      AppLocalizations.of(
+        tester.element(find.byKey(RectificationKey.qaScreen)),
+      )!.rectificationQaStepLabel,
+    );
+
+    await expectClampedChatTranscript(tester, RectificationKey.qaMessageList);
+    if (const bool.fromEnvironment('CAPTURE_CHAT_CLAMPING')) {
+      final stamp = DateTime.now()
+          .toIso8601String()
+          .substring(0, 19)
+          .replaceAll('-', '')
+          .replaceAll(':', '')
+          .replaceAll('T', '-');
+      await binding.takeScreenshot(
+        'rectification-qa--after-clamped-opening--iphone-14-pro-max--vi--western--$stamp',
+      );
+    }
+
+    // The fake repository's scripted script reaches the terminal
+    // proposed-times turn after 4 answer turns (3 scripted follow-ups +
+    // 1 terminal) — see `FakeRectificationRepository`'s class doc. Driving
+    // the composer all the way to the 14-turn lock is disproportionate for
+    // this journey (would need 14 real round trips); that state is already
+    // covered by the focused widget test
+    // `test/presentation/rectification/qa/rectification_qa_screen_test.dart`.
+    for (final answer in [
+      'Mùa hè',
+      'Sáng sớm',
+      'Không có gì đặc biệt',
+      'Xong',
+    ]) {
+      // A real device's text-input connection is not automatically
+      // refocused after the previous turn's send button tap unfocuses the
+      // field (`onTapOutside`), so `enterText` alone silently no-ops on
+      // every turn after the first — an explicit tap re-establishes it.
+      await tester.tap(find.byKey(RectificationKey.qaComposerField));
       await tester.pump();
       await tester.enterText(
-        find.byKey(RectificationKey.screeningNoteInput),
-        'Sinh vào buổi sáng, trời còn se lạnh.',
+        find.byKey(RectificationKey.qaComposerField),
+        answer,
       );
       await tester.pump();
-
-      final continueButton = tester.widget<InkWell>(
-        find.byKey(RectificationKey.screeningContinueButton),
-      );
-      expect(
-        continueButton.onTap,
-        isNotNull,
-        reason: 'a valid From/To range must enable Continue',
-      );
-      await tester.tap(find.byKey(RectificationKey.screeningContinueButton));
+      await tester.tap(find.byKey(RectificationKey.qaComposerSendButton));
       await _settle(tester);
+    }
 
-      // --- E3 Q&A: answer turns until the terminal result card ----------
-      expect(find.byKey(RectificationKey.qaScreen), findsOneWidget);
-      // The session now starts here, not on E2, so the user's own screening
-      // recap is already on screen alongside The Priest's opening turn.
-      expect(
-        find.byKey(
-          RectificationKey.qaMessageBubble(
-            RectificationQaBloc.localScreeningSummaryId,
-          ),
-        ),
-        findsOneWidget,
-        reason: 'E3 opens with the user\'s recap, not an empty spinner',
-      );
-      expect(
-        tester.widget<Text>(find.byKey(RectificationKey.qaStepLabel)).data,
-        AppLocalizations.of(
-          tester.element(find.byKey(RectificationKey.qaScreen)),
-        )!.rectificationQaStepLabel,
-      );
+    expect(find.byKey(RectificationKey.qaResultCard), findsOneWidget);
+    expect(find.byKey(RectificationKey.qaComposerField), findsNothing);
 
-      await expectClampedChatTranscript(tester, RectificationKey.qaMessageList);
-      if (const bool.fromEnvironment('CAPTURE_CHAT_CLAMPING')) {
-        final stamp = DateTime.now()
-            .toIso8601String()
-            .substring(0, 19)
-            .replaceAll('-', '')
-            .replaceAll(':', '')
-            .replaceAll('T', '-');
-        await binding.takeScreenshot(
-          'rectification-qa--after-clamped-opening--iphone-14-pro-max--vi--western--$stamp',
-        );
-      }
+    // --- E7 apply confirm sheet -----------------------------------------
+    await tester.tap(find.byKey(RectificationKey.qaResultCardApplyButton));
+    await _settle(tester);
 
-      // The fake repository's scripted script reaches the terminal
-      // proposed-times turn after 4 answer turns (3 scripted follow-ups +
-      // 1 terminal) — see `FakeRectificationRepository`'s class doc. Driving
-      // the composer all the way to the 14-turn lock is disproportionate for
-      // this journey (would need 14 real round trips); that state is already
-      // covered by the focused widget test
-      // `test/presentation/rectification/qa/rectification_qa_screen_test.dart`.
-      for (final answer in [
-        'Mùa hè',
-        'Sáng sớm',
-        'Không có gì đặc biệt',
-        'Xong',
-      ]) {
-        // A real device's text-input connection is not automatically
-        // refocused after the previous turn's send button tap unfocuses the
-        // field (`onTapOutside`), so `enterText` alone silently no-ops on
-        // every turn after the first — an explicit tap re-establishes it.
-        await tester.tap(find.byKey(RectificationKey.qaComposerField));
-        await tester.pump();
-        await tester.enterText(
-          find.byKey(RectificationKey.qaComposerField),
-          answer,
-        );
-        await tester.pump();
-        await tester.tap(find.byKey(RectificationKey.qaComposerSendButton));
-        await _settle(tester);
-      }
+    expect(find.byKey(RectificationKey.applySheet), findsOneWidget);
+    await tester.tap(find.byKey(RectificationKey.applySheetConfirmButton));
+    await _settle(tester);
 
-      expect(find.byKey(RectificationKey.qaResultCard), findsOneWidget);
-      expect(find.byKey(RectificationKey.qaComposerField), findsNothing);
+    expect(find.byKey(RectificationKey.applySheet), findsNothing);
+    expect(router.routeInformationProvider.value.uri.path, Routes.home);
+    expect(find.byKey(HomeKey.screen), findsOneWidget);
+    expect(find.byKey(RectificationKey.qaScreen), findsNothing);
+    expect(find.byKey(RectificationKey.swapScreen), findsNothing);
+    expect(router.canPop(), isFalse);
+    expect(authBloc.state.user!.id, _user.id);
+    expect(authBloc.state.user!.birthHour, 14);
+    expect(authBloc.state.user!.birthMinute, 23);
+    // Let the toast's auto-dismiss timer fire before navigating on.
+    await tester.pump(const Duration(seconds: 3));
 
-      // --- E7 apply confirm sheet -----------------------------------------
-      await tester.tap(find.byKey(RectificationKey.qaResultCardApplyButton));
-      await _settle(tester);
+    // --- E8 swap list: re-enter after the app reloads Home --------------
+    router.push(Routes.rectificationSwap);
+    await _settle(tester);
+    expect(
+      find.byKey(RectificationKey.swapTimeOption('proposal-2')),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(RectificationKey.swapTimeOption('proposal-2')));
+    await _settle(tester);
+    await tester.tap(find.byKey(RectificationKey.swapApplyNewOptionButton));
+    await _settle(tester);
 
-      expect(find.byKey(RectificationKey.applySheet), findsOneWidget);
-      await tester.tap(find.byKey(RectificationKey.applySheetConfirmButton));
-      await _settle(tester);
-
-      expect(find.byKey(RectificationKey.applySheet), findsNothing);
-      expect(router.routeInformationProvider.value.uri.path, Routes.home);
-      expect(find.byKey(HomeKey.screen), findsOneWidget);
-      expect(find.byKey(RectificationKey.qaScreen), findsNothing);
-      expect(find.byKey(RectificationKey.swapScreen), findsNothing);
-      expect(router.canPop(), isFalse);
-      expect(authBloc.state.user!.id, _user.id);
-      expect(authBloc.state.user!.birthHour, 14);
-      expect(authBloc.state.user!.birthMinute, 23);
-      // Let the toast's auto-dismiss timer fire before navigating on.
-      await tester.pump(const Duration(seconds: 3));
-
-      // --- E8 swap list: re-enter after the app reloads Home --------------
-      router.push(Routes.rectificationSwap);
-      await _settle(tester);
-      expect(
-        find.byKey(RectificationKey.swapTimeOption('proposal-2')),
-        findsOneWidget,
-      );
-      await tester.tap(
-        find.byKey(RectificationKey.swapTimeOption('proposal-2')),
-      );
-      await _settle(tester);
-      await tester.tap(find.byKey(RectificationKey.swapApplyNewOptionButton));
-      await _settle(tester);
-
-      expect(
-        tester.widget<Text>(find.byKey(AppToastKey.message)).data,
-        AppLocalizations.of(
-          tester.element(find.byKey(RectificationKey.swapScreen)),
-        )!.updateSuccess,
-      );
-      await tester.pump(const Duration(seconds: 3));
-      expect(find.byKey(RectificationKey.swapScreen), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-  );
+    expect(
+      tester.widget<Text>(find.byKey(AppToastKey.message)).data,
+      AppLocalizations.of(
+        tester.element(find.byKey(RectificationKey.swapScreen)),
+      )!.updateSuccess,
+    );
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.byKey(RectificationKey.swapScreen), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
 
 Future<void> _captureTime(
@@ -425,6 +421,12 @@ final class _UnusedAuthRepository implements IAuthRepository {
 }
 
 final class _UnusedUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
   @override
   Future<UserEntity> fetchMe() async =>
       _user.copyWith(birthHour: 14, birthMinute: 23);

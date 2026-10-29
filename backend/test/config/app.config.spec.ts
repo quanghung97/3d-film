@@ -13,12 +13,13 @@ describe('appConfigFactory', () => {
     expect(config.port).toBe(3000);
     expect(config.host).toBe('0.0.0.0');
     expect(config.apiPrefix).toBe('/api/v1');
-    expect(config.appName).toBe('life-light');
+    expect(config.appName).toBe('astara');
     expect(config.appVersion).toBe('1.5.0');
     expect(config.defaultLanguage).toBe('en');
     expect(config.minAppVersion).toBe('1.0.0');
     expect(config.database.host).toBe('localhost');
     expect(config.database.port).toBe(5432);
+    expect(config.database.name).toBe('astara');
     expect(config.jwt.expiresIn).toBe(3600);
     expect(config.jwt.refreshTokenTtl).toBe('30d');
     expect(config.jwt.refreshExpiresIn).toBeUndefined(); // removed — dead config (Task 2)

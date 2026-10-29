@@ -1,3 +1,4 @@
+import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'package:astara/domain/notification/entities/notification_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -214,7 +215,7 @@ void main() {
                 hasCompletedOnboarding: true,
                 language: 'en',
                 name: 'arjuna',
-                email: 'arjuna@lifelight.ast',
+                email: 'arjuna@astara.ast',
                 hasJournalPin: true,
               ),
             ),
@@ -340,6 +341,12 @@ class _ProfileHarness extends StatelessWidget {
 }
 
 class _UserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
   const _UserRepository(this.user);
 
   final UserEntity user;

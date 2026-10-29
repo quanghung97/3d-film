@@ -430,6 +430,41 @@ describe('AuthService.social', () => {
       expect(result.user.has_completed_onboarding).toBe(false);
     });
 
+    it('persists returning-login language before issuing the session and token', async () => {
+      const identity = {
+        userId: 'user-uuid',
+        provider: 'google',
+        providerUserId: 'g-123',
+      };
+      const user = {
+        id: 'user-uuid',
+        email: 'a@example.com',
+        language: 'en',
+        timezone: 'UTC',
+        name: 'Existing',
+        deletionState: 'active',
+      };
+      const { em, txEm, created } = buildEm((entity, where) => {
+        if (entity === UserOAuthIdentity && where.providerUserId === 'g-123')
+          return identity;
+        if (entity === User && where.id === user.id) return user;
+        return null;
+      });
+      txEm.flush.mockImplementation(async () => {
+        expect(user.language).toBe('fr');
+      });
+      const service = await buildService(em);
+      await service.social({ ...baseDto, language: Language.FR });
+      expect(em.transactional).toHaveBeenCalledTimes(1);
+      expect(txEm.flush).toHaveBeenCalled();
+      expect(tokenService.generateToken).toHaveBeenCalledWith(
+        expect.objectContaining({ language: 'fr', sub: user.id }),
+      );
+      expect(user.timezone).toBe('UTC');
+      expect(user.name).toBe('Existing');
+      expect(created.filter((c) => c.entity === User)).toHaveLength(0);
+    });
+
     it('updates an existing user timezone when the client sends a new one', async () => {
       const identity = {
         userId: 'user-uuid',

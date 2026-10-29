@@ -192,6 +192,7 @@ flutter:
   assets:
     - .env
     - assets/icons/
+    - assets/icons/flags/
     - assets/icons/zodiac/
     - assets/icons/zodiac/lifemap/
     - assets/images/

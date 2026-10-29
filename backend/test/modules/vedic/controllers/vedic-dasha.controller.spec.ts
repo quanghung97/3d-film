@@ -33,7 +33,7 @@ const RESULT = {
 };
 const PATH = '/api/v1/vedic/pratyantardasha';
 
-describe('Lifelight Pratyantardasha HTTP contract', () => {
+describe('Astara Pratyantardasha HTTP contract', () => {
   let app;
   const originalFetch = global.fetch;
   let birthData;

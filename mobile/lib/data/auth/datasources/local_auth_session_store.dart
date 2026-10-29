@@ -1,3 +1,4 @@
+import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'dart:convert';
 
 import 'package:injectable/injectable.dart';
@@ -38,6 +39,16 @@ class LocalAuthSessionStore implements AuthSessionTokens {
   @override
   int get sessionRevision => _sessionRevision;
   int _sessionRevision = 0;
+  AppLanguageChoice? _confirmedCachedLanguage;
+  String? _confirmedLanguageOwner;
+  int? _confirmedLanguageRevision;
+
+  void _resetConfirmedLanguage() {
+    _confirmedCachedLanguage = null;
+    _confirmedLanguageOwner = null;
+    _confirmedLanguageRevision = null;
+  }
+
   Future<void> _pendingStorage = Future<void>.value();
 
   // A revision changes synchronously, while storage operations stay ordered.
@@ -118,6 +129,7 @@ class LocalAuthSessionStore implements AuthSessionTokens {
     required UserEntity user,
   }) {
     final revision = ++_sessionRevision;
+    _resetConfirmedLanguage();
     return _serialize(() async {
       if (revision != sessionRevision) return;
       try {
@@ -148,12 +160,49 @@ class LocalAuthSessionStore implements AuthSessionTokens {
     final revision = sessionRevision;
     return _serialize(() async {
       if (revision != sessionRevision) return;
+      final language =
+          _confirmedLanguageRevision == revision &&
+              _confirmedLanguageOwner == user.id
+          ? _confirmedCachedLanguage
+          : null;
+      final currentUser = language == null
+          ? user
+          : user.copyWith(language: language.code);
       await _secureStore.write(
         _userKey,
-        jsonEncode(UserLocal.fromEntity(user).toJson()),
+        jsonEncode(UserLocal.fromEntity(currentUser).toJson()),
       );
     });
   }
+
+  /// Merges only a confirmed language into the latest cached user for this
+  /// owner/revision; serialized storage prevents an older PATCH snapshot from
+  /// replacing newer profile, entitlement or onboarding fields.
+  Future<bool> updateCachedLanguage({
+    required String userId,
+    required int expectedRevision,
+    required AppLanguageChoice language,
+    required bool Function() isCurrent,
+  }) => _serialize(() async {
+    bool current() => expectedRevision == sessionRevision && isCurrent();
+    if (!current()) return false;
+    final json = await _secureStore.read(_userKey);
+    if (!current() || json == null) return false;
+    final user = UserLocal.fromJson(
+      jsonDecode(json) as Map<String, dynamic>,
+    ).toEntity();
+    if (user.id != userId || !current()) return false;
+    _confirmedCachedLanguage = language;
+    _confirmedLanguageOwner = userId;
+    _confirmedLanguageRevision = expectedRevision;
+    await _secureStore.write(
+      _userKey,
+      jsonEncode(
+        UserLocal.fromEntity(user.copyWith(language: language.code)).toJson(),
+      ),
+    );
+    return current();
+  });
 
   /// Returns whether both tokens needed for an authenticated session exist.
   ///
@@ -173,6 +222,7 @@ class LocalAuthSessionStore implements AuthSessionTokens {
   /// Clears the persisted session.
   Future<void> clear() {
     ++_sessionRevision;
+    _resetConfirmedLanguage();
     return _serialize(_clearStoredSession);
   }
 

@@ -3,8 +3,8 @@ import { INestApplication } from '@nestjs/common';
 
 export const setupSwagger = (app: INestApplication): void => {
   const config = new DocumentBuilder()
-    .setTitle('Life Light')
-    .setDescription('API documentation for Life Light')
+    .setTitle('Astara')
+    .setDescription('API documentation for Astara')
     .setVersion('1.0.0')
     .addBearerAuth(
       {
@@ -17,7 +17,7 @@ export const setupSwagger = (app: INestApplication): void => {
     )
     .addSecurityRequirements('JWT-auth')
     .setContact(
-      'Life Light Support',
+      'Astara Support',
       'https://kaopiz.com',
       'kaopiz-solutions@kaopiz.com',
     )
@@ -34,6 +34,6 @@ export const setupSwagger = (app: INestApplication): void => {
       deepLinking: true,
     },
     customCss: '.swagger-ui .topbar { display: none }',
-    customSiteTitle: 'Life Light API',
+    customSiteTitle: 'Astara API',
   });
 };

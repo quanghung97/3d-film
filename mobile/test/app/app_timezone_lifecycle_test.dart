@@ -1,3 +1,5 @@
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -35,12 +37,14 @@ void main() {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pump();
       expect(auth.refreshes, 1);
+      expect(auth.languageRefreshes, 1);
 
       await tester.pumpWidget(const SizedBox.shrink());
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pump();
       expect(auth.refreshes, 1);
+      expect(auth.languageRefreshes, 1);
       router.dispose();
       await tester.runAsync(() async {
         await auth.close();
@@ -59,9 +63,11 @@ class _AuthBloc extends AuthBloc {
         _PaymentRepository(),
       );
   int refreshes = 0;
+  int languageRefreshes = 0;
   @override
   void add(AuthEvent event) {
     if (event is AuthTimezoneRefreshRequested) refreshes++;
+    if (event is AuthLanguageRefreshRequested) languageRefreshes++;
   }
 }
 
@@ -80,6 +86,12 @@ class _AuthRepository implements IAuthRepository {
 }
 
 class _UserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

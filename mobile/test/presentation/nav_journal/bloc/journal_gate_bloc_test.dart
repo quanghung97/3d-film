@@ -1,3 +1,4 @@
+import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astara/core/analytics/analytics_event.dart';
 import 'package:astara/core/auth/i_social_auth_service.dart';
@@ -879,6 +880,12 @@ final class _UnusedAuthRepository implements IAuthRepository {
 
 final class _UnusedUserRepository implements IUserRepository {
   @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
+  @override
   Future<void> deleteAccount() => throw UnimplementedError();
 
   @override
@@ -920,6 +927,12 @@ UserEntity _userFor(String userId, {bool? hasJournalPin}) => UserEntity(
 );
 
 final class _RefreshingUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
   @override
   Future<UserEntity> fetchMe() async => _userFor('user-1', hasJournalPin: true);
 

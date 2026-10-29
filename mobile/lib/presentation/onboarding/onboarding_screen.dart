@@ -175,7 +175,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       state.currentUser,
     ).map(OnboardingCheckpointPage.pageIndexForSemanticStep).nonNulls;
     final furthestVisiblePhysicalPage = [
-      state.currentPage + 1,
+      state.currentPage,
       ...savedPageIndices,
     ].reduce((left, right) => left > right ? left : right);
     final currentPageIndex = physicalPageIndices.indexOf(
@@ -270,7 +270,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         _pageController.page?.round() == pageIndex) {
       return;
     }
-    _jumpToPage(state.currentPage);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _jumpToPage(_onboardingBloc.state.currentPage);
+    });
   }
 
   void _jumpToPage(int physicalPageIndex) {

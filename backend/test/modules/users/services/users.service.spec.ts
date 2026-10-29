@@ -1024,3 +1024,156 @@ describe('UsersService.updateInterpretationPreferences', () => {
     ).rejects.toBeInstanceOf(UnauthorizedException);
   });
 });
+
+describe('UsersService.updateLanguage', () => {
+  function fixture(language = 'en', deletionState = 'active') {
+    const persisted = {
+      id: USER_ID,
+      language,
+      timezone: 'UTC',
+      deletionState,
+      name: 'Original profile',
+      onboardingCompleted: false,
+      journalPinHash: 'secret-pin',
+    };
+    // nativeUpdate deliberately leaves the managed copy stale, as MikroORM does.
+    const managed = { ...persisted };
+    const birthData = {
+      birthDate: '1990-01-01',
+      birthCity: 'Hanoi',
+      timezone: 'Asia/Tokyo',
+    };
+    const settings = { time: '07:00', enabled: true };
+    const { em } = buildEm();
+    em.findOne.mockImplementation(async (entity, where, options) => {
+      if (entity === BirthData) return birthData;
+      if (entity !== User || where.id !== USER_ID) return null;
+      if (
+        where.deletionState &&
+        where.deletionState !== persisted.deletionState
+      ) {
+        return null;
+      }
+      if (options?.refresh) Object.assign(managed, persisted);
+      return managed;
+    });
+    em.nativeUpdate = jest.fn(async (_entity, where, data) => {
+      if (
+        where.id !== USER_ID ||
+        where.deletionState !== persisted.deletionState
+      ) {
+        return 0;
+      }
+      // Simulate a concurrent profile write before the language-only UPDATE.
+      persisted.name = 'Concurrent profile';
+      Object.assign(persisted, data);
+      return 1;
+    });
+    return { em, persisted, managed, birthData, settings };
+  }
+
+  it('writes only the authenticated active user language and reads a fresh safe snapshot', async () => {
+    const { em, persisted, managed, birthData, settings } = fixture();
+    const originalBirth = { ...birthData };
+    const originalSettings = { ...settings };
+    const service = await buildService(em);
+
+    const result = await service.updateLanguage(USER_ID, {
+      language: 'fr',
+    });
+
+    expect(em.nativeUpdate).toHaveBeenCalledTimes(1);
+    expect(em.nativeUpdate).toHaveBeenCalledWith(
+      User,
+      { id: USER_ID, deletionState: 'active' },
+      {
+        language: 'fr',
+        updatedAt: expect.any(Date),
+        notificationNextPlanAt: expect.any(Date),
+        notificationPlanVersion: expect.objectContaining({
+          sql: 'notification_plan_version + 1',
+        }),
+        notificationPlanLeaseToken: null,
+        notificationPlanLeaseUntil: null,
+        notificationPlanStartedAt: null,
+      },
+    );
+    expect(persisted.language).toBe('fr');
+    expect(result).toMatchObject({
+      user_id: USER_ID,
+      language: 'fr',
+      birth_timezone: 'Asia/Tokyo',
+      name: 'Concurrent profile',
+      next_required_checkpoint: 'profile',
+    });
+    expect(managed.language).toBe(result.language);
+    expect(result).not.toHaveProperty('journalPinHash');
+    expect(result).not.toHaveProperty('journal_pin_hash');
+    expect(birthData).toEqual(originalBirth);
+    expect(settings).toEqual(originalSettings);
+    expect(em.flush).not.toHaveBeenCalled();
+  });
+
+  it('skips writes when the persisted language already matches', async () => {
+    const { em } = fixture('fr');
+    const service = await buildService(em);
+
+    await expect(
+      service.updateLanguage(USER_ID, { language: 'fr' }),
+    ).resolves.toMatchObject({ language: 'fr' });
+
+    expect(em.nativeUpdate).not.toHaveBeenCalled();
+    expect(em.flush).not.toHaveBeenCalled();
+  });
+
+  it('keeps GET read-only while preserving the birth timezone', async () => {
+    const { em } = fixture('es');
+    const service = await buildService(em);
+
+    await expect(service.getMe(USER_ID)).resolves.toMatchObject({
+      language: 'es',
+      birth_timezone: 'Asia/Tokyo',
+    });
+    expect(em.nativeUpdate).not.toHaveBeenCalled();
+    expect(em.flush).not.toHaveBeenCalled();
+  });
+
+  it.each(['deletion_pending', 'purging'])(
+    'rejects a %s account without writing',
+    async (state) => {
+      const { em } = fixture('en', state);
+      const service = await buildService(em);
+
+      await expect(
+        service.updateLanguage(USER_ID, { language: 'fr' }),
+      ).rejects.toMatchObject({ status: 401 });
+      expect(em.nativeUpdate).not.toHaveBeenCalled();
+      expect(em.flush).not.toHaveBeenCalled();
+    },
+  );
+
+  it('rejects a missing user without writing', async () => {
+    const { em } = fixture();
+    const service = await buildService(em);
+
+    await expect(
+      service.updateLanguage('missing-user', { language: 'en' }),
+    ).rejects.toMatchObject({ status: 401 });
+    expect(em.nativeUpdate).not.toHaveBeenCalled();
+  });
+
+  it('rejects an account that becomes inactive before the scoped update', async () => {
+    const { em, persisted } = fixture();
+    em.nativeUpdate.mockImplementation(async () => {
+      persisted.deletionState = 'deletion_pending';
+      return 0;
+    });
+    const service = await buildService(em);
+
+    await expect(
+      service.updateLanguage(USER_ID, { language: 'fr' }),
+    ).rejects.toMatchObject({ status: 401 });
+    expect(persisted.language).toBe('en');
+    expect(em.flush).not.toHaveBeenCalled();
+  });
+});

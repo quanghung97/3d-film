@@ -48,7 +48,7 @@ const RESULT = {
   },
 };
 
-describe('Lifelight Numerology HTTP contract', () => {
+describe('Astara Numerology HTTP contract', () => {
   let app;
   const originalFetch = global.fetch;
 

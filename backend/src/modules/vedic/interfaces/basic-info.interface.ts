@@ -1,7 +1,8 @@
+import type { Language } from '@common/enums';
 import type { BASIC_INFO_PLANET_IDS } from '../constants';
 
 export type BasicInfoMode = 'vedic' | 'western';
-export type BasicInfoLanguage = 'en' | 'vi';
+export type BasicInfoLanguage = `${Language}`;
 export type BasicInfoPlanetId = (typeof BASIC_INFO_PLANET_IDS)[number];
 export type BasicInfoGroup = 'houses' | 'signs' | 'planets' | 'mansions';
 

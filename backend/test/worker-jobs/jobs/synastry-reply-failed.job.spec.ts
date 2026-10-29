@@ -45,6 +45,21 @@ describe('SynastryReplyFailedJob', () => {
     expect(em.findOne).not.toHaveBeenCalled();
   });
 
+  it.each([
+    [true, 'notifications.synastry-failed.body'],
+    [false, 'notifications.synastry-failed.body-no-refund'],
+    [undefined, 'notifications.synastry-failed.body-no-refund'],
+  ])(
+    'selects truthful copy for refundApplied=%s',
+    async (refundApplied, bodyKey) => {
+      em = { qb: jest.fn().mockReturnValue(makeQb(0)), findOne: jest.fn() };
+      await build().handle({ turnId: 't1', userId: 'u1', refundApplied });
+      expect(notifications.sendToUser).toHaveBeenCalledWith(
+        expect.objectContaining({ bodyKey }),
+      );
+    },
+  );
+
   it('skips when a SYNASTRY_FAILED notification for this turn already exists (dedup)', async () => {
     em = { qb: jest.fn().mockReturnValue(makeQb(1)), findOne: jest.fn() };
 

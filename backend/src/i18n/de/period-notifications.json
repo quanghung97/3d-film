@@ -1,0 +1,29 @@
+{
+  "tiers": {
+    "vedic": {
+      "maha": "Mahadasha",
+      "antar": "Antardasha",
+      "pratyantar": "Pratyantardasha"
+    },
+    "western": {
+      "maha": "Periode",
+      "antar": "Unterperiode",
+      "pratyantar": "Kleinperiode"
+    }
+  },
+  "planets": {
+    "Sun": "Sonne",
+    "Moon": "Mond",
+    "Mars": "Mars",
+    "Mercury": "Merkur",
+    "Jupiter": "Jupiter",
+    "Venus": "Venus",
+    "Saturn": "Saturn",
+    "Rahu": "Rahu",
+    "Ketu": "Ketu",
+    "NorthNode": "Aufsteigender Mondknoten",
+    "SouthNode": "Absteigender Mondknoten"
+  },
+  "within": "innerhalb der {planet}-{tier}",
+  "question": "Wie wird sich die {planet}-{tier} ({startDate} – {endDate}) {ancestors} auf mich auswirken?"
+}

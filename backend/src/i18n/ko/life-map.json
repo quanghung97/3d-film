@@ -1,0 +1,17 @@
+{
+  "scope-context": "이 {scope} 해석은 {date}에 시작하는 기간의 {domain} 영역에 초점을 맞춰 주세요.",
+  "scopes": {
+    "day": "일간",
+    "week": "주간",
+    "month": "월간",
+    "year": "연간"
+  },
+  "domains": {
+    "health": "건강",
+    "career": "커리어",
+    "finance": "재정",
+    "love": "사랑",
+    "spiritual": "영성",
+    "summary": "종합"
+  }
+}

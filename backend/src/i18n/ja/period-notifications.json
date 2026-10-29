@@ -1,0 +1,29 @@
+{
+  "tiers": {
+    "vedic": {
+      "maha": "マハーダシャー",
+      "antar": "アンタルダシャー",
+      "pratyantar": "プラティアンタルダシャー"
+    },
+    "western": {
+      "maha": "主要期間",
+      "antar": "副期間",
+      "pratyantar": "小期間"
+    }
+  },
+  "planets": {
+    "Sun": "太陽",
+    "Moon": "月",
+    "Mars": "火星",
+    "Mercury": "水星",
+    "Jupiter": "木星",
+    "Venus": "金星",
+    "Saturn": "土星",
+    "Rahu": "ラーフ",
+    "Ketu": "ケートゥ",
+    "NorthNode": "ノースノード",
+    "SouthNode": "サウスノード"
+  },
+  "within": "{planet}の{tier}の中で",
+  "question": "{ancestors} {planet}の{tier}（{startDate} – {endDate}）は、私にどのような影響を与えますか？"
+}

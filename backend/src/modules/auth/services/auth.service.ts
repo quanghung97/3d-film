@@ -239,6 +239,13 @@ export class AuthService {
               shouldFlush = true;
             }
 
+            // The required validated client language follows this successful login.
+            // A managed update keeps notification planning's subscriber in this transaction.
+            if (String(dto.language) !== owner.language) {
+              owner.language = dto.language;
+              shouldFlush = true;
+            }
+
             // REQ-JOUR-001 forgot-pin-reauth: a successful re-auth clears any
             // active journal PIN lock so the user can set a new PIN.
             if (owner.journalPinLockedUntil) {

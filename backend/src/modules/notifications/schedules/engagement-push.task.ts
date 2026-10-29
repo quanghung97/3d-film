@@ -82,7 +82,7 @@ export class EngagementPushTask {
             time: schedule.time,
             scheduledLocalDate: localDateString(now, timezone),
             timezone,
-            lang: user.language === 'vi' ? 'vi' : 'en',
+            lang: user.language ?? 'en',
             mode: user.conversationMode ?? ConversationMode.WESTERN,
           };
           try {

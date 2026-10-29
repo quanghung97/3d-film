@@ -1,3 +1,4 @@
+import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -335,6 +336,12 @@ class _Detector extends DeviceTimezoneService {
 }
 
 class _Repository implements IUserRepository {
+  @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
   _Repository(this.user);
   final UserEntity user;
   final zones = <String>[];

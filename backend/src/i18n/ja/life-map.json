@@ -1,0 +1,17 @@
+{
+  "scope-context": "{domain}分野の{scope}の解釈は、{date}から始まる期間を中心にしてください。",
+  "scopes": {
+    "day": "日",
+    "week": "週",
+    "month": "月",
+    "year": "年"
+  },
+  "domains": {
+    "health": "健康",
+    "career": "仕事",
+    "finance": "お金",
+    "love": "恋愛",
+    "spiritual": "精神性",
+    "summary": "全体"
+  }
+}

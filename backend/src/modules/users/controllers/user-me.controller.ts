@@ -8,7 +8,8 @@ import {
 
 import { CurrentUserId } from '@common/decorators/current-user.decorator';
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
-import { UpdateUserTimezoneDto } from '../dto';
+import { Language } from '@common/enums';
+import { UpdateUserLanguageDto, UpdateUserTimezoneDto } from '../dto';
 import type { CanonicalUserSnapshot } from '../interfaces';
 import { UsersService } from '../services/users.service';
 
@@ -24,6 +25,7 @@ const userMeResponseSchema = {
       properties: {
         user_id: { type: 'string', format: 'uuid' },
         timezone: { type: 'string' },
+        language: { type: 'string', enum: Object.values(Language) },
         birth_timezone: { type: 'string', nullable: true },
       },
     },
@@ -69,5 +71,27 @@ export class UserMeController {
     @Body() dto: UpdateUserTimezoneDto,
   ): Promise<CanonicalUserSnapshot> {
     return this.usersService.updateTimezone(userId, dto);
+  }
+
+  @Patch('me/language')
+  @ApiOperation({ summary: 'Sync the authenticated user account language' })
+  @ApiResponse({
+    status: 200,
+    description: 'Account language synced; canonical user profile returned',
+    schema: userMeResponseSchema,
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'VAL-001 — invalid language or unknown field',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'AUTH-001/AUTH-009 — invalid JWT or inactive account',
+  })
+  updateLanguage(
+    @CurrentUserId() userId: string,
+    @Body() dto: UpdateUserLanguageDto,
+  ): Promise<CanonicalUserSnapshot> {
+    return this.usersService.updateLanguage(userId, dto);
   }
 }

@@ -1,0 +1,17 @@
+{
+  "scope-context": "Skup tę interpretację ({scope}) dla obszaru {domain} na okresie rozpoczynającym się {date}.",
+  "scopes": {
+    "day": "dzień",
+    "week": "tydzień",
+    "month": "miesiąc",
+    "year": "rok"
+  },
+  "domains": {
+    "health": "zdrowie",
+    "career": "kariera",
+    "finance": "finanse",
+    "love": "miłość",
+    "spiritual": "duchowość",
+    "summary": "podsumowanie"
+  }
+}

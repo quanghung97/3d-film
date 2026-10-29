@@ -1,4 +1,7 @@
 import 'dart:ui' show Tristate;
+import 'package:flutter/rendering.dart';
+import 'package:astara/presentation/onboarding/interests/onboarding_reading_depth_options.dart';
+import '../../../visual/ui_evidence_capture.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -12,7 +15,88 @@ import 'package:astara/presentation/onboarding/interests/widgets/onboarding_read
 import 'package:astara/presentation/onboarding/interests/widgets/onboarding_reading_voice_card.dart';
 import 'package:astara/presentation/onboarding/keys/onboarding_key.dart';
 
+final _captureBoundary = GlobalKey();
+
 void main() {
+  for (final language in ['en', 'vi', 'ko', 'fr', 'es']) {
+    testWidgets('deep reading copy renders at 200% in $language', (
+      tester,
+    ) async {
+      await tester.runAsync(loadUiEvidenceFonts);
+      final locale = Locale(language);
+      final l10n = await AppLocalizations.delegate.load(locale);
+      final titleKey = OnboardingKey.readingLengthTitle('deep');
+      final descriptionKey = OnboardingKey.readingLengthDescription('deep');
+      await tester.pumpWidget(
+        _harness(
+          locale,
+          RepaintBoundary(
+            key: _captureBoundary,
+            child: OnboardingReadingDepthCard(
+              cardKey: OnboardingKey.readingLengthOption('deep'),
+              lockKey: OnboardingKey.readingLengthLock('deep'),
+              titleKey: titleKey,
+              descriptionKey: descriptionKey,
+              selectionIndicatorKey:
+                  OnboardingKey.readingLengthSelectionIndicator('deep'),
+              title: ReadingDepthEnum.deep.title(l10n),
+              description: ReadingDepthEnum.deep.description(l10n),
+              selected: true,
+              pro: false,
+              locked: false,
+              onTap: _noop,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<Text>(find.byKey(titleKey)).data,
+        ReadingDepthEnum.deep.title(l10n),
+      );
+      for (final key in [titleKey, descriptionKey]) {
+        final paragraph = tester.renderObject<RenderParagraph>(find.byKey(key));
+        expect(
+          paragraph.didExceedMaxLines,
+          isFalse,
+          reason: '$language must show the complete approved text',
+        );
+        expect(
+          paragraph.size.height,
+          greaterThanOrEqualTo(
+            paragraph.getMaxIntrinsicHeight(paragraph.size.width),
+          ),
+        );
+      }
+      expect(tester.takeException(), isNull);
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          _captureBoundary,
+          screen: 'onboarding-depth-choice',
+          state: 'deep-selected-text200',
+          locale: language,
+          theme: 'western',
+        ),
+      );
+      // Keep the same card mounted while viewport metrics change.
+      for (final size in const [
+        Size(390, 844),
+        Size(700, 320),
+        Size(768, 1024),
+      ]) {
+        tester.view.physicalSize = size;
+        await tester.pumpAndSettle();
+        for (final key in [titleKey, descriptionKey]) {
+          final paragraph = tester.renderObject<RenderParagraph>(
+            find.byKey(key),
+          );
+          expect(paragraph.didExceedMaxLines, isFalse);
+        }
+        expect(tester.takeException(), isNull);
+      }
+    });
+  }
   setUp(() {
     final view =
         TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
@@ -129,7 +213,15 @@ void main() {
 Widget _harness(Locale locale, Widget child) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
-    theme: AppTheme.western,
+    theme:
+        const bool.fromEnvironment('CAPTURE_UI_EVIDENCE') &&
+            const String.fromEnvironment('UI_EVIDENCE_FALLBACK_FONT').isNotEmpty
+        ? AppTheme.western.copyWith(
+            textTheme: AppTheme.western.textTheme.apply(
+              fontFamilyFallback: const ['UiEvidenceFallback'],
+            ),
+          )
+        : AppTheme.western,
     locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
@@ -140,7 +232,14 @@ Widget _harness(Locale locale, Widget child) => ScreenUtilPlusInit(
       child: child!,
     ),
     home: Scaffold(
-      body: Center(child: SizedBox(width: 288, child: child)),
+      body: SingleChildScrollView(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: child,
+          ),
+        ),
+      ),
     ),
   ),
 );

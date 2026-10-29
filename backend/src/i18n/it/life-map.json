@@ -1,0 +1,17 @@
+{
+  "scope-context": "Concentra questa interpretazione su scala {scope} per l’ambito {domain} sul periodo che inizia il {date}.",
+  "scopes": {
+    "day": "giornaliera",
+    "week": "settimanale",
+    "month": "mensile",
+    "year": "annuale"
+  },
+  "domains": {
+    "health": "salute",
+    "career": "carriera",
+    "finance": "finanze",
+    "love": "amore",
+    "spiritual": "spiritualità",
+    "summary": "riepilogo"
+  }
+}

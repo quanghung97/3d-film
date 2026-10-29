@@ -22,6 +22,7 @@ import { UserActionStatus } from '../enums';
 import type {
   UpdateInterpretationPreferencesDto,
   UpdateUserTimezoneDto,
+  UpdateUserLanguageDto,
 } from '../dto';
 import type {
   AppConfigResult,
@@ -77,6 +78,34 @@ export class UsersService {
     return this.getCanonicalSnapshot(userId, true);
   }
 
+  /** Update only the account language and invalidate future notification planning. */
+  async updateLanguage(
+    userId: string,
+    dto: UpdateUserLanguageDto,
+  ): Promise<CanonicalUserSnapshot> {
+    const where = { id: userId, deletionState: AccountDeletionState.ACTIVE };
+    const user = await this.em.findOne(User, where, {
+      fields: ['id', 'language'],
+      refresh: true,
+    });
+    if (!user) {
+      throw new AppException('AUTH-009', 401);
+    }
+
+    if (user.language !== String(dto.language)) {
+      const updated = await this.em.nativeUpdate(User, where, {
+        language: dto.language,
+        updatedAt: new Date(),
+        ...notificationPlanInvalidation(),
+      });
+      if (!updated) {
+        throw new AppException('AUTH-009', 401);
+      }
+    }
+
+    return this.getCanonicalSnapshot(userId, true);
+  }
+
   /**
    * Build the authoritative current-user snapshot shared by user-me,
    * onboarding checkpoints, and final session issuance.
@@ -89,7 +118,7 @@ export class UsersService {
       User,
       { id: userId },
       {
-        // Only native timezone updates need to bypass the existing identity map.
+        // Native preference updates need to bypass the existing identity map.
         ...(refresh ? { refresh: true } : {}),
         fields: [
           'id',

@@ -1,3 +1,4 @@
+import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:astara/common/widgets/shimmer/app_shimmer.dart';
@@ -494,6 +495,12 @@ final class _UnusedAuthRepository implements IAuthRepository {
 }
 
 final class _UnusedUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
   @override
   Future<UserEntity> fetchMe() => throw UnimplementedError();
   @override

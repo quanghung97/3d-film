@@ -1,0 +1,29 @@
+{
+  "tiers": {
+    "vedic": {
+      "maha": "Mahadasha",
+      "antar": "Antardasha",
+      "pratyantar": "Pratyantardasha"
+    },
+    "western": {
+      "maha": "Periode",
+      "antar": "Subperiode",
+      "pratyantar": "Kleine periode"
+    }
+  },
+  "planets": {
+    "Sun": "Zon",
+    "Moon": "Maan",
+    "Mars": "Mars",
+    "Mercury": "Mercurius",
+    "Jupiter": "Jupiter",
+    "Venus": "Venus",
+    "Saturn": "Saturnus",
+    "Rahu": "Rahu",
+    "Ketu": "Ketu",
+    "NorthNode": "Noordelijke maansknoop",
+    "SouthNode": "Zuidelijke maansknoop"
+  },
+  "within": "binnen de {tier} van {planet}",
+  "question": "Hoe zal de {tier} van {planet} ({startDate} – {endDate}) {ancestors} mij beïnvloeden?"
+}

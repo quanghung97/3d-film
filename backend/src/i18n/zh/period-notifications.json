@@ -1,0 +1,29 @@
+{
+  "tiers": {
+    "vedic": {
+      "maha": "大运",
+      "antar": "分运",
+      "pratyantar": "次分运"
+    },
+    "western": {
+      "maha": "主周期",
+      "antar": "子周期",
+      "pratyantar": "次级周期"
+    }
+  },
+  "planets": {
+    "Sun": "太阳",
+    "Moon": "月亮",
+    "Mars": "火星",
+    "Mercury": "水星",
+    "Jupiter": "木星",
+    "Venus": "金星",
+    "Saturn": "土星",
+    "Rahu": "罗睺",
+    "Ketu": "计都",
+    "NorthNode": "北交点",
+    "SouthNode": "南交点"
+  },
+  "within": "在{planet}{tier}中",
+  "question": "{planet}{tier}（{startDate} – {endDate}）{ancestors}会对我有什么影响？"
+}

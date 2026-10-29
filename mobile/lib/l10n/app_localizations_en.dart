@@ -96,9 +96,9 @@ class AppLocalizationsEn extends AppLocalizations {
     String source,
   ) {
     String _temp0 = intl.Intl.selectLogic(source, {
-      'aspect': 'aspect',
-      'ingress': 'event',
-      'event': 'event',
+      'aspect': 'an aspect',
+      'ingress': 'an event',
+      'event': 'an event',
       'other': '$source',
     });
     return '$planet in $sign, linked to house $house through $_temp0.';
@@ -182,8 +182,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Active next $count days',
-      one: 'Active next 1 day',
+      other: 'In $count days',
+      one: 'In 1 day',
     );
     return '$_temp0';
   }
@@ -714,37 +714,37 @@ class AppLocalizationsEn extends AppLocalizations {
     String aspecting,
     String aspected,
   ) {
-    return '$aspecting conjunct $aspected';
+    return '$aspecting → $aspected: Drishti link (conjunction-style)';
   }
 
   @override
   String homeTransitAspectWesternSextile(String aspecting, String aspected) {
-    return '$aspecting sextile $aspected';
+    return '$aspecting → $aspected: Drishti link (sextile-style)';
   }
 
   @override
   String homeTransitAspectWesternSquare(String aspecting, String aspected) {
-    return '$aspecting square $aspected';
+    return '$aspecting → $aspected: Drishti link (square-style)';
   }
 
   @override
   String homeTransitAspectWesternTrine(String aspecting, String aspected) {
-    return '$aspecting trine $aspected';
+    return '$aspecting → $aspected: Drishti link (trine-style)';
   }
 
   @override
   String homeTransitAspectWesternOpposition(String aspecting, String aspected) {
-    return '$aspecting opposite $aspected';
+    return '$aspecting → $aspected: Drishti link (opposition-style)';
   }
 
   @override
   String homeTransitAspectWesternQuincunx(String aspecting, String aspected) {
-    return '$aspecting quincunx $aspected';
+    return '$aspecting → $aspected: Drishti link (quincunx-style)';
   }
 
   @override
   String homeTransitAspectWesternUnknown(String aspecting, String aspected) {
-    return '$aspecting aspects $aspected';
+    return '$aspecting → $aspected: Drishti link';
   }
 
   @override
@@ -752,12 +752,12 @@ class AppLocalizationsEn extends AppLocalizations {
     String aspectingSign,
     String aspectedSign,
   ) {
-    return '$aspectingSign ↔ $aspectedSign';
+    return '$aspectingSign → $aspectedSign';
   }
 
   @override
   String homeTransitAspectWesternPeak(String time) {
-    return 'Peak at $time';
+    return 'Drishti peak: $time';
   }
 
   @override
@@ -1682,7 +1682,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingSlide4Description =>
-      '\"Why Astrology seems incorrect for me?\" \nMaybe your birth time is not true - find out!';
+      '\"Why doesn\'t astrology seem accurate to me?\"\nYour birth time could be one factor—explore how.';
 
   @override
   String get onboardingSlide5Title => 'See How Your Fate Aligns';
@@ -1828,7 +1828,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBirthTimeUnknownDescription =>
-      'We\'ll use sunrise as an estimate so you can continue. You can refine your birth time later through rectification.';
+      'Your birth time will remain unknown. We’ll use 00:00 only temporarily to calculate your chart, so some details may be less accurate. You can refine your birth time later through Rectification.';
 
   @override
   String get onboardingBirthTimePickerTitle => 'What time were you born?';
@@ -1942,11 +1942,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingReadingLengthBalancedDescription => 'Deeper context';
 
   @override
-  String get onboardingReadingLengthPracticalCoachTitle => 'Practical Coach';
+  String get onboardingReadingLengthPracticalCoachTitle => 'In-Depth Reading';
 
   @override
   String get onboardingReadingLengthPracticalCoachDescription =>
-      'Action-oriented & direct';
+      'More detail and nuance';
 
   @override
   String get onboardingTimePickerHour => 'Hour';
@@ -3535,7 +3535,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rectificationScreeningNotePlaceholder =>
-      'E.x: My mom said I was born around lunchtime, approximately 11am to 1pm.';
+      'E.g., my mom said I was born around lunchtime, approximately 11 a.m. to 1 p.m.';
 
   @override
   String get rectificationScreeningContinueButton => 'Continue';
@@ -3970,7 +3970,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get synastryLetterStateLocked =>
-      'Your plan has expired. Upgrade again to unlock this letter.';
+      'Your access has expired. Renew or reactivate an eligible plan to unlock this letter.';
 
   @override
   String get synastryResultScreenTitle => 'Synastry Result';
@@ -4005,7 +4005,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get synastryReadingLockedDescription =>
-      'Upgrade to Pro to read this compatibility letter again.';
+      'To read this compatibility letter again, renew or reactivate an eligible subscription.';
 
   @override
   String get synastryReadingTightConjunctionsHeading => 'Tight Conjunctions';
@@ -4156,7 +4156,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingUnknownTimeWarningDescription =>
-      'Your birth time will default to midnight, 00:00 (12:00 AM). Prediction data will not be accurate until you update your birth time. After reaching Home, you can use Rectification in Cycles to find your birth time.';
+      'Your birth time will remain unknown. Midnight (00:00) is used only temporarily to calculate your chart and will not be saved as your birth time. Some chart details may be less accurate. After reaching Home, you can use Rectification in Cycles to refine your birth time.';
 
   @override
   String get onboardingUnknownTimeAgree => 'Agree';

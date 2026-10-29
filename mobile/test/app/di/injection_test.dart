@@ -39,7 +39,7 @@ void main() {
   test(
     'registers InstallationId before resolving the auth repository',
     () async {
-      final directory = await Directory.systemTemp.createTemp('lifelight-di-');
+      final directory = await Directory.systemTemp.createTemp('astara-di-');
       const pathProviderChannel = MethodChannel(
         'plugins.flutter.io/path_provider',
       );

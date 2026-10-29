@@ -254,7 +254,7 @@ async function main() {
       totalMemoryGiB: os.totalmem() / 2 ** 30,
     },
     sources: {
-      lifelight: gitState(backendPath),
+      astara: gitState(backendPath),
       core: gitState(options.coreBackendPath),
     },
     workload: {

@@ -19,12 +19,9 @@ import { VedicBasicInfoService } from '@/modules/vedic/services/vedic-basic-info
 
 const PATH = '/api/v1/vedic/basic-info';
 const GROUPS = ['houses', 'signs', 'planets', 'mansions'];
-const CONTEXTS = [
-  ['vedic', 'en'],
-  ['vedic', 'vi'],
-  ['western', 'en'],
-  ['western', 'vi'],
-];
+const CONTEXTS = ['vedic', 'western'].flatMap((mode) =>
+  ['en', 'vi', 'de', 'es', 'fr', 'hi', 'ja', 'ko', 'nl', 'pl', 'pt', 'ru', 'th', 'tr', 'zh', 'it', 'ar', 'id'].map((language) => [mode, language]),
+);
 const SOURCES = Object.fromEntries(
   CONTEXTS.map(([mode, language]) => [
     `${mode}:${language}`,
@@ -59,7 +56,7 @@ function expectedItems(mode, language, group, ids) {
   });
 }
 
-describe('LifeLight basic info HTTP contract', () => {
+describe('Astara basic info HTTP contract', () => {
   let app;
   let service;
   let i18n;
@@ -140,7 +137,7 @@ describe('LifeLight basic info HTTP contract', () => {
         .expect(200);
       expect(catalogReads()).toHaveLength(reads);
     }
-    expect(catalogReads()).toHaveLength(4);
+    expect(catalogReads()).toHaveLength(CONTEXTS.length);
     expect(global.fetch).not.toHaveBeenCalled();
   });
 
@@ -202,7 +199,9 @@ describe('LifeLight basic info HTTP contract', () => {
     ['invalid', 'vi', 'vi'],
     [undefined, 'vi-VN', 'vi'],
     [undefined, 'vi, en;q=0.8', 'vi'],
-    [undefined, 'fr', 'en'],
+    [undefined, 'fr', 'fr'],
+    ['ja', 'en', 'ja'],
+    [undefined, 'xx', 'en'],
     [undefined, undefined, 'en'],
   ])(
     'resolves user language %s before request language %s to %s',

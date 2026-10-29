@@ -7,10 +7,10 @@ const databaseName = process.env.DATABASE_NAME;
 
 if (
   migrationTestRequested &&
-  databaseName !== 'lifelight_conversation_encryption_task2'
+  databaseName !== 'astara_conversation_encryption_task2'
 ) {
   throw new Error(
-    'Conversation encryption migration tests require the dedicated lifelight_conversation_encryption_task2 database.',
+    'Conversation encryption migration tests require the dedicated astara_conversation_encryption_task2 database.',
   );
 }
 

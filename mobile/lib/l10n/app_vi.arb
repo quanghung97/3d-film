@@ -117,9 +117,9 @@
   "onboardingAddressSearchError": "Không thể tải danh sách thành phố",
   "onboardingBirthTimeTitle": "Bạn có biết chính xác giờ sinh của mình không?",
   "onboardingBirthTimeKnownTitle": "Có, tôi biết giờ sinh của mình",
-  "onboardingBirthTimeKnownDescription": "Giờ sinh chính xác giúp tính cung Mọc, các Lunar Mansion/Nakshatra và mở khóa đầy đủ Life Map tương tác.",
+  "onboardingBirthTimeKnownDescription": "Giờ sinh chính xác giúp tính cung Mọc và các Nakshatra, đồng thời mở khóa đầy đủ Bản đồ cuộc đời tương tác.",
   "onboardingBirthTimeUnknownTitle": "Không, tôi không biết giờ sinh",
-  "onboardingBirthTimeUnknownDescription": "Chúng tôi sẽ tạm ước tính theo thời điểm bình minh để bạn có thể tiếp tục. Bạn có thể dò lại giờ sinh chính xác hơn sau.",
+  "onboardingBirthTimeUnknownDescription": "Giờ sinh vẫn được ghi nhận là chưa rõ. Hệ thống chỉ tạm dùng 00:00 để tính lá số, nên một số chi tiết có thể kém chính xác. Bạn có thể dò lại giờ sinh sau.",
   "onboardingBirthTimePickerTitle": "Bạn sinh lúc mấy giờ?",
   "onboardingBirthTimePickerEyebrow": "BƯỚC 1/2: SÀNG LỌC",
   "onboardingBirthTimePickerDescription": "Giờ sinh ảnh hưởng trực tiếp đến cung Mọc (Lagna) và các phép tính trên lá số. Dữ liệu càng chính xác, luận giải càng sát hơn.",
@@ -132,10 +132,10 @@
   "onboardingInterestCareer": "Sự nghiệp",
   "onboardingInterestFinance": "Tài chính",
   "onboardingInterestSpirituality": "Tâm linh",
-  "onboardingInterestLovePartnership": "Tình yêu/Đối tác",
+  "onboardingInterestLovePartnership": "Tình yêu / Mối quan hệ tình cảm",
   "onboardingInterestFamily": "Gia đình",
-  "onboardingInterestFengShuiLifestyle": "Phong thủy/Lifestyle",
-  "onboardingReadingVoiceTitle": "Chọn giọng đọc của bạn",
+  "onboardingInterestFengShuiLifestyle": "Phong thủy/Lối sống",
+  "onboardingReadingVoiceTitle": "Chọn giọng văn luận giải",
   "onboardingReadingVoiceDigitalSoulmateTitle": "Tri kỷ số",
   "onboardingReadingVoiceDigitalSoulmateDescription": "Trực giác, ấm áp & đồng cảm",
   "onboardingReadingVoiceWarmFriendTitle": "Người bạn ấm áp",
@@ -153,8 +153,8 @@
   "onboardingReadingLengthBriefDescription": "Tổng quan nhanh",
   "onboardingReadingLengthBalancedTitle": "Cân bằng",
   "onboardingReadingLengthBalancedDescription": "Ngữ cảnh sâu hơn",
-  "onboardingReadingLengthPracticalCoachTitle": "Người hướng dẫn thực tế",
-  "onboardingReadingLengthPracticalCoachDescription": "Hướng đến hành động & thẳng thắn",
+  "onboardingReadingLengthPracticalCoachTitle": "Luận giải chuyên sâu",
+  "onboardingReadingLengthPracticalCoachDescription": "Phân tích chi tiết và sâu hơn",
   "onboardingTimePickerHour": "Giờ",
   "onboardingTimePickerMinute": "Phút",
   "onboardingTimePickerPeriod": "Buổi",
@@ -256,7 +256,7 @@
   "@homeTransitChartHeader": {"description": "Home transit detail structured chart connection: Header", "placeholders": {"mode": {"type": "String"}}},
   "homeTransitChartFact": "{planet} ở {sign}, liên kết với nhà {house} qua {source, select, aspect {góc hợp} ingress {sự kiện} event {sự kiện} other {{source}}}.",
   "@homeTransitChartFact": {"description": "Home transit detail structured chart connection: Fact", "placeholders": {"planet": {"type": "String"}, "sign": {"type": "String"}, "house": {"type": "int"}, "source": {"type": "String"}}},
-  "homeTransitChartTier": "{mode, select, vedic {{tier, select, maha {Mahadasha} antar {Antardasha} praty {Pratyantardasha} other {Giai đoạn}}} other {{tier, select, maha {Đại vận} antar {Tiểu vận} praty {Tiểu tiểu vận} other {Giai đoạn}}}}",
+  "homeTransitChartTier": "{mode, select, vedic {{tier, select, maha {Mahadasha} antar {Antardasha} praty {Pratyantardasha} other {Giai đoạn}}} other {{tier, select, maha {Giai đoạn} antar {Giai đoạn phụ} praty {Giai đoạn nhỏ} other {Giai đoạn}}}}",
   "@homeTransitChartTier": {"description": "Home transit detail structured chart connection: Tier", "placeholders": {"mode": {"type": "String"}, "tier": {"type": "String"}}},
   "homeTransitChartPeriod": "{tier}: {lord}",
   "@homeTransitChartPeriod": {"description": "Home transit detail structured chart connection: Period", "placeholders": {"tier": {"type": "String"}, "lord": {"type": "String"}}},
@@ -280,7 +280,7 @@
   "@copy": {
     "description": "Sao chép đoạn đã chọn vào bộ nhớ tạm"
   },
-  "homeTransitOrbitActiveIn": "{count, plural, other{Hiệu lực sau {count} ngày}}",
+  "homeTransitOrbitActiveIn": "{count, plural, other{Diễn ra sau {count} ngày}}",
   "@homeTransitOrbitActiveIn": {
     "description": "Đếm ngược ở màn chi tiết vận trình khi thời điểm còn vài ngày nữa: còn bao nhiêu ngày lịch",
     "placeholders": {
@@ -1033,39 +1033,39 @@
   "@homeTransitTimingEnded": {
     "description": "Nhãn cuối thẻ vận trình khi khoảng hiệu lực đã đóng"
   },
-  "homeTransitAspectWesternConjunction": "{aspecting} trùng tụ {aspected}",
+  "homeTransitAspectWesternConjunction": "{aspecting} → {aspected}: Liên kết Drishti (kiểu giao hội)",
   "@homeTransitAspectWesternConjunction": {
     "description": "Tiêu đề thẻ góc chiếu ở chế độ western. Cách gọi western do backend suy ra từ nhà Drishti, không phải tính theo hoàng kinh"
   },
-  "homeTransitAspectWesternSextile": "{aspecting} lục hợp {aspected}",
+  "homeTransitAspectWesternSextile": "{aspecting} → {aspected}: Liên kết Drishti (kiểu lục hợp)",
   "@homeTransitAspectWesternSextile": {
     "description": "Tiêu đề thẻ góc chiếu chế độ western cho góc tương đương 60 độ"
   },
-  "homeTransitAspectWesternSquare": "{aspecting} vuông góc {aspected}",
+  "homeTransitAspectWesternSquare": "{aspecting} → {aspected}: Liên kết Drishti (kiểu vuông góc)",
   "@homeTransitAspectWesternSquare": {
     "description": "Tiêu đề thẻ góc chiếu chế độ western cho góc tương đương 90 độ"
   },
-  "homeTransitAspectWesternTrine": "{aspecting} tam hợp {aspected}",
+  "homeTransitAspectWesternTrine": "{aspecting} → {aspected}: Liên kết Drishti (kiểu tam hợp)",
   "@homeTransitAspectWesternTrine": {
     "description": "Tiêu đề thẻ góc chiếu chế độ western cho góc tương đương 120 độ"
   },
-  "homeTransitAspectWesternOpposition": "{aspecting} đối đỉnh {aspected}",
+  "homeTransitAspectWesternOpposition": "{aspecting} → {aspected}: Liên kết Drishti (kiểu đối đỉnh)",
   "@homeTransitAspectWesternOpposition": {
     "description": "Tiêu đề thẻ góc chiếu chế độ western cho góc tương đương 180 độ"
   },
-  "homeTransitAspectWesternQuincunx": "{aspecting} bán xung {aspected}",
+  "homeTransitAspectWesternQuincunx": "{aspecting} → {aspected}: Liên kết Drishti (kiểu bất đồng vị)",
   "@homeTransitAspectWesternQuincunx": {
     "description": "Tiêu đề thẻ góc chiếu chế độ western cho Drishti nhà 8 — western không có góc chính tương ứng, họ quincunx 150 độ là gần nhất"
   },
-  "homeTransitAspectWesternUnknown": "{aspecting} chiếu {aspected}",
+  "homeTransitAspectWesternUnknown": "{aspecting} → {aspected}: Liên kết Drishti",
   "@homeTransitAspectWesternUnknown": {
     "description": "Tiêu đề thẻ góc chiếu chế độ western khi backend chưa quy được nhà Drishti sang góc western. Vẫn hiển thị được thay vì bỏ trống dòng"
   },
-  "homeTransitAspectWesternSubtitle": "{aspectingSign} ↔ {aspectedSign}",
+  "homeTransitAspectWesternSubtitle": "{aspectingSign} → {aspectedSign}",
   "@homeTransitAspectWesternSubtitle": {
     "description": "Dòng thứ hai của thẻ góc chiếu chế độ western: hai cung liên quan"
   },
-  "homeTransitAspectWesternPeak": "Mạnh nhất lúc {time}",
+  "homeTransitAspectWesternPeak": "Đỉnh Drishti: {time}",
   "@homeTransitAspectWesternPeak": {
     "description": "Nhãn cuối thẻ góc chiếu chế độ western. Cố ý không dùng chữ 'chính xác': mốc thời gian này là thời điểm Drishti chính xác của engine đối tác, không phải thời điểm chính xác của một góc chiếu western tính theo độ"
   },
@@ -1133,6 +1133,20 @@
   "@astrologyPlanetUnknown": {
     "description": "Tên thay thế cho thiên thể bản dựng này chưa biết. Engine đối tác sở hữu tập giá trị đó nên thiên thể mới vẫn phải hiển thị được"
   },
+  "vedicZodiacSignMesha": "Mesha",
+  "vedicZodiacSignVrishabha": "Vrishabha",
+  "vedicZodiacSignMithuna": "Mithuna",
+  "vedicZodiacSignKarka": "Karka",
+  "vedicZodiacSignSimha": "Simha",
+  "vedicZodiacSignKanya": "Kanya",
+  "vedicZodiacSignTula": "Tula",
+  "vedicZodiacSignVrishchika": "Vrishchika",
+  "vedicZodiacSignDhanu": "Dhanu",
+  "vedicZodiacSignMakara": "Makara",
+  "vedicZodiacSignKumbha": "Kumbha",
+  "vedicZodiacSignMeena": "Meena",
+  "vedicZodiacSignUnknown": "cung của mình",
+  "purvaBhadrapadaNakshatra": "Purva Bhadrapada",
   "zodiacSignAries": "Bạch Dương",
   "@zodiacSignAries": {
     "description": "Tên cung Bạch Dương"
@@ -1208,7 +1222,7 @@
     }
   },
   "chartLifeCyclesTitle": "Chu kỳ cuộc đời",
-  "chartCycleLevel": "{tier, select, maha {Đại vận} antar {Tiểu vận} other {Tiểu tiểu vận}}",
+  "chartCycleLevel": "{mode, select, vedic {{tier, select, maha {Mahadasha} antar {Antardasha} other {Pratyantardasha}}} other {{tier, select, maha {Giai đoạn} antar {Giai đoạn phụ} other {Giai đoạn nhỏ}}}}",
   "@chartCycleLevel": {"description": "Tên cấp vận tiếng Việt; thuật ngữ tiếng Anh theo mode Vedic hoặc Western.", "placeholders": {"mode": {"type": "String"}, "tier": {"type": "String"}}},
   "chartCyclesUnavailable": "Chưa có dữ liệu chu kỳ cuộc đời.",
   "chartCycleLevelUnavailable": "Chưa có dữ liệu cho cấp vận này.",
@@ -1228,7 +1242,7 @@
   "@chartCycleAskPriest": {"description": "Life-cycle card action and editable chat draft copy."},
   "chartCycleAskPriestDescription": "Đặt câu hỏi về chu kỳ này và nhận lời giải đáp từ The Priest.",
   "@chartCycleAskPriestDescription": {"description": "Life-cycle card action and editable chat draft copy."},
-  "chartCycleQuestionLevel": "{mode, select, vedic {{tier, select, maha {mahadasha} antar {antardasha} other {pratyantardasha}}} other {{tier, select, maha {Đại vận} antar {Tiểu vận} other {Tiểu tiểu vận}}}}",
+  "chartCycleQuestionLevel": "{mode, select, vedic {{tier, select, maha {mahadasha} antar {antardasha} other {pratyantardasha}}} other {{tier, select, maha {Giai đoạn} antar {Giai đoạn phụ} other {Giai đoạn nhỏ}}}}",
   "@chartCycleQuestionLevel": {"description": "Thuật ngữ cấp vận trong câu hỏi gửi The Priest, tùy theo mode chiêm tinh.", "placeholders": {"mode": {"type": "String"}, "tier": {"type": "String"}}},
   "chartCycleQuestionPeriodName": "{mode, select, vedic {{planet} {level}} other {{level} {planet}}}",
   "@chartCycleQuestionPeriodName": {"description": "Cụm tên hành tinh và cấp vận trong câu hỏi tự gửi.", "placeholders": {"mode": {"type": "String"}, "planet": {"type": "String"}, "level": {"type": "String"}}},
@@ -1253,7 +1267,7 @@
   "@chartLifeMapPlanetPosition": {"placeholders": {"sign": {"type": "String"}, "degree": {"type": "String"}, "house": {"type": "String"}}},
   "chartLifeMapNakshatra": "Nakshatra: {name} (Pada {pada})",
   "@chartLifeMapNakshatra": {"placeholders": {"name": {"type": "String"}, "pada": {"type": "String"}}},
-  "chartLifeMapLunarMansion": "Lunar mansion: {name} (Quarter {quarter})",
+  "chartLifeMapLunarMansion": "Cung trăng: {name} (Phân đoạn {quarter})",
   "@chartLifeMapLunarMansion": {"placeholders": {"name": {"type": "String"}, "quarter": {"type": "String"}}},
   "chartLifeMapPlanetsEmpty": "Chưa có dữ liệu vị trí hành tinh.",
   "lifeMapChartEmpty": "Chưa có dữ liệu chi tiết lá số.",
@@ -1286,10 +1300,10 @@
   "planetDetailHouse": "Nhà",
   "planetDetailNakshatra": "Nakshatra",
   "planetDetailPada": "Pada",
-  "planetDetailLunarMansion": "Lunar mansion",
-  "planetDetailQuarter": "Quarter",
+  "planetDetailLunarMansion": "Cung trăng",
+  "planetDetailQuarter": "Phân đoạn",
   "planetDetailStatus": "Trạng thái",
-  "planetDetailAskPriestQuestion": "{planet} ở cung {sign} nằm trong {house} và đang ở {mansion}, {quarter} đang tác động gì ở bản đồ sao của tôi?",
+  "planetDetailAskPriestQuestion": "Vị trí của {planet} ở {sign}, {house}, {mansion}, {quarter} tác động thế nào đến lá số sinh của tôi?",
   "planetDetailAskPriestDescription": "Khám phá vị trí của {planet} ảnh hưởng đến lá số của bạn như thế nào và nhận lời khuyên từ The Priest",
   "overview": "Tổng quan",
   "@overview": {
@@ -1418,7 +1432,7 @@
   "welcomeGivingJourneyTitle": "Bắt đầu hành trình sẻ chia của bạn",
   "apiErrorConflict": "Thao tác này không phù hợp với trạng thái hiện tại. Vui lòng tải lại và thử lại.",
   "apiErrorLocked": "Thao tác này đang tạm thời bị khóa. Vui lòng thử lại sau.",
-  "apiErrorNoPurchases": "Bạn chưa có giao dịch nào.",
+  "apiErrorNoPurchases": "Bạn không có giao dịch mua nào để khôi phục.",
   "apiErrorAuthInvalidSession": "Phiên hiện tại không còn hợp lệ. Vui lòng thử lại.",
   "apiErrorAuthIdentityConflict": "Phương thức đăng nhập này đã được liên kết với một tài khoản khác.",
   "apiErrorAuthAccessRestricted": "Tài khoản của bạn hiện không thể truy cập tính năng này.",
@@ -1797,7 +1811,7 @@
   "@askLetterListEmpty": {
     "description": "Thông điệp hộp thư Ask trống"
   },
-  "askLetterListComposeSemantics": "Hỏi Linh mục",
+  "askLetterListComposeSemantics": "Hỏi The Priest",
   "@askLetterListComposeSemantics": {
     "description": "Nhãn hỗ trợ tiếp cận cho thao tác viết thư Ask"
   },
@@ -1828,7 +1842,7 @@
   "conversationSuggestionGeneralGetaway": "Mình đang muốn đi đâu đó. Khoảng nào trong năm hợp để lên đường?",
   "conversationSuggestionGeneralNewCity": "Mình đang nghĩ đến chuyện làm lại ở một thành phố mới. Thời điểm này đã phù hợp chưa?",
   "conversationSuggestionGeneralOwnHome": "Mình nên cân nhắc điều gì trước khi mua một ngôi nhà để ổn định lâu dài?",
-  "conversationSuggestionGeneralBigPurchase": "Mình đang nhắm một món đồ lớn. Nên mua luôn hay tạm hoãn?",
+  "conversationSuggestionGeneralBigPurchase": "Mình đang tính mua một thứ khá đắt tiền. Nên mua ngay hay chờ thêm?",
   "conversationSuggestionGeneralRefreshLook": "Mình muốn làm mới vẻ ngoài. Đây có phải lúc hợp để thay đổi không?",
   "conversationSuggestionGeneralGrowthChapter": "Chương nào trong cuộc đời sẽ mang lại cho mình nhiều trưởng thành và thành quả nhất?",
   "conversationSuggestionGeneralRepeatingPattern": "Mình cứ gặp lại cùng một tình huống. Mình cần phá vỡ khuôn mẫu nào?",
@@ -2080,10 +2094,10 @@
   "settingsNotificationsStatusNotDetermined": "Chưa thiết lập",
   "settingsNotificationsStatusDisabled": "Đã tắt",
   "settingsNotificationsStatusUnavailable": "Không khả dụng",
-  "westernDescription": "Chiêm tinh hệ sao thực tế (Sidereal) kết hợp phong cách phương Tây hiện đại. Tập trung sâu vào tâm lý cá nhân, thế giới cảm xúc, các mối quan hệ và cách các hành tinh tương tác trong lá số",
+  "westernDescription": "Chiêm tinh theo hệ hoàng đạo sao (Sidereal), được diễn giải từ góc nhìn phương Tây hiện đại. Tập trung vào tính cách cá nhân, chiều sâu cảm xúc, các mối quan hệ và sự tương tác giữa các hành tinh.",
   "westernSystemName": "Sidereal Astrology",
   "vedicDescription": "Chiêm tinh Vệ Đà (Jyotish), tập trung vào Nakshatra, Dasha, các chu kỳ cuộc đời và thời điểm những chủ đề quan trọng có xu hướng nổi bật",
-  "settingsReadingVoiceTitle": "Giọng đọc",
+  "settingsReadingVoiceTitle": "Giọng văn luận giải",
   "settingsReadingVoicePoeticStoryteller": "Người kể chuyện thi vị",
   "onboardingReadingVoiceArchetypeDescription": "Chọn hình mẫu sẽ dẫn dắt cách diễn giải vũ trụ dành cho bạn",
   "settingsReadingDepthTitle": "Mức độ luận giải",
@@ -2184,8 +2198,8 @@
   "currentSubscriptionPlanMonthly": "Pro hàng tháng",
   "currentSubscriptionPlanYearly": "Pro hàng năm",
   "currentSubscriptionStatusActive": "ĐANG DÙNG",
-  "currentSubscriptionStatusGracePeriod": "GIA HẠN TẠM",
-  "currentSubscriptionStatusBillingRetry": "ĐANG THỬ LẠI",
+  "currentSubscriptionStatusGracePeriod": "THỜI GIAN ÂN HẠN",
+  "currentSubscriptionStatusBillingRetry": "ĐANG THỬ THANH TOÁN LẠI",
   "currentSubscriptionStatusExpired": "HẾT HẠN",
   "currentSubscriptionNextRenewal": "Gia hạn tiếp theo: {date}",
   "currentSubscriptionExpiresOn": "Hết hạn vào: {date}",
@@ -2265,7 +2279,7 @@
   "synastryFeatureKarmicBonding": "Các chỉ số gắn kết tâm linh và nghiệp duyên",
   "synastryFeatureSealedRemedies": "Các gợi ý chiêm tinh được niêm phong từ The Priest",
   "synastryHistoryTitle": "Người đã xem tương hợp",
-  "synastryProfileCapFree": "Đã đạt giới hạn {count} profile (Free)",
+  "synastryProfileCapFree": "Bạn đã đạt giới hạn {count} hồ sơ (Miễn phí).",
   "@synastryProfileCapFree": {
     "description": "Informational Free-tier saved-profile cap from the wallet response",
     "placeholders": {
@@ -2275,7 +2289,7 @@
     }
   },
   "synastryProfileCapUpgrade": "Nâng cấp Pro",
-  "synastryProfileCapPro": "Đã đạt giới hạn {count} profile (Pro)",
+  "synastryProfileCapPro": "Bạn đã đạt giới hạn {count} hồ sơ (Pro).",
   "@synastryProfileCapPro": {
     "description": "Pro-tier saved-partner cap; informational only, must not imply a purchasable slot",
     "placeholders": {
@@ -2322,7 +2336,7 @@
   "synastryLetterSealedPreview": "Thư tương hợp — {intent} với {name}",
   "synastryLetterStateSealed": "Niêm phong",
   "synastryLetterStateOpened": "Đã mở",
-  "synastryLetterStateLocked": "Gói của bạn đã hết hạn. Nâng cấp lại để mở khóa thư này.",
+  "synastryLetterStateLocked": "Gói của bạn đã hết hạn. Gia hạn hoặc kích hoạt lại gói có quyền xem thư để mở khóa lá thư này.",
   "synastryResultScreenTitle": "Kết quả Synastry",
   "synastryResultSealedTitle": "Chạm để mở luận giải của bạn",
   "synastryResultSealedSubtitle": "Khám phá điều các vì sao tiết lộ về sự kết nối giữa hai bạn.",
@@ -2333,7 +2347,7 @@
   "synastryReadingHighlightsHeading": "Điểm nhấn phân tích",
   "synastryReadingKootaHeading": "Chi tiết Ashta Koota (8 Kootas)",
   "synastryReadingLockedTitle": "Lá thư này đã bị khóa",
-  "synastryReadingLockedDescription": "Nâng cấp Pro để đọc lại thư luận giải tương hợp này.",
+  "synastryReadingLockedDescription": "Để đọc lại thư luận giải tương hợp này, hãy gia hạn hoặc kích hoạt lại gói đăng ký đủ điều kiện.",
   "synastryReadingTightConjunctionsHeading": "Hội tinh sát (tight conjunctions)",
   "synastryReadingOverviewLabel": "Tổng quan Tương hợp",
   "synastryReadingOverviewHeadline": "Cung Mọc của bạn ở {signA}\nCung Mọc của {partnerName} ở {signB}",
@@ -2343,7 +2357,7 @@
   "synastryLordRelationshipEnemy": "Chủ tinh đối nghịch",
   "synastryLordRelationshipNeutral": "Chủ tinh trung tính",
   "synastryReadingLagnaSameSign": "Cùng cung Mọc",
-  "synastryReadingLunarMansionsHeading": "Hành trình các điểm Mặt Trăng",
+  "synastryReadingLunarMansionsHeading": "Hành trình qua các cung trăng",
   "synastryDashaTagSupportive": "Thuận lợi",
   "synastryDashaTagNeutral": "Trung tính",
   "synastryDashaTagCaution": "Lưu ý",
@@ -2373,8 +2387,8 @@
     }
   },
   "synastryConjunctionStrengthExact": "Hấp lực cực mạnh",
-  "synastryConjunctionStrengthStrong": "Ngưỡng mộ sâu sắc",
-  "synastryConjunctionStrengthModerate": "Trợ lực hành động",
+  "synastryConjunctionStrengthStrong": "Sức hút mạnh",
+  "synastryConjunctionStrengthModerate": "Ảnh hưởng ổn định",
   "@transitDetailEventGuidanceUnknown": {
     "description": "Reflective fallback based on the planet focus, without mentioning an unrecognized event type.",
     "placeholders": {
@@ -2390,7 +2404,7 @@
     "description": "Tên hiển thị cho yếu tố Varna trong Ashta Koota"
   },
 
-  "synastryKootaMutualAttractionType": "Ảnh hưởng đôi bên",
+  "synastryKootaMutualAttractionType": "Kiểu thu hút lẫn nhau",
   "@synastryKootaMutualAttractionType": {
     "description": "Tên hiển thị cho yếu tố Vashya trong Ashta Koota"
   },
@@ -2400,7 +2414,7 @@
     "description": "Tên hiển thị cho yếu tố Tara trong Ashta Koota"
   },
 
-  "synastryKootaInstinctiveCompatibilityType": "Tương hợp thể chất",
+  "synastryKootaInstinctiveCompatibilityType": "Kiểu tương hợp bản năng",
   "@synastryKootaInstinctiveCompatibilityType": {
     "description": "Tên hiển thị cho yếu tố Yoni trong Ashta Koota"
   },
@@ -2415,12 +2429,12 @@
     "description": "Tên hiển thị cho yếu tố Gana trong Ashta Koota"
   },
 
-  "synastryKootaMoonSignHarmony": "Hòa hợp cảm xúc",
+  "synastryKootaMoonSignHarmony": "Hòa hợp cung Mặt Trăng",
   "@synastryKootaMoonSignHarmony": {
     "description": "Tên hiển thị cho yếu tố Bhakoot trong Ashta Koota"
   },
 
-  "synastryKootaElementalChannel": "Kênh di truyền",
+  "synastryKootaElementalChannel": "Kênh nguyên tố",
   "@synastryKootaElementalChannel": {
     "description": "Tên hiển thị cho yếu tố Nadi trong Ashta Koota"
   },
@@ -2440,6 +2454,6 @@
   "calendarQuoteOmittedIntervals": "{count} khoảng thời gian được lược bớt khỏi trích dẫn.",
   "@calendarQuoteOmittedIntervals": {"placeholders": {"count": {"type": "int"}}},
   "onboardingUnknownTimeWarningTitle": "Tiếp tục khi chưa biết giờ sinh?",
-  "onboardingUnknownTimeWarningDescription": "Giờ sinh của bạn sẽ mặc định là nửa đêm, 00:00 (12:00 AM). Dữ liệu dự đoán sẽ không chính xác cho đến khi bạn cập nhật giờ sinh. Sau khi vào Trang chủ, bạn có thể sử dụng Hiệu chỉnh giờ sinh trong Chu kỳ để tìm giờ sinh của mình.",
+  "onboardingUnknownTimeWarningDescription": "Giờ sinh của bạn vẫn được ghi nhận là chưa rõ. Hệ thống chỉ tạm dùng 00:00 để tính lá số, không lưu đó là giờ sinh của bạn. Vì vậy, một số chi tiết trên lá số có thể kém chính xác. Sau khi vào Trang chủ, bạn có thể dùng Hiệu chỉnh giờ sinh trong Chu kỳ để dò lại giờ sinh.",
   "onboardingUnknownTimeAgree": "Đồng ý"
 }

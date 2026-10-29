@@ -23,10 +23,10 @@ import { NotificationPlanningSubscriber } from '@/modules/notifications/subscrib
 const enabled = process.env.PERIOD_CACHE_DATABASE_TEST === 'true';
 if (
   enabled &&
-  !process.env.DATABASE_NAME?.startsWith('lifelight_period_cache_')
+  !process.env.DATABASE_NAME?.startsWith('astara_period_cache_')
 ) {
   throw new Error(
-    'Period cache tests require a disposable lifelight_period_cache_ database.',
+    'Period cache tests require a disposable astara_period_cache_ database.',
   );
 }
 const describeDatabase = enabled ? describe : describe.skip;

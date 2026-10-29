@@ -1,3 +1,5 @@
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/user/entities/app_language_choice.dart';
 // Visual-capture harness for the Flow G journal PIN handoff: renders one gate
 // state to a PNG at the Figma canvas size so it can be diffed against the
 // Figma export.
@@ -225,6 +227,12 @@ final class _UnusedAuthRepository implements IAuthRepository {
 }
 
 final class _UnusedUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }

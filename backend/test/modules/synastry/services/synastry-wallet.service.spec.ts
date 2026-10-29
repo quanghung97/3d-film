@@ -255,6 +255,38 @@ describe('SynastryWalletService', () => {
   });
 
   describe('refund (idempotent, PRIN-007)', () => {
+    it.each([
+      ['free', false, false, 0, true],
+      ['paid', true, true, 2, true],
+      ['missing lineage', true, false, 2, false],
+      ['zero consumed', true, true, 0, false],
+    ])(
+      'reports the actual credit outcome for %s',
+      async (_name, paidTurn, lineage, consumed, expected) => {
+        const wallet = makeWallet();
+        const balance = makeBalance({ paidTurnsConsumed: consumed });
+        if (lineage) withLineage(em, 'lineage-1');
+        em.findOne.mockImplementation((entity) =>
+          Promise.resolve(
+            entity === SynastryEntitlementBalance ? balance : wallet,
+          ),
+        );
+        const service = new SynastryWalletService(em, PAID_READER as any);
+        const turn = {
+          userId: 'u1',
+          paidTurn,
+          status: SynastryTurnStatus.PENDING,
+        };
+        expect(await service.refundInTransaction(em, turn)).toBe(expected);
+        expect(turn.status).toBe(SynastryTurnStatus.FAILED);
+        expect(wallet.freeTurnsRemaining).toBe(paidTurn ? 0 : 1);
+        expect(balance.paidTurnsConsumed).toBe(
+          paidTurn && lineage && consumed > 0 ? consumed - 1 : consumed,
+        );
+        expect(await service.refundInTransaction(em, turn)).toBe(false);
+        expect(wallet.freeTurnsRemaining).toBe(paidTurn ? 0 : 1);
+      },
+    );
     it('refunds the FREE bucket and marks FAILED only when still PENDING', async () => {
       const wallet = makeWallet({ freeTurnsRemaining: 0 });
       const turn: any = {

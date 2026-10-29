@@ -477,9 +477,9 @@ typedef InlineLinkBuilder = InlineSpan Function(LinkBuildDetails details);
 typedef InlineSourceTagBuilder =
     InlineSpan Function(SourceTagBuildDetails details);
 
-/// A configuration class for the LIFELIGHT ARKDOWN component.
+/// A configuration class for the ASTARA MARKDOWN component.
 ///
-/// The [AstaraMarkdownConfig] class is used to configure the LIFELIGHT ARKDOWN component.
+/// The [AstaraMarkdownConfig] class is used to configure the ASTARA MARKDOWN component.
 /// It takes a [style] parameter to set the style of the text,
 /// a [textDirection] parameter to set the direction of the text,
 /// and an optional [onLinkTap] parameter to handle link clicks.

@@ -74,6 +74,27 @@ describe('UserLanguageResolver', () => {
     resolver = new UserLanguageResolver();
   });
 
+  it.each([
+    'de',
+    'es',
+    'fr',
+    'hi',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt',
+    'ru',
+    'th',
+    'tr',
+    'zh',
+    'it',
+    'ar',
+    'id',
+  ])('resolves supported account language %s', (language) => {
+    expect(resolver.resolve(buildCtx({ language }))).toBe(language);
+  });
+
   it('returns "vi" when req.user.language is Language.VI', () => {
     const ctx = buildCtx({ language: Language.VI });
     expect(resolver.resolve(ctx)).toBe('vi');

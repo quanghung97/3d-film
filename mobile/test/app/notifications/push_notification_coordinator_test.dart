@@ -97,8 +97,8 @@ void main() {
   });
 
   for (final (locale, body) in [
-    ('en', 'Open LifeLight to view your updates.'),
-    ('vi', 'Mở LifeLight để xem các cập nhật của bạn.'),
+    ('en', 'Open Astara to view your updates.'),
+    ('vi', 'Mở Astara để xem các cập nhật của bạn.'),
   ]) {
     testWidgets('owned generic push renders safely in $locale', (tester) async {
       tester.view.physicalSize = const Size(390, 844);
@@ -109,14 +109,14 @@ void main() {
       harness.foreground(
         PushMessage(
           data: const {'recipientUserId': 'a'},
-          title: 'LifeLight',
+          title: 'Astara',
           body: body,
         ),
       );
       await _settleToast(tester);
       expect(
         tester.widget<Text>(find.byKey(AppToastKey.message)).data,
-        'LifeLight — $body',
+        'Astara — $body',
       );
       expect(tester.takeException(), isNull);
       await tester.runAsync(

@@ -298,7 +298,10 @@ export class SynastryReplyJob implements SqsJobHandler {
           `synastry-reply: generation failed for ${turn.id}: ${error}`,
         );
         await owned(async (tx, current) => {
-          await this.wallet.refundInTransaction(tx, current);
+          const refundApplied = await this.wallet.refundInTransaction(
+            tx,
+            current,
+          );
           frame(tx, SynastryStreamEventKind.ERROR, {
             payload: { code: 'AI-001' },
           });
@@ -307,7 +310,7 @@ export class SynastryReplyJob implements SqsJobHandler {
           this.outbox.enqueue(
             tx,
             SYNASTRY_REPLY_FAILED_TYPE,
-            { turnId: current.id, userId: current.userId },
+            { turnId: current.id, userId: current.userId, refundApplied },
             current.userId,
           );
         });

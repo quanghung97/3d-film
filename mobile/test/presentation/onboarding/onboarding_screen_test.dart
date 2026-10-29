@@ -1,3 +1,4 @@
+import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/services.dart' show FontLoader;
@@ -1249,7 +1250,7 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
 
       final authState = authBloc.state;
       expect(authState, isA<AuthOnboardingRequired>());
-      expect((authState as AuthOnboardingRequired).user, same(canonical));
+      expect((authState as AuthOnboardingRequired).user, canonical);
     },
   );
 
@@ -1258,8 +1259,6 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
   ) async {
     await _openInterests(tester);
 
-    await tester.drag(find.byKey(OnboardingKey.title), const Offset(-350, 0));
-    await tester.pumpAndSettle();
     expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
 
     for (var visit = 0; visit < 3; visit++) {
@@ -1274,7 +1273,7 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
         isNotNull,
       );
       await tester.tap(
-        find.byKey(OnboardingKey.readingVoiceOption('practicalCoach')),
+        find.byKey(OnboardingKey.readingVoiceOption('beginnerFriendly')),
       );
       await tester.pump();
 
@@ -1572,20 +1571,11 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
     expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
     // Signatures from the final response survive the auth redirect.
     expect(find.byKey(AhaMomentKey.signatureCard('sig-1')), findsOneWidget);
-    expect(
-      tester
-          .widget<Text>(find.byKey(AhaMomentKey.signatureQuestion('sig-1')))
-          .data,
-      'Question one?',
-    );
+    expect(find.byKey(AhaMomentKey.signatureQuestion('sig-1')), findsNothing);
     await tester.drag(find.byKey(AhaMomentKey.carousel), const Offset(-400, 0));
     await tester.pumpAndSettle();
-    expect(
-      tester
-          .widget<Text>(find.byKey(AhaMomentKey.signatureQuestion('sig-2')))
-          .data,
-      'Question two?',
-    );
+    expect(find.byKey(AhaMomentKey.signatureCard('sig-2')), findsOneWidget);
+    expect(find.byKey(AhaMomentKey.signatureQuestion('sig-2')), findsNothing);
     expect(find.byKey(AhaMomentKey.continueButton), findsOneWidget);
   });
 
@@ -1719,7 +1709,7 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
     },
   );
 
-  testWidgets('allows an idle forward swipe without sending a checkpoint', (
+  testWidgets('bounds an idle forward swipe without sending a checkpoint', (
     tester,
   ) async {
     final onboardingRepository = _FakeOnboardingRepository();
@@ -1737,7 +1727,8 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(OnboardingKey.birthDateCard), findsOneWidget);
+    expect(find.byKey(OnboardingKey.profileCard), findsOneWidget);
+    expect(find.byKey(OnboardingKey.birthDateCard), findsNothing);
     expect(onboardingRepository.submissions, isEmpty);
   });
 
@@ -2349,6 +2340,12 @@ final class _LogoutTrackingAuthRepository implements IAuthRepository {
 }
 
 final class _UnusedUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
   @override
   Future<UserEntity> fetchMe() => throw UnimplementedError();
 

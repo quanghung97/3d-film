@@ -41,7 +41,7 @@ import { FirebaseModule } from './common/firebase/firebase.module';
 import { AdminModule } from './modules/admin/admin.module';
 import mikroOrmConfig from './config/mikro-orm.config';
 
-// tenant.middleware.ts is intentionally un-wired — Life Light is B2C single-tenant (schema: public)
+// tenant.middleware.ts is intentionally un-wired — Astara is B2C single-tenant (schema: public)
 @Module({
   imports: [
     LoggerModule.forRootAsync({

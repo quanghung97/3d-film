@@ -10,6 +10,7 @@ import {
 import type { ApiResponseSchemaHost } from '@nestjs/swagger';
 import { I18nLang } from 'nestjs-i18n';
 import { CurrentUser } from '@common/decorators';
+import { Language } from '@common/enums';
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import {
   BasicMansionsQueryDto,
@@ -74,7 +75,7 @@ function responseSchema(
         required: ['mode', 'language', 'items'],
         properties: {
           mode: { type: 'string', enum: ['vedic', 'western'] },
-          language: { type: 'string', enum: ['en', 'vi'] },
+          language: { type: 'string', enum: Object.values(Language) },
           items: {
             type: 'array',
             items: {
@@ -101,7 +102,7 @@ function responseSchema(
   name: 'Accept-Language',
   required: false,
   description:
-    'English or Vietnamese; a valid authenticated user language takes precedence.',
+    'Supported app language; a valid authenticated user language takes precedence.',
 })
 @ApiResponse({
   status: 400,
@@ -245,8 +246,12 @@ export class VedicBasicInfoController {
     user: { language?: unknown } | undefined,
     resolved: string,
   ): BasicInfoLanguage {
-    if (user?.language === 'vi' || user?.language === 'en')
-      return user.language;
-    return resolved.toLowerCase().split('-')[0] === 'vi' ? 'vi' : 'en';
+    const supported = Object.values(Language) as string[];
+    if (typeof user?.language === 'string' && supported.includes(user.language))
+      return user.language as BasicInfoLanguage;
+    const language = resolved.toLowerCase().split('-')[0];
+    return supported.includes(language)
+      ? (language as BasicInfoLanguage)
+      : Language.EN;
   }
 }

@@ -34,7 +34,7 @@ export class EnvironmentVariables {
 
   @IsString()
   @IsOptional()
-  APP_NAME: string = 'life-light';
+  APP_NAME: string = 'astara';
 
   @IsString()
   @IsOptional()
@@ -72,7 +72,7 @@ export class EnvironmentVariables {
 
   @IsString()
   @IsOptional()
-  DATABASE_NAME: string = 'life_light';
+  DATABASE_NAME: string = 'astara';
 
   @IsBoolean()
   @IsOptional()

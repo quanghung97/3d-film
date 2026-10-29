@@ -20,6 +20,8 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 
+import { I18nLang } from 'nestjs-i18n';
+
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import {
   CurrentUser,
@@ -112,10 +114,15 @@ export class NotificationsController {
   listFeed(
     @CurrentUser() user: { userId: string; language?: string },
     @Query() query: PaginationQueryDto,
+    @I18nLang() language?: string,
   ): Promise<PaginatedResponseDto<NotificationDto>> {
     // The feed is localized at read time, so the caller's language travels with
     // the query rather than being frozen into the row at send time.
-    return this.notificationService.listFeed(user.userId, query, user.language);
+    return this.notificationService.listFeed(
+      user.userId,
+      query,
+      user.language ?? language,
+    );
   }
 
   @Get('badge')
@@ -143,11 +150,12 @@ export class NotificationsController {
   getById(
     @CurrentUser() user: { userId: string; language?: string },
     @Param() params: NotificationIdParamDto,
+    @I18nLang() language?: string,
   ): Promise<NotificationDto> {
     return this.notificationService.getById(
       user.userId,
       params.id,
-      user.language,
+      user.language ?? language,
     );
   }
 

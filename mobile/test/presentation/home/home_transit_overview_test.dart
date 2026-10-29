@@ -1,9 +1,12 @@
 import 'dart:async';
 
+import 'package:astara/common/widgets/keys/app_parchment_sheet_key.dart';
+
 import 'package:astara/domain/core/failures/app_failure.dart';
 import 'package:astara/domain/core/failures/app_failure_reason.dart';
 import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -117,7 +120,7 @@ void main() {
       'Moon in Taurus',
     );
     expect(find.byKey(HomeKey.transitDetailDescription), findsNothing);
-    await tester.tap(find.byKey(HomeKey.transitDetailClose));
+    await tester.tap(find.byKey(AppParchmentSheetKey.closeButton));
     await tester.pumpAndSettle();
     expect(find.byKey(HomeKey.transitDetailSheet), findsNothing);
     expect(find.byKey(HomeKey.transitCard('evt-moon')), findsOneWidget);
@@ -153,10 +156,6 @@ void main() {
         expectedWidth,
       );
       expect(
-        tester.getSize(find.byKey(HomeKey.transitDetailParchment)).width,
-        expectedWidth,
-      );
-      expect(
         tester
             .widget<AstaraMarkdown>(
               find.byKey(HomeKey.transitDetailDescription),
@@ -164,7 +163,11 @@ void main() {
             .data,
         FakeTransitRepository.saturnMoonAspectDescription,
       );
-      expect(find.byKey(HomeKey.transitDetailScrollable), findsOneWidget);
+      expect(
+        tester.getSize(find.byKey(AppParchmentSheetKey.parchment)).width,
+        expectedWidth,
+      );
+      expect(find.byKey(AppParchmentSheetKey.scrollable), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -244,7 +247,7 @@ void main() {
     );
     expect(
       tester.widget<Text>(find.byKey(HomeKey.transitCardTitle('evt-sun'))).data,
-      'Sun in Virgo',
+      'Sun in Kanya',
       reason: 'a sign change is placed by its sign',
     );
     expect(
@@ -485,6 +488,171 @@ void main() {
     const oppositionId = 'Moon:Mercury:7th House:2026-09-21T02:50:00.000Z';
     const sextileId = 'Mars:Venus:3rd House:2026-09-21T06:42:00.000Z';
 
+    testWidgets('qualifies Western card and detail labels as Drishti-derived', (
+      tester,
+    ) async {
+      _setViewport(tester);
+      await tester.pumpWidget(
+        _harness(FakeTransitRepository(), theme: AppTheme.western),
+      );
+      await tester.pumpAndSettle();
+
+      final title = tester
+          .widget<Text>(
+            find.byKey(HomeKey.transitAspectCardTitle(oppositionId)),
+          )
+          .data!;
+      expect(title.toLowerCase(), contains('drishti'));
+      expect(title.indexOf('Moon'), lessThan(title.indexOf('Mercury')));
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(HomeKey.transitAspectCardSubtitle(oppositionId)),
+            )
+            .data,
+        'Aries → Libra',
+      );
+      final timing = tester
+          .widget<Text>(
+            find.byKey(HomeKey.transitAspectCardTiming(oppositionId)),
+          )
+          .data!;
+      expect(timing.toLowerCase(), contains('drishti'));
+      expect(timing.toLowerCase(), contains('peak'));
+      expect(timing.toLowerCase(), isNot(contains('exact')));
+
+      await tester.tap(find.byKey(HomeKey.transitAspectCard(oppositionId)));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<Text>(find.byKey(HomeKey.transitDetailTitle)).data,
+        title,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('keeps provenance timing readable after same-mounted resize', (
+      tester,
+    ) async {
+      _setViewport(tester);
+      await tester.pumpWidget(
+        _harness(
+          FakeTransitRepository(events: const []),
+          theme: AppTheme.western,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final initialBloc = tester
+          .element(find.byKey(HomeKey.transitOverviewBanner))
+          .read<HomeTransitBloc>();
+      for (final size in [
+        const Size(390, 844),
+        const Size(320, 844),
+        const Size(844, 390),
+      ]) {
+        tester.view.physicalSize = size;
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .element(find.byKey(HomeKey.transitOverviewBanner))
+              .read<HomeTransitBloc>(),
+          same(initialBloc),
+        );
+        expect(
+          tester
+              .getTopLeft(
+                find.byKey(HomeKey.transitAspectCardTiming(oppositionId)),
+              )
+              .dy,
+          greaterThan(
+            tester
+                .getBottomLeft(
+                  find.byKey(HomeKey.transitAspectCardSubtitle(oppositionId)),
+                )
+                .dy,
+          ),
+        );
+        expect(tester.takeException(), isNull);
+      }
+    });
+
+    for (final locale in ['en', 'fr', 'ja', 'ko']) {
+      testWidgets(
+        'keeps $locale Drishti qualification visible at narrow large text',
+        (tester) async {
+          _setViewport(tester);
+          tester.view.physicalSize = const Size(320, 844);
+          await tester.pumpWidget(
+            _harness(
+              FakeTransitRepository(events: const []),
+              theme: AppTheme.western,
+              locale: Locale(locale),
+              textScale: 1.6,
+            ),
+          );
+          await tester.pumpAndSettle();
+          final titleFinder = find.byKey(
+            HomeKey.transitAspectCardTitle(oppositionId),
+          );
+          final title = tester.widget<Text>(titleFinder);
+          expect(title.maxLines, isNull);
+          expect(title.overflow, isNot(TextOverflow.ellipsis));
+          expect(
+            title.data,
+            contains(switch (locale) {
+              'ja' => 'ドリシュティ',
+              'ko' => '드리슈티',
+              _ => 'Drishti',
+            }),
+          );
+          final timing = tester.widget<Text>(
+            find.byKey(HomeKey.transitAspectCardTiming(oppositionId)),
+          );
+          expect(timing.maxLines, isNull);
+          expect(timing.overflow, isNot(TextOverflow.ellipsis));
+          expect(
+            tester
+                .getTopLeft(
+                  find.byKey(HomeKey.transitAspectCardTiming(oppositionId)),
+                )
+                .dy,
+            greaterThan(tester.getBottomLeft(titleFinder).dy),
+            reason:
+                'narrow large-text timing follows the full qualified headline',
+          );
+          expect(tester.takeException(), isNull);
+          await tester.runAsync(
+            () => captureUiEvidence(
+              tester,
+              _captureBoundary,
+              screen: 'home-aspect-card',
+              state: 'qualified-large-text',
+              locale: locale,
+              theme: 'western',
+            ),
+          );
+          await tester.tap(find.byKey(HomeKey.transitAspectCard(oppositionId)));
+          await tester.pumpAndSettle();
+          final detail = tester.widget<Text>(
+            find.byKey(HomeKey.transitDetailTitle),
+          );
+          expect(detail.data, title.data);
+          expect(detail.maxLines, isNull);
+          expect(detail.overflow, isNot(TextOverflow.ellipsis));
+          expect(tester.takeException(), isNull);
+          await tester.runAsync(
+            () => captureUiEvidence(
+              tester,
+              _captureBoundary,
+              screen: 'home-aspect-detail',
+              state: 'qualified-large-text',
+              locale: locale,
+              theme: 'western',
+            ),
+          );
+        },
+      );
+    }
+
     testWidgets('names the aspect in western angular terms', (tester) async {
       _setViewport(tester);
 
@@ -499,7 +667,7 @@ void main() {
               find.byKey(HomeKey.transitAspectCardTitle(oppositionId)),
             )
             .data,
-        'Moon opposite Mercury',
+        'Moon → Mercury: Drishti link (opposition-style)',
       );
       expect(
         tester
@@ -507,7 +675,7 @@ void main() {
               find.byKey(HomeKey.transitAspectCardSubtitle(oppositionId)),
             )
             .data,
-        'Aries ↔ Libra',
+        'Aries → Libra',
       );
     });
 
@@ -527,7 +695,7 @@ void main() {
             find.byKey(HomeKey.transitAspectCardTiming(oppositionId)),
           )
           .data;
-      expect(timing, 'Peak at 09:50 AM');
+      expect(timing, 'Drishti peak: 09:50 AM');
       expect(timing, isNot(contains('Exact')));
     });
 
@@ -561,7 +729,7 @@ void main() {
               find.byKey(HomeKey.transitAspectCardSubtitle(oppositionId)),
             )
             .data,
-        'Moon in Aries · Mercury in Libra',
+        'Moon in Mesha · Mercury in Tula',
         reason: 'drishti is directional, so each planet gets its own sign',
       );
       expect(
@@ -586,7 +754,7 @@ void main() {
         tester
             .widget<Text>(find.byKey(HomeKey.transitAspectCardTitle(sextileId)))
             .data,
-        'Mars sextile Venus ℞',
+        'Mars → Venus ℞: Drishti link (sextile-style)',
         reason: 'only the retrograde side of the pair is marked',
       );
     });
@@ -610,7 +778,7 @@ void main() {
               find.byKey(HomeKey.transitAspectCardTitle(oppositionId)),
             )
             .data,
-        'Mặt Trăng đối đỉnh Sao Thủy',
+        'Mặt Trăng → Sao Thủy: Liên kết Drishti (kiểu đối đỉnh)',
       );
       expect(
         tester
@@ -618,7 +786,7 @@ void main() {
               find.byKey(HomeKey.transitAspectCardSubtitle(oppositionId)),
             )
             .data,
-        'Bạch Dương ↔ Thiên Bình',
+        'Bạch Dương → Thiên Bình',
       );
       expect(
         tester
@@ -626,7 +794,7 @@ void main() {
               find.byKey(HomeKey.transitAspectCardTiming(oppositionId)),
             )
             .data,
-        startsWith('Mạnh nhất lúc'),
+        startsWith('Đỉnh Drishti:'),
       );
     });
 
@@ -657,7 +825,7 @@ void main() {
               find.byKey(HomeKey.transitAspectCardSubtitle(oppositionId)),
             )
             .data,
-        'Mặt Trăng ở Bạch Dương · Sao Thủy ở Thiên Bình',
+        'Mặt Trăng ở Mesha · Sao Thủy ở Tula',
       );
       expect(
         tester
@@ -756,25 +924,63 @@ Widget _harness(
   ThemeData? theme,
   Locale? locale,
   AstrologyMode requestMode = AstrologyMode.western,
-}) => ScreenUtilPlusInit(
-  designSize: const Size(390, 844),
-  builder: (context, _) => MaterialApp(
-    theme: theme ?? AppTheme.vedic,
-    locale: locale,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
+  double textScale = 1,
+}) {
+  final router = GoRouter(
     navigatorKey: rootNavigatorKey,
-    home: RepaintBoundary(
-      key: _captureBoundary,
-      child: Scaffold(
-        body: BlocProvider<HomeTransitBloc>(
-          create: (_) =>
-              HomeTransitBloc(repository)
-                ..add(HomeTransitEvent.started(requestMode)),
-          child: SingleChildScrollView(
-            child: HomeTransitOverview(mode: requestMode),
-          ),
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (context, state) => _homeContent(repository, requestMode),
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
+  return ScreenUtilPlusInit(
+    designSize: const Size(390, 844),
+    builder: (context, _) => MaterialApp.router(
+      theme: const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')
+          ? (theme ?? AppTheme.vedic).copyWith(
+              textTheme: (theme ?? AppTheme.vedic).textTheme.apply(
+                fontFamilyFallback: const ['UiEvidenceFallback'],
+              ),
+            )
+          : theme ?? AppTheme.vedic,
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      routerConfig: router,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        child: RepaintBoundary(
+          key: _captureBoundary,
+          child: const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')
+              ? DefaultTextStyle.merge(
+                  style: const TextStyle(
+                    fontFamilyFallback: ['UiEvidenceFallback'],
+                  ),
+                  child: child!,
+                )
+              : child!,
         ),
+      ),
+    ),
+  );
+}
+
+Widget _homeContent(
+  FakeTransitRepository repository,
+  AstrologyMode requestMode,
+) => RepaintBoundary(
+  child: Scaffold(
+    body: BlocProvider<HomeTransitBloc>(
+      create: (_) =>
+          HomeTransitBloc(repository)
+            ..add(HomeTransitEvent.started(requestMode)),
+      child: SingleChildScrollView(
+        child: HomeTransitOverview(mode: requestMode),
       ),
     ),
   ),

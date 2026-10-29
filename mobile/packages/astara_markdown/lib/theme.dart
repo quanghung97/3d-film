@@ -264,10 +264,10 @@ class AstaraMarkdownThemeData extends ThemeExtension<AstaraMarkdownThemeData> {
 class AstaraMarkdownTheme extends InheritedWidget {
   const AstaraMarkdownTheme({
     super.key,
-    required this.lifelightThemeData,
+    required this.astaraThemeData,
     required super.child,
   });
-  final AstaraMarkdownThemeData lifelightThemeData;
+  final AstaraMarkdownThemeData astaraThemeData;
 
   /// A method to get the `AstaraMarkdownThemeData` from the `BuildContext`.
   static AstaraMarkdownThemeData of(BuildContext context) {
@@ -275,7 +275,7 @@ class AstaraMarkdownTheme extends InheritedWidget {
     final provider =
         context.dependOnInheritedWidgetOfExactType<AstaraMarkdownTheme>();
     if (provider != null) {
-      return provider.lifelightThemeData;
+      return provider.astaraThemeData;
     }
     final themeData = theme.extension<AstaraMarkdownThemeData>();
     if (themeData != null) {
@@ -286,6 +286,6 @@ class AstaraMarkdownTheme extends InheritedWidget {
 
   @override
   bool updateShouldNotify(AstaraMarkdownTheme oldWidget) {
-    return lifelightThemeData != oldWidget.lifelightThemeData;
+    return astaraThemeData != oldWidget.astaraThemeData;
   }
 }

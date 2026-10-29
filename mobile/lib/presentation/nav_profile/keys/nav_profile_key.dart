@@ -21,12 +21,24 @@ abstract final class NavProfileKey {
     'profile.languagePreferenceTile',
   );
   static const languageSheet = ValueKey<String>('profile.languageSheet');
+  static const languageSheetTitle = ValueKey<String>(
+    'profile.languageSheetTitle',
+  );
+  static const languageScrollView = ValueKey<String>(
+    'profile.languageScrollView',
+  );
 
   static ValueKey<String> languageOption(String code) =>
       ValueKey<String>('profile.languageOption.$code');
 
   static ValueKey<String> languageSurface(String code) =>
       ValueKey<String>('profile.languageSurface.$code');
+
+  static ValueKey<String> languageFlag(String code) =>
+      ValueKey<String>('profile.languageFlag.$code');
+
+  static ValueKey<String> languageLabel(String code) =>
+      ValueKey<String>('profile.languageLabel.$code');
 
   static ValueKey<String> languageSelectionIndicator(String code) =>
       ValueKey<String>('profile.languageSelectionIndicator.$code');
