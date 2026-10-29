@@ -6439,6 +6439,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Agree'**
   String get onboardingUnknownTimeAgree;
+
+  /// No description provided for @onboardingChooseLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your language'**
+  String get onboardingChooseLanguage;
 }
 
 class _AppLocalizationsDelegate

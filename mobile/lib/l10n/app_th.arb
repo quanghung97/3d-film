@@ -3798,5 +3798,6 @@
   },
   "onboardingUnknownTimeWarningTitle": "ดำเนินการต่อโดยไม่มีเวลาเกิดไหม?",
   "onboardingUnknownTimeWarningDescription": "เวลาเกิดของคุณจะตั้งเป็นเที่ยงคืน 00:00 (12:00 AM) ข้อมูลคำทำนายจะไม่แม่นยำจนกว่าคุณจะอัปเดตเวลาเกิด เมื่อถึงหน้าแรกแล้ว คุณใช้ฟีเจอร์ปรับเวลาเกิดในหน้าวัฏจักรเพื่อค้นหาเวลาเกิดได้",
-  "onboardingUnknownTimeAgree": "ยอมรับ"
+  "onboardingUnknownTimeAgree": "ยอมรับ",
+  "onboardingChooseLanguage": "Choose your language"
 }

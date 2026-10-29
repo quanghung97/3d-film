@@ -4205,4 +4205,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get onboardingUnknownTimeAgree => 'Zgadzam się';
+
+  @override
+  String get onboardingChooseLanguage => 'Choose your language';
 }

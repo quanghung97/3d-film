@@ -3798,5 +3798,6 @@
   },
   "onboardingUnknownTimeWarningTitle": "Kontynuować bez godziny urodzenia?",
   "onboardingUnknownTimeWarningDescription": "Domyślnie ustawimy północ: 00:00 (12:00 AM). Dane prognostyczne nie będą dokładne, dopóki nie uzupełnisz godziny urodzenia. Po przejściu na stronę główną możesz skorzystać z rektyfikacji w sekcji Cykle, aby ją ustalić.",
-  "onboardingUnknownTimeAgree": "Zgadzam się"
+  "onboardingUnknownTimeAgree": "Zgadzam się",
+  "onboardingChooseLanguage": "Choose your language"
 }

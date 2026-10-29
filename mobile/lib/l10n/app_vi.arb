@@ -2455,5 +2455,6 @@
   "@calendarQuoteOmittedIntervals": {"placeholders": {"count": {"type": "int"}}},
   "onboardingUnknownTimeWarningTitle": "Tiếp tục khi chưa biết giờ sinh?",
   "onboardingUnknownTimeWarningDescription": "Giờ sinh của bạn vẫn được ghi nhận là chưa rõ. Hệ thống chỉ tạm dùng 00:00 để tính lá số, không lưu đó là giờ sinh của bạn. Vì vậy, một số chi tiết trên lá số có thể kém chính xác. Sau khi vào Trang chủ, bạn có thể dùng Hiệu chỉnh giờ sinh trong Chu kỳ để dò lại giờ sinh.",
-  "onboardingUnknownTimeAgree": "Đồng ý"
+  "onboardingUnknownTimeAgree": "Đồng ý",
+  "onboardingChooseLanguage": "Chọn ngôn ngữ của bạn"
 }

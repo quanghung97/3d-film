@@ -3868,4 +3868,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onboardingUnknownTimeAgree => '同意';
+
+  @override
+  String get onboardingChooseLanguage => '选择你的语言';
 }

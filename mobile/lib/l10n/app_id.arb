@@ -3798,5 +3798,6 @@
   },
   "onboardingUnknownTimeWarningTitle": "Lanjutkan tanpa waktu lahirmu?",
   "onboardingUnknownTimeWarningDescription": "Waktu lahirmu akan diatur ke tengah malam, 00.00 (12.00 AM). Data prediksi belum akurat sampai kamu memperbarui waktu lahirmu. Setelah sampai di Beranda, gunakan Rektifikasi di Siklus untuk menemukan waktu lahirmu.",
-  "onboardingUnknownTimeAgree": "Setuju"
+  "onboardingUnknownTimeAgree": "Setuju",
+  "onboardingChooseLanguage": "Choose your language"
 }

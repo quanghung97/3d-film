@@ -3798,5 +3798,6 @@
   },
   "onboardingUnknownTimeWarningTitle": "不填写出生时间，继续吗？",
   "onboardingUnknownTimeWarningDescription": "你的出生时间仍会保留为“未知”。系统仅在计算星盘时暂用 00:00，不会将其保存为你的出生时间。部分星盘细节可能不够准确。进入首页后，可在“周期”中使用“生时校正”进一步核对出生时间。",
-  "onboardingUnknownTimeAgree": "同意"
+  "onboardingUnknownTimeAgree": "同意",
+  "onboardingChooseLanguage": "选择你的语言"
 }

@@ -3798,5 +3798,6 @@
   },
   "onboardingUnknownTimeWarningTitle": "Continuer sans votre heure de naissance ?",
   "onboardingUnknownTimeWarningDescription": "Votre heure de naissance restera inconnue. Minuit (00 h 00) ne sera utilisé que provisoirement pour calculer votre thème, sans être enregistré comme votre heure de naissance. Certains détails du thème pourraient être moins précis. Depuis l’accueil, vous pourrez utiliser la rectification dans l’onglet Cycles pour affiner votre heure de naissance.",
-  "onboardingUnknownTimeAgree": "Accepter"
+  "onboardingUnknownTimeAgree": "Accepter",
+  "onboardingChooseLanguage": "Choisissez votre langue"
 }

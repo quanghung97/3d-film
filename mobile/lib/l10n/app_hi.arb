@@ -3798,5 +3798,6 @@
   },
   "onboardingUnknownTimeWarningTitle": "जन्म समय के बिना जारी रखें?",
   "onboardingUnknownTimeWarningDescription": "आपका जन्म समय डिफ़ॉल्ट रूप से आधी रात, 00:00 (12:00 AM) रखा जाएगा। जन्म समय अपडेट करने तक भविष्यवाणी का डेटा सटीक नहीं होगा। होम पर पहुँचने के बाद आप चक्र में जन्म समय सुधार से अपना जन्म समय पता कर सकते हैं।",
-  "onboardingUnknownTimeAgree": "सहमत हूँ"
+  "onboardingUnknownTimeAgree": "सहमत हूँ",
+  "onboardingChooseLanguage": "Choose your language"
 }

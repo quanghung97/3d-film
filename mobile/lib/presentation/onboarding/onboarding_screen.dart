@@ -38,6 +38,7 @@ import 'package:astara/presentation/onboarding/interests/onboarding_reading_dept
 import 'package:astara/presentation/onboarding/interests/onboarding_reading_voice.dart';
 import 'package:astara/presentation/onboarding/keys/onboarding_key.dart';
 import 'package:astara/presentation/onboarding/profile/onboarding_profile.dart';
+import 'package:astara/presentation/onboarding/language/onboarding_language.dart';
 import 'package:astara/presentation/onboarding/location/onboarding_location_permission.dart';
 import 'package:astara/presentation/aha_moment/aha_moment_screen.dart';
 
@@ -59,6 +60,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   late final int _initialPageCount;
   late final bool _shouldLogout;
   int? _programmaticPageTarget;
+  bool _showLanguage = false;
   bool _showLocationPermission = false;
   bool _checkingLocationPermission = false;
 
@@ -126,13 +128,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _onboardingBloc.add(const OnboardingEvent.continueRequested());
   }
 
-  Future<void> _onCarouselComplete() async {
+  void _onCarouselComplete() {
+    _showLanguage = true;
+    _showCarousel.value = false;
+  }
+
+  Future<void> _onLanguageComplete() async {
     if (_checkingLocationPermission) return;
     _checkingLocationPermission = true;
     final permission = await widget.locationManager.checkLocationPermission();
     if (!mounted) return;
-    _showLocationPermission = !permission.isGranted;
-    _showCarousel.value = false;
+    setState(() {
+      _showLanguage = false;
+      _showLocationPermission = !permission.isGranted;
+    });
   }
 
   void _onLocationComplete() {
@@ -386,6 +395,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 valueListenable: _showCarousel,
                 builder: (context, showCarousel, child) => showCarousel
                     ? OnboardingCarousel(onComplete: _onCarouselComplete)
+                    : _showLanguage
+                    ? OnboardingLanguage(onComplete: _onLanguageComplete)
                     : _showLocationPermission
                     ? OnboardingLocationPermission(
                         locationManager: widget.locationManager,

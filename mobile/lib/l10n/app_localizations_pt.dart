@@ -4200,4 +4200,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get onboardingUnknownTimeAgree => 'Concordar';
+
+  @override
+  String get onboardingChooseLanguage => 'Choose your language';
 }

@@ -3998,4 +3998,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get onboardingUnknownTimeAgree => '동의';
+
+  @override
+  String get onboardingChooseLanguage => '언어를 선택하세요';
 }

@@ -3989,4 +3989,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get onboardingUnknownTimeAgree => '同意する';
+
+  @override
+  String get onboardingChooseLanguage => '言語を選択してください';
 }

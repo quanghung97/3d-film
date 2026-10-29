@@ -3375,5 +3375,6 @@
   "@calendarQuoteOmittedIntervals": {"placeholders": {"count": {"type": "int"}}},
   "onboardingUnknownTimeWarningTitle": "Continue without your birth time?",
   "onboardingUnknownTimeWarningDescription": "Your birth time will remain unknown. Midnight (00:00) is used only temporarily to calculate your chart and will not be saved as your birth time. Some chart details may be less accurate. After reaching Home, you can use Rectification in Cycles to refine your birth time.",
-  "onboardingUnknownTimeAgree": "Agree"
+  "onboardingUnknownTimeAgree": "Agree",
+  "onboardingChooseLanguage": "Choose your language"
 }

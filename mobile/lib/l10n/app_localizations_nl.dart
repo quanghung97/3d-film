@@ -4186,4 +4186,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get onboardingUnknownTimeAgree => 'Akkoord';
+
+  @override
+  String get onboardingChooseLanguage => 'Choose your language';
 }

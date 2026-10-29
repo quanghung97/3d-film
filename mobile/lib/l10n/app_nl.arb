@@ -3798,5 +3798,6 @@
   },
   "onboardingUnknownTimeWarningTitle": "Doorgaan zonder je geboortetijd?",
   "onboardingUnknownTimeWarningDescription": "Je geboortetijd wordt standaard ingesteld op middernacht, 00.00 uur (12:00 AM). De voorspellingsgegevens zijn niet nauwkeurig totdat je je geboortetijd bijwerkt. Zodra je op Start bent, kun je Rectificatie onder Cycli gebruiken om je geboortetijd te vinden.",
-  "onboardingUnknownTimeAgree": "Akkoord"
+  "onboardingUnknownTimeAgree": "Akkoord",
+  "onboardingChooseLanguage": "Choose your language"
 }

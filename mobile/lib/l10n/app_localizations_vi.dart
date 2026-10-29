@@ -4133,4 +4133,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingUnknownTimeAgree => 'Đồng ý';
+
+  @override
+  String get onboardingChooseLanguage => 'Chọn ngôn ngữ của bạn';
 }

@@ -3798,5 +3798,6 @@
   },
   "onboardingUnknownTimeWarningTitle": "Продолжить без времени рождения?",
   "onboardingUnknownTimeWarningDescription": "По умолчанию будет указана полночь — 00:00 (12:00 AM). Пока вы не уточните время рождения, прогнозы будут неточными. После перехода на главную страницу воспользуйтесь ректификацией в разделе «Циклы», чтобы определить время рождения.",
-  "onboardingUnknownTimeAgree": "Согласен"
+  "onboardingUnknownTimeAgree": "Согласен",
+  "onboardingChooseLanguage": "Choose your language"
 }

@@ -4130,4 +4130,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get onboardingUnknownTimeAgree => 'ยอมรับ';
+
+  @override
+  String get onboardingChooseLanguage => 'Choose your language';
 }

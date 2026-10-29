@@ -4207,4 +4207,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get onboardingUnknownTimeAgree => 'Accetto';
+
+  @override
+  String get onboardingChooseLanguage => 'Choose your language';
 }

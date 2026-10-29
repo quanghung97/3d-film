@@ -3798,5 +3798,6 @@
   },
   "onboardingUnknownTimeWarningTitle": "出生時刻を入力せずに続けますか？",
   "onboardingUnknownTimeWarningDescription": "出生時刻は「不明」のまま保持されます。00:00（午前0時）はチャートの計算時にのみ仮に使用し、出生時刻として保存しません。そのため、一部のチャート情報は精度が下がる場合があります。ホームから「周期」の「出生時刻の修正」で出生時刻を見直せます。",
-  "onboardingUnknownTimeAgree": "同意する"
+  "onboardingUnknownTimeAgree": "同意する",
+  "onboardingChooseLanguage": "言語を選択してください"
 }

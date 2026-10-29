@@ -3798,5 +3798,6 @@
   },
   "onboardingUnknownTimeWarningTitle": "Continuar sem a sua hora de nascimento?",
   "onboardingUnknownTimeWarningDescription": "A sua hora de nascimento será definida para a meia-noite, 00:00 (12:00 AM). Os dados de previsão não serão precisos até atualizar a sua hora de nascimento. Depois de chegar ao Início, pode usar a Retificação em Ciclos para descobrir a sua hora de nascimento.",
-  "onboardingUnknownTimeAgree": "Concordar"
+  "onboardingUnknownTimeAgree": "Concordar",
+  "onboardingChooseLanguage": "Choose your language"
 }

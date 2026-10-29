@@ -3798,5 +3798,6 @@
   },
   "onboardingUnknownTimeWarningTitle": "Ohne Geburtszeit fortfahren?",
   "onboardingUnknownTimeWarningDescription": "Deine Geburtszeit wird auf Mitternacht, 00:00 Uhr (12:00 AM), gesetzt. Die Vorhersagedaten sind erst nach einer Aktualisierung deiner Geburtszeit genau. Auf der Startseite angekommen, kannst du unter Zyklen die Geburtszeitkorrektur nutzen, um deine Geburtszeit zu ermitteln.",
-  "onboardingUnknownTimeAgree": "Zustimmen"
+  "onboardingUnknownTimeAgree": "Zustimmen",
+  "onboardingChooseLanguage": "Choose your language"
 }

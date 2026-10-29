@@ -4196,4 +4196,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get onboardingUnknownTimeAgree => 'Согласен';
+
+  @override
+  String get onboardingChooseLanguage => 'Choose your language';
 }

@@ -3798,5 +3798,6 @@
   },
   "onboardingUnknownTimeWarningTitle": "Doğum saatiniz olmadan devam edilsin mi?",
   "onboardingUnknownTimeWarningDescription": "Doğum saatiniz varsayılan olarak gece yarısı, 00.00 (ÖÖ 12.00) kabul edilecek. Doğum saatinizi güncelleyene kadar öngörü verileri doğru olmayacaktır. Ana sayfaya ulaştıktan sonra Döngüler bölümündeki Rektifikasyonu kullanarak doğum saatinizi bulabilirsiniz.",
-  "onboardingUnknownTimeAgree": "Kabul ediyorum"
+  "onboardingUnknownTimeAgree": "Kabul ediyorum",
+  "onboardingChooseLanguage": "Choose your language"
 }

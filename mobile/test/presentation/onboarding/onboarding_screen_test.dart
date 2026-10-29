@@ -1,5 +1,6 @@
 import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'dart:async';
+import 'package:astara/core/bloc/app_language/app_language_bloc.dart';
 import 'dart:io';
 import 'package:flutter/services.dart' show FontLoader;
 import 'dart:ui' show Tristate;
@@ -133,6 +134,8 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
             }
           }
           await tester.pumpAndSettle();
+          await tester.tap(find.byKey(OnboardingKey.languageContinue));
+          await tester.pumpAndSettle();
           expect(find.byKey(OnboardingKey.locationPermission), findsNothing);
           expect(find.byKey(OnboardingKey.nameField), findsOneWidget);
           expect(location.ensurePermissionCalls, 0);
@@ -175,6 +178,9 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
 
     expect(find.byKey(OnboardingKey.carousel), findsNothing);
     expect(find.byKey(OnboardingKey.carouselContinueButton), findsNothing);
+    expect(find.byKey(OnboardingKey.languageScreen), findsOneWidget);
+    await tester.tap(find.byKey(OnboardingKey.languageContinue));
+    await tester.pumpAndSettle();
     expect(find.byKey(OnboardingKey.locationPermission), findsOneWidget);
     expect(find.byKey(OnboardingKey.nameField), findsNothing);
     await tester.tap(find.byKey(OnboardingKey.locationSkip));
@@ -194,6 +200,8 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
 
     await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(OnboardingKey.languageContinue));
+    await tester.pumpAndSettle();
 
     expect(find.byKey(OnboardingKey.carousel), findsNothing);
     expect(find.byKey(OnboardingKey.locationPermission), findsOneWidget);
@@ -210,6 +218,8 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
       await tester.pumpWidget(_harness(locationManager: location));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.languageContinue));
       await tester.pumpAndSettle();
       expect(location.ensurePermissionCalls, 0);
       await tester.tap(find.byKey(OnboardingKey.locationAllow));
@@ -231,6 +241,8 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
         await tester.pumpWidget(_harness(locationManager: location));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(OnboardingKey.languageContinue));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(OnboardingKey.locationAllow));
         await tester.pumpAndSettle();
@@ -283,6 +295,8 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.languageContinue));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(OnboardingKey.locationAllow));
       await tester.pumpAndSettle();
       expect(find.byKey(OnboardingKey.locationSettingsDialog), findsNothing);
@@ -302,6 +316,8 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
       await tester.pumpWidget(_harness(locationManager: location));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.languageContinue));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(OnboardingKey.locationAllow));
       await tester.pump();
@@ -340,6 +356,8 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
         );
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(OnboardingKey.languageContinue));
         await tester.pumpAndSettle();
         tester.view.physicalSize = size;
         await tester.pumpAndSettle();
@@ -1885,6 +1903,8 @@ void _expectPaidReadingLengthsUnlocked() {
 Future<void> _skipCarousel(WidgetTester tester) async {
   await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
   await tester.pumpAndSettle();
+  await tester.tap(find.byKey(OnboardingKey.languageContinue));
+  await tester.pumpAndSettle();
   await tester.tap(find.byKey(OnboardingKey.locationSkip));
   await tester.pumpAndSettle();
 }
@@ -1986,6 +2006,7 @@ Widget _harness({
           path: Routes.onboarding,
           builder: (context, state) => MultiBlocProvider(
             providers: [
+              BlocProvider(create: (_) => AppLanguageBloc(_NoopSecureStore())),
               if (authBloc case final bloc?)
                 BlocProvider<AuthBloc>.value(value: bloc)
               else

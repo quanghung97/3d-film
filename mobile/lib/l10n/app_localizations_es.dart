@@ -4212,4 +4212,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingUnknownTimeAgree => 'Aceptar';
+
+  @override
+  String get onboardingChooseLanguage => 'Elige tu idioma';
 }
